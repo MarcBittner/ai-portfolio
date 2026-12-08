@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claim origination and matching desk</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5b6677;--line:#d9dee6;--acc:#1f5fbf;--ok:#1d7a46;--warn:#9a6700;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;background:#14213d;color:#fff}header h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:#c7d0e0;font-size:13px}
+main{max-width:1050px;margin:0 auto;padding:14px}
+.guide{background:#eaf1fc;border:1px solid #bcd0f0;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.guide ol{margin:6px 0 0 18px;padding:0}
+nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+nav button{padding:7px 14px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,textarea,input{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}textarea{width:100%;min-height:90px}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit}
+button.go:disabled{opacity:.5}
+button.alt{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+.refer,.eligible,.opened{background:var(--ok)}.needs_info,.expired,.pending_review{background:var(--warn)}.decline,.not_eligible,.rejected,.auto_declined{background:#6b7280}.locked{background:var(--bad)}
+.mut{color:var(--mut);font-size:13px}.note{font-size:12px;color:var(--mut);border-left:3px solid var(--line);padding-left:8px;margin-top:6px}
+.notice{background:#f3f5f8;border-radius:6px;padding:8px;font-size:13px;margin:8px 0}
+code{background:#eef1f5;padding:1px 4px;border-radius:4px}.pos{color:var(--ok)}.neg{color:var(--bad)}
+</style></head><body>
+<header><h1>Claim origination and matching desk</h1>
+<p>An agent drafts case files from incident notices; people are matched to claims only through sources they permit. Synthetic data throughout.</p></header>
+<main>
+<div class="guide"><b>Three-minute path</b>
+<ol><li>Origination tab: pick <code>N-01</code> and press Run. Read the evidence, then approve it in the Review queue tab.</li>
+<li>Run <code>N-02</code> and <code>N-05</code>: code declines or asks for facts without a model call.</li>
+<li>Matching tab: run <b>P-1</b> with all sources, then untick one source and run again. Locked claims are not read.</li>
+<li>Evaluation tab: per-class numbers, the baseline, the cost panel and the gate.</li></ol></div>
+<nav id="tabs"></nav>
+
+<section id="t-orig" class="card">
+<div class="row"><label>Notice <select id="nsel"></select></label>
+<label><input type="checkbox" id="uselm" checked> use the model for the memo</label>
+<button class="go" id="run">Run</button></div>
+<div id="ntext" class="notice"></div>
+<details><summary class="mut">or paste your own notice text</summary><textarea id="paste" placeholder="Paste a notice here"></textarea>
+<button class="alt" id="runpaste">Run pasted text</button></details>
+<div id="oout"></div></section>
+
+<section id="t-queue" class="card" hidden><b>Review queue</b> <span class="mut">only referred cases can be decided, by a human</span>
+<div id="qout"></div><h3>Audit log</h3><div id="aout" class="mut"></div></section>
+
+<section id="t-match" class="card" hidden>
+<div class="row"><label>Person <select id="psel"></select></label><button class="go" id="mrun">Run match</button></div>
+<div id="consents" class="row" style="margin:8px 0"></div><div id="mout"></div></section>
+
+<section id="t-eval" class="card" hidden><div id="eout">loading…</div></section>
+
+<p class="mut">Details and design notes: README, “Technical details”. API: <a href="/docs">/docs</a>, tool schemas: <a href="/tools">/tools</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pill=s=>`<span class="pill ${s}">${s.replace('_',' ')}</span>`;
+const usd=c=>'$'+(c/100).toFixed(2);
+const tabs=[['orig','1 Origination'],['queue','2 Review queue'],['match','3 Matching'],['eval','4 Evaluation and cost']];
+function show(k){tabs.forEach(([t])=>{$('#t-'+t).hidden=t!==k;});[...$('#tabs').children].forEach((b,i)=>b.classList.toggle('on',tabs[i][0]===k));
+ if(k==='queue')loadQueue();if(k==='eval')loadEval();}
+tabs.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>show(k);$('#tabs').append(b);});
+const J=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error((await r.text()).slice(0,200));return r.json();};
+const post=(u,b)=>J(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+let notices=[];
+async function init(){notices=await J('/notices');$('#nsel').innerHTML=notices.map(n=>`<option>${n.id}</option>`).join('');
+ const nt=()=>{$('#ntext').textContent=notices.find(n=>n.id===$('#nsel').value).text;};$('#nsel').onchange=nt;nt();
+ const ppl=await J('/people');window.PPL=ppl;$('#psel').innerHTML=Object.entries(ppl.people).map(([k,v])=>`<option value="${k}">${k} ${v.name}</option>`).join('');
+ $('#psel').onchange=drawConsents;drawConsents();show('orig');}
+function drawConsents(){const p=PPL.people[$('#psel').value];$('#consents').innerHTML='<span class="mut">Permitted sources:</span>'+Object.entries(PPL.sources).map(([k,l])=>
+ `<label><input type="checkbox" data-s="${k}" ${p.default_consent.includes(k)?'checked':''}> ${l}</label>`).join('');}
+function caseView(r){const c=r.case,f=c.fields;
+ const fac=c.factors.map(x=>`<tr><td>${esc(x.label)}</td><td class="${x.points<0?'neg':'pos'}">${x.points>0?'+':''}${x.points}</td><td>${x.authority||''}</td></tr>`).join('');
+ const au=Object.entries(r.authority_text||{}).map(([k,v])=>`<tr><td><b>${k}</b></td><td>${esc(v)}</td></tr>`).join('');
+ return `<div class="card"><div class="row"><b>${r.id}</b> ${pill(c.verdict)} <span class="mut">${r.notice} · status ${pill(r.status)}</span></div>
+ <p>${esc(c.reason)}</p>
+ <table><tr><th>Extracted</th><td>kind <b>${f.kind}</b> · discovered ${f.discovered||'?'} · affected ${f.count?f.count.toLocaleString():'?'} · states ${f.states.join(', ')||'?'} · data ${f.data_types.join(', ')||'?'} · encrypted ${f.encrypted===null?'?':f.encrypted}</td></tr>
+ ${c.estimate_usd!=null?`<tr><th>Estimate</th><td>exposure $${c.exposure_usd.toLocaleString()} · settlement estimate $${c.estimate_usd.toLocaleString()} <span class="mut">(5% of exposure, an assumption)</span></td></tr>`:''}</table>
+ ${fac?`<h4>Why (score ${c.score}, referral bar 3)</h4><table>${fac}</table>`:''}
+ ${au?`<h4>Authorities</h4><table>${au}</table>`:''}
+ <h4>Memo</h4><div>${esc(r.memo.text)}</div><div class="note">${esc(r.memo.note)}${r.memo.in_tokens?` · ${r.memo.in_tokens} in / ${r.memo.out_tokens} out tokens`:''}</div>
+ ${r.status==='pending_review'?`<p class="row"><button class="go" onclick="decide('${r.id}',true)">Approve and open case</button><button class="alt" onclick="decide('${r.id}',false)">Reject</button></p>`:''}</div>`;}
+async function runOrig(body){$('#oout').innerHTML='<p class="mut">Running… (a small model on CPU can take up to a minute the first time)</p>';
+ try{const r=await post('/origin/run',{...body,use_llm:$('#uselm').checked});$('#oout').innerHTML=caseView(r);}catch(e){$('#oout').innerHTML='<p class="neg">'+esc(e.message)+'</p>';}}
+$('#run').onclick=()=>runOrig({notice_id:$('#nsel').value});
+$('#runpaste').onclick=()=>runOrig({text:$('#paste').value});
+async function decide(id,approve){await post(`/cases/${id}/decide`,{approve,reviewer:'reviewer',note:approve?'checked authorities and figures':'not enough'});
+ show('queue');}
+async function loadQueue(){const cs=await J('/cases');$('#qout').innerHTML=cs.length?`<table><tr><th>Case</th><th>Notice</th><th>Verdict</th><th>Status</th><th></th></tr>${cs.map(c=>`<tr><td>${c.id}</td><td>${c.notice}</td><td>${pill(c.case.verdict)}</td><td>${pill(c.status)}</td><td>${c.status==='pending_review'?`<button class="go" onclick="decide('${c.id}',true)">Approve</button> <button class="alt" onclick="decide('${c.id}',false)">Reject</button>`:''}</td></tr>`).join('')}</table>`:'<p class="mut">No cases yet. Run a notice first.</p>';
+ const a=await J('/audit');$('#aout').innerHTML=`chain ${a.valid?'<b class="pos">valid</b>':'<b class="neg">BROKEN</b>'} · `+a.entries.map(e=>`#${e.n} ${e.event} ${esc(JSON.stringify(e.detail))}`).join('<br>');}
+$('#mrun').onclick=async()=>{const granted=[...document.querySelectorAll('#consents input:checked')].map(i=>i.dataset.s);$('#mout').innerHTML='<p class="mut">Matching…</p>';
+ try{const m=await post('/match',{person_id:$('#psel').value,granted,use_llm:$('#uselm').checked});
+ $('#mout').innerHTML=`<p><b>${esc(m.summary.text)}</b></p><div class="note">${esc(m.summary.note)}</div>
+ <table><tr><th>Claim</th><th>Status</th><th>Payout</th><th>Evidence</th><th>Rule</th></tr>${m.results.map(r=>`<tr><td>${r.claim} ${esc(r.name)}<div class="mut">deadline ${r.deadline}</div></td><td>${pill(r.status)}</td><td>${r.payout_cents?usd(r.payout_cents):''}</td><td>${r.status==='locked'?'<span class="mut">not read; grant “'+esc(r.source_label)+'” to check</span>':esc(r.evidence.join(', '))}</td><td class="mut">${esc(r.rule)}</td></tr>`).join('')}</table>
+ <p class="mut">Access log: ${m.access_log.length?m.access_log.map(e=>`read <code>${e.source}</code> (${e.records} records)`).join('; '):'nothing was read'}</p>`;}catch(e){$('#mout').innerHTML='<p class="neg">'+esc(e.message)+'</p>';}};
+async function loadEval(){const r=await J('/eval');const o=r.origination;
+ const tbl=s=>`<table><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th></tr>${Object.entries(s.per_class).map(([c,p])=>`<tr><td>${c}</td><td>${p.precision}</td><td>${p.recall}</td><td>${p.f1}</td><td>${p.support}</td></tr>`).join('')}<tr><th>macro F1 ${s.macro_f1}</th><th colspan=4>accuracy ${s.accuracy}</th></tr></table>`;
+ const c=r.cost;
+ $('#eout').innerHTML=`<h3>Origination on ${o.n} labelled notices</h3><b>Desk (code triage)</b>${tbl(o.desk)}<b>Keyword baseline</b>${tbl(o.keyword_baseline)}
+ <p>Misses: ${o.misses.map(m=>`<code>${m.notice}</code> gold ${m.gold}, got ${m.got}: ${esc(m.reason)}`).join('; ')||'none'}. The extractor reads digits only, so a count written in words is missed; a model-assisted extractor is the next step.</p>
+ <h3>Matching</h3><p>${r.matching.cases} person/claim pairs: accuracy ${r.matching.accuracy}; consent leaks across every drop-one-source run: <b>${r.matching.consent_leaks}</b>.</p>
+ <h3>Cost</h3><p>${c.llm_calls_with_triage} of ${c.notices} notices need a model call (only referred cases get a memo). At an indicative paid-model price that is $${c.usd_per_1000_with_triage} per 1,000 notices against $${c.usd_per_1000_without_triage} if every notice went to the model; through the shared gateway the cost is $${c.gateway_usd_per_1000}.</p>
+ <h3>Gate</h3><p>${Object.entries(r.gate).map(([k,v])=>`${k}: ${v?'<b class="pos">pass</b>':'<b class="neg">FAIL</b>'}`).join(' · ')} → ${r.passed?'<b class="pos">PASS</b>':'<b class="neg">FAIL</b>'}</p>
+ <p class="mut">The labelled set was written alongside the rules, so these numbers are a regression gate, not a claim about real notices.</p>`;}
+init();
+</script></body></html>
