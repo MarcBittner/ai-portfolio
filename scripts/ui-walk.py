@@ -52,6 +52,11 @@ DEMOS = {
         "kind": "tryit",
         "labels": ["Build the integration (clean site)", "Diagnose silent PDUs", "Unknown device model", "Show the eval"],
         "results": [["#plan", "#art"], ["#art", "#diag"], ["#art"], ["#evalr"]]},
+    "fde-deployment-tracker": {
+        "kind": "tryit",
+        "labels": ["Alder: a clean rollout", "Cinder: deliveries are failing", "Brightwave: what has drifted?",
+                   "Playbooks across customers", "Show the eval"],
+        "results": [["#plan", "#art"], ["#art", "#diag"], ["#drift"], ["#pb"], ["#evalr"]]},
     "computer-use-desktop-sandbox": {"kind": "tryit",
         "labels": ["Run a goal from scratch", "Change the app, replay the recipe", "Take over mid-run"],
         "results": [["#log", "#summary", "#runstat"]] * 3},
