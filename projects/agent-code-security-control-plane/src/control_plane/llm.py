@@ -23,7 +23,7 @@ def gateway_url() -> str:
     return os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
 
 
-def chat(system: str, prompt: str, fallback: str, visitor: str = "", max_tokens: int = 220) -> dict:
+def chat(system: str, prompt: str, fallback: str, visitor: str = "", max_tokens: int = 220, timeout: float = 60) -> dict:
     base = gateway_url()
     if not base:
         return {"text": fallback, "tier": "offline", "label": "deterministic template (no gateway configured)"}
@@ -31,7 +31,7 @@ def chat(system: str, prompt: str, fallback: str, visitor: str = "", max_tokens:
     for attempt in range(3):
         req = urllib.request.Request(base + "/v1/chat/completions", data=body, headers={"content-type": "application/json", "x-visitor-id": visitor})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 - operator-set URL
+            with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - operator-set URL
                 d = json.loads(r.read())
             text = d["choices"][0]["message"]["content"].strip()
             tier, label = d.get("x_tier", "?"), d.get("x_label", "")
