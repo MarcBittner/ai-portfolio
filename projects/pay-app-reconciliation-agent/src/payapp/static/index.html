@@ -51,7 +51,7 @@ async function load(){const d=await (await fetch('api/scenarios')).json();S=d.sc
  document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));pick(0)}
 function pick(i){document.querySelectorAll('#scen button').forEach((b,j)=>b.classList.toggle('on',i===j));
  $('#doc').value=S[i].text;$('#out').innerHTML='<i>'+esc(S[i].blurb)+' Press Run.</i>';$('#err').textContent=''}
-$('#run').onclick=async()=>{$('#err').textContent='';$('#run').disabled=true;$('#out').innerHTML='<i>Working... (a small CPU model may take 10 to 30 seconds)</i>';
+$('#run').onclick=async()=>{$('#err').textContent='';$('#run').disabled=true;$('#out').innerHTML='<i>Working... (first run of a sample can take up to a minute on the small CPU model; repeats are cached)</i>';
  try{const r=await fetch('api/reconcile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('#doc').value,use_model:$('#usemodel').checked})});
  const d=await r.json();if(!r.ok){$('#err').textContent=d.detail;$('#out').innerHTML='';return}last=d;show(d)}
  catch(e){$('#err').textContent=String(e)}finally{$('#run').disabled=false}};
