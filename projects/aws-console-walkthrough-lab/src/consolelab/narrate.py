@@ -8,12 +8,12 @@ from . import llm
 from .diagnose import ID_RE, known_ids
 
 SYSTEM = ("You write one short note for a cloud trainer who is recording a console walkthrough. Two sentences at most, plain words. "
-          "Only use ids, names and numbers from the FACTS. Say why the fault happens and the one habit that prevents it.")
+          "Only use ids, names and numbers from the FACTS. Rephrase the TEACHING POINT in your own words and end with one habit. Do not start with the word Lesson or Habit.")
 
 
 def facts(rec: dict) -> str:
     bad = [c for c in rec["checks"] if not c["ok"]]
-    return f"Problem: {rec['title']}. Failed: " + "; ".join(f"{c['title']} ({c['detail']})" for c in bad) + f". Fix: {'; '.join(rec['ops'])}. Lesson: {rec['lesson']}"
+    return f"Problem: {rec['title']}. Failed: " + "; ".join(f"{c['title']} ({c['detail']})" for c in bad) + f". Fix: {'; '.join(rec['ops'])}. TEACHING POINT: {rec["lesson"]}"
 
 
 def offline(rec: dict) -> str:
