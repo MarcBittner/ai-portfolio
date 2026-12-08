@@ -48,8 +48,8 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
         return None
 
 
-def source_label(reply: Reply | None, rejected: bool = False) -> str:
+def source_label(reply: Reply | None, rejected: bool = False, asked: bool = True) -> str:
     if reply is None:
-        return "offline rules (no model answered)"
+        return "offline rules (model not asked)" if not asked else "offline rules (the shared model did not answer in time)"
     name = reply.label or ("small fallback model" if reply.tier in ("fallback", "offline") else "free hosted model")
     return f"offline rules (answer from {name} rejected by the validator)" if rejected else name
