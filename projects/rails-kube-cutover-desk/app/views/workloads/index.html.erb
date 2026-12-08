@@ -1,0 +1,30 @@
+<section>
+  <h2>Move a Rails payments monolith to Kubernetes without missing a bank cutoff</h2>
+  <p>Start with <%= link_to "the ACH origination batch", workload_path("ach_originator") %>. A model reviews the code; tested rules decide what ships.</p>
+  <table>
+    <tr><th>Workload</th><th>Runs today as</th><th class="num">Hazards</th><th>Becomes</th></tr>
+    <% @workloads.each do |w| %>
+      <tr><td><%= link_to w.title, workload_path(w.key) %></td><td><%= w.runs_today %></td>
+        <td class="num"><%= HazardScanner.scan(w.source).size %></td><td><%= ManifestBuilder.kind_for(w.source, w.shape) %></td></tr>
+    <% end %>
+  </table>
+  <p><%= link_to "Or paste your own Ruby", workload_path("custom") %></p>
+</section>
+<section>
+  <h2>Database connections during a rollout</h2>
+  <%= form_with url: root_path, method: :get, class: "grid", data: { turbo: false } do %>
+    <% @budget[:input].each do |key, value| %>
+      <label><%= key.to_s.tr("_", " ") %> <input type="number" name="<%= key %>" value="<%= value %>" min="0"></label>
+    <% end %>
+    <button>Recalculate</button>
+  <% end %>
+  <table>
+    <tr><th>Web</th><th>Job workers</th><th>Steady total</th><th>Extra while rolling out</th><th>Peak</th><th>Usable limit</th></tr>
+    <tr><td><%= @budget[:web] %></td><td><%= @budget[:workers] %></td><td><%= @budget[:steady] %></td><td><%= @budget[:surge] %></td><td><%= @budget[:peak] %></td><td><%= @budget[:limit] %></td></tr>
+  </table>
+  <p class="<%= @budget[:fits_rollout] ? 'good' : 'warn' %>">
+    <% if @budget[:fits_rollout] %>Fits, including the rollout surge.
+    <% elsif @budget[:fits_steady] %>Fits when idle and runs out of connections in the middle of a deploy. Add a pooler or lower surge before the first rollout.
+    <% else %>Does not fit even before a deploy.<% end %>
+  </p>
+</section>

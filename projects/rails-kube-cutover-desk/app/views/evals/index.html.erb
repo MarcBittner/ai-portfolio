@@ -1,0 +1,10 @@
+<section>
+  <h2>Scanner eval: <%= @eval[:exact] %> of <%= @eval[:cases] %> hand-labelled cases exact</h2>
+  <p class="<%= @regressions.empty? ? 'good' : 'bad' %>"><%= @regressions.empty? ? "Regression gate: pass" : "Regression gate: FAIL on #{@regressions.join(', ')}" %></p>
+  <table><tr><th>Hazard</th><th>Found</th><th>Missed</th><th>False alarms</th></tr>
+    <% @eval[:stats].each do |code, s| %><tr><td><code><%= code %></code></td><td><%= s[:tp] %></td><td><%= s[:fn] %></td><td><%= s[:fp] %></td></tr><% end %>
+  </table>
+  <h3>Where it fails</h3>
+  <ul><% @eval[:misses].each do |name, missed, extra| %><li><%= name %>: <%= "missed #{missed.join(', ')}" if missed.any? %> <%= "false alarm #{extra.join(', ')}" if extra.any? %></li><% end %></ul>
+  <p class="muted">These are limits of matching one line at a time. They are why the model review sits beside the scanner and its extra findings are marked unverified. This eval scores the scanner only, not the model. The same table prints from <code>bin/rails eval</code>.</p>
+</section>

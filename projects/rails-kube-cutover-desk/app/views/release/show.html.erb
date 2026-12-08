@@ -1,0 +1,41 @@
+<section>
+  <h2>Can we release now?</h2>
+  <table><tr><th>Batch</th><th>Starts (ET)</th><th>Runs</th><th>Bank cutoff</th></tr>
+    <% ReleaseGate::BATCHES.each do |b| %><tr><td><%= b.name %></td><td><%= ReleaseGate.clock(b.start) %></td><td><%= b.duration %> min</td><td><%= ReleaseGate.clock(b.cutoff) %></td></tr><% end %>
+  </table>
+  <%= form_with url: release_path, method: :get, class: "grid", data: { turbo: false } do %>
+    <label>Release at (ET) <input type="time" name="at" value="<%= ReleaseGate.clock(@at) %>"></label>
+    <label>How the batch runs <%= select_tag :mode, options_for_select(ReleaseGate::MODES.invert.to_a, @mode) %></label>
+    <label class="check"><input type="checkbox" name="checkpoint" value="1" <%= "checked" if @checkpoint %>> Batch has checkpoints and idempotency keys</label>
+    <button>Check</button>
+  <% end %>
+</section>
+<section id="verdict">
+  <h2 class="<%= @result[:verdict] == :block ? 'bad' : 'good' %>"><%= @result[:verdict] == :block ? "Blocked" : "Safe to release" %> at <%= ReleaseGate.clock(@at) %></h2>
+  <% if @result[:rows].empty? %><p>No batch is running at this minute.</p><% end %>
+  <% @result[:rows].each do |r| %><p><strong><%= r.batch.name %></strong>: <%= r.detail %></p><% end %>
+  <% if @result[:next_safe] %><p>First safe minute: <strong><%= ReleaseGate.clock(@result[:next_safe]) %></strong></p><% end %>
+  <%= form_with url: release_decide_path, data: { turbo: false } do %>
+    <%= hidden_field_tag :at, ReleaseGate.clock(@at) %><%= hidden_field_tag :mode, @mode %><%= hidden_field_tag :checkpoint, (@checkpoint ? "1" : "0") %>
+    <% if @result[:verdict] == :block %><input type="text" name="override_reason" placeholder="Reason for overriding the gate"><% end %>
+    <button><%= @result[:verdict] == :block ? "Override and release" : "Approve release" %></button>
+  <% end %>
+  <% if @decision %><p class="warn"><%= @decision %></p><% end %>
+</section>
+<section>
+  <h2>Kill a batch halfway and rerun it</h2>
+  <p>200 invented payments, killed after 120, rerun from the start against a real table.</p>
+  <%= form_with url: release_drill_path, data: { turbo: false } do %>
+    <%= hidden_field_tag :at, ReleaseGate.clock(@at) %><%= hidden_field_tag :mode, @mode %><%= hidden_field_tag :checkpoint, (@checkpoint ? "1" : "0") %>
+    <button>Run the drill</button>
+  <% end %>
+  <% if @drill %>
+    <table id="drill"><tr><th></th><th>Bank calls</th><th>Posted</th><th>Posted total</th><th>Expected total</th><th>Duplicates</th></tr>
+      <% @drill.each do |name, d| %>
+        <tr class="<%= d.ok? ? 'ok' : 'bad' %>"><td><%= name %></td><td><%= d.bank_calls %></td><td><%= d.posted_count %></td>
+          <td><%= number_to_currency(d.posted_cents / 100.0) %></td><td><%= number_to_currency(d.expected_cents / 100.0) %></td><td><%= d.duplicates %></td></tr>
+      <% end %>
+    </table>
+    <p><%= link_to "Next: automatic rollback", rollback_path %></p>
+  <% end %>
+</section>

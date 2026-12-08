@@ -481,6 +481,23 @@ jobs:
       - run: bundle exec rails test
       - run: bundle exec rails eval
 
+  rails-kube-cutover-desk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/rails-kube-cutover-desk
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: projects/rails-kube-cutover-desk
+      - run: bundle exec rails test
+      - run: bundle exec rails eval
+
   agent-runtime-isolation-planner:
     runs-on: ubuntu-latest
     defaults:

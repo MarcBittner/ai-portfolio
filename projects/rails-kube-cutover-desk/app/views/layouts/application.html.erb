@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Monolith to Kubernetes cutover desk</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <header>
+      <h1>Cutover desk</h1>
+      <nav>
+        <%= link_to "1. Workloads", root_path %>
+        <%= link_to "2. Release window", release_path %>
+        <%= link_to "3. Rollback", rollback_path %>
+        <%= link_to "4. Eval", eval_path %>
+        <%= link_to "Audit", audit_path %>
+      </nav>
+      <span class="muted small">All code, schedules and traffic here are invented.</span>
+    </header>
+    <main><%= yield %></main>
+  </body>
+</html>

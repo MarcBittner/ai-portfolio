@@ -1,0 +1,5 @@
+<section>
+  <h2>Audit log</h2>
+  <% if @events.empty? %><p>Nothing yet.</p><% end %>
+  <table><% @events.each do |e| %><tr><td><%= e.created_at.strftime("%H:%M:%S UTC") %></td><td><code><%= e.kind %></code></td><td><%= e.detail %></td></tr><% end %></table>
+</section>
