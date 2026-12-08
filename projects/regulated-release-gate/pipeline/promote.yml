@@ -1,0 +1,25 @@
+# Template: copy to .github/workflows/. Trunk-based: a merge to main goes to staging, the same
+# reviewed commit is then promoted to prod. Required reviewers live on the GitHub environments.
+name: promote
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    uses: ./.github/workflows/apply.yml
+    with: { environment: staging }
+    secrets: inherit
+  prod:
+    needs: staging
+    uses: ./.github/workflows/apply.yml
+    with: { environment: prod }
+    secrets: inherit
