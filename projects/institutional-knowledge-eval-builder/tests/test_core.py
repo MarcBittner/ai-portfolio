@@ -1,6 +1,6 @@
 import copy
 
-from ikeval.build import build, conflicts, facts, validate_item
+from ikeval.build import build, facts, validate_item
 from ikeval.data import CUSTOMERS
 from ikeval.diagnose import diagnose, platform_feedback, risks
 from ikeval.score import iterate

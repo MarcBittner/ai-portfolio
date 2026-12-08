@@ -1,7 +1,6 @@
 """Offline, reproducible checks with a pass/fail gate. Run: python -m ikeval.evaluate"""
 from __future__ import annotations
 
-import copy
 import json
 from typing import Any
 
@@ -14,14 +13,15 @@ MIN_V3 = 0.85
 
 def _mutations(c: dict, built: dict) -> list[tuple[str, dict]]:
     base = next(i for i in built["items"] if i["gating"] and i["answerable"] and i["origin"] == "generated")
-    out = []
-    m = copy.deepcopy(base); m["answer"] = "999 years"; out.append(("answer not in quote", m))
-    m = copy.deepcopy(base); m["quote"] = base["quote"] + " Invented extra sentence."; out.append(("quote altered", m))
-    m = copy.deepcopy(base); m["sources"] = ["NOPE.1"]; out.append(("missing section", m))
+    out = [
+        ("answer not in quote", {**base, "answer": "999 years"}),
+        ("quote altered", {**base, "quote": base["quote"] + " Invented extra sentence."}),
+        ("missing section", {**base, "sources": ["NOPE.1"]}),
+    ]
     sup = [s for s in sections_of(c["docs"]) if s["status"] != "current"]
     if sup:
-        m = copy.deepcopy(base); m["sources"] = [sup[0]["id"]]; m["quote"] = sup[0]["text"].split(". ")[0]
-        m["answer"] = m["quote"]; out.append(("cites superseded revision", m))
+        quote = sup[0]["text"].split(". ")[0]
+        out.append(("cites superseded revision", {**base, "sources": [sup[0]["id"]], "quote": quote, "answer": quote}))
     return out
 
 
