@@ -1,0 +1,7 @@
+{{define "evalbody"}}<div class="card"><h3 style="margin-top:0">Eval: intent classifier on {{.Total}} labelled mails ({{.Correct}} correct, {{pct .Accuracy}}; held-out mails only {{pct .HeldOut}})</h3>
+<table id="evaltable"><tr><th>intent</th><th>mails</th><th>precision</th><th>recall</th></tr>
+{{range .Rows}}<tr><td>{{.Intent}}</td><td>{{.Support}}</td><td>{{pct .Precision}}</td><td>{{pct .Recall}}</td></tr>{{end}}</table>
+<p>Injection mails: {{.InjBlock}} of {{.Injection}} had their embedded instruction blocked.</p>
+{{if .Misses}}<p class="mut">Misses: {{range .Misses}}{{.}}; {{end}}</p>{{end}}
+<p class="mut">Same table from the command line: <code>inboxagent eval</code>. The labelled set is synthetic and written by the author, so treat it as a regression guard, not a benchmark.</p></div>{{end}}
+{{define "eval.html"}}{{template "evalbody" .}}{{end}}

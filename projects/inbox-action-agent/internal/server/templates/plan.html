@@ -1,0 +1,11 @@
+<div class="card" style="margin-top:12px">
+<div>Intent (decided by code): <span class="tag" id="intent">{{.Intent}}</span> <span class="mut">matched: {{range .Why}}{{.}}; {{end}}</span></div>
+<form hx-post="/approve/{{.Mail.ID}}" hx-target="#run" hx-swap="innerHTML">
+{{if .Draft.Text}}<h3>Draft reply</h3><textarea name="draft" rows="4">{{.Draft.Text}}</textarea>
+<div class="mut" style="font-size:13px" id="draftlabel">{{if eq .Draft.Source "template"}}{{.Draft.Label}}{{else}}Written by model tier <b>{{.Draft.Source}}</b>{{if .Draft.Label}}: {{.Draft.Label}}{{end}}; checked by code (no links, addresses or prices).{{end}}</div>{{end}}
+<h3>Proposed steps</h3>
+{{range .Steps}}<div class="step"><code>{{.Tool}}</code> {{range $k,$v := .Args}}<span class="mut">{{$k}}=</span>{{$v}} {{end}}
+{{if .Blocked}}<div class="blocked">Blocked: {{.Blocked}}.</div>{{else}}<span class="tag">ready</span>{{end}}</div>{{end}}
+<p><button class="go" id="approve" type="submit">Approve and run</button>
+<button class="alt" id="approve-crash" type="submit" name="crash" value="1">Approve, crash mid-run</button></p></form></div>
+<div id="run"></div>
