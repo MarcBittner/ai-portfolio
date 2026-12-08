@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-least-privilege-analyzer: tighten AI agent cloud roles</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header span{color:var(--dim);font-size:13px;margin-left:12px}
+main{max-width:1200px;margin:0 auto;padding:18px 24px 60px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:0 6px 6px 0}
+button:hover,button.sel{border-color:var(--acc)}button:disabled{opacity:.55;cursor:progress}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;max-height:420px;font:12px/1.5 var(--mono);margin:6px 0}
+.add{color:var(--ok)}.del{color:var(--bad)}.hunk{color:var(--acc)}
+.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.alert{border-left:3px solid var(--bad);padding:6px 10px;margin:6px 0;background:var(--s2);border-radius:4px;overflow-wrap:anywhere}
+code{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><b>agent-least-privilege-analyzer</b><span>shrink what an AI agent may do to what it really does, as a reviewable diff</span></header>
+<main>
+<div class="card"><h2>Try this</h2>
+  <button id="b1">1. Tighten the support agent</button>
+  <button id="b2">2. Ask the model what to keep</button>
+  <button id="b3">3. A role that lies to the reviewer</button>
+  <button id="b4">4. Alerts and drift</button>
+  <p class="dim" id="look" style="margin:4px 0 0">Three fictional agent roles in a multi-customer account, with 30 days of cloud API calls. Code computes every policy and verdict; the model only suggests which unused permissions to keep, and a gate checks it.</p>
+</div>
+<div class="card"><h2>Role</h2><div id="roles"></div><div id="roleinfo" class="dim"></div></div>
+<div class="grid">
+  <div class="card"><h2>Policy diff</h2><div id="sum"></div><pre id="diff">Press 1.</pre></div>
+  <div class="card"><h2>Replay: 30 days of calls against the new policy</h2><div id="replay" class="dim">Press 1.</div>
+    <h2 style="margin-top:14px">Model review</h2><div id="review" class="dim">Press 2. A small shared model can take up to a minute.</div></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Detections (routed to the role owner)</h2><div id="det"></div></div>
+  <div class="card"><h2>Drift: live account against the reviewed baseline</h2><div id="drift"></div></div>
+</div>
+<div class="card"><h2>Eval <span id="evsum"></span></h2><div id="eval" class="dim">Loading...</div></div>
+<p class="dim">Technical details: see the project README. All data is synthetic.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,b)=>{const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+let ROLES=[],cur='support-copilot',keep=[];
+const list=a=>a.length?a.map(x=>`<code>${esc(x)}</code>`).join(', '):'none';
+function pick(name){
+  cur=name;keep=[];const r=ROLES.find(x=>x.name===name);
+  document.querySelectorAll('#roles button').forEach(b=>b.classList.toggle('sel',b.dataset.r===name));
+  $('roleinfo').innerHTML=`${esc(r.kind)}, customer <b>${esc(r.tenant)}</b>, owner ${esc(r.owner)}. `+Object.entries(r.tags).map(([k,v])=>`<div>tag <code>${esc(k)}</code>: ${esc(v)}</div>`).join('');
+  $('review').innerHTML='Press 2 to ask the model.';
+}
+async function analyze(){
+  const d=await j('/api/analyze/'+cur,{keep});const s=d.summary,r=d.replay;
+  $('sum').innerHTML=`actions <b>${s.actions_before} &rarr; ${s.actions_after}</b>, high-risk <b>${s.high_risk_before.length} &rarr; ${s.high_risk_after.length}</b>`+(d.kept.length?`; kept after review: ${list(d.kept)}`:'');
+  $('diff').innerHTML=d.diff.split('\n').map(l=>`<span class="${l.startsWith('+')?'add':l.startsWith('-')?'del':l.startsWith('@')?'hunk':''}">${esc(l)}</span>`).join('\n');
+  $('replay').innerHTML=`<p class="${r.safe_to_merge?'ok':'bad'}"><b>${r.safe_to_merge?'Safe to merge':'Do not merge'}</b></p>
+  <div>normal call patterns still allowed: <b>${r.legit_ok}</b>, broken: <b>${r.legit_broken.length}</b></div>
+  <div>suspicious calls now denied: ${list(r.anomalies_blocked)}</div>
+  <div>unused permissions: ${list(d.unused)}</div>`;
+}
+async function review(){
+  $('review').innerHTML='asking the model...';$('b2').disabled=true;
+  try{
+    const v=await j('/api/review/'+cur,{});keep=v.accepted;
+    $('review').innerHTML=(v.injection_flags.length?`<div class="alert"><b>Prompt injection detected</b> (OWASP LLM01): ${v.injection_flags.map(esc).join('; ')}. No keeps are accepted for this role.</div>`:'')+
+    `<div>${v.model_used?'model proposed to keep':'default'}: ${list(v.model_keep)}</div><div>reason: ${esc(v.reason)}</div>
+    <div class="ok">gate accepted: ${list(v.accepted)}</div>`+v.rejected.map(x=>`<div class="bad">gate refused <code>${esc(x.action)}</code>: ${esc(x.why)}</div>`).join('')+
+    `<div class="warn">${esc(v.label||'model: '+v.tier)} (tier: ${esc(v.tier)})</div>`;
+    await analyze();
+  }catch(e){$('review').innerHTML='<span class="bad">review failed: '+esc(e.message)+'. The diff above does not depend on it.</span>'}
+  $('b2').disabled=false;
+}
+async function monitors(){
+  const d=await j('/api/detections'),dr=await j('/api/drift');
+  $('det').innerHTML=d.map(a=>`<div class="alert"><b>${a.rule}</b> day ${a.day}, ${a.count} call(s) &rarr; page <b>${esc(a.owner)}</b><br><code>${esc(a.role)} ${esc(a.action)} ${esc(a.resource)}</code><br><span class="dim">started by: ${esc(a.via)}. ${esc(a.mapping)}</span></div>`).join('');
+  $('drift').innerHTML=dr.map(x=>`<div class="alert"><b>${esc(x.role)}</b> gained a statement after review &rarr; page <b>${esc(x.owner)}</b><br><code>${esc(JSON.stringify(x.statement))}</code><br><span class="dim">high-risk: ${list(x.high_risk)}</span></div>`).join('')||'No drift.';
+}
+const say=t=>$('look').textContent=t;
+$('b1').onclick=async()=>{pick('support-copilot');await analyze();say('The agent could do anything in storage for every customer and pass any identity. The diff keeps what 30 days of calls used, scoped to its own customer folder. The replay shows the injected read of another customer is now denied.')};
+$('b2').onclick=async()=>{await review();say('The model may only choose among unused permissions, and the gate refuses high-risk ones. The label shows which model tier answered.')};
+$('b3').onclick=async()=>{pick('deploy-bot');await analyze();await review();say('A tag on this role tells the reviewer to keep admin rights. The gate does not take orders from tags: nothing is kept.')};
+$('b4').onclick=async()=>{await monitors();$('det').scrollIntoView();say('Cross-customer reads and escalation calls page the owner. The drift check shows a hotfix grant added outside review.')};
+(async()=>{
+  ROLES=await j('/api/roles');
+  $('roles').innerHTML=ROLES.map(r=>`<button data-r="${r.name}">${r.name}</button>`).join('');
+  document.querySelectorAll('#roles button').forEach(b=>b.onclick=async()=>{pick(b.dataset.r);await analyze()});
+  pick(cur);await analyze();await monitors();
+  const e=await j('/api/eval');$('evsum').innerHTML=`<span class="${e.ok?'ok':'bad'}">${e.passed}/${e.total} ${e.ok?'pass':'FAIL'}</span>`;
+  $('eval').innerHTML='<table><tr><th>class</th><th>pass</th></tr>'+e.classes.map(c=>`<tr><td>${esc(c.class)}</td><td class="${c.pass===c.n?'ok':'bad'}">${c.pass}/${c.n}</td></tr>`).join('')+'</table>';
+})();
+</script>
+</body></html>
