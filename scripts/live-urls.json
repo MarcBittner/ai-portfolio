@@ -164,5 +164,6 @@
  "windows-patch-rollout-guardian": "https://windows-patch-rollout-guardian.demo.tanglement.ai",
  "object-storage-workload-validator": "https://object-storage-workload-validator.demo.tanglement.ai",
  "grc-controls-as-code-pipeline": "https://grc-controls-as-code-pipeline.demo.tanglement.ai",
- "saas-endpoint-lifecycle-automation": "https://saas-endpoint-lifecycle-automation.demo.tanglement.ai"
+ "saas-endpoint-lifecycle-automation": "https://saas-endpoint-lifecycle-automation.demo.tanglement.ai",
+ "member-api-query-tuner": "https://member-api-query-tuner.demo.tanglement.ai"
 }
