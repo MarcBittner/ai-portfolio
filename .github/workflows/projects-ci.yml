@@ -36,6 +36,7 @@ jobs:
           - diligence-memo-agent
           - video-story-architecture-review
           - workflow-automation-finder
+          - content-enrichment-pipeline
           - ai-transformation-scoping-agent
           - slo-kit
           - operational-readiness-review-agent
