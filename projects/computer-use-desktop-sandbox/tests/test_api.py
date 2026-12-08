@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -53,7 +55,6 @@ def test_mcp_flow():
     assert rpc("initialize").json()["result"]["serverInfo"]["name"] == "desktop-sandbox"
     names = {t["name"] for t in rpc("tools/list").json()["result"]["tools"]}
     assert {"screen_create", "screen_click", "screen_takeover"} <= names
-    import json
     made = json.loads(rpc("tools/call", {"name": "screen_create", "arguments": {}}).json()["result"]["content"][0]["text"])
     sid = made["id"]
     rpc("tools/call", {"name": "screen_takeover", "arguments": {"screen_id": sid}})

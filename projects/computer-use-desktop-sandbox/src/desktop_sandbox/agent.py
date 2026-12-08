@@ -330,7 +330,8 @@ class Run:
         st["xy"] = [cx, cy]
         if repair:
             st["target"] = repair["found"]
-        return self._ev("act", title if not repair else f"click {node['name']!r}", step=n_step, method="a11y", detail=f"clicked ({cx},{cy}), verified")
+        label = f"click {node['name']!r}" if repair else title
+        return self._ev("act", label, step=n_step, method="a11y", detail=f"clicked ({cx},{cy}), verified")
 
     def human_action(self, action: dict) -> dict:
         res = self._do(action)

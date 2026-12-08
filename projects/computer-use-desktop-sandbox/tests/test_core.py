@@ -3,7 +3,8 @@ import json
 
 import pytest
 
-from desktop_sandbox import agent, eval as ev, world
+from desktop_sandbox import agent, world
+from desktop_sandbox.eval import GATE, run_eval
 from desktop_sandbox.service import Conflict, Service
 
 
@@ -183,11 +184,11 @@ def test_similarity_synonyms():
 
 
 def test_eval_gate_reproduces():
-    r = ev.run_eval()
+    r = run_eval()
     assert r["gate_ok"]
-    assert {m: t["passed"] for m, t in r["modes"].items()} == ev.GATE
+    assert {m: t["passed"] for m, t in r["modes"].items()} == GATE
     assert r["repeat_run"]["warm_perceptions"] == 0 < r["repeat_run"]["cold_perceptions"]
-    assert copy.deepcopy(r)["cases"] == ev.run_eval()["cases"]
+    assert copy.deepcopy(r)["cases"] == run_eval()["cases"]
 
 
 def test_gateway_offline_tier_is_not_treated_as_a_plan(monkeypatch):
