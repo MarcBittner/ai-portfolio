@@ -1668,5 +1668,10 @@
     "name": "vpc-intent-reconciler",
     "tag": "VPC control plane in Go: intent vs fabric drift plan; model writes a change line, a validator decides",
     "url": "https://vpc-intent-reconciler.demo.tanglement.ai"
+  },
+  {
+    "name": "permission-aware-rag-connector",
+    "tag": "RAG connector for a company's own data: model maps an unknown export, permissions filter before search, cited answers checked, audit chain, acceptance run, Helm/Terraform.",
+    "url": "https://permission-aware-rag-connector.demo.tanglement.ai"
   }
 ]
