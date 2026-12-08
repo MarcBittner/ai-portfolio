@@ -57,6 +57,11 @@ def _error_body(exc: urllib.error.HTTPError) -> dict:
         return {}
 
 
+def join_decimals(text: str) -> str:
+    # The small CPU model writes "3. 9%".
+    return re.sub(r"(\d)\. (\d+(?:%| (?=chance|per)))", r"\1.\2", text)
+
+
 def numbers(text: str) -> list[float]:
     out = []
     for m in NUM.findall(text):
@@ -137,6 +142,7 @@ def readout(facts: str, fallback: str, visitor: str = "", direction: tuple[str, 
     ans = chat(READOUT_SYSTEM, facts, 110, visitor)
     if not ans["ok"]:
         return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"], "note": ans["why"]}
+    ans["text"] = join_decimals(ans["text"])
     bad = unsupported(ans["text"], facts)
     if not bad and direction and wrong_direction(ans["text"], *direction):
         return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"],
