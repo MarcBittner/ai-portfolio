@@ -53,3 +53,34 @@ def test_rules_method():
     assert assistant.rules_method("Should we move budget from search to video?") == "mmm"
     assert assistant.rules_method("We ran a promo last month, did it work?") == "before_after"
     assert assistant.rules_method("Did our podcast drive signups?") == "geo_holdout"
+
+
+def test_chat_retries_when_gateway_busy(monkeypatch):
+    import io
+    import json
+    import urllib.error
+
+    calls = []
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"choices": [{"message": {"content": "mmm"}}], "x_tier": "fallback"}).encode()
+
+    def fake(req, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            body = json.dumps({"error": {"limit": "busy", "retryable": True, "retry_after": 0}}).encode()
+            raise urllib.error.HTTPError("u", 429, "busy", {}, io.BytesIO(body))
+        return Resp()
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(assistant.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(assistant.time, "sleep", lambda s: None)
+    out = assistant.chat("s", "u", 5)
+    assert out["ok"] and out["text"] == "mmm" and len(calls) == 2
