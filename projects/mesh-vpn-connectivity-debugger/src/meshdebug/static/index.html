@@ -85,7 +85,7 @@ function showArtifact(r){
     if(b.workaround)h+=`<p>Workaround for the customer: ${esc(b.workaround)}.</p>`;
     if(b.ask_customer)h+=`<p class="warn">Ask the customer: ${esc(b.ask_customer)}</p><div class="row"><button id="b-follow">Attach the customer's reply</button></div>`;
   }else if(r.kind==='access grant'){
-    h+=`<p class="dim">Edit the grant and validate it against the policy simulator.</p><textarea id="grant" rows="4">${esc(JSON.stringify(r.draft,null,1))}</textarea>
+    h+=`<p class="dim">Edit the grant and validate it against the policy simulator.</p><textarea id="grant" rows="8">${esc(JSON.stringify(r.draft,null,1))}</textarea>
     <div class="row" style="margin-top:6px"><button id="b-grant">Validate this grant</button><button class="sec" id="b-wide">Try an over-broad grant</button></div>
     <div id="gres"></div>`;
   }else h+='<pre>'+esc(JSON.stringify(r.draft,null,1))+'</pre>';
