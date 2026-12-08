@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member care action desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px;color:#14202b;background:#f6f8fa}
+h1{margin:4px 0}h2{font-size:17px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid #d7dee5;border-radius:8px;padding:12px;margin:8px 0}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #8a99a8;background:#fff;cursor:pointer}
+button.primary{background:#1658a8;color:#fff;border-color:#1658a8}button:disabled{opacity:.5}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.blocked,.bad{background:#fde2e1;color:#8c1d18}.needs_review{background:#fff0c9;color:#6b4e00}.auto_approved,.good{background:#dcf3df;color:#175c27}
+.muted{color:#5b6b7a;font-size:13px}.msg{background:#eef3f8;border-radius:8px;padding:8px 10px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e8ed;text-align:left;padding:4px 6px}
+textarea{width:100%;height:200px;font:12px monospace}
+</style></head><body>
+<h1>Member care action desk</h1>
+<p>An AI agent that finds a health-plan member's open care gaps and proposes the next action. Code decides what is true and what is allowed; the model writes the message; a person approves. All plans and members are invented.</p>
+<p class="muted">Try it: 1) press <b>Run agent</b>, approve an action. 2) pick <b>No consent on file</b> or set the hour to 22. 3) pick <b>Bad data</b>. 4) switch plans. 5) run the <b>release gate</b> on a change request.</p>
+<div class="card">
+<label>Plan <select id="tenant"></select></label>
+<label>Member <select id="member"></select></label>
+<label>Local hour <select id="hour"></select></label>
+<button class="primary" id="run">Run agent</button>
+<div class="muted" id="cfg"></div>
+<details><summary>FHIR R4 bundle (editable)</summary><textarea id="bundle"></textarea></details>
+</div>
+<div id="result"></div>
+<h2>Release gate</h2>
+<div class="card">Labelled cases, per class. A change ships only if no class drops.<br>
+<button data-gate="current">Check current config</button> <button data-gate="faster-outreach">Change: reach more members</button> <button data-gate="richer-messages">Change: more specific messages</button>
+<div id="gate"></div></div>
+<h2>Operations for this plan</h2>
+<div class="card" id="ops"></div>
+<p class="muted">Simulated tools: nothing is sent or booked. Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/member-care-action-desk">README</a>.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(cls,text)=>`<span class="tag ${cls}">${esc(text)}</span>`;
+let tenants=[];
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+const plan=()=>tenants.find(t=>t.id===$('tenant').value);
+async function loadBundle(){$('result').innerHTML='';$('bundle').value=JSON.stringify(await api(`/api/members/${$('member').value}?tenant=${$('tenant').value}`),null,1)}
+async function loadTenant(){const t=plan();$('member').innerHTML=t.members.map(m=>`<option value="${m.id}">${esc(m.label)}</option>`).join('');
+$('cfg').textContent=`Plan configuration: adherence bar ${t.pdc_threshold*100}%, channels ${t.channels.join('/')}, send window ${t.send_window.join('-')}h, tools ${t.tools.join(', ')}, auto-approve: ${t.auto_approve.join(', ')||'nothing'}.`;await loadBundle();await ops()}
+async function ops(){const o=await api(`/api/ops?tenant=${$('tenant').value}`);
+$('ops').innerHTML=`<div>${o.runs} runs · median ${o.median_ms??'-'} ms · ${o.decisions.needs_review} sent to review · ${o.decisions.auto_approved} auto-approved · ${o.decisions.blocked} blocked · ${o.bundles_rejected} bundles rejected · ${o.model_drafts_rejected} model drafts replaced</div><table>${o.audit.map(a=>`<tr><td>${a.at}Z</td><td>${esc(a.event)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</table>`}
+function show(d){
+if(d.status==='rejected'){$('result').innerHTML=`<div class="card">${tag('bad','bundle rejected')} Nothing was proposed.<ul>${d.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`}
+else{$('result').innerHTML=(d.actions.length?'':'<div class="card">No open care gaps.</div>')+d.actions.map(a=>{const g=d.gaps.find(g=>g.type===a.gap);return `<div class="card" data-id="${a.id}">
+<b>${esc(a.gap.replace(/_/g,' '))}</b> → ${esc(a.tool)} ${tag(a.decision,a.decision.replace(/_/g,' '))}
+<div class="muted">Evidence: ${esc(g.evidence)}</div><div class="muted">Plan policy ${esc(a.policy)}: ${esc(a.policy_text)}</div>
+<p class="msg">${esc(a.message)}</p><div class="muted">Written by: ${esc(a.source)}${a.rejected_model_text?` · rejected draft: “${esc(a.rejected_model_text)}”`:''}</div>
+<div>${a.checks.map(c=>`<span title="${esc(c.detail)}">${tag(c.ok?'good':'bad',(c.ok?'✓ ':'✗ ')+c.name)}</span>`).join(' ')}</div>
+<div class="muted">${a.checks.filter(c=>!c.ok).map(c=>esc(c.detail)).join('; ')}</div>
+${a.decision==='needs_review'?'<p><button class="primary" data-ok="1">Approve</button> <button data-ok="0">Reject</button></p>':''}</div>`}).join('')}
+$('result').innerHTML+=`<div class="card"><b>Trace</b><table>${d.trace.map(s=>`<tr><td>${esc(s.step)}</td><td>${esc(s.detail)}</td><td>${s.ms} ms</td></tr>`).join('')}</table></div>`}
+$('run').onclick=async()=>{const b=$('run');b.disabled=true;b.textContent='Running (a small CPU model may take a few seconds)…';
+try{show(await api('/api/run',{tenant:$('tenant').value,member:$('member').value,hour:+$('hour').value,bundle:JSON.parse($('bundle').value)}));await ops()}catch(e){$('result').innerHTML=`<div class="card">${tag('bad','error')} ${esc(e.message)}</div>`}b.disabled=false;b.textContent='Run agent'};
+$('result').onclick=async e=>{const ok=e.target.dataset.ok;if(ok===undefined)return;const card=e.target.closest('.card');
+try{const r=await api(`/api/actions/${card.dataset.id}/decide`,{tenant:$('tenant').value,approve:ok==='1'});e.target.parentElement.innerHTML=tag(ok==='1'?'good':'bad',r.status);await ops()}catch(err){e.target.parentElement.textContent=err.message}};
+document.querySelectorAll('[data-gate]').forEach(b=>b.onclick=async()=>{const g=await api('/api/gate/'+b.dataset.gate);
+$('gate').innerHTML=`<p>${tag(g.ship?'good':'bad',g.ship?'SHIP':'BLOCKED')} ${esc(g.note)}</p><table><tr><th>class</th><th>current</th><th>candidate</th><th></th></tr>${g.rows.map(r=>`<tr><td>${esc(r.class)}</td><td>${r.baseline}/${r.total}</td><td>${r.passed}/${r.total}</td><td>${r.regressed?tag('bad','regressed'):''}</td></tr>`).join('')}</table>`});
+(async()=>{tenants=await api('/api/tenants');$('tenant').innerHTML=tenants.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+$('hour').innerHTML=[...Array(24).keys()].map(h=>`<option ${h===11?'selected':''}>${h}</option>`).join('');$('tenant').onchange=loadTenant;$('member').onchange=loadBundle;await loadTenant()})();
+</script></body></html>
