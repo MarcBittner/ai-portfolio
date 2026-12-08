@@ -218,5 +218,10 @@
     "name": "model-eval-sandbox",
     "tag": "Run a customer model against held-out data in a locked-down sandbox: scoped filesystem and network, resource limits, one inference broker, a hash-chained audit record per run, a 21-attack red-team suite and a handoff-to-first-scored-run timer.",
     "url": "https://model-eval-sandbox.demo.tanglement.ai"
+  },
+  {
+    "name": "diligence-memo-agent",
+    "tag": "Cited extraction over a messy deal-document bundle (sideways scan, amendment chain, redacted PII): every term links to a page and span, absent terms answer not found and go to a review queue, corrections are audit-logged, per-document-type eval with a regression gate.",
+    "url": "https://diligence-memo-agent.demo.tanglement.ai"
   }
 ]
