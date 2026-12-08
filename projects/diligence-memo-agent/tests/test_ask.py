@@ -20,8 +20,8 @@ def test_unanswerable_questions_abstain(index, i):
 
 
 def test_free_text_answers_when_covered_and_abstains_when_not(index):
-    ok = ask.answer(index, "Who holds the deed of trust lender Prairie Credit Bank?")
-    assert ok["verdict"] == "answered" and "Prairie Credit Bank" in ok["answer"]
+    ok = ask.answer(index, "What is recorded in Book 388 in favor of Prairie Credit Bank?")
+    assert ok["verdict"] == "answered" and "Prairie Credit Bank" in ok["answer"] and ok["page"] == 2
     no = ask.answer(index, "What is the wetlands mitigation ratio?")
     assert no["verdict"] == "abstain" and "wetland" in no["reason"]
 

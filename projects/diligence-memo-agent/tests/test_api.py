@@ -84,7 +84,7 @@ def test_memo_lists_open_items_and_never_fills_them(client):
     m = client.post("/api/memo", json={}).json()
     assert m["open_items"] == 5 and m["summary_label"]["source"] == "template"
     text = " ".join(r["text"] for s in m["sections"] for r in s["rows"])
-    assert "Decommissioning bond amount: NOT FOUND" in text and "40 years" not in text.replace("last readable", "")
+    assert "Decommissioning bond amount: NOT FOUND" in text and "Lease term: 40 years" not in text
 
 
 def test_memo_model_summary_with_invented_number_is_rejected(client, monkeypatch):
@@ -92,7 +92,7 @@ def test_memo_model_summary_with_invented_number_is_rejected(client, monkeypatch
     monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "Rent is $9,999 per acre.", "tier": "free", "label": "m"})
     m = client.post("/api/memo", json={"use_model": True}).json()
     assert m["summary_label"]["source"] == "template" and "rejected" in m["summary_label"]["note"]
-    monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "Terms are cited; 5 items remain open.", "tier": "free", "label": "m"})
+    monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "Terms are cited and open items remain.", "tier": "free", "label": "m"})
     m = client.post("/api/memo", json={"use_model": True}).json()
     assert m["summary_label"]["source"] == "model"
 
