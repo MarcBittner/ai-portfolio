@@ -1103,5 +1103,10 @@
     "name": "vector-db-fleet-incident-desk",
     "tag": "Alert storm on a multi-cloud vector-database fleet: correlates alerts into incidents, mines log templates, names the root component, sizes tenant blast radius, cited model narration, gated runbooks, RCA draft",
     "url": "https://vector-db-fleet-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "soc-pilot-deployment-desk",
+    "tag": "Before and after putting an AI alert-triage service into a locked-down customer network: readiness review, sizing, triage with case timeline, monitoring.",
+    "url": "https://soc-pilot-deployment-desk.demo.tanglement.ai"
   }
 ]
