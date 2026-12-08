@@ -138,6 +138,7 @@ jobs:
           - asset-custody-ledger
           - datacenter-physical-cyber-security-ops
           - exchange-delivery-and-slo-console
+          - gpu-cloud-security-iac-baseline
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
