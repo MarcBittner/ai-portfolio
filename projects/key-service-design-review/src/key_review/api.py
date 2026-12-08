@@ -34,10 +34,11 @@ def _visitor(req: Request) -> str:
 
 def summary(r: dict[str, Any], visitor: str) -> dict[str, str]:
     base = deterministic_summary(r)
-    top = ", ".join(f["title"] for f in r["findings"][:2]) or "none"
+    top = r["findings"][0]["detail"] if r["findings"] else "no findings"
     reply = llm.chat(
-        "You are an engineering manager writing a two-sentence design-review note. Use only the facts given.",
-        f"Start with the word {r['verdict'].split()[0]}. Score {r['score']}/100. Top findings: {top}.",
+        "You are an engineering manager writing a design-review note. Use only the facts given.",
+        f"Begin exactly with: {r['verdict']}. Score {r['score']}/100. Then one short sentence asking the author "
+        f"to resolve this problem: {top}",
         visitor, 60,
     )
     if reply and reply.text.upper().startswith(r["verdict"].split()[0]) and str(r["score"]) in reply.text:
