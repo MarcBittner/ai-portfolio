@@ -46,6 +46,7 @@ jobs:
           - diligence-memo-agent
           - video-story-architecture-review
           - workflow-automation-finder
+          - legacy-cfml-strangler-planner
           - content-enrichment-pipeline
           - robot-recording-ingest-desk
           - ai-transformation-scoping-agent
