@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   # Liveness: 200 if the app boots cleanly. Both /up (Rails convention, used by
   # the Docker HEALTHCHECK / Render) and /health (the portfolio convention).
+  root "root#show"
   get "up" => "rails/health#show", as: :rails_health_check
   get "health" => "health#show"
 
