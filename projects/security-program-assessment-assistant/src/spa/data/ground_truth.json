@@ -1,0 +1,126 @@
+{
+ "issues": [
+  {
+   "rule": "s3-no-encryption",
+   "resource": "aws_s3_bucket.uploads"
+  },
+  {
+   "rule": "s3-public-access",
+   "resource": "aws_s3_bucket_public_access_block.exports"
+  },
+  {
+   "rule": "sg-admin-open",
+   "resource": "aws_security_group.bastion"
+  },
+  {
+   "rule": "rds-unencrypted",
+   "resource": "aws_db_instance.orders"
+  },
+  {
+   "rule": "rds-public",
+   "resource": "aws_db_instance.reporting"
+  },
+  {
+   "rule": "iam-wildcard",
+   "resource": "aws_iam_policy.ci_admin"
+  },
+  {
+   "rule": "kms-no-rotation",
+   "resource": "aws_kms_key.data"
+  },
+  {
+   "rule": "no-cloudtrail",
+   "resource": "(account)"
+  },
+  {
+   "rule": "k8s-privileged",
+   "resource": "Deployment/api"
+  },
+  {
+   "rule": "k8s-image-unpinned",
+   "resource": "Deployment/worker"
+  },
+  {
+   "rule": "k8s-secret-in-manifest",
+   "resource": "Secret/db-credentials"
+  },
+  {
+   "rule": "k8s-no-netpol",
+   "resource": "(namespace)"
+  }
+ ],
+ "decoys": [
+  {
+   "rule": "sg-admin-open",
+   "resource": "aws_security_group.alb",
+   "why": "443 open to the world is what a public load balancer is for"
+  },
+  {
+   "rule": "rds-public",
+   "resource": "aws_db_instance.internal",
+   "why": "the only publicly_accessible = true is in a comment"
+  },
+  {
+   "rule": "k8s-privileged",
+   "resource": "Deployment/worker",
+   "why": "privileged: false"
+  },
+  {
+   "rule": "k8s-image-unpinned",
+   "resource": "Deployment/api",
+   "why": "'latest' is only part of the registry path; the tag is 1.4.2"
+  }
+ ],
+ "holdout": {
+  "issues": [
+   {
+    "rule": "sg-admin-open",
+    "resource": "aws_security_group_rule.rdp"
+   },
+   {
+    "rule": "rds-backup-short",
+    "resource": "aws_db_instance.main"
+   },
+   {
+    "rule": "k8s-privileged",
+    "resource": "Pod/debug"
+   },
+   {
+    "rule": "k8s-image-unpinned",
+    "resource": "Pod/debug"
+   }
+  ],
+  "decoys": [
+   {
+    "rule": "sg-admin-open",
+    "resource": "aws_security_group_rule.web",
+    "why": "port 80 is not an admin port"
+   },
+   {
+    "rule": "iam-wildcard",
+    "resource": "aws_iam_role_policy.reader",
+    "why": "wildcard resource but a single read action"
+   },
+   {
+    "rule": "s3-no-encryption",
+    "resource": "aws_s3_bucket.logs",
+    "why": "encryption configuration exists"
+   },
+   {
+    "rule": "k8s-image-unpinned",
+    "resource": "Pod/pinned",
+    "why": "pinned by digest"
+   },
+   {
+    "rule": "no-cloudtrail",
+    "resource": "(account)",
+    "why": "a trail exists"
+   },
+   {
+    "rule": "k8s-no-netpol",
+    "resource": "(namespace)",
+    "why": "a NetworkPolicy exists"
+   }
+  ]
+ }
+}

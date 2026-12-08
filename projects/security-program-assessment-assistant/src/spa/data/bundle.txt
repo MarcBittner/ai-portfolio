@@ -1,0 +1,124 @@
+### file: main.tf
+resource "aws_s3_bucket" "uploads" {
+  bucket = "northwind-uploads"
+}
+
+resource "aws_s3_bucket_public_access_block" "uploads" {
+  bucket                  = aws_s3_bucket.uploads.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket" "exports" {
+  bucket = "northwind-exports"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "exports" {
+  bucket = aws_s3_bucket.exports.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "aws:kms"
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "exports" {
+  bucket              = aws_s3_bucket.exports.id
+  block_public_acls   = false
+  block_public_policy = true
+}
+
+resource "aws_security_group" "bastion" {
+  name = "bastion"
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_security_group" "alb" {
+  name = "alb"
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_db_instance" "orders" {
+  identifier              = "orders"
+  engine                  = "postgres"
+  storage_encrypted       = false
+  backup_retention_period = 14
+}
+
+resource "aws_db_instance" "reporting" {
+  identifier              = "reporting"
+  engine                  = "postgres"
+  storage_encrypted       = true
+  publicly_accessible     = true
+  backup_retention_period = 14
+}
+
+resource "aws_db_instance" "internal" {
+  identifier              = "internal"
+  engine                  = "postgres"
+  storage_encrypted       = true
+  # publicly_accessible   = true   (only ever enabled on a laptop copy)
+  publicly_accessible     = false
+  backup_retention_period = 14
+}
+
+resource "aws_iam_policy" "ci_admin" {
+  name   = "ci-admin"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      "Effect"   = "Allow"
+      "Action"   = "*"
+      "Resource" = "*"
+    }]
+  })
+}
+
+resource "aws_kms_key" "data" {
+  description = "data key"
+}
+### file: k8s/workloads.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          image: registry.example.com/latest-tools/api:1.4.2
+          securityContext:
+            privileged: true
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  template:
+    spec:
+      containers:
+        - name: worker
+          image: registry.example.com/platform/worker:latest
+          securityContext:
+            privileged: false
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials
+stringData:
+  password: "correct-horse-battery"
