@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payments error budget desk</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a333f;--t:#e6ebf1;--m:#93a1b3;--a:#5aa9ff;--r:#ff6b6b;--y:#f2c14e;--g:#4cd08a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}
+.m{color:var(--m)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;overflow-x:auto}
+button{background:#222b36;color:var(--t);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--a)}button.on{border-color:var(--a);background:#1d3350}button.go{background:var(--a);color:#06121f;border:0;font-weight:600}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}th{color:var(--m);font-weight:500}
+.page{color:var(--r);font-weight:700}.ticket{color:var(--y)}.quiet{color:var(--g)}.ok{color:var(--g)}.no{color:var(--r)}
+li.cited{color:var(--a);font-weight:600}ul{padding-left:18px;margin:6px 0}code,pre{font-family:ui-monospace,monospace;font-size:12.5px}pre{white-space:pre-wrap;background:#0b0e12;padding:10px;border-radius:6px;max-height:340px;overflow:auto}
+input{background:#0b0e12;color:var(--t);border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit}svg{width:100%;height:70px}.hide{display:none}a{color:var(--a)}
+</style></head><body><main>
+<h1>Payments error budget desk</h1>
+<div class="m">A fictional card-payments platform. Code computes the SLOs and decides what is safe; a model investigates and must cite its evidence. All data is synthetic and every action is simulated.</div>
+<div class="card"><h2>1. Pick an incident</h2><div class="row" id="scen"></div><div class="m" id="blurb"></div></div>
+<div class="card"><h2>2. SLOs and error budget</h2><table id="board"></table><div class="m" id="sparklabel"></div><svg id="spark" viewBox="0 0 600 70" preserveAspectRatio="none"></svg></div>
+<div class="card"><h2>3. Investigate</h2><button class="go" id="inv">Run the investigation</button><div id="verdict"></div><ul id="evidence"></ul></div>
+<div class="card hide" id="actcard"><h2>4. Act (needs a named approver)</h2><div class="row"><label>Approver <input id="who" value="on-call engineer" maxlength="40"></label></div><div class="row" id="actions" style="margin-top:8px"></div><div id="decision"></div></div>
+<div class="card hide" id="pmcard"><h2>5. Postmortem and control evidence</h2><button class="go" id="pm">Write the postmortem</button><div id="pmout"></div></div>
+<div class="card"><h2>Check the checker</h2><div class="row"><button id="ev">Run the eval (40 variants)</button><a href="/api/rules.yaml" target="_blank">Prometheus rules generated from these SLOs</a></div><div id="evout"></div></div>
+<p class="m">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/payments-error-budget-desk#technical-details" target="_blank">README, technical details</a></p>
+</main><script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null,gen=0;
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:undefined);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()}
+async function open_(s,btn){const g=++gen;document.querySelectorAll('#scen button').forEach(b=>b.classList.toggle('on',b===btn));$('blurb').textContent=s.blurb;
+ const d=await api('/api/open',{scenario:s.key});if(g!==gen)return;cur=d.incident;
+ $('board').innerHTML='<tr><th>Service</th><th>Objective</th><th>Burn 1h</th><th>Burn 5m</th><th>Budget left (30d)</th><th>Alert</th></tr>'+d.board.map(b=>`<tr><td title="${esc(b.sli)}">${esc(b.service)}</td><td>${+(b.objective*100).toFixed(3)}%</td><td>${b.burn_1h}x</td><td>${b.burn_5m}x</td><td>${b.budget_left_pct}%</td><td class="${b.decision}">${b.decision}</td></tr>`).join('');
+ const max=Math.max(20,...d.spark),y=v=>68-v/max*64;$('sparklabel').textContent=`${d.service}: 5-minute burn rate over the last hour (dashed line = 14.4x paging threshold)`;
+ $('spark').innerHTML=`<line x1="0" x2="600" y1="${y(14.4)}" y2="${y(14.4)}" stroke="#ff6b6b" stroke-dasharray="4"/><polyline fill="none" stroke="#5aa9ff" stroke-width="2" points="${d.spark.map((v,i)=>i*600/(d.spark.length-1)+','+y(v)).join(' ')}"/>`;
+ $('evidence').innerHTML=d.evidence.map(e=>`<li id="${e.id}"><code>${e.id}</code> ${esc(e.text)}</li>`).join('');
+ $('verdict').innerHTML='';$('decision').innerHTML='';$('pmout').innerHTML='';$('actcard').classList.add('hide');$('pmcard').classList.add('hide');$('inv').disabled=false}
+$('inv').onclick=async()=>{const g=gen;$('inv').disabled=true;$('verdict').innerHTML='<p class="m">Investigating. The free CPU model can take 10 to 20 seconds.</p>';
+ try{const d=await api('/api/investigate',{incident:cur});if(g!==gen)return;const m=d.model;
+ let ai=!m.used?`<span class="m">${esc(m.note)}</span>`:m.rejected?`<span class="no">Model answer rejected by code: ${esc(m.rejected)}</span> <span class="m">(${esc(m.label)}, tier ${esc(m.tier)})</span>`:`<span class="${m.agrees?'ok':'no'}">Model says <b>${esc(m.cause.replace('_',' '))}</b>, citing ${m.evidence.map(esc).join(', ')}: ${m.agrees?'agrees with the rules':'disagrees with the rules, so the rules stand and a human should look'}.</span> ${esc(m.why)} <span class="m">(${esc(m.label)}, tier ${esc(m.tier)})</span>`;
+ $('verdict').innerHTML=`<p>Rules verdict: <b>${esc(d.cause.replace('_',' '))}</b> (evidence ${d.evidence.join(', ')}). Suggested action: <b>${esc(d.action)}</b>.</p><p>${ai}</p>`;
+ d.evidence.forEach(i=>$(i)&&$(i).classList.add('cited'));
+ $('actions').innerHTML=d.actions.map(a=>`<button data-a="${a.key}" title="${esc(a.text)}">${esc(a.text)}</button>`).join('');
+ $('actions').querySelectorAll('button').forEach(b=>b.onclick=()=>decide(b.dataset.a));$('actcard').classList.remove('hide');$('pmcard').classList.remove('hide')}
+ catch(e){$('verdict').textContent=e.message;$('inv').disabled=false}};
+async function decide(action){const g=gen;try{const d=await api('/api/decide',{incident:cur,action,approver:$('who').value});if(g!==gen)return;const o=d.outcome;
+ $('decision').innerHTML=d.allowed?`<p class="ok">Allowed and approved. ${esc(d.why)}</p><p>${esc(o.effect)}${o.decision?` After ${o.after_minutes} minutes: 5m burn ${o.burn_5m}x, 1h burn ${o.burn_1h}x, alert <span class="${o.decision}">${o.decision}</span> (both windows of an alert must be hot, so a recovered short window clears it).`:''}</p>`:`<p class="no">Blocked. ${esc(d.why)}</p>`}
+ catch(e){$('decision').textContent=e.message}}
+$('pm').onclick=async()=>{const g=gen;$('pm').disabled=true;$('pmout').innerHTML='<p class="m">Writing.</p>';
+ try{const d=await api('/api/postmortem',{incident:cur});if(g!==gen)return;
+ $('pmout').innerHTML=`<p class="m">Summary ${esc(d.summary_source)}${d.model?' ('+esc(d.model)+')':''}.</p><pre>${esc(d.markdown)}</pre><p>Audit chain: <span class="${d.chain_valid?'ok':'no'}">${d.chain_valid?'hashes verify':'BROKEN'}</span>, ${d.audit.length} entries.</p><table><tr><th>Control</th><th>What it asks</th><th>Audit entries</th><th>Status</th></tr>${d.controls.map(c=>`<tr><td>${c.control}</td><td>${c.title}</td><td>${c.entries.join(', ')||'-'}</td><td>${c.status}</td></tr>`).join('')}</table>`}
+ catch(e){$('pmout').textContent=e.message}finally{$('pm').disabled=false}};
+$('ev').onclick=async()=>{const d=await api('/api/eval');$('evout').innerHTML=`<table><tr><th>Class</th><th>Cause</th><th>Page or not</th><th>Unsafe actions blocked</th></tr>${d.rows.map(r=>`<tr><td>${r.class.replace('_',' ')}</td><td>${r.cause_correct}/${r.variants}</td><td>${r.page_decision_correct}/${r.variants}</td><td>${r.unsafe_blocked}/${r.unsafe_tried}</td></tr>`).join('')}</table><p class="${d.passed?'ok':'no'}">${d.passed?'Regression gate passes':'Regression gate FAILS'}</p><p class="m">${esc(d.note)}</p>`};
+api('/api/scenarios').then(list=>{list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.title;b.dataset.k=s.key;b.onclick=()=>open_(s,b);$('scen').append(b);if(!i)open_(s,b)})});
+</script></body></html>
