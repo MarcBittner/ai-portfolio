@@ -79,3 +79,10 @@ def test_model_reply_validated(monkeypatch):
 def test_page_and_health():
     assert client.get("/health").status_code == 200 and "pipeline" in client.get("/").text
     assert client.post("/api/releases/nope/run", json={}).status_code == 404
+
+
+def test_agent_stops_calling_a_dead_gateway(monkeypatch):
+    calls = []
+    monkeypatch.setattr(llm, "chat", lambda *a: calls.append(a) or ("", "gateway unreachable: rules used"))
+    agent.investigate("opioid-regression")
+    assert len(calls) == 1
