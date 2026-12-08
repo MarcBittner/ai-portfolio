@@ -1092,5 +1092,10 @@
     "name": "selfhost-trace-stack-doctor",
     "tag": "Self-hosted LLM-trace stack: compose audit with a re-checked patch, log causes confirmed against the config or a capacity model, and a 10x plan with Terraform autoscaling and burn-rate alert JSON; model text is checked against the facts.",
     "url": "https://selfhost-trace-stack-doctor.demo.tanglement.ai"
+  },
+  {
+    "name": "notebook-kernel-pool-tuner",
+    "tag": "Per-user ephemeral notebook kernels with a memory limit, cell timeout, refused network and file access and an idle reaper, plus a replay of a day of demand where a model proposes pool settings that code replays and accepts or rejects against fixed targets.",
+    "url": "https://notebook-kernel-pool-tuner.demo.tanglement.ai"
   }
 ]
