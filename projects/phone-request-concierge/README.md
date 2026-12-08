@@ -16,7 +16,7 @@ The same service is exposed over REST and GraphQL, so it can be driven by a scri
 
 1. Open the page. The first call (ride to a clinic) is loaded. Press **Book it**. Every field shows how it was found (`rules` or `model`) and the dispatcher books a provider.
 2. Tick **Rides A** on the provider board and press **Book it** again. The first attempt fails and the booking moves to the next van.
-3. Pick **Wheelchair ride**, **Ride, no time given** and **Ride, time said in words**. The first books only a wheelchair van; the other two ask the caller a question instead of booking. The model tier that answered is shown, and a small CPU model is labelled as such.
+3. Pick **Wheelchair ride**, **Ride, no time given** and **Ride, time said in words**. The first books only a wheelchair van; the second asks the caller a question instead of booking; in the third the small model supplies the time in the caller's own words, and the page marks that field `model`. If the gateway cannot answer, the call shows the question instead and says the model was unavailable. The model tier that answered is shown, and a small CPU model is labelled as such.
 4. Pick **Fall (safety path)** and **Instructions inside the call**: the first goes to a person, the second ignores the order to waive a charge and books the ride that was asked for.
 5. Press **Run the day** to see the reliability table and the monitor's note. If the model's note uses a number the code did not compute, the note is rejected and the code-written one is shown.
 6. Open **API** to run a GraphQL booking, and **Eval** for per-field results and the gates.

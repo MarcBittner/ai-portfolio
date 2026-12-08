@@ -13,7 +13,7 @@ export function verdict(single: PolicyResult, failover: PolicyResult): Verdict {
     `One provider (${OUTAGE.provider}) was down from minute ${OUTAGE.from} to ${OUTAGE.to}. ` +
     `The goal is ${pct(SLO)}%: ${failover.reliability >= SLO ? "met" : "not met"}. ` +
     `${failover.escalated} request${failover.escalated === 1 ? "" : "s"} went to a human. Worst hour with failover: ${pct(worst.reliability)}% (${hhmm(worst.from)} to ${hhmm(worst.to)}).`;
-  const numbers = [single.total, pct(single.reliability), pct(failover.reliability), OUTAGE.from, OUTAGE.to, pct(SLO), failover.escalated, pct(worst.reliability), ...hhmm(worst.from).split(":"), ...hhmm(worst.to).split(":")].map((n) => String(n).replace(/^0+(?=\d)/, ""));
+  const numbers = [single.total, pct(single.reliability), pct(failover.reliability), OUTAGE.from, OUTAGE.to, pct(SLO), failover.escalated, pct(worst.reliability), ...hhmm(worst.from).split(":"), ...hhmm(worst.to).split(":")].flatMap((n) => { const t = String(n).replace(/^0+(?=\d)/, ""); return t.endsWith(".0") ? [t, t.slice(0, -2)] : [t]; });
   const code = `${facts}`;
   return { slo: SLO, meets: failover.reliability >= SLO, numbers, facts, code };
 }
