@@ -778,5 +778,10 @@
     "name": "secrets-sprawl-migration-assistant",
     "tag": "Secrets migration assistant: scan a repo and environment, rank secrets by risk with sources, write the import plan and rotation order, validate it before marking it ready, track the rollout by team, and turn call notes into product and docs feedback",
     "url": "https://secrets-sprawl-migration-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "access-governance-agent",
+    "tag": "Access review for people, service accounts and AI agents: finds dormant, excessive, orphaned and shared access, rejects look-alikes with a verifier, proposes revocations behind an approval gate with an impact simulation, and exports a hash-chained evidence bundle; scope guard, kill switch and an eval against seeded ground truth.",
+    "url": "https://access-governance-agent.demo.tanglement.ai"
   }
 ]

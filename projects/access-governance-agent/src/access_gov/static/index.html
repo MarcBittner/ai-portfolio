@@ -167,6 +167,7 @@ async function runReview(opts){
     renderFindings(d.findings);$("#runstat").textContent=`(${d.status}, ${d.stats.calls} tool calls)`;
     if(d.status!="running"){
       $("#killbtn").style.display="none";lastDone=d;
+      if(d.status!="done"&&!d.findings.length)$("#findings").innerHTML='<span class="dim">Run stopped before any finding was reported.</span>';
       if(d.status=="done"){renderCampaign(d.campaign);
         const s=await post(`/api/runs/${rid}/summary`);
         $("#summary").innerHTML=`${esc(s.text)}<div class="label">answered by: ${esc(s.tier)}${s.label?" · "+esc(s.label):""}</div>`;
