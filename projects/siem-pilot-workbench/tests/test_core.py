@@ -99,6 +99,7 @@ def test_template_draft_then_tune_then_pr_flow(client):
     assert "scorecard is not met" in refused["error"]
     t = client.post("/api/tune", json={"rule": d["rule"], "technique": "T1059.001"}, headers=H).json()
     assert t["holdout"]["precision"] >= 0.9 and t["holdout"]["recall"] >= 0.8
+    assert t["train"]["alerts"] and "ids" not in t["train"]["alerts"][0] and "ids" not in t["holdout"]["alerts"][0]
     p = client.post("/api/pr", json={"rule": t["rule"], "technique": "T1059.001", "report": "encoded-powershell"}, headers=H).json()
     assert p["preview_only"] and p["scorecard"]["pass"] and any(f.endswith(".yml") for f in p["files"])
     assert "ccmexec.exe" in "".join(p["files"].values())
