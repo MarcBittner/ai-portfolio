@@ -77,11 +77,11 @@ def _chain(entries: list[dict]) -> list[dict]:
 def apply(text: str, target: str, approver: str, plan: str) -> dict:
     rev = review(text)
     if target == "requested" and rev["findings"]:
-        raise Blocked(f"blocked: the requested change has {len(rev['findings'])} unresolved finding(s)", [f["id"] for f in rev["findings"]])
+        raise Blocked(f"BLOCKED: the requested change has {len(rev['findings'])} unresolved finding(s)", [f["id"] for f in rev["findings"]])
     if not rev["proposed"]["ready"]:
-        raise Blocked("blocked: no safe plan could be produced", rev["proposed"]["findings_left"])
+        raise Blocked("BLOCKED: no safe plan could be produced", rev["proposed"]["findings_left"])
     if plan != rev["proposed"]["hash"]:
-        raise Blocked("blocked: the plan changed since it was reviewed; review it again", [])
+        raise Blocked("BLOCKED: the plan changed since it was reviewed; review it again", [])
     if not approver.strip():
         raise ApprovalRequired("approval required: name the approver before anything is applied")
     who = approver.strip()[:60]

@@ -18,7 +18,7 @@ SYSTEM = ("You are a platform engineer writing a short note for the on-call chan
           "sentences, in plain words, say what the problem or plan is and what the fix or next step is. "
           "Use only the facts given. Do not add numbers that are not in the facts.")
 TIMEOUT = 40
-BUSY_RETRIES = 3
+BUSY_RETRIES = 2
 
 
 @dataclass
