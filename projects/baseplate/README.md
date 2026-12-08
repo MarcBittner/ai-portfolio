@@ -9,7 +9,7 @@
 
 A platform-engineering paved road (Terraform modules, k8s base, GitOps, golden CI/CD, SLOs) plus a self-service scaffolder that turns a plain-English service description into a reviewable PR of production-ready files.
 
-**Live:** https://baseplate-mlrj.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://baseplate.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

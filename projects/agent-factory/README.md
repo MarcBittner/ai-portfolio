@@ -9,7 +9,7 @@
 
 Build a configurable tool-using agent from a declarative spec, then run it. The deterministic core runs fully offline; a free model only sharpens planning and the final answer.
 
-**Live:** https://agent-factory-zar2.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://agent-factory.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

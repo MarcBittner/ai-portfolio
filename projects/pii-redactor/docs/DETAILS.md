@@ -12,7 +12,7 @@
 
 ![pii-redactor UI](screenshot.png)
 
-**[▶ Live demo](https://pii-redactor-zuge.onrender.com)**
+**[▶ Live demo](https://pii-redactor.demo.tanglement.ai)**
 
 > Detect and redact **PII** in text. A deterministic regex + checksum core (no
 > model, no network) plus an **optional LLM named-entity pass** — routed to a

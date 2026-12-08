@@ -9,7 +9,7 @@
 
 Schema-driven structured extraction: typed fields from documents with per-field confidence, validation and provenance spans. The deterministic regex core needs no model or network.
 
-**Live:** https://doc-extract-804a.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://doc-extract.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

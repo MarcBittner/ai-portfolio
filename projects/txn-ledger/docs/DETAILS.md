@@ -10,7 +10,7 @@
 
 ![txn-ledger dashboard](screenshot.png)
 
-**[▶ Live demo](https://txn-ledger-ad4r.onrender.com)**
+**[▶ Live demo](https://txn-ledger.demo.tanglement.ai)**
 
 A high-volume contributions data service that makes database-centric infrastructure
 work tangible: a seeded synthetic dataset of political donations, a schema whose
