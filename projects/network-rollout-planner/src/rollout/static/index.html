@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network rollout planner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.s.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.high,.fail,.bad{color:var(--bad);border-color:var(--bad)}.medium{color:var(--warn);border-color:var(--warn)}.info{color:var(--acc);border-color:var(--acc)}
+.pass,.good{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:360px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}
+textarea{width:100%;height:150px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+input,select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.err{color:var(--bad)}.hidden{display:none}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.big{font-size:15px;font-weight:700;padding:3px 12px}
+</style>
+</head>
+<body>
+<header>
+<h1>Network rollout planner</h1>
+<p>A customer's call notes and requirements become an access policy and a subnet-router plan. Code simulates who can reach what and decides; the model explains; nothing is "ready" until every check passes. Synthetic customers. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/network-rollout-planner#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="eng" class="on">1. Engagement</button>
+<button data-t="plan">2. Plan</button>
+<button data-t="check">3. Broken setup</button>
+<button data-t="probe">Probe</button>
+<button data-t="lib">Reusable assets</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<section id="t-eng">
+<div class="guide"><b>Try this (3 minutes):</b> 1) press <i>Analyze</i> on the first customer, 2) open the <i>Plan</i> tab and read the validator, 3) open <i>Broken setup</i>, choose the third customer and press <i>Diagnose and fix</i>, 4) open <i>Eval</i>.</div>
+<div class="bar" id="custbar"></div>
+<p id="blurb" class="dim"></p>
+<div class="grid">
+<div>
+<h2>Call notes</h2><div id="notes"></div>
+<div class="bar"><button class="s" id="extract">Extract requirements with AI</button><span id="ex-msg" class="dim"></span></div>
+<div id="ex-out"></div>
+</div>
+<div>
+<h2>Requirements (editable, one per line)</h2>
+<textarea id="reqs" aria-label="requirements"></textarea>
+<div class="bar"><button class="p" id="analyze">Analyze</button><button class="s" id="gen">Generate plan &rarr;</button><span id="msg" class="err"></span></div>
+</div>
+</div>
+<div id="analysis"></div>
+</section>
+
+<section id="t-plan" class="hidden">
+<p id="plan-empty" class="dim">Press Analyze on the Engagement tab first.</p>
+<div id="plan-body" class="hidden">
+<div class="bar"><span id="ready" class="badge big"></span><span id="ready-note" class="dim"></span></div>
+<div class="grid">
+<div><h2>Access policy (generated)</h2><pre id="policy"></pre>
+<h2>Subnet routers</h2><div id="routers"></div></div>
+<div><h2>Simulated checks</h2><div id="probes" class="card"></div>
+<h2>Reusable patterns used</h2><div id="patterns"></div></div>
+</div>
+</div>
+</section>
+
+<section id="t-check" class="hidden">
+<div class="guide">The third customer has an existing setup that does not work. Press <i>Diagnose and fix</i>: each failing check is traced to a cause, a fix is applied, and the whole set is re-run until it passes.</div>
+<div class="bar"><span class="dim">Customer</span><select id="ck-cust" aria-label="customer"></select><button class="p" id="ck-go">Diagnose and fix</button><span id="ck-msg" class="err"></span></div>
+<h2>Existing policy (editable JSON)</h2>
+<textarea id="ck-policy" aria-label="existing policy" style="height:220px"></textarea>
+<div id="ck-out"></div>
+</section>
+
+<section id="t-probe" class="hidden">
+<p>Ask one question of the simulator: can this device reach that host or device on this port? Uses the generated plan, or the existing policy of the Broken setup tab.</p>
+<div class="bar"><select id="pr-use"><option value="generated">generated plan</option><option value="current">existing policy</option></select>
+<select id="pr-src" aria-label="source"></select> &rarr; <input id="pr-dst" size="14" value="orders-db" aria-label="destination"> : <input id="pr-port" size="5" value="5432" aria-label="port">
+<button class="p" id="pr-go">Trace</button><span id="pr-msg" class="err"></span></div>
+<pre id="pr-out"></pre>
+</section>
+
+<section id="t-lib" class="hidden"><p>Every pattern a rollout used, with the parameterised snippet that carries to the next customer.</p><div id="lib"></div></section>
+<section id="t-eval" class="hidden"><div class="bar"><button class="p" id="ev-go">Run eval</button><span id="ev-msg" class="dim"></span></div><div id="ev-out"></div></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k))); return e; };
+const post = async (url, body) => { const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || j.detail || r.status); return j; };
+const get = async url => { const r = await fetch(url); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; };
+let cust = null, customers = [], plan = null, ckCust = null;
+
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
+function show(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 't-' + t));
+}
+
+async function loadCustomers() {
+  customers = (await get('/api/customers')).customers;
+  const bar = $('#custbar'); bar.replaceChildren();
+  customers.forEach(c => bar.append(h('button', {class: 's', 'data-c': c.id, onclick: () => pick(c.id)}, c.name)));
+  const sel = $('#ck-cust'); sel.replaceChildren(...customers.map(c => h('option', {value: c.id}, c.name + (c.has_current ? ' (existing setup)' : ''))));
+  sel.value = 'ledgerco'; sel.addEventListener('change', () => loadCheckPolicy());
+  await pick(customers[0].id); await loadCheckPolicy();
+}
+
+async function pick(id) {
+  cust = await get('/api/customer/' + id); plan = null;
+  document.querySelectorAll('#custbar button').forEach(b => b.classList.toggle('on', b.dataset.c === id));
+  $('#blurb').textContent = cust.blurb; $('#reqs').value = cust.requirements; $('#analysis').replaceChildren(); $('#ex-out').replaceChildren();
+  $('#notes').replaceChildren(...cust.notes.map(n => h('div', {class: 'card'}, h('span', {class: 'badge'}, n.id + ' ' + n.who + (n.kind ? ' (question)' : '')), n.text)));
+  $('#pr-src').replaceChildren(...cust.nodes.map(n => h('option', {value: n.name}, n.name)));
+  $('#plan-body').classList.add('hidden'); $('#plan-empty').classList.remove('hidden');
+}
+
+async function loadCheckPolicy() {
+  ckCust = await get('/api/customer/' + $('#ck-cust').value);
+  $('#ck-policy').value = ckCust.current_policy || ''; $('#ck-out').replaceChildren();
+}
+
+const tierBadge = o => h('div', {class: 'dim'}, h('span', {class: 'badge ' + (o.tier === 'offline' ? '' : 'info')}, o.tier || 'offline'), o.label || '');
+
+$('#extract').addEventListener('click', async () => {
+  const b = $('#extract'); b.disabled = true; $('#ex-msg').textContent = 'Asking the model to map each note (small CPU model, takes a few seconds)...';
+  try {
+    const j = await post('/api/extract', {customer: cust.id, requirements: $('#reqs').value});
+    $('#ex-out').replaceChildren(h('p', {}, `${j.agree} of ${j.total} notes were mapped by the model to the reviewed requirement. Only reviewed lines are used.`),
+      h('table', {}, h('tr', {}, ...['note', 'model chose', 'reviewed', 'result'].map(x => h('th', {}, x))),
+        ...j.rows.map(r => h('tr', {}, h('td', {}, r.note), h('td', {}, r.chosen || '-'), h('td', {}, r.expected.join(' / ')),
+          h('td', {}, h('span', {class: 'badge ' + (r.status === 'agrees' ? 'pass' : r.status === 'offline' ? '' : 'medium')}, r.status), r.reason || '', h('div', {class: 'dim'}, (r.tier || '') + ' ' + (r.label || '')))))));
+    $('#ex-msg').textContent = '';
+  } catch (e) { $('#ex-msg').textContent = e.message; }
+  b.disabled = false;
+});
+
+async function analyze() {
+  $('#msg').textContent = '';
+  try { plan = await post('/api/plan', {customer: cust.id, requirements: $('#reqs').value}); } catch (e) { $('#msg').textContent = e.message; return false; }
+  const a = $('#analysis'); a.replaceChildren();
+  a.append(...plan.warnings.map(w => h('div', {class: 'card'}, h('span', {class: 'badge medium'}, 'unknown name'), w)));
+  a.append(h('h2', {}, 'Structured requirements'),
+    h('table', {}, h('tr', {}, ...['id', 'kind', 'who', 'reaches', 'ports', 'from'].map(x => h('th', {}, x))),
+      ...plan.requirements.map(r => h('tr', {}, h('td', {}, r.id), h('td', {}, h('span', {class: 'badge ' + (r.kind === 'allow' ? 'pass' : 'fail')}, r.kind)), h('td', {}, r.src), h('td', {}, r.dst), h('td', {}, r.ports.join(',')), h('td', {}, r.note || '')))));
+  a.append(h('h2', {}, 'What changes for whom'));
+  plan.impact.forEach(i => {
+    const out = h('div', {class: 'dim'}); const btn = h('button', {class: 's', onclick: async () => {
+      btn.disabled = true; out.textContent = 'Asking the model...';
+      try { const j = await post('/api/explain', {customer: cust.id, requirements: $('#reqs').value, kind: 'impact', key: i.req});
+        out.replaceChildren(h('div', {}, j.text), tierBadge(j)); } catch (e) { out.textContent = e.message; } btn.disabled = false; }}, 'Explain');
+    a.append(h('div', {class: 'card'}, h('span', {class: 'badge ' + (i.ok ? 'pass' : 'fail')}, i.ok ? 'checks pass' : 'check fails'),
+      `${i.who} (${i.devices} device${i.devices === 1 ? '' : 's'}) reaches ${i.reaches} on ${i.ports.join(',')} `, btn, out));
+  });
+  a.append(h('h2', {}, `Open risks (${plan.risks.length}), each with its source`),
+    ...plan.risks.map(r => h('div', {class: 'card'}, h('span', {class: 'badge ' + r.severity}, r.severity), h('b', {}, r.title),
+      h('div', {}, r.detail), h('div', {class: 'dim'}, 'owner: ' + r.owner + ' | sources: ' + r.sources.join(', ') + (r.sources_ok ? '' : ' (UNRESOLVED)')))));
+  renderPlan(); return true;
+}
+
+function renderPlan() {
+  $('#plan-empty').classList.add('hidden'); $('#plan-body').classList.remove('hidden');
+  const v = plan.validation, r = $('#ready');
+  r.textContent = plan.ready ? 'READY' : 'NOT READY'; r.className = 'badge big ' + (plan.ready ? 'pass' : 'fail');
+  $('#ready-note').textContent = `${v.passed} of ${v.total} simulated checks pass` + (v.refs.length ? `, ${v.refs.length} undefined name(s)` : '');
+  $('#policy').textContent = plan.policy_text;
+  $('#routers').replaceChildren(...(plan.router_plan.length ? plan.router_plan.map(p => h('div', {class: 'card'}, h('b', {}, p.router), h('span', {class: 'badge'}, p.cloud), ' advertises ' + p.routes.join(', '), h('pre', {}, p.commands.join('\n')))) : [h('p', {class: 'dim'}, 'No subnet routers needed.')]));
+  $('#probes').replaceChildren(h('table', {}, h('tr', {}, ...['', 'req', 'from', 'to', 'port', 'route', 'result'].map(x => h('th', {}, x))),
+    ...v.probes.map(p => h('tr', {title: p.reason}, h('td', {}, h('span', {class: 'badge ' + (p.pass ? 'pass' : 'fail')}, p.pass ? 'pass' : 'FAIL')), h('td', {}, p.req), h('td', {}, p.src || '-'), h('td', {}, p.dst_label), h('td', {}, p.port), h('td', {}, p.route_state),
+      h('td', {}, p.kind === 'deny' ? (p.pass ? 'blocked as required' : 'REACHABLE, must be blocked') : (p.pass ? 'allowed' : p.reason))))));
+  $('#patterns').replaceChildren(...plan.patterns.map(p => h('div', {class: 'card'}, h('b', {}, p.title), h('pre', {}, p.snippet))));
+}
+
+$('#analyze').addEventListener('click', analyze);
+$('#gen').addEventListener('click', async () => { if (plan || await analyze()) show('plan'); });
+
+$('#ck-go').addEventListener('click', async () => {
+  const o = $('#ck-out'); $('#ck-msg').textContent = ''; o.replaceChildren(h('p', {class: 'dim'}, 'Running the checks...'));
+  try {
+    const j = await post('/api/check', {customer: $('#ck-cust').value, policy: $('#ck-policy').value});
+    o.replaceChildren(
+      h('div', {class: 'bar'}, h('span', {class: 'badge big fail'}, `BEFORE: ${j.before.passed} of ${j.before.total} checks pass`), '→',
+        h('span', {class: 'badge big ' + (j.verified ? 'pass' : 'fail')}, `AFTER: ${j.after.passed} of ${j.after.total}` + (j.verified ? ' (verified, no regressions)' : ' (not verified)'))),
+      h('h2', {}, 'Diagnosis (first pass)'),
+      ...j.causes.map(c => { const out = h('div', {class: 'dim'}); const btn = h('button', {class: 's', onclick: async () => {
+          btn.disabled = true; out.textContent = 'Asking the model...';
+          try { const x = await post('/api/explain', {customer: $('#ck-cust').value, policy: $('#ck-policy').value, kind: 'cause', key: c.code});
+            out.replaceChildren(h('div', {}, x.text), tierBadge(x)); } catch (e) { out.textContent = e.message; } btn.disabled = false; }}, 'Explain');
+        const failing = j.before.probes.filter(p => c.probes.includes(p.id));
+        return h('div', {class: 'card'}, h('span', {class: 'badge fail'}, c.code), h('b', {}, c.title), ' ', btn, out,
+          h('div', {class: 'dim'}, 'affects ' + c.probes.length + ' check(s): ' + c.probes.slice(0, 4).join(', ')),
+          failing[0] ? h('pre', {}, failing[0].trace.join('\n')) : null); }),
+      h('h2', {}, 'Fix, applied and re-run'),
+      ...j.steps.map((s, i) => h('div', {class: 'card'}, h('b', {}, `Round ${i + 1}: ${s.causes.map(c => c.code).join(', ')}`), h('pre', {}, s.changes.join('\n')),
+        h('span', {class: 'badge ' + (s.passed === s.total ? 'pass' : 'medium')}, `${s.passed} of ${s.total} checks pass after this round`))),
+      h('h2', {}, 'Corrected policy'), h('pre', {}, j.fixed_policy_text),
+      h('h2', {}, 'Feedback for the product team'), ...j.feedback.map(f => h('div', {class: 'card'}, f)));
+  } catch (e) { o.replaceChildren(); $('#ck-msg').textContent = e.message; }
+});
+
+$('#pr-go').addEventListener('click', async () => {
+  $('#pr-msg').textContent = '';
+  try { const j = await post('/api/probe', {customer: cust.id, requirements: $('#reqs').value, use: $('#pr-use').value, policy: $('#pr-use').value === 'current' ? $('#ck-policy').value : null,
+      src: $('#pr-src').value, dst: $('#pr-dst').value, port: +$('#pr-port').value});
+    $('#pr-out').textContent = j.verdict.toUpperCase() + '\n' + j.trace.join('\n'); } catch (e) { $('#pr-msg').textContent = e.message; }
+});
+
+async function loadLib() {
+  const j = await get('/api/library');
+  $('#lib').replaceChildren(...j.patterns.map(p => h('div', {class: 'card'}, h('b', {}, p.title), h('span', {class: 'badge'}, `used in ${p.used_by.length} of 3 rollouts`), h('div', {class: 'dim'}, p.used_by.join(', ')), h('pre', {}, p.snippet))));
+}
+
+$('#ev-go').addEventListener('click', async () => {
+  $('#ev-msg').textContent = 'Running...'; const j = await get('/api/eval'); $('#ev-msg').textContent = '';
+  $('#ev-out').replaceChildren(
+    h('p', {}, h('span', {class: 'badge big ' + (j.passed ? 'pass' : 'fail')}, j.passed ? 'GATE PASS' : 'GATE FAIL'), ` exact cause on ${j.exact} of ${j.fix_total} cases, fix re-verified on ${j.fix_verified}. Offline, no model call.`),
+    h('table', {}, h('tr', {}, ...['generated plan', 'checks passed', 'ready'].map(x => h('th', {}, x))), ...j.generated.map(g => h('tr', {}, h('td', {}, g.customer), h('td', {}, `${g.passed}/${g.total}`), h('td', {}, String(g.ready))))),
+    h('h2', {}, 'Per cause'),
+    h('table', {}, h('tr', {}, ...['cause', 'tp', 'fp', 'fn', 'precision', 'recall'].map(x => h('th', {}, x))),
+      ...Object.entries(j.per_cause).map(([k, m]) => h('tr', {}, h('td', {}, k), h('td', {}, m.tp), h('td', {}, m.fp), h('td', {}, m.fn), h('td', {}, m.precision.toFixed(2)), h('td', {}, m.recall.toFixed(2))))),
+    h('h2', {}, 'Cases'),
+    h('table', {}, h('tr', {}, ...['customer', 'fault', 'found', 'exact', 'fix verified'].map(x => h('th', {}, x))),
+      ...j.cases.map(c => h('tr', {}, h('td', {}, c.customer), h('td', {}, c.fault), h('td', {}, c.found.join(', ') || '-'), h('td', {}, String(c.exact)), h('td', {}, String(c.fix_verified))))));
+});
+
+document.querySelector('[data-t=lib]').addEventListener('click', loadLib);
+loadCustomers();
+</script>
+</body>
+</html>
