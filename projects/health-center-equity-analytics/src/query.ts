@@ -86,7 +86,10 @@ export function extractJson(text: string): unknown {
 }
 
 export const PARSE_SYSTEM =
-  "You turn a question about community health center quality measures into JSON. Reply with JSON only, no prose.\n" +
-  `Schema: {"measure": one of ${MEASURE_IDS.join(" | ")}, "by": one of none | ${DIMENSIONS.join(" | ")}, "filters": {dimension: value}}.\n` +
+  "You turn a question about community health center quality measures into JSON. Reply with one JSON object only, no prose.\n" +
+  `measure is one of: ${MEASURE_IDS.join(", ")}.\n` +
+  `by is "none" or one of: ${DIMENSIONS.join(", ")}.\n` +
   Object.entries(VALUES).map(([d, v]) => `${d} values: ${v.join(", ")}`).join("\n") +
-  "\nUse by for 'broken down by X'. Use filters for 'among X patients'. Never put the same dimension in by and filters.";
+  "\nUse by for 'broken down by X'. Use filters for 'among X patients'. Never use the same dimension in by and filters.\n" +
+  'Example: "Cervical screening for Medicaid patients by site" -> {"measure":"cervical_cancer_screening","by":"site","filters":{"insurance":"Medicaid"}}\n' +
+  'Example: "Colorectal screening by language" -> {"measure":"colorectal_cancer_screening","by":"language","filters":{}}';
