@@ -16,7 +16,7 @@ WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 SYSTEM = ("You read a client brief for a small web service and answer with one JSON object and nothing else. Keys you may use: "
           "name (lowercase-with-dashes), replicas (integer), slo (percent, like 99.9), budget_usd (integer), storage_gb (integer), queue (true or false). "
           "Leave out any key the brief does not state.")
-TIMEOUT = 40
+TIMEOUT = 60
 MODEL_FIELDS = {"name": str, "replicas": int, "slo": float, "budget_usd": int, "storage_gb": int, "queue": bool}
 
 
