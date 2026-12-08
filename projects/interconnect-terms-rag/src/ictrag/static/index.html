@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Governing terms: cited extraction for solar project documents</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5d6b7a;--line:#d9dfe6;--ok:#0b7a3e;--bad:#b3261e;--warn:#8a5a00;--accent:#1f4fbf}
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0;color:var(--ink);background:#f5f7f9}
+main{max-width:980px;margin:0 auto;padding:18px}h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 6px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
+p.sub{color:var(--mute);margin:0 0 10px}
+button{font:inherit;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:6px;padding:6px 11px;cursor:pointer;margin:0 6px 6px 0}
+button.go,button.on{background:var(--accent);color:#fff}button:disabled{opacity:.5}
+input,select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mute{color:var(--mute)}
+.verdict{font-weight:600;font-size:16px;margin:8px 0}blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--accent);background:#f0f4fd}
+mark{background:#ffe58a}pre{white-space:pre-wrap;font-size:12px;background:#f5f7f9;padding:8px;border-radius:6px}
+a.cite{cursor:pointer;color:var(--accent);text-decoration:underline}.pill{border:1px solid var(--line);border-radius:20px;padding:1px 8px;font-size:12px}
+dialog{max-width:700px;width:92vw;border:1px solid var(--line);border-radius:8px}dialog img{max-width:100%}
+</style></head><body><main>
+<h1>Which term governs today, and can you prove it?</h1>
+<p class="sub">A fictional 150 MW solar project: ten PDFs, with amendments, an unsigned draft, a duplicate and one amendment scanned sideways. Every answer cites a page and a sentence, or says "not found". All documents and market data are synthetic.</p>
+
+<section id="s1"><h2>1. The governing terms</h2>
+<p class="sub">Click a term to see which document won and what it superseded. Click a citation to read the page.</p>
+<div id="docs" class="mute">Reading the documents (OCR runs once after a restart)...</div>
+<div class="tw"><table id="terms"></table></div><div id="chain"></div></section>
+
+<section id="s2"><h2>2. Ask the documents</h2>
+<p class="sub">A language model proposes an answer from the retrieved pages. Code checks it before you see it.</p>
+<div id="samples"></div>
+<input id="q" style="width:75%" value="By what date must commercial operation occur, or the landowner may terminate?"> <button class="go" id="askbtn">Ask</button>
+<div id="answer"></div>
+<p><button id="lie">Try to slip a wrong answer past the checks</button></p><div id="lied"></div></section>
+
+<section id="s3"><h2>3. What it means: will the project miss its offtake deadline?</h2>
+<p class="sub">Dates and damages come from the cited terms. The chance of further slip comes from a gradient-boosted time-to-event model trained on synthetic project history.</p>
+<label>Restudies <input id="restudies" type="number" min="0" max="6" value="1" style="width:60px"></label>
+<label>Upgrade cost $k/MW <input id="cost" type="number" value="34" style="width:80px"></label>
+<label><input id="xfmr" type="checkbox" checked> long-lead transformer</label>
+<label><input id="scan" type="checkbox" checked> read the scanned amendment</label>
+<button class="go" id="riskbtn">Assess</button><div id="risk"></div><h2>Against the market (synthetic)</h2><div class="tw"><table id="bench"></table></div></section>
+
+<section id="s4"><h2>4. The gate for every change</h2>
+<p class="sub">20 labelled questions, scored per class. One wrong answer in any class blocks the release. Try shipping a plausible shortcut.</p>
+<div id="variants"></div><div id="eval"></div>
+<h2>Expert correction becomes a test case</h2>
+<p class="sub">A reviewer says a value is wrong. It joins the gate, and releases stay blocked until the pipeline gets it right.</p>
+<select id="ckey"></select> <input id="cval" placeholder="correct value, e.g. 3.0"> <button id="cbtn">Add correction and re-run</button> <button id="cclear">Clear</button></section>
+<p class="mute">Method and limits: see "Technical details" in the project README.</p>
+</main><dialog id="dlg"><div id="page"></div><form method="dialog"><button>Close</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(url,body){const r=await fetch(url,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+const cite=c=>`<a class="cite" data-doc="${esc(c.doc)}" data-page="${c.page}" data-quote="${esc(c.quote||"")}">${esc(c.doc)} p.${c.page}</a>`;
+document.addEventListener("click",async e=>{const a=e.target.closest("a.cite");if(!a)return;
+ const p=await api(`/api/page/${a.dataset.doc}/${a.dataset.page}`);const q=a.dataset.quote;let t=esc(p.text);if(q)t=t.replace(esc(q),m=>`<mark>${m}</mark>`);
+ $("page").innerHTML=`<h2>${esc(p.doc)}, page ${p.page}</h2>${p.ocr?`<p class="warn">${esc(p.ocr)}</p>`:""}<p>${t}</p>${p.image?`<img src="/pdf/${esc(p.doc)}?image=true" alt="scanned page">`:""}<p><a href="/pdf/${esc(p.doc)}#page=${p.page}" target="_blank">Open the PDF</a></p>`;$("dlg").showModal()});
+let overview;
+function showChain(i){const t=overview.terms[i];$("chain").innerHTML=`<h2>${esc(t.label)}: history</h2><div class="tw"><table>${t.chain.map(m=>`<tr><td>${esc(m.effective)}</td><td><b class="${m.status==="governs"?"ok":"mute"}">${esc(m.status)}</b></td><td>${esc(m.value)}</td><td>${cite(m)}<br><span class="mute">${esc(m.quote)}</span></td></tr>`).join("")}</table></div>`}
+async function load(){overview=await api("/api/overview");
+ $("docs").innerHTML=Object.entries(overview.documents).map(([n,d])=>`<span class="pill ${d.duplicate_of||!d.executed?"warn":""}">${esc(n)}${d.duplicate_of?" (duplicate)":""}${!d.executed?" (unsigned)":""}${d.ocr?" (scan)":""}</span>`).join(" ");
+ $("terms").innerHTML="<tr><th>Term</th><th>Today</th><th>Source</th><th></th></tr>"+overview.terms.map((t,i)=>`<tr><td><button data-i="${i}">${esc(t.label)}</button></td><td><b>${esc(t.value)}</b> <span class="mute">${esc(t.unit)}</span></td><td>${t.citation?cite(t.citation):""}</td><td class="mute">${t.chain.length>1?t.chain.length+" versions":""}</td></tr>`).join("");
+ $("terms").querySelectorAll("button").forEach(b=>b.onclick=()=>showChain(+b.dataset.i));
+ $("ckey").innerHTML=overview.terms.map(t=>`<option value="${t.key}">${esc(t.label)}</option>`).join("");$("ckey").value="escalator";
+ $("bench").innerHTML="<tr><th>Term</th><th>This deal</th><th>Market median</th><th>Percentile</th></tr>"+overview.benchmarks.map(b=>`<tr><td>${esc(b.key.replace("_"," "))}</td><td>${b.value} ${esc(b.unit)}</td><td>${b.market_median}</td><td class="${b.outlier?"warn":""}">${b.percentile}${b.outlier?" (outlier)":""}</td></tr>`).join("");
+ showChain(1);assess();runEval("shipped")}
+["By what date must commercial operation occur, or the landowner may terminate?","What mineral rights does title reserve?","What is the cap on curtailment compensation?"].forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{$("q").value=s;doAsk()};$("samples").append(b)});
+async function doAsk(){$("askbtn").disabled=true;$("answer").innerHTML='<p class="mute">Retrieving and asking the model (a small free model can take 10 to 40 seconds)...</p>';
+ try{const r=await api("/api/ask",{question:$("q").value});
+ const head={answered:['ok',"Answered"],blocked:['bad',"Blocked"],abstain:['warn',"Not found / routed to an expert"]}[r.status];
+ $("answer").innerHTML=`<p class="verdict ${head[0]}">${head[1]}${r.answer?": "+esc(r.answer):""}</p>${r.citation?`<blockquote>${esc(r.citation.quote)}<br>${cite(r.citation)}</blockquote>`:""}${r.reason?`<p>${esc(r.reason)}</p>`:""}`+
+ (r.status==="blocked"?`<p class="mute">The rejected proposal: ${esc(JSON.stringify(r.proposal))}</p>`:"")+
+ `<ul>${r.checks.map(c=>`<li class="${c.ok?"ok":"bad"}">${c.ok?"pass":"FAIL"}: ${esc(c.check)}</li>`).join("")}</ul>`+
+ `<p class="mute">Model: ${r.tier==="none"?"none answered":esc(r.label)+" (tier: "+esc(r.tier)+")"}. Retrieved: ${r.retrieved.map(cite).join(", ")}</p><details><summary>Exactly what left this server (${Object.entries(r.redactions).map(([k,n])=>n+" "+k.toLowerCase()).join(", ")||"nothing needed redaction"})</summary><pre>${esc(r.sent_to_model)}</pre></details>`}
+ catch(e){$("answer").innerHTML=`<p class="bad">Request failed: ${esc(e.message)}</p>`}$("askbtn").disabled=false}
+$("askbtn").onclick=doAsk;
+$("lie").onclick=async()=>{const cases=[["Stale clause quoted correctly","What is the rent escalator?","2.0% per year","Rent shall increase by 2.0% per year on each anniversary of the Commercial Operation Date.","ground-lease",2],
+ ["Right quote, wrong number","What are the delay damages?","$25 per MW per day","Seller shall pay delay damages of $250 per MW per day for each day after the Guaranteed Commercial Operation Date.","ppa",2],
+ ["Invented sentence","Is curtailment compensation capped?","Yes, 200 hours","Curtailment compensation is capped at 200 hours per year.","ppa",1]];
+ let html="";for(const [name,question,answer,quote,doc,page] of cases){const r=await api("/api/verify",{question,answer,quote,doc,page});
+ html+=`<p><b>${name}:</b> "${esc(answer)}" <b class="${r.status==="blocked"?"ok":"bad"}">${r.status}</b><br><span class="mute">${r.checks.filter(c=>!c.ok).map(c=>"failed: "+esc(c.check)).join("; ")}</span></p>`}$("lied").innerHTML=html};
+async function assess(){const r=await api("/api/risk",{restudies:+$("restudies").value,upgrade_cost_per_mw_k:+$("cost").value,long_lead_transformer:$("xfmr").checked,use_scanned_amendment:$("scan").checked});
+ const i=r.inputs,m=r.model_eval;
+ $("risk").innerHTML=`<p class="verdict ${r.margin_days<0?"bad":r.p_miss_guaranteed_cod>=.2?"warn":"ok"}">${esc(r.action)}</p>
+ <p>Interconnection COD ${i.ic_cod.value} (${cite(i.ic_cod)}) against guaranteed COD ${i.guaranteed_cod.value} (${cite(i.guaranteed_cod)}): <b>${r.margin_days} days of margin</b>.<br>
+ Chance of missing the guaranteed date: <b>${Math.round(r.p_miss_guaranteed_cod*100)}%</b>. Chance of passing the outside date: <b>${Math.round(r.p_past_outside_date*100)}%</b>. Expected delay damages: <b>$${r.expected_damages_usd.toLocaleString()}</b>.</p>
+ <p class="mute">Model check on ${m.holdout} held-out synthetic projects at month ${m.month}: Brier ${m.brier_model} against ${m.brier_base_rate} for always guessing the base rate (lower is better). Predicted vs observed by fifth: ${m.calibration.map(b=>b.predicted+" / "+b.observed).join(", ")}.</p>`}
+$("riskbtn").onclick=assess;$("scan").onchange=assess;
+let corrections=[],variant="shipped";
+const VARIANTS={shipped:"Shipped pipeline",drafts:"Newest file wins, signed or not",no_amendments:"Use the original agreement",no_ocr:"Skip OCR to save cost"};
+Object.entries(VARIANTS).forEach(([k,v])=>{const b=document.createElement("button");b.textContent=v;b.dataset.v=k;b.onclick=()=>runEval(k);$("variants").append(b)});
+async function runEval(v){variant=v;$("variants").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ const r=await api("/api/eval",{variant:v,corrections});const x=r.retrieval;
+ $("eval").innerHTML=`<p class="verdict ${r.passed?"ok":"bad"}">${r.passed?"Gate passes: this can ship":"Gate fails: release blocked"}</p>${r.failures.length?`<p class="bad">${r.failures.map(esc).join("<br>")}</p>`:""}
+ <div class="tw"><table><tr><th>Class</th><th>Questions</th><th>Right</th><th>Wrong</th><th>Missed</th></tr>${Object.entries(r.classes).map(([n,c])=>`<tr><td>${n}</td><td>${c.n}</td><td>${c.right}</td><td class="${c.wrong?"bad":""}">${c.wrong}</td><td>${c.missed}</td></tr>`).join("")}</table></div>
+ <details><summary>Every question</summary><div class="tw"><table>${r.rows.map(q=>`<tr><td>${esc(q.q)}</td><td>expected ${esc(q.expected??"not found")}</td><td>got ${esc(q.got??"not found")}</td><td class="${q.outcome.startsWith("correct")?"ok":"bad"}">${q.outcome.replace("_"," ")}</td></tr>`).join("")}</table></div></details>
+ <p class="mute">Retrieval of the governing page over ${x.n} answerable questions. Plain BM25: ${x["bm25@1"]} at 1, ${x["bm25@3"]} at 3. With signed-and-latest filtering: ${x["governed@1"]} at 1, ${x["governed@3"]} at 3.</p>`}
+$("cbtn").onclick=()=>{if(!$("cval").value.trim())return $("cval").focus();corrections.push({key:$("ckey").value,value:$("cval").value});runEval(variant)};
+$("cclear").onclick=()=>{corrections=[];runEval(variant)};
+load().catch(e=>$("docs").innerHTML=`<span class="bad">Could not load: ${esc(e.message)}</span>`);
+</script></body></html>
