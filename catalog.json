@@ -1368,5 +1368,10 @@
     "name": "product-feed-channel-pipeline",
     "tag": "Shopping-feed ETL: a messy product CSV runs through five DuckDB-backed steps and three channel rule sets; code fixes what it can prove, a model proposes titles, descriptions and categories that a trust gate validates, held items say why, and an offline eval tries hostile proposals.",
     "url": "https://product-feed-channel-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "game-fleet-spike-rollout-desk",
+    "tag": "Shared-state game fleet: a simulator replays a viral spike plus a rolling update, a model proposes the scaling and drain policy and code grades it by games killed and cost, with a generated machine-readable runbook and citation-checked incident triage.",
+    "url": "https://game-fleet-spike-rollout-desk.demo.tanglement.ai"
   }
 ]

@@ -185,5 +185,6 @@
  "policy-corpus-ingest-api": "https://policy-corpus-ingest-api.demo.tanglement.ai",
  "tenant-query-latency-planner": "https://tenant-query-latency-planner.demo.tanglement.ai",
  "market-feed-fanout-replay-lab": "https://market-feed-fanout-replay-lab.demo.tanglement.ai",
- "multi-site-ops-metrics-chat": "https://multi-site-ops-metrics-chat.demo.tanglement.ai"
+ "multi-site-ops-metrics-chat": "https://multi-site-ops-metrics-chat.demo.tanglement.ai",
+ "game-fleet-spike-rollout-desk": "https://game-fleet-spike-rollout-desk.demo.tanglement.ai"
 }
