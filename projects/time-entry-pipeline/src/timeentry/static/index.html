@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activity to time entries</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1b2430;--mut:#5f6b7a;--line:#d9dee5;--acc:#1f5fbf;--warn:#b45309;--ok:#157347}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:20px}
+header p{margin:0;color:var(--mut);max-width:80ch}main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 24px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}h2{margin:0 0 8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:#e8eef7;color:var(--acc)}
+.badge.warn{background:#fdf0dd;color:var(--warn)}.badge.ok{background:#dcf3e6;color:var(--ok)}
+.entry{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}.entry .top{display:flex;justify-content:space-between;gap:8px}
+.entry .line{margin-top:4px}.mut{color:var(--mut);font-size:12px}.row-unres{background:#fff7ea}.row-nb{color:var(--mut)}
+#steps{background:#eef3fb;border:1px solid #cfdcf1;border-radius:8px;padding:10px 14px;margin:12px 24px 0;max-width:1252px;margin-inline:auto}
+#steps ol{margin:4px 0 0 18px;padding:0}.full{grid-column:1/-1}#totals{font-size:18px;font-weight:600;margin:4px 0}
+</style></head><body>
+<header><h1>Activity to time entries</h1>
+<p>A lawyer's day arrives as raw activity: documents, email, calls, browser tabs. The pipeline decides which matter each piece belongs to, groups it into sessions, rounds to six-minute increments, and drafts the entry text. Code makes the billing decisions; the model only words them and is checked.</p></header>
+<div id="steps"><b>Try it in three minutes</b><ol>
+<li>Press <b>Run pipeline</b>: entries and hours appear in milliseconds.</li>
+<li>Look at the amber rows: the pipeline refused to guess. Press <b>Ask model</b> on one, then <b>Accept</b> and watch the hours change.</li>
+<li>Check the entry lines: each says whether a model wrote it and which tier answered. Open the eval table at the bottom.</li></ol></div>
+<main>
+<section><h2>Activity stream <span class="mut" id="dayinfo"></span></h2>
+<div style="margin-bottom:8px"><button class="primary" id="run">Run pipeline</button>
+<label class="mut">&nbsp;day <select id="seed"><option value="7">sample day</option><option value="12">another day</option><option value="31">another day (2)</option></select></label></div>
+<table id="events"><thead><tr><th>time</th><th>min</th><th>source</th><th>activity</th><th>matter</th></tr></thead><tbody></tbody></table></section>
+<section><h2>Proposed time entries</h2><div id="totals" class="mut">Not run yet</div><div id="timing" class="mut"></div><div id="entries"></div>
+<h2 style="margin-top:14px">Needs review</h2><div id="review" class="mut">Nothing yet</div></section>
+<section class="full"><h2>Eval on 60 labelled days</h2><div id="eval" class="mut">loading</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let state={seed:7,overrides:{},events:[],matters:{}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+const body=()=>({seed:state.seed,overrides:state.overrides});
+function tierBadge(d){if(d.source==='model')return `<span class="badge ${d.tier==='fallback'?'warn':'ok'}" data-tier="${esc(d.tier)}">model: ${esc(d.tier)}</span> <span class="mut">${esc(d.label||'')}</span>`;
+ return `<span class="badge warn" data-tier="${esc(d.tier)}">rule-based line</span> <span class="mut">${esc(d.label||'')}${d.rejected?` Model reply rejected (${esc(d.rejected.reason)}): "${esc(d.rejected.model_said)}"`:''}</span>`}
+async function load(){state.seed=+$('#seed').value;state.overrides={};
+ state.matters=await (await fetch('/api/matters')).json();
+ const d=await post('/api/events',body());state.events=d.events;
+ $('#dayinfo').textContent='(day '+state.seed+', '+d.events.length+' events)';
+ $('#entries').innerHTML='';$('#review').textContent='Nothing yet';$('#totals').textContent='Not run yet';$('#timing').textContent='';draw({attributions:[]})}
+function draw(r){const a=Object.fromEntries(r.attributions.map(x=>[x.event_id,x]));
+ $('#events tbody').innerHTML=state.events.map(e=>{const x=a[e.id];let m='',cls='';
+  if(x){if(x.matter==='NB'){m='non-billable';cls='row-nb'}else if(x.matter){m=x.matter+` <span class="badge">${esc(x.basis)}</span>`}else{m='<span class="badge warn">review</span>';cls='row-unres'}}
+  return `<tr class="${cls}" data-event="${e.id}"><td>${e.time}</td><td>${e.dur}</td><td>${e.source}</td><td>${esc(e.title)}<div class="mut">${esc(e.detail)}</div></td><td>${m}</td></tr>`}).join('')}
+async function runIt(){$('#run').disabled=true;const r=await post('/api/run',body());draw(r);
+ $('#totals').innerHTML=`${r.billed_hours.toFixed(1)} billable hours <span class="mut">from ${r.active_min} active minutes, ${r.entries.length} entries</span>`;
+ $('#timing').textContent=`pipeline time: attribute ${r.timing_ms.attribute} ms, group+round ${r.timing_ms.group_round} ms`;
+ $('#entries').innerHTML=r.entries.map(e=>`<div class="entry" data-entry="${e.id}"><div class="top"><b>${esc(e.label)}</b><span>${e.from}-${e.to} &middot; ${e.active_min} min active &rarr; <b>${(e.billed_min/60).toFixed(1)} h</b></span></div>
+  <div class="line mut" id="line-${e.id}">drafting entry text...</div>${e.flagged?'<span class="badge warn">includes events placed by neighbours: check</span>':''}</div>`).join('');
+ $('#review').innerHTML=r.review.length?r.review.map(q=>{const ev=state.events.find(e=>e.id===q.event_id);
+  const opts=(q.candidates.length?q.candidates:Object.keys(state.matters)).map(m=>`<option value="${m}">${m} ${esc(state.matters[m])}</option>`).join('');
+  return `<div class="entry" data-review="${q.event_id}"><div>${ev.time} ${esc(ev.title)} <span class="mut">${esc(q.reason)}</span></div>
+  <button data-ask="${q.event_id}">Ask model</button> <select data-pick="${q.event_id}">${opts}</select> <button data-accept="${q.event_id}">Accept</button>
+  <div class="mut" id="prop-${q.event_id}"></div></div>`}).join(''):'<span class="badge ok">nothing left to review</span>';
+ $('#run').disabled=false;
+ r.entries.forEach(async e=>{try{const d=await post('/api/describe',{...body(),entry_id:e.id});const el=$('#line-'+e.id);if(el){el.classList.remove('mut');el.innerHTML=esc(d.text)+'<div>'+tierBadge(d)+'</div>'}}catch(x){const el=$('#line-'+e.id);if(el)el.textContent='could not draft'}})}
+document.addEventListener('click',async ev=>{const t=ev.target;
+ if(t.dataset.ask){const id=t.dataset.ask;$('#prop-'+id).textContent='asking...';const d=await post('/api/propose',{...body(),event_id:id});
+  const sel=$(`[data-pick="${id}"]`);if(d.matter&&sel)sel.value=d.matter;
+  $('#prop-'+id).innerHTML=d.matter?`Model suggests ${esc(d.matter)} <span class="badge ${d.tier==='fallback'?'warn':'ok'}" data-tier="${esc(d.tier)}">${esc(d.tier)}</span> <span class="mut">${esc(d.label||'')}</span>`:`Model did not give a usable answer; choose below. <span class="mut">${esc(d.label||d.note||'')}</span>`}
+ if(t.dataset.accept){const id=t.dataset.accept;state.overrides[id]=$(`[data-pick="${id}"]`).value;await runIt()}});
+$('#run').onclick=runIt;$('#seed').onchange=load;
+fetch('/api/eval').then(r=>r.json()).then(d=>{const r=d.result;const rows=[['events labelled',r.events],['coverage (assigned without review)',(r.coverage*100).toFixed(1)+'%'],
+ ['wrong assignments among assigned',(r.wrong_assign_rate*100).toFixed(1)+'% (gate '+d.gate.wrong_assign_rate_max*100+'%)'],['ambiguous events left for review',(r.ambiguous_left_for_review*100).toFixed(1)+'%'],
+ ['billable hours recovered vs answer key',(r.recovered_hours*100).toFixed(1)+'%'],['events per second',r.events_per_s.toLocaleString()],['gate',d.failed.length?'FAIL '+d.failed.join(', '):'PASS']];
+ const miss=Object.entries(r.wrong_assignments_by_event).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('');
+ $('#eval').innerHTML='<table id="evaltable">'+rows.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')+'</table><h2 style="margin-top:10px">Where it goes wrong</h2><table><tr><th>event</th><th>wrong</th></tr>'+miss+'</table><p class="mut">Labelled days are generated from fictional matters. Numbers are for this synthetic set, not a production claim.</p>'});
+load();
+</script></body></html>

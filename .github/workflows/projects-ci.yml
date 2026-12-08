@@ -17,6 +17,7 @@ jobs:
         project:
           - governed-agent-launch-desk
           - merchant-integration-scoping-desk
+          - time-entry-pipeline
           - supply-chain-policy-rollout-kit
           - policy-corpus-ingest-api
           - pii-redactor
