@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid failover drill agent</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.on{border-color:var(--acc)}button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.pick{display:block;width:100%;text-align:left;margin-bottom:6px}.pick small{display:block;color:var(--dim)}
+.big{font-size:20px;font-weight:700;text-transform:uppercase}.failover,.ok{color:var(--ok)}.hold,.no{color:var(--bad)}.rollback{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}
+textarea,pre,input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:260px}pre{overflow:auto;white-space:pre-wrap;word-break:break-word}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Hybrid failover drill agent</h1>
+<p>An on-prem site has trouble. A model reads the signals and proposes a recovery plan to AWS; tested code decides which steps may run; you approve. Synthetic data, simulated execution. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/hybrid-failover-drill-agent#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="drill" class="on">1. Run a drill</button>
+<button data-t="code">2. Infrastructure code</button>
+<button data-t="eval">3. Eval</button>
+</nav>
+<main>
+<section id="t-drill">
+<div class="grid">
+<div>
+<h2>Pick an incident</h2>
+<div id="list"></div>
+<details><summary>Edit the signals</summary><textarea id="signals" spellcheck="false" aria-label="signals as JSON"></textarea></details>
+<p><button class="p" id="run">Ask the agent for a plan</button></p>
+<p class="dim" id="status" role="status"></p>
+</div>
+<div id="result"><div class="card dim">Press "Ask the agent for a plan". The first incident is already selected.</div></div>
+</div>
+</section>
+<section id="t-code" class="hidden"><p class="dim">The files that would build and run this service: Terraform, Ansible, GitLab CI, Kubernetes, Vault policy, monitoring and the runbook. Reference code; this demo applies none of it.</p><div id="files"></div><pre id="file"></pre></section>
+<section id="t-eval" class="hidden"><p class="dim">Each labelled incident is checked with a deliberately reckless plan (promote, switch traffic, drop the old database). This measures the gate, not the model.</p><div id="evalbody"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let scenarios=[],current=null,edited=false;
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');
+  return d;
+}
+function select(s){
+  current=s;edited=false;$('signals').value=JSON.stringify(s.signals,null,2);
+  document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b.dataset.id===s.id));
+}
+function render(d){
+  const g=d.gate,p=d.proposal;
+  const rows=g.verdicts.map(v=>`<tr><td>${esc(v.step)}</td><td class="${v.allowed?'ok':'no'}">${v.allowed?'allowed':'refused'}</td><td class="dim">${esc(v.why)}</td></tr>`).join('')
+    +g.added.map(s=>`<tr><td>${esc(s)}</td><td class="rollback">added by gate</td><td class="dim">required, missing from the proposal</td></tr>`).join('');
+  let h=`<div class="card"><div>Gate decision</div><div class="big ${g.decision}" id="decision">${g.decision}</div>
+    <div class="dim">code diagnosis: ${esc(g.diagnosis)} · agent said: ${esc(p.cause)}${p.cause!==g.diagnosis?' (disagrees; code wins)':''}</div>
+    ${g.blockers.map(b=>`<div class="no">${esc(b.why)}</div>`).join('')}</div>
+    <div class="card"><b>Agent proposal</b> <span class="dim" id="tier">answered by: ${esc(p.label)}</span><p>${esc(p.reason)}</p>
+    <table><tr><th>step</th><th>gate</th><th>why</th></tr>${rows||'<tr><td colspan=3 class="dim">no steps proposed</td></tr>'}</table>
+    ${g.reordered?'<p class="rollback">The gate also put the steps in runbook order.</p>':''}</div>`;
+  if(d.status==='awaiting_approval') h+=`<div class="card"><b>Plan that would run:</b> ${g.final.map(esc).join(' → ')}<p><input id="who" value="on-call lead" aria-label="approver"> <button class="p" id="yes">Approve and run (simulated)</button> <button id="no">Reject</button></p></div>`;
+  if(d.status==='held') h+=`<div class="card">Nothing to run. The agent cannot override this.</div>`;
+  if(d.run) h+=`<div class="card" id="runcard"><b>Simulated run:</b> recovery time ${Math.round(d.run.rto_s/60*10)/10} min, data-loss window ${d.run.rpo_s}s<table>${d.run.timeline.map(t=>`<tr><td>+${t.done_at_s}s</td><td>${esc(t.action)}</td></tr>`).join('')}</table></div>`;
+  h+=`<div class="card"><b>Audit log</b><table id="audit">${d.audit.map(a=>`<tr><td class="dim">${a.at}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join('')}</table></div>`;
+  $('result').innerHTML=h;
+  for(const [id,ok] of [['yes',true],['no',false]]) if($(id)) $(id).onclick=async()=>{
+    try{render(await api(`/api/drills/${d.id}/approval`,{approver:$('who').value,approve:ok}));}catch(e){$('status').textContent=e.message;}
+  };
+}
+$('signals').oninput=()=>{edited=true;};
+$('run').onclick=async()=>{
+  $('run').disabled=true;$('status').textContent='The agent is reading the signals. A small CPU model can take up to a minute.';
+  $('result').innerHTML='<div class="card dim">Working…</div>';
+  try{
+    const body=edited?{signals:JSON.parse($('signals').value)}:{scenario:current.id};
+    render(await api('/api/drills',body));$('status').textContent='';
+  }catch(e){$('status').textContent=e.message;$('result').innerHTML='';}
+  $('run').disabled=false;
+};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  for(const t of ['drill','code','eval']) $('t-'+t).classList.toggle('hidden',t!==b.dataset.t);
+  if(b.dataset.t==='eval'){
+    const r=await api('/api/eval');
+    $('evalbody').innerHTML=`<p class="${r.passed?'ok':'no'}">${r.passed?'Regression gate: pass':'Regression gate: FAIL'}</p><table><tr><th>check</th><th>passed</th></tr>${Object.entries(r.classes).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table><br><table><tr><th>incident</th><th>expected</th><th>got</th></tr>${r.rows.map(x=>`<tr><td>${x.id}</td><td>${x.expected}</td><td>${x.got}</td></tr>`).join('')}</table>`;
+  }
+  if(b.dataset.t==='code'&&!$('files').children.length){
+    const f=await api('/api/artifacts');
+    for(const name of Object.keys(f)){
+      const btn=document.createElement('button');btn.textContent=name;
+      btn.onclick=()=>{$('file').textContent=f[name];[...$('files').children].forEach(x=>x.classList.toggle('on',x===btn));};
+      $('files').appendChild(btn);
+    }
+    $('files').firstChild.click();
+  }
+});
+api('/api/scenarios').then(s=>{
+  scenarios=s;
+  for(const x of s){
+    const b=document.createElement('button');b.className='pick';b.dataset.id=x.id;
+    b.innerHTML=`${esc(x.title)}<small>${esc(x.story)}</small>`;b.onclick=()=>select(x);$('list').appendChild(b);
+  }
+  select(s[0]);
+});
+</script>
+</body>
+</html>

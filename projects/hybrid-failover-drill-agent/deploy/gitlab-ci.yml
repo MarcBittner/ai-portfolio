@@ -1,0 +1,47 @@
+stages: [test, build, plan, deploy, drill]
+
+test:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - pip install -e '.[dev]'
+    - ruff check src tests
+    - pytest -q
+    - python -m drill.evaluate
+
+build:
+  stage: build
+  image: docker:27
+  services: [docker:27-dind]
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+
+terraform-plan:
+  stage: plan
+  image: {name: "hashicorp/terraform:1.9", entrypoint: [""]}
+  script:
+    - cd deploy/terraform
+    - terraform init
+    - terraform validate
+    - terraform plan -out=tfplan
+  artifacts: {paths: [deploy/terraform/tfplan], expire_in: 1 day}
+
+deploy:
+  stage: deploy
+  image: alpine/k8s:1.31.0
+  environment: production
+  when: manual
+  script:
+    - sed -i "s|registry.example.com/orders-api:IMAGE_TAG|$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA|" deploy/k8s/orders-api.yaml
+    - kubectl apply -n orders -f deploy/k8s/orders-api.yaml
+
+dr-drill:
+  stage: drill
+  image: alpine/k8s:1.31.0
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  script:
+    - apk add --no-cache ansible-core
+    - ansible-playbook deploy/ansible/failover.yml --tags converge --check -e image="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"

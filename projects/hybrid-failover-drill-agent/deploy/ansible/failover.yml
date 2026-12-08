@@ -1,0 +1,43 @@
+- name: Converge the DR side and fail over orders-api
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    namespace: orders
+    kube_context: orders-dr
+    manifest: >-
+      {{ lookup('ansible.builtin.file', playbook_dir ~ '/../k8s/orders-api.yaml')
+         | replace('registry.example.com/orders-api:IMAGE_TAG', image) }}
+  tasks:
+    - name: Report drift from the declared manifest
+      tags: [converge]
+      ansible.builtin.command:
+        cmd: kubectl --context {{ kube_context }} diff -n {{ namespace }} -f -
+        stdin: "{{ manifest }}"
+      register: drift
+      check_mode: false
+      changed_when: drift.rc == 1
+      failed_when: drift.rc > 1
+
+    - name: Converge declared Kubernetes config
+      tags: [converge]
+      ansible.builtin.command:
+        cmd: kubectl --context {{ kube_context }} apply -n {{ namespace }} -f -
+        stdin: "{{ manifest }}"
+      when: drift.rc == 1
+
+    - name: Refuse to continue if replica lag is over the RPO
+      tags: [promote]
+      ansible.builtin.assert:
+        that: replica_lag_seconds | int <= rpo_limit_seconds | int
+        fail_msg: "Replica lag {{ replica_lag_seconds }}s exceeds RPO {{ rpo_limit_seconds }}s"
+
+    - name: Promote the standby by stopping replication from on-prem
+      tags: [promote]
+      ansible.builtin.command: psql "{{ standby_dsn }}" -c "ALTER SUBSCRIPTION orders DISABLE"
+
+    - name: Wait for the rollout
+      tags: [deploy]
+      ansible.builtin.command: >-
+        kubectl --context {{ kube_context }} -n {{ namespace }} rollout status deploy/orders-api --timeout=180s
+      changed_when: false
