@@ -1097,5 +1097,10 @@
     "name": "notebook-kernel-pool-tuner",
     "tag": "Per-user ephemeral notebook kernels with a memory limit, cell timeout, refused network and file access and an idle reaper, plus a replay of a day of demand where a model proposes pool settings that code replays and accepts or rejects against fixed targets.",
     "url": "https://notebook-kernel-pool-tuner.demo.tanglement.ai"
+  },
+  {
+    "name": "airgapped-llm-ops-desk",
+    "tag": "Operations assistant for an air-gapped LLM platform: project-scoped RAG with hidden-instruction quarantine, an MCP tool server, GPU fleet diagnosis with Prometheus metrics, GGUF memory sizing, and XSD-validated XML ingest; model text is checked for ids, numbers, URLs and canary tokens.",
+    "url": "https://airgapped-llm-ops-desk.demo.tanglement.ai"
   }
 ]
