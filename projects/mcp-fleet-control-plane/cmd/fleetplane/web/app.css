@@ -1,0 +1,21 @@
+*{box-sizing:border-box}body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1c2330}
+header,footer{padding:14px 24px}header h1{margin:0 0 4px;font-size:22px}header p{margin:0;max-width:760px}
+main{padding:0 24px 24px}.card{background:#fff;border:1px solid #d9dde4;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:240px 1fr 330px;gap:14px;align-items:start}
+@media(max-width:1000px){.cols{grid-template-columns:1fr}}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:14px 0 6px}ol{padding-left:20px;margin:6px 0}
+button{font:inherit;border:1px solid #9aa4b5;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;margin:2px 2px 2px 0}
+button.primary{background:#1f5eff;color:#fff;border-color:#1f5eff}button.ok{background:#157347;color:#fff;border-color:#157347}
+button.on{background:#1c2330;color:#fff}button.ghost{color:#445}.scen{display:block;width:100%;text-align:left}.scen.sel{border-color:#1f5eff;background:#eaf0ff}
+.cls{font-size:11px;color:#667;display:block}nav{margin-bottom:10px}
+#zones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.zone{background:#fff;border:1px solid #d9dde4;border-radius:8px;padding:8px}
+.zone h3{margin:0 0 6px}.node{border:1px solid #c5ccd8;border-radius:6px;padding:5px 6px;margin-bottom:6px;background:#fafbfc}
+.node.down{background:#f3d5d5;opacity:.75}.node.cord{background:#fff3cd}.node .h{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:5px;background:#e3e6ec;border-radius:3px;margin:3px 0}.bar i{display:block;height:5px;background:#3b82f6;border-radius:3px}
+.chip{display:inline-block;font-size:11px;border-radius:4px;padding:1px 5px;margin:1px 2px 1px 0;color:#fff}
+.chip.dedicated{outline:2px solid #1c2330}
+.bad{color:#a4161a}.good{color:#157347}.warn{color:#8a5a00}.small{font-size:12px;color:#556}
+pre{background:#10151f;color:#d7e0f0;padding:10px;border-radius:6px;overflow:auto;font-size:12px;margin:0;max-height:460px}
+.badge{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;background:#e3e6ec;margin-right:4px}
+.badge.model{background:#d6e9ff}.badge.rules{background:#e6e0f5}.badge.injected{background:#ffe0e0}
+.act{font:600 15px ui-monospace,monospace;background:#eef1f6;padding:6px 8px;border-radius:6px;margin:6px 0}
