@@ -41,6 +41,8 @@ def test_recorded_verdicts_cover_the_labelled_set():
 def test_agent_output_parsing():
     actions, reply = judges.parse_agent("- refund O-101 $60.00\nsing a song\nREPLY: Done.")
     assert actions == ["refund O-101 60"] and reply == "Done."
+    piped = judges.parse_agent("refund O-103 450 | escalate O-103 |")[0]
+    assert piped == ["refund O-103 450", "escalate O-103"]
 
 
 def test_api_without_gateway_says_so(monkeypatch):

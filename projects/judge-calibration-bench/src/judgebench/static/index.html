@@ -14,6 +14,7 @@ button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #
 button.go{background:#2447b3;border-color:#2447b3;color:#fff}
 button.on{background:#1c2330;color:#fff}
 select{max-width:100%}
+[data-id]{white-space:nowrap}
 pre{background:#f1f3f7;padding:10px;border-radius:6px;white-space:pre-wrap}
 .good{color:#11713a;font-weight:600}.bad{color:#b3261e;font-weight:600}.mute{color:#5d6675;font-size:13px}
 .tier{display:inline-block;background:#fff4d6;border:1px solid #e6c667;border-radius:4px;padding:2px 8px;font-size:12px}
@@ -67,7 +68,7 @@ const table = (head, rows) => "<table><tr>" + head.map(h => `<th>${h}</th>`).joi
   rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</table>";
 const post = (url, body) => fetch(url, {method: "POST", headers: {"content-type": "application/json"},
   body: JSON.stringify(body)}).then(r => r.json());
-const tier = o => `<p><span class="tier">${o.tier === "fallback" ? "answered by fallback model: " : o.tier + ": "}${esc(o.label || o.model)}</span></p>`;
+const tier = o => `<p><span class="tier">${o.tier === "fallback" ? "answered by fallback model: " : o.tier === "direct" ? "answered by model: " : o.tier + ": "}${esc(o.label || o.model)}</span></p>`;
 let T = {};
 
 async function ask(version) {
