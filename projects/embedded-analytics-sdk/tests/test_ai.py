@@ -136,3 +136,12 @@ def test_sloppy_but_harmless_model_formatting_is_normalised(monkeypatch):
     r = engine.answer("how many transfers", "t_halcyon", "ai")
     assert r["planner"]["used"] == "model" and r["spec"]["days"] == 30
     assert r["spec"]["group_by"] is None
+
+
+def test_summary_that_names_the_wrong_item_is_dropped():
+    from embedded_analytics import ai
+
+    rows = [{"group": "2026-05", "value": 570371.91}, {"group": "2026-06", "value": 588503.68}]
+    assert "top item" in ai.check_summary("2026-05 is highest at 570,371.91.", rows)
+    assert ai.check_summary("2026-06 is highest at $588,503.68.", rows) is None
+    assert "top value" in ai.check_summary("2026-06 is highest at 570,371.91.", rows)
