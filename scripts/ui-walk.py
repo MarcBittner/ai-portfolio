@@ -89,7 +89,7 @@ def walk_example(browser, demo, url, idx, label, run, out):
                 rec["problems"].append(f"{s} empty")
             elif BAD.search(t):
                 rec["problems"].append(f"{s} error text: {BAD.search(t).group(0)}")
-            if t and t != base.get(s):
+            if t and t != base.get(s) and s != "#tryit-look":
                 changed = True
         if not changed:
             rec["problems"].append("no result area changed after click")
