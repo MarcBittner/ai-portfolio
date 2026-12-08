@@ -1383,5 +1383,10 @@
     "name": "search-noise-cutter",
     "tag": "Search agent that cuts the noise: plans queries, drops ad pages, folds copies and flags stale pages with a reason each, and answers with quotes code has checked; plain-search vs agent eval.",
     "url": "https://search-noise-cutter.demo.tanglement.ai"
+  },
+  {
+    "name": "grounded-application-writer",
+    "tag": "Tailored application drafts where every sentence cites one background fact: requirements mapped to proof or left as gaps, a claim checker that rejects invented numbers and claims, a per-visitor credit meter and a gated eval (FastAPI).",
+    "url": "https://grounded-application-writer.demo.tanglement.ai"
   }
 ]
