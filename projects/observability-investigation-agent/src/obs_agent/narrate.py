@@ -51,7 +51,7 @@ def narrate(inv: dict, visitor: str = "") -> dict:
         r = llm.chat(SYSTEM, facts(inv), visitor=visitor, max_tokens=140)
     except llm.GatewayUnavailable as exc:
         return {**base, "text": base["deterministic"], "source": "deterministic",
-                "label": "Deterministic summary (no model answered)", "detail": str(exc)}
+                "label": f"Deterministic summary: no model answered ({exc}).", "detail": str(exc)}
     problem = check(r["text"], inv)
     tier = f"{r['tier']}: {r['model']}" + (f" ({r['label']})" if r["label"] else "")
     if problem:
