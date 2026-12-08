@@ -17,6 +17,8 @@ Query AI digital twins of synthetic personas: each answers in character, grounde
 2. Ask a question and read the cited sources.
 3. Ask something out of scope and watch it refuse.
 
+Answers use the shared free-LLM gateway when `LLM_GATEWAY_URL` is set (the hosted demo does). The model line under each answer names the tier that answered, for example `fallback: qwen2.5-3b-instruct (small CPU model)`. When the gateway is busy or out of quota the demo falls back to its offline extractive mode, and says so there too.
+
 ## Architecture
 
 - RAG as swappable stages: chunking, embedding, hybrid retrieval, reranking, grounded generation.
