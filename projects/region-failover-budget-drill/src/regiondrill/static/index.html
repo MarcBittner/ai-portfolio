@@ -78,7 +78,8 @@ function render(d){
     .concat(g.added.map(a=>`<tr><td>${esc(a)}</td><td class="degrade">added by gate</td><td class="dim">required, missing from the proposal</td></tr>`));
   let h=`<div class="card"><div class="dim">Gate decision for ${esc(s.region)} → ${esc(s.target)}</div><div class="big ${g.decision}" id="decision">${g.decision}</div>
     <div class="dim">${s.login_error_pct}% login errors · replica ${s.aurora_replica_lag_s}s behind (limit ${s.rpo_limit_s}s) · target headroom ${g.headroom_rps.as_is} req/s now, ${g.headroom_rps.scaled} scaled · risk ${g.risk}</div>
-    <div class="dim">Incident commander: ${d.oncall.team}, hands to ${d.oncall.hands_to} at ${d.oncall.handoff_utc} UTC</div></div>
+    <div class="dim">Incident commander: ${d.oncall.team}, hands to ${d.oncall.hands_to} at ${d.oncall.handoff_utc} UTC</div>
+    ${g.blockers.map(b=>`<div class="no blocker">No region move: ${esc(b)}</div>`).join('')}</div>
     <div class="card"><b>Agent proposal</b> <span class="dim" id="tier">answered by: ${esc(p.label)}</span><p>${esc(p.reason)}</p>${table('verdicts',['step','gate','why'],rows)}</div>`;
   if(d.status==='awaiting_approval') h+=`<div class="card"><b>Plan that would run:</b> ${g.final.map(esc).join(' → ')}<p><input id="who" value="SRE director" aria-label="approver"> <button class="p" id="yes">Approve and run (simulated)</button> <button id="no">Reject</button></p></div>`;
   if(d.result){
