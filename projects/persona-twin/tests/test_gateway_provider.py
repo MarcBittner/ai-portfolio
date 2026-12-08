@@ -75,7 +75,7 @@ async def test_offline_tier_falls_through_to_mock(gateway):
     router = get_router(Settings(_env_file=None, gateway_url=url))
     resp, decision = await router.complete(REQ)
     assert resp.provider == "mock"
-    assert decision.fallbacks
+    assert decision.fallbacks_taken
 
 
 async def test_structured_ask_wraps_prose_and_cites_retrieved_chunks(gateway):
