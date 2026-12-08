@@ -1488,5 +1488,10 @@
     "name": "conversation-agent-runtime-lab",
     "tag": "A booking agent that talks to one customer over SMS, voice and web chat, with code checking every model proposal, a trace per turn, a seeded fleet simulation of latency and cost, and a release gate that blocks a cheaper but less accurate prompt.",
     "url": "https://conversation-agent-runtime-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "scoring-pipeline-diligence-desk",
+    "tag": "Technical review of a fragile creator momentum-scoring job: real crash clusters, computed risk register, hardened rerun judged on property tests and rank agreement with a clean feed, investor talking points with ids and numbers checked by code; eval gate over seven seeded defects (Python, FastAPI).",
+    "url": "https://scoring-pipeline-diligence-desk.demo.tanglement.ai"
   }
 ]
