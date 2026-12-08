@@ -7,8 +7,8 @@ import re
 import urllib.error
 import urllib.request
 
-SYSTEM = ("You write one or two plain sentences for a business user. Use only the facts given. "
-          "Do not add numbers, names or advice.")
+SYSTEM = ("Rewrite the facts as one or two plain sentences for a business user. Keep the facts in the same "
+          "order and every figure exactly as written. Do not reinterpret, add numbers, names or advice.")
 
 
 def gateway_url() -> str:
