@@ -1,0 +1,152 @@
+"""A small query engine over wide pipeline observations: the same JSON spec the agent writes is the
+one a human edits and reruns. ``contrast`` compares the bad events with the rest on
+every dimension, which is what high-cardinality data makes cheap.
+"""
+
+from __future__ import annotations
+
+import statistics
+from typing import Any
+
+from pipewatch.events import BASE_END, WINDOW_END
+
+COLUMNS = (
+    "ts", "stage", "job", "outcome", "lag_ms", "region", "partition", "druid_node",
+    "producer_version", "infra_rev", "project_id", "trace_id",
+)
+DIMENSIONS = (
+    "job", "region", "partition", "druid_node", "producer_version", "infra_rev",
+    "project_id",
+)
+RATES = {"drop_rate": "dropped", "dup_rate": "duplicate"}
+CALCS = ("count", *RATES, "p50", "p95", "avg")
+OPS = ("=", "!=", ">=", "<=", "in")
+WINDOWS = {"baseline": (0, BASE_END), "incident": (BASE_END, WINDOW_END),
+           "all": (0, WINDOW_END)}
+
+
+class QueryError(ValueError):
+    pass
+
+
+def validate(spec: dict) -> dict:
+    if not isinstance(spec, dict):
+        raise QueryError("query must be an object")
+    calc = spec.get("calc", "count")
+    if calc not in CALCS:
+        raise QueryError(f"calc must be one of {CALCS}")
+    window = spec.get("window", "incident")
+    if window not in WINDOWS:
+        raise QueryError(f"window must be one of {tuple(WINDOWS)}")
+    group_by = list(spec.get("group_by") or [])
+    for g in group_by:
+        if g not in COLUMNS or g in ("ts", "trace_id", "lag_ms"):
+            raise QueryError(f"cannot group by {g!r}")
+    where = []
+    for w in spec.get("where") or []:
+        if not isinstance(w, dict) or w.get("col") not in COLUMNS:
+            raise QueryError(f"unknown column in where: {w!r}")
+        if w.get("op", "=") not in OPS:
+            raise QueryError(f"op must be one of {OPS}")
+        where.append({"col": w["col"], "op": w.get("op", "="), "val": w.get("val")})
+    try:
+        limit = max(1, min(int(spec.get("limit", 10)), 50))
+    except (TypeError, ValueError) as exc:
+        raise QueryError("limit must be a number") from exc
+    try:
+        min_n = max(1, int(spec.get("min_n", 1)))
+    except (TypeError, ValueError) as exc:
+        raise QueryError("min_n must be a number") from exc
+    return {"calc": calc, "window": window, "group_by": group_by, "where": where,
+            "limit": limit, "min_n": min_n}
+
+
+def _match(e: dict, w: dict) -> bool:
+    v, op, want = e[w["col"]], w["op"], w["val"]
+    if op == "=":
+        return v == want
+    if op == "!=":
+        return v != want
+    if op == "in":
+        return v in (want or [])
+    try:
+        return v >= want if op == ">=" else v <= want
+    except TypeError:
+        return False
+
+
+def select(events: list[dict], spec: dict) -> list[dict]:
+    lo, hi = WINDOWS[spec["window"]]
+    return [e for e in events
+            if lo <= e["ts"] < hi and all(_match(e, w) for w in spec["where"])]
+
+
+def _p(vals: list[float], q: float) -> float:
+    if not vals:
+        return 0.0
+    s = sorted(vals)
+    return s[min(len(s) - 1, int(q * len(s)))]
+
+
+def metric(rows: list[dict], calc: str) -> float:
+    if calc == "count":
+        return float(len(rows))
+    if not rows:
+        return 0.0
+    if calc in RATES:
+        return sum(e["outcome"] == RATES[calc] for e in rows) / len(rows)
+    durs = [e["lag_ms"] for e in rows]
+    if calc == "avg":
+        return statistics.fmean(durs)
+    return _p(durs, 0.5 if calc == "p50" else 0.95)
+
+
+def run(events: list[dict], spec: dict) -> dict[str, Any]:
+    spec = validate(spec)
+    rows = select(events, spec)
+    if not spec["group_by"]:
+        return {"spec": spec, "n": len(rows),
+                "rows": [{"value": round(metric(rows, spec["calc"]), 4), "n": len(rows)}]}
+    groups: dict[tuple, list[dict]] = {}
+    for e in rows:
+        groups.setdefault(tuple(e[g] for g in spec["group_by"]), []).append(e)
+    out = [{**dict(zip(spec["group_by"], k, strict=True)),
+            "value": round(metric(v, spec["calc"]), 4), "n": len(v)}
+           for k, v in groups.items() if len(v) >= spec["min_n"]]
+    out.sort(key=lambda r: (-r["value"], -r["n"]))
+    return {"spec": spec, "n": len(rows), "groups": len(out), "rows": out[:spec["limit"]]}
+
+
+def is_bad(e: dict, signal: str, slow_ms: float) -> bool:
+    if signal in RATES:
+        return e["outcome"] == RATES[signal]
+    return e["lag_ms"] > slow_ms
+
+
+def contrast(events: list[dict], stage: str, signal: str, slow_ms: float,
+             top: int = 6) -> list[dict]:
+    """Rank (dimension, value) pairs by how over-represented they are among bad
+    incident events versus the baseline of the same stage."""
+    base = [e for e in events if e["stage"] == stage and e["ts"] < BASE_END]
+    inc = [e for e in events if e["stage"] == stage and e["ts"] >= BASE_END]
+    bad = [e for e in inc if is_bad(e, signal, slow_ms)]
+    if not bad or not base:
+        return []
+    found = []
+    for dim in DIMENSIONS:
+        pb = _shares(bad, dim)
+        pr = _shares(base, dim)
+        v, diff = max(((k, p - pr.get(k, 0.0)) for k, p in pb.items()),
+                      key=lambda kv: kv[1])
+        found.append({"dimension": dim, "value": v, "score": round(diff, 3),
+                      "share_bad": round(pb[v], 3), "share_baseline": round(pr.get(v, 0), 3),
+                      "values_seen": len(pb | pr)})
+    found.sort(key=lambda r: -r["score"])
+    return found[:top]
+
+
+def _shares(rows: list[dict], dim: str) -> dict[str, float]:
+    c: dict[str, int] = {}
+    for e in rows:
+        c[e[dim]] = c.get(e[dim], 0) + 1
+    return {k: v / len(rows) for k, v in c.items()}
