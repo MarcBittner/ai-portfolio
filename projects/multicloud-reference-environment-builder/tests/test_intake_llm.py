@@ -56,6 +56,12 @@ def test_grounding_rejects_invented_numbers(monkeypatch):
     assert llm.explain(facts, template).grounded
 
 
+def test_rounding_of_a_fact_is_accepted_but_not_a_different_number():
+    assert llm.grounded("About $393 a month.", "Cost $392.68 a month.")
+    assert llm.grounded("Uptime 99.99%.", "uptime 99.99% target 99.95%")
+    assert not llm.grounded("About $400 a month.", "Cost $392.68 a month.")
+
+
 def test_gateway_offline_tier_uses_template(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
     monkeypatch.setattr(llm, "_gateway", lambda *a: ("anything 77", "offline", "offline text"))

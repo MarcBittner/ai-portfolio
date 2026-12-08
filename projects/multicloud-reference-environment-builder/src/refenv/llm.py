@@ -28,12 +28,15 @@ class Explanation:
     grounded: bool
 
 
-def _numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+", text))
+def _numbers(text: str) -> set[float]:
+    return {float(x) for x in re.findall(r"\d+(?:\.\d+)?", text.replace(",", ""))}
 
 
 def grounded(reply: str, facts: str) -> bool:
-    return bool(reply.strip()) and len(reply) <= 600 and _numbers(reply) <= _numbers(facts)
+    """Every number in the reply is a number in the facts, or a whole-number rounding of one."""
+    allowed = _numbers(facts)
+    allowed |= {float(round(x)) for x in allowed}
+    return bool(reply.strip()) and len(reply) <= 600 and _numbers(reply) <= allowed
 
 
 def handoff_facts(rev: dict) -> tuple[str, str]:
