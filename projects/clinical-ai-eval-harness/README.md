@@ -3,6 +3,8 @@
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
 
+![The gate blocking a regressed candidate](docs/screenshot.png)
+
 An evaluation harness for the hard case: scoring an AI system on patient records when the right answer is not settled, and when the grader itself can be wrong.
 
 It scores four candidate triage systems on 80 invented patient records (visit notes, scan descriptions, phone-call transcripts, and records that mix all three). Each record has a panel of three doctors, and in some of them the doctors disagree. The harness then does what a careful evaluation team would do:
@@ -19,8 +21,8 @@ All data is synthetic. There is no real patient information anywhere in this pro
 1. Press **Run eval** on the baseline. Read the score per slice and the grader error rate.
 2. Pick **v3-audio-light** and run it. It drops the call transcripts to save time. The gate blocks it and names `audio` and `multimodal`.
 3. Open a failed case. The record, the doctor panel, the candidate's answer and the grader's reason sit side by side.
-4. Under **Failure clusters**, press **Add as test case**. The cases are stored and join the next run as a `regression` slice.
-5. Pick **v4-key-reader**, untick **De-cue records** and run. It looks as good as the baseline and passes the gate. It only does so because a quarter of the records carry a leaked answer key. Tick the box again and it is blocked.
+4. Pick **v4-key-reader**, untick **De-cue records** and run. It looks as good as the baseline and passes the gate, but only because three in four records carry a leaked answer key. Tick the box again and it is blocked.
+5. Under **Failure clusters**, press **Add as test case**. The cases are stored, stripped of cues, and join every later run as a `regression` slice. After this, a candidate that leans on leaks is caught there too.
 
 The **Grader audit** panel shows where the grader disagrees with the humans. Choosing the `naive-judge` grader shows the other half of the rule: a grader below the agreement threshold is refused, and no run is recorded.
 
