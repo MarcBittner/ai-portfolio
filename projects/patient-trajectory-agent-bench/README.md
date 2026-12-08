@@ -4,7 +4,7 @@ A small training and evaluation environment for AI agents that manage a patient 
 
 Everything is synthetic. Nothing here is medical advice.
 
-**Live:** DEPLOY-PENDING (runs locally, see Quick start)
+**Live:** https://patient-trajectory-agent-bench.demo.tanglement.ai (the LLM planner answers from the shared free model gateway or its small CPU fallback; the page labels which)
 
 ## Try it in three minutes
 
