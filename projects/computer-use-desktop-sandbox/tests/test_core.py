@@ -152,7 +152,7 @@ def test_plan_validation_rejects_bad_llm_output():
 def test_llm_plan_falls_back_to_rules_and_says_so(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     steps, src, calls = agent.make_plan(goal("download_report"), True)
-    assert src["by"] == "rules" and "unavailable" in src["note"] and calls == 0 and steps
+    assert src["by"] == "rules" and "unusable" in src["note"] and calls == 0 and steps
 
 
 def test_llm_plan_accepted_when_valid(monkeypatch):
@@ -188,3 +188,10 @@ def test_eval_gate_reproduces():
     assert {m: t["passed"] for m, t in r["modes"].items()} == ev.GATE
     assert r["repeat_run"]["warm_perceptions"] == 0 < r["repeat_run"]["cold_perceptions"]
     assert copy.deepcopy(r)["cases"] == ev.run_eval()["cases"]
+
+
+def test_gateway_offline_tier_is_not_treated_as_a_plan(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(agent.llm, "chat", lambda *a, **k: ("[offline] hi", "offline", "offline text"))
+    _, src, calls = agent.make_plan(goal("download_report"), True)
+    assert src["by"] == "rules" and "offline text" in src["note"] and calls == 0
