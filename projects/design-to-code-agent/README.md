@@ -5,7 +5,7 @@ request. The agent does not rewrite the file. It proposes small, checked edits t
 tree, shows the code diff and a before/after preview, and a person accepts or rejects each edit.
 Every accepted edit can be undone, and every step is written to a tamper-evident audit log.
 
-Live demo: DEPLOY-PENDING (see [Technical details](#technical-details) to run it).
+Live demo: https://design-to-code.demo.tanglement.ai  (see [Technical details](#technical-details) to run it yourself).
 The sample page, its owners and its prices are made up.
 
 ## Try it (about three minutes)

@@ -40,6 +40,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [computer-use-desktop-sandbox](https://computer-use-desktop-sandbox.demo.tanglement.ai) — Desktops for computer-use agents with a self-healing agent loop, human takeover, an MCP server and a TypeScript SDK.
 - [bom-carbon-footprint-agent](https://bom-carbon-footprint-agent.demo.tanglement.ai) — Messy electronics bill of materials to a product carbon footprint: model-assisted mapping, supplier-data agent, verified narration, offline eval.
 - [fastener-catalog-matcher](https://fastener-catalog-matcher.demo.tanglement.ai) — Messy fastener RFQ to a priced quote: code parses and matches SKUs, the model only resolves ambiguous lines, cited ids and numbers are verified, overrides are audited. React, Material UI, Jotai front end.
+- [design-to-code-agent](https://design-to-code.demo.tanglement.ai) — An agent edits a React component tree through validated operations; accept or reject each change, undo, audit log, eval.
 - [attack-surface](https://attack-surface-6pma.onrender.com) — CT-log enumeration to a control-mapped exposure report.
 - [rtc-guard](https://rtc-guard-cb5n.onrender.com) — Scoped WebRTC access tokens with an adversarial test suite.
 - [relaytoken](https://relaytoken-ys1f.onrender.com) — Go service for scoped WebRTC room tokens with a breaker suite.
