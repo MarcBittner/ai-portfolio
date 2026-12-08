@@ -1,4 +1,5 @@
 """FastAPI app: incident picker, evidence + redaction, analysis, gated remediation, audit, eval."""
+import re
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -30,6 +31,11 @@ class ApproveIn(BaseModel):
 
 def _visitor(req: Request) -> str:
     return (req.headers.get("x-forwarded-for") or (req.client.host if req.client else "")).split(",")[0].strip()
+
+
+def _in_scope(command: str, namespace: str) -> bool:
+    m = re.search(r"-n (\S+)", command)
+    return not m or m.group(1) == namespace
 
 
 def _inc(incident_id: str):
@@ -89,7 +95,7 @@ def analyze(body: AnalyzeIn, req: Request) -> dict:
                                  f"Showing the deterministic text (model tier: {res['tier']}).")
             narrative["commands"] = res["commands"]
     for c in narrative["commands"] if narrative["source"] == "model" else []:
-        if c["allowed"] and c["command"] not in {p["command"] for p in props}:
+        if c["allowed"] and _in_scope(c["command"], inc.namespace) and c["command"] not in {p["command"] for p in props}:
             props.append({"command": c["command"], "why": "suggested by the model, passed the allow-list",
                           "source": "model", "second_approver": False})
     return {"incident_id": inc.id, "cause": cause, "cause_label": LABEL[cause], "culprit": culprit,

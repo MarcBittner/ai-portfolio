@@ -5,28 +5,28 @@ from kubeops import gateway
 from kubeops.actions import check
 
 SYSTEM = (
-    "You are an on-call SRE assistant. Use only the evidence lines given, each tagged like [e3]. "
-    "Reply in 3 short lines: ROOT CAUSE: <one sentence with [eN] cites>. IMPACT: <one sentence>. "
-    "NEXT: <one safe step>. Optionally add one line 'CMD: <kubectl|git|argocd command>'. Never invent ids."
+    "You are an on-call SRE. Use only the evidence tagged [eN]. Reply with exactly two lines, "
+    "in this form:\nROOT CAUSE: readiness probes failed after the image changed [e2] [e4]\n"
+    "CMD: kubectl -n web rollout status deploy/web-api\n"
+    "Cite the real [eN] ids from the evidence and use the real service and namespace."
 )
 CITE = re.compile(r"\[(e\d+)\]")
+CMD = re.compile(r"CMD:\s*([^\n]+)", re.IGNORECASE)
 
 
 def build_prompt(inc, items, cause_label: str, culprit: str | None) -> str:
-    ev = "\n".join(f"[{i['id']}] ({i['kind']}) {i['text']}" for i in items if i["kind"] != "change" or i["id"] == culprit)
-    return (f"Alert: SLO burn on {inc.service} ({inc.cluster}). Computed cause: {cause_label}.\n"
-            f"Evidence:\n{ev}\nWrite the answer.")
+    ev = "\n".join(f"[{i['id']}] {i['text'][:150]}" for i in items if i["kind"] != "change" or i["id"] == culprit)
+    return f"SLO burn on {inc.service}. Likely: {cause_label}.\n{ev}"
 
 
 def verify(text: str, valid_ids: set[str]) -> dict:
     cites = CITE.findall(text)
     bad = sorted({c for c in cites if c not in valid_ids})
     cmds = []
-    for line in text.splitlines():
-        if line.strip().upper().startswith("CMD:"):
-            cmd = line.split(":", 1)[1].strip()
-            ok, why = check(cmd)
-            cmds.append({"command": cmd, "allowed": ok, "why": why})
+    for m in CMD.finditer(text):
+        cmd = m.group(1).strip()
+        ok, why = check(cmd)
+        cmds.append({"command": cmd, "allowed": ok, "why": why})
     if not cites:
         return {"valid": False, "reason": "no evidence ids cited", "cites": [], "commands": cmds}
     if bad:
@@ -36,7 +36,7 @@ def verify(text: str, valid_ids: set[str]) -> dict:
 
 def narrate(inc, items, cause_label, culprit, visitor) -> dict:
     try:
-        text, tier, label = gateway.chat(SYSTEM, build_prompt(inc, items, cause_label, culprit), visitor, max_tokens=220)
+        text, tier, label = gateway.chat(SYSTEM, build_prompt(inc, items, cause_label, culprit), visitor, max_tokens=90)
     except gateway.GatewayError as e:
         return {"ok": False, "error": str(e)}
     v = verify(text, {i["id"] for i in items})
