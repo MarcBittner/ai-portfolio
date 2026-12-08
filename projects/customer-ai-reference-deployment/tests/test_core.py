@@ -51,7 +51,7 @@ def test_pii_never_reaches_audit_log():
     r = agent.handle("card 4111 1111 1111 1111 on O-1001, refund $64.90", "agent")
     assert r["tool"]["result"]["outcome"] == "executed"
     assert "4111" not in str(list(agent.AUDIT))
-    assert "[CARD REDACTED] was" in agent.AUDIT[0]["message"] or "[CARD REDACTED] charged" in agent.AUDIT[0]["message"] or "[CARD REDACTED]" in agent.AUDIT[0]["message"]
+    assert "[CARD REDACTED] charged" not in agent.AUDIT[0]["message"] and "[CARD REDACTED] was" in agent.AUDIT[0]["message"]
 
 
 def test_guard_checks():
