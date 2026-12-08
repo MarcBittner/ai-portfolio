@@ -184,10 +184,10 @@ func encryptWithECDSA(data []byte, privateKey *ecdsa.PrivateKey) ([]byte, error)
 
 	ephemeralPubBytes := elliptic.Marshal(privateKey.Curve, ephemeralKey.PublicKey.X, ephemeralKey.PublicKey.Y)
 	keyLenBytes := []byte(fmt.Sprintf("%04d", len(ephemeralPubBytes)))
-	
+
 	result := append(keyLenBytes, ephemeralPubBytes...)
 	result = append(result, encrypted...)
-	
+
 	return result, nil
 }
 

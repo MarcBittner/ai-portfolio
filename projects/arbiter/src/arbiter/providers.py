@@ -80,7 +80,8 @@ def available(provider: str) -> bool:
 def status() -> dict:
     return {
         "providers": {
-            p: available(p) for p in ("anthropic", "openai", "openrouter", "ollama", "gateway")
+            p: available(p)
+            for p in ("anthropic", "openai", "openrouter", "ollama", "gateway")
         },
         "ollama_url": _OLLAMA_URL,
         "any": any(
@@ -193,8 +194,9 @@ def call(
         global last_gateway_tier
         msgs = ([{"role": "system", "content": sys_text}] if sys_text else []) + convo
         out = _post(f"{_GATEWAY_URL}/v1/chat/completions",
-                    {"messages": msgs, "max_tokens": min(max_tokens, GATEWAY_MAX_TOKENS)}, {
-                        "x-visitor-id": os.environ.get("LLM_VISITOR_ID", "")},
+                    {"messages": msgs,
+                     "max_tokens": min(max_tokens, GATEWAY_MAX_TOKENS)},
+                    {"x-visitor-id": os.environ.get("LLM_VISITOR_ID", "")},
                     timeout=float(os.environ.get("LLM_TIMEOUT", "90")))
         tier = out.get("x_tier", "unknown")
         if tier == "offline":
