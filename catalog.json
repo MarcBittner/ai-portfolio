@@ -1603,5 +1603,10 @@
     "name": "street-condition-map",
     "tag": "Map explorer for street-condition detections from a vehicle survey: ask in plain English, a model proposes a validated spatial query, code runs it and shows the PostGIS equivalent, hex-binned tiles open into single detections across three survey passes; action requests are refused (Python/FastAPI).",
     "url": "https://street-condition-map.demo.tanglement.ai"
+  },
+  {
+    "name": "sponsor-saas-soc2-readiness-desk",
+    "tag": "Enterprise-readiness review of a multi-tenant sponsorship-analytics SaaS: live probes (cross-tenant queries, audit-log replay, restore test, malformed partner rows, forecast backtest) mapped to SOC 2 criteria, a computed risk register, and a security questionnaire answered from the evidence with code-validated ids and numbers (Python, FastAPI).",
+    "url": "https://sponsor-saas-soc2-readiness-desk.demo.tanglement.ai"
   }
 ]
