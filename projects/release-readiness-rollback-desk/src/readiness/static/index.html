@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release readiness and rollback desk</title>
+<style>
+:root{--ink:#17202a;--mute:#5d6b79;--line:#d9e0e7;--bg:#f5f7f9;--ok:#0f7a43;--bad:#b3261e;--warn:#8a5a00;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}p{margin:4px 0}
+.mute{color:var(--mute);font-size:13px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;overflow-x:auto}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.verdict{font-size:20px;font-weight:700}textarea,input{font:inherit;width:100%;border:1px solid var(--line);border-radius:6px;padding:8px}
+input{width:230px}pre{background:#10161d;color:#dbe4ee;border-radius:6px;padding:10px;font-size:12px;overflow:auto;max-height:260px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--mute)}
+svg{width:100%;height:170px;background:#fbfcfd;border:1px solid var(--line);border-radius:6px}
+</style></head><body><main>
+<h1>Release readiness and rollback desk</h1>
+<p>Should this version of an AI agent service ship, and what happens if it goes wrong? Code makes the call from named owners' evidence and error-budget burn. A model reviews the rollback plan and drafts the update. Everything here is fictional and simulated.</p>
+<div class="card"><h2>1. Pick a release</h2><div class="row" id="releases"></div><p class="mute" id="blurb"></p></div>
+<div class="card"><h2>2. Readiness: who owes what</h2><p><span class="verdict" id="verdict"></span> <span class="mute" id="count"></span></p>
+<table><thead><tr><th>Criterion</th><th>Owner</th><th>Result</th><th>Evidence / next action</th></tr></thead><tbody id="items"></tbody></table></div>
+<div class="card"><h2>3. Rollback plan, reviewed by a model</h2><p class="mute">Edit the text and check again. The rules need: what we go back to, what triggers it, who decides, what happens to data.</p>
+<textarea id="plan" rows="4" maxlength="2000"></textarea>
+<div class="row" style="margin-top:8px"><button id="recheck">Check again</button><button id="usegood">Insert a complete plan</button><button id="review">Ask the model to review</button><span class="tag" id="reviewlabel"></span></div>
+<div id="reviewout"></div></div>
+<div class="card"><h2>4. Ship it behind the burn gate</h2>
+<div class="row"><input id="approver" placeholder="release owner" value="Sam Ortiz"><input id="window" placeholder="customer change window (if theirs)"><button id="ship">Approve and start canary</button></div>
+<div id="shipout"></div></div>
+<div class="card"><h2>5. What ships through Git</h2><div class="row" id="files"></div><pre id="file"></pre></div>
+<div class="card"><h2>6. Where the team should invest next</h2><button id="delivery">Read the last 12 releases</button><div id="deliveryout"></div></div>
+<div class="card"><h2>7. Does the gate work?</h2><button id="eval">Run the labelled checks</button><div id="evalout"></div></div>
+<p class="mute">Technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/release-readiness-rollback-desk#technical-details">README</a></p>
+</main><script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GOOD="Roll back by reverting the image digest commit in the GitOps repo to sha256:7c1e90. Trigger: any burn-rate alert on the canary. The on-call SRE decides. No schema migration in this release.";
+let current, files={};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||j.error||('HTTP '+r.status));return j}
+function table(head,rows){return '<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'}
+function showFile(n){$('file').textContent=files[n];[...$('files').children].forEach(b=>b.classList.toggle('on',b.textContent===n))}
+async function assess(plan){const d=await api('/api/readiness',{release:current,plan});
+ $('verdict').textContent=d.verdict;$('verdict').className='verdict '+(d.verdict==='GO'?'ok':'bad');
+ $('count').textContent=d.failed?d.failed+' item(s) open':'every owner has delivered';
+ $('items').innerHTML=d.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.owner)}</td><td class="${i.ok?'ok':'bad'}">${i.ok?'pass':'open'}</td><td>${esc(i.why)}${i.action?'<br><b>Next:</b> '+esc(i.action):''}</td></tr>`).join('');
+ $('plan').value=d.rollback_plan;files=d.manifests;$('files').innerHTML='';
+ Object.keys(files).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>showFile(n);$('files').appendChild(b)});showFile('rollout.yaml')}
+async function pick(r){current=r.id;[...$('releases').children].forEach(b=>b.classList.toggle('on',b.dataset.id===r.id));
+ $('blurb').textContent=r.blurb+' Commit '+r.sha+', target: '+r.target+'.';$('shipout').innerHTML='';$('reviewout').innerHTML='';$('reviewlabel').textContent='';await assess(null)}
+function chart(d){const W=600,H=170,top=Math.max(20,...Object.values(d.chart).flat()),colors={availability:'#b3261e',latency:'#8a5a00',task_success:'#1f5fbf'};
+ const y=v=>H-8-(v/top)*(H-24),x=m=>m*W/59;let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(6)}" y2="${y(6)}" stroke="#888" stroke-dasharray="4 4"/>`;
+ for(const[k,v]of Object.entries(d.chart)){const end=d.stopped_at===null?60:d.stopped_at+1;s+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="2" points="${v.slice(0,end).map((p,m)=>x(m)+','+y(p)).join(' ')}"/>`}
+ return s+'</svg><p class="mute">5-minute burn rate per objective, minute 0 to 60. Dashed line: abort at 6x (both windows). '+Object.entries(d.slos).map(([k,v])=>`<span style="color:${colors[k]}">■</span> ${v.label} ${(v.objective*100).toFixed(1)}%`).join(' · ')+'</p>'}
+async function ship(){const body={release:current,plan:$('plan').value,approver:$('approver').value,customer_window:$('window').value};
+ try{const d=await api('/api/ship',body);const label={promote:['PROMOTED','ok'],rollback:['ROLLED BACK','bad'],'hold-for-customer':['STOPPED, WAITING FOR CUSTOMER','warn']}[d.decision];
+ $('shipout').innerHTML=`<p><span class="verdict ${label[1]}">${label[0]}</span></p><p>${esc(d.why)}</p>`+(d.trip?`<p class="mute">Bad requests above normal: ${d.bad_requests_gated} with the gate, ${d.bad_requests_all_at_once} had it shipped to everyone at once.${d.trip.page?' This burn rate pages on-call.':''}</p>`:'')+chart(d)
+ +(d.revert_diff?'<pre>'+esc(d.revert_diff)+'</pre>':'')+'<ol>'+d.audit.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol><div class="row"><button id="draft">Draft the customer update</button><span class="tag" id="draftlabel"></span></div><p id="drafttext"></p>';
+ $('draft').onclick=e=>busy(e.target,async()=>{$('draftlabel').textContent='model is writing (small CPU model, can take 20 s)…';const u=await api('/api/update',body);$('draftlabel').textContent=u.label;$('drafttext').textContent=u.text})}
+ catch(e){$('shipout').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}}
+async function busy(b,fn){b.disabled=true;try{await fn()}catch(e){alert(e.message)}finally{b.disabled=false}}
+$('recheck').onclick=e=>busy(e.target,()=>assess($('plan').value));
+$('usegood').onclick=e=>busy(e.target,()=>assess(GOOD));
+$('review').onclick=e=>busy(e.target,async()=>{$('reviewlabel').textContent='model is reading (small CPU model, can take 30 s)…';$('reviewout').innerHTML='';
+ const d=await api('/api/review-plan',{release:current,plan:$('plan').value});$('reviewlabel').textContent=d.label;
+ if(d.rows.length)$('reviewout').innerHTML=table(['Element','Rules','Model\'s quote','Note'],d.rows.map(r=>[esc(r.element),r.rules?'<span class="ok">present</span>':'<span class="bad">missing</span>',esc(r.quote),esc(r.note)]))
+ +(d.doubts.length?'<p class="warn">Worth a human look: the model could not find '+esc(d.doubts.join(', ').toLowerCase())+'.</p>':'')});
+$('ship').onclick=e=>busy(e.target,ship);
+$('delivery').onclick=e=>busy(e.target,async()=>{const d=await api('/api/delivery');
+ $('deliveryout').innerHTML=`<p>${d.releases} releases, change failure rate <b>${d.change_failure_rate}%</b>, median recovery <b>${d.median_recovery_min} min</b>, ${d.support_tickets} support tickets.</p>`
+ +table(['Recurring cause','Owner','Times','Minutes to recover','Tickets'],d.causes.map(c=>[esc(c.cause),c.owner,c.count,c.minutes,c.tickets]))+`<p><b>Do next (${d.invest.owner}):</b> ${esc(d.invest.fix)}</p>`});
+$('eval').onclick=e=>busy(e.target,async()=>{const d=await api('/api/eval');
+ $('evalout').innerHTML=`<p class="${d.passed?'ok':'bad'}">Gate ${d.passed?'passed':'failed'}</p>`+table(['Canary case','Right'],d.canary_gate.map(r=>[r.class,r.right+'/'+r.of]))
+ +table(['Rollback-plan element (rules)','Right','Passed when absent'],d.plan_rules.map(r=>[r.class,r.right+'/'+r.of,r.false_pass]))+'<p class="mute">'+esc(d.gates)+'</p>'});
+api('/api/releases').then(d=>{d.releases.forEach(r=>{const b=document.createElement('button');b.textContent=r.title;b.dataset.id=r.id;b.onclick=()=>pick(r);$('releases').appendChild(b)});pick(d.releases[0])});
+</script></body></html>
