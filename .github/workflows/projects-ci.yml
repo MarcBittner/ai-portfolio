@@ -141,6 +141,7 @@ jobs:
           - datacenter-physical-cyber-security-ops
           - exchange-delivery-and-slo-console
           - gpu-cloud-security-iac-baseline
+          - network-change-and-maintenance-planner
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
