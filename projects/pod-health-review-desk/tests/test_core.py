@@ -93,3 +93,10 @@ def test_spelled_out_numbers_are_checked():
     fs = memo.facts()
     assert not memo.validate("W-103 is blocked seven days; Kafka is at twenty-one days.", fs)
     assert memo.validate("W-103 is blocked twelve days.", fs)
+
+
+def test_gate_explanation_may_state_the_computed_gap(monkeypatch):
+    monkeypatch.setattr("pod_health.llm.chat", lambda *a, **k: {"text": "It is 1.0 points above today.", "tier": "fallback", "label": ""})
+    assert evalgate.explain("prompt v4")["text"].startswith("It is 1.0")
+    monkeypatch.setattr("pod_health.llm.chat", lambda *a, **k: {"text": "It is 7.0 points above.", "tier": "fallback", "label": ""})
+    assert "7.0" not in evalgate.explain("prompt v4")["text"]
