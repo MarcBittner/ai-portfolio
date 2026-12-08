@@ -1,0 +1,4 @@
+apiVersion: v2
+name: rag-connector
+version: 0.1.0
+description: Permission-aware retrieval connector, installed inside the customer's cluster
