@@ -192,6 +192,63 @@ jobs:
           - managed-cluster-lifecycle-controller
           - gateway-account-rollout-desk
           - realtime-media-posture-desk
+          - access-governance-agent
+          - ai-soc-platform-ops
+          - ai-tool-security-intake-desk
+          - arbiter
+          - audit-evidence-drift-monitor
+          - baseplate
+          - bot-traffic-campaign-detector
+          - burnrate
+          - ci-cd-supply-chain-guard
+          - counsel
+          - customer-ai-reference-deployment
+          - dev-environment-platform-ops
+          - device-trust-gate-desk
+          - event-pipeline-reliability-agent
+          - fleet-patch-rollout-verifier
+          - grc-controls-as-code-pipeline
+          - identity-flow-poc-builder
+          - idp-tenant-governance-desk
+          - inference-operator-reconciler
+          - inference-platform-onboarding-desk
+          - internal-ai-enablement-kit
+          - jenkins-pipeline-migration-assistant
+          - jsm-service-desk-agent
+          - k8s-gitops-incident-copilot
+          - legacy-estate-aws-cutover-planner
+          - llm-feature-platform
+          - mcp-forge
+          - member-api-query-tuner
+          - merchant-integration-scoping-desk
+          - mesh-vpn-connectivity-debugger
+          - msp-service-offer-builder
+          - notebook-kernel-pool-tuner
+          - notification-delivery-reliability-agent
+          - object-storage-workload-validator
+          - outage-replay-pilot-workbench
+          - pay-app-reconciliation-agent
+          - perf-test-self-service-kit
+          - postureline
+          - process-to-bpmn-deployment-desk
+          - quorum
+          - rag-lab
+          - rapid-prototype-ai-app-kit
+          - rollout-fleet-scheduler
+          - security-issues-triage-desk
+          - selfhost-trace-stack-doctor
+          - siem-pilot-workbench
+          - soc-pilot-deployment-desk
+          - sre-pairing-copilot
+          - student-data-aws-guardrails
+          - team-agent-leverage-review
+          - tenant-isolation-pr-reviewer
+          - training-storage-advisor
+          - vector-db-fleet-incident-desk
+          - vigil
+          - windows-baseline-evidence-agent
+          - windows-patch-rollout-guardian
+          - workforce-access-lifecycle-desk
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
@@ -418,3 +475,74 @@ jobs:
           working-directory: projects/travel-supplier-feed-onboarding
       - run: bundle exec rails test
       - run: bundle exec rails eval
+
+  agent-runtime-isolation-planner:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/agent-runtime-isolation-planner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/agent-runtime-isolation-planner/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run . eval
+
+  vpc-intent-reconciler:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/vpc-intent-reconciler
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/vpc-intent-reconciler/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/vpcd eval
+
+  aws-posture-fix-pr-bot:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/aws-posture-fix-pr-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm ci
+      - run: npm test
+      - run: npm run eval
+
+  tanglement-showcase-git-encrypt:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/tanglement-showcase/code/git-encrypt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/tanglement-showcase/code/git-encrypt/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go test ./...
+
+  tanglement-showcase-demo-site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/tanglement-showcase/demo-site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm install --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
