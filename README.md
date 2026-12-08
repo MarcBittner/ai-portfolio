@@ -71,6 +71,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [agent-harness-bench](https://agent-harness-bench.demo.tanglement.ai) — A workplace agent harness: act, ask or stay quiet, approval gates, injection and tenant checks, crash-safe resume, and a regression gate that blocks a bad prompt.
 - [agent-fleet-enterprise-controls](https://agent-fleet-enterprise-controls.demo.tanglement.ai) — Enterprise controls for coding-agent fleets: SSO role mapping, per-action policy, secret redaction, hash-chained audit, kill switch and a model-drafted policy checked by a simulator gate.
 - [llm-gateway-detection-pipeline](https://llm-gateway-detection-pipeline.demo.tanglement.ai) — Detection and response for an LLM gateway: versioned detections over synthetic gateway, identity, GitHub and CI logs, a runbook per alert, a computed log-coverage report, guarded response, measured precision, recall and time to detect.
+- [threat-hunt-hypothesis-agent](https://threat-hunt-hypothesis-agent.demo.tanglement.ai) — Threat-hunting workbench: a hypothesis becomes bounded queries over synthetic endpoint, identity and network logs; benign look-alikes are dismissed with a reason; a confirmed hunt becomes a detection with a measured false-positive rate. Scope guard, kill switch, seeded eval.
 
 All 34 projects are listed in the [table below](#live-demos).
 
