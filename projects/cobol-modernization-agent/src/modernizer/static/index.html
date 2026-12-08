@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legacy modernization agent</title><style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:20px;color:#1b1f24;background:#fff}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:28px 0 8px;border-top:1px solid #ddd;padding-top:16px}
+pre,textarea{background:#f5f6f8;border:1px solid #dde;border-radius:6px;padding:10px;font:12.5px/1.45 ui-monospace,monospace;overflow:auto}
+textarea{width:100%;box-sizing:border-box;height:220px}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #99a;background:#fff;cursor:pointer}
+button.go{background:#1f5fbf;color:#fff;border-color:#1f5fbf}button:disabled{opacity:.5;cursor:wait}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #dde;padding:4px 8px;text-align:left;vertical-align:top}
+.ok{color:#11733a;font-weight:600}.no{color:#b3261e;font-weight:600}.tag{background:#fff2c8;border-radius:4px;padding:1px 6px;font-size:12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols>*{min-width:0}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<h1>Legacy modernization agent</h1>
+<p>An agent rewrites an old COBOL business rule in Python. Code, not the model, decides whether the rewrite behaves the same, and a person approves it. All programs are synthetic.</p>
+<p><select id="prog"></select> <button class="go" id="run">1. Run the agent</button>
+<label><input type="checkbox" id="model" checked> use the model</label> <span id="status"></span></p>
+<pre id="src"></pre>
+<div id="result"></div>
+
+<h2>2. Review AI-written code</h2>
+<p>Each sample has a defect a quick read can miss. Pick one and check it, or edit the code.</p>
+<p><select id="sample"></select> <button id="check">Check this code</button></p>
+<textarea id="code" spellcheck="false"></textarea><div id="verdict"></div>
+
+<h2>3. Incremental roadmap</h2><div id="road"></div>
+<h2>4. Gate eval</h2><p>Labelled drafts the gate must pass or reject; the same run is a test in CI.</p><div id="eval"></div>
+<h2>Same tools over MCP</h2><pre id="mcp"></pre>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(url,body)=>{const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  if(!r.ok)throw new Error('request failed: '+r.status);return r.json()};
+const table=(head,rows)=>'<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+function report(r){
+  let h='<p class="'+(r.passed?'ok':'no')+'">'+(r.passed?'PASS':'REJECT')+(r.parity?': '+(r.parity.cases-r.parity.mismatched)+' of '+r.parity.cases+' boundary cases match the legacy program':': not executed')+'</p>';
+  if(r.findings.length)h+=table(['check','line','why'],r.findings.map(f=>[esc(f.rule),f.line,esc(f.why)]));
+  if(r.parity&&r.parity.examples.length)h+=table(['inputs','legacy','new code','legacy lines run'],r.parity.examples.slice(0,3).map(m=>[esc(JSON.stringify(m.inputs)),esc(m.legacy),esc(m.new),m.legacy_lines.join(', ')]));
+  return h}
+function show(d){
+  const x=d.explanation, tier=x.tier==='none'?'no model: '+esc(x.label):'answered by '+esc(x.tier)+' tier '+esc(x.model)+(x.label?' ('+esc(x.label)+')':'');
+  let h='<h3>What the program does</h3><p>'+esc(x.text)+' <span class="tag">'+tier+'</span></p>';
+  h+=table(['rule','line','when','sets','storage'],d.rules.map(r=>[r.id,r.line,esc(r.when),esc(r.sets),r.storage]));
+  h+='<h3>Agent steps (LangGraph)</h3><ol>'+d.steps.map(s=>'<li><b>'+s.node+'</b>: '+esc(s.note)+'</li>').join('')+'</ol>';
+  h+=d.attempts.map((a,i)=>'<details'+(i===d.attempts.length-1?' open':'')+'><summary>Attempt '+(i+1)+' by '+esc(a.author)+': '+(a.report.passed?'<span class="ok">passed</span>':'<span class="no">rejected</span>')+'</summary><pre>'+esc(a.source)+'</pre>'+report(a.report)+'</details>').join('');
+  h+=d.released?'<p class="ok">Approved. The slice may start in shadow mode.</p>':'<p><button class="go" id="approve">Approve this rewrite</button> The graph is paused until a person approves.</p>';
+  $('result').innerHTML=h;
+  const b=$('approve');if(b)b.onclick=async()=>{b.disabled=true;try{show(await api('/api/runs/'+d.run_id+'/approve',{}))}catch(e){$('status').textContent=e.message}}}
+let programs={},samples=[];
+const pick=()=>{$('src').textContent=programs[$('prog').value].source;$('result').innerHTML=''};
+const load=()=>{const s=samples[$('sample').value];$('code').value=s.source;$('verdict').innerHTML=''};
+$('run').onclick=async()=>{$('run').disabled=true;$('status').textContent='running; a model draft on the free CPU tier can take a minute...';
+  try{show(await api('/api/run',{program:$('prog').value,use_model:$('model').checked}));$('status').textContent='done'}catch(e){$('status').textContent=e.message}$('run').disabled=false};
+$('check').onclick=async()=>{try{$('verdict').innerHTML=report(await api('/api/review',{program:samples[$('sample').value].program,source:$('code').value}))}catch(e){$('verdict').textContent=e.message}};
+(async()=>{
+  programs=await api('/api/programs');$('prog').innerHTML=Object.entries(programs).map(([k,p])=>'<option value="'+k+'">'+esc(p.title)+'</option>').join('');
+  $('prog').onchange=pick;pick();
+  samples=await api('/api/samples');$('sample').innerHTML=samples.map((s,i)=>'<option value="'+i+'">'+s.program+': '+s['class']+'</option>').join('');
+  $('sample').value=samples.findIndex(s=>s['class']==='rounding-assumption');$('sample').onchange=load;load();
+  $('road').innerHTML=table(['slice','program','traffic','money risk','rules','cases','exit gate','rollback'],(await api('/api/roadmap')).map(r=>[r.slice,esc(r.title),esc(r.traffic),r.risk,r.rules,r.boundary_cases,r.exit_gate,r.rollback]));
+  $('eval').innerHTML=table(['class','expected','correct'],(await api('/api/eval')).classes.map(r=>[r['class'],r.expected,r.correct+' / '+r.cases]));
+  $('mcp').textContent="curl -s "+location.origin+"/mcp -H 'content-type: application/json' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"extract_rules\",\"arguments\":{\"program\":\"late-fee\"}}}'";
+})();
+</script></body></html>
