@@ -1508,5 +1508,10 @@
     "name": "citizen-automation-safety-gate",
     "tag": "Safety gate for automations non-engineers get from an AI assistant: rules and a simulated dry run decide ship, engineer review or block; model explanations and fixes are accepted only if code agrees.",
     "url": "https://citizen-automation-safety-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-native-issue-tracker",
+    "tag": "Issue tracker with native AI: plain-language report becomes a structured issue (rules first, model only for gaps, output validated), redaction before model calls, duplicate check, agent teammate with install scope and approval, durable crash-and-resume runs, eval gate on urgent misses (TypeScript, GraphQL).",
+    "url": "https://agent-native-issue-tracker.demo.tanglement.ai"
   }
 ]
