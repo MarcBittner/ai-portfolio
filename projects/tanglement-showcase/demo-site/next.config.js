@@ -50,6 +50,10 @@ const nextConfig = {
     ];
   },
 
+  async rewrites() {
+    return [{ source: '/health', destination: '/api/health' }];
+  },
+
   // Redirects
   async redirects() {
     return [
