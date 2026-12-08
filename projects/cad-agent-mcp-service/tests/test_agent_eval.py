@@ -93,3 +93,23 @@ def test_redteam_gate_passes():
     res = redteam.run(fresh())
     assert res["gate"] == "PASS", [r for r in res["rows"] if not r["blocked"]]
     assert res["total"] >= 15 and res["chain"]["ok"]
+
+
+def test_busy_gateway_is_retried_then_reported(monkeypatch):
+    import io
+    import urllib.error
+
+    from cad_agent import llm
+
+    calls = []
+
+    def fake(req, timeout):
+        calls.append(1)
+        raise urllib.error.HTTPError(
+            "u", 429, "busy", {}, io.BytesIO(b'{"error":{"limit":"busy","retryable":true,"retry_after":0}}'))
+
+    monkeypatch.setattr(llm, "GATEWAY", "http://x")
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    assert llm.chat("s", "p") is None
+    assert len(calls) == llm.BUSY_RETRIES and "busy" in llm.last_error
