@@ -89,7 +89,9 @@ def diagnose(log_text: str) -> dict[str, Any]:
 def narrate(result: dict[str, Any], visitor: str = "") -> dict[str, Any]:
     """Model wording is kept only if it quotes a token (status code, action, error code) from the evidence."""
     base = f"{result['meaning']} {result['fix']}"
-    if not llm.enabled() or result["cause"] in ("healthy", "inconclusive"):
+    if result["cause"] in ("healthy", "inconclusive") and llm.enabled():
+        return {"text": base, "source": "offline rules (nothing to explain, model not called)"}
+    if not llm.enabled():
         return {"text": base, "source": llm.source_label(None)}
     ev = "; ".join(e["line"] for e in result["evidence"])
     reply = llm.chat(
