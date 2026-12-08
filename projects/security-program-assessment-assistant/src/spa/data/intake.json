@@ -1,0 +1,17 @@
+{
+  "company": "Northwind Analytics",
+  "headcount": 45,
+  "stack": ["AWS", "Kubernetes (EKS)", "Docker", "Terraform", "GitHub"],
+  "frameworks": ["soc2", "hipaa"],
+  "start_date": "2026-01-12",
+  "target_days": 90,
+  "goal": "SOC 2 Type I in 90 days to unblock two enterprise deals; a health-data pilot needs HIPAA safeguards.",
+  "answers": {
+    "IAM-MFA": "partial", "IAM-LEAST": "yes", "IAM-REVIEW": "no", "IAM-OFFBOARD": "partial",
+    "ENC-REST": "yes", "ENC-TRANSIT": "yes", "KEY-ROT": "yes", "SEC-MGMT": "yes", "DATA-PUBLIC": "yes",
+    "LOG-AUDIT": "yes", "LOG-MON": "no", "NET-ADMIN": "yes", "NET-PUBDB": "yes", "NET-SEG": "no",
+    "K8S-PRIV": "yes", "CHG-MGMT": "yes", "VULN-SCAN": "partial", "BCP-BACKUP": "yes", "BCP-DR": "no",
+    "IR-PLAN": "no", "RISK-ASSESS": "no", "POL-CORE": "partial", "VEN-RISK": "no", "HR-TRAIN": "partial",
+    "HR-BG": "yes", "ASSET-INV": "partial", "END-MDM": "partial"
+  }
+}

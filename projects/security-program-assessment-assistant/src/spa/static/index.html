@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security program assessment assistant</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--bad:#b42318;--warn:#a15c00;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 22px;background:#fff;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0}header p{margin:2px 0 0;color:var(--mut)}
+nav{display:flex;gap:4px;padding:0 22px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:2px solid transparent;color:var(--mut)}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:18px 22px;max-width:1150px}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1 1 220px}
+label{display:block;font-size:12px;color:var(--mut);margin:6px 0 2px}input,select,textarea{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+textarea{font:12px/1.35 ui-monospace,monospace;height:180px}
+button.p{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}button.s{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px}
+tr.sel{background:#eef3ff}tr.click{cursor:pointer}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef1f4}.pill.bad{background:#fde8e6;color:var(--bad)}.pill.ok{background:#e1f4ea;color:var(--ok)}.pill.warn{background:#fdf0dc;color:var(--warn)}
+.big{font-size:30px;font-weight:700}.bar{height:8px;background:#e7ebf0;border-radius:4px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%}
+.mut{color:var(--mut)}.err{color:var(--bad)}pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0}
+.tier{font-size:12px;padding:2px 8px;border-radius:6px;background:#fdf0dc;color:var(--warn);display:inline-block;margin-top:6px}
+details summary{cursor:pointer;color:var(--acc)}
+</style></head><body>
+<header><h1>Security program assessment assistant</h1>
+<p>A customer intake and their infrastructure config go in. A scored posture, a prioritised program with owners and dates, and progress tracked against evidence come out. All data here is fictional.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="intake"><div class="card">
+<b>Step 1. The customer intake</b> <span class="mut">(preloaded: a 45-person analytics company on AWS and Kubernetes)</span>
+<div class="row"><div><label>Company</label><input id="company"></div><div><label>Headcount</label><input id="headcount" type="number"></div>
+<div><label>Days to target</label><input id="target" type="number"></div></div>
+<label>Goal</label><div id="goal" class="mut"></div>
+<label>Frameworks to build the program against</label><div id="fws"></div>
+<label>Infrastructure config (Terraform and Kubernetes; edit it and rerun)</label><textarea id="config" spellcheck="false"></textarea>
+<details><summary>Intake answers (27 yes / partial / no questions)</summary><div id="qs"></div></details>
+<p><button class="p" id="run">Run assessment</button> <button class="s" id="fedramp">Try a framework with no mapping</button> <span id="intakeMsg" class="err"></span></p>
+</div></section>
+
+<section id="posture"><div id="scores" class="row"></div><div class="card" id="contra"></div>
+<div class="card"><b>Configuration findings</b> <span class="mut">(click one for evidence and a plain-English explanation)</span><table id="findings"></table><div id="finding"></div></div>
+<div class="card"><b>All controls in scope</b><table id="controls"></table></div></section>
+
+<section id="program"><div class="card"><b>Prioritised program</b> <span class="mut">Scheduled around each owner's weekly capacity and control dependencies. Mark a control done with an evidence link: without a valid https link it earns no audit credit.</span>
+<div id="progmsg" class="err"></div><table id="plan"></table></div><div class="card" id="load"></div></section>
+
+<section id="ai"><div class="card"><b>Founder summary</b> <span class="mut">Code computes every figure. The model only phrases them, and the draft is rejected if it states a number or control that is not in the facts.</span>
+<p><button class="p" id="sum">Write the summary</button></p><div id="sumout"></div></div></section>
+
+<section id="eval"><div id="evalout" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TABS=[["intake","1 Intake"],["posture","2 Posture"],["program","3 Program"],["ai","4 Founder summary"],["eval","5 Eval"]];
+let S=null,A=null,progress={},selFinding=null;
+$("tabs").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join("");
+function show(t){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="eval")loadEval()}
+$("tabs").onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j}
+function intake(){const answers={};document.querySelectorAll("#qs select").forEach(s=>answers[s.dataset.c]=s.value);
+ return {...S.intake,company:$("company").value,headcount:+$("headcount").value,target_days:+$("target").value,answers,frameworks:[...document.querySelectorAll("#fws input:checked")].map(i=>i.value)}}
+const payload=()=>({intake:intake(),config:$("config").value,progress});
+async function init(){S=await api("/api/sample");const i=S.intake;
+ $("company").value=i.company;$("headcount").value=i.headcount;$("target").value=i.target_days;$("goal").textContent=i.goal;$("config").value=S.config;
+ $("fws").innerHTML=Object.entries(S.frameworks).map(([k,n])=>`<label style="display:inline-block;margin-right:14px;color:inherit"><input type="checkbox" style="width:auto" value="${k}" ${i.frameworks.includes(k)?"checked":""}> ${n}</label>`).join("");
+ $("qs").innerHTML="<table>"+Object.entries(S.questions).map(([k,q])=>`<tr><td><b>${k}</b></td><td>${E(q.question)}</td><td><select data-c="${k}">${["yes","partial","no"].map(v=>`<option ${i.answers[k]===v?"selected":""}>${v}</option>`).join("")}</select></td></tr>`).join("")+"</table>";
+ show("intake")}
+async function run(){$("intakeMsg").textContent="";try{A=await api("/api/assess",payload());render();show("posture")}catch(e){$("intakeMsg").textContent=e.message;show("intake")}}
+$("run").onclick=()=>{progress={};run()};
+$("fedramp").onclick=async()=>{try{await api("/api/assess",{...payload(),intake:{...intake(),frameworks:["fedramp"]}})}catch(e){$("intakeMsg").textContent=e.message}};
+const pc=n=>`<div class="bar"><i style="width:${n}%;background:${n>=80?"var(--ok)":n>=50?"var(--warn)":"var(--bad)"}"></i></div>`;
+function render(){
+ $("scores").innerHTML=Object.values(A.frameworks).map(f=>`<div class="card"><b>${E(f.name)}</b> <span class="mut">${f.controls} controls</span><div class="big">${f.audit_ready}%</div><div>audit-ready (evidenced)</div>${pc(f.audit_ready)}<div class="mut">${f.claimed}% as described by the customer</div>${pc(f.claimed)}</div>`).join("");
+ const c=A.rows.filter(r=>r.status==="contradicted");
+ $("contra").innerHTML=`<b>Said yes, config says no: ${c.length}</b><div class="mut">Where the intake answer and the Terraform or Kubernetes config disagree. These count as half credit until fixed.</div><ul>${c.map(r=>`<li><b>${r.id}</b> ${E(r.title)} <span class="mut">(${r.findings.map(f=>f.resource).join(", ")})</span></li>`).join("")}</ul>`;
+ $("findings").innerHTML="<tr><th>Control</th><th>Resource</th><th>Where</th><th>Evidence</th></tr>"+A.findings.map((f,i)=>`<tr class="click ${i===selFinding?"sel":""}" data-i="${i}"><td>${f.control}</td><td>${E(f.resource)}</td><td>${E(f.file)}:${f.line}</td><td><code>${E(f.evidence)}</code></td></tr>`).join("");
+ $("controls").innerHTML="<tr><th>Control</th><th>Domain</th><th>Status</th><th>Mapped to</th><th>Evidence</th></tr>"+A.rows.map(r=>`<tr><td><b>${r.id}</b> ${E(r.title)}</td><td>${r.domain}</td><td><span class="pill ${r.status==="contradicted"?"bad":r.status==="missing"?"bad":r.status==="partial"?"warn":"ok"}">${r.status}</span></td><td class="mut">${Object.entries(r.refs).map(([f,v])=>f+": "+v.join(", ")).join(" · ")}</td><td>${r.evidence?E(r.evidence):'<span class="mut">none</span>'}</td></tr>`).join("");
+ const items=A.plan.items.slice().sort((a,b)=>a.day-b.day||a.id.localeCompare(b.id));
+ $("plan").innerHTML="<tr><th>Due</th><th>Phase</th><th>Control</th><th>Owner</th><th>Days</th><th>Action</th><th>Evidence link</th></tr>"+items.map(i=>`<tr><td>${i.due}<div class="mut">day ${i.day}</div></td><td>${i.phase}${i.after_target?' <span class="pill bad">past target</span>':""}</td><td><b>${i.id}</b> ${E(i.title)}${i.deps.length?`<div class="mut">after ${i.deps.join(", ")}</div>`:""}</td><td>${E(i.owner_name)}</td><td>${i.effort}</td><td>${E(i.action)}</td><td><input data-ev="${i.id}" placeholder="https://…" value="${E(progress[i.id]?.evidence||"")}"><button class="s" data-done="${i.id}">Mark done</button></td></tr>`).join("");
+ const L=A.plan.owner_load_days;$("load").innerHTML="<b>Work by owner (days)</b> "+Object.entries(L).map(([o,d])=>`<span class="pill">${E(S.owners[o])}: ${d}</span>`).join(" ")+` <span class="mut">Last item due on day ${A.headline.last_due_day} of ${A.plan.target_days}.</span>`;
+ const rej=A.rejected_evidence.map(r=>`${r.control}: ${r.reason}`).join("; ");$("progmsg").textContent=rej?"Not credited: "+rej:""}
+$("findings").onclick=async e=>{const tr=e.target.closest("tr[data-i]");if(!tr)return;selFinding=+tr.dataset.i;const f=A.findings[selFinding];render();
+ $("finding").innerHTML=`<h4>${E(f.rule)} on ${E(f.resource)}</h4><pre>${E(f.file)}:${f.line}  ${E(f.evidence)}</pre><div><b>Why it matters:</b> ${E(f.why)}</div><div><b>Fix:</b> ${E(f.fix)}</div><div id="exp" class="mut" style="margin-top:8px">Asking the model for a plain-English explanation…</div>`;
+ try{const n=await api("/api/narrate",{...payload(),kind:"explain",finding:selFinding});$("exp").innerHTML=`<b>For the founder:</b> ${E(n.text)}${tier(n)}`}catch(err){$("exp").textContent=err.message}};
+function tier(n){const m=n.model;let t=`<div class="tier">${E(n.source)}</div>`;if(m)t=`<div class="tier">${E(n.source)} · gateway tier: ${E(m.tier)}${m.label?" · "+E(m.label):""} · ${m.ms} ms${m.check?" · check: "+E(m.check):""}</div>`;if(n.note)t+=`<div class="mut">${E(n.note)}</div>`;return t}
+$("plan").onclick=async e=>{const id=e.target.dataset.done;if(!id)return;const v=document.querySelector(`[data-ev="${id}"]`).value;progress[id]={evidence:v};try{A=await api("/api/assess",payload());render()}catch(err){$("progmsg").textContent=err.message}};
+$("sum").onclick=async()=>{if(!A)await run();$("sumout").textContent="Writing… (the free CPU model answers in 10 to 60 seconds)";try{const n=await api("/api/narrate",{...payload(),kind:"summary"});$("sumout").innerHTML=`<p>${E(n.text)}</p>${tier(n)}`}catch(e){$("sumout").innerHTML=`<span class="err">${E(e.message)}</span>`}};
+async function loadEval(){const r=await api("/api/eval"),s=r.scan,h=r.holdout;
+ const sc=(t,x)=>`<tr><td>${t}</td><td>${x.seeded}</td><td>${x.reported}</td><td>${x.precision}</td><td>${x.recall}</td><td>${x.decoys} / ${x.decoys_reported.length}</td></tr>`;
+ $("evalout").innerHTML=`<h3>Rule scanner against hand-labelled ground truth</h3><table><tr><th>Bundle</th><th>Seeded issues</th><th>Reported</th><th>Precision</th><th>Recall</th><th>Decoys / reported</th></tr>${sc("Sample (12 seeded, 4 decoys)",s)}${sc("Held-out (different shapes)",h)}</table>
+ <h3>Plan checks</h3><table>${r.plan_checks.map(c=>`<tr><td>${c.pass?"✔":"✘"}</td><td>${E(c.check)}</td><td class="mut">${E(c.detail)}</td></tr>`).join("")}</table>
+ <h3>Wording checks (the validator that guards the model)</h3><table>${r.narration_checks.map(c=>`<tr><td>${c.pass?"✔":"✘"}</td><td>${E(c.check)}</td><td class="mut">${E(c.detail)}</td></tr>`).join("")}</table>
+ <h3>Gate: <span class="pill ${r.pass?"ok":"bad"}">${r.pass?"pass":"FAIL"}</span></h3><div class="mut">${Object.entries(r.gates).map(([k,v])=>(v?"✔ ":"✘ ")+k).join(" · ")}</div><p class="mut">${E(r.note)}</p>`}
+init();
+</script></body></html>
