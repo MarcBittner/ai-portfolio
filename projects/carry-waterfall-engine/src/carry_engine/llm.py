@@ -44,7 +44,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
     )
     for attempt in (1, 2, 3):
         try:
-            with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "90"))) as r:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "45"))) as r:  # noqa: S310
                 d = json.loads(r.read())
             break
         except urllib.error.HTTPError as e:

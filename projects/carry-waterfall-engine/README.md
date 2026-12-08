@@ -4,6 +4,8 @@ How much carried interest does each person on a fund's team get, and why? This a
 
 **Live:** https://carry-waterfall-engine.demo.tanglement.ai · Fictional fund, deals and team.
 
+![Deal-by-deal waterfall with the clawback owed](docs/screenshot.png)
+
 ## Try this (about 3 minutes)
 
 1. **Read the plan memo.** Press "Read terms with AI" on the sample. Four terms appear, each with its quote and who found it (rules, model or both).
