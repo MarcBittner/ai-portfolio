@@ -61,6 +61,7 @@ jobs:
           - fastener-catalog-matcher
           - voice-assistant-tool-agent
           - cloud-agent-orchestrator
+          - security-questionnaire-agent
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}

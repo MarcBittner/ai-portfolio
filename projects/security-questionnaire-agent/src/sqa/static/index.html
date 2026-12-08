@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security questionnaire agent</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--abs:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.q{cursor:pointer}tr.q:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.answered{background:var(--ok)}.needs_review{background:var(--rev)}.abstain{background:var(--abs)}
+.mut{color:var(--mut)}.small{font-size:12px}
+mark{background:#ffe58a;padding:0 1px}
+.src{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;background:#fafbfc}
+.stale{color:var(--rev);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.ask{display:flex;gap:8px;margin-bottom:10px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+pre{white-space:pre-wrap;margin:0;font-size:12px}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--abs);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--mut)}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Security questionnaire agent</h1>
+<p>Answers customer security reviews from a policy knowledge base. Every answer cites its source, and anything the evidence does not support goes to a person instead of being guessed.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li><button class="pri" id="run" data-testid="run-sample">Run the 12-question sample</button> then click question 1: the cited sentence is highlighted in its source.</li>
+<li>Click the two FedRAMP / bug bounty rows: the agent abstains and queues them rather than guessing.</li>
+<li>Click the legacy TLS row: an out-of-date approved answer is flagged, and the current policy wins.</li>
+<li>Open <b>Review queue</b>, approve or correct an item. Run the sample again and see the correction reused.</li>
+<li>Open <b>Eval</b>: recall and false positives by document type, four approaches compared, and the regression gate.</li>
+<li>Optional: select a row and press <b>Draft with model</b>: the shared model phrases the answer and code checks every citation and number.</li>
+</ol></div>
+<div class="ask"><input type="text" id="q" maxlength="300" placeholder="Ask your own question, e.g. How often are backups tested?" data-testid="ask-input">
+<label class="row small" style="white-space:nowrap"><input type="checkbox" id="usemodel"> use model</label>
+<button class="pri" id="askbtn" data-testid="ask-btn">Ask</button></div>
+<nav id="tabs"><button data-t="qa" class="on">Questionnaire</button><button data-t="queue" data-testid="tab-queue">Review queue <span id="qn"></span></button><button data-t="eval" data-testid="tab-eval">Eval</button><button data-t="kb">Sources</button></nav>
+
+<section id="t-qa"><div class="cols"><div class="card"><table><thead><tr><th>Question</th><th>Status</th><th>Conf.</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="mut small" id="empty">No answers yet. Press the button above.</p></div>
+<div class="card" id="detail" data-testid="detail"><span class="mut">Select a question to see its answer, evidence and trace.</span></div></div></section>
+<section id="t-queue" hidden></section><section id="t-eval" hidden></section><section id="t-kb" hidden></section>
+<footer>Synthetic knowledge base for a fictional company. Dates are relative to a fixed as-of date so results never drift. Shared demo state, resets on restart. Code and design notes: README, "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const chip=s=>el('span',{class:'chip '+s},{answered:'answered',needs_review:'needs review',abstain:'abstained'}[s]||s);
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+let results=[],sel=null,state=null;
+
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ for(const s of['qa','queue','eval','kb'])$('#t-'+s).hidden=s!==t;
+ if(t==='queue')loadQueue();if(t==='eval')loadEval();if(t==='kb')loadKb()}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+function renderRows(){const tb=$('#rows');tb.replaceChildren();$('#empty').hidden=results.length>0;
+ results.forEach((r,i)=>tb.append(el('tr',{class:'q'+(i===sel?' sel':''),'data-testid':'row-'+(r.id||i),onclick:()=>{sel=i;renderRows();renderDetail()}},
+  el('td',{},r.question),el('td',{},chip(r.status)),el('td',{class:'mut'},r.confidence.toFixed(2)))))}
+
+function highlighted(ev){const t=ev.section_text;return el('div',{},t.slice(0,ev.start),el('mark',{'data-testid':'highlight'},t.slice(ev.start,ev.end)),t.slice(ev.end))}
+
+function renderDetail(){const d=$('#detail');d.replaceChildren();const r=results[sel];if(!r)return;
+ d.append(el('div',{class:'row'},chip(r.status),el('b',{},r.question)));
+ d.append(el('p',{class:'mut'},r.reason));
+ if(r.status==='abstain'){d.append(el('div',{class:'note','data-testid':'abstain-note'},'No answer was produced. The question is in the review queue for an expert.'))}
+ else{d.append(el('div',{},r.short&&!r.answer.startsWith(r.short)?el('b',{'data-testid':'short'},r.short+'. '):'',el('span',{'data-testid':'answer'},r.answer)),
+  el('div',{class:'mut small'},'Drafted by: '+r.drafted_by))}
+ r.notes.forEach(n=>d.append(el('div',{class:'note'},n)));
+ if(r.library)d.append(el('div',{class:'small mut'},`Library answer ${r.library.id} (${r.library.approved}, ${r.library.fresh?'fresh':'STALE'}): "${r.library.answer}"`));
+ r.evidence.forEach(ev=>d.append(el('div',{class:'src'},el('div',{class:'small'},el('b',{},`${ev.doc} › ${ev.heading}`),` · ${ev.section_id} · reviewed ${ev.reviewed} `,ev.stale?el('span',{class:'stale'},'STALE'):''),highlighted(ev))));
+ if(r.model){const m=r.model;d.append(el('div',{class:'model','data-testid':'model-box'},el('b',{},`Model tier: ${m.tier}`),m.label?` (${m.label})`:'',` · ${m.model||''} · ${m.ms} ms`,
+   m.draft?el('div',{},`Draft: ${m.draft}`):'',m.draft?el('div',{class:m.verified?'pass':'fail'},m.verified?'Citation and figure check passed':'Rejected: '+m.check):''))}
+ const b=r.breakdown;d.append(el('details',{},el('summary',{},`Confidence ${r.confidence}: how it was scored`),
+  el('pre',{},`coverage of question terms in cited section: ${b.coverage}\nretrievers agreeing on top section: ${b.agreement}\nterms not found in evidence: ${b.missing_terms.join(', ')||'none'}\nsource age: ${b.source_age_days} days\nanswer at >= ${b.thresholds[1]}, review at >= ${b.thresholds[0]}, else abstain\ntop candidates: ${r.ranking.map(x=>x.id+' '+x.score).join(' | ')}`)));
+ d.append(el('details',{},el('summary',{},'Trace'),el('pre',{},r.trace.map(t=>`${t.stage.padEnd(9)} ${String(t.ms).padStart(7)} ms  ${t.detail}`).join('\n'))));
+ const btn=el('button',{class:'sec','data-testid':'draft-model',disabled:r.status==='abstain'?'':null,onclick:async()=>{btn.disabled=true;btn.textContent='Asking the model...';
+  try{const n=await post('/api/ask',{question:r.question,use_model:true});n.id=r.id;results[sel]=n}catch(e){alert(e.message)}renderRows();renderDetail();refreshQ()}},
+  r.status==='abstain'?'Model not called (no evidence)':'Draft with model');
+ d.append(el('div',{style:'margin-top:10px'},btn))}
+
+async function refreshQ(){const q=await api('/api/queue');$('#qn').textContent=q.open.length?`(${q.open.length})`:''}
+$('#run').onclick=async()=>{$('#run').disabled=true;$('#run').textContent='Running...';
+ try{results=await api('/api/run-sample',{method:'POST'});sel=0;renderRows();renderDetail();refreshQ()}finally{$('#run').disabled=false;$('#run').textContent='Run the 12-question sample'}};
+$('#askbtn').onclick=async()=>{const v=$('#q').value.trim();if(v.length<3)return;$('#askbtn').disabled=true;
+ try{const n=await post('/api/ask',{question:v,use_model:$('#usemodel').checked});results.unshift(n);sel=0;tab('qa');renderRows();renderDetail();refreshQ()}catch(e){alert(e.message)}finally{$('#askbtn').disabled=false}};
+
+async function loadQueue(){const q=await api('/api/queue');const s=$('#t-queue');s.replaceChildren();$('#qn').textContent=q.open.length?`(${q.open.length})`:'';
+ const open=el('div',{class:'card'},el('b',{},'Open items'));
+ if(!q.open.length)open.append(el('p',{class:'mut'},'Nothing waiting. Run the sample to fill the queue.'));
+ q.open.forEach(it=>{const ta=el('textarea',{rows:'2',maxlength:'600',placeholder:'Corrected answer'});ta.value=it.draft||'';
+  const act=a=>async()=>{try{await post(`/api/queue/${it.id}/resolve`,{action:a,text:ta.value})}catch(e){alert(e.message)}loadQueue()};
+  open.append(el('div',{class:'src','data-testid':'queue-item'},el('div',{class:'row'},chip(it.status),el('b',{},it.question)),el('div',{class:'mut small'},it.reason),ta,
+   el('div',{class:'row',style:'margin-top:6px'},el('button',{class:'sec','data-testid':'approve',onclick:act('approve'),disabled:it.draft?null:''},'Approve draft'),el('button',{class:'pri','data-testid':'correct',onclick:act('correct')},'Save correction'),el('button',{class:'sec',onclick:act('reject')},'Reject'))))});
+ const au=el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Audit log'));
+ if(!q.audit.length)au.append(el('p',{class:'mut'},'No decisions yet.'));
+ else{const t=el('table',{'data-testid':'audit'},el('tr',{},el('th',{},'When (UTC)'),el('th',{},'Question'),el('th',{},'Action'),el('th',{},'Before'),el('th',{},'After')));
+  q.audit.forEach(a=>t.append(el('tr',{},el('td',{class:'small'},new Date(a.ts*1000).toISOString().slice(11,19)),el('td',{},a.question),el('td',{},a.action),el('td',{class:'small'},a.before),el('td',{class:'small'},a.after))));au.append(t)}
+ s.append(open,au)}
+
+const pc=v=>v==null?'–':(v*100).toFixed(1)+'%';
+async function loadEval(){const e=await api('/api/eval');const s=$('#t-eval');s.replaceChildren();
+ const g=e.gate;const sh=e.configs[e.shipped];
+ s.append(el('div',{class:'card'},el('div',{class:'row'},el('b',{},'Regression gate: '),el('span',{class:g.pass?'pass':'fail','data-testid':'gate'},g.pass?'PASS':'FAIL'),el('span',{class:'mut small'},`${e.n} labelled questions, offline, reproduces exactly (python -m sqa.evaluation)`)),
+  el('ul',{},g.checks.map(c=>el('li',{},c.name+': ',el('span',{class:c.pass?'pass':'fail'},c.pass?'ok':'FAIL'))))));
+ const cmp=el('table',{'data-testid':'eval-configs'},el('tr',{},['Approach','Right section first','Right section in top 3','Answered correctly (auto)','Of auto answers, correct','Unanswerable answered anyway','Unanswerable sent to review'].map(h=>el('th',{},h))));
+ for(const[n,c]of Object.entries(e.configs)){const o=c.overall;cmp.append(el('tr',{},el('td',{},n==='hybrid+gate'?el('b',{},n+' (shipped)'):n),el('td',{class:'n'},pc(o.hit1)),el('td',{class:'n'},pc(o.hit3)),el('td',{class:'n'},pc(o.auto_recall)),el('td',{class:'n'},pc(o.auto_precision)),el('td',{class:'n'},pc(o.false_positive)),el('td',{class:'n'},o.leaked_to_review)))}
+ s.append(el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Approaches compared'),el('p',{class:'mut small'},'Without the gate every retriever answers every question, so every unanswerable one is a false positive. The gate trades some automatic recall for zero wrong answers sent out.'),cmp));
+ const ty=el('table',{'data-testid':'eval-types'},el('tr',{},['Document type','Answerable','Auto recall','Auto precision','Sent to review','Abstained','Unanswerable answered (FP)'].map(h=>el('th',{},h))));
+ for(const[t,o]of Object.entries(sh.by_type))ty.append(el('tr',{},el('td',{},t==='none'?'not in knowledge base':t),el('td',{class:'n'},o.answerable||o.unanswerable),el('td',{class:'n'},pc(o.auto_recall)),el('td',{class:'n'},pc(o.auto_precision)),el('td',{class:'n'},o.to_review),el('td',{class:'n'},o.abstained_answerable),el('td',{class:'n'},pc(o.false_positive))));
+ s.append(el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Shipped pipeline by document type'),ty));
+ const sp=el('table',{},el('tr',{},['Split','Auto recall','Auto precision','FP'].map(h=>el('th',{},h))));
+ for(const[k,o]of Object.entries(sh.by_split))sp.append(el('tr',{},el('td',{},k==='dev'?'dev (thresholds tuned here)':'holdout (never tuned on)'),el('td',{class:'n'},pc(o.auto_recall)),el('td',{class:'n'},pc(o.auto_precision)),el('td',{class:'n'},pc(o.false_positive))));
+ const fl=el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Known misses'),sp,el('ul',{},sh.failures.map(f=>el('li',{},`${f.q} → ${f.status}: ${f.why}`))));
+ s.append(fl)}
+
+async function loadKb(){const k=await api('/api/kb');const s=$('#t-kb');s.replaceChildren();
+ s.append(el('div',{class:'card'},el('p',{},`${state.documents} policy documents, ${state.sections} sections, as-of ${state.as_of}. ${state.redactions} personal details were redacted before indexing. Sections not reviewed in 12 months are flagged and never auto-answered.`),
+  k.map(x=>el('div',{class:'src'},el('div',{class:'small'},el('b',{},`${x.doc_title} › ${x.heading}`),` · ${x.id} · reviewed ${x.reviewed} `,x.stale?el('span',{class:'stale'},'STALE'):''),x.text))))}
+
+(async()=>{state=await api('/api/state');refreshQ()})();
+</script></body></html>
