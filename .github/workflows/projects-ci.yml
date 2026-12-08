@@ -34,6 +34,7 @@ jobs:
           - device-fleet-capacity-lab
           - ai-coaching-telemetry-platform
           - team-agent-leverage-review
+          - film-render-budget-planner
           - evalkit
           - doc-extract
           - agent-sandbox
