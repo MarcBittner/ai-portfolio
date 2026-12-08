@@ -34,6 +34,7 @@ jobs:
           - datacenter-integration-copilot
           - lab-agent-eval-bench
           - pentest-agent-orchestrator
+          - marketing-data-agent
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
