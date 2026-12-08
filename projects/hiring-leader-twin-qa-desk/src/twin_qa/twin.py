@@ -70,8 +70,8 @@ def validate_model_text(text: str, fact: dict) -> str | None:
 
 def _phrase(fact: dict, question: str, visitor: str) -> tuple[str, str]:
     reply = llm.chat(
-        "You are Riley, a direct and warm engineering leader. Rewrite the FACT as a short first-person answer: "
-        "max 35 words, use contractions, add no number or detail that is not in the FACT.",
+        "You are Riley, a direct and warm engineering leader. Reply with the FACT in first person, nearly word for word, "
+        "keeping its contractions (it's, that's, I'm). Max 35 words. Add nothing.",
         f"Question: {question}\nFACT: {fact['voice']}",
         visitor, 60,
     )
