@@ -44,6 +44,7 @@ SMALL_MAX_TOKENS = int(os.environ.get("FALLBACK_SMALL_MAX_TOKENS", "60"))
 LANE_TIMEOUT = float(os.environ.get("FALLBACK_LANE_TIMEOUT", "90"))
 CACHE_FILE = os.environ.get("CACHE_FILE", "")
 CACHE_MAX = int(os.environ.get("CACHE_MAX", "2000"))
+RECORD_FILE = os.environ.get("RECORD_FILE", "")
 TIMEOUT = float(os.environ.get("FREEPATH_TIMEOUT", "40"))
 MAX_PROMPT_CHARS = int(os.environ.get("FREEPATH_MAX_CHARS", "8000"))
 
@@ -276,12 +277,27 @@ def _offline(messages: list[dict]) -> str:
     )
 
 
+_recorded: set[str] = set()
+
+
+def _record(ck: str, messages: list[dict], model: str | None, max_tokens: int | None) -> None:
+    if not RECORD_FILE or ck in _recorded:
+        return
+    _recorded.add(ck)
+    try:
+        with open(RECORD_FILE, "a") as f:
+            f.write(json.dumps({"messages": messages, "model": model, "max_tokens": max_tokens}) + "\n")
+    except OSError:
+        pass
+
+
 def complete(messages: list[dict], visitor: str, model: str | None = None, max_tokens: int | None = None) -> dict:
     """Returns {text, tier, model, label, cached, limit}. ``limit`` is "busy" (text empty)
     only when the CPU tier's queue is full or times out; visitor quota never blocks a reply."""
     if sum(len(str(m.get("content", ""))) for m in messages) > MAX_PROMPT_CHARS:
         raise ValueError(f"prompt over {MAX_PROMPT_CHARS} characters")
     ck = cache.key(messages, model, max_tokens)
+    _record(ck, messages, model, max_tokens)
     hit = cache.get(ck)
     if hit:
         return {**hit, "cached": True, "limit": None}
