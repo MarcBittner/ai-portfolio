@@ -29,5 +29,6 @@ def test_availability_reads_environment(monkeypatch):
 def test_status_shape():
     s = llm.status()
     assert "providers" in s
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic", "openai", "ollama", "openrouter", "gateway"}
     assert s["offline_fallback"] is True

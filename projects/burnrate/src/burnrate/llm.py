@@ -164,7 +164,8 @@ def _gateway(system: str, user: str, max_tokens: int) -> tuple[str, str, int, in
         raise ValueError("gateway answered from its offline tier")
     label = f" ({data['x_label']})" if tier == "fallback" and data.get("x_label") else ""
     usage = data.get("usage", {})
-    return (data["choices"][0]["message"]["content"], f"{tier}: {data.get('model', '')}{label}",
+    model = f"{tier}: {data.get('model', '')}{label}"
+    return (data["choices"][0]["message"]["content"], model,
             usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
 
 

@@ -112,7 +112,8 @@ def test_smoke_workflows_listed(client):
 
 def test_smoke_llm_status(client):
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic", "openai", "ollama", "openrouter", "gateway"}
     assert s["offline_fallback"] is True
 
 

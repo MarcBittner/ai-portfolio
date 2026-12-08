@@ -75,7 +75,8 @@ def test_evals_endpoint():
 
 def test_llm_status():
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic", "openai", "ollama", "openrouter", "gateway"}
     assert s["offline_fallback"] is True
 
 

@@ -169,8 +169,10 @@ def test_gateway_provider_availability_and_call(monkeypatch):
         assert not providers.available("gateway")
         monkeypatch.setattr(providers, "_GATEWAY_URL", f"http://127.0.0.1:{srv.server_port}")
         assert providers.available("gateway")
-        c = providers.call(Registry().get("gateway-free"), [{"role": "user", "content": "x"}])
+        c = providers.call(Registry().get("gateway-free"),
+                           [{"role": "user", "content": "x"}])
         assert c.text == "hi" and (c.in_tokens, c.out_tokens) == (3, 1)
-        assert providers.last_gateway_tier == "fallback: qwen2.5-3b-instruct (small CPU model)"
+        assert providers.last_gateway_tier == (
+            "fallback: qwen2.5-3b-instruct (small CPU model)")
     finally:
         srv.shutdown()

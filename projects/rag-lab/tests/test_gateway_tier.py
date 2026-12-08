@@ -30,25 +30,23 @@ class _Gateway(BaseHTTPRequestHandler):
 def gateway(monkeypatch):
     srv = HTTPServer(("127.0.0.1", 0), _Gateway)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{srv.server_port}"
     for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY"):
-        monkeypatch.delenv(k, raising=False)
-    monkeypatch.setenv("LLM_MODE", "auto")
-    monkeypatch.setenv("LLM_GATEWAY_URL", url)
-    monkeypatch.setattr(llm, "ollama_reachable", lambda: False)
+        monkeypatch.setattr(llm, k, None)
+    monkeypatch.setattr(llm, "LLM_MODE", "auto")
+    monkeypatch.setattr(llm, "LLM_GATEWAY_URL", f"http://127.0.0.1:{srv.server_port}")
+    monkeypatch.setattr(llm, "_ollama", lambda *a: (_ for _ in ()).throw(OSError("down")))
     _Gateway.tier = "fallback"
     yield _Gateway
     srv.shutdown()
 
 
 def test_gateway_answers_ahead_of_offline_and_names_its_tier(gateway):
-    req = llm.Request(system="sys", messages=[{"role": "user", "content": "hi"}], kind="x", text="hi")
-    r = llm.complete(req)
+    r = llm.complete("hi")
     assert r.provider == "gateway" and r.text == "gateway says hi"
-    assert r.model.startswith("fallback: qwen2.5-3b-instruct") and "small CPU model" in r.model
+    assert r.model.startswith("fallback: qwen2.5-3b-instruct")
+    assert "small CPU model" in r.model
 
 
 def test_gateway_offline_tier_falls_through(gateway):
     gateway.tier = "offline"
-    req = llm.Request(system="sys", messages=[{"role": "user", "content": "hi"}], kind="x", text="hi")
-    assert llm.complete(req).provider == "offline"
+    assert llm.complete("hi").provider == "mock"
