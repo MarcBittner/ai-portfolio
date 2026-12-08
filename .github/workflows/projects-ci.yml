@@ -253,6 +253,7 @@ jobs:
           - windows-baseline-evidence-agent
           - windows-patch-rollout-guardian
           - workforce-access-lifecycle-desk
+          - bank-release-safety-desk
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
