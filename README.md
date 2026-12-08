@@ -844,3 +844,4 @@ source-available for viewing, evaluation, and portfolio purposes only; it is
 distribute is granted without explicit prior written permission.
 `projects/tanglement-showcase/` carries its own proprietary
 [LICENSE](projects/tanglement-showcase/LICENSE).
+- [api-to-mcp-workflow-builder](https://api-to-mcp-workflow-builder.demo.tanglement.ai) — A customer's REST API spec becomes MCP tools; one plain-English prompt becomes a validated workflow, run against a signed webhook, tested with a second account, and packaged as a reusable kit.
