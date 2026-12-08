@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database reliability advisor</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{display:grid;grid-template-columns:290px 1fr;gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.sc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.sc.on{border-color:var(--accent);background:#1f2630}.sc small{color:var(--dim);display:block}
+.star{color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+button.sec{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+.alert{border-left:4px solid var(--bad);padding:8px 12px;margin-bottom:12px;background:#2a1b1b;border-radius:4px}
+.cell{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:10px 12px;background:var(--panel);scroll-margin:80px}
+.cell.flash{border-color:var(--accent)}
+.cid{font-family:ui-monospace,monospace;color:var(--accent);font-size:12px}
+.finding{margin:4px 0 8px;font-weight:500}
+textarea{width:100%;background:#0c1015;color:#cfd6df;border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace;padding:6px;resize:vertical}
+table{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}th{color:var(--dim);font-weight:500}
+.bar{display:inline-block;height:8px;background:var(--blue);border-radius:2px;vertical-align:middle}
+.badge{font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line)}
+.supported{color:var(--ok);border-color:var(--ok)}.refuted,.closed,.stood{color:var(--dim)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.board .lane{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px}
+.concl{border:1px solid var(--accent)}
+.tag{font-size:11px;color:var(--dim)}
+.chip{font-size:11px;padding:2px 8px;border-radius:10px;background:#222a35;color:var(--dim)}
+.ev a{color:var(--blue);cursor:pointer;margin-right:8px;font-family:ui-monospace,monospace}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:200px;background:#0c1015;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px}
+.good{color:var(--ok)}.warn{color:var(--accent)}
+pre{white-space:pre-wrap;margin:0;font-size:12px;color:#cfd6df}
+.hidden{display:none}
+@media(max-width:860px){main{grid-template-columns:1fr}.board{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Database reliability advisor</h1>
+  <div class="sub">An alert fires on a synthetic MySQL, PostgreSQL and Redis fleet. The agent investigates, checks index proposals with query-plan analysis, and waits for approval before any change.</div></div>
+  <nav>
+    <button id="tab-investigate" class="on">Investigate</button>
+    <button id="tab-eval">Eval</button>
+    <button id="tab-skills">Runbooks</button>
+  </nav>
+</header>
+
+<main id="view-investigate">
+  <aside>
+    <div class="panel">
+      <div class="tag" style="margin-bottom:8px">Pick an incident. <span class="star">★</span> marks the three guided ones, in order.</div>
+      <div id="scenarios"></div>
+    </div>
+  </aside>
+  <section>
+    <div id="alert" class="alert"></div>
+    <div class="row" style="margin-bottom:6px">
+      <button id="investigate" class="primary">Investigate</button>
+      <span class="tag" id="status">Read tools run freely. Anything that changes production waits for approval.</span>
+    </div>
+    <div id="trail"></div>
+    <div id="board-wrap" class="panel hidden" style="margin-top:10px">
+      <b>Hypothesis board</b> <span class="tag">three agents each test their own hypotheses; every test cites its evidence</span>
+      <div id="board" class="board" style="margin-top:8px"></div>
+    </div>
+    <div id="conclusion" class="panel concl hidden" style="margin-top:10px"></div>
+    <div id="action" class="panel hidden" style="margin-top:10px"></div>
+  </section>
+</main>
+
+<main id="view-eval" class="hidden" style="display:none">
+  <section style="grid-column:1/-1">
+    <div class="panel">
+      <b>Root-cause accuracy over seeded incidents</b>
+      <div class="tag">Each scenario is generated at eight seeds with a stored ground truth (cause, where it is, action, exact fix). The agent never sees the truth. Offline and reproducible: <code>./run.sh eval</code>.</div>
+      <div id="eval-out" style="margin-top:8px">Loading</div>
+    </div>
+  </section>
+</main>
+
+<main id="view-skills" class="hidden" style="display:none">
+  <section style="grid-column:1/-1">
+    <div class="panel"><b>Runbooks the agent reads</b>
+      <div class="tag">Markdown files carrying a DBRE team's knowledge: the thresholds the agent applies and the runbook sections it retrieves for the recommendation.</div>
+      <div id="skills-out" style="margin-top:8px"></div></div>
+  </section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(path,body)=>{const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.statusText);return j};
+let scenarios=[],cur=null,inv=null;
+const GUIDE=['missing-index','replica-lag','backup-blip'];
+
+function table(rows,cols){if(!rows||!rows.length)return '<div class="tag">no rows</div>';
+  cols=cols||Object.keys(rows[0]);
+  return '<table><tr>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>'+
+   rows.map(r=>'<tr>'+cols.map(c=>`<td>${esc(r[c]??'')}</td>`).join('')+'</tr>').join('')+'</table>'}
+
+function renderScenarios(){
+  $('#scenarios').innerHTML=scenarios.map(s=>{const g=GUIDE.indexOf(s.id);
+    return `<button class="sc ${cur&&cur.id===s.id?'on':''}" id="scenario-${s.id}" data-id="${s.id}">
+    ${g>=0?`<span class="star">★ ${g+1}</span> `:''}<b>${esc(s.title)}</b><small>${esc(s.host)} · ${esc(s.signal)}</small></button>`}).join('');
+  document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+}
+function pick(id){cur=scenarios.find(s=>s.id===id);inv=null;renderScenarios();
+  $('#alert').innerHTML=`<b>Alert: ${esc(cur.host)} ${esc(cur.signal)}</b><br>${esc(cur.blurb)}`;
+  $('#trail').innerHTML='';['#board-wrap','#conclusion','#action'].forEach(s=>$(s).classList.add('hidden'));
+  $('#investigate').disabled=false;$('#status').textContent='Press Investigate.'}
+
+function toolBlock(q,i,cid){
+  return `<div style="margin-top:8px"><span class="tag">${esc(q.label)}</span>
+   <textarea rows="2" data-q="${cid}-${i}">${esc(JSON.stringify(q.spec))}</textarea>
+   <div class="row"><button class="sec rerun" data-q="${cid}-${i}">Rerun edited call</button><span class="tag">${q.result.n} rows scanned</span></div>
+   <div class="out" id="out-${cid}-${i}">${table(q.result.rows)}</div></div>`}
+
+function renderCell(c){
+  let body='';
+  if(c.queries)body=c.queries.map((q,i)=>toolBlock(q,i,c.id)).join('');
+  if(c.kind==='skill')body=c.hits.map(h=>`<div>• runbook <b>${esc(h.skill)}</b>, section “${esc(h.heading)}” <span class="tag">score ${h.score}</span></div>`).join('');
+  const badge=c.kind==='test'?` <span class="badge ${c.supported?'supported':'refuted'}">${c.supported?'supported':'refuted'}</span>`:'';
+  return `<div class="cell" id="cell-${c.id}"><span class="cid">${c.id}</span> <b>${esc(c.title)}</b>${badge}
+   <div class="finding">${esc(c.finding||'')}</div>${body}</div>`}
+
+async function reveal(html,target){const d=document.createElement('div');d.innerHTML=html;const el=d.firstElementChild;target.appendChild(el);
+  el.scrollIntoView({block:'nearest'});await new Promise(r=>setTimeout(r,320))}
+
+$('#investigate').onclick=async()=>{
+  const b=$('#investigate');b.disabled=true;$('#status').textContent='Investigating…';$('#trail').innerHTML='';
+  inv=await api('/api/investigations',{scenario:cur.id,seed:0});
+  for(const c of inv.cells)await reveal(renderCell(c),$('#trail'));
+  bindRerun();renderBoard();renderConclusion();renderAction();
+  ['#board-wrap','#conclusion','#action'].forEach(s=>$(s).classList.remove('hidden'));
+  $('#status').textContent='Done. Edit any tool call above and rerun it.';b.disabled=false;
+  loadNarrative();
+};
+function bindRerun(){document.querySelectorAll('.rerun').forEach(b=>b.onclick=async()=>{
+  const id=b.dataset.q;const ta=document.querySelector(`textarea[data-q="${id}"]`);
+  try{const res=await api('/api/tools',{scenario:cur.id,seed:0,spec:JSON.parse(ta.value)});
+    $('#out-'+id).innerHTML=table(res.rows)+`<div class="tag">This is a rerun of your edit; the conclusion above is unchanged.</div>`}
+  catch(e){$('#out-'+id).innerHTML=`<div class="warn">Rejected: ${esc(e.message)}</div>`}})}
+
+function link(id){return `<a data-cell="${id}">${id}</a>`}
+function bindLinks(root){root.querySelectorAll('a[data-cell]').forEach(a=>a.onclick=()=>{const el=$('#cell-'+a.dataset.cell);
+  el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)})}
+function renderBoard(){$('#board').innerHTML=inv.board.map(b=>`<div class="lane"><b>${esc(b.agent)}</b>
+  <span class="badge ${b.state==='stood down'||b.state==='n/a'?'stood':b.state}">${esc(b.state)}</span>
+  <div style="margin-top:4px">${esc(b.note)}</div>${b.cell?`<div class="ev" style="margin-top:4px">${link(b.cell)}</div>`:''}</div>`).join('');bindLinks($('#board'))}
+async function renderConclusion(){const c=inv.conclusion;
+  const sk=await api('/api/skills/'+c.skill);
+  const hit=inv.cells.find(x=>x.kind==='skill').hits[0];
+  const sec=sk.sections.find(s=>s.heading===(hit&&hit.heading))||sk.sections[0];
+  $('#conclusion').innerHTML=`<b>Conclusion</b> <span class="badge ${c.verdict==='action'?'warn':'supported'}">${c.verdict==='action'?'action recommended':'no action'}</span>
+   <div class="finding" id="headline">${esc(c.headline)}</div>
+   <div id="narrative" class="tag">Writing a short summary through the shared model gateway…</div>
+   <div class="ev" style="margin-top:6px">Evidence: ${c.evidence.map(link).join('')}</div>
+   <div style="margin-top:8px"><b>Runbook:</b> <span class="tag">${esc(c.skill)}, section “${esc(sec.heading)}”</span>
+   <div style="margin-top:4px">${esc(sec.text)}</div></div>`;bindLinks($('#conclusion'))}
+async function loadNarrative(){try{const n=await api(`/api/investigations/${inv.id}/narrate`,{});
+  $('#narrative').innerHTML=`<div style="color:var(--ink)">${esc(n.text)}</div><div class="tag" id="narr-label">${esc(n.label)}</div>`}
+  catch(e){$('#narrative').textContent='Summary unavailable: '+e.message}}
+function planLine(p){return `${esc(p.node)}${p.index&&p.index!=='hypothetical'?' on '+esc(p.index):''}, cost ${p.cost.toLocaleString()}`}
+function planBlock(p){if(!p.plan)return '';
+  return `<div id="plan" style="margin-top:6px"><div class="tag">Plan analysis (deterministic cost model)</div>
+   <div>Before: ${planLine(p.plan.before)}</div><div>After: ${planLine(p.plan.after)} <b class="good">${p.plan.gain.toLocaleString()}x cheaper</b></div>
+   <pre id="sql" style="margin-top:4px">${esc(p.sql)}</pre><div class="tag" id="index-label">Index source: ${esc(p.index_source)}</div></div>`}
+function renderAction(){const p=inv.proposal;
+  if(!p){$('#action').innerHTML='<b>Proposed action</b><div class="finding">None. The alert is not a real incident, so nothing is changed.</div>';return}
+  $('#action').innerHTML=`<b>Proposed action</b> <span class="badge warn">changes production: needs approval</span>
+   <div class="finding" id="action-text">${esc(p.text)}</div>
+   <div class="ev">Because: ${p.evidence.map(link).join('')}</div>${planBlock(p)}
+   <div class="row" style="margin-top:8px">${p.kind==='create_index'?'<button id="advise" class="sec">Ask the model to propose the index</button>':''}
+   <button id="approve" class="primary">Approve</button><button id="reject" class="sec">Reject</button>
+   <span id="action-status" class="tag">Status: <b>${esc(p.status)}</b>. Nothing runs until you approve. Approval is simulated here and logged.</span></div>`;
+  bindLinks($('#action'));
+  const adv=$('#advise');if(adv)adv.onclick=async()=>{adv.disabled=true;adv.textContent='Asking the model…';
+    try{const r=await api(`/api/investigations/${inv.id}/index-advice`,{});inv.proposal=r.proposal;renderAction();
+      $('#index-label').innerHTML=`<b>${esc(r.label)}</b>`}catch(e){adv.textContent=e.message}};
+  const decide=async v=>{try{const r=await api(`/api/investigations/${inv.id}/${v}`,{});
+    $('#action-status').innerHTML=`Status: <b class="good">${esc(r.proposal.status)}</b>. Audit entry: ${esc(r.audit.decision)} by ${esc(r.audit.actor)}.`;
+    $('#approve').disabled=$('#reject').disabled=true;if($('#advise'))$('#advise').disabled=true}catch(e){$('#action-status').textContent=e.message}};
+  $('#approve').onclick=()=>decide('approve');$('#reject').onclick=()=>decide('reject')}
+
+function show(tab){for(const t of['investigate','eval','skills']){
+  const v=$('#view-'+t);const on=t===tab;v.style.display=on?'':'none';v.classList.toggle('hidden',!on);$('#tab-'+t).classList.toggle('on',on)}
+  if(tab==='eval')loadEval();if(tab==='skills')loadSkills()}
+['investigate','eval','skills'].forEach(t=>$('#tab-'+t).onclick=()=>show(t));
+
+async function loadEval(){const r=await api('/api/eval');const cols=['cause','localization','action','fix','retrieval','evidence'];
+  $('#eval-out').innerHTML=`<table id="eval-table"><tr><th>scenario</th><th>incidents</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>`+
+   Object.entries(r.per_scenario).map(([s,v])=>`<tr><td>${esc(s)}</td><td>${v.n}</td>${cols.map(c=>`<td>${v[c]}</td>`).join('')}</tr>`).join('')+
+   `<tr><td><b>all</b></td><td>${r.n}</td>${cols.map(c=>`<td><b>${r.overall[c]}</b></td>`).join('')}</tr></table>
+   <div style="margin-top:8px" id="eval-gate">Regression gate: every overall metric at or above ${r.gate}. <b class="${r.passed?'good':'warn'}">${r.passed?'PASS':'FAIL'}</b></div>
+   <div class="tag" style="margin-top:6px">cause: right root-cause type · localization: right query, job, host, app or parameter · action: right proposed action (none for the false alarm) · fix: the exact index columns, job, node or parameter · retrieval: right runbook · evidence: every cited cell exists.</div>`}
+async function loadSkills(){const s=await api('/api/skills');$('#skills-out').innerHTML=s.map(k=>
+  `<div style="margin-bottom:6px"><b>${esc(k.id)}</b> <span class="tag">${esc(k.title)} · sections: ${esc(k.sections.join(', '))}</span></div>`).join('')}
+
+(async()=>{scenarios=await api('/api/scenarios');cur=scenarios.find(s=>s.id===GUIDE[0]);renderScenarios();pick(cur.id)})();
+</script>
+</body>
+</html>
