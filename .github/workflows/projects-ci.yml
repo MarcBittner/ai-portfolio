@@ -173,6 +173,7 @@ jobs:
           - saas-endpoint-lifecycle-automation
           - agent-swarm-map-reduce-lab
           - airgapped-llm-ops-desk
+          - platform-scale-planning-desk
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
