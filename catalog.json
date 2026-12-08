@@ -225,6 +225,11 @@
     "url": "https://datacenter-physical-cyber-security-ops.demo.tanglement.ai"
   },
   {
+    "name": "gpu-fabric-network-monitor",
+    "tag": "Network monitor for a GPU training fabric: link telemetry turned into lost GPU-hours and an error-budget burn, NetBox-style reconciliation of cabling and firmware, change verification, a cited root cause and approval-gated fixes, with a seeded eval.",
+    "url": "https://gpu-fabric-network-monitor.demo.tanglement.ai"
+  },
+  {
     "name": "gateway-appsec-review-agent",
     "tag": "AppSec review of a Python LLM gateway: static rules, generated authorization tests, a fuzzer and prompt-injection probes, a verifier with controls, CVSS-ranked report with proof-of-concept requests, scope guard, kill switch and an eval against seeded ground truth.",
     "url": "https://gateway-appsec-review-agent.demo.tanglement.ai"
