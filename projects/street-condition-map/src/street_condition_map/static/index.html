@@ -180,7 +180,7 @@ async function ask(){
     $("answer").textContent=r.answer;
     const n=r.narration,p=r.parse;
     $("badges").innerHTML=`<span class="badge">query: ${p.parser==="model"?"written by the model, validated by code":"keyword parser"}</span><span class="badge">text: ${n.source==="model"?"model, numbers checked":"written by code"}</span>`+
-      ([p.tier,n.tier].filter(t=>t&&t!=="primary").map(t=>`<span class="badge warn">${esc(t)} tier model${(p.label||n.label)?": "+esc(p.label||n.label):""}</span>`).join(""));
+      ([...new Set([p,n].filter(x=>x.tier&&x.tier!=="primary").map(x=>`<span class="badge warn">${esc(x.tier)} tier model${x.label?": "+esc(x.label):""}</span>`))].join(""));
     $("notes").textContent=[p.note,n.note,...(n.rejected||[])].filter(Boolean).join(" · ");
     $("spec").textContent=JSON.stringify(r.spec,null,1).replace(/\n\s+/g," ").replace(/^\{ /,"{\n  ").replace(/ \}$/,"\n}");
     $("sql").textContent=r.sql;
