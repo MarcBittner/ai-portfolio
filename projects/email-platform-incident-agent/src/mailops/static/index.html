@@ -80,7 +80,7 @@ $('#go').onclick=async()=>{
    <div class="card"><h2>2 · What the agent did</h2><div id="steps"></div></div><div id="after"></div>`;
   for(const s of RUN.steps){ $('#steps').insertAdjacentHTML('beforeend',stepHtml(s)); await sleep(s.kind==='hypothesis'?220:140); }
   render();
-  fetch(`/api/runs/${RUN.id}/narrate`,{method:'POST'}).then(r=>r.json()).then(d=>{RUN.narration=d.narration;drawHandoff()}).catch(()=>{});
+  const mine=RUN;fetch(`/api/runs/${mine.id}/narrate`,{method:'POST'}).then(r=>r.json()).then(d=>{if(RUN!==mine)return;RUN.narration=d.narration;drawHandoff()}).catch(()=>{});
  }catch(e){$('#out').innerHTML=`<div class="card">Could not run: ${esc(e.message)}</div>`}
  busy=false;$('#go').disabled=false;
 };
