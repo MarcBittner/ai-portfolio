@@ -72,6 +72,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [agent-fleet-enterprise-controls](https://agent-fleet-enterprise-controls.demo.tanglement.ai) — Enterprise controls for coding-agent fleets: SSO role mapping, per-action policy, secret redaction, hash-chained audit, kill switch and a model-drafted policy checked by a simulator gate.
 - [llm-gateway-detection-pipeline](https://llm-gateway-detection-pipeline.demo.tanglement.ai) — Detection and response for an LLM gateway: versioned detections over synthetic gateway, identity, GitHub and CI logs, a runbook per alert, a computed log-coverage report, guarded response, measured precision, recall and time to detect.
 - [threat-hunt-hypothesis-agent](https://threat-hunt-hypothesis-agent.demo.tanglement.ai) — Threat-hunting workbench: a hypothesis becomes bounded queries over synthetic endpoint, identity and network logs; benign look-alikes are dismissed with a reason; a confirmed hunt becomes a detection with a measured false-positive rate. Scope guard, kill switch, seeded eval.
+- [ai-deployment-platform-slo-desk](https://ai-deployment-platform-slo-desk.demo.tanglement.ai) — SRE desk for a GPU AI platform: SLO tiers and burn-rate rules, a triage agent that cites its evidence and correlates deploys with GPU and node signals, approval-gated fixes, a drafted blameless postmortem, on-call load report and a seeded eval.
 
 All 34 projects are listed in the [table below](#live-demos).
 
