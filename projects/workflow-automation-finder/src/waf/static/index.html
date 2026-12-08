@@ -76,7 +76,7 @@
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const TABS=[["plan","Plan"],["artifact","Artefact"],["validation","Validation"],["payoff","Payoff"],["eval","Eval"],["trace","Agent trace"],["connect","Connect (MCP)"]];
-let meta=null,cust="northbound",view={},busy=false;
+let gateway=false,meta=null,cust="northbound",view={},busy=false;
 const tabs=$("#tabs");
 TABS.forEach(([id,label])=>{const b=document.createElement("button");b.textContent=label;b.dataset.tab=id;
   b.onclick=()=>show(id);tabs.appendChild(b)});
@@ -95,7 +95,7 @@ async function init(){
   $("#mcpcmd").textContent=`claude mcp add --transport http workflow-automation-finder ${location.origin}/mcp`;
   const t=await (await fetch("/tools")).json();
   $("#toolTable").innerHTML="<tr><th>tool</th><th>what it does</th></tr>"+t.tools.map(x=>`<tr><td><code>${esc(x.name)}</code></td><td>${esc(x.description)}</td></tr>`).join("");
-  const h=await (await fetch("/health")).json();$("#route").textContent="route: "+h.provider;
+  const h=await (await fetch("/health")).json();$("#route").textContent="route: "+h.provider;gateway=h.gateway;
   loadEval();
 }
 function pick(id){cust=id;view={};
@@ -121,10 +121,21 @@ document.querySelectorAll("#stages button").forEach(b=>b.onclick=()=>run(b.datas
 function render(d,stage){
   const v=d.view;view={...view,...v};
   $("#route").textContent="route: "+d.provider+(d.fallbacks.length?" (fallback: "+d.fallbacks.join("; ")+")":"");
-  $("#status").innerHTML=`${esc(d.narration.text)}<br><span class="dim">${esc(d.narration.label)} · ${d.tool_calls} tool call${d.tool_calls===1?"":"s"} · ${d.latency_ms} ms</span>`;
+  const meta=`${d.tool_calls} tool call${d.tool_calls===1?"":"s"} · ${d.latency_ms} ms`;
+  $("#status").innerHTML=`${esc(d.narration.text)}<br><span class="dim">${esc(d.narration.label)} · ${meta}</span><div id="model" class="dim"></div>`;
+  if(gateway&&d.steps.length)phrase(d,meta);
   renderPlan();renderArtifact();renderValidation();renderPayoff();renderTrace(d);
   show({analyze:"plan",generate:"artifact",diagnose:"validation",payoff:"payoff",full:"plan"}[stage])}
 
+async function phrase(d,meta){
+  const slot=$("#model");slot.textContent="Asking the shared free model to phrase this… (the summary above is already final)";
+  try{
+    const r=await fetch("/narrate/"+d.facts_id,{method:"POST"});
+    const n=await r.json();
+    if($("#model")!==slot)return;
+    slot.innerHTML=n.source==="template"?esc(n.label):`<b>Model phrasing:</b> ${esc(n.text)}<br>${esc(n.label)}`;
+  }catch(e){slot.textContent="Model phrasing unavailable."}
+}
 function renderPlan(){
   if(!view.candidates&&!view.risks)return;
   let h="";
