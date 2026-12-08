@@ -88,7 +88,7 @@ function diffHtml(d){return d.split('\n').map(l=>l.startsWith('+')&&!l.startsWit
 async function propose(check,scope){
   try{P=await api('/api/propose',{repo:repo(),check,scope:scope||null,use_llm:llm()})}catch(e){$('prop').innerHTML=`<span class="bad">${esc(e.message)}</span>`;return}
   const b=P.blast,pct=Math.min(100,100*b.instances/(b.limit*2));
-  $('prop').innerHTML=`<div><b>${P.id}: ${esc(P.title)}</b> <span class="pill ${P.state==='blocked'?'bad':'ok'}">${P.state==='blocked'?'BLOCKED by blast-radius limit':'proposed'}</span></div>
+  $('prop').innerHTML=`<div><b>${P.id}: ${esc(P.title)}</b> <span id="pstate" class="pill ${P.state==='blocked'?'bad':'ok'}">${P.state==='blocked'?'BLOCKED by blast-radius limit':'proposed'}</span></div>
    <p style="margin:6px 0">${esc(P.text.text)} ${modelLine(P.text)}</p>
    <div>Blast radius: <b class="${b.blocked?'bad':'ok'}">${b.instances}</b> resource instances, limit ${b.limit}. ${esc(b.plan_line)} <span class="dim">Score after: ${P.score_after}</span></div>
    <div class="bar"><i class="${b.blocked?'over':''}" style="width:${pct}%"></i><u style="left:50%"></u></div>
@@ -102,9 +102,10 @@ async function propose(check,scope){
 async function approve(){try{await api('/api/approve',{repo:repo(),proposal:P.id,approver:$('appr').value});$('bmsg').innerHTML='<span class="ok">approved</span>';$('bapply').disabled=false;$('bap').disabled=true}catch(e){$('bmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
 async function apply(){try{const r=await api('/api/apply',{repo:repo(),proposal:P.id,approver:''});const e=r.audit;
   $('bmsg').innerHTML=`<span class="ok">applied: score ${e.score_before} &rarr; ${e.score_after}; the validator re-ran on the applied files; ${e.finding_cleared?'finding cleared':'finding partly fixed, '+e.remaining_findings+' still failing'}. Audit entry ${e.n}.</span>`;
-  $('bapply').disabled=true;await analyze()}catch(e){$('bmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+  $('bapply').disabled=true;$('pstate').textContent='applied';await analyze();if(lastTok)await token(lastTok)}catch(e){$('bmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
 
-async function token(id){const r=await api('/api/token',{repo:repo(),sample:id});
+let lastTok=null;
+async function token(id){lastTok=id;const r=await api('/api/token',{repo:repo(),sample:id});
   const v=r.accepted?(r.risks&&r.risks.length?'<b class="warn">ACCEPTED at the claims gate, with risk</b>':'<b class="ok">ACCEPTED</b>'):'<b class="bad">REJECTED</b>';
   $('tokres').innerHTML=`${v} &nbsp; alg ${esc(r.alg||'?')} &middot; ${esc((r.reasons||[]).join('; ')||'claims match policy')}${(r.risks||[]).map(x=>`<div class="warn">${esc(x)}</div>`).join('')}<div class="dim">${esc(r.note||'')} Policy read from this repo: algorithms ${esc(JSON.stringify(r.policy.algorithms))}, audience checked ${r.policy.check_audience}, issuer checked ${r.policy.check_issuer}.</div>`}
 
