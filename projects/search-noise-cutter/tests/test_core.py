@@ -118,3 +118,11 @@ def test_gateway_retries_when_busy_then_labels_it(monkeypatch):
     monkeypatch.setattr(gateway.urllib.request, "urlopen", busy)
     r = gateway.chat("s", "p", 10)
     assert len(calls) == 3 and r["tier"] == "busy" and "busy" in r["label"]
+
+
+def test_truncated_model_reply_keeps_complete_claims():
+    cut = ('{"claims":[{"passage":1,"quote":"a b","answer":"x"},{"passage":2,"quote":"c d","answer":"y"},'
+           '{"passage":3,"quote":"e')
+    got = ans.complete_claims(cut)
+    assert [c["passage"] for c in got] == [1, 2]
+    assert ans.complete_claims("no json") == []
