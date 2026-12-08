@@ -7,7 +7,7 @@ import hashlib
 import hmac
 import json
 import random
-from functools import lru_cache
+from functools import cache
 
 GO_LIVE_WEEK = 5
 WEEKS = 8
@@ -214,7 +214,7 @@ def _expected(cid: str, body: dict) -> dict:
             "escalated_on": t["escalated_at"][:10]}
 
 
-@lru_cache(maxsize=None)
+@cache
 def samples(cid: str) -> list[dict]:
     """Recorded deliveries: the first six are the sender's documented examples ('spec'),
     the rest are captured from production ('live')."""
@@ -233,7 +233,7 @@ def samples(cid: str) -> list[dict]:
     return out
 
 
-@lru_cache(maxsize=None)
+@cache
 def process_log(cid: str) -> list[dict]:
     """One row per human or automated handling of a case, weeks 1..8; the automation for
     `live_step` goes live in week 5."""
@@ -243,7 +243,7 @@ def process_log(cid: str) -> list[dict]:
     for week in range(1, WEEKS + 1):
         for s in c["steps"]:
             n = max(1, int(s["cases_per_week"] * rng.uniform(0.9, 1.1)))
-            outcomes, weights = zip(*s["outcomes"].items())
+            outcomes, weights = zip(*s["outcomes"].items(), strict=True)
             for k in range(n):
                 row = {"week": week, "case": f"{cid[:2]}{week}-{s['step'][:3]}{k}",
                        "step": s["step"], "source": s["source"]}

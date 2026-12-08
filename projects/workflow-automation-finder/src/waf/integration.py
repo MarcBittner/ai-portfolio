@@ -8,7 +8,7 @@ from collections import Counter
 from difflib import SequenceMatcher
 from typing import Any
 
-from waf.data import CUSTOMERS, canonical, sign, samples
+from waf.data import CUSTOMERS, canonical, samples, sign
 
 CASTS = {
     "identity": lambda v: v,

@@ -10,8 +10,11 @@ from waf.data import CUSTOMERS
 
 DIM = 4096
 THRESHOLD = 0.2
-_STOP = set("the a an of to and or in on is are was were for it its that this with by as at "
-            "be from has have had will must so not no every any".split())
+_STOP = {
+    "the", "a", "an", "of", "to", "and", "or", "in", "on", "is", "are", "was", "were", "for",
+    "it", "its", "that", "this", "with", "by", "as", "at", "be", "from", "has", "have", "had",
+    "will", "must", "so", "not", "no", "every", "any",
+}
 
 RISKS = {
     "rate_limit": ("Target API rate limit: queue and back off instead of dropping events.",
