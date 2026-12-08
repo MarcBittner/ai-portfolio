@@ -823,5 +823,20 @@
     "name": "permission-service-reliability",
     "tag": "An incident console for a permission service: the kind of system that answers \"can this user do this?\" for every request a product makes, so when it is slow or wrong everything above it is.",
     "url": "https://permission-service-reliability.demo.tanglement.ai"
+  },
+  {
+    "name": "regulatory-review-copilot",
+    "tag": "A working slice of a regulatory-document review tool: load a bundle of drug-development documents, pull out key terms, and answer questions where every answer points to the exact page and characters it came from.",
+    "url": "https://regulatory-review-copilot.demo.tanglement.ai"
+  },
+  {
+    "name": "lab-agent-eval-bench",
+    "tag": "A small simulated lab bench for testing AI agents on multi-step instrument work, and for turning their mistakes into training data.",
+    "url": "https://lab-agent-eval-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "facility-telemetry-copilot",
+    "tag": "An operations copilot for a data-centre site that is being commissioned and run.",
+    "url": "https://facility-telemetry-copilot.demo.tanglement.ai"
   }
 ]
