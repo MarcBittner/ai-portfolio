@@ -34,7 +34,7 @@ func TestExactValues(t *testing.T) {
 	if g["R1"].Legacy != "23.42" || g["R1"].Modern != "23.43" {
 		t.Errorf("R1 %s %s", g["R1"].Legacy, g["R1"].Modern)
 	}
-	if g["P2"].LegacyCharges != 2 || g["P2"].ModernCharges != 1 || g["P3"].LegacyCharges != 3 {
+	if g["Q5"].Detail == "" || g["P2"].LegacyCharges != 2 || g["P2"].ModernCharges != 1 || g["P3"].LegacyCharges != 3 {
 		t.Error("charges")
 	}
 }
