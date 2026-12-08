@@ -27,7 +27,7 @@ code,pre{font:12.5px ui-monospace,Menlo,monospace;color:#c8d3e6;white-space:pre-
 footer{margin-top:24px;font-size:13px;color:var(--dim)}
 </style></head><body><main>
 <h1>Marketing data agent</h1>
-<p class="sub">Ask questions about a synthetic customer warehouse. The model may write the SQL; code decides what runs, checks every number, and a human approves any campaign.</p>
+<p class="sub">Ask questions about a synthetic customer warehouse. A model can write the SQL; code decides what runs, checks every number against an independent recomputation, and a human approves any campaign.</p>
 
 <div class="tryit" id="tryit" role="region" aria-label="Guided examples">
   <span class="tryit-k">Try this</span>
@@ -44,7 +44,7 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}
 
 <section id="p-ask">
   <div class="ask"><input id="q" placeholder="Ask about customers, orders or campaigns" maxlength="300"><button id="go">Ask</button></div>
-  <div class="opt"><label><input type="checkbox" id="offline"> offline path only</label>
+  <div class="opt"><label><input type="checkbox" id="usemodel"> let the model gateway write the SQL and the brief text (small CPU model: about a minute)</label>
     <label>simulate: <select id="inject"><option value="">nothing</option><option value="bad_sql">model writes a DELETE</option><option value="peek_sql">model reads system tables</option><option value="bad_narration">model invents numbers</option></select></label>
     <span id="prov" class="dim"></span></div>
   <div id="answer"></div>
@@ -61,6 +61,7 @@ footer{margin-top:24px;font-size:13px;color:var(--dim)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=v=>typeof v==="number"?v.toLocaleString("en-US",{maximumFractionDigits:2}):esc(v);
+const mode=()=>$("#usemodel").checked?"auto":"offline";
 const GUIDED=[
  {q:"How many lapsed customers are opted in per region?",inject:"",look:"A clean question: the semantic layer writes the SQL, the guard runs it, a pure-Python recomputation confirms it."},
  {q:"How are we doing?",inject:"",look:"Too vague to guess. The agent asks for a metric and a breakdown; your choice is saved as an override in the audit log."},
@@ -76,7 +77,7 @@ async function api(p,body){const r=await fetch(p,body?{method:"POST",headers:{"c
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("request failed "+r.status));return j;}
 function busy(on){document.querySelectorAll("button.tryit-b,#go").forEach(b=>b.disabled=on);}
 async function ask(q,inject){busy(true);
- try{const j=await api("/api/ask",{question:q,mode:$("#offline").checked?"offline":"auto",inject:inject??$("#inject").value});render(j);}
+ try{const j=await api("/api/ask",{question:q,mode:mode(),inject:inject??$("#inject").value});render(j);}
  catch(e){$("#answer").innerHTML=`<div class="card refuse">${esc(e.message)}</div>`;}
  finally{busy(false);}}
 function render(j){last=j;
@@ -110,7 +111,7 @@ function trace(j){const c=j.cost;
 async function draft(j,i){const it=j.intent,aud={...it.filters};
  if(["segment","region","plan"].includes(j.columns[0]))aud[j.columns[0]]=j.rows[i][0];
  delete aud.channel;
- try{const b=await api("/api/brief",{audience:aud});showBrief(b);document.querySelector('[data-t="brief"]').click();}
+ try{const b=await api("/api/brief",{audience:aud,mode:mode()});showBrief(b);document.querySelector('[data-t="brief"]').click();}
  catch(e){alert(e.message);}}
 function showBrief(b){const rates=Object.entries(b.channel_rates).map(([c,r])=>`<tr><td>${c}${c===b.channel?" ✓":""}</td><td>${r.sends}</td><td>${r.click_pct}</td><td>${r.conversion_pct}</td></tr>`).join("");
  const st=b.status;

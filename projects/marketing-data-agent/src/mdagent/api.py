@@ -42,6 +42,7 @@ class OverrideIn(BaseModel):
 
 class BriefIn(BaseModel):
     audience: dict[str, str] = {}
+    mode: str = "offline"
 
 
 class DecideIn(BaseModel):
@@ -84,7 +85,7 @@ def override(body: OverrideIn, req: Request):
 @app.post("/api/brief")
 def brief(body: BriefIn, req: Request):
     try:
-        return _desk.propose(body.audience, _visitor(req)).__dict__
+        return _desk.propose(body.audience, _visitor(req), body.mode == "auto").__dict__
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
 

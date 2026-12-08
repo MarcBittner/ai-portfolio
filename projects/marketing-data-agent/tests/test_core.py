@@ -162,22 +162,39 @@ def test_gateway_failure_is_labelled_and_falls_back(monkeypatch):
     assert any(c["name"] == "model" and not c["ok"] for c in r.checks)
 
 
-def test_gateway_reply_is_used_and_checked(monkeypatch):
+def _fake_model(sql):
     from mdagent import llm
 
     def fake(system, prompt, visitor="", max_tokens=0):
-        if system is llm.SQL_SYSTEM:
-            return llm.Reply("SELECT c.region AS region, ROUND(SUM(o.amount),2) AS value FROM orders o "
-                             "JOIN customers c ON c.customer_id=o.customer_id GROUP BY 1", "free", "free model", 50, 20)
-        return llm.Reply("Top is na-west [row:na-west] with 5 [row:ghost].", "fallback", "small model", 40, 10)
+        return llm.Reply(sql, "fallback", "small model", 50, 20)
+
+    return fake
+
+
+GOOD = ("SELECT c.region AS region, ROUND(SUM(o.amount),2) AS value FROM orders o "
+        "JOIN customers c ON c.customer_id=o.customer_id GROUP BY 1")
+
+
+def test_model_sql_is_used_when_it_matches(monkeypatch):
+    from mdagent import llm
 
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
-    monkeypatch.setattr(llm, "chat", fake)
+    monkeypatch.setattr(llm, "chat", _fake_model(GOOD))
     r = Agent(WH, AuditLog()).ask("Revenue by region")
-    assert r.sql_source == "model via gateway (free)"
-    assert any(c["name"] == "citations" and "ghost" in c["detail"] for c in r.checks)
-    assert r.narration_source.startswith("code-written (model narration rejected)")
-    assert r.as_dict()["cost"]["tokens_in"] == 90
+    assert r.sql_source == "model via gateway (fallback)"
+    assert r.provider["tier"] == "fallback" and r.as_dict()["cost"]["tokens_in"] == 50
+    assert all(c["ok"] for c in r.checks)
+
+
+def test_model_sql_that_disagrees_is_replaced(monkeypatch):
+    from mdagent import llm
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr(llm, "chat", _fake_model(GOOD.replace("SUM(o.amount)", "COUNT(*)")))
+    r = Agent(WH, AuditLog()).ask("Revenue by region")
+    assert r.sql_source.startswith("semantic layer (replaced mismatching")
+    assert any(c["name"] == "result check" and not c["ok"] for c in r.checks)
+    assert r.rows[0][1] > 1000
 
 
 def test_eval_ignores_a_configured_gateway(monkeypatch):

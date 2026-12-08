@@ -45,7 +45,7 @@ class BriefDesk:
             parts.append(f"c.{k} = '{v}'")
         return " AND ".join(parts)
 
-    def propose(self, audience: dict, visitor: str = "") -> Brief:
+    def propose(self, audience: dict, visitor: str = "", use_model: bool = False) -> Brief:
         where = self._where(audience)
         con = self.wh.con
         sql = f"SELECT COUNT(*) AS n FROM customers c WHERE {where}"
@@ -73,7 +73,7 @@ class BriefDesk:
         own = (f"Send {an} {best} to {verify.fmt(size)} opted-in customers ({desc}). Based on past "
                f"sends this audience converts at {verify.fmt(r['conversion_pct'])} percent.")
         text, src = own, "code-written template"
-        if llm.configured():
+        if use_model and llm.configured():
             try:
                 rep = llm.chat(
                     "Write a two-sentence internal campaign brief. Use only the numbers given.",

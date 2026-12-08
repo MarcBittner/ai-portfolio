@@ -20,10 +20,6 @@ SQL_SYSTEM = (
     + ". segment in vip|loyal|new|lapsed; region in na-west|na-east|emea|apac; "
       "channel in email|sms|push; rates are percentages. Reply with the SQL only."
 )
-NARRATE_SYSTEM = (
-    "You explain a query result to a marketer in two short sentences. Use only numbers that "
-    "appear in the result. Cite a row by writing [row:<key>] using the exact key from the result."
-)
 
 
 class GatewayUnavailable(Exception):
@@ -59,9 +55,11 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 300) -> 
             d = json.loads(r.read())
         if d.get("x_tier") == "offline":
             raise GatewayUnavailable("gateway has no model reachable (offline tier)")
-        u = d.get("usage", {})
-        return Reply(d["choices"][0]["message"]["content"], d.get("x_tier", "unknown"),
-                     d.get("x_label", ""), u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
+        u = d.get("usage") or {}
+        text = d["choices"][0]["message"]["content"]
+        return Reply(text, d.get("x_tier", "unknown"), d.get("x_label", ""),
+                     u.get("prompt_tokens") or (len(system) + len(prompt)) // 4,
+                     u.get("completion_tokens") or len(text) // 4)
     except urllib.error.HTTPError as e:
         why = "visitor limit reached, try later" if e.code == 429 else f"HTTP {e.code}"
         raise GatewayUnavailable(f"gateway {why}") from e
