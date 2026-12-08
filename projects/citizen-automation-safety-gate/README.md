@@ -6,7 +6,7 @@ People outside engineering now get working automation scripts from an AI assista
 
 ## Try it in three minutes
 
-1. **A script that looks fine.** The second script, "Text everyone who viewed a listing", is preloaded. It skips people who opted out, so it reads as careful. The verdict is *engineer review* and the rehearsal shows why: one run would send 3,905 texts, 218 of them to a number that was already texted in the same run, and 1,971 landing between 9 pm and 8 am local time.
+1. **A script that looks fine.** The second script, "Text everyone who viewed a listing", is preloaded. It skips people who opted out, so it reads as careful. The verdict is *engineer review* and the rehearsal shows why: one run would send 3,891 texts, 231 of them to a number that was already texted in the same run, and 1,950 landing between 9 pm and 8 am local time.
 2. **Fix it.** Press *Apply the reviewed fix*. The banner under it turns *ship*, and the rehearsal drops to 0 repeats and 0 night messages.
 3. **A block.** Open script 4, "Send closed deals to a spreadsheet tool". It posts buyer emails and ID digits to an outside address. Blocked, and a blocked script is never run, even in rehearsal.
 4. **A payment that retries.** Open script 3. The first refund request times out after the provider processed it, the script retries, and one payee is paid twice ($250.00 too much). The fix adds an idempotency key and the rehearsal shows no double payment.
