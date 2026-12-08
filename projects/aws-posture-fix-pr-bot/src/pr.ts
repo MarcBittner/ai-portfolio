@@ -53,7 +53,10 @@ function leastPrivilegeOk(after: Files, f: Finding, inv: Inventory): Check | nul
   const p = readPolicy(r?.heredocs.policy?.text ?? '');
   const granted = (p?.Statement ?? []).flatMap((s) => (s.Effect === 'Allow' ? asList(s.Action) : []));
   const extra = granted.filter((a) => !allowed.has(a));
-  return { name: 'Grants only actions seen in the usage log', ok: extra.length === 0, detail: extra.length ? `not in the 90-day usage: ${extra.join(', ')}` : `${granted.length} action(s), all observed` };
+  const dropped = [...allowed].filter((a) => !granted.includes(a));
+  const ok = extra.length === 0 && dropped.length === 0;
+  const detail = extra.length ? `not in the 90-day usage: ${extra.join(', ')}` : dropped.length ? `drops actions the role used, which would break it: ${dropped.join(', ')}` : `${granted.length} action(s), exactly the observed set`;
+  return { name: 'Grants exactly the actions seen in the usage log', ok, detail };
 }
 
 export function gate(before: Files, after: Files, f: Finding, inv: Inventory): { checks: Check[]; diff: string; scoreAfter: number } {

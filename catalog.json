@@ -1072,6 +1072,10 @@
   {
     "name": "vpc-intent-reconciler",
     "tag": "A multi-tenant VPC control plane in Go: desired state is diffed against the fabric, unsafe peerings, open admin ports and foreign BGP prefixes are blocked, and a model turns plain-English requests into one validated change.",
-    "url": "https://vpc-intent-reconciler.demo.tanglement.ai"
+    "url": "https://vpc-intent-reconciler.demo.tanglement.ai",
+    "url": "https://member-api-query-tuner.demo.tanglement.ai",
+    "name": "aws-posture-fix-pr-bot",
+    "tag": "Terraform posture scanner for IAM, S3, network, KMS and GuardDuty that drafts gated fix PRs: least-privilege IAM from a usage log, exception requests instead of guesses, model-written reviewer notes that are validated, and a per-rule eval.",
+    "url": "https://aws-posture-fix-pr-bot.demo.tanglement.ai"
   }
 ]

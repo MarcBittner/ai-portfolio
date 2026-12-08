@@ -69,7 +69,16 @@ test('a broad model proposal is blocked by the usage check', () => {
   const fix = iamFix(SAMPLE_REPO, f, INVENTORY, ['s3:*'], INVENTORY.usage.ci_deployer.resources)!;
   const pr = buildPr(SAMPLE_REPO, f, INVENTORY, fix.files, fix.summary)!;
   assert.equal(pr.passed, false);
-  assert.deepEqual(pr.checks.filter((c) => !c.ok).map((c) => c.name), ['Grants only actions seen in the usage log']);
+  assert.deepEqual(pr.checks.filter((c) => !c.ok).map((c) => c.name), ['Grants exactly the actions seen in the usage log']);
+});
+
+test('a model proposal that drops a used action is blocked', () => {
+  const f = scan(SAMPLE_REPO, INVENTORY).find((x) => x.id === 'IAM-001:aws_iam_role_policy.ci_deployer')!;
+  const u = INVENTORY.usage.ci_deployer;
+  const fix = iamFix(SAMPLE_REPO, f, INVENTORY, u.actions.slice(0, 4), u.resources)!;
+  const pr = buildPr(SAMPLE_REPO, f, INVENTORY, fix.files, fix.summary)!;
+  assert.equal(pr.passed, false);
+  assert.match(pr.checks.find((c) => !c.ok)!.detail, /drops actions/);
 });
 
 test('a patch that breaks the file or fixes nothing is blocked', () => {
