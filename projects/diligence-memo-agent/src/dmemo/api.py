@@ -136,8 +136,9 @@ def ask_route(body: Ask, req: Request, x_tenant: str | None = Header(None), x_se
 
 @app.get("/api/queue")
 def queue(x_tenant: str | None = Header(None), x_session: str | None = Header(None)) -> dict:
-    t, _ = tenant_index(x_tenant, x_session)
-    return {"items": store.queue(t)}
+    t, ix = tenant_index(x_tenant, x_session)
+    hints = {c["term"]: c.get("hint") for c in base_claims(t, ix)}
+    return {"items": [{**q, "hint": hints.get(q["key"])} for q in store.queue(t)]}
 
 
 class Review(BaseModel):
