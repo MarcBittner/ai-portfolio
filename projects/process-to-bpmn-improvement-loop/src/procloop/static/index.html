@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process to BPMN, then improved from the log</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee8;--acc:#1f5eff;--ok:#18794e;--bad:#b42318;--warn:#b54708}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:0;background:#f6f7fa}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px}h1{font-size:19px;margin:0}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 60px}
+nav{display:flex;gap:6px;margin:6px 0 14px}nav button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:wait}button.alt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line);background:#fafbfd;color:var(--mut)}
+.chip.model{background:#f3e8ff;border-color:#d8b4fe;color:#6b21a8}.chip.rules{background:#eef7ee;border-color:#b7dfb9;color:#17653a}
+.chip.warn{background:#fff4e5;border-color:#f5c98a;color:var(--warn)}
+.diagram{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}.small{font-size:12px}
+.prop{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}.prop.done{background:#f3faf6}.prop.rej{background:#faf3f3}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.kpi{display:flex;gap:18px;flex-wrap:wrap}.kpi div{min-width:120px}.kpi b{font-size:22px;display:block}
+</style></head><body>
+<header><h1>Process to BPMN, then improved from the log</h1>
+<p>Describe a business process in plain English. Code builds checked BPMN 2.0. A production log shows what to fix. A person approves each change. Every gain is measured by replay. Synthetic data only.</p></header>
+<main>
+<nav><button data-t="a" class="on">1 · Describe and generate</button><button data-t="b">2 · Improve from the log</button><button data-t="c">3 · Eval and gate</button></nav>
+
+<section id="a" class="on">
+<div class="card"><h2>Pick a sample (or edit the text)</h2>
+<div class="row" id="samples"></div>
+<textarea id="text" spellcheck="false" aria-label="process description"></textarea>
+<div class="row" style="margin-top:8px"><label><input type="checkbox" id="usemodel"> Let the model classify the steps (slower, labelled)</label>
+<button class="go" id="gen">Generate BPMN</button><span id="genstat" class="mut small"></span></div></div>
+<div id="out" style="display:none">
+<div class="card"><h2>Generated process <span id="prov"></span></h2><div class="diagram" id="svg"></div>
+<p class="small mut">Blue = person, green = system, purple = AI agent. Scroll sideways for the rest. Download opens in Camunda Modeler; tasks carry job types, assignee groups and retries.
+<a id="dl" href="#">Download .bpmn</a></p></div>
+<div class="grid"><div class="card"><h2>Checks run on the generated XML</h2><table id="lint"></table></div>
+<div class="card"><h2>In plain words <span id="exsrc"></span></h2><p id="explain" class="mut">…</p>
+<p class="small mut" id="exfacts"></p></div></div></div>
+</section>
+
+<section id="b">
+<div class="card"><h2>Production log</h2>
+<p class="mut small">A seeded simulator stands in for production (600 cases). The miner sees only the log, never the rules that produced it.</p>
+<div class="row"><button class="go" id="mine">Load and mine the log</button><span id="minestat" class="mut small"></span></div></div>
+<div id="mout" style="display:none">
+<div class="card"><h2>What the log says, per step</h2><table id="mtab"></table></div>
+<div class="card"><h2>Proposed changes <span class="mut small">(nothing applies until a person approves)</span></h2><div id="props"></div></div>
+<div class="grid"><div class="card"><h2>Measured gain (replay on a held-out seed)</h2><div class="kpi" id="kpi"></div>
+<p class="small mut" id="assume"></p></div>
+<div class="card"><h2>Audit trail</h2><table id="audit"></table></div></div>
+<div class="card"><h2>Current process</h2><div class="diagram" id="svg2"></div><div id="lint2" class="small"></div></div>
+</div>
+</section>
+
+<section id="c">
+<div class="card"><h2>Eval and regression gate</h2>
+<div class="row"><button class="go" id="ev">Run eval</button><button class="alt" id="evbad">Break the parser, run again</button><span id="evstat" class="mut small"></span></div></div>
+<div id="evout"></div>
+</section>
+<p class="small mut">Code: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/process-to-bpmn-improvement-loop">README and Technical details</a></p>
+</main>
+<script src="/static/app.js"></script>
+</body></html>
