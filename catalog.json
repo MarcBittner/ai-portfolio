@@ -1493,5 +1493,10 @@
     "name": "scoring-pipeline-diligence-desk",
     "tag": "Technical review of a fragile creator momentum-scoring job: real crash clusters, computed risk register, hardened rerun judged on property tests and rank agreement with a clean feed, investor talking points with ids and numbers checked by code; eval gate over seven seeded defects (Python, FastAPI).",
     "url": "https://scoring-pipeline-diligence-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "rollout-slo-gate-review",
+    "tag": "Incident desk for a GitOps-on-Kubernetes service in Go: multi-window burn-rate alerts, blame for the one change that fits onset, service and scope (decoys shown), a canary-versus-baseline rollout gate, human-approved simulated remediation, and a model-written blameless review whose citations and numbers are code-checked.",
+    "url": "https://rollout-slo-gate-review.demo.tanglement.ai"
   }
 ]
