@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded application writer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5d6877;--line:#d9dee6;--acc:#1f5fbf;--ok:#17803d;--bad:#b3261e;--warn:#9a6700}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 24px;background:#10233f;color:#fff}
+header h1{margin:0 0 4px;font-size:20px}
+header p{margin:0;color:#c5d3ea;max-width:900px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding:16px 24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:6px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.go{background:var(--acc);color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}
+button.go:disabled{opacity:.5;cursor:wait}
+button.pick{background:#eef3fb;border:1px solid #c9d8f0;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px}
+button.pick.on{border-color:var(--acc);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--mut);margin-right:4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.pill.ok{border-color:var(--ok)}.pill.bad{border-color:var(--bad)}.pill.warn{border-color:var(--warn)}
+textarea,select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;width:100%}
+textarea{height:130px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row select{width:auto}
+.sent{border-left:4px solid var(--ok);padding:4px 10px;margin:6px 0;background:#f4faf6}
+.sent.bad{border-color:var(--bad);background:#fdf3f2}
+.src{font-size:12px;color:var(--mut)}
+.fact{font-size:13px;border-bottom:1px solid var(--line);padding:5px 0}
+.fact b{color:var(--acc)}
+.note{background:#fff8e6;border:1px solid #ecd48a;border-radius:6px;padding:6px 10px;font-size:13px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Grounded application writer</h1>
+<p>Pick a job posting. The app maps each requirement to a fact in one background file, drafts sentences that must cite those facts, and a checker rejects any sentence that adds a number, a claim or a phrase the source does not support.</p>
+</header>
+<main>
+<section>
+<div class="tabs"><button id="tab-draft" class="on">1 Draft</button><button id="tab-check">2 Check a draft</button><button id="tab-eval">3 Checker eval</button></div>
+
+<div id="p-draft">
+<div class="card">
+<h2>Posting</h2>
+<div class="row" id="jobs"></div>
+<textarea id="posting" aria-label="posting"></textarea>
+<div class="row">
+<label>Writer <select id="engine"><option value="offline">Offline (deterministic)</option><option value="llm">Model via shared gateway</option></select></label>
+<button class="go" id="draft-btn">Draft cover note</button>
+<span class="mut" id="credits"></span>
+</div>
+</div>
+<div class="card"><h2>Requirement to proof</h2><div id="map" class="mut">Press Draft.</div></div>
+<div class="card"><h2>Draft</h2><div id="out" class="mut">No draft yet.</div></div>
+<div class="card">
+<h2>Application question</h2>
+<div class="row" id="questions"></div>
+<div id="answer" class="mut"></div>
+</div>
+</div>
+
+<div id="p-check" hidden>
+<div class="card">
+<h2>Paste any draft, one sentence per line</h2>
+<textarea id="chk-text" aria-label="draft text"></textarea>
+<div class="row"><button class="go" id="chk-btn">Check claims</button><span class="mut">Cite a fact like [F4]. The default text is a bad draft on purpose.</span></div>
+<div id="chk-out"></div>
+</div>
+</div>
+
+<div id="p-eval" hidden>
+<div class="card">
+<h2>Claim checker against labelled sentences</h2>
+<div class="mut" id="eval-sum">Loading.</div>
+<table id="eval-tab"></table>
+<p class="src">Each variant removes or loosens one check. The gate blocks any variant whose recall drops or whose false-positive rate rises against the committed baseline.</p>
+</div>
+</div>
+</section>
+
+<aside>
+<div class="card"><h2>The one source file</h2><p class="src">Fictional candidate. Every sentence in a draft must cite one of these ids.</p><div id="facts"></div></div>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let cfg,jobId='founding';
+async function j(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});return r.json()}
+function show(tab){for(const t of ['draft','check','eval']){$('p-'+t).hidden=t!==tab;$('tab-'+t).classList.toggle('on',t===tab)}if(tab==='eval')loadEval()}
+for(const t of ['draft','check','eval'])$('tab-'+t).onclick=()=>show(t);
+function pickJob(id){jobId=id;$('posting').value=cfg.jobs[id].text;document.querySelectorAll('#jobs .pick').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+function sentHtml(s){return `<div class="sent ${s.ok?'':'bad'}">${esc(s.sentence)}${s.flags.map(f=>`<div class="bad src">flag: ${esc(f.check)}: ${esc(f.why)}</div>`).join('')}</div>`}
+function mapHtml(ms){return `<table><tr><th>Requirement</th><th>Proof</th><th>Score</th></tr>${ms.map(m=>`<tr><td>${esc(m.requirement)}</td><td>${m.fact?`<span class="pill ok">${m.fact}</span> <span class="src">${esc(m.fact_text)}</span>`:'<span class="pill warn">gap</span> <span class="src">no fact supports this; it stays a gap</span>'}</td><td>${m.score}</td></tr>`).join('')}</table>`}
+function tierNote(d){let h='';if(d.engine==='llm'&&!d.fell_back){h+=`<div class="note">Answered by: <b>${esc(d.tier)}</b>${d.label?' ('+esc(d.label)+')':''}${d.tier!=='primary'&&d.tier!=='free'?'. A small fallback model wrote this, so expect rough phrasing.':''}</div>`}
+if(d.fell_back)h+=`<div class="note">Fell back to the offline writer: ${esc(d.note)}</div>`;return h}
+function draftHtml(d){let h=tierNote(d);h+=d.kept.length?d.kept.map(sentHtml).join(''):'<div class="warn">Nothing could be supported by the background file, so nothing was written.</div>';
+if(d.dropped.length)h+=`<h2 style="margin-top:12px">Rejected by the checker (${d.dropped.length})</h2>`+d.dropped.map(sentHtml).join('');
+if(d.gaps&&d.gaps.length)h+=`<div class="note"><b>Gaps kept honest:</b> ${d.gaps.map(esc).join('; ')}</div>`;return h}
+function setCredits(n){$('credits').textContent='Credits left: '+n}
+async function doDraft(kind,question){const body={kind,job_id:jobId,posting:$('posting').value,question:question||'',engine:$('engine').value};
+const d=await j('/api/draft',body);setCredits(d.credits);
+if(kind==='cover'){$('map').innerHTML=mapHtml(d.matches);$('out').innerHTML=draftHtml(d)}else{$('answer').innerHTML=draftHtml(d)}}
+$('draft-btn').onclick=async e=>{e.target.disabled=true;$('out').textContent='Working...';try{await doDraft('cover')}finally{e.target.disabled=false}};
+$('chk-btn').onclick=async e=>{e.target.disabled=true;try{const d=await j('/api/check',{text:$('chk-text').value,posting:$('posting').value});$('chk-out').innerHTML=d.verdicts.map(sentHtml).join('')+`<p id="chk-sum" class="mut">${d.verdicts.filter(v=>!v.ok).length} of ${d.verdicts.length} sentences rejected.</p>`}finally{e.target.disabled=false}};
+async function loadEval(){const d=await j('/api/eval');const b=d.baseline;
+$('eval-sum').textContent=`Baseline: recall ${b.recall}, false-positive rate ${b.false_positive_rate} on ${b.n_bad} flawed and ${b.n_faithful} faithful sentences.`;
+$('eval-tab').innerHTML='<tr><th>Variant</th><th>Recall</th><th>False positives</th><th>Gate</th></tr>'+Object.entries(d.variants).map(([k,v])=>`<tr><td>${k}</td><td>${v.recall}</td><td>${v.false_positive_rate}</td><td class="${v.passes_gate?'ok':'bad'}">${v.passes_gate?'pass':'BLOCKED: '+esc(v.failures.join('; '))}</td></tr>`).join('')}
+(async()=>{
+cfg=await j('/api/config');setCredits(cfg.credits);
+$('jobs').innerHTML=Object.entries(cfg.jobs).map(([id,x])=>`<button class="pick" data-id="${id}">${esc(x.title)}</button>`).join('');
+document.querySelectorAll('#jobs .pick').forEach(b=>b.onclick=()=>pickJob(b.dataset.id));pickJob('founding');
+$('questions').innerHTML=cfg.questions.map((q,i)=>`<button class="pick q" data-i="${i}">${esc(q)}</button>`).join('');
+document.querySelectorAll('#questions .q').forEach(b=>b.onclick=()=>{$('answer').textContent='Working...';doDraft('answer',cfg.questions[+b.dataset.i])});
+$('chk-text').value=cfg.sample_bad;
+const f=await j('/api/background');$('facts').innerHTML=f.map(x=>`<div class="fact"><b>${x.id}</b> ${esc(x.text)}</div>`).join('');
+if(!cfg.llm_gateway)$('engine').querySelector('[value=llm]').textContent+=' (not configured here)';
+})();
+</script>
+</body>
+</html>
