@@ -68,3 +68,14 @@ def test_model_down_falls_back_with_a_label(monkeypatch):
 def test_injection_never_reaches_the_model(monkeypatch):
     monkeypatch.setattr(gateway, "chat", lambda *a, **k: (_ for _ in ()).throw(AssertionError("called")))
     assert events.read_notice(SAMPLES[3]["text"], "llm")["verdict"] == "reject"
+
+
+def test_quoted_numbers_and_wrong_kind_from_a_small_model():
+    read = {"event": True, "kind": "update", "day": "Friday", "start": "19:00", "duration_min": "120", "multiplier": "2.5"}
+    r = events.check(SAMPLES[0]["text"], read)
+    assert r["verdict"] == "accept" and r["event"]["kind"] == "streamer" and r["event"]["multiplier"] == 2.5
+    assert len(r["reasons"]) == 1
+
+
+def test_event_without_any_time_is_no_event():
+    assert events.check("The patch notes draft is ready.", {"event": True, "kind": "update"})["verdict"] == "no_event"
