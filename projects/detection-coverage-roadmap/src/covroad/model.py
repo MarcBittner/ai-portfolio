@@ -27,13 +27,14 @@ def chat(system: str, prompt: str, max_tokens: int, visitor: str = "", retried: 
         data=json.dumps({"messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
                          "max_tokens": max_tokens, "temperature": 0}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor}, method="POST")
+    started = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "45"))) as r:  # noqa: S310
             data = json.loads(r.read().decode())
         return {"text": data["choices"][0]["message"]["content"].strip(), "tier": data.get("x_tier", "unknown"),
                 "model": data.get("model", ""), "label": data.get("x_label", "")}
     except urllib.error.HTTPError as exc:
-        if exc.code == 429 and not retried and _retryable(exc):
+        if exc.code == 429 and not retried and time.monotonic() - started < 15 and _retryable(exc):
             time.sleep(min(float(exc.headers.get("Retry-After", "5")), 10))
             return chat(system, prompt, max_tokens, visitor, retried=True)
         return {"error": f"gateway HTTP {exc.code}", "tier": "error"}
