@@ -1,0 +1,24 @@
+:root { --ink:#1b2430; --mute:#5b6675; --line:#d9dee5; --bg:#f6f7f9; --ok:#1d7a46; --warn:#b26a00; --bad:#b3261e; --accent:#1f4fd8; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1100px; margin:0 auto; padding:20px; }
+h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:16px; margin:22px 0 8px; }
+p.lead { color:var(--mute); margin:0 0 14px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:14px; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+button { font:inherit; padding:7px 13px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+button:disabled { opacity:.5; cursor:wait; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+input[type=number] { width:64px; font:inherit; padding:3px 5px; }
+textarea, input[type=text] { width:100%; font:13px/1.4 ui-monospace, monospace; padding:8px; border:1px solid var(--line); border-radius:6px; }
+.badge { display:inline-block; padding:2px 10px; border-radius:99px; font-weight:700; color:#fff; }
+.APPROVE { background:var(--ok); } .PARTIAL { background:var(--warn); } .HOLD { background:var(--bad); }
+.block { color:var(--bad); font-weight:600; } .warn { color:var(--warn); font-weight:600; }
+.tag { font-size:12px; border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-left:4px; color:var(--mute); }
+.tag.model { border-color:var(--accent); color:var(--accent); } .tag.unresolved { border-color:var(--bad); color:var(--bad); }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:800px) { .grid { grid-template-columns:1fr; } }
+.small { font-size:13px; color:var(--mute); } .err { color:var(--bad); }
