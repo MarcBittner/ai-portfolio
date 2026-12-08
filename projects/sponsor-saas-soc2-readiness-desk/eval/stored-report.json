@@ -1,0 +1,70 @@
+{
+  "seeds": [
+    7,
+    11,
+    23
+  ],
+  "gate": {
+    "min_class_recall": 1.0,
+    "max_false_findings_clean": 0,
+    "min_question_agreement": 1.0
+  },
+  "clean_false_findings": 0,
+  "clean_questions_not_yes": 0,
+  "by_defect": {
+    "shared_admin": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    },
+    "tenant_leak": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    },
+    "plaintext_tokens": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    },
+    "audit_gaps": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    },
+    "no_runbook": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    },
+    "unreviewed_deploys": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    },
+    "backup_untested": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    },
+    "feed_unvalidated": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    },
+    "leaky_backtest": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0
+    }
+  },
+  "question_agreement": "27/27",
+  "all_defects_found": 9,
+  "validator": {
+    "accepted_good": 2,
+    "rejected_bad": 7,
+    "good": 2,
+    "bad": 7
+  },
+  "passes_gate": true
+}
