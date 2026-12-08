@@ -143,5 +143,8 @@
  "network-rollout-planner": "https://network-rollout-planner.demo.tanglement.ai",
  "infrastructure-identity-rollout-assistant": "https://infrastructure-identity-rollout-assistant.demo.tanglement.ai",
  "ci-workload-engagement-kit": "https://ci-workload-engagement-kit.demo.tanglement.ai",
- "permission-service-reliability": "https://permission-service-reliability.demo.tanglement.ai"
+ "permission-service-reliability": "https://permission-service-reliability.demo.tanglement.ai",
+ "regulatory-review-copilot": "https://regulatory-review-copilot.demo.tanglement.ai",
+ "lab-agent-eval-bench": "https://lab-agent-eval-bench.demo.tanglement.ai",
+ "facility-telemetry-copilot": "https://facility-telemetry-copilot.demo.tanglement.ai"
 }
