@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "metrics-support-expert-agent"
+version = "0.1.0"
+description = "A support agent that reproduces a time-series database ticket in a simulator, diagnoses cardinality, churn and slow-query problems and drafts the reply and the fix"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tsdb_expert"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/tsdb_expert/skills" = "tsdb_expert/skills"
+"src/tsdb_expert/static" = "tsdb_expert/static"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

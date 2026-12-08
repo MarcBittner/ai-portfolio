@@ -25,6 +25,7 @@ jobs:
           - synth-data
           - forecast
           - attribution-pipeline-ops
+          - metrics-support-expert-agent
           - multimodal-ocr
           - reconcile
           - llm-gateway
