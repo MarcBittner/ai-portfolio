@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-hosted trace stack doctor</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.guide b{margin-right:6px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s,.tryit-b{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.cust{cursor:pointer}.cust.sel{border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.critical,.fail,.blocked,.failed,.confirmed,.high{color:var(--bad);border-color:var(--bad)}
+.medium,.latent{color:var(--warn);border-color:var(--warn)}
+.pass,.ready,.deployed{color:var(--ok);border-color:var(--ok)}
+.low,.unconfirmed{color:var(--dim)}
+.banner{font-size:16px;padding:12px;border-radius:8px;border:1px solid;margin-bottom:12px;background:var(--panel)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:360px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}
+select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.tier{font-size:12px;color:var(--dim)}
+textarea{width:100%;min-height:220px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+.add{color:var(--ok)}.del{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+<h1>Self-hosted trace stack doctor</h1>
+<p>A self-hosted LLM-observability stack in (compose file, logs, traffic): findings, a patch the audit re-checks, causes confirmed against the config, and a ten-times capacity plan with autoscaling and alert files. Invented deployments. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/selfhost-trace-stack-doctor#technical-details">Technical details</a></p>
+</header>
+<main>
+<div class="guide" id="tryit"><b>Try this (3 minutes):</b>
+<button class="tryit-b" data-s="healthy">1. Healthy node: nothing to fix</button>
+<button class="tryit-b" data-s="broken">2. Events vanishing: audit, patch, triage</button>
+<button class="tryit-b" data-s="grown">3. Ten times next quarter: capacity and alerts</button>
+</div>
+<div id="out"><p class="dim">Pick a scenario above.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+let cur=null;
+const badge=(t,c)=>`<span class="badge ${c}">${esc(t)}</span>`;
+const money=n=>'$'+n.toLocaleString('en-US');
+function findings(list){
+ if(!list.length)return '<p class="pass">No findings.</p>';
+ return '<table><tr><th>Severity</th><th>Rule</th><th>Service</th><th>Why it matters</th><th>Fix</th></tr>'+
+  list.map(f=>`<tr><td>${badge(f.severity,f.severity)}</td><td>${f.id}</td><td>${esc(f.service)}</td><td>${esc(f.message)}</td><td>${esc(f.fix)}</td></tr>`).join('')+'</table>';
+}
+function statusBanner(v){
+ const m={ready:['ready','Patched file passes every check.'],'needs-customer':['medium','Patched file passes except what only you can supply (your public URL).'],'not-ready':['fail','Patched file still has blocking findings.']}[v.status];
+ return `<div class="banner ${m[0]}" id="pstatus"><b>${v.status}</b> - ${m[1]} (${v.blocking} blocking, ${v.customer_actions} need you)</div>`;
+}
+function plan(p){
+ const r=p.rows;
+ return `<table id="captable"><tr><th></th><th>Events / month</th><th>Avg / peak events per s</th><th>Workers needed</th><th>Worker cost</th><th>Storage</th><th>Total / month</th></tr>`+
+ r.map(x=>`<tr><td>${x.label}</td><td>${x.events_month.toLocaleString('en-US')}</td><td>${x.avg_eps} / ${x.peak_eps}</td><td>${x.workers}</td><td>${money(x.worker_cost)}</td><td>${x.storage_gb.toLocaleString('en-US')} GB (${money(x.storage_cost)})</td><td><b>${money(x.total_cost)}</b></td></tr>`).join('')+
+ `</table><p class="dim">Running now: ${p.running} worker(s). ${p.short_now?`<b class="fail">${p.short_now} short at today's peak.</b>`:'Enough for today.'} Assumptions: ${p.assumptions.events_per_worker_per_s} events/s per worker at ${p.assumptions.target_utilisation*100}% target, ${p.assumptions.event_bytes} B/event, ${p.assumptions.compression}x compression, ${p.assumptions.retention_months} months retained, ${p.assumptions.unit_prices}.</p>`;
+}
+async function load(id){
+ $('out').innerHTML='<p class="dim">Running...</p>';
+ const d=await post('/api/run',{scenario:id});cur=d;
+ const tri=d.triage.length?'<table><tr><th>Log line</th><th>Cause</th><th>Status</th><th>Evidence / next step</th></tr>'+d.triage.map(t=>
+   `<tr><td><code>${esc(t.line)}</code></td><td>${esc(t.meaning)}</td><td>${badge(t.confirmed?'confirmed':'unconfirmed',t.confirmed?'confirmed':'unconfirmed')}</td><td>${t.confirmed?esc(t.evidence):'Config does not explain it. Check: <code>'+esc(t.next_step)+'</code>'}</td></tr>`).join('')+'</table>':'<p class="pass">No known failure signatures in the logs.</p>';
+ const a=d.artefacts;
+ $('out').innerHTML=`
+ <div class="card"><h3>${esc(d.name)}</h3><p class="dim">Asked by ${esc(d.who)}. ${d.findings.length} audit finding(s).</p></div>
+ <div class="grid"><div class="card"><h3>Compose file (editable)</h3><textarea id="orig" spellcheck="false">${esc(d.compose)}</textarea>
+  <h3>Logs</h3><pre>${esc(d.logs)}</pre></div>
+ <div class="card"><h3>Audit findings</h3><div id="finds">${findings(d.findings)}</div></div></div>
+ <div class="card"><h3>Log triage: each cause checked against the config</h3>${tri}</div>
+ <div class="card"><h3>Patched compose file</h3>${statusBanner(d.patch)}<textarea id="patched" spellcheck="false">${esc(d.patch.patch)}</textarea>
+  <div class="bar"><button class="s" id="b-validate">Validate this text</button></div><div id="vout">${findings(d.patch.findings)}</div></div>
+ <div class="card"><h3>Capacity plan</h3>${plan(d.plan)}
+  <h3>Alert and autoscaling files (error budget ${a.error_budget_minutes_30d} min per 30 days)</h3>
+  <pre id="monitors">${esc(JSON.stringify(a.monitors,null,2))}</pre><pre id="tf">${esc(a.terraform)}</pre>
+  <p class="dim">Checks: monitors parse as JSON ${a.check.monitors_parse?'<b class="pass">yes</b>':'<b class="fail">no</b>'}; autoscaling max is at least min ${a.check.max_ge_min?'<b class="pass">yes</b>':'<b class="fail">no</b>'}.</p></div>
+ <div class="card"><h3>Write it up</h3><div class="bar"><select id="aud"><option value="user">Reply to the self-hosting user</option><option value="oncall">Summary for the on-call lead</option></select>
+  <button class="s" id="b-explain">Write</button></div><div id="eout"></div></div>`;
+ $('b-validate').onclick=async()=>{const v=await post('/api/validate',{compose:$('patched').value});$('vout').innerHTML=findings(v.findings);$('pstatus').outerHTML=statusBanner(v)};
+ $('b-explain').onclick=async()=>{$('eout').innerHTML='<p class="dim">Writing...</p>';const e=await post('/api/explain',{scenario:cur.id,audience:$('aud').value});
+  $('eout').innerHTML=`<p id="etext">${esc(e.text)}</p><p class="tier" id="etier">Written by: ${esc(e.tier)} - ${esc(e.label)}${e.grounded?'':' (model reply rejected)'}</p>`};
+}
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=()=>load(b.dataset.s).catch(e=>{$('out').innerHTML='<p class="fail">'+esc(e.message)+'</p>'}));
+</script>
+</body>
+</html>
