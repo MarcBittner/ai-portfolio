@@ -50,7 +50,7 @@ function detail(r){const d=r.decision,rv=r.review;$('#detail').className='';
  ${d.lane==='HUMAN_REVIEW'?`<div class="note">A person has to look because it ${esc(d.review_reasons.join('; '))}.<br><input id="why" size="44" value="Checked the diff and the rehearsal output"> <button id="ok">Approve</button> <button id="back">Send back</button></div>`:''}
  ${d.lane==='AUTO_MERGE'?'<div class="note">No gate fired and nothing needs a person. It merges when the selected suites pass.</div>':''}
  <pre>${diff}</pre></div>
- <div class="panel"><h2>Model review: extra checks to run</h2>${rv.checks.map(c=>`<div class="note"><b>${esc(c.risk)}</b><br><code>${esc(c.path)} : ${esc(c.quote)}</code><br>${esc(c.test)}</div>`).join('')||'<div class="mut">No extra check proposed.</div>'}
+ <div class="panel"><h2>Extra checks to run (model review)</h2>${rv.checks.map(c=>`<div class="note"><b>${esc(c.risk)}</b><br><code>${esc(c.path)} : ${esc(c.quote)}</code><br>${esc(c.test)}</div>`).join('')||'<div class="mut">No extra check proposed.</div>'}
  <div class="mut">Written by: ${esc(rv.source)}. Suggestions never change the verdict above.</div>
  ${rv.rejected.map(x=>`<div class="no">Rejected a ${esc(rv.model||'model')} suggestion: ${esc(x.why)}</div><pre>${esc(x.text)}</pre>`).join('')}</div>
  <div class="grid2"><div class="panel"><h2>Test selection</h2><table>${r.suites.map(s=>`<tr><td class="${s.run?'':'mut'}">${s.name}</td><td class="mut">${s.minutes} min</td><td class="${s.run?'yes':'mut'}">${s.run?'runs':'skipped'}</td></tr>`).join('')}</table></div>
@@ -66,7 +66,7 @@ async function evalView(){sel=null;drawQ();const n=wait('Scoring...');const e=aw
  <table>${e.rows.map(r=>`<tr><td>${r.id}</td><td>${esc(r.title)}</td><td>${r.expected}</td><td class="${r.ok?'yes':'no'}">${r.got}</td></tr>`).join('')}</table>`}
 let factor=1;
 async function deliveryView(){sel=null;drawQ();const n=wait('Computing...');const d=await api('/api/delivery?review_factor='+factor);if(n!==seq)return;$('#detail').className='panel';const t=d.totals;
- $('#detail').innerHTML=`<h2>Where each team waits (median hours, one simulated month)</h2><p class="mut">Simulated data with stated assumptions: self-merging changes skip the review queue and manual QA. Teams only; no person is measured.</p>
+ $('#detail').innerHTML=`<h2>Where each team waits (median hours, one simulated month)</h2><p class="mut">Simulated data with stated assumptions: a self-merging change skips the review queue, and its manual QA pass is replaced by the automated suites. Teams only; no person is measured.</p>
  <label>Review wait compared with today: <b>${factor}x</b> <input type="range" id="rf" min="25" max="300" step="25" value="${factor*100}"></label>
  <table><tr><th>team</th><th>CI now / gated</th><th>Review now / gated</th><th>QA now / gated</th><th>Coach on</th></tr>${Object.entries(d.teams).map(([k,v])=>`<tr><td><b>${k}</b></td>${['ci','review','qa'].map(s=>`<td class="${v.bottleneck===s?'no':''}">${v.now_h[s]} / ${v.gated_h[s]}</td>`).join('')}<td>${esc(v.coach)}</td></tr>`).join('')}</table>
  <p>${t.prs} pull requests: every suite costs <b>$${t.full_usd}</b> (${t.full_min} min), affected suites cost <b>$${t.selected_usd}</b> (${t.selected_min} min).</p>`;
