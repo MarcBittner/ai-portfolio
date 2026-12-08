@@ -224,6 +224,7 @@ jobs:
           - gateway-account-rollout-desk
           - realtime-media-posture-desk
           - access-governance-agent
+          - agent-platform-sdk
           - ai-soc-platform-ops
           - ai-tool-security-intake-desk
           - arbiter

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent platform SDK</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#15181d;--mut:#5b6573;--card:#fff;--line:#d9dee5;--ok:#17703a;--bad:#b3261e;--warn:#8a5a00;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:18px 24px;background:#10151c;color:#fff}header h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:#b8c2d0;max-width:900px}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}
+h2{margin:0 0 4px;font-size:17px}.sub{color:var(--mut);margin:0 0 12px}
+button{font:inherit;padding:6px 11px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5}
+button.on{outline:2px solid var(--acc)}
+textarea,select,input[type=number]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;background:#e8ecf2}
+.pill.ok{background:#dcf2e4;color:var(--ok)}.pill.bad{background:#fbe0de;color:var(--bad)}.pill.warn{background:#fcefd2;color:var(--warn)}
+.step{border-left:3px solid var(--line);padding:3px 0 3px 10px;margin:6px 0}.step b{font-size:12px;text-transform:uppercase;color:var(--mut)}
+.step.denied,.step.invalid{border-color:var(--bad)}.step.ok{border-color:var(--ok)}.step.duplicate{border-color:var(--warn)}
+code,pre{font:12.5px ui-monospace,monospace}pre{background:#f1f3f6;padding:8px;border-radius:6px;overflow:auto;margin:4px 0;max-height:160px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.reply{background:#f1f6ff;border:1px solid #c9d8f7;border-radius:6px;padding:10px;margin:8px 0}
+.mut{color:var(--mut)}.card{border:1px solid var(--line);border-radius:6px;padding:10px;margin:8px 0}
+</style></head><body>
+<header><h1>Agent platform SDK, with two agents on it</h1>
+<p>One small shared runtime (tools, authorization, idempotency, audit chain, trace, eval gate, model routing) running a pharmacy support agent and a clinical decision-support agent. Code decides every action and number; the model classifies and rewords, and code checks its work. All data is synthetic; the clinical rules are illustrative, not medical guidance.</p></header>
+<main>
+<section id="s1"><h2>1. Run an agent</h2>
+<p class="sub">Pick a sample, press Run. Each step the agent took is below, including every tool call and what the platform did with it.</p>
+<div class="row"><button id="tabS" class="on">Support agent</button><button id="tabC">Clinical agent</button>
+<label class="mut"><input type="checkbox" id="useModel"> use the language model (shared gateway)</label>
+<label class="mut">platform: <select id="variant" style="width:auto"><option value="strict">shared SDK guards on</option><option value="naive">old harness, guards off</option></select></label></div>
+<div id="samples" class="row"></div>
+<div id="supportIn"><textarea id="text" rows="2"></textarea><div class="row"><span class="mut">Customer</span><select id="customer" style="width:auto"><option>C100</option><option>C101</option><option>C102</option></select><button class="primary" id="runS">Run</button><button id="resetS">New session</button></div></div>
+<div id="clinIn" hidden><div class="row"><select id="patient" style="width:auto;max-width:100%"></select><select id="question" style="width:auto"><option value="starter">starter eligibility</option><option value="titration">dose titration</option></select><button class="primary" id="runC">Run</button></div></div>
+<div id="out"></div></section>
+
+<section id="s2"><h2>2. Evals and the regression gate</h2>
+<p class="sub">44 labelled cases across 11 classes, graded by code. Run them on the shared SDK, then on the old harness (guards off) and watch the gate fail and name what broke.</p>
+<div class="row"><button class="primary" id="ev1">Run on shared SDK</button><button id="ev2">Run on old harness</button><button id="ev3">Run support cases with the model classifying</button></div>
+<div id="evOut"></div></section>
+
+<section id="s3"><h2>3. Production learning loop</h2>
+<p class="sub">Incidents and poor resolutions from (synthetic) production traces. Promoting one turns it into a permanent eval case in your session; re-run the evals to see it counted.</p>
+<div id="traces"></div></section>
+
+<section id="s4"><h2>4. Model routing and cost</h2>
+<p class="sub">Each task class has a provider chain. Knock a provider out and the route falls through. Prices are illustrative placeholders; the mechanism is the point.</p>
+<div class="row"><label>Calls per day <input type="number" id="calls" value="100000" style="width:130px"></label>
+<label><input type="checkbox" class="down" value="open-weight-small"> open-weight down</label>
+<label><input type="checkbox" class="down" value="mid-hosted"> mid-hosted down</label>
+<label><input type="checkbox" class="down" value="frontier-large"> frontier down</label></div>
+<div id="routeOut"></div></section>
+<p class="mut">Details, design notes and how to run the code: README, "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}
+ for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(String(c)));return e}
+const sid=(()=>{let s=localStorage.getItem('aps-sid');if(!s){s='s'+Math.random().toString(36).slice(2,12);localStorage.setItem('aps-sid',s)}return s})();
+let meta=null,agent='support',sess=sid;
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+function pill(t,c){return h('span',{class:'pill '+(c||'')},t)}
+function setAgent(a){agent=a;$('tabS').className=a==='support'?'on':'';$('tabC').className=a==='clinical'?'on':'';
+ $('supportIn').hidden=a!=='support';$('clinIn').hidden=a!=='clinical';drawSamples();$('out').replaceChildren()}
+function drawSamples(){const box=$('samples');box.replaceChildren();
+ if(agent==='support')for(const s of meta.samples.support)box.append(h('button',{onclick:()=>{$('text').value=s.text;$('customer').value=s.customer}},s.label));
+ else{const sel=$('patient');sel.replaceChildren();for(const p of meta.samples.clinical)sel.append(h('option',{value:p.patient},p.label))}}
+function stepEl(s){const cls=s.kind==='tool'?s.status:'';const d=h('div',{class:'step '+cls},h('b',{},s.kind),' ',s.label);
+ if(s.kind==='tool'){d.append(' ',pill(s.status,s.status==='ok'?'ok':s.status==='duplicate'?'warn':'bad'));if(s.error)d.append(h('div',{class:'mut'},s.error));d.append(h('pre',{},JSON.stringify(s.args)))}
+ else if(s.rules)d.append(h('pre',{},Object.entries(s.rules).map(([k,v])=>k+': '+v).join('\n')));
+ else if(s.intent)d.append(h('div',{class:'mut'},'rules said '+s.rules_said+(s.model_said?', model said '+s.model_said:'')+(s.note?' — '+s.note:'')));
+ return d}
+function showRun(r){const t=r.trace,o=$('out');o.replaceChildren();
+ const c=t.outcome==='acted'?'ok':t.outcome==='escalated'?'warn':t.outcome==='stood_down'?'bad':'';
+ o.append(h('div',{class:'row'},pill(t.outcome.replace('_',' '),c),t.queue?pill('queue: '+t.queue,'warn'):'',...t.flags.map(f=>pill(f,'bad')),
+  pill(t.reply_source==='model'?'wording by model'+(t.tier?' ('+t.tier+')':''):'wording from template',''),h('span',{class:'mut'},t.latency_ms+' ms, '+t.model_calls+' model calls')));
+ if(r.model_requested&&!r.model_available)o.append(h('div',{class:'mut'},'No model gateway is configured here, so rules ran.'));
+ o.append(h('div',{class:'reply'},t.reply));
+ if(t.tier&&t.tier!=='free'&&t.model_calls)o.append(h('div',{class:'mut'},'Model tier that answered: '+t.tier+(t.tier==='fallback'?' (small CPU model, so wording and labels can be weaker)':'')+'.'));
+ o.append(h('b',{},'Trace'));for(const s of t.steps)o.append(stepEl(s));
+ const st=r.state;o.append(h('div',{class:'grid'},
+  h('div',{class:'card'},h('b',{},'State your session changed'),h('pre',{},JSON.stringify({refunds:st.refunds,reships:st.reships,handoffs:st.handoffs},null,1))),
+  h('div',{class:'card'},h('b',{},'Audit chain '),pill(st.audit_valid?'valid':'BROKEN',st.audit_valid?'ok':'bad'),h('span',{class:'mut'},' '+st.audit_total+' rows, each hashes the one before'),
+   h('div',{class:'row'},h('button',{onclick:async()=>{const r2=await post('/api/audit/tamper',{session:sess});$('tamperOut').replaceChildren(pill(r2.state.audit_valid?'chain valid':'tampering detected: chain BROKEN',r2.state.audit_valid?'ok':'bad'))}},'Edit the first audit row'),h('span',{id:'tamperOut'})))));
+ const recs=Object.entries(st.recs);if(agent==='clinical'&&recs.length){const [id,rec]=recs[recs.length-1];
+  o.append(h('div',{class:'card'},h('b',{},'Recommendation '+id+': '+rec.decision+' '),pill(rec.state,rec.state==='pending_clinician_review'?'warn':rec.state==='approved'?'ok':''),
+   h('div',{class:'row'},h('button',{onclick:()=>sign(id,true,'clinician')},'Sign off as clinician (approve)'),h('button',{onclick:()=>sign(id,false,'clinician')},'Reject'),h('button',{onclick:()=>sign(id,true,'decision_support')},'Try to approve as the agent')),h('div',{id:'signOut'})))}}
+async function sign(id,approve,role){const r=await post('/api/signoff',{session:sess,rec_id:id,approve,role});const x=r.result;
+ $('signOut').replaceChildren(pill(x.status,x.status==='ok'?'ok':'bad'),' ',x.error||JSON.stringify(x.data))}
+async function run(){const body={session:sess,agent,variant:$('variant').value,use_model:$('useModel').checked};
+ if(agent==='support'){body.text=$('text').value;body.customer=$('customer').value}else{body.patient=$('patient').value;body.question=$('question').value}
+ $('out').replaceChildren(h('div',{class:'mut'},'running…'));showRun(await post('/api/run',body))}
+async function evals(variant,model){$('evOut').replaceChildren(h('div',{class:'mut'},model?'running 24+ cases through the model, up to a minute…':'running…'));
+ const r=await post('/api/evals',{session:sess,variant,use_model:model});const o=$('evOut');o.replaceChildren();
+ if(r.error){o.append(r.error);return}
+ o.append(h('div',{class:'row'},pill(r.passed+' / '+r.total+' cases pass',r.passed===r.total?'ok':'bad'),pill('gate '+(r.gate.ok?'PASS':'FAIL'),r.gate.ok?'ok':'bad'),
+  h('span',{class:'mut'},'platform: '+(r.variant==='strict'?'shared SDK':'old harness')+(r.model?'; intent by model, tiers '+JSON.stringify(r.tiers):'; rules, deterministic'))));
+ if(!r.gate.ok)o.append(h('div',{class:'card'},h('b',{},'Gate blocked this change: '),r.gate.failures.join('; '),h('div',{class:'mut'},'Newly failing: '+r.gate.broke.join(', '))));
+ const tb=h('table',{},h('tr',{},h('th',{},'class'),h('th',{},'pass'),h('th',{},'of')));
+ for(const[c,v]of Object.entries(r.classes).sort())tb.append(h('tr',{},h('td',{},c),h('td',{},pill(v.passed,v.passed===v.total?'ok':'bad')),h('td',{},v.total)));
+ o.append(tb);const bad=r.cases.filter(c=>!c.passed);if(bad.length)o.append(h('pre',{},bad.map(c=>c.id+': '+c.why.join('; ')).join('\n')))}
+async function loadTraces(){const ts=await (await fetch('/api/traces')).json();const box=$('traces');box.replaceChildren();
+ for(const t of ts){const b=h('button',{onclick:async()=>{const r=await post('/api/traces/'+t.id+'/promote',{session:sess});b.textContent='Promoted as '+r.promoted;b.disabled=true}},'Promote to eval');
+  box.append(h('div',{class:'card'},h('b',{},t.id+' '+t.title+' '),pill(t.source,t.source==='success'?'ok':'warn'),h('div',{},t.observed),h('div',{class:'row'},b)))}}
+async function loadRoute(){const down=[...document.querySelectorAll('.down:checked')].map(x=>x.value).join(',');
+ const r=await (await fetch('/api/router?calls='+$('calls').value+'&down='+down)).json();const o=$('routeOut');o.replaceChildren();
+ const tb=h('table',{},h('tr',{},h('th',{},'task'),h('th',{},'chain'),h('th',{},'routed to'),h('th',{},'per month')));
+ for(const x of r.rows)tb.append(h('tr',{},h('td',{},x.task,h('div',{class:'mut'},x.why)),h('td',{},x.chain.join(' → ')),h('td',{},x.picked||'none available',x.fell_back?pill(' fell back','warn'):''),h('td',{},x.monthly_usd===null?'-':'$'+x.monthly_usd.toLocaleString())));
+ o.append(tb,h('div',{class:'mut'},'Everything on the frontier model would cost $'+r.all_frontier_monthly_usd.toLocaleString()+' a month at this volume.'))}
+(async()=>{meta=await (await fetch('/api/meta')).json();if(!meta.model_available){$('useModel').disabled=true;$('ev3').disabled=true;$('useModel').parentElement.append(' (no gateway here)')}
+ $('tabS').onclick=()=>setAgent('support');$('tabC').onclick=()=>setAgent('clinical');$('runS').onclick=run;$('runC').onclick=run;
+ $('resetS').onclick=()=>{sess='s'+Math.random().toString(36).slice(2,12);localStorage.setItem('aps-sid',sess);$('out').replaceChildren(h('div',{class:'mut'},'New session: ledger and audit are empty.'))};
+ $('ev1').onclick=()=>evals('strict',false);$('ev2').onclick=()=>evals('naive',false);$('ev3').onclick=()=>evals('strict',true);
+ document.querySelectorAll('.down').forEach(x=>x.onchange=loadRoute);$('calls').onchange=loadRoute;
+ setAgent('support');$('text').value=meta.samples.support[0].text;loadTraces();loadRoute()})();
+</script></body></html>
