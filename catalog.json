@@ -423,5 +423,345 @@
     "name": "compliance-integration-poc-assistant",
     "tag": "Pre-sales compliance assistant: a prospect stack becomes automatable checks, framework coverage and a validated read-only integration design, with connector failures diagnosed from the call log.",
     "url": "https://compliance-poc.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-deploy-delivery-console",
+    "tag": "The console a forward-deployed engineer would use when AI agents do the building. Three customers are in flight.",
+    "url": "https://agent-deploy-delivery-console.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-deployment-architecture-review",
+    "tag": "A production-readiness review for an agent deployment. Give it a customer's Helm values, cluster facts, call notes and a batch of agent traces.",
+    "url": "https://agent-arch-review.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-deployment-pipeline",
+    "tag": "The gates between an AI prototype and production, shown on one working example.",
+    "url": "https://agent-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "agentic-dev-adoption-planner",
+    "tag": "A workbench for the engineer who takes a customer from signed contract to governed, working agentic development.",
+    "url": "https://agentic-dev-adoption-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-payment-policy-gate",
+    "tag": "A gate that sits between an AI agent and the money it can move.",
+    "url": "https://payment-policy-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-sandbox-lifecycle",
+    "tag": "A coding agent changes a repository inside its own isolated environment.",
+    "url": "https://agent-sandbox-lifecycle.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-trace-eval-demo",
+    "tag": "A working demo of the loop an AI team runs on a production agent: look at its traces, find the failures that repeat, turn each pattern into a permanent test, fix the agent, and block any later change that makes one part of it worse.",
+    "url": "https://agent-trace-eval-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-coaching-telemetry-platform",
+    "tag": "A small working version of a hard product problem: people get private AI coaching, their leaders get a measure of whether the organisation is getting better at using AI, and the two never mix.",
+    "url": "https://ai-coaching-telemetry-platform.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-engineering-task-factory",
+    "tag": "An AI factory for engineering work. A queue of eight tickets is handed to coding agents, each working in its own isolated copy of a small fixture repository.",
+    "url": "https://ai-engineering-task-factory.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-media-generation-pipeline",
+    "tag": "The backend of an AI filmmaking tool, small enough to read in an afternoon.",
+    "url": "https://ai-media-generation-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-release-engineer-agent",
+    "tag": "A release-engineering agent for reproducible builds.",
+    "url": "https://ai-release-engineer-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-transformation-scoping-agent",
+    "tag": "The first week of an AI engagement, as a working tool.",
+    "url": "https://scoping-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "asset-custody-ledger",
+    "tag": "A small vault platform for high-value physical assets: gold bars, watches and graded cards. Partners send assets in, operations check and store them, customers see and move only their own.",
+    "url": "https://asset-custody-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "attribution-pipeline-ops",
+    "tag": "A marketing-data pipeline raises an alert. This agent finds the cause, shows every query it ran, and drafts the fix as a pull request for a person to approve.",
+    "url": "https://attribution-pipeline-ops.demo.tanglement.ai"
+  },
+  {
+    "name": "aws-connection-triage",
+    "tag": "\"The connection fails\" is the most common thing an infrastructure engineer is asked to explain.",
+    "url": "https://aws-connection-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "build-fleet-ops-assistant",
+    "tag": "An operations assistant for a Nix build farm.",
+    "url": "https://build-fleet-ops-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "ci-cluster-first-responder",
+    "tag": "A first-responder agent for the infrastructure behind engineering: CI runners, Kubernetes clusters (cloud and an on-prem accelerator lab) and demo environments. A page fires.",
+    "url": "https://ci-cluster-first-responder.demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-note-coding-evals",
+    "tag": "Turns dental visit notes into procedure codes, each tied to the sentence that supports it, and decides whether a new prompt version is allowed into production.",
+    "url": "https://clinical-note-coding-evals.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-agent-orchestrator",
+    "tag": "Runs a fleet of coding agents at once.",
+    "url": "https://cloud-agent-orchestrator.demo.tanglement.ai"
+  },
+  {
+    "name": "code-evaluation-dataset-builder",
+    "tag": "A tool for building datasets that evaluate code-writing models.",
+    "url": "https://code-evaluation-dataset-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "credential-issuance-review",
+    "tag": "A reviewer for digital credential projects. A government agency wants to hand out a digital driving licence, a professional licence or a benefits credential.",
+    "url": "https://credential-issuance-review.demo.tanglement.ai"
+  },
+  {
+    "name": "database-reliability-advisor",
+    "tag": "A reliability advisor for a database and cache fleet (PostgreSQL, MySQL and Redis, with primaries, replicas and Terraform-managed settings).",
+    "url": "https://database-reliability-advisor.demo.tanglement.ai"
+  },
+  {
+    "name": "datacenter-buildout-tracker",
+    "tag": "A build-out tracker for three data-centre sites.",
+    "url": "https://datacenter-buildout-tracker.demo.tanglement.ai"
+  },
+  {
+    "name": "datacenter-integration-copilot",
+    "tag": "An integration copilot for the first week at a customer's data center.",
+    "url": "https://dc-copilot.demo.tanglement.ai"
+  },
+  {
+    "name": "debt-lawsuit-response-assistant",
+    "tag": "A consumer who has just been served with a debt lawsuit has a short, strict deadline and little help.",
+    "url": "https://debt-lawsuit-response-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "detection-engineering-agent",
+    "tag": "A workbench for building a security detection and proving it works before it pages anyone.",
+    "url": "https://detection-engineering-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "deterministic-workflow-agent",
+    "tag": "An order-to-invoice process that an AI model cannot wander off. The model only decides the order of steps that code has already checked are allowed. Code owns permissions, retries, state and the human approval gate.",
+    "url": "https://deterministic-workflow-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "dev-environment-platform-ops",
+    "tag": "Platform operations for an internal developer environment: Kubernetes workspaces built from Terraform templates, plus the pipeline that releases the product.",
+    "url": "https://dev-environment-platform-ops.demo.tanglement.ai"
+  },
+  {
+    "name": "edge-router-config-agent",
+    "tag": "An alert fires on a global edge router. This agent finds the cause, proposes a routing change, and replays that change against the recorded traffic before anyone is asked to approve it.",
+    "url": "https://edge-router-config-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "eligibility-classifier-lab",
+    "tag": "An experiment bench for a regulated classification problem: does a product qualify for pretax health spending (HSA/FSA)?",
+    "url": "https://eligibility-classifier-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "email-platform-incident-agent",
+    "tag": "An on-call agent for an email-sending platform (API, queue, send workers, Postgres, two AWS regions, Terraform-managed settings).",
+    "url": "https://email-platform-incident-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "event-pipeline-reliability-agent",
+    "tag": "An alert fires on a data pipeline: events are dropped, late or counted twice.",
+    "url": "https://event-pipeline-reliability-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "fintech-security-baseline-agent",
+    "tag": "The first thing a first security hire would build for a company that holds customers' money: a security baseline that collects its own evidence.",
+    "url": "https://fintech-security-baseline-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "fleet-bringup-console",
+    "tag": "A console for bringing a fleet of bare-metal GPU servers online.",
+    "url": "https://fleet-bringup-console.demo.tanglement.ai"
+  },
+  {
+    "name": "gcp-foundation-review",
+    "tag": "A review of a Google Cloud foundation: who can do what, what the network lets in, whether the production database can be recovered, whether Terraform matches reality, and how safely changes ship.",
+    "url": "https://gcp-foundation-review.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-cluster-incident-assistant",
+    "tag": "When a multinode training job slows down or hangs, someone has to say where the fault is and who owns it: the customer's job, the platform's own configuration, or the hardware provider.",
+    "url": "https://gpu-cluster-incident-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "helm-deployment-debug-agent",
+    "tag": "A debugging assistant for a customer's failing Helm release. Paste the release's values file, the logs and the call notes.",
+    "url": "https://helm-deployment-debug-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "institutional-knowledge-eval-builder",
+    "tag": "Takes an organisation's policy documents and turns them into something measurable.",
+    "url": "https://knowledge-eval-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "internal-ai-enablement-kit",
+    "tag": "A governed catalogue of AI agent skills for a company's internal teams. A team asks for a skill, the system checks it against a set of golden test cases, and only a skill that passes gets in.",
+    "url": "https://internal-ai-enablement-kit.demo.tanglement.ai"
+  },
+  {
+    "name": "investing-app-ai-explainer",
+    "tag": "The backend slice of a consumer investing app, with one AI feature: a plain-English answer to \"what happened to my money this month?\" It runs on synthetic data for two fictional customers.",
+    "url": "https://investing-app-ai-explainer.demo.tanglement.ai"
+  },
+  {
+    "name": "library-assistant-rag",
+    "tag": "A help assistant for a library's patrons. It answers questions from the library's own articles, shows which articles it used, and checks every number it states before you see it. It declines or hands off what it should not answer.",
+    "url": "https://library-assistant-rag.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-detection-response-pipeline",
+    "tag": "A triage pipeline for corporate workspace security alerts.",
+    "url": "https://llm-detection-response-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-eval-architecture",
+    "tag": "The evaluation setup I would build first for a team shipping an LLM-backed clinical decision-support assistant: benchmark suites, a judge that has to prove itself, a runner that scales across candidate systems, and a gate that stops a release when a slice gets worse.",
+    "url": "https://llm-eval-architecture.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-inference-router",
+    "tag": "A router that sits in front of several language-model providers and decides, request by request, which one should answer: the cheapest one that is good enough at this kind of task, with a fallback when it fails.",
+    "url": "https://llm-inference-router.demo.tanglement.ai"
+  },
+  {
+    "name": "marketing-agent-approval-pipeline",
+    "tag": "A marketing agent that does real work (research a topic, draft a post, check it against the brand rules, save it or publish it to a CMS) and keeps working week after week.",
+    "url": "https://marketing-agent-approval-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "metrics-support-expert-agent",
+    "tag": "A customer writes in: their dashboard is slow, a graph has holes, memory keeps climbing, or every counter reads double.",
+    "url": "https://metrics-support-expert-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "msp-ai-agent-platform",
+    "tag": "An agent that works IT tickets for several customers of one IT provider, where each customer is a regulated business (a dental group, a credit union, a law firm). Every customer is its own tenant.",
+    "url": "https://msp-ai-agent-platform.demo.tanglement.ai"
+  },
+  {
+    "name": "multicloud-cell-provisioning-planner",
+    "tag": "A change planner for a fleet of Kubernetes cells spread over AWS, GCP and Azure.",
+    "url": "https://multicloud-cell-provisioning-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-tenant-ai-platform-ops",
+    "tag": "An AI on-call assistant for a multi-tenant platform.",
+    "url": "https://multi-tenant-ai-platform-ops.demo.tanglement.ai"
+  },
+  {
+    "name": "multitenant-cluster-planner",
+    "tag": "A design review for a shared GPU Kubernetes cluster that hosts eight tenants.",
+    "url": "https://multitenant-cluster-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "network-config-review-agent",
+    "tag": "A reviewer for the networking setup of one Kubernetes node: its routes, its iptables rules and its conntrack settings.",
+    "url": "https://network-config-review-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "notification-delivery-reliability-agent",
+    "tag": "A notification went out late or never arrived. This agent finds out why, and shows every step of its working.",
+    "url": "https://notification-delivery-reliability-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "provider-onboarding-conformance",
+    "tag": "A workbench for the supply side of a model router: taking a new inference provider live on launch day.",
+    "url": "https://provider-onboarding-conformance.demo.tanglement.ai"
+  },
+  {
+    "name": "rapid-prototype-ai-app-kit",
+    "tag": "A fast-start kit for the first week of a client engagement.",
+    "url": "https://app-kit.demo.tanglement.ai"
+  },
+  {
+    "name": "reliability-triage-agent",
+    "tag": "An on-call agent for a multi-cell workflow-engine cloud.",
+    "url": "https://reliability-triage-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "security-questionnaire-agent",
+    "tag": "Answers customer security questionnaires from a company's own policies. Every answer points to the exact sentence it came from.",
+    "url": "https://security-questionnaire-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "self-healing-scraper-agent",
+    "tag": "A scraping agent for finance pages that looks after its own extractors.",
+    "url": "https://self-healing-scraper-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "serverless-gpu-console",
+    "tag": "A console for serverless GPU endpoints. You deploy a sample endpoint, call it, watch cold starts and cost, and ask an AI advisor to suggest worker and idle-timeout settings from the endpoint's own usage.",
+    "url": "https://serverless-gpu-console.demo.tanglement.ai"
+  },
+  {
+    "name": "stablecoin-security-triage",
+    "tag": "A security triage workbench for a regulated stablecoin custody and payments platform.",
+    "url": "https://stablecoin-security-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "terraform-policy-review-agent",
+    "tag": "A reviewer for Terraform plans that span AWS and Azure. It reads a plan, checks it against policy rules, shows what each fix would touch, and lets a person approve or refuse it.",
+    "url": "https://terraform-policy-review-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "test-farm-orchestrator",
+    "tag": "A simulated farm that runs thousands of browser, iOS-simulator and Android-emulator tests in parallel.",
+    "url": "https://test-farm-orchestrator.demo.tanglement.ai"
+  },
+  {
+    "name": "training-storage-advisor",
+    "tag": "A storage advisor for AI training clusters. It reads how datasets and checkpoints are used, finds what is wasting GPU time or money, and proposes the change with the exact numbers, a diff, and a safety check.",
+    "url": "https://training-storage-advisor.demo.tanglement.ai"
+  },
+  {
+    "name": "vector-search-support-agent",
+    "tag": "A customer says their search is slow, or returns too little, or ranks the wrong things.",
+    "url": "https://vector-search-support-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "video-story-architecture-review",
+    "tag": "A working architecture review of an invented AI video startup.",
+    "url": "https://video-story-architecture-review.demo.tanglement.ai"
+  },
+  {
+    "name": "voice-agent-rl-environment",
+    "tag": "A training environment for phone-support agents, built from synthetic recorded calls.",
+    "url": "https://voice-agent-rl-environment.demo.tanglement.ai"
+  },
+  {
+    "name": "voice-assistant-tool-agent",
+    "tag": "A personal assistant agent that gets things done through tools, and the controls that make that safe to ship: tool access limited per session, a person approves anything that spends money or sends mail, hostile text hidden inside a document is stopped before the model reads it, one user can never reach another's data, and a run that crashes finishes without doing anything twice.",
+    "url": "https://voice-assistant-tool-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "wealth-advisor-planning-agent",
+    "tag": "A planning agent for wealth advisors, built so you can see what stops it from doing harm. It answers planning, tax and estate questions about synthetic households by calling tools into a ledger and a rules table, pulls a custodian statement by driving a web portal, holds risky actions for a human, and survives being killed mid-run.",
+    "url": "https://wealth-advisor-planning-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "zero-trust-access-explainer",
+    "tag": "A design assistant for replacing a flat VPN with per-resource, identity- and device-checked access. Give it a customer's users, devices, applications and a month of observed VPN sessions.",
+    "url": "https://zero-trust-access-explainer.demo.tanglement.ai"
   }
 ]
