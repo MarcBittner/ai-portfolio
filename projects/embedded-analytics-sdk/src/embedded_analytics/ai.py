@@ -63,7 +63,16 @@ def check_summary(text: str, rows: list[dict], title: str = "") -> str | None:
                 for n in _NUM.findall(f"{r['value']:,.2f} {r['value']}")}
     allowed |= {n.replace(",", "") for r in rows for n in _NUM.findall(str(r.get("group", "")))}
     stray = [n for n in _NUM.findall(text) if n.replace(",", "").rstrip(".") not in allowed]
-    return f"it stated a number that is not in the result ({stray[0]})" if stray else None
+    if stray:
+        return f"it stated a number that is not in the result ({stray[0]})"
+    best = max(rows, key=lambda r: r["value"])
+    if "group" in best and str(best["group"]).lower() not in text.lower():
+        return f"it did not name the top item ({best['group']})"
+    nums = {n.replace(",", "").rstrip(".") for n in _NUM.findall(text)}
+    top = {f"{best['value']:.2f}", f"{best['value']:g}", f"{best['value']:.1f}", f"{best['value']:.0f}"}
+    if not nums & top:
+        return "it did not state the top value"
+    return None
 
 
 def model_summary(spec: Spec, rows: list[dict], visitor: str) -> tuple[str | None, dict]:
