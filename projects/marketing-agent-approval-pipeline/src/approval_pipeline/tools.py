@@ -66,7 +66,7 @@ def _draft(ctx: dict, args: dict) -> dict:
     if ctx.get("live"):
         try:
             intro, by = llm.chat(system, f"Topic: {title}. Key fact: {facts[0] if facts else ''}",
-                                 visitor=ctx.get("visitor", ""), max_tokens=90)
+                                 visitor=ctx.get("visitor", ""), max_tokens=70, timeout=45)
             intro = re.sub(r"\s+", " ", intro)[:400]
         except llm.GatewayUnavailable as exc:
             by = {"tier": "offline", "model": "", "label": f"offline drafter ({exc})"}

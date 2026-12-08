@@ -121,7 +121,7 @@ def test_guard_flags_instructions_not_plain_facts():
 
 
 def test_live_model_text_is_used_and_labelled(monkeypatch):
-    def fake(system, prompt, visitor="", max_tokens=120):
+    def fake(system, prompt, visitor="", max_tokens=120, timeout=0):
         if "plan" in system.lower():
             return "research_topic, draft_post, publish_to_cms", {"tier": "fallback", "model": "m", "label": "small CPU model"}
         return "A model-written intro.", {"tier": "fallback", "model": "m", "label": "small CPU model"}
