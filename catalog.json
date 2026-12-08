@@ -1578,5 +1578,10 @@
     "name": "pharma-feed-incident-desk",
     "tag": "Support desk for specialty pharmacy, hub and payer data feeds: code validates schema drift, volume, NDC and date quality, duplicates and PHI in free text, then sets severity, owner and SLA; the model drafts the customer update from computed facts and code rejects invented numbers; 30-day SLA and recurring-cause metrics with permanent-fix candidates.",
     "url": "https://pharma-feed-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "monitoring-miss-replay-desk",
+    "tag": "Replays a production incident on a gateway, Fargate, Aurora and Lambda stack against the alarms in place, finds the signals nobody alerted on, and grades a model-proposed alarm by replaying it against the incident and a quiet day, with Terraform out.",
+    "url": "https://monitoring-miss-replay-desk.demo.tanglement.ai"
   }
 ]
