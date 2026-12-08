@@ -50,6 +50,7 @@ jobs:
           - synthetic-market-research-agents
           - case-evidence-search-assistant
           - model-eval-sandbox
+          - rl-env-platform
           - clinical-ai-eval-harness
           - bom-carbon-footprint-agent
           - fragmented-data-entity-resolver

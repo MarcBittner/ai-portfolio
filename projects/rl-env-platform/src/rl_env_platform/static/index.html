@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RL environment run registry</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a3441;--fg:#e6edf3;--dim:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:var(--dim);max-width:900px}
+main{padding:16px 24px;display:grid;gap:16px;max-width:1280px;margin:auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+h2{margin:0 0 10px;font-size:15px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--dim);font-weight:500}button,select,input{background:#222b36;color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 10px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+.tryit-b{background:#1f3a5a;border-color:#2f5a8a}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.dim{color:var(--dim)}.warn{color:var(--warn)}
+.banner{padding:8px 12px;border-radius:6px;font-weight:600;margin:8px 0}.banner.pass{background:#12341e;color:var(--ok)}.banner.block{background:#40191a;color:var(--bad)}
+.bar{display:inline-block;height:10px;background:var(--acc);border-radius:2px;vertical-align:middle}.bar.b{background:#bc8cff}
+code,pre{font:12px ui-monospace,monospace}pre{background:#0d1117;padding:8px;border-radius:6px;overflow:auto;max-height:180px;margin:6px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.label{display:inline-block;padding:1px 8px;border-radius:10px;background:#2a3441;font-size:12px}.label.model{background:#12341e;color:var(--ok)}.label.template{background:#3a2e12;color:var(--warn)}
+svg{background:#0d1117;border-radius:6px}a{color:var(--acc)}
+</style></head><body>
+<header><h1>RL environment run registry</h1>
+<p>Queue a training job on an environment domain, track which environment code, trainer revision and held-out dataset produced each run, compare runs by slice, and gate a change that makes a slice worse. An AI summary explains the difference, and code rejects it if it states a number the registry does not hold.</p></header>
+<main>
+<section id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" id="t1">1. Compare tuned vs the new candidate</button>
+<button class="tryit-b" id="t2">2. Explain the difference (AI)</button>
+<button class="tryit-b" id="t3">3. Run the regression gate</button>
+<button class="tryit-b" id="t4">4. Replay a failed episode</button>
+<button class="tryit-b" id="t5">5. Queue a job with a worker fault</button>
+<button class="tryit-b" id="t6">6. Reproduce the candidate run</button>
+</div><div class="dim" id="tryout">Press 1 to start. The registry below is already filled with four runs.</div></section>
+
+<section><h2>Run registry</h2><div id="runs"></div></section>
+
+<div class="cols">
+<section><h2>Queue a job</h2>
+<div class="row"><select id="jdom"></select><select id="jpre"></select>
+<label>seed <input id="jseed" type="number" value="7" min="0" style="width:70px"></label>
+<label>episodes <input id="jep" type="number" placeholder="preset" min="1" max="6000" style="width:80px"></label></div>
+<div class="row"><label><input type="checkbox" id="jfail"> inject a worker fault on attempt 1</label>
+<label><input type="checkbox" id="jforce"> force (skip dedupe)</label><button id="jgo">Queue job</button></div>
+<div id="jobs"></div></section>
+<section><h2>Environment domains</h2><div id="domains"></div>
+<div class="dim">Observability: <a href="/metrics">/metrics</a> · <a href="/health">/health</a></div></section>
+</div>
+
+<section><h2>Compare two runs</h2>
+<div class="row">A <select id="ca"></select> B <select id="cb"></select><button id="cgo">Compare</button><button id="cexp">Explain with AI</button></div>
+<div id="cmp"></div><div id="sum"></div></section>
+
+<div class="cols">
+<section><h2>Regression gate</h2>
+<div class="row">reference <select id="ga"></select> candidate <select id="gb"></select><button id="ggo">Run gate</button></div>
+<div id="gate"></div><div class="dim">CLI: <code>rlenv gate --reference tuned --candidate regressed</code> exits 1 when blocked.</div></section>
+<section><h2>Failed episodes</h2>
+<div class="row">run <select id="fr"></select><select id="fe"></select></div><div id="fail"></div></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const j=async(u,o)=>{const r=await fetch(u,o);const t=await r.json();if(!r.ok)throw new Error(t.detail||r.status);return t};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let RUNS=[],DOMS=[];
+const pct=v=>v==null?'':v.toFixed(2);
+const find=(dom,pre)=>RUNS.find(r=>r.domain===dom&&r.preset===pre);
+
+async function load(){
+  RUNS=await j('/api/runs');if(!DOMS.length)DOMS=await j('/api/domains');
+  $('runs').innerHTML='<table><tr><th>run</th><th>domain</th><th>preset</th><th>trainer</th><th>env version</th><th>dataset</th><th>seed</th><th>success</th><th>return</th><th>hazard</th><th>train s</th></tr>'+
+   RUNS.map(r=>`<tr data-run="${r.id}"><td>${r.id}</td><td>${r.domain}</td><td>${r.preset}</td><td>${esc(r.trainer_rev)}</td><td>${r.domain_version}</td><td>${r.dataset_id}</td><td>${r.seed}</td><td>${pct(r.overall.success)}</td><td>${pct(r.overall.mean_return)}</td><td>${pct(r.overall.hazard_rate)}</td><td>${r.train_seconds}</td></tr>`).join('')+'</table>';
+  const opts=RUNS.map(r=>`<option value="${r.id}">${r.id} ${r.domain}/${r.preset}</option>`).join('');
+  for(const id of ['ca','cb','ga','gb','fr']){const s=$(id),v=s.value;s.innerHTML=opts;if(v)s.value=v}
+  if(!$('ca').dataset.set&&find('gridworld','tuned')){$('ca').value=$('ga').value=find('gridworld','tuned').id;$('cb').value=$('gb').value=find('gridworld','regressed').id;$('fr').value=find('gridworld','regressed').id;$('ca').dataset.set=1}
+  if(!$('jdom').options.length){$('jdom').innerHTML=DOMS.map(d=>`<option>${d.name}</option>`).join('');fillPresets();
+   $('domains').innerHTML=DOMS.map(d=>`<p><b>${d.name}</b> <span class="dim">${d.version}</span><br>${esc(d.description)}<br><span class="dim">eval: ${d.eval.episodes_per_slice} episodes per slice on ${d.eval.dataset}</span></p>`).join('')}
+  await loadFails();
+}
+function fillPresets(){const d=DOMS.find(x=>x.name===$('jdom').value);$('jpre').innerHTML=Object.keys(d.presets).map(p=>`<option>${p}</option>`).join('')}
+$('jdom').onchange=fillPresets;
+
+async function jobs(){
+  const js=await j('/api/jobs');
+  $('jobs').innerHTML='<table><tr><th>job</th><th>spec</th><th>state</th><th>tries</th><th>run</th><th>s</th></tr>'+js.slice(0,8).map(x=>`<tr><td>${x.id}</td><td>${x.spec.domain}/${x.spec.preset} s${x.spec.seed}${x.spec.inject_failure?' (fault)':''}</td><td class="${x.state==='succeeded'?'ok':x.state==='failed'?'bad':'warn'}">${x.state}</td><td>${x.attempts}</td><td>${x.run_id||''}</td><td>${x.seconds??''}</td></tr><tr><td></td><td colspan="5" class="dim">${esc(x.log.slice(-3).join(' | '))}${x.error?' | '+esc(x.error):''}</td></tr>`).join('')+'</table>';
+  return js;
+}
+async function queue(spec){
+  const r=await j('/api/jobs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(spec)});
+  let job;for(let i=0;i<150;i++){job=await j('/api/jobs/'+r.job);await jobs();if(['succeeded','failed'].includes(job.state))break;await new Promise(s=>setTimeout(s,300))}
+  await load();return job;
+}
+$('jgo').onclick=async()=>{$('jgo').disabled=true;try{const ep=$('jep').value;await queue({domain:$('jdom').value,preset:$('jpre').value,seed:+$('jseed').value,episodes:ep?+ep:null,inject_failure:$('jfail').checked,force:$('jforce').checked})}catch(e){alert(e.message)}$('jgo').disabled=false};
+
+function bar(v,cls=''){return `<span class="bar ${cls}" style="width:${Math.round(v*100)}px"></span> ${v.toFixed(2)}`}
+async function compare(){
+  const c=await j(`/api/compare?a=${$('ca').value}&b=${$('cb').value}`);const o=c.overall;
+  let h=`<table><tr><th>slice</th><th>A ${c.a} success</th><th>B ${c.b} success</th><th>change</th><th>hazard A → B</th></tr>`+
+   c.slices.map(s=>`<tr><td>${s.slice}</td><td>${bar(s.a)}</td><td>${bar(s.b,'b')}</td><td class="${s.delta<0?'bad':s.delta>0?'ok':'dim'}">${s.delta>0?'+':''}${s.delta.toFixed(3)}</td><td>${s.hazard_a.toFixed(2)} → ${s.hazard_b.toFixed(2)}</td></tr>`).join('')+
+   `<tr><td><b>overall</b></td><td>${bar(o.success_a)}</td><td>${bar(o.success_b,'b')}</td><td></td><td>return ${o.return_a} → ${o.return_b}</td></tr></table>`;
+  const d=Object.entries(c.config_diff),v=Object.entries(c.version_diff);
+  h+='<p class="dim">Config differences</p><pre>'+(d.length?d.map(([k,x])=>`${k}: ${esc(JSON.stringify(x.a))} → ${esc(JSON.stringify(x.b))}`).join('\n'):'none')+'</pre>';
+  h+='<p class="dim">Version differences</p><pre>'+(v.length?v.map(([k,x])=>`${k}: ${esc(x.a)} → ${esc(x.b)}`).join('\n'):'same env version, dataset and seed')+'</pre>';
+  $('cmp').innerHTML=h;$('sum').innerHTML='';return c;
+}
+async function explain(){
+  $('cexp').disabled=true;$('sum').innerHTML='<span class="dim">asking the model (the free CPU tier can take about 30 s)…</span>';
+  try{const s=await j('/api/summarise',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:$('ca').value,b:$('cb').value})});
+   $('sum').innerHTML=`<p id="sumtext">${esc(s.text)}</p><span class="label ${s.source}">${s.source==='model'?'model text, every number checked against the registry':'code-written summary'}</span> <span class="label">tier: ${s.tier||'none'}</span> <span class="dim">${esc(s.label||'')}</span>`+(s.rejected_text?`<details><summary class="dim">rejected model text</summary><pre>${esc(s.rejected_text)}</pre></details>`:'');return s}
+  catch(e){$('sum').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}finally{$('cexp').disabled=false}
+}
+async function gate(){
+  const g=await j(`/api/gate?reference=${$('ga').value}&candidate=${$('gb').value}`);
+  $('gate').innerHTML=`<div class="banner ${g.pass?'pass':'block'}" id="gatebanner">${g.pass?'GATE PASS':'GATE BLOCKED: '+g.failing.join(', ')}</div><table><tr><th>check</th><th>reference</th><th>candidate</th><th>change</th><th></th></tr>`+g.checks.map(c=>`<tr><td>${c.check}</td><td>${c.reference}</td><td>${c.candidate}</td><td>${c.delta}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'ok':'FAIL (limit '+c.limit+')'}</td></tr>`).join('')+'</table>';return g;
+}
+let CURF=null;
+async function loadFails(){
+  const id=$('fr').value;if(!id)return;const r=await j('/api/runs/'+id);CURF=r;
+  $('fe').innerHTML=r.failures.length?r.failures.map((f,i)=>`<option value="${i}">${f.slice} seed ${f.seed} · ${f.outcome}</option>`).join(''):'<option value="">no failures</option>';
+  showFail();
+}
+function showFail(){
+  const f=CURF&&CURF.failures[$('fe').value];if(!f){$('fail').innerHTML='<p class="ok">No failed episodes in this run.</p>';return}
+  const t=f.trajectory;
+  if(t.kind==='grid'){const n=t.size,c=36;let s=`<svg width="${n*c}" height="${n*c}" id="gridsvg">`;
+   for(let x=0;x<n;x++)for(let y=0;y<n;y++){let fill='#1b2430';const k=[x,y]+'';
+    if(t.walls.some(w=>w+''===k))fill='#555';if(t.lava.some(w=>w+''===k))fill='#7a2323';if(t.goal+''===k)fill='#1f6f3a';
+    s+=`<rect x="${x*c}" y="${y*c}" width="${c-2}" height="${c-2}" fill="${fill}"/>`}
+   const pts=t.path.map(p=>`${p[0]*c+c/2-1},${p[1]*c+c/2-1}`).join(' ');
+   s+=`<polyline points="${pts}" fill="none" stroke="#58a6ff" stroke-width="3"/><circle cx="${t.path[0][0]*c+c/2-1}" cy="${t.path[0][1]*c+c/2-1}" r="5" fill="#fff"/></svg>`;
+   $('fail').innerHTML=s+`<p class="dim">slice ${t.slice}, ${t.path.length-1} steps, ended: <b class="bad">${f.outcome}</b>. Red = lava, green = goal, grey = wall, white dot = start.</p>`}
+  else{const s=t.steps[0];$('fail').innerHTML=`<p>Slice ${t.slice}: ticket <b>${esc(s.ticket)}</b> sent to <b class="bad">${esc(s.tool)}</b>, expected <b>${esc(s.expected)}</b>.</p>`}
+}
+$('fr').onchange=loadFails;$('fe').onchange=showFail;$('cgo').onclick=compare;$('cexp').onclick=explain;$('ggo').onclick=gate;
+
+const tb=[...document.querySelectorAll('.tryit-b')];
+async function guard(btn,fn){tb.forEach(b=>b.disabled=true);try{await fn()}catch(e){$('tryout').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}tb.forEach(b=>b.disabled=false)}
+const cand=()=>find('gridworld','regressed'),champ=()=>find('gridworld','tuned');
+$('t1').onclick=()=>guard($('t1'),async()=>{$('ca').value=champ().id;$('cb').value=cand().id;const c=await compare();const w=c.slices.reduce((m,s)=>s.delta<m.delta?s:m);$('tryout').textContent=`${c.b} is worse than ${c.a} in slice ${w.slice} (${w.a} → ${w.b}) while the other slices are unchanged.`});
+$('t2').onclick=()=>guard($('t2'),async()=>{$('ca').value=champ().id;$('cb').value=cand().id;await compare();const s=await explain();$('tryout').textContent=s?`answered by ${s.source} (tier ${s.tier||'none'}).`:''});
+$('t3').onclick=()=>guard($('t3'),async()=>{$('ga').value=champ().id;$('gb').value=cand().id;const g=await gate();$('tryout').textContent=g.pass?'gate passed':'gate blocked: '+g.failing.join(', ')});
+$('t4').onclick=()=>guard($('t4'),async()=>{$('fr').value=cand().id;await loadFails();const i=[...$('fe').options].findIndex(o=>o.text.includes('lava'));if(i>=0)$('fe').value=$('fe').options[i].value;showFail();$('tryout').textContent='The candidate walks into lava: the shaping reward paid +2.0 for it in training.'});
+$('t5').onclick=()=>guard($('t5'),async()=>{const job=await queue({domain:'gridworld',preset:'tuned',seed:11,inject_failure:true,force:true});$('tryout').textContent=`${job.id}: ${job.state} after ${job.attempts} attempts. ${job.log.join(' | ')}`});
+$('t6').onclick=()=>guard($('t6'),async()=>{const r=await j(`/api/runs/${cand().id}/reproduce`,{method:'POST'});$('tryout').textContent=`${r.run} re-run: hash ${r.rerun_hash.slice(0,12)} vs stored ${r.stored_hash.slice(0,12)}: ${r.match?'identical':'DIFFERENT'}`});
+load().then(jobs);
+</script></body></html>
