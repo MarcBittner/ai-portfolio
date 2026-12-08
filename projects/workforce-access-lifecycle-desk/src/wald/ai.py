@@ -6,6 +6,7 @@ import re
 from . import intake
 from .llm import chat
 
+CLAIMS = re.compile(r"\b(approved|granted|has been given)\b", re.I)
 SYS = "You are an IT desk assistant. Be brief and factual. Never invent facts."
 
 
@@ -33,10 +34,17 @@ def explain_request(req: dict, visitor: str = "") -> dict:
     elif dec:
         facts = f"access request decision {dec['decision']}: {dec['reason']}"
         fallback = f"Decision: {dec['decision']}. {dec['reason']}."
+    elif req.get("incident"):
+        return {"text": "Opened as an incident: the analysis and post-incident review are below.",
+                "tier": "offline", "label": "no model call needed"}
     else:
         return {"text": req["note"], "tier": "offline", "label": "no model call needed"}
-    return chat(SYS, f"Write two plain sentences for a non-technical manager. Use only these facts: {facts}",
-                fallback, visitor, max_tokens=90)
+    r = chat(SYS, f"Write two plain sentences for a non-technical manager. Use only these facts: {facts}",
+             fallback, visitor, max_tokens=90)
+    if r["tier"] != "offline" and CLAIMS.search(r["text"]) and not req["state"].startswith("approved"):
+        return {"text": fallback, "tier": "offline",
+                "label": "deterministic template (model claimed an approval that has not happened)"}
+    return r
 
 
 def explain_incident(inc: dict, a: dict, visitor: str = "") -> dict:
