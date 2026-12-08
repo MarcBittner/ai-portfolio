@@ -46,6 +46,8 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [multimodal-ocr](https://multimodal-ocr-3pfq.onrender.com) — OCR to PII detection to box-level redaction.
 - [rag-lab](https://rag-lab-abu9.onrender.com) — RAG experiment bench: labelled corpus, a grid of pipeline choices, and a retrieval-quality leaderboard.
 - [mcp-forge](https://mcp-forge-d280.onrender.com) — MCP server plus a tool-using agent over four deterministic JSON-schema tools.
+- [agent-evals](https://agent-evals.onrender.com) — Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.
+- [llm-trace](https://llm-trace.onrender.com) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
 
 All 29 projects are listed in the [table below](#live-demos).
 

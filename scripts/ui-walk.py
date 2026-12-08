@@ -46,6 +46,8 @@ DEMOS = {
                 "results": [["#m-total", "#a-status"], ["#m-total", "#a-status"], ["#m-total", "#summres"]]},
     "mcp-forge": {"kind": "mcp-forge"},
     "rag-lab": {"kind": "rag-lab"},
+    "agent-evals": {"kind": "agent-evals"},
+    "llm-trace": {"kind": "llm-trace"},
 }
 
 
@@ -152,6 +154,28 @@ def rag_runner(page):
     return ["#lb", "#sweepstatus", "#findings"], {**base, "#sweepstatus": "", "#findings": ""}, done, "#sweepstatus"
 
 
+def agent_evals_runner(page):
+    page.wait_for_selector("#cmpbtn")
+    base = texts(page, ["#lb"])
+    page.click("#cmpbtn")
+    def done():
+        page.wait_for_function(
+            "()=>{const s=document.querySelector('#cmpstatus').textContent;return /scored|failed/.test(s)}",
+            timeout=STEP_MS)
+        page.wait_for_function("()=>document.querySelectorAll('#lb tbody tr').length>1", timeout=STEP_MS)
+    return ["#lb", "#cmpstatus", "#findings"], {**base, "#cmpstatus": "", "#findings": ""}, done, "#cmpstatus"
+
+
+def llm_trace_runner(page):
+    page.wait_for_selector("#tour")
+    page.click("#tour")
+    def done():
+        page.wait_for_function(
+            "()=>{const s=document.querySelector('#status').textContent;return /done|failed/.test(s)}",
+            timeout=STEP_MS)
+    return ["#cmp", "#stats", "#status"], {"#cmp": "", "#stats": "", "#status": ""}, done, "#status"
+
+
 def main(argv):
     out = "ui-walk-out"
     args = list(argv)
@@ -179,6 +203,10 @@ def main(argv):
                 items = [(i, l, tryit_runner(cfg, i)) for i, l in enumerate(cfg["labels"])]
             elif cfg["kind"] == "mcp-forge":
                 items = [(i, f"guided task {i + 1}", mcp_runner(i)) for i in range(3)]
+            elif cfg["kind"] == "agent-evals":
+                items = [(0, "12-config comparison", agent_evals_runner)]
+            elif cfg["kind"] == "llm-trace":
+                items = [(0, "guided tour", llm_trace_runner)]
             else:
                 items = [(0, "default sweep", rag_runner)]
             for i, label, run in items:

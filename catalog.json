@@ -153,5 +153,15 @@
     "name": "mcp-forge",
     "tag": "MCP server plus a tool-using agent over four deterministic JSON-schema tools.",
     "url": "https://mcp-forge-d280.onrender.com"
+  },
+  {
+    "name": "agent-evals",
+    "tag": "Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.",
+    "url": "https://agent-evals.onrender.com"
+  },
+  {
+    "name": "llm-trace",
+    "tag": "LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.",
+    "url": "https://llm-trace.onrender.com"
   }
 ]
