@@ -1,0 +1,6 @@
+image:
+  repository: registry.example.internal/rag-connector   # mirror the image here for air-gapped sites
+  tag: "0.1.0"
+modelGatewayUrl: ""        # empty = answers are quoted from records, no model call leaves the cluster
+replicas: 1                # the audit chain is per process; ship it to the customer's SIEM before scaling out
+allowedEgress: []          # CIDRs for the model gateway and data sources; everything else is denied

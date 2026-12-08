@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permission-aware RAG connector</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:980px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin:14px 0}
+button{font:inherit;padding:6px 10px;border:1px solid #9aa4b5;background:#fff;border-radius:6px;cursor:pointer;margin:2px}
+button.primary{background:#1f4fd8;color:#fff;border-color:#1f4fd8}
+button:disabled{opacity:.5;cursor:wait}
+select,input[type=text]{font:inherit;padding:5px;border:1px solid #9aa4b5;border-radius:6px}
+input[type=text]{width:100%;box-sizing:border-box;margin:6px 0}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;margin:2px;background:#e8ecf3}
+.good{background:#d9f2e0}.bad{background:#fbd9d9}.warn{background:#fff0c2}
+.muted{color:#5a6577;font-size:13px}
+.ans{font-size:16px;padding:8px;background:#f1f5ff;border-left:4px solid #1f4fd8;margin:8px 0}
+.ans.refused{background:#fff0f0;border-color:#c62828}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8ee;padding:4px 6px;text-align:left;vertical-align:top}
+.cite{font-size:13px;border:1px solid #dde1e8;border-radius:6px;padding:6px;margin:4px 0;background:#fafbfc}
+pre{background:#10151f;color:#dbe4f3;padding:10px;border-radius:6px;overflow:auto;max-height:320px;font-size:12px;white-space:pre-wrap}
+.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>Permission-aware RAG connector</h1>
+<div class="muted">What it takes to put an assistant on a regulated company's own data: learn an unfamiliar export, answer only from what the signed-in person may read, stay shut when something breaks, and hand it over with proof. The company and all data are made up.</div>
+
+<div class="card"><h2>1. Connect a source nobody documented</h2>
+<div class="muted">The model proposes which field means what. Nothing is indexed until the data passes the checks.</div>
+<select id="source"></select>
+<button class="primary" id="propose">Propose mapping</button>
+<button id="wrong">Try a plausible but wrong mapping</button>
+<div id="mapout"></div></div>
+
+<div class="card"><h2>2. Ask as different people</h2>
+<div class="muted">Same question, different access. Start with Ana, then switch to Ben or Dev.</div>
+<select id="user"></select> <select id="question"></select>
+<input type="text" id="custom" maxlength="300" placeholder="or type your own question">
+<div>Break something:
+<select id="fault"><option value="">nothing</option><option value="forged">token edited to add the HR group</option><option value="expired">expired token</option><option value="stale">source sync down for an hour</option></select>
+<button class="primary" id="ask">Ask</button></div>
+<div id="out"></div></div>
+
+<div class="card"><h2>3. Audit log without customer content</h2>
+<div class="muted">Who asked, which record ids were used, what was decided. Each entry is chained to the one before.</div>
+<button id="loadaudit">Show log</button><button id="tamper">Edit one entry (on a copy) and re-check</button>
+<div id="audit" class="scroll"></div></div>
+
+<div class="card"><h2>4. Customer acceptance run</h2>
+<div class="muted">Every person against every question, plus the failure cases. Remove the permission filter to see it caught.</div>
+<button class="primary" id="accept">Run acceptance</button><button id="breakit">Run with the permission filter removed</button>
+<div id="eval"></div></div>
+
+<div class="card"><h2>5. Hand it over</h2>
+<div class="muted">Helm chart, Terraform and runbook for the customer's own cluster, including restricted networks.</div>
+<div id="files"></div><pre id="file" hidden></pre></div>
+
+<div class="muted">How it works and its limits: README, section "Technical details".</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let SETUP;
+async function j(url,body,method){const r=await fetch(url,body||method?{method:method||"POST",headers:{"content-type":"application/json"},body:body&&JSON.stringify(body)}:{});if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+async function busy(btn,box,fn){btn.disabled=true;$(box).innerHTML='<div class="muted">Working... the small free model can take up to a minute.</div>';try{await fn();}catch(e){$(box).innerHTML=`<div class="ans refused">${esc(e.message)}</div>`;}btn.disabled=false;}
+const tier=r=>r.tier&&r.tier!=="none"?`<span class="chip ${r.tier==="fallback"||r.tier==="offline"?"warn":""}">model tier: ${esc(r.tier)}</span> <span class="muted">${esc(r.label)}</span>`:'<span class="chip">no model call</span>';
+function showMap(r){
+  const res=r.result;
+  $("mapout").innerHTML=`<div><b>Proposed by ${esc(r.by)}</b> ${tier(r)}</div>${r.note?`<div class="muted">${esc(r.note)}</div>`:""}
+  <table><tr><th>We need</th><th>Source field</th></tr>${Object.entries(r.mapping).map(([k,v])=>`<tr><td>${esc(k)} <span class="muted">${esc(SETUP.contract[k])}</span></td><td><code>${esc(v)}</code></td></tr>`).join("")}</table>
+  <p><span class="chip ${res.ok?"good":"bad"}">${res.ok?`passed: ${res.docs.length} records may be indexed`:"blocked: nothing indexed"}</span></p>
+  ${res.errors.map(e=>`<div class="muted">${esc(e)}</div>`).join("")}
+  ${res.quarantined.map(q=>`<div><span class="chip warn">quarantined ${esc(q.id)}</span> ${esc(q.why)}</div>`).join("")}
+  ${res.redactions.map(q=>`<div><span class="chip good">redacted</span> ${esc(q.what)} in ${esc(q.id)} before indexing</div>`).join("")}`;
+}
+function showSample(){const s=SETUP.sources[$("source").value];$("mapout").innerHTML=`<div class="muted">One record as exported (what the model sees):</div><pre>${esc(JSON.stringify(s.sample,null,1))}</pre>`;}
+async function showAudit(t){const r=await j("/api/audit?tamper="+t);
+  $("audit").innerHTML=`<p><span class="chip ${r.chain.ok?"good":"bad"}">${r.chain.ok?`chain intact (${r.chain.checked} entries)`:`chain broken at entry ${r.chain.broken_at}`}</span></p>`+(r.entries.length?`<table><tr><th>#</th><th>user</th><th>question (hash)</th><th>verdict</th><th>records</th><th>hidden</th><th>tier</th><th>entry hash</th></tr>${r.entries.map(e=>`<tr><td>${e.n}</td><td>${esc(e.user)}</td><td>${esc(e.question_hash)}</td><td>${esc(e.verdict)}</td><td>${esc(e.records_used.join(", "))}</td><td>${e.hidden_count}</td><td>${esc(e.tier)}</td><td>${esc(e.hash)}</td></tr>`).join("")}</table>`:'<div class="muted">No entries yet: ask a question first.</div>');}
+async function accept(btn,broken){await busy(btn,"eval",async()=>{const r=await j("/api/acceptance?break_filter="+broken,null,"POST");
+  $("eval").innerHTML=`<p><span class="chip ${r.accepted?"good":"bad"}">${r.accepted?"ACCEPTED":"REJECTED"}</span> permission filter: ${esc(r.filter)}</p><table><tr><th>Check</th><th>Passed</th><th>Failures</th></tr>${r.table.map(x=>`<tr><td>${esc(x.check)}</td><td>${x.passed}/${x.total}</td><td>${esc(x.failed.join("; "))}</td></tr>`).join("")}</table>`;});}
+async function init(){
+  SETUP=await j("/api/setup");
+  for(const k in SETUP.sources)$("source").add(new Option(SETUP.sources[k].label,k));
+  for(const k in SETUP.users)$("user").add(new Option(`${SETUP.users[k].name} (${SETUP.users[k].groups.join(", ")})`,k));
+  SETUP.questions.forEach(q=>$("question").add(new Option(q,q)));
+  $("question").selectedIndex=1;
+  $("source").onchange=showSample;showSample();
+  $("propose").onclick=()=>busy($("propose"),"mapout",async()=>showMap(await j("/api/map",{source:$("source").value})));
+  $("wrong").onclick=()=>busy($("wrong"),"mapout",async()=>{const src=$("source").value;const good=(await j("/api/map",{source:src,use_model:false})).mapping;good.groups={wiki:"seen_by",cases:"watchers",share:"last_opened_by"}[src];showMap(await j("/api/map",{source:src,mapping:good}));});
+  $("ask").onclick=()=>busy($("ask"),"out",async()=>{const f=$("fault").value;
+    const r=await j("/api/ask",{user:$("user").value,question:$("custom").value.trim()||$("question").value,token_attack:f==="stale"?"":f,acl_age_min:f==="stale"?60:0});
+    $("out").innerHTML=`<div class="ans ${r.verdict==="token refused"||r.verdict==="failed closed"?"refused":""}">${esc(r.answer)}</div>
+    <div><span class="chip ${r.verdict==="answered"?"good":"warn"}">${esc(r.verdict)}</span> ${tier(r)} ${r.by?`<span class="muted">${esc(r.by)}</span>`:""}</div>
+    ${r.note?`<div class="muted">${esc(r.note)}</div>`:""}
+    <div class="muted">${r.verdict==="answered"||r.verdict==="abstained"?`${r.hidden} records were removed by permissions before search.`:"Nothing was searched."}</div>
+    ${r.records.map(d=>`<div class="cite"><b>${esc(d.id)}</b> ${esc(d.title)} <span class="chip">${esc(d.classification)}</span> <span class="muted">readable by ${esc(d.groups.join(", "))}</span><br>${esc(d.body)}</div>`).join("")}`;});
+  $("loadaudit").onclick=()=>showAudit(false);$("tamper").onclick=()=>showAudit(true);
+  $("accept").onclick=()=>accept($("accept"),false);$("breakit").onclick=()=>accept($("breakit"),true);
+  $("files").innerHTML=SETUP.files.map(f=>`<button class="f">${esc(f)}</button>`).join("");
+  document.querySelectorAll(".f").forEach(b=>b.onclick=async()=>{const r=await fetch("/api/file?name="+encodeURIComponent(b.textContent));$("file").hidden=false;$("file").textContent=await r.text();});
+}
+init();
+</script></body></html>
