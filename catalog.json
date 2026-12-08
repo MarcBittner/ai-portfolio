@@ -243,5 +243,10 @@
     "name": "fragmented-data-entity-resolver",
     "tag": "Privacy-preserving record linkage across fragmented sources: hashed and Bloom-encoded fields, rule engine with vetoes, AI-triaged review queue with audit log, per-source precision/recall and a regression gate.",
     "url": "https://fragmented-data-entity-resolver.demo.tanglement.ai"
+  },
+  {
+    "name": "fastener-catalog-matcher",
+    "tag": "Messy RFQ to priced quote: code parses and matches fastener SKUs, the model only resolves ambiguous lines, every claim is verified. React, MUI, Jotai.",
+    "url": "https://fastener-catalog-matcher.demo.tanglement.ai"
   }
 ]
