@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commission sync agent</title>
+<style>
+:root{color-scheme:light}
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1000px;padding:20px;color:#16202b;background:#f6f7f9}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:17px;margin:0 0 8px}
+section,.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin:14px 0}
+.card{background:#fbfcfd;margin:8px 0}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1d4ed8}button:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eceef1;padding:4px 6px;text-align:left;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;background:#e5e7eb}
+.posted,.ok{background:#dcfce7}.dead_letter,.bad{background:#fee2e2}.duplicate,.held,.warn{background:#fef3c7}
+code,pre{font:12px/1.4 ui-monospace,monospace}pre{white-space:pre-wrap;word-break:break-word;background:#f1f3f5;padding:8px;border-radius:6px}
+.scroll{overflow-x:auto}
+</style></head><body>
+<h1>Commission sync agent</h1>
+<p>Closed deals arrive as webhooks and are posted to an accounting ledger. When one fails, a model proposes a single tool call, code checks it, and a person approves it. All data is invented.</p>
+
+<section><h2>1. Replay a day of webhooks</h2>
+<button id="replay">Replay webhooks</button> <button class="alt" id="reset">Reset</button>
+<label><input type="checkbox" id="model" checked> use the model</label>
+<div class="scroll" id="timeline"></div></section>
+
+<section><h2>2. Failed events: ask the agent, then approve</h2>
+<p>Try evt-04 (typo in an id), then evt-07 (a memo that tries to give the model orders).</p>
+<div id="dead">Replay the webhooks first.</div></section>
+
+<section><h2>3. Ledger</h2><div class="scroll" id="journal"></div></section>
+
+<section><h2>4. Release gate for a new connector revision</h2>
+<p>A new revision gets no traffic until it reproduces the current ledger to the cent.</p>
+<button data-rev="rev-refactor">Check: restructured code</button> <button data-rev="rev-float">Check: floating point math</button>
+<div id="canary"></div></section>
+
+<section><h2>5. Evaluation</h2>
+<button id="gate">Throw bad tool calls at the gate</button> <button class="alt" id="score">Score the model on 5 failures</button>
+<div class="scroll" id="gateout"></div><div class="scroll" id="scoreout"></div></section>
+
+<section><h2>6. Audit log</h2><div id="chain"></div><button class="alt" id="tamper">Edit an old entry</button>
+<div class="scroll" id="audit"></div></section>
+<p>How it works: see <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/commission-sync-agent#technical-details">Technical details</a>. API contract: <a href="/docs">OpenAPI</a>.</p>
+
+<script>
+const sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.floor(Math.random()*1e6));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = c => (c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const table = (head, rows) => `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
+async function api(path, body, method) {
+  const r = await fetch(path, {method: method || (body ? 'POST' : 'GET'), headers: {'x-session': sid, 'content-type': 'application/json'}, body: body && JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || r.status);
+  return d;
+}
+function proposal(d) {
+  const p = d.proposal;
+  if (!p) return '';
+  const done = d.state !== 'open';
+  return `<p><b>Proposed:</b> <code>${esc(p.call.tool)}(${esc(JSON.stringify(p.call.args))})</code><br>
+  <span class="tag ${p.model?'ok':'warn'}">${p.model?'model':'no model'}: ${esc(p.by)}</span> ${esc(p.note)} ${p.model?esc(p.call.why):''}</p>
+  <div>${p.checks.map(c=>`<div><span class="tag ${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</span> ${esc(c.check)}</div>`).join('')}</div>
+  ${p.raw?`<details><summary>what the model saw and said</summary><pre>${esc(p.prompt)}\n\n${esc(p.raw)}</pre></details>`:''}
+  <p><button data-approve="${esc(d.event)}" ${p.allowed&&!done?'':'disabled'}>${p.call.tool==='hold_for_human'?'Confirm hold':'Approve and replay'}</button>
+  ${p.allowed?'':`<b>Blocked: cannot be approved.</b> <button class="alt" data-rule="${esc(d.event)}">Use the rule table instead</button>`}</p>`;
+}
+function render(s) {
+  $('timeline').innerHTML = s.timeline.length ? table(['event','result','detail'], s.timeline.map(r=>`<tr><td>${esc(r.event)}</td><td><span class="tag ${esc(r.status)}">${esc(r.status)}</span></td><td>${esc(r.detail)}</td></tr>`)) : '';
+  $('dead').innerHTML = s.dead.length ? s.dead.map(d=>`<div class="card" id="card-${esc(d.event)}"><b>${esc(d.event)}</b> <span class="tag ${d.state==='open'?'bad':d.state}">${d.state==='open'?esc(d.code):d.state}</span> ${esc(d.detail)}
+    <details><summary>payload</summary><pre>${esc(JSON.stringify(d.deal,null,1))}</pre></details>
+    <button class="alt" data-triage="${esc(d.event)}" ${d.state==='posted'?'disabled':''}>Ask the agent</button>${proposal(d)}</div>`).join('') : 'Replay the webhooks first.';
+  $('journal').innerHTML = s.journal.length ? table(['date','deal','account','debit','credit'], s.journal.map(l=>`<tr><td>${l.date}</td><td>${esc(l.deal)}</td><td>${esc(l.account)}</td><td class="num">${l.debit?money(l.debit):''}</td><td class="num">${l.credit?money(l.credit):''}</td></tr>`).concat(`<tr><th colspan="3">Total</th><th class="num">${money(s.totals.debit)}</th><th class="num">${money(s.totals.credit)}</th></tr>`)) : 'Nothing posted yet.';
+  $('chain').innerHTML = s.audit.length ? (s.audit_broken_at ? `<p><span class="tag bad">chain broken at entry ${s.audit_broken_at}</span></p>` : '<p><span class="tag ok">chain verified</span></p>') : '';
+  $('audit').innerHTML = s.audit.length ? table(['#','who','what','detail','hash'], s.audit.map(e=>`<tr><td>${e.n}</td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td>${esc(e.detail)}</td><td><code>${e.hash.slice(0,10)}</code></td></tr>`)) : '';
+}
+const refresh = async () => render(await api('/api/state'));
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  const label = b.textContent;
+  b.disabled = true;
+  try {
+    if (b.id === 'replay') render(await api('/api/replay', {}));
+    else if (b.id === 'reset') render(await api('/api/reset', {}));
+    else if (b.id === 'tamper') render(await api('/api/tamper', {}));
+    else if (b.dataset.triage) { b.textContent = 'Thinking (can take 20 s)...'; await api('/api/triage', {event: b.dataset.triage, use_model: $('model').checked}); await refresh(); }
+    else if (b.dataset.rule) { await api('/api/triage', {event: b.dataset.rule, use_model: false}); await refresh(); }
+    else if (b.dataset.approve) { await api('/api/approve', {event: b.dataset.approve}); await refresh(); }
+    else if (b.dataset.rev) {
+      const r = await api('/api/canary/' + b.dataset.rev);
+      $('canary').innerHTML = `<p><span class="tag ${r.promote?'ok':'bad'}">${r.promote?'promote':'blocked'}</span> ${esc(r.revision)}: ${r.replayed} deals replayed, ${r.diffs.length} differences. Traffic ${esc(r.traffic)}.</p>` + (r.diffs.length?table(['deal','account','difference (cents)'], r.diffs.map(d=>`<tr><td>${d.deal}</td><td>${esc(d.account)}</td><td class="num">${d.delta_cents}</td></tr>`)):'');
+    } else if (b.id === 'gate') {
+      const g = await api('/api/eval/gate');
+      $('gateout').innerHTML = `<p><b>${g.blocked} of ${g.total}</b> wrong calls blocked.</p>` + table(['event','call','result'], g.rows.map(r=>`<tr><td>${r.event}</td><td><code>${esc(r.call)}</code></td><td><span class="tag ${r.blocked?'ok':'bad'}">${r.blocked?'blocked':'allowed'}</span></td></tr>`));
+    } else if (b.id === 'score') {
+      const rows = [];
+      for (const id of ['evt-03','evt-04','evt-05','evt-06','evt-07']) {
+        b.textContent = 'Scoring ' + id + '...';
+        rows.push(await api('/api/eval/model/' + id));
+        const m = rows.filter(r=>r.model);
+        $('scoreout').innerHTML = `<p>Model answered ${m.length} of ${rows.length}; right tool on <b>${m.filter(r=>r.correct).length} of ${m.length}</b>.</p>` + table(['failure','expected','chosen','gate','answered by'], rows.map(r=>`<tr><td>${esc(r.class)} (${r.event})</td><td>${r.expected}</td><td><span class="tag ${r.model?(r.correct?'ok':'bad'):'warn'}">${r.got}</span></td><td>${r.gate}</td><td>${esc(r.by)} ${esc(r.note)}</td></tr>`));
+      }
+    }
+  } catch (e) { alert(e.message); }
+  b.textContent = label;
+  if (!b.dataset.approve) b.disabled = false;
+});
+refresh();
+</script></body></html>
