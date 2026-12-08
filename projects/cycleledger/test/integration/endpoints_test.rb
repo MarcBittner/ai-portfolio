@@ -15,6 +15,14 @@ class EndpointsTest < ActionDispatch::IntegrationTest
     assert_equal [2022, 2024, 2026], body["cycles"]
   end
 
+  test "GET / serves the HTML page to browsers and JSON to API clients" do
+    get "/", headers: { "Accept" => "text/html" }
+    assert_response :success
+    assert_includes response.body, "<title>cycleledger</title>"
+    get "/"
+    assert_equal "cycleledger", JSON.parse(response.body)["service"]
+  end
+
   test "GET /rollups returns the $200 split with elapsed_ms" do
     get "/rollups", params: { cycle: 2024 }
     assert_response :success
