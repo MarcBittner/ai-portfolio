@@ -20,7 +20,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{text-align:left
 .warn{color:var(--red)}.ok{color:var(--grn)}.mut{color:var(--mut)}
 ol{padding-left:18px;margin:6px 0}code{background:#eef2f1;padding:0 3px;border-radius:3px}
 </style></head><body>
-<header><h1>Pharma feed incident desk</h1><p>Synthetic specialty pharmacy, hub and payer files. Code validates and decides severity, SLA and owner; the shared model only drafts the customer update and the root-cause note from computed facts, and every draft says which tier wrote it.</p></header>
+<header><h1>Pharma feed incident desk</h1><p>Synthetic specialty pharmacy, hub and payer files. Code validates and decides severity, SLA and owner; the shared model only drafts the customer update from computed facts, and every draft says which tier wrote it.</p></header>
 <main>
 <section>
  <div class="card"><h2>Try this (3 minutes)</h2>
@@ -61,9 +61,9 @@ function render(t){let h='';
  <p><b>${esc(t.action)}.</b> ${t.rows} rows. SLA: first response ${t.sla.first_response_min} min, resolution ${t.sla.resolution_min} min.</p>
  ${t.injection_ignored?'<p class="warn">Instruction-like text inside the file was ignored: the model never sees file rows and routing is decided by code.</p>':''}`);
  h+=card('Findings','<table>'+t.findings.map(f=>`<tr><td><span class="tag ${f.severity}">${f.severity}</span></td><td>${esc(f.code)}</td><td>${esc(f.detail)}${f.example?` <span class="mut">example: <code>${esc(f.example)}</code> (masked)</span>`:''}</td></tr>`).join('')+'</table>');
- h+=card('Drafts from the shared model','<div id="ai" class="mut">Asking the shared gateway...</div>');
+ h+=card('Customer update from the shared model','<div id="ai" class="mut">Asking the shared gateway...</div>');
  $('out').innerHTML=h}
-function lab(r){return r.tier==='offline'?`<span class="warn">template: ${esc(r.label)}</span>`:`<span class="mut">written by tier "${esc(r.tier)}"${r.label?': '+esc(r.label):''}</span>`}
+function lab(r){return r.tier==='rules'?`<span class="mut">${esc(r.label)}</span>`:r.tier==='offline'?`<span class="warn">template: ${esc(r.label)}</span>`:`<span class="mut">written by tier "${esc(r.tier)}"${r.label?': '+esc(r.label):''}</span>`}
 function renderAi(a){$('ai').innerHTML=`<p><b>Customer update:</b> ${esc(a.customer_update.text)}<br>${lab(a.customer_update)}</p><p><b>Root-cause note:</b> ${esc(a.rca.text)}<br>${lab(a.rca)}</p>`}
 async function metrics(){const m=await j('/api/metrics');
  $('metrics').innerHTML=`<p>${m.incidents} incidents (${m.open} open). SLA attainment <b>${m.sla_attainment_pct}%</b> over ${m.closed} closed. Mean time to resolve ${m.mean_resolve_min} min. Weekly volume, oldest first: ${m.weekly_volume.join(', ')}.</p>
