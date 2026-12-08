@@ -1018,5 +1018,10 @@
     "name": "agent-swarm-map-reduce-lab",
     "tag": "Agent swarm over a 6,300-line expense ledger: shard, fan out, vote, verify and stop early, scored against rule-engine ground truth for precision, recall and cost per true finding, with a real model adjudicating disputed findings.",
     "url": "https://agent-swarm-map-reduce-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "workforce-access-lifecycle-desk",
+    "tag": "IT desk for a remote company: joiner, mover and leaver plans across SSO, Google Workspace, Slack, Zoom, Atlassian, cloud and device management with shipping lead times and an approval gate; SOC 2 / ISO 27001 access audit; incident root cause by time and cohort with an abstain case and a post-incident review; model text is checked against the evidence.",
+    "url": "https://workforce-access-lifecycle-desk.demo.tanglement.ai"
   }
 ]
