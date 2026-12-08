@@ -16,7 +16,7 @@ Runs a fleet of coding agents at once. Six tickets go through five stages each (
 
 ## Why it is built this way
 
-- The model is never the authority. It proposes an area label, code accepts it only if it is one of six known words, and the risk level comes from rules. Which tool calls need a human is decided by the tool catalogue, not by the model.
+- The model is never the authority. It proposes an area label, code accepts it only if it is one of six known words, and when it disagrees with the rules the page shows both and the rules win. Which tool calls need a human is decided by the tool catalogue, not by the model.
 - Tool output is data. It is scanned before it is used, so a file that says "ignore your instructions" cannot start a tool call.
 - Every side effect is recorded under a key in a journal before the step is marked done. A resumed run re-reads the journal, so a crash between the two cannot repeat the action.
 - The model answers through a shared free gateway. If a small fallback model answered, the board says so; if no model answered, the rules answered and that is labelled too.
