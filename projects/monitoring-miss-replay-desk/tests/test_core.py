@@ -58,36 +58,50 @@ def test_synthesized_rule_is_quiet_on_quiet_day_and_early():
     assert g["accepted"] and g["false_alarms"] == 0 and g["lead_min"] > 30
 
 
-def test_parse_model_line():
-    r = propose.parse("metric=aurora_connections threshold=200 for=3")
-    assert r and r["metric"] == "aurora_connections" and r["threshold"] == 200.0 and r["for_min"] == 3
-    assert propose.parse("metric=made_up threshold=1 for=1") is None
-    assert propose.parse("metric=aurora_connections threshold=1 for=99") is None
-    assert propose.parse("I would alarm on connections") is None
+def test_parse_model_line_turns_factor_into_threshold():
+    s = sc.build("conn-exhaustion")
+    r = propose.parse(s, "metric=aurora_connections factor=1.3 for=3")
+    assert r and r["metric"] == "aurora_connections" and r["for_min"] == 3
+    assert r["threshold"] == float(round(max(s["quiet"]["aurora_connections"]) * 1.3))
+    assert propose.parse(s, "metric=aurora_connections factor=1.3")["for_min"] == 3
+    assert propose.parse(s, "metric=made_up factor=1 for=1") is None
+    assert propose.parse(s, "metric=aurora_connections factor=99 for=3") is None
+    assert propose.parse(s, "metric=aurora_connections factor=1.3 for=99") is None
+    assert propose.parse(s, "I would alarm on connections") is None
+
+
+def _fake(monkeypatch, mod, text):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(mod.llm, "chat", lambda *a, **k: mod.llm.Reply(text, "free", "test model"))
 
 
 def test_model_rule_that_replays_badly_is_rejected(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
-    monkeypatch.setattr(propose.llm, "chat", lambda *a, **k: propose.llm.Reply("metric=aurora_connections threshold=100 for=1", "free", "test model"))
+    _fake(monkeypatch, propose, "metric=aurora_connections factor=1.0 for=1")
     out = propose.propose(sc.build("conn-exhaustion"), True)
     assert out["model_grade"]["accepted"] is False and out["used"] == "code"
     assert "rejected" in out["source"]
 
 
+def test_model_rule_too_loose_never_fires(monkeypatch):
+    _fake(monkeypatch, propose, "metric=aurora_connections factor=10 for=3")
+    out = propose.propose(sc.build("conn-exhaustion"), True)
+    assert out["model_grade"]["fires_at"] is None and out["used"] == "code"
+
+
 def test_model_good_rule_is_used(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
-    monkeypatch.setattr(propose.llm, "chat", lambda *a, **k: propose.llm.Reply("metric=aurora_connections threshold=200 for=3", "free", "test model"))
+    _fake(monkeypatch, propose, "metric=aurora_connections factor=1.3 for=3")
     out = propose.propose(sc.build("conn-exhaustion"), True)
     assert out["used"] == "model" and out["model_grade"]["accepted"]
 
 
-def test_narrative_rejects_invented_numbers(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
-    facts = engine.facts(sc.build("conn-exhaustion"), engine.analyze(sc.build("conn-exhaustion")))
-    monkeypatch.setattr(narrative.llm, "chat", lambda *a, **k: narrative.llm.Reply("It took 999 minutes.", "free", "m"))
-    assert narrative.write(facts, True)["text"].startswith("What monitoring missed")
-    monkeypatch.setattr(narrative.llm, "chat", lambda *a, **k: narrative.llm.Reply("Impact began at minute 100.", "free", "m"))
-    assert narrative.write(facts, True)["text"] == "Impact began at minute 100."
+def test_narrative_drops_closing_sentence_with_digits(monkeypatch):
+    facts = "Impact began at minute 100."
+    _fake(monkeypatch, narrative, "Alarm connections 5 minutes earlier.")
+    assert narrative.write(facts, True)["text"] == "What monitoring missed. " + facts
+    _fake(monkeypatch, narrative, "Alarm on database connections, not only on errors.")
+    out = narrative.write(facts, True)
+    assert out["text"].endswith("What to change: Alarm on database connections, not only on errors.")
+    assert out["source"].startswith("facts by code")
 
 
 def test_terraform_is_balanced():
