@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data room claim checker</title>
+<style>
+:root{--ink:#1a2233;--mut:#5b6678;--line:#d9dee7;--bg:#f6f7fa;--ok:#1b7f4b;--bad:#b3261e;--warn:#9a6700;--acc:#2b4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1020px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}
+p.lead{color:var(--mut);margin:0 0 14px}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{font-size:16px;margin:0 0 8px}button{font:inherit;padding:7px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button.danger{background:#fff;color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.confirmed{background:#e3f4ea;color:var(--ok)}.contradicted{background:#fbe6e4;color:var(--bad)}.needs_review{background:#fdf1d6;color:var(--warn)}.no_data{background:#e9ecf2;color:var(--mut)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin:1px 4px 1px 0;font-size:12.5px;background:#fafbfd}
+pre{background:#f1f3f8;padding:8px;border-radius:6px;overflow:auto;font-size:12.5px;margin:6px 0;max-height:150px}
+.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.box{border-left:3px solid var(--acc);background:#f4f6fe;padding:8px 10px;margin:8px 0;border-radius:4px}
+.q{border-left-color:var(--bad);background:#fdf3f2}.trace li{margin:2px 0;font-size:13px}.trace ul{margin:2px 0 2px 18px}
+details>summary{cursor:pointer;color:var(--acc)}tr.cl{cursor:pointer}tr.cl:hover{background:#f6f8ff}.err{color:var(--bad)}
+</style></head><body><main>
+<h1>Data room claim checker</h1>
+<p class="lead">A fictional company's data room: five messy files and a management deck. An agent ingests them without being told their layout, then checks every claim in the deck against numbers computed by code. The model never produces a number.</p>
+<p class="mut" id="gw"></p>
+
+<section id="s1"><h2>1. The data room</h2>
+<p class="mut">Five files, no schema given: a billing export with $ signs, bracketed negatives, a duplicate row, a footer and a bad month; a wide P&amp;L; a JSON account list with different company spellings; a tab-separated receivables list with one unreadable amount; and the management deck.</p>
+<div class="row"><button id="b-ingest">Show what ingestion did</button></div><div id="ingest"></div></section>
+
+<section id="s2"><h2>2. Check the management deck</h2>
+<div class="row"><button id="b-run">Run diligence</button>
+<label class="mut"><input type="checkbox" id="narr"> let a free model write the summary (its numbers are checked)</label></div>
+<div id="dil"></div></section>
+
+<section id="s3"><h2>3. Ask the room</h2>
+<div class="row" id="guided"></div>
+<div class="row"><input id="qtext" style="flex:1;min-width:220px;padding:7px;border:1px solid var(--line);border-radius:6px" maxlength="300" placeholder="or type a question">
+<label class="mut"><input type="checkbox" id="usemodel"> model plans the tool call</label><button id="b-ask" class="alt">Ask</button></div>
+<div id="ask"></div>
+<div class="row"><span class="mut">Guarded SQL:</span><button class="danger" id="b-bad">Run DROP TABLE billing</button>
+<span class="mut">Arithmetic over computed numbers:</span><input id="expr" value="arr_2025 * 0.1" style="padding:7px;border:1px solid var(--line);border-radius:6px"><button id="b-comp" class="alt">Compose</button></div>
+<div id="tools"></div></section>
+
+<section id="s4"><h2>4. Eval</h2>
+<p class="mut">An answer key for ingestion, every metric, every claim verdict, resilience to re-formatted files, SQL and arithmetic safety. The gate blocks if any class gets worse than the stored baseline.</p>
+<div class="row"><button id="b-eval">Run eval</button>
+<button class="danger" data-v="no_dedupe">Break it: stop collapsing duplicates</button>
+<button class="danger" data-v="no_paren_negative">Break it: read (1,234) as positive</button>
+<button class="danger" data-v="survivors_nrr">Break it: retention over survivors only</button></div>
+<div id="eval"></div></section>
+<p class="mut">How it is built: see the README, "Technical details".</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const J=async(u,o)=>{const r=await fetch(u,o);const t=await r.json().catch(()=>({}));if(!r.ok)throw new Error(t.detail||r.status);return t};
+const post=(u,b)=>J(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tag=v=>`<span class="tag ${v}">${v.replace('_',' ')}</span>`;
+let ROOM=null,ARTS={};
+async function boot(){ROOM=await J('/api/room');ARTS=await J('/api/artifacts');
+ $('#gw').textContent=ROOM.gateway?'A shared free language model is connected; every model answer says which tier replied.':'No language model connected: everything runs on the offline path.';
+ $('#guided').innerHTML=ROOM.guided.map((q,i)=>`<button class="alt g" data-i="${i}">${esc(q)}</button>`).join('');
+ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>{$('#qtext').value=ROOM.guided[b.dataset.i];ask()});}
+function showIngest(){let h='';for(const f of ROOM.files){const r=ROOM.reports[f.name];
+ const map=Object.entries(r.mapping).map(([k,v])=>`<span class="chip" title="${esc(v.how)}">${k} ← ${esc(v.column)} (${v.confidence})</span>`).join('');
+ h+=`<div class="box"><b>${esc(f.name)}</b> <span class="mut">${f.bytes} bytes · read as <b>${esc(r.role)}</b> · delimiter ${esc(r.delimiter||'n/a')} · ${esc(r.encoding)}</span><br>
+ ${map||''}<div class="mut">${r.rows_ok} of ${r.rows_in} rows used${r.duplicates_collapsed?` · ${r.duplicates_collapsed} exact duplicate collapsed`:''}</div>
+ ${r.mapping.customer&&r.mapping.customer.how.startsWith('by elim')?`<div class="mut">“${esc(r.mapping.customer.column)}” is not a known name for a customer column: ${esc(r.mapping.customer.how)}.</div>`:''}
+ ${r.notes.map(n=>`<div class="mut">${esc(n)}</div>`).join('')}
+ ${r.quarantined.length?`<table><tr><th>line</th><th>set aside</th><th>why</th></tr>${r.quarantined.map(q=>`<tr><td>${q.line}</td><td><code>${esc(q.raw)||'(empty)'}</code></td><td>${esc(q.reason)}</td></tr>`).join('')}</table>`:''}
+ <details><summary>first lines</summary><pre>${esc(f.preview)}</pre></details></div>`}
+ $('#ingest').innerHTML=h}
+function traceHtml(steps){return '<ul>'+steps.map(s=>`<li>${s.ok?'':'<span class="err">✗</span> '}<b>${esc(s.tool)}</b> <span class="mut">${esc(JSON.stringify(s.args))}</span> → ${esc(s.summary)}${s.sub&&s.sub.length?traceHtml(s.sub):''}</li>`).join('')+'</ul>'}
+async function runDil(){$('#b-run').disabled=true;$('#dil').innerHTML='<p class="mut">Running…</p>';
+ try{const d=await post('/api/diligence',{narrate:$('#narr').checked});
+ const rows=d.claims.map(c=>`<tr class="cl" data-m="${c.metric}"><td>${esc(c.text)}</td><td>${c.computed?esc(c.computed.shown):'—'}</td><td>${tag(c.verdict)}</td><td>${esc(c.why)}</td></tr>`).join('');
+ const sm=d.summary;
+ $('#dil').innerHTML=`<div class="box"><b>Summary</b> <span class="mut">(${esc(sm.label)})</span><br>${esc(sm.text)}${sm.note?`<div class="mut">${esc(sm.note)}</div>`:''}</div>
+ <table><tr><th>Deck says</th><th>Computed</th><th>Verdict</th><th>Why</th></tr>${rows}</table>
+ <p class="mut">Click a row for the formula and source rows.</p><div id="lineage"></div>
+ ${d.reconcile?`<div class="box"><b>Subagent: reconcile</b> (own context, returns one line) — ${esc(d.reconcile.summary)}</div>`:''}
+ <details open><summary>Agent trace (${d.trace.length} steps)</summary><div class="trace">${traceHtml(d.trace)}</div></details>
+ <p class="mut">Compaction: the raw trace is ${d.compaction.chars_before.toLocaleString()} characters; the ledger the summary writer sees is ${d.compaction.chars_after.toLocaleString()}.</p>`;
+ document.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>{const a=ARTS[tr.dataset.m];
+  $('#lineage').innerHTML=a?`<div class="box"><b>${esc(a.label)} = ${esc(a.shown)}</b><br>formula: ${esc(a.formula)}<br>${a.sources.length} source rows, e.g. ${a.sources.slice(0,4).map(s=>esc(s.file)+' line '+s.line).join(', ')}${a.notes.map(n=>`<br><span class="mut">${esc(n)}</span>`).join('')}</div>`:`<div class="box q">No number exists for this claim: the room has no data for it.</div>`})
+ }catch(e){$('#dil').innerHTML=`<p class="err">${esc(e.message)}</p>`}$('#b-run').disabled=false}
+function answerHtml(r){if(r.abstained)return`<div class="box q"><b>No answer.</b> ${esc(r.trace.at(-1).summary)}.</div>`;
+ const a=r.answer;if(a.columns)return`<table><tr>${a.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${a.rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table><pre>${esc(a.sql)}</pre>`;
+ if(a.shown)return`<div class="box"><b>${esc(a.label||a.expr)} = ${esc(a.shown)}</b><br><span class="mut">${esc(a.formula||'')}</span></div>`;return`<pre>${esc(JSON.stringify(a,null,1))}</pre>`}
+async function ask(){const q=$('#qtext').value.trim();if(!q)return;$('#ask').innerHTML='<p class="mut">Working…</p>';
+ try{const r=await post('/api/ask',{question:q,use_model:$('#usemodel').checked});
+ $('#ask').innerHTML=`<p class="mut">Tool call chosen by <b>${r.routed_by==='model'?'a language model ('+esc(r.model_label)+')':'the rule router'}</b>: <code>${esc(JSON.stringify(r.call))}</code>${r.note?'<br>'+esc(r.note):''}</p>`+answerHtml(r)}
+ catch(e){$('#ask').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+async function evalRun(v){$('#eval').innerHTML='<p class="mut">Running…</p>';
+ const d=await J('/api/eval?variant='+v);
+ let h=`<div class="box ${d.gate.ok?'':'q'}"><b>Variant: ${esc(d.variant)}</b> — gate ${d.gate.ok?'<span class="tag confirmed">pass</span>':'<span class="tag contradicted">BLOCKED</span> '+esc(d.gate.regressions.join('; '))}</div>
+ <table><tr><th>Class</th><th>Passed</th><th>Failures</th></tr>`;
+ for(const [c,s] of Object.entries(d.summary)){const f=d.cases[c].filter(x=>!x.ok);
+  h+=`<tr><td>${c}</td><td>${s.passed}/${s.total}</td><td>${f.map(x=>esc(x.id)+': expected '+esc(x.expected)+', got '+esc(x.got)).join('<br>')||'—'}</td></tr>`}
+ $('#eval').innerHTML=h+'</table>'}
+$('#b-ingest').onclick=showIngest;$('#b-run').onclick=runDil;$('#b-ask').onclick=ask;$('#b-eval').onclick=()=>evalRun('full');
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>evalRun(b.dataset.v));
+$('#b-bad').onclick=async()=>{try{await post('/api/sql',{query:ROOM.bad_sql});$('#tools').innerHTML='<p class="err">it ran?!</p>'}catch(e){$('#tools').innerHTML=`<div class="box q"><b>SQL refused:</b> <code>${esc(ROOM.bad_sql)}</code> — ${esc(e.message)}</div>`}};
+$('#b-comp').onclick=async()=>{try{const r=await post('/api/compose',{expr:$('#expr').value});$('#tools').innerHTML=`<div class="box"><b>${esc(r.expr)} = ${esc(r.shown)}</b> <span class="mut">from ${r.inputs.join(', ')||'constants'}</span></div>`}catch(e){$('#tools').innerHTML=`<div class="box q">${esc(e.message)}</div>`}};
+boot();
+</script></body></html>
