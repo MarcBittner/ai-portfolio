@@ -35,9 +35,13 @@ FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "qwen2.5-1.5b-instruct")
 UPSTREAM_DAILY = int(os.environ.get("UPSTREAM_DAILY_BUDGET", "40"))
 VISITOR_HOURLY = int(os.environ.get("VISITOR_HOURLY", "10"))
 VISITOR_DAILY = int(os.environ.get("VISITOR_DAILY", "30"))
-FALLBACK_CONCURRENCY = int(os.environ.get("FALLBACK_CONCURRENCY", "2"))
-FALLBACK_QUEUE = int(os.environ.get("FALLBACK_QUEUE", "20"))
-FALLBACK_WAIT = float(os.environ.get("FALLBACK_WAIT", "60"))
+FALLBACK_CONCURRENCY = int(os.environ.get("FALLBACK_CONCURRENCY", "4"))
+FALLBACK_QUEUE = int(os.environ.get("FALLBACK_QUEUE", "24"))
+FALLBACK_WAIT = float(os.environ.get("FALLBACK_WAIT", "35"))
+SMALL_URL = os.environ.get("FALLBACK_SMALL_URL", "").rstrip("/")
+SMALL_MODEL = os.environ.get("FALLBACK_SMALL_MODEL", "qwen2.5-1.5b-instruct")
+SMALL_MAX_TOKENS = int(os.environ.get("FALLBACK_SMALL_MAX_TOKENS", "60"))
+CACHE_FILE = os.environ.get("CACHE_FILE", "")
 CACHE_MAX = int(os.environ.get("CACHE_MAX", "2000"))
 TIMEOUT = float(os.environ.get("FREEPATH_TIMEOUT", "40"))
 MAX_PROMPT_CHARS = int(os.environ.get("FREEPATH_MAX_CHARS", "8000"))
@@ -125,12 +129,34 @@ class Gate:
 
 
 class Cache:
-    def __init__(self, maxsize: int = CACHE_MAX):
+    def __init__(self, maxsize: int = CACHE_MAX, path: str = ""):
         self.maxsize = maxsize
         self._d: OrderedDict[str, dict] = OrderedDict()
         self._lock = threading.Lock()
         self.hits = 0
         self.misses = 0
+        self._path = path
+        self._dirty = 0
+        if path:
+            try:
+                with open(path) as f:
+                    self._d.update(json.load(f))
+            except (OSError, ValueError):
+                pass
+
+    def save(self) -> None:
+        if not self._path:
+            return
+        with self._lock:
+            snap = json.dumps(self._d)
+            self._dirty = 0
+        tmp = self._path + ".tmp"
+        try:
+            with open(tmp, "w") as f:
+                f.write(snap)
+            os.replace(tmp, self._path)
+        except OSError:
+            pass
 
     @staticmethod
     def key(messages: list[dict], model: str | None, max_tokens: int | None) -> str:
@@ -153,6 +179,10 @@ class Cache:
             self._d.move_to_end(k)
             while len(self._d) > self.maxsize:
                 self._d.popitem(last=False)
+            self._dirty += 1
+            flush = self._path and self._dirty >= 1
+        if flush:
+            self.save()
 
     def __len__(self) -> int:
         return len(self._d)
@@ -160,7 +190,8 @@ class Cache:
 
 limiter = Limiter()
 fallback_gate = Gate(FALLBACK_CONCURRENCY, FALLBACK_QUEUE, FALLBACK_WAIT)
-cache = Cache()
+small_gate = Gate(FALLBACK_CONCURRENCY, FALLBACK_QUEUE, FALLBACK_WAIT)
+cache = Cache(path=CACHE_FILE)
 
 
 def _post(url: str, payload: dict, key: str | None = None) -> dict:
@@ -208,17 +239,30 @@ def _free(messages: list[dict], max_tokens: int | None, visitor: str) -> tuple[s
     raise RuntimeError(f"free tier failed: {type(last).__name__}")
 
 
-def _fallback(messages: list[dict], max_tokens: int | None) -> tuple[str, str]:
-    if not FALLBACK_URL:
-        raise RuntimeError("no fallback model configured")
-    if not fallback_gate.acquire():
+def _lane(url: str, model: str, gate: Gate, messages: list[dict], max_tokens: int) -> tuple[str, str]:
+    if not gate.acquire():
         raise Busy()
     try:
-        payload = {"model": FALLBACK_MODEL, "messages": messages, "max_tokens": max_tokens or 256}
-        data = _post(f"{FALLBACK_URL}/v1/chat/completions", payload)
-        return _text(data), FALLBACK_MODEL
+        data = _post(f"{url}/v1/chat/completions",
+                     {"model": model, "messages": messages, "max_tokens": max_tokens})
+        return _text(data), model
     finally:
-        fallback_gate.release()
+        gate.release()
+
+
+def _fallback(messages: list[dict], max_tokens: int | None) -> tuple[str, str]:
+    """Short tasks (an explicit max_tokens <= SMALL_MAX_TOKENS: labels, classification)
+    go to the 1.5B lane, which has ~2x the CPU throughput; everything else to the 3B lane."""
+    if SMALL_URL and max_tokens and max_tokens <= SMALL_MAX_TOKENS:
+        try:
+            return _lane(SMALL_URL, SMALL_MODEL, small_gate, messages, max_tokens)
+        except Busy:
+            raise
+        except (urllib.error.URLError, OSError, KeyError, ValueError, TimeoutError):
+            pass
+    if not FALLBACK_URL:
+        raise RuntimeError("no fallback model configured")
+    return _lane(FALLBACK_URL, FALLBACK_MODEL, fallback_gate, messages, max_tokens or 256)
 
 
 def _offline(messages: list[dict]) -> str:
@@ -252,8 +296,7 @@ def complete(messages: list[dict], visitor: str, model: str | None = None, max_t
             continue
         label = FALLBACK_LABEL.format(m=used) if tier == "fallback" else f"free hosted model ({used})"
         out = {"text": text, "tier": tier, "model": used, "label": label}
-        if tier == "free":
-            cache.put(ck, out)
+        cache.put(ck, out)
         return {**out, "cached": False, "limit": None}
     if busy:
         return {
@@ -278,7 +321,13 @@ def status() -> dict:
     return {
         "keys": len(KEYS),
         "free_models": FREE_MODELS,
-        "fallback": {"url_set": bool(FALLBACK_URL), "model": FALLBACK_MODEL},
+        "fallback": {
+            "url_set": bool(FALLBACK_URL),
+            "model": FALLBACK_MODEL,
+            "small_url_set": bool(SMALL_URL),
+            "small_model": SMALL_MODEL,
+            "small_max_tokens": SMALL_MAX_TOKENS,
+        },
         "cache": {"entries": len(cache), "hits": cache.hits, "misses": cache.misses},
         **limiter.stats(),
     }

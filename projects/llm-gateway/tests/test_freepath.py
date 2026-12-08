@@ -118,3 +118,65 @@ def test_429_exhausts_upstream(monkeypatch):
     monkeypatch.setattr(fp, "_post", post)
     assert fp.complete(MSG, "v1")["tier"] == "offline"
     assert fp.limiter.take_upstream() is False
+
+
+def _lanes(monkeypatch):
+    seen = []
+
+    def post(u, p, key=None):
+        seen.append((u, p["model"]))
+        return {"choices": [{"message": {"content": "ok " + p["model"]}}]}
+    monkeypatch.setattr(fp, "_post", post)
+    monkeypatch.setattr(fp, "FALLBACK_URL", "http://big")
+    monkeypatch.setattr(fp, "SMALL_URL", "http://small")
+    return seen
+
+
+def test_short_tasks_use_small_lane(monkeypatch):
+    seen = _lanes(monkeypatch)
+    short = fp.complete([{"role": "user", "content": "label this"}], "v", max_tokens=40)
+    long_ = fp.complete([{"role": "user", "content": "explain this"}], "v", max_tokens=300)
+    unset = fp.complete([{"role": "user", "content": "explain that"}], "v")
+    assert short["model"] == "qwen2.5-1.5b-instruct" and long_["model"] == "qwen2.5-3b-instruct"
+    assert unset["model"] == "qwen2.5-3b-instruct"
+    assert [u for u, _ in seen] == ["http://small/v1/chat/completions", "http://big/v1/chat/completions",
+                                    "http://big/v1/chat/completions"]
+
+
+def test_small_lane_down_falls_to_big(monkeypatch):
+    import urllib.error
+    seen = _lanes(monkeypatch)
+    real = fp._post
+
+    def post(u, p, key=None):
+        if u.startswith("http://small"):
+            raise urllib.error.URLError("down")
+        return real(u, p, key)
+    monkeypatch.setattr(fp, "_post", post)
+    r = fp.complete(MSG, "v", max_tokens=20)
+    assert r["tier"] == "fallback" and r["model"] == "qwen2.5-3b-instruct"
+
+
+def test_fallback_answers_are_cached(monkeypatch):
+    seen = _lanes(monkeypatch)
+    a = fp.complete(MSG, "v", max_tokens=30)
+    b = fp.complete(MSG, "other", max_tokens=30)
+    assert not a["cached"] and b["cached"] and b["text"] == a["text"] and len(seen) == 1
+
+
+def test_cache_persists_to_file(tmp_path):
+    f = str(tmp_path / "c.json")
+    c = fp.Cache(path=f)
+    c.put("k", {"text": "t"})
+    assert fp.Cache(path=f).get("k") == {"text": "t"}
+
+
+def test_busy_body_is_retryable(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from llm_gateway.api import app
+    monkeypatch.setattr(fp, "FALLBACK_URL", "http://x")
+    monkeypatch.setattr(fp, "fallback_gate", fp.Gate(1, 0, 0))
+    fp.fallback_gate.acquire()
+    r = TestClient(app).post("/v1/chat/completions", json={"messages": MSG})
+    assert r.headers["retry-after"] == "10" and r.json()["error"]["retryable"] is True
