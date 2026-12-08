@@ -106,7 +106,7 @@ def detect(text: str, types: set[str] | None = None) -> list[Span]:
             start, end, value = m.start(), m.end(), m.group()
             if validate and not validate(value):
                 continue
-            if claimed and start < claimed[-1][1]:
+            if any(start < ce and end > cs for cs, ce in claimed):
                 continue  # a higher-priority pattern already owns these chars
             claimed.append((start, end))
             spans.append(Span(pii_type, start, end, value))

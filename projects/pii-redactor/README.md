@@ -31,6 +31,7 @@ provider is reachable.
 - [Design decisions](#design-decisions)
 - [Data model & invariants](#data-model-invariants)
 - [API](#api)
+- [Benchmark](#benchmark)
 - [Quickstart](#quickstart)
 
 ## Architecture
@@ -191,6 +192,27 @@ curl -s localhost:8001/redact -H 'content-type: application/json' -d '{
   "text": "Jane Doe — jane@example.com, SSN 123-45-6789", "style": "label"
 }'
 ```
+
+## Benchmark
+
+Measured offline on a synthetic labelled set (`bench/dataset.jsonl`, 190 records, 338 gold entity spans; 20 records are PII-free hard negatives such as order numbers, version strings and checksum-failing digit runs). Every value is fabricated; the set is regenerated deterministically by `bench/make_dataset.py`. A prediction counts only on an exact `(type, start, end)` match. These numbers are for the regex + checksum path only; the dataset deliberately includes international phone formats and non-US street formats the regexes do not cover, which is where the recall misses come from.
+
+Reproduce: `PYTHONPATH=src python bench/bench.py`
+
+<!-- bench:start -->
+| Entity type | TP | FP | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| EMAIL | 48 | 0 | 0 | 1.000 | 1.000 | 1.000 |
+| IBAN | 44 | 0 | 0 | 1.000 | 1.000 | 1.000 |
+| SSN | 47 | 0 | 0 | 1.000 | 1.000 | 1.000 |
+| CREDIT_CARD | 44 | 1 | 0 | 0.978 | 1.000 | 0.989 |
+| PHONE | 46 | 0 | 12 | 1.000 | 0.793 | 0.885 |
+| IP_ADDRESS | 44 | 0 | 0 | 1.000 | 1.000 | 1.000 |
+| STREET_ADDRESS | 43 | 0 | 10 | 1.000 | 0.811 | 0.896 |
+| **micro-avg** | 316 | 1 | 22 | 0.997 | 0.935 | 0.965 |
+<!-- bench:end -->
+
+`--live` runs the same harness with the LLM NER pass merged in. No live numbers are published here because none were measured; `tests/test_bench.py` fails if the table above drifts from the script's output.
 
 ## Quickstart
 
