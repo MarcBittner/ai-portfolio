@@ -72,8 +72,9 @@ def markdown(r: dict) -> str:
     out = ["# Eval (offline, deterministic)", ""]
     for name in ("dev", "heldout"):
         s = r[name]
-        out += [f"## {name}: {s['n']} lines, accuracy {s['accuracy']:.4f}, flagged {s['flagged_for_review']}, "
-                f"wrong {s['wrong']} (flagged {s['wrong_and_flagged']}, confident {s['confident_wrong']})", "",
+        out += [(f"## {name}: {s['n']} lines, accuracy {s['accuracy']:.4f}, flagged {s['flagged_for_review']}, "
+                f"wrong {s['wrong']} (flagged {s['wrong_and_flagged']}, confident {s['confident_wrong']})"),
+                "",
                 "| class | n | correct | accuracy |", "|---|---|---|---|"]
         out += [f"| {k} | {v['n']} | {v['correct']} | {v['accuracy']:.4f} |" for k, v in s["per_class"].items()]
         out.append("")
