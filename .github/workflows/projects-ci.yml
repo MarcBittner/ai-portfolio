@@ -31,6 +31,7 @@ jobs:
           - llm-trace
           - agent-evals
           - struct-ft
+          - datacenter-integration-copilot
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
