@@ -133,3 +133,49 @@ TOOLS = {
     "search": (search, "Keyword search over a small knowledge base"),
 }
 TOOL_NAMES = list(TOOLS)
+
+
+_STR = {"type": "string"}
+# JSON-schema parameter specs; the native path advertises and enforces these.
+TOOL_PARAMS: dict[str, dict] = {
+    "calculator": {"type": "object", "properties": {"expression": _STR},
+                   "required": ["expression"], "additionalProperties": False},
+    "convert": {"type": "object",
+                "properties": {"value": {"type": "number"}, "from_unit": _STR,
+                               "to_unit": _STR},
+                "required": ["value", "from_unit", "to_unit"],
+                "additionalProperties": False},
+    "date_diff": {"type": "object", "properties": {"start": _STR, "end": _STR},
+                  "required": ["start", "end"], "additionalProperties": False},
+    "search": {"type": "object", "properties": {"query": _STR},
+               "required": ["query"], "additionalProperties": False},
+}
+
+
+def validate_args(name: str, args: object) -> str | None:
+    """Check ``args`` against the tool's schema; return an error string or None."""
+    schema = TOOL_PARAMS.get(name)
+    if schema is None:
+        return f"unknown tool: {name}"
+    if not isinstance(args, dict):
+        return "arguments must be a JSON object"
+    props = schema["properties"]
+    for key in schema["required"]:
+        if key not in args:
+            return f"missing required argument: {key}"
+    for key, value in args.items():
+        if key not in props:
+            return f"unexpected argument: {key}"
+        kind = props[key]["type"]
+        if kind == "string" and not isinstance(value, str):
+            return f"argument {key} must be a string"
+        if kind == "number" and (isinstance(value, bool)
+                                 or not isinstance(value, (int, float))):
+            return f"argument {key} must be a number"
+    return None
+
+
+def openai_tools() -> list[dict]:
+    return [{"type": "function",
+             "function": {"name": n, "description": TOOLS[n][1],
+                          "parameters": TOOL_PARAMS[n]}} for n in TOOL_NAMES]

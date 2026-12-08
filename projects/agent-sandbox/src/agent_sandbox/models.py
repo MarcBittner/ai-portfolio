@@ -32,6 +32,7 @@ class RunResponse(BaseModel):
     answer: str
     n_steps: int
     planner: str                    # "rule" or "llm"
+    path: str = "offline"           # "native" | "json-planner" | "offline"
     routing: RoutingInfo | None = None
 
 

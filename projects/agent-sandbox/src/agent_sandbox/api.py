@@ -80,7 +80,7 @@ def run_agent(request: RunRequest) -> RunResponse:
         steps=[StepOut(thought=s.thought, tool=s.tool, args=s.args,
                        observation=s.observation, ok=s.ok) for s in result.steps],
         answer=result.answer, n_steps=len(result.steps),
-        planner=result.planner, routing=routing,
+        planner=result.planner, path=result.path, routing=routing,
     )
 
 

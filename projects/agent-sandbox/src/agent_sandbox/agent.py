@@ -37,6 +37,7 @@ class AgentRun:
     steps: list[TraceStep] = field(default_factory=list)
     answer: str = ""
     planner: str = "rule"           # "rule" or "llm"
+    path: str = "offline"           # "native" | "json-planner" | "offline"
     routing: Routing | None = None
 
 
@@ -75,6 +76,16 @@ def run(query: str, use_llm: bool = False, provider: str | None = "auto",
     routing = None
     steps = None
     if use_llm:
+        from agent_sandbox.native import run_native
+        native = run_native(query, exec_tool, provider, model)
+        if native is not None:
+            nsteps, answer, result = native
+            trace = [TraceStep(*s) for s in nsteps]
+            return AgentRun(query=query, steps=trace, answer=answer,
+                            planner="llm", path="native",
+                            routing=Routing(result.provider, result.model,
+                                            result.fallbacks))
+    if use_llm:
         from agent_sandbox.llm_planner import llm_plan
         steps, result = llm_plan(query, provider, model)
         routing = Routing(result.provider, result.model, result.fallbacks)
@@ -92,4 +103,5 @@ def run(query: str, use_llm: bool = False, provider: str | None = "auto",
         trace.append(TraceStep(step.thought, step.tool, args, observation, ok))
     answer = observations[-1] if observations else "I couldn't determine an answer."
     return AgentRun(query=query, steps=trace, answer=answer,
-                    planner=planner_used, routing=routing)
+                    planner=planner_used, routing=routing,
+                    path="json-planner" if planner_used == "llm" else "offline")

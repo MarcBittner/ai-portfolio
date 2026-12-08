@@ -42,6 +42,7 @@ class AgentRun:
     task: str
     answer: str
     planner: str = "rule"               # "rule" | "llm"
+    path: str = "offline"               # "native" | "json-planner" | "offline"
     blocked: bool = False
     status: str = "complete"            # "complete" | "awaiting_approval" | "blocked"
     steps: list[TraceStep] = field(default_factory=list)
@@ -107,7 +108,7 @@ def blocked_run(spec: AgentSpec, task: str, findings: list[guardrails.Finding],
 def execute(task: str, spec: AgentSpec, steps: list[Step], planner_used: str,
             routing: Routing | None,
             input_findings: list[guardrails.Finding] | None = None,
-            started: float | None = None) -> AgentRun:
+            started: float | None = None, path: str | None = None) -> AgentRun:
     """The *act → answer → guard* half of a run, over an already-built plan.
 
     Split out from :func:`run` so an orchestrator can run it *after* a human
@@ -162,6 +163,25 @@ def execute(task: str, spec: AgentSpec, steps: list[Step], planner_used: str,
         output_findings=guardrails.findings_as_dicts(output_findings),
         tokens_estimated=est,
         elapsed_ms=round((time.monotonic() - started) * 1000, 1),
+        path=path or ("json-planner" if planner_used == "llm" else "offline"),
+    )
+
+
+def _finish(task: str, spec: AgentSpec, trace: list[TraceStep], answer: str,
+            planner_used: str, path: str, routing: Routing | None,
+            input_findings: list[guardrails.Finding], started: float) -> AgentRun:
+    output_findings: list[guardrails.Finding] = []
+    if spec.guardrails.output:
+        answer, output_findings = guardrails.scan_and_redact_output(answer)
+    est = (len(spec.system_prompt) + len(task)
+           + sum(len(s.observation) for s in trace) + len(answer)) // 4
+    return AgentRun(
+        agent=spec.name, task=task, answer=answer, planner=planner_used,
+        status="complete", steps=trace, routing=routing,
+        input_findings=guardrails.findings_as_dicts(input_findings),
+        output_findings=guardrails.findings_as_dicts(output_findings),
+        tokens_estimated=est,
+        elapsed_ms=round((time.monotonic() - started) * 1000, 1), path=path,
     )
 
 
@@ -175,5 +195,14 @@ def run(task: str, spec: AgentSpec) -> AgentRun:
     findings = input_guard(task, spec)
     if is_blocked(findings):
         return blocked_run(spec, task, findings, started)
+    if spec.planner in ("auto", "llm"):
+        from agent_factory.native import run_native
+        native = run_native(task, spec)
+        if native is not None:
+            nsteps, text, res = native
+            trace = [TraceStep(*s) for s in nsteps]
+            return _finish(task, spec, trace, text, "llm", "native",
+                           Routing(res.provider, res.model, res.fallbacks),
+                           findings, started)
     steps, planner_used, routing = build_plan(task, spec)
     return execute(task, spec, steps, planner_used, routing, findings, started)
