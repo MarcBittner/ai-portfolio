@@ -137,8 +137,8 @@ def extract_spec(description: str, *,
                  mode: str | None = None) -> tuple[ServiceSpec, dict]:
     """Turn free text into a normalized ServiceSpec via the LLM chain.
 
-    Returns ``(spec, routing)`` where ``routing`` is the llm telemetry an
-    interviewer will ask about (provider, model, latency, fallbacks).
+    Returns ``(spec, routing)`` where ``routing`` is the llm telemetry
+    (provider, model, latency, fallbacks).
     """
     res = llm.complete(_SYSTEM, description, offline=offline_parse, mode=mode,
                        json_mode=True, max_tokens=200)

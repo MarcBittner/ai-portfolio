@@ -10,7 +10,7 @@ Only when a human explicitly approves a proposal does deterministic code
 *apply* it — and even then the effect is **simulated**: it mutates an in-memory
 copy of the world (a dict of effects), never the ground-truth dataset in
 :mod:`counsel.data`. Declining is equally explicit and terminal. The queue is
-the audit log an interviewer can point at to see the gate holding: no proposal
+the audit log that shows the gate holding: no proposal
 can reach ``applied`` without passing through ``approve()``.
 
 Pure stdlib, in-process, no LLM. The LLM may *suggest* which proposals to make

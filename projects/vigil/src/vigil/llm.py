@@ -158,7 +158,7 @@ _OLLAMA_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip
 
 @dataclass
 class LLMResult:
-    """One completion plus the routing telemetry an interviewer will ask about."""
+    """One completion plus its routing telemetry (provider, model, latency, fallbacks)."""
 
     text: str
     provider: str          # anthropic | openai | ollama | openrouter | offline

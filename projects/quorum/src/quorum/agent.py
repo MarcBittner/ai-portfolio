@@ -8,8 +8,7 @@ agent always produces a contract-shaped result — with zero keys, fully offline
 The agent does *only* its fuzzy job (read text, propose structured output). It
 does **not** redact, audit, or tally — the orchestrator owns those governance
 concerns. Every call records a :class:`StepResult` carrying the output plus the
-routing telemetry (provider / model / latency / cost) an interviewer will ask
-about.
+routing telemetry (provider / model / latency / cost).
 """
 
 from __future__ import annotations
