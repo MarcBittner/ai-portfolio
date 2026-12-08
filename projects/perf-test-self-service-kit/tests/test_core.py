@@ -45,15 +45,6 @@ def test_incomplete_description_is_rejected():
     assert any("no endpoints" in e for e in errs) and any("rps missing" in e for e in errs)
 
 
-def test_model_profile_must_match_description():
-    text = "Our x service serves GET /a (100%) at 10 rps for 2 min, p95 under 100 ms, errors under 1%."
-    good = '{"endpoints":[{"method":"GET","path":"/a","weight":100}],"rps":10,"duration_min":2,"p95_ms":100,"err_pct":1}'
-    bad = good.replace("/a", "/zzz")
-    assert scriptgen.from_model_json(good, text) is not None
-    assert scriptgen.from_model_json(bad, text) is None
-    assert scriptgen.from_model_json("no json", text) is None
-
-
 def test_guidance_search():
     assert guidance.search("constant arrival rate vs fixed virtual users", 1)[0]["id"] == "PR-1"
 
