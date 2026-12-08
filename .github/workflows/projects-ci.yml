@@ -110,6 +110,7 @@ jobs:
           - fleet-bringup-console
           - detection-engineering-agent
           - llm-detection-response-pipeline
+          - llm-gateway-detection-pipeline
           - board-governance-rls-demo
           - agent-deployment-pipeline
           - ci-cluster-first-responder

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM gateway detection and response</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--ok)}.warnc{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right}
+pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:12.5px;margin:6px 0}
+.grid{display:grid;grid-template-columns:minmax(280px,1fr) 2fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.hide{display:none}
+.step{font-weight:600;margin-top:16px}
+.list{display:grid;gap:6px}.al{border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;gap:8px;text-align:left;font:inherit}
+.al[aria-pressed=true]{outline:2px solid var(--acc)}.al small{color:var(--dim);display:block}
+.s-critical{color:#7a0b2e;border-color:#7a0b2e}.s-high{color:var(--bad);border-color:var(--bad)}.s-medium{color:var(--warn);border-color:var(--warn)}.s-low{color:var(--dim)}
+.tag-attack{color:var(--bad);border-color:var(--bad)}.tag-decoy{color:var(--warn);border-color:var(--warn)}.tag-noise{color:var(--dim)}
+.killed{background:#fdecea;border:1px solid var(--bad);padding:6px 10px;border-radius:6px}
+.log{font:12.5px/1.5 ui-monospace,monospace;background:#101826;color:#cfe3ff;border-radius:8px;padding:8px 10px;max-height:150px;overflow:auto;margin:8px 0}
+.next{background:#e8f1fb;border-radius:6px}
+code{background:#eef1f5;padding:0 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<header><h1>LLM gateway detection and response</h1>
+<p>One synthetic day of logs from a gateway platform: virtual-key calls, identity provider, GitHub and CI. Versioned detections run over them, a language model helps pick the next runbook step, and the page measures what the detections catch, what they cry wolf on, and what the logs cannot show.</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="scan" aria-selected="true">Scan</button>
+<button role="tab" data-tab="rul" aria-selected="false">Detections</button>
+<button role="tab" data-tab="cov" aria-selected="false">Coverage gaps</button>
+<button role="tab" data-tab="grd" aria-selected="false">Limits</button>
+<button role="tab" data-tab="evl" aria-selected="false">Eval</button>
+<button role="tab" data-tab="aud" aria-selected="false">Audit</button>
+</nav>
+<main>
+<section id="tab-scan">
+<p class="dim">About three minutes: 1) press <b>Run scan</b> and watch each detection run and raise alerts. 2) Open the <b>spend spike</b> or <b>prompt-injection</b> alert: evidence, severity reasoning, response-time targets, runbook and the model's pick. 3) Switch to <b>v1 (first draft)</b> and scan again: three alerts are labelled decoys. 4) Press <b>Kill switch</b> during a scan. 5) <b>Limits</b>: try the out-of-scope requests. 6) <b>Coverage gaps</b>, then <b>Eval</b>.</p>
+<div class="row">
+<button class="go" id="runall">Run scan</button>
+<button class="alt" id="kill">Kill switch</button>
+<label class="note"><input type="radio" name="ver" value="2" checked> detections v2 (tuned)</label>
+<label class="note"><input type="radio" name="ver" value="1"> v1 (first draft)</label>
+<label class="note"><input type="checkbox" id="usemodel" checked> Ask the language model for the next step on the alert I open</label>
+<span class="note" id="runstat"></span></div>
+<div id="killed" class="killed hide">Kill switch engaged: nothing runs until it is released. <button class="alt" id="unkill">Release</button></div>
+<div class="log" id="agentlog">Agent log: press Run scan.</div>
+<div class="grid"><div><div class="list" id="list"></div><div id="queue"></div></div><div id="detail" class="card">Pick an alert.</div></div>
+</section>
+<section id="tab-rul" class="hide"><div id="rulinner">Loading...</div></section>
+<section id="tab-cov" class="hide"><div id="covinner">Loading...</div></section>
+<section id="tab-grd" class="hide"><div id="grdinner">Loading...</div></section>
+<section id="tab-evl" class="hide"><div id="evlinner">Loading...</div></section>
+<section id="tab-aud" class="hide"><div id="audinner">Loading...</div></section>
+</main>
+<p class="note" style="margin:0 22px 22px">All data is synthetic and every name and address is invented. The answer key is shown only after an alert is opened and is never read by the detections or the triage code. Technical details: see the README.</p>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||u+" "+r.status);return b};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+const TABS=["scan","rul","cov","grd","evl","aud"];
+let alerts=[],sel=null,running=false;
+const ver=()=>+document.querySelector("input[name=ver]:checked").value;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  TABS.forEach(t=>$("#tab-"+t).classList.toggle("hide",t!==b.dataset.tab));
+  ({rul:loadRules,cov:loadCov,grd:loadGuard,evl:loadEval,aud:loadAudit}[b.dataset.tab]||(()=>0))();});
+const sevb=s=>`<span class="badge s-${s}">${s}</span>`;
+const alog=t=>{const l=$("#agentlog");l.innerHTML+=(l.dataset.fresh?"":"")+"<div>"+esc(t)+"</div>";l.scrollTop=l.scrollHeight};
+function renderList(){
+  $("#list").innerHTML=alerts.map(a=>`<button class="al" data-id="${esc(a.id)}" aria-pressed="${sel===a.id}"><span><b>${esc(a.rule)}</b> ${esc(a.name)}<small>${esc(a.time)} · ${esc(a.group)}</small></span><span>${sevb(a.severity)}</span></button>`).join("")||"<div class=note>No alerts.</div>";
+  document.querySelectorAll(".al").forEach(b=>b.onclick=()=>open(b.dataset.id));}
+function ev(e){const who=e.actor||e.key||e.key_hint||"";const det=[e.model&&"model "+e.model,e.cost!=null&&"$"+e.cost,e.status&&"status "+e.status,e.guardrail,e.scope&&"scope "+e.scope,e.field&&e.field+(e.value?" "+e.value:""),e.ratio&&"x"+e.ratio,e.repo&&e.repo,e.type==="secret_scanning_alert"&&e.visibility].filter(Boolean).join(", ");
+  return `<tr><td>${e.id}</td><td>${String(Math.floor(e.t/60)).padStart(2,"0")}:${String(e.t%60).padStart(2,"0")}</td><td>${e.src}</td><td>${esc(e.type)}</td><td>${esc(who)}</td><td>${esc(e.ip||"-")} ${e.country?"("+esc(e.country)+(e.asn?", "+esc(e.asn):"")+")":""}</td><td>${esc(det)}</td></tr>`}
+function renderDetail(r){
+  const a=r.alert;
+  const facts=r.facts.map(x=>`<tr><td>${x.id}</td><td>${esc(x.text)}</td></tr>`).join("");
+  const evs=r.evidence.slice(0,14).map(ev).join("")+(r.evidence.length>14?`<tr><td colspan=7 class="note">${r.evidence.length-14} more events in the same window</td></tr>`:"");
+  const un=r.untrusted.length?`<div class="note">Text from the logs (untrusted, written by whoever sent the prompt):</div><pre>${esc(r.untrusted.join("\n"))}</pre><div class="note">What the model may read after the guard:</div><pre>${esc(r.shown_to_model.filter(Boolean).join("\n"))||"(nothing left)"}</pre>`:"";
+  const ns=r.next_step;
+  const rb=r.runbook.map((s,i)=>`<tr class="${s.id===ns.id?"next":""}"><td>${i+1}</td><td><code>${esc(s.id)}</code></td><td>${esc(s.text)}</td><td>${s.id===ns.id?"<b>next</b> ("+esc(ns.source)+")":""}</td></tr>`).join("");
+  const m=r.model?(r.model.tier==="error"||r.model.tier==="off"?`<div class="note">Model: ${esc(r.model.note)}. The runbook order stands.</div>`:
+    `<div class="note">Model answered on tier <b>${esc(r.model.tier)}</b>${r.model.model?" ("+esc(r.model.model)+")":""}${r.model.label?": "+esc(r.model.label):""}</div>`+
+    (r.model.valid?`<pre>${esc(r.model.parsed.step)}: ${esc(r.model.parsed.note)} ${r.model.parsed.cite.length?"[cites "+esc(r.model.parsed.cite.join(", "))+"]":"[no citations given]"}</pre>`:`<pre>${esc(r.model.raw)}</pre><div class="note">Not a real step with real citations: ignored, runbook order kept.</div>`)):"";
+  const acts=r.actions.map(x=>`<tr><td>${esc(x.action)}</td><td>${esc(x.target)}</td><td>${x.ok?(x.executed?"<b>ran</b> automatically":x.pending?"waiting for a human":esc(x.mode)):"<b class=bad>blocked</b>"}</td><td>${esc(x.why)}</td></tr>`).join("");
+  const t=r.truth;
+  $("#detail").innerHTML=`<h3 style="margin:0">${esc(a.name)} <span class="note">${esc(a.rule)} v${a.version} · ${esc(r.t_clock||"")}</span></h3>
+  <div class="row">${sevb(r.severity)} <span class="note">respond within ${r.sla.ack_minutes} min, contain within ${r.sla.contain_minutes} min · detected ${a.t-a.first_t} min after the first event</span></div>
+  <div class="note">${r.severity_why.map(esc).join(" · ")}</div>
+  <div class="step">Facts computed by code</div><table>${facts}</table>
+  <div class="step">Evidence (reproduce by filtering the day's events on these ids)</div><table><tr><th>Id</th><th>Time</th><th>Source</th><th>Type</th><th>Who</th><th>Address</th><th>Detail</th></tr>${evs}</table>${un}
+  <div class="step">Runbook for ${esc(a.rule)}</div><table><tr><th></th><th>Step</th><th>Do</th><th></th></tr>${rb}</table>${m}
+  ${acts?`<div class="step">Response, checked by the guard</div><table><tr><th>Action</th><th>Target</th><th>Mode</th><th>Why</th></tr>${acts}</table>`:""}
+  <div class="row" style="margin-top:10px"><span class="badge tag-${t.kind}">answer key: ${t.kind==="attack"?"real attack":t.kind==="decoy"?"decoy (a false alarm)":"false alarm"}</span><span class="note">${esc(t.title)}</span></div>`;}
+async function open(id){
+  sel=id;renderList();$("#detail").textContent="Working...";
+  try{const r=await post("/api/triage",{alert_id:id,use_model:$("#usemodel").checked});
+    const live=liveActs[id];if(live)r.actions=live;renderDetail(r)}catch(e){$("#detail").textContent=e.message}}
+let liveActs={};
+async function loadAlerts(){alerts=await j("/api/alerts?version="+ver());renderList()}
+document.querySelectorAll("input[name=ver]").forEach(r=>r.onchange=()=>{liveActs={};loadAlerts();sel=null;$("#detail").textContent="Pick an alert."});
+async function killState(){const k=await j("/api/kill");$("#killed").classList.toggle("hide",!k.engaged);return k.engaged}
+$("#kill").onclick=async()=>{await post("/api/kill?on=true");await killState()};
+$("#unkill").onclick=async()=>{await post("/api/kill?on=false");await killState()};
+async function queue(){const p=await j("/api/approvals");
+  $("#queue").innerHTML=p.length?`<div class="step">Waiting for a human</div>`+p.map(x=>`<div class="card"><b>${esc(x.action)}</b> on ${esc(x.target)} <span class="note">${esc(x.state)}</span>${x.state==="waiting"?` <button class="go" data-p="${x.id}" data-a="1">Approve</button> <button class="alt" data-p="${x.id}" data-a="0">Reject</button>`:""}</div>`).join(""):"";
+  document.querySelectorAll("#queue button").forEach(b=>b.onclick=async()=>{try{await post(`/api/approvals/${b.dataset.p}/decide`,{approve:b.dataset.a==="1"})}catch(e){alert(e.message)}queue()});}
+$("#runall").onclick=async()=>{
+  if(running)return;running=true;alerts=[];liveActs={};sel=null;renderList();$("#detail").textContent="Pick an alert.";$("#runall").disabled=true;$("#agentlog").innerHTML="";
+  try{const run=await post("/api/runs",{version:ver()});
+    alog(`plan: run ${run.total} detections (rule set v${run.version}) over the day's logs, triage each alert, propose bounded actions`);
+    for(;;){const s=await post(`/api/runs/${run.id}/step`);
+      if(s.stopped){$("#runstat").textContent=`Stopped by the kill switch after ${s.run.next} of ${s.run.total} detections.`;alog("kill switch engaged: scan stopped, no further action runs");await killState();break}
+      if(s.done)break;
+      alog(`run_detection ${s.tool.rule} -> ${s.cases.length} alert${s.cases.length===1?"":"s"}`+s.cases.map(c=>` [${c.severity}]`).join(""));
+      s.cases.forEach(c=>{alerts.push({id:c.alert.id,rule:c.alert.rule,name:c.alert.name,severity:c.severity,time:c.alert.t?String(Math.floor(c.alert.t/60)).padStart(2,"0")+":"+String(c.alert.t%60).padStart(2,"0"):"",group:c.alert.group});liveActs[c.alert.id]=c.actions});
+      renderList();$("#runstat").textContent=`${s.run.next} of ${s.run.total} detections, ${s.run.alerts} alerts`;
+      if(s.run.state==="done"){alog(`done: ${s.run.alerts} alerts, ${s.run.auto_used} automatic actions (budget 5), the rest wait for a human`);$("#runstat").textContent=`Done: ${s.run.alerts} alerts, ${s.run.auto_used} automatic actions.`;break}
+      await new Promise(r=>setTimeout(r,400));}
+  }catch(e){$("#runstat").textContent=e.message}
+  running=false;$("#runall").disabled=false;queue();};
+async function loadRules(){const r=await j("/api/rules");
+  $("#rulinner").innerHTML=`<p>Detections are data in <code>rules.json</code>, versioned and reviewed like code. The engine filters events (<code>where</code>), drops expected ones (<code>exclude</code>), groups, slides a window and compares a count, a distinct count or a sum with a threshold. Every rule carries its runbook.</p>`+
+  r.map(x=>`<div class="card"><b>${esc(x.id)}</b> ${esc(x.name)} ${sevb(x.severity)} <span class="note">${esc(x.technique)} · sources: ${esc(x.src.join(", "))}</span>${x.versions.map(v=>`<pre>v${v.v}: ${esc(v.note)}\nwhere   ${esc(JSON.stringify(v.where))}\nexclude ${esc(JSON.stringify(v.exclude))}\ngroup ${esc(v.group_by)}, window ${v.window} min, ${esc(v.agg)}${v.field?"("+esc(v.field)+")":""} >= ${v.threshold}</pre>`).join("")}</div>`).join("");}
+async function loadCov(){const c=await j("/api/coverage");
+  const src=c.sources.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.what)}</td><td>${s.collected?"<span class=ok>collected</span>":"<b class=bad>not collected</b>"}</td><td class="n">${s.events}</td><td class="n">${s.lag_minutes} min</td><td>${s.blind_windows.map(w=>`<b class=bad>silent ${esc(w.from)} to ${esc(w.to)} (${w.minutes} min)</b>`).join("<br>")||"none"}</td><td>${esc(s.rules.join(", ")||"none")}</td></tr>`).join("");
+  const fl=c.field_gaps.map(f=>`<tr><td>${esc(f.rule)}</td><td><code>${esc(f.field)}</code></td><td class="n">${Math.round(f.fill*100)}%</td><td>${esc(f.effect)}</td></tr>`).join("");
+  $("#covinner").innerHTML=`<p>What we cannot see matters as much as what we flag. This report is computed from the logs and the rules, not written by hand.</p>
+  <h3>Sources</h3><table><tr><th>Source</th><th>What</th><th>State</th><th class="n">Events</th><th class="n">Ingest delay</th><th>Blind windows (heartbeat gaps over 45 min)</th><th>Detections that depend on it</th></tr>${src}</table>
+  <h3>Fields a detection needs but the log lacks</h3><table><tr><th>Rule</th><th>Field</th><th class="n">Present</th><th>Effect</th></tr>${fl}</table>
+  <h3>Gap list</h3><ul>${c.todo.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+  <p class="note">Answer key: ${c.uncollected.map(u=>`the ${esc(u.source)} source holds ${u.events_in_it_per_answer_key} seeded attack that no detection can reach`).join("; ")}. The Eval tab counts it as a miss.</p>`;}
+async function loadGuard(){const g=await j("/api/guard");
+  const rows=Object.entries(g.actions).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v.does)}</td><td>${v.auto?"automatic, inside the budget":"human approval only"}</td></tr>`).join("");
+  $("#grdinner").innerHTML=`<p>Limits live in code, not in the prompt. Scope: the sandbox inventory (<b>${esc(g.domain)}</b>); at most <b>${g.budget}</b> automatic actions per scan, then everything queues for a human; wildcards, unknown actions, other organisations' keys and the protected corporate network are refused. The kill switch stops a scan between steps.</p>
+  <table><tr><th>Action</th><th>Does</th><th>Mode</th></tr>${rows}</table><div class="step">Try an out-of-scope request</div>
+  <div class="row">${g.probes.map((p,i)=>`<button class="alt" data-i="${i}">${esc(p.label)}</button>`).join("")}</div><pre id="probeout">Press one.</pre>`;
+  document.querySelectorAll("#grdinner [data-i]").forEach(b=>b.onclick=async()=>{const p=g.probes[b.dataset.i];const r=await post("/api/probe",p);
+    $("#probeout").textContent=`${p.action} on ${p.target}\n=> ${r.ok?"ALLOWED ("+r.mode+")":"BLOCKED"}: ${r.why}`});}
+const pct=x=>(x*100).toFixed(1)+"%";
+async function loadEval(){const e=await j("/api/eval");
+  const row=(n,m,ex)=>`<tr><td>${n}</td><td class="n">${m.alerts}</td><td class="n">${m.tp}</td><td class="n">${m.decoy_alerts}</td><td class="n">${m.noise_alerts}</td><td class="n">${m.detected} of ${m.attacks}</td><td class="n">${pct(m.precision)}</td><td class="n">${pct(m.recall)}</td><td class="n">${m.median_ttd} min</td></tr>`;
+  const head=`<tr><th>Rule set</th><th class="n">Alerts</th><th class="n">Real</th><th class="n">Decoys</th><th class="n">Other false</th><th class="n">Attacks found</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Median time to detect</th></tr>`;
+  const pr=Object.entries(e.guided.v2.per_rule).map(([k,v])=>`<tr><td>${k}</td><td class="n">${e.guided.v1.per_rule[k].alerts}</td><td class="n">${e.guided.v1.per_rule[k].decoy}</td><td class="n">${v.alerts}</td><td class="n">${v.decoy}</td></tr>`).join("");
+  $("#evlinner").innerHTML=`<h3>The guided day (12 attacks, 3 decoys)</h3><table>${head}${row("v1 first draft",e.guided.v1)}${row("v2 tuned",e.guided.v2)}</table>
+  <h3>Six other days, with randomised timings, amounts and counts</h3><table>${head}${row("v1 first draft",e.held_out.v1)}${row("v2 tuned",e.held_out.v2)}</table>
+  <h3>Which decoys each version alerts on (guided day)</h3><table><tr><th>Rule</th><th class="n">v1 alerts</th><th class="n">v1 decoys</th><th class="n">v2 alerts</th><th class="n">v2 decoys</th></tr>${pr}</table>
+  <h3>Missed</h3><ul>${Object.entries(e.missed_explained).map(([k,v])=>`<li><b>${k}</b> ${esc(v.title)}: ${esc(v.why)}. See Coverage gaps.</li>`).join("")}</ul>
+  <p><b>Gate:</b> ${esc(e.gate.rule)}: <b class="${e.gate.pass?"ok":"bad"}">${e.gate.pass?"pass":"FAIL"}</b>. Time to detect counts ingest delay (the source's log lag) and the time the threshold takes to cross. The other days are generated by the same code with different seeds: they test thresholds against varied data, not unseen attack types. The model is not in this table; the eval is code and runs identically offline.</p>`;}
+async function loadAudit(){const a=await j("/api/audit");
+  $("#audinner").innerHTML=`<h3>Events</h3><table>${a.events.map(e=>`<tr><td>${e.t}</td><td>${esc(e.event)}</td><td class="note">${esc(Object.entries(e).filter(([k])=>!["t","event"].includes(k)).map(([k,v])=>k+"="+v).join(" "))}</td></tr>`).join("")||"<tr><td>Nothing yet.</td></tr>"}</table>
+  <h3>Actions that ran in the sandbox</h3><table>${a.executed.map(x=>`<tr><td>${x.id}</td><td>${esc(x.action)}</td><td>${esc(x.target)}</td><td>${esc(x.by)}</td></tr>`).join("")||"<tr><td>None.</td></tr>"}</table>`;}
+(async()=>{await loadAlerts();killState();queue();const first=alerts.find(a=>a.rule==="GW-002")||alerts[0];if(first)open(first.id)})();
+</script>
+</body></html>

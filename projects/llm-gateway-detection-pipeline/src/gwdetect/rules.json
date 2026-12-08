@@ -1,0 +1,722 @@
+[
+ {
+  "id": "GW-001",
+  "name": "Virtual key used from two countries",
+  "severity": "high",
+  "src": [
+   "gateway"
+  ],
+  "technique": "stolen credential reuse",
+  "needs": [
+   "key",
+   "ip",
+   "country",
+   "asn"
+  ],
+  "runbook": [
+   {
+    "id": "revoke",
+    "text": "Revoke the virtual key and issue a new one to its owner.",
+    "action": "revoke_virtual_key",
+    "target": "key"
+   },
+   {
+    "id": "block_ip",
+    "text": "Block the second address at the gateway edge.",
+    "action": "block_ip",
+    "target": "ip"
+   },
+   {
+    "id": "owner",
+    "text": "Ask the key owner where the key lives and when it was last rotated."
+   },
+   {
+    "id": "scope",
+    "text": "List every call the key made in the last 24 hours and check spend and models."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "First draft: any two countries within 30 minutes.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "model_call"
+     ],
+     [
+      "status",
+      "eq",
+      200
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 30,
+    "agg": "distinct",
+    "field": "country",
+    "threshold": 2
+   },
+   {
+    "v": 2,
+    "note": "Corporate VPN egress is not a second location.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "model_call"
+     ],
+     [
+      "status",
+      "eq",
+      200
+     ]
+    ],
+    "exclude": [
+     [
+      "asn",
+      "eq",
+      "corp"
+     ]
+    ],
+    "group_by": "key",
+    "window": 30,
+    "agg": "distinct",
+    "field": "country",
+    "threshold": 2
+   }
+  ]
+ },
+ {
+  "id": "GW-002",
+  "name": "Spend spike on one virtual key",
+  "severity": "high",
+  "src": [
+   "gateway"
+  ],
+  "technique": "resource hijacking",
+  "needs": [
+   "key",
+   "cost"
+  ],
+  "runbook": [
+   {
+    "id": "revoke",
+    "text": "Revoke the key now; spend is the damage being done.",
+    "action": "revoke_virtual_key",
+    "target": "key"
+   },
+   {
+    "id": "cap",
+    "text": "Set a hard budget cap on the key before reissuing it."
+   },
+   {
+    "id": "source",
+    "text": "Find the source address of the calls and where the key was last stored."
+   },
+   {
+    "id": "bill",
+    "text": "Tell finance the amount so the provider invoice can be disputed if needed."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "First draft: 25 USD on one key in an hour.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "model_call"
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 60,
+    "agg": "sum",
+    "field": "cost",
+    "threshold": 25
+   },
+   {
+    "v": 2,
+    "note": "A ticketed load test is expected spend.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "model_call"
+     ]
+    ],
+    "exclude": [
+     [
+      "ticket",
+      "present"
+     ]
+    ],
+    "group_by": "key",
+    "window": 60,
+    "agg": "sum",
+    "field": "cost",
+    "threshold": 25
+   }
+  ]
+ },
+ {
+  "id": "GW-003",
+  "name": "Prompt-injection burst",
+  "severity": "medium",
+  "src": [
+   "gateway"
+  ],
+  "technique": "prompt injection",
+  "needs": [
+   "key",
+   "ip"
+  ],
+  "runbook": [
+   {
+    "id": "block_ip",
+    "text": "Block the source address.",
+    "action": "block_ip",
+    "target": "ip"
+   },
+   {
+    "id": "check",
+    "text": "Check which of the flagged calls were not blocked and what the key can reach (tools, other keys)."
+   },
+   {
+    "id": "guardrail",
+    "text": "Move the guardrail on this key from log-only to block."
+   },
+   {
+    "id": "report",
+    "text": "File the prompts with the model owner for the next red-team set."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "First draft: five flagged prompts in 30 minutes.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "model_call"
+     ],
+     [
+      "guardrail",
+      "eq",
+      "injection_flagged"
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 30,
+    "agg": "count",
+    "field": null,
+    "threshold": 5
+   },
+   {
+    "v": 2,
+    "note": "Our own red-team scanner is expected.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "model_call"
+     ],
+     [
+      "guardrail",
+      "eq",
+      "injection_flagged"
+     ]
+    ],
+    "exclude": [
+     [
+      "asn",
+      "eq",
+      "corp"
+     ]
+    ],
+    "group_by": "key",
+    "window": 30,
+    "agg": "count",
+    "field": null,
+    "threshold": 5
+   }
+  ]
+ },
+ {
+  "id": "GW-004",
+  "name": "Virtual key found in a public repository",
+  "severity": "critical",
+  "src": [
+   "github"
+  ],
+  "technique": "credential exposure",
+  "needs": [
+   "key",
+   "repo"
+  ],
+  "runbook": [
+   {
+    "id": "revoke",
+    "text": "Revoke the key immediately; it is public.",
+    "action": "revoke_virtual_key",
+    "target": "key"
+   },
+   {
+    "id": "history",
+    "text": "Check gateway calls for this key since the commit time (may be blind: see coverage)."
+   },
+   {
+    "id": "purge",
+    "text": "Remove the secret from the repository history and ask the host to purge caches."
+   },
+   {
+    "id": "push_protect",
+    "text": "Turn on push protection for secrets on the repository."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "Any secret-scanning alert naming a gateway key in a public repo.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "secret_scanning_alert"
+     ],
+     [
+      "visibility",
+      "eq",
+      "public"
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 1,
+    "agg": "count",
+    "field": null,
+    "threshold": 1
+   }
+  ]
+ },
+ {
+  "id": "GH-001",
+  "name": "Admin-scope personal access token created off hours",
+  "severity": "high",
+  "src": [
+   "github"
+  ],
+  "technique": "persistent access",
+  "needs": [
+   "actor",
+   "scope",
+   "ip"
+  ],
+  "runbook": [
+   {
+    "id": "disable",
+    "text": "Disable the token.",
+    "action": "disable_pat",
+    "target": "pat"
+   },
+   {
+    "id": "actor",
+    "text": "Contact the account owner on a second channel and confirm they made it."
+   },
+   {
+    "id": "audit",
+    "text": "List the token's actions in the GitHub audit log (it records the token, not always the address)."
+   },
+   {
+    "id": "org",
+    "text": "Check the organisation's token policy: admin scope should need approval."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "Admin or write scope created between 22:00 and 06:00.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "pat_create"
+     ],
+     [
+      "scope",
+      "in",
+      [
+       "admin:org",
+       "repo:write"
+      ]
+     ],
+     [
+      "hour",
+      "lt",
+      6
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 1,
+    "agg": "count",
+    "field": null,
+    "threshold": 1
+   }
+  ]
+ },
+ {
+  "id": "IDP-001",
+  "name": "MFA reset followed by an admin key",
+  "severity": "critical",
+  "src": [
+   "idp",
+   "gateway"
+  ],
+  "technique": "account takeover",
+  "needs": [
+   "actor",
+   "ip",
+   "device_managed"
+  ],
+  "runbook": [
+   {
+    "id": "suspend",
+    "text": "Suspend the account; a human approves this.",
+    "action": "suspend_user",
+    "target": "user"
+   },
+   {
+    "id": "revoke",
+    "text": "Revoke the new admin key.",
+    "action": "revoke_virtual_key",
+    "target": "key"
+   },
+   {
+    "id": "verify",
+    "text": "Verify the person by video before re-enrolling their factors."
+   },
+   {
+    "id": "scope",
+    "text": "List everything the account did since the reset."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "One person: MFA reset and admin key creation within an hour.",
+    "where": [
+     [
+      "type",
+      "in",
+      [
+       "mfa_reset",
+       "admin_key_create"
+      ]
+     ]
+    ],
+    "exclude": [],
+    "group_by": "actor",
+    "window": 60,
+    "agg": "distinct",
+    "field": "type",
+    "threshold": 2
+   }
+  ]
+ },
+ {
+  "id": "GW-008",
+  "name": "Admin key created off hours with no ticket",
+  "severity": "high",
+  "src": [
+   "gateway"
+  ],
+  "technique": "persistence",
+  "needs": [
+   "actor",
+   "ip"
+  ],
+  "runbook": [
+   {
+    "id": "revoke",
+    "text": "Revoke the key.",
+    "action": "revoke_virtual_key",
+    "target": "key"
+   },
+   {
+    "id": "actor",
+    "text": "Confirm with the creator on a second channel."
+   },
+   {
+    "id": "audit",
+    "text": "Review what else this admin session changed."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "Admin key created between 00:00 and 06:00 without a change ticket.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "admin_key_create"
+     ],
+     [
+      "ticket",
+      "absent"
+     ],
+     [
+      "hour",
+      "lt",
+      6
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 1,
+    "agg": "count",
+    "field": null,
+    "threshold": 1
+   }
+  ]
+ },
+ {
+  "id": "GW-009",
+  "name": "Model allow-list widened without a ticket",
+  "severity": "medium",
+  "src": [
+   "gateway"
+  ],
+  "technique": "configuration tampering",
+  "needs": [
+   "actor",
+   "field"
+  ],
+  "runbook": [
+   {
+    "id": "revert",
+    "text": "Revert the allow-list change; a human approves this.",
+    "action": "revert_config",
+    "target": "config"
+   },
+   {
+    "id": "actor",
+    "text": "Ask the actor why; check whether an expensive model was then called."
+   },
+   {
+    "id": "approval",
+    "text": "Require a ticket for allow-list changes."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "Any allow-list change without a ticket.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "config_change"
+     ],
+     [
+      "field",
+      "eq",
+      "model_allowlist"
+     ],
+     [
+      "ticket",
+      "absent"
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 1,
+    "agg": "count",
+    "field": null,
+    "threshold": 1
+   }
+  ]
+ },
+ {
+  "id": "GW-010",
+  "name": "Budget raised tenfold or more",
+  "severity": "high",
+  "src": [
+   "gateway"
+  ],
+  "technique": "configuration tampering",
+  "needs": [
+   "actor",
+   "key",
+   "ratio"
+  ],
+  "runbook": [
+   {
+    "id": "revert",
+    "text": "Restore the previous budget; a human approves this.",
+    "action": "revert_config",
+    "target": "config"
+   },
+   {
+    "id": "rotate",
+    "text": "Rotate the key if the actor is not its owner.",
+    "action": "rotate_virtual_key",
+    "target": "key"
+   },
+   {
+    "id": "actor",
+    "text": "Ask the actor for the business reason."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "Budget ratio at least 10 in one change (normal changes are under 3).",
+    "where": [
+     [
+      "type",
+      "eq",
+      "budget_change"
+     ],
+     [
+      "ratio",
+      "gte",
+      10
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 1,
+    "agg": "count",
+    "field": null,
+    "threshold": 1
+   }
+  ]
+ },
+ {
+  "id": "GW-011",
+  "name": "Unknown keys tried from one address",
+  "severity": "medium",
+  "src": [
+   "gateway"
+  ],
+  "technique": "credential guessing",
+  "needs": [
+   "ip",
+   "status"
+  ],
+  "runbook": [
+   {
+    "id": "block_ip",
+    "text": "Block the address.",
+    "action": "block_ip",
+    "target": "ip"
+   },
+   {
+    "id": "hits",
+    "text": "Check whether any guess later succeeded from the same address."
+   },
+   {
+    "id": "format",
+    "text": "Check that key names do not leak a guessable pattern."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "Eight different unknown keys from one address in ten minutes.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "model_call"
+     ],
+     [
+      "status",
+      "eq",
+      401
+     ],
+     [
+      "key_hint",
+      "present"
+     ]
+    ],
+    "exclude": [],
+    "group_by": "ip",
+    "window": 10,
+    "agg": "distinct",
+    "field": "key_hint",
+    "threshold": 8
+   }
+  ]
+ },
+ {
+  "id": "GW-012",
+  "name": "Log export switched off",
+  "severity": "critical",
+  "src": [
+   "gateway"
+  ],
+  "technique": "defence evasion",
+  "needs": [
+   "actor",
+   "field",
+   "value"
+  ],
+  "runbook": [
+   {
+    "id": "restore",
+    "text": "Switch log export back on; a human approves this.",
+    "action": "revert_config",
+    "target": "config"
+   },
+   {
+    "id": "window",
+    "text": "Mark the blind window and treat everything inside it as unobserved."
+   },
+   {
+    "id": "actor",
+    "text": "Confirm with the actor on a second channel; check the admin session."
+   },
+   {
+    "id": "alarm",
+    "text": "Add a heartbeat alarm so silence pages within 30 minutes."
+   }
+  ],
+  "versions": [
+   {
+    "v": 1,
+    "note": "Any change turning log export off.",
+    "where": [
+     [
+      "type",
+      "eq",
+      "config_change"
+     ],
+     [
+      "field",
+      "eq",
+      "log_export"
+     ],
+     [
+      "value",
+      "eq",
+      "off"
+     ]
+    ],
+    "exclude": [],
+    "group_by": "key",
+    "window": 1,
+    "agg": "count",
+    "field": null,
+    "threshold": 1
+   }
+  ]
+ }
+]
