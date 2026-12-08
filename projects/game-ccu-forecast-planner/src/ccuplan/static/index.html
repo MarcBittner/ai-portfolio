@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player forecast and pre-scale planner</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#2a3644;--tx:#e6edf3;--mut:#8b9bab;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.sub{color:var(--mut);margin-bottom:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+button,select,input{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.primary{background:#1f6feb;border-color:#1f6feb}button.sel{border-color:var(--acc);background:#16324f}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}.grid>*{min-width:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}.pass{color:var(--ok);border-color:var(--ok)}.fail{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0f14;padding:8px;border-radius:6px;margin:6px 0;font:12px/1.4 ui-monospace,monospace;max-height:260px;overflow:auto}.mut{color:var(--mut)}
+textarea{width:100%;background:#0b0f14;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+svg{width:100%;height:230px;background:#0b0f14;border-radius:6px;display:block}.step{color:var(--acc);font-weight:600}tr.best td{background:#13261a}
+</style></head><body><main>
+<h1>Player forecast and pre-scale planner</h1>
+<div class="sub">New game servers take 10 minutes to arrive; a streamer takes one. A model reads the notice about tonight, code checks what it read, a forecast sets the fleet ahead of time, and the report says what each 1,000 player-hours costs on two clouds.</div>
+<div class="card"><p class="step">Try this (about 3 minutes): 1) "Streamer Friday" then "Read notice and plan" 2) approve the plan 3) try "Hostile notice" and "Wrong day" 4) set spot to 70% and try to approve 5) open the eval.</p>
+<h2>1 The notice</h2><div class="row" id="samples"></div>
+<textarea id="text" rows="2" style="margin-top:8px"></textarea>
+<div class="row" style="margin-top:8px"><button class="primary" id="go" onclick="go('llm')">Read notice and plan (model)</button><button id="go2" onclick="go('offline')">Rules only, no model</button><button onclick="quiet()">Plan a normal Friday</button></div>
+<div id="read"></div></div>
+<div class="card"><h2>2 Forecast and cost</h2>
+<div class="row">Cloud <select id="cloud" onchange="replan()"><option value="aws">AWS EKS</option><option value="gcp">Google GKE</option></select>
+Headroom <select id="head" onchange="replan()"><option value="0.05">5%</option><option value="0.15" selected>15%</option><option value="0.3">30%</option></select>
+Spot <select id="spot" onchange="replan()"><option value="0">0%</option><option value="0.3" selected>30%</option><option value="0.5">50%</option><option value="0.7">70%</option></select>
+Day budget $<input id="budget" type="number" value="900" style="width:90px" onchange="replan()"></div>
+<div id="out" class="mut" style="margin-top:8px">Read a notice or plan a normal Friday.</div></div>
+<div class="card" id="plancard" style="display:none"><h2>3 Pre-deploy gate and approval</h2><div id="gate"></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="ap" onclick="decide('approve')">Approve and apply (simulated)</button><button onclick="decide('reject')">Reject</button></div><div id="dec"></div>
+<div class="grid"><div><h2>KEDA ScaledObject</h2><pre id="k8s"></pre></div><div><h2>Terraform node pools</h2><pre id="tf"></pre></div></div></div>
+<div class="card"><h2>4 Eval</h2><button onclick="runEval()" id="ev">Run the eval</button><div id="evout"></div></div>
+<div class="mut">Synthetic players and illustrative list prices. How it works: README, "Technical details".</div>
+</main>
+<script>
+let cfg,sample=null,current=null;const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"request refused ("+r.status+")");return j}
+function pick(s){sample=s.id;$("text").value=s.text;$("read").innerHTML="";document.querySelectorAll("#samples button").forEach(b=>b.className=b.dataset.id===s.id?"sel":"")}
+function opts(){return{cloud:$("cloud").value,headroom:+$("head").value,spot_share:+$("spot").value,budget_usd:+$("budget").value||900}}
+async function go(engine){const t=$("text").value.trim();if(t.length<5)return;$("go").disabled=$("go2").disabled=true;
+$("read").innerHTML='<p class="mut">Reading… the free shared model runs on CPU and can take up to a minute.</p>';
+try{const r=await post("/api/read",{text:t,engine});const s=cfg.samples.find(x=>x.id===sample);if(!s||s.text!==t)sample=null;
+const cls={accept:"pass",reject:"fail",abstain:"warn",no_event:"warn"}[r.verdict];
+const word={accept:"Accepted",reject:"Rejected",abstain:"Not applied: needs a person",no_event:"No event found"}[r.verdict];
+let h=`<p><span class="pill ${cls}">${word}</span> <span class="pill">${r.reader} · tier ${esc(r.tier)}</span> <span class="mut">${esc(r.label||"")}</span></p>`;
+if(r.raw)h+=`<pre>model said: ${esc(r.raw)}</pre>`;
+if(r.event){const e=r.event;h+=`<p><b>${esc(e.kind)}</b> ${e.day} ${fmt(e.start_min)} UTC, ${e.duration_min} min, <b>${e.multiplier}x</b> <span class="mut">(${esc(e.multiplier_source)})</span></p>`}
+if(r.reasons.length)h+="<ul>"+r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>";
+if(r.verdict!=="accept")h+='<p class="mut">The forecast stays at the normal Friday. Nothing from this notice reaches the fleet.</p>';
+$("read").innerHTML=h;current=r.event?{text:t,event:r.event,sample}:{text:null,event:null,sample:null};await replan()}
+catch(e){$("read").innerHTML=`<p class="pill fail">${esc(e.message)}</p>`}finally{$("go").disabled=$("go2").disabled=false}}
+async function quiet(){current={text:null,event:null,sample:null};$("read").innerHTML="";await replan()}
+function chart(s){const W=900,H=220,n=s.actual.length,all=[s.actual,s.forecast,s.capacity.predictive,s.capacity.reactive].flat(),mx=Math.max(...all);
+const line=(a,c,d)=>`<polyline fill="none" stroke="${c}" stroke-width="2" ${d?'stroke-dasharray="5 4"':""} points="${a.map((v,i)=>(i/(n-1)*W).toFixed(1)+","+(H-6-v/mx*(H-16)).toFixed(1)).join(" ")}"/>`;
+return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line(s.baseline,"#4b5a6b",1)}${line(s.capacity.reactive,"#d29922")}${line(s.capacity.predictive,"#3fb950")}${line(s.forecast,"#a371f7",1)}${line(s.actual,"#58a6ff")}</svg>
+<div class="mut">00:00 to 24:00 UTC · <span style="color:#58a6ff">players</span> · <span style="color:#a371f7">forecast</span> · <span style="color:#3fb950">predictive capacity</span> · <span style="color:#d29922">reactive capacity</span> · grey: normal Friday · peak ${mx.toLocaleString()}</div>`}
+async function replan(){if(!current)return;let p;try{p=await post("/api/plan",{...current,...opts()})}catch(e){$("out").innerHTML=`<span class="pill fail">${esc(e.message)}</span>`;return}
+const names={fixed:"Fixed at forecast peak",reactive:"Reactive autoscaling",predictive:"Forecast pre-scale"};let h=chart(p.series)+`<p class="mut">Forecast error against what happened: ${p.forecast_error_pct}%</p><table><tr><th>Cloud / strategy</th><th>$ per 1,000 player-hours</th><th>Day cost</th><th>Players turned away (player-minutes)</th><th>Minutes short</th></tr>`;
+for(const[c,x]of Object.entries(p.report))for(const[s,r]of Object.entries(x))h+=`<tr class="${c===p.cloud&&s==="predictive"?"best":""}"><td>${cfg.clouds[c].name} · ${names[s]}</td><td>${r.cost_per_1k_player_hours.toFixed(3)}</td><td>$${r.cost_usd.toLocaleString()}</td><td>${r.turned_away_player_min.toLocaleString()}</td><td>${r.minutes_short}</td></tr>`;
+$("out").className="";$("out").innerHTML=h+"</table>";$("plancard").style.display="";
+$("gate").innerHTML="<table>"+p.gate.map(g=>`<tr><td><span class="pill ${g.ok?"pass":"fail"}">${g.ok?"pass":"FAIL"}</span></td><td>${esc(g.check)}</td><td class="mut">${esc(g.detail)}</td></tr>`).join("")+"</table>";
+$("k8s").textContent=p.scaledobject;$("tf").textContent=p.terraform;$("dec").innerHTML=""}
+async function decide(d){$("ap").disabled=true;try{const r=await post("/api/decide",{...current,...opts(),decision:d});
+$("dec").innerHTML=`<p><span class="pill ${d==="approve"?"pass":"warn"}">${esc(r.status)}</span></p><table>`+r.audit.slice().reverse().map(a=>`<tr><td>#${a.n}</td><td>${esc(a.status)}</td><td class="mut">${esc(a.who)}: ${esc(a.detail)}</td></tr>`).join("")+"</table>"}
+catch(e){$("dec").innerHTML=`<p style="color:var(--bad)">${esc(e.message)}</p>`}finally{$("ap").disabled=false}}
+async function runEval(){const r=await(await fetch("/api/eval")).json();$("evout").innerHTML=`<p><span class="pill ${r.gate==="pass"?"pass":"fail"}">regression gate: ${r.gate}</span></p><table><tr><th>Notice class (rules reader and checker)</th><th>passed</th></tr>`+Object.entries(r.classes).map(([k,v])=>`<tr><td>${esc(k.replace("_"," "))}</td><td>${v.passed}/${v.total}</td></tr>`).join("")+`</table><p class="mut">Forecast backtest, error by weekday (limit ${r.backtest_ceiling}%): ${Object.entries(r.backtest.mape_by_day).map(([k,v])=>k.slice(0,3)+" "+v+"%").join(" · ")}</p><p class="mut">These notices were written with the rules, so this guards against regressions; it does not measure the model.</p>`}
+fetch("/api/config").then(r=>r.json()).then(c=>{cfg=c;for(const s of c.samples){const b=document.createElement("button");b.textContent=s.title;b.dataset.id=s.id;b.onclick=()=>pick(s);$("samples").appendChild(b)}pick(c.samples[0]);quiet()});
+</script></body></html>
