@@ -75,3 +75,10 @@ def test_narration_rejects_invented_numbers(monkeypatch):
     assert out["source"] == "template" and "99" not in out["text"]
     monkeypatch.setattr(narrate.broker, "chat", lambda *a, **k: {"text": "One action was denied in 50 ms.", "tier": "free", "label": ""})
     assert narrate.narrate(rec)["source"] == "model"
+
+
+def test_narration_ignores_the_gateway_offline_tier(monkeypatch):
+    rec = {"model": "m", "status": "scored", "wall_ms": 50, "accuracy": 0.8, "events": [{"kind": "run.end", "category": None}]}
+    monkeypatch.setattr(narrate.broker, "chat", lambda *a, **k: {"text": "[offline] echo 50", "tier": "offline", "label": ""})
+    out = narrate.narrate(rec)
+    assert out["source"] == "template" and "offline" in out["note"]
