@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1d2330;background:#f6f7f9}
+header{display:flex;gap:2rem;align-items:center;padding:.8rem 1.5rem;background:#1d2330;color:#fff}
+nav a{color:#c9d1e3;margin-right:1rem;text-decoration:none}nav a.on{color:#fff;border-bottom:2px solid #7aa2ff}
+main{max-width:62rem;margin:0 auto;padding:1.5rem}h1{font-size:1.6rem;margin-top:0}h2{font-size:1.15rem;margin-top:1.8rem}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #dde1e8;padding:.5rem .7rem;text-align:left;vertical-align:top}th{background:#eef0f5}
+.small{width:auto}.muted{color:#5d667a;font-size:.9rem}.ok{color:#17703a;font-weight:600}.bad{color:#b3261e;font-weight:600}
+.diff{background:#fff;border:1px solid #dde1e8;padding:.8rem;overflow:auto;font:14px/1.5 ui-monospace,monospace}.add{color:#17703a}.del{color:#b3261e}
+.btn,button{background:#2f5bd8;color:#fff;border:0;border-radius:5px;padding:.5rem 1rem;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{background:#9aa3b8;cursor:not-allowed}button.secondary{background:#5d667a}button.link{background:none;color:#2f5bd8;padding:0;text-decoration:underline}
+.row{display:flex;gap:.8rem}.row form{margin:0}form.inline{display:inline}.flash{background:#fff7d6;border:1px solid #e3c85a;padding:.6rem .9rem}
+.narr{background:#eef3ff;border-left:4px solid #2f5bd8;padding:.1rem 1rem}.pick{background:#eaf6ee}
+footer{max-width:62rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:#5d667a;font-size:.9rem}
+.bar{background:#e3e7ef;border-radius:4px;height:.8rem;min-width:8rem;position:relative}.bar i{display:block;height:100%;border-radius:4px;background:#2f8f5b}.bar.warn i{background:#d19a1c}.bar.over i{background:#b3261e}
+.try{background:#fff;border:1px solid #dde1e8;border-left:4px solid #2f5bd8;padding:.2rem 1rem;margin:1rem 0}.try ol{padding-left:1.2rem}
+textarea{width:100%;font:inherit;padding:.5rem;border:1px solid #c5cbd8;border-radius:5px}.chips button{margin:.2rem .3rem .2rem 0;background:#eaeefb;color:#2f3b66}
+.tag{display:inline-block;padding:0 .5rem;border-radius:9px;font-size:.85rem;background:#eef0f5}.tag.allow{background:#d9f1e2;color:#17703a}.tag.deny{background:#f9dedc;color:#b3261e}.tag.needs{background:#fbefc9;color:#7a5a00}
+pre.draft{white-space:pre-wrap;margin:.5rem 0}select{font:inherit;padding:.3rem}

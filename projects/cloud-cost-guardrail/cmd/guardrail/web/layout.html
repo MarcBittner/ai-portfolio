@@ -1,0 +1,19 @@
+{{define "head"}}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud cost guardrail</title><link rel="stylesheet" href="/static/app.css"></head>
+<body>
+<header><strong>Cloud cost guardrail</strong>
+<nav>
+<a href="/" {{if eq .Page "home"}}class="on"{{end}}>Budgets</a>
+<a href="/findings" {{if or (eq .Page "findings") (eq .Page "finding")}}class="on"{{end}}>Findings</a>
+<a href="/requests" {{if eq .Page "requests"}}class="on"{{end}}>Requests</a>
+<a href="/eval" {{if eq .Page "eval"}}class="on"{{end}}>Eval</a>
+<a href="/audit" {{if eq .Page "audit"}}class="on"{{end}}>Audit</a>
+</nav>
+<form method="post" action="/viewer" class="inline" style="margin-left:auto"><label>Viewing as
+<select name="as" id="viewer" onchange="this.form.submit()"><option value="all" {{if eq .Viewer "all"}}selected{{end}}>finance (all teams)</option>{{range .Teams}}<option value="{{.}}" {{if eq $.Viewer .}}selected{{end}}>team {{.}}</option>{{end}}</select></label></form>
+</header>
+<main>{{end}}
+{{define "foot"}}</main>
+<footer>All figures are synthetic, for a month paused on day 18 of 30. One shared state per server: <form method="post" action="/reset" class="inline"><button class="link">reset it to the start</button></form>. Design notes: the README, "Technical details".</footer>
+<script src="/static/app.js"></script></body></html>{{end}}

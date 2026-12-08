@@ -1,0 +1,14 @@
+{{template "head" .}}
+<h1>Capacity requests</h1>
+{{if .Flash}}<p class="flash">{{.Flash}}</p>{{end}}{{if .Err}}<p class="flash bad">{{.Err}}</p>{{end}}
+<form method="post" action="/requests" id="reqform"><textarea name="text" rows="2" maxlength="300" id="text" placeholder="e.g. payments needs 12 c6i.2xlarge for 3 days">{{index .Samples 0}}</textarea>
+<p class="chips">{{range .Samples}}<button type="button" class="chip" data-text="{{.}}">{{.}}</button>{{end}}</p>
+<button id="submit">Check against the budget</button> <span class="muted">Free text is read by rules; the model's reading is checked against them and never overrides them.</span></form>
+<h2>Decisions</h2>
+{{range .Pending}}<div class="try"><p><strong>{{.ID}}</strong>: {{.Req}} · cost this month <strong>{{usd .Verdict.Cost}}</strong> ·
+<span class="tag {{if eq .Verdict.Decision "allow"}}allow{{else if eq .Verdict.Decision "deny"}}deny{{else}}needs{{end}}">{{.Verdict.Decision}}</span>{{if .Applied}} · granted{{end}}</p>
+<p>{{join .Verdict.Reasons "; "}}.{{if .Verdict.Budget}} Forecast before {{usd .Verdict.Before}}, after {{usd .Verdict.After}}, budget {{usd .Verdict.Budget}}.{{end}}</p>
+<p class="muted">{{.Reading}}</p>
+{{if and (ne .Verdict.Decision "deny") (not .Applied)}}<form method="post" action="/requests/{{.ID}}/grant"><button>{{if eq .Verdict.Decision "allow"}}Grant{{else}}Approve and grant{{end}} (simulated)</button></form>{{end}}</div>
+{{else}}<p class="muted">No requests yet.</p>{{end}}
+{{template "foot" .}}

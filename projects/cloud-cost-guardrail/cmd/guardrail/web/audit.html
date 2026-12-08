@@ -1,0 +1,5 @@
+{{template "head" .}}
+<h1>Audit log</h1>
+<table><tr><th>Time (UTC)</th><th>Who</th><th>Action</th><th>Target</th><th>Note</th></tr>
+{{range .Audit}}<tr><td>{{ts .At}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Target}}</td><td>{{.Note}}</td></tr>{{else}}<tr><td colspan="5">No actions yet.</td></tr>{{end}}</table>
+{{template "foot" .}}

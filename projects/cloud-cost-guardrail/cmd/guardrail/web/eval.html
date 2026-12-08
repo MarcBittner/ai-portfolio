@@ -1,0 +1,12 @@
+{{template "head" .}}
+<h1>Eval</h1>
+<p>Runs on the offline path, so the numbers are the same every time (<code>go run ./cmd/guardrail eval</code> prints them and fails the build below the floor).</p>
+<table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>Seeded problems found / false findings</td><td>recall {{.R.DetectR}}%, precision {{.R.DetectP}}%, control team: {{.R.ControlFindings}} findings</td></tr>
+<tr><td>Request text read exactly</td><td>{{.R.ParseOK}} of {{.R.ParseTotal}}</td></tr>
+<tr><td>Policy verdicts as labelled</td><td>{{.R.VerdictOK}} of {{.R.VerdictTotal}}</td></tr>
+<tr><td>Model drafts: fabricated ids / amounts rejected</td><td>{{.R.ValidatorOK}} of {{.R.ValidatorTotal}}</td></tr></table>
+<p class="{{if .R.Pass}}ok{{else}}bad{{end}}">{{if .R.Pass}}Floor met: all checks pass.{{else}}Below the floor.{{end}}</p>
+<pre class="diff">{{range .R.Lines}}{{.}}
+{{end}}</pre>
+{{template "foot" .}}

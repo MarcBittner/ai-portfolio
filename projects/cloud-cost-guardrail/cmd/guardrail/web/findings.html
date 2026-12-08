@@ -1,0 +1,7 @@
+{{template "head" .}}
+<h1>Findings</h1>
+<p>Open savings in this view: <strong>{{usd .Save}}</strong> a month{{if .Risk}}, plus <strong>{{usd .Risk}}</strong> a month of spend that cannot be charged to a team{{end}}.</p>
+<table><tr><th>Finding</th><th>Team</th><th>What</th><th>Monthly value</th><th>Status</th></tr>
+{{range .Findings}}<tr><td><a href="/finding/{{.ID}}">{{.ID}}</a></td><td>{{.Team}}</td><td>{{.Title}}<br><span class="muted">{{.Detail}}</span></td>
+<td>{{if .Saving}}{{usd .Saving}} saved{{else if .AtRisk}}{{usd .AtRisk}} unallocated{{end}}</td><td>{{.Status}}</td></tr>{{else}}<tr><td colspan="5">Nothing to show.</td></tr>{{end}}</table>
+{{template "foot" .}}
