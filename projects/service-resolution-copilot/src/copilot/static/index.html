@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Service resolution copilot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430;background:#f6f7f9}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}.sub{color:#556;margin:4px 0 14px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2a5bd7;background:#2a5bd7;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2a5bd7}button:disabled{opacity:.5}
+textarea,select{font:inherit;width:100%;box-sizing:border-box;padding:6px;border:1px solid #c5ccd6;border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.answer{background:#dff3e3;color:#17663a}.abstain{background:#fff0cf;color:#7a5200}.escalate{background:#fbdcdc;color:#8c1d1d}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e6e9ee;padding:4px 6px;text-align:left;font-size:13px}
+.bar{height:8px;background:#e6e9ee;border-radius:4px;width:90px;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:8px;background:#2a5bd7;border-radius:4px}
+.reply{white-space:pre-wrap;background:#f1f5ff;border-left:3px solid #2a5bd7;padding:8px 10px}
+.mono{font-family:ui-monospace,monospace;font-size:12px}.muted{color:#667}.pass{color:#17663a}.fail{color:#a11}
+</style></head><body>
+<h1>Service resolution copilot</h1>
+<div class="sub">A support ticket comes in. The copilot finds the closest resolved cases, drafts a cited reply, checks the draft in code, and says "not sure" when no case fits. Synthetic data only.</div>
+
+<div class="card"><h2>1 Pick a sample ticket or write your own</h2>
+<div class="row" id="samples"></div>
+<div class="row" style="margin-top:8px"><select id="product" style="width:200px"><option value="">(any product)</option></select>
+<label><input type="checkbox" id="usemodel" checked> use the language model for the reply</label></div>
+<textarea id="text" rows="3" placeholder="Describe the problem..." style="margin-top:8px"></textarea>
+<div style="margin-top:8px"><button id="run">Resolve ticket</button></div></div>
+
+<div id="out"></div>
+
+<div class="card"><h2>Evaluation (no model, runs on every start)</h2><div id="eval" class="muted">loading...</div></div>
+<div class="card"><h2>Audit trail</h2><div id="audit" class="mono muted">no activity yet</div></div>
+
+<script>
+const S = 's' + Math.random().toString(36).slice(2, 10);
+const H = {'content-type': 'application/json', 'x-session': S};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: 'POST', headers: H, body: JSON.stringify(body)} : {headers: H});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || r.status);
+  return j;
+}
+async function init() {
+  const c = await api('/api/config');
+  c.products.forEach(p => $('product').insertAdjacentHTML('beforeend', `<option>${esc(p)}</option>`));
+  c.samples.forEach(s => {
+    const b = document.createElement('button'); b.className = 'alt'; b.textContent = s.label; b.id = 'sample-' + s.id;
+    b.onclick = () => { $('text').value = s.text; $('product').value = s.product; run(); };
+    $('samples').appendChild(b);
+  });
+  showEval();
+}
+function bar(v) { return `<span class="bar"><i style="width:${Math.min(100, v * 100)}%"></i></span> ${Math.round(v * 100)}%`; }
+async function run() {
+  $('run').disabled = true; $('out').innerHTML = '<div class="card muted">Working...</div>';
+  try { render(await api('/api/tickets', {text: $('text').value, product: $('product').value, model: $('usemodel').checked})); }
+  catch (e) { $('out').innerHTML = `<div class="card fail">${esc(e.message)}</div>`; }
+  $('run').disabled = false; showAudit();
+}
+function render(r) {
+  const m = r.model ? `<div class="muted">Reply written by: ${esc(r.model.tier)}. ${esc(r.model.label)}</div>` : '';
+  const rej = r.rejected_model_reply ? `<div class="fail">Model reply rejected by the checker: <i>${esc(r.rejected_model_reply)}</i></div>` : '';
+  const chk = r.check ? `<div class="${r.check.ok ? 'pass' : 'fail'}">Check: ${esc(r.check.note)}</div>` : '';
+  const red = r.redactions.length ? `<div class="muted">Removed before anything else saw it: ${r.redactions.map(esc).join(', ')}. Text used: <span class="mono">${esc(r.redacted_text)}</span></div>` : '';
+  const rows = r.hits.map(h => `<tr><td class="mono">${h.id}</td><td>${esc(h.title)}<div class="muted">${esc(h.product)}${h.code ? ' · ' + esc(h.code) : ''}${h.code_match ? ' · <b>error code matched</b>' : ''}</div></td><td>${bar(h.coverage)}</td></tr>`).join('');
+  const acts = r.actions.map(a => {
+    const roles = a.status === 'pending' ? ['agent', 'team lead'].map(role => `<button class="alt" data-t="${r.id}" data-a="${a.kind}" data-r="${role}" data-c="approve">approve as ${role}</button>`).join(' ') + ` <button class="alt" data-t="${r.id}" data-a="${a.kind}" data-r="team lead" data-c="reject">reject</button>` : '';
+    return `<tr><td>${esc(a.kind)}</td><td>${esc(a.note)}</td><td id="st-${r.id}-${a.kind}">${esc(a.status)}</td><td>${roles}</td></tr>`;
+  }).join('');
+  $('out').innerHTML = `<div class="card"><h2>2 Result <span class="tag ${r.decision}">${r.decision}</span></h2>
+  <div>${esc(r.why)}</div>${red}
+  <h2 style="margin-top:12px">Closest resolved cases (how much of the ticket each one covers)</h2><table>${rows}</table>
+  <h2 style="margin-top:12px">Reply</h2><div class="reply">${esc(r.reply)}</div>${m}${chk}${rej}
+  <h2 style="margin-top:12px">Proposed actions (nothing leaves without the right person)</h2><table>${acts}</table>
+  <div id="msg" class="fail"></div>
+  ${r.servicenow ? `<div class="muted mono" style="margin-top:6px">CRM write-back preview: ${esc(JSON.stringify(r.servicenow))}</div>` : ''}</div>`;
+  document.querySelectorAll('button[data-t]').forEach(b => b.onclick = async () => {
+    try {
+      const d = await api('/api/decide', {ticket: b.dataset.t, action: b.dataset.a, role: b.dataset.r, choice: b.dataset.c});
+      d.actions.forEach(a => { const el = $(`st-${b.dataset.t}-${a.kind}`); if (el) el.textContent = a.status; });
+      $('msg').textContent = '';
+    } catch (e) { $('msg').textContent = e.message; }
+    showAudit();
+  });
+}
+async function showEval() {
+  const e = await api('/api/eval');
+  const rows = Object.entries(e.retrieval).map(([m, x]) => `<tr><td>${m}</td><td>${x.n}</td><td>${x['hit@1']}</td><td>${x['hit@3']}</td><td>${x.mrr}</td></tr>`).join('');
+  const g = e.gate_detail;
+  $('eval').innerHTML = `<table><tr><th>retrieval mode</th><th>tickets</th><th>hit@1</th><th>hit@3</th><th>MRR</th></tr>${rows}</table>
+  <p>Abstention: recall ${e.abstention.abstain_recall} on ${e.abstention.unanswerable} tickets with no matching case; false abstain ${e.abstention.false_abstain} on ${e.abstention.answerable} answerable. Redaction recall ${e.redaction.redaction_recall} (${e.redaction.n} cases). Reply checker ${e.validator.validator} (${e.validator.n} cases).</p>
+  <p>Release gate: ${Object.entries(g).map(([k, v]) => `<span class="${v ? 'pass' : 'fail'}">${k} ${v ? 'pass' : 'FAIL'}</span>`).join(' · ')} → <b>${e.pass ? 'PASS' : 'FAIL'}</b></p>
+  <p class="muted">Small hand-written set (24 tickets, 24 cases): read it as "no known regression", not as production accuracy.</p>`;
+}
+async function showAudit() {
+  const a = await api('/api/audit');
+  $('audit').innerHTML = a.length ? a.map(x => `${x.n} ${x.at} ${esc(x.what)} ${esc(x.ticket || '')} ${esc(x.action || '')} ${esc(x.role || '')} · ${x.hash}`).join('<br>') : 'no activity yet';
+}
+$('run').onclick = run;
+init();
+</script></body></html>
