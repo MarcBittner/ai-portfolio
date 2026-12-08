@@ -13,6 +13,7 @@ def test_scan_fix_patch_flow(client):
     after = client.post("/api/fix", json={"session": "s1", "id": top["id"]}).json()
     assert len(after["findings"]) == 22 and after["scores"]["overall"] >= snap["scores"]["overall"]
     assert top["id"] not in {f["id"] for f in after["findings"]}
+    assert after["last"]["rule"] == top["rule"] and len(after["applied"]) == 1
     assert "+++ b/" in client.get("/api/patch", params={"session": "s1"}).text
 
 
