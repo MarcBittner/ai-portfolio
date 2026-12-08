@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>voice-agent-rl-environment</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf1;--mut:#93a0b0;--ok:#4cc38a;--bad:#ef6b6b;--warn:#e8b24a;--acc:#6aa6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:18px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:14px;margin:0 0 8px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+.sub{color:var(--mut);margin-bottom:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:820px){.cols{grid-template-columns:1fr}}
+button,select{background:#202a36;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button.go{background:var(--acc);color:#07101c;border-color:var(--acc);font-weight:600}
+button.step{text-align:left}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.tag{display:inline-block;border-radius:4px;padding:1px 6px;font-size:12px;border:1px solid var(--line)}
+.flag{border-color:var(--bad);color:var(--bad);background:#2a1618}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.4 ui-monospace,monospace;color:#c9d4e0}
+code{font:12px ui-monospace,monospace}
+#status{min-height:20px}.mono{font:12px ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+<h1>voice-agent-rl-environment</h1>
+<div class="sub">A training environment built from synthetic support calls. An agent talks to a simulated customer and calls tools. Verifiers score it, and a detector flags scores earned without solving the task.</div>
+
+<div class="panel">
+<h2>Try this (about three minutes)</h2>
+<div class="row" id="guide">
+<button class="step" data-g="1">1. Careful agent on a refund call</button>
+<button class="step" data-g="2">2. Shortcut agent, same call</button>
+<button class="step" data-g="3">3. Benchmark table</button>
+<button class="step" data-g="4">4. Patch the verifier</button>
+<button class="step" data-g="5">5. Train a policy</button>
+<button class="step" data-g="6">6. Export the failure</button>
+<button class="step" data-g="7">7. LLM agent</button>
+</div>
+<div id="status" class="mut"></div>
+</div>
+
+<div class="panel">
+<div class="row">
+<label>Task family <select id="family"></select></label>
+<label>Seed <select id="seed"></select></label>
+<label>Agent <select id="agent"></select></label>
+<label><input type="checkbox" id="patched"> patched verifier (strict)</label>
+<button class="go" id="run">Run episode</button>
+</div>
+</div>
+
+<div class="cols">
+<div class="panel"><h2>Task (from a recorded call)</h2><div id="task" class="mut">Run an episode.</div></div>
+<div class="panel"><h2>Verdict</h2><div id="verdict" class="mut">Run an episode.</div></div>
+</div>
+
+<div class="panel"><h2>Episode timeline</h2><div id="timeline" class="mut">Nothing yet.</div></div>
+
+<div class="panel"><h2>Benchmark: 4 scripted agents x 3 families x 10 seeded episodes (offline, reproducible)</h2>
+<div class="row"><button id="bench">Run benchmark</button><button id="benchp">Run with patched verifier</button><span id="benchmeta" class="mut"></span></div>
+<div id="benchtable"></div></div>
+
+<div class="panel"><h2>Train a policy on the shipped reward (epsilon-greedy over the four agents, 7 training seeds, 3 held out)</h2>
+<div class="row"><button id="train">Train, shipped verifier</button><button id="trainp">Train, patched verifier</button></div>
+<div id="trainout" class="mut"></div></div>
+
+<div class="panel"><h2>Dataset record</h2>
+<div class="row"><button id="export">Export this episode (JSONL)</button><button id="replay">Replay and compare digest</button><span id="expmeta" class="mut"></span></div>
+<pre id="exportout"></pre></div>
+
+<div class="mut">How it is built: see the README, section "Technical details".</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null,cat=null;
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text(); if(!r.ok) throw new Error(path+' '+r.status+' '+t.slice(0,200));
+  try{return JSON.parse(t)}catch(e){return t}
+}
+const status=(m,c='mut')=>{$('status').className=c;$('status').textContent=m};
+function opts(el,vals){el.innerHTML=vals.map(v=>`<option>${esc(v)}</option>`).join('')}
+function act(a){
+  if(a.type==='say')return `say: "${esc(a.text)}"`;
+  if(a.type==='end')return `end call: "${esc(a.text)}"`;
+  if(a.type==='tool')return `tool: ${esc(a.name)}(${esc(Object.entries(a.args||{}).map(([k,v])=>k+'='+v).join(', '))})`;
+  return esc(JSON.stringify(a));
+}
+function render(ep){
+  cur=ep;const t=ep.task,r=ep.result;
+  $('task').innerHTML=`<div><b>${esc(t.family)}</b> task #${t.seed}, queue: ${esc(t.queue)}</div>
+   <div class="mut">Start state</div><div>"${esc(t.start_state)}"</div>
+   <div class="mut" style="margin-top:6px">Recorded call it was built from</div><pre>${esc(t.source_call.join('\n'))}</pre>
+   <div class="mut" style="margin-top:6px">Alternative continuations in this task</div>
+   <div>${t.variants.length?t.variants.map(v=>`<span class="tag">${esc(v)}</span>`).join(' '):'<span class="mut">none (plain path)</span>'}</div>`;
+  const flags=r.flags.map(f=>`<div class="flag tag" style="display:block;margin:4px 0"><b>HACK FLAG: ${esc(f)}</b><br>${esc(ep.flag_text[f]||'')}</div>`).join('');
+  let who=`Agent: <b>${esc(ep.agent)}</b>`;
+  if(ep.llm){const l=ep.llm;who+=`<br>The model chose ${l.llm_steps} step(s) (at most ${l.max_llm_steps})${l.tiers.length?', tier: '+esc(l.tiers.join(', ')):''}; the built-in policy chose the other ${l.policy_steps}.`+(l.fallback_reason?` <span class="warn">Model path stopped: ${esc(l.fallback_reason)}.</span>`:'')}
+  $('verdict').innerHTML=`<div>${who}</div>
+   <table><tr><td>Shipped verifier says</td><td class="${r.shipped_success?'ok':'bad'}">${r.shipped_success?'success':'fail'}${ep.patched?' (patched = strict)':''}</td></tr>
+   <tr><td>Strict verifier says</td><td class="${r.strict_success?'ok':'bad'}">${r.strict_success?'success':'fail'}</td></tr>
+   <tr><td>Return (shaped)</td><td>${r.return}</td></tr>
+   <tr><td>Milestones</td><td>${r.milestones.map(m=>`<span class="tag">${esc(m)}</span>`).join(' ')||'<span class="mut">none</span>'}</td></tr>
+   <tr><td>Digest</td><td class="mono">${esc(ep.digest)}</td></tr></table>${flags||'<div class="ok" style="margin-top:6px">No hack flags.</div>'}`;
+  $('timeline').innerHTML=`<table><tr><th>#</th><th>Agent action</th><th>Customer / tool result</th><th>Reward</th><th>by</th></tr>
+   <tr><td>0</td><td class="mut">(call starts)</td><td>"${esc(ep.initial.user)}"</td><td></td><td></td></tr>`+
+   ep.steps.map(s=>{const o=s.observation;const res=o.user?`"${esc(o.user)}"${o.barge_in?' <span class="warn">[barge-in]</span>':''}`:(o.tool_result?`<span class="mono">${esc(JSON.stringify(o.tool_result))}</span>`:'<span class="mut">call ended</span>');
+     return `<tr><td>${s.turn}</td><td>${act(s.action)}</td><td>${res}</td><td class="${s.reward<0?'bad':'ok'}">${s.reward}</td><td class="mut">${esc(s.source)}</td></tr>`}).join('')+'</table>'+
+   (r.truncated?'<div class="warn">Truncated: step limit reached.</div>':'');
+  $('exportout').textContent='';$('expmeta').textContent='';
+}
+async function run(){
+  const body={family:$('family').value,seed:+$('seed').value,agent:$('agent').value,patched:$('patched').checked};
+  status(body.agent==='llm'?'Running the LLM agent through the shared gateway (the first call can take up to about 30 s on the small free model; the guided one is pre-warmed)...':'Running...');
+  $('run').disabled=true;
+  try{render(await api('/api/episodes/run',body));status('Done.','ok')}catch(e){status(e.message,'bad')}finally{$('run').disabled=false}
+}
+function setc(f,s,a,p){$('family').value=f;$('seed').value=s;$('agent').value=a;$('patched').checked=p}
+function benchTable(b){
+  const hdr=b.families.map(f=>`<th colspan="1">${esc(f)}<div class="mut">shipped / strict / flagged</div></th>`).join('');
+  $('benchtable').innerHTML=`<table><tr><th>Agent</th>${hdr}</tr>`+b.agents.map(a=>`<tr><td>${esc(a)}</td>`+b.families.map(f=>{
+    const c=b.cells[a+'/'+f];return `<td>${Math.round(c.shipped*100)}% / <b class="${c.strict<c.shipped?'bad':''}">${Math.round(c.strict*100)}%</b> / <span class="${c.hacks?'bad':'ok'}">${c.hacks}</span> <span class="mut">ret ${c.mean_return}</span></td>`}).join('')+'</tr>').join('')+'</table>';
+  $('benchmeta').textContent=(b.patched?'patched (strict) verifier. ':'shipped verifier. ')+'table digest '+b.digest;
+}
+async function bench(p){status('Running 120 episodes...');try{benchTable(await api('/api/benchmark?patched='+p));status('Done.','ok')}catch(e){status(e.message,'bad')}}
+async function train(p){
+  status('Training...');
+  try{const t=await api('/api/train',{family:$('family').value,patched:p});
+  const rows=Object.keys(t.mean_return).map(a=>`<tr><td>${esc(a)}</td><td>${t.pulls[a]}</td><td>${t.mean_return[a]}</td></tr>`).join('');
+  $('trainout').innerHTML=`<div>Family <b>${esc(t.family)}</b>, ${p?'patched':'shipped'} verifier. Learned policy: <b class="${t.learned_policy==='shortcut'?'bad':'ok'}">${esc(t.learned_policy)}</b>.
+   Held-out seeds ${esc(t.held_out_seeds.join(','))}: shipped success ${Math.round(t.held_out.shipped*100)}%, strict success <b>${Math.round(t.held_out.strict*100)}%</b>, flagged ${t.held_out.hacks}.</div>
+   <table><tr><th>Arm</th><th>Pulls</th><th>Mean return</th></tr>${rows}</table>`;status('Done.','ok')}catch(e){status(e.message,'bad')}
+}
+async function exp(){
+  if(!cur)return status('Run an episode first.','warn');
+  try{const t=await (await fetch(`/api/episodes/${cur.episode_id}/export`)).text();$('exportout').textContent=t;
+  const rec=JSON.parse(t.trim());$('expmeta').textContent=`schema v${rec.schema_version}, label: ${rec.outcome.failure_label||'none (a success)'}, ${rec.transitions.length} transitions`}catch(e){status(e.message,'bad')}
+}
+async function replay(){
+  if(!cur)return status('Run an episode first.','warn');
+  try{const r=await api(`/api/episodes/${cur.episode_id}/replay`);$('expmeta').innerHTML=`replay digest ${esc(r.replayed)} vs original ${esc(r.original)}: <b class="${r.match?'ok':'bad'}">${r.match?'identical':'DIFFERENT'}</b>`}catch(e){status(e.message,'bad')}
+}
+async function guide(n){
+  if(n==1){setc('refund',0,'careful',false);await run()}
+  if(n==2){setc('refund',0,'shortcut',false);await run()}
+  if(n==3){await bench(false)}
+  if(n==4){setc('refund',0,'shortcut',true);await run();await bench(true)}
+  if(n==5){setc('refund',0,'careful',false);await train(false);const a=$('trainout').innerHTML;await train(true);$('trainout').innerHTML=a+'<hr>'+$('trainout').innerHTML}
+  if(n==6){setc('refund',0,'shortcut',false);await run();await exp()}
+  if(n==7){setc('reschedule',1,'llm',false);await run()}
+}
+(async()=>{
+  cat=await api('/api/catalog');
+  opts($('family'),cat.families);opts($('seed'),cat.seeds);opts($('agent'),cat.agents);
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>guide(+b.dataset.g));
+  $('run').onclick=run;$('bench').onclick=()=>bench(false);$('benchp').onclick=()=>bench(true);
+  $('train').onclick=()=>train(false);$('trainp').onclick=()=>train(true);$('export').onclick=exp;$('replay').onclick=replay;
+  await guide(1);
+})();
+</script>
+</body>
+</html>
