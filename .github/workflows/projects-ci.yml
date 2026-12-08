@@ -187,6 +187,7 @@ jobs:
           - platform-scale-planning-desk
           - secure-delivery-policy-desk
           - pod-health-review-desk
+          - managed-cluster-lifecycle-controller
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}

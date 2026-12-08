@@ -1123,5 +1123,10 @@
     "name": "agent-runtime-isolation-planner",
     "tag": "Isolation tier (gVisor, Firecracker or refuse) for untrusted agent code, cold-start model per snapshotter, placement and launch spec; the model advises, code decides",
     "url": "https://agent-runtime-isolation-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "managed-cluster-lifecycle-controller",
+    "tag": "Managed Kubernetes control plane: reconcile loop with finalizers, fleet capacity, safe rolling upgrades, and an AI operator that proposes but cannot approve, apply or delete",
+    "url": "https://managed-cluster-lifecycle-controller.demo.tanglement.ai"
   }
 ]
