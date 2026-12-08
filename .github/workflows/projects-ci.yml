@@ -97,6 +97,7 @@ jobs:
           - ai-release-engineer-agent
           - datacenter-buildout-tracker
           - aws-connection-triage
+          - build-fleet-ops-assistant
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
