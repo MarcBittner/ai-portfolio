@@ -43,9 +43,11 @@ class Spec(BaseModel):
             raise ValueError(f"metric {v!r} is not allowed")
         return v
 
-    @field_validator("field")
+    @field_validator("field", mode="before")
     @classmethod
-    def _field(cls, v: str) -> str:
+    def _field(cls, v: str | None) -> str:
+        if v in ("", None):
+            return "last"
         if v not in FIELDS:
             raise ValueError(f"field {v!r} is not allowed")
         return v

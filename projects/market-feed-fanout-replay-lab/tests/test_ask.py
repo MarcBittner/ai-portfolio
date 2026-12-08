@@ -29,6 +29,12 @@ def test_spec_validation_rejects_bad_metric_symbol_and_negative():
             ask.Spec(**bad)
 
 
+def test_empty_field_means_the_default_but_a_wrong_field_is_rejected():
+    assert ask.Spec(metric="vwap", field="").field == "last"
+    with pytest.raises(ValidationError):
+        ask.Spec(metric="vwap", field="ssn")
+
+
 def test_execute_matches_a_hand_computation():
     spec = ask.Spec(metric="max", symbols=["ACME"], from_seq=1000, to_seq=2000)
     got = ask.execute(spec, TICKS)
