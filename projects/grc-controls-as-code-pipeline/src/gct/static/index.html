@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controls-as-code pipeline</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button.sec.on{border-color:var(--acc);background:#eef3ff}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,6fr) 6fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.f{cursor:pointer}tr.f:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.passing,.ok{background:var(--ok)}.waived,.med{background:var(--rev)}.failing,.high{background:var(--bad)}.manual,.low{background:#6b7785}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+textarea,input[type=text],input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.log{background:#101820;color:#d8e2ea;border-radius:8px;padding:10px 12px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+.log .bl{color:#ff8a80}.log .gr{color:#7ee0a1}
+.fw{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:1px 2px 1px 0;font-size:12px;background:#fff}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5e9ee;min-width:120px}
+.bar i{display:block}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Controls-as-code pipeline</h1>
+<p>Continuous control testing for a delivery pipeline: infrastructure and pipeline settings are tested by code, mapped to SOC 2, ISO 27001, PCI DSS, HIPAA and NIST 800-53 (FedRAMP Moderate), gate the release, and feed customer questionnaires. The model only drafts wording, and code checks every draft.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>Choose <b>Payments API release 4.18</b> and press <b>Run the pipeline gate</b>. The log shows what a CI step would print and the exit code.</li>
+<li>Click a failing check (try <b>T05</b>). See the frameworks it maps to, then press <b>Draft fix note with model</b>. Code rejects any draft that names a different test, invents a figure or leaves out the resource.</li>
+<li>Press <b>Waive for 30 days</b> on one failure and watch the gate re-run: waived items stay visible and expire.</li>
+<li>Open <b>Customer questionnaire</b>, pick <b>Do you encrypt customer data at rest?</b>. The answer comes from the live test results, including the failures. Try the FedRAMP question: the demo refuses to claim an authorization.</li>
+<li>Open <b>Frameworks</b> (coverage and the FedRAMP Moderate family view) and <b>Test the tests</b> (each control test is proven against a good and a bad fixture).</li>
+</ol></div>
+<nav id="tabs"><button data-t="run" class="on">Pipeline gate</button><button data-t="q" data-testid="tab-q">Customer questionnaire</button><button data-t="fw" data-testid="tab-fw">Frameworks</button><button data-t="st" data-testid="tab-st">Test the tests</button><button data-t="audit" data-testid="tab-audit">Audit log</button></nav>
+<section id="t-run">
+<div class="card"><div class="row" id="samples" data-testid="samples"></div><div class="mut small" id="blurb" style="margin-top:6px"></div>
+<div class="row" style="margin-top:8px"><button class="pri" id="go" data-testid="run">Run the pipeline gate</button><span class="mut small" id="meta"></span></div></div>
+<div id="out" hidden style="margin-top:12px"><div class="log" id="log" data-testid="gate-log"></div>
+<div class="cols" style="margin-top:12px"><div class="card"><table><thead><tr><th>Test</th><th>Resource</th><th>Result</th></tr></thead><tbody id="rows" data-testid="rows"></tbody></table></div>
+<div class="card" id="detail" data-testid="detail"><span class="mut">Select a check.</span></div></div></div>
+</section>
+<section id="t-q" hidden><div class="card"><div class="row" id="qsamples" data-testid="qsamples"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="qtext" data-testid="question" maxlength="200" style="flex:1;min-width:260px" placeholder="A customer security question"><button class="pri" id="ask" data-testid="ask">Answer from test results</button></div>
+<div class="mut small" style="margin-top:6px" id="qrun"></div></div><div id="qout" style="margin-top:12px" data-testid="qout"></div></section>
+<section id="t-fw" hidden></section><section id="t-st" hidden></section><section id="t-audit" hidden></section>
+<footer>All resources, controls and results are synthetic. The control mapping is a short paraphrase made for the demo, not an official crosswalk. Nothing here is a certification.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok){let m=r.status;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.headers.get('content-type').includes('json')?r.json():r.text()};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+let S=null,run=null,scn=null,sel=null;
+function chip(c,t){return `<span class="chip ${c}">${esc(t||c)}</span>`}
+function modelBox(d){
+  if(!d)return '';let h='';
+  if(d.model)h+=`<div class="small mut" data-testid="tier">Answered by tier <b>${esc(d.model.tier)}</b> (${esc(d.model.label||d.model.model)}) in ${d.model.ms} ms</div>`;
+  if(d.ok)h+=`<div class="model" data-testid="draft">${esc(d.text)}<div class="small mut">Checked: ${esc(d.check)}</div></div>`;
+  if(d.note)h+=`<div class="note" data-testid="draft-note">${esc(d.note)}</div>`;
+  return h;
+}
+async function waitJob(id,into){
+  into.innerHTML='<span class="mut">Asking the shared model (a CPU model can take up to a minute)...</span>';
+  for(let i=0;i<150;i++){const d=await j('/api/job/'+id);if(d.state!=='pending'){return d}await new Promise(r=>setTimeout(r,1500))}
+  return {ok:false,note:'The model did not answer in time. The plain text stands.'};
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['run','q','fw','st','audit'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);
+  if(b.dataset.t==='fw')showFw();if(b.dataset.t==='st')showSt();if(b.dataset.t==='audit')showAudit();
+});
+function renderRun(){
+  $('#out').hidden=false;const g=run.gate;
+  $('#log').innerHTML=g.log.map(l=>{const c=l.includes('BLOCKED')||l.includes('FAIL')?'bl':l.includes('PASS')?'gr':'';return `<span class="${c}">${esc(l)}</span>`}).join('\n')+`\n$ echo $?  # ${g.exit_code}`;
+  $('#log').dataset.exit=g.exit_code;
+  const wv=new Set(run.waivers.map(w=>w.test+'/'+w.resource));
+  $('#rows').innerHTML=run.results.slice().sort((a,b)=>a.ok-b.ok||a.test.localeCompare(b.test)).map(r=>{
+    const k=r.test+'/'+r.resource;const st=r.ok?chip('ok','pass'):wv.has(k)?chip('waived','waived'):chip(r.sev,'fail');
+    return `<tr class="f ${sel===k?'sel':''}" data-k="${k}" data-testid="row-${r.test}-${r.resource}"><td>${r.test}</td><td>${esc(r.resource)}</td><td>${st}</td></tr>`}).join('');
+  document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=()=>{sel=tr.dataset.k;renderRun();renderDetail()});
+  $('#meta').textContent=`${run.results.length} checks, ${run.results.filter(r=>!r.ok).length} failing`;
+  renderDetail();
+}
+function renderDetail(){
+  if(!sel)return;const [t,r]=sel.split('/');const res=run.results.find(x=>x.test===t&&x.resource===r);
+  const meta=S.tests.find(x=>x.id===t);const f=run.findings.find(x=>x.test===t&&x.resource===r);
+  let h=`<b>${t}: ${esc(meta.title)}</b><div class="small mut">${esc(res.resource)} (${esc(meta.type)}), owner ${esc(meta.owner)}</div>`;
+  h+=`<div style="margin:6px 0">${Object.entries(meta.maps).map(([fw,rs])=>`<span class="fw">${fw}: ${rs.join(', ')}</span>`).join('')}</div>`;
+  h+=`<div class="small">Required: ${esc(res.required)}. Observed: <b>${esc(res.observed)}</b></div>`;
+  if(!f){$('#detail').innerHTML=h+'<div style="margin-top:8px">'+chip('ok','pass')+'</div>';return}
+  const w=run.waivers.find(x=>x.test===t&&x.resource===r);
+  h+=`<div class="small" style="margin-top:6px">Severity ${f.sev}; owner ${esc(f.owner)}; fix due ${f.due} (${f.due_days} days)</div>`;
+  const dr=run.drafts[t+'/'+r];
+  h+=`<div class="row" style="margin-top:8px"><button class="sec" id="dfix" data-testid="draft-fix">Draft fix note with model</button>`+
+     (w?'':`<button class="sec" id="wv" data-testid="waive">Waive for 30 days</button>`)+`</div><div id="dout" data-testid="dout">${dr?modelBox(dr):''}</div>`;
+  if(w)h+=`<div class="note" data-testid="waiver">Waived until ${w.expires} by ${esc(w.reviewer)}: ${esc(w.reason)}</div>`;
+  $('#detail').innerHTML=h;
+  $('#dfix').onclick=async()=>{$('#dfix').disabled=true;const o=$('#dout');
+    try{const {job}=await post(`/api/run/${run.id}/draft/${t}/${r}`);const d=await waitJob(job,o);o.innerHTML=modelBox(d);
+      if(d.ok){run=await j('/api/run/'+run.id)}}catch(e){o.innerHTML=`<div class="note">${esc(e.message)}</div>`}$('#dfix').disabled=false};
+  if(!w)$('#wv').onclick=async()=>{run=await post(`/api/run/${run.id}/waive`,{test:t,resource:r,days:30,reviewer:'Compliance lead',reason:'Accepted risk while the owner schedules the fix'});renderRun()};
+}
+async function start(){
+  $('#go').disabled=true;sel=null;$('#detail').innerHTML='<span class="mut">Select a check.</span>';
+  try{run=await post('/api/run',{scenario:scn});renderRun();const f=run.findings[0];if(f){sel=f.test+'/'+f.resource;renderRun()}}
+  catch(e){$('#meta').textContent=e.message}$('#go').disabled=false;
+  $('#qrun').textContent='Answers use the current run: '+run.title;
+}
+async function ask(){
+  const q=$('#qtext').value.trim();if(q.length<8)return;
+  if(!run)await start();
+  const o=$('#qout');o.innerHTML='<div class="card"><span class="mut">Looking up test results...</span></div>';
+  try{const d=await post(`/api/run/${run.id}/ask`,{question:q});const p=d.plan;
+    let h=`<div class="card"><div class="small mut">Question</div><div>${esc(q)}</div><div class="small mut" style="margin-top:8px">From the test results (no model)</div>`+
+      `<div data-testid="plain">${p.kind==='evidence'?p.facts.map(x=>'<div>'+esc(x)+'</div>').join(''):esc(p.answer)}</div>`+
+      (p.kind==='authorization'?'<div class="note">Authorization and certification questions are never answered by the model.</div>':'')+
+      `<div id="qm" data-testid="qmodel"></div></div>`;
+    o.innerHTML=h;
+    if(d.job){const dd=await waitJob(d.job,$('#qm'));$('#qm').innerHTML=`<div class="small mut" style="margin-top:8px">Model wording</div>`+modelBox(dd)}
+  }catch(e){o.innerHTML=`<div class="card note">${esc(e.message)}</div>`}
+}
+async function showFw(){
+  if(!run){$('#t-fw').innerHTML='<div class="card mut">Run the pipeline gate first.</div>';return}
+  const v=await j('/api/run/'+run.id);
+  const bar=c=>{const t=c.total;return `<div class="bar" title="passing ${c.passing}, waived ${c.waived}, failing ${c.failing}, manual ${c.manual}">`+
+    [['passing','#1a7f4b'],['waived','#b26a00'],['failing','#b3261e'],['manual','#9aa5b1']].map(([k,col])=>`<i style="width:${100*c[k]/t}%;background:${col}"></i>`).join('')+'</div>'};
+  let h=`<div class="card"><b>${esc(v.title)}</b> <span class="mut small">profile ${v.profile}</span><table style="margin-top:8px" data-testid="coverage"><thead><tr><th>Framework</th><th>Requirements in library</th><th>Passing</th><th>Waived</th><th>Failing</th><th>Manual only</th><th></th></tr></thead><tbody>`+
+    Object.entries(v.coverage).map(([fw,c])=>`<tr><td>${fw}</td><td>${c.total}</td><td>${c.passing}</td><td>${c.waived}</td><td>${c.failing}</td><td>${c.manual}</td><td>${bar(c)}</td></tr>`).join('')+
+    `</tbody></table><div class="small mut" style="margin-top:6px">"Manual only" requirements have no automated test: they need people-held evidence such as training records.</div></div>`;
+  h+=`<div class="card" style="margin-top:12px"><b>FedRAMP Moderate view (NIST 800-53 families in this library)</b><table style="margin-top:8px" data-testid="fedramp"><thead><tr><th>Family</th><th>Controls</th><th>Passing</th><th>Failing</th><th>Manual only</th></tr></thead><tbody>`+
+    v.fedramp.map(f=>`<tr><td>${f.family} ${esc(f.name)}</td><td>${esc(f.refs.join(', '))}</td><td>${f.passing}</td><td>${f.failing+f.waived}</td><td>${f.manual}</td></tr>`).join('')+
+    `</tbody></table><div class="small mut" style="margin-top:6px">This is automated test coverage of a small subset, not an authorization to operate.</div></div>`;
+  $('#t-fw').innerHTML=h;
+}
+async function showSt(){
+  const d=await j('/api/selftest');const m=x=>x?'yes':'NO';
+  $('#t-st').innerHTML=`<div class="card"><b>${d.ok?'All '+d.rows.length+' control tests behave':'Some control tests are wrong'}</b><div class="small mut">Each test is run against a compliant fixture (must pass), a non-compliant one (must fail) and a resource missing the field (must fail, not skip).</div>`+
+    `<table style="margin-top:8px" data-testid="selftest"><thead><tr><th>Test</th><th>Passes good</th><th>Fails bad</th><th>Fails when missing</th></tr></thead><tbody>`+
+    d.rows.map(r=>`<tr><td>${r.test} ${esc(r.title)}</td><td>${m(r.passes_good)}</td><td>${m(r.fails_bad)}</td><td>${m(r.fails_missing)}</td></tr>`).join('')+'</tbody></table></div>';
+}
+async function showAudit(){
+  const a=await j('/api/audit');
+  $('#t-audit').innerHTML='<div class="card"><b>Waiver audit log</b><table style="margin-top:8px" data-testid="audit"><thead><tr><th>Run</th><th>Test</th><th>Resource</th><th>Expires</th><th>Reviewer</th><th>Reason</th></tr></thead><tbody>'+
+    (a.length?a.map(r=>`<tr><td>${r.run}</td><td>${r.test}</td><td>${esc(r.resource)}</td><td>${r.expires}</td><td>${esc(r.reviewer)}</td><td>${esc(r.reason)}</td></tr>`).join(''):'<tr><td colspan=6 class="mut">No waivers yet.</td></tr>')+'</tbody></table></div>';
+}
+(async()=>{
+  S=await j('/api/state');scn=S.scenarios[0].id;
+  const pick=()=>{$('#samples').innerHTML=S.scenarios.map(s=>`<button class="sec ${s.id===scn?'on':''}" data-s="${s.id}" data-testid="scn-${s.id}">${esc(s.title)}</button>`).join('');
+    $('#blurb').textContent=S.scenarios.find(s=>s.id===scn).blurb;
+    document.querySelectorAll('#samples button').forEach(b=>b.onclick=()=>{scn=b.dataset.s;run=null;pick();$('#out').hidden=true;$('#meta').textContent=''})};
+  pick();$('#go').onclick=start;
+  $('#qsamples').innerHTML=S.questions.map((q,i)=>`<button class="sec" data-testid="q-${i}">${esc(q)}</button>`).join('');
+  document.querySelectorAll('#qsamples button').forEach(b=>b.onclick=()=>{$('#qtext').value=b.textContent;ask()});
+  $('#ask').onclick=ask;
+})();
+</script></body></html>
