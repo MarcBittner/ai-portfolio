@@ -45,5 +45,6 @@
  "plain-english-ui-checker": "https://plain-english-ui-checker.demo.tanglement.ai",
  "model-eval-sandbox": "https://model-eval-sandbox.demo.tanglement.ai",
  "diligence-memo-agent": "https://diligence-memo-agent.demo.tanglement.ai",
- "workflow-automation-finder": "https://workflow-automation-finder.demo.tanglement.ai"
+ "workflow-automation-finder": "https://workflow-automation-finder.demo.tanglement.ai",
+ "marketing-data-agent": "https://marketing-data-agent.demo.tanglement.ai"
 }
