@@ -53,6 +53,8 @@ def findings(keys: dict, rows: list[dict], offboarded: dict) -> list[dict]:
         if k["monthly_limit"] is None:
             out.append(_finding("uncapped_key", kid, "high", 0, "no monthly limit",
                                 "set a limit from the last 30 days plus 25%"))
+        if not mine and k["expires"]:
+            continue
         if not mine:
             out.append(_finding("unused_key", kid, "medium", 0, "no calls in 30 days", "retire it"))
             continue
@@ -133,7 +135,7 @@ def renewals(today: date = data.TODAY) -> list[dict]:
             keep = min(v["paid"], v["active"] + max(2, round(v["active"] * 0.05)))
             row |= {"monthly": v["paid"] * v["unit"], "seats": f"{v['active']} active of {v['paid']}",
                     "saving_monthly": round((v["paid"] - keep) * v["unit"]),
-                    "ask": f"drop to {keep} seats at renewal"}
+                    "ask": f"drop to {keep} seats at renewal" if keep < v["paid"] else "keep the seat count; ask for a multi-year price"}
         else:
             row |= {"monthly": v["monthly"], "seats": "reservation", "saving_monthly": 0,
                     "ask": "check utilisation before it auto-renews"}

@@ -63,3 +63,9 @@ def test_gateway_offline_echo_is_not_shown(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw.invalid")
     monkeypatch.setattr(llm, "_send", lambda req: echo)
     assert llm.chat("s", "p", "template")["text"] == "template"
+
+
+def test_new_key_is_not_reported_unused():
+    d = Desk()
+    key = d.request("ana", "small key for evals, $50")["key"]
+    assert key and not any(f["subject"] == key for f in d.overview()["findings"])
