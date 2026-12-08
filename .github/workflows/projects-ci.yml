@@ -100,6 +100,7 @@ jobs:
           - vector-search-support-agent
           - security-questionnaire-agent
           - agent-fleet-enterprise-controls
+          - ai-data-exfiltration-lineage-demo
           - eligibility-classifier-lab
           - voice-agent-rl-environment
           - llm-inference-router
