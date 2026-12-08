@@ -1,0 +1,190 @@
+{"text": "Please contact me at dave.lee18@mail.example.net about the invoice.", "entities": [{"type": "EMAIL", "start": 21, "end": 48}]}
+{"text": "Customer record: +44 20 7946 0958, follow up on Monday.", "entities": [{"type": "PHONE", "start": 17, "end": 33}]}
+{"text": "My details are 426-92-3417 and ES5283036623336997746249.", "entities": [{"type": "SSN", "start": 15, "end": 26}, {"type": "IBAN", "start": 31, "end": 55}]}
+{"text": "Ticket #4821 opened by 370191921035183 (also reachable at 6201 Lake Court).", "entities": [{"type": "CREDIT_CARD", "start": 23, "end": 38}, {"type": "STREET_ADDRESS", "start": 58, "end": 73}]}
+{"text": "Shipping to 725-555-9167; billing contact alice.khan62@mail.example.net.", "entities": [{"type": "PHONE", "start": 12, "end": 24}, {"type": "EMAIL", "start": 42, "end": 71}]}
+{"text": "Login from ES4121094983951241642296 flagged, user +44 20 7946 0958.", "entities": [{"type": "IBAN", "start": 11, "end": 35}, {"type": "PHONE", "start": 50, "end": 66}]}
+{"text": "On file: 5332 Sunset Lane / 253-14-3908 / DE40806292384859509456.", "entities": [{"type": "STREET_ADDRESS", "start": 9, "end": 25}, {"type": "SSN", "start": 28, "end": 39}, {"type": "IBAN", "start": 42, "end": 64}]}
+{"text": "Refund the order to erin.rossi57@test.example.io. Questions? 4052 013488 47679", "entities": [{"type": "EMAIL", "start": 20, "end": 48}, {"type": "CREDIT_CARD", "start": 61, "end": 78}]}
+{"text": "hey it's me, +81 3 1234 5678 -- or try 163.14.252.121 if that bounces", "entities": [{"type": "PHONE", "start": 13, "end": 28}, {"type": "IP_ADDRESS", "start": 39, "end": 53}]}
+{"text": "Wire to 730-20-4356 and confirm by phone on ES3720685355218505445545.", "entities": [{"type": "SSN", "start": 8, "end": 19}, {"type": "IBAN", "start": 44, "end": 68}]}
+{"text": "Applicant provided 987 Maple St, 45 oak lane and 763-22-2257 on the form.", "entities": [{"type": "STREET_ADDRESS", "start": 19, "end": 31}, {"type": "STREET_ADDRESS", "start": 33, "end": 44}, {"type": "SSN", "start": 49, "end": 60}]}
+{"text": "Server log: request from 185.27.213.105 for user carol.rossi73@corp.example.co", "entities": [{"type": "IP_ADDRESS", "start": 25, "end": 39}, {"type": "EMAIL", "start": 49, "end": 78}]}
+{"text": "Please contact me at ES1774711154155224065791 about the invoice.", "entities": [{"type": "IBAN", "start": 21, "end": 45}]}
+{"text": "Customer record: 620 Sunset Blvd, follow up on Monday.", "entities": [{"type": "STREET_ADDRESS", "start": 17, "end": 32}]}
+{"text": "My details are (406) 555-4630 and 3757 0978 8648 5437.", "entities": [{"type": "PHONE", "start": 15, "end": 29}, {"type": "CREDIT_CARD", "start": 34, "end": 53}]}
+{"text": "Ticket #4821 opened by +1 236 555 8873 (also reachable at 225.244.85.185).", "entities": [{"type": "PHONE", "start": 23, "end": 38}, {"type": "IP_ADDRESS", "start": 58, "end": 72}]}
+{"text": "Shipping to 209-63-1644; billing contact NL21CDHB0265841216.", "entities": [{"type": "SSN", "start": 12, "end": 23}, {"type": "IBAN", "start": 41, "end": 59}]}
+{"text": "Login from 5159-9113-3007-0331 flagged, user 9429 Pine Court.", "entities": [{"type": "CREDIT_CARD", "start": 11, "end": 30}, {"type": "STREET_ADDRESS", "start": 45, "end": 60}]}
+{"text": "On file: 11.163.95.178 / rupert.lee83@test.example.io / 496414913593327.", "entities": [{"type": "IP_ADDRESS", "start": 9, "end": 22}, {"type": "EMAIL", "start": 25, "end": 53}, {"type": "CREDIT_CARD", "start": 56, "end": 71}]}
+{"text": "Refund the order to NL38EMDS9560890672. Questions? 842.555.5769", "entities": [{"type": "IBAN", "start": 20, "end": 38}, {"type": "PHONE", "start": 51, "end": 63}]}
+{"text": "hey it's me, 8940 Washington Lane -- or try 715-53-8852 if that bounces", "entities": [{"type": "STREET_ADDRESS", "start": 13, "end": 33}, {"type": "SSN", "start": 44, "end": 55}]}
+{"text": "Wire to grace.lee37@example.org and confirm by phone on 3731 1354 3122 6194.", "entities": [{"type": "EMAIL", "start": 8, "end": 31}, {"type": "CREDIT_CARD", "start": 56, "end": 75}]}
+{"text": "Applicant provided +1 703 555 5060, 210.219.202.177 and peggy.tanaka21@example.com on the form.", "entities": [{"type": "PHONE", "start": 19, "end": 34}, {"type": "IP_ADDRESS", "start": 36, "end": 51}, {"type": "EMAIL", "start": 56, "end": 82}]}
+{"text": "Server log: request from 808-58-5629 for user DE28452864793854186411", "entities": [{"type": "SSN", "start": 25, "end": 36}, {"type": "IBAN", "start": 46, "end": 68}]}
+{"text": "Please contact me at 4370057153884246 about the invoice.", "entities": [{"type": "CREDIT_CARD", "start": 21, "end": 37}]}
+{"text": "Customer record: 16.253.212.59, follow up on Monday.", "entities": [{"type": "IP_ADDRESS", "start": 17, "end": 30}]}
+{"text": "My details are DE35269317162600566208 and 1-509-555-8035.", "entities": [{"type": "IBAN", "start": 15, "end": 37}, {"type": "PHONE", "start": 42, "end": 56}]}
+{"text": "Ticket #4821 opened by 939-555-5692 (also reachable at 469-87-7911).", "entities": [{"type": "PHONE", "start": 23, "end": 35}, {"type": "SSN", "start": 55, "end": 66}]}
+{"text": "Shipping to grace.garcia91@test.example.io; billing contact 476856946483435.", "entities": [{"type": "EMAIL", "start": 12, "end": 42}, {"type": "CREDIT_CARD", "start": 60, "end": 75}]}
+{"text": "Login from 921.555.1984 flagged, user 93.220.158.249.", "entities": [{"type": "PHONE", "start": 11, "end": 23}, {"type": "IP_ADDRESS", "start": 38, "end": 52}]}
+{"text": "On file: 700-90-9303 / DE63393866132811027962 / +1 405 555 4765.", "entities": [{"type": "SSN", "start": 9, "end": 20}, {"type": "IBAN", "start": 23, "end": 45}, {"type": "PHONE", "start": 48, "end": 63}]}
+{"text": "Refund the order to 3753-2677-8452-8570. Questions? 12 rue de la Paix", "entities": [{"type": "CREDIT_CARD", "start": 20, "end": 39}, {"type": "STREET_ADDRESS", "start": 52, "end": 69}]}
+{"text": "hey it's me, 243.169.38.129 -- or try heidi.jones19@corp.example.co if that bounces", "entities": [{"type": "IP_ADDRESS", "start": 13, "end": 27}, {"type": "EMAIL", "start": 38, "end": 67}]}
+{"text": "Wire to NL21HPSO3847335648 and confirm by phone on +1 263 555 5330.", "entities": [{"type": "IBAN", "start": 8, "end": 26}, {"type": "PHONE", "start": 51, "end": 66}]}
+{"text": "Applicant provided 77 Hill Court, 510-18-1160 and ES9707992176358872331901 on the form.", "entities": [{"type": "STREET_ADDRESS", "start": 19, "end": 32}, {"type": "SSN", "start": 34, "end": 45}, {"type": "IBAN", "start": 50, "end": 74}]}
+{"text": "Server log: request from judy.garcia29@example.org for user 6011 7644 8952 4269", "entities": [{"type": "EMAIL", "start": 25, "end": 50}, {"type": "CREDIT_CARD", "start": 60, "end": 79}]}
+{"text": "Please contact me at 846-555-4112 about the invoice.", "entities": [{"type": "PHONE", "start": 21, "end": 33}]}
+{"text": "Customer record: 435-20-6064, follow up on Monday.", "entities": [{"type": "SSN", "start": 17, "end": 28}]}
+{"text": "My details are 518071239915297 and Baker Street 221.", "entities": [{"type": "CREDIT_CARD", "start": 15, "end": 30}, {"type": "STREET_ADDRESS", "start": 35, "end": 51}]}
+{"text": "Ticket #4821 opened by 56.146.205.199 (also reachable at carol.jones85@corp.example.co).", "entities": [{"type": "IP_ADDRESS", "start": 23, "end": 37}, {"type": "EMAIL", "start": 57, "end": 86}]}
+{"text": "Shipping to DE65790752292271563542; billing contact (776) 555-8363.", "entities": [{"type": "IBAN", "start": 12, "end": 34}, {"type": "PHONE", "start": 52, "end": 66}]}
+{"text": "Login from PO Box 4417 flagged, user 238-39-5234.", "entities": [{"type": "STREET_ADDRESS", "start": 11, "end": 22}, {"type": "SSN", "start": 37, "end": 48}]}
+{"text": "On file: olivia.khan44@corp.example.co / 601117882185072 / 6723 Elm Court.", "entities": [{"type": "EMAIL", "start": 9, "end": 38}, {"type": "CREDIT_CARD", "start": 41, "end": 56}, {"type": "STREET_ADDRESS", "start": 59, "end": 73}]}
+{"text": "Refund the order to +1 495 555 3391. Questions? 212.246.157.220", "entities": [{"type": "PHONE", "start": 20, "end": 35}, {"type": "IP_ADDRESS", "start": 48, "end": 63}]}
+{"text": "hey it's me, 202-63-6110 -- or try NL97UMUP4672420334 if that bounces", "entities": [{"type": "SSN", "start": 13, "end": 24}, {"type": "IBAN", "start": 35, "end": 53}]}
+{"text": "Wire to 378907464353150 and confirm by phone on 8339 Hill Ave.", "entities": [{"type": "CREDIT_CARD", "start": 8, "end": 23}, {"type": "STREET_ADDRESS", "start": 48, "end": 61}]}
+{"text": "Applicant provided 130.85.78.187, carol.meyer56@corp.example.co and 4132 0159 7276 8379 on the form.", "entities": [{"type": "IP_ADDRESS", "start": 19, "end": 32}, {"type": "EMAIL", "start": 34, "end": 63}, {"type": "CREDIT_CARD", "start": 68, "end": 87}]}
+{"text": "Server log: request from GB58UMCT55097739639254 for user 536.555.3413", "entities": [{"type": "IBAN", "start": 25, "end": 47}, {"type": "PHONE", "start": 57, "end": 69}]}
+{"text": "Please contact me at 07700 900123 about the invoice.", "entities": [{"type": "PHONE", "start": 21, "end": 33}]}
+{"text": "Customer record: dave.garcia97@test.example.io, follow up on Monday.", "entities": [{"type": "EMAIL", "start": 17, "end": 46}]}
+{"text": "My details are 1-617-555-4561 and 156.46.146.180.", "entities": [{"type": "PHONE", "start": 15, "end": 29}, {"type": "IP_ADDRESS", "start": 34, "end": 48}]}
+{"text": "Ticket #4821 opened by 248-59-1779 (also reachable at FR1692682323718336416431504).", "entities": [{"type": "SSN", "start": 23, "end": 34}, {"type": "IBAN", "start": 54, "end": 81}]}
+{"text": "Shipping to 5199 6544 5790 3031; billing contact 4518 Maple Avenue.", "entities": [{"type": "CREDIT_CARD", "start": 12, "end": 31}, {"type": "STREET_ADDRESS", "start": 49, "end": 66}]}
+{"text": "Login from 85.106.46.133 flagged, user carol.tanaka82@example.com.", "entities": [{"type": "IP_ADDRESS", "start": 11, "end": 24}, {"type": "EMAIL", "start": 39, "end": 65}]}
+{"text": "On file: DE20756905088103732470 / 911.555.5648 / 178.204.83.154.", "entities": [{"type": "IBAN", "start": 9, "end": 31}, {"type": "PHONE", "start": 34, "end": 46}, {"type": "IP_ADDRESS", "start": 49, "end": 63}]}
+{"text": "Refund the order to 599 Lake Ave. Questions? 284-46-8170", "entities": [{"type": "STREET_ADDRESS", "start": 20, "end": 32}, {"type": "SSN", "start": 45, "end": 56}]}
+{"text": "hey it's me, trent.rossi54@test.example.io -- or try 4174254678375572 if that bounces", "entities": [{"type": "EMAIL", "start": 13, "end": 42}, {"type": "CREDIT_CARD", "start": 53, "end": 69}]}
+{"text": "Wire to +33 1 42 68 53 00 and confirm by phone on 202.192.200.152.", "entities": [{"type": "PHONE", "start": 8, "end": 25}, {"type": "IP_ADDRESS", "start": 50, "end": 65}]}
+{"text": "Applicant provided 724-69-1363, FR0748688406845253800800738 and 970-555-2902 on the form.", "entities": [{"type": "SSN", "start": 19, "end": 30}, {"type": "IBAN", "start": 32, "end": 59}, {"type": "PHONE", "start": 64, "end": 76}]}
+{"text": "Server log: request from 3747145366503469 for user 3491 Elm Boulevard", "entities": [{"type": "CREDIT_CARD", "start": 25, "end": 41}, {"type": "STREET_ADDRESS", "start": 51, "end": 69}]}
+{"text": "Please contact me at 239.130.62.64 about the invoice.", "entities": [{"type": "IP_ADDRESS", "start": 21, "end": 34}]}
+{"text": "Customer record: 3696 Lake Road, follow up on Monday.", "entities": [{"type": "STREET_ADDRESS", "start": 17, "end": 31}]}
+{"text": "My details are 4588 Elm Avenue and 102-83-9587.", "entities": [{"type": "STREET_ADDRESS", "start": 15, "end": 30}, {"type": "SSN", "start": 35, "end": 46}]}
+{"text": "Ticket #4821 opened by erin.rossi19@mail.example.net (also reachable at 4422-5914-1370-3943).", "entities": [{"type": "EMAIL", "start": 23, "end": 52}, {"type": "CREDIT_CARD", "start": 72, "end": 91}]}
+{"text": "Shipping to 1-421-555-8361; billing contact 141.212.229.152.", "entities": [{"type": "PHONE", "start": 12, "end": 26}, {"type": "IP_ADDRESS", "start": 44, "end": 59}]}
+{"text": "Login from 667-19-3669 flagged, user ES7453167092577412412835.", "entities": [{"type": "SSN", "start": 11, "end": 22}, {"type": "IBAN", "start": 37, "end": 61}]}
+{"text": "On file: 510044593285431 / 8545 Hill Rd / 142-87-6066.", "entities": [{"type": "CREDIT_CARD", "start": 9, "end": 24}, {"type": "STREET_ADDRESS", "start": 27, "end": 39}, {"type": "SSN", "start": 42, "end": 53}]}
+{"text": "Refund the order to 2222 Cedar Road. Questions? olivia.lee33@test.example.io", "entities": [{"type": "STREET_ADDRESS", "start": 20, "end": 35}, {"type": "EMAIL", "start": 48, "end": 76}]}
+{"text": "hey it's me, 1-626-555-6691 -- or try (730) 555-3304 if that bounces", "entities": [{"type": "PHONE", "start": 13, "end": 27}, {"type": "PHONE", "start": 38, "end": 52}]}
+{"text": "Wire to 2911 Oak Rd and confirm by phone on 164-15-7966.", "entities": [{"type": "STREET_ADDRESS", "start": 8, "end": 19}, {"type": "SSN", "start": 44, "end": 55}]}
+{"text": "Applicant provided sybil.lee80@test.example.io, 519158325574929 and 45 oak lane on the form.", "entities": [{"type": "EMAIL", "start": 19, "end": 46}, {"type": "CREDIT_CARD", "start": 48, "end": 63}, {"type": "STREET_ADDRESS", "start": 68, "end": 79}]}
+{"text": "Server log: request from 206-555-4116 for user 118.113.39.103", "entities": [{"type": "PHONE", "start": 25, "end": 37}, {"type": "IP_ADDRESS", "start": 47, "end": 61}]}
+{"text": "Please contact me at 304-46-4565 about the invoice.", "entities": [{"type": "SSN", "start": 21, "end": 32}]}
+{"text": "Customer record: 4381-8572-4148-5972, follow up on Monday.", "entities": [{"type": "CREDIT_CARD", "start": 17, "end": 36}]}
+{"text": "My details are 229.179.185.153 and olivia.khan38@corp.example.co.", "entities": [{"type": "IP_ADDRESS", "start": 15, "end": 30}, {"type": "EMAIL", "start": 35, "end": 64}]}
+{"text": "Ticket #4821 opened by +1 922 555 3522 (also reachable at +61 2 9374 4000).", "entities": [{"type": "PHONE", "start": 23, "end": 38}, {"type": "PHONE", "start": 58, "end": 73}]}
+{"text": "Shipping to 238 Maple Road; billing contact 480-33-7903.", "entities": [{"type": "STREET_ADDRESS", "start": 12, "end": 26}, {"type": "SSN", "start": 44, "end": 55}]}
+{"text": "Login from judy.garcia55@mail.example.net flagged, user 3703 1592 0295 2428.", "entities": [{"type": "EMAIL", "start": 11, "end": 41}, {"type": "CREDIT_CARD", "start": 56, "end": 75}]}
+{"text": "On file: +33 1 42 68 53 00 / 252.229.235.166 / bob.tanaka35@example.com.", "entities": [{"type": "PHONE", "start": 9, "end": 26}, {"type": "IP_ADDRESS", "start": 29, "end": 44}, {"type": "EMAIL", "start": 47, "end": 71}]}
+{"text": "Refund the order to 634-73-7790. Questions? ES7802300295992084872571", "entities": [{"type": "SSN", "start": 20, "end": 31}, {"type": "IBAN", "start": 44, "end": 68}]}
+{"text": "hey it's me, 6011-3914-6446-9524 -- or try 1168 Hill Avenue if that bounces", "entities": [{"type": "CREDIT_CARD", "start": 13, "end": 32}, {"type": "STREET_ADDRESS", "start": 43, "end": 59}]}
+{"text": "Wire to 11.2.217.207 and confirm by phone on olivia.rossi67@example.org.", "entities": [{"type": "IP_ADDRESS", "start": 8, "end": 20}, {"type": "EMAIL", "start": 45, "end": 71}]}
+{"text": "Applicant provided DE18376946683379812315, 768.555.7889 and 205.246.214.207 on the form.", "entities": [{"type": "IBAN", "start": 19, "end": 41}, {"type": "PHONE", "start": 43, "end": 55}, {"type": "IP_ADDRESS", "start": 60, "end": 75}]}
+{"text": "Server log: request from 4112 Cedar Court for user 851-70-7284", "entities": [{"type": "STREET_ADDRESS", "start": 25, "end": 41}, {"type": "SSN", "start": 51, "end": 62}]}
+{"text": "Please contact me at trent.meyer48@mail.example.net about the invoice.", "entities": [{"type": "EMAIL", "start": 21, "end": 51}]}
+{"text": "Customer record: 7 Elm Terrace, follow up on Monday.", "entities": [{"type": "STREET_ADDRESS", "start": 17, "end": 30}]}
+{"text": "My details are 503-79-9608 and DE42832558855752376871.", "entities": [{"type": "SSN", "start": 15, "end": 26}, {"type": "IBAN", "start": 31, "end": 53}]}
+{"text": "Ticket #4821 opened by 3792 0708 2805 4279 (also reachable at 1962 Pine Drive).", "entities": [{"type": "CREDIT_CARD", "start": 23, "end": 42}, {"type": "STREET_ADDRESS", "start": 62, "end": 77}]}
+{"text": "Shipping to 86.31.67.240; billing contact heidi.meyer88@example.org.", "entities": [{"type": "IP_ADDRESS", "start": 12, "end": 24}, {"type": "EMAIL", "start": 42, "end": 67}]}
+{"text": "Login from DE51345701551650310474 flagged, user 603-555-8250.", "entities": [{"type": "IBAN", "start": 11, "end": 33}, {"type": "PHONE", "start": 48, "end": 60}]}
+{"text": "On file: 3672 Cedar Blvd / 628-68-7669 / ES0713860680488792838759.", "entities": [{"type": "STREET_ADDRESS", "start": 9, "end": 24}, {"type": "SSN", "start": 27, "end": 38}, {"type": "IBAN", "start": 41, "end": 65}]}
+{"text": "Refund the order to erin.jones67@example.org. Questions? 6011 6779 0215 1751", "entities": [{"type": "EMAIL", "start": 20, "end": 44}, {"type": "CREDIT_CARD", "start": 57, "end": 76}]}
+{"text": "hey it's me, 6642 Hill Street -- or try 127.111.27.213 if that bounces", "entities": [{"type": "STREET_ADDRESS", "start": 13, "end": 29}, {"type": "IP_ADDRESS", "start": 40, "end": 54}]}
+{"text": "Wire to 552-75-5253 and confirm by phone on ES6830822831008865406896.", "entities": [{"type": "SSN", "start": 8, "end": 19}, {"type": "IBAN", "start": 44, "end": 68}]}
+{"text": "Applicant provided 516757920318088, 6129 Sunset Street and 367-15-9366 on the form.", "entities": [{"type": "CREDIT_CARD", "start": 19, "end": 34}, {"type": "STREET_ADDRESS", "start": 36, "end": 54}, {"type": "SSN", "start": 59, "end": 70}]}
+{"text": "Server log: request from 97.220.95.29 for user frank.smith27@test.example.io", "entities": [{"type": "IP_ADDRESS", "start": 25, "end": 37}, {"type": "EMAIL", "start": 47, "end": 76}]}
+{"text": "Please contact me at DE59181262890207520806 about the invoice.", "entities": [{"type": "IBAN", "start": 21, "end": 43}]}
+{"text": "Customer record: 300 North Main Street, follow up on Monday.", "entities": [{"type": "STREET_ADDRESS", "start": 17, "end": 38}]}
+{"text": "My details are carol.jones45@test.example.io and 5193396965625435.", "entities": [{"type": "EMAIL", "start": 15, "end": 44}, {"type": "CREDIT_CARD", "start": 49, "end": 65}]}
+{"text": "Ticket #4821 opened by +1 469 555 1938 (also reachable at 129.160.156.197).", "entities": [{"type": "PHONE", "start": 23, "end": 38}, {"type": "IP_ADDRESS", "start": 58, "end": 73}]}
+{"text": "Shipping to 261-51-3386; billing contact ES8141450034866525226165.", "entities": [{"type": "SSN", "start": 12, "end": 23}, {"type": "IBAN", "start": 41, "end": 65}]}
+{"text": "Login from 873 Washington Ave flagged, user 6195 Sunset Boulevard.", "entities": [{"type": "STREET_ADDRESS", "start": 11, "end": 29}, {"type": "STREET_ADDRESS", "start": 44, "end": 65}]}
+{"text": "On file: 67.153.197.67 / ivan.khan89@mail.example.net / 5115 5711 4431 8376.", "entities": [{"type": "IP_ADDRESS", "start": 9, "end": 22}, {"type": "EMAIL", "start": 25, "end": 53}, {"type": "CREDIT_CARD", "start": 56, "end": 75}]}
+{"text": "Refund the order to Baker Street 221. Questions? 1-714-555-2480", "entities": [{"type": "STREET_ADDRESS", "start": 20, "end": 36}, {"type": "PHONE", "start": 49, "end": 63}]}
+{"text": "hey it's me, 607 Sunset Boulevard -- or try 871-94-1483 if that bounces", "entities": [{"type": "STREET_ADDRESS", "start": 13, "end": 33}, {"type": "SSN", "start": 44, "end": 55}]}
+{"text": "Wire to judy.jones3@corp.example.co and confirm by phone on 5189 3608 9723 3565.", "entities": [{"type": "EMAIL", "start": 8, "end": 35}, {"type": "CREDIT_CARD", "start": 60, "end": 79}]}
+{"text": "Applicant provided 681.555.1855, 222.126.53.234 and frank.garcia28@corp.example.co on the form.", "entities": [{"type": "PHONE", "start": 19, "end": 31}, {"type": "IP_ADDRESS", "start": 33, "end": 47}, {"type": "EMAIL", "start": 52, "end": 82}]}
+{"text": "Server log: request from 292-77-8625 for user FR6370814488440682855446249", "entities": [{"type": "SSN", "start": 25, "end": 36}, {"type": "IBAN", "start": 46, "end": 73}]}
+{"text": "Please contact me at +81 3 1234 5678 about the invoice.", "entities": [{"type": "PHONE", "start": 21, "end": 36}]}
+{"text": "Customer record: 61.161.167.249, follow up on Monday.", "entities": [{"type": "IP_ADDRESS", "start": 17, "end": 31}]}
+{"text": "My details are FR1925289691549501260802261 and 1-833-555-2395.", "entities": [{"type": "IBAN", "start": 15, "end": 42}, {"type": "PHONE", "start": 47, "end": 61}]}
+{"text": "Ticket #4821 opened by 7842 Hill Blvd (also reachable at 610-27-4776).", "entities": [{"type": "STREET_ADDRESS", "start": 23, "end": 37}, {"type": "SSN", "start": 57, "end": 68}]}
+{"text": "Shipping to judy.novak32@corp.example.co; billing contact 6011467098944924.", "entities": [{"type": "EMAIL", "start": 12, "end": 40}, {"type": "CREDIT_CARD", "start": 58, "end": 74}]}
+{"text": "Login from +1 419 555 6422 flagged, user 90.254.220.36.", "entities": [{"type": "PHONE", "start": 11, "end": 26}, {"type": "IP_ADDRESS", "start": 41, "end": 54}]}
+{"text": "On file: 599-65-9785 / ES4294281081304977081049 / 437.555.2570.", "entities": [{"type": "SSN", "start": 9, "end": 20}, {"type": "IBAN", "start": 23, "end": 47}, {"type": "PHONE", "start": 50, "end": 62}]}
+{"text": "Refund the order to 6011702836988373. Questions? 4973 Sunset Way", "entities": [{"type": "CREDIT_CARD", "start": 20, "end": 36}, {"type": "STREET_ADDRESS", "start": 49, "end": 64}]}
+{"text": "hey it's me, 17.52.20.90 -- or try frank.lee1@mail.example.net if that bounces", "entities": [{"type": "IP_ADDRESS", "start": 13, "end": 24}, {"type": "EMAIL", "start": 35, "end": 62}]}
+{"text": "Wire to ES2217763981889867454344 and confirm by phone on 1-269-555-5699.", "entities": [{"type": "IBAN", "start": 8, "end": 32}, {"type": "PHONE", "start": 57, "end": 71}]}
+{"text": "Applicant provided 4848 Maple Way, 569-88-4848 and ES0635409352738730707317 on the form.", "entities": [{"type": "STREET_ADDRESS", "start": 19, "end": 33}, {"type": "SSN", "start": 35, "end": 46}, {"type": "IBAN", "start": 51, "end": 75}]}
+{"text": "Server log: request from frank.tanaka94@example.com for user 601106390972022", "entities": [{"type": "EMAIL", "start": 25, "end": 51}, {"type": "CREDIT_CARD", "start": 61, "end": 76}]}
+{"text": "Please contact me at 669-555-5392 about the invoice.", "entities": [{"type": "PHONE", "start": 21, "end": 33}]}
+{"text": "Customer record: 257-26-4956, follow up on Monday.", "entities": [{"type": "SSN", "start": 17, "end": 28}]}
+{"text": "My details are 375743241977141 and 6499 Sunset Drive.", "entities": [{"type": "CREDIT_CARD", "start": 15, "end": 30}, {"type": "STREET_ADDRESS", "start": 35, "end": 52}]}
+{"text": "Ticket #4821 opened by +44 20 7946 0958 (also reachable at bob.jones11@mail.example.net).", "entities": [{"type": "PHONE", "start": 23, "end": 39}, {"type": "EMAIL", "start": 59, "end": 87}]}
+{"text": "Shipping to NL86SGKT3404189443; billing contact +33 1 42 68 53 00.", "entities": [{"type": "IBAN", "start": 12, "end": 30}, {"type": "PHONE", "start": 48, "end": 65}]}
+{"text": "Login from 9001 Washington Way flagged, user 168-17-6925.", "entities": [{"type": "STREET_ADDRESS", "start": 11, "end": 30}, {"type": "SSN", "start": 45, "end": 56}]}
+{"text": "On file: niaj.meyer55@test.example.io / 3796 553596 69995 / 3147 Washington Boulevard.", "entities": [{"type": "EMAIL", "start": 9, "end": 37}, {"type": "CREDIT_CARD", "start": 40, "end": 57}, {"type": "STREET_ADDRESS", "start": 60, "end": 85}]}
+{"text": "Refund the order to +44 20 7946 0958. Questions? 229.21.144.67", "entities": [{"type": "PHONE", "start": 20, "end": 36}, {"type": "IP_ADDRESS", "start": 49, "end": 62}]}
+{"text": "hey it's me, 502-58-6427 -- or try DE14968450204155683210 if that bounces", "entities": [{"type": "SSN", "start": 13, "end": 24}, {"type": "IBAN", "start": 35, "end": 57}]}
+{"text": "Wire to 4723 1868 7590 5684 and confirm by phone on 7567 Sunset Blvd.", "entities": [{"type": "CREDIT_CARD", "start": 8, "end": 27}, {"type": "STREET_ADDRESS", "start": 52, "end": 68}]}
+{"text": "Applicant provided 34.37.153.129, frank.tanaka47@mail.example.net and 6011 8169 2905 6938 on the form.", "entities": [{"type": "IP_ADDRESS", "start": 19, "end": 32}, {"type": "EMAIL", "start": 34, "end": 65}, {"type": "CREDIT_CARD", "start": 70, "end": 89}]}
+{"text": "Server log: request from NL74MFVZ0717426980 for user 1-650-555-9486", "entities": [{"type": "IBAN", "start": 25, "end": 43}, {"type": "PHONE", "start": 53, "end": 67}]}
+{"text": "Please contact me at 207.555.4626 about the invoice.", "entities": [{"type": "PHONE", "start": 21, "end": 33}]}
+{"text": "Customer record: olivia.tanaka64@mail.example.net, follow up on Monday.", "entities": [{"type": "EMAIL", "start": 17, "end": 49}]}
+{"text": "My details are (946) 555-7538 and 176.157.148.128.", "entities": [{"type": "PHONE", "start": 15, "end": 29}, {"type": "IP_ADDRESS", "start": 34, "end": 49}]}
+{"text": "Ticket #4821 opened by 564.555.7833 (also reachable at ES6938609744431031492936).", "entities": [{"type": "PHONE", "start": 23, "end": 35}, {"type": "IBAN", "start": 55, "end": 79}]}
+{"text": "Shipping to 4666-3369-2891-5136; billing contact Baker Street 221.", "entities": [{"type": "CREDIT_CARD", "start": 12, "end": 31}, {"type": "STREET_ADDRESS", "start": 49, "end": 65}]}
+{"text": "Login from 119.100.109.90 flagged, user alice.jones29@example.com.", "entities": [{"type": "IP_ADDRESS", "start": 11, "end": 25}, {"type": "EMAIL", "start": 40, "end": 65}]}
+{"text": "On file: GB50WUAG24571210972653 / 1-353-555-1318 / 116.77.57.62.", "entities": [{"type": "IBAN", "start": 9, "end": 31}, {"type": "PHONE", "start": 34, "end": 48}, {"type": "IP_ADDRESS", "start": 51, "end": 63}]}
+{"text": "Refund the order to 3771 Cedar Blvd. Questions? 433-41-6948", "entities": [{"type": "STREET_ADDRESS", "start": 20, "end": 35}, {"type": "SSN", "start": 48, "end": 59}]}
+{"text": "hey it's me, frank.khan45@mail.example.net -- or try 5155989923625988 if that bounces", "entities": [{"type": "EMAIL", "start": 13, "end": 42}, {"type": "CREDIT_CARD", "start": 53, "end": 69}]}
+{"text": "Wire to 1-702-555-6025 and confirm by phone on 122.93.104.48.", "entities": [{"type": "PHONE", "start": 8, "end": 22}, {"type": "IP_ADDRESS", "start": 47, "end": 60}]}
+{"text": "Applicant provided 718-79-3227, GB26MASN51850460377141 and 1-731-555-8698 on the form.", "entities": [{"type": "SSN", "start": 19, "end": 30}, {"type": "IBAN", "start": 32, "end": 54}, {"type": "PHONE", "start": 59, "end": 73}]}
+{"text": "Server log: request from 6011-1582-7246-2789 for user 300 North Main Street", "entities": [{"type": "CREDIT_CARD", "start": 25, "end": 44}, {"type": "STREET_ADDRESS", "start": 54, "end": 75}]}
+{"text": "Please contact me at 210.24.175.137 about the invoice.", "entities": [{"type": "IP_ADDRESS", "start": 21, "end": 35}]}
+{"text": "Customer record: ES8291930211084748044392, follow up on Monday.", "entities": [{"type": "IBAN", "start": 17, "end": 41}]}
+{"text": "My details are 8730 Maple Avenue and 645-67-9478.", "entities": [{"type": "STREET_ADDRESS", "start": 15, "end": 32}, {"type": "SSN", "start": 37, "end": 48}]}
+{"text": "Ticket #4821 opened by grace.smith42@example.com (also reachable at 6011 352603 48443).", "entities": [{"type": "EMAIL", "start": 23, "end": 48}, {"type": "CREDIT_CARD", "start": 68, "end": 85}]}
+{"text": "Shipping to 1-576-555-9506; billing contact 108.111.21.5.", "entities": [{"type": "PHONE", "start": 12, "end": 26}, {"type": "IP_ADDRESS", "start": 44, "end": 56}]}
+{"text": "Login from 846-92-5950 flagged, user GB46HLGS93838363493391.", "entities": [{"type": "SSN", "start": 11, "end": 22}, {"type": "IBAN", "start": 37, "end": 59}]}
+{"text": "On file: 3783470657464022 / 9754 Hill Rd / 453-12-4027.", "entities": [{"type": "CREDIT_CARD", "start": 9, "end": 25}, {"type": "STREET_ADDRESS", "start": 28, "end": 40}, {"type": "SSN", "start": 43, "end": 54}]}
+{"text": "Refund the order to 28.122.239.51. Questions? trent.rossi82@example.com", "entities": [{"type": "IP_ADDRESS", "start": 20, "end": 33}, {"type": "EMAIL", "start": 46, "end": 71}]}
+{"text": "hey it's me, NL87DHAI8515615459 -- or try 1-797-555-8112 if that bounces", "entities": [{"type": "IBAN", "start": 13, "end": 31}, {"type": "PHONE", "start": 42, "end": 56}]}
+{"text": "Wire to 3408 Cedar Street and confirm by phone on 898-89-7115.", "entities": [{"type": "STREET_ADDRESS", "start": 8, "end": 25}, {"type": "SSN", "start": 50, "end": 61}]}
+{"text": "Applicant provided frank.rossi77@test.example.io, 4901-9283-4802-4880 and 45 oak lane on the form.", "entities": [{"type": "EMAIL", "start": 19, "end": 48}, {"type": "CREDIT_CARD", "start": 50, "end": 69}, {"type": "STREET_ADDRESS", "start": 74, "end": 85}]}
+{"text": "Server log: request from 1-468-555-8030 for user 15.240.240.226", "entities": [{"type": "PHONE", "start": 25, "end": 39}, {"type": "IP_ADDRESS", "start": 49, "end": 63}]}
+{"text": "Please contact me at 406-49-4921 about the invoice.", "entities": [{"type": "SSN", "start": 21, "end": 32}]}
+{"text": "Customer record: 601158905730056, follow up on Monday.", "entities": [{"type": "CREDIT_CARD", "start": 17, "end": 32}]}
+{"text": "My details are 53.144.249.64 and frank.rossi30@test.example.io.", "entities": [{"type": "IP_ADDRESS", "start": 15, "end": 28}, {"type": "EMAIL", "start": 33, "end": 62}]}
+{"text": "Ticket #4821 opened by NL24ZTAO9991399653 (also reachable at 446-555-1717).", "entities": [{"type": "IBAN", "start": 23, "end": 41}, {"type": "PHONE", "start": 61, "end": 73}]}
+{"text": "Shipping to 7642 Hill Road; billing contact 252-45-4490.", "entities": [{"type": "STREET_ADDRESS", "start": 12, "end": 26}, {"type": "SSN", "start": 44, "end": 55}]}
+{"text": "Login from judy.tanaka37@mail.example.net flagged, user 373678377519733.", "entities": [{"type": "EMAIL", "start": 11, "end": 41}, {"type": "CREDIT_CARD", "start": 56, "end": 71}]}
+{"text": "On file: (415) 555-3866 / 53.129.29.27 / erin.smith69@example.com.", "entities": [{"type": "PHONE", "start": 9, "end": 23}, {"type": "IP_ADDRESS", "start": 26, "end": 38}, {"type": "EMAIL", "start": 41, "end": 65}]}
+{"text": "Refund the order to 108-50-8644. Questions? ES9708888352344919572503", "entities": [{"type": "SSN", "start": 20, "end": 31}, {"type": "IBAN", "start": 44, "end": 68}]}
+{"text": "hey it's me, (797) 555-2204 -- or try 300 North Main Street if that bounces", "entities": [{"type": "PHONE", "start": 13, "end": 27}, {"type": "STREET_ADDRESS", "start": 38, "end": 59}]}
+{"text": "Wire to 7686 Pine Way and confirm by phone on judy.jones10@corp.example.co.", "entities": [{"type": "STREET_ADDRESS", "start": 8, "end": 21}, {"type": "EMAIL", "start": 46, "end": 74}]}
+{"text": "Applicant provided NL51CQKF4899923946, +33 1 42 68 53 00 and 94.204.80.68 on the form.", "entities": [{"type": "IBAN", "start": 19, "end": 37}, {"type": "PHONE", "start": 39, "end": 56}, {"type": "IP_ADDRESS", "start": 61, "end": 73}]}
+{"text": "Server log: request from 12 rue de la Paix for user 864-32-8685", "entities": [{"type": "STREET_ADDRESS", "start": 25, "end": 42}, {"type": "SSN", "start": 52, "end": 63}]}
+{"text": "Please contact me at bob.rossi38@mail.example.net about the invoice.", "entities": [{"type": "EMAIL", "start": 21, "end": 49}]}
+{"text": "Customer record: 692-555-6415, follow up on Monday.", "entities": [{"type": "PHONE", "start": 17, "end": 29}]}
+{"text": "The meeting is on 12/07/2026 at 3 pm in room 204.", "entities": []}
+{"text": "Order number 4821-77-1234 shipped yesterday.", "entities": []}
+{"text": "Our API is at version 2.14.0 and build 1.2.3.4567.", "entities": []}
+{"text": "Total: $1,234.56 due in 30 days.", "entities": []}
+{"text": "Call the number on the back of your card.", "entities": []}
+{"text": "Part no. 555-12-3456A is back-ordered.", "entities": []}
+{"text": "Send the invoice to the accounts team.", "entities": []}
+{"text": "Tracking id 9400111899223344556677 is in transit.", "entities": []}
+{"text": "The card ending 4242 was declined.", "entities": []}
+{"text": "Use IP ranges like 10.0.0.x for the lab network.", "entities": []}
+{"text": "Timestamp 2026-12-07T10:15:30Z logged.", "entities": []}
+{"text": "Zip 94107, floor 3, suite 200.", "entities": []}
+{"text": "Reference 1234 5678 9012 3456 failed checksum.", "entities": []}
+{"text": "Coordinates 37.7749, -122.4194 were recorded.", "entities": []}
+{"text": "Hex colour #ff00ff and ratio 16:9.", "entities": []}
+{"text": "Release 999.300.1.1 is not a valid address.", "entities": []}
+{"text": "Account 0000 0000 0000 0000 is a placeholder.", "entities": []}
+{"text": "Meet at the corner of 5th and Main.", "entities": []}
+{"text": "The quarterly report is attached.", "entities": []}
+{"text": "She scored 98-76-5432 in the three rounds.", "entities": []}

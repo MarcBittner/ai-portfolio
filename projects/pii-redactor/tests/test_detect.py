@@ -54,3 +54,8 @@ def test_counts_helper():
 
 def test_all_types_have_names():
     assert set(TYPE_NAMES) >= {"EMAIL", "PHONE", "SSN", "CREDIT_CARD"}
+
+
+def test_earlier_lower_priority_span_survives_later_claim():
+    spans = detect("ssn 123-45-6789 mail a@example.com")
+    assert {s.type for s in spans} == {"SSN", "EMAIL"}
