@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object storage workload validator</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s,.tryit-b{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.fail,.blocked_on_product,.product_gap{color:var(--bad);border-color:var(--bad)}
+.fix_and_rerun,.configuration_or_workload,.wrong_result,.harness_error{color:var(--warn);border-color:var(--warn)}
+.pass,.ready{color:var(--ok);border-color:var(--ok)}
+.banner{font-size:16px;padding:12px;border-radius:8px;border:1px solid;margin-bottom:12px;background:var(--panel)}
+textarea{width:100%;min-height:96px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}.tier{font-size:12px;color:var(--dim)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.kv span:nth-child(odd){color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>Object storage workload validator</h1>
+<p>A customer's workload brief in; a sized architecture, written pass/fail criteria run with boto3 against a live S3-compatible endpoint, and product-gap evidence out. Invented workloads. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/object-storage-workload-validator#technical-details">Technical details</a></p>
+</header>
+<nav><button class="on" data-tab="work">Validate a workload</button><button data-tab="evalrep">Eval</button></nav>
+<main>
+<section id="work">
+<div class="guide"><b>Try this (3 minutes):</b> <span id="samples"></span></div>
+<textarea id="brief" maxlength="1500" placeholder="Describe the customer's workload: capacity, object size, throughput, tools, what must be true (immutability, versioning, migration...)"></textarea>
+<div class="bar"><label><input type="checkbox" id="usemodel" checked> Let the model propose features (every proposal must quote the brief)</label>
+<button class="p" id="b-an">1. Analyze the brief</button><button class="p" id="b-val" disabled>2. Run the validation</button><button class="s" id="b-hand" disabled>3. Handover summary</button></div>
+<div id="out"></div>
+</section>
+<section id="evalrep" class="hidden"><div id="evalout" class="dim">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:1});
+let an=null, val=null;
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  if(!r.ok) throw new Error(u+' '+r.status); return r.json();}
+function analysisHtml(){
+  const p=an.profile,s=an.sizing,m=an.model;
+  const ev=Object.entries(p.evidence).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="dim">"${esc(v)}"</td></tr>`).join('');
+  const notes=an.model_notes.map(n=>`<tr><td><span class="badge ${n.accepted?'pass':'fail'}">${n.accepted?'kept':'rejected'}</span> ${esc(n.field)}</td><td class="dim">${esc(n.why)}</td></tr>`).join('');
+  return `<div class="grid"><div class="card"><h3>Workload profile (numbers read by rules from the brief)</h3><div class="kv">
+   <span>Pattern</span><span>${esc(p.pattern.replace(/_/g,' '))}</span><span>Capacity</span><span>${num(p.capacity_tb)} TB (about ${num(s.capacity_tb_12mo)} TB in 12 months)</span>
+   <span>Average object</span><span>${num(s.avg_object_mb)} MB${s.avg_object_assumed?' <i class="dim">(assumed for this pattern)</i>':''}</span><span>Objects</span><span>${num(s.objects)}</span>
+   <span>Peak read</span><span>${p.peak_gbps?num(p.peak_gbps)+' Gbps, about '+num(s.peak_gets_per_s)+' GETs/s, '+s.connections_hint+'+ connections':'not stated'}</span>
+   <span>Multipart</span><span>${s.multipart?'yes, '+s.part_size_mb+' MB parts, '+num(s.parts_per_object)+' parts per object':'not needed at this object size'}</span>
+   <span>Full listing</span><span>${num(s.list_pages_full_inventory)} pages of 1000 keys</span>
+   <span>Features needed</span><span>${p.features.map(f=>`<span class="badge">${esc(f)}</span>`).join('')||'none beyond the basics'}</span>
+   ${s.migration?`<span>Migration</span><span>about ${s.migration.days} days at ${s.migration.link_gbps} Gbps; ${num(s.migration.copy_requests)} copies</span>`:''}
+   ${s.restore?`<span>Restore</span><span>${s.restore.hours} h needs about ${s.restore.needs_gbps} Gbps sustained</span>`:''}</div>
+   ${s.migration?'<ol>'+s.migration.steps.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>':''}
+   <p class="dim">Assumptions: ${s.assumptions.map(esc).join('; ')}.</p></div>
+  <div><div class="card"><h3>Where each fact came from</h3><table>${ev}</table></div>
+  <div class="card"><h3>Model proposals <span class="tier">tier: ${esc(m.tier)}. ${esc(m.label)}</span></h3>${notes?`<table>${notes}</table>`:'<span class="dim">No proposals to check (the model did not run or proposed nothing new).</span>'}</div></div></div>
+  <div class="card"><h3>Validation criteria, written before anything runs</h3><table><tr><th>#</th><th>Pass criterion</th><th>Needed because</th></tr>`+
+  an.criteria.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.text)}</td><td class="dim">${esc(c.needed_because)}</td></tr>`).join('')+`</table></div>`;
+}
+const VL={ready:'Ready for a production review',blocked_on_product:'Blocked on product gaps',fix_and_rerun:'Fix the configuration or workload and re-run'};
+function validationHtml(){
+  const v=val.verdict;
+  return `<div class="banner ${v.verdict}"><b>${VL[v.verdict]}.</b> ${v.passed} of ${v.total} criteria passed${v.product_gaps.length?'; product gaps: '+esc(v.product_gaps.join(', ')):''}.</div>
+  <div class="card"><h3>Results from the live endpoint</h3><table><tr><th></th><th>Criterion</th><th>What the endpoint answered</th><th>ms</th></tr>`+
+  val.rows.map(r=>`<tr><td><span class="badge ${r.status}">${r.status}</span></td><td>${esc(r.criterion)}${r.kind?`<br><span class="badge ${r.kind}">${esc(r.kind.replace(/_/g,' '))}</span>`:''}</td><td class="dim">${esc(r.observed)}</td><td>${r.ms}</td></tr>`).join('')+`</table></div>`+
+  (val.evidence.length?`<div class="card"><h3>Evidence for Product and Engineering</h3>`+val.evidence.map(e=>`<div class="card"><table>
+   <tr><td class="dim">Customer need</td><td>${esc(e.customer_need)}</td></tr><tr><td class="dim">Requirement</td><td>${esc(e.requirement)}</td></tr>
+   <tr><td class="dim">Observed</td><td><code>${esc(e.observed)}</code></td></tr><tr><td class="dim">Classification</td><td>${esc(e.classification)}</td></tr>
+   <tr><td class="dim">Interim workaround</td><td>${esc(e.workaround)}</td></tr><tr><td class="dim">Ask</td><td>${esc(e.asks_to_product)}</td></tr></table></div>`).join('')+`</div>`:'');
+}
+function render(){$('#out').innerHTML=(an?analysisHtml():'')+(val?validationHtml():'')+'<div id="hand"></div>';}
+async function analyze(){
+  $('#out').innerHTML='<span class="dim">Reading the brief'+($('#usemodel').checked?'... the model step can take up to a minute on a cold request; the guided samples are pre-answered.':'...')+'</span>';
+  $('#b-an').disabled=true;val=null;
+  try{an=await post('/api/analyze',{text:$('#brief').value,use_model:$('#usemodel').checked});render();$('#b-val').disabled=false;$('#b-hand').disabled=true;}
+  catch(x){$('#out').textContent='Could not analyze: '+x.message+' (the brief needs at least 20 characters)';}
+  $('#b-an').disabled=false;
+}
+async function validate(){
+  $('#b-val').disabled=true;const note=document.createElement('div');note.className='dim';note.textContent='Running the criteria with boto3 against the endpoint...';$('#out').appendChild(note);
+  try{val=await post('/api/validate',an.profile);render();$('#b-hand').disabled=false;}catch(x){note.textContent='Validation failed to run: '+x.message;}
+  $('#b-val').disabled=false;
+}
+async function handover(){
+  const h=$('#hand');h.className='card';h.innerHTML='<span class="dim">Asking the model...</span>';$('#b-hand').disabled=true;
+  try{const r=await post('/api/handover',{profile:an.profile,rows:val.rows});
+    h.innerHTML=`<h3>Handover summary</h3><p>${esc(r.text)}</p><div class="tier">Written by: ${esc(r.tier)} tier. ${esc(r.label)}${r.grounded?'':'. The model reply stated a number that is not in the computed facts, so the template is shown.'}</div>`;
+  }catch(x){h.textContent='Summary unavailable: '+x.message;}
+  $('#b-hand').disabled=false;
+}
+$('#b-an').onclick=analyze;$('#b-val').onclick=validate;$('#b-hand').onclick=handover;
+fetch('/api/samples').then(r=>r.json()).then(list=>{
+  $('#samples').innerHTML=list.map(s=>`<button class="tryit-b" data-id="${s.id}">${esc(s.title)}</button>`).join('');
+  document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{$('#brief').value=list.find(s=>s.id===b.dataset.id).text;await analyze();await validate();});
+});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#work').classList.toggle('hidden',b.dataset.tab!=='work');$('#evalrep').classList.toggle('hidden',b.dataset.tab!=='evalrep');
+  if(b.dataset.tab==='evalrep'&&!$('#evalout').dataset.done){$('#evalout').textContent='Running the labelled briefs and the harness...';
+    const r=await (await fetch('/api/eval')).json();$('#evalout').dataset.done=1;const e=r.extraction,h=r.harness;
+    $('#evalout').className='';$('#evalout').innerHTML=`<div class="banner ${r.gate_pass?'ready':'blocked_on_product'}">${e.cases} labelled briefs: field accuracy ${(e.scalar_accuracy*100).toFixed(1)}%, feature precision ${(e.feature_precision*100).toFixed(0)}%, recall ${(e.feature_recall*100).toFixed(0)}%; harness outcomes matching expectation ${h.rows.length-h.mismatches}/${h.rows.length}. Gate ${r.gate_pass?'PASS':'FAIL'}.</div>
+    <p class="dim">The briefs and expected values were written by hand before the extractor was tuned; the harness expectations (which criteria pass, which fail) are fixed by what the endpoint implements. This checks known phrasings, not real customer briefs.</p>
+    ${e.misses.length?`<div class="card"><h3>Misses, kept visible</h3><table>`+e.misses.map(m=>`<tr><td>${esc(m.field)}</td><td>expected ${esc(JSON.stringify(m.expected))}, got ${esc(JSON.stringify(m.got))}</td><td class="dim">${esc(m.brief)}</td></tr>`).join('')+`</table></div>`:''}
+    <div class="card"><table><tr><th>Sample</th><th>Criterion</th><th>Expected</th><th>Got</th></tr>`+h.rows.map(x=>`<tr><td>${esc(x.sample)}</td><td>${esc(x.criterion)}</td><td>${esc(x.expected)}</td><td><span class="badge ${x.ok?'pass':'fail'}">${esc(x.got)}</span></td></tr>`).join('')+`</table></div>`;}
+});
+</script>
+</body>
+</html>
