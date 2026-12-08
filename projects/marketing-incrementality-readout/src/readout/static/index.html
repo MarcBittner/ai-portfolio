@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketing incrementality readout</title>
+<style>
+:root{--ink:#1c2430;--mute:#5d6b7d;--line:#d9e0e8;--bg:#f6f8fa;--a:#1d5fd1;--b:#d1741d;--ok:#13795b;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 16px}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}
+button{font:inherit;border:1px solid var(--a);background:#fff;color:var(--a);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on,button.primary{background:var(--a);color:#fff}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px;background:#fbfcfd}.card b{display:block;font-size:20px}.card span{color:var(--mute);font-size:12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--mute)}
+.v-pays_back{color:var(--ok)}.v-lift_unproven_payback,.v-underpowered{color:var(--warn)}.v-no_lift{color:var(--bad)}
+.readout{border-left:4px solid var(--a);padding:8px 12px;background:#f2f6fd;margin:10px 0;white-space:pre-wrap}
+.readout.template{border-color:var(--mute);background:#f4f4f4}.note{color:var(--mute);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+input[type=text]{flex:1;min-width:240px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+svg{width:100%;height:auto;display:block}.pass{color:var(--ok)}.fail{color:var(--bad)}
+</style></head><body><main>
+<h1>Marketing incrementality readout</h1>
+<p class="lead">Did the ads cause the sales, or would they have happened anyway? Synthetic data, real statistics. A model writes the plain-language readout; code checks every number in it.</p>
+
+<section id="s1"><h2>1. Geo-holdout test: is this channel incremental?</h2>
+<div class="row" id="scn"></div><p class="note" id="blurb"></p>
+<div class="row"><button id="rerun">New random regions</button><span class="note" id="seedlbl"></span></div>
+<div id="geo"></div></section>
+
+<section id="s2"><h2>2. Marketing-mix model: where should the next dollar go?</h2>
+<p class="note">Two years of weekly spend and revenue across three channels. Adstock and saturation are chosen on a 13-week holdout; ranges come from refitting on resampled residuals.</p>
+<div class="row"><button class="primary" id="runmix">Fit the model</button></div><div id="mix"></div></section>
+
+<section id="s3"><h2>3. Ask a question: which method fits?</h2>
+<p class="note">The model picks a method; code validates the pick, writes the plan and computes how small a lift the test could see.</p>
+<div class="row" id="qs"></div>
+<div class="row"><input type="text" id="q" maxlength="300" value="Did our podcast sponsorship drive signups?"><button class="primary" id="ask">Pick a method</button></div>
+<div id="design"></div></section>
+
+<section id="s4"><h2>4. Eval: does the analysis recover what was planted?</h2>
+<div class="row"><button id="runeval">Run the eval</button></div><div id="eval"></div></section>
+<p class="note">Last line of the page: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/marketing-incrementality-readout#technical-details">README, Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const pct=x=>(x*100).toFixed(1)+'%',usd=x=>(x<0?'-':'')+'$'+Math.abs(Math.round(x)).toLocaleString(),f2=x=>x.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let scenarios=[],cur='video',seed=1;
+async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+async function jpost(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});if(r.status===429)throw new Error('model-call limit reached for this visitor');if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+function tierLabel(r){if(r.source==='template'||r.source==='rules')return `<span class="tag">written by code (${esc(r.note||'template')})</span>`;
+ return `<span class="tag">written by a model, numbers checked${r.tier&&r.tier!=='primary'?` · tier: ${esc(r.tier)}${r.label?' ('+esc(r.label)+')':''} - a small model answered`:` · ${esc(r.label||r.tier)}`}</span>`}
+function readoutHtml(r){return `<div class="readout ${r.source==='model'?'':'template'}" data-source="${esc(r.source)}">${esc(r.text)}</div><div class="note">${tierLabel(r)}</div>`+
+ (r.rejected_draft?`<details class="note"><summary>Model draft that was rejected (numbers not in the analysis: ${r.rejected_numbers.join(', ')})</summary>${esc(r.rejected_draft)}</details>`:'')}
+function lineChart(t,c,pre){const W=640,H=200,P=36,all=t.concat(c),mn=Math.min(...all)*.97,mx=Math.max(...all)*1.03,n=t.length;
+ const X=i=>P+i*(W-P-8)/(n-1),Y=v=>H-24-(v-mn)/(mx-mn)*(H-40),path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="weekly revenue per region, test vs held out"><rect x="${X(pre-.5)}" y="8" width="${X(n-1)-X(pre-.5)}" height="${H-32}" fill="#fff4e5"/>
+ <path d="${path(c)}" stroke="var(--a)" fill="none" stroke-width="2"/><path d="${path(t)}" stroke="var(--b)" fill="none" stroke-width="2"/>
+ <text x="${P}" y="${H-6}" font-size="11" fill="#5d6b7d">weeks (shaded = campaign running)</text><text x="${W-200}" y="16" font-size="12" fill="var(--b)">test regions</text><text x="${W-110}" y="16" font-size="12" fill="var(--a)">held-out regions</text>
+ <text x="2" y="${Y(mx)+4}" font-size="10" fill="#5d6b7d">${usd(mx/1000)}k</text><text x="2" y="${Y(mn)}" font-size="10" fill="#5d6b7d">${usd(mn/1000)}k</text></svg>`}
+function rangeBar(lo,hi,pt,mn,mx,mark,lbl){const W=640,P=20,X=v=>P+(v-mn)/(mx-mn)*(W-2*P);
+ return `<svg viewBox="0 0 ${W} 54" role="img" aria-label="${lbl}"><line x1="${P}" x2="${W-P}" y1="28" y2="28" stroke="#d9e0e8"/>
+ <rect x="${X(lo)}" y="20" width="${Math.max(2,X(hi)-X(lo))}" height="16" fill="#b9d0f5"/><circle cx="${X(pt)}" cy="28" r="5" fill="var(--a)"/>
+ ${mark.map(m=>`<line x1="${X(m.v)}" x2="${X(m.v)}" y1="10" y2="46" stroke="${m.c}" stroke-width="2"/><text x="${X(m.v)+4}" y="${m.y}" font-size="11" fill="${m.c}">${m.t}</text>`).join('')}
+ <text x="${X(lo)}" y="52" font-size="11" text-anchor="middle">${f2(lo)}</text><text x="${X(hi)}" y="52" font-size="11" text-anchor="middle">${f2(hi)}</text></svg>`}
+async function runGeo(){const el=$('geo');el.innerHTML='<p class="note">Running the test...</p>';$('seedlbl').textContent='region draw #'+seed;
+ const r=await jget(`/api/geotest?scenario=${cur}&seed=${seed}`);
+ const lo=Math.min(0,r.iroas_ci[0]-.3),hi=Math.max(r.platform_roas+.5,r.iroas_ci[1]+.3);
+ el.innerHTML=`<div class="grid"><div class="card"><span>Revenue lift</span><b>${pct(r.lift)}</b><span>range ${pct(r.lift_ci[0])} to ${pct(r.lift_ci[1])}</span></div>
+ <div class="card"><span>Extra revenue</span><b>${usd(r.incremental_revenue)}</b><span>on ${usd(r.spend)} spend</span></div>
+ <div class="card"><span>Return per $1 (incremental)</span><b>${f2(r.iroas)}</b><span>range ${f2(r.iroas_ci[0])} to ${f2(r.iroas_ci[1])}</span></div>
+ <div class="card"><span>Platform's own claim</span><b>${r.platform_roas.toFixed(1)}</b><span>per $1, attributed</span></div>
+ <div class="card"><span>Chance of luck</span><b>${r.p_value.toFixed(3)}</b><span>permutation test, ${r.treated} vs ${r.control} regions</span></div>
+ <div class="card"><span>Smallest detectable lift</span><b>${pct(r.mde)}</b><span>80% power</span></div></div>
+ <p><b class="v-${r.verdict}" id="verdict">${esc(r.verdict_text)}</b></p>
+ ${lineChart(r.series.treated,r.series.control,r.pre)}
+ <p class="note">Incremental return per $1 with its range, against the platform's claim and break-even:</p>${rangeBar(r.iroas_ci[0],r.iroas_ci[1],r.iroas,lo,hi,[{v:1,c:'#13795b',t:'break-even',y:12},{v:r.platform_roas,c:'#b3261e',t:'platform claim',y:12}],'incremental return range')}
+ <div class="row"><button class="primary" id="readbtn">Write the readout</button><span class="note">A model drafts it; code rejects any number that is not in the analysis.</span></div><div id="read"></div>`;
+ $('readbtn').onclick=async e=>{e.target.disabled=true;$('read').innerHTML='<p class="note">Asking the model (a small CPU model can take up to a minute the first time)...</p>';
+  try{$('read').innerHTML=readoutHtml(await jpost('/api/geotest/readout',{scenario:cur,seed}))}catch(x){$('read').innerHTML='<p class="fail">'+esc(x.message)+'</p>'}e.target.disabled=false}}
+function pickScn(id){cur=id;seed=1;document.querySelectorAll('#scn button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));$('blurb').textContent=scenarios.find(s=>s.id===id).blurb;runGeo()}
+async function runMix(){const el=$('mix');el.innerHTML='<p class="note">Fitting...</p>';const r=await jget('/api/mmm?seed=1');
+ const rows=r.channels.map(c=>`<tr><td>${esc(c.label)}</td><td>${usd(c.weekly_spend)}</td><td>${f2(c.roas)}</td><td>${f2(c.mroas)} <span class="note">(${f2(c.mroas_ci[0])} to ${f2(c.mroas_ci[1])})</span></td><td>${usd(c.plan_spend)}</td></tr>`).join('');
+ const W=640,H=180,P=40,y=r.weekly.revenue,f=r.weekly.fitted,mn=Math.min(...y)*.97,mx=Math.max(...y)*1.03,n=y.length,X=i=>P+i*(W-P-8)/(n-1),Y=v=>H-24-(v-mn)/(mx-mn)*(H-36),pa=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+ const ho=X(n-r.holdout_weeks);
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="weekly revenue and model fit"><rect x="${ho}" y="6" width="${X(n-1)-ho}" height="${H-30}" fill="#fff4e5"/><path d="${pa(y)}" stroke="#9aa7b6" fill="none"/><path d="${pa(f)}" stroke="var(--a)" fill="none" stroke-width="2"/>
+ <text x="${P}" y="${H-6}" font-size="11" fill="#5d6b7d">weekly revenue (grey) and model fit (blue); shaded = holdout, error ${pct(r.holdout_mape)}</text></svg>
+ <table><tr><th>Channel</th><th>Weekly spend</th><th>Average return</th><th>Next-dollar return (90% range)</th><th>Suggested spend</th></tr>${rows}</table>
+ <p><b id="gain">Same total budget, reallocated: about ${usd(r.gain_weekly)} more revenue per week (${usd(r.gain_ci[0])} to ${usd(r.gain_ci[1])}); ${(r.p_gain_positive*100).toFixed(0)}% of refits agree the gain is positive.</b></p>
+ <div class="row"><button class="primary" id="mixread">Write the readout</button></div><div id="mixr"></div>`;
+ $('mixread').onclick=async e=>{e.target.disabled=true;$('mixr').innerHTML='<p class="note">Asking the model...</p>';try{$('mixr').innerHTML=readoutHtml(await jpost('/api/mmm/readout?seed=1'))}catch(x){$('mixr').innerHTML='<p class="fail">'+esc(x.message)+'</p>'}e.target.disabled=false}}
+const QS=['Did our podcast sponsorship drive signups?','Should we move budget from search to video?','We ran a promo last month, did it work?'];
+async function ask(){const el=$('design');el.innerHTML='<p class="note">Asking the model...</p>';
+ try{const r=await jpost('/api/design',{question:$('q').value});
+  const names={geo_holdout:'Geo-holdout test',mmm:'Marketing-mix model',before_after:'Before/after comparison'};
+  el.innerHTML=`<p><b id="method">${names[r.method]}</b> <span class="tag">${r.source==='model'?'picked by a model, validated by code'+(r.tier&&r.tier!=='primary'?' · tier: '+esc(r.tier)+(r.label?' ('+esc(r.label)+')':'')+' - a small model answered':''):'picked by code rules ('+esc(r.note||'rules')+')'}</span></p>
+  <p class="note">Rules would pick: ${names[r.rules_pick]}${r.model_pick?'; model picked: '+names[r.model_pick]:''}</p><p>${esc(r.plan)}</p>${r.caveat?`<p class="fail">${esc(r.caveat)}</p>`:''}
+  ${r.power?`<p class="note">Smallest lift each design could detect (computed by code from simulated null regions):</p><table><tr><th>Regions</th>${[4,8].map(w=>`<th>${w} weeks</th>`).join('')}</tr>${[8,12,20].map(g=>`<tr><td>${g}</td>${[4,8].map(w=>`<td>${pct(r.power.find(p=>p.geos===g&&p.post_weeks===w).mde)}</td>`).join('')}</tr>`).join('')}</table>`:''}`}
+ catch(x){el.innerHTML='<p class="fail">'+esc(x.message)+'</p>'}}
+async function runEval(){const el=$('eval');el.innerHTML='<p class="note">Running...</p>';const r=await jget('/api/eval');
+ el.innerHTML=`<table><tr><th>Check</th><th>Result</th></tr>${Object.entries(r.checks).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="${v?'pass':'fail'}">${v?'pass':'FAIL'}</td></tr>`).join('')}</table>
+ <p class="note">Geo test over ${r.geo_seeds} draws: CI covers the true lift ${pct(r.geo.coverage)}, real lift detected ${pct(r.geo.detection_rate)}, false positives on null regions ${pct(r.geo.false_positive_rate)}. Mix model over ${r.mmm_seeds} draws: video ranked first ${pct(r.mmm.video_top_rate)}; median ROAS error video ${pct(r.mmm.median_roas_error.video)}, search ${pct(r.mmm.median_roas_error.search)}, social ${pct(r.mmm.median_roas_error.social)}. Number guard: ${r.guard.correct}/${r.guard.cases}.</p><p class="note">${esc(r.known_limit)}</p><p><b id="evalverdict" class="${r.passed?'pass':'fail'}">${r.passed?'All gates pass':'A gate failed'}</b></p>`}
+(async()=>{scenarios=(await jget('/api/scenarios')).scenarios;
+ $('scn').innerHTML=scenarios.map(s=>`<button data-id="${s.id}">${esc(s.title)}</button>`).join('');
+ document.querySelectorAll('#scn button').forEach(b=>b.onclick=()=>pickScn(b.dataset.id));
+ $('rerun').onclick=()=>{seed++;runGeo()};
+ $('qs').innerHTML=QS.map(q=>`<button class="qbtn">${esc(q)}</button>`).join('');
+ document.querySelectorAll('.qbtn').forEach(b=>b.onclick=()=>{$('q').value=b.textContent;ask()});
+ $('runmix').onclick=runMix;$('ask').onclick=ask;$('runeval').onclick=runEval;pickScn('video')})();
+</script></body></html>
