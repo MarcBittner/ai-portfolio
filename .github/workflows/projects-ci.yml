@@ -32,6 +32,7 @@ jobs:
           - workflow-automation-finder
           - ai-transformation-scoping-agent
           - slo-kit
+          - serverless-gpu-console
           - field-vault
           - rtc-guard
           - rate-atlas
