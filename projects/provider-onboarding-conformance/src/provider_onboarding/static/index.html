@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provider onboarding workbench</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#dde3ea;--bg:#f6f8fa;--ok:#1a7f4b;--bad:#b42318;--warn:#a15c07;--acc:#2250c5}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:18px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 10px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:14px 0}
+.note{background:#eef3ff;border:1px solid #cdd9f7;border-radius:6px;padding:8px 10px;font-size:13px;margin:8px 0}
+button{font:inherit;padding:6px 11px;border:1px solid #b9c3cf;background:#fff;border-radius:6px;cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+textarea,select,input{font:inherit;border:1px solid #b9c3cf;border-radius:6px;padding:5px}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace;height:210px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.pass,.live,.native,.fixed,.yes{color:var(--ok)}.fail,.hidden,.broken{color:var(--bad)}.inconclusive,.restoring,.unverified{color:var(--warn)}
+.na{color:var(--mut)}.tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:12px}
+pre{background:#101820;color:#d8e2ec;padding:8px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0}
+.guide li{margin:3px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.big{font-size:15px;font-weight:600}.mono{font-family:ui-monospace,monospace;font-size:12px}
+</style></head><body><main>
+<h1>Provider onboarding workbench</h1>
+<p class="sub">Bring a new inference provider live on day zero: prove it speaks the OpenAI wire format, absorb its quirks in an adapter, then let routing and the endpoint lifecycle run without a human.</p>
+<div class="note" id="honest">Providers here are <b>simulated and deterministic</b> (they model real quirks). The one real model is <span class="mono">commons/free</span>, served through the shared LLM gateway; answers from it carry the gateway's tier label.</div>
+
+<div class="card guide"><h2>Three-minute path</h2><ol>
+<li>Run the conformance suite on the pasted provider spec below (<a href="#s1">section 1</a>).</li>
+<li>Go live, then send a sample request and read the decision log (<a href="#s3">section 3</a>).</li>
+<li>Break the provider that won: the next request falls back, and the log shows why.</li>
+<li>Send the policy cases: a secret in a prompt and an embargoed model with a public key are blocked before any provider is called.</li>
+<li>Open savings and the benchmark table (<a href="#s4">section 4</a>).</li></ol></div>
+
+<div class="card" id="s1"><h2>1. Onboard a provider</h2>
+<p class="sub">Paste a provider spec (JSON). Known wire quirks: <span id="quirks" class="mono"></span></p>
+<textarea id="spec" spellcheck="false"></textarea>
+<div class="row"><button class="p" id="run">Run conformance suite</button>
+<button id="variant">Variant: tools claimed but ignored</button>
+<button id="golive" disabled>Go live</button>
+<button id="brief" disabled>Launch brief</button>
+<button id="gwtest">Test the real gateway (live)</button><span id="onbmsg" class="sub"></span></div>
+<div id="report"></div></div>
+
+<div class="card" id="s2"><h2>2. Fleet and endpoint lifecycle</h2>
+<p class="sub">Each tick probes health, latency and a 20-prompt benchmark. Two bad probes hide an endpoint; two clean ones restore it. Every hide writes a regression test.</p>
+<div class="row"><button id="tick">Run probe round (tick)</button><span id="tickn" class="sub"></span></div>
+<div id="fleet"></div><div id="events"></div></div>
+
+<div class="card" id="s3"><h2>3. Router playground and decision log</h2>
+<div class="row"><select id="sample"></select></div>
+<div class="row"><input id="prompt" style="flex:1;min-width:260px"><select id="model"></select>
+<select id="sort"><option>balanced</option><option>price</option><option>latency</option><option>quality</option></select>
+<select id="key"><option value="pk-public">public key</option><option value="pk-partner-preview">partner preview key</option></select>
+<label><input type="checkbox" id="zdr"> ZDR only</label><label><input type="checkbox" id="tools"> needs tools</label>
+<button class="p" id="send">Send</button></div>
+<div id="result"></div><h2 style="margin-top:14px">Decision log</h2><div id="log"></div></div>
+
+<div class="card" id="s4"><h2>4. Savings and benchmark</h2><div id="analytics"></div>
+<div class="row"><button id="reset">Reset sandbox</button></div></div>
+
+<p class="sub">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/provider-onboarding-conformance#technical-details">README, Technical details</a></p>
+</main>
+<script>
+const SID=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2));
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path,body){const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:{"content-type":"application/json","x-session":SID},body:body===undefined?undefined:JSON.stringify(body)});
+ let j;try{j=await r.json()}catch{j={}}if(!r.ok)throw new Error(j.detail||(j.error&&j.error.message)||("HTTP "+r.status));return j}
+const cls=s=>String(s).replace(/[^a-z]/g,"");
+let report=null,lastDecision=null,STATE=null;
+const usd=v=>"$"+(+v).toFixed(v<0.01?6:4);
+
+async function load(){STATE=await api("/api/state");
+ $("quirks").textContent=Object.keys(STATE.quirks).join(", ");
+ if(!$("spec").value)$("spec").value=STATE.candidate_spec;
+ if(!$("sample").options.length){STATE.samples.forEach((s,i)=>$("sample").add(new Option(s.label,i)));
+  [...new Set(["acme/chat-70b","acme/frontier-x","commons/free"])].forEach(m=>$("model").add(new Option(m,m)));applySample()}
+ renderFleet();renderEvents();await Promise.all([renderLog(),renderAnalytics()])}
+function applySample(){const s=STATE.samples[$("sample").value];$("prompt").value=s.prompt;$("model").value=s.model;$("sort").value=s.sort||"balanced";
+ $("zdr").checked=!!s.zdr;$("tools").checked=!!s.tools;$("key").value=s.api_key||"pk-public"}
+$("sample").onchange=applySample;
+
+function renderReport(r){report=r;const ck=r.checks;
+ const rows=ck.map(c=>`<tr><td class="mono">${c.id}</td><td>${esc(c.title)}</td><td class="${cls(c.status)}">${c.status}</td>
+ <td class="${cls(c.final)}"><b>${c.final}</b></td><td>${esc(c.evidence)}${c.fix_desc?`<br><span class="sub">fix: ${esc(c.fix_desc)}</span>`:""}${c.final==="fail"?`<br><b class="fail">blocker${c.fix?": "+esc(c.fix):": provider must fix"}</b>`:""}</td></tr>`).join("");
+ const caps=Object.entries(r.caps).map(([k,v])=>`<tr><td>${k}</td><td class="${cls(v==="via adapter"?"fixed":v==="not declared"?"na":v)}">${v}</td></tr>`).join("");
+ const c=r.corrected,list=r.checklist.map(i=>`<li class="${i.ok?"pass":"fail"}">${i.ok?"✔":"✘"} ${esc(i.item)} <span class="sub">${esc(i.detail)}</span></li>`).join("");
+ $("report").innerHTML=`<p class="big ${r.ready?"pass":"fail"}">${esc(r.spec.name)}: ${r.ready?"ready for day-zero launch":"NOT ready: "+r.blockers.join(", ")}</p>
+ <table><tr><th>check</th><th>what</th><th>raw</th><th>after adapter</th><th>evidence</th></tr>${rows}</table>
+ <div class="grid"><div><h2 style="margin-top:12px">Capability matrix</h2><table><tr><th>capability</th><th>status</th></tr>${caps}
+ <tr><td>context window (enforced)</td><td>${c.ctx_declared}${c.ctx_declared!==r.spec.ctx_declared?` <span class="sub">(declared ${r.spec.ctx_declared})</span>`:""}</td></tr>
+ <tr><td>price in / out per Mtok</td><td>$${c.price_in} / $${c.price_out}</td></tr><tr><td>zero data retention</td><td>${c.zdr?"yes":"no"}</td></tr>
+ ${r.baseline!==null?`<tr><td>benchmark baseline</td><td>${r.baseline}</td></tr>`:""}</table></div>
+ <div><h2 style="margin-top:12px">Launch checklist</h2><ul style="padding-left:18px;margin:0">${list}</ul>
+ <p class="sub">Adapter fixes applied: ${r.fixes.length?r.fixes.join(", "):"none"}</p></div></div><div id="briefbox"></div>`;
+ $("golive").disabled=!(r.ready&&!r.live);$("brief").disabled=false}
+async function guard(btn,fn){const t=btn.textContent;btn.disabled=true;$("onbmsg").textContent="";
+ try{await fn()}catch(e){$("onbmsg").innerHTML=`<b class="fail">${esc(e.message)}</b>`}finally{btn.disabled=false;btn.textContent=t}}
+$("run").onclick=()=>guard($("run"),async()=>{$("run").textContent="Running…";renderReport(await api("/api/onboard",{spec:$("spec").value}))});
+$("variant").onclick=()=>{try{const s=JSON.parse($("spec").value);s.quirks=[...new Set([...(s.quirks||[]),"tools_ignored"])];$("spec").value=JSON.stringify(s,null,2);$("onbmsg").textContent="spec edited: now run the suite"}catch(e){$("onbmsg").textContent="spec is not valid JSON"}};
+$("golive").onclick=()=>guard($("golive"),async()=>{const e=await api("/api/onboard/go-live",{});$("onbmsg").innerHTML=`<b class="pass">${esc(e.name)} is live.</b> Embargo on: ${esc(e.embargo.join(", ")||"nothing")}. Next: send a request in section 3.`;$("golive").disabled=true;await load()});
+$("gwtest").onclick=()=>guard($("gwtest"),async()=>{$("gwtest").textContent="Probing the real gateway…";renderReport(await api("/api/onboard/gateway",{}));$("golive").disabled=true});
+$("brief").onclick=()=>guard($("brief"),async()=>{$("brief").textContent="Asking the model…";const b=await api("/api/onboard/brief",{report});
+ $("briefbox").innerHTML=`<div class="note"><b>Launch brief</b> <span class="tag">${b.source==="model"?"written by the model, citations verified":"template"}</span> ${b.tier?`<span class="tag">tier ${esc(b.tier)}</span>`:""}<br>${esc(b.text)}${b.note?`<br><span class="sub">${esc(b.note)}</span>`:""}</div>`});
+
+function renderFleet(){$("tickn").textContent="tick "+STATE.tick;
+ $("fleet").innerHTML=`<table><tr><th>endpoint</th><th>state</th><th>serves</th><th>quality</th><th>latency</th><th>$/Mtok in/out</th><th>tools</th><th>ZDR</th><th>simulate</th></tr>`+STATE.fleet.map(e=>{
+ const f=STATE.faults[e.name];return `<tr><td><b>${e.name}</b>${e.real?' <span class="tag">real</span>':""}</td><td class="${e.state}">${e.state}</td><td class="mono">${e.models.join(", ")}${e.embargo.length?" (embargo: "+e.embargo.join(", ")+")":""}</td>
+ <td>${e.quality}</td><td>${Math.round(e.latency_ms)} ms</td><td>${e.price_in} / ${e.price_out}</td><td>${e.caps.tools?"yes":"no"}</td><td>${e.zdr?"yes":"no"}</td>
+ <td>${e.real?"":`fault: <b>${f}</b> `+["outage","degraded","none"].filter(m=>m!==f).map(m=>`<button data-fault="${e.name}:${m}">${m==="none"?"heal":m}</button>`).join(" ")}</td></tr>`}).join("")+"</table>";
+ document.querySelectorAll("[data-fault]").forEach(b=>b.onclick=async()=>{const[n,m]=b.dataset.fault.split(":");await api(`/api/fleet/${n}/fault`,{mode:m});await load()})}
+function renderEvents(){$("events").innerHTML=STATE.events.length?"<h2 style='margin-top:12px'>Lifecycle events</h2>"+STATE.events.slice().reverse().map(e=>`<div class="note"><b class="${e.kind==="hidden"?"fail":"pass"}">${e.kind}</b> ${e.endpoint} at tick ${e.tick}: ${esc(e.reason)}${e.test?`<pre>${esc(e.test)}</pre><span class="sub">regression test generated from this incident</span>`:""}</div>`).join(""):""}
+$("tick").onclick=async()=>{$("tick").disabled=true;try{await api("/api/tick",{});await load()}finally{$("tick").disabled=false}};
+
+function decisionHtml(d){const p=d.policy;
+ const cands=d.candidates.map(c=>`<tr><td>${c.name}${c.name===d.served_by?" <b class='pass'>served</b>":""}</td><td>${c.excluded?`<span class="na">excluded: ${esc(c.excluded)}</span>`:"score "+c.score}</td><td>${usd(c.est_cost)}</td><td>${Math.round(c.latency_ms)} ms</td><td>${c.quality}</td></tr>`).join("");
+ const att=d.attempts.map(a=>`${a.endpoint}: ${a.status===200?"<span class='pass'>200</span>":"<b class='fail'>"+a.status+"</b> "+esc(a.error||"")}`).join(" &rarr; ");
+ return `<div class="note"><span class="big ${p.allowed?"pass":"fail"}">${p.allowed?(d.served_by?"Served by "+d.served_by:"No endpoint answered"):"Blocked before any provider call"}</span>
+ ${p.allowed?"":`<br>rule <b class="mono">${esc(p.rule)}</b>: ${esc(p.detail)}`}
+ ${d.served_by?`<br>${d.attempts.length>1?"<b class='warn'>Fallback engaged.</b> ":""}attempts: ${att}<br>cost ${usd(d.cost)} (most expensive eligible endpoint would have been ${usd(d.baseline_cost)}) · ${Math.round(d.latency_ms)} ms · <span class="tag">${esc(d.label)}</span>
+ <pre>${esc(d.tool_calls?JSON.stringify(d.tool_calls[0].function):d.text)}</pre>`:""}
+ ${d.candidates.length?`<table><tr><th>candidate</th><th>why</th><th>est. cost</th><th>latency</th><th>quality</th></tr>${cands}</table>`:""}</div>`}
+$("send").onclick=async()=>{$("send").disabled=true;$("result").innerHTML='<span class="sub">routing…</span>';
+ try{const d=await api("/api/request",{model:$("model").value,prompt:$("prompt").value,sort:$("sort").value,api_key:$("key").value,zdr:$("zdr").checked,tools:$("tools").checked});lastDecision=d;
+  $("result").innerHTML=decisionHtml(d)+(d.ranked_first?`<div class="row"><button id="breaktop">Break ${d.ranked_first} (outage) and resend</button></div>`:"");
+  if($("breaktop"))$("breaktop").onclick=async()=>{await api(`/api/fleet/${d.ranked_first}/fault`,{mode:"outage"});$("send").click()};
+  await load()}catch(e){$("result").innerHTML=`<b class="fail">${esc(e.message)}</b>`}finally{$("send").disabled=false}};
+async function renderLog(){const l=await api("/api/log");
+ $("log").innerHTML=l.length?`<table><tr><th>#</th><th>tick</th><th>request</th><th>outcome</th><th>first choice</th><th>attempts</th><th>cost</th><th></th></tr>`+l.map(d=>`<tr><td>${d.id}</td><td>${d.tick}</td><td>${esc(d.prompt.slice(0,40))}<br><span class="sub mono">${d.inputs.model} · ${d.inputs.sort}</span></td>
+ <td>${d.policy.allowed?(d.served_by?"served by <b>"+d.served_by+"</b>":"<b class='fail'>failed</b>"):"<b class='fail'>blocked: "+esc(d.policy.rule)+"</b>"}</td><td>${d.ranked_first||"-"}</td><td>${d.attempts.length}</td><td>${usd(d.cost)}</td>
+ <td><button data-replay="${d.id}">Replay</button><div id="rp${d.id}" class="sub"></div></td></tr>`).join("")+"</table>":'<span class="sub">No requests yet.</span>';
+ document.querySelectorAll("[data-replay]").forEach(b=>b.onclick=async()=>{const r=await api("/api/replay/"+b.dataset.replay,{});$("rp"+b.dataset.replay).innerHTML=`<b class="${r.match&&r.policy_match?"pass":"fail"}">${r.match&&r.policy_match?"reproduced":"DIFFERS"}</b>: ${r.replayed_first||"no endpoint"} (${r.note})`})}
+async function renderAnalytics(){const a=await api("/api/analytics");
+ $("analytics").innerHTML=`<div class="row"><span class="big">${a.requests} requests</span><span>${a.served} served · ${a.blocked} blocked · ${a.fallbacks} fallbacks</span></div>
+ <p>Spent <b>${usd(a.cost)}</b> against <b>${usd(a.baseline_cost)}</b> if every request had gone to the most expensive eligible endpoint: saved <b class="pass">${usd(a.savings)} (${a.savings_pct}%)</b>.
+ <span class="sub">Totals are summed from the decision log.</span></p>
+ <table><tr><th>endpoint</th><th>state</th><th>benchmark (baseline)</th><th>latency</th><th>$/Mtok in/out</th><th>cost / 1k in + 500 out</th><th>served</th></tr>`+a.benchmark.map(b=>`<tr><td><b>${b.name}</b></td><td class="${b.state}">${b.state}</td>
+ <td>${b.real?"not benchmarked (real model, quota)":b.quality+" ("+b.baseline+")"}</td><td>${Math.round(b.latency_ms)} ms</td><td>${b.price_in} / ${b.price_out}</td><td>${usd(b.cost_1k)}</td><td>${(a.by_endpoint[b.name]||{requests:0}).requests}</td></tr>`).join("")+"</table>"}
+$("reset").onclick=async()=>{await api("/api/reset",{});location.reload()};
+load().catch(e=>{$("honest").innerHTML=`<b class="fail">${esc(e.message)}</b>`});
+</script></body></html>
