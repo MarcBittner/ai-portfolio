@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>training-storage-advisor</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>training-storage-advisor</h1>
+<p>A synthetic AI training cluster (flash NFS tier, S3 object tier, cold tier). The advisor finds storage problems, computes cost and throughput, proposes changes behind an approval gate, and an AI explains each one. All names and numbers are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Analyze the cluster</button>
+<button class="try" data-run="2">2. Open the big change (blocked)</button>
+<button class="try" data-run="3">3. Fix it in safe steps</button>
+<button class="try" data-run="4">4. Checkpoint retention simulator</button>
+<button class="try" data-run="5">5. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model write the explanation (code validates every number in it)</label>
+ &nbsp;<button class="sec" id="b-reset">Reset cluster</button></p></div>
+
+<div class="card"><h2>Cluster now</h2><div class="kpi" id="kpi"></div>
+<div class="two" style="margin-top:10px"><div id="tiers"></div><div id="dsets"></div></div></div>
+
+<div class="card"><h2>1 · Findings</h2><div class="row"><button id="b-an">Analyze</button><span class="dim" id="an-note"></span></div><div id="finds" class="dim">Press Analyze.</div></div>
+
+<div class="card" id="detail-card"><h2>2 · Proposed change</h2><div id="detail" class="dim">Open a finding above.</div></div>
+
+<div class="card"><h2>3 · Audit log</h2><div id="audit" class="dim">Nothing approved or applied yet.</div></div>
+
+<div class="card"><h2>4 · Checkpoint retention simulator</h2>
+<div class="row"><select id="ck"></select>
+<label>keep last <input type="number" id="kl" value="3" min="0" max="500"></label>
+<label>one every <input type="number" id="ke" value="6" min="0" max="500"></label>
+<label><input type="checkbox" id="kall"> keep everything</label>
+<button id="b-ret">Simulate</button><button class="sec" id="b-rec">Use recommended</button></div>
+<div id="ret" class="dim" style="margin-top:8px">Pick a stream and press Simulate.</div></div>
+
+<div class="card"><h2>5 · Your own dataset</h2>
+<div class="row"><label>size TB <input type="number" id="y-tb" value="30"></label>
+<select id="y-tier"><option value="ceph">Ceph S3 (HDD)</option><option value="vast">VAST (flash NFS)</option></select>
+<label>avg file KB <input type="number" id="y-kb" value="262144"></label>
+<label>idle days <input type="number" id="y-idle" value="2"></label>
+<label>GPU reads GB/s <input type="number" id="y-gbps" value="30"></label>
+<button id="b-y">Advise</button></div><div id="yours" class="dim" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>6 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". The numbers come from tested code; the model only explains.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
+const sid=(sessionStorage.sid=sessionStorage.sid||Math.random().toString(36).slice(2,12));
+let applied=[],finds=[],cur=null,approved=new Set();
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const base=()=>({applied,session:sid});
+function renderSummary(s){
+  const f=s.forecasts[0];
+  $('kpi').innerHTML=`<div><span class="dim">Idle GPU time</span><b class="${s.idle_usd_day>5000?'bad':'ok'}">${usd(s.idle_usd_day)}/day</b></div>
+   <div><span class="dim">Storage bill</span><b>${usd(s.storage_usd_month)}/month</b></div>
+   <div><span class="dim">Flash tier full in</span><b class="${f&&f.days_to_95<42?'warn':'ok'}">${f?f.days_to_95+' days':'n/a'}</b><span class="dim">new capacity takes 42 days</span></div>`;
+  $('tiers').innerHTML='<table><tr><th>Tier</th><th>Used</th><th>Price</th></tr>'+Object.values(s.tiers).map(t=>`<tr><td>${esc(t.label)}<br><span class="dim">${t.read_gbps} GB/s read, load ${t.load_gbps}</span></td>
+   <td>${t.used_tb} / ${t.capacity_tb} TB (${t.util_pct}%)<div class="bar"><i style="width:${Math.min(100,t.util_pct)}%"></i></div></td><td>${usd(t.usd_month)}/mo</td></tr>`).join('')+'</table>';
+  $('dsets').innerHTML='<table><tr><th>Dataset</th><th>Where</th><th>GPU stall</th></tr>'+s.datasets.map(d=>`<tr><td>${esc(d.id)}<br><span class="dim">${d.total_tb} TB, ${d.avg_file_kb>=1024?(d.avg_file_kb/1024)+' MB':d.avg_file_kb+' KB'} files</span></td>
+   <td>${Object.entries(d.placement).map(([k,v])=>esc(k)+' '+v).join(', ')}</td><td class="${d.stall>=.1?'bad':'dim'}">${(d.stall*100).toFixed(1)}%${d.limit?' ('+d.limit+')':''}</td></tr>`).join('')+'</table>';
+  const cks=s.checkpoints;if(!$('ck').options.length)$('ck').innerHTML=cks.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} (${c.count} x ${c.size_tb} TB on ${c.tier})</option>`).join('')}
+async function refresh(){const d=await api('/api/state',{applied});renderSummary(d.summary)}
+async function analyze(){const d=await api('/api/analyze',{applied});finds=d.findings;renderSummary(d.summary);
+  $('an-note').textContent=finds.length+' finding(s), ordered by dollars';
+  $('finds').innerHTML=finds.length?finds.map((f,i)=>`<div class="find ${cur&&cur.id===f.id?'sel':''}" data-i="${i}"><b>${esc(f.title)}</b>
+    <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'blocked':'passes checks'}</span><span class="pill dim">${esc(f.kind)}</span><div class="dim">${esc(f.rationale)}</div></div>`).join('')
+    :'<span class="ok">No findings: nothing here needs changing.</span>';
+  document.querySelectorAll('.find').forEach(el=>el.onclick=()=>openRec(finds[+el.dataset.i]));return d}
+function checks(b){return b.checks.map(c=>`<div class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'} <b>${esc(c.rule)}</b> <span class="dim">${esc(c.detail)}</span></div>`).join('')}
+function diffHtml(d){return '<pre class="diff">'+d.map(l=>`<span class="${l[0]==='-'?'a':l[0]==='+'?'b':''}">${esc(l)}</span>`).join('\n')+'</pre>'}
+async function openRec(f){cur=f;const b=f.before,a=f.after;
+  $('detail').innerHTML=`<p><b>${esc(f.title)}</b> <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'BLOCKED by blast-radius check':'within limits'}</span></p>
+   <div class="two"><div><div class="dim">Diff</div>${diffHtml(f.diff)}
+   <div class="dim" style="margin-top:8px">Computed effect (before to after)</div>
+   <table><tr><td>Idle GPU time</td><td>${usd(b.idle_usd_day)}/day to ${usd(a.idle_usd_day)}/day</td></tr>
+   <tr><td>Storage bill</td><td>${usd(b.storage_usd_month)}/mo to ${usd(a.storage_usd_month)}/mo</td></tr>
+   <tr><td>Flash full in</td><td>${b.days_to_95} to ${a.days_to_95} days</td></tr></table></div>
+   <div><div class="dim">Blast radius: ${f.blast.tb_moved} TB moved, about ${f.blast.migration_hours} h, jobs touched: ${esc(f.blast.jobs.join(', ')||'none')}</div>${checks(f.blast)}</div></div>
+   <p id="why"></p>
+   <div class="row" id="acts"></div><div id="altbox"></div>`;
+  $('detail-card').scrollIntoView({block:'nearest'});
+  document.querySelectorAll('.find').forEach(e=>e.classList.remove('sel'));
+  renderActs(f);
+  $('why').innerHTML=esc(f.rationale)+($('llm').checked?' <span class="pill dim">computed text; model explanation loading, up to 30 s on the small model</span>':' <span class="pill dim">source: computed text</span>');
+  try{const e=await api('/api/explain',{...base(),change:f.id,use_llm:$('llm').checked});
+    if(cur===f&&$('why'))$('why').innerHTML=`${esc(e.text)} <span class="pill dim">source: ${esc(e.source)}</span>`}catch(e){if(cur===f&&$('why'))$('why').innerHTML=esc(f.rationale)+` <span class="pill dim">source: offline rules</span>`}}
+function renderActs(f){
+  const blocked=f.blast.blocked;
+  $('acts').innerHTML=`<button id="b-appr" ${blocked?'disabled':''}>Approve</button><button id="b-apply" disabled>Apply (simulated)</button><span id="act-note" class="dim">${blocked?'Approval is refused while a check fails.':'Approve first; apply stays off until then.'}</span>`;
+  $('b-appr').onclick=async()=>{try{await api('/api/approve',{...base(),change:f.id});approved.add(f.id);$('b-apply').disabled=false;$('b-appr').disabled=true;$('act-note').textContent='Approved. Apply runs the change in the simulation.';auditLoad()}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;auditLoad()}};
+  $('b-apply').onclick=async()=>{try{const d=await api('/api/apply',{...base(),change:f.id});applied=d.applied;cur=null;
+    $('detail').innerHTML=`<p class="ok"><b>Applied (simulated):</b> ${esc(f.id)}</p><p>Idle GPU time ${usd(d.before.idle_usd_day)} to ${usd(d.after.idle_usd_day)}/day; storage ${usd(d.before.storage_usd_month)} to ${usd(d.after.storage_usd_month)}/month; flash full in ${d.before.days_to_95} to ${d.after.days_to_95} days.</p><p class="dim">Findings were recomputed on the new state.</p>`;
+    await analyze();auditLoad()}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;auditLoad()}};
+  if(f.alternative){const al=f.alternative;$('altbox').innerHTML=`<div class="card" style="margin:10px 0 0"><b>Safer path:</b> ${esc(al.label)}
+    <span class="pill ${al.blast.blocked?'bad':'ok'}">${al.blast.blocked?'blocked':'passes checks'}</span>${checks(al.blast)}<div class="row" style="margin-top:6px"><button class="sec" id="b-alt">Open this smaller change</button></div></div>`;
+    $('b-alt').onclick=()=>openRec({...f,id:al.id,title:al.label,blast:al.blast,alternative:null,diff:al.diff,after:al.after})}}
+async function auditLoad(){const d=await api('/api/audit?session='+sid);
+  $('audit').innerHTML=d.audit.length?'<table><tr><th>#</th><th>time (UTC)</th><th>action</th><th>change</th><th>detail</th></tr>'+d.audit.map(e=>`<tr><td>${e.n}</td><td>${e.at}</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td><td>${esc(e.change)}</td><td class="dim">${esc(e.detail)}</td></tr>`).join('')+'</table>':'Nothing approved or applied yet.'}
+async function retention(){const body={checkpoint:$('ck').value,keep_last:+$('kl').value,keep_every:+$('ke').value,all:$('kall').checked};
+  const d=await api('/api/retention',body),r=d.result,rr=d.recommended_result,rec=d.recommended;
+  $('ret').innerHTML=`<table><tr><th></th><th>Your policy</th><th>Recommended (keep last ${rec.keep_last}, one every ${rec.keep_every})</th></tr>
+   <tr><td>Checkpoints kept</td><td>${r.retained} of ${r.produced}</td><td>${rr.retained} of ${rr.produced}</td></tr>
+   <tr><td>Stored</td><td>${r.retained_tb} TB</td><td>${rr.retained_tb} TB</td></tr>
+   <tr><td>Cost</td><td>${usd(r.usd_month)}/month</td><td>${usd(rr.usd_month)}/month</td></tr>
+   <tr><td>Worst gap between kept checkpoints</td><td>${r.worst_milestone_gap_h} h</td><td>${rr.worst_milestone_gap_h} h</td></tr>
+   <tr><td>Work lost on resume (newest kept)</td><td>${r.rollback_min} min</td><td>${rr.rollback_min} min</td></tr>
+   <tr><td>Each save blocks the job</td><td colspan="2">${r.overhead.write_s} s (${r.overhead.pct_time}% of the interval) at ${esc(d.stream.tier)} write speed</td></tr></table>`}
+async function yours(){const d=await api('/api/advise-dataset',{size_tb:+$('y-tb').value,tier:$('y-tier').value,avg_file_kb:+$('y-kb').value,last_access_days:+$('y-idle').value,demand_gbps:+$('y-gbps').value});
+  $('yours').innerHTML=`<p>GPU stall ${(d.stall*100).toFixed(1)}%${d.limit?' ('+esc(d.limit)+'-limited)':''}; storage ${usd(d.monthly_usd)}/month.</p>`+(d.findings.length?d.findings.map(f=>`<div>${esc(f.rationale)} <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'blocked':'passes checks'}</span></div>`).join(''):'<span class="ok">Nothing to change for this dataset.</span>')}
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${d.cases} clusters (the seeded one plus generated ones with injected faults and near-miss negatives). Gate: precision and recall at least ${d.gate.precision}, all fixes converge at least ${d.gate.converged}. <span class="pill ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span></p>
+   <table><tr><th>Class</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>${Object.entries(d.per_class).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.tp}</td><td>${v.fp}</td><td>${v.fn}</td><td>${v.precision}</td><td>${v.recall}</td></tr>`).join('')}</table>
+   <p class="dim">Applying every proposed change (waves when blocked) leaves no findings in ${(d.converged*100).toFixed(0)}% of clusters. ${esc(d.note)}</p>`}
+const guard=fn=>async()=>{try{await fn()}catch(e){alert(e.message)}};
+$('b-an').onclick=guard(analyze);$('b-ret').onclick=guard(retention);$('b-y').onclick=guard(yours);$('b-eval').onclick=guard(evalRun);
+$('b-rec').onclick=guard(async()=>{const d=await api('/api/retention',{checkpoint:$('ck').value,all:true});$('kl').value=d.recommended.keep_last;$('ke').value=d.recommended.keep_every;$('kall').checked=false;await retention()});
+$('b-reset').onclick=guard(async()=>{applied=[];cur=null;$('detail').textContent='Open a finding above.';$('finds').textContent='Press Analyze.';await refresh()});
+async function guided(n){
+  if(n==1){await analyze();$('finds').scrollIntoView({block:'nearest'})}
+  if(n==2){await analyze();const f=finds.find(x=>x.kind==='promote_starved');if(f)await openRec(f)}
+  if(n==3){await analyze();const f=finds.find(x=>x.kind==='promote_starved');if(f&&f.alternative)await openRec({...f,id:f.alternative.id,title:f.alternative.label,blast:f.alternative.blast,alternative:null,diff:f.alternative.diff,after:f.alternative.after})}
+  if(n==4){$('ck').value='pretrain-llm-a';$('kall').checked=true;await retention();$('ret').scrollIntoView({block:'nearest'})}
+  if(n==5){await evalRun();$('evalr').scrollIntoView({block:'nearest'})}}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+refresh().then(analyze).then(()=>fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false}));auditLoad();
+</script></body></html>
