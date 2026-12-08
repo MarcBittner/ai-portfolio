@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case evidence search assistant</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a7;--acc:#4da3ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 24px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+h2{margin:0 0 10px;font-size:15px;color:var(--acc)}
+button,select,input{font:inherit;color:var(--fg);background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+.tryit-b{display:block;width:100%;text-align:left;margin-bottom:6px}.tryit-b small{display:block;color:var(--mute)}
+#q{width:100%;margin:8px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.claim{border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:6px;padding:8px 10px;margin:8px 0;cursor:pointer}
+.claim.old{border-left-color:var(--warn);opacity:.85}.claim .meta{color:var(--mute);font-size:13px}
+.abstain{border:1px solid var(--warn);border-radius:6px;padding:10px;margin:8px 0;color:var(--warn)}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-left:6px;color:var(--mute)}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
+#viewer{white-space:pre-wrap;font:13px/1.6 ui-monospace,Menlo,monospace;background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:10px;max-height:300px;overflow:auto}
+mark{background:#1f6feb55;color:#fff;border-radius:3px;padding:0 1px}.red{color:var(--bad)}
+nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}nav button.on{border-color:var(--acc);color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.pane{display:none}.pane.on{display:block}.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.docs button{margin:0 6px 6px 0;font-size:13px}
+footer{padding:12px 24px 28px;color:var(--mute);font-size:13px}a{color:var(--acc)}
+</style></head><body>
+<header><h1>Case evidence search assistant</h1>
+<p>A synthetic case file (reports, transcripts, a dispatch log, a scanned note). Ask questions; every answer cites the exact text it came from, or says it was not found.</p></header>
+<main>
+<section><h2>1. Ask the case file</h2>
+<div id="tryit"></div>
+<input id="q" maxlength="300" placeholder="Or type your own question">
+<div class="row"><button id="go">Ask</button>
+<label class="mute">Answered by <select id="prov"><option value="offline">built-in extractive (no model)</option><option value="gateway">free model via gateway (verified)</option></select></label></div>
+<div id="answer" aria-live="polite"></div></section>
+<section><h2>2. Source document</h2><div class="docs" id="docs"></div>
+<div class="mute" id="vmeta"></div><div id="viewer">Pick a document, or click an answer to see its source.</div></section>
+<section style="grid-column:1/-1"><nav id="tabs"></nav>
+<div class="pane" id="p-timeline"></div><div class="pane" id="p-review"></div>
+<div class="pane" id="p-audit"></div><div class="pane" id="p-eval"></div></section>
+</main>
+<footer>All people, numbers and addresses are invented. See the README for the pipeline and its limits (Technical details section).</footer>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}
+ for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(String(c)));return e}
+const api=async(p,o)=>{const r=await fetch(p,o&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
+ if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,160));return r.json()};
+let docs=[];
+async function showDoc(id,page,start,end){
+ const d=docs.find(x=>x.id===id),p=await api(`/docs-list/${id}/${page}`),v=$('#viewer');
+ $('#vmeta').replaceChildren(`${d.title} · ${d.type} · page ${page}/${d.pages}`,
+  ...(d.amended_by?[el('span',{class:'tag warn'},'amended by '+d.amended_by)]:[]),
+  ...(d.ocr?[el('span',{class:'tag'},`scan, rotated ${d.ocr.rotation_corrected}° and corrected, mean OCR ${d.ocr.mean_confidence}`)]:[]));
+ v.replaceChildren();const t=p.text;
+ if(start==null){v.append(t)}else{v.append(t.slice(0,start),el('mark',{id:'hl'},t.slice(start,end)),t.slice(end));$('#hl').scrollIntoView({block:'nearest'})}
+ for(const x of v.childNodes)if(x.nodeType===3&&/\[[A-Z_]+-\d+\]/.test(x.data)){const f=document.createDocumentFragment();
+  x.data.split(/(\[[A-Z_]+-\d+\])/).forEach(s=>f.append(/^\[[A-Z_]+-\d+\]$/.test(s)?el('span',{class:'red'},s):s));x.replaceWith(f)}
+ if(d.ocr&&d.ocr.note)$('#vmeta').append(el('div',{class:'mute'},d.ocr.note));
+}
+function renderAnswer(r){
+ const a=$('#answer');a.replaceChildren(el('div',{class:'mute'},'Q: '+r.question));
+ if(r.status==='abstained'){a.append(el('div',{class:'abstain'},'Not found. '+r.message+(r.queue_id?` Queue item #${r.queue_id}.`:'')))}
+ r.claims.forEach(c=>{const old=!!c.superseded_by;
+  a.append(el('div',{class:'claim'+(old?' old':''),onclick:()=>showDoc(c.doc,c.page,c.start,c.end)},
+   el('div',{},c.text),
+   el('div',{class:'meta'},`${c.doc_title} · page ${c.page} · chars ${c.start}-${c.end}`,
+    old?el('span',{class:'tag warn'},'amended by '+c.superseded_by):'',
+    c.ocr?el('span',{class:'tag'},'from a scan'):'',el('span',{class:'tag'},c.written_by)),
+   el('div',{class:'row'},el('button',{onclick:e=>{e.stopPropagation();reviewClaim(r.question,c,'approve')}},'Approve'),
+    el('button',{onclick:e=>{e.stopPropagation();const t=prompt('Corrected statement');if(t)reviewClaim(r.question,c,'correct',t)}},'Correct'))))});
+ a.append(el('div',{class:'mute'},`Provider: ${r.provider.name} (${r.provider.tier}). ${r.provider.label}`));
+ if(r.claims[0])showDoc(r.claims[0].doc,r.claims[0].page,r.claims[0].start,r.claims[0].end);
+}
+async function ask(q){
+ if(!q)return;$('#q').value=q;const btns=[...document.querySelectorAll('button')];btns.forEach(b=>b.disabled=true);
+ try{renderAnswer(await api('/ask',{question:q,provider:$('#prov').value}));loadReview();loadAudit()}
+ catch(e){$('#answer').replaceChildren(el('div',{class:'bad'},'Request problem: '+e.message))}
+ btns.forEach(b=>b.disabled=false)}
+async function reviewClaim(question,c,action,corrected_text=''){
+ await api('/claims/review',{question,doc:c.doc,page:c.page,start:c.start,end:c.end,action,corrected_text});
+ $('#answer').append(el('div',{class:'ok'},`Logged: claim ${action}d. See Audit.`));loadAudit()}
+async function loadTimeline(){const ev=await api('/timeline');
+ $('#p-timeline').replaceChildren(el('div',{class:'mute'},'Every time found in the file, in order, each linked to its source. Superseded or low-confidence scan entries are flagged.'),
+  el('table',{},el('tr',{},...['Time','Event','Source'].map(h=>el('th',{},h))),
+  ...ev.map(e=>el('tr',{},el('td',{},e.time),el('td',{},e.text,e.superseded_by?el('span',{class:'tag warn'},'amended by '+e.superseded_by):'',e.low_ocr_confidence?el('span',{class:'tag warn'},'low OCR confidence'):''),
+   el('td',{},el('a',{href:'#',onclick:x=>{x.preventDefault();showDoc(e.doc,e.page,e.start,e.end)}},`${e.doc} p${e.page}`))))))}
+async function loadReview(){const q=await api('/review');
+ const box=$('#p-review');box.replaceChildren(el('div',{class:'mute'},'Questions the system could not answer wait here for a person. Resolving needs a citation that exists on the page. This queue is shared by all visitors of the demo.'));
+ if(!q.length)box.append(el('p',{class:'mute'},'Empty. Ask an unanswerable question to see it queue.'));
+ q.forEach(it=>{const row=el('div',{class:'claim'},el('div',{},`#${it.id} ${it.question} `,el('span',{class:'tag'},it.status)));
+  if(it.status==='open'){row.append(el('div',{class:'row'},
+   el('button',{onclick:async()=>{const doc=prompt('Cite document id (e.g. REC-1)');if(!doc)return;const page=+(prompt('Page','1')||1);
+     const quote=prompt('Exact text from that page');if(!quote)return;const ans=prompt('Answer');if(!ans)return;
+     const pg=await api(`/docs-list/${doc}/${page}`).catch(e=>{alert(e.message)});if(!pg)return;const s=pg.text.indexOf(quote);
+     if(s<0){alert('That text is not on that page.');return}
+     try{await api(`/review/${it.id}/resolve`,{doc,page,start:s,end:s+quote.length,answer:ans});loadReview();loadAudit()}catch(e){alert(e.message)}}},'Resolve with citation'),
+   el('button',{onclick:async()=>{await api(`/review/${it.id}/dismiss`,{});loadReview();loadAudit()}},'Dismiss')))}
+  else if(it.resolution&&it.resolution.answer)row.append(el('div',{class:'meta'},'Answer: '+it.resolution.answer+` (${it.resolution.doc} p${it.resolution.page})`));
+  box.append(row)})}
+async function loadAudit(){const [a,r]=await Promise.all([api('/audit'),api('/redactions')]);
+ $('#p-audit').replaceChildren(
+  el('h2',{},'Redaction trail'),el('div',{class:'mute'},r.policy+' Counts: '+Object.entries(r.counts).map(([k,v])=>k+' '+v).join(', ')),
+  el('table',{},el('tr',{},...['Doc','Page','Type','Token','Salted hash'].map(h=>el('th',{},h))),
+   ...r.rows.map(x=>el('tr',{},el('td',{},x.doc),el('td',{},x.page),el('td',{},x.type),el('td',{},x.token),el('td',{},x.digest)))),
+  el('h2',{style:'margin-top:14px'},'Audit log (hash-chained)'),
+  el('div',{id:'chain',class:a.chain.ok?'ok':'bad'},a.chain.ok?`Chain verified: ${a.chain.entries} entries, none altered.`:`Chain BROKEN at entry ${a.chain.broken_at}`),
+  el('table',{},el('tr',{},...['#','Actor','Action','Detail'].map(h=>el('th',{},h))),
+   ...a.entries.slice(0,40).map(x=>el('tr',{},el('td',{},x.id),el('td',{},x.actor),el('td',{},x.action),el('td',{},JSON.stringify(x.detail).slice(0,140))))))}
+async function loadEval(){const e=await api('/eval');
+ $('#p-eval').replaceChildren(
+  el('div',{id:'evalsum'},`${e.questions} labelled questions (${e.answerable} answerable, ${e.unanswerable} not in the file). Recall ${e.recall}, false-positive rate ${e.false_positive_rate}, citation validity ${e.citation_valid_rate}. Digest ${e.digest}.`),
+  el('div',{class:e.gate.passed?'ok':'bad'},'Regression gate: '+(e.gate.passed?'PASS':'FAIL '+e.gate.failures.join('; '))+` (baseline recall ${e.gate.baseline.recall}).`),
+  el('div',{class:'mute'},'Offline and deterministic: the same numbers every run. A small hand-labelled key written with the corpus; it guards against regressions, it is not a benchmark.'),
+  el('table',{},el('tr',{},...['Document type','Questions','Hit','Recall'].map(h=>el('th',{},h))),
+   ...Object.entries(e.per_type).map(([t,v])=>el('tr',{},el('td',{},t),el('td',{},v.n),el('td',{},v.hit),el('td',{},v.recall)))),
+  el('table',{},el('tr',{},...['Question','Expected','Got','OK'].map(h=>el('th',{},h))),
+   ...e.rows.map(x=>el('tr',{},el('td',{},x.question),el('td',{},x.expected),el('td',{},x.got.join(', ')),el('td',{class:x.ok?'ok':'bad'},x.ok?'yes':'no (kept visible)')))))}
+const TABS=[['timeline','Timeline',loadTimeline],['review','Review queue',loadReview],['audit','Redaction & audit',loadAudit],['eval','Eval',loadEval]];
+function tab(k){TABS.forEach(([id])=>{$('#p-'+id).classList.toggle('on',id===k);$('#t-'+id).classList.toggle('on',id===k)});TABS.find(t=>t[0]===k)[2]()}
+(async()=>{
+ TABS.forEach(([id,label])=>$('#tabs').append(el('button',{id:'t-'+id,onclick:()=>tab(id)},label)));
+ docs=await api('/docs-list');
+ docs.forEach(d=>$('#docs').append(el('button',{onclick:()=>showDoc(d.id,1)},d.id)));
+ (await api('/guided')).forEach(g=>$('#tryit').append(el('button',{class:'tryit-b',onclick:()=>ask(g.label)},g.label,el('small',{},g.note))));
+ $('#go').onclick=()=>ask($('#q').value.trim());$('#q').onkeydown=e=>{if(e.key==='Enter')ask($('#q').value.trim())};
+ showDoc(docs[0].id,1);tab('timeline');loadReview();loadAudit();
+})().catch(e=>$('#answer').replaceChildren(el('div',{class:'bad'},'Could not load: '+e.message)));
+</script></body></html>
