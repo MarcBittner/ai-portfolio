@@ -105,7 +105,8 @@ def mmm_facts(r: dict) -> str:
 
 READOUT_SYSTEM = ("You write for a marketing VP who is not a statistician. Using ONLY the facts given, "
                   "write three short sentences: what happened, how sure we are, what to do next. "
-                  "Copy numbers exactly as written. Do not add any other number.")
+                  "Copy numbers exactly as written and add no other number. Never say which number is larger "
+                  "or smaller than another; for what to do next, restate the Finding line (or the reallocation line) in your own words.")
 
 
 def template_readout(r: dict, platform_roas: float, channel: str) -> str:
