@@ -60,7 +60,7 @@ function proposal(d) {
   if (!p) return '';
   const done = d.state !== 'open';
   return `<p><b>Proposed:</b> <code>${esc(p.call.tool)}(${esc(JSON.stringify(p.call.args))})</code><br>
-  <span class="tag ${p.model?'ok':'warn'}">${p.model?'model':'no model'}: ${esc(p.by)}</span> ${esc(p.note)} ${p.model?esc(p.call.why):''}</p>
+  <span class="tag ${p.model?'ok':'warn'}">${p.model?'model':'answered by'}: ${esc(p.by)}</span> ${esc(p.note)} ${p.model?esc(p.call.why):''}</p>
   <div>${p.checks.map(c=>`<div><span class="tag ${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</span> ${esc(c.check)}</div>`).join('')}</div>
   ${p.raw?`<details><summary>what the model saw and said</summary><pre>${esc(p.prompt)}\n\n${esc(p.raw)}</pre></details>`:''}
   <p><button data-approve="${esc(d.event)}" ${p.allowed&&!done?'':'disabled'}>${p.call.tool==='hold_for_human'?'Confirm hold':'Approve and replay'}</button>
