@@ -57,6 +57,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [patient-trajectory-agent-bench](https://patient-trajectory-agent-bench.demo.tanglement.ai) — Outcome-graded agent environment over simulated patient trajectories: a verifier, a reward-hack detector, a reproducible benchmark and an LLM planner.
 - [fde-deployment-tracker](https://deployment-tracker.demo.tanglement.ai) — Customer call notes to a sourced deployment plan, an intake configuration validated against recorded samples, drift flags, delivery-failure diagnosis and playbooks mined across customers.
 - [clinical-ai-eval-harness](https://clinical-ai-eval-harness.demo.tanglement.ai) — Independent scoring of triage candidates on synthetic multimodal patient records: doctor-panel credit, de-cuing of leaked answers, an audited grader with a measured error rate, failure clusters and a regression gate that names the slice.
+- [agent-harness-bench](https://agent-harness-bench.demo.tanglement.ai) — A workplace agent harness: act, ask or stay quiet, approval gates, injection and tenant checks, crash-safe resume, and a regression gate that blocks a bad prompt.
 
 All 34 projects are listed in the [table below](#live-demos).
 
@@ -132,6 +133,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 39 | **diligence-memo-agent** | Cited extraction over a messy deal-document bundle (sideways scan, amendment chain, redacted PII): every term links to a page and span, absent terms answer not found and go to a review queue, corrections are audit-logged, per-document-type eval with a regression gate. | FastAPI · SQLite · UI | [open ↗](https://diligence-memo-agent.demo.tanglement.ai) | [README](projects/diligence-memo-agent/README.md) |
 | 40 | **workflow-automation-finder** | Finds what to automate from a process log, builds and validates a webhook + MCP integration, diagnoses a drifted one, measures payoff | FastAPI · MCP · RAG | [open ↗](https://workflow-automation-finder.demo.tanglement.ai) | [README](projects/workflow-automation-finder/README.md) |
 | 41 | **marketing-data-agent** | Data agent for a customer warehouse: model-written SQL behind a read-only guard, results re-computed independently, refusals before any model call, approved-and-simulated campaign brief, cost trace, per-class eval | FastAPI · SQLite · LLM | [open ↗](https://marketing-data-agent.demo.tanglement.ai) | [README](projects/marketing-data-agent/README.md) |
+| 42 | **agent-harness-bench** | Workplace agent harness — act/ask/quiet policy, approval gates, crash-safe resume, injection and tenant checks, prompt regression gate | FastAPI · SQLite · SSE · LLM | [open ↗](https://agent-harness-bench.demo.tanglement.ai) | [README](projects/agent-harness-bench/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

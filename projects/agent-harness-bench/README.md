@@ -7,7 +7,7 @@ A workplace AI coworker that lives in Slack, Linear and Gmail, and the harness t
 
 All data is synthetic: two fictional companies with a small workspace each.
 
-**Live:** not deployed yet. Run it locally with the steps below.
+**Live:** https://agent-harness-bench.demo.tanglement.ai (all data synthetic). Or run it locally with the steps below.
 
 ## Try this (about three minutes)
 
