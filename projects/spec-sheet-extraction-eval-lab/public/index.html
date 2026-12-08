@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spec-sheet extraction and eval lab</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1d2433;background:#f5f6f8}
+header{background:#1d2433;color:#fff;padding:14px 22px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#b9c2d6;font-size:13px}
+nav{display:flex;gap:4px;padding:10px 22px 0;border-bottom:1px solid #d5d9e2;background:#fff}
+nav button{border:0;background:none;padding:9px 16px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;color:#4a5570}
+nav button.on{border-color:#2f6fed;color:#1d2433;font-weight:600}
+main{padding:18px 22px;max-width:1100px}section{display:none}section.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button.act{background:#2f6fed;color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button.act.alt{background:#fff;color:#2f6fed;border:1px solid #2f6fed}button.act.bad{background:#b3261e}
+select,textarea{font:inherit;padding:6px;border:1px solid #c5cad6;border-radius:6px;background:#fff}
+pre.doc{background:#fff;border:1px solid #d5d9e2;border-radius:6px;padding:12px;white-space:pre-wrap;margin:0;font:13px/1.6 ui-monospace,monospace}
+mark{padding:1px 2px;border-radius:3px}mark.rules{background:#cdeccf}mark.model{background:#ffe2a8}
+table{border-collapse:collapse;width:100%;background:#fff;margin:8px 0}th,td{border:1px solid #d5d9e2;padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef0f5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px}.ok{background:#cdeccf}.no{background:#f7c9c6}.mid{background:#ffe2a8}.gray{background:#e3e6ee}
+.note{background:#eef3ff;border-left:4px solid #2f6fed;padding:8px 12px;margin:10px 0;font-size:14px}
+.warn{background:#fff3df;border-left-color:#d98a00}.err{background:#fde8e6;border-left-color:#b3261e}
+h3{margin:18px 0 6px}small{color:#5b6580}
+</style></head><body>
+<header><h1>Spec-sheet extraction and eval lab</h1><p>Rules first, a model only for what the rules cannot read, every answer checked, every change measured. Sample data is synthetic.</p></header>
+<nav><button data-t="x" class="on">1 Extract</button><button data-t="e">2 Eval and PR gate</button><button data-t="m">3 Match across feeds</button></nav>
+<main>
+<section id="x" class="on">
+<div class="note">Pick a sheet, read what the rules found (green), then let the model try only the fields the rules missed (amber). Its answers are kept only if the quoted words are in the sheet.</div>
+<div class="row"><label>Sheet <select id="doc"></select></label><label>Rules <select id="ver"></select></label>
+<button class="act" id="b-rules">Run rules only</button><button class="act alt" id="b-model">+ model for leftovers</button><button class="act bad" id="b-bad">Simulate a wrong model answer</button></div>
+<details><summary>Or paste your own sheet text</summary><textarea id="own" rows="5" style="width:100%" placeholder="Paste spec-sheet text here (4000 characters max)"></textarea><div class="row"><button class="act alt" id="b-own">Extract pasted text</button></div></details>
+<div class="grid"><div><h3>Sheet</h3><pre class="doc" id="text"></pre></div><div><h3>Result</h3><div id="res"><small>Nothing run yet.</small></div></div></div>
+</section>
+<section id="e">
+<div class="note">Treat extraction as a measurement. 20 hand-labelled sheets, 7 fields; rules only, so every run gives the same numbers. A change is gated per field, not just on the average.</div>
+<h3>Pull-request gate</h3>
+<div class="row"><button class="act" id="g1">PR: add unit conversion and ranges (v1 to v2)</button><button class="act bad" id="g2">PR: loosen the rules (v2 to v3)</button></div>
+<div id="gate"></div>
+<h3>Scores for one version</h3>
+<div class="row"><select id="ev"></select></div><div id="eval"></div>
+</section>
+<section id="m">
+<div class="note">The same chemicals arrive from two distributors under different names. CAS number and pack size decide; weak evidence goes to a review queue instead of being merged.</div>
+<div id="match"></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=(p,o)=>fetch(p,o).then(r=>r.json());
+let docs=[],cfg={};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(e=>e.classList.remove("on"));b.classList.add("on");$("#"+b.dataset.t).classList.add("on");if(b.dataset.t==="e"&&!$("#eval").innerHTML)loadEval();if(b.dataset.t==="m"&&!$("#match").innerHTML)loadMatch()});
+function highlight(text,fields){const sp=fields.filter(f=>f.span).sort((a,b)=>a.span.start-b.span.start);let out="",p=0;for(const f of sp){if(f.span.start<p)continue;out+=esc(text.slice(p,f.span.start))+`<mark class="${f.source}" title="${esc(f.field)}">`+esc(text.slice(f.span.start,f.span.end))+"</mark>";p=f.span.end}return out+esc(text.slice(p))}
+function render(a){
+ $("#text").innerHTML=highlight(a.text,a.fields);
+ const gold=a.gold||{},has=Object.keys(gold).length>0;
+ let h=`<table><tr><th>Field</th><th>Value</th><th>Found by</th>${has?"<th>Hand label</th>":""}</tr>`;
+ for(const f of a.fields){const g=gold[f.field];h+=`<tr><td>${f.field}</td><td><b>${esc(f.value)}</b></td><td><span class="tag ${f.source==="rules"?"ok":"mid"}">${f.source==="rules"?"rules":"model, quote checked"}</span></td>${has?`<td>${esc(g||"")} <span class="tag ${g===f.value?"ok":"no"}">${g===f.value?"match":"differs"}</span></td>`:""}</tr>`}
+ if(!a.fields.length)h+=`<tr><td colspan="4">No field found.</td></tr>`;
+ h+="</table>";
+ h+=a.leftovers.length?`<div class="note warn">Rules missed ${a.leftovers.map(esc).join(", ")} although the sheet mentions them: that is all a model would be asked (one call, not one per field).</div>`:`<div class="note">Nothing left for a model: 0 calls instead of 1.</div>`;
+ const l=a.llm;
+ if(l.used){h+=`<div class="note ${l.simulated?"err":"warn"}">Model tier: <b>${esc(l.tier)}</b> ${esc(l.label)} ${l.simulated?"(a deliberately wrong answer was injected)":"- a small shared model answered; expect slips, which the check below catches."}</div>`}
+ if(l.error)h+=`<div class="note err">${esc(l.error)}</div>`;
+ if(a.checked.length){h+="<h3>Model answers checked</h3><table><tr><th>Field</th><th>Said</th><th>Quote</th><th>Verdict</th></tr>"+a.checked.map(c=>`<tr><td>${c.field}</td><td>${esc(c.value)}</td><td>${esc(c.quote)}</td><td><span class="tag ${c.ok?"ok":"no"}">${c.ok?"kept":"rejected"}</span> ${esc(c.reason)}</td></tr>`).join("")+"</table>"}
+ $("#res").innerHTML=h;
+}
+async function run(extra){$("#res").innerHTML="<small>Working... the small model can take up to a minute.</small>";const a=await api("/api/extract",{method:"POST",body:JSON.stringify({docId:$("#doc").value,version:$("#ver").value,...extra})});if(a.error){$("#res").textContent=a.error;return}render(a)}
+$("#b-rules").onclick=()=>run({});$("#b-model").onclick=()=>run({useModel:true});$("#b-bad").onclick=()=>run({useModel:true,simulateBad:true});
+$("#b-own").onclick=async()=>{$("#doc").value="";const a=await api("/api/extract",{method:"POST",body:JSON.stringify({text:$("#own").value,version:$("#ver").value,useModel:false})});if(a.error)return alert(a.error);render(a)};
+$("#doc").onchange=()=>{$("#text").textContent=docs.find(d=>d.id===$("#doc").value).text;$("#res").innerHTML="<small>Nothing run yet.</small>"};
+const pct=n=>(n*100).toFixed(1)+"%";
+function scoreTable(r){return `<table><tr><th>Field</th><th>Precision</th><th>Recall</th><th>F1</th><th>right / wrong / missed</th></tr>`+r.fields.map(f=>`<tr><td>${f.field}</td><td>${pct(f.precision)}</td><td>${pct(f.recall)}</td><td>${pct(f.f1)}</td><td>${f.tp} / ${f.fp} / ${f.fn}</td></tr>`).join("")+`<tr><th>All</th><th>${pct(r.overall.precision)}</th><th>${pct(r.overall.recall)}</th><th>${pct(r.overall.f1)}</th><th>${r.overall.tp} / ${r.overall.fp} / ${r.overall.fn}</th></tr></table>`}
+async function loadEval(){const r=await api("/api/eval?version="+$("#ev").value);const q=r.routing;
+ $("#eval").innerHTML=scoreTable(r)+`<div class="note">Calling a model for every sheet would take ${q.naiveCalls} calls. Rules plus cue routing need ${q.hybridCalls} (${q.docsWithLeftovers} sheets have a field the rules missed), and of ${q.missedGoldFields} missed fields ${q.routedGoldFields} are routed to the model.</div>`+(r.errors.length?"<h3>Where it is wrong</h3><table><tr><th>Sheet</th><th>Field</th><th>Label</th><th>Got</th></tr>"+r.errors.map(e=>`<tr><td>${e.doc}</td><td>${e.field}</td><td>${esc(e.gold)}</td><td>${esc(e.got)}</td></tr>`).join("")+"</table>":"")}
+async function showGate(b,c){const g=await api(`/api/gate?baseline=${b}&candidate=${c}`);
+ $("#gate").innerHTML=`<div class="note ${g.pass?"":"err"}"><b>${g.pass?"Gate passed: safe to merge.":"Gate failed: the PR is blocked."}</b> ${b} (main) vs ${c} (PR). Overall precision ${pct(g.baseline.overall.precision)} to ${pct(g.candidate.overall.precision)}, F1 ${pct(g.baseline.overall.f1)} to ${pct(g.candidate.overall.f1)}.</div><table><tr><th>Check</th><th>Baseline to candidate</th><th></th></tr>`+g.checks.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.detail)}</td><td><span class="tag ${x.pass?"ok":"no"}">${x.pass?"pass":"FAIL"}</span></td></tr>`).join("")+"</table>"+(g.pass?"":"<small>The average barely moved; the per-field check is what caught it.</small>")}
+$("#g1").onclick=()=>showGate("v1","v2");$("#g2").onclick=()=>showGate("v2","v3");$("#ev").onchange=loadEval;
+async function loadMatch(){const r=await api("/api/resolve"),A=Object.fromEntries(r.feedA.map(x=>[x.id,x])),B=Object.fromEntries(r.feedB.map(x=>[x.id,x])),m=r.metrics;
+ const f=x=>x?`${esc(x.name)}<br><small>${esc(x.cas||"no CAS")} / ${x.sizeMl??"?"} mL / ${x.purity??"?"}%</small>`:"-";
+ $("#match").innerHTML=`<div class="note">${m.autoMatches} merged automatically, ${m.autoCorrect} of them correct (${m.wrongAuto} wrong); ${m.reviewQueue} sent to review. ${m.goldPairs} true pairs exist.</div><table><tr><th>Feed B record</th><th>Best feed A record</th><th>Score</th><th>Decision</th><th>Evidence</th><th>Truth</th></tr>`+r.candidates.map(c=>{const t=r.gold[c.b];return `<tr><td>${f(B[c.b])}</td><td>${f(A[c.a])}</td><td>${c.score}</td><td><span class="tag ${c.verdict==="match"?"ok":c.verdict==="review"?"mid":"gray"}">${c.verdict==="match"?"merged":c.verdict==="review"?"review":"no match"}</span></td><td><small>${c.why.map(esc).join("; ")}</small></td><td>${t?"pairs with "+t:"no pair"}</td></tr>`}).join("")+"</table>"}
+(async()=>{cfg=await api("/api/config");docs=await api("/api/docs");
+ $("#doc").innerHTML=docs.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join("");$("#doc").value="r04";
+ const vs=Object.entries(cfg.versions).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");$("#ver").innerHTML=vs;$("#ver").value="v2";$("#ev").innerHTML=vs;$("#ev").value="v2";
+ $("#text").textContent=docs.find(d=>d.id==="r04").text;if(!cfg.model)$("#b-model").disabled=true})();
+</script></body></html>
