@@ -125,6 +125,7 @@ jobs:
           - library-assistant-rag
           - fleet-bringup-console
           - detection-engineering-agent
+          - endpoint-alert-triage-desk
           - llm-detection-response-pipeline
           - llm-gateway-detection-pipeline
           - board-governance-rls-demo
