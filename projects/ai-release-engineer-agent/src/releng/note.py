@@ -72,9 +72,9 @@ _WORD = re.compile(r"\b[a-z][a-z0-9]*(?:-[a-z0-9]+)+\b")
 
 def grounded(text: str, prompt: str, env: Env) -> tuple[bool, str]:
     body = re.sub(r"(?m)^\s*\d+[.)]\s*", "", text).lower()
-    allowed = {x.replace(",", "") for x in _NUM.findall(prompt)}
+    allowed = {float(x.replace(",", "")) for x in _NUM.findall(prompt)}
     for x in _NUM.findall(body):
-        if x.replace(",", "") not in allowed:
+        if float(x.replace(",", "")) not in allowed:
             return False, f"cites {x}, which the planner did not compute"
     known = set(env.pkgs)
     firsts = {n.split("-")[0] for n in known}
