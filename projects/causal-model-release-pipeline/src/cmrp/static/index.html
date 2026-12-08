@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Causal model release pipeline</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(320px,6fr) 6fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.ok,.accepted{background:var(--ok)}.error,.rejected,.timeout,.oom,.killed,.unparsable{background:var(--bad)}.rev{background:var(--rev)}
+.mut{color:var(--mut)}.small{font-size:12px}.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+textarea,input,select{font:13px ui-monospace,monospace;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+textarea{width:100%;min-height:70px}
+pre{white-space:pre-wrap;margin:6px 0;font:12px ui-monospace,monospace;background:#f1f3f5;padding:6px 8px;border-radius:6px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.cell{border-left:3px solid var(--line);padding:2px 10px;margin:6px 0}
+.hide{display:none}footer{margin:24px 0;color:var(--mut);font-size:12px}
+.edge{display:inline-block;margin:1px 4px 1px 0;padding:0 6px;border:1px solid var(--line);border-radius:4px;font:12px ui-monospace,monospace;background:#fff}
+.add{border-color:var(--ok);color:var(--ok)}.del{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.promoted,.champion,.agreed{background:var(--ok)}.blocked,.rejected,.overruled,.rolled{background:var(--bad)}.retired,.unparsable{background:var(--mut)}
+</style></head><body>
+<header><h1>Causal model release pipeline</h1>
+<p>Train, gate, register, serve, drift-check and retrain three small models for a growth funnel: a causal graph, a state space forecast and a latent predictor. Code gates every release; a language model reviews and can be overruled.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li><b>Run pipeline</b> on <i>regime_a</i>: the data passes its contract, three models train, the gate checks pass and the candidate becomes the serving champion. Read the recovered graph and the forecast on the right.</li>
+<li>Press <b>Check drift</b> on <i>regime_b</i> (the platform changed its ranking): the champion's graph no longer explains the window, and its causal effect estimate is now far from the simulator's truth.</li>
+<li><b>Run pipeline</b> on <i>regime_b</i>: a retrained candidate passes the gate against the champion and replaces it; the effect error drops.</li>
+<li>Run <i>bad_units</i> (blocked at ingest, nothing trained) and <i>tiny</i> (trained but rejected by the gate). Press <b>Ask the reviewer</b> on the tiny run: the model proposes PROMOTE or HOLD, and the gate overrules it when they differ.</li>
+<li><b>Roll back</b> restores the previous champion. <b>Eval</b> scores graph recovery, the gate, the drift monitor and the overrule logic.</li></ol></div>
+<nav><button class="on" data-tab="pipe">Pipeline</button><button data-tab="eval">Eval</button></nav>
+<section id="pipe"><div class="cols"><div>
+<div class="card"><b>Data batches</b> <span class="mut small">(synthetic, with a known true graph)</span><table><tbody id="batches"></tbody></table></div>
+<div id="driftbox"></div><div id="runbox"></div></div>
+<div><div class="card"><b>Model registry</b> <span class="mut small" id="regsum"></span><table><thead><tr><th>ver</th><th>trained on</th><th>status</th><th>stability</th><th>RMSE</th><th>latent gain</th></tr></thead><tbody id="registry"></tbody></table>
+<div class="row" style="margin-top:8px"><button class="sec" id="rollback">Roll back</button><button class="sec" id="reset">Reset session</button></div></div>
+<div class="card"><b>Serving: champion</b> <span id="champ" class="mut small">none yet</span><div id="graph" style="margin:6px 0"></div>
+<div class="row"><label>Spend change ($k per day) <input id="delta" type="number" value="10" min="-50" max="50" style="width:70px"></label><button class="sec" id="eff">Effect on signups</button></div>
+<div id="effect" class="small" style="margin:6px 0" data-testid="effect"></div>
+<b class="small">Signups forecast, next 7 days (90% interval)</b><table><tbody id="fc"></tbody></table></div></div></div></section>
+<section id="eval" class="hide"><div class="card" id="evalbox">loading</div></section>
+<footer>All data is synthetic. Technical details are in the project README. The worker pool stands in for a Ray cluster and the latent predictor is a linear stand-in for a JEPA-style model; both are labelled as such.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const sid=(()=>{let v=localStorage.cmrpid;if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join('');localStorage.cmrpid=v}return v})();
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function chip(cls,x){return el('span','chip '+cls.replace(' ','-'),x)}
+async function api(p,o){const r=await fetch(p,{method:o?'POST':'GET',headers:{'content-type':'application/json','x-session':sid},body:o?JSON.stringify(o):undefined});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ ['pipe','eval'].forEach(t=>$('#'+t).classList.toggle('hide',t!==b.dataset.tab));if(b.dataset.tab==='eval')loadEval()});
+let S;
+const edges=l=>{const d=el('span');l.forEach(e=>d.append(el('span','edge',e.from+' \u2192 '+e.to)));return d};
+async function init(){S=await api('/api/state');const tb=$('#batches');
+ Object.entries(S.batches).forEach(([k,v])=>{const tr=el('tr');tr.append(el('td',null,k));tr.append(el('td','small mut',v));const a=el('td');
+  const r=el('button','pri','Run pipeline');r.dataset.testid='run-'+k;r.onclick=()=>run(k);const d=el('button','sec','Check drift');d.dataset.testid='drift-'+k;d.onclick=()=>drift(k);d.style.marginLeft='4px';a.append(r,d);tr.append(a);tb.append(tr)});
+ render()}
+async function run(b){busy(true);try{const r=await api('/api/run',{batch:b});S=await api('/api/state');showRun(r);render()}catch(e){$('#runbox').replaceChildren(el('div','note',e.message))}busy(false)}
+function busy(x){document.querySelectorAll('#batches button').forEach(b=>b.disabled=x)}
+function checks(list){const t=el('table');t.innerHTML='<thead><tr><th>check</th><th>value</th><th>rule</th><th></th></tr></thead>';const b=el('tbody');
+ list.forEach(c=>{const tr=el('tr');tr.append(el('td',null,c.name),el('td',null,c.value),el('td','small mut',c.rule),el('td',c.ok?'pass':'fail',c.ok?'pass':'FAIL'));b.append(tr)});t.append(b);return t}
+function showRun(r){const box=$('#runbox');box.replaceChildren();const c=el('div','card');c.dataset.testid='run';
+ c.append(el('b',null,`Run ${r.id}: ${r.batch} `),chip(r.decision,r.decision),el('span','small mut',` ${r.ms} ms`),el('p','small',r.reason));
+ r.stages.forEach(s=>{const h=el('div',null);h.append(el('b','small',s.name+' '),el('span',s.ok?'pass small':'fail small',s.ok?'ok':'failed'));c.append(h);
+  if(s.checks)c.append(checks(s.checks));if(s.against)c.append(el('div','small mut','compared against: '+s.against));
+  if(s.summary){const d=el('div','small');d.append(edges(s.summary.edges),el('div','mut',`graph stability ${s.summary.stability}, forecast RMSE ${s.summary.forecast_rmse}, 90% interval coverage ${s.summary.coverage}, latent gain ${s.summary.latent_gain}`));c.append(d)}});
+ if(r.code_verdict){const rv=el('div','model');rv.append(el('b','small','Release reviewer '),el('span','small mut','(model proposes, the gate decides) '));const bt=el('button','sec','Ask the reviewer');bt.dataset.testid='review';bt.onclick=()=>review(r,rv,bt);rv.append(bt);c.append(rv)}
+ box.append(c)}
+async function review(r,rv,bt){bt.disabled=true;rv.querySelectorAll('.out').forEach(x=>x.remove());const out=el('div','out');rv.append(out);out.append(el('div','note','Asking the shared model (the CPU model can take up to a minute)...'));
+ try{const j0=await api('/api/review',{run:r.id,use_model:true});for(let i=0;i<120;i++){await new Promise(z=>setTimeout(z,1500));const j=await api('/api/job/'+j0.job);if(j.state==='done'){showReview(out,j,r);break}}}
+ catch(e){out.replaceChildren(el('div','note',e.message))}bt.disabled=false}
+function showReview(out,j,r){out.replaceChildren();if(!j.used){out.append(el('div','note',j.note));return}
+ out.append(chip('rev','tier: '+j.tier),el('span','small',` ${j.model} answered in ${j.ms} ms. ${j.label||''}`),el('pre',null,j.raw));const x=j.result;
+ const d=el('div');d.dataset.testid='review-result';d.append(chip(x.outcome,x.outcome),el('span',null,` final verdict: ${x.final}. `+(x.note||'')));out.append(d)}
+async function drift(b){busy(true);try{const d=await api('/api/drift',{batch:b});S=await api('/api/state');const box=$('#driftbox');box.replaceChildren();const c=el('div','card');c.dataset.testid='drift';
+ if(d.error){c.append(el('div','note',d.error))}else if(d.blocked){c.append(chip('blocked','not compared'),el('p','small',d.reason),checks(d.checks))}
+ else{c.append(el('b',null,`Drift check: champion vs ${b} `),chip(d.fired?'rejected':'ok',d.fired?'drift fired':'quiet'),el('p','small',d.reason));
+  const p=el('div','small mut','input shift (PSI, limit '+d.psi_limit+'): '+Object.entries(d.psi).map(([k,v])=>k+' '+v).join(', '));c.append(p);
+  const g=el('div','small');d.added.forEach(e=>g.append(el('span','edge add','+ '+e.join(' \u2013 '))));d.removed.forEach(e=>g.append(el('span','edge del',e.join(' \u2013 '))));
+  c.append(el('div','small','graph edge changes (limit '+d.edge_limit+'): '+d.edge_diff),g,el('div','small mut','champion 90% interval coverage on this window: '+d.champion_interval_coverage))}
+ box.append(c);render();effect()}catch(e){$('#driftbox').replaceChildren(el('div','note',e.message))}busy(false)}
+async function render(){const tb=$('#registry');tb.replaceChildren();
+ S.versions.slice().reverse().forEach(v=>{const tr=el('tr');tr.append(el('td',null,'v'+v.version),el('td',null,v.batch));const s=el('td');s.append(chip(v.status,v.status));tr.append(s,el('td','n',v.summary.stability),el('td','n',v.summary.forecast_rmse),el('td','n',(v.summary.latent_gain*100).toFixed(0)+'%'));tb.append(tr)});
+ $('#regsum').textContent=S.versions.length?'':'empty: run a batch';
+ const ch=S.versions.find(v=>v.version===S.champion);$('#champ').textContent=ch?`v${ch.version} (trained on ${ch.batch}); simulator world now: ${S.world}`:'none yet';
+ $('#graph').replaceChildren(ch?edges(ch.summary.edges):el('span'));$('#eff').disabled=!ch;$('#rollback').disabled=!ch;
+ const fc=$('#fc');fc.replaceChildren();if(ch){const f=await api('/api/serve/forecast');f.points.forEach(p=>{const tr=el('tr');tr.append(el('td',null,'day +'+p.step),el('td','n',p.mean),el('td','n small mut',`${p.lo} to ${p.hi}`));fc.append(tr)});effect()}else $('#effect').textContent=''}
+async function effect(){if(!S.champion)return;const e=await api('/api/serve/effect',{treat:'spend',outcome:'signups',delta:+$('#delta').value});const d=$('#effect');d.replaceChildren();
+ d.append(el('span',null,`Champion v${S.champion.toString()} says +${$('#delta').value}k spend adds ${e.estimate} signups a day; the simulator's true value in the ${e.world} world is ${e.simulator_truth} `),chip(e.error>0.3?'rejected':'ok','error '+Math.round(e.error*100)+'%'))}
+$('#eff').onclick=effect;
+$('#rollback').onclick=async()=>{const r=await api('/api/rollback',{});S=await api('/api/state');if(!r.ok)$('#runbox').prepend(el('div','note',r.reason));render()};
+$('#reset').onclick=async()=>{await api('/api/reset',{});S=await api('/api/state');$('#runbox').replaceChildren();$('#driftbox').replaceChildren();render()};
+async function loadEval(){const r=await api('/api/eval');const b=$('#evalbox');b.replaceChildren();
+ const sm=el('table');sm.innerHTML='<thead><tr><th>part</th><th>correct</th></tr></thead>';const sb=el('tbody');Object.entries(r.summary).forEach(([k,v])=>{const tr=el('tr');tr.append(el('td',null,k),el('td','n',v.correct+' / '+v.total));sb.append(tr)});sm.append(sb);b.append(sm);
+ const tab=(title,rows)=>{b.append(el('h4',null,title));const t=el('table');const ks=Object.keys(rows[0]);t.innerHTML='<thead><tr>'+ks.map(k=>'<th>'+k.replaceAll('_',' ')+'</th>').join('')+'</tr></thead>';const tb=el('tbody');
+  rows.forEach(x=>{const tr=el('tr');ks.forEach(k=>tr.append(el('td',null,String(x[k]))));tb.append(tr)});t.append(tb);b.append(t)};
+ tab('Graph recovery: PC with bootstrap stability vs a correlation threshold (SHD to the true graph, lower is better)',r.graph_recovery);
+ tab('Release gate on labelled batches',r.release_gate);tab('Drift monitor',r.drift_monitor);tab('Reviewer overrule logic (recorded replies)',r.reviewer_gate)}
+init();
+</script></body></html>
