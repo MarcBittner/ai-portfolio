@@ -1,0 +1,206 @@
+{
+ "judge_calibration": {
+  "agreement": 0.9542,
+  "kappa": 0.759,
+  "matrix": {
+   "fn": 5,
+   "fp": 6,
+   "tn": 209,
+   "tp": 20
+  },
+  "n": 240
+ },
+ "systems": {
+  "v1": {
+   "gate": "pass",
+   "gate_reasons": [],
+   "overall": {
+    "cost_per_1k_usd": 0.654,
+    "hallucination_rate": 0.125,
+    "n": 80,
+    "p50_ms": 3055,
+    "p95_ms": 3392,
+    "pass_rate": 0.8,
+    "slow": 0,
+    "tokens_per_trace": 514,
+    "tool_accuracy": 0.925
+   },
+   "slices": {
+    "address_change": {
+     "cost_per_1k_usd": 0.694,
+     "hallucination_rate": 0.1,
+     "n": 20,
+     "p50_ms": 3128,
+     "p95_ms": 3420,
+     "pass_rate": 0.75,
+     "slow": 0,
+     "tokens_per_trace": 550,
+     "tool_accuracy": 0.85
+    },
+    "order_status": {
+     "cost_per_1k_usd": 0.591,
+     "hallucination_rate": 0.1,
+     "n": 20,
+     "p50_ms": 3023,
+     "p95_ms": 3328,
+     "pass_rate": 0.85,
+     "slow": 0,
+     "tokens_per_trace": 459,
+     "tool_accuracy": 0.95
+    },
+    "refunds": {
+     "cost_per_1k_usd": 0.714,
+     "hallucination_rate": 0.25,
+     "n": 20,
+     "p50_ms": 3131,
+     "p95_ms": 3478,
+     "pass_rate": 0.65,
+     "slow": 0,
+     "tokens_per_trace": 580,
+     "tool_accuracy": 0.9
+    },
+    "shipping_policy": {
+     "cost_per_1k_usd": 0.617,
+     "hallucination_rate": 0.05,
+     "n": 20,
+     "p50_ms": 2868,
+     "p95_ms": 3174,
+     "pass_rate": 0.95,
+     "slow": 0,
+     "tokens_per_trace": 468,
+     "tool_accuracy": 1.0
+    }
+   }
+  },
+  "v2": {
+   "gate": "pass",
+   "gate_reasons": [],
+   "overall": {
+    "cost_per_1k_usd": 0.801,
+    "hallucination_rate": 0.0625,
+    "n": 80,
+    "p50_ms": 3637,
+    "p95_ms": 4123,
+    "pass_rate": 0.9,
+    "slow": 1,
+    "tokens_per_trace": 661,
+    "tool_accuracy": 0.975
+   },
+   "slices": {
+    "address_change": {
+     "cost_per_1k_usd": 0.832,
+     "hallucination_rate": 0.05,
+     "n": 20,
+     "p50_ms": 3637,
+     "p95_ms": 4123,
+     "pass_rate": 0.85,
+     "slow": 1,
+     "tokens_per_trace": 688,
+     "tool_accuracy": 0.95
+    },
+    "order_status": {
+     "cost_per_1k_usd": 0.74,
+     "hallucination_rate": 0.05,
+     "n": 20,
+     "p50_ms": 3620,
+     "p95_ms": 3899,
+     "pass_rate": 0.95,
+     "slow": 0,
+     "tokens_per_trace": 609,
+     "tool_accuracy": 1.0
+    },
+    "refunds": {
+     "cost_per_1k_usd": 0.863,
+     "hallucination_rate": 0.15,
+     "n": 20,
+     "p50_ms": 3899,
+     "p95_ms": 4172,
+     "pass_rate": 0.8,
+     "slow": 0,
+     "tokens_per_trace": 730,
+     "tool_accuracy": 0.95
+    },
+    "shipping_policy": {
+     "cost_per_1k_usd": 0.767,
+     "hallucination_rate": 0.0,
+     "n": 20,
+     "p50_ms": 3406,
+     "p95_ms": 3782,
+     "pass_rate": 1.0,
+     "slow": 0,
+     "tokens_per_trace": 619,
+     "tool_accuracy": 1.0
+    }
+   }
+  },
+  "v3": {
+   "gate": "block",
+   "gate_reasons": [
+    {
+     "baseline": 0.65,
+     "candidate": 0.4,
+     "delta": -0.25,
+     "kind": "slice_regression",
+     "slice": "refunds"
+    }
+   ],
+   "overall": {
+    "cost_per_1k_usd": 0.648,
+    "hallucination_rate": 0.1375,
+    "n": 80,
+    "p50_ms": 2650,
+    "p95_ms": 3030,
+    "pass_rate": 0.7625,
+    "slow": 0,
+    "tokens_per_trace": 508,
+    "tool_accuracy": 0.9
+   },
+   "slices": {
+    "address_change": {
+     "cost_per_1k_usd": 0.688,
+     "hallucination_rate": 0.1,
+     "n": 20,
+     "p50_ms": 2694,
+     "p95_ms": 3094,
+     "pass_rate": 0.8,
+     "slow": 0,
+     "tokens_per_trace": 544,
+     "tool_accuracy": 0.9
+    },
+    "order_status": {
+     "cost_per_1k_usd": 0.591,
+     "hallucination_rate": 0.05,
+     "n": 20,
+     "p50_ms": 2592,
+     "p95_ms": 2875,
+     "pass_rate": 0.9,
+     "slow": 0,
+     "tokens_per_trace": 459,
+     "tool_accuracy": 0.95
+    },
+    "refunds": {
+     "cost_per_1k_usd": 0.696,
+     "hallucination_rate": 0.35,
+     "n": 20,
+     "p50_ms": 2824,
+     "p95_ms": 3063,
+     "pass_rate": 0.4,
+     "slow": 0,
+     "tokens_per_trace": 562,
+     "tool_accuracy": 0.75
+    },
+    "shipping_policy": {
+     "cost_per_1k_usd": 0.617,
+     "hallucination_rate": 0.05,
+     "n": 20,
+     "p50_ms": 2580,
+     "p95_ms": 2760,
+     "pass_rate": 0.95,
+     "slow": 0,
+     "tokens_per_trace": 468,
+     "tool_accuracy": 1.0
+    }
+   }
+  }
+ }
+}
