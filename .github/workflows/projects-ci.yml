@@ -93,6 +93,7 @@ jobs:
           - ci-cluster-first-responder
           - multitenant-cluster-planner
           - ai-release-engineer-agent
+          - datacenter-buildout-tracker
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
