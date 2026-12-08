@@ -1633,5 +1633,10 @@
     "name": "embedded-analytics-sdk",
     "tag": "Ask a question in plain English inside a host app and get a chart, a table, the SQL and a one-line summary, limited to one customer by a signed token. The model proposes a small JSON plan; code validates it, runs it read-only and cross-checks it. Widget, API and CLI, with an eval that counts cross-customer leaks.",
     "url": "https://embedded-analytics-sdk.demo.tanglement.ai"
+  },
+  {
+    "name": "reasoning-step-tutor",
+    "tag": "Step-by-step maths tutor: code verifies each line and names the slip, model asks a checked guiding question, event-log mastery, roles",
+    "url": "https://reasoning-step-tutor.demo.tanglement.ai"
   }
 ]
