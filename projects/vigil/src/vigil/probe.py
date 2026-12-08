@@ -32,7 +32,6 @@ from vigil import (
     store,
 )
 
-
 # Render (and similar free hosts) signal a cold start / spin-up in ways that are
 # NOT a real outage: a 502/503/504 from the edge while the instance boots, a
 # transient timeout, or an ``x-render-routing`` header / warmup HTML body. A
