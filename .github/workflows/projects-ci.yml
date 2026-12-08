@@ -9,281 +9,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      a: ${{ steps.ls.outputs.a }}
+      b: ${{ steps.ls.outputs.b }}
+    steps:
+      - uses: actions/checkout@v4
+      # every projects/<p> with pyproject.toml + src/ + tests/ is tested; split in two because a matrix caps at 256 jobs
+      - id: ls
+        run: |
+          ls -d projects/*/ | xargs -n1 basename | while read p; do
+            [ -f "projects/$p/pyproject.toml" ] && [ -d "projects/$p/src" ] && [ -d "projects/$p/tests" ] && echo "$p"
+          done | sort > py.txt
+          echo "a=$(awk 'NR%2==1' py.txt | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          echo "b=$(awk 'NR%2==0' py.txt | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          wc -l < py.txt
+
+  test-a:
+    needs: discover
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        project:
-          - grounded-application-writer
-          - point-of-injury-data-relay
-          - governed-agent-launch-desk
-          - recovery-negotiation-agent
-          - clinical-intake-agent-review-desk
-          - prototype-ab-significance-lab
-          - detection-library-assistant
-          - merchant-integration-scoping-desk
-          - multi-site-ops-metrics-chat
-          - time-entry-pipeline
-          - biotech-filing-alert-desk
-          - grid-inspection-pilot-desk
-          - lead-qualification-agent-audit
-          - supply-chain-policy-rollout-kit
-          - policy-corpus-ingest-api
-          - pii-redactor
-          - api-to-mcp-workflow-builder
-          - inference-operator-reconciler
-          - wealth-advisor-planning-agent
-          - game-fleet-spike-rollout-desk
-          - device-fleet-capacity-lab
-          - ai-coaching-telemetry-platform
-          - team-agent-leverage-review
-          - film-render-budget-planner
-          - evalkit
-          - doc-extract
-          - agent-sandbox
-          - self-healing-scraper-agent
-          - promptguard
-          - synth-data
-          - forecast
-          - attribution-pipeline-ops
-          - metrics-support-expert-agent
-          - gcp-foundation-review
-          - azure-bicep-walkthrough-kit
-          - azure-customer-stamp-auditor
-          - monitoring-miss-replay-desk
-          - permission-service-reliability
-          - cyber-range-cloud-reliability-planner
-          - multimodal-ocr
-          - reconcile
-          - llm-gateway
-          - diligence-memo-agent
-          - video-story-architecture-review
-          - workflow-automation-finder
-          - legacy-cfml-strangler-planner
-          - content-enrichment-pipeline
-          - product-feed-channel-pipeline
-          - robot-recording-ingest-desk
-          - ai-transformation-scoping-agent
-          - slo-kit
-          - pulumi-preview-risk-reviewer
-          - operational-readiness-review-agent
-          - auth-platform-failure-mode-explorer
-          - serverless-gpu-console
-          - field-vault
-          - rtc-guard
-          - rate-atlas
-          - attack-surface
-          - txn-ledger
-          - agent-factory
-          - marketing-agent-approval-pipeline
-          - compliance-integration-poc-assistant
-          - ai-media-generation-pipeline
-          - llm-trace
-          - llm-trace-eval-poc-kit
-          - agent-evals
-          - struct-ft
-          - datacenter-integration-copilot
-          - vector-search-poc-benchmarker
-          - gpu-node-qualifier
-          - gpu-npi-fleet-health
-          - agent-deployment-architecture-review
-          - key-service-design-review
-          - hiring-leader-twin-qa-desk
-          - facility-telemetry-copilot
-          - site-alarm-ticket-triage
-          - gpu-fabric-network-monitor
-          - flow-abuse-detection-platform
-          - fde-deployment-tracker
-          - guided-api-integration-sandbox
-          - ivr-crm-payment-flow-simulator
-          - search-api-eval-for-agents
-          - agent-deploy-delivery-console
-          - agent-change-landing-gate
-          - agentic-dev-adoption-planner
-          - msp-ai-agent-platform
-          - lab-agent-eval-bench
-          - pentest-agent-orchestrator
-          - pentest-scoping-field-toolkit
-          - threat-hunt-hypothesis-agent
-          - gateway-appsec-review-agent
-          - product-security-review-workbench
-          - multi-tenant-platform-security-review
-          - marketing-data-agent
-          - agent-harness-bench
-          - computer-use-desktop-sandbox
-          - patient-trajectory-agent-bench
-          - regulatory-review-copilot
-          - agent-integration-sandbox
-          - synthetic-market-research-agents
-          - case-evidence-search-assistant
-          - model-eval-sandbox
-          - search-noise-cutter
-          - bitemporal-market-data-lake
-          - rl-env-platform
-          - agentic-coding-rubric-lab
-          - clinical-ai-eval-harness
-          - llm-eval-architecture
-          - bom-carbon-footprint-agent
-          - fragmented-data-entity-resolver
-          - clinical-note-coding-evals
-          - design-to-code-agent
-          - institutional-knowledge-eval-builder
-          - agent-payment-policy-gate
-          - fastener-catalog-matcher
-          - voice-assistant-tool-agent
-          - cloud-agent-orchestrator
-          - ai-engineering-task-factory
-          - reliability-triage-agent
-          - email-platform-incident-agent
-          - dependency-risk-scanner-platform-ops
-          - observability-investigation-agent
-          - edge-router-config-agent
-          - vector-search-support-agent
-          - security-questionnaire-agent
-          - ai-compliance-gap-assessor
-          - security-program-assessment-assistant
-          - agent-fleet-enterprise-controls
-          - ai-data-exfiltration-lineage-demo
-          - voice-agent-support-automation
-          - eligibility-classifier-lab
-          - voice-agent-rl-environment
-          - llm-inference-router
-          - deterministic-workflow-agent
-          - pay-app-reconciliation-agent
-          - draw-request-work-verifier
-          - process-to-bpmn-improvement-loop
-          - provider-onboarding-conformance
-          - agent-trace-eval-demo
-          - investing-app-ai-explainer
-          - debt-lawsuit-response-assistant
-          - agent-sandbox-lifecycle
-          - multi-tenant-ai-platform-ops
-          - gpu-cluster-incident-assistant
-          - terraform-policy-review-agent
-          - paved-road-service-scaffolder
-          - order-agent-harness
-          - canary-release-judge
-          - tenant-query-latency-planner
-          - network-config-review-agent
-          - zero-trust-access-explainer
-          - helm-deployment-debug-agent
-          - network-rollout-planner
-          - ci-workload-engagement-kit
-          - library-assistant-rag
-          - fleet-bringup-console
-          - detection-engineering-agent
-          - endpoint-alert-triage-desk
-          - llm-detection-response-pipeline
-          - llm-gateway-detection-pipeline
-          - board-governance-rls-demo
-          - agent-deployment-pipeline
-          - ci-cluster-first-responder
-          - multitenant-cluster-planner
-          - ai-release-engineer-agent
-          - datacenter-buildout-tracker
-          - aws-console-walkthrough-lab
-          - aws-connection-triage
-          - build-fleet-ops-assistant
-          - test-farm-orchestrator
-          - database-reliability-advisor
-          - pitr-recovery-drill-desk
-          - infrastructure-identity-rollout-assistant
-          - authorization-policy-reviewer
-          - ai-deployment-platform-slo-desk
-          - fintech-security-baseline-agent
-          - credential-issuance-review
-          - state-id-program-architect
-          - secrets-sprawl-migration-assistant
-          - ai-document-review-rubric
-          - code-evaluation-dataset-builder
-          - cad-agent-mcp-service
-          - multicloud-cell-provisioning-planner
-          - multicloud-reference-environment-builder
-          - asset-custody-ledger
-          - datacenter-physical-cyber-security-ops
-          - exchange-delivery-and-slo-console
-          - market-feed-fanout-replay-lab
-          - chaos-experiment-postmortem-lab
-          - gpu-cloud-security-iac-baseline
-          - student-data-aws-security-baseline
-          - network-change-and-maintenance-planner
-          - enterprise-network-design-sizer
-          - agent-code-security-control-plane
-          - infra-strategy-advisor
-          - agent-access-broker
-          - social-signal-mcp
-          - endpoint-fleet-migration-planner
-          - saas-endpoint-lifecycle-automation
-          - agent-swarm-map-reduce-lab
-          - airgapped-llm-ops-desk
-          - platform-scale-planning-desk
-          - secure-delivery-policy-desk
-          - pod-health-review-desk
-          - managed-cluster-lifecycle-controller
-          - gateway-account-rollout-desk
-          - realtime-media-posture-desk
-          - access-governance-agent
-          - agent-platform-sdk
-          - ai-soc-platform-ops
-          - ai-tool-security-intake-desk
-          - arbiter
-          - audit-evidence-drift-monitor
-          - eng-org-handoff-readiness
-          - roadmap-capacity-negotiator
-          - baseplate
-          - bot-traffic-campaign-detector
-          - burnrate
-          - ci-cd-supply-chain-guard
-          - counsel
-          - customer-ai-reference-deployment
-          - dev-environment-platform-ops
-          - device-trust-gate-desk
-          - event-pipeline-reliability-agent
-          - fleet-patch-rollout-verifier
-          - grc-controls-as-code-pipeline
-          - identity-flow-poc-builder
-          - idp-tenant-governance-desk
-          - inference-platform-onboarding-desk
-          - internal-ai-enablement-kit
-          - jenkins-pipeline-migration-assistant
-          - jsm-service-desk-agent
-          - pharma-feed-incident-desk
-          - k8s-gitops-incident-copilot
-          - legacy-estate-aws-cutover-planner
-          - llm-feature-platform
-          - mcp-forge
-          - member-api-query-tuner
-          - sharded-postgres-query-router
-          - mesh-vpn-connectivity-debugger
-          - msp-service-offer-builder
-          - notebook-kernel-pool-tuner
-          - notification-delivery-reliability-agent
-          - object-storage-workload-validator
-          - outage-replay-pilot-workbench
-          - perf-test-self-service-kit
-          - postureline
-          - process-to-bpmn-deployment-desk
-          - quorum
-          - rag-lab
-          - rapid-prototype-ai-app-kit
-          - rollout-fleet-scheduler
-          - security-issues-triage-desk
-          - selfhost-trace-stack-doctor
-          - siem-pilot-workbench
-          - soc-pilot-deployment-desk
-          - sre-pairing-copilot
-          - student-data-aws-guardrails
-          - tenant-isolation-pr-reviewer
-          - training-storage-advisor
-          - vector-db-fleet-incident-desk
-          - vigil
-          - windows-baseline-evidence-agent
-          - windows-patch-rollout-guardian
-          - workforce-access-lifecycle-desk
-          - bank-release-safety-desk
-          - embedded-analytics-sdk
-          - causal-model-release-pipeline
+        project: ${{ fromJSON(needs.discover.outputs.a) }}
+    defaults:
+      run:
+        working-directory: projects/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: pytest -q
+
+  test-b:
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.discover.outputs.b) }}
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
