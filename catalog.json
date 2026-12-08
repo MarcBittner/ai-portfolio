@@ -1433,5 +1433,10 @@
     "name": "operator-run-console",
     "tag": "Console for an AI operator working a card-dispute queue: live WebSocket run trace, personal data redacted before the model, cited policy retrieval, a human approval gate for large refunds, and a verifiable audit chain.",
     "url": "https://operator-run-console.demo.tanglement.ai"
+  },
+  {
+    "name": "device-fleet-capacity-lab",
+    "tag": "Device cloud capacity lab: load-tests a fleet of iOS simulators, Android emulators and Mac build runners against a partner-launch spike, models months-to-breach and host order dates, and grades a model-proposed plan in the simulator.",
+    "url": "https://device-fleet-capacity-lab.demo.tanglement.ai"
   }
 ]
