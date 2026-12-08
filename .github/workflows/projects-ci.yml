@@ -48,6 +48,7 @@ jobs:
           - txn-ledger
           - agent-factory
           - marketing-agent-approval-pipeline
+          - compliance-integration-poc-assistant
           - ai-media-generation-pipeline
           - llm-trace
           - llm-trace-eval-poc-kit
