@@ -44,6 +44,7 @@
  "multi-tenant-platform-security-review": "https://multi-tenant-platform-security-review.demo.tanglement.ai",
  "ai-soc-platform-ops": "https://ai-soc-platform-ops.demo.tanglement.ai",
  "pentest-agent-orchestrator": "https://pentest-agent-orchestrator.demo.tanglement.ai",
+ "gateway-appsec-review-agent": "https://gateway-appsec-review-agent.demo.tanglement.ai",
  "plain-english-ui-checker": "https://plain-english-ui-checker.demo.tanglement.ai",
  "model-eval-sandbox": "https://model-eval-sandbox.demo.tanglement.ai",
  "diligence-memo-agent": "https://diligence-memo-agent.demo.tanglement.ai",
