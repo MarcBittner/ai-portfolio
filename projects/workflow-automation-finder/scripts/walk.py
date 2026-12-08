@@ -11,7 +11,7 @@ with sync_playwright() as p:
         pg.click(f'#stages button[data-stage="{name}"]'); pg.wait_for_selector(wait, timeout=60000, state="attached")
         pg.wait_for_function("!document.querySelector('#stages button').disabled")
     stage("analyze", "#p-plan table"); pg.screenshot(path=f"{out}/1-analyze.png")
-    if pg.evaluate("window.gateway"):
+    if pg.evaluate("gateway"):
         pg.wait_for_function("!document.querySelector('#model').textContent.startsWith('Asking')", timeout=90000)
         print("model slot:", pg.inner_text("#model")); pg.screenshot(path=f"{out}/1b-model.png")
     stage("generate", "#p-artifact .pill"); pg.screenshot(path=f"{out}/2-generate.png")

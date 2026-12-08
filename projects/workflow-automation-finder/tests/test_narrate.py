@@ -54,3 +54,14 @@ def test_gateway_offline_tier_is_not_shown_as_a_model_answer(monkeypatch):
                         lambda *a, **k: _Resp("Generic canned text.", tier="offline"))
     out = narrate.narrate(FACTS)
     assert out["source"] == "template" and out["text"] == FACTS
+
+
+def test_slow_gateway_is_labelled_as_busy_not_unreachable(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw.invalid")
+
+    def slow(*a, **k):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(narrate.urllib.request, "urlopen", slow)
+    out = narrate.narrate(FACTS)
+    assert out["source"] == "template" and "too busy" in out["label"]
