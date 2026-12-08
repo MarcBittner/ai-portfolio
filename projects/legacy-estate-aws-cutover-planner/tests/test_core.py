@@ -35,15 +35,30 @@ def test_bad_estates(bad):
 def test_rules_place_known_roles_and_notes_place_the_rest():
     p = {x["host"]: x["target"] for x in plan.build(est())["placements"]}
     assert p["db-orders"] == "rds" and p["app-02"] == "ecs" and p["app-01"] == "ec2"
-    assert p["etl-01"] == "emr" and p["report-01"] == "redshift" and p["files-01"] == "efs"
+    assert p["scoring-01"] == "manual-review" and p["etl-01"] == "emr" and p["report-01"] == "redshift" and p["files-01"] == "efs"
     assert p["legacy-fax"] == "manual-review"
 
 
-def test_model_answer_must_be_an_allowed_target():
-    h = est().host("etl-01")
-    assert place(h, lambda _: ("emr.", "fallback", "cpu")).source == "model"
-    bad = place(h, lambda _: ("rm -rf /", "fallback", "cpu"))
-    assert bad.source == "keywords" and "not usable" in bad.label
+def test_model_agreeing_with_keywords_is_corroborated():
+    p = place(est().host("etl-01"), lambda _: ("emr.", "fallback", "cpu"))
+    assert p.target == "emr" and p.source == "model+keywords"
+
+
+def test_keyword_beats_a_contradicting_model():
+    p = place(est().host("etl-01"), lambda _: ("ec2", "fallback", "cpu"))
+    assert p.target == "emr" and p.source == "keywords" and "model said ec2" in p.reason
+
+
+def test_model_places_a_host_with_no_keyword_only_if_specific():
+    h = est().host("scoring-01")
+    assert place(h, lambda _: ("sagemaker", "fallback", "cpu")).source == "model"
+    guess = place(h, lambda _: ("ec2", "fallback", "cpu"))
+    assert guess.target == "manual-review" and "guessed ec2" in guess.reason
+
+
+def test_junk_model_answer_falls_back():
+    bad = place(est().host("etl-01"), lambda _: ("rm -rf /", "fallback", "cpu"))
+    assert bad.source == "keywords" and "not usable" in bad.label and bad.target == "emr"
 
 
 def test_model_failure_falls_back():
