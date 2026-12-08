@@ -1518,5 +1518,10 @@
     "name": "channel-stock-drift-agent",
     "tag": "Stock-count drift across a webstore, two marketplaces and an accounting ledger: code finds lost, duplicated and rate-limited updates and builds each repair behind a human gate; the model only explains and reads free-text notes, number-checked. TypeScript, Node, per-fault eval.",
     "url": "https://channel-stock-drift-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "master-schedule-repair-desk",
+    "tag": "School timetable repair: a rule checker finds what a disruption breaks, code ranks legal repairs by students left without a seat, the model picks and words the notice, both answers checked; stops when no certified substitute exists. Python, FastAPI, ranked-vs-naive eval.",
+    "url": "https://master-schedule-repair-desk.demo.tanglement.ai"
   }
 ]
