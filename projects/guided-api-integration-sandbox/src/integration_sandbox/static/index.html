@@ -71,7 +71,7 @@ async function k4(){if(!S.run){$('#view').innerHTML='<div class="card">Run the s
  $('#again').onclick=async()=>{try{render(await post('/api/diagnose',{log:JSON.parse($('#log').value)}),$('#out2'))}catch(e){$('#out2').innerHTML=`<p class="bad">${esc(e.message)}</p>`}};
  const ex=[['Events never delivered successfully',"SELECT e.id, e.type FROM events e WHERE e.id NOT IN (SELECT event_id FROM deliveries WHERE http_status=200)"],['Events applied more than once',"SELECT event_id, SUM(effect) AS applied FROM deliveries GROUP BY event_id HAVING applied>1"],['Failures by status',"SELECT http_status, COUNT(*) AS n FROM deliveries GROUP BY http_status"]];
  $('#ex').innerHTML=ex.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join(' ');document.querySelectorAll('#ex button').forEach(b=>b.onclick=()=>{$('#sql').value=ex[b.dataset.i][1];$('#q').click()});
- $('#sql').value=ex[0][1];
+ $('#sql').value=ex[0][1];$('#go').click();
  $('#q').onclick=async()=>{try{const q=await post('/api/query',{run_id:r.run_id,sql:$('#sql').value});$('#qout').innerHTML=q.rows.length?`<table><tr>${q.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${q.rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="ok">0 rows</p>'}catch(e){$('#qout').innerHTML=`<p class="bad">${esc(e.message)}</p>`}}}
 async function k5(){$('#view').innerHTML='<div class="card mut">running eval...</div>';const e=await fetch('/api/eval').then(r=>r.json());
  $('#view').innerHTML=`<div class="card"><h3>Webhook log diagnosis: ${e.diagnosis.exact}/${e.diagnosis.cases} cases exact</h3><table><tr><th>fault class</th><th>precision</th><th>recall</th><th>cases</th></tr>
