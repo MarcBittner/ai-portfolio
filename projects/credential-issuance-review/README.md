@@ -8,7 +8,7 @@ A reviewer for digital credential projects. A government agency wants to hand ou
 
 ## Try this (about 3 minutes)
 
-1. Press **1. Analyze the engagement**. The motor-vehicles agency's six requirements become seven-week-plus workstreams with owners and dates, and a risk list in which every risk quotes the line of the agency's own text that raised it. The plan note is written by a model and says which one.
+1. Press **1. Analyze the engagement**. The motor-vehicles agency's six requirements become a nine-week plan of six workstreams with owners and dates, and a risk list in which every risk quotes the line of the agency's own text that raised it. The plan note is written by a model and says which one.
 2. Press **2. Generate and validate**. The licence records become an OpenID4VCI offer, issuer metadata and three ISO 18013-5 mobile licences. All 17 rules pass, so the flow is marked READY.
 3. Press **3. Same on the broken customer**. A benefits agency with a mainframe export: two of four records cannot be mapped, the issuer is on plain http, the offer has no one-time code, social security numbers are copied into the credential and there is no revocation list. NOT READY, 8 findings.
 4. Press **4. Diagnose it**. The root cause comes first: the mapping reads dates as day/month but the export is month/day. The evidence is the log line (`'05/14/2025' does not match format '%d/%m/%Y'`) and the records. Two more records parse without error and would have been signed with wrong dates; the tool says so.

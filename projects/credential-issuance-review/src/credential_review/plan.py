@@ -24,7 +24,7 @@ WORKSTREAMS: list[dict[str, Any]] = [
      "words": r"without showing|never|do not disclose|only their|over 21|minimi"},
     {"tag": "status", "name": "Revocation and status list", "owner": "FDE + customer operations",
      "weeks": 2, "standard": "W3C Bitstring Status List", "after": ["format"],
-     "words": r"revoc|revoked|suspension|eligibility ends"},
+     "words": r"revok|revoc|suspension|eligibility ends"},
     {"tag": "issuance", "name": "Issuance flow and wallet interop", "owner": "FDE + wallet partners",
      "weeks": 3, "standard": "OpenID4VCI", "after": ["format", "keys"],
      "words": r"openid4vci|offer|wallet|one-time code|issuance works"},
