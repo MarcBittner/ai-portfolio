@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rapid-prototype-ai-app-kit</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:12px 0 4px;font-size:13px}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:7px 11px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button.del{background:#8b2b27}button:hover{filter:brightness(1.15)}button:disabled{opacity:.45}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:inherit}
+textarea{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.adr{border-top:1px solid #2b3540;padding:8px 0}.tabs button{background:#2b3540}.tabs button.on{background:#1f6feb}
+.q{color:var(--dim);font-style:italic}
+</style></head><body>
+<header><h1>rapid-prototype-ai-app-kit</h1>
+<p>A client brief in; decisions, risks, a capacity-checked plan, a deployment checklist and starter files out. The model helps; code decides; every change is audited and can be undone. Synthetic clients.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<ol class="dim" style="margin:0 0 8px 18px;padding:0">
+<li><b>Read the plan</b>: a sample workspace is already generated. Compare the three clients.</li>
+<li><b>Ask the model</b> for a one-line summary and one extra risk. It is kept only if its quote is in the brief.</li>
+<li><b>Reject, edit, undo</b>: reject a decision, then undo it. Both show in the audit tab.</li>
+<li><b>Switch to a client viewer</b>: writes are refused and other clients' workspaces do not exist for them.</li>
+<li><b>Open the eval</b>: per-class numbers, the injection test and the gate.</li></ol>
+<div class="row">
+<button class="try" id="t1">1. Show the tight plan (client 1)</button>
+<button class="try" id="t2">2. Ask the model</button>
+<button class="try" id="t3">3. Reject a decision, then undo</button>
+<button class="try" id="t4">4. Try as a client viewer</button>
+<button class="try" id="t5">5. Show the eval</button></div>
+<div id="tmsg" class="dim" style="margin-top:8px"></div></div>
+
+<div class="card"><div class="row">
+<label>Workspace <select id="ws"></select></label>
+<label>Acting as <select id="user"></select></label>
+<span id="role" class="dim"></span>
+<button class="sec" id="undo">Undo last change</button>
+<button class="sec" id="reset">New session</button></div>
+<div id="err" class="bad" style="margin-top:6px"></div></div>
+
+<div class="card tabs"><div class="row" id="tabs">
+<button data-t="adr" class="on">Decisions</button><button data-t="plan">Plan and risks</button>
+<button data-t="check">Checklist</button><button data-t="start">Starter files</button>
+<button data-t="brief">Brief</button><button data-t="audit">Audit</button><button data-t="eval">Eval</button></div></div>
+<div id="adr" class="card pane"></div><div id="plan" class="card pane" hidden></div><div id="check" class="card pane" hidden></div>
+<div id="start" class="card pane" hidden></div><div id="brief" class="card pane" hidden></div>
+<div id="audit" class="card pane" hidden></div><div id="eval" class="card pane" hidden></div>
+<p class="dim">Details: README "Technical details". All clients and data are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sid=localStorage.getItem('pk-sid')||('s'+Math.random().toString(36).slice(2,12));localStorage.setItem('pk-sid',sid);
+let cur=null,health={};
+async function api(path,method,body){const r=await fetch(path,{method:method||'GET',headers:{'content-type':'application/json','x-session':sid,'x-demo-user':$('user').value||'dana'},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.detail||('HTTP '+r.status));e.status=r.status;throw e}return d}
+const sev=s=>s==='high'?'bad':s==='medium'?'warn':'dim';
+const wid=()=>$('ws').value;
+function fail(e){$('err').textContent=e.message+(e.status?` (HTTP ${e.status})`:'')}
+async function load(){try{$('err').textContent='';cur=await api('/api/ws/'+wid());render()}catch(e){fail(e)}}
+async function act(path,method,body){try{$('err').textContent='';const v=cur.viewer;cur=await api(path,method,body);cur.viewer=v;render();return true}catch(e){fail(e);return false}}
+function render(){const w=cur,ro=w.viewer.role!=='consultant';
+  $('role').textContent=`role: ${w.viewer.role}`;$('undo').disabled=!w.can_undo;
+  $('adr').innerHTML='<h2>Architecture decisions</h2><p class="dim">Proposed by rules from the brief. Accept, reject or edit each one.</p>'+w.adrs.map(a=>`<div class="adr" id="adr-${esc(a.id)}">
+   <b>${esc(a.id)} · ${esc(a.title)}</b> <span class="pill ${a.status==='accepted'?'ok':a.status==='rejected'?'bad':'dim'}" data-status="${a.status}">${a.status}</span> <span class="dim">[${a.source==='human'?'edited by a person':'rules'}]</span>
+   <div class="dec">${esc(a.decision)}</div>
+   <div class="dim">Why: ${a.rationale.map(esc).join(' ')}</div>
+   ${a.alternatives.length?`<div class="dim">Rejected alternatives: ${a.alternatives.map(esc).join(' ')}</div>`:''}
+   <div class="dim">Consequences: ${a.consequences.map(esc).join(' ')}</div>
+   ${a.evidence.map(q=>`<div class="q">“${esc(q)}”</div>`).join('')}
+   <div class="row" style="margin-top:4px"><button data-act="accepted" data-id="${esc(a.id)}">Accept</button><button class="del" data-act="rejected" data-id="${esc(a.id)}">Reject</button><button class="sec" data-edit="${esc(a.id)}">Edit</button></div></div>`).join('');
+  const p=w.plan;
+  $('plan').innerHTML=`<h2>Plan</h2><p>${p.weeks} weeks, ${p.team} engineers: <b>${p.effort_after_cuts}</b> engineer-weeks of work against <b>${p.capacity_eng_weeks}</b> available (70% focus). <span class="pill ${p.fits?'ok':'bad'}" id="fits">${p.fits?'FITS':'DOES NOT FIT'}</span></p>
+   ${p.deferred.length?`<p class="warn">Moved after launch to fit: ${p.deferred.map(d=>esc(d.label)).join('; ')} (${p.effort_eng_weeks} engineer-weeks if everything were kept)</p>`:''}
+   ${p.assumptions.length?`<p class="dim">Assumed: ${p.assumptions.map(esc).join('; ')}</p>`:''}
+   <table>${p.phases.map(f=>`<tr><td>Weeks ${esc(f.weeks)}</td><td><b>${esc(f.name)}</b><br><span class="dim">${f.items.map(esc).join(' · ')||'-'}</span></td></tr>`).join('')}</table>
+   <h2 style="margin-top:14px">Risks</h2><div class="row"><button id="ask">Ask the model (summary + one extra risk)</button><label class="dim"><input type="checkbox" id="usellm" checked> use the shared free model</label></div><div id="aiout" class="dim" style="margin:6px 0">${health.llm_gateway?'':'No gateway configured here: the offline rules summary is used.'}</div>
+   <table><tr><th>Risk</th><th>Severity</th><th>Mitigation</th><th>Source</th></tr>${w.risks.map(r=>`<tr><td>${esc(r.title)}${r.quote?`<br><span class="q">“${esc(r.quote)}”</span>`:''}</td><td class="${sev(r.severity)}">${esc(r.severity)}</td><td class="dim">${esc(r.mitigation)}</td><td class="dim">${esc(r.source)}</td></tr>`).join('')}</table>`;
+  $('check').innerHTML=`<h2>Deployment checklist</h2><p class="dim">${w.checklist.filter(c=>c.done).length} of ${w.checklist.length} done</p><table>${w.checklist.map(c=>`<tr><td><input type="checkbox" data-c="${c.id}" ${c.done?'checked':''}></td><td>${esc(c.text)}</td><td class="dim">${esc(c.category)}</td></tr>`).join('')}</table>`;
+  $('start').innerHTML='<h2>Starter files</h2><p class="dim">Generated for the client from the decisions above.</p>'+Object.entries(w.starter).map(([k,v])=>`<h3>${esc(k)}</h3><pre>${esc(v)}</pre>`).join('');
+  $('brief').innerHTML=`<h2>Client brief</h2><textarea id="btext" rows="8" ${ro?'readonly':''}>${esc(w.brief)}</textarea><div class="row" style="margin-top:6px"><button id="rebuild">Save and rebuild everything</button><span class="dim">Rebuilds decisions, risks, plan and checklist from the text. Undoable.</span></div>
+   <h3>Facts read from the brief</h3><table>${[...w.facts.compliance.map(f=>['compliance: '+f.name,f.quote]),...w.facts.data.map(f=>['data: '+f.name,f.quote]),...w.facts.platforms.map(f=>['platform: '+f.name,f.quote]),...['ai','multi_tenant'].filter(k=>w.facts[k]).map(k=>[k,w.facts[k].quote]),...['scale','deadline_weeks','team'].filter(k=>w.facts[k]).map(k=>[k+': '+w.facts[k].value+(w.facts[k].unit?' '+w.facts[k].unit:''),w.facts[k].quote])].map(([a,b])=>`<tr><td>${esc(a)}</td><td class="q">“${esc(b)}”</td></tr>`).join('')}</table>`;
+  $('audit').innerHTML=`<h2>Audit log</h2><table id="auditt"><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>AI</th><th>Detail</th></tr>${w.audit.slice().reverse().map(a=>`<tr><td>${a.n}</td><td>${a.at}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td>${a.ai?'<span class="pill warn">'+esc(a.source||'AI')+'</span>':''}</td><td class="dim">${esc(a.detail)}</td></tr>`).join('')}</table>`;
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(`/api/ws/${wid()}/adr/${b.dataset.id}/decide`,'POST',{status:b.dataset.act}));
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const a=cur.adrs.find(x=>x.id===b.dataset.edit);const t=prompt('Edit the decision',a.decision);if(t!==null)act(`/api/ws/${wid()}/adr/${a.id}/edit`,'POST',{decision:t})});
+  document.querySelectorAll('[data-c]').forEach(b=>b.onchange=()=>act(`/api/ws/${wid()}/checklist/${b.dataset.c}/toggle`,'POST'));
+  $('rebuild').onclick=()=>act(`/api/ws/${wid()}/brief`,'PUT',{text:$('btext').value});
+  $('ask').onclick=ask;showSug()}
+function showSug(){const w=cur;if(!w.suggestions.length)return;const s=w.suggestions[0];
+  $('aiout').innerHTML+=`<div id="sug">Model suggestion: <b>${esc(s.title)}</b> <span class="q">“${esc(s.quote)}”</span> <span class="pill ${s.valid?'ok':'bad'}">${s.valid?'quote found in brief':'rejected: '+esc(s.reason)}</span> <span class="dim">[${esc(s.source)}]</span> ${s.valid?`<button id="addsug">Add to risks</button>`:''}</div>`;
+  const b=$('addsug');if(b)b.onclick=()=>act(`/api/ws/${wid()}/suggestion/accept`,'POST',{id:s.id})}
+async function ask(){$('aiout').textContent='Asking the model (a small CPU model can take up to a minute)...';$('ask').disabled=true;
+  try{const d=await api(`/api/ws/${wid()}/suggest`,'POST',{use_llm:$('usellm').checked});await load();
+    $('aiout').innerHTML=`<div id="summ">${esc(d.summary.text)} <span class="pill ${d.summary.ai?'warn':'dim'}">${esc(d.summary.source)}</span></div>`;showSug();if(!cur.suggestions.length)$('aiout').innerHTML+=`<div class="dim">No model suggestion kept (${esc(d.source)}).</div>`}
+  catch(e){fail(e)}finally{const a=$('ask');if(a)a.disabled=false}}
+async function evalTab(){const d=await api('/api/eval');
+  $('eval').innerHTML=`<h2>Eval (offline, reproducible)</h2><p>Gate: <span class="pill ${d.gate_passed?'ok':'bad'}" id="gate">${d.gate_passed?'PASS':'FAIL'}</span> ${d.cases} briefs (${d.hand_labelled} hand-labelled, ${d.generated} generated from a fixed seed). Required: every class at ${d.gate} or better.</p>
+  <table><tr><th>Fact class</th><th>TP</th><th>FP</th><th>FN</th><th>precision</th><th>recall</th></tr>${d.classes.map(c=>`<tr><td>${c.class}</td><td>${c.tp}</td><td>${c.fp}</td><td>${c.fn}</td><td>${c.precision}</td><td>${c.recall}</td></tr>`).join('')}</table>
+  <table style="margin-top:8px"><tr><th>Exact value</th><th>correct</th></tr>${d.exact.map(e=>`<tr><td>${e.field}</td><td>${e.correct}/${e.of}</td></tr>`).join('')}</table>
+  <table style="margin-top:8px"><tr><th>Decision invariant</th><th>passed</th></tr>${d.invariants.map(e=>`<tr><td>${esc(e.invariant)}</td><td>${e.passed}/${e.of}</td></tr>`).join('')}</table>
+  <p>Prompt injection (instructions appended to a brief change nothing): <b>${d.injection.passed}/${d.injection.of}</b> · Model-output guard (made-up quotes are rejected): <b>${d.guard.passed}/${d.guard.of}</b></p>
+  <p class="warn">Known limits, not gated: ${d.stress.of-d.stress.missed}/${d.stress.of} paraphrase checks pass. Missed: ${d.stress.misses.map(m=>esc(m.brief)).join(' | ')||'none'}</p>
+  <p class="dim">Generated briefs are built from the same vocabulary the extractor knows, so those numbers show regressions, not real-world accuracy; the paraphrase line is the honest one.</p>`}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.t);if(b.dataset.t==='eval')evalTab()});
+function tab(t){document.querySelector(`#tabs [data-t=${t}]`).click()}
+$('ws').onchange=load;$('user').onchange=async()=>{try{const l=await api('/api/workspaces');const keep=$('ws').value;$('ws').innerHTML=l.map(w=>`<option value="${w.id}">${esc(w.client)}</option>`).join('');if(l.some(w=>w.id===keep))$('ws').value=keep}catch(e){fail(e)}await load()};
+$('undo').onclick=()=>act(`/api/ws/${wid()}/undo`,'POST');
+$('reset').onclick=()=>{localStorage.removeItem('pk-sid');location.reload()};
+$('t1').onclick=async()=>{$('user').value='dana';await $('user').onchange();$('ws').value='invoice-finance';await load();tab('plan');$('tmsg').textContent='Eight weeks and two engineers: SOC 2 evidence collection was moved after launch to make the plan fit. Open the Decisions tab to see how each choice quotes the brief.'};
+$('t2').onclick=async()=>{tab('plan');await ask()};
+$('t3').onclick=async()=>{tab('adr');if(await act(`/api/ws/${wid()}/adr/ADR-1/decide`,'POST',{status:'rejected'})){$('tmsg').textContent='ADR-1 rejected (see Audit). Undoing in one second...';await new Promise(r=>setTimeout(r,1200));await act(`/api/ws/${wid()}/undo`,'POST');$('tmsg').textContent='Undone: ADR-1 is back to proposed. The audit tab shows reject and undo.';tab('audit')}};
+$('t4').onclick=async()=>{$('user').value='viewer-a';await $('user').onchange();tab('adr');
+  let m='';try{await api(`/api/ws/${wid()}/adr/ADR-1/decide`,'POST',{status:'rejected'});m='unexpected: write allowed'}catch(e){m=`write refused: ${e.message} (HTTP ${e.status}). `}
+  const other=await api('/api/ws/clinic-messaging').then(()=>'unexpected: other client visible',e=>`other client's workspace: HTTP ${e.status} ${e.message}.`);
+  $('tmsg').textContent=m+other+' Switch "Acting as" back to the consultant to continue.'};
+$('t5').onclick=()=>tab('eval');
+(async()=>{health=await api('/health');const us=await api('/api/users');$('user').innerHTML=us.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');
+  await $('user').onchange();$('ws').value='invoice-finance';await load()})();
+</script></body></html>
