@@ -46,7 +46,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 90) -> R
                          "max_tokens": max_tokens}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor})
     try:
-        with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "60"))) as r:
+        with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "90"))) as r:
             d = json.loads(r.read())
         if d.get("x_tier") == "offline":
             raise GatewayUnavailable("gateway has no model reachable (offline tier)")
