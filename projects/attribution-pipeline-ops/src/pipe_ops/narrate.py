@@ -10,9 +10,9 @@ import re
 from pipe_ops import llm
 from pipe_ops.query import COLUMNS, QueryError, validate
 
-SYSTEM = ("You are an on-call data-platform assistant. Write 2 or 3 short sentences "
-          "summarising the investigation for an engineer. Use only the facts and numbers "
-          "given. Cite the evidence cell ids in square brackets, like [c3].")
+SYSTEM = ("You are an on-call data-platform assistant. Write exactly two short sentences "
+          "about the cause. End each sentence with one evidence id copied from the facts, "
+          "in square brackets, for example [c4]. Use only numbers that appear in the facts.")
 _NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 
 
