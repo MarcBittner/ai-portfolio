@@ -84,7 +84,7 @@ function renderDetail(){const d=$('#detail');d.replaceChildren();const r=results
  d.append(el('div',{class:'row'},chip(r.status),el('b',{},r.question)));
  d.append(el('p',{class:'mut'},r.reason));
  if(r.status==='abstain'){d.append(el('div',{class:'note','data-testid':'abstain-note'},'No answer was produced. The question is in the review queue for an expert.'))}
- else{d.append(el('div',{},r.short&&!r.answer.startsWith(r.short)?el('b',{'data-testid':'short'},r.short+'. '):'',el('span',{'data-testid':'answer'},r.answer)),
+ else{d.append(el('div',{},r.short&&!r.answer.startsWith(r.short)?el('b',{'data-testid':'short'},r.short+'. '):'',el('span',{'data-testid':'answer'},r.answer.replace(/\s*\[E(\d+)\]/g,' [source $1]'))),
   el('div',{class:'mut small'},'Drafted by: '+r.drafted_by))}
  r.notes.forEach(n=>d.append(el('div',{class:'note'},n)));
  if(r.library)d.append(el('div',{class:'small mut'},`Library answer ${r.library.id} (${r.library.approved}, ${r.library.fresh?'fresh':'STALE'}): "${r.library.answer}"`));
@@ -94,8 +94,11 @@ function renderDetail(){const d=$('#detail');d.replaceChildren();const r=results
  const b=r.breakdown;d.append(el('details',{},el('summary',{},`Confidence ${r.confidence}: how it was scored`),
   el('pre',{},`coverage of question terms in cited section: ${b.coverage}\nretrievers agreeing on top section: ${b.agreement}\nterms not found in evidence: ${b.missing_terms.join(', ')||'none'}\nsource age: ${b.source_age_days} days\nanswer at >= ${b.thresholds[1]}, review at >= ${b.thresholds[0]}, else abstain\ntop candidates: ${r.ranking.map(x=>x.id+' '+x.score).join(' | ')}`)));
  d.append(el('details',{},el('summary',{},'Trace'),el('pre',{},r.trace.map(t=>`${t.stage.padEnd(9)} ${String(t.ms).padStart(7)} ms  ${t.detail}`).join('\n'))));
- const btn=el('button',{class:'sec','data-testid':'draft-model',disabled:r.status==='abstain'?'':null,onclick:async()=>{btn.disabled=true;btn.textContent='Asking the model...';
-  try{const n=await post('/api/ask',{question:r.question,use_model:true});n.id=r.id;results[sel]=n}catch(e){alert(e.message)}renderRows();renderDetail();refreshQ()}},
+ const btn=el('button',{class:'sec','data-testid':'draft-model',disabled:r.status==='abstain'?'':null,onclick:async()=>{btn.disabled=true;
+  const stop=el('span',{class:'mut small','data-testid':'waiting'},' Waiting for the shared CPU model, this can take a minute...');btn.after(stop);
+  try{let n=await post('/api/ask',{question:r.question,use_model:true});n.id=r.id;
+   if(n.job){for(let i=0;i<100;i++){await new Promise(x=>setTimeout(x,2000));const j=await api('/api/draft/'+n.job);if(j.state==='done'){n=j.result;n.id=r.id;break}}}
+   results[sel]=n}catch(e){alert(e.message)}renderRows();renderDetail();refreshQ()}},
   r.status==='abstain'?'Model not called (no evidence)':'Draft with model');
  d.append(el('div',{style:'margin-top:10px'},btn))}
 
@@ -131,7 +134,7 @@ async function loadEval(){const e=await api('/api/eval');const s=$('#t-eval');s.
  s.append(el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Shipped pipeline by document type'),ty));
  const sp=el('table',{},el('tr',{},['Split','Auto recall','Auto precision','FP'].map(h=>el('th',{},h))));
  for(const[k,o]of Object.entries(sh.by_split))sp.append(el('tr',{},el('td',{},k==='dev'?'dev (thresholds tuned here)':'holdout (never tuned on)'),el('td',{class:'n'},pc(o.auto_recall)),el('td',{class:'n'},pc(o.auto_precision)),el('td',{class:'n'},pc(o.false_positive))));
- const fl=el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Known misses'),sp,el('ul',{},sh.failures.map(f=>el('li',{},`${f.q} → ${f.status}: ${f.why}`))));
+ const fl=el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Dev vs holdout, and known misses'),sp,el('ul',{},sh.failures.map(f=>el('li',{},`${f.q} → ${f.status}: ${f.why}`))));
  s.append(fl)}
 
 async function loadKb(){const k=await api('/api/kb');const s=$('#t-kb');s.replaceChildren();
