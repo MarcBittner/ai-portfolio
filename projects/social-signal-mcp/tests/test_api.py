@@ -88,3 +88,11 @@ def test_mcp_over_http(http_server):
             assert bad.isError
 
     asyncio.run(asyncio.wait_for(go(), 60))
+
+
+def test_two_phase_ask_then_narrate():
+    first = client.post("/ask", json={"question": "Compare all brands", "narrate": False}).json()
+    assert first["source"] == "template" and first["ask_id"]
+    again = client.post("/narrate", json={"ask_id": first["ask_id"]})
+    assert again.status_code == 200 and again.json()["steps"] == first["steps"]
+    assert client.post("/narrate", json={"ask_id": first["ask_id"]}).status_code == 404

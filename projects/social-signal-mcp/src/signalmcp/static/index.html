@@ -41,19 +41,24 @@ const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 $('#snippet').textContent='claude mcp add --transport http social-signal '+location.origin+'/mcp\n\ncurl -s '+location.origin+'/ingest/stats';
 async function j(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
+function show(d,final){
+  const out=$('#out');out.replaceChildren();
+  d.steps.forEach((s,i)=>{const b=el('div','step');const h=el('div');h.append(el('b','',(i+1)+'. '+s.tool),el('span','mute','  '+JSON.stringify(s.args)+'  ~'+s.tokens+' tokens, '+(s.ok?'ok':'error')));
+    const det=el('details');det.append(el('summary','','result'),el('pre','',JSON.stringify(s.result,null,1)));b.append(h,det);out.append(b)});
+  if(!d.steps.length)out.append(el('div','step','No tool was called.'));
+  const a=el('div');a.id='answer';a.textContent=d.answer;out.append(a);
+  const m=el('div','mute');m.id='meta';m.append(el('span','badge '+d.source,d.source==='model'?'model answer':d.source==='template'?'template answer':'abstained'));
+  m.append(document.createTextNode((d.tier?'tier: '+d.tier+'. ':'')+d.label+' '+d.ms+' ms'));out.append(m);
+  if(d.evidence.length)out.append(el('div','mute','Evidence ids: '+d.evidence.join(', ')));
+  out.dataset.final=final?'1':'0';
+}
 async function ask(question){
-  const out=$('#out');out.replaceChildren(el('p','mute','Calling tools through the MCP client, then asking the model (the small shared model can take up to a minute; a template answer is shown if it does not reply)…'));$('#go').disabled=true;
+  $('#out').replaceChildren(el('p','mute','Calling tools through the MCP client…'));$('#go').disabled=true;
   try{
-    const d=await j('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question})});
-    out.replaceChildren();
-    d.steps.forEach((s,i)=>{const b=el('div','step');const h=el('div');h.append(el('b','',(i+1)+'. '+s.tool),el('span','mute','  '+JSON.stringify(s.args)+'  ~'+s.tokens+' tokens, '+(s.ok?'ok':'error')));
-      const det=el('details');det.append(el('summary','','result'),el('pre','',JSON.stringify(s.result,null,1)));b.append(h,det);out.append(b)});
-    if(!d.steps.length)out.append(el('div','step','No tool was called.'));
-    const a=el('div');a.id='answer';a.textContent=d.answer;out.append(a);
-    const m=el('div','mute');m.append(el('span','badge '+d.source,d.source==='model'?'model answer':d.source==='template'?'template answer':'abstained'));
-    m.append(document.createTextNode((d.tier?'tier: '+d.tier+'. ':'')+d.label+' '+d.ms+' ms'));out.append(m);
-    if(d.evidence.length)out.append(el('div','mute','Evidence ids: '+d.evidence.join(', ')));
-  }catch(e){out.replaceChildren(el('p','fail','Request failed: '+e.message))}
+    const d=await j('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question,narrate:false})});
+    show(d,!d.ask_id);
+    if(d.ask_id){const f=await j('/narrate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ask_id:d.ask_id})});show(f,true)}
+  }catch(e){$('#out').replaceChildren(el('p','fail','Request failed: '+e.message))}
   $('#go').disabled=false;
 }
 async function loadExamples(){const d=await j('/examples');d.examples.forEach(x=>{const b=el('button','',x.label);b.onclick=()=>{$('#q').value=x.question;ask(x.question)};$('#examples').append(b)})}
