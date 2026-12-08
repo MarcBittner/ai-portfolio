@@ -1308,5 +1308,10 @@
     "name": "bitemporal-market-data-lake",
     "tag": "Point-in-time market-data lake: three vendor feeds with restatements, late rows, schema drift and outages; as-of SQL, split and delisting handling, role-gated AI query planner checked by code",
     "url": "https://bitemporal-market-data-lake.demo.tanglement.ai"
+  },
+  {
+    "name": "pulumi-preview-risk-reviewer",
+    "tag": "Reviews a Pulumi preview for an AI-workload platform on GKE and AKS: stateful replaces, open ingress, secrets, capacity against the next growth step, observability and cloud parity, with a gated apply",
+    "url": "https://pulumi-preview-risk-reviewer.demo.tanglement.ai"
   }
 ]
