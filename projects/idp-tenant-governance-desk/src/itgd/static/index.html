@@ -40,6 +40,7 @@ footer{margin:24px 0;color:var(--mut);font-size:12px}
 
 .sev-high,.sev-critical,.gap{background:var(--abs)}.sev-medium{background:var(--rev)}.sev-low,.informational{background:#6b7785}.addressed,.queue{background:var(--ok)}
 .fix_now{background:var(--abs)}.needs_info{background:var(--rev)}.duplicate{background:#6b7785}
+.sec.on{background:var(--acc);color:#fff}
 .tier{font-weight:700}textarea{min-height:130px}
 .sev-critical{background:var(--abs)}code{font-size:12px;background:#f1f3f5;padding:0 3px}
 </style>
@@ -111,7 +112,7 @@ $('#runlife').onclick=async()=>{$('#runlife').disabled=true;
   d.append(el('div',{class:'card'},t))}
  catch(e){alert(e.message)}finally{$('#runlife').disabled=false}};
 
-async function gate(id){document.querySelectorAll('#gbtns button').forEach(b=>b.classList.toggle('pri',b.dataset.id===id));
+async function gate(id){document.querySelectorAll('#gbtns button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
  try{const r=await post('/api/blast/'+id);const d=$('#gres');d.replaceChildren();
   d.append(el('div',{class:'row'},el('b',{},r.title)),el('div',{class:'row',style:'margin:6px 0'},chip(r.verdict==='allow'?'addressed':r.verdict==='stage'?'sev-medium':'sev-critical',r.verdict),el('span',{'data-testid':'verdict'},r.verdict.toUpperCase()),el('span',{class:'mut small'},r.why)));
   if(r.locked_out.length){const t=el('table',{'data-testid':'locked'},el('tr',{},el('th',{},'Locked out'),el('th',{},'Why')));r.locked_out.forEach(x=>t.append(el('tr',{},el('td',{},x.user),el('td',{},x.why))));d.append(t)}
