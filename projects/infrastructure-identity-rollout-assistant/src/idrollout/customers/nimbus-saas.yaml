@@ -1,0 +1,94 @@
+customer: Nimbus SaaS (synthetic)
+cloud: aws
+notes: |
+  Software vendor rolling out to engineering in three waves.
+  The analytics database sits in a subnet with no outbound internet access.
+  The new data-science group cannot log in to anything.
+  Deploys come from a CI job that still holds a long-lived token.
+idp:
+  type: oidc
+  name: corp
+  emits_claim: groups
+  mfa: true
+  groups: [backend, sre, data-science]
+policy:
+  max_ttl_hours: 12
+  prod_admin: request
+resources:
+  - {id: api-prod, kind: ssh, env: prod, count: 60, auth: static-keys, owner: backend}
+  - {id: eks-main, kind: kubernetes, env: prod, auth: shared-kubeconfig, owner: sre}
+  - {id: analytics-db, kind: database, env: prod, auth: shared-password, owner: data-science, network: private-no-egress}
+teams:
+  - group: backend
+    needs: [{resource: api-prod, level: write}, {resource: eks-main, level: read}]
+  - group: sre
+    needs: [{resource: api-prod, level: admin}, {resource: eks-main, level: admin}]
+  - group: data-science
+    needs: [{resource: analytics-db, level: read}]
+machines:
+  - {id: ci-deploy, kind: ci, auth: long-lived-token, needs: [{resource: eks-main, level: write}]}
+samples:
+  - {id: s1, who: gus, groups: [backend], resource: api-prod, level: write, expect: allow}
+  - {id: s2, who: dana, groups: [data-science], resource: analytics-db, level: read, expect: allow, note: new group}
+  - {id: s3, kind: agent, resource: analytics-db, expect: online}
+  - {id: s4, kind: machine, who: ci-deploy, resource: eks-main, level: write, replay_static: true, expect: deny, note: the old token replayed after rotation}
+  - {id: s5, kind: machine, who: ci-deploy, resource: eks-main, level: write, expect: allow}
+deployed:
+  version: 1
+  sso:
+    connector: corp-oidc
+    type: oidc
+    claim: groups
+    mappings:
+      backend:
+      - backend
+      sre:
+      - sre
+  roles:
+  - name: backend
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: api-prod
+      level: write
+      principal: deploy
+    - resource: eks-main
+      level: read
+      principal: view
+  - name: sre
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: api-prod
+      level: admin
+      principal: ops
+      via: request
+    - resource: eks-main
+      level: admin
+      principal: cluster-admin
+      via: request
+  - name: data-science
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: analytics-db
+      level: read
+      principal: readonly
+  machines:
+  - name: ci-deploy
+    ttl: 1h
+    credential: static-token
+    access:
+    - resource: eks-main
+      level: write
+      principal: edit
+  agents:
+  - resource: api-prod
+    join: iam
+    mode: direct
+  - resource: eks-main
+    join: iam
+    mode: direct
+  - resource: analytics-db
+    join: iam
+    mode: direct

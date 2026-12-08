@@ -109,6 +109,7 @@ jobs:
           - build-fleet-ops-assistant
           - test-farm-orchestrator
           - database-reliability-advisor
+          - infrastructure-identity-rollout-assistant
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
