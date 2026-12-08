@@ -44,6 +44,11 @@ def search(question: str, docs: list[dict], k: int = 2) -> list[dict]:
     return [d for s, d in scored[:k] if s >= scored[0][0] * 0.6]
 
 
+def prompt(question: str, hits: list[dict]) -> str:
+    context = "\n".join(f"[{d['id']}] {d['title']}: {d['body']}" for d in hits)
+    return f"Records:\n{context}\n\nQuestion: {question}\nEnd your sentence with the record id in brackets, like [{hits[0]['id']}]."
+
+
 def check_answer(text: str, hits: list[dict]) -> str:
     """Empty string when the model's answer is acceptable, else the reason it is not."""
     cited = set(re.findall(r"\[([A-Z]-\d+)\]", text))
@@ -93,9 +98,8 @@ def ask(token: str, question: str, acl_age_min: int = 0, visitor: str = "", use_
     out["records"] = [{k: d[k] for k in ("id", "title", "body", "source", "classification", "groups")} for d in hits]
     out["answer"], out["by"] = extract(question, hits), "extract from the record"
     if use_model:
-        context = "\n".join(f"[{d['id']}] {d['title']}: {d['body']}" for d in hits)
         try:
-            r = gateway.chat(SYSTEM, f"Records:\n{context}\n\nQuestion: {question}", visitor, max_tokens=60)
+            r = gateway.chat(SYSTEM, prompt(question, hits), visitor, max_tokens=60)
             out["tier"], out["label"] = r["tier"], r["label"]
             problem = "offline tier has no model" if r["tier"] == "offline" else check_answer(r["text"], hits)
             if problem:
