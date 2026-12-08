@@ -17,7 +17,9 @@ class Reply:
 
 
 class LimitReached(Exception):
-    pass
+    def __init__(self, limit: str = "") -> None:
+        super().__init__(limit)
+        self.limit = limit
 
 
 def enabled() -> bool:
@@ -52,7 +54,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
             if err.get("retryable") and attempt == 0:
                 time.sleep(min(int(err.get("retry_after", 10)), 10))
                 continue
-            raise LimitReached from e
+            raise LimitReached(str(err.get("limit", ""))) from e
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError, OSError):
             return None
     return None
