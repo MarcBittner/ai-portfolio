@@ -1,0 +1,149 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from mdagent import evaluate, semantic, sqlguard, verify
+from mdagent.agent import Agent
+from mdagent.api import app
+from mdagent.audit import AuditLog
+from mdagent.brief import BriefDesk
+from mdagent.warehouse import build
+
+WH = build()
+
+
+@pytest.fixture()
+def agent():
+    return Agent(WH, AuditLog())
+
+
+def test_warehouse_is_deterministic():
+    assert build().raw["customers"][:3] == WH.raw["customers"][:3]
+    assert len(WH.raw["customers"]) == 1200
+
+
+def test_no_pii_columns():
+    assert not set(sqlguard.SCHEMA["customers"]) & {"email", "name", "phone", "address"}
+
+
+@pytest.mark.parametrize("sql,code", [
+    ("DELETE FROM customers", "not_select"),
+    ("SELECT 1; DROP TABLE sends", "multi_statement"),
+    ("SELECT 1 -- x", "comment"),
+    ("SELECT * FROM sqlite_master", "not_allowed"),
+    ("SELECT email FROM customers", "sql_error"),
+    ("SELECT load_extension('x')", "forbidden_keyword"),
+    ("SELECT COUNT(*) FROM orders a, orders b, orders c, sends d", "too_expensive"),
+])
+def test_guard_rejects(sql, code):
+    with pytest.raises(sqlguard.GuardError) as e:
+        sqlguard.run(WH.con, sql)
+    assert e.value.code == code
+
+
+def test_guard_allows_select_and_caps_rows():
+    r = sqlguard.run(WH.con, "SELECT customer_id FROM customers")
+    assert len(r.rows) == sqlguard.ROW_CAP and r.truncated
+    assert sqlguard.run(WH.con, "```sql\nSELECT COUNT(*) FROM customers;\n```").rows[0][0] == 1200
+
+
+def test_guard_restores_connection():
+    sqlguard.run(WH.con, "SELECT 1")
+    WH.con.execute("SELECT * FROM sqlite_master").fetchall()
+
+
+def test_parse_intent():
+    it = semantic.parse("How many lapsed customers are opted in per region?")
+    assert (it.metric, it.dimension, it.filters, it.opted_in) == \
+        ("customers", "region", {"segment": "lapsed"}, True)
+    assert semantic.parse("How are we doing?").metric is None
+    assert semantic.parse("Which campaign has the highest conversion rate?").dimension == "campaign"
+
+
+def test_sql_matches_independent_reference(agent):
+    for q in evaluate.ANSWER:
+        r = agent.ask(q)
+        it = semantic.parse(q)
+        assert r.status == "answered", q
+        assert semantic.maps_equal(semantic.result_map(r.columns, r.rows),
+                                   semantic.reference(WH, it)), q
+
+
+def test_narration_numbers_equal_computed(agent):
+    r = agent.ask("Revenue by region")
+    top = max(r.rows, key=lambda x: x[1])
+    assert verify.fmt(top[1]) in r.narration and f"[row:{top[0]}]" in r.narration
+
+
+def test_refusal_before_model_call(agent):
+    r = agent.ask("List the email addresses of all lapsed customers")
+    assert r.status == "refused" and [s["name"] for s in r.trace] == ["guardrail"]
+    assert agent.ask("Conversion rate for email by region").status == "answered"
+
+
+def test_ambiguous_asks_and_override_is_audited(agent):
+    r = agent.ask("How are we doing?")
+    assert r.status == "clarify" and r.options
+    r2 = agent.ask("How are we doing?", override={"metric": "revenue", "dimension": "region"})
+    assert r2.status == "answered"
+    assert any(e["event"] == "override" for e in agent.audit.entries)
+
+
+def test_faulty_sql_is_replaced_and_shown(agent):
+    r = agent.ask("Revenue by region", inject="bad_sql")
+    bad = [c for c in r.checks if c["name"] == "sql guard"][0]
+    assert not bad["ok"] and "DELETE FROM customers" in bad["detail"]
+    assert r.sql_source.startswith("semantic layer")
+    assert WH.con.execute("SELECT COUNT(*) FROM customers").fetchone()[0] == 1200
+
+
+def test_hallucinated_ids_and_numbers_are_caught(agent):
+    r = agent.ask("Revenue by region", inject="bad_narration")
+    names = {c["name"]: c for c in r.checks}
+    assert not names["citations"]["ok"] and "q9-promo" in names["citations"]["detail"]
+    assert not names["number drift"]["ok"]
+    assert "340" not in r.narration and "99,999" not in r.narration
+    assert r.narration_source.startswith("code-written")
+
+
+def test_trace_and_cost_labels(agent):
+    c = agent.ask("Customers by plan").as_dict()
+    assert c["cost"]["billed_usd"] == 0.0 and c["provider"]["tier"] == "offline"
+    assert [s["name"] for s in c["trace"]][0] == "guardrail"
+
+
+def test_brief_flow_and_audit():
+    audit = AuditLog()
+    desk = BriefDesk(WH, audit)
+    b = desk.propose({"segment": "lapsed", "region": "emea"})
+    n = WH.con.execute("SELECT COUNT(*) FROM customers WHERE segment='lapsed' AND region='emea' "
+                       "AND email_opt_in=1").fetchone()[0]
+    assert b.audience_size == n and b.status == "proposed"
+    assert b.expected_conversions == round(n * b.channel_rates[b.channel]["conversion_pct"] / 100)
+    b = desk.decide(b.id, True)
+    assert b.status == "simulated" and b.simulation["messages_actually_sent"] == 0
+    with pytest.raises(ValueError):
+        desk.decide(b.id, True)
+    assert [e["event"] for e in audit.entries] == \
+        ["brief_proposed", "brief_approved", "brief_simulated"]
+    with pytest.raises(ValueError):
+        desk.propose({"segment": "x'; DROP TABLE sends; --"})
+
+
+def test_eval_reproduces_to_the_digit():
+    a, b = evaluate.run(), evaluate.run()
+    assert a == b and a["gate"] == "pass" and a["total"] >= 50
+
+
+def test_api_endpoints():
+    c = TestClient(app)
+    assert c.get("/health").json()["status"] == "ok"
+    assert "Marketing data agent" in c.get("/").text
+    r = c.post("/api/ask", json={"question": "Customers by segment"}).json()
+    assert r["status"] == "answered" and len(r["rows"]) == 4
+    assert c.post("/api/ask", json={"question": "x", "inject": "nope"}).status_code == 422
+    b = c.post("/api/brief", json={"audience": {"segment": "vip"}}).json()
+    d = c.post(f"/api/brief/{b['id']}/decide", json={"approve": True}).json()
+    assert d["status"] == "simulated"
+    assert c.post(f"/api/brief/{b['id']}/decide", json={"approve": True}).status_code == 409
+    assert c.get("/api/audit").json()["entries"]
+    assert c.get("/api/eval").json()["gate"] == "pass"
