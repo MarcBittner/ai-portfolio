@@ -161,8 +161,10 @@ _REPO_BASE = "https://github.com/MarcBittner/ai-portfolio/tree/main/projects"
 
 def _fleet_source() -> Path:
     here = Path(__file__).resolve()
-    for p in (here.parents[2] / "live-urls.json",
-              here.parents[4] / "scripts" / "live-urls.json"):
+    cands = [here.parents[2] / "live-urls.json"]
+    if len(here.parents) > 4:
+        cands.append(here.parents[4] / "scripts" / "live-urls.json")
+    for p in cands:
         if p.exists():
             return p
     raise FileNotFoundError("live-urls.json not found")
