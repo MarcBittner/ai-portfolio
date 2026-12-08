@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from . import live, llm, registry, service
 from .catalog import CODES, SLICES
 from .clusters import clusters
-from .extract import VERSIONS
+from .extract import PRODUCTION_DEFAULT, VERSIONS
 from .judge import calibration
 from .metrics import run_case
 
@@ -56,7 +56,7 @@ def health() -> dict[str, Any]:
 @app.get("/api/overview")
 def overview() -> dict[str, Any]:
     cs = service.cases()
-    return {"production": registry.production(), "cases": len(cs), "added": sum(1 for c in cs if c.get("added")),
+    return {"production": registry.production(), "default_production": PRODUCTION_DEFAULT, "cases": len(cs), "added": sum(1 for c in cs if c.get("added")),
             "slices": SLICES, "codes": CODES, "judge": calibration(), "llm_gateway": llm.enabled(),
             "versions": [{"id": v.id, "summary": v.summary, "prompt": live.system_prompt(v.id)} for v in VERSIONS.values()],
             "history": registry.history()}
@@ -105,6 +105,12 @@ def gate_ep(req: GateReq) -> dict[str, Any]:
 def promote_ep(req: VersionReq) -> JSONResponse:
     out = service.promote(_version(req.version))
     return JSONResponse(out, status_code=200 if out["promoted"] else 409)
+
+
+@app.post("/api/reset")
+def reset_ep() -> dict[str, Any]:
+    registry.reset()
+    return {"production": registry.production()}
 
 
 @app.post("/api/live")

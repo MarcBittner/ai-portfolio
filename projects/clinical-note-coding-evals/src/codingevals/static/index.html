@@ -47,7 +47,7 @@ pre{background:#101820;color:#e6edf3;padding:10px;border-radius:6px;overflow:aut
 <section id="s3"><h2>3. Failure clusters</h2><p class="mute">Errors grouped by cause. Adding a cluster creates a new labelled case in the same scenario; it joins every later run.</p><div id="clusters"></div></section>
 
 <section id="s4"><h2>4. Gate</h2>
-<div class="row"><label>Candidate <select id="cand"></select></label><button class="p" id="rungate">Run gate</button><button id="promote">Promote if it passes</button></div>
+<div class="row"><label>Candidate <select id="cand"></select></label><button class="p" id="rungate">Run gate</button><button id="promote">Promote if it passes</button><button id="reset">Reset demo</button></div>
 <div id="gateout"></div>
 <p class="mute">The same check runs in CI: <code>python -m codingevals.cli gate v4</code> exits 1 when the gate blocks.</p></section>
 <p class="mute">How it is built: see the README, section "Technical details".</p>
@@ -133,11 +133,13 @@ async function gateRun(promote){
    <p class="mute">F1 ${g.deltas.f1>=0?'+':''}${g.deltas.f1}, revenue captured ${g.deltas.capture_rate>=0?'+':''}${pct(g.deltas.capture_rate)}, unsupported fees ${g.deltas.compliance_exposure>=0?'+':'-'}$${Math.abs(g.deltas.compliance_exposure)}. A blended F1 can hide a regression; the gate checks each code and slice.</p></div>`;
   if(promote&&g.promoted){await refreshOv();$('ver').value=g.production;verInfo();await runEval()}
 }
+async function resetDemo(){await api('/api/reset',{});await refreshOv();$('ver').value=OV.production;verInfo();$('gateout').innerHTML='';await runEval()}
+$('reset').onclick=resetDemo;
 $('run').onclick=runEval;$('rungate').onclick=()=>gateRun(false);$('promote').onclick=()=>gateRun(true);
 $('g1').onclick=async()=>{$('ver').value=OV.production;verInfo();await runEval();$('s1').scrollIntoView()};
 $('g2').onclick=async()=>{$('onlyfail').checked=true;listCases();const f=REP.results.find(x=>x.id==='crown_planned-0'&&!x.pass)||REP.results.find(x=>!x.pass);if(f){await openCase(f.id);$('s2').scrollIntoView()}};
 $('g3').onclick=()=>$('s3').scrollIntoView();
-$('g4').onclick=()=>{$('cand').value='v4';gateRun(false);$('s4').scrollIntoView()};
+$('g4').onclick=async()=>{if(OV.production!==OV.default_production)await resetDemo();$('cand').value='v4';gateRun(false);$('s4').scrollIntoView()};
 $('g5').onclick=()=>{$('cand').value='v3';gateRun(true);$('s4').scrollIntoView()};
 $('g6').onclick=async()=>{if(!SEL)await $('g2').onclick();live(SEL);$('casedetail').scrollIntoView()};
 init();

@@ -56,3 +56,10 @@ def test_cluster_add_persists(client):
 def test_live_without_gateway_is_labelled_offline(client):
     r = client.post("/api/live", json={"case_id": "crown_planned-0", "version": "v2"}).json()
     assert r["model_answered"] is False and "no model answered" in r["source"] and r["graded"]
+
+
+def test_reset_restores_default_production(client):
+    assert client.post("/api/promote", json={"version": "v3"}).status_code == 200
+    assert client.get("/api/overview").json()["production"] == "v3"
+    assert client.post("/api/reset").json()["production"] == "v2"
+    assert client.get("/api/overview").json()["default_production"] == "v2"

@@ -108,9 +108,12 @@ def run_case(run_id: int, case_id: str) -> dict:
 
 @app.post("/api/regression")
 def regression(req: CaseReq) -> dict:
-    src = next((c for c in store.all_cases() if c.id == req.case_id and c.source == "base"), None)
-    if src is None:
-        raise HTTPException(404, "only base cases can be pinned")
+    case = next((c for c in store.all_cases() if c.id == req.case_id), None)
+    if case is None:
+        raise HTTPException(404, "unknown case")
+    if case.source != "base":
+        return {"case_id": case.id, "created": False, "n_regression": len(store.regression_cases())}
+    src = case
     new, created = store.add_regression(src, req.cluster)
     return {"case_id": new.id, "created": created, "n_regression": len(store.regression_cases())}
 
