@@ -11,7 +11,7 @@ SYSTEM = "You are a security platform engineer writing short, factual notes for 
 
 def phrase(prompt: str, template: str, valid: Callable[[str], bool], visitor: str = "") -> dict[str, Any]:
     try:
-        reply = llm.chat(SYSTEM, prompt, visitor, max_tokens=140)
+        reply = llm.chat(SYSTEM, prompt, visitor, max_tokens=90)
     except llm.LimitReached:
         return {"text": template, "source": "offline rules (model busy, try again in a minute)"}
     if reply is None:
