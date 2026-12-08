@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import threading
+import time
 import uuid
 from collections import OrderedDict
 from typing import TypedDict
@@ -19,11 +20,14 @@ EXPLAIN_SYSTEM = "You explain legacy business rules to an engineering team. Plai
 DRAFT_SYSTEM = ("Rewrite the COBOL as one Python function with the given signature. Use Decimal for all numbers. "
                 "COBOL cuts extra decimals unless ROUNDED. No imports, no loops, no comments. Reply with code only.")
 
+MODEL_BUDGET_S = 90
+
 
 class State(TypedDict, total=False):
     program: str
     visitor: str
     use_model: bool
+    deadline: float
     rules: list
     explanation: dict
     draft: str
@@ -41,8 +45,11 @@ def _step(state, node, note):
 def _ask(state, system, prompt, max_tokens):
     if not state.get("use_model") or not llm.configured():
         return None, "model switched off" if llm.configured() else "no model gateway configured"
+    left = state["deadline"] - time.time()
+    if left < 5:
+        return None, "model time budget for this run is used up"
     try:
-        return llm.chat(system, prompt, state.get("visitor", ""), max_tokens, timeout=70.0), ""
+        return llm.chat(system, prompt, state.get("visitor", ""), max_tokens, timeout=min(left, 45.0)), ""
     except llm.GatewayUnavailable as exc:
         return None, str(exc)[:160]
 
@@ -145,7 +152,7 @@ def _config(run_id):
 
 def _view(run_id) -> dict:
     values = GRAPH.get_state(_config(run_id)).values
-    return {"run_id": run_id, **{k: v for k, v in values.items() if k not in ("visitor", "draft")}}
+    return {"run_id": run_id, **{k: v for k, v in values.items() if k not in ("visitor", "draft", "deadline")}}
 
 
 def start(program: str, use_model: bool = True, visitor: str = "") -> dict:
@@ -155,7 +162,8 @@ def start(program: str, use_model: bool = True, visitor: str = "") -> dict:
         while len(_RUNS) > 100:
             old, _ = _RUNS.popitem(last=False)
             GRAPH.checkpointer.delete_thread(old)
-    GRAPH.invoke({"program": program, "use_model": use_model, "visitor": visitor, "source": ""}, _config(run_id))
+    GRAPH.invoke({"program": program, "use_model": use_model, "visitor": visitor, "source": "",
+                  "deadline": time.time() + MODEL_BUDGET_S}, _config(run_id))
     return _view(run_id)
 
 

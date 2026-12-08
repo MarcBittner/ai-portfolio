@@ -48,7 +48,7 @@ function show(d){
 let programs={},samples=[];
 const pick=()=>{$('src').textContent=programs[$('prog').value].source;$('result').innerHTML=''};
 const load=()=>{const s=samples[$('sample').value];$('code').value=s.source;$('verdict').innerHTML=''};
-$('run').onclick=async()=>{$('run').disabled=true;$('status').textContent='running; a model draft on the free CPU tier can take a minute...';
+$('run').onclick=async()=>{$('run').disabled=true;$('status').textContent='running; a model draft on the free CPU tier can take up to two minutes...';
   try{show(await api('/api/run',{program:$('prog').value,use_model:$('model').checked}));$('status').textContent='done'}catch(e){$('status').textContent=e.message}$('run').disabled=false};
 $('check').onclick=async()=>{try{$('verdict').innerHTML=report(await api('/api/review',{program:samples[$('sample').value].program,source:$('code').value}))}catch(e){$('verdict').textContent=e.message}};
 (async()=>{

@@ -28,15 +28,15 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 200,
                          "max_tokens": max_tokens}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 d = json.loads(r.read())
             text = d["choices"][0]["message"]["content"]
             break
         except urllib.error.HTTPError as exc:
-            if exc.code == 429 and attempt < 2:
-                time.sleep(10)
+            if exc.code == 429 and attempt < 1:
+                time.sleep(5)
                 continue
             raise GatewayUnavailable(str(exc)) from exc
         except Exception as exc:
