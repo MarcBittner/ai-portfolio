@@ -70,6 +70,14 @@ def test_grounding_rejects_invented_numbers_and_packages():
                              prompt, env)[0]
 
 
+def test_grounding_accepts_same_number_written_differently():
+    env = load()
+    prompt = "largest change disturbs 50.0% of the 14-package closure"
+    ok, _ = note.grounded("The widest change disturbs 50% of the closure, so review it alone.",
+                          prompt, env)
+    assert ok
+
+
 def test_note_offline_without_gateway(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
     d = note.draft(load())
