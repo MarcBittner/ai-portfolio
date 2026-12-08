@@ -76,3 +76,25 @@ async def test_offline_tier_falls_through_to_mock(gateway):
     resp, decision = await router.complete(REQ)
     assert resp.provider == "mock"
     assert decision.fallbacks
+
+
+async def test_structured_ask_wraps_prose_and_cites_retrieved_chunks(gateway):
+    url = gateway(
+        {
+            "choices": [{"message": {"content": "I repotted six Black Krim tomato seedlings."}}],
+            "model": "m",
+            "x_tier": "free",
+        }
+    )
+    from persona_twin.persona.twin import TwinAnswer
+
+    router = get_router(Settings(_env_file=None, gateway_url=url))
+    user = (
+        "Context:\n[a/garden:0] Repotted six tomato seedlings, the Black Krim variety.\n"
+        "[a/other:0] Kitchen gadgets I never use.\n\nQuestion: What do you grow?"
+    )
+    parsed, resp, _ = await router.complete_structured(
+        LLMRequest(system="You are Ada.", user=user), TwinAnswer, task="twin_answer"
+    )
+    assert parsed.answered and parsed.citations == ["a/garden:0"]
+    assert resp.provider == "gateway"
