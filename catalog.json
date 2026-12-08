@@ -1,7 +1,7 @@
 [
   {
     "name": "persona-twin",
-    "tag": "RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, ob…",
+    "tag": "RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, ob\u2026",
     "url": "https://persona-twin.demo.tanglement.ai"
   },
   {
@@ -11,7 +11,7 @@
   },
   {
     "name": "pii-redactor",
-    "tag": "PII detect/redact — regex+checksum core + LLM NER",
+    "tag": "PII detect/redact \u2014 regex+checksum core + LLM NER",
     "url": "https://pii-redactor.demo.tanglement.ai"
   },
   {
@@ -31,7 +31,7 @@
   },
   {
     "name": "agent-sandbox",
-    "tag": "ReAct agent over safe tools — rule or LLM planner",
+    "tag": "ReAct agent over safe tools \u2014 rule or LLM planner",
     "url": "https://agent-sandbox.demo.tanglement.ai"
   },
   {
@@ -51,102 +51,102 @@
   },
   {
     "name": "multimodal-ocr",
-    "tag": "OCR → PII → box-level redaction + LLM NER",
+    "tag": "OCR \u2192 PII \u2192 box-level redaction + LLM NER",
     "url": "https://multimodal-ocr.demo.tanglement.ai"
   },
   {
     "name": "reconcile",
-    "tag": "Document line-item reconciliation — extract → diff vs baseline + marke…",
+    "tag": "Document line-item reconciliation \u2014 extract \u2192 diff vs baseline + marke\u2026",
     "url": "https://reconcile.demo.tanglement.ai"
   },
   {
     "name": "llm-gateway",
-    "tag": "Provider-agnostic LLM gateway — firewall + PII/secret redaction + rout…",
+    "tag": "Provider-agnostic LLM gateway \u2014 firewall + PII/secret redaction + rout\u2026",
     "url": "https://llm-gateway.demo.tanglement.ai"
   },
   {
     "name": "slo-kit",
-    "tag": "Instrumented SRE reference — RED metrics, SLOs + error budgets, traces…",
+    "tag": "Instrumented SRE reference \u2014 RED metrics, SLOs + error budgets, traces\u2026",
     "url": "https://slo-kit.demo.tanglement.ai"
   },
   {
     "name": "field-vault",
-    "tag": "Field-level de-identification + least-privilege access + tamper-eviden…",
+    "tag": "Field-level de-identification + least-privilege access + tamper-eviden\u2026",
     "url": "https://field-vault.demo.tanglement.ai"
   },
   {
     "name": "rtc-guard",
-    "tag": "Scoped WebRTC access tokens + adversarial test suite + AV-pipeline thr…",
+    "tag": "Scoped WebRTC access tokens + adversarial test suite + AV-pipeline thr\u2026",
     "url": "https://rtc-guard.demo.tanglement.ai"
   },
   {
     "name": "rate-atlas",
-    "tag": "Normalize inconsistent price-transparency files → one model; compare n…",
+    "tag": "Normalize inconsistent price-transparency files \u2192 one model; compare n\u2026",
     "url": "https://rate-atlas.demo.tanglement.ai"
   },
   {
     "name": "attack-surface",
-    "tag": "CT-log enumeration → service fingerprint → SOC 2 / ISO 27001 control-m…",
+    "tag": "CT-log enumeration \u2192 service fingerprint \u2192 SOC 2 / ISO 27001 control-m\u2026",
     "url": "https://attack-surface.demo.tanglement.ai"
   },
   {
     "name": "txn-ledger",
-    "tag": "High-volume contributions store — partitioned schema, query-plan tunin…",
+    "tag": "High-volume contributions store \u2014 partitioned schema, query-plan tunin\u2026",
     "url": "https://txn-ledger.demo.tanglement.ai"
   },
   {
     "name": "agent-factory",
-    "tag": "Build a tool-using agent from a declarative spec — template-simple or…",
+    "tag": "Build a tool-using agent from a declarative spec \u2014 template-simple or\u2026",
     "url": "https://agent-factory.demo.tanglement.ai"
   },
   {
     "name": "trueline",
-    "tag": "Invoice line-item verification — LLM extract → verify math in code → r…",
+    "tag": "Invoice line-item verification \u2014 LLM extract \u2192 verify math in code \u2192 r\u2026",
     "url": "https://trueline.demo.tanglement.ai"
   },
   {
     "name": "postureline",
-    "tag": "Security posture & compliance — one engine, two scanners: warehouse (S…",
+    "tag": "Security posture & compliance \u2014 one engine, two scanners: warehouse (S\u2026",
     "url": "https://postureline.demo.tanglement.ai"
   },
   {
     "name": "relaytoken",
-    "tag": "Scoped WebRTC room access tokens on the livekit/protocol auth lib + 8/…",
+    "tag": "Scoped WebRTC room access tokens on the livekit/protocol auth lib + 8/\u2026",
     "url": "https://relaytoken.demo.tanglement.ai"
   },
   {
     "name": "cycleledger",
-    "tag": "High-volume contributions data layer — Postgres cycle-partitioning, FE…",
+    "tag": "High-volume contributions data layer \u2014 Postgres cycle-partitioning, FE\u2026",
     "url": "https://cycleledger-jxmr.onrender.com"
   },
   {
     "name": "quorum",
-    "tag": "Vendor-neutral multi-agent orchestrator — workflow DAG + parallel fan-…",
+    "tag": "Vendor-neutral multi-agent orchestrator \u2014 workflow DAG + parallel fan-\u2026",
     "url": "https://quorum.demo.tanglement.ai"
   },
   {
     "name": "burnrate",
-    "tag": "Instrumented Flask SRE service — Prometheus RED metrics, multi-window…",
+    "tag": "Instrumented Flask SRE service \u2014 Prometheus RED metrics, multi-window\u2026",
     "url": "https://burnrate.demo.tanglement.ai"
   },
   {
     "name": "baseplate",
-    "tag": "Platform paved-road — reusable Terraform/EKS/RDS + ArgoCD + golden CI,…",
+    "tag": "Platform paved-road \u2014 reusable Terraform/EKS/RDS + ArgoCD + golden CI,\u2026",
     "url": "https://baseplate.demo.tanglement.ai"
   },
   {
     "name": "arbiter",
-    "tag": "AI request gateway — sits in front of your apps' real LLM traffic, analyzes it, and routes/caches for cost savings gated by measured quality",
+    "tag": "AI request gateway \u2014 sits in front of your apps' real LLM traffic, analyzes it, and routes/caches for cost savings gated by measured quality",
     "url": "https://arbiter.demo.tanglement.ai"
   },
   {
     "name": "vigil",
-    "tag": "Observability + SOC monitor — probes every demo (and itself) for uptime/latency/error-rate, with control-mapped (SOC2/HIPAA/NIST) security findings, alerting, and an LLM incident summarizer",
+    "tag": "Observability + SOC monitor \u2014 probes every demo (and itself) for uptime/latency/error-rate, with control-mapped (SOC2/HIPAA/NIST) security findings, alerting, and an LLM incident summarizer",
     "url": "https://vigil.demo.tanglement.ai"
   },
   {
     "name": "counsel",
-    "tag": "Grounded, trust-gated personal-finance copilot — code decides every number, the LLM only narrates (citations validated + figures verified against code), and actions need human approval (simulated apply, ledger never mutated)",
+    "tag": "Grounded, trust-gated personal-finance copilot \u2014 code decides every number, the LLM only narrates (citations validated + figures verified against code), and actions need human approval (simulated apply, ledger never mutated)",
     "url": "https://counsel.demo.tanglement.ai"
   },
   {
@@ -988,5 +988,10 @@
     "name": "ivr-crm-payment-flow-simulator",
     "tag": "Turns customer requirements into an IVR call flow, reviews it, then runs a scripted caller through CRM lookup, balance and card payment on mock OAuth APIs with injected faults: a naive and a hardened client side by side, diagnosis from the API log and the processor's charge export.",
     "url": "https://ivr-crm-payment-flow-simulator.demo.tanglement.ai"
+  },
+  {
+    "name": "student-data-aws-guardrails",
+    "tag": "Security guardrails as code for an AWS estate holding student records: seven policy rules over Terraform-style resources, a findings dashboard, drift report, fix-PR options behind a blast-radius gate with a named approver, an AI-feature control check and an environment pipeline that rolls back a bad apply.",
+    "url": "https://student-data-aws-guardrails.demo.tanglement.ai"
   }
 ]
