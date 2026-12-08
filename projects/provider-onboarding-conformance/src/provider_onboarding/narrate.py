@@ -24,6 +24,27 @@ def template(report: dict) -> str:
     return " ".join(parts)
 
 
+NEGATED = re.compile(r"\b(not|n't|never|isn't|cannot|blocked|blocker)\b", re.I)
+READY = re.compile(r"\bready\b|\bgo(es)? live\b|\blaunch(ed)?\b", re.I)
+
+
+def _reject(text: str, cited: list[str], bad: list[str], report: dict) -> str | None:
+    if bad:
+        return f"cites unknown ids {bad}"
+    if not cited:
+        return "cites no check id"
+    if len(text) > 600:
+        return "too long"
+    if report["ready"] and NEGATED.search(text):
+        return "says blocked/not ready but the report is ready"
+    if not report["ready"]:
+        if not set(report["blockers"]) & set(cited):
+            return "does not cite a blocking check"
+        if READY.search(text) and not NEGATED.search(text):
+            return "claims readiness but the report has blockers"
+    return None
+
+
 def _call(url: str, system: str, prompt: str, visitor: str) -> dict:
     req = urllib.request.Request(
         url.rstrip("/") + "/v1/chat/completions", method="POST",
@@ -42,8 +63,11 @@ def brief(report: dict, gateway_url: str, visitor: str) -> dict:
         return base
     facts = "; ".join(f"[{c['id']}] {c['final']}" for c in report["checks"] if c["final"] != "pass"
                       and c["final"] != "n/a") or "all checks pass"
-    prompt = (f"Provider {report['spec']['name']}. Check results: {facts}. "
-              f"Launch ready: {report['ready']}. Write two sentences for the launch channel. "
+    verdict = ("The provider is ready to launch." if report["ready"] else
+               "The provider is NOT ready to launch; blocked by "
+               + ", ".join(f"[{b}]" for b in report["blockers"]) + ".")
+    prompt = (f"Provider {report['spec']['name']}. {verdict} Check results: {facts}. "
+              "Write two sentences for the launch channel that state the verdict. "
               "Cite check ids in square brackets exactly as given.")
     try:
         out = _call(gateway_url, "You write terse launch briefs for an API platform team.",
@@ -58,10 +82,8 @@ def brief(report: dict, gateway_url: str, visitor: str) -> dict:
     bad = [c for c in cited if c not in ids]
     if out.get("x_tier") == "offline":
         base.update(tier=tier, note="gateway answered from its offline tier; template shown")
-    elif bad or not cited or len(text) > 600:
-        base.update(tier=tier, note=("model output rejected: "
-                    + (f"cites unknown ids {bad}" if bad else "cites no check id")
-                    + "; template shown"))
+    elif reason := _reject(text, cited, bad, report):
+        base.update(tier=tier, note=f"model output rejected: {reason}; template shown")
     else:
         base.update(text=text, source="model", tier=tier)
     return base
