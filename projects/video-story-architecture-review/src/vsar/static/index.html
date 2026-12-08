@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>video-story-architecture-review — cited build-vs-buy, privacy and agency review</title>
+<style>
+:root{--bg:#0b0f17;--s1:#131a29;--s2:#1b2438;--line:#2a3550;--ink:#e8edf6;--dim:#9aa7c0;--accent:#6aa1ff;
+--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent);cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}
+header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}header span{color:var(--dim);font-size:13px}
+#prov{margin-left:auto;font-size:12px;color:var(--dim)}
+.tryit{margin:14px 22px 0;padding:12px 16px;border:1px solid var(--line);background:var(--s1);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}
+button{font:inherit;font-size:13px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.55;cursor:progress}
+button.pri{background:var(--accent);color:#06101f;border-color:var(--accent);font-weight:600}
+.tryit-look{flex:1 1 100%;margin:0;font-size:12.5px;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;padding:16px 22px 40px}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border-radius:8px 8px 0 0}.tabs button.on{background:var(--accent);color:#06101f;border-color:var(--accent);font-weight:600}
+.pane{display:none}.pane.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{color:var(--dim);font-weight:500;text-align:left;font-size:12px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.sec td{background:var(--s2);font-weight:600;color:var(--accent);font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--s2)}tr.sel td{background:#1d2c4d}
+.b{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);margin-left:4px;color:var(--dim)}
+.ok{color:var(--ok);border-color:var(--ok)}.warn{color:var(--warn);border-color:var(--warn)}.bad{color:var(--bad);border-color:var(--bad)}
+.nf{color:var(--bad)}.dim{color:var(--dim)}.mono{font-family:var(--mono)}.sm{font-size:12.5px}
+input[type=text],input[type=number],select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+#q{width:100%;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chips button{font-size:12px}
+#viewer pre{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:420px;overflow:auto}
+mark{background:#ffd54f;color:#111;border-radius:3px;padding:0 2px}
+#docs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#docs button{font-size:12px}#docs button.on{border-color:var(--accent);background:#1d2c4d}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.item h4{margin:0 0 4px;font-size:14px}.item form{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.banner{padding:8px 12px;border-radius:8px;margin:8px 0;font-weight:600}.banner.pass{background:#12341f;color:var(--ok)}.banner.fail{background:#3a1820;color:var(--bad)}
+h3{margin:14px 0 6px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+footer{padding:0 22px 30px;color:var(--dim);font-size:12.5px}
+</style>
+</head>
+<body>
+<header><h1>video-story-architecture-review</h1><span>An architecture review of an invented AI video platform. Every number cites a page and span, or says "not found" and goes to an expert.</span><span id="prov"></span></header>
+
+<div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <div class="tryit-btns"><button type="button" class="tryit-b" data-i="0">1. Extract the facts</button> <button type="button" class="tryit-b" data-i="1">2. See the advice</button> <button type="button" class="tryit-b" data-i="2">3. Ask what the documents never say</button> <button type="button" class="tryit-b" data-i="3">4. Run the eval gate</button></div>
+  <p class="tryit-look" id="tryit-look">Eight synthetic documents are loaded: a roadmap, vendor prices, privacy notes, an agency proposal, a smudged scanned change order, a network spec, a scanned test sheet and a founder email. Start with step 1.</p>
+</div>
+
+<main>
+<section class="card">
+  <div class="tabs" id="tabs">
+    <button data-t="terms" class="on">Facts</button><button data-t="advice">Advice</button><button data-t="ask">Ask</button><button data-t="queue">Review queue</button><button data-t="memo">Advisor memo</button><button data-t="eval">Eval</button>
+  </div>
+
+  <div class="pane on" id="p-terms">
+    <button class="pri" id="extract">Extract facts</button> <span class="dim sm" id="sumline"></span>
+    <div id="terms" style="margin-top:10px"></div>
+  </div>
+
+  <div class="pane" id="p-advice">
+    <div class="sm" style="margin-bottom:8px">Pilots <input type="number" id="pilots" min="1" max="50" style="width:70px"> stories per pilot per month <input type="number" id="stories" min="10" max="100000" style="width:90px"> <button id="recalc">Recalculate</button> <span class="dim">defaults come from the roadmap</span></div>
+    <div id="advice"><p class="dim">Loading the advice.</p></div>
+  </div>
+
+  <div class="pane" id="p-ask">
+    <input type="text" id="q" maxlength="300" placeholder="Ask a question about the bundle" />
+    <div class="chips" id="qchips"></div>
+    <label class="sm"><input type="checkbox" id="usemodel" /> Check with the free model (answer is verified against the page; labelled by tier)</label>
+    <div style="margin:8px 0"><button class="pri" id="askbtn">Ask</button></div>
+    <div id="askres"></div>
+  </div>
+
+  <div class="pane" id="p-queue">
+    <p class="dim sm" style="margin-top:0">Every open term and every question the system would not guess lands here. A correction must cite a page and is written to the audit log.</p>
+    <div id="queue"></div>
+    <h3>Audit log <span id="chain" class="b"></span></h3>
+    <div id="audit" class="sm mono"></div>
+  </div>
+
+  <div class="pane" id="p-memo">
+    <button class="pri" id="memobtn">Draft advisor memo</button>
+    <label class="sm"><input type="checkbox" id="memomodel" /> model-written summary (numbers checked)</label>
+    <div id="memo" style="margin-top:10px"></div>
+  </div>
+
+  <div class="pane" id="p-eval">
+    <p class="dim sm" style="margin-top:0">Labelled answer key, scored offline. Recall and false positives are reported per document type, never as one number. Break the pipeline to see the gate catch it.</p>
+    <div class="chips" id="vchips"></div>
+    <div id="evalres"></div>
+  </div>
+</section>
+
+<section class="card" id="viewer">
+  <div id="docs"></div>
+  <div id="vhead" class="sm dim">Open a document, or click a term to see the exact page and span it cites.</div>
+  <pre id="vtext"></pre>
+</section>
+</main>
+<footer>See the README "Technical details" section for how retrieval, citation checking and abstention work.</footer>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SID=(()=>{try{let s=sessionStorage.getItem("sid");if(!s){s=Math.random().toString(36).slice(2,12);sessionStorage.setItem("sid",s);}return s;}catch(e){return "anon";}})();
+let H={"x-session":SID};
+async function api(p,o={}){const r=await fetch(p,{...o,headers:{"content-type":"application/json",...H,...(o.headers||{})}});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("HTTP "+r.status));return j;}
+const post=(p,b)=>api(p,{method:"POST",body:JSON.stringify(b||{})});
+let bundle=null,claims=[],docTitles={};
+
+function tab(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));
+  if(t==="queue")loadQueue();if(t==="advice")loadAdvice().catch(e=>$("#advice").textContent="Could not compute: "+e.message);}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+async function openPage(doc,n,start,end){
+  const p=await api(`/api/doc/${doc}/page/${n}`);
+  document.querySelectorAll("#docs button").forEach(b=>b.classList.toggle("on",b.dataset.d===doc));
+  let h=`<b>${esc(p.title)}</b> · page ${p.page}/${p.pages}`;
+  if(p.scan)h+=` <span class="b warn">scanned · rotated ${p.rotation}° → corrected · ${p.repaired_chars} OCR chars repaired</span>`;
+  const red=Object.entries(p.redactions||{}).map(([k,v])=>`${v} ${k}`).join(", ");
+  if(red)h+=` <span class="b ok">redacted before indexing: ${esc(red)}</span>`;
+  if(p.pages>1){h+=" · "+Array.from({length:p.pages},(_,i)=>`<a data-pg="${i+1}">p.${i+1}</a>`).join(" ");}
+  $("#vhead").innerHTML=h;
+  $("#vhead").querySelectorAll("a[data-pg]").forEach(a=>a.onclick=()=>openPage(doc,+a.dataset.pg));
+  const t=p.text;
+  $("#vtext").innerHTML=(start!=null&&end>start)?esc(t.slice(0,start))+"<mark id='hl'>"+esc(t.slice(start,end))+"</mark>"+esc(t.slice(end)):esc(t);
+  const m=$("#hl");if(m)m.scrollIntoView({block:"nearest"});
+}
+
+function badge(c){
+  if(c.status==="found")return c.scan?'<span class="b warn">scanned source</span>':'<span class="b ok">cited</span>';
+  if(c.status==="approved")return '<span class="b ok">approved</span>';
+  if(c.status==="corrected")return '<span class="b ok">reviewer-corrected</span>';
+  if(c.status==="confirmed_absent")return '<span class="b ok">confirmed absent</span>';
+  if(c.status==="review")return '<span class="b bad">needs expert</span>';
+  return '<span class="b bad">not found</span>';}
+function renderTerms(){
+  let h="<table><tr><th>Term</th><th>Value</th><th>Source</th></tr>",sec="";
+  claims.forEach((c,i)=>{
+    if(c.section!==sec){sec=c.section;h+=`<tr class="sec"><td colspan="3">${esc(sec)}</td></tr>`;}
+    const ok=["found","approved","corrected"].includes(c.status);
+    const val=ok?`<b>${esc(c.value)}</b>`:c.status==="confirmed_absent"?'<span class="dim">absent from the bundle</span>':`<span class="nf">NOT FOUND</span> <span class="dim sm">${esc(c.reason||"")}</span>`;
+    let src=ok&&c.page?`<a>${esc(c.doc)} p.${c.page}</a>`:"";
+    if(ok&&c.supersedes&&c.supersedes.length)src+=`<div class="dim sm">supersedes ${c.supersedes.map(s=>esc(s.value)+" ("+esc(s.doc)+")").join(", ")}</div>`;
+    h+=`<tr class="row" data-i="${i}"><td>${esc(c.label)} ${badge(c)}</td><td>${val}</td><td>${src}</td></tr>`;});
+  $("#terms").innerHTML=h+"</table>";
+  $("#terms").querySelectorAll("tr.row").forEach(r=>r.onclick=()=>{
+    document.querySelectorAll("tr.row").forEach(x=>x.classList.remove("sel"));r.classList.add("sel");
+    const c=claims[+r.dataset.i];if(c.page&&c.doc)openPage(c.doc,c.page,c.start,c.end);});
+}
+async function extract(){
+  const r=await post("/api/extract");claims=r.claims;renderTerms();
+  const s=r.summary;$("#sumline").textContent=`${s.established} of ${s.total} established with a cited page · ${s.routed} routed to an expert`;
+  const first=claims.findIndex(c=>c.term==="agency_weeks");
+  if(first>=0){const c=claims[first];await openPage(c.doc,c.page,c.start,c.end);
+    const row=$(`tr.row[data-i="${first}"]`);if(row)row.classList.add("sel");}
+}
+$("#extract").onclick=()=>extract().catch(e=>$("#terms").textContent="Could not extract: "+e.message);
+
+function citeLink(r){return r.doc?`<a class="cite" data-d="${esc(r.doc)}" data-p="${r.page}" data-s="${r.start}" data-e="${r.end}">${esc(r.doc_title||r.doc)} p.${r.page}</a>`:"";}
+function bindCites(root){root.querySelectorAll("a.cite").forEach(a=>a.onclick=()=>openPage(a.dataset.d,+a.dataset.p,+a.dataset.s,+a.dataset.e));}
+async function ask(q){
+  $("#q").value=q;tab("ask");
+  if($("#usemodel").checked)$("#askres").innerHTML='<p class="dim">Asking the model gateway; the free tier can take up to a minute.</p>';
+  const r=await post("/api/ask",{question:q,use_model:$("#usemodel").checked});
+  let h=`<div class="item"><h4>${esc(r.question)}</h4>`;
+  if(r.verdict==="answered"){
+    h+=`<div><span class="b ok">answered</span> <b>${esc(r.answer)}</b> ${r.via==="model"?'<span class="b warn">model-found: needs review</span>':""}</div>`;
+    if(r.quote)h+=`<div class="sm mono dim" style="margin-top:6px">“${esc(r.quote)}”</div><div class="sm">Source: ${citeLink(r)}</div>`;
+    if(r.supersedes&&r.supersedes.length)h+=`<div class="sm dim">Superseded: ${r.supersedes.map(s=>esc(s.value)+" ("+esc(s.doc)+" p."+s.page+")").join(", ")}</div>`;
+  }else{
+    h+=`<div><span class="b bad">not found</span> <b>No answer given.</b></div><div class="sm dim">${esc(r.reason)}</div><div class="sm">Routed to the expert review queue${r.queued?` as <span class="mono">${esc(r.queued)}</span>`:""}.</div>`;}
+  const m=r.model||{};
+  h+=`<div class="sm dim" style="margin-top:6px">Model check: ${m.used?`used (${esc(m.label||m.tier)})`:esc(m.why||"")}${m.tier&&!m.used?` (${esc(m.label||m.tier)})`:""}${r.model_agrees!==undefined?(r.model_agrees?" · agrees with rules":" · differs from rules"):""}</div></div>`;
+  $("#askres").innerHTML=h;bindCites($("#askres"));
+  if(r.verdict==="answered"&&r.quote)openPage(r.doc,r.page,r.start,r.end);
+  return r;
+}
+$("#askbtn").onclick=()=>{const q=$("#q").value.trim();if(q)ask(q).catch(e=>$("#askres").textContent="Could not ask: "+e.message);};
+$("#q").onkeydown=e=>{if(e.key==="Enter")$("#askbtn").click();};
+
+async function loadQueue(){
+  const [q,a]=await Promise.all([api("/api/queue"),api("/api/audit")]);
+  const opts=(hd)=>bundle.docs.map(d=>`<option value="${d.id}"${d.id===hd?" selected":""}>${d.id} ${esc(d.title)}</option>`).join("");
+  $("#queue").innerHTML=q.items.length?q.items.map(it=>{
+    const open=it.status==="open";
+    let h=`<div class="item" data-k="${esc(it.key)}"><h4>${esc(it.label)} <span class="b ${open?"bad":"ok"}">${esc(it.status.replace("_"," "))}</span> <span class="b">${esc(it.kind)}</span></h4><div class="sm dim">${esc(it.reason)}</div>`;
+    if(it.status==="corrected")h+=`<div class="sm">Corrected to <b>${esc(it.value)}</b> citing ${esc(it.doc)} p.${it.page}${it.note?" — "+esc(it.note):""}</div>`;
+    if(open){h+=`<form>`;
+      if(it.kind==="scan")h+=`<button type="button" data-a="approve">Approve scanned value</button>`;
+      if(it.kind!=="scan")h+=`<button type="button" data-a="confirm_absent">Confirm absent</button>`;
+      h+=`<input type="text" class="cv" placeholder="corrected value" size="14"> <select class="cd">${opts(it.hint&&it.hint.doc)}</select> <input type="number" class="cp" min="1" value="${it.hint?it.hint.page:1}" style="width:60px"> <button type="button" data-a="correct">Correct with citation</button></form>`;}
+    return h+"</div>";}).join(""):'<p class="dim">Queue is empty. Run "Extract facts" first.</p>';
+  $("#queue").querySelectorAll(".item button").forEach(b=>b.onclick=async()=>{
+    const it=b.closest(".item"),body={key:it.dataset.k,action:b.dataset.a};
+    if(b.dataset.a==="correct"){body.value=it.querySelector(".cv").value;body.doc=it.querySelector(".cd").value;body.page=+it.querySelector(".cp").value;body.note="read from the page image";}
+    try{await post("/api/review",body);await loadQueue();if(claims.length)await extract();}catch(e){alert("Not accepted: "+e.message);}});
+  $("#chain").textContent=a.chain_ok?"hash chain intact":"CHAIN BROKEN";$("#chain").className="b "+(a.chain_ok?"ok":"bad");
+  $("#audit").innerHTML=a.entries.length?a.entries.slice(-12).map(e=>`${esc(e.action)} · ${esc(e.target)} · ${esc(e.actor)} · ${e.hash.slice(0,10)}`).join("<br>"):"no entries yet";
+}
+
+function cites(list){return (list||[]).filter(c=>c.doc).map(c=>`<a class="cite" data-d="${esc(c.doc)}" data-p="${c.page}" data-s="${c.start??""}" data-e="${c.end??""}" title="${esc(c.label)}: ${esc(c.value)}">${esc(c.doc)} p.${c.page}</a>`).join(" ");}
+const money=n=>n==null?"-":"$"+Number(n).toLocaleString(undefined,{maximumFractionDigits:0});
+const SB={pass:"ok",gap:"bad",unknown:"warn"};
+async function loadAdvice(){
+  const q=[];if($("#pilots").value)q.push("pilots="+$("#pilots").value);if($("#stories").value)q.push("stories="+$("#stories").value);
+  const a=await api("/api/advice"+(q.length?"?"+q.join("&"):""));
+  const c=a.cost,i=c.inputs||{};
+  if(!$("#pilots").value&&i.pilots){$("#pilots").value=i.pilots;$("#stories").value=i.stories_per_pilot;}
+  let h="<h3>Top findings</h3><ul>"+a.findings.map(f=>`<li><span class="b ${f.severity==="high"?"bad":f.severity==="med"?"warn":""}">${esc(f.severity)}</span> <b>${esc(f.area)}</b>: ${esc(f.text)}</li>`).join("")+"</ul>";
+  h+=`<h3>Build vs buy at ${i.stories_per_month?Number(i.stories_per_month).toLocaleString():"?"} stories a month</h3><table><tr><th>Component</th><th>API / month</th><th>Custom / month</th><th>Break-even</th><th>Call</th></tr>`;
+  c.rows.forEach(r=>{h+=`<tr><td>${esc(r.component)}<div class="dim sm">${cites(r.cites)}</div></td><td>${money(r.api_monthly)}</td><td>${money(r.custom_monthly)}</td><td>${r.breakeven_stories?Number(r.breakeven_stories).toLocaleString()+" stories":"-"}</td><td><span class="b ${r.recommendation==="buy"?"ok":r.recommendation==="build"?"warn":"bad"}">${esc(r.recommendation)}</span><div class="sm dim">${esc(r.note||"")}</div>${r.condition?`<div class="sm nf">${esc(r.condition)}</div>`:""}</td></tr>`;});
+  h+=`</table><p class="sm dim">All APIs together: ${money(c.api_total_monthly)} a month, $${c.api_per_story} a story. ${esc(c.note||"")}</p>`;
+  const p=a.privacy;
+  h+=`<h3>Youth-data privacy screen</h3><p class="sm dim" style="margin-top:0">${esc(p.label)} ${p.applies_coppa?"Athletes under 13: COPPA applies.":""} ${p.counts.pass} pass · ${p.counts.gap} gap · ${p.counts.unknown} unknown</p><table><tr><th>Check</th><th>Result</th><th>What the documents say</th></tr>`;
+  p.items.forEach(x=>{h+=`<tr><td>${esc(x.law)}: ${esc(x.question)}</td><td><span class="b ${SB[x.status]}">${esc(x.status)}</span></td><td>${esc(x.why)} ${cites(x.cites)}${x.ask?`<div class="sm dim">Ask: ${esc(x.ask)}</div>`:""}</td></tr>`;});
+  const g=a.agency;
+  h+=`</table><h3>Agency proposal scorecard</h3><div class="banner ${g.pct>=75?"pass":"fail"}">${g.score} of ${g.of} known points (${g.pct}%): ${esc(g.verdict)}</div><table><tr><th>Item</th><th>Points</th><th>Finding</th></tr>`;
+  g.items.forEach(x=>{h+=`<tr><td>${esc(x.key.replace(/_/g," "))}</td><td>${x.earned==null?"unknown":x.earned+" / "+x.weight}</td><td>${esc(x.why)} ${cites(x.cites)}${x.ask?`<div class="sm dim">Ask: ${esc(x.ask)}</div>`:""}</td></tr>`;});
+  const n=a.network;
+  h+=`</table><h3>Camera network check</h3><p><span class="b ${SB[n.status]}">${esc(n.status)}</span> ${esc(n.why)} ${cites(n.cites)}</p><p class="sm dim">Remote monitoring and updates: ${esc(n.remote_update)}.</p>`;
+  $("#advice").innerHTML=h;bindCites($("#advice"));
+}
+$("#recalc").onclick=()=>loadAdvice().catch(e=>$("#advice").textContent="Could not compute: "+e.message);
+
+async function memo(){
+  const m=await post("/api/memo",{use_model:$("#memomodel").checked});
+  let h=`<h3>${esc(m.project)}</h3><p>${esc(m.summary)}</p><div class="sm dim">Summary source: ${esc(m.summary_label.source)} — ${esc(m.summary_label.note)}</div>`;
+  m.sections.forEach(s=>{h+=`<h3>${esc(s.name)}</h3><ul>`+s.rows.map(r=>`<li class="${r.kind==="open"?"nf":""}">${esc(r.text)}${r.cite?` <a class="cite" data-d="${esc(r.doc||"")}" data-p="${r.page||1}" data-s="" data-e="">[${esc(r.cite)}]</a>`:""}</li>`).join("")+"</ul>";});
+  h+=`<p class="sm"><b>${m.open_items} open item(s).</b> ${esc(m.signoff)}</p>`;
+  $("#memo").innerHTML=h;
+  $("#memo").querySelectorAll("a.cite").forEach(a=>a.onclick=()=>{const c=claims.find(x=>x.doc===a.dataset.d&&x.page==a.dataset.p);
+    if(c)openPage(c.doc,c.page,c.start,c.end);else if(a.dataset.d)openPage(a.dataset.d,+a.dataset.p);});
+}
+$("#memobtn").onclick=()=>memo().catch(e=>$("#memo").textContent="Could not draft: "+e.message);
+
+async function evalv(v){
+  const r=await api("/api/eval?variant="+v);
+  let h=`<table><tr><th>Document type</th><th>Terms</th><th>Expected</th><th>Found</th><th>Recall</th><th>Routed</th><th>False positives</th><th>FP rate</th></tr>`;
+  r.rows.forEach(x=>{h+=`<tr><td>${esc(x.type)}</td><td>${x.terms}</td><td>${x.expected}</td><td>${x.tp}</td><td>${x.recall==null?"-":x.recall.toFixed(3)}</td><td>${x.routed}</td><td class="${x.fp?"nf":""}">${x.fp}</td><td>${x.fp_rate.toFixed(3)}</td></tr>`;});
+  h+=`</table><p class="sm">Clean pages recall <b>${r.slices.clean.recall}</b> · scanned pages recall <b>${r.slices.scanned.recall}</b> (${r.slices.scanned.found}/${r.slices.scanned.expected} found${r.gate.passed?"; the miss is routed to the queue, not guessed":""})</p>`;
+  h+=r.gate.passed?`<div class="banner pass">Regression gate: PASS (variant: ${esc(v)})</div>`:`<div class="banner fail">Regression gate: BLOCKED (variant: ${esc(v)}) — ${esc(r.gate.problems.join("; "))}</div>`;
+  $("#evalres").innerHTML=h;
+}
+const VL={full:"Full pipeline",no_ocr_repair:"Break it: no OCR repair",no_unreadable_check:"Break it: ignore unreadable change order"};
+$("#vchips").innerHTML=Object.entries(VL).map(([k,l])=>`<button data-v="${k}">${l}</button>`).join("");
+$("#vchips").querySelectorAll("button").forEach(b=>b.onclick=()=>evalv(b.dataset.v).catch(e=>$("#evalres").textContent="Eval could not run: "+e.message));
+
+async function init(){
+  const [b,p]=await Promise.all([api("/api/bundle"),api("/api/provider")]);
+  bundle=b;$("#prov").textContent="model: "+p.label;
+  $("#docs").innerHTML=b.docs.map(d=>{const sc=d.pages.some(x=>x.scan);return `<button data-d="${d.id}" title="${esc(d.file)}">${d.id} ${esc(d.title.replace("Agreement","Agr."))}${sc?' <span class="b warn">scan</span>':""}</button>`;}).join("");
+  $("#docs").querySelectorAll("button").forEach(x=>x.onclick=()=>openPage(x.dataset.d,1));
+  $("#qchips").innerHTML=b.guided_questions.map((q,i)=>`<button data-i="${i}">${esc(q)}</button>`).join("");
+  $("#qchips").querySelectorAll("button").forEach(x=>x.onclick=()=>ask(b.guided_questions[+x.dataset.i]).catch(e=>$("#askres").textContent="Could not ask: "+e.message));
+  openPage("D1",1);
+}
+
+const EX=[
+ {look:"Look at the Facts tab: every value has a document and page, and clicking a row highlights the exact span. The agency price says NOT FOUND for the latest change order, because its scanned figure is smudged; the system will not quietly fall back to the older $214,000. Delivery time was read from the scan (30 weeks) and supersedes the proposal's 26.",
+  run:async()=>{tab("terms");await extract();}},
+ {look:"Look at the Advice tab: rendering and recognition are cheaper to buy until volume grows several-fold, but recognition is flagged because the vendor's claimed accuracy is above what the pilot clips showed. Change the pilot count or volume and the break-even points move. The privacy screen and agency scorecard are computed from the cited facts.",
+  run:async()=>{tab("advice");await loadAdvice();}},
+ {look:"Look at the answer: the proposal never contains a Definition of Done, so the system returns no value, says why, and queues the question for an expert instead of guessing.",
+  run:async()=>{await ask("Does the agency proposal include a Definition of Done?");}},
+ {look:"Look at the table: recall and false positives per document type. Press 'Break it: no OCR repair' and the gate blocks the change: the scanned change order silently returns the stale 26 weeks.",
+  run:async()=>{tab("eval");await evalv("full");}}];
+const look=$("#tryit-look"),btns=[...document.querySelectorAll("#tryit .tryit-b")];
+btns.forEach((b,i)=>b.onclick=async()=>{look.textContent=EX[i].look;btns.forEach(o=>o.disabled=true);
+  try{await EX[i].run();}catch(e){look.textContent="That example could not run: "+e.message;}
+  btns.forEach(o=>o.disabled=false);});
+init().catch(e=>{$("#vhead").textContent="Could not load the bundle: "+e.message;});
+})();
+</script>
+</body>
+</html>
