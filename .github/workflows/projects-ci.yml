@@ -19,6 +19,7 @@ jobs:
           - pii-redactor
           - api-to-mcp-workflow-builder
           - wealth-advisor-planning-agent
+          - game-fleet-spike-rollout-desk
           - ai-coaching-telemetry-platform
           - evalkit
           - doc-extract
