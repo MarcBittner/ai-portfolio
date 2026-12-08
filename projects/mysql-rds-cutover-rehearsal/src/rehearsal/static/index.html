@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySQL to RDS cutover rehearsal</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--acc:#0b6b5c;--bad:#b3261e;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub,.mut{color:var(--mut)}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;overflow-x:auto}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+input[type=text]{font:inherit;flex:1;min-width:260px;padding:7px 10px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.verdict{font-size:20px;font-weight:700}.GO,.ok{color:var(--acc)}.NOGO,.bad{color:var(--bad)}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e9e6fb;color:#4a3aa7}
+pre{background:#14181f;color:#dbe3ee;padding:12px;border-radius:6px;overflow:auto;max-height:360px;font-size:12.5px}
+code{font-size:12px;color:var(--mut)}
+</style></head><body><main>
+<h1>MySQL to RDS cutover rehearsal</h1>
+<p class="sub">Two real database servers run in this container: the old on-premises one and a stand-in for RDS (both MariaDB). An app keeps signing petitions while the data is copied, switched over and switched back. GO means no accepted sign-up was lost either way.</p>
+
+<div class="card"><h2>1. What are you worried about?</h2>
+<div class="row"><input type="text" id="worry" value="If RDS is slow after the switch, can we go back without losing sign-ups?"><button id="ask">Read my worry and rehearse it</button></div>
+<div class="row"><span class="mut">Try:</span>
+<button class="alt ex">A forgotten cron job on the old box keeps inserting rows</button>
+<button class="alt ex">The two copies could differ and we would never notice</button>
+<button class="alt ex">Will the AWS bill be higher?</button></div>
+<div class="row"><button class="alt" id="clean">Or just run a clean cutover</button></div>
+<div id="pick"></div></div>
+
+<div class="card"><h2>2. The rehearsal</h2><div id="result" class="mut">Nothing run yet. A rehearsal takes a few seconds.</div></div>
+
+<div class="card" id="aicard" hidden><h2>3. Model read of the log, and the note to the client</h2>
+<p class="mut">The model sees only the step log, not what was injected. The servers' measurements decide the verdict.</p>
+<div id="diag"></div><div id="notice"></div></div>
+
+<div class="card" id="bookcard" hidden><h2>4. Runbook for the real move</h2>
+<div class="row"><button class="alt" id="md">RDS runbook</button><button class="alt" id="yml">Ansible playbook</button></div><pre id="book"></pre></div>
+
+<div class="card"><h2>5. How well are worries read? (16 labelled cases, per class)</h2>
+<div class="row"><button class="alt" id="evk">Keyword reader</button><button class="alt" id="evm">Model (up to a minute or two)</button></div><div id="eval"></div></div>
+<p class="mut">Fictional data. The RDS commands and playbook are generated for review and are not run against AWS here. Technical details are in the project README.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+  const j=await r.json();if(!r.ok)throw new Error(j.detail||j.error||r.status);return j}
+const who=o=>`<span class="tag">${o.tier==="offline"?"no model: "+esc(o.label):esc(o.tier)+" tier: "+esc(o.label)}</span>`;
+let current=0,book=null;
+const buttons=()=>[...document.querySelectorAll("#ask,.ex,#clean")];
+async function guard(fn){buttons().forEach(b=>b.disabled=true);try{await fn()}catch(e){$("result").innerHTML=`<span class="bad">${esc(e.message)}</span>`}finally{buttons().forEach(b=>b.disabled=false)}}
+async function rehearse(fault){
+  $("result").textContent="Rehearsing on the two servers…";$("aicard").hidden=$("bookcard").hidden=true;
+  const r=await api("/api/rehearse",{fault});current=r.id;
+  $("result").innerHTML=`<p><span class="verdict ${r.verdict.replace("-","")}">${r.verdict}</span> ${r.cause==="none"?"cutover and rollback both lost nothing":"cause: <b>"+esc(r.cause)+"</b>"}</p>
+  <p class="mut">${r.writes_acknowledged} sign-ups accepted · ${r.writes_refused} refused during freezes · longest pause ${r.longest_write_pause_ms} ms · ran in ${(r.duration_ms/1000).toFixed(1)} s</p>
+  <table><tr><th>step</th><th></th><th>what the servers showed</th></tr>${r.steps.map(s=>`<tr><td>${esc(s.title)}<br><code>${esc(s.command)}</code></td><td class="${s.ok?"ok":"bad"}"><b>${s.ok?"pass":"FAIL"}</b></td><td>${esc(s.evidence)}</td></tr>`).join("")}</table>`;
+  $("aicard").hidden=false;$("diag").textContent="Model reading the log…";$("notice").textContent="";
+  book=await api(`/api/runs/${current}/runbook`);$("bookcard").hidden=false;$("book").textContent=book.markdown;
+  const id=current,d=await api(`/api/runs/${id}/diagnosis`);if(id!==current)return;
+  $("diag").innerHTML=`<p>${who(d)} ${d.model_cause?`model says <b>${esc(d.model_cause)}</b> · servers measured <b>${esc(d.measured_cause)}</b> · <span class="${d.agrees?"ok":"bad"}">${d.agrees?"agrees":"disagrees: trust the measurement"}</span>`:`no diagnosis from a model · servers measured <b>${esc(d.measured_cause)}</b>`}</p>`;
+  $("notice").textContent="Drafting the client note…";
+  const n=await api(`/api/runs/${id}/notice`);if(id!==current)return;
+  $("notice").innerHTML=`<p>${who(n)} <span class="mut">${esc(n.checked)}</span></p><blockquote>${esc(n.text)}</blockquote>`;
+}
+async function ask(){const worry=$("worry").value.trim();if(worry.length<3)return;
+  $("pick").textContent="Reading…";const p=await api("/api/pick",{worry});
+  $("pick").innerHTML=`<p>${who(p)} ${p.by==="model"?"read this as":"keyword reader read this as"} <b>${esc(p.fault)}</b>: ${esc(p.description)} <span class="mut">${esc(p.note)}</span></p>`;
+  if(p.runnable)await rehearse(p.fault);else{$("result").textContent="Nothing was run: the worry does not match a failure this rehearsal can create.";$("aicard").hidden=$("bookcard").hidden=true}}
+$("ask").onclick=()=>guard(ask);
+document.querySelectorAll(".ex").forEach(b=>b.onclick=()=>{$("worry").value=b.textContent;guard(ask)});
+$("clean").onclick=()=>guard(async()=>{$("pick").textContent="";await rehearse("none")});
+$("md").onclick=()=>{$("book").textContent=book.markdown};$("yml").onclick=()=>{$("book").textContent=book.ansible};
+async function evalRun(model){$("eval").textContent="Running…";const r=await api("/api/eval?model="+model);
+  $("eval").innerHTML=(r.answered_by?`<p class="mut">answered by: ${Object.entries(r.answered_by).map(([k,v])=>esc(k)+" "+v).join(", ")}</p>`:"")+
+  `<table><tr><th>class</th><th>cases</th><th>right</th><th>said unknown</th></tr>${Object.entries(r.classes).map(([k,c])=>`<tr><td>${k}</td><td>${c.cases}</td><td>${c.right}</td><td>${c.abstained}</td></tr>`).join("")}</table>
+  <p>Wrong picks (would rehearse the wrong thing): <b>${r.wrong_picks}</b></p>`}
+$("evk").onclick=()=>evalRun(false);$("evm").onclick=()=>evalRun(true);
+</script></body></html>
