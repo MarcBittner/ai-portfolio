@@ -298,5 +298,10 @@
     "name": "ci-cd-supply-chain-guard",
     "tag": "CI/CD and Mac-fleet security guard: bounded read-only agent, 12 planted pipeline and fleet issues with file-and-line evidence, SOC 2 evidence pack, fleet change threat model behind an approval gate, per-class eval",
     "url": "https://ci-cd-supply-chain-guard.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-gateway-detection-pipeline",
+    "tag": "Detection and response for an LLM gateway: versioned detections as code, runbook per alert, coverage gaps, guarded response, measured eval",
+    "url": "https://llm-gateway-detection-pipeline.demo.tanglement.ai"
   }
 ]
