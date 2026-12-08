@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-deployment-architecture-review</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+select{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.big{font-size:28px;font-weight:600}.dom{display:inline-block;margin-right:14px}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>agent-deployment-architecture-review</h1>
+<p>Review of a customer's agent deployment: traces and cluster facts in; a scored findings list, a plan with eval gates and a validated Helm values file out. Synthetic customers.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Harborline: review a mostly sound deployment</button>
+<button class="tryit-b" data-run="2">2. Ridgeview: the one that breaks</button>
+<button class="tryit-b" data-run="3">3. Meridian: empty retrievals, thin backups</button>
+<button class="tryit-b" data-run="4">4. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the executive summary (code still decides the numbers)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Customer</h2>
+<div class="row"><select id="cust"></select><span id="site" class="dim"></span></div>
+<div id="notes" class="dim" style="margin-top:8px"></div>
+<div id="facts" class="dim" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 · Findings and plan</h2><div class="row"><button id="b-analyze">Analyze</button></div><div id="plan" class="dim">Press Analyze.</div></div>
+
+<div class="card"><h2>2 · Generate the values file and validate it</h2>
+<div class="row"><button id="b-gen">Generate</button><button class="sec" id="b-cur">Show current values</button></div><div id="art" class="dim">Press Generate.</div></div>
+
+<div class="card"><h2>3 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All customers, hosts and traces are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let customers=[],cdata=null;
+const sev=s=>s==='high'?'bad':s==='medium'?'warn':'dim';
+const scol=n=>n>=80?'ok':n>=50?'warn':'bad';
+async function loadCustomer(id){cdata=await api('/api/customers/'+id);$('cust').value=id;$('site').textContent=cdata.summary;
+  $('notes').innerHTML='<b>Call notes:</b> '+cdata.notes.map(n=>`[${n.id}] ${esc(n.text)}`).join(' ');
+  const i=cdata.infra,a=cdata.agent;
+  $('facts').innerHTML=`<b>Environment:</b> ${esc(i.cloud)} / ${esc(i.cluster)}, node pool in ${i.node_pool_zones} zone(s), db multi-AZ ${i.db.multi_az}, backups ${i.db.backup_retention_days} d, secondary region ${esc(i.secondary_region||'none')} · <b>Agent:</b> ${esc(a.framework)}, ${a.eval_cases} eval cases · <b>Traces:</b> ${cdata.trace_count}`;
+  $('plan').textContent='Press Analyze.';$('art').textContent='Press Generate.'}
+async function analyze(){try{const d=await api('/api/analyze',{customer:cdata.id,use_llm:llm()});
+  $('plan').innerHTML=`<div><span class="big ${scol(d.score)}" id="score">${d.score}</span><span class="dim"> / 100 readiness</span> `+
+  Object.entries(d.domains).map(([k,v])=>`<span class="dom">${esc(k)} <b class="${scol(v)}">${v}</b></span>`).join('')+'</div>'+
+  `<p>${esc(d.summary.text)} <span class="dim">[${esc(d.summary.source)}]</span></p>`+
+  '<table><tr><th>Finding to fix</th><th>Owner</th><th>When</th><th>Eval gate (how we know it is fixed)</th></tr>'+d.tasks.map(t=>`<tr><td><span class="${sev(t.severity)}">${esc(t.severity)}</span> ${esc(t.title)}</td><td>${esc(t.owner)}</td><td>${esc(t.phase)} · ${t.days} d</td><td class="dim">${esc(t.eval_gate)}</td></tr>`).join('')+'</table>'+
+  '<table style="margin-top:10px"><tr><th>Risk</th><th>Severity</th><th>Derived from</th></tr>'+
+  d.risks.map(r=>`<tr><td>${esc(r.text)}${r.quote?`<br><span class="dim">“${esc(r.quote)}”</span>`:''}</td><td class="${sev(r.severity)}">${esc(r.severity)}</td><td class="dim">${esc(r.sources.join(', '))}</td></tr>`).join('')+'</table>'}
+  catch(e){$('plan').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function generate(){$('art').textContent='Working...';try{const d=await api('/api/generate',{customer:cdata.id});const v=d.validation;
+  let h=`<p>Status: <span class="pill ${d.status==='ready'?'ok':'bad'}" id="status">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">validator ran ${v.checks_run} checks on the generated file · score ${d.score_before} to ${d.score_after}</span></p>`;
+  if(d.rotate.length)h+=`<p class="bad">Rotate now: ${esc(d.rotate.join(', '))} was in plain text in the values.</p>`;
+  h+='<p class="dim">Changes applied: '+d.applied.map(esc).join('; ')+'</p>';
+  if(v.blockers.length)h+='<h2 class="bad">Failing validation</h2><table><tr><th>Check</th><th>Diagnosis</th><th>Fix proposal</th><th>Evidence</th></tr>'+v.blockers.map(b=>`<tr><td>${esc(b.code)}<br><span class="dim">${esc(b.title)}</span></td><td>${esc(b.cause)}<br><span class="dim">${esc(b.detail)}</span></td><td><pre>${esc(b.fix)}</pre></td><td class="dim">${esc(b.evidence.join(', '))}</td></tr>`).join('')+'</table>';
+  if(v.pending.length)h+='<h2 style="margin-top:12px">Not fixable in the values file (tracked in the plan, gated)</h2><table>'+v.pending.map(p=>`<tr><td>${esc(p.check)}</td><td>${esc(p.why)}</td><td class="dim">${esc(p.how)}</td></tr>`).join('')+'</table>';
+  h+=`<h2 style="margin-top:12px">${d.yaml?'values.yaml (validated)':'Draft values.yaml (NOT ready)'}</h2><pre>${esc(d.yaml||d.draft_yaml)}</pre>`;
+  $('art').innerHTML=h}catch(e){$('art').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function showCur(){const d=await api('/api/values/'+cdata.id);$('art').innerHTML=`<h2>Current values.yaml as submitted</h2><pre>${esc(d.yaml)}</pre>`}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_passed?'ok':'bad'}" id="gate">${d.gate_passed?'PASS':'FAIL'}</span> · ${d.cases} cases, ${d.seeded_defects} seeded defects · precision ${d.precision} · recall ${d.recall} · ready/blocked decision ${d.decision_accuracy}</p>
+  <table><tr><th>Check</th><th>seeded</th><th>precision</th><th>recall</th></tr>${d.per_check.map(r=>`<tr><td>${esc(r.check)}</td><td>${r.seeded}</td><td>${r.precision}</td><td>${r.recall}</td></tr>`).join('')}</table>
+  <p class="dim">Misses: ${d.wrong.map(w=>esc(JSON.stringify(w))).join('; ')||'none'}. Labels come from the defects seeded into each case, not from the rubric.</p>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='4')return evalRun();
+  await loadCustomer({1:'harborline',2:'ridgeview',3:'meridian'}[n]);await analyze();await generate()}
+$('cust').onchange=()=>loadCustomer($('cust').value);
+$('b-analyze').onclick=analyze;$('b-gen').onclick=generate;$('b-cur').onclick=showCur;$('b-eval').onclick=evalRun;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{customers=await api('/api/customers');$('cust').innerHTML=customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await loadCustomer('harborline');await analyze()})();
+</script></body></html>
