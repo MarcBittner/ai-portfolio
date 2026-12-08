@@ -154,5 +154,6 @@
  "endpoint-alert-triage-desk": "https://endpoint-alert-triage-desk.demo.tanglement.ai",
  "ai-compliance-gap-assessor": "https://ai-compliance-gap-assessor.demo.tanglement.ai",
  "infra-strategy-advisor": "https://infra-strategy-advisor.demo.tanglement.ai",
- "siem-pilot-workbench": "https://siem-pilot-workbench.demo.tanglement.ai"
+ "siem-pilot-workbench": "https://siem-pilot-workbench.demo.tanglement.ai",
+ "fleet-patch-rollout-verifier": "https://fleet-patch-rollout-verifier.demo.tanglement.ai"
 }
