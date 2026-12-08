@@ -60,6 +60,8 @@ DEMOS = {
     "computer-use-desktop-sandbox": {"kind": "tryit",
         "labels": ["Run a goal from scratch", "Change the app, replay the recipe", "Take over mid-run"],
         "results": [["#log", "#summary", "#runstat"]] * 3},
+    "plain-english-ui-checker": {"kind": "tryit", "labels": ["Run it on the original page", "Run it again (plan from cache)", "Labels renamed: watch it heal", "Controls moved into a menu"],
+                                 "results": [["#steps", "#metrics"]] * 4},
     "mcp-forge": {"kind": "mcp-forge"},
     "rag-lab": {"kind": "rag-lab"},
     "agent-evals": {"kind": "agent-evals"},

@@ -59,13 +59,16 @@ export function groundRules(want: 'textbox' | 'button' | 'submit', intent: strin
     if (subs.length === 1) return { kind: 'found', el: subs[0], score: 1 };
     return { kind: 'none', why: `${subs.length} submit controls visible` };
   }
-  const scored = pool
-    .map((el) => ({ el, score: elementScore(intent, ctx, el) }))
-    .filter((x) => x.score >= 0.5)
-    .sort((a, b) => b.score - a.score);
+  const rank = (p: El[]) =>
+    p
+      .map((el) => ({ el, score: elementScore(intent, ctx, el) }))
+      .filter((x) => x.score >= 0.5)
+      .sort((a, b) => b.score - a.score);
+  const top = ctx ? [] : rank(pool.filter((e) => !e.context));
+  const collapsedToggle = els.find((e) => e.collapsed);
+  const scored = top.length ? top : ctx ? rank(pool) : collapsedToggle ? [] : rank(pool);
   if (scored.length === 0) {
-    const d = els.find((e) => e.collapsed);
-    if (d) return { kind: 'disclosure', el: d };
+    if (collapsedToggle) return { kind: 'disclosure', el: collapsedToggle };
     return { kind: 'none', why: `no visible control matches "${intent}"` };
   }
   if (scored.length > 1 && scored[0].score - scored[1].score < 0.05) {

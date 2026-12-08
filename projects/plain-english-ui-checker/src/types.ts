@@ -27,11 +27,13 @@ export interface Locator {
   name: string;
   context: string;
   css: string | null;
+  submit: boolean;
 }
 
 export interface CachedStep {
   action: Action;
   locator: Locator | null;
+  opener?: boolean;
 }
 
 export interface CacheEntry {
