@@ -128,3 +128,17 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  plain-english-ui-checker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/plain-english-ui-checker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm test
+      - run: npm run eval
