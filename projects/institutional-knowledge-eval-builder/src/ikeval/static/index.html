@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>institutional-knowledge-eval-builder</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:100px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.tryit-b{background:#1f6feb}.q{max-width:480px}
+</style></head><body>
+<header><h1>institutional-knowledge-eval-builder</h1>
+<p>An organisation's policy documents in; a labelled evaluation set, a score for each candidate AI workflow, a diagnosis of what failed and a customer-ready iteration report out. All three customers and their documents are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Health system: build, score, improve</button>
+<button class="tryit-b" data-run="2">2. County office: what failed and why</button>
+<button class="tryit-b" data-run="3">3. Lab: a stale revision and a conflict</button>
+<button class="tryit-b" data-run="4">4. Show the eval gate</button>
+<button class="tryit-b" data-run="5">5. Let a model answer (live)</button>
+</div><p class="dim" id="gw" style="margin:8px 0 0"></p></div>
+
+<div class="card"><h2>Customer documents</h2>
+<div class="row"><select id="cust"></select><span id="tag" class="dim"></span></div>
+<div id="docs" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 · Build the eval set from the documents</h2>
+<div class="row"><button id="b-build">Build eval set</button></div><div id="built" class="dim">Press Build.</div></div>
+
+<div class="card"><h2>2 · Score the candidate workflows</h2>
+<div class="row"><button id="b-score">Score v1, v2, v3</button></div><div id="scores" class="dim">Press Score.</div></div>
+
+<div class="card"><h2>3 · Diagnose the failures</h2>
+<div class="row"><label class="dim">workflow <select id="dxwf"><option>v1</option><option selected>v2</option><option>v3</option></select></label></div>
+<div id="dx" class="dim">Shown after Score.</div></div>
+
+<div class="card"><h2>4 · Iteration report for the customer, and what the platform team should hear</h2>
+<div id="rep" class="dim">Shown after Score.</div></div>
+
+<div class="card"><h2>5 · Model in the loop (free hosted model through the shared gateway)</h2>
+<div class="row"><button id="b-model" class="sec">Answer the items v2 got wrong</button>
+<select id="sec"></select><button id="b-prop" class="sec">Propose a new eval item for this section</button></div>
+<div id="model" class="dim">A model answers from retrieved excerpts; code accepts the answer only if its quote is verbatim in an excerpt. The page says which model answered.</div></div>
+
+<div class="card"><h2>6 · Eval gate (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+
+<div class="card"><h2>7 · Your own document</h2>
+<textarea id="own" spellcheck="false" placeholder="Paste a policy (paragraphs separated by a blank line). Sentences with a time limit, amount, percentage or approver become eval items."></textarea>
+<div class="row" style="margin-top:6px"><button id="b-own" class="sec">Build eval set from my text</button></div><div id="ownr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const err=(id,e)=>{$(id).innerHTML=`<span class="bad">${esc(e.message)}</span>`};
+let cdata=null,last=null;
+async function loadCustomer(id){cdata=await api('/api/customers/'+id);$('cust').value=id;$('tag').textContent=cdata.tagline;last=null;
+  $('docs').innerHTML='<table>'+cdata.docs.map(d=>`<tr><td><b>${esc(d.title)}</b> rev ${esc(d.revision)}<br><span class="dim">${esc(d.id)} · effective ${esc(d.effective)}</span><br><span class="pill ${d.status==='current'?'ok':'bad'}">${esc(d.status)}</span></td>
+  <td>${d.sections.map(s=>`<div><span class="dim">${esc(s.id)} ${esc(s.heading)}:</span> ${esc(s.text)}</div>`).join('')}</td></tr>`).join('')+'</table>';
+  $('sec').innerHTML=cdata.docs.flatMap(d=>d.sections).map(s=>`<option value="${esc(s.id)}">${esc(s.id)} ${esc(s.heading)}</option>`).join('');
+  for(const k of['built','scores','dx','rep'])$(k).textContent='Press the button above.';$('model').textContent='A model answers from retrieved excerpts; code accepts the answer only if its quote is verbatim in an excerpt.'}
+async function build(){try{const d=await api('/api/build',{customer:cdata.id});
+  const q=d.quarantined.map(x=>x.id);
+  let h=`<p>Status: <span class="pill ${d.ready?'ok':'bad'}">${d.ready?'READY':'DRAFT: not ready for the customer'}</span> <span class="dim">${d.items.length} items proposed, ${d.gating} in the scoring set, ${d.coverage.covered}/${d.coverage.sections_with_facts} sections with figures covered</span></p>`;
+  if(d.conflicts.length)h+=d.conflicts.map(c=>`<p class="warn">Two current documents disagree on "${esc(c.rule)}": ${esc(c.values.join(' vs '))} (${esc(c.sources.join(' and '))}). Those items are excluded until someone decides.</p>`).join('');
+  h+='<table><tr><th>id</th><th>origin</th><th>question</th><th>gold answer</th><th>source</th><th>check</th></tr>'+d.items.map(i=>`<tr><td>${esc(i.id)}</td><td class="dim">${esc(i.origin)}</td><td class="q">${esc(i.question)}</td><td>${i.answerable?esc(i.answer):'<span class="dim">no answer in documents</span>'}</td><td class="dim">${esc(i.sources.join(', '))}</td><td class="${i.gating?'ok':'bad'}">${i.gating?'valid':esc(i.problems.join('; '))}</td></tr>`).join('')+'</table>';
+  $('built').innerHTML=h}catch(e){err('built',e)}}
+const mark=r=>r.pass?'<span class="ok">pass</span>':`<span class="bad">fail</span>`;
+async function score(){$('scores').textContent='Working...';try{const d=await api('/api/iterate',{customer:cdata.id});last=d;
+  let h='<table><tr><th>Workflow</th><th>What it does</th><th>Accuracy</th><th>Correct</th><th>Cited a superseded revision</th><th>Declined unanswerable</th></tr>'+
+  Object.entries(d.scores).map(([k,s])=>`<tr><td><b>${k}</b></td><td class="dim">${esc(cdata.workflows[k])}</td><td><b>${Math.round(s.accuracy*100)}%</b></td><td>${s.passed}/${s.n}</td><td class="${s.stale?'bad':''}">${s.stale}</td><td>${s.abstain_ok}/${s.abstain_n}</td></tr>`).join('')+'</table>';
+  h+=`<p class="dim">Regressions v2 to v3 (item passed before, fails now): ${d.regressions.length?esc(d.regressions.join(', ')):'none'}</p>`;
+  h+='<table><tr><th>item</th><th>question</th><th>v1</th><th>v2</th><th>v3</th></tr>'+d.rows.v1.map((r,i)=>`<tr><td>${esc(r.id)}</td><td class="q dim">${esc(r.question.slice(0,90))}</td><td>${mark(r)}</td><td>${mark(d.rows.v2[i])}</td><td>${mark(d.rows.v3[i])}</td></tr>`).join('')+'</table>';
+  $('scores').innerHTML=h;dxShow();
+  $('rep').innerHTML='<pre>'+esc($('dxwf').value==='v3'?d.report_v3:d.report)+'</pre>'+platformHtml(await api('/api/platform'))}catch(e){err('scores',e)}}
+function dxShow(){if(!last)return;const d=last.diagnosis[$('dxwf').value];
+  if(!d.failures.length){$('dx').innerHTML='<p class="ok">No failures in the scoring set for this workflow.</p>';return}
+  $('dx').innerHTML=`<p>Main cause: <span class="pill bad">${esc(d.main_cause)}</span> ${esc(Object.entries(d.causes).map(([k,v])=>k+' x'+v).join(', '))}</p><p><b>Fix proposal:</b> ${esc(d.main_fix)}</p>`+
+  '<table><tr><th>item</th><th>question</th><th>answered</th><th>expected</th><th>cause</th><th>detail</th></tr>'+d.failures.map(f=>`<tr><td>${esc(f.id)}</td><td class="q dim">${esc(f.question.slice(0,100))}</td><td>${esc(f.answer??'declined')}</td><td>${esc(f.gold||'(none)')}</td><td class="bad">${esc(f.cause)}</td><td class="dim">${esc(f.detail)}</td></tr>`).join('')+'</table>'}
+function platformHtml(p){return '<p><b>Feedback for the platform team</b> <span class="dim">(failure classes in workflow v2 across all customers)</span></p><table><tr><th>Cause</th><th>Customers</th><th>Ask</th></tr>'+p.map(x=>`<tr><td>${esc(x.cause)}</td><td>${esc(x.customers.join(', '))}</td><td class="${x.recurring?'':'dim'}">${esc(x.ask)}</td></tr>`).join('')+'</table>'}
+async function modelRun(){$('model').textContent='Asking the model (small models take a few seconds per item)...';try{const d=await api('/api/model-run',{customer:cdata.id});
+  if(!d.gateway){$('model').innerHTML='<p class="warn">No model gateway is configured here, so the offline rules answer. Nothing is faked.</p>'}
+  $('model').innerHTML=(d.gateway?'':'<p class="warn">No model gateway configured: offline rules answered.</p>')+(d.limited?'<p class="warn">Free model limit reached for now; try again later.</p>':'')+
+  '<table><tr><th>item</th><th>question</th><th>model said</th><th>kept?</th><th>final answer</th><th>expected</th><th>result</th><th>source</th></tr>'+d.results.map(r=>`<tr><td>${esc(r.id)}</td><td class="q dim">${esc(r.question.slice(0,80))}</td><td>${esc(r.model_answer??'-')}</td><td class="${r.accepted?'ok':'warn'}">${r.accepted?'accepted':'rejected, rules used'}</td><td>${esc(r.answer??'declined')}</td><td>${esc(r.gold||'(none)')}</td><td class="${r.pass?'ok':'bad'}">${r.pass?'pass':'fail'}</td><td class="dim">${esc(r.source)}</td></tr>`).join('')+'</table>'}
+  catch(e){err('model',e)}}
+async function proposeRun(){$('model').textContent='Asking the model...';try{const d=await api('/api/propose',{customer:cdata.id,section:$('sec').value});
+  $('model').innerHTML=d.accepted?`<p class="ok">Accepted after validation [${esc(d.source)}]</p><table><tr><td>Question</td><td>${esc(d.accepted.question)}</td></tr><tr><td>Answer</td><td>${esc(d.accepted.answer)}</td></tr><tr><td>Quote</td><td>${esc(d.accepted.quote)}</td></tr></table>`:
+  `<p class="warn">Rejected: ${esc(d.reasons.join('; '))} <span class="dim">[${esc(d.source)}]</span></p><pre class="dim">${esc(d.raw||'')}</pre>`}catch(e){err('model',e)}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> accuracy v1 ${Math.round(d.accuracy.v1*100)}% · v2 ${Math.round(d.accuracy.v2*100)}% · v3 ${Math.round(d.accuracy.v3*100)}%</p>
+  <table>${Object.entries(d.gate).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="${v?'ok':'bad'}">${v?'pass':'FAIL'}</td></tr>`).join('')}</table>
+  <p class="dim">v3 per customer: ${esc(JSON.stringify(d.v3_by_customer))}. v3 per class: ${esc(Object.entries(d.per_kind_v3).map(([k,v])=>k+' '+v.passed+'/'+v.n).join(', '))}</p>
+  <p class="dim">Known misses in v3: ${d.known_misses_v3.map(m=>esc(m.id+' ('+m.cause+'; '+m.detail+')')).join('; ')||'none'}. ${esc(d.note)}</p>`}catch(e){err('evalr',e)}}
+async function own(){try{const d=await api('/api/custom',{text:$('own').value});const b=d.built;
+  $('ownr').innerHTML=`<p>${d.sentences} sentences, ${d.with_figures} with a checkable figure or role. ${esc(d.note)}</p><table><tr><th>question</th><th>answer</th><th>quote check</th></tr>`+b.items.map(i=>`<tr><td class="q">${esc(i.question)}</td><td>${esc(i.answer)}</td><td class="${i.gating?'ok':'bad'}">${i.gating?'valid':esc(i.problems.join('; '))}</td></tr>`).join('')+'</table>'+(b.conflicts.length?b.conflicts.map(c=>`<p class="warn">Conflict inside your text: ${esc(c.rule)} ${esc(c.values.join(' vs '))}</p>`).join(''):'')}
+  catch(e){err('ownr',e)}}
+async function tryit(n){
+  if(n==='4')return evalRun();
+  if(n==='5'){if(!cdata)await loadCustomer('labs');return modelRun()}
+  await loadCustomer({1:'harbor',2:'county',3:'labs'}[n]);await build();await score();
+  if(n==='2'||n==='3')$('dxwf').value='v2',dxShow()}
+$('cust').onchange=()=>loadCustomer($('cust').value);$('dxwf').onchange=dxShow;
+$('b-build').onclick=build;$('b-score').onclick=score;$('b-eval').onclick=evalRun;$('b-model').onclick=modelRun;$('b-prop').onclick=proposeRun;$('b-own').onclick=own;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const cs=await api('/api/customers');$('cust').innerHTML=cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('gw').textContent=h.llm_gateway?'Model gateway connected: step 5 uses a free hosted or small fallback model and says which.':'No model gateway configured here: steps 1-4 and 6 run on offline rules, step 5 says so.';
+  await loadCustomer('harbor');await build()})();
+</script></body></html>

@@ -53,6 +53,7 @@ jobs:
           - bom-carbon-footprint-agent
           - fragmented-data-entity-resolver
           - design-to-code-agent
+          - institutional-knowledge-eval-builder
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
