@@ -238,8 +238,9 @@ def svg(state: dict, variant: str) -> str:
         elif n["role"] == "link":
             parts.append(f'<text x="{x}" y="{y + 16}" fill="#2f6fdd" text-decoration="underline">{name}</text>')
         else:
+            label = "..." if n.get("haspopup") else name
             parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#2f6fdd"/>'
-                         f'<text x="{x + w / 2}" y="{y + h / 2 + 5}" fill="#fff" text-anchor="middle">{name}</text>')
+                         f'<text x="{x + w / 2}" y="{y + h / 2 + 5}" fill="#fff" text-anchor="middle">{label}</text>')
     parts.append('<rect x="0" y="440" width="800" height="20" fill="#1c2733"/>'
                  '<text x="10" y="454" fill="#aab" font-size="11">simulated desktop - no real VM</text>')
     parts.append("</svg>")
