@@ -35,11 +35,11 @@ async function showTests() {
   await showGate();
 }
 
-async function propose() {
-  $("propose").disabled = true;
+async function propose(useModel = true) {
+  $("propose").disabled = true; $("proposeCode").disabled = true;
   $("proposal").innerHTML = `<p class="hint">Asking the model (the offline CPU model can take up to a minute)...</p>`;
   try {
-    const p = await api("/api/rules/propose", { scenario: S.scenario });
+    const p = await api("/api/rules/propose", { scenario: S.scenario, useModel });
     S.fixes = p.chosen;
     const flags = [
       p.invented.length ? `<div class="msg bad">Rejected, not in the catalog: <code>${p.invented.map(esc).join(", ")}</code></div>` : "",
@@ -55,8 +55,8 @@ async function propose() {
   } catch (e) {
     $("proposal").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`;
   }
-  $("propose").disabled = false;
   await showGate();
+  $("propose").disabled = false; $("proposeCode").disabled = false;
 }
 
 const num = (n, d = 0) => Number(n).toFixed(d);
@@ -75,11 +75,11 @@ async function showSpike() {
   await showGate();
 }
 
-async function plan() {
-  $("plan").disabled = true;
+async function plan(useModel = true) {
+  $("plan").disabled = true; $("planCode").disabled = true;
   $("capacity").innerHTML = `<p class="hint">Asking the model...</p>`;
   try {
-    const c = await api("/api/capacity", { spike: S.spike });
+    const c = await api("/api/capacity", { spike: S.spike, useModel });
     S.plan = c.plan;
     $("capacity").innerHTML = source(c.source) +
       (c.problems.length ? `<div class="msg warn">${c.problems.map(esc).join("<br>")}</div>` : "") +
@@ -87,8 +87,8 @@ async function plan() {
   } catch (e) {
     $("capacity").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`;
   }
-  $("plan").disabled = false;
   await showGate();
+  $("plan").disabled = false; $("planCode").disabled = false;
 }
 
 async function showGate() {
@@ -113,8 +113,10 @@ document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () 
   $("eval").hidden = b.dataset.tab !== "eval";
   if (b.dataset.tab === "eval") showEval();
 }));
-$("propose").addEventListener("click", propose);
-$("plan").addEventListener("click", plan);
+$("propose").addEventListener("click", () => propose(true));
+$("proposeCode").addEventListener("click", () => propose(false));
+$("plan").addEventListener("click", () => plan(true));
+$("planCode").addEventListener("click", () => plan(false));
 
 (async () => {
   S.state = await api("/api/state");

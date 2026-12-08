@@ -51,10 +51,10 @@ export function parseFixIds(text: string): string[] {
   return [...new Set(found)];
 }
 
-export async function proposeRules(policy: Policy, ask: Ask | undefined): Promise<RulesProposal> {
+export async function proposeRules(policy: Policy, ask: Ask | undefined, skipped = false): Promise<RulesProposal> {
   const base = runSuite(policy);
   if (failing(base).length === 0) return gradeFixes(policy, [], { by: "code", note: "nothing failing" });
-  if (!ask) return gradeFixes(policy, plannedFixes(base), { by: "code", note: "no model configured: the code planner answered" });
+  if (!ask) return gradeFixes(policy, plannedFixes(base), { by: "code", note: skipped ? "you chose the code planner" : "no model configured: the code planner answered" });
   try {
     const a = await ask(RULES_SYSTEM, rulesPrompt(base), RULES_MAX_TOKENS);
     return gradeFixes(policy, parseFixIds(a.text), { by: "model", tier: a.tier, label: a.label });
@@ -85,7 +85,7 @@ export function parsePlan(text: string): { cacheTtlS?: unknown; shards?: unknown
   return { cacheTtlS: j.cache_ttl_s, shards: j.shards, queue: j.queue };
 }
 
-export async function proposeCapacity(s: Spike, ask: Ask | undefined): Promise<CapacityProposal> {
+export async function proposeCapacity(s: Spike, ask: Ask | undefined, skipped = false): Promise<CapacityProposal> {
   const naive = evaluate(s, { cacheTtlS: 0, shards: 1, queue: false });
   const tuned = tune(s);
   const finish = (source: Source, raw: Parameters<typeof clampPlan>[0]): CapacityProposal => {
@@ -93,7 +93,7 @@ export async function proposeCapacity(s: Spike, ask: Ask | undefined): Promise<C
     return { source, plan, problems, verdict: evaluate(s, plan), naive, tuned };
   };
   const fallback = (note: string) => finish({ by: "code", note }, tuned ? { cacheTtlS: tuned.plan.cacheTtlS, shards: tuned.plan.shards, queue: tuned.plan.queue } : {});
-  if (!ask) return fallback("no model configured: the code tuner answered");
+  if (!ask) return fallback(skipped ? "you chose the code tuner" : "no model configured: the code tuner answered");
   try {
     const a = await ask(CAP_SYSTEM, capPrompt(s, naive), CAP_MAX_TOKENS);
     return finish({ by: "model", tier: a.tier, label: a.label }, parsePlan(a.text));
