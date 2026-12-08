@@ -1,5 +1,7 @@
 """All checks are deterministic code over integer cents. Each finding names its evidence."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 from . import mapping
 from .data import BY_CODE, CHANGE_ORDERS, ERP, RETAINAGE_PCT, usd
 
@@ -20,8 +22,13 @@ def reconcile(app: dict, map_lines=True, disable: tuple[str, ...] = (), visitor:
     comp_total = 0
     prior_by_code: dict[str, int] = {}
 
-    for r in app["lines"]:
-        m = mapping.resolve(r["desc"], visitor) if map_lines else mapping.resolve_rules(r["desc"])
+    if map_lines:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            maps = list(pool.map(lambda r: mapping.resolve(r["desc"], visitor), app["lines"]))
+    else:
+        maps = [mapping.resolve_rules(r["desc"]) for r in app["lines"]]
+
+    for r, m in zip(app["lines"], maps, strict=True):
         code = m["code"]
         mapped.append({"no": r["no"], "desc": r["desc"], "code": code,
                        "budget": BY_CODE[code].name if code else None, **{k: m[k] for k in ("by", "note")},
