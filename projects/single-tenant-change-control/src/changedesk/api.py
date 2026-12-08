@@ -89,7 +89,7 @@ def propose(body: Ask, request: Request):
     result = decide(body.tenant, read)
     audit = []
     rollout.record(audit, f"{body.tenant} admin", "requested", body.text)
-    rollout.record(audit, "policy", result["verdict"], "; ".join(b["why"] for b in result["blocks"]) or f"{len(read['ops'])} operations")
+    rollout.record(audit, "policy", result["verdict"], "; ".join(b["why"] for b in result["blocks"]) or f"operations read: {len(read['ops'])}")
     status = {"blocked": "blocked", "needs-human": "sent to an operator", "needs-approval": "awaiting approval",
               "self-serve": "ready"}[result["verdict"]]
     with _lock:
