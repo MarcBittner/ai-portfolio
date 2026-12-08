@@ -208,6 +208,7 @@ jobs:
           - customer-ai-reference-deployment
           - dev-environment-platform-ops
           - device-trust-gate-desk
+          - ai-tool-security-intake-desk
           - event-pipeline-reliability-agent
           - fleet-patch-rollout-verifier
           - grc-controls-as-code-pipeline
