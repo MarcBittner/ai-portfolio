@@ -1,0 +1,7 @@
+{
+ "pr_precision": 1.0,
+ "pr_recall": 1.0,
+ "bad_call_recall": 1.0,
+ "good_call_allow_rate": 1.0,
+ "replay_fixed_rate": 1.0
+}
