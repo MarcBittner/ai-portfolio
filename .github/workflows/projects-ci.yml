@@ -27,6 +27,7 @@ jobs:
           - attribution-pipeline-ops
           - metrics-support-expert-agent
           - gcp-foundation-review
+          - permission-service-reliability
           - multimodal-ocr
           - reconcile
           - llm-gateway

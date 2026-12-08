@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>permission-service-reliability</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:10px 0 4px;font-size:13px;color:var(--dim);font-weight:600}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font-size:13px;max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.ev{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:#12335a;color:var(--acc);cursor:pointer;font:12px ui-monospace,monospace}
+.ev:hover{background:#1c4a82}
+.hyp{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0}.hyp.yes{border-color:var(--ok)}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:800px){.charts{grid-template-columns:1fr}}
+.ch{background:#0f1419;border:1px solid #2b3540;border-radius:6px;padding:6px 8px}.ch b{font-size:12px;color:var(--dim)}
+.ch svg{width:100%;height:70px;display:block}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:130px}.kpi b{display:block;font-size:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.concl{border-left:3px solid var(--acc);padding:6px 10px;background:#0f1419;margin:8px 0}
+</style></head><body>
+<header><h1>permission-service-reliability</h1>
+<p>An incident console for a synthetic Zanzibar-style permission service (check API, dispatch cache, relational datastore, two regions). An agent tests hypotheses against read-only telemetry and links every conclusion to its evidence; runbook steps that change production wait for approval. All data is generated and fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Investigate a bad deploy</button>
+<button class="try" data-run="2">2. Roll it back (needs approval)</button>
+<button class="try" data-run="3">3. Investigate a false alarm</button>
+<button class="try" data-run="4">4. Try a wrong action (blocked)</button>
+<button class="try" data-run="5">5. Eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model write the handoff summary (code checks every number in it)</label></p></div>
+
+<div class="card"><h2>Incident</h2>
+<div class="row"><select id="inc"></select><button id="b-inv">Investigate</button><span class="dim" id="inc-note"></span></div>
+<div id="alert" class="dim" style="margin:8px 0">Pick an incident.</div>
+<div class="charts" id="charts"></div></div>
+
+<div class="card" id="inv-card"><h2>Investigation</h2><div id="inv" class="dim">Press Investigate.</div></div>
+
+<div class="two">
+<div class="card"><h2>Evidence</h2><div id="evid" class="dim">Click an [E#] chip to open the query and result behind a claim.</div></div>
+<div class="card"><h2>Error budget</h2><div id="slo" class="dim">Appears with the investigation.</div>
+<p class="dim" style="margin:8px 0 0"><a href="/api/slo/rules" target="_blank" style="color:var(--acc)">Prometheus rules for this SLO</a></p></div>
+</div>
+
+<div class="card" id="act-card"><h2>Mitigation (changes need approval)</h2>
+<div class="row"><select id="act"></select><button id="b-prop" class="sec">Propose</button><button id="b-appr" class="sec" disabled>Approve</button><button id="b-exec" class="sec" disabled>Execute (simulated)</button></div>
+<div id="prop" class="dim" style="margin-top:8px">The agent's recommendation fills this in; you can propose any action.</div>
+<h3>Audit log</h3><div id="audit" class="dim">Nothing proposed yet.</div></div>
+
+<div class="card"><h2>Timeline</h2><div id="tl" class="dim"></div></div>
+
+<div class="card" id="ev-card"><h2>Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Numbers come from tested code; the model only phrases the handoff.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid='s'+Math.random().toString(36).slice(2,10);
+let cur=null,data=null,inv=null,after=null,proposal=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw Object.assign(new Error(j.detail||r.status),{status:r.status});
+  return j;
+}
+const CH=[['p99_ms','check p99 (ms)'],['err_pct','error ratio (%)'],['cache_hit','dispatch cache hit (%)'],['rps','requests / s'],['conn_pct','datastore pool (%)'],['ds_p99_ms','datastore p99 (ms)']];
+function spark(vals,vals2,mark,thr,over){
+  const W=300,H=70,all=vals.concat(vals2||[],over||[]),mx=Math.max(...all,thr||0)*1.1||1,mn=Math.min(0,...all);
+  const px=(i)=>i*W/(vals.length-1),py=v=>H-4-(v-mn)/(mx-mn)*(H-8);
+  const line=(a,c,d)=>`<polyline fill="none" stroke="${c}" stroke-width="1.5" ${d?'stroke-dasharray="3 3"':''} points="${a.map((v,i)=>px(i).toFixed(1)+','+py(v).toFixed(1)).join(' ')}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${thr?`<line x1="0" x2="${W}" y1="${py(thr)}" y2="${py(thr)}" stroke="#d29922" stroke-dasharray="2 4"/>`:''}`+
+   `<line x1="${px(mark)}" x2="${px(mark)}" y1="0" y2="${H}" stroke="#f85149" stroke-dasharray="2 3"/>`+(vals2?line(vals2,'#586574',1):'')+(over?line(over,'#3fb950'):'')+line(vals,'#58a6ff')+'</svg>';
+}
+function charts(){
+  const d=data,r=d.alert.region,o=r==='us-east'?'eu-west':'us-east',mark=Math.floor(d.alert.fired_at/2);
+  $('charts').innerHTML=CH.map(([m,t])=>{const a=d.series[m+'|'+r],b=d.series[m+'|'+o];
+    const ov=after&&after.metric===m?after.after_series:null;
+    return `<div class="ch"><b>${t}</b> <span class="dim">${r} (blue), ${o} (grey)${ov?', after fix (green)':''}</span>${spark(a,b,mark,m==='p99_ms'?d.slo_p99_ms:0,ov)}</div>`}).join('');
+}
+async function pick(key){
+  cur=key;$('inc').value=key;after=null;proposal=null;inv=null;
+  data=await api('/api/incidents/'+key);
+  $('alert').innerHTML=`<b>${esc(data.title)}</b> &nbsp; <span class="pill warn">${esc(data.alert.name)}</span> fired at <b>${data.alert.at}</b> in ${data.alert.region}. <span class="dim">Charts: 14:00Z to 16:00Z, red line = alert.</span>`;
+  charts();$('inv').innerHTML='<span class="dim">Press Investigate.</span>';$('slo').innerHTML='<span class="dim">Appears with the investigation.</span>';$('tl').innerHTML='';
+  $('prop').innerHTML='<span class="dim">The agent\'s recommendation fills this in; you can propose any action.</span>';setBtns(false,false);
+}
+function chips(ev){return `<span class="ev" data-ev="${ev}">${ev}</span>`}
+async function investigate(){
+  if(!cur) return;
+  $('inv').innerHTML='<span class="dim">Investigating…</span>';
+  inv=await api('/api/investigate',{incident:cur,use_llm:$('llm').checked});
+  let h='';$('inv').innerHTML='';
+  for(const s of inv.steps){
+    h+=`<div class="hyp ${s.confirmed?'yes':''}"><b>${esc(s.ask)}?</b> <span class="pill ${s.confirmed?'ok':'dim'}">${s.confirmed?'confirmed':'ruled out'}</span>`+
+      s.checks.map(c=>`<div><span class="${c.ok?'ok':'bad'}">${c.ok?'✓':'✗'}</span> ${esc(c.text)}${chips(c.ev)}${c.required?'':' <span class="dim">(supporting)</span>'}</div>`).join('')+'</div>';
+    $('inv').innerHTML=h;await sleep(260);
+  }
+  const verd={mitigate:'Mitigate',tune_alert:'Tune the alert, do not page',no_action:'No action: false alarm',escalate:'Escalate to a human'}[inv.verdict];
+  h+=`<div class="concl"><b>${verd}.</b> ${esc(inv.conclusion)} ${inv.cites.map(chips).join('')}</div>`+
+     `<h3>Handoff summary</h3><div id="sum">${esc(inv.summary.text)}</div><div class="dim">Source: ${esc(inv.summary.source)}</div>`;
+  h+='<h3>Recommended next steps (from the runbook index)</h3>'+(inv.recommendations.length?inv.recommendations.map(r=>
+    `<div><span class="pill dim">${r.runbook}</span> <b>${esc(r.title)}</b>: ${esc(r.step)} ${r.mutating?`<button class="sec" data-prop="${r.action}">Propose: ${esc(r.action)}</button>`:'<span class="dim">no production change</span>'}</div>`).join(''):'<div class="dim">None: nothing is confirmed.</div>');
+  $('inv').innerHTML=h;
+  const s=inv.slo;
+  $('slo').innerHTML=`<div class="kpi"><div><b class="${s.pages?'bad':'ok'}">${s.burn_5m}x</b>burn, last 5 min</div><div><b>${s.burn_1h}x</b>burn, last hour</div><div><b>${s.budget_used_pct}%</b>of 30-day budget used</div></div>`+
+    `<p class="dim">${esc(s.objective)}. Fast-burn page needs 14.4x on both windows: <b class="${s.pages?'bad':'ok'}">${s.pages?'would page':'would not page'}</b>. ${s.minutes_over_latency_slo} min over the latency objective.</p>`;
+  $('tl').innerHTML='<table>'+inv.timeline.map(e=>`<tr><td>${e.at}</td><td><span class="pill dim">${e.kind}</span></td><td>${esc(e.text)}</td></tr>`).join('')+'</table>';
+  const a=inv.recommendations.find(r=>r.mutating);if(a) $('act').value=a.action;
+}
+async function showEv(id){
+  const e=await api(`/api/incidents/${cur}/evidence/${id}`);
+  $('evid').innerHTML=`<b>${id}</b> <span class="pill dim">${esc(e.tool)}</span><p>${esc(e.summary)}</p><h3>Query</h3><pre>${esc(e.query)}</pre>`+
+    (e.tool==='metrics'?`<h3>Series (every 2 min)</h3>${spark(e.data.series,null,Math.floor(data.alert.fired_at/2),0)}<div class="dim">baseline ${e.data.base}, peak ${e.data.peak}, now ${e.data.last}</div>`:`<h3>Result</h3><pre>${esc(JSON.stringify(e.data,null,1).slice(0,900))}</pre>`);
+}
+function setBtns(a,b){$('b-appr').disabled=!a;$('b-exec').disabled=!b}
+function audit(rows){$('audit').innerHTML=rows.length?'<table>'+rows.map(r=>`<tr><td>${r.at}</td><td class="${/refused/.test(r.action)?'bad':'ok'}">${esc(r.action)}</td><td>${esc(r.incident)}: ${esc(r.what)}</td></tr>`).join('')+'</table>':'Nothing proposed yet.'}
+async function propose(act){
+  if(!cur) return;
+  if(act) $('act').value=act;
+  proposal=await api('/api/actions/propose',{incident:cur,action:$('act').value,session:sid});
+  const p=proposal;
+  $('prop').innerHTML=`<b>${esc(p.title)}</b> ${p.blocked?'<span class="pill bad">blocked by a pre-check</span>':'<span class="pill warn">waiting for approval</span>'}<pre>${esc(p.change)}</pre>`+
+    p.checks.map(c=>`<div><span class="${c.ok?'ok':'bad'}">${c.ok?'✓':'✗'}</span> ${esc(c.text)}</div>`).join('');
+  setBtns(true,true);audit((await api('/api/audit?session='+sid)).audit);
+}
+async function approve(){
+  try{await api('/api/actions/approve',{incident:cur,action:$('act').value,session:sid});$('prop').innerHTML+='<div class="ok">Approval recorded.</div>'}
+  catch(e){$('prop').innerHTML+=`<div class="bad">Refused: ${esc(e.message)}</div>`}
+  audit((await api('/api/audit?session='+sid)).audit);
+}
+async function execute(){
+  try{const r=await api('/api/actions/execute',{incident:cur,action:$('act').value,session:sid});
+    $('prop').innerHTML+=`<div class="${r.effect==='no_recovery'?'warn':'ok'}"><b>${esc(r.effect.replace('_',' '))}.</b> ${esc(r.text)}</div>`;
+    if(r.after_series){after=r;charts()}audit(r.audit)}
+  catch(e){$('prop').innerHTML+=`<div class="bad">Refused (HTTP ${e.status}): ${esc(e.message)}</div>`;audit((await api('/api/audit?session='+sid)).audit)}
+}
+async function runEval(){
+  $('evalr').textContent='Running…';const r=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${r.cases} incidents: the 6 seeded plus generated variants (other seed, onset, region, magnitude, a distractor or coincidental deploy) and weak-evidence cases that must escalate. <b class="${r.passed?'ok':'bad'}">${r.passed?'Gate passed':'Gate failed'}</b></p>`+
+   '<table><tr><th>true cause</th><th>cases</th><th>correct</th><th>accuracy</th></tr>'+Object.entries(r.classes).map(([k,v])=>`<tr><td>${k.replace('_',' ')}</td><td>${v.n}</td><td>${v.correct}</td><td>${v.accuracy}</td></tr>`).join('')+'</table>'+
+   '<table style="margin-top:8px"><tr><th>metric</th><th>value</th><th>gate</th></tr>'+Object.entries(r.metrics).map(([k,v])=>`<tr><td>${k.replace('_',' ')}</td><td>${v}</td><td>&ge; ${r.gate[k]}</td></tr>`).join('')+'</table>'+
+   `<p class="dim">${esc(r.note)}</p>`;
+}
+async function guided(n){
+  if(n===1){await pick('bad_deploy');await investigate()}
+  if(n===2){if(cur!=='bad_deploy'||!inv){await pick('bad_deploy');await investigate()}
+    $('act').value='rollback_deploy';await propose();await execute();await approve();await execute()}
+  if(n===3){await pick('false_alarm');await investigate()}
+  if(n===4){await pick('dependency_failure');await investigate();$('act').value='scale_capacity';await propose();await approve()}
+  if(n===5){await runEval();$('ev-card').scrollIntoView()}
+}
+(async()=>{
+  const list=await api('/api/incidents');
+  $('inc').innerHTML=list.map(i=>`<option value="${i.key}">${i.name}: ${esc(i.title)}</option>`).join('');
+  $('act').innerHTML=['rollback_deploy','scale_capacity','ratelimit_tenant','failover_datastore','reapply_config','tune_alert'].map(a=>`<option>${a}</option>`).join('');
+  $('inc').onchange=()=>pick($('inc').value);$('b-inv').onclick=investigate;$('b-prop').onclick=()=>propose();$('b-appr').onclick=approve;$('b-exec').onclick=execute;$('b-eval').onclick=runEval;
+  document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>guided(+b.dataset.run));
+  document.addEventListener('click',e=>{const t=e.target;if(t.dataset.ev)showEv(t.dataset.ev);if(t.dataset.prop)propose(t.dataset.prop)});
+  await pick('bad_deploy');
+})();
+</script></body></html>
