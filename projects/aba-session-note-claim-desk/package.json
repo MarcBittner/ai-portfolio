@@ -1,0 +1,17 @@
+{
+  "name": "aba-session-note-claim-desk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ABA therapy session note to billable claim: a model proposes a code per timed note line, code decides units, credentials and authorization, staff confirm, an idempotent ledger submits.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/",
+    "eval": "npm run build && node dist/src/eval-cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.7.0"
+  }
+}
