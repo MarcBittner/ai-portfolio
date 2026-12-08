@@ -45,7 +45,7 @@ CASES: tuple[Case, ...] = (
 
 TERMS = (
     ("Planned sample size", "c01"), ("Maximum daily dose", "c02"), ("Primary endpoint", "c03"),
-    ("Treatment duration", "c04"), ("Proposed shelf life", "c07"), ("Long-term storage", "c08"),
+    ("Treatment duration", "c04"), ("Proposed shelf life", "c07"), ("Accelerated stability duration", "c09"),
     ("ALT upper limit of normal", "c15"), ("Serious adverse events", "c12"),
     ("Hepatic discontinuations", "c14"), ("Pediatric dose", "u01"),
 )
