@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM gateway surge lab</title>
+<style>
+:root{--bg:#0f1218;--card:#181d26;--line:#2a313d;--text:#e8ecf3;--dim:#98a2b3;--ok:#4ade80;--bad:#f87171;--acc:#60a5fa;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button,select,input{font:inherit;background:#222936;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 11px}
+button{cursor:pointer}button.primary{background:#2563eb;border-color:#2563eb}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}label{color:var(--dim);font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.stat{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:130px}
+.stat b{display:block;font-size:19px}svg{width:100%;height:90px;background:#121620;border-radius:6px}
+pre{background:#121620;padding:10px;border-radius:6px;overflow:auto;max-height:220px;font-size:12px;white-space:pre-wrap}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 10px;font-size:12px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>LLM gateway surge lab</h1>
+<p class="dim">One hour of gateway traffic: 6 vendors, 50 models, about 1 trillion tokens a week at 1x. Push it to 10x, lose a vendor, ask a model for a fix. The simulator checks the fix before a person can approve it. All vendors and numbers are invented.</p>
+
+<section>
+<h2>1. Break the gateway</h2>
+<div class="row">
+<button class="primary" id="b-surge">10x agent surge + vendor outage</button>
+<button id="b-calm">Normal day (1x)</button>
+</div>
+<div class="row">
+<label>surge <input id="s-surge" type="number" min="1" max="15" step="0.5" value="1" style="width:80px"></label>
+<label>agent share <input id="s-agent" type="number" min="0.05" max="0.8" step="0.05" value="0.2" style="width:80px"></label>
+<label>vendor down <select id="s-vendor"><option value="">none</option></select></label>
+<label>routing <select id="p-routing"><option>cheapest</option><option>fastest</option><option>headroom</option></select></label>
+<label>cache <select id="p-cache"><option>off</option><option selected>exact</option><option>prefix</option></select></label>
+<label>reserved capacity <input id="p-res" type="number" min="1" max="6" step="0.5" value="1" style="width:70px"></label>
+<label><input type="checkbox" id="p-fallback" checked> fallback</label>
+<label><input type="checkbox" id="p-priority"> priority queue</label>
+<button id="b-run">Run</button>
+</div>
+<div id="result" class="dim">Running…</div>
+</section>
+
+<section>
+<h2>2. Ask for a fix</h2>
+<div class="row">
+<button class="primary" id="b-model">Ask the model</button>
+<button id="b-rules">Use the rule planner (no model)</button>
+<button id="b-risky">Try a risky change by hand</button>
+</div>
+<div id="proposal" class="dim">The proposal appears here with the simulator's verdict.</div>
+<div id="approved"></div>
+</section>
+
+<section>
+<h2>3. Describe your own what-if</h2>
+<div class="row">
+<input id="whatif" style="flex:1;min-width:220px" value="8x surge and cedar goes down at minute 25 for 10 minutes">
+<button id="b-whatif">Read it and run</button>
+</div>
+<div id="parsed" class="dim"></div>
+</section>
+
+<section>
+<h2>4. Evaluation</h2>
+<p class="dim">Labelled cases run on the offline paths, scored per class with a floor each. The misses are listed.</p>
+<div id="eval" class="dim">Loading…</div>
+</section>
+<p class="dim">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/llm-gateway-surge-lab#technical-details">README</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let downshift = false, minute = 20, minutes = 15;
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'request failed (' + r.status + ')');
+  return d;
+}
+const scenario = () => ({surge:+$('s-surge').value, agent_share:+$('s-agent').value, outage_vendor:$('s-vendor').value, outage_minute:minute, outage_minutes:minutes});
+const policy = () => ({routing:$('p-routing').value, cache:$('p-cache').value, reserved_capacity:+$('p-res').value, fallback:$('p-fallback').checked, priority_queue:$('p-priority').checked, downshift_agent:downshift});
+function setScenario(s) {
+  $('s-surge').value = s.surge; $('s-agent').value = s.agent_share; $('s-vendor').value = s.outage_vendor;
+  minute = s.outage_minute ?? 20; minutes = s.outage_minutes ?? 15;
+}
+function chart(timeline) {
+  const max = Math.max(1, ...timeline.map(p => Math.max(p.queue_m, p.shed_m)));
+  const bars = timeline.map((p, i) => {
+    const h = v => (v / max) * 80;
+    return (p.outage ? `<rect x="${i*10}" y="0" width="10" height="90" fill="#3b2020"/>` : '') +
+      `<rect x="${i*10+1}" y="${90-h(p.queue_m)}" width="4" height="${h(p.queue_m)}" fill="#60a5fa"/>` +
+      `<rect x="${i*10+5}" y="${90-h(p.shed_m)}" width="4" height="${h(p.shed_m)}" fill="#f87171"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 600 90" preserveAspectRatio="none">${bars}</svg><p class="dim">Per minute: blue = tokens waiting in queue, red = tokens rejected, shaded = vendor down.</p>`;
+}
+function classTable(r) {
+  return `<div class="scroll"><table><tr><th>traffic</th><th>answered</th><th>p95 latency</th><th>target</th></tr>` +
+    Object.entries(r.classes).map(([n, c]) => `<tr><td>${n}</td><td class="${c.success_pct < c.slo_success_pct ? 'bad' : 'ok'}">${c.success_pct}%</td><td class="${c.p95_ms > c.slo_p95_ms ? 'bad' : 'ok'}">${c.p95_ms.toLocaleString()} ms</td><td class="dim">${c.slo_success_pct}% · ${c.slo_p95_ms.toLocaleString()} ms</td></tr>`).join('') + `</table></div>`;
+}
+function show(r) {
+  const stat = (k, v, cls='') => `<div class="stat"><span class="dim">${k}</span><b class="${cls}">${v}</b></div>`;
+  const n = r.breaches.length;
+  $('result').className = '';
+  $('result').innerHTML = `<div class="stats">` +
+    stat('SLO breaches', n, n ? 'bad' : 'ok') + stat('rejected', r.shed_pct + '%', r.shed_pct > 1 ? 'bad' : 'ok') +
+    stat('cache hits', r.cache_hit_pct + '%') + stat('queue peak', r.peak_queue_m + 'M') +
+    stat('spend this hour', '$' + (r.cost_usd + r.reserved_usd).toLocaleString()) + `</div>` +
+    classTable(r) + chart(r.timeline) +
+    `<p>Cost by team: ${Object.entries(r.cost_by_team).map(([k,v]) => `${k} $${v.toLocaleString()}`).join(' · ')}</p>` +
+    `<p>Vendor share: ${Object.entries(r.vendor_share_pct).map(([k,v]) => `${k} ${v}%`).join(' · ')}</p>`;
+}
+async function run() {
+  $('proposal').textContent = "The proposal appears here with the simulator's verdict."; $('approved').innerHTML = '';
+  try { show(await api('/api/simulate', {scenario: scenario(), policy: policy()})); }
+  catch (e) { $('result').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+function showProposal(p) {
+  const ok = p.verdict === 'passed';
+  $('approved').innerHTML = '';
+  $('proposal').className = '';
+  $('proposal').innerHTML =
+    `<p><span class="tag">proposed by: ${esc(p.source)} · ${esc(p.label)}</span> ${p.tier === 'fallback' ? '<span class="tag warn">small fallback model</span>' : ''}</p>` +
+    (p.note ? `<p class="warn">${esc(p.note)}</p>` : '') +
+    `<p>Change: <code>${esc(JSON.stringify(p.changes))}</code></p><p class="dim">${esc(p.reason)}</p>` +
+    `<p class="${ok ? 'ok' : 'bad'}"><b>Simulator verdict: ${p.verdict.toUpperCase()}</b></p>` +
+    p.blocks.map(b => `<p class="bad">• ${esc(b)}</p>`).join('') +
+    `<p>SLO breaches ${p.before.breaches.length} → ${p.after.breaches.length} · rejected ${p.before.shed_pct}% → ${p.after.shed_pct}% · spend $${(p.before.cost_usd+p.before.reserved_usd).toLocaleString()} → $${(p.after.cost_usd+p.after.reserved_usd).toLocaleString()}</p>` +
+    classTable(p.after) +
+    (p.raw ? `<details><summary class="dim">raw model reply</summary><pre>${esc(p.raw)}</pre></details>` : '') +
+    `<div class="row"><button id="b-approve" ${ok ? 'class="primary"' : ''}>Approve</button></div>`;
+  $('b-approve').onclick = async () => {
+    try {
+      const a = await api('/api/approve/' + p.id, {});
+      $('approved').innerHTML = `<p class="ok">Approved and recorded. Audit log: ${a.audit.map(x => esc(x.id + ' (' + x.source + ', breaches ' + x.breaches_before + '→' + x.breaches_after + ')')).join(', ')}</p><p class="dim">Router config for this policy (LiteLLM style, not deployed anywhere):</p><pre>${esc(a.config_yaml)}</pre>`;
+    } catch (e) { $('approved').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+  };
+}
+async function busy(button, target, work) {
+  button.disabled = true; $(target).className = 'dim'; $(target).textContent = 'Working… the free model can take up to 30 seconds.';
+  try { await work(); } catch (e) { $(target).innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+  button.disabled = false;
+}
+const ask = (button, use_model) => busy(button, 'proposal', async () => showProposal(await api('/api/propose', {scenario: scenario(), policy: policy(), use_model})));
+$('b-model').onclick = e => ask(e.target, true);
+$('b-rules').onclick = e => ask(e.target, false);
+$('b-risky').onclick = e => busy(e.target, 'proposal', async () => showProposal(await api('/api/check', {scenario: scenario(), policy: policy(), changes: {fallback: false, downshift_agent: true}})));
+$('b-run').onclick = run;
+$('b-surge').onclick = () => { setScenario({surge:10, agent_share:0.35, outage_vendor:'aster'}); run(); };
+$('b-calm').onclick = () => { setScenario({surge:1, agent_share:0.2, outage_vendor:''}); run(); };
+$('b-whatif').onclick = e => busy(e.target, 'parsed', async () => {
+  const p = await api('/api/scenario', {text: $('whatif').value});
+  setScenario(p.scenario); await run();
+  $('parsed').className = '';
+  $('parsed').innerHTML = `<p><span class="tag">read by: ${esc(p.source)} · ${esc(p.label)}</span></p><p><code>${esc(JSON.stringify(p.scenario))}</code></p>` + (p.note ? `<p class="warn">${esc(p.note)}</p>` : '') + `<p class="dim">The result is in step 1.</p>`;
+});
+(async () => {
+  const c = await api('/api/catalog');
+  c.vendors.forEach(v => $('s-vendor').add(new Option(v, v)));
+  run();
+  const ev = await api('/api/eval');
+  $('eval').className = '';
+  $('eval').innerHTML = `<div class="scroll"><table><tr><th>class</th><th>passed</th><th>floor</th><th>misses</th></tr>` +
+    ev.classes.map(c => `<tr><td>${c.class}</td><td>${c.passed}/${c.total}</td><td>${c.floor}</td><td class="dim">${c.cases.filter(x => !x.ok).map(x => esc(x.case)).join('; ') || '—'}</td></tr>`).join('') +
+    `</table></div><p class="${ev.gate === 'pass' ? 'ok' : 'bad'}">Regression gate: ${ev.gate}</p>`;
+})();
+</script>
+</body>
+</html>
