@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform policy review agent</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card.sel{border-color:var(--acc)}.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.critical{color:var(--bad);border-color:var(--bad)}.high{color:var(--warn);border-color:var(--warn)}
+.blocked{color:var(--bad);border-color:var(--bad)}.approved,.applied{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.add{color:var(--ok)}.del{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.flag{color:var(--bad);font-weight:700}
+textarea{width:100%;height:160px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.err{color:var(--bad)}.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Terraform policy review agent</h1>
+<p>Review a multi-cloud Terraform plan: policy rules decide, the model explains, a human approves, nothing applies without it. Synthetic data. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/terraform-policy-review-agent#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="review" class="on">1. Review</button>
+<button data-t="plan">Bring your plan</button>
+<button data-t="audit">Audit</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<section id="t-review">
+<div class="bar">
+<button class="p" id="analyze">Analyze the sample plan</button>
+<span class="dim" id="status">Press Analyze: 23 resources across AWS and Azure are loaded and checked against 5 policy rules.</span>
+</div>
+<div class="grid">
+<div>
+<h2 style="font-size:15px">Findings (ranked by computed priority)</h2>
+<div id="findings"><p class="dim">No analysis yet.</p></div>
+<div id="compose"></div>
+</div>
+<div>
+<h2 style="font-size:15px">Recommendation</h2>
+<div id="detail"><p class="dim">Open a finding to see the diff, blast radius and generated test.</p></div>
+<h2 style="font-size:15px">Plan resources</h2>
+<div id="resources" class="card" style="max-height:300px;overflow:auto"></div>
+</div>
+</div>
+</section>
+<section id="t-plan" class="hidden">
+<p>Paste the output of <code>terraform show -json plan.tfplan</code> (AWS and Azure resource types are checked; max 500 KB). Or load a sample first:</p>
+<div class="bar">
+<button class="s" data-load="main">Load main sample</button>
+<button class="s" data-load="holdout">Load hold-out sample</button>
+<button class="s" data-load="clean">Load clean sample</button>
+</div>
+<textarea id="planbox" spellcheck="false" placeholder='{"resource_changes":[...],"configuration":{...}}'></textarea>
+<div class="bar"><button class="p" id="analyze-own">Analyze this plan</button><span id="own-msg" class="err"></span></div>
+<p class="dim">The same review is available to agents as an MCP tool: <code>POST /mcp</code> with <code>tools/call</code> name <code>review_plan</code>. There is no approve tool on purpose.</p>
+</section>
+<section id="t-audit" class="hidden"><div id="audit" class="card"><span class="dim">Nothing yet. Approve and apply a fix.</span></div></section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(localStorage.tfSid||(localStorage.tfSid='s'+Math.random().toString(36).slice(2,12)));
+let snap=null,sel=null;const explained={};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||j.detail||('HTTP '+r.status));return j}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['review','plan','audit','eval'].forEach(t=>$('t-'+t).classList.toggle('hidden',t!==b.dataset.t));
+ if(b.dataset.t==='eval')loadEval()});
+async function analyze(body,msg){
+ $('status').textContent='Analyzing…';
+ try{snap=await api('/api/analyze',body);sel=null;render();$('status').textContent=msg||('Source: '+snap.source+'. '+snap.proposals.length+' finding(s).');
+  snap.proposals.forEach(p=>explain(p.id))}
+ catch(e){$('status').textContent='Error: '+e.message;throw e}}
+$('analyze').onclick=()=>analyze({sample:'main'});
+document.querySelectorAll('[data-load]').forEach(b=>b.onclick=async()=>{
+ const j=await api('/api/sample/'+b.dataset.load);$('planbox').value=JSON.stringify(j,null,1)});
+$('analyze-own').onclick=async()=>{
+ $('own-msg').textContent='';let doc;
+ try{doc=JSON.parse($('planbox').value)}catch(e){$('own-msg').textContent='Not valid JSON.';return}
+ try{await analyze({plan:doc});document.querySelector('#tabs button[data-t=review]').click()}
+ catch(e){$('own-msg').textContent=e.message}};
+async function explain(id){
+ const box=document.querySelector('[data-exp="'+CSS.escape(id)+'"]');if(!box)return;
+ box.textContent='Model is explaining…';
+ try{const x=await api('/api/explain',{id});explained[id]=x;box.textContent='';
+  box.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}
+ catch(e){box.textContent='Explanation unavailable: '+e.message}}
+function render(){
+ const f=$('findings');f.textContent='';
+ if(!snap.proposals.length)f.append(el('p','dim','No findings: every check passes.'));
+ snap.proposals.forEach(p=>{
+  const c=el('div','card'+(sel===p.id?' sel':''));c.dataset.id=p.id;
+  const h=el('h3','',p.finding.title);c.append(h);
+  const meta=el('div');
+  meta.append(el('span','badge '+p.finding.severity,p.finding.severity),el('span','badge',p.finding.rule_id),
+   el('span','badge','priority '+p.finding.priority),el('span','badge '+p.status,p.status));
+  c.append(meta,el('div','dim',p.finding.address));
+  const ex=el('div');ex.dataset.exp=p.id;ex.style.marginTop='6px';if(explained[p.id]){ex.append(el('span','',explained[p.id].text+' '),el('span','badge',explained[p.id].tier+' · '+explained[p.id].label))}c.append(ex);
+  const b=el('button','s','Open recommendation');b.onclick=()=>{sel=p.id;render()};c.append(b);
+  f.append(c)});
+ const cm=$('compose');cm.textContent='';
+ snap.compose.forEach(d=>{const c=el('div','card');c.append(el('h3','','Refactor: '+d.touched+' copies of '+d.resource_type+' → one module with for_each'),
+  el('div','dim',d.addresses.join(', ')),el('pre','',d.module_hcl),el('pre','',d.moved_hcl),el('pre','',d.test_hcl),el('div','dim','Design suggestion only: a state-moving change is reviewed by a person, there is no auto-apply.'));cm.append(c)});
+ const r=$('resources');r.textContent='';const t=el('table');
+ const flagged=new Set(snap.proposals.map(p=>p.finding.address));
+ t.append(Object.assign(el('tr'),{innerHTML:'<th>resource</th><th>cloud</th><th>depended on by</th>'}));
+ snap.resources.forEach(x=>{const tr=el('tr');tr.append(el('td',flagged.has(x.address)?'flag':'',(flagged.has(x.address)?'⚑ ':'')+x.address),el('td','dim',x.cloud),el('td','dim',String(x.dependents)));t.append(tr)});r.append(t);
+ renderDetail();renderAudit()}
+function renderDetail(){
+ const d=$('detail');d.textContent='';const p=snap&&snap.proposals.find(x=>x.id===sel);
+ if(!p){d.append(el('p','dim','Open a finding to see the diff, blast radius and generated test.'));return}
+ const c=el('div','card');c.append(el('h3','',p.finding.address+' · '+p.status));
+ c.append(el('div','dim','Why: '+JSON.stringify(p.finding.facts)));
+ const pre=el('pre');p.diff.forEach(l=>{pre.append(el('div',l[0]==='+'?'add':'del',l))});c.append(el('div','dim','Diff'),pre);
+ const bl=p.blast;
+ c.append(el('div','dim','Blast radius'),el('div','',bl.count+' resource(s) touched, limit '+bl.limit+(bl.replaced?' · forces replacement of '+p.finding.address+' ('+bl.forced_by.join(', ')+')':' · in-place update')+(bl.blocked?' · BLOCKED':'')),
+  el('pre','',bl.touched.join('\n')));
+ c.append(el('div','dim','Generated test (terraform test) · fix re-verified against the policy rules: '+(p.fix_verified?'yes':'no')),el('pre','',p.test_hcl));
+ const msg=el('div','err');
+ if(bl.blocked){c.append(el('div','err','Blocked: this fix replaces a stateful resource and touches '+bl.count+' resources. Split it (snapshot, encrypted copy, cut over) before it can be approved.'))}
+ const who=el('input');who.placeholder='approver name';who.value='reviewer';who.maxLength=40;
+ const ap=el('button','p','Approve');const apl=el('button','s','Apply (simulated)');const rj=el('button','s','Reject');
+ apl.disabled=p.status!=='approved';ap.disabled=p.status!=='proposed'&&p.status!=='blocked';rj.disabled=['applied','rejected'].includes(p.status);
+ const act=async(kind,body)=>{try{const j=await api('/api/proposals/'+p.id+'/'+kind,body);
+   if(kind==='apply'){snap=j;sel=null}else{snap=await api('/api/state?session='+sid)}
+   render()}catch(e){msg.textContent=e.message}};
+ ap.onclick=()=>act('approve',{approver:who.value});apl.onclick=()=>act('apply',{});rj.onclick=()=>act('reject',{approver:who.value});
+ const row=el('div','bar');row.append(who,ap,apl,rj);c.append(row,msg);d.append(c)}
+function renderAudit(){
+ const a=$('audit');a.textContent='';
+ if(!snap.audit.length){a.append(el('span','dim','Nothing yet. Approve and apply a fix.'));return}
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>#</th><th>actor</th><th>action</th><th>target</th><th>detail</th><th>hash</th>'}));
+ snap.audit.forEach(e=>{const tr=el('tr');[e.seq,e.actor,e.action,e.target,e.detail,e.hash.slice(0,12)+'… (prev '+e.prev.slice(0,6)+'…)'].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});a.append(t)}
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim','Offline and deterministic: 3 plans (main, clean, hold-out) scored against hand-written answer keys. The model is not in this loop; its replies are checked separately by the grounding rule.'));
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>rule</th><th>tp</th><th>fp</th><th>fn</th><th>precision</th><th>recall</th><th>f1</th>'}));
+ Object.entries(j.per_rule).forEach(([k,m])=>{const tr=el('tr');[k,m.tp,m.fp,m.fn,m.precision,m.recall,m.f1].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});b.append(t);
+ const t2=el('table');t2.style.marginTop='12px';t2.append(Object.assign(el('tr'),{innerHTML:'<th>metric</th><th>value</th><th>floor</th>'}));
+ Object.entries(j.metrics).forEach(([k,v])=>{const tr=el('tr');[k,v,j.floors[k]].forEach(x=>tr.append(el('td','',String(x))));t2.append(tr)});b.append(t2);
+ b.append(el('p',j.passed?'add':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+</script>
+</body>
+</html>
