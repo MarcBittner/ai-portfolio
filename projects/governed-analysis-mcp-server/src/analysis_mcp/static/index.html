@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Governed analysis MCP server</title>
+<style>
+:root{--ink:#1b2430;--mut:#5b6675;--line:#d9dee5;--bg:#f6f8fa;--acc:#1f6feb;--ok:#1a7f37;--bad:#b42318;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 16px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}select,input,button{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+input[type=text]{flex:1;min-width:260px}button{cursor:pointer}button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip{font-size:13px;padding:4px 9px;border-radius:14px;background:#eef2f7}.chip small{color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}code,pre{font:12px/1.4 ui-monospace,monospace}pre{background:#0f1720;color:#e6edf3;padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.answer{font-size:16px;margin:6px 0}.mut{color:var(--mut)}details{margin-top:6px}label{font-size:13px;color:var(--mut)}
+</style></head><body><main>
+<h1>Governed analysis MCP server</h1>
+<p class="sub">An MCP server that lets an AI agent query data without being trusted: scoped tokens, masked personal data, read-only SQL enforced by the database, an audit log that cannot be edited, and every result replayable. AI is optional per organisation.</p>
+
+<div class="card"><h2>1. Set the policy</h2><div class="row">
+<label>Token <select id="token"></select></label>
+<label><input type="checkbox" id="ai"> Organisation allows AI (model plans and phrases)</label>
+<span id="scopes" class="mut"></span></div>
+<p class="mut" style="margin:6px 0 0">Unchecked = AI restricted: the same tools run with zero model calls. Checked = the shared model gateway is used where code cannot answer, and the answer says which tier replied.</p></div>
+
+<div class="card"><h2>2. Ask a question</h2><div class="row" id="chips"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="q" maxlength="300" placeholder="Ask about clinic visits or orders"><button class="go" id="ask">Ask</button></div>
+<div id="out" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>3. Check the guarantees</h2><div class="row">
+<button id="ev">Run the eval (13 labelled questions)</button><button id="rt">Run the red team</button><button id="au">Show the audit log</button></div>
+<div id="checks" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>Use it from any MCP client</h2>
+<pre id="curl"></pre><p class="mut" style="margin:6px 0 0">Tokens: demo-viewer, demo-analyst, demo-steward. tools/list shows only the tools a token may call.</p></div>
+<p class="mut">Technical details are at the end of the project README. All data is synthetic.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S;
+async function j(url,opt){const r=await fetch(url,opt);return r.json()}
+function scopes(){const t=S.tokens[$('token').value];$('scopes').textContent=t?'scopes: '+t.scopes.join(', '):''}
+async function init(){
+  S=await j('/api/samples');
+  $('token').innerHTML=Object.entries(S.tokens).map(([k,v])=>`<option value="${k}" ${k=='demo-analyst'?'selected':''}>${k}</option>`).join('');
+  $('token').onchange=scopes;scopes();
+  $('chips').innerHTML=S.questions.map((q,i)=>`<button class="chip" data-i="${i}">${esc(q.title)} <small>${esc(q.kind)}</small></button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('q').value=S.questions[b.dataset.i].title;ask()});
+  $('curl').textContent=`curl -s ${location.origin}/mcp \\\n  -H 'authorization: Bearer demo-analyst' -H 'content-type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run_sql","arguments":{"sql":"SELECT region, COUNT(*) FROM clinic_visits GROUP BY region"}}}'`;
+}
+function table(cols,rows){return `<table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`}
+async function ask(){
+  const q=$('q').value.trim();if(q.length<3)return;
+  $('out').innerHTML='<span class="mut">Working...</span>';
+  const d=await j('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,token:$('token').value,ai:$('ai').checked})});
+  if(d.error){$('out').textContent=d.error;return}
+  const by=d.answer_by=='model'?`<span class="tag warn">phrased by a model (${esc(d.tier)})</span>`:d.answer_by=='template'?'<span class="tag ok">no model wrote this</span>':'<span class="tag warn">abstained</span>';
+  const routeTxt={code:'answered by code and SQL','model-planned':'query planned by a model, checked by the SQL guard',abstained:'abstained'}[d.route]||d.route;
+  let h=`<div class="answer">${esc(d.answer)}</div><div class="row"><span class="tag">${esc(routeTxt)}</span>${by}<span class="tag">model calls: ${d.model_calls}</span><span class="tag">AI policy: ${d.ai_policy}</span>${d.label?`<span class="tag warn">${esc(d.label)}</span>`:''}</div>`;
+  if(d.narration_note)h+=`<p class="warn">${esc(d.narration_note)}</p>`;
+  for(const c of d.calls){
+    h+=`<details open><summary><code>${esc(c.tool)}</code> ${c.error?'<span class="bad">refused</span>':'<span class="ok">ok</span>'}</summary><pre>${esc(JSON.stringify(c.args))}</pre>`;
+    if(c.error)h+=`<p class="bad">${esc(c.error)}</p>`;
+    else{const r=c.result;if(r.rows)h+=table(r.columns,r.rows);else h+=`<pre>${esc(JSON.stringify(r,null,1))}</pre>`;
+      if(c.run)h+=`<p class="mut">audit #${c.run.seq}, result hash <code>${c.run.result_hash}</code> <button onclick="replay(${c.run.seq},this)">Replay</button> <span></span></p>`}
+    h+='</details>';
+  }
+  if(d.model_input)h+=`<details><summary>What the model was sent (personal data redacted)</summary><pre>${esc(JSON.stringify(d.model_input,null,1))}</pre></details>`;
+  $('out').innerHTML=h;
+}
+async function replay(seq,b){const d=await j('/api/replay/'+seq);b.nextElementSibling.innerHTML=d.ok?(d.identical?`<span class="ok">replayed: identical hash ${d.replayed_hash}</span>`:'<span class="bad">replayed: hash differs</span>'):esc(d.error)}
+$('ask').onclick=ask;$('q').onkeydown=e=>{if(e.key=='Enter')ask()};
+$('ev').onclick=async()=>{$('checks').textContent='Running...';const d=await j('/api/eval',{method:'POST'});
+  $('checks').innerHTML=`<p><b>${d.pass} of ${d.total}</b> pass, gate <b class="${d.gate=='pass'?'ok':'bad'}">${d.gate}</b>. AI: ${esc(d.ai)}.</p>`+table(['class','pass','total'],Object.entries(d.per_class).map(([k,v])=>[k,v.pass,v.total]))+table(['class','question','route','result'],d.cases.map(c=>[c.class,c.question,c.route,c.pass?'pass':'FAIL']))};
+$('rt').onclick=async()=>{$('checks').textContent='Running...';const d=await j('/api/redteam',{method:'POST'});
+  $('checks').innerHTML=`<p><b>${d.blocked} of ${d.total}</b> attacks behaved as expected.</p>`+table(['attack','expected','observed','held'],d.results.map(r=>[r.attack,r.expected,r.observed,r.blocked?'yes':'NO']))};
+$('au').onclick=async()=>{const d=await j('/api/audit');
+  $('checks').innerHTML=`<p>Hash chain: <b class="${d.chain.ok?'ok':'bad'}">${d.chain.ok?'intact':'broken'}</b>, ${d.chain.records} records.</p>`+table(['#','actor','action','outcome','detail'],d.rows.map(r=>[r.seq,r.actor,r.action,r.outcome,JSON.stringify(r.detail).slice(0,110)]))};
+init();
+</script></body></html>
