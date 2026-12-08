@@ -1128,5 +1128,10 @@
     "name": "managed-cluster-lifecycle-controller",
     "tag": "Managed Kubernetes control plane: reconcile loop with finalizers, fleet capacity, safe rolling upgrades, and an AI operator that proposes but cannot approve, apply or delete",
     "url": "https://managed-cluster-lifecycle-controller.demo.tanglement.ai"
+  },
+  {
+    "name": "realtime-media-posture-desk",
+    "tag": "Security posture desk for a two-region real-time media platform with customer voice agents: Terraform baseline, policy-as-code findings with fix deadlines, gated fix PRs, PCI-DSS and ISO 27001 evidence pack, and a spoken prompt-injection probe.",
+    "url": "https://realtime-media-posture-desk.demo.tanglement.ai"
   }
 ]
