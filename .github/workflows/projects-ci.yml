@@ -102,6 +102,7 @@ jobs:
           - security-questionnaire-agent
           - agent-fleet-enterprise-controls
           - ai-data-exfiltration-lineage-demo
+          - voice-agent-support-automation
           - eligibility-classifier-lab
           - voice-agent-rl-environment
           - llm-inference-router
