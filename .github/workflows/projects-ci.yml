@@ -129,7 +129,6 @@ jobs:
 
   desktop-sandbox-sdk:
     runs-on: ubuntu-latest
-          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/computer-use-desktop-sandbox/sdk/ts
@@ -142,7 +141,6 @@ jobs:
 
   cycleledger:
     runs-on: ubuntu-latest
-          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/cycleledger
@@ -172,7 +170,6 @@ jobs:
 
   coding-agent-workspace-harness:
     runs-on: ubuntu-latest
-          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/coding-agent-workspace-harness
@@ -186,9 +183,23 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/harness eval
 
+  stablecoin-security-triage:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/stablecoin-security-triage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/stablecoin-security-triage/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/triage eval
+
   relaytoken:
     runs-on: ubuntu-latest
-          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/relaytoken
@@ -202,7 +213,6 @@ jobs:
 
   trueline:
     runs-on: ubuntu-latest
-          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/trueline
@@ -216,7 +226,6 @@ jobs:
 
   plain-english-ui-checker:
     runs-on: ubuntu-latest
-          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/plain-english-ui-checker

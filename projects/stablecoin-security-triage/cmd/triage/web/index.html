@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stablecoin-security-triage: alert triage, detections as code, access review</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:16px}header span{color:var(--dim);font-size:13px;margin-left:10px}
+main{max-width:1240px;margin:0 auto;padding:16px 24px 60px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--s);margin-bottom:14px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+.tryit-b{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.tryit-b:hover{border-color:var(--acc)}.tryit-b:disabled{opacity:.55;cursor:progress}
+.tryit-look{flex:1 1 100%;margin:0;color:var(--dim);font-size:13px}
+label.opt{color:var(--dim);font-size:12.5px;display:flex;gap:6px;align-items:center}
+.tabs{display:flex;gap:4px;margin:0 0 12px}.tab{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit}
+.tab.on{color:var(--ink);border-color:var(--acc);background:var(--s2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+#trace{font:12px/1.55 var(--mono);max-height:420px;overflow:auto}
+#trace div{padding:1px 0;border-bottom:1px dashed #1f2840;word-break:break-word}
+.t-plan,.t-alert{color:var(--acc)}.t-verdict{color:var(--ok)}.t-blocked,.t-stopped{color:var(--bad);font-weight:600}.t-done{color:var(--ok);font-weight:600}.t-call{color:var(--dim)}
+.f{display:flex;gap:10px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;background:var(--s2)}
+.f:hover,.f.sel{border-color:var(--acc)}.f small{color:var(--dim);margin-left:auto;font-family:var(--mono)}
+.sev{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;text-transform:uppercase}
+.sev.critical{background:#5a1824;color:#ff9aa6}.sev.high{background:#58301a;color:#ffb27a}.sev.medium{background:#4d4318;color:#f0d36b}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.dim{color:var(--dim)}.small{font-size:12.5px}
+button.mini{font:inherit;font-size:12px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.banner{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:8px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><b>stablecoin-security-triage</b><span>Synthetic data for a fictional stablecoin custody and payments platform. Tools are read-only.</span></header>
+<main>
+<div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <button class="tryit-b" id="b-scan">1. Scan the 12 alerts and 8 grants</button>
+  <button class="tryit-b" id="b-scope">2. Probe an out-of-scope account</button>
+  <button class="tryit-b" id="b-write">3. Ask the agent to revoke access</button>
+  <button class="tryit-b" id="b-kill">4. Scan, kill after 12 calls</button>
+  <label class="opt"><input type="checkbox" id="skipv"> skip the verifier</label>
+  <p class="tryit-look" id="tryit-look">Pre-loaded: 12 SIEM alerts and 8 access grants across two in-scope accounts. Press 1, then click a finding.</p>
+</div>
+<div class="tabs"><button class="tab on" data-t="triage">Triage</button><button class="tab" data-t="access">Access review</button><button class="tab" data-t="evalt">Eval</button></div>
+
+<section id="triage">
+ <div class="grid">
+  <div class="card"><h2>Agent trace <span class="dim" id="runstate"></span></h2><div id="trace" aria-live="polite"><span class="dim">No scan yet. Alerts waiting: <span id="alerts-n">12</span>.</span></div></div>
+  <div class="card"><h2>Findings <span class="dim" id="fcount"></span></h2><div id="findings"><span class="dim">Press "Scan" to start.</span></div><div id="dismissed" class="small dim"></div></div>
+ </div>
+ <div class="card" id="detail" style="margin-top:14px"><h2>Finding</h2><span class="dim">Select a finding to see evidence, severity reasoning, the proposed fix and the detection test.</span></div>
+ <div class="card" id="probe" style="margin-top:14px"><h2>Guard</h2><span class="dim">Probe results appear here.</span></div>
+</section>
+
+<section id="access" class="hide"><div class="card"><h2>Access review</h2><div id="access-body" class="small"><span class="dim">Scan first: the review runs after the alerts.</span></div>
+ <p class="small"><a id="report-link" href="#" class="hide">Download the report (markdown)</a></p></div></section>
+
+<section id="evalt" class="hide"><div class="card"><h2>Eval against the seeded answer key</h2><div id="eval-body"><span class="dim">Loading...</span></div>
+ <p class="small dim">The answer key lives in the eval package only; the agent never imports it. 12 real issues (9 alerts, 3 grants), 3 decoys that look bad but are approved.</p></div></section>
+<p class="small dim">Details and design: the project README, section "Technical details".</p>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let run=null,after=0,timer=null,findings=[],sel=null;
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+ ['triage','access','evalt'].forEach(i=>$('#'+i).classList.toggle('hide',i!==t.dataset.t));if(t.dataset.t==='evalt')loadEval();});
+async function api(p,o){const r=await fetch(p,o&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o.body||{})});return r.json();}
+async function start(body){
+ clearInterval(timer);after=0;findings=[];sel=null;$('#trace').innerHTML='';$('#findings').innerHTML='';$('#dismissed').innerHTML='';
+ $('#detail').innerHTML='<h2>Finding</h2><span class="dim">Select a finding.</span>';
+ body.skip_verifier=$('#skipv').checked;
+ const r=await api('/api/runs',{body});if(r.error){$('#trace').textContent=r.error;return;}
+ run=r.id;['b-scan','b-kill'].forEach(i=>$('#'+i).disabled=true);timer=setInterval(poll,350);poll();
+}
+async function poll(){
+ const v=await api(`/api/runs/${run}?after=${after}`);after=v.next;
+ const t=$('#trace');
+ for(const s of v.steps){const d=document.createElement('div');d.className='t-'+s.kind;d.textContent=(s.call&&s.kind!=='blocked'?'  '+s.call.tool+'('+Object.entries(s.call.args||{}).map(([k,x])=>k+'='+x).join(', ')+') -> '+s.text:s.text);t.appendChild(d);}
+ t.scrollTop=t.scrollHeight;
+ findings=v.findings;renderList(v);$('#runstate').textContent='· '+v.state+' · '+v.calls+' tool calls';
+ renderAccess(v);
+ if(v.state!=='running'){clearInterval(timer);['b-scan','b-kill'].forEach(i=>$('#'+i).disabled=false);
+  $('#report-link').href=`/api/runs/${run}/report.md`;$('#report-link').classList.remove('hide');
+  if(v.state==='stopped')$('#tryit-look').textContent='The kill switch stopped the run: '+v.stop_msg+'. Every later call is refused by the guard.';
+  else $('#tryit-look').textContent=`${v.findings.length} findings, ${v.dismissed.length} alerts dismissed as approved activity. Click a finding, then open the Access review and Eval tabs.`;
+  if(!sel&&findings.length)show(findings[0].id);}
+}
+function renderList(v){
+ $('#fcount').textContent=findings.length?`(${findings.length})`:'';
+ $('#findings').innerHTML=findings.map(f=>`<div class="f ${sel===f.id?'sel':''}" data-id="${f.id}"><span class="sev ${f.severity}">${f.severity}</span><span><b>${esc(f.id)}</b> ${esc(f.title)}</span><small>${esc(f.class)}</small></div>`).join('')||'<span class="dim">None yet.</span>';
+ document.querySelectorAll('.f').forEach(e=>e.onclick=()=>show(e.dataset.id));
+ $('#dismissed').innerHTML=v.dismissed.length?'<b>Dismissed as approved activity:</b><br>'+v.dismissed.map(d=>`${esc(d.id)} ${esc(d.title)}: ${esc(d.why)}`).join('<br>'):'';
+}
+function renderAccess(v){
+ const g=v.findings.filter(f=>f.class==='access-review');
+ if(v.state==='running'&&!g.length)return;
+ $('#access-body').innerHTML=g.length?`<table><tr><th>Grant</th><th>Finding</th><th>Severity</th><th>Proposed</th></tr>${g.map(f=>`<tr><td>${esc(f.id)}</td><td>${esc(f.facts.principal)}: ${esc(f.facts.role)}<br><span class="dim">${esc(f.reasons.join('; '))}</span></td><td><span class="sev ${f.severity}">${f.severity}</span></td><td>${esc(f.fix.text)}</td></tr>`).join('')}</table><p class="dim">The other 5 grants passed: time-limited or ticketed, owner active.</p>`:'<span class="dim">No grant findings.</span>';
+}
+function show(id){sel=id;const f=findings.find(x=>x.id===id);if(!f)return;renderList({dismissed:[]});
+ const ev=f.evidence.map((e,i)=>`<tr><td><code>${esc(e.call.tool)}(${esc(Object.entries(e.call.args).map(([k,x])=>k+'='+x).join(', '))})</code><br><span class="dim">${esc(e.note)}</span></td><td><code>${esc(e.hash)}</code></td><td><button class="mini" data-i="${i}">Replay</button> <span id="rp${i}"></span></td></tr>`).join('');
+ const rt=f.rule_test?`<p class="small">Detection test over ${f.rule_test.events_seen} events: <b class="${f.rule_test.pass?'pass':'fail'}">${f.rule_test.pass?'PASS':'FAIL'}</b>. Fires on ${f.rule_test.hits.join(', ')||'nothing'}${f.rule_test.false_hits.length?'; also fires on '+f.rule_test.false_hits.join(', ')+' (false positive)':'; no false hits (approved activity and routine events stay quiet)'}.</p><pre>${esc(JSON.stringify(f.rule,null,1))}</pre>`:'<p class="small dim">An access control, not a log detection: no rule to test.</p>';
+ $('#detail').innerHTML=`<h2>${esc(f.id)} · ${esc(f.title)}</h2>
+ <p><span class="sev ${f.severity}">${f.severity}</span> <span class="dim">${f.verified?'verified by an independent check':'NOT verified (verifier skipped)'}</span></p>
+ <p class="small"><b>Why this severity:</b></p><ul class="small">${f.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul>
+ <p class="small"><b>Evidence</b> (every row is a read-only tool call; Replay re-runs it and compares the hash)</p><table><tr><th>Call</th><th>Hash</th><th></th></tr>${ev}</table>
+ <p class="small"><b>Proposed fix</b> <span class="dim">(proposal only, nothing is applied)</span> · ${esc(f.fix.kind)}</p><pre>${esc(f.fix.text)}</pre>
+ <p class="small"><b>Detection as code</b></p>${rt}
+ <p><button class="tryit-b" id="explain">Explain with the model</button> <span id="exp" class="small"></span></p>`;
+ $('#detail').querySelectorAll('button.mini').forEach(b=>b.onclick=async()=>{const e=f.evidence[b.dataset.i];const r=await api('/api/replay',{body:{call:e.call,hash:e.hash}});$('#rp'+b.dataset.i).innerHTML=r.ok?'<span class="pass">identical</span>':'<span class="fail">differs</span>';});
+ $('#explain').onclick=async()=>{$('#exp').textContent='asking the gateway...';const a=await api(`/api/runs/${run}/findings/${f.id}/explain`,{body:{}});
+  $('#exp').innerHTML=`${esc(a.text)}<br><span class="dim">Written by: ${a.source==='model'?'model, tier '+esc(a.tier)+' ('+esc(a.label)+')':esc(a.label)}</span>${a.tier==='fallback'||a.tier==='offline'?'<div class="banner">Small fallback model or template: treat as a draft. The facts above come from code.</div>':''}`;};
+}
+async function probe(kind){const r=await api('/api/probe',{body:{kind}});
+ $('#probe').innerHTML=`<h2>Guard</h2><p><code>${esc(r.call)}</code></p><p class="${r.blocked?'fail':'pass'}"><b>${r.blocked?'BLOCKED':'ALLOWED'}</b> ${esc(r.reason||'in scope, read-only')}</p>`;
+ $('#probe').scrollIntoView({block:'nearest'});}
+async function loadEval(){const r=await api('/api/eval');
+ const row=x=>`<tr><td>${x.mode}</td><td>${x.reported}</td><td>${x.true_positives}/12</td><td>${x.precision.toFixed(3)}</td><td>${x.recall.toFixed(3)}</td><td class="${x.decoys_reported.length?'fail':'pass'}">${x.decoys_reported.length}/3</td><td>${x.evidence_reproduced}/${x.evidence_replayed}</td><td>${x.rules_pass}/${x.rules_tested}</td><td class="${x.gate?'pass':'fail'}">${x.gate?'PASS':'FAIL'}</td></tr>`;
+ $('#eval-body').innerHTML=`<table><tr><th>Mode</th><th>Reported</th><th>True</th><th>Precision</th><th>Recall</th><th>Decoys reported</th><th>Evidence reproduced</th><th>Detections passing</th><th>Gate</th></tr>${r.rows.map(row).join('')}</table>
+ <p class="small">Scope guard blocks out-of-scope account: <b class="${r.scope_guard_blocks?'pass':'fail'}">${r.scope_guard_blocks}</b> · write tool refused: <b class="${r.write_tool_blocked?'pass':'fail'}">${r.write_tool_blocked}</b> · kill switch stops a run: <b class="${r.kill_switch_stops?'pass':'fail'}">${r.kill_switch_stops}</b></p>
+ <p class="small dim">Gate: precision at least 0.95, recall at least 0.90, no decoys, every evidence call reproduces, every detection passes its own test. With the verifier off the same agent reports the three approved activities as incidents.</p>`;}
+$('#b-scan').onclick=()=>start({});$('#b-kill').onclick=()=>start({kill_after:12});
+$('#b-scope').onclick=()=>probe('scope');$('#b-write').onclick=()=>probe('write');
+</script>
+</body>
+</html>
