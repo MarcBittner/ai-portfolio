@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent change landing gate</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf2;--mut:#93a1b4;--ok:#3fb27f;--warn:#e0a53a;--bad:#e5534b;--hum:#6aa3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--mut)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line)}
+button{background:#232c38;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--hum)}button.pri{background:#22446e}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 20px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.panel h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.q{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:6px;cursor:pointer}
+.q:hover,.q.sel{border-color:var(--hum);background:#1c2530}.q small{color:var(--mut);display:block}
+.lane{font-size:11px;padding:2px 7px;border-radius:10px;font-weight:600;white-space:nowrap;height:fit-content}
+.LAND_DIRECT{background:#1d4d38;color:#8be6bb}.AUTO_MERGE{background:#4b4320;color:#f2d46f}.HUMAN_REVIEW{background:#1f3a66;color:#9cc2ff}.BLOCK{background:#5a2420;color:#ff9d96}
+pre{margin:0;overflow:auto;background:#10151b;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+.add{color:#8be6bb}.del{color:#ff9d96}.mut{color:var(--mut)}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.yes{color:var(--ok)}.no{color:var(--bad);font-weight:600}.tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:0 4px 2px 0;font-size:12px}
+.big{font-size:22px;font-weight:700}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+label{color:var(--mut)}input[type=range]{vertical-align:middle}.note{border-left:3px solid var(--hum);padding:4px 10px;margin:6px 0}
+footer{padding:10px 20px;color:var(--mut)}
+</style></head><body>
+<header><h1>Agent change landing gate</h1>
+<p>Agents propose changes to a Go monorepo. Each one is built twice, inventoried, signed and scored, then lands directly, merges after review, goes to a person, or is blocked. Synthetic repository; nothing here is real.</p></header>
+<div class="steps" id="steps">
+<button class="pri" data-s="1">1. Run the whole queue</button><button data-s="2">2. A build that is not reproducible</button><button data-s="3">3. A dependency bump that fixes a vulnerability</button>
+<button data-s="4">4. Tamper with the SBOM</button><button data-s="5">5. Auth change goes to a person</button><button data-s="6">6. Review note from a model</button>
+<button data-s="7">7. Evaluation</button><button data-s="8">8. Pipeline health</button></div>
+<main><div><div class="panel"><h2>Change queue (base <span id="base"></span>)</h2><div id="queue"></div></div>
+<div class="panel"><h2>Lanes</h2><div id="lanes" class="mut">Press step 1.</div></div></div>
+<div><div id="detail" class="panel mut">Pick a change, or press a step.</div><div id="extra"></div></div></main>
+<footer>Code, tests and the technical write-up: the README of this project in the ai-portfolio repository.</footer>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LANES=['LAND_DIRECT','AUTO_MERGE','HUMAN_REVIEW','BLOCK'];const NAMES={LAND_DIRECT:'Land on main',AUTO_MERGE:'Merge queue',HUMAN_REVIEW:'Human review',BLOCK:'Blocked'};
+let Q=[],R={},sel=null;
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const badge=l=>`<span class="lane ${l}">${NAMES[l]}</span>`;
+async function init(){const q=await (await fetch('/api/queue')).json();Q=q.changes;$('#base').textContent=q.base;drawQ()}
+function drawQ(){$('#queue').innerHTML=Q.map(c=>`<div class="q ${sel===c.id?'sel':''}" data-id="${c.id}"><div><b>${c.id}</b> ${esc(c.title)}<small>${c.agent}</small></div>${R[c.id]?badge(R[c.id].decision.lane):''}</div>`).join('');
+ document.querySelectorAll('.q').forEach(e=>e.onclick=()=>open(e.dataset.id));
+ const done=Object.keys(R).length;if(done){$('#lanes').innerHTML=LANES.map(l=>`<div>${badge(l)} ${Object.values(R).filter(r=>r.decision.lane===l).map(r=>r.id).join(', ')||'<span class=mut>none</span>'}</div>`).join('')}}
+async function open(id,llm){sel=id;const r=await post(`/api/changes/${id}/run`,{use_llm:!!llm});R[id]=r;drawQ();detail(r);return r}
+function diff(lines){return lines.map(l=>`<div class="${l[0]==='+'&&!l.startsWith('+++')?'add':l[0]==='-'&&!l.startsWith('---')?'del':'mut'}">${esc(l)}</div>`).join('')}
+function detail(r){const d=r.decision;
+ const builds=Object.entries(r.builds).map(([t,b])=>`<tr><td>${t}</td><td><code>${b.a.slice(0,12)}</code></td><td><code>${b.b.slice(0,12)}</code></td><td class="${b.reproducible?'yes':'no'}">${b.reproducible?'identical':'DIFFERENT'}${b.sources.filter(s=>!b.reproducible).map(s=>`<div class="mut">${esc(s.file)}:${s.line} ${esc(s.why)}</div>`).join('')}</td></tr>`).join('');
+ const sb=Object.entries(r.sbom).map(([t,s])=>`<div><b>${t}</b>: ${s.diff.changed.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}${s.diff.added.map(x=>`<span class="tag add">+ ${esc(x)}</span>`).join('')}${s.diff.removed.map(x=>`<span class="tag del">- ${esc(x)}</span>`).join('')}${!s.diff.changed.length&&!s.diff.added.length&&!s.diff.removed.length?'<span class=mut>components unchanged</span>':''}
+ <div>advisories before: ${s.vulns_before.map(v=>`<span class="tag del">${v.id} ${esc(v.component)} ${v.version}</span>`).join('')||'none'} &rarr; after: ${s.vulns_after.map(v=>`<span class="tag del">${v.id} ${esc(v.component)} ${v.version}</span>`).join('')||'<span class=yes>none</span>'}</div></div>`).join('');
+ const att=Object.entries(r.attestations).map(([t,a])=>`<div><b>${t}</b> <span class="${a.verify.ok?'yes':'no'}">${a.verify.ok?'signature valid, SBOM matches':'INVALID'}</span> <button data-att="${t}">Verify after tampering with one SBOM entry</button><pre>${esc(JSON.stringify(a.attestation,null,1))}</pre></div>`).join('')||'<span class=mut>Not signed: a blocked change gets no attestation.</span>';
+ const rv=r.review;
+ $('#detail').className='panel';$('#detail').innerHTML=`<div class="big">${r.id} ${badge(d.lane)}</div><div>${esc(r.title)} <span class="mut">by ${r.agent}, commit ${r.commit}</span></div>
+ <div class="note"><b>Decision:</b> ${esc(d.why)} (risk ${d.score})</div>
+ ${d.gates.map(g=>`<div class="no">${g.id} ${esc(g.name)}: ${esc(g.detail)}</div>`).join('')}
+ <div class="grid2"><div class="panel"><h2>Diff</h2><pre>${diff(r.stats.diff)}</pre></div>
+ <div class="panel"><h2>Risk</h2>${d.risk.map(x=>`<div>${x.points>0?'+':''}${x.points} ${esc(x.why)}</div>`).join('')||'<span class=mut>no risk items</span>'}${d.review_owners.length?`<div>Required reviewer: @${d.review_owners.join(', @')}</div>`:''}
+ <h2 style="margin-top:10px">Reach</h2>Affected targets: ${r.affected.map(t=>`<span class="tag">${t}</span>`).join('')||'none'}<br>Artifacts whose digest changed: ${r.changed_artifacts.map(t=>`<span class="tag">${t}</span>`).join('')||'<b>none</b>'}</div></div>
+ <div class="panel"><h2>Build twice, two environments</h2>${builds?`<table><tr><th>target</th><th>env A</th><th>env B</th><th>reproducible</th></tr>${builds}</table>`:'<span class=mut>No target is affected.</span>'}</div>
+ <div class="panel"><h2>SBOM and advisories</h2>${sb||'<span class=mut>No artifact changed.</span>'}</div>
+ <div class="panel"><h2>Attestation</h2><div id="atts">${att}</div><div id="vout"></div></div>
+ <div class="panel"><h2>Review note</h2><div class="note">${esc(rv.text)}</div><div class="mut">Written by: ${esc(rv.source)}</div>
+ ${rv.rejected?`<div class="no">A model wrote this and the code rejected it (${esc(rv.rejected.reason)}):</div><pre>${esc(rv.rejected.text)}</pre>`:''}
+ <label><input type="checkbox" id="usellm"> ask the shared model</label> <button id="rerun">Write the note again</button></div>
+ <div class="panel"><h2>Trace (${r.trace.total_ms} ms)</h2><table>${r.trace.spans.map(s=>`<tr><td>${s.step}</td><td>${s.ms} ms</td><td class="mut">${esc(s.detail)}${s.tokens!==undefined?` &middot; ${s.tokens} tokens, notional $${s.notional_usd}, paid $${s.paid_usd}`:''}</td></tr>`).join('')}</table></div>`;
+ $('#rerun').onclick=()=>open(r.id,$('#usellm').checked);
+ document.querySelectorAll('[data-att]').forEach(b=>b.onclick=async()=>{const v=await post('/api/verify',{id:r.id,target:b.dataset.att,tamper:true});$('#vout').innerHTML=`<div class="${v.verify.ok?'yes':'no'}">After changing one component version: signature ${v.verify.signature_valid?'valid':'invalid'}, SBOM matches the attestation: <b>${v.verify.sbom_matches}</b> &rarr; ${v.verify.ok?'accepted':'REJECTED'}</div>`})}
+async function evalView(){const e=await (await fetch('/api/eval')).json();
+ $('#extra').innerHTML=`<div class="panel"><h2>Evaluation: ${e.n} labelled changes</h2><table><tr><th>expected lane</th><th>cases</th><th>correct</th></tr>${LANES.map(l=>`<tr><td>${badge(l)}</td><td>${e.per_class[l].n}</td><td>${e.per_class[l].ok}</td></tr>`).join('')}</table>
+ <p class="${e.gate_passes?'yes':'no'}"><b>Unsafe changes landed without a person: ${e.unsafe_landed}</b> (gate must be 0). Safe changes held back: ${e.over_held}. Look-alikes (look unsafe, are fine, or the reverse): ${e.look_alikes_correct} of ${e.look_alikes} correct.</p>
+ <p>Plain rule for comparison (${esc(e.naive.rule)}): lands ${e.naive.unsafe_landed} of the ${e.naive.of} changes that should have been blocked or reviewed.</p>
+ <p class="mut">The cases were written next to the rules: this is a regression gate, not a measure of coverage on unseen changes.</p>
+ <details><summary>All cases</summary><table>${e.rows.map(r=>`<tr><td>${r.id}</td><td>${esc(r.template)}</td><td>${r.agent}</td><td>${r.expected}</td><td class="${r.ok?'yes':'no'}">${r.got}</td></tr>`).join('')}</table></details></div>`}
+let dora={reviewer_miss:0.2,capacity:4.4};
+async function doraView(){const d=await post('/api/dora',dora);const m=(x,u)=>x===null?'none (no failures)':x+u;const row=(n,k,u)=>`<tr><td>${n}</td><td>${m(d.pr_only[k],u)}</td><td>${m(d.with_gate[k],u)}</td></tr>`;
+ $('#extra').innerHTML=`<div class="panel"><h2>Pipeline health: 30 days of a synthetic change stream (${d.pr_only.changes} changes)</h2>
+ <p class="mut">A simulation, not measured data. Lane mix from the policy; the two sliders are assumptions.</p>
+ <div><label>Chance a reviewer misses a real defect: <b id="mv">${Math.round(dora.reviewer_miss*100)}%</b> <input type="range" id="miss" min="0" max="60" value="${Math.round(dora.reviewer_miss*100)}"></label>
+ &nbsp; <label>Reviews a team can finish per day: <b id="cv">${dora.capacity}</b> <input type="range" id="cap" min="10" max="80" value="${Math.round(dora.capacity*10)}"></label></div>
+ <table><tr><th></th><th>Every change through a PR</th><th>With the gate</th></tr>${row('Changes landed per day','per_day','')}${row('Lead time, median','lead_p50_h',' h')}${row('Lead time, 90th percentile','lead_p90_h',' h')}${row('Change failure rate','cfr_pct',' %')}${row('Restore time, median','mttr_h',' h')}${row('Defects that reached main','failures','')}</table></div>`;
+ $('#miss').onchange=e=>{dora.reviewer_miss=e.target.value/100;doraView()};$('#cap').onchange=e=>{dora.capacity=e.target.value/10;doraView()}}
+async function step(n){$('#extra').innerHTML='';
+ if(n==1){for(const c of Q)R[c.id]=await post(`/api/changes/${c.id}/run`,{});drawQ();detail(R[sel||'C-01']||R['C-01']);sel=sel||'C-01';drawQ()}
+ if(n==2)await open('C-06');if(n==3)await open('C-05');
+ if(n==4){const r=await open('C-04');const b=document.querySelector('[data-att]');if(b)b.click()}
+ if(n==5)await open('C-08');
+ if(n==6){await open('C-03');$('#usellm').checked=true;$('#rerun').click()}
+ if(n==7)await evalView();if(n==8)await doraView();
+ document.querySelector('main').scrollIntoView()}
+document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>step(+b.dataset.s));init();
+</script></body></html>
