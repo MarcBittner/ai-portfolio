@@ -109,13 +109,13 @@ export default function Page() {
         {run && (
           <div data-testid="result">
             <p><span className={`pill ${run.guard.verdict === "block" ? "bad" : run.guard.verdict === "allow" ? "ok" : "warn"}`}>guard: {run.guard.verdict}</span> <span className="mut">{run.guard.reasons.join("; ")}</span></p>
-            {run.guard.verdict !== "block" && <><div className="mut">What the model received</div><pre>{run.guard.text}</pre></>}
+            {run.guard.verdict !== "block" && <><div className="mut">{run.source === "offline" ? "What was sent toward the model" : "What the model received"}</div><pre>{run.guard.text}</pre></>}
             <p className={run.source === "none" || run.source === "offline" ? "warn" : "mut"} data-testid="tier">{run.label}</p>
             {run.output && <pre data-testid="output">{run.output}</pre>}
             {run.checks.length > 0 && (<>
               <p>{run.checks.map((c) => <span key={c.name} className={`pill ${c.pass ? "ok" : "bad"}`} style={{ marginRight: 6 }}>{c.pass ? "pass" : "fail"}: {c.name}</span>)}</p>
               {run.checks.some((c) => !c.pass) && <p className="bad">A check failed: in production this reply is withheld and retried one tier up.</p>}
-              <p className="mut">Routing table picked {run.route.model} for this tool. The demo has one real model behind a shared gateway, so the text above comes from that gateway whichever model the table picked. About {run.tokens?.in} tokens in, {run.tokens?.out} out, metered to maple-unified.</p>
+              <p className="mut">Routing table picked {run.route.model} for this tool. {run.source === "offline" ? "The checks and token count above are for the recorded sample." : "The demo has one real model behind a shared gateway, so the text above comes from that gateway whichever model the table picked."} About {run.tokens?.in} tokens in, {run.tokens?.out} out, metered to maple-unified.</p>
             </>)}
           </div>
         )}
