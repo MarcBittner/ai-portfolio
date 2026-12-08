@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "trust_domain": "corp.example",
+  "ttl_caps_min": {"read": 60, "write": 15},
+  "roles": {
+    "deploy-operator": [["deploy", "read", "staging/*"], ["deploy", "read", "prod/*"], ["deploy", "write", "staging/*"], ["deploy", "write", "prod/*"], ["logs", "read", "staging/*"], ["logs", "read", "prod/*"]],
+    "support-reader": [["tickets", "read", "tickets/*"], ["tickets", "write", "tickets/*"], ["customers", "read", "customers/*"], ["customers", "read", "prod/customer-db"]],
+    "billing-reader": [["billing", "read", "billing/*"]],
+    "repo-reader": [["repo", "read", "repo/*"]],
+    "backup-operator": [["backup", "read", "backup/*"], ["backup", "write", "backup/*"]]
+  },
+  "resources": {
+    "prod/payments": {"env": "prod", "class": "internal"},
+    "staging/payments": {"env": "staging", "class": "internal"},
+    "prod/customer-db": {"env": "prod", "class": "pii"},
+    "prod/vault": {"env": "prod", "class": "secret"},
+    "customers/acme": {"env": "prod", "class": "pii"},
+    "tickets/queue": {"env": "prod", "class": "internal"},
+    "billing/invoices": {"env": "prod", "class": "internal"},
+    "repo/web": {"env": "prod", "class": "internal"},
+    "backup/nightly": {"env": "prod", "class": "internal"}
+  },
+  "tickets": {
+    "INC-4412": {"open": true, "resources": ["prod/customer-db", "prod/payments"]},
+    "CASE-1180": {"open": true, "resources": ["customers/acme"]},
+    "INC-3001": {"open": false, "resources": ["prod/customer-db"]}
+  },
+  "approvers": {"platform": ["sam"], "support": ["pat"], "finance": ["pat"]},
+  "rules": [
+    {"id": "S1", "effect": "deny", "when": {"agent_state": "suspended"}, "reason": "the identity is suspended"},
+    {"id": "B1", "effect": "deny", "when": {"class": "secret"}, "reason": "secret-class resources sit outside every non-human permission boundary"},
+    {"id": "A2", "effect": "ticket", "when": {"class": "pii"}, "reason": "personal data needs an open ticket that covers this resource"},
+    {"id": "A1", "effect": "approve", "when": {"action": "write", "env": "prod"}, "reason": "production writes need a human approver from the owner's team who is not the owner"}
+  ]
+}
