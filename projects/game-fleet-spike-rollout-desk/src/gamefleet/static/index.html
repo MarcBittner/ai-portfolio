@@ -8,14 +8,14 @@ main{max-width:1050px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 2p
 .sub{color:var(--mut);margin-bottom:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
 button{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover{border-color:var(--acc)}
 button.primary{background:#1f6feb;border-color:#1f6feb}button.sel{border-color:var(--acc);background:#16324f}button:disabled{opacity:.5;cursor:wait}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
 .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}.pass{color:var(--ok);border-color:var(--ok)}.fail{color:var(--bad);border-color:var(--bad)}
 table{border-collapse:collapse;width:100%}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
 pre{white-space:pre-wrap;background:#0b0f14;padding:8px;border-radius:6px;margin:6px 0;font:12px/1.4 ui-monospace,monospace}.mut{color:var(--mut)}
 .warnbox{border:1px solid var(--warn);color:var(--warn);padding:6px 8px;border-radius:6px;margin:6px 0}
 .ev{font:12px/1.4 ui-monospace,monospace;padding:4px 6px;border-left:3px solid var(--line);margin:3px 0;word-break:break-word}.ev b{color:var(--acc)}
 .ev.hit{border-color:var(--ok);background:#13261a}textarea{width:100%;background:#0b0f14;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
-.tabs button{border-radius:6px 6px 0 0}svg{width:100%;height:150px;background:#0b0f14;border-radius:6px}.step{color:var(--acc);font-weight:600}
+.grid>*{min-width:0}pre{overflow-wrap:anywhere}.tabs button{border-radius:6px 6px 0 0}svg{width:100%;height:150px;background:#0b0f14;border-radius:6px}.step{color:var(--acc);font-weight:600}
 </style></head><body><main>
 <h1>Game fleet: traffic spike, live rollout, incident desk</h1>
 <div class="sub">Every live game sits on one server, so you cannot just kill a pod. A simulator replays a viral spike plus a rolling update; a model proposes the policy and the simulator, not the model, says whether any game died.</div>
