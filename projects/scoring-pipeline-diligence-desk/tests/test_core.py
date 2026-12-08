@@ -76,3 +76,34 @@ def test_brief_validator_rejects_invented_ids_and_numbers():
 def test_stored_eval_matches_fresh_run():
     fresh = evalrun.evaluate()
     assert fresh == evalrun.stored() and fresh["passes_gate"]
+
+
+def _rev():
+    return review.review(set(data.DEFECTS))
+
+
+def test_write_accepts_valid_model_text(monkeypatch):
+    from sdesk import llm
+    ok = "F-1 matters: 8 of 24 creators are affected. F-2 follows."
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply(ok, "fallback", "small fallback model"))
+    out = advisor.write(_rev())
+    assert out["text"] == ok and out["rejected"] == [] and out["source"] == "small fallback model"
+
+
+def test_write_replaces_model_text_with_invented_number(monkeypatch):
+    from sdesk import llm
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply("F-1 cost 5000 dollars", "fallback", "x"))
+    out = advisor.write(_rev())
+    assert "5000" in out["rejected"] and out["text"].startswith("- F-1") and "rejected" in out["source"]
+
+
+def test_write_labels_limit_and_offline(monkeypatch):
+    from sdesk import llm
+
+    def busy(*a, **k):
+        raise llm.LimitReached("busy")
+
+    monkeypatch.setattr(llm, "chat", busy)
+    assert "busy" in advisor.write(_rev())["source"]
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: None)
+    assert "no model answered" in advisor.write(_rev())["source"]
