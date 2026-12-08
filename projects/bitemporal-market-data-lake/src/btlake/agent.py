@@ -57,7 +57,9 @@ def ask(q: str, lake: Lake, role: str, provider: str, visitor: str = "") -> dict
         r = gateway.chat(NARRATE_SYSTEM, f"Question: {q}\nFACTS: {facts}", 70, visitor)
         if r and r["text"].strip():
             txt = r["text"].strip().splitlines()[0]
-            if _numbers_ok(txt, facts):
+            if len(txt.split()) < 4:
+                res["answer"]["note"] = "model sentence too short to be useful; checked text shown"
+            elif _numbers_ok(txt, facts):
                 res["answer"] = {"text": txt, "source": "model", "tier": r["tier"], "label": r["label"]}
             else:
                 res["answer"]["note"] = "model sentence used a number that is not in the result; checked text shown"
