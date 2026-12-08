@@ -206,5 +206,6 @@
  "monitoring-miss-replay-desk": "https://monitoring-miss-replay-desk.demo.tanglement.ai",
  "playback-incident-triage": "https://playback-incident-triage.demo.tanglement.ai",
  "street-condition-map": "https://street-condition-map.demo.tanglement.ai",
- "dataroom-claim-checker": "https://dataroom-claim-checker.demo.tanglement.ai"
+ "dataroom-claim-checker": "https://dataroom-claim-checker.demo.tanglement.ai",
+ "repeat-incident-review-desk": "https://repeat-incident-review-desk.demo.tanglement.ai"
 }
