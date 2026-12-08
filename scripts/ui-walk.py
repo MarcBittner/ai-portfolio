@@ -306,7 +306,7 @@ def main(argv):
         j = args.index("--out")
         out = args[j + 1]
         del args[j:j + 2]
-    names = args or list(DEMOS)
+    names = args or [d for d in DEMOS if d in URLS]
     os.makedirs(out, exist_ok=True)
     from playwright.sync_api import sync_playwright
 
