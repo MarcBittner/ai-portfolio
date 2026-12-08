@@ -75,3 +75,49 @@ def test_opinion_without_gateway_is_labelled(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
     o = llm.opinion(tg.CASES["noise-a"], "noise")
     assert o["status"] == "offline" and "no gateway" in o["label"]
+
+
+def http_error(code, body):
+    import io
+    import urllib.error
+
+    return urllib.error.HTTPError("http://gw", code, "x", {}, io.BytesIO(json.dumps(body).encode()))
+
+
+def test_busy_lane_is_retried_once_then_labelled_busy(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    calls = []
+
+    def busy(*a, **k):
+        calls.append(1)
+        raise http_error(429, {"error": {"limit": "busy", "retryable": True, "retry_after": 10}})
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", busy)
+    out = llm.narrate("4 links", "template")
+    assert len(calls) == 2 and out.text == "template" and "busy" in out.label
+
+
+def test_busy_then_free_lane_answers(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    seq = iter([http_error(429, {"error": {"limit": "busy", "retryable": True}}), reply("Four links.")])
+
+    def go(*a, **k):
+        r = next(seq)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", go)
+    assert llm.narrate("4 links", "template").text == "Four links."
+
+
+def test_visitor_limit_is_labelled_as_such(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+
+    def limited(*a, **k):
+        raise http_error(429, {"error": {"limit": "hourly"}})
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", limited)
+    assert "visitor limit" in llm.narrate("4 links", "template").label
