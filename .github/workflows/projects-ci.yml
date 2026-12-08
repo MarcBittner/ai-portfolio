@@ -89,6 +89,7 @@ jobs:
           - board-governance-rls-demo
           - agent-deployment-pipeline
           - ci-cluster-first-responder
+          - multitenant-cluster-planner
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
