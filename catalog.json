@@ -1323,5 +1323,10 @@
     "name": "spec-sheet-extraction-eval-lab",
     "tag": "Spec sheets to structured fields: rules first, model only for leftovers, quote-checked; golden-set eval with a PR gate. TypeScript.",
     "url": "https://spec-sheet-extraction-eval-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "draw-request-work-verifier",
+    "tag": "Checks a construction loan draw request against the inspector's free-text field report. Code reads percents and fractions and computes every amount; the model only buckets vague wording into a fixed list; releasing over a block needs a written reason and is audited. React front end, SQL ledger.",
+    "url": "https://draw-request-work-verifier.demo.tanglement.ai"
   }
 ]
