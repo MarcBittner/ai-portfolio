@@ -98,6 +98,7 @@ jobs:
           - zero-trust-access-explainer
           - helm-deployment-debug-agent
           - network-rollout-planner
+          - ci-workload-engagement-kit
           - library-assistant-rag
           - fleet-bringup-console
           - detection-engineering-agent

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI workload engagement kit</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.guide b{margin-right:6px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s,.tryit-b,.chip{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.cust{cursor:pointer}.cust.sel{border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.grid,.grid3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.critical,.high,.fail,.blocked,.decline,.route_out{color:var(--bad);border-color:var(--bad)}
+.medium,.proceed_after_fix,.change_request,.product_gap{color:var(--warn);border-color:var(--warn)}
+.pass,.ready,.proceed,.in_scope,.low{color:var(--ok);border-color:var(--ok)}
+.banner{font-size:16px;padding:12px;border-radius:8px;border:1px solid;margin-bottom:12px;background:var(--panel)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:300px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}
+select,input[type=text]{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+input[type=text]{width:min(520px,100%)}
+.tier{font-size:12px;color:var(--dim)}.big{font-size:20px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>CI workload engagement kit</h1>
+<p>A customer's pipeline history in, a scoped engagement out: gaps, exit criteria, a checked deliverable and an honest before/after. Invented customers. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ci-workload-engagement-kit#technical-details">Technical details</a></p>
+</header>
+<nav><button id="t-eng" class="on" data-tab="engage">Scope an engagement</button><button id="t-evalrep" data-tab="evalrep">Eval</button></nav>
+<main>
+<section id="engage">
+<div class="guide" id="tryit"><b>Try this (3 minutes):</b>
+<button class="tryit-b" data-c="orchard">1. Clean customer: gaps, scope, files that pass</button>
+<button class="tryit-b" data-c="tessera">2. Broken integration: diagnose, then fix</button>
+<button class="tryit-b" data-c="quarry">3. Nothing to build: decline</button>
+</div>
+<div class="grid3" id="custs"></div>
+<div class="bar">
+<button class="p" id="b-analyze">1. Analyze</button>
+<button class="p" id="b-gen" disabled>2. Generate</button>
+<button class="p" id="b-diag" disabled>3. Diagnose</button>
+<span class="dim" id="fixnote"></span>
+</div>
+<div id="out"></div>
+<div class="card hidden" id="askbox">
+<h3>A new ask arrives mid-engagement</h3>
+<div class="bar"><input type="text" id="asktext" maxlength="200" placeholder="Type an ask, or pick one">
+<button class="s" id="b-ask">Classify</button></div>
+<div><button class="chip" data-a="Add arm64 runners for the mobile build">Add arm64 runners</button><button class="chip" data-a="Run a two-day workshop for the platform team">Two-day workshop</button><button class="chip" data-a="Quarantine flaky tests">Quarantine flaky tests</button></div>
+<div id="askout" class="dim">Pick a chip or type an ask.</div>
+</div>
+<div class="card hidden" id="explainbox">
+<h3>Scope statement for a reader</h3>
+<div class="bar"><select id="aud"><option value="executive">Customer executive</option><option value="platform">Platform lead</option><option value="handoff">Product and engineering handoff</option></select>
+<button class="s" id="b-explain">Write</button></div>
+<div id="explain" class="dim">Pick an audience and press Write.</div>
+</div>
+</section>
+<section id="evalrep" class="hidden"><div id="evalout" class="dim">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const min=x=>(x/60).toFixed(1), usd=x=>'$'+Math.round(x).toLocaleString();
+let cust=null, fixes=[], plan=null, custList=[], shown={a:false,g:false,d:false};
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  if(!r.ok) throw new Error(u+' '+r.status); return r.json();}
+const body=()=>({customer:cust,fixes});
+function renderCusts(){
+  $('#custs').innerHTML=custList.map(c=>`<div class="card cust ${c.id===cust?'sel':''}" data-id="${c.id}">
+   <h3>${esc(c.name)}</h3><span class="badge">${esc(c.stack)}</span><span class="badge">${c.pipelines} pipelines</span><span class="badge">${c.runs} recorded runs</span><span class="badge">${c.agents} agents</span><p>${esc(c.situation)}</p></div>`).join('');
+  document.querySelectorAll('.cust').forEach(e=>e.onclick=()=>pick(e.dataset.id));
+}
+function pick(id){cust=id;fixes=[];plan=null;shown={a:false,g:false,d:false};$('#out').innerHTML='';$('#explainbox').classList.add('hidden');$('#askbox').classList.add('hidden');
+  $('#b-gen').disabled=true;$('#b-diag').disabled=true;$('#fixnote').textContent='';$('#askout').textContent='Pick a chip or type an ask.';renderCusts();}
+function banner(){
+  const d=plan.decision,v=d.verdict;
+  const label={proceed:'Proceed',proceed_after_fix:'Proceed after a fix',decline:'Decline: nothing to build'}[v];
+  const st=plan.status==='none'?'':`<span class="badge ${plan.status}">${plan.status==='ready'?'deliverable ready':'deliverable not ready'}</span>`;
+  return `<div class="banner ${v}"><b>${label}.</b> ${esc(d.why)} ${st}</div>`;
+}
+function findCard(){return `<div class="card"><h3>Gaps found in the run history, each with its source</h3>`+(plan.findings.length?'<table><tr><th>Severity</th><th>Finding</th><th>Source</th></tr>'+
+  plan.findings.map(f=>`<tr><td><span class="badge ${f.severity}">${f.severity}</span></td><td>${esc(f.text)}</td><td class="dim">${f.source.map(esc).join('<br>')}</td></tr>`).join('')+'</table>':'<span class="dim">None: queue waits are short, no step dominates and the pool already scales.</span>')+`</div>`;}
+function critCard(){if(!plan.criteria.length)return'';const e=plan.effort;
+  return `<div class="card"><h3>Exit criteria written before the work</h3><p>Estimate: <b>${e.hours} hours, about ${e.weeks} week(s)</b> <span class="dim">(${esc(e.basis)})</span></p><table><tr><th></th><th>Criterion</th><th>Evidence from the replay</th></tr>`+
+  plan.criteria.map(k=>`<tr><td><span class="badge ${k.met?'pass':'fail'}">${k.met?'met':'unmet'}</span></td><td>${esc(k.text)}${k.deal_breaker?' <span class="badge critical">deal-breaker</span>':''}</td><td>${esc(k.evidence)}</td></tr>`).join('')+`</table></div>`;}
+function estCard(){const e=plan.estimate;if(!e)return'';
+  return `<div class="card"><h3>Before and after, replayed on the recorded runs</h3><p>Monthly compute <b>${usd(e.cost_before)}</b> to <b>${usd(e.cost_after)}</b>. Queue ceilings: ${esc(Object.entries(e.ceilings).map(([q,n])=>q+' '+n).join(', '))}. Sharded steps: ${esc(Object.entries(e.shards).map(([s,n])=>s+' x'+n).join(', ')||'none')}.</p>
+  <table><tr><th>Pipeline</th><th>p50 build</th><th>p95 build</th><th>p95 queue wait</th></tr>`+e.pipelines.map(p=>`<tr><td>${esc(p.id)}</td><td>${min(p.before_p50)} to ${min(p.after_p50)} min</td><td>${min(p.before_p95)} to ${min(p.after_p95)} min</td><td>${Math.round(p.before_wait)} to ${Math.round(p.after_wait)} s</td></tr>`).join('')+`</table></div>`;}
+function riskCard(){if(!plan.risks.length)return'';return `<div class="card"><h3>Risks, each with its source</h3><table><tr><th>Severity</th><th>Risk</th><th>Source</th></tr>`+
+  plan.risks.map(r=>`<tr><td><span class="badge ${r.severity}">${r.severity}</span></td><td>${esc(r.text)}</td><td class="dim">${esc(r.source)}</td></tr>`).join('')+`</table></div>`;}
+function asksCard(){const lab={in_scope:'in scope',change_request:'change request',route_out:'routed out',product_gap:'product gap'};
+  return `<div class="card"><h3>Scope guard: the customer's asks</h3><table><tr><th>Ask</th><th>Route</th><th>Why</th></tr>`+
+  plan.asks.map(a=>`<tr><td>${esc(a.text)}</td><td><span class="badge ${a.route}">${lab[a.route]}${a.hours?' +'+a.hours+' h':''}</span></td><td class="dim">${esc(a.reason)}</td></tr>`).join('')+`</table></div>`;}
+function genCard(){if(!plan.validation)return `<div class="card"><h3>Generated files</h3><span class="dim">Nothing generated: there is no gap to build for.</span></div>`;const v=plan.validation;
+  return `<div class="card"><h3>Generated files <span class="badge ${plan.status}">${plan.status==='ready'?'ready':'not ready'}</span></h3>
+  <div class="grid"><div>${plan.artifacts.map(a=>`<div class="dim">${esc(a.name)}</div><pre>${esc(a.text)}</pre>`).join('')}</div>
+  <div><table><tr><th></th><th>Validator check</th></tr>`+v.checks.map(c=>`<tr><td><span class="badge ${c.ok?'pass':'fail'}">${c.ok?'pass':'fail'}</span></td><td>${esc(c.name)}<br><span class="dim">${esc(c.detail)}</span></td></tr>`).join('')+
+  `</table>${plan.status==='ready'?'':'<p class="dim">Not marked ready: the files are ready only when the validator and every agreed criterion pass.</p>'}</div></div></div>`;}
+function diagCard(){return `<div class="card" id="diag"><h3>Diagnosis</h3>`+(plan.diagnosis.length?plan.diagnosis.map(f=>`<div class="card"><span class="badge high">cause</span><b>${esc(f.cause.replace(/_/g,' '))}</b>
+  <div class="dim">${f.resources.length?'Where: '+esc(f.resources.join(', ')):''}</div><pre>${esc(f.evidence.join('\n'))}</pre>`+
+  (f.fix_id?`<div><b>Fix proposal:</b> <code>${esc(f.fix_id)}</code></div><button class="s applyfix" data-fix="${esc(f.fix_id)}">Apply this fix in the simulation and re-run</button>`:'<div class="dim">Needs customer action.</div>')+`</div>`).join(''):'<span class="dim">No open causes: every recorded job replays and the history reproduces.</span>')+`</div>`;}
+function render(){
+  if(!plan)return;
+  $('#out').innerHTML=banner()+(shown.a?findCard()+critCard()+estCard()+riskCard()+asksCard():'')+(shown.g?genCard():'')+(shown.d?diagCard():'');
+  document.querySelectorAll('.applyfix').forEach(b=>b.onclick=async()=>{fixes.push(b.dataset.fix);$('#fixnote').textContent='Simulated fixes applied: '+fixes.join(', ');await load();});
+  $('#b-gen').disabled=false;$('#b-diag').disabled=false;$('#explainbox').classList.remove('hidden');$('#askbox').classList.remove('hidden');
+}
+async function load(){plan=await post('/api/plan',body());render();}
+$('#b-analyze').onclick=async()=>{if(!cust)return;shown={a:true,g:false,d:false};await load();};
+$('#b-gen').onclick=()=>{shown.g=true;render();};
+$('#b-diag').onclick=()=>{shown.d=true;render();};
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{pick(b.dataset.c);shown={a:true,g:true,d:true};await load();$('#explain').textContent='Pick an audience and press Write.';});
+async function ask(t){const o=$('#askout');o.className='dim';o.textContent='Classifying...';
+  try{const r=await post('/api/ask',{...body(),text:t});const lab={in_scope:'in scope',change_request:'change request',route_out:'routed out',product_gap:'product gap'};
+    o.className='';o.innerHTML=`<span class="badge ${r.route}">${lab[r.route]}${r.hours?' +'+r.hours+' h':''}</span> ${esc(r.reason)}${r.seen_in?' <span class="dim">Seen at: '+esc(r.seen_in.join(', '))+'.</span>':''}`;
+  }catch(x){o.textContent='Could not classify: '+x.message;}}
+$('#b-ask').onclick=()=>{const t=$('#asktext').value.trim();if(t.length>2)ask(t);};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#asktext').value=b.dataset.a;ask(b.dataset.a);});
+$('#b-explain').onclick=async()=>{const e=$('#explain');e.className='dim';e.textContent='Asking the model... a small CPU model can take up to a minute on a cold request; the guided samples are pre-answered.';$('#b-explain').disabled=true;
+  try{const r=await post('/api/explain',{...body(),audience:$('#aud').value});
+    e.className='';e.innerHTML=`<p>${esc(r.text)}</p><div class="tier">Written by: ${esc(r.tier)} tier. ${esc(r.label)}${r.grounded?'':'. The model reply stated a number that is not in the computed facts, so the template is shown.'}</div>`;
+  }catch(x){e.className='dim';e.textContent='Statement unavailable: '+x.message;}$('#b-explain').disabled=false;};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#engage').classList.toggle('hidden',b.dataset.tab!=='engage');$('#evalrep').classList.toggle('hidden',b.dataset.tab!=='evalrep');
+  if(b.dataset.tab==='evalrep'&&!$('#evalout').dataset.done){$('#evalout').textContent='Running the labelled scenarios (about 15 seconds the first time)...';const r=await (await fetch('/api/eval')).json();$('#evalout').dataset.done=1;const s=r.summary;
+    $('#evalout').className='';$('#evalout').innerHTML=`<div class="banner ${r.gate_pass?'ready':'blocked'}">${s.scenarios} labelled scenarios: cause exact match ${Math.round(s.cause_exact*100)}%, verdict ${Math.round(s.verdict_acc*100)}%, ready/blocked ${Math.round(s.ready_acc*100)}%; ask routing ${Math.round(s.ask_acc*100)}% of ${r.asks.length}. Gate ${r.gate_pass?'PASS':'FAIL'}.</div>
+    <p class="dim">Each scenario is a customer plus faults injected by hand with the expected outcome written down first. It checks the diagnosis and the go/no-go on known cases; it does not claim to cover real customers.</p>
+    <div class="card"><table><tr><th>Scenario</th><th>Expected causes</th><th>Got</th><th>Verdict</th><th>Deliverable</th></tr>`+r.rows.map(x=>`<tr><td>${esc(x.scenario)}</td><td>${esc(x.expected_causes.join(', ')||'-')}</td><td>${esc(x.got_causes.join(', ')||'-')}</td><td><span class="badge ${x.verdict_ok?'pass':'fail'}">${esc(x.got_verdict)}</span></td><td><span class="badge ${x.ready_ok?'pass':'fail'}">${x.got_ready?'ready':'blocked'}</span></td></tr>`).join('')+`</table></div>
+    <div class="card"><table><tr><th>Cause</th><th>tp</th><th>fp</th><th>fn</th><th>Precision</th><th>Recall</th></tr>`+r.classes.map(c=>`<tr><td>${esc(c.cause)}</td><td>${c.tp}</td><td>${c.fp}</td><td>${c.fn}</td><td>${c.precision.toFixed(2)}</td><td>${c.recall.toFixed(2)}</td></tr>`).join('')+`</table></div>
+    <div class="card"><table><tr><th>Ask</th><th>Customer</th><th>Expected</th><th>Got</th></tr>`+r.asks.map(a=>`<tr><td>${esc(a.ask)}</td><td>${esc(a.customer)}</td><td>${esc(a.expected)}</td><td><span class="badge ${a.ok?'pass':'fail'}">${esc(a.got)}</span></td></tr>`).join('')+`</table></div>`;}});
+(async()=>{custList=await (await fetch('/api/customers')).json();pick(custList[0].id);})();
+</script>
+</body>
+</html>
