@@ -28,9 +28,14 @@ type Server struct {
 	gwUsed  map[string][]time.Time
 	hourly  int
 	evalRep *eval.Report
+	mux     *http.ServeMux
 }
 
-func New(gatewayURL string, delay time.Duration, static fs.FS) http.Handler {
+func New(gatewayURL string, delay time.Duration, static fs.FS) *Server {
+	return newServer(gatewayURL, delay, static)
+}
+
+func newServer(gatewayURL string, delay time.Duration, static fs.FS) *Server {
 	s := &Server{runs: map[string]*agent.Run{}, delay: delay, llm: llm.New(gatewayURL), gwUsed: map[string][]time.Time{}, hourly: 12}
 	m := http.NewServeMux()
 	m.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) { write(w, 200, map[string]string{"status": "ok"}) })
@@ -46,8 +51,11 @@ func New(gatewayURL string, delay time.Duration, static fs.FS) http.Handler {
 	if static != nil {
 		m.Handle("GET /", http.FileServer(http.FS(static)))
 	}
-	return m
+	s.mux = m
+	return s
 }
+
+func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.mux.ServeHTTP(w, r) }
 
 func write(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("content-type", "application/json")
@@ -181,17 +189,49 @@ func (s *Server) explain(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, "no such finding")
 		return
 	}
-	facts := factsText(*f)
-	first := f.Fix.Step
-	fallback := fmt.Sprintf("%s is a %s finding in class %s. Why: %s Safest first step: %s", f.ID, f.Severity, f.Class, strings.Join(f.Reasons, "; ")+".", first)
 	if !s.allow(visitor(r)) && s.llm != nil {
-		write(w, 200, llm.Answer{Text: fallback, Source: "template", Tier: "offline", Label: "deterministic template (hourly model allowance used)"})
+		write(w, 200, llm.Answer{Text: fallbackText(*f), Source: "template", Tier: "offline", Label: "deterministic template (hourly model allowance used)"})
 		return
 	}
-	sys := "You are a security analyst briefing the on-call engineer at a regulated stablecoin custody platform. Write two short sentences: why this is a real problem, then the first action. Use only the facts given. Do not invent numbers."
 	ctx, cancel := context.WithTimeout(r.Context(), 80*time.Second)
 	defer cancel()
-	write(w, 200, s.llm.Ask(ctx, sys, f.Title+"\n"+factsText(*f)+"\nProposed fix starts: "+first, facts+"\n"+f.Title+"\n"+first, fallback, visitor(r), 110))
+	write(w, 200, s.askModel(ctx, *f, visitor(r)))
+}
+
+func fallbackText(f agent.Finding) string {
+	return fmt.Sprintf("%s is a %s finding in class %s. Why: %s. Safest first step: %s", f.ID, f.Severity, f.Class, strings.Join(f.Reasons, "; "), f.Fix.Step)
+}
+
+// askModel builds the same bytes for every visitor so the gateway cache can serve the guided finding.
+func (s *Server) askModel(ctx context.Context, f agent.Finding, visitor string) llm.Answer {
+	facts := factsText(f)
+	sys := "You are a security analyst briefing the on-call engineer at a regulated stablecoin custody platform. Write two short sentences: why this is a real problem, then the first action. Use only the facts given. Do not invent numbers."
+	return s.llm.Ask(ctx, sys, f.Title+"\n"+facts+"\nProposed fix starts: "+f.Fix.Step, facts+"\n"+f.Title+"\n"+f.Fix.Step, fallbackText(f), visitor, 110)
+}
+
+// Prewarm asks the gateway once for the findings the guided path opens, so a visitor's click is a cache hit.
+func (s *Server) Prewarm(ids ...string) {
+	if s.llm == nil {
+		return
+	}
+	run := agent.NewRun("prewarm", agent.Options{}, 400)
+	run.Execute(0)
+	for _, f := range run.Findings() {
+		for _, id := range ids {
+			if f.ID != id {
+				continue
+			}
+			for try := 0; try < 12; try++ {
+				ctx, cancel := context.WithTimeout(context.Background(), 100*time.Second)
+				a := s.askModel(ctx, f, "prewarm")
+				cancel()
+				if a.Source == "model" || strings.Contains(a.Label, "rejected") {
+					break
+				}
+				time.Sleep(30 * time.Second)
+			}
+		}
+	}
 }
 
 func (s *Server) probe(w http.ResponseWriter, r *http.Request) {

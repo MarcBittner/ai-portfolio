@@ -37,6 +37,7 @@ func main() {
 		}
 		static, _ := fs.Sub(web, "web")
 		h := server.New(os.Getenv("LLM_GATEWAY_URL"), time.Duration(delay)*time.Millisecond, static)
+		go h.Prewarm("A06", "A01", "A07")
 		fmt.Println("listening on :" + port())
 		srv := &http.Server{Addr: ":" + port(), Handler: h, ReadHeaderTimeout: 5 * time.Second}
 		if err := srv.ListenAndServe(); err != nil {
