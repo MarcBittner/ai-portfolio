@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot traffic campaign detector</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.ok{color:var(--ok)}.warnc{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right}
+pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:12.5px;margin:6px 0}
+.funnel{display:flex;gap:10px;flex-wrap:wrap}.fn{border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:120px;background:#fff}.fn b{display:block;font-size:22px}
+.grid{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.list{display:grid;gap:6px}.al{border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;background:#fff;text-align:left;font:inherit}
+.al[aria-pressed=true]{outline:2px solid var(--acc)}.al small{color:var(--dim);display:block}
+.hide{display:none}
+.tag{font-size:12px;background:#eef1f5;border-radius:4px;padding:0 5px;margin-right:3px}
+svg{width:100%;max-width:520px;background:#fbfcfd;border:1px solid var(--line);border-radius:8px}
+code{background:#eef1f5;padding:0 4px;border-radius:4px}
+.gate{font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Bot traffic campaign detector</h1>
+<p>One synthetic day of traffic on a model-hosting platform: 523 accounts, about 25,000 requests, three abusive operations hidden among humans, CI jobs and a research crawler. SQL features, anomaly scores, graph clustering and a supervised model find them; a language model drafts the analyst note; every action is proposed, bounded and approved by a person.</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="inv" aria-selected="true">Investigate</button>
+<button role="tab" data-tab="sig" aria-selected="false">Signals under attack</button>
+<button role="tab" data-tab="evl" aria-selected="false">Eval</button>
+<button role="tab" data-tab="mon" aria-selected="false">Monitor and audit</button>
+<button role="tab" data-tab="sql" aria-selected="false">Pipeline SQL</button>
+</nav>
+<main>
+<section id="tab-inv">
+<p class="dim">About three minutes: 1) <b>Run pipeline</b> on campaign 1. 2) Open the fake-account wave: evidence, who is linked to whom, then <b>Write analyst note</b>. 3) <b>Propose action</b>: the guard bounds it, shadow mode counts collateral, then approve. 4) Open the scraper group: some claim to be the research crawler and are not. 5) Switch to campaign 2 (attackers adapted) and run again. 6) <b>Signals under attack</b>, then <b>Eval</b>.</p>
+<div class="row">
+<button class="go" id="run">Run pipeline</button>
+<label class="note"><input type="radio" name="camp" value="1" checked> campaign 1: attackers reuse infrastructure</label>
+<label class="note"><input type="radio" name="camp" value="2"> campaign 2: attackers adapted</label>
+</div>
+<div id="funnel" class="funnel"></div>
+<div id="exnote" class="note"></div>
+<div class="grid">
+<div><h3>Cases</h3><div id="cases" class="list"><span class="dim">Run the pipeline.</span></div></div>
+<div id="detail" class="hide">
+<h3 id="dtitle"></h3>
+<div id="dfacts"></div>
+<div class="row"><button class="go" id="bnote">Write analyst note</button><button class="alt" id="bprop">Propose action</button><button class="alt" id="bconf">Confirm case</button><button class="alt" id="brej">Reject case (false positive)</button></div>
+<div id="dnote"></div><div id="dprop"></div>
+<div id="dgraph"></div><div id="dtable"></div>
+</div>
+</div>
+</section>
+<section id="tab-sig" class="hide"><div id="sigbox"><span class="dim">Loading.</span></div></section>
+<section id="tab-evl" class="hide"><div id="evlbox"><span class="dim">Loading.</span></div></section>
+<section id="tab-mon" class="hide"><div id="monbox"></div></section>
+<section id="tab-sql" class="hide"><p class="dim">The per-account feature layer is plain SQL over the events table (SQLite window functions). Anomaly scores, graph links and the model read only these features and the interaction sets.</p><div id="sqlbox"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const camp=()=>+document.querySelector('input[name=camp]:checked').value;
+const j=async(u,o)=>{const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||r.status);return d};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const KIND={fake_account_wave:'fake-account wave',metric_inflation:'download inflation',coordinated_activity:'coordinated activity',scraper:'scraper group',benign_automation:'benign automation',model_only:'model-only flags'};
+let cur=null,loaded={};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='tab-'+b.dataset.tab));
+  load(b.dataset.tab)});
+async function load(t){
+  if(t==='sig')renderSig(await j('/api/eval'));
+  if(t==='evl')renderEval(await j('/api/eval'));
+  if(t==='mon')renderMon(await j('/api/monitor'));
+  if(t==='sql'&&!loaded.sql){loaded.sql=1;const d=await j('/api/sql');$('#sqlbox').innerHTML=Object.entries(d).map(([k,v])=>`<h4>${esc(k)}</h4><pre>${esc(v)}</pre>`).join('')}
+}
+async function run(){
+  $('#run').disabled=true;$('#detail').classList.add('hide');cur=null;
+  try{const d=await j('/api/run?campaign='+camp());
+    const f=d.funnel;
+    $('#funnel').innerHTML=[['accounts',f.accounts],['unusual volume or timing',f.anomalous],['exempt automation',f.exempt],['claiming to be the crawler, unverified',f.spoofed_crawler_claims],['flagged',f.flagged]].map(([k,v])=>`<div class="fn"><b>${v}</b><span class="note">${k}</span></div>`).join('');
+    $('#exnote').textContent=d.anomalous_but_exempt.length?'Some exempt accounts (CI jobs, the verified crawler) look anomalous on volume alone. They are exempt because of what they are (registered, verified), not because of how they behave.':'';
+    $('#cases').innerHTML=d.cases.map(c=>`<button class="al" data-id="${c.id}" aria-pressed="false"><b>${c.id}</b> ${esc(KIND[c.kind])} <span class="badge">${c.benign?c.size:c.live} accounts</span><small>${c.benign?'benign automation, exempt':esc(c.confidence)+' confidence'} · ${esc(c.status)}${c.exempt?` · ${c.exempt} exempt members set aside`:''}</small></button>`).join('');
+    document.querySelectorAll('#cases .al').forEach(b=>b.onclick=()=>open(b.dataset.id));
+  }finally{$('#run').disabled=false}
+}
+async function open(id){
+  document.querySelectorAll('#cases .al').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  const d=await j(`/api/case?campaign=${camp()}&id=${id}`);cur=d;
+  $('#detail').classList.remove('hide');$('#dnote').innerHTML='';$('#dprop').innerHTML='';
+  $('#dtitle').textContent=`${d.id}: ${KIND[d.kind]}${d.benign?' (benign, exempt)':''}`;
+  const f=d.facts;
+  $('#dfacts').innerHTML='<table>'+Object.entries(f).map(([k,v])=>`<tr><th>${esc(k.replace(/_/g,' '))}</th><td>${esc(v===null?'n/a':typeof v==='object'?JSON.stringify(v):v)}</td></tr>`).join('')+`<tr><th>evidence linking accounts</th><td>${Object.entries(d.edge_types).map(([k,v])=>`<span class="tag">${esc(k)} ${v}</span>`).join('')||'<span class="dim">behaviour only</span>'}</td></tr></table>`;
+  $('#bprop').disabled=d.benign;$('#bnote').disabled=d.benign;
+  $('#dgraph').innerHTML=graph(d.graph);
+  $('#dtable').innerHTML='<h4>Members (first 12)</h4><table><tr><th>account</th><th class="n">requests</th><th class="n">downloads</th><th class="n">likes</th><th class="n">subnets</th><th class="n">age (d)</th><th class="n">anomaly</th><th class="n">model p</th><th>linked by</th></tr>'+d.table.map(r=>`<tr><td><code>${r.id}</code></td><td class="n">${r.requests}</td><td class="n">${r.downloads}</td><td class="n">${r.likes}</td><td class="n">${r.subnets}</td><td class="n">${r.age_days}</td><td class="n">${r.anomaly}</td><td class="n">${r.model_p}</td><td>${r.evidence.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</td></tr>`).join('')+'</table>';
+}
+const COL={shared_device:'#b3261e',signup_burst:'#a86b00',co_target:'#1d4f91',repeat_download:'#1f7a4d'};
+function graph(g){
+  const n=g.nodes.length;if(!n)return '';const pos={};
+  g.nodes.forEach((id,i)=>{const a=2*Math.PI*i/n;pos[id]=[260+190*Math.cos(a),210+190*Math.sin(a)]});
+  const lines=g.edges.map(e=>`<line x1="${pos[e.a][0]}" y1="${pos[e.a][1]}" x2="${pos[e.b][0]}" y2="${pos[e.b][1]}" stroke="${COL[e.kind]}" stroke-opacity=".25"/>`).join('');
+  const dots=g.nodes.map(id=>`<circle cx="${pos[id][0]}" cy="${pos[id][1]}" r="4" fill="#1c2430"/>`).join('');
+  const leg=Object.entries(COL).map(([k,c])=>`<span class="tag" style="color:${c}">${k}</span>`).join('');
+  return `<h4>Link graph (${n} members, ${g.edges.length} links shown)</h4><svg viewBox="0 0 520 420">${lines}${dots}</svg><div>${leg}</div>`;
+}
+$('#run').onclick=run;
+document.querySelectorAll('input[name=camp]').forEach(r=>r.onchange=()=>{$('#cases').innerHTML='<span class="dim">Run the pipeline.</span>';$('#funnel').innerHTML='';$('#detail').classList.add('hide')});
+$('#bnote').onclick=async()=>{
+  $('#bnote').disabled=true;$('#dnote').innerHTML='<p class="dim">Asking the model (a small CPU model can take up to a minute the first time)...</p>';
+  try{const d=await post('/api/note',{campaign:camp(),case:cur.id});
+    let h=`<div class="card"><b>Analyst note</b><p><span class="badge">code template</span> ${esc(d.template)}</p>`;
+    if(d.model_note){const m=d.model_note;h+=`<p><span class="badge warnc">${esc(d.tier)}</span> ${esc(m.text)}</p><p class="note">${esc(d.label)} Checked by code: ${m.cited_ok.length} cited account id(s) verified${m.cited_rejected.length?`, ${m.cited_rejected.length} rejected`:''}; ${m.numbers_not_in_facts.length?`numbers not in the facts: ${esc(m.numbers_not_in_facts.join(', '))}`:'every number appears in the facts given'}.</p>`}
+    else h+=`<p class="note">${esc(d.label)}</p>`;
+    $('#dnote').innerHTML=h+`<details><summary class="note">Facts given to the model</summary><pre>${esc(d.facts_given_to_model)}</pre></details></div>`;
+  }catch(e){$('#dnote').innerHTML=`<p class="bad">${esc(e.message)}</p>`}finally{$('#bnote').disabled=false}
+};
+$('#bprop').onclick=async()=>{
+  try{const p=await post('/api/propose',{campaign:camp(),case:cur.id});showProp(p)}catch(e){$('#dprop').innerHTML=`<p class="bad">${esc(e.message)}</p>`}
+};
+function showProp(p){
+  $('#dprop').innerHTML=`<div class="card"><b>Proposal ${p.id}</b> <span class="badge">${esc(p.status)}</span>
+  <table><tr><th>strong evidence (${p.hard.accounts})</th><td>${esc(p.hard.action)}</td></tr><tr><th>weaker evidence (${p.soft.accounts})</th><td>${esc(p.soft.action)}</td></tr></table>
+  <p class="note">Guard: ${esc(p.guard.rule)}. Exempt accounts removed: ${p.guard.exempt_removed}. Blast radius: ${p.guard.blast_radius}${p.guard.second_approver_needed?' (needs a second approver)':''}.</p>
+  <p class="note"><b>Shadow mode</b> (${esc(p.shadow.label)}): strong action would hit ${p.shadow.legit_hit_hard} legitimate accounts, weaker action ${p.shadow.legit_hit_soft}; ${p.shadow.abusive_hit} abusive accounts caught.</p>
+  <div class="row"><button class="go" id="pa" ${p.status!=='pending'?'disabled':''}>Approve (simulated)</button><button class="alt" id="pd" ${p.status!=='pending'?'disabled':''}>Decline</button></div></div>`;
+  const dec=async a=>{try{showProp(await post(`/api/proposals/${p.id}/decide`,{approve:a}))}catch(e){$('#dprop').innerHTML+=`<p class="bad">${esc(e.message)}</p>`}};
+  $('#pa').onclick=()=>dec(true);$('#pd').onclick=()=>dec(false);
+}
+const lab=v=>async()=>{await post('/api/label',{campaign:camp(),case:cur.id,verdict:v});const id=cur.id;await run();open(id)};
+$('#bconf').onclick=lab('confirmed');$('#brej').onclick=lab('rejected');
+const pct=x=>(100*x).toFixed(1)+'%';
+function renderSig(e){
+  const s=e.signals;
+  $('#sigbox').innerHTML=`<p class="dim">Each signal on its own, measured as the share of abusive accounts it hits (TPR) and of legitimate accounts it wrongly hits (FPR). The two blocklists were built from what campaign 1 revealed and are applied unchanged to campaign 2, where the operators changed browser strings, devices, subnets and signup timing. What they cannot cheaply change is which repos they are paid to push.</p>
+  <table><tr><th>signal</th><th class="n">TPR campaign 1</th><th class="n">TPR campaign 2</th><th class="n">drop</th><th class="n">FPR campaign 1</th><th class="n">FPR campaign 2</th></tr>${s.signals.map(r=>`<tr><td>${esc(r.signal.replace(/_/g,' '))}</td><td class="n">${pct(r.tpr_c1)}</td><td class="n">${pct(r.tpr_c2)}</td><td class="n ${r.drop>.3?'bad':''}">${pct(r.drop)}</td><td class="n">${pct(r.fpr_c1)}</td><td class="n">${pct(r.fpr_c2)}</td></tr>`).join('')}</table>
+  <p class="note">Blocklists: ${s.blocklist_sizes.user_agents} user agents and ${s.blocklist_sizes.subnets} subnets seen only on flagged accounts. The graph signal's FPR includes the CI jobs, which share targets by design: that is why exemptions run before enforcement.</p>`;
+}
+function renderEval(e){
+  const g=e.campaigns.map(c=>`<h3>Campaign ${c.campaign}${c.campaign===2?' (attackers adapted)':''} <span class="gate ${c.gate.pass?'ok':'bad'}">gate ${c.gate.pass?'PASS':'FAIL'}</span></h3>
+  <p class="note">Gate: abusive recall at least ${pct(c.gate.min_abusive_recall)} and at most ${c.gate.max_false_flags} legitimate accounts flagged. Measured: recall ${pct(c.abusive_recall)}, precision ${pct(c.precision)}, ${c.false_flags} legitimate accounts flagged. Volume anomaly alone: caught ${c.anomaly_alone.abusive_caught} of ${c.anomaly_alone.abusive} abusive and flagged ${c.anomaly_alone.legit_flagged} of ${c.anomaly_alone.legit} legitimate.</p>
+  <table><tr><th>true class (generator label)</th><th class="n">accounts</th><th class="n">flagged</th><th class="n">rate</th><th class="n">exempt</th></tr>${c.classes.map(r=>`<tr><td>${esc(r.class)} ${r.abusive?'<span class="badge bad">abusive</span>':''}</td><td class="n">${r.n}</td><td class="n">${r.flagged}</td><td class="n">${pct(r.rate)}</td><td class="n">${r.exempt}</td></tr>`).join('')}</table>`).join('');
+  const k=e.classifier;
+  $('#evlbox').innerHTML=g+`<h3>Supervised model</h3><p class="note">Trained on ${esc(k.trained_on)}: held-out campaign 1 precision ${pct(k.held_out_campaign_1.precision)}, recall ${pct(k.held_out_campaign_1.recall)} (${k.held_out_campaign_1.n} accounts); on campaign 2 precision ${pct(k.campaign_2_all.precision)}, recall ${pct(k.campaign_2_all.recall)}. Labels come from the synthetic generator; real labels would be noisier.</p>`;
+}
+function renderMon(m){
+  $('#monbox').innerHTML=`<p class="dim">Analyst reviews feed the false-positive monitor: <b>Reject case</b> on the Investigate tab marks a case a false positive and removes its accounts from the flagged count.</p>
+  <p>Reviewed ${m.reviewed}: confirmed ${m.confirmed}, rejected ${m.rejected}${m.analyst_false_positive_rate!==null?`, analyst false-positive rate ${pct(m.analyst_false_positive_rate)}`:''}.</p>
+  <h4>Audit</h4><table><tr><th>time (UTC)</th><th>event</th><th>detail</th></tr>${m.audit.map(a=>`<tr><td>${a.at}</td><td>${esc(a.event)}</td><td class="note">${esc(Object.entries(a).filter(([k])=>!['at','event'].includes(k)).map(([k,v])=>k+': '+v).join(', '))}</td></tr>`).join('')||'<tr><td colspan=3 class="dim">Nothing yet.</td></tr>'}</table>`;
+}
+</script>
+</body>
+</html>
