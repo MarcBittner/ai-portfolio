@@ -51,6 +51,9 @@ def test_plan_with_model_labels_tier(gw, monkeypatch):
     by = {x["host"]: x for x in p["placements"]}
     assert by["etl-01"]["source"] == "model+keywords" and by["etl-01"]["tier"] == "fallback"
     assert by["scoring-01"]["source"] == "model" and by["scoring-01"]["target"] == "emr"
+    GW.classify = "ecs"
+    by2 = {x["host"]: x for x in TestClient(api.app).post("/api/plan", json={"sample": "estate"}).json()["placements"]}
+    assert by2["scoring-01"]["target"] == "manual-review"
     assert by["db-orders"]["source"] == "rule"
 
 

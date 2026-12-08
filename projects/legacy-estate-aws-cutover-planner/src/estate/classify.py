@@ -68,7 +68,7 @@ def place(h: Host, ask=None) -> Placement:
     """`ask(host) -> (answer, tier, label)` is the model; None means offline.
 
     The model is a second reader of the notes, never the last word: a keyword hit that the model
-    contradicts wins, and a bare "ec2" with no supporting evidence is a guess, so it goes to a person.
+    contradicts wins, and a bare "ec2" or "ecs" with no supporting evidence is a guess, so it goes to a person.
     """
     p = by_rules(h)
     if p:
@@ -94,7 +94,7 @@ def place(h: Host, ask=None) -> Placement:
         if word == hint:
             return Placement(h.id, hint, "model+keywords", f"model and the notes keyword agree on {hint}", tier, label)
         return Placement(h.id, hint, "keywords", f"notes keyword says {hint}; model said {word}, keyword wins", tier, label)
-    if word in ("ec2", "manual-review"):
+    if word in ("ec2", "ecs", "manual-review"):
         return Placement(h.id, "manual-review", "none", f"no evidence in the notes; model guessed {word}, a person decides",
                          tier, label)
     return Placement(h.id, word, "model", "no keyword matched; model read the notes, answer is an allowed target", tier, label)
