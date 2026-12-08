@@ -12,6 +12,7 @@ public final class Template {
               BitbucketConnectionArn: {Type: String}
               BitbucketRepository: {Type: String, Default: acme/@SERVICE@}
               ArtifactBucket: {Type: String}
+              ImageRepositoryName: {Type: String, Default: @SERVICE@}
               ClusterName: {Type: String}
               EcsServiceName: {Type: String, Default: @SERVICE@}
               ProdListenerArn: {Type: String}
@@ -42,6 +43,8 @@ public final class Template {
                         Statement:
                           - {Effect: Allow, Action: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'], Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/*'}
                           - {Effect: Allow, Action: ['s3:GetObject', 's3:PutObject'], Resource: !Sub 'arn:${AWS::Partition}:s3:::${ArtifactBucket}/*'}
+                          - {Effect: Allow, Action: 'ecr:GetAuthorizationToken', Resource: '*'}
+                          - {Effect: Allow, Action: ['ecr:BatchCheckLayerAvailability', 'ecr:InitiateLayerUpload', 'ecr:UploadLayerPart', 'ecr:CompleteLayerUpload', 'ecr:PutImage'], Resource: !Sub 'arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${ImageRepositoryName}'}
               BuildProject:
                 Type: AWS::CodeBuild::Project
                 Properties:
@@ -53,6 +56,8 @@ public final class Template {
                     ComputeType: BUILD_GENERAL1_SMALL
                     Image: aws/codebuild/amazonlinux2-x86_64-standard:5.0
                     PrivilegedMode: true
+                    EnvironmentVariables:
+                      - {Name: REPOSITORY_URI, Value: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.${AWS::URLSuffix}/${ImageRepositoryName}'}
                   Source:
                     Type: CODEPIPELINE
                     BuildSpec: |
@@ -69,7 +74,10 @@ public final class Template {
             b.append("                - cx scan create --project-name @SERVICE@ -s . --branch @BRANCH@ --threshold 'sast-critical=1;sast-high=1'\n");
         }
         b.append("""
-                            - docker build -t @SERVICE@:$CODEBUILD_RESOLVED_SOURCE_VERSION .
+                            - docker build -t $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION .
+                            - aws ecr get-login-password | docker login --username AWS --password-stdin ${REPOSITORY_URI%/*}
+                            - docker push $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
+                            - 'printf ''{"ImageURI":"%s"}'' $REPOSITORY_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION > imageDetail.json'
                       artifacts:
                         files: [appspec.yaml, taskdef.json, imageDetail.json]
               DeployRole:
@@ -209,8 +217,8 @@ public final class Template {
                           Actions:
                             - Name: ServiceNowChange
                               ActionTypeId: {Category: Approval, Owner: AWS, Provider: Manual, Version: '1'}
-                              Configuration: {NotificationArn: !Ref ApprovalTopic, CustomData: '@SERVICE@ to @ENV@ #{SourceVariables.CommitId}'}
-                """.replace("#{SourceVariables.CommitId}", "needs an approved ServiceNow change"));
+                              Configuration: {NotificationArn: !Ref ApprovalTopic, CustomData: '@SERVICE@ to @ENV@ needs an approved ServiceNow change'}
+                """);
         }
         b.append("""
                     - Name: Deploy
@@ -222,6 +230,8 @@ public final class Template {
                             DeploymentGroupName: !Ref DeploymentGroup
                             TaskDefinitionTemplateArtifact: build
                             AppSpecTemplateArtifact: build
+                            Image1ArtifactName: build
+                            Image1ContainerName: IMAGE1_NAME
                           InputArtifacts: [{Name: build}]
             """);
         return b.toString()
