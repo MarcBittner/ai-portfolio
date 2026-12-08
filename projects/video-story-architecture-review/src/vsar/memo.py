@@ -49,9 +49,9 @@ def build(advice: dict, project: str, open_items: list[dict], use_model: bool = 
                f"{len(open_items)} questions are open for the founder and none was filled with an assumed value.")
     label = {"source": "template", "note": "offline template"}
     if use_model:
-        facts = "\n".join(f"- {f['area']}: {f['text']}" for f in advice["findings"][:6])
+        facts = "\n".join(f"- {f['area']}: {f['text'][:140]}" for f in advice["findings"][:4])
         try:
-            r = gateway.chat(SYSTEM, f"Project: {project}\nFacts:\n{facts}", visitor, 130, timeout=55)
+            r = gateway.chat(SYSTEM, f"Project: {project}\nFacts:\n{facts}", visitor, 90, timeout=58)
             extra = _nums(r["text"]) - _nums(facts)
             if extra:
                 label = {"source": "template", "note": f"model summary rejected: numbers not in the facts ({', '.join(sorted(extra))})"}
