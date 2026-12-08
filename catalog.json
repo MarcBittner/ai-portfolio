@@ -178,5 +178,10 @@
     "name": "bom-carbon-footprint-agent",
     "tag": "Messy electronics BOM to product carbon footprint: rules + model mapping, supplier-data agent, verified narration, offline eval.",
     "url": "https://bom-carbon-footprint-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "case-evidence-search-assistant",
+    "tag": "Cited evidence search over a synthetic case file: every answer quotes its source, missing answers go to a review queue, PII is redacted first, actions land in a hash-chained audit log.",
+    "url": "https://case-evidence-search-assistant.demo.tanglement.ai"
   }
 ]
