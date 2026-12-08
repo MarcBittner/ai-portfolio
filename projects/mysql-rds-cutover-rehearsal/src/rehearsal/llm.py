@@ -10,6 +10,7 @@ import urllib.request
 from .faults import FAULTS, UNKNOWN, read_keywords
 
 TIMEOUT = 25
+PICK_TIMEOUT = 12  # the visitor is waiting on this one before anything runs
 CAUSES = [k for k in FAULTS]
 
 PICK_SYSTEM = ("An engineer describes a worry about a database cutover. Pick the one failure it describes.\n"
@@ -26,23 +27,23 @@ def enabled() -> bool:
     return bool(os.environ.get("LLM_GATEWAY_URL"))
 
 
-def call(system: str, user: str, max_tokens: int, visitor: str = "") -> tuple[str, str, str]:
+def call(system: str, user: str, max_tokens: int, visitor: str = "", timeout: int = TIMEOUT) -> tuple[str, str, str]:
     url = os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions"
     req = urllib.request.Request(
         url, data=json.dumps({"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                               "max_tokens": max_tokens, "temperature": 0}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310 - operator-set URL
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - operator-set URL
         body = json.loads(resp.read())
     return (body["choices"][0]["message"]["content"].strip(), str(body.get("x_tier", "")), str(body.get("x_label", "")))
 
 
-def _ask(system: str, user: str, max_tokens: int, visitor: str) -> tuple[str, str, str]:
+def _ask(system: str, user: str, max_tokens: int, visitor: str, timeout: int = TIMEOUT) -> tuple[str, str, str]:
     """(reply, tier, label); reply is '' when no model answered."""
     if not enabled():
         return "", "offline", "no gateway configured"
     try:
-        text, tier, label = call(system, user, max_tokens, visitor)
+        text, tier, label = call(system, user, max_tokens, visitor, timeout)
     except Exception as exc:  # any gateway failure falls back to code
         busy = getattr(exc, "code", None) == 429
         return "", "offline", "shared model is busy, try again" if busy else f"gateway unreachable ({type(exc).__name__})"
@@ -56,7 +57,7 @@ def _choice(reply: str, allowed: list[str]) -> str | None:
 
 def pick_fault(worry: str, visitor: str = "") -> dict:
     keywords = read_keywords(worry)
-    reply, tier, label = _ask(PICK_SYSTEM, worry, 12, visitor)
+    reply, tier, label = _ask(PICK_SYSTEM, worry, 12, visitor, PICK_TIMEOUT)
     chosen = _choice(reply, [*FAULTS, UNKNOWN])
     if chosen is None:
         note = "the model gave no usable answer, keyword reader used" if reply else "keyword reader used"
