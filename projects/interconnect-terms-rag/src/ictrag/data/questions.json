@@ -1,0 +1,122 @@
+[
+ {
+  "id": "q01",
+  "class": "amended",
+  "q": "What is the current rent per acre?",
+  "expected": "1050"
+ },
+ {
+  "id": "q02",
+  "class": "amended",
+  "q": "What annual rent escalator applies?",
+  "expected": "2.5"
+ },
+ {
+  "id": "q03",
+  "class": "clean",
+  "q": "How long is the lease operating term?",
+  "expected": "25"
+ },
+ {
+  "id": "q04",
+  "class": "clean",
+  "q": "How much notice must the lessee give to terminate before COD? When can the lessee terminate?",
+  "expected": "90"
+ },
+ {
+  "id": "q05",
+  "class": "buried",
+  "q": "Can the landowner terminate if the project is late? What is the longstop?",
+  "expected": "2027-12-31"
+ },
+ {
+  "id": "q06",
+  "class": "scanned",
+  "q": "What is the in-service date?",
+  "expected": "2027-10-15"
+ },
+ {
+  "id": "q07",
+  "class": "scanned",
+  "q": "What is the interconnection milestone for commercial operation?",
+  "expected": "2027-12-15"
+ },
+ {
+  "id": "q08",
+  "class": "scanned",
+  "q": "How much network upgrade security must be posted?",
+  "expected": "5100000"
+ },
+ {
+  "id": "q09",
+  "class": "clean",
+  "q": "What is the guaranteed commercial operation date under the PPA?",
+  "expected": "2027-11-30"
+ },
+ {
+  "id": "q10",
+  "class": "clean",
+  "q": "What are the delay damages?",
+  "expected": "250"
+ },
+ {
+  "id": "q11",
+  "class": "clean",
+  "q": "What is the PPA price?",
+  "expected": "48.50"
+ },
+ {
+  "id": "q12",
+  "class": "clean",
+  "q": "What is the delivery term?",
+  "expected": "15"
+ },
+ {
+  "id": "q13",
+  "class": "buried",
+  "q": "What is the outside date after which the offtaker may walk?",
+  "expected": "2028-05-31"
+ },
+ {
+  "id": "q14",
+  "class": "clean",
+  "q": "When does the use permit expire?",
+  "expected": "2027-03-31"
+ },
+ {
+  "id": "q15",
+  "class": "clean",
+  "q": "What decommissioning security is required?",
+  "expected": "1800000"
+ },
+ {
+  "id": "q16",
+  "class": "absent",
+  "q": "Is there a cap on curtailment compensation?",
+  "expected": null
+ },
+ {
+  "id": "q17",
+  "class": "absent",
+  "q": "Does a lessor change of control require lessee consent?",
+  "expected": null
+ },
+ {
+  "id": "q18",
+  "class": "absent",
+  "q": "What is the guaranteed minimum annual energy output?",
+  "expected": null
+ },
+ {
+  "id": "q19",
+  "class": "absent",
+  "q": "What property tax abatement was granted?",
+  "expected": null
+ },
+ {
+  "id": "q20",
+  "class": "absent",
+  "q": "What is the cap on total force majeure extensions?",
+  "expected": null
+ }
+]
