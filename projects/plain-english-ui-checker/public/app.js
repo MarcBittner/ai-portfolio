@@ -28,6 +28,7 @@ function render(run) {
   const st = $('status');
   st.textContent = run.status;
   st.className = 'badge ' + run.status;
+  st.dataset.run = run.id;
   $('runinfo').textContent = `Page version: ${run.variant}. Plan cache: ${run.cacheState}.${run.note ? ' ' + run.note : ''}`;
   $('plannerlabel').textContent = `Control choice by: ${run.plannerLabel}`;
   const m = run.metrics;
