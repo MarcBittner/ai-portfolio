@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fde-deployment-tracker</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:110px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>fde-deployment-tracker</h1>
+<p>For forward-deployed engineers: customer call notes and recorded samples in; a sourced plan, a validated intake configuration, drift flags and reusable playbooks out. Synthetic data.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Alder: a clean rollout</button>
+<button class="tryit-b" data-run="2">2. Cinder: deliveries are failing</button>
+<button class="tryit-b" data-run="3">3. Brightwave: what has drifted?</button>
+<button class="tryit-b" data-run="4">4. Playbooks across customers</button>
+<button class="tryit-b" data-run="5">5. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model read the notes and word the diagnosis (code still validates it)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Customer call notes</h2>
+<div class="row"><select id="cust"></select><span id="tag" class="dim"></span></div>
+<div id="notes" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 · Plan and risks, each with its source</h2><div class="row"><button id="b-analyze">Analyze</button></div><div id="plan" class="dim">Press Analyze.</div></div>
+
+<div class="card"><h2>2 · Drift and questions not yet asked</h2><div id="drift" class="dim">Shown after Analyze.</div></div>
+
+<div class="card"><h2>3 · Intake configuration and validation against recorded samples</h2>
+<div class="row"><button id="b-gen">Generate</button></div><div id="art" class="dim">Press Generate.</div></div>
+
+<div class="card"><h2>4 · Diagnose failing deliveries</h2>
+<div class="row"><button id="b-diag">Diagnose</button><button class="sec" id="b-load">Load recorded log</button></div>
+<textarea id="log" spellcheck="false" placeholder="Webhook delivery log lines; edit to try your own."></textarea>
+<div id="diag" class="dim">Press Diagnose.</div></div>
+
+<div class="card"><h2>5 · Playbooks mined from all customers</h2><div class="row"><button id="b-pb" class="sec">Show playbooks</button></div><div id="pb" class="dim"></div></div>
+
+<div class="card"><h2>6 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All customers, notes and logs are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let customers=[],cdata=null;
+async function loadCustomer(id){cdata=await api('/api/customers/'+id);$('cust').value=id;$('tag').textContent=cdata.tagline;
+  $('notes').innerHTML='<table>'+cdata.notes.map(n=>`<tr><td><b>${esc(n.id)}</b></td><td class="dim">${esc(n.date)}<br>${esc(n.who)}</td><td>${esc(n.text)}</td></tr>`).join('')+'</table>';
+  $('plan').textContent='Press Analyze.';$('drift').textContent='Shown after Analyze.';$('art').textContent='Press Generate.';
+  $('diag').textContent='Press Diagnose.';$('log').value=''}
+function sev(s){return s==='high'?'bad':s==='medium'?'warn':'dim'}
+async function analyze(){try{const d=await api('/api/analyze',{customer:cdata.id,use_llm:llm()});
+  const mdl=llm()?`<p class="dim">Model read: ${d.model.added} extra item(s) accepted after grounding check [${esc(d.model.source)}]</p>`:'';
+  $('plan').innerHTML=mdl+'<table><tr><th>Task</th><th>Owner</th><th>Due</th><th>State</th><th>From</th></tr>'+d.tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.owner)}</td><td>${esc(t.due||'')}</td><td class="${t.state==='blocked'?'bad':t.state==='done'?'ok':'dim'}">${esc(t.state)}</td><td class="dim">${esc([...new Set(t.sources)].join(', '))}</td></tr>`).join('')+'</table>'+
+  '<table style="margin-top:10px"><tr><th>Risk</th><th>Severity</th><th>Why</th><th>Derived from</th></tr>'+
+  d.risks.map(r=>`<tr><td>${esc(r.text)}</td><td class="${sev(r.severity)}">${esc(r.severity)}</td><td>${esc(r.why)}<br><span class="dim">"${esc(r.quote)}"</span></td><td class="dim">${esc(r.sources.join(', '))}</td></tr>`).join('')+'</table>';
+  let h='<p><b>Drift</b></p>'+(d.drift.length?'<table><tr><th>Type</th><th>Severity</th><th>What</th><th>Source</th></tr>'+d.drift.map(x=>`<tr><td>${esc(x.type)}</td><td class="${sev(x.severity)}">${esc(x.severity)}</td><td>${esc(x.detail)}</td><td class="dim">${esc(x.sources.join(', '))}</td></tr>`).join('')+'</table>':'<p class="ok">No drift: plan, commitments and deployed config agree.</p>');
+  h+='<p><b>Questions the playbooks say to ask, not yet in these notes</b></p>'+(d.gaps.length?'<table><tr><th>Ask</th><th>Why</th></tr>'+d.gaps.map(g=>`<tr><td>${esc(g.ask)}</td><td class="dim">${esc(g.because)}</td></tr>`).join('')+'</table>':'<p class="ok">Nothing missing.</p>');
+  $('drift').innerHTML=h}
+  catch(e){$('plan').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function generate(){$('art').textContent='Working...';try{const d=await api('/api/generate',{customer:cdata.id});
+  const v=d.validation,a=d.draft;
+  let h=`<p>Status: <span class="pill ${d.status==='ready'?'ok':'bad'}">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">${v.checks.length} checks ran against the recorded samples and deliveries</span></p>`;
+  h+='<pre>'+esc(JSON.stringify(a,null,1))+'</pre>';
+  h+='<table style="margin-top:8px"><tr><th>Check</th><th>Result</th><th>Detail</th><th>From</th></tr>'+v.checks.map(k=>`<tr><td>${esc(k.check)}</td><td class="${k.ok?'ok':'bad'}">${k.ok?'pass':'fail'}</td><td class="dim">${esc(k.detail)}</td><td class="dim">${esc(k.sources.join(', '))}</td></tr>`).join('')+'</table>';
+  if(d.status!=='ready')h+='<p class="warn">Next: press Diagnose in step 4 to see why a check failed.</p>';
+  $('art').innerHTML=h}
+  catch(e){$('art').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function loadLog(){const d=await api('/api/diagnose',{customer:cdata.id});$('log').value=d.log}
+async function diag(){try{const body={customer:cdata.id,use_llm:llm()};if($('log').value.trim())body.log=$('log').value;
+  const d=await api('/api/diagnose',body);if(!$('log').value.trim())$('log').value=d.log;
+  const cls=d.cause==='healthy'?'ok':d.cause==='inconclusive'?'warn':'bad';
+  $('diag').innerHTML=`<p>Cause: <span class="pill ${cls}">${esc(d.cause)}</span> ${d.failures} of ${d.lines} lines${d.also_seen.length?' <span class="dim">(also seen: '+esc(d.also_seen.join(', '))+')</span>':''}</p>
+  <p>${esc(d.explain.text)} <span class="dim">[${esc(d.explain.source)}]</span></p>
+  <p><b>Fix proposal:</b> ${esc(d.fix)}</p>`+
+  (d.note?`<p>Matches call note <b>${esc(d.note.id)}</b> (${esc(d.note.date)}): <i>"${esc(d.note.quote)}"</i><br><span class="dim">first failure ${esc(d.note.first_failure)}, after the note</span></p>`:'')+
+  (d.evidence.length?'<p class="dim">Evidence (log line numbers):</p><pre>'+d.evidence.map(e=>esc(e.n+': '+e.line)).join('\n')+'</pre>':'')}
+  catch(e){$('diag').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function playbooks(){const d=await api('/api/playbooks');
+  $('pb').innerHTML='<p class="dim">A pattern is a topic that came up with two or more customers.</p>'+d.playbooks.map(p=>`<p><b>${esc(p.tag)}</b> <span class="dim">seen with ${esc(p.seen_in.join(', '))}</span></p><ul>${p.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`).join('')+
+  '<p class="dim">Seen once so far (not yet a playbook): '+esc(d.emerging.map(e=>e.tag+' ('+e.seen_in[0]+')').join(', '))+'</p>'}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const e=d.extraction,g=d.diagnosis,v=d.validator;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> · extraction F1 ${e.f1} (precision ${e.precision}, recall ${e.recall}) on ${e.cases} labelled sentences · diagnosis ${g.accuracy} on ${g.cases} logs · validator ${v.passed}/${v.cases}, artefacts wrongly marked ready: ${v.false_ready} · playbook patterns ${d.playbook.ok?'match':'differ'} · ungrounded items ${d.grounding.ungrounded}/${d.grounding.items}</p>
+  <table><tr><th>Topic</th><th>tp</th><th>fp</th><th>fn</th><th>recall</th></tr>${Object.entries(e.per_tag).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.tp}</td><td>${x.fp}</td><td>${x.fn}</td><td>${x.recall??'-'}</td></tr>`).join('')}</table>
+  <p class="dim">Known misses: ${e.wrong.map(w=>esc(w.text)+' (rules found '+esc(JSON.stringify(w.got))+')').join('; ')||'none'}; diagnosis: ${g.wrong.map(w=>esc(w.truth)+' read as '+esc(w.got)).join('; ')||'none'}. ${esc(d.note)}</p>
+  <table><tr><th>Validator case</th><th>result</th></tr>${v.rows.map(r=>`<tr><td>${esc(r.case)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'as expected ('+(r.ready?'ready':'blocked')+')':'mismatch'}</td></tr>`).join('')}</table>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='4')return playbooks();
+  if(n==='5')return evalRun();
+  const map={1:'alder',2:'cinder',3:'brightwave'};await loadCustomer(map[n]);
+  await analyze();await generate();
+  if(n==='2'){await loadLog();await diag()}}
+$('cust').onchange=()=>loadCustomer($('cust').value);
+$('b-analyze').onclick=analyze;$('b-gen').onclick=generate;$('b-diag').onclick=diag;$('b-eval').onclick=evalRun;$('b-pb').onclick=playbooks;
+$('b-load').onclick=loadLog;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{customers=await api('/api/customers');$('cust').innerHTML=customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await loadCustomer('alder');await analyze()})();
+</script></body></html>
