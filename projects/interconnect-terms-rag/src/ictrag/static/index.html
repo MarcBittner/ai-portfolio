@@ -73,7 +73,7 @@ async function doAsk(){$("askbtn").disabled=true;$("answer").innerHTML='<p class
  $("answer").innerHTML=`<p class="verdict ${head[0]}">${head[1]}${r.answer?": "+esc(r.answer):""}</p>${r.citation?`<blockquote>${esc(r.citation.quote)}<br>${cite(r.citation)}</blockquote>`:""}${r.reason?`<p>${esc(r.reason)}</p>`:""}`+
  (r.status==="blocked"?`<p class="mute">The rejected proposal: ${esc(JSON.stringify(r.proposal))}</p>`:"")+
  `<ul>${r.checks.map(c=>`<li class="${c.ok?"ok":"bad"}">${c.ok?"pass":"FAIL"}: ${esc(c.check)}</li>`).join("")}</ul>`+
- `<p class="mute">Model: ${r.tier==="none"?"none answered":esc(r.label)+" (tier: "+esc(r.tier)+")"}. Retrieved: ${r.retrieved.map(cite).join(", ")}</p><details><summary>Exactly what left this server (${Object.entries(r.redactions).map(([k,n])=>n+" "+k.toLowerCase()).join(", ")||"nothing needed redaction"})</summary><pre>${esc(r.sent_to_model)}</pre></details>`}
+ `<p class="mute">Model: ${r.tier==="none"?"none answered":esc(r.label)+" (tier: "+esc(r.tier)+")"}. Retrieved: ${r.retrieved.map(cite).join(", ")||"nothing"}</p>`+(r.retrieved.length?`<details><summary>Exactly what is sent to the model (${Object.entries(r.redactions).map(([k,n])=>n+" "+k.toLowerCase()+" redacted").join(", ")||"nothing needed redaction"})</summary><pre>${esc(r.sent_to_model)}</pre></details>`:"<p class=\"mute\">Nothing was sent to a model.</p>")}
  catch(e){$("answer").innerHTML=`<p class="bad">Request failed: ${esc(e.message)}</p>`}$("askbtn").disabled=false}
 $("askbtn").onclick=doAsk;
 $("lie").onclick=async()=>{const cases=[["Stale clause quoted correctly","What is the rent escalator?","2.0% per year","Rent shall increase by 2.0% per year on each anniversary of the Commercial Operation Date.","ground-lease",2],
