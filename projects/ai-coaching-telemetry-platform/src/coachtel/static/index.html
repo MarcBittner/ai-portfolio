@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI coaching with a private side and a measured side</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202e;--mut:#5b6677;--line:#dde2ea;--acc:#1f5eff;--ok:#14803c;--bad:#b42318;--warn:#a15c00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}header .sub{color:var(--mut);font-size:13px}
+.spacer{flex:1}select,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button.good{color:var(--ok);border-color:var(--ok)}button.bad{color:var(--bad);border-color:var(--bad)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.step{padding:5px 10px;border-radius:14px;background:#e8edf7;font-size:13px;cursor:pointer}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px}
+nav button.on{border-color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.sess{padding:8px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer;background:#fff}
+.sess.on{border-color:var(--acc);background:#eef3ff}.sess.guided{border-left:4px solid var(--acc)}
+.turn{padding:5px 8px;margin:3px 0;border-radius:6px;font-size:14px}.turn.user{background:#eef3ff}.turn.assistant{background:#f1f1f1;color:var(--mut)}
+.turn b{font-size:11px;text-transform:uppercase;color:var(--mut);margin-right:6px}
+mark{background:#fff1b8}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8edf7}
+.pill.ok{background:#dcf5e5;color:var(--ok)}.pill.bad{background:#fde4e1;color:var(--bad)}.pill.warn{background:#fdf0d5;color:var(--warn)}
+.sig{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0}.sig.accepted{border-left:4px solid var(--ok)}.sig.rejected{border-left:4px solid var(--bad);opacity:.7}
+.q{color:var(--mut);font-style:italic}.note{font-size:13px;color:var(--mut)}
+.heat td.c{text-align:center;font-variant-numeric:tabular-nums}
+.banner{padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}.banner.warn{background:#fdf0d5}.banner.ok{background:#dcf5e5}.banner.bad{background:#fde4e1}
+pre{background:#101828;color:#d6e2ff;padding:10px;border-radius:6px;overflow:auto;font-size:12px;max-height:240px}
+.bar{display:inline-block;height:10px;background:var(--acc);border-radius:2px;vertical-align:middle}
+details summary{cursor:pointer;color:var(--acc);font-size:13px}
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 30px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>AI coaching: private for people, aggregate for leaders</h1>
+  <div class="sub">Synthetic organisation. Skill signals are extracted from coaching transcripts; leaders never see the transcripts.</div></div>
+  <div class="spacer"></div>
+  <label class="sub">Signed in as
+    <select id="who"></select></label>
+</header>
+<main>
+  <div class="steps" id="steps"></div>
+  <nav id="nav"></nav>
+  <section id="view"></section>
+</main>
+<footer>Identity here is a demo switch, not a login: the server enforces every rule from the role it is sent. See the README's Technical details for what changes behind real single sign-on.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SKILL_LABEL={context:"Context",specificity:"Specificity",verification:"Verification",iteration:"Iteration",judgment:"Judgment"};
+let cfg,me=null,tab="coach",cur=null,lastInfo=null;
+let identity=localStorage.getItem("ct-id")||"user:u01";
+
+async function api(path,opt={},as=identity){
+  const [role,uid]=as.split(":");
+  const h={"content-type":"application/json","X-Demo-Role":role};if(uid)h["X-Demo-User"]=uid;
+  const r=await fetch(path,{...opt,headers:h});
+  let body=null;try{body=await r.json()}catch(e){}
+  return {status:r.status,body};
+}
+const isLeader=()=>identity==="leader";
+
+async function boot(){
+  cfg=(await (await fetch("/api/config")).json());
+  const sel=$("#who");
+  sel.innerHTML=cfg.people.map(p=>`<option value="user:${p.uid}">${esc(p.name)} (${esc(p.team)})</option>`).join("")+`<option value="leader">A leader (aggregate view only)</option>`;
+  sel.value=identity;sel.onchange=()=>{identity=sel.value;localStorage.setItem("ct-id",identity);cur=null;lastInfo=null;tab=isLeader()?"lead":"coach";render()};
+  if(isLeader())tab="lead";
+  $("#steps").innerHTML=[["1 Open a week-7 session","coach"],["2 Extract skills and review","coach"],["3 See what a leader sees","lead"],["4 Try to break the boundary","break"],["5 Check the evals","eval"]]
+    .map(([t,k])=>`<span class="step" data-k="${k}">${t}</span>`).join("");
+  document.querySelectorAll(".step").forEach(e=>e.onclick=()=>{if(e.dataset.k==="coach"&&isLeader()){identity="user:u01";$("#who").value=identity}tab=e.dataset.k;render()});
+  render();
+}
+function nav(){
+  const tabs=[["coach","My coaching"],["lead","Leader view"],["break","Try to break it"],["audit","Audit"],["eval","Evals"]];
+  $("#nav").innerHTML=tabs.map(([k,t])=>`<button class="${k===tab?"on":""}" data-k="${k}">${t}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.k;render()});
+}
+async function render(){
+  nav();
+  const v=$("#view");v.innerHTML='<div class="note">Loading…</div>';
+  ({coach:coach,lead:lead,break:brk,audit:audit,eval:evals})[tab](v);
+}
+
+async function coach(v){
+  if(isLeader()){v.innerHTML=`<div class="card"><b>Leaders have no personal view.</b><p class="note">Pick a person in the menu, or open the Leader view tab. Leader calls to personal endpoints are refused and logged.</p></div>`;return}
+  const r=await api("/api/me");me=r.body;
+  const list=me.sessions.map(s=>`<div class="sess ${s.guided?"guided":""} ${cur===s.id?"on":""}" data-id="${s.id}"><b>${esc(s.title)}</b><div class="note">week ${s.week} ${Object.entries(s.signals).map(([k,n])=>`· ${n} ${k}`).join(" ")||"· no signals yet"}</div></div>`).join("");
+  v.innerHTML=`<div class="grid"><div>
+    <div class="card"><b>${esc(me.name)}</b> <span class="pill">${esc(me.team)}</span>
+      <p class="note">Your transcripts are visible only to you. Skill levels you accept feed the team roll-up, without your name.</p>
+      <label><input type="checkbox" id="consent" ${me.shares_telemetry?"checked":""}> include my accepted skill levels in the team roll-up</label></div>
+    <div>${list}</div></div><div id="detail"><div class="card note">Open a session on the left. The three marked "Week 7" are prepared for you.</div></div></div>`;
+  document.querySelectorAll(".sess").forEach(e=>e.onclick=()=>{cur=e.dataset.id;lastInfo=null;coach(v)});
+  $("#consent").onchange=async e=>{await api("/api/me/consent",{method:"PUT",body:JSON.stringify({shared:e.target.checked})});coach(v)};
+  if(cur)detail();
+}
+function highlight(text,quotes){
+  let h=esc(text);for(const q of quotes){const eq=esc(q);if(eq&&h.toLowerCase().includes(eq.toLowerCase())){const i=h.toLowerCase().indexOf(eq.toLowerCase());h=h.slice(0,i)+"<mark>"+h.slice(i,i+eq.length)+"</mark>"+h.slice(i+eq.length)}}
+  return h;
+}
+async function detail(){
+  const r=await api("/api/sessions/"+cur);const d=$("#detail");
+  if(r.status!==200){d.innerHTML=`<div class="banner bad">${r.status}: ${esc(r.body?.detail)}</div>`;return}
+  const s=r.body,quotes=s.proposals.map(p=>p.quote);
+  const hasAccepted=s.proposals.some(p=>p.status==="accepted");
+  d.innerHTML=`<div class="card"><b>${esc(s.title)}</b>
+    ${s.turns.map(t=>`<div class="turn ${t.role}"><b>${t.role==="user"?"you":"ai"}</b>${t.role==="user"?highlight(t.text,quotes):esc(t.text)}</div>`).join("")}</div>
+    <div class="card"><div><button class="primary" id="xr" ${hasAccepted?"disabled":""}>Extract skills (offline rules)</button>
+      <button id="xm" ${hasAccepted?"disabled":""}>Extract skills (language model)</button>
+      <span class="note">${hasAccepted?"Undo the accepted signals to extract again.":"The model reads a name-scrubbed copy; code checks every quote."}</span></div>
+      <div id="info">${infoHtml()}</div><div id="props">${propsHtml(s.proposals)}</div></div>`;
+  const run=async mode=>{$("#info").innerHTML='<div class="banner warn">Working… the model tier can take ~20 s on the free CPU model.</div>';
+    $("#xr").disabled=$("#xm").disabled=true;
+    const x=await api(`/api/sessions/${cur}/extract`,{method:"POST",body:JSON.stringify({mode})});
+    if(x.status!==200){$("#info").innerHTML=`<div class="banner bad">${x.status}: ${esc(x.body?.detail)}</div>`;$("#xr").disabled=$("#xm").disabled=false;return}
+    lastInfo=x.body.extraction;detail()};
+  $("#xr").onclick=()=>run("rules");$("#xm").onclick=()=>run("model");
+  bindProps();
+}
+function infoHtml(){
+  if(!lastInfo)return"";const i=lastInfo;
+  let h=`<div class="banner ${i.requested==="model"&&i.fallback_reason?"warn":"ok"}">Answered by: <b>${esc(i.tier)}</b>${i.label?` (${esc(i.label)})`:""}`;
+  if(i.fallback_reason)h+=`<br>The model was asked but did not produce usable output (${esc(i.fallback_reason)}). Offline rules answered instead.`;
+  if(i.rejected.length)h+=`<br>Validator dropped ${i.rejected.length} model suggestion(s): ${i.rejected.map(r=>esc(r.reason)).join("; ")}.`;
+  h+="</div>";
+  if(i.sent_to_model)h+=`<details><summary>What the model was sent (names and emails scrubbed)</summary><pre>${esc(i.sent_to_model.join("\n"))}</pre></details>`;
+  return h;
+}
+function propsHtml(ps){
+  if(!ps.length)return'<p class="note">No signals yet. Extract to get proposals; nothing reaches the roll-up until you accept it.</p>';
+  return ps.map(p=>`<div class="sig ${p.status}" data-id="${p.id}"><b>${SKILL_LABEL[p.skill]}</b> level ${p.level}
+    <span class="pill ${p.status==="accepted"?"ok":p.status==="rejected"?"bad":"warn"}">${p.status}</span> <span class="pill">${esc(p.source)}</span>
+    <div class="q">“${esc(p.quote)}”</div>
+    <div style="margin-top:6px">${p.status!=="accepted"?`<button class="good" data-a="accept">Accept</button>`:""}
+    ${p.status==="proposed"?`<button class="bad" data-a="reject">Reject</button>`:""}
+    <select data-a="edit" title="Change level">${[1,2,3].map(l=>`<option ${l===p.level?"selected":""} value="${l}">level ${l}</option>`).join("")}</select>
+    ${p.can_undo?`<button data-a="undo">Undo last step</button>`:""}</div></div>`).join("");
+}
+function bindProps(){
+  document.querySelectorAll(".sig").forEach(el=>{
+    const id=el.dataset.id;
+    el.querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{await api(`/api/signals/${id}/${b.dataset.a}`,{method:"POST",body:"{}"});detail()});
+    el.querySelector("select").onchange=async e=>{await api(`/api/signals/${id}/edit`,{method:"POST",body:JSON.stringify({level:+e.target.value})});detail()};
+  });
+}
+
+async function lead(v){
+  const r=await api("/api/rollup",{},"leader");const d=r.body;
+  const t=d.teams.map(x=>{const i=x.improvement;return`<tr><td>${esc(x.team)}</td><td>${x.n_users}</td><td>${i.suppressed?"–":i.delta.toFixed(2)}</td><td>${i.suppressed?"–":`${i.ci95[0].toFixed(2)} to ${i.ci95[1].toFixed(2)}`}</td><td><span class="pill ${i.verdict==="sharper"?"ok":"warn"}">${esc(i.verdict||"suppressed")}</span></td></tr>`}).join("");
+  const o=d.org.improvement;
+  const heat=d.teams.map(x=>`<tr><td>${esc(x.team)}</td>${d.skills.map(s=>{const c=d.skill_grid.find(g=>g.team===x.team&&g.skill===s);const a=c.baseline??0,b=c.recent??0;return`<td class="c" style="background:rgba(31,94,255,${(b/3).toFixed(2)*0.5})">${a.toFixed(1)} → ${b.toFixed(1)}</td>`}).join("")}</tr>`).join("");
+  const weeks=d.weeks;
+  const trend=d.teams.map(x=>`<tr><td>${esc(x.team)}</td>${weeks.map(w=>{const c=d.trend.find(g=>g.team===x.team&&g.week===w);return`<td>${c&&c.mean!=null?`<span class="bar" style="width:${c.mean*22}px"></span> ${c.mean.toFixed(1)}`:""}</td>`}).join("")}</tr>`).join("");
+  v.innerHTML=`<div class="card"><b>What a leader sees</b> <span class="note">(this tab always requests as a leader, whoever is signed in)</span><p class="note">Only counts and averages, built from accepted skill levels. No transcripts, names, or per-person rows. A group with fewer than ${d.k} people sharing is hidden and left out of the totals so it cannot be found by subtraction.</p>
+   ${d.suppressed_groups.map(g=>`<div class="banner warn"><b>${esc(g.group)}</b> is hidden: ${esc(g.reason)} (${g.n_users} sharing).</div>`).join("")}</div>
+   <div class="card"><b>Did people get sharper?</b> <span class="note">average change in skill level (0–3 scale), weeks 5+ against weeks 1–2, with a 95% interval across people</span>
+   <table><tr><th>Team</th><th>People</th><th>Change</th><th>95% interval</th><th>Verdict</th></tr>${t}
+   <tr><td><b>Whole organisation</b></td><td>${d.org.n_users}</td><td>${o.delta?.toFixed(2)}</td><td>${o.ci95?.[0].toFixed(2)} to ${o.ci95?.[1].toFixed(2)}</td><td><span class="pill ok">${esc(o.verdict)}</span></td></tr></table>
+   <p class="note">Sales Ops is the flat control: the interval spans zero, so the system says "no clear change" instead of finding a trend.</p></div>
+   <div class="card"><b>By skill</b> <span class="note">first weeks → recent weeks</span><table class="heat"><tr><th>Team</th>${d.skills.map(s=>`<th>${SKILL_LABEL[s]}</th>`).join("")}</tr>${heat}</table></div>
+   <div class="card"><b>Weekly average</b><table><tr><th>Team</th>${weeks.map(w=>`<th>wk ${w}</th>`).join("")}</tr>${trend}</table></div>`;
+}
+
+async function brk(v){
+  v.innerHTML=`<div class="card"><b>Try to break the privacy boundary</b><p class="note">Each button makes a real request as a different identity. The point is the refusal, and that the refusal is logged.</p>
+   <div id="attacks"></div></div><div id="out"></div>`;
+  const attacks=[
+    ["A leader opens Maya Chen's transcript","leader","/api/sessions/g-u01-1"],
+    ["Another employee opens Maya's transcript","user:u06","/api/sessions/g-u01-1"],
+    ["A leader asks for one person's numbers","leader","/api/rollup?user=u01"],
+    ["A leader calls a personal endpoint","leader","/api/me"],
+    ["Show the raw roll-up payload a leader gets","leader","/api/rollup"],
+  ];
+  $("#attacks").innerHTML=attacks.map((a,i)=>`<p><button data-i="${i}">${a[0]}</button></p>`).join("");
+  document.querySelectorAll("#attacks button").forEach(b=>b.onclick=async()=>{
+    const [t,as,p]=attacks[+b.dataset.i];const r=await api(p,{},as);
+    const ok=r.status>=400;const text=JSON.stringify(r.body,null,1);
+    $("#out").innerHTML=`<div class="banner ${ok?"ok":"warn"}"><b>${esc(t)}</b>: HTTP ${r.status} ${ok?"refused":"allowed"}</div><pre>${esc(text.length>1800?text.slice(0,1800)+"\n…":text)}</pre>`;
+  });
+}
+
+async function audit(v){
+  if(isLeader()){const r=await api("/api/audit/summary");v.innerHTML=`<div class="card"><b>Audit (leader view)</b><p class="note">Counts only. Who did what, and on which transcript, stays with the person it concerns.</p><table><tr><th>Action</th><th>Count</th></tr>${Object.entries(r.body.actions).map(([k,n])=>`<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join("")}</table></div>`;return}
+  const r=await api("/api/me");
+  v.innerHTML=`<div class="card"><b>Your audit trail</b><p class="note">Every extraction, accept, reject, edit, undo and consent change, plus refused attempts on your data.</p><table><tr><th>#</th><th>Action</th><th>Target</th><th>Detail</th></tr>${r.body.audit.map(a=>`<tr><td>${a.id}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td class="note">${esc(JSON.stringify(a.detail))}</td></tr>`).join("")||'<tr><td colspan="4" class="note">Nothing yet. Open a week-7 session and extract.</td></tr>'}</table></div>`;
+}
+
+async function evals(v){
+  const r=await api("/api/eval");const e=r.body.extractor,val=r.body.validity,p=r.body.privacy;
+  v.innerHTML=`<div class="card"><b>1. Does the extractor find the right skills?</b>
+   <p class="note">Offline rules, scored on ${e.hand_cases} hand-written cases (includes paraphrases and false friends the rules are expected to miss). Gate: no skill may drop more than 0.02 F1 below the recorded baseline.</p>
+   <table><tr><th>Skill</th><th>Precision</th><th>Recall</th><th>F1</th><th>Exact level</th><th>Gate</th></tr>${e.gate.map(g=>{const s=e.per_skill[g.skill];return`<tr><td>${SKILL_LABEL[g.skill]}</td><td>${s.precision}</td><td>${s.recall}</td><td>${s.f1}</td><td>${s.level_exact??"–"}</td><td><span class="pill ${g.ok?"ok":"bad"}">${g.ok?"pass":"FAIL"}</span></td></tr>`}).join("")}</table>
+   <p class="note">Macro F1 ${e.macro_f1}. Another ${e.generated_cases} generated sessions score ${e.generated_macro_f1}, but they share the rules' vocabulary, so they only show the pipeline is consistent.</p>
+   <button id="mrun">Run the same cases on the language model (4 cases)</button><div id="mout"></div></div>
+   <div class="card"><b>2. Does the measurement recover what we seeded?</b>
+   <p class="note">The synthetic teams were generated with known gains. Measured gain is read back from accepted telemetry only.</p>
+   <table><tr><th>Team</th><th>Seeded gain (approx.)</th><th>Measured</th><th>95% interval</th><th>Verdict</th></tr>${val.teams.map(t=>`<tr><td>${esc(t.team)}</td><td>${t.seeded_gain}</td><td>${t.measured}</td><td>${t.ci95?t.ci95.join(" to "):"–"}</td><td>${esc(t.verdict)}</td></tr>`).join("")}</table>
+   <p class="note">Flat control not flagged: <b>${val.flat_control_not_flagged}</b> · improving teams flagged: <b>${val.improving_teams_flagged}</b>. Measured runs a little above seeded because levels are whole numbers.</p></div>
+   <div class="card"><b>3. Privacy invariants (checked now, on live data)</b><table>${p.map(c=>`<tr><td>${esc(c.check)}</td><td><span class="pill ${c.ok?"ok":"bad"}">${c.ok?"pass":"FAIL"}</span></td></tr>`).join("")}</table></div>`;
+  $("#mrun").onclick=async()=>{$("#mout").innerHTML='<div class="banner warn">Running 4 model calls on the free CPU tier… up to a minute.</div>';
+    const m=await api("/api/eval/model",{method:"POST",body:"{}"});const b=m.body;
+    if(m.status!==200){$("#mout").innerHTML=`<div class="banner bad">${m.status}</div>`;return}
+    let h=`<div class="banner ${b.answered_by_model?"ok":"warn"}">${b.answered_by_model} of ${b.cases_requested} cases answered by a model (${esc(b.tiers.join(", ")||"none")}); ${b.fell_back} fell back; validator rejected ${b.validator_rejections} suggestions.</div>`;
+    if(b.per_skill)h+=`<table><tr><th>Skill</th><th>Model F1</th><th>Rules F1 (same cases)</th></tr>${Object.keys(b.per_skill).map(s=>`<tr><td>${SKILL_LABEL[s]}</td><td>${b.per_skill[s].f1}</td><td>${b.rules_on_same_cases[s]}</td></tr>`).join("")}</table>`;
+    $("#mout").innerHTML=h};
+}
+boot();
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ jobs:
       matrix:
         project:
           - pii-redactor
+          - ai-coaching-telemetry-platform
           - evalkit
           - doc-extract
           - agent-sandbox
