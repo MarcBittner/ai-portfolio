@@ -1198,5 +1198,10 @@
     "name": "platform-scale-planning-desk",
     "tag": "Growth planning for a platform team: months-to-limit per hard limit, six-month demand and hiring triggers, vendor spend and margin, uptime from merged incidents, with model drafts checked against cited facts",
     "url": "https://platform-scale-planning-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "merchant-integration-scoping-desk",
+    "tag": "Merchant integration scoping: reads a merchant email, replays payment webhooks against an order state machine, and plans the go-live in working days, with model-read fields verified by quote.",
+    "url": "https://merchant-integration-scoping-desk.demo.tanglement.ai"
   }
 ]

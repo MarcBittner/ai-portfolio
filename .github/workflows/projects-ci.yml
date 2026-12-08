@@ -16,6 +16,7 @@ jobs:
       matrix:
         project:
           - governed-agent-launch-desk
+          - merchant-integration-scoping-desk
           - supply-chain-policy-rollout-kit
           - policy-corpus-ingest-api
           - pii-redactor
