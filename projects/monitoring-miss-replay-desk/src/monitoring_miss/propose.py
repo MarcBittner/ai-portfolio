@@ -9,18 +9,20 @@ from . import engine, llm
 from . import scenarios as sc
 
 SYSTEM = ("You are a platform engineer adding one alarm. Reply with exactly one line and nothing else: "
-          "metric=<name> threshold=<number> for=<minutes>. Pick the metric that moved first. Use for=3 and a threshold about 1.3 times its quiet-day max, far below the incident peak.")
-_LINE = re.compile(r"metric\s*=\s*([a-z0-9_]+)\D+?threshold\s*=\s*([0-9]*\.?[0-9]+)\D+?for\s*=\s*(\d+)", re.I)
+          "metric=<name> factor=<number> for=<minutes>. Pick the metric that moved first. The alarm threshold will be "
+          "factor times that metric's quiet-day max, so use a factor of about 1.3 and for=3.")
+_LINE = re.compile(r"metric\s*=\s*([a-z0-9_]+)\D+?factor\s*=\s*([0-9]*\.?[0-9]+)(?:\D+?for\s*=\s*(\d+))?", re.I)
 
 
-def parse(text: str) -> dict[str, Any] | None:
+def parse(scn: dict[str, Any], text: str) -> dict[str, Any] | None:
     m = _LINE.search(text)
     if not m or m.group(1) not in sc.SIGNALS:
         return None
-    for_min = int(m.group(3))
-    if not 1 <= for_min <= 30:
+    factor, for_min = float(m.group(2)), int(m.group(3) or 3)
+    if not (0 < factor <= 20 and 1 <= for_min <= 30):
         return None
-    return {"id": f"proposed-{m.group(1)}", "metric": m.group(1), "threshold": float(m.group(2)), "for_min": for_min}
+    thr = engine._round(max(scn["quiet"][m.group(1)]) * factor)
+    return {"id": f"proposed-{m.group(1)}", "metric": m.group(1), "threshold": thr, "for_min": for_min, "factor": factor}
 
 
 def prompt(scn: dict[str, Any], a: dict[str, Any]) -> str:
@@ -47,7 +49,7 @@ def propose(scn: dict[str, Any], use_llm: bool, visitor: str = "") -> dict[str, 
     if reply is None:
         return out
     out["model_text"] = reply.text
-    rule = parse(reply.text)
+    rule = parse(scn, reply.text)
     out["source"] = llm.source_label(reply)
     if rule is None:
         out["source"] += "; its reply could not be parsed, code rule used"
