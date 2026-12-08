@@ -913,5 +913,10 @@
     "name": "agent-change-landing-gate",
     "tag": "Landing gate for agent-written changes to a Go monorepo: affected targets, builds checked in two environments, SBOM and signed attestation, risk lanes, a checked model review note, and a pipeline-health view.",
     "url": "https://agent-change-landing-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "windows-patch-rollout-guardian",
+    "tag": "Checks whether a Windows patch release is really healthy: management-console status against endpoint-agent state, ring gates as policy, a linted fleet query assistant and guarded remediation.",
+    "url": "https://windows-patch-rollout-guardian.demo.tanglement.ai"
   }
 ]

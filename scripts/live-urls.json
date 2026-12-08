@@ -157,5 +157,6 @@
  "siem-pilot-workbench": "https://siem-pilot-workbench.demo.tanglement.ai",
  "fleet-patch-rollout-verifier": "https://fleet-patch-rollout-verifier.demo.tanglement.ai",
  "process-to-bpmn-improvement-loop": "https://process-to-bpmn-improvement-loop.demo.tanglement.ai",
- "agent-change-landing-gate": "https://agent-change-landing-gate.demo.tanglement.ai"
+ "agent-change-landing-gate": "https://agent-change-landing-gate.demo.tanglement.ai",
+ "windows-patch-rollout-guardian": "https://windows-patch-rollout-guardian.demo.tanglement.ai"
 }

@@ -44,7 +44,7 @@ with sync_playwright() as p:
     pg.click("#propose")
     pg.click("#proposal button.act")
     pg.wait_for_function("document.querySelector('#proposal').textContent.includes('simulated')")
-    expect("approved" in pg.inner_text("#audit"), "audit log missing approval")
+    pg.wait_for_function("document.querySelector('#audit').textContent.includes('approved')")
     pg.screenshot(path=f"{out}/4-failures.png", full_page=True)
 
     pg.click("#tab-osq")
