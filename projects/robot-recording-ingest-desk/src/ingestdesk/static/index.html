@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>robot-recording-ingest-desk</title>
+<style>
+:root{--bg:#f4f6f8;--ink:#1c2128;--mut:#667085;--line:#d8dde3;--acc:#14577a;--bad:#a4312b;--warn:#8a5d00;--ok:#1d6b46;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--mut)}
+main{display:grid;grid-template-columns:330px 1fr;gap:14px;padding:14px 20px;max-width:1350px;margin:auto}@media(max-width:950px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+ol.steps{margin:0;padding-left:18px}ol.steps li{margin:3px 0}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.45;cursor:not-allowed}
+.b{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;margin:1px 3px 1px 0;border:1px solid var(--line);background:#eef1f4}
+.b.ok{background:#e1f0e8;color:var(--ok)}.b.bad{background:#f7e3e1;color:var(--bad)}.b.warn{background:#f6efd9;color:var(--warn)}.b.rule{background:#e4edf3}.b.model{background:#e9e6f6}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;background:#eef1f4;border-radius:6px;padding:8px;margin:6px 0;font-size:12px;overflow:auto;max-height:260px}
+textarea,input[type=text]{font:12px monospace;width:100%;border:1px solid var(--line);border-radius:6px;padding:6px}
+.file{border-bottom:1px dashed var(--line);padding:4px 0}.file small{color:var(--mut)}.err{color:var(--bad)}#busy{display:none;color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>robot-recording-ingest-desk</h1>
+<p>A customer sends five messy robot exports. Profile them, plan how to log them on one timeline, dry-run the plan, and draft the discovery questions. Synthetic data.</p></header>
+<main><div>
+<div class="card"><h2>Try this (3 minutes)</h2><ol class="steps">
+<li>Press <b>Analyze customer bundle</b>: five streams, each with faults planted.</li>
+<li>Read the wheel odometry card: its clock has no anchor, so it is blocked.</li>
+<li>Press <b>Assume odometry starts with the arm log</b>: unblocked, labelled ASSUMED.</li>
+<li>Read the plan, the generated script and the dry run.</li>
+<li>Press <b>Draft discovery questions</b>: the model drafts, code checks, the tier is shown.</li>
+<li>Press <b>Run eval</b>. Or paste your own CSV below.</li></ol>
+<button id="analyze">Analyze customer bundle</button><button id="anchor" class="alt" disabled>Assume odometry starts with the arm log</button>
+<button id="ask" class="alt" disabled>Draft discovery questions</button><button id="evalbtn" class="alt">Run eval</button>
+<div><label><input type="checkbox" id="usemodel" checked> use the model (shared gateway)</label> <span id="busy">working…</span></div></div>
+<div class="card"><h2>The customer's files</h2><div id="files">loading…</div></div>
+<div class="card"><h2>Or paste your own file</h2><input type="text" id="cname" value="my_sensor.csv"><textarea id="ctext" rows="6">ts_ms,ft_z,temp_c
+1700000000000,1.1,30.2
+1700000000010,1.2,30.2
+1700000000020,1.2,30.3
+1700000000020,1.3,30.3
+1700000000060,1.1,30.4</textarea><button id="custom" class="alt">Analyze pasted file</button></div>
+</div><div>
+<div class="card"><h2>Streams</h2><div id="streams">Nothing analyzed yet.</div></div>
+<div class="card"><h2>Logging plan</h2><div id="plan">–</div></div>
+<div class="grid"><div class="card"><h2>Generated script</h2><div id="script">–</div></div><div class="card"><h2>Dry run</h2><div id="dry">–</div></div></div>
+<div class="grid"><div class="card"><h2>Discovery questions</h2><div id="questions">–</div></div><div class="card"><h2>Back to the product team</h2><div id="feedback">–</div></div></div>
+<div class="card"><h2>Eval</h2><div id="eval">–</div></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let custom=null,anchors={};
+async function api(p,o={}){const r=await fetch(p,{headers:{'content-type':'application/json'},...o});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
+function busy(on){$('busy').style.display=on?'inline':'none';document.querySelectorAll('button').forEach(b=>{if(on)b.dataset.was=b.disabled,b.disabled=true;else if(b.dataset.was!==undefined){b.disabled=b.dataset.was==='true';delete b.dataset.was}})}
+const sev={block:'bad',warn:'warn',info:''};
+function badge(f){return `<span class="b ${sev[f.severity]}" title="${esc(f.detail)}">${esc(f.kind)}</span>`}
+function body(){const b={anchors,use_model:$('usemodel').checked};if(custom)b.files=custom;return JSON.stringify(b)}
+function render(r){
+$('streams').innerHTML=r.profiles.map(p=>`<div class="file"><b>${esc(p.name)}</b> <small>${p.rows} rows · ${p.time?`time: ${esc(p.time.column)} (${esc(p.time.unit)}${p.time.rate_hz?`, ${p.time.rate_hz} Hz`:''})`:'no time column'}</small><br>${p.findings.map(f=>`${badge(f)}<small>${esc(f.detail)}</small><br>`).join('')||'<span class="b ok">clean</span>'}</div>`).join('')
++(r.alignment.overlap_s!==null?`<p><small>Common overlap of the anchored streams: <b>${r.alignment.overlap_s} s</b>. Start offsets: ${Object.entries(r.alignment.streams).map(([n,a])=>`${esc(n)} +${a.starts_after_ms} ms`).join(', ')}</small></p>`:'');
+$('plan').innerHTML=`<small>one timeline: <b>${r.plan.timeline.name}</b> (${r.plan.timeline.type}, ${r.plan.timeline.unit})</small>`+r.plan.streams.map(s=>`<h3 style="margin:8px 0 2px;font-size:13px">${esc(s.name)} ${s.blocked?`<span class="b bad">blocked: ${esc(s.blocked)}</span>`:'<span class="b ok">ready</span>'}${s.note?`<span class="b warn">${esc(s.note)}</span>`:''}</h3>${s.fixes.map(x=>`<span class="b">${esc(x)}</span>`).join('')}
+<table>${s.columns.map(c=>`<tr><td>${esc(c.path)}</td><td>${c.archetype}</td><td>${c.semantic?esc(c.semantic):'<span class="b warn">unmapped</span>'} <span class="b ${c.source}">${c.source==="model"?"model suggestion, unverified":c.source}</span>${c.note?`<small> ${esc(c.note)}</small>`:''}</td></tr>`).join('')}</table>`).join('');
+$('script').innerHTML=`<pre>${esc(r.script)}</pre><small>Generated text; it parses, but is not run against the real SDK here.</small>`;
+$('dry').innerHTML=`<table><tr><th>stream</th><th>in</th><th>logged</th><th>notes</th></tr>${r.dry_run.map(d=>`<tr><td>${esc(d.stream)}</td><td>${d.rows_in}</td><td>${d.logged}</td><td>${d.status==='ok'?'<span class="b ok">ok</span>':`<span class="b bad">${esc(d.status)}</span>`}${['reordered','dropped_duplicates','skipped_blank','short_arrays_dropped'].filter(k=>d[k]).map(k=>`<span class="b">${k.replace(/_/g,' ')} ${d[k]}</span>`).join('')}</td></tr>`).join('')}</table>`;
+$('feedback').innerHTML=r.feedback.length?`<table>${r.feedback.map(f=>`<tr><td>${esc(f.kind)}<br><small>${f.streams.map(esc).join(', ')}</small></td><td>${esc(f.feedback)}</td></tr>`).join('')}</table>`:'No findings.';
+$('questions').innerHTML=r.questions.map(q=>`<div class="file"><span class="b">${esc(q.stream)}</span> ${esc(q.question)}</div>`).join('')||'None.';
+const mc=r.model_calls.map(c=>`<div><small>model: ${esc(c.what)} → ${esc(c.reply||'')} · ${esc(c.note)}${c.tier&&c.tier!=='free'?` · <span class="b warn">answered by ${esc(c.tier)}: ${esc(c.label)}</span>`:''}</small></div>`).join('');
+$('plan').innerHTML+=mc;
+$('anchor').disabled=!r.plan.streams.some(s=>s.blocked==='relative clock with no anchor');$('ask').disabled=false}
+async function run(){busy(true);const r=await api('/api/analyze',{method:'POST',body:body()});busy(false);if(!r.ok){$('streams').innerHTML=`<div class="err">${esc(r.j.detail||r.status)}</div>`;return}render(r.j)}
+$('analyze').onclick=()=>{custom=null;anchors={};run()};
+$('anchor').onclick=()=>{anchors={'wheel_odom.csv':'arm_joints.csv'};run()};
+$('custom').onclick=()=>{custom=[{name:$('cname').value,text:$('ctext').value}];anchors={};run()};
+$('ask').onclick=async()=>{busy(true);const r=await api('/api/questions',{method:'POST',body:body()});busy(false);if(!r.ok){$('questions').innerHTML=`<div class="err">${esc(r.j.detail||r.status)}</div>`;return}
+$('questions').innerHTML=r.j.questions.map(q=>`<div class="file"><span class="b">${esc(q.stream)}</span> <span class="b ${q.source==='model'?'model':'rule'}">${q.source}</span> ${esc(q.model_question||q.question)}
+${q.tier?`<br><small>${q.source==='model'?'drafted by':'asked'} ${esc(q.tier)} · ${esc(q.label)}${q.model_note?' · '+esc(q.model_note):''}</small>`:''}${q.model_note&&!q.tier?`<br><small>${esc(q.model_note)}</small>`:''}${q.source==='model'?`<br><small>template: ${esc(q.question)}</small>`:''}</div>`).join('')+(r.j.model?'':'<small>Model off: templates only.</small>')};
+$('evalbtn').onclick=async()=>{const r=(await api('/api/eval')).j,m=r.metrics;
+$('eval').innerHTML=`<p>${Object.keys(m).map(k=>`<span class="b ${m[k]>=r.gates[k]?'ok':'bad'}">${k} ${m[k]} (gate ${r.gates[k]})</span>`).join('')} <b>${r.gate?'PASS':'FAIL'}</b></p>
+<table><tr><th>timestamp unit</th><th>n</th><th>right</th></tr>${Object.entries(r.per_unit).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.right}</td></tr>`).join('')}</table>
+<table><tr><th>anomaly case</th><th>expected</th><th>got</th></tr>${Object.entries(r.per_anomaly_case).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v.expected.join(', ')||'none')}</td><td>${esc(v.got.join(', ')||'none')}</td></tr>`).join('')}</table>
+<small>Hand-written sets (${r.sizes.unit} unit, ${r.sizes.anomaly} anomaly, ${r.sizes.semantic} column-name cases), rules only. One planted gap (2 missing samples) is deliberately missed. Columns left for the model: ${esc(r.left_for_model.join(', '))}.</small>`};
+(async()=>{const r=await api('/api/bundle');$('files').innerHTML=r.j.files.map(f=>`<div class="file"><b>${esc(f.name)}</b> <small>${f.bytes} bytes</small><pre>${esc(f.preview)}</pre></div>`).join('')+(r.j.model?'':'<small>No model configured: rules and templates only.</small>')})();
+</script></body></html>
