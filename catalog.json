@@ -1313,5 +1313,10 @@
     "name": "pulumi-preview-risk-reviewer",
     "tag": "Reviews a Pulumi preview for an AI-workload platform on GKE and AKS: stateful replaces, open ingress, secrets, capacity against the next growth step, observability and cloud parity, with a gated apply",
     "url": "https://pulumi-preview-risk-reviewer.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-npi-fleet-health",
+    "tag": "Qualifies new GPUs against a baseline learned from known-good units, watches the production fleet for drift, and turns failures into triage tickets.",
+    "url": "https://gpu-npi-fleet-health.demo.tanglement.ai"
   }
 ]
