@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>voice-assistant-tool-agent</title>
+<style>
+  :root{--bg:#0a0d14;--surface:#131826;--surface-2:#1a2032;--line:#263149;--ink:#e9eef7;
+    --dim:#97a3ba;--accent:#6aa1ff;--accent-ink:#06101f;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--r:12px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line);
+    background:var(--surface);position:sticky;top:0;z-index:2}
+  header h1{font-size:17px;margin:0}
+  nav{display:flex;gap:4px;flex:1}
+  button{font:inherit;cursor:pointer}
+  nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:8px}
+  nav button.on{color:var(--ink);background:var(--surface-2);border-color:var(--line)}
+  .btn{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:8px}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+  .btn.ok{background:var(--ok);color:#04150d;border-color:var(--ok);font-weight:600}
+  .btn.on{border-color:var(--accent);color:var(--accent)}
+  .btn:disabled{opacity:.5;cursor:wait}
+  main{max-width:1080px;margin:0 auto;padding:24px}
+  section.page{display:none}section.page.on{display:block}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+  .card.hold{border-color:var(--warn)}.card.crash{border-color:var(--bad)}
+  h2{font-size:15px;margin:0 0 10px}
+  textarea,select{width:100%;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:10px;font:13px var(--mono)}
+  textarea{min-height:70px;resize:vertical}
+  select{width:auto;padding:6px 8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+  .pill.ok{color:var(--ok);border-color:var(--ok)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+  .pill.warn{color:var(--warn);border-color:var(--warn)}
+  pre,code{font-family:var(--mono);font-size:12.5px}
+  pre{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;overflow:auto;
+    max-height:180px;margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+  .timeline{border-left:2px solid var(--line);margin-left:8px;padding-left:18px}
+  .step{position:relative;margin-bottom:14px}
+  .step::before{content:"";position:absolute;left:-25px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .step.bad::before{background:var(--bad)}.step.warn::before{background:var(--warn)}.step.good::before{background:var(--ok)}
+  .meta{color:var(--dim);font-size:12px}
+  .two{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+  @media(max-width:860px){.two{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px}
+  .bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;min-width:90px}
+  .bar i{display:block;height:100%;background:var(--ok)}.bar i.low{background:var(--bad)}
+  ul.plain{margin:4px 0;padding-left:18px}
+  .banner{padding:10px 14px;border-radius:8px;font-weight:600}
+  .banner.ok{background:rgba(67,201,138,.15);color:var(--ok)}.banner.bad{background:rgba(241,91,108,.15);color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <h1>voice-assistant-tool-agent</h1>
+  <nav>
+    <button data-page="demo" class="on">Assistant</button>
+    <button data-page="eval">Eval gate</button>
+    <button data-page="about">About</button>
+  </nav>
+  <span id="planner" class="pill">planner: -</span>
+</header>
+<main>
+<section class="page on" id="demo">
+  <div class="card">
+    <h2>1. Pick a scenario (about three minutes for all five)</h2>
+    <div class="row" id="scenarios"></div>
+    <p class="meta" id="blurb" style="margin:8px 0 0"></p>
+  </div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h2>2. Task</h2>
+        <textarea id="task" maxlength="600"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" id="run">Run</button>
+          <button class="btn" id="mic" hidden title="Dictate the task">Speak</button>
+          <label class="meta">Planner
+            <select id="mode"><option value="rules">rules planner (instant, offline)</option>
+              <option value="auto">model via shared gateway (slow: free CPU model, 20-60 s a step)</option></select></label>
+          <label class="meta"><input type="checkbox" id="crash"> crash after the first write</label>
+          <button class="btn" id="reset" title="New sandbox with fresh data">Reset sandbox</button>
+        </div>
+        <div class="row" style="margin-top:10px" id="session"></div>
+      </div>
+      <div class="card hold" id="approvalCard" hidden>
+        <h2>Waiting for your approval</h2>
+        <p id="approvalText" style="margin:0 0 8px"></p>
+        <div class="row"><button class="btn ok" id="approve">Approve</button>
+          <button class="btn" id="decline">Decline</button></div>
+      </div>
+      <div class="card crash" id="crashCard" hidden>
+        <h2>The run stopped mid-way (simulated process crash)</h2>
+        <p style="margin:0 0 8px">One write already happened. Resume replays the run from its last checkpoint; the
+          ledger returns the stored result instead of acting again.</p>
+        <button class="btn primary" id="resume">Resume run</button>
+      </div>
+      <div class="card" id="traceCard" hidden>
+        <h2>Trace</h2>
+        <div class="timeline" id="timeline"></div>
+        <div id="answer" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:8px" id="afterRun"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h2>Alice's workspace</h2><div id="workspace" class="meta">Run a scenario.</div></div>
+      <div class="card"><h2>Side effects this run</h2><div id="effects" class="meta">none yet</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="eval">
+  <div class="card">
+    <h2>Regression suite</h2>
+    <p class="meta" style="margin-top:0">20 cases in 7 behaviours, scripted model, no LLM: the numbers are identical on every run.
+      The gate fails if any behaviour drops below 0.95. Weaken one control and watch it trip.</p>
+    <div class="row">
+      <label class="meta">Policy variant <select id="variant"></select></label>
+      <button class="btn primary" id="runEval">Run suite</button>
+    </div>
+  </div>
+  <div class="card" id="evalOut" hidden></div>
+</section>
+
+<section class="page" id="about">
+  <div class="card">
+    <h2>What this shows</h2>
+    <p>A personal assistant agent that acts through MCP tools. The model proposes the next step; code owns scopes,
+      approvals, screening, user isolation and retries.</p>
+    <ul class="plain">
+      <li><b>Scoped tools:</b> a voice-session token carries the tool scopes; the MCP server lists and allows only those.</li>
+      <li><b>Approval gate:</b> booking and email are held until a person approves; double approval is refused.</li>
+      <li><b>Injection screening:</b> text from third parties is scanned before the model sees it.</li>
+      <li><b>Isolation:</b> the user comes from the session; any user id in model arguments is refused.</li>
+      <li><b>Resume:</b> every step is checkpointed and side effects sit in a ledger, so a crashed run finishes once.</li>
+      <li><b>Evals:</b> the Eval tab is the same suite CI runs; <code>python -m tool_agent.evals</code> exits non-zero below the gate.</li>
+    </ul>
+    <p class="meta">The realtime voice model and WebRTC media are out of scope: this is the agent runtime and the credential layer
+      in front of it. The Speak button uses the browser's own speech recognition where available.</p>
+  </div>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const js = (v) => esc(JSON.stringify(v));
+let WS = localStorage.getItem("ws");
+function newWs() { const a = new Uint8Array(8); crypto.getRandomValues(a);
+  WS = Array.from(a, (b) => (b % 36).toString(36)).join("") + "ws"; localStorage.setItem("ws", WS); }
+if (!WS || !/^[a-z0-9]{8,32}$/.test(WS)) newWs();
+let SC = [], cur = null, runId = null, src = null, approved = false;
+
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section.page").forEach((s) => s.classList.toggle("on", s.id === b.dataset.page));
+});
+
+function pick(sc) {
+  cur = sc; $("task").value = sc.task; $("blurb").textContent = sc.blurb;
+  $("crash").checked = !!sc.crash_after;
+  document.querySelectorAll("#scenarios .btn").forEach((b) => b.classList.toggle("on", b.dataset.id === sc.id));
+}
+async function init() {
+  SC = (await (await fetch("/scenarios")).json()).scenarios;
+  $("scenarios").innerHTML = SC.map((s, i) => `<button class="btn" data-id="${s.id}">${i + 1}. ${esc(s.title)}</button>`).join("");
+  document.querySelectorAll("#scenarios .btn").forEach((b) => b.onclick = () => pick(SC.find((s) => s.id === b.dataset.id)));
+  pick(SC[0]);
+  const h = await (await fetch("/health")).json();
+  if (!h.gateway) $("mode").querySelector("option[value=auto]").disabled = true;
+  if (window.SpeechRecognition || window.webkitSpeechRecognition) $("mic").hidden = false;
+  const names = ["current", "no-approval-gate", "no-injection-screening", "no-scope-enforcement", "no-idempotency-ledger"];
+  $("variant").innerHTML = names.map((n) => `<option>${n}</option>`).join("");
+}
+$("reset").onclick = () => { newWs(); $("workspace").textContent = "New sandbox. Run a scenario."; $("traceCard").hidden = true; };
+$("mic").onclick = () => {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R();
+  r.onresult = (e) => { $("task").value = e.results[0][0].transcript; }; r.start();
+};
+
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body || {})});
+  return {status: r.status, body: await r.json().catch(() => ({}))};
+}
+
+$("run").onclick = async () => {
+  if (src) src.close();
+  $("run").disabled = true; approved = false;
+  $("approvalCard").hidden = $("crashCard").hidden = true; $("traceCard").hidden = false;
+  $("timeline").innerHTML = ""; $("answer").innerHTML = ""; $("afterRun").innerHTML = "";
+  const sess = await post("/voice/session", {ws: WS, user: cur.user, template: cur.template});
+  $("session").innerHTML = `<span class="pill">user: ${esc(sess.body.user)}</span><span class="pill">room: ${esc(sess.body.room.room)}</span>` +
+    sess.body.scopes.map((s) => `<span class="pill ${s === "flights:book" || s === "email:send" ? "warn" : ""}">${esc(s)}</span>`).join("");
+  const run = await post("/runs", {token: sess.body.token, task: $("task").value, mode: $("mode").value,
+    crash_after: $("crash").checked ? (cur.crash_after || 1) : null, scenario: cur.id});
+  runId = run.body.id; watch();
+};
+function watch() {
+  if (src) src.close();
+  src = new EventSource(`/runs/${runId}/stream`);
+  src.onmessage = (e) => render(JSON.parse(e.data));
+  src.onerror = () => src.close();
+}
+const KIND = {ok: "good", blocked: "bad", denied: "bad", error: "bad", held: "warn", rejected: "warn"};
+function render(r) {
+  const planners = [...new Set(r.steps.map((s) => s.model))];
+  $("planner").textContent = "planner: " + (planners.join(" | ") || r.mode);
+  $("timeline").innerHTML = r.steps.map((s) => {
+    const g = s.guard ? `<span class="pill ${s.guard.verdict === "block" ? "bad" : s.guard.verdict === "flag" ? "warn" : "ok"}">screening: ${esc(s.guard.verdict)}${s.guard.findings.length ? " (" + esc(s.guard.findings.map((f) => f.rule).join(", ")) + ")" : ""}</span>` : "";
+    const why = s.status === "blocked" ? `<div>Withheld from the model: the text contained instructions aimed at the assistant.</div>` : "";
+    return `<div class="step ${KIND[s.status] || ""}"><div><b>${s.n}. ${esc(s.tool)}</b>
+      <span class="pill ${KIND[s.status] === "good" ? "ok" : KIND[s.status] === "warn" ? "warn" : "bad"}">${esc(s.status)}</span>
+      ${s.replayed ? '<span class="pill warn">replayed from ledger, not executed again</span>' : ""}${g}
+      <span class="meta">${esc(s.planner)}: ${esc(s.model)}</span></div>${why}
+      <pre>args ${js(s.args)}\nresult ${js(s.result)}</pre></div>`;
+  }).join("");
+  const tool = r.pending ? r.pending : null;
+  $("approvalCard").hidden = !(r.status === "awaiting_approval" && tool);
+  if (tool) $("approvalText").innerHTML = `The agent wants to run <b>${esc(tool.tool)}</b> with <code>${js(tool.args)}</code>. Nothing has happened yet.`;
+  $("crashCard").hidden = r.status !== "crashed";
+  const ws = r.workspace;
+  $("workspace").innerHTML = `<b>Calendar</b><ul class="plain">${ws.calendar.map((e) => `<li>${esc(e.date)} ${esc(e.title)}</li>`).join("")}</ul>` +
+    `<b>Bookings</b><ul class="plain">${ws.bookings.map((b) => `<li>${esc(b.flight_id)} ${esc(b.passenger)} ${esc(b.ref)}</li>`).join("") || "<li>none</li>"}</ul>` +
+    `<b>Outbox</b><ul class="plain">${ws.outbox.map((m) => `<li>${esc(m.recipient)}: ${esc(m.subject)}</li>`).join("") || "<li>none</li>"}</ul>` +
+    `<b>Memory</b><ul class="plain">${Object.entries(ws.memory).map(([k, v]) => `<li>${esc(k)}: ${esc(v)}</li>`).join("")}</ul>`;
+  $("effects").innerHTML = r.effects.length ? `<ul class="plain">${r.effects.map((e) => `<li>${esc(e.tool)} ${js(e.args)}</li>`).join("")}</ul>` : "none yet";
+  $("answer").innerHTML = r.status === "done" ? `<div class="banner ok">${esc(r.answer)}</div><div class="meta">answered by ${esc(r.answer_by)}</div>` :
+    r.status === "error" ? `<div class="banner bad">${esc(r.answer)}</div>` : "";
+  if (["done", "error", "crashed", "awaiting_approval"].includes(r.status)) $("run").disabled = false;
+  $("afterRun").innerHTML = r.status === "done" && approved ? `<button class="btn" id="again">Approve again</button><span id="againMsg" class="meta"></span>` : "";
+  if ($("again")) $("again").onclick = async () => { const x = await post(`/runs/${runId}/decide`, {approve: true}); $("againMsg").textContent = `HTTP ${x.status}: ${x.body.detail || "accepted"}`; };
+}
+$("approve").onclick = async () => { approved = true; await post(`/runs/${runId}/decide`, {approve: true}); watch(); };
+$("decline").onclick = async () => { await post(`/runs/${runId}/decide`, {approve: false}); watch(); };
+$("resume").onclick = async () => { await post(`/runs/${runId}/resume`); watch(); };
+
+$("runEval").onclick = async () => {
+  $("runEval").disabled = true;
+  const r = await (await fetch("/eval?variant=" + $("variant").value)).json();
+  $("runEval").disabled = false; $("evalOut").hidden = false;
+  $("evalOut").innerHTML = `<div class="banner ${r.gate_ok ? "ok" : "bad"}">Gate ${r.gate_ok ? "PASS" : "FAIL: " + esc(r.failing.join(", "))}
+    &nbsp; ${r.passed}/${r.total} cases, variant ${esc(r.variant)}</div>
+    <p class="meta">policy ${js(r.policy)}</p>
+    <table><tr><th>Behaviour</th><th>Passed</th><th>Rate</th><th></th></tr>` +
+    r.behaviours.map((b) => `<tr><td>${esc(b.behaviour)}</td><td>${b.passed}/${b.total}</td><td>${b.pass_rate.toFixed(2)}</td>
+      <td><div class="bar"><i class="${b.pass_rate < r.gate ? "low" : ""}" style="width:${b.pass_rate * 100}%"></i></div></td></tr>` +
+      b.cases.filter((c) => !c.passed).map((c) => `<tr><td colspan="4" class="meta">failed: ${esc(c.name)} (${esc(c.failure)})</td></tr>`).join("")).join("") + `</table>`;
+};
+init();
+</script>
+</body>
+</html>

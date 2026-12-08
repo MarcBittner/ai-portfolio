@@ -58,6 +58,7 @@ jobs:
           - design-to-code-agent
           - institutional-knowledge-eval-builder
           - fastener-catalog-matcher
+          - voice-assistant-tool-agent
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
