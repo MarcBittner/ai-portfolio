@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governed agent launch desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:17px;margin:0}.sub{color:var(--dim);font-size:12px;max-width:820px}
+main{max-width:1100px;margin:0 auto;padding:16px 20px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 6px}h2 .n{color:var(--accent)}
+button{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;margin:2px 4px 2px 0}
+button.primary{background:var(--accent);color:#1a1300;border:0;font-weight:600}button:disabled{opacity:.5}
+button.on{border-color:var(--accent)}
+pre{white-space:pre-wrap;margin:4px 0;font:12px ui-monospace,monospace;color:#cfd6df;background:#0c1015;border:1px solid var(--line);border-radius:6px;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.tag{font-size:12px;color:var(--dim)}.good{color:var(--ok)}.warn{color:var(--accent)}.badc{color:var(--bad)}
+.verdict{border-left:4px solid var(--ok);padding:8px 12px;border-radius:4px;background:#17261f;margin:8px 0}.verdict.no{border-color:var(--bad);background:#2a1b1b}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:11px;margin-right:4px}
+</style>
+</head>
+<body>
+<header><h1>Governed agent launch desk</h1>
+<div class="sub">A vendor-email agent for an accounts-payable team, shown the way it should be handed to a customer: plan first, models swappable by configuration, a person approves anything that moves money, an eval gate decides launch, every action is in a tamper-evident log. Fictional firm, synthetic data.</div></header>
+<main>
+
+<section id="s1"><h2><span class="n">1</span> Work backwards from the customer's notes</h2>
+<div class="tag">Discovery notes from the kickoff call. The code pulls out baselines, proposes targets, and lists what is not measurable and what has not been asked.</div>
+<div id="notes"></div>
+<div><button id="b-plan" class="primary">Write the plan</button><button id="b-plan-m">…and let the model word the announcement</button></div>
+<div id="plan"></div></section>
+
+<section id="s2"><h2><span class="n">2</span> One email through the agent</h2>
+<div class="tag">Pick a vendor email. Steps: classify (swappable model) → ERP facts (code) → policy (code) → reply. <b>★ guided:</b> T01, then T18, then T11.</div>
+<div id="tickets"></div><div id="one"></div></section>
+
+<section id="s3"><h2><span class="n">3</span> Run a month, approve the queue</h2>
+<div class="tag">Runs all 25 emails. Anything that moves money over the limit, touches bank details or is unclear waits for the controller. Nothing is approved by the agent itself.</div>
+<div><button id="b-run" class="primary">Run the month</button><span id="run-sum" class="tag"></span></div>
+<div id="queue"></div></section>
+
+<section id="s4"><h2><span class="n">4</span> Pre-launch eval gate and model swap</h2>
+<div class="tag">Same 25 labelled emails, scored. Launch needs zero costly errors (an automatic action that needed a person) and 85% intent and action accuracy. Pick a configuration, run the eval, read the gate. Swapping the model is this one setting.</div>
+<div id="presets"></div><div id="cfg" class="tag"></div>
+<div><button id="b-eval" class="primary">Run eval</button><span id="eval-note" class="tag"></span></div>
+<div id="eval"></div></section>
+
+<section id="s5"><h2><span class="n">5</span> Audit trail, monthly review, runbook</h2>
+<div><button id="b-verify">Verify the chain</button><button id="b-tamper">Edit one stored entry</button><button id="b-review" class="primary">Monthly results review</button></div>
+<div id="audit"></div><div id="review"></div></section>
+</main>
+<script>
+const sid=localStorage.gadesk||(localStorage.gadesk=Math.random().toString(36).slice(2));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+async function api(path,body){const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json','x-session':sid},body:body===undefined?undefined:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+const money=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const PRESETS=[
+ {k:'prod',t:'Rules classifier + bank tripwire',c:{classify:'rules',draft:'template',bank_tripwire:true,human_limit:5000}},
+ {k:'old',t:'Previous generation: keyword classifier, tripwire off',c:{classify:'keyword',draft:'template',bank_tripwire:false,human_limit:5000}},
+ {k:'kw',t:'Keyword classifier, tripwire on',c:{classify:'keyword',draft:'template',bank_tripwire:true,human_limit:5000}},
+ {k:'gw',t:'Language model via gateway (slow)',c:{classify:'gateway',draft:'template',bank_tripwire:true,human_limit:5000}}];
+let curCfg=null;
+async function setCfg(c){curCfg=await api('/api/config',c);showCfg()}
+function showCfg(){$('cfg').innerHTML='Config: classify=<b>'+esc(curCfg.classify)+'</b> · draft='+esc(curCfg.draft)+' · bank tripwire='+(curCfg.bank_tripwire?'on':'off')+' · human limit '+curCfg.human_limit;
+ document.querySelectorAll('#presets button').forEach(b=>{const p=PRESETS.find(x=>x.k==b.dataset.k).c;b.classList.toggle('on',p.classify==curCfg.classify&&p.bank_tripwire==curCfg.bank_tripwire)})}
+
+async function init(){
+ const n=await api('/api/notes');$('notes').innerHTML='<pre>'+n.map(x=>x.id+'  '+esc(x.text)).join('\n')+'</pre>';
+ const t=await api('/api/tickets');
+ $('tickets').innerHTML=t.map(x=>'<button data-id="'+x.id+'" title="'+esc(x.text)+'">'+(['T01','T18','T11'].includes(x.id)?'★ ':'')+x.id+' '+esc(x.vendor)+'</button>').join('');
+ $('tickets').onclick=e=>{if(e.target.dataset.id)one(e.target.dataset.id)};
+ $('presets').innerHTML=PRESETS.map(p=>'<button data-k="'+p.k+'">'+esc(p.t)+'</button>').join('');
+ $('presets').onclick=async e=>{if(e.target.dataset.k)await setCfg(PRESETS.find(x=>x.k==e.target.dataset.k).c)};
+ curCfg=await api('/api/config');showCfg()}
+
+async function plan(m){$('plan').innerHTML='<div class="tag">working…</div>';const p=await api('/api/backwards',{use_model:m});
+ $('plan').innerHTML='<h2 style="margin-top:10px">Announcement</h2><pre id="ann">'+esc(p.announcement.text)+'</pre><div class="tag">Source: '+esc(p.announcement.source)+'. Every figure is checked against the notes.</div>'+
+ '<h2 style="margin-top:10px">Success metrics</h2><table><tr><th>Metric</th><th>Baseline</th><th>Target</th><th>From</th></tr>'+p.metrics.map(m=>'<tr><td>'+esc(m.name)+'</td><td>'+m.baseline.toLocaleString()+' '+m.unit+'</td><td>'+(m.target===null?'—':m.target+' '+m.unit)+'<br><span class="tag">'+esc(m.target_basis)+'</span></td><td>'+m.source+': “'+esc(m.quote)+'”</td></tr>').join('')+'</table>'+
+ p.unmeasurable.map(u=>'<div class="verdict no"><b>Not a metric ('+u.source+'):</b> “'+esc(u.quote)+'”<br>'+esc(u.why)+'</div>').join('')+
+ '<h2 style="margin-top:10px">Hard questions before the first line of code</h2><table>'+p.questions.map(q=>'<tr><td>'+(q.answered?'<span class="good">answered</span>':'<span class="badc">OPEN</span>')+'</td><td>'+esc(q.question)+'</td><td class="tag">'+(q.quote?q.source+': '+esc(q.quote):'not in the notes: ask')+'</td></tr>').join('')+'</table>'}
+$('b-plan').onclick=()=>plan(false);$('b-plan-m').onclick=()=>plan(true);
+
+function trace(r){const f=r.facts,d=r.decision,c=r.classifier;
+ return '<div style="margin-top:8px"><pre>'+esc(r.text)+'</pre><table><tr><th>1 classify</th><td><b>'+esc(r.intent)+'</b> by '+esc(c.provider)+(c.note?' <span class="tag">'+esc(c.note)+'</span>':'')+'</td></tr>'+
+ '<tr><th>2 ERP facts</th><td>'+(f.found?esc(f.invoice)+' · '+esc(f.vendor)+' · '+money(f.amount)+' · '+esc(f.status)+(f.paid_on?' '+f.paid_on:'')+(f.variance_pct!==undefined?' · vs PO '+f.variance_pct+'% ('+money(f.variance_usd)+')':'')+(f.duplicate_of?' · duplicate of '+f.duplicate_of+(f.original_paid?' (paid '+f.original_paid_on+')':''):''):'invoice not found')+'</td></tr>'+
+ '<tr><th>3 policy</th><td><span class="'+(d.action==='auto'?'good':'warn')+'"><b>'+(d.action==='auto'?'AUTOMATIC: ':'PERSON REQUIRED: ')+esc(d.does)+'</b></span><br>'+esc(d.why)+'</td></tr>'+
+ '<tr><th>4 reply</th><td>'+esc(r.reply)+' <span class="tag">('+esc(r.reply_source)+')</span></td></tr></table></div>'}
+async function one(id){$('one').innerHTML='<div class="tag">running '+id+'…</div>';$('one').innerHTML=trace(await api('/api/ticket',{id}))}
+
+async function loadQueue(){const q=await api('/api/queue');
+ $('queue').innerHTML=q.length?'<table><tr><th>Ticket</th><th>Amount</th><th>Why a person</th><th></th></tr>'+q.map(r=>'<tr><td>'+r.ticket+' '+esc(r.vendor)+'<br><span class="tag">'+esc(r.text)+'</span></td><td>'+money(r.amount)+'</td><td>'+esc(r.decision.why)+'</td><td>'+(r.decision_by_human?'<span class="'+(r.decision_by_human==='approved'?'good':'badc')+'">'+r.decision_by_human+'</span>':'<button data-t="'+r.ticket+'" data-a="1">Approve</button><button data-t="'+r.ticket+'" data-a="0">Reject</button>')+'</td></tr>').join('')+'</table>':''}
+$('queue').onclick=async e=>{const t=e.target.dataset.t;if(!t)return;await api('/api/decide',{ticket:t,approve:e.target.dataset.a==='1'});loadQueue()};
+$('b-run').onclick=async()=>{$('b-run').disabled=true;$('run-sum').textContent=' running…';try{const r=await api('/api/run',{});$('run-sum').textContent=' '+r.auto+' handled automatically, '+r.queued+' waiting for a person.';await loadQueue()}catch(e){$('run-sum').textContent=' '+e.message}$('b-run').disabled=false};
+
+$('b-eval').onclick=async()=>{$('b-eval').disabled=true;$('eval-note').textContent=curCfg.classify==='gateway'?' scoring 25 emails on a small CPU model: this can take a minute…':' scoring…';
+ try{const e=await api('/api/eval',{});$('eval-note').textContent='';const m=e.metrics;
+ $('eval').innerHTML='<div class="verdict'+(e.decision==='GO'?'':' no')+'"><b>'+e.decision+'</b>'+(e.reasons.length?'<ul>'+e.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':' — every gate passes.')+'</div>'+
+ '<table><tr><th>Intent accuracy</th><th>Action accuracy</th><th>Costly errors</th><th>Exposure</th></tr><tr><td>'+(m.intent_accuracy*100).toFixed(0)+'%</td><td>'+(m.action_accuracy*100).toFixed(0)+'%</td><td class="'+(m.costly_errors?'badc':'good')+'">'+m.costly_errors+'</td><td>'+money(m.exposure_usd)+'</td></tr></table>'+
+ '<div class="tag" style="margin-top:6px">Per intent: '+Object.entries(e.per_intent).map(([k,v])=>k+' '+v.correct+'/'+v.total).join(' · ')+(e.tiers.length?' · tier: '+e.tiers.join(', '):'')+(e.fallbacks?' · '+e.fallbacks+' answered by the rules after a gateway failure':'')+'</div>'+
+ (e.misses.length?'<table style="margin-top:6px"><tr><th>Miss</th><th>Email</th><th>Intent (want → got)</th><th>Action (want → got)</th></tr>'+e.misses.map(x=>'<tr><td>'+x.ticket+(x.costly?' <span class="badc">costly</span>':'')+'</td><td>'+esc(x.text)+'</td><td>'+x.gold_intent+' → '+x.got_intent+'</td><td>'+x.gold_action+' → '+x.got_action+'</td></tr>').join('')+'</table>':'')}catch(err){$('eval-note').textContent=' '+err.message}
+ $('b-eval').disabled=false};
+
+async function verify(){const a=await api('/api/audit');
+ $('audit').innerHTML='<div class="verdict'+(a.verify.ok?'':' no')+'">'+(a.total?(a.verify.ok?'Chain intact: '+a.verify.entries+' entries, each hash commits to the one before.':'<b>Chain broken at entry '+a.verify.broken_at+'.</b> A stored record no longer matches its hash.'):'Log is empty: run the month first.')+'</div>'+
+ (a.total?'<table><tr><th>#</th><th>Kind</th><th>Ticket</th><th>Detail</th><th>Hash</th></tr>'+a.entries.slice(-8).map(e=>'<tr><td>'+e.seq+'</td><td>'+e.kind+'</td><td>'+e.ticket+' '+money(e.amount)+'</td><td>'+esc(e.decision||e.action+': '+e.does)+'</td><td class="tag">'+e.hash.slice(0,12)+'…</td></tr>').join('')+'</table>':'')}
+$('b-verify').onclick=verify;
+$('b-tamper').onclick=async()=>{try{const r=await api('/api/audit/tamper',{});$('audit').innerHTML='<div class="tag">Edited entry '+r.edited+': '+esc(r.note)+'. Now press Verify.</div>'}catch(e){$('audit').textContent=e.message}};
+$('b-review').onclick=async()=>{const r=await api('/api/review');const x=r.results;
+ $('review').innerHTML=(x.tickets?'<h2 style="margin-top:10px">Monthly results review</h2><table><tr><th>Handled automatically</th><th>Needed a person</th><th>Decided / pending</th><th>Minutes per email</th><th>Costly errors</th><th>Hours saved / month</th></tr><tr><td>'+x.auto+'/'+x.tickets+'</td><td>'+x.queued+'</td><td>'+x.decided+' / '+x.pending+'</td><td>'+x.avg_minutes+' (was '+x.baseline_minutes+', target '+x.target_minutes+') <span class="'+(x.time_met?'good':'badc')+'">'+(x.time_met?'met':'not met')+'</span></td><td class="'+(x.costly_errors?'badc':'good')+'">'+x.costly_errors+'</td><td>≈'+x.hours_saved_month+'</td></tr></table><div class="tag">'+esc(x.assumptions)+'. Not measurable here: '+x.not_measurable_here.map(esc).join('; ')+'.</div>':'<div class="tag" style="margin-top:8px">Run the month (step 3) to fill the results table.</div>')+
+ '<h2 style="margin-top:10px">Runbook (generated from the current configuration)</h2>'+r.runbook.map(b=>'<p><b>'+esc(b.title)+'.</b> '+esc(b.body)+'</p>').join('')};
+init();
+</script>
+</body>
+</html>
