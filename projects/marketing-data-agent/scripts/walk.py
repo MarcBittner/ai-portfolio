@@ -20,8 +20,8 @@ with sync_playwright() as p:
     pg.click('[data-t="eval"]'); pg.wait_for_selector("#eval table"); pg.screenshot(path=f"{out}/8-eval.png",full_page=True); print("eval|",pg.inner_text("#eval")[:300].replace("\n"," "))
     pg.click('[data-t="audit"]'); pg.wait_for_selector("#audit table"); pg.screenshot(path=f"{out}/9-audit.png",full_page=True); print("audit|",pg.inner_text("#audit")[:500].replace("\n"," "))
     if "--model" in sys.argv:
-        pg.click('[data-t="ask"]'); pg.check("#usemodel"); pg.fill("#q","Revenue by region"); pg.click("#go")
-        pg.wait_for_function("()=>!document.querySelector('#go').disabled",timeout=240000); pg.wait_for_timeout(300)
+        pg.click('[data-t="ask"]'); pg.check("#usemodel"); pg.select_option("#inject",""); pg.fill("#q","Revenue by region"); pg.click("#go")
+        pg.wait_for_function("()=>!document.querySelector('#go').disabled",timeout=300000); pg.wait_for_timeout(300)
         pg.screenshot(path=f"{out}/10-model.png",full_page=True)
         print("model|",pg.inner_text("#prov"),"|",pg.inner_text("#answer")[:200].replace("\n"," "),"|",pg.inner_text("#checks")[:500].replace("\n"," "))
     print("pageerrors",errs); b.close()
