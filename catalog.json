@@ -1183,5 +1183,10 @@
     "name": "inference-operator-reconciler",
     "tag": "vLLM serving control loop on a synthetic GPU fleet: KV-cache sizing, gang scheduling, tenant quotas, node-loss recovery, ranked validated fixes, model-drafted specs checked by code",
     "url": "https://inference-operator-reconciler.demo.tanglement.ai"
+  },
+  {
+    "name": "key-service-design-review",
+    "tag": "A design-review gate for a key-management or signing service RFC: 18 weighted checks, a ship or hold verdict, required sign-offs, questions for the author, and the RFC claims its own design contradicts.",
+    "url": "https://key-service-design-review.demo.tanglement.ai"
   }
 ]
