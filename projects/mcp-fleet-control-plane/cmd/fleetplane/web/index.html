@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP fleet control plane</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<header>
+  <h1>MCP fleet control plane</h1>
+  <p>Tenant MCP servers run on 12 nodes in 3 zones. Break something, ask the copilot what to do, and watch code check its answer before anything changes.</p>
+</header>
+<main>
+  <section id="steps" class="card">
+    <strong>Try this (3 minutes)</strong>
+    <ol>
+      <li>Pick <b>Zone c loses power</b> on the left: instances are stranded.</li>
+      <li>Press <b>Ask copilot</b>. Read the proposal, who wrote it, and the checker's verdict.</li>
+      <li><b>Approve</b>; ask again until the cluster is green.</li>
+      <li>Press a <b>wrong proposal</b> button: the checker refuses it and says why.</li>
+      <li>Open <b>Eval</b> and <b>Export</b> (Nomad jobs and Terraform from the live placement).</li>
+    </ol>
+  </section>
+  <div class="cols">
+    <aside class="card"><h2>Incident</h2><div id="scen"></div><button id="reset" class="ghost">Reset</button></aside>
+    <section>
+      <nav><button data-tab="cluster" class="on">Cluster</button><button data-tab="eval">Eval</button><button data-tab="export">Export</button></nav>
+      <div id="cluster">
+        <div id="log" class="card"></div>
+        <div id="health" class="card"></div>
+        <div id="zones"></div>
+      </div>
+      <div id="eval" hidden class="card"><pre id="evaltext">loading</pre><p class="small">Runs the rule planner on all ten incidents, replays every action through the same checker, and tries eight wrong proposals. <code>go run ./cmd/fleetplane eval</code> prints the same table and fails below the floor.</p></div>
+      <div id="export" hidden><div class="card"><h2>Nomad jobs</h2><pre id="nomad"></pre></div><div class="card"><h2>Terraform nodes</h2><pre id="tf"></pre></div></div>
+    </section>
+    <aside class="card" id="copilot">
+      <h2>Copilot</h2>
+      <button id="ask" class="primary">Ask copilot</button>
+      <div id="busy" hidden>Asking the model, a small CPU model can take up to a minute...</div>
+      <div id="prop"></div>
+      <h3>Try a wrong proposal</h3>
+      <button data-bad="ghost" class="ghost">Unknown node</button>
+      <button data-bad="huge" class="ghost">40 replicas</button>
+      <button data-bad="worst" class="ghost">Drain busiest node</button>
+      <button id="rules" class="ghost">Use rule planner</button>
+      <h3>Audit log</h3><ol id="audit"><li class="small">nothing applied yet</li></ol>
+    </aside>
+  </div>
+</main>
+<footer>All data is synthetic. Details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/mcp-fleet-control-plane#technical-details">README, Technical details</a></footer>
+<script src="/app.js"></script>
+</body></html>
