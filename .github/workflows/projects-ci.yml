@@ -122,6 +122,7 @@ jobs:
           - database-reliability-advisor
           - infrastructure-identity-rollout-assistant
           - authorization-policy-reviewer
+          - ai-deployment-platform-slo-desk
           - fintech-security-baseline-agent
           - credential-issuance-review
           - ai-document-review-rubric
