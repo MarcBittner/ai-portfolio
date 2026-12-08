@@ -1223,5 +1223,10 @@
     "name": "api-to-mcp-workflow-builder",
     "tag": "A customer's REST API spec becomes MCP tools; one plain-English prompt becomes a validated workflow, run against a signed webhook, tested with a second account, and packaged as a reusable kit.",
     "url": "https://api-to-mcp-workflow-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "order-agent-harness",
+    "tag": "Multi-agent order intake over MCP tool servers: scoped tools, schema and injection checks, manager-only approvals, audit trace and a 20-case eval gate.",
+    "url": "https://order-agent-harness.demo.tanglement.ai"
   }
 ]
