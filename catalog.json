@@ -918,5 +918,10 @@
     "name": "windows-patch-rollout-guardian",
     "tag": "Checks whether a Windows patch release is really healthy: management-console status against endpoint-agent state, ring gates as policy, a linted fleet query assistant and guarded remediation.",
     "url": "https://windows-patch-rollout-guardian.demo.tanglement.ai"
+  },
+  {
+    "name": "endpoint-fleet-migration-planner",
+    "tag": "Endpoint fleet migration planner: fleet health that separates silent from healthy devices, osquery policy lint with a real dry run, config drift and recovery, phased rollout with pause gates, and a model that drafts policies and explains devices under code checks.",
+    "url": "https://endpoint-fleet-migration-planner.demo.tanglement.ai"
   }
 ]
