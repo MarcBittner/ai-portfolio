@@ -1303,5 +1303,10 @@
     "name": "travel-supplier-feed-onboarding",
     "tag": "Rails/Hotwire supplier commission feed onboarding: model-proposed column mapping validated by code, idempotent import, reconcile-or-hold against the statement total",
     "url": "https://travel-supplier-feed-onboarding.demo.tanglement.ai"
+  },
+  {
+    "name": "bitemporal-market-data-lake",
+    "tag": "Point-in-time market-data lake: three vendor feeds with restatements, late rows, schema drift and outages; as-of SQL, split and delisting handling, role-gated AI query planner checked by code",
+    "url": "https://bitemporal-market-data-lake.demo.tanglement.ai"
   }
 ]
