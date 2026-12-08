@@ -59,7 +59,7 @@ var price = map[string][2]float64{
 // OfflineFunc is the deterministic, always-terminal fallback: (system, user) -> text.
 type OfflineFunc func(system, user string) string
 
-// Result is one completion plus the routing telemetry an interviewer will ask about.
+// Result is one completion plus its routing telemetry (provider, model, latency, fallbacks).
 type Result struct {
 	Text      string   `json:"text"`
 	Provider  string   `json:"provider"` // anthropic | openai | ollama | openrouter | offline
