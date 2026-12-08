@@ -132,6 +132,11 @@ function EvalPanel({ report }: { report: EvalReport | null }) {
           </tr>
           <tr>
             <td>all</td>
+            <td>retrieval (decisive policy in top 3)</td>
+            <td>{(report.retrieval_recall * 100).toFixed(0)}% recall</td>
+          </tr>
+          <tr>
+            <td>all</td>
             <td>approval gate</td>
             <td>{(report.approval_gate_accuracy * 100).toFixed(0)}% correct</td>
           </tr>

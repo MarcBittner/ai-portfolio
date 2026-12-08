@@ -9,11 +9,30 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from . import draft
 from .audit import Chain
 from .data import CASE_BY_ID
-from .decide import decide
+from .decide import REFUND_LIMIT, decide
 from .redact import Vault
 from .retrieval import Index
 
 INDEX = Index()
+REASON_QUERY = {
+    "unauthorized": "unauthorized transactions reported within days provisional credit",
+    "duplicate": "duplicate charges same merchant same amount refunded",
+    "not_delivered": "goods not delivered expected delivery date refunded",
+    "cancelled_subscription": "cancelled subscriptions proof of cancellation refunded",
+}
+
+
+def retrieval_query(case: dict) -> str:
+    parts = [REASON_QUERY.get(case["reason"], case["reason"])]
+    if case["fraud_flag"]:
+        parts.append("compromised card fraud flag blocked")
+    if case["chip_pin"]:
+        parts.append("authorized chip and PIN known device")
+    if case["amount"] > REFUND_LIMIT:
+        parts.append("refund authority above 500 dollars human approver")
+    if case["days_since_txn"] > 60:
+        parts.append("late report more than 60 days manual reviewer")
+    return " ".join(parts)
 APPROVAL_TIMEOUT = 180.0
 
 
@@ -47,8 +66,8 @@ async def run(case_id: str, ask_approval: Callable[[dict], Awaitable[str]], visi
         "before": case["message"], "after": redacted,
         "placeholders": sorted(vault.back)})
 
-    hits = INDEX.search(f"{case['reason'].replace('_', ' ')} {redacted}", k=3)
-    yield await emit("operator", "retrieve", {"query": redacted, "hits": hits})
+    hits = INDEX.search(retrieval_query(case), k=3)
+    yield await emit("operator", "retrieve", {"query": retrieval_query(case), "hits": hits})
 
     verdict = decide(case)
     yield await emit("rules", "decide", verdict)
