@@ -222,6 +222,7 @@ jobs:
           - arbiter
           - audit-evidence-drift-monitor
           - eng-org-handoff-readiness
+          - roadmap-capacity-negotiator
           - baseplate
           - bot-traffic-campaign-detector
           - burnrate
