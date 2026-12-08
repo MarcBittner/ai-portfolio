@@ -29,10 +29,10 @@ def parse_brief(text: str) -> dict:
         spec.update(shape="box", length=float(m[1]), width=float(m[2]), thickness=float(m[3]))
     elif re.search(r"\b(round|disc|disk|flange|cylind\w*)\b", low):
         r = re.search(rf"radius\s*{NUMBER}", low)
-        d = re.search(rf"diameter\s*{NUMBER}", low)
+        d = re.search(rf"diameter\s*{NUMBER}|{NUMBER}\s*mm\s+across", low)
         t = re.search(rf"{NUMBER}\s*mm\s*thick", low)
         if (r or d) and t:
-            spec.update(shape="cylinder", radius=float(r[1]) if r else float(d[1]) / 2,
+            spec.update(shape="cylinder", radius=float(r[1]) if r else float(d[1] or d[2]) / 2,
                         thickness=float(t[1]))
     for word, mat in MATERIAL_WORDS.items():
         if word in low:
