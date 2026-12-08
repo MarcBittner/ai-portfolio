@@ -64,6 +64,7 @@ jobs:
           - voice-assistant-tool-agent
           - cloud-agent-orchestrator
           - security-questionnaire-agent
+          - eligibility-classifier-lab
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
