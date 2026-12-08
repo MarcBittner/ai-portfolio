@@ -90,3 +90,8 @@ def test_direction_guard():
     assert assistant.wrong_direction("Move budget from Streaming video to Paid search.", "Streaming video", "Paid search")
     assert assistant.wrong_direction("Increase Paid search spend.", "Streaming video", "Paid search")
     assert not assistant.wrong_direction("Shift spend from Paid search to Streaming video.", "Streaming video", "Paid search")
+
+
+def test_split_decimals_are_joined_before_the_check():
+    text = assistant.join_decimals("Lift was 3. 9% with a 0. 007 chance. We ran 2. 4 regions followed.")
+    assert text.startswith("Lift was 3.9% with a 0.007 chance.")
