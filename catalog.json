@@ -888,5 +888,10 @@
     "name": "jsm-service-desk-agent",
     "tag": "AI-assisted service desk configured like Jira Service Management: triage into incident, request, problem or change with a model second opinion, impact-by-urgency priority and SLA clocks, knowledge deflection with cited sources, asset data-quality audit, problem detection from incident clusters, a change approval gate, an injection guard and a generated automation rule for every ticket.",
     "url": "https://jsm-service-desk-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "siem-pilot-workbench",
+    "tag": "Security pilot kit: onboard raw EDR/identity/cloud logs, AI-drafted ATT&CK detection (SPL/KQL/SQL), backtest, pilot scorecard, PR preview",
+    "url": "https://siem-pilot-workbench.demo.tanglement.ai"
   }
 ]
