@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent swarm map-reduce lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:8px 12px;border:1px solid #2a5bd7;background:#fff;color:#2a5bd7;border-radius:6px;cursor:pointer}
+button.on,button.go{background:#2a5bd7;color:#fff}button:disabled{opacity:.5}
+.m{flex:1 1 130px;border:1px solid #dde1e7;border-radius:6px;padding:8px;background:#fafbfc}.m b{display:block;font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e9ee;padding:5px 6px;text-align:right}td:first-child,th:first-child{text-align:left}
+.bar{display:inline-block;height:12px;background:#2a5bd7;vertical-align:middle}.bar.t{background:#9fb4ee}
+.bad{color:#b3261e}.good{color:#1c7c3a}.lab{font-size:12px;color:#5a6575}code{background:#eef0f4;padding:1px 4px;border-radius:3px}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;background:#fff3cd}
+</style></head><body><main>
+<h1>Agent swarm map-reduce lab</h1>
+<div class="lab">Hundreds of agents fan out over a 6,300-line expense ledger looking for policy violations. Code decides what is true; this page measures how well each way of running the swarm finds it, and what it costs. All data is invented. Worker agents are simulated with stated accuracy and price assumptions (see README); the adjudication in step 3 is a real model.</div>
+<div class="card" id="ov"></div>
+
+<h2>1. Run a strategy</h2>
+<div class="row" id="strats"></div>
+<div class="card" id="res"><i>loading…</i></div>
+
+<h2>2. Compare all strategies</h2>
+<div class="card"><button id="cmpbtn">Compare all four (3 ledgers each)</button><div id="cmp"></div></div>
+
+<h2>3. Ask a real model about three disputed findings</h2>
+<div class="card"><div class="lab">Findings that only one agent flagged: the cases a vote cannot settle. The model sees the line, the policy and related lines, and gives an advisory vote; the rule engine stays the ground truth.</div>
+<button id="adjbtn">Adjudicate 3 disputed findings</button> <button id="sumbtn">Write the summary</button><div id="adj"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let strategies=[],cur="routed";
+async function j(url,body){const r=await fetch(url,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{method:"POST"});if(!r.ok)throw new Error(url+" "+r.status);return r.json()}
+async function g(url){const r=await fetch(url);if(!r.ok)throw new Error(url+" "+r.status);return r.json()}
+function metric(k,v){return `<div class="m">${k}<b>${v}</b></div>`}
+function show(r){
+ const s=r.strategy,max=Math.max(...r.wave_rows.map(w=>w.candidates));
+ $("res").innerHTML=`<b>${esc(s.title)}</b> <span class="lab">sharded by ${s.shard_by}, ${s.tier} agents, up to ${s.waves} wave(s)${s.verifier?", large-model verifier":""}${s.early_stop?", early stop":""}</span>
+ <div class="row" style="margin:10px 0">${metric("precision",r.precision)}${metric("recall",r.recall)}${metric("F1",r.f1)}${metric("agents",r.agents)}${metric("cost, modelled",r.usd.toFixed(2)+" USD")}${metric("per true finding",r.usd_per_true==null?"-":r.usd_per_true.toFixed(4)+" USD")}${metric("wall time, modelled",r.seconds+" s")}</div>
+ <div>${r.stopped_early?`<span class="tag">stopped early after wave ${r.waves_run}: the last wave added under 8% new consensus findings</span>`:`ran all ${r.waves_run} wave(s)`}${r.verify_calls?` · ${r.verify_calls} candidates checked by the verifier`:""}</div>
+ <table><tr><th>wave</th><th>agents so far</th><th>candidates</th><th>consensus (2+ votes)</th><th>true found so far</th><th>cost so far</th><th></th></tr>
+ ${r.wave_rows.map(w=>`<tr><td>${w.wave}</td><td>${w.agents}</td><td>${w.candidates}</td><td>${w.consensus}</td><td>${w.true_found}</td><td>${w.usd.toFixed(3)}</td><td style="text-align:left"><span class="bar t" style="width:${200*w.candidates/max}px"></span><br><span class="bar" style="width:${200*w.true_found/max}px"></span></td></tr>`).join("")}</table>
+ <div class="lab">light bar = candidates flagged, dark bar = of which real violations. The gap is noise the later steps must remove.</div>
+ <table style="margin-top:10px"><tr><th>class</th><th>real</th><th>found</th></tr>${Object.entries(r.by_class).map(([c,v])=>`<tr><td>${c}</td><td>${v.truth}</td><td class="${v.found==v.truth?"good":""}">${v.found}</td></tr>`).join("")}</table>
+ <div style="margin-top:8px"><b class="bad">${r.fn} missed</b>, <b class="bad">${r.fp} false alarms</b> (checked against the rule engine, which the real world would not give you).
+ ${r.missed_sample.length?`<div class="lab">missed: ${r.missed_sample.map(m=>`<code>${esc(m.cls)}</code> ${esc(m.line)}`).join(" · ")}</div>`:""}
+ ${r.false_positive_sample.length?`<div class="lab">false alarms: ${r.false_positive_sample.map(m=>esc(m.line)).join(" · ")}</div>`:""}</div>`;
+}
+async function run(k){cur=k;document.querySelectorAll("#strats button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));$("res").innerHTML="<i>running the swarm…</i>";show(await j("/api/run",{strategy:k}))}
+async function init(){
+ const o=await g("/api/overview");strategies=o.strategies;
+ $("ov").innerHTML=`<b>${o.records.toLocaleString()}</b> expense lines, ${o.employees} employees, <b>${o.violations}</b> real violations (${Object.entries(o.by_class).map(([k,v])=>v+" "+k).join(", ")}).<div class="lab">Policy as code: ${esc(o.rules)}</div><div class="lab">Sample lines: ${o.sample.map(esc).join(" | ")}</div>`;
+ $("strats").innerHTML=strategies.map((s,i)=>`<button data-k="${s.key}">${i+1}. ${esc(s.title)}</button>`).join("");
+ document.querySelectorAll("#strats button").forEach(b=>b.onclick=()=>run(b.dataset.k));
+ run("routed");
+}
+$("cmpbtn").onclick=async()=>{$("cmp").innerHTML="<i>running 12 swarms…</i>";const c=await g("/api/compare");
+ $("cmp").innerHTML=`<table><tr><th>strategy</th><th>precision</th><th>recall</th><th>F1</th><th>cost USD</th><th>USD per true</th><th>agents</th><th>seconds</th></tr>${c.rows.map(r=>`<tr><td>${esc(r.title)}</td><td>${r.precision}</td><td>${r.recall}</td><td><b>${r.f1}</b></td><td>${r.usd}</td><td>${r.usd_per_true}</td><td>${Math.round(r.agents)}</td><td>${Math.round(r.seconds)}</td></tr>`).join("")}</table>
+ <div class="lab">Mean over seeds ${c.seeds.join(", ")}. Regression gate: <b class="${c.gate.passed?"good":"bad"}">${c.gate.passed?"pass":"FAIL"}</b> (${Object.entries(c.gate.checks).map(([k,v])=>k+": "+(v?"ok":"no")).join("; ")})</div>`};
+$("adjbtn").onclick=async()=>{$("adj").innerHTML="<i>asking the model (a small CPU model can take a minute)…</i>";const a=await j("/api/adjudicate");
+ $("adj").innerHTML=`<div class="lab">answered by tier <b>${esc(a.tier)}</b>${a.tier!="gateway"&&a.tier!="free"?"":""} · ${esc(a.label||"")}</div><table><tr><th>line</th><th>model</th><th>rule engine</th><th>agree</th></tr>${a.rows.map(r=>`<tr><td>${esc(r.line)}<br><span class="lab">${esc(r.model_text)}</span></td><td>${r.model_says_violation==null?"no answer":r.model_says_violation?"violation":"ok"}</td><td>${r.rule_engine_says_violation?"violation":"ok"}</td><td class="${r.agrees?"good":"bad"}">${r.agrees==null?"-":r.agrees?"yes":"no"}</td></tr>`).join("")}</table><div>${a.answered} answered, ${a.agreed} agree with the rule engine.</div>`};
+$("sumbtn").onclick=async()=>{const s=await j("/api/summary");$("adj").insertAdjacentHTML("beforeend",`<p>${esc(s.text)} <span class="lab">(${s.model_written?"written by tier "+esc(s.tier):"template: "+esc(s.label)})</span></p>`)};
+init();
+</script></body></html>
