@@ -36,7 +36,7 @@ python -m noisecut.evaluate        # prints the eval table, exits 1 if the gate 
 
 - **Stack:** Python 3.11, FastAPI, standard library for retrieval and the gateway client, one static page with no build step. Container runs as a non-root user on `$PORT`, serves `GET /health`, fits in 256 MB, keeps no state.
 - **Pipeline (`engine.py`):** plan -> hybrid retrieval -> drop spam -> fold near-duplicates -> drop stale -> sentence check -> rank.
-  - *Plan:* the original query, a keyword form and a synonym-expanded form. With the model switch on, the gateway proposes up to two rewrites (max 8 words each, JSON); anything invalid falls back to the rules.
+  - *Plan:* the original query, a keyword form and a synonym-expanded form. With the model switch on, the gateway proposes up to two rewrites (max 8 words each; JSON or plain lines are both accepted); anything unusable falls back to the rules.
   - *Retrieval:* BM25 plus a hashed bag-of-words/bigram vector, fused with reciprocal rank across all planned queries. A page is a candidate when at least two query stems (synonyms count) are present and at least half are covered.
   - *Spam:* a score from one-word dominance, sales phrases, sales-style headlines and low word variety; at 0.6 or more the page is dropped and the signals are listed.
   - *Duplicates:* 3-word shingle Jaccard of 0.5 or more against an earlier-dated kept page; the later copy is dropped and the original is named.
