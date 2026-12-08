@@ -36,6 +36,13 @@ def test_model_quote_not_in_text_is_ignored():
     assert signals.model_signal(A[3], "fine_tuning", "proof-of-work hashing") is None
 
 
+def test_quote_must_be_short_corroborated_and_not_the_whole_text():
+    text = A[3].use_case
+    assert signals.model_signal(A[3], "crypto_mining", text) is None
+    assert signals.model_signal(A[3], "crypto_mining", "GPUs pinned at full load") is not None
+    assert signals.model_signal(A[4], "crypto_mining", "will explain later") is None
+
+
 def test_model_alone_cannot_reject():
     a = signals.Application(**{**A[3].__dict__, "gpus_requested": 40, "prepaid_card": True, "accounts_on_card": 3})
     extra = signals.model_signal(a, "crypto_mining", "proof-of-work hashing")
