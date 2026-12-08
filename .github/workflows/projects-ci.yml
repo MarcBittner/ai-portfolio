@@ -25,6 +25,7 @@ jobs:
           - wealth-advisor-planning-agent
           - game-fleet-spike-rollout-desk
           - ai-coaching-telemetry-platform
+          - team-agent-leverage-review
           - evalkit
           - doc-extract
           - agent-sandbox
