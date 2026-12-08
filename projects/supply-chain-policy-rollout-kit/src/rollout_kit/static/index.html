@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>supply-chain-policy-rollout-kit</title>
+<style>
+:root{--bg:#0f1419;--card:#171d25;--line:#2a3340;--tx:#e6e9ee;--mut:#8e99a8;--ok:#3ecf8e;--warn:#f0b429;--bad:#f0616d;--acc:#6aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1020px;margin:0 auto;padding:20px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--mut);margin-bottom:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+button{background:var(--acc);color:#07101c;border:0;border-radius:6px;padding:6px 12px;font-weight:600;cursor:pointer}
+button.sec{background:#2a3340;color:var(--tx)}button:disabled{opacity:.5;cursor:default}
+select,input,textarea{background:#0f1419;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+textarea{width:100%;font-family:ui-monospace,monospace;font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+.b{display:inline-block;padding:0 7px;border-radius:9px;font-size:12px;font-weight:600}.block,.page{background:#4a1d23;color:var(--bad)}
+.warn,.ticket{background:#463a14;color:var(--warn)}.ok,.digest{background:#16382a;color:var(--ok)}.suppressed{background:#2a3340;color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.mut{color:var(--mut)}pre{background:#0f1419;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0}
+.tier{font-size:12px;color:var(--mut);margin-top:4px}.tier.small{color:var(--warn)}.err{color:var(--bad)}.good{color:var(--ok)}
+a{color:var(--acc)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>supply-chain-policy-rollout-kit</h1>
+<div class="sub">What a forward-deployed engineer builds in the first weeks with a customer: scan their repos, tune the noise, write their rule, wire the alerts, hand over a playbook. Fictional customer and packages, bundled in the app. Model text is labelled with the tier that answered.</div>
+
+<div class="card" id="s1"><h2>1. Scan a customer repo</h2>
+<div class="row"><select id="repo"></select><button id="scanBtn">Scan</button><button class="sec" id="pasteBtn">Scan pasted manifest</button><button class="sec" id="resetBtn">Reset demo</button></div>
+<textarea id="manifest" rows="6" spellcheck="false"></textarea>
+<div id="scanOut"></div><div id="expl"></div></div>
+
+<div class="card" id="s2"><h2>2. Tune the alerts</h2>
+<div class="mut">Every rule hit is an alert. The tuner routes each to page, ticket, digest or suppressed, and the result is scored against what a reviewer decided by hand.</div>
+<div class="row"><button id="alertBtn">Tune alerts</button></div><div id="alertOut"></div></div>
+
+<div class="card" id="s3"><h2>3. Write the customer's rule</h2>
+<div class="row"><select id="req"></select><button id="draftBtn">Draft rule</button></div>
+<textarea id="ruleJson" rows="9" spellcheck="false" placeholder="draft appears here; edit freely"></textarea>
+<div id="draftMeta" class="tier"></div>
+<div class="row"><button class="sec" id="dryBtn">Dry-run on all repos</button>
+<select id="approver"></select><button id="applyBtn" disabled>Apply as approver</button><button class="sec" id="selfBtn">Try approving as the engineer</button></div>
+<div id="ruleOut"></div></div>
+
+<div class="card" id="s4"><h2>4. Send alerts to the customer's channel</h2>
+<div class="mut">The receiver checks an HMAC-SHA256 signature over the raw body and a delivery id. Shared secret for this demo: <code id="sec"></code>. Real endpoint: <code>POST /hooks/alerts</code> with <code>X-Signature</code> and <code>X-Delivery-Id</code>.</div>
+<div class="row"><button id="sendBtn">Send first page-level alert</button><button class="sec" id="replayBtn">Send it again</button><button class="sec" id="tamperBtn">Send with a tampered body</button></div>
+<div id="hookOut"></div></div>
+
+<div class="card" id="s5"><h2>5. Hand over the playbook</h2>
+<div class="row"><button id="pbBtn">Generate playbook</button><a href="api/playbook.md" target="_blank">download .md</a></div>
+<div id="pbMeta" class="tier"></div><pre id="pbOut" style="white-space:pre-wrap"></pre></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SID=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2,12));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:b?JSON.stringify(b):undefined});
+ const j=await r.json().catch(()=>({detail:'bad response'}));j._ok=r.ok;j._status=r.status;return j}
+const badge=v=>`<span class="b ${v}">${v}</span>`;
+const tier=m=>m&&m.tier?`<div class="tier ${m.tier==='gateway'||m.tier==='free'?'':'small'}">${m.tier==='offline'?'Template text, no model answered':'Model-written'}: ${esc(m.label||m.tier)} (tier: ${esc(m.tier)})</div>`:'';
+let ST;
+async function init(){ST=await api('api/state');
+ $('repo').innerHTML=Object.keys(ST.repos).map(n=>`<option>${n}</option>`).join('');
+ $('req').innerHTML=ST.requests.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
+ $('approver').innerHTML=Object.entries(ST.approvers).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+ $('sec').textContent=ST.secret;$('repo').onchange=()=>{$('manifest').value=ST.repos[$('repo').value].manifest};$('repo').onchange()}
+async function scan(body){$('expl').innerHTML='';const r=await api('api/scan',body);
+ if(!r._ok){$('scanOut').innerHTML=`<div class="err">${esc(r.detail)}</div>`;return}
+ const c=r.counts;let h=`<div class="row"><span>${r.rows.length} packages (transitive included): ${badge('block')} ${c.block} ${badge('warn')} ${c.warn} ${badge('ok')} ${c.ok}</span></div>`;
+ if(r.unknown.length)h+=`<div class="mut">Not in this demo's offline advisory index, not scored: ${esc(r.unknown.join(', '))}</div>`;
+ h+='<table><tr><th>package</th><th>verdict</th><th>rules hit</th><th></th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.name)} ${esc(x.version)}${x.dev?' <span class="mut">dev</span>':''}${x.transitive?` <span class="mut">via ${esc(x.via)}</span>`:''}</td><td>${badge(x.verdict)}</td><td>${esc(x.hits.join(', '))}</td><td>${x.hits.length&&body.repo?`<button class="sec ex" data-n="${esc(x.name)}" data-r="${esc(r.repo)}">Why?</button>`:''}</td></tr>`).join('')+'</table>';
+ $('scanOut').innerHTML=h;document.querySelectorAll('.ex').forEach(b=>b.onclick=async()=>{b.disabled=true;$('expl').innerHTML='<div class="mut">asking the gateway...</div>';
+  const e=await api('api/explain',{repo:b.dataset.r,name:b.dataset.n});b.disabled=false;
+  $('expl').innerHTML=e._ok?`<pre style="white-space:pre-wrap"><b>${esc(e.package)}</b>: ${esc(e.text)}</pre>${tier(e)}`:`<div class="err">${esc(e.detail)}</div>`})}
+$('scanBtn').onclick=()=>scan({repo:$('repo').value});
+$('pasteBtn').onclick=()=>scan({manifest:$('manifest').value});
+$('resetBtn').onclick=async()=>{await api('api/reset',{});await init();['scanOut','expl','alertOut','ruleOut','hookOut','pbOut','draftMeta','pbMeta'].forEach(i=>$(i).innerHTML='');$('ruleJson').value='';$('applyBtn').disabled=true};
+function scoreTable(s){const f=x=>`<td>${x.alerts}</td><td>${x.packages}</td><td>${x.precision}</td><td>${x.recall}</td>`;
+ return `<table><tr><th></th><th>alerts</th><th>packages</th><th>precision</th><th>recall</th></tr><tr><td>every alert interrupts</td>${f(s.baseline)}</tr><tr><td>after tuning (page + ticket)</td>${f(s.tuned)}</tr></table>
+ <div>Noise cut: <b>${Math.round(s.noise_cut*100)}%</b>. Routed: ${Object.entries(s.buckets).map(([k,v])=>`${badge(k)} ${v}`).join(' ')}</div>
+ <div>Missed (needed a person, got none): <b class="${s.missed.length?'err':'good'}">${esc(s.missed.join(', ')||'none')}</b>. Raised without need: <b>${esc(s.false_attention.join(', ')||'none')}</b></div>`}
+$('alertBtn').onclick=async()=>{const r=await api('api/alerts');
+ $('alertOut').innerHTML=scoreTable(r.score)+'<table><tr><th>alert</th><th>route</th><th>why</th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.repo)} / ${esc(x.pkg)} / ${esc(x.rule)}</td><td>${badge(x.bucket)}</td><td class="mut">${esc(x.route_why)}</td></tr>`).join('')+'</table>'};
+$('draftBtn').onclick=async()=>{$('draftBtn').disabled=true;$('draftMeta').textContent='asking the gateway...';
+ const r=await api('api/rule/draft',{text:ST.requests[$('req').value]});$('draftBtn').disabled=false;
+ $('ruleJson').value=r.rule?JSON.stringify(r.rule,null,1):'';$('draftMeta').innerHTML=(r.error?`<span class="err">${esc(r.error)}</span>`:'')+tier(r)+'<div class="mut">The model only drafts. Code accepts a rule only if every field and operator is on the allowed list.</div>'};
+async function dry(){let rule;try{rule=JSON.parse($('ruleJson').value)}catch(e){$('ruleOut').innerHTML='<div class="err">rule is not valid JSON</div>';return null}
+ const r=await api('api/rule/dry-run',{rule});if(!r._ok){$('ruleOut').innerHTML=`<div class="err">${esc(r.detail)}</div>`;$('applyBtn').disabled=true;return null}
+ $('ruleOut').innerHTML=`<div>Dry run: this rule would raise <b>${r.new_alerts.length}</b> new alert(s)${r.new_alerts.length?': '+r.new_alerts.map(a=>esc(a.repo+'/'+a.pkg)+' '+badge(a.bucket)).join(', '):''}.</div><div class="cols"><div><b>before</b>${scoreTable(r.before)}</div><div><b>after</b>${scoreTable(r.after)}</div></div>`;$('applyBtn').disabled=false;return rule}
+$('dryBtn').onclick=dry;
+$('applyBtn').onclick=async()=>{const rule=await dry();if(!rule)return;const r=await api('api/rule/apply',{rule,approver:$('approver').value,author:'fde'});
+ $('ruleOut').innerHTML+=r._ok?`<div class="good">Applied. ${r.rules.length} rules in force.</div>`:`<div class="err">${esc(r.detail)}</div>`;$('applyBtn').disabled=true};
+$('selfBtn').onclick=async()=>{let rule;try{rule=JSON.parse($('ruleJson').value)}catch(e){$('ruleOut').innerHTML='<div class="err">draft a rule first</div>';return}
+ const r=await api('api/rule/apply',{rule,approver:'fde',author:'fde'});$('ruleOut').innerHTML+=`<div class="err">${esc(r.detail||'applied?')}</div>`};
+async function send(mode){const a=await api('api/alerts');const first=a.rows.find(x=>x.bucket==='page');if(!first)return;
+ const r=await api('api/webhook/send',{key:first.key,mode});
+ $('hookOut').innerHTML=`<div>Receiver answered <b class="${r.status_code===200?'good':'err'}">HTTP ${r.status_code}</b>: ${esc(r.response.status)}${r.response.reason?' - '+esc(r.response.reason):''}</div><div class="cols"><div><b>Request</b><pre>${esc(JSON.stringify(r.request,null,1))}</pre></div><div><b>Channel (${r.outbox.length} message${r.outbox.length===1?'':'s'})</b><pre>${esc(r.outbox.map(m=>m.delivery+'  '+m.text).join('\n')||'(empty)')}</pre></div></div>`}
+$('sendBtn').onclick=()=>send('ok');$('replayBtn').onclick=()=>send('replay');$('tamperBtn').onclick=()=>send('tamper');
+$('pbBtn').onclick=async()=>{$('pbBtn').disabled=true;$('pbOut').textContent='writing...';const r=await api('api/playbook');$('pbBtn').disabled=false;$('pbOut').textContent=r.markdown;$('pbMeta').innerHTML=tier(r)};
+init();
+</script></body></html>
