@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exchange delivery and SLO console</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:1px 4px 1px 0}
+.fail,.bad,.block,.contradicts,.rolled_back{color:var(--bad);border-color:var(--bad)}.hold,.warn,.needs_review,.inconclusive{color:var(--warn);border-color:var(--warn)}
+.pass,.ok,.supports,.promoted,.promote,.no_action{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:260px}
+.dim{color:var(--dim)}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+select,input[type=text]{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.hidden{display:none}.err{color:var(--bad)}.big{font-size:16px;font-weight:700;margin:4px 0}
+.bar2{height:12px;border-radius:6px;background:#0b0f14;border:1px solid var(--line);overflow:hidden}.bar2 i{display:block;height:100%}
+.note{border-left:3px solid var(--acc);padding-left:10px;margin:8px 0}
+.link{color:var(--acc);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Exchange delivery and SLO console</h1>
+<p>Roll a release out in stages with SLO gates and automatic rollback, investigate an incident with an agent whose every conclusion links to evidence, approve its proposed actions, review a Terraform plan, and draft a blameless postmortem. Code decides; the model only narrates. Synthetic telemetry. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/exchange-delivery-and-slo-console#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="roll" class="on">1. Safe rollout</button>
+<button data-t="inc">2. Incident agent</button>
+<button data-t="plan">3. Terraform plan review</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>Matching engine release with a slower order book rebuild</i> is loaded: press <b>Run rollout</b>. 1% looks fine, 5% breaches the p99 gate and the release rolls back on its own, with the orders exposed against an all-at-once release. 2) Press <i>Edge release that only fails under real load</i>: it passes 1% and 5% and is caught at 25%. 3) Open <b>Incident agent</b>, press <b>Investigate</b>: hypotheses are tested step by step, each with an evidence link. Press <b>Approve</b> with no name (refused), then with a name. 4) Try <i>Probe failure during maintenance</i>: the answer is no action. 5) Open the <b>Postmortem draft</b>, then <b>Eval</b>.</div>
+
+<section id="t-roll">
+<div class="bar" id="rbar"></div>
+<div class="bar"><button class="p" id="b-roll">Run rollout</button><span class="dim" id="roll-status"></span></div>
+<div id="roll"></div>
+</section>
+
+<section id="t-inc" class="hidden">
+<div class="bar" id="ibar"></div>
+<div class="bar"><select id="isel" aria-label="all incidents"></select><button class="p" id="b-inv">Investigate</button><span class="dim" id="inv-status"></span></div>
+<div id="inv"></div>
+</section>
+
+<section id="t-plan" class="hidden">
+<div class="bar" id="pbar"></div>
+<div id="plan"></div>
+</section>
+
+<section id="t-eval" class="hidden"><div id="eval"><p class="dim">Loading...</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SID=sessionStorage.sid||(sessionStorage.sid='s'+Math.random().toString(36).slice(2,10));
+const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.detail||('HTTP '+r.status));return j};
+const badge=(t,c)=>`<span class="badge ${esc(c||t)}">${esc(t)}</span>`;
+let cat, rollSel='latency-regression', incSel='bad_deploy-1', planSel=null, inv=null;
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  for(const t of ['roll','inc','plan','eval'])$('t-'+t).classList.toggle('hidden',t!==b.dataset.t);
+  if(b.dataset.t==='eval')loadEval();
+  if(b.dataset.t==='plan'&&!planSel)showPlan(cat.plans[0].id);
+});
+
+function noteBox(id,kind,key){
+  return `<div class="note" id="${id}"><button class="s" data-kind="${kind}" data-key="${esc(key)}">Explain with model</button> <span class="dim">the model rewords numbers code already computed; a reply that adds a number is rejected</span></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-kind]'); if(!b)return;
+  b.disabled=true;b.textContent='Asking the gateway (free CPU tier, up to a minute)...';
+  try{const n=await api('/api/narrate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:b.dataset.kind,id:b.dataset.key,sid:SID})});
+    b.parentElement.innerHTML=`<div>${esc(n.text)}</div><div class="dim">${badge(n.tier,n.tier==='offline'?'warn':'ok')}${esc(n.label)}${n.grounded?'':' (ungrounded reply rejected)'}</div>`;
+  }catch(x){b.parentElement.innerHTML=`<span class="err">${esc(x.message)}</span>`}
+});
+
+function pick(bar,items,cur,fn){bar.innerHTML=items.map(i=>`<button class="s ${i.id===cur?'sel':''}" data-id="${esc(i.id)}">${esc(i.title)}</button>`).join('');bar.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.id))}
+
+async function runRollout(){
+  $('roll-status').textContent='Running...';
+  const r=await api('/api/rollout/'+rollSel);
+  $('roll-status').textContent='';
+  const maxOrders=r.all_at_once_orders;
+  let h=`<div class="card"><div class="big">${badge(r.outcome==='promoted'?'PROMOTED':'ROLLED BACK AUTOMATICALLY',r.outcome)} ${esc(r.title)}</div>
+  <div class="dim">${esc(r.strategy)} strategy, ${r.minutes} minutes of rollout time${r.rolled_back_at?`, breach at stage ${esc(r.rolled_back_at)}`:''}. Gates: p99 at most ${r.gates.p99_relative}x baseline and ${r.gates.p99_ceiling_ms} ms, error delta at most ${r.gates.error_delta_pp} pp, error rate at most ${r.gates.error_ceiling_pct}%, at least ${r.gates.min_samples} orders. Rollback is pre-approved policy, not an ad hoc action.</div></div>`;
+  h+=`<table><tr><th>Stage</th><th>Orders judged</th><th>Canary p99</th><th>Baseline p99</th><th>Canary err %</th><th>Gates</th><th>Decision</th></tr>`;
+  for(const s of r.stages){
+    h+=`<tr><td>${esc(s.name)}</td><td>${s.samples}</td><td>${s.canary.p99_ms} ms</td><td>${s.baseline.p99_ms} ms</td><td>${s.canary.err_pct}</td>
+    <td>${s.gates.map(g=>`<span class="badge ${g.status}" title="${esc(g.label)}: ${g.value} (limit ${g.limit})">${esc(g.label.split(' (')[0])}: ${g.value}</span>`).join('')}</td><td>${badge(s.decision,s.decision==='promote'?'pass':'fail')}</td></tr>`;
+  }
+  h+='</table>';
+  const pct=v=>Math.max(1,Math.round(100*v/maxOrders));
+  h+=`<div class="card"><h3>Orders exposed to the new version</h3>
+  <div>Gated rollout: <b>${r.exposed_orders.toLocaleString()}</b></div><div class="bar2"><i style="width:${pct(r.exposed_orders)}%;background:var(--ok)"></i></div>
+  <div>All at once, noticed and rolled back by hand: <b>${r.all_at_once_orders.toLocaleString()}</b></div><div class="bar2"><i style="width:100%;background:var(--bad)"></i></div>
+  <div class="dim">${esc(r.assumptions)}${r.outcome==='rolled_back'?` Exposure reduced by ${r.exposure_saved_pct}%.`:''}</div></div>`;
+  h+=noteBox('rn','rollout',rollSel);
+  $('roll').innerHTML=h;
+}
+
+async function investigate(){
+  const sid=incSel; $('inv-status').textContent='Investigating...';
+  inv=await api(`/api/incident/${sid}?session=${SID}`);
+  $('inv-status').textContent='';
+  const c=inv.chart, W=520,H=110,mx=Math.max(...c.p99_ms,c.objective_ms)*1.1;
+  const x=i=>10+i*(W-20)/(c.minutes.length-1), y=v=>H-10-(v/mx)*(H-20);
+  const line=c.p99_ms.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  let h=`<div class="two"><div><div class="card"><h3>${esc(inv.title)}</h3><div class="dim">Alert ${esc(inv.alert.name)} at minute ${inv.alert.fired_at}. Order p99, last 30 minutes (red line = ${c.objective_ms} ms objective)</div>
+  <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="p99 chart"><polyline fill="none" stroke="#58a6ff" stroke-width="2" points="${line}"/><line x1="10" x2="${W-10}" y1="${y(c.objective_ms)}" y2="${y(c.objective_ms)}" stroke="#f85149" stroke-dasharray="4"/><line x1="${x(c.minutes.length-1)}" x2="${x(c.minutes.length-1)}" y1="5" y2="${H-5}" stroke="#d29922"/></svg></div>
+  <h2>Agent steps</h2><div id="steps"></div></div><div id="side"></div></div>`;
+  $('inv').innerHTML=h;
+  const steps=$('steps'); let i=0;
+  const tick=()=>{ if(i>=inv.steps.length){ side(); return }
+    const s=inv.steps[i++]; steps.insertAdjacentHTML('beforeend',`<div class="card"><div>${badge(s.hypothesis)} ${badge(s.outcome)} ${esc(s.check)}</div><div class="dim">${esc(s.summary)} <button class="link" data-ev="${esc(s.evidence)}">evidence ${esc(s.evidence)}</button><pre class="hidden"></pre></div></div>`);
+    setTimeout(tick,45)}; tick();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-ev]'); if(!b)return;
+  const pre=b.parentElement.querySelector('pre'); if(!pre.classList.contains('hidden')){pre.classList.add('hidden');return}
+  try{const r=await api(`/api/evidence/${incSel}/${b.dataset.ev}`);const {points,...rest}=r;pre.textContent=JSON.stringify(rest,null,1)+(points?`\nlast points: ${points.join(', ')}`:'');pre.classList.remove('hidden')}catch(x){pre.textContent=x.message;pre.classList.remove('hidden')}
+});
+function side(){
+  const c=inv.conclusion, rb=inv.runbook;
+  let h=`<div class="card"><h3>Conclusion</h3><div class="big">${badge(c.verdict.replace('_',' '),c.verdict)} ${esc(c.label)}</div>
+  <div class="dim">score ${c.score}. Evidence: ${c.evidence.map(e=>`<button class="link" data-ev="${esc(e)}">${esc(e)}</button><pre class="hidden"></pre>`).join(' ')||'none'}</div></div>`;
+  if(rb)h+=`<div class="card"><h3>Runbook: ${esc(rb.title)} (${esc(rb.section)})</h3><div class="dim">retrieved by BM25 over the evidence text, score ${rb.score}</div><div>${esc(rb.text)}</div></div>`;
+  if(c.verdict==='no_action')h+=`<div class="card"><h3>Actions</h3><div>No action proposed. Nothing mutates.</div></div>`;
+  if(c.verdict==='inconclusive')h+=`<div class="card"><h3>Actions</h3><div>No action proposed: the agent does not guess. A human takes over.</div></div>`;
+  for(const a of inv.actions)h+=`<div class="card"><h3>Proposed action: ${esc(a.description)}</h3><div class="dim">target ${esc(a.target)} | risk ${esc(a.risk)} | reversible ${a.reversible} | expected: ${esc(a.expected)}</div>
+  <div class="bar" style="margin:8px 0 0">${badge(a.status,a.status.startsWith('executed')?'ok':a.status==='rejected'?'fail':'warn')}
+  <input type="text" id="appr" placeholder="approver name" aria-label="approver name" ${a.status!=='proposed'?'disabled':''}>
+  <button class="p" id="ap" ${a.status!=='proposed'?'disabled':''}>Approve</button><button class="s" id="rj" ${a.status!=='proposed'?'disabled':''}>Reject</button><span class="err" id="aerr"></span></div></div>`;
+  h+=`<div class="card"><h3>Audit log</h3><div id="audit" class="dim">No decisions yet.</div></div><div class="bar"><button class="p" id="b-pm">Draft postmortem</button></div><div id="pm"></div>`;
+  h+=noteBox('in','investigation',incSel);
+  $('side').innerHTML=h;
+  refreshAudit();
+  $('b-pm').onclick=postmortem;
+  const dec=async d=>{ try{ await api(`/api/incident/${incSel}/decide`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid:SID,action_id:inv.actions[0].id,decision:d,approver:$('appr').value})}); await investigate_keep(); }catch(x){$('aerr').textContent=x.message} };
+  if($('ap')){$('ap').onclick=()=>dec('approve');$('rj').onclick=()=>dec('reject')}
+}
+async function investigate_keep(){ const ev=inv; inv=await api(`/api/incident/${incSel}?session=${SID}`); inv.steps=ev.steps; side(); }
+async function refreshAudit(){
+  const a=(await api('/api/audit?session='+SID)).audit; if(!a.length)return;
+  $('audit').innerHTML=`<table><tr><th>#</th><th>action</th><th>decision</th><th>approver</th><th>result</th><th>hash (chained)</th></tr>${a.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.action)}</td><td>${esc(e.decision)}</td><td>${esc(e.approver)}</td><td>${esc(e.result)}</td><td><code>${esc(e.hash)}</code> after <code>${esc(e.prev)}</code></td></tr>`).join('')}</table>`;
+}
+async function postmortem(){
+  const p=await api(`/api/postmortem/${incSel}?session=${SID}`);
+  if(!p.needed){$('pm').innerHTML=`<div class="card"><h3>Postmortem</h3>${esc(p.reason)}</div>`;return}
+  $('pm').innerHTML=`<div class="card"><h3>Blameless postmortem draft</h3><p>${esc(p.summary)}</p>
+  <div class="dim">Impact: ${p.impact.minutes_over_slo} minutes over the SLO, about ${p.impact.estimated_failed_orders} orders rejected (assumes ${p.impact.assumes_orders_per_min} orders per minute).</div>
+  <h3>Timeline</h3><table>${p.timeline.map(t=>`<tr><td>${esc(t.t)}</td><td>${esc(t.text)}</td></tr>`).join('')}</table>
+  <h3>What went well</h3><ul>${p.went_well.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+  <h3>Action items (from the runbook follow-ups)</h3><table>${p.action_items.map(a=>`<tr><td>${badge(a.type)}</td><td>${esc(a.text)}</td><td class="dim">${esc(a.source)}</td></tr>`).join('')}</table>
+  <div class="dim">Blameless check on the generated text: ${p.blameless_checked?'passed':'FAILED'}. Names no person; describes systems and processes.</div></div>`+noteBox('pn','postmortem',incSel);
+}
+
+async function showPlan(id){
+  planSel=id; pick($('pbar'),cat.plans,id,showPlan);
+  const p=await api('/api/plan/'+id);
+  $('plan').innerHTML=`<div class="card"><div class="big">${badge(p.verdict.replace('_',' '),p.verdict)} ${esc(p.title)}</div><div class="dim">${Object.entries(p.counts).map(([k,v])=>`${v} ${k}`).join(', ')}. Rules in code: stateful destroy, open ingress, wildcard IAM, deletion protection, cost jump.</div></div>
+  <table><tr><th>Resource</th><th>Action</th><th>Attributes</th></tr>${p.changes.map(c=>`<tr><td><code>${esc(c.addr)}</code></td><td>${esc(c.action)}</td><td>${Object.entries(c.attrs).map(([k,v])=>`${esc(k)}: ${esc(JSON.stringify(v[0]))} -> ${esc(JSON.stringify(v[1]))}`).join('<br>')}</td></tr>`).join('')}</table>
+  <h2>Findings</h2>${p.findings.length?p.findings.map(f=>`<div class="card">${badge(f.severity,f.severity)}${badge(f.rule)} <code>${esc(f.addr)}</code><div>${esc(f.text)}</div></div>`).join(''):'<div class="card">No findings. Safe to apply after normal review.</div>'}`;
+}
+
+async function loadEval(){
+  const r=await api('/api/eval');
+  $('eval').innerHTML=`<div class="card"><div class="big">${badge(r.passed?'GATE PASS':'GATE FAIL',r.passed?'pass':'fail')} ${r.cases} seeded incidents, 4 rollouts, 2 Terraform plans</div>
+  <div class="dim">Computed on the server just now, offline, no model. Synthetic data: scores show the harness and the regression gate, not field accuracy. One class (unknown slowdown) has no matching hypothesis and must end as inconclusive.</div></div>
+  <table><tr><th>Class</th><th>Root cause correct</th><th>Right runbook first</th><th>No action</th></tr>${Object.entries(r.per_class).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.root_cause.toFixed(2)}</td><td>${v.runbook_top1.toFixed(2)}</td><td>${v.no_action===null?'-':v.no_action.toFixed(2)}</td></tr>`).join('')}</table>
+  <h2>Other checks</h2><table>
+  <tr><td>Conclusion evidence links that resolve</td><td>${r.evidence_resolves.toFixed(2)}</td></tr>
+  <tr><td>Proposed actions refused without a named approver</td><td>${r.approval_gate.toFixed(2)}</td></tr>
+  <tr><td>Rollout decisions correct</td><td>${r.rollout_correct.toFixed(2)}; clean releases rolled back: ${r.clean_false_rollbacks}</td></tr>
+  <tr><td>Postmortems failing the blameless check</td><td>${r.postmortem_blame_failures}</td></tr></table>
+  <h2>Rollouts</h2><table>${r.rollouts.map(x=>`<tr><td>${esc(x.scenario)}</td><td>expected ${esc(x.expected)}</td><td>got ${esc(x.got)}</td><td>${badge(x.ok?'ok':'wrong',x.ok?'pass':'fail')}</td></tr>`).join('')}</table>
+  <p class="dim">Reproduce: <code>python -m exdelivery.evaluate</code></p>`;
+}
+
+(async()=>{
+  cat=await api('/api/catalog');
+  const rb=()=>pick($('rbar'),cat.rollouts,rollSel,id=>{rollSel=id;rb();runRollout()}); rb();
+  $('b-roll').onclick=runRollout;
+  const guided=[['bad_deploy-1','Bad deploy'],['dependency_failure-1','Dependency failure'],['false_alarm-1','Probe failure during maintenance']];
+  const ib=()=>{$('ibar').innerHTML=guided.map(([id,t])=>`<button class="s ${id===incSel?'sel':''}" data-id="${id}">${t}</button>`).join('');$('ibar').querySelectorAll('button').forEach(b=>b.onclick=()=>{incSel=b.dataset.id;$('isel').value=incSel;ib();investigate()})};
+  $('isel').innerHTML=cat.incidents.map(i=>`<option value="${i.id}">${esc(i.id)}: ${esc(i.title)}</option>`).join(''); $('isel').value=incSel;
+  $('isel').onchange=()=>{incSel=$('isel').value;ib()};
+  $('b-inv').onclick=investigate; ib();
+  runRollout();
+})();
+</script>
+</body>
+</html>
