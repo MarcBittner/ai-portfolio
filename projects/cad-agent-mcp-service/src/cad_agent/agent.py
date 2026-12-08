@@ -77,7 +77,7 @@ EXTRACT_SYSTEM = (
 def llm_spec(text: str, visitor: str) -> tuple[dict | None, dict | None, str]:
     res = llm.chat(EXTRACT_SYSTEM, text, visitor, max_tokens=110)
     if res is None:
-        return None, None, "gateway unavailable"
+        return None, None, llm.last_error or "gateway unavailable"
     m = re.search(r"\{.*\}", res["text"], re.S)
     try:
         raw = json.loads(m[0]) if m else None
@@ -239,7 +239,7 @@ def narrate(out: dict, spec: dict, visitor: str | None) -> dict:
     res = llm.chat("Write two short sentences summarizing this CAD design for an engineer. "
                    "Use only the numbers given.", text, visitor, max_tokens=90)
     if res is None:
-        return {**det, "label": "gateway unavailable; text assembled by code"}
+        return {**det, "label": f"{llm.last_error or 'gateway unavailable'}; text assembled by code"}
     extra = _numbers(res["text"]) - _numbers(text)
     if extra:
         return {**det, "label": f"model text rejected (unverified number {sorted(extra)[0]}); "
