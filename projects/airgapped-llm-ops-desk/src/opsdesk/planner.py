@@ -9,7 +9,7 @@ _VRAM = re.compile(r"(\d{1,3})\s?gb\b", re.I)
 _CTX = re.compile(r"\b(\d{1,3})\s?k\b|\b(\d{4,6})\s?(?:tokens|ctx|context)", re.I)
 _QUANT = re.compile(r"\b(q3_k_m|q4_k_m|q5_k_m|q6_k|q8_0|f16)\b", re.I)
 _PAR = re.compile(r"(\d{1,2})\s?(?:parallel|slots|concurrent)", re.I)
-_GPU_WORDS = ("gpu", "cuda", "xid", "ecc", "thermal", "throttl", "node", "fleet", "nvidia")
+_GPU_WORDS = ("gpu", "xid", "ecc", "thermal", "throttl", "node", "fleet", "nvidia")
 _SEC_WORDS = ("who can", "which projects", "audit", "posture", "egress", "outbound")
 
 

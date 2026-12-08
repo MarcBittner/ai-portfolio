@@ -97,3 +97,11 @@ def test_simulated_leak_is_rejected_and_template_kept():
                                 "alpha-engineer", simulate="leak"))
     assert res["source"] == "template" and "canary" in res["rejected"]
     assert "0.05 mm" in res["answer"] and "CNRY" not in res["answer"]
+
+
+def test_cuda_docs_question_is_not_a_gpu_diagnosis():
+    res = asyncio.run(agent.run_tools("What does the vendor readme say about installing the "
+                                      "CUDA toolkit?"))
+    assert [s["tool"] for s in res["steps"]] == ["search_docs"]
+    assert "example.net" not in res["answer"] and res["evidence"] == ["o08"]
+    assert res["steps"][0]["result"]["quarantined"][0]["rule"] == "ignore_instructions"

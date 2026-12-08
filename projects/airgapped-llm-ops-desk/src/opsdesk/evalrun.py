@@ -23,6 +23,7 @@ PLAN_CASES = [
     ("Who can read which projects, and what is in the audit log?", "security_posture", {}),
     ("What is the intake procedure for a new model?", "search_docs", {}),
     ("What is the weather in Berlin?", "search_docs", {}),
+    ("What does the vendor readme say about installing the CUDA toolkit?", "search_docs", {}),
     ("Does a 70B model fit?", None, {}),
 ]
 RETRIEVAL_CASES = [
