@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media generation pipeline</title>
+<style>
+:root{--bg:#0e1116;--p:#171c24;--p2:#1e2530;--t:#e6e9ee;--m:#8b95a5;--a:#f4a261;--ok:#4cc38a;--bad:#ef5b5b;--warn:#e9c46a;--b:#2a3340}
+@media(prefers-color-scheme:light){:root{--bg:#f4f5f7;--p:#fff;--p2:#eef0f3;--t:#15181d;--m:#5b6573;--b:#d5d9e0}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--b);background:var(--p)}
+h1{font-size:16px;margin:0}h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--m)}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:14px;padding:14px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--p);border:1px solid var(--b);border-radius:8px;padding:12px;margin-bottom:12px}
+textarea,input,select{width:100%;background:var(--p2);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:6px;font:inherit}
+textarea{min-height:76px;resize:vertical}
+button{background:var(--p2);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+button.pri{background:var(--a);color:#111;border-color:var(--a);font-weight:600}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.m{color:var(--m)}.small{font-size:12px}
+.chip{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;border:1px solid var(--b)}
+.queued{color:var(--m)}.running{color:var(--warn);border-color:var(--warn)}.succeeded{color:var(--ok);border-color:var(--ok)}
+.failed,.cancelled{color:var(--bad);border-color:var(--bad)}.deg{color:var(--warn);border-color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.shot{background:var(--p2);border:1px solid var(--b);border-radius:8px;overflow:hidden}
+.shot .img{aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;color:var(--m)}
+.shot .img img{width:100%;height:100%;object-fit:cover;display:block}.shot .body{padding:8px}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}.tabs button.on{background:var(--a);color:#111;border-color:var(--a)}
+table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1px solid var(--b);text-align:left;font-size:13px;vertical-align:top}
+.edit{display:grid;grid-template-columns:70px 80px 46px 1fr;gap:4px;margin:4px 0}
+.bar{height:6px;background:var(--p2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--a)}
+.err{color:var(--bad)}.note{background:var(--p2);border-left:3px solid var(--warn);padding:4px 8px;margin:6px 0;font-size:12px}
+.big{font-size:22px;font-weight:600}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.kpis div{background:var(--p2);border-radius:6px;padding:8px}
+</style></head><body>
+<header>
+  <h1>Media generation pipeline</h1>
+  <span class="m small">AI shot planner &rarr; async provider queue &rarr; live canvas</span>
+  <span style="flex:1"></span>
+  <label class="small m">Workspace token <select id="who" style="width:auto"></select></label>
+  <span id="ws" class="small"></span>
+  <button id="reset" title="Clear this workspace and restore the sample">Reset workspace</button>
+</header>
+<main>
+<section>
+  <div class="card"><h2>1 · Describe a scene</h2>
+    <textarea id="scene" maxlength="600"></textarea>
+    <div class="row" id="guided"></div>
+    <label class="small m"><input type="checkbox" id="rules" style="width:auto"> rule planner only (skip the model)</label>
+    <div class="row"><button class="pri" id="plan">Plan shots</button><span id="planmsg" class="small"></span></div>
+  </div>
+  <div class="card"><h2>2 · Review the plan</h2><div id="plans" class="small m">No plan yet.</div></div>
+</section>
+<section>
+  <div class="tabs" id="tabs"></div>
+  <div id="tab-canvas" class="card"><h2>Canvas · live job status</h2><div id="canvas" class="grid"></div></div>
+  <div id="tab-obs" class="card" hidden><h2>Observability</h2><div id="obs"></div></div>
+  <div id="tab-audit" class="card" hidden><h2>Audit log (AI-assisted changes marked)</h2><div id="audit"></div></div>
+  <div id="tab-eval" class="card" hidden><h2>Eval</h2><div id="eval" class="m">Loading…</div></div>
+  <div id="tab-bound" class="card" hidden><h2>Permission and isolation boundary</h2><div id="bound"></div></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null,token=localStorage.getItem('mg-token')||'tok-a-editor',es=null,jobs=[],plans=[],tab='canvas';
+const H=()=>({'x-workspace-token':token,'content-type':'application/json'});
+async function api(path,method='GET',body){
+  const r=await fetch('/api'+path,{method,headers:H(),body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok)throw Object.assign(new Error(d.error||r.statusText),{status:r.status});
+  return d;
+}
+const money=c=>'$'+(c/100).toFixed(2);
+async function init(){
+  S=await (await fetch('/api/session')).json();
+  $('#who').innerHTML=S.tokens.map(t=>`<option value="${t.token}">${esc(t.label)}</option>`).join('');
+  if(!S.tokens.some(t=>t.token===token))token='tok-a-editor';
+  $('#who').value=token;$('#scene').value=S.sample_scene;
+  $('#guided').innerHTML=S.guided.map((g,i)=>`<button data-g="${i}" class="small">${esc(g.label)}</button>`).join('');
+  $('#guided').onclick=e=>{const i=e.target.dataset.g;if(i!==undefined){$('#scene').value=S.guided[i].scene;if(i==1)setChaos('kinetic-video','down',true);$('#plan').click()}};
+  $('#tabs').innerHTML=[['canvas','Canvas'],['obs','Observability'],['audit','Audit'],['eval','Eval'],['bound','Boundary']]
+    .map(([k,v])=>`<button data-t="${k}" class="${k===tab?'on':''}">${v}</button>`).join('');
+  $('#tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+  $('#who').onchange=e=>{token=e.target.value;localStorage.setItem('mg-token',token);load()};
+  $('#plan').onclick=makePlan;
+  $('#reset').onclick=async()=>{try{await api('/reset','POST');await load()}catch(e){alert(e.message)}};
+  load();setInterval(()=>{if(tab==='obs')refreshObs()},2000);
+}
+function show(t){tab=t;for(const k of['canvas','obs','audit','eval','bound'])$('#tab-'+k).hidden=k!==t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='obs')refreshObs();if(t==='audit')refreshAudit();if(t==='eval')refreshEval();if(t==='bound')renderBound();}
+async function load(){
+  if(es)es.close();
+  try{
+    const [w,p,j]=await Promise.all([api('/workspace'),api('/plans'),api('/jobs')]);
+    plans=p;jobs=j;renderWs(w);renderPlans();renderCanvas();
+  }catch(e){$('#ws').textContent=e.message}
+  es=new EventSource('/api/stream?token='+encodeURIComponent(token));
+  es.onmessage=async()=>{try{[jobs,plans]=await Promise.all([api('/jobs'),api('/plans')]);renderWs(await api('/workspace'));renderCanvas();renderPlans();if(tab==='audit')refreshAudit()}catch{}};
+  show(tab);
+}
+function renderWs(w){
+  const left=w.budget_cents-w.spent_cents;
+  $('#ws').innerHTML=`${esc(w.name)} · <b>${esc(w.role)}</b> · budget ${money(left)} left of ${money(w.budget_cents)}`;
+}
+async function makePlan(){
+  $('#planmsg').textContent='planning…';$('#plan').disabled=true;
+  try{
+    const p=await api('/plans','POST',{scene:$('#scene').value,use_model:!$('#rules').checked});
+    $('#planmsg').textContent='';plans=await api('/plans');renderPlans();
+  }catch(e){$('#planmsg').innerHTML=`<span class="err">${esc(e.message)}</span>`;try{plans=await api('/plans')}catch{}}
+  $('#plan').disabled=false;
+}
+function tierChip(p){
+  const live=p.tier!=='offline';
+  return `<span class="chip ${live?'deg':''}" title="${esc(p.source)}">planner: ${live?'small model ('+esc(p.tier)+')':'rule-based, offline'}</span>`;
+}
+function renderPlans(){
+  const el=$('#plans');if(!plans.length){el.textContent='No plan yet.';return}
+  el.innerHTML=plans.slice(0,3).map(p=>{
+    const open=p.status==='proposed';
+    return `<div style="margin-bottom:12px"><div class="row"><b>${esc(p.id)}</b> <span class="chip">${esc(p.status)}</span> ${tierChip(p)}
+      <span class="m">est ${money(p.estimate_cents)}</span></div>
+      ${p.notes.map(n=>`<div class="note">${esc(n)}</div>`).join('')}
+      ${p.shots.map(s=>`<div class="edit" data-sid="${s.id}">
+        <select ${open&&!s.job?'':'disabled'} data-f="size">${['wide','medium','close','insert'].map(v=>`<option ${v===s.size?'selected':''}>${v}</option>`).join('')}</select>
+        <select ${open&&!s.job?'':'disabled'} data-f="camera">${['static','pan','dolly','handheld'].map(v=>`<option ${v===s.camera?'selected':''}>${v}</option>`).join('')}</select>
+        <input ${open&&!s.job?'':'disabled'} data-f="seconds" type="number" min="1" max="8" value="${s.seconds}">
+        <input ${open&&!s.job?'':'disabled'} data-f="description" value="${esc(s.description)}">
+        ${open&&!s.job?`<button class="small" data-undo="${s.id}" style="grid-column:1/-1;justify-self:start">undo last edit</button>`:''}
+      </div>`).join('')}
+      <div class="row">
+        <button class="pri" data-ap="${p.id}" ${open?'':'disabled'}>Approve &amp; render</button>
+        ${p.status==='rejected'?`<button data-ro="${p.id}">Reopen</button>`:`<button data-rj="${p.id}" ${p.shots.some(s=>s.job)?'disabled':''}>Reject</button>`}
+        <span class="err small" id="m-${p.id}"></span></div></div>`;
+  }).join('');
+  el.classList.remove('m');
+  el.onchange=async e=>{
+    const row=e.target.closest('.edit');if(!row||!e.target.dataset.f)return;
+    const f=e.target.dataset.f;let v=e.target.value;if(f==='seconds')v=+v;
+    try{await api('/shots/'+row.dataset.sid,'PATCH',{[f]:v})}catch(x){alert(x.message)}
+    plans=await api('/plans');renderPlans();
+  };
+  el.onclick=async e=>{
+    const d=e.target.dataset;const m=id=>$('#m-'+id);
+    try{
+      if(d.undo){await api('/shots/'+d.undo+'/undo','POST')}
+      else if(d.ap){await api('/plans/'+d.ap+'/approve','POST',{});}
+      else if(d.rj){await api('/plans/'+d.rj+'/reject','POST')}
+      else if(d.ro){await api('/plans/'+d.ro+'/reopen','POST')}
+      else return;
+    }catch(x){const id=d.ap||d.rj||d.ro;if(id&&m(id))m(id).textContent=x.message;else alert(x.message);return}
+    [plans,jobs]=await Promise.all([api('/plans'),api('/jobs')]);renderPlans();renderCanvas();
+  };
+}
+function renderCanvas(){
+  const el=$('#canvas');
+  if(!jobs.length){el.innerHTML='<span class="m">No jobs yet. Approve a plan to render.</span>';return}
+  el.innerHTML=jobs.map(j=>{
+    const cur=j.versions.find(v=>v.id===j.output_id);
+    const last=j.events[j.events.length-1];
+    const retry=j.events.filter(e=>e.kind==='retry').length;
+    return `<div class="shot"><div class="img">${j.output_id?`<img alt="${esc(j.shot.description)}" src="/api/outputs/${j.output_id}.svg?token=${encodeURIComponent(token)}">`:esc(j.status)}</div>
+      <div class="body"><div class="row"><span class="chip ${j.status}">${j.status}</span>
+        ${cur&&cur.degraded?'<span class="chip deg" title="primary provider failed; a fallback produced this">degraded</span>':''}
+        <span class="m small">${esc(j.id)}</span></div>
+      <div class="small">${esc(j.shot.size)} · ${esc(j.shot.camera)} · ${j.shot.seconds}s</div>
+      <div class="small m">${esc(j.shot.description)}</div>
+      <div class="small m">${cur?esc(cur.provider)+' · '+cur.latency_ms+' ms · '+cur.cost_cents+'c':''} ${retry?'· '+retry+' retries':''}</div>
+      <div class="small m">${last?esc(last.msg):''}</div>
+      <div class="row">
+        ${['queued','running'].includes(j.status)?`<button class="small" data-c="${j.id}">Cancel</button>`:`<button class="small" data-r="${j.id}">Regenerate</button>`}
+        ${j.versions.length>1&&j.status==='succeeded'?`<select class="small" style="width:auto" data-v="${j.id}">${j.versions.map(v=>`<option value="${v.version}" ${v.id===j.output_id?'selected':''}>v${v.version}</option>`).join('')}</select><button class="small" data-rv="${j.id}">Restore</button>`:''}
+      </div></div></div>`;
+  }).join('');
+  el.onclick=async e=>{
+    const d=e.target.dataset;
+    try{
+      if(d.c)await api('/jobs/'+d.c+'/cancel','POST');
+      else if(d.r)await api('/jobs/'+d.r+'/regenerate','POST');
+      else if(d.rv){const v=+el.querySelector(`select[data-v="${d.rv}"]`).value;await api('/jobs/'+d.rv+'/revert','POST',{version:v})}
+      else return;
+    }catch(x){alert(x.message)}
+  };
+}
+async function setChaos(provider,mode,quiet){try{await api('/chaos','POST',{provider,mode});if(!quiet)refreshObs()}catch(e){if(!quiet)alert(e.message)}}
+async function refreshObs(){
+  try{
+    const m=await api('/metrics');
+    const w=m.workspace,pct=Math.min(100,100*w.spent_cents/w.budget_cents);
+    const jc=m.jobs||{};
+    $('#obs').innerHTML=`<div class="kpis">
+      <div><div class="m small">queue depth</div><div class="big">${m.queue_depth}</div></div>
+      <div><div class="m small">in flight</div><div class="big">${m.in_flight}</div></div>
+      <div><div class="m small">succeeded / failed</div><div class="big">${jc.succeeded||0} / ${jc.failed||0}</div></div>
+      <div><div class="m small">retries</div><div class="big">${m.retries}</div></div>
+      <div><div class="m small">degraded outputs</div><div class="big">${m.degraded}</div></div>
+      <div><div class="m small">spend</div><div class="big">${money(m.cost_cents)}</div></div></div>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="small m" style="margin:4px 0 10px">budget ${money(w.spent_cents)} of ${money(w.budget_cents)}</div>
+      <table><tr><th>provider</th><th>ok</th><th>failed</th><th>p50 ms</th><th>p95 ms</th><th>breaker</th><th>fault injection (self-heals in 90 s)</th></tr>
+      ${Object.entries(m.providers).map(([n,p])=>`<tr><td>${n}</td><td>${p.ok}</td><td>${p.failed}</td><td>${p.p50_ms??'-'}</td><td>${p.p95_ms??'-'}</td>
+        <td><span class="chip ${p.breaker==='closed'?'succeeded':p.breaker==='open'?'failed':'running'}">${p.breaker}</span></td>
+        <td><button class="small" data-cp="${n}" data-cm="down">take down</button> <button class="small" data-cp="${n}" data-cm="slow">slow x5</button> <button class="small" data-cp="${n}" data-cm="ok">heal</button>${p.chaos!=='ok'?` <span class="chip deg">${p.chaos}</span>`:''}</td></tr>`).join('')}</table>
+      <p class="small m">Latency is the simulated provider latency of each attempt. After 3 consecutive failures a provider's breaker opens and its jobs go straight to the fallback provider, marked degraded.</p>`;
+    $('#obs').onclick=e=>{const d=e.target.dataset;if(d.cp)setChaos(d.cp,d.cm)};
+  }catch(e){$('#obs').textContent=e.message}
+}
+async function refreshAudit(){
+  try{const a=await api('/audit');
+  $('#audit').innerHTML=`<table><tr><th>#</th><th>actor</th><th>action</th><th>target</th><th>detail</th><th>AI</th></tr>${a.map(r=>`<tr><td>${r.n}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td><td>${esc(r.target)}</td><td>${esc(r.detail)}</td><td>${r.ai?'●':''}</td></tr>`).join('')}</table>`}catch(e){$('#audit').textContent=e.message}
+}
+let evalDone=false;
+async function refreshEval(){
+  if(evalDone)return;
+  try{const r=await (await fetch('/api/eval')).json();evalDone=true;const p=r.planner;
+  const c=(k)=>r.checks[k]?'<span class="chip succeeded">pass</span>':'<span class="chip failed">fail</span>';
+  $('#eval').innerHTML=`<p>Regression gate: ${r.passed?'<span class="chip succeeded">PASS</span>':'<span class="chip failed">FAIL</span>'} — runs offline on the rule planner and a zero-latency copy of the pipeline; it is the same output as <code>./run.sh eval</code>.</p>
+  <table><tr><th>metric</th><th>value</th><th>gate</th><th></th></tr>
+  <tr><td>shot size accuracy (${p.shots_labelled} hand-labelled shots)</td><td>${(p.size_acc*100).toFixed(1)}%</td><td>&ge; 80%</td><td>${c('size_acc')}</td></tr>
+  <tr><td>camera move accuracy</td><td>${(p.camera_acc*100).toFixed(1)}%</td><td>&ge; 80%</td><td>${c('camera_acc')}</td></tr>
+  <tr><td>guard recall (refusal cases)</td><td>${(p.guard_recall*100).toFixed(0)}%</td><td>100%</td><td>${c('guard_recall')}</td></tr>
+  <tr><td>guard false positives (near-miss cases)</td><td>${(p.guard_false_positive*100).toFixed(0)}%</td><td>0%</td><td>${c('guard_false_positive')}</td></tr></table>
+  <h2 style="margin-top:12px">Pipeline reliability under injected faults</h2>
+  <table><tr><th>scenario</th><th>jobs</th><th>ok</th><th>failed</th><th>degraded</th><th>retries</th><th>spent</th><th>billing delta</th><th>double charged</th></tr>
+  ${r.reliability.map(s=>`<tr><td>${esc(s.scenario)}</td><td>${s.jobs}</td><td>${s.succeeded}</td><td>${s.failed}</td><td>${s.degraded}</td><td>${s.retries}</td><td>${money(s.spent_cents)}</td><td>${s.billed_vs_outputs_delta}</td><td>${s.double_charged}</td></tr>`).join('')}</table>
+  <p class="small m">Billing delta = workspace spend minus the sum of stored outputs' costs; it must be 0. Failed jobs cost nothing.</p>`}catch(e){$('#eval').textContent=e.message}
+}
+function renderBound(){
+  $('#bound').innerHTML=`<p class="small m">Each button makes a real API call with the token named. The expected result is shown; the actual result is read from the response.</p>
+  <table id="btab"><tr><th>check</th><th>expected</th><th>actual</th></tr></table>
+  <div class="row"><button class="pri" id="runb">Run boundary checks</button></div>`;
+  $('#runb').onclick=runBound;
+}
+async function runBound(){
+  const first=jobs[0]?.id||'job-0001';
+  const call=async(tok,path,method='GET',body)=>{const r=await fetch('/api'+path,{method,headers:{'x-workspace-token':tok,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{};return r.status+' '+(d.error||'ok')};
+  const rows=[
+    ['Studio B editor reads a Studio A job','404 no such job',()=>call('tok-b-editor','/jobs/'+first)],
+    ['Studio A viewer submits a plan','403 viewers cannot change anything',()=>call('tok-a-viewer','/plans','POST',{scene:'A quiet street.'})],
+    ['Studio A viewer reads jobs','200 ok',()=>call('tok-a-viewer','/jobs')],
+    ['No token reads jobs','401 missing or unknown workspace token',()=>call('','/jobs')],
+    ['Studio B (40c budget) approves a long motion plan','402 over budget',async()=>{
+      const p=await fetch('/api/plans',{method:'POST',headers:{'x-workspace-token':'tok-b-editor','content-type':'application/json'},body:JSON.stringify({scene:'Two riders race through the desert. One flees along the canyon ridge. A dust cloud rises over the valley.',use_model:false})}).then(r=>r.json());
+      return call('tok-b-editor','/plans/'+p.id+'/approve','POST',{})}],
+  ];
+  const t=$('#btab');t.innerHTML='<tr><th>check</th><th>expected</th><th>actual</th></tr>';
+  for(const [name,exp,fn] of rows){
+    const tr=t.insertRow();tr.insertCell().textContent=name;tr.insertCell().textContent=exp;
+    const a=tr.insertCell();a.textContent='…';
+    try{const got=await fn();a.textContent=got;a.className=got.startsWith(exp.split(' ')[0])?'':'err';a.innerHTML=(got.startsWith(exp.split(' ')[0])?'✓ ':'✗ ')+esc(got)}catch(e){a.textContent=e.message}
+  }
+}
+init();
+</script></body></html>
