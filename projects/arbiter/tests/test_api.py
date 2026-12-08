@@ -100,3 +100,18 @@ def test_static_index_served(client):
         pytest.skip("console not built yet")
     r = client.get("/")
     assert r.status_code == 200
+
+
+def test_simulate_survives_upstream_http_error(client, monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+
+    def boom(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", boom)
+    r = client.post("/simulate", json={"n": 5})
+    assert r.status_code == 200
+    assert r.json()["ran"] > 0
