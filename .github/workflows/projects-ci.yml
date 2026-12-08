@@ -114,6 +114,7 @@ jobs:
           - test-farm-orchestrator
           - database-reliability-advisor
           - infrastructure-identity-rollout-assistant
+          - authorization-policy-reviewer
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
