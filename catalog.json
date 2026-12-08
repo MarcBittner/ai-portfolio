@@ -1628,5 +1628,10 @@
     "name": "dataroom-claim-checker",
     "tag": "Opens a messy deal data room with unknown file layouts, checks every management claim with deterministic, source-traced numbers (confirmed, contradicted, needs review, no data), names the definition that explains a wrong figure, and gates changes with a per-class eval.",
     "url": "https://dataroom-claim-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "embedded-analytics-sdk",
+    "tag": "Ask a question in plain English inside a host app and get a chart, a table, the SQL and a one-line summary, limited to one customer by a signed token. The model proposes a small JSON plan; code validates it, runs it read-only and cross-checks it. Widget, API and CLI, with an eval that counts cross-customer leaks.",
+    "url": "https://embedded-analytics-sdk.demo.tanglement.ai"
   }
 ]
