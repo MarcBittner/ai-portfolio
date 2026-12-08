@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security ownership router</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#182230;background:#fff}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:28px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e7ec;padding:5px 6px;text-align:left;vertical-align:top}
+button{font:inherit;padding:6px 14px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#1d4ed8;padding:2px 8px}button:disabled{opacity:.5}
+select,input{font:inherit}.bad{color:#b42318;font-weight:600}.ok{color:#067647}.mute{color:#667085;font-size:13px}
+.box{background:#f6f8fa;border-radius:8px;padding:10px 12px;margin:8px 0}pre{white-space:pre-wrap;font-size:13px}
+.wrap{overflow-x:auto}
+</style>
+<h1>Security ownership router</h1>
+<p>Security findings for a made-up release-control service on AWS. A model takes the first pass, code sets severity and sends each finding to the team that owns it, a person sees only what needs one, and every decision goes into a log that shows if it was edited.</p>
+
+<h2>1. First pass</h2>
+<p><button id="run">Run the AI first pass</button> <span id="msg" class="mute"></span></p>
+<div class="wrap"><table id="find"></table></div>
+
+<h2>2. Posture</h2><div id="sum" class="box"></div><div class="wrap"><table id="teams"></table></div>
+<h2>Risk register, in priority order</h2><div class="wrap"><table id="reg"></table></div>
+<p><button id="q">Draft the quarterly summary</button></p><pre id="qt" class="box" hidden></pre>
+
+<h2>3. Incident update</h2><div class="box" id="facts"></div>
+<p><button id="brief">Draft the customer update with the model</button></p><div id="bout" class="box" hidden></div>
+
+<h2>4. Flag changes and decisions</h2><div id="alerts" class="box"></div>
+<div class="wrap"><table id="log"></table></div>
+<p><button id="verify">Verify the log</button> <button id="tamper" class="alt">Tamper with record 2</button> <button id="reset" class="alt">Undo tampering</button></p>
+<div id="vout" class="box" hidden></div>
+
+<h2>5. Check the second reader</h2><p><button id="check">Score the keyword rules on labelled findings</button></p><div id="eval" class="box" hidden></div>
+<p class="mute">All data is synthetic. How it works: the project README, "Technical details".</p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(p,b)=>{const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()};
+const wait=async j=>{for(let i=0;i<240;i++){const r=await api('/api/job/'+j);if(r.state==='done')return r;await new Promise(s=>setTimeout(s,800))}return{failed:'timed out'}};
+const tier=m=>!m?'':m.tier==='fallback'?`fallback model (${esc(m.model)})`:`${esc(m.tier)} (${esc(m.model)})`;
+let st={verdicts:{},decisions:{},fixed:[]}, meta={}, P, chain=[], clean=[], head='', queue=Promise.resolve();
+function record(entry){queue=queue.then(async()=>{try{const r=await api('/api/log/append',{chain:clean,entry});clean=r.chain;chain=structuredClone(clean);head=clean.at(-1).hash;drawLog()}catch(e){$('vout').hidden=false;$('vout').textContent=e.message}})}
+async function draw(){
+ P=await api('/api/posture',st);
+ $('find').innerHTML='<tr><th>Finding</th><th>What it says</th><th>Severity</th><th>Readers</th><th>Goes to</th><th></th></tr>'+P.rows.map(r=>{const m=meta[r.id]||{};
+  const act=r.state==='waiting on a person'?`<button class="alt" data-d="${r.id}" data-v="real">real</button> <button class="alt" data-d="${r.id}" data-v="noise">noise</button>`
+   :r.state==='open'?`<button class="alt" data-f="${r.id}">validate team fix</button>`:'';
+  return `<tr><td><b>${r.id}</b><br><span class="mute">${esc(r.team)}, ${r.age_days} d</span></td><td>${esc(r.text)}</td>
+  <td class="${r.severity==='critical'?'bad':''}">${r.severity}<br><span class="mute">${r.sla_days} d limit</span>${r.overdue&&r.state!=='closed'?'<br><span class="bad">overdue</span>':''}</td>
+  <td class="mute">model: ${esc(r.model??'not asked')}<br>rules: ${r.rules}${m.model?`<br>${tier(m.model)}`:''}${m.note?`<br>${esc(m.note)}`:''}</td>
+  <td><b>${esc(r.state)}</b><br><span class="mute">${esc(r.owner??'')}</span><br><span class="mute">${esc(r.why)}</span></td><td>${act}</td></tr>`}).join('');
+ $('find').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const{d,v}=b.dataset;st.decisions[d]=v;record({kind:'triage decision',finding:d,verdict:v,by:'security on-call'});draw()});
+ $('find').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{st.fixed.push(b.dataset.f);record({kind:'fix validated',finding:b.dataset.f,by:'security on-call'});draw()});
+ $('sum').innerHTML=`A person has to decide on <b>${P.human_rate}%</b> of findings. ${P.closed_without_person} closed without one.`;
+ $('teams').innerHTML='<tr><th>Team</th><th>Lead</th><th>Open</th><th>Within deadline</th></tr>'+P.teams.map(t=>`<tr><td>${t.team}</td><td>${t.lead}</td><td>${t.open}</td><td class="${t.attainment<100&&t.attainment!==null?'bad':''}">${t.attainment===null?'no confirmed findings':`${t.within_sla} of ${t.counted} (${t.attainment}%)`}</td></tr>`).join('');
+ $('reg').innerHTML='<tr><th>Finding</th><th>Severity</th><th>Team</th><th>State</th><th>Age</th></tr>'+P.register.map(r=>`<tr><td>${r.id}</td><td>${r.severity}</td><td>${r.team}</td><td>${r.state}${r.overdue?' <span class="bad">overdue</span>':''}</td><td>${r.age_days} d</td></tr>`).join('');
+ $('qt').textContent=P.quarterly;
+}
+function drawLog(){$('log').innerHTML='<tr><th>#</th><th>Record</th><th>Hash</th></tr>'+chain.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(Object.entries(l.entry).map(([k,v])=>`${k}: ${v??'none'}`).join(' · '))}</td><td class="mute">${l.hash.slice(0,12)}…</td></tr>`).join('');$('vout').hidden=true}
+$('run').onclick=async()=>{$('run').disabled=true;let n=0,right=0;
+ for(const r of P.rows){$('msg').textContent=`reading ${r.id}…`;
+  try{const a=await wait((await api('/api/triage/'+r.id,{})).job);meta[r.id]=a.failed?{note:a.failed}:a;if(a.verdict){st.verdicts[r.id]=a.verdict;n++;right+=a.verdict===a.truth}}catch(e){meta[r.id]={note:'request failed'}}
+  await draw()}
+ $('msg').textContent=n?`Model answered ${n} of ${P.rows.length} and matched the hand label on ${right}. Where it differs from the rules, a person decides.`:'No model answered; the keyword rules decided and the rest waits for a person.';
+ record({kind:'first pass',model_answers:n,human_rate:P.human_rate+'%'});$('run').disabled=false};
+$('q').onclick=()=>$('qt').hidden=false;
+$('brief').onclick=async()=>{$('brief').disabled=true;$('bout').hidden=false;$('bout').textContent='Asking the model…';
+ const r=await wait((await api('/api/brief',{})).job);$('brief').disabled=false;
+ $('bout').innerHTML=(r.text?`<p>${esc(r.text)}</p><div class="${r.accepted?'ok':'bad'}">${r.accepted?'Passes the check. A person still sends it.':'Blocked: '+esc(r.check)}</div>`:`<p class="bad">${esc(r.note||r.failed)}. Write it by hand from the facts above.</p>`)+`<div class="mute">${tier(r.model)}</div>`};
+$('verify').onclick=async()=>{await queue;const r=await api('/api/log/verify',{chain,head});$('vout').hidden=false;$('vout').innerHTML=`<span class="${r.ok?'ok':'bad'}">${r.ok?'Intact':'Tampering detected'}: ${esc(r.why)}</span><div class="mute">Head hash ${head.slice(0,16)}…</div>`};
+$('tamper').onclick=()=>{chain[1].entry.approved_by='Ana';drawLog()};
+$('reset').onclick=()=>{chain=structuredClone(clean);drawLog()};
+$('check').onclick=async()=>{const r=await api('/api/check');$('eval').hidden=false;
+ $('eval').innerHTML='<table><tr><th>Label</th><th>Right</th></tr>'+Object.entries(r.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.right} of ${v.of}</td></tr>`).join('')+`</table><p class="${r.gate?'ok':'bad'}">Regression gate ${r.gate?'passes':'fails'}.</p><div class="mute">Rules and labels have one author: this catches regressions, it does not measure accuracy on other data.</div>`};
+(async()=>{const s=await api('/api/state');clean=s.chain;chain=structuredClone(clean);head=clean.at(-1).hash;drawLog();
+ $('alerts').innerHTML=s.alerts.map(a=>`<div class="bad">${esc(a)}</div>`).join('');$('facts').textContent=s.incident;draw()})();
+</script></html>
