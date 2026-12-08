@@ -121,3 +121,31 @@ def test_validation_and_ops():
     assert client.post("/api/check", json={"problem_id": "p1", "steps": ["x" * 81]}, headers=h).status_code == 422
     assert client.get("/health").json()["ok"]
     assert "tutor_checks" in client.get("/metrics").text or client.get("/metrics").status_code == 200
+
+
+def test_gateway_retries_busy(monkeypatch):
+    import io
+    import json as _json
+    import urllib.error
+
+    calls = []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake(req, timeout=0):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError("u", 429, "busy", {}, io.BytesIO(b"{}"))
+        return Resp(_json.dumps({"x_tier": "fallback", "x_label": "q",
+                                 "choices": [{"message": {"content": "Why?"}}]}).encode())
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(hints.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(hints.time, "sleep", lambda s: None)
+    assert hints.gateway_hint("p", "v") == ("Why?", "fallback", "q")
+    assert len(calls) == 2
