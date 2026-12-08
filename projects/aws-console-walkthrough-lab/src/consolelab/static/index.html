@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Console walkthrough lab</title>
+<style>
+:root{--bg:#0f1720;--card:#17212d;--line:#2a3848;--tx:#e6edf3;--mut:#8da2b5;--ok:#3fb27f;--bad:#e5534b;--acc:#ff9900}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}h1 span{color:var(--acc)}
+header p{margin:4px 0 0;color:var(--mut);max-width:900px}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 24px;max-width:1300px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:15px;color:var(--acc)}h3{margin:12px 0 4px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+button{background:var(--acc);color:#111;border:0;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer}
+button.sec{background:#243447;color:var(--tx);border:1px solid var(--line)}button:disabled{opacity:.5}
+.sc{display:block;width:100%;text-align:left;margin-bottom:6px;background:#1d2a39;color:var(--tx);border:1px solid var(--line);font-weight:500}
+.sc.on{border-color:var(--acc)}.var{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 10px}.var button{padding:3px 8px;font-size:12px}.var button.on{background:var(--acc);color:#111}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}pre{background:#0b1118;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.chk{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.chk:last-child{border:0}.mk{width:18px;font-weight:700}.ok .mk{color:var(--ok)}.no .mk{color:var(--bad)}
+.chk small{display:block;color:var(--mut)}
+.step{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.n{background:var(--acc);color:#111;border-radius:50%;width:24px;height:24px;text-align:center;font-weight:700;font-size:13px}
+.crumb{color:var(--acc);font-size:12.5px}.crumb i{color:var(--mut);font-style:normal;padding:0 4px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#243447;color:var(--mut)}.tag.good{background:#12372a;color:var(--ok)}.tag.warn{background:#3d2e10;color:var(--acc)}
+.tabs button{margin-right:4px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500}
+.res{font-size:12.5px;color:var(--mut);max-height:240px;overflow:auto}
+</style></head><body>
+<header><h1>Console <span>walkthrough</span> lab</h1>
+<p>A synthetic AWS account (EC2, S3, IAM, VPC) with one seeded fault per scenario. Tested code finds the root cause and proves the fix on a copy of the account; the output is the console click path, the CLI and Terraform equivalents, and a validated training record. No real AWS account is touched.</p></header>
+<main>
+<aside>
+<div class="card"><h2>1. Pick a scenario</h2><div id="sc"></div>
+<h3>Variant (same task, different fault)</h3><div class="var" id="var"></div></div>
+<div class="card"><h2>Also</h2><div class="row"><button class="sec" id="evb">Eval table</button><a href="/api/dataset.jsonl"><button class="sec">Dataset (.jsonl)</button></a></div></div>
+</aside>
+<section>
+<div class="card"><h2 id="ttl">Loading</h2><p id="sym"></p><div class="row"><button id="run">2. Diagnose and write the walkthrough</button><span id="state" class="tag"></span></div>
+<h3>Account resources involved</h3><div class="res" id="acct"></div></div>
+<div id="out"></div>
+<div id="evp"></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let cur=null,scn=[];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+async function init(){scn=await j('/api/scenarios');$('sc').innerHTML=scn.map((s,i)=>`<button class="sc" data-k="${s.kind}">${esc(s.title)}</button>`).join('');
+document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>pick(b.dataset.k));pick(scn[0].kind)}
+function pick(kind){const s=scn.find(x=>x.kind===kind);document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.k===kind));
+$('var').innerHTML=s.variants.map((v,i)=>`<button class="sec" data-v="${v}">#${i}</button>`).join('');
+document.querySelectorAll('#var button').forEach(b=>b.onclick=()=>load(b.dataset.v));load(s.id)}
+async function load(id){cur=id;document.querySelectorAll('#var button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));
+const d=await j('/api/scenarios/'+id);$('ttl').textContent=d.title;$('sym').textContent=d.symptom;$('out').innerHTML='';$('state').textContent='';
+const a=d.account,t=d.task,rows=[];
+const show=(k,o)=>rows.push(`<tr><td>${k}</td><td><code>${esc(JSON.stringify(o))}</code></td></tr>`);
+if(t.instance){show('instance '+t.instance,a.instances[t.instance]);const sn=a.instances[t.instance].subnet;show('subnet '+sn,a.subnets[sn]);show('route table '+a.subnets[sn].route_table,a.route_tables[a.subnets[sn].route_table].routes);a.instances[t.instance].sgs.forEach(s=>show('security group '+s,a.security_groups[s]))}
+if(t.role){show('role '+t.role,a.roles[t.role])}
+if(t.bucket){show('bucket '+t.bucket,a.buckets[t.bucket]);}
+Object.entries(a.endpoints).forEach(([k,v])=>show('endpoint '+k,v));
+$('acct').innerHTML='<table>'+rows.join('')+'</table>'}
+$('run').onclick=async()=>{$('run').disabled=true;$('state').textContent='checking...';$('state').className='tag';
+const r=await j('/api/scenarios/'+cur+'/diagnose',{method:'POST'});
+const ck=r.checks.map(c=>`<div class="chk ${c.ok?'ok':'no'}"><span class="mk">${c.ok?'✓':'✗'}</span><div>${esc(c.title)}<small>${esc(c.detail)}${c.ok?'':' — cause: <b>'+esc(c.cause)+'</b>'}</small></div></div>`).join('');
+const steps=r.steps.map(s=>`<div class="step"><span class="n">${s.n}</span><div><div class="crumb">${s.path.map(esc).join('<i>›</i>')}</div>${esc(s.action)}${s.field?`<br><small>${esc(s.field)}: <code>${esc(s.value)}</code></small>`:''}</div></div>`).join('');
+const prog=r.progress.map(p=>`<li>${esc(p.after)} → failing checks: <b>${p.failing}</b></li>`).join('');
+$('out').innerHTML=`<div class="card"><h2>Checks (code, not model)</h2>${ck}<p><span class="tag ${r.root_cause==='none'?'good':'warn'}">${esc(r.verdict)}</span></p></div>
+${r.steps.length?`<div class="card"><h2>Console walkthrough</h2>${steps}<h3>Proved on a copy of the account</h3><ul>${prog}</ul>
+<p><span class="tag good">before: ${r.verification.before_failing} failing → after: ${r.verification.after_failing} failing</span> <span class="tag ${r.problems.length?'warn':'good'}">training record ${r.problems.length?'REJECTED: '+esc(r.problems.join('; ')):'valid'}</span></p>
+<h3>Do not</h3><p>${esc(r.avoid)}</p>
+<h3>CLI</h3><pre>${esc(r.cli)}</pre><h3>Terraform</h3><pre>${esc(r.terraform)}</pre></div>`:`<div class="card"><h2>Healthy control</h2><p>Every check passes, so no steps are written. A diagnoser that invents a fault here would fail the eval.</p></div>`}
+<div class="card"><h2>Trainer note <span id="tier" class="tag">writing...</span></h2><p id="note"></p></div>`;
+$('state').textContent='done';$('state').className='tag good';$('run').disabled=false;
+const n=await j('/api/scenarios/'+cur+'/note',{method:'POST',headers:{'x-visitor':(localStorage.v||(localStorage.v=Math.random().toString(36).slice(2)))}});
+$('note').textContent=n.text;$('tier').textContent=(n.tier==='offline'?'computed text: ':'model '+n.model+' ('+n.tier+'): ')+n.label;$('tier').className='tag '+(n.tier==='offline'?'warn':'good')};
+$('evb').onclick=async()=>{const e=await j('/api/eval');
+$('evp').innerHTML=`<div class="card" id="evcard"><h2>Eval <span class="tag ${e.passed?'good':'warn'}">${e.passed?'gate passed':'gate FAILED'}</span></h2><p>Injected-fault answer key, different ids per seed. Gate: ${esc(e.gate)}.</p>
+<table><tr><th>scenario</th><th>cases</th><th>root cause</th><th>fix verified</th><th>record valid</th><th>false alarms</th></tr>${e.rows.map(r=>`<tr><td>${r.kind}</td><td>${r.cases}</td><td>${(r.root_cause_correct*100).toFixed(0)}%</td><td>${(r.fix_verified*100).toFixed(0)}%</td><td>${(r.record_valid*100).toFixed(0)}%</td><td>${r.false_alarms}/${r.healthy_cases}</td></tr>`).join('')}</table></div>`;$('evcard').scrollIntoView()};
+init();
+</script></body></html>
