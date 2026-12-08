@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gpu-npi-fleet-health</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+a{color:var(--acc)}h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.try{background:#1f6feb}button.sec{background:#2b3540}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.g{border:1px solid #2b3540;border-radius:6px;padding:4px 6px;font-size:12px;cursor:default}
+.g.PASS,.g.healthy{border-color:#2b4a35}.g.FAIL,.g.failing{border-color:var(--bad)}.g.RETEST,.g.degraded{border-color:var(--warn)}
+.g.REFLASH,.g.watch{border-color:var(--acc)}.g.click{cursor:pointer}
+.v{font-size:16px;font-weight:600;margin:0 0 4px}pre{margin:0;white-space:pre-wrap;font:12px ui-monospace,monospace}
+ul{margin:4px 0;padding-left:18px}
+</style></head><body>
+<header><h1>gpu-npi-fleet-health</h1>
+<p>Qualifying new GPUs against a baseline learned from known-good units, and watching the production fleet against the same baseline. Synthetic, fictional hardware.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Qualify lot A</button>
+<button class="try" data-run="2">2. Open the ticket for the bad-memory GPU</button>
+<button class="try" data-run="3">3. Qualify lot B</button>
+<button class="try" data-run="4">4. Scan the production fleet</button>
+<button class="try" data-run="5">5. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the ticket summary</label> (code decides the class and owner; the model's wording is kept only if it keeps the GPU id and adds no new numbers). On the small CPU model this takes up to a minute.</p></div>
+
+<div class="card"><h2>Baseline: what "good" looks like for this SKU</h2><div id="base" class="dim">Loading.</div></div>
+<div class="card"><h2>1 · Burn-in gate for a lot</h2><div id="lot" class="dim">Press "1. Qualify lot A".</div></div>
+<div class="card"><h2>2 · Triage ticket</h2><div id="ticket" class="dim">Pick a flagged GPU, or press button 2.</div></div>
+<div class="card"><h2>3 · Production fleet health</h2><div id="fleet" class="dim">Press "4. Scan the production fleet".</div></div>
+<div class="card"><h2>4 · Eval (offline, reproducible)</h2><div id="evalr" class="dim">Press "5. Show the eval".</div></div>
+<p class="dim">Details: README "Technical details". All GPUs, readings and lots are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body!==undefined?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const cls={PASS:'ok',REFLASH:'warn',RETEST:'warn',FAIL:'bad',healthy:'ok',watch:'warn',degraded:'warn',failing:'bad'};
+let curLot='lot-a';
+async function baseline(){const b=await api('/api/baseline');
+  $('base').innerHTML=`<p class="dim" style="margin:0 0 6px">Learned from ${b.n} reference ${esc(b.sku)} units on firmware ${esc(b.fw)}: median and a robust spread (MAD); limit = median ± ${b.k} spread, only on the side that matters.</p><table><tr><th>metric</th><th>median</th><th>floor</th><th>ceiling</th></tr>`+
+   Object.entries(b.metrics).map(([k,v])=>`<tr><td>${k} (${esc(v.unit)})</td><td>${v.median}</td><td>${v.lo??'—'}</td><td>${v.hi??'—'}</td></tr>`).join('')+`</table><p class="dim" style="margin:6px 0 0">Also: any uncorrectable ECC error fails; firmware must equal the baseline; run-to-run variation above ${b.flaky_cv*100}% is unstable.</p>`}
+async function qualify(lot){curLot=lot;$('lot').textContent='Running…';
+  const r=await api('/api/qualify',{lot});
+  const sys=r.systemic.map(s=>`<p class="warn" style="margin:6px 0">Systemic: ${esc(s.kind.replace('_',' '))} on ${esc(s.gpus.join(', '))}. ${esc(s.action)}</p>`).join('');
+  const rows=r.gpus.filter(g=>g.class).map(g=>`<tr><td><a href="#" data-t="${g.id}">${g.id}</a></td><td>${esc(g.rack)}</td><td><span class="pill ${cls[g.disposition]}">${g.disposition}</span></td><td>${esc(g.class.replace('_',' '))}</td><td>${g.evidence.map(esc).join('<br>')}</td><td>${esc(g.owner)}</td></tr>`).join('');
+  $('lot').innerHTML=`<p class="v ${r.verdict==='REJECT_LOT'?'bad':r.verdict==='ACCEPT'?'ok':'warn'}" id="verdict">${r.verdict.replace(/_/g,' ')}</p><p style="margin:0 0 6px">${esc(r.title)}. ${esc(r.why)}. Pass ${r.counts.PASS}, reflash ${r.counts.REFLASH}, retest ${r.counts.RETEST}, fail ${r.counts.FAIL}.</p>${sys}
+  <div class="grid">${r.gpus.map(g=>`<div class="g ${g.disposition}" title="${esc(g.evidence.join('; '))}">${g.id}<br><span class="${cls[g.disposition]}">${g.disposition}</span></div>`).join('')}</div>
+  <table style="margin-top:8px"><tr><th>GPU</th><th>rack</th><th>disposition</th><th>class</th><th>evidence</th><th>owner</th></tr>${rows}</table>
+  <p class="dim" style="margin:6px 0 0">${r.gpus.filter(g=>!g.class).length} GPUs inside the baseline, including two with harmless deviations that are deliberately not flagged.</p>`;
+  document.querySelectorAll('#lot a[data-t]').forEach(a=>a.onclick=e=>{e.preventDefault();ticket(curLot,a.dataset.t)});return r}
+async function ticket(src,id){$('ticket').textContent='Building ticket…';
+  try{const t=await api('/api/ticket',{source:src,id,use_llm:$('llm').checked});
+  $('ticket').innerHTML=`<p class="v">${esc(t.id)} <span class="pill ${t.severity==='high'?'bad':'warn'}">${esc(t.severity)} · ${esc(t.state)}</span></p>
+  <p style="margin:0 0 6px"><b>Class</b> ${esc(t.class.replace('_',' '))} · <b>Owner</b> ${esc(t.owner)} · <b>Source</b> ${esc(t.source)}</p>
+  <p style="margin:0 0 6px"><b>Next step</b> ${esc(t.next)}</p>
+  <b>Evidence</b><ul>${t.evidence.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+  <b>Timeline</b><ul>${t.timeline.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+  <b>Post-mortem summary</b> <span class="dim" id="tsrc">(${esc(t.summary.source)})</span><p id="tsum" style="margin:4px 0 0">${esc(t.summary.text)}</p>`;
+  }catch(e){$('ticket').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+function spark(v,lo,hi){const w=140,h=26,mn=Math.min(...v,lo),mx=Math.max(...v,hi),y=x=>h-(x-mn)/(mx-mn||1)*h;
+  return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="#58a6ff" stroke-width="1.5" points="${v.map((x,i)=>`${(i/(v.length-1)*w).toFixed(1)},${y(x).toFixed(1)}`).join(' ')}"/><line x1="0" x2="${w}" y1="${y(lo)}" y2="${y(lo)}" stroke="#f85149" stroke-dasharray="3 3"/></svg>`}
+async function scan(){$('fleet').textContent='Scanning…';const f=await api('/api/fleet');const b=await api('/api/baseline');
+  const lo=b.metrics.tflops.lo;const bad=f.gpus.filter(g=>g.state!=='healthy');
+  $('fleet').innerHTML=`<p style="margin:0 0 6px"><span class="ok">${f.counts.healthy} healthy</span> · <span class="warn">${f.counts.watch} watch, ${f.counts.degraded} degraded</span> · <span class="bad">${f.counts.failing} failing</span> of ${f.gpus.length} GPUs, ${f.days} days of daily canary readings.</p>
+  <div class="grid" style="grid-template-columns:repeat(10,1fr)">${f.gpus.map(g=>`<div class="g ${g.state}" title="${esc(g.evidence.join('; '))}">${g.id}</div>`).join('')}</div>
+  <table style="margin-top:8px"><tr><th>GPU</th><th>state</th><th>canary TFLOPS (dashed = floor)</th><th>evidence</th><th>detected</th></tr>${bad.map(g=>`<tr><td><a href="#" data-f="${g.id}">${g.id}</a></td><td><span class="pill ${cls[g.state]}">${g.state}</span></td><td>${spark(g.tflops,lo,lo)}</td><td>${g.evidence.map(esc).join('<br>')}</td><td>${g.first_flag_day===g.level_flag_day?`day ${g.first_flag_day}`:`day ${g.first_flag_day}; a fixed floor alone: day ${g.level_flag_day}`}</td></tr>`).join('')}</table>
+  <p class="dim" style="margin:6px 0 0">One GPU has a noisy canary but no trend and is left alone.</p>`;
+  document.querySelectorAll('#fleet a[data-f]').forEach(a=>a.onclick=e=>{e.preventDefault();ticket('fleet',a.dataset.f)})}
+async function evalr(){$('evalr').textContent='Running…';const e=await api('/api/eval');
+  const rows=(o)=>Object.entries(o.classes).map(([k,v])=>`<tr><td>${esc(k.replace('_',' '))}</td><td>${v.n}</td><td>${v.recall??'—'}</td><td>${v.precision??'—'}</td></tr>`).join('');
+  $('evalr').innerHTML=`<p class="v ${e.all_gates_hold?'ok':'bad'}">${e.all_gates_hold?'All gates hold':'A gate fails'}</p>
+  <table><tr><th>gate</th><th></th></tr>${Object.entries(e.gates).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="${v?'ok':'bad'}">${v?'pass':'FAIL'}</td></tr>`).join('')}</table>
+  <p style="margin:8px 0 4px"><b>Per class, ${e.injected_lots} random injected lots</b> (${e.injected.healthy_gpus} healthy GPUs, ${e.injected.healthy_flagged} wrongly flagged)</p>
+  <table><tr><th>class</th><th>injected</th><th>recall</th><th>precision</th></tr>${rows(e.injected)}</table>
+  <p style="margin:8px 0 4px"><b>Known miss</b></p>${e.misses.map(m=>`<p style="margin:0">${esc(m.case)} → ${esc(m.result)}. ${esc(m.note)}</p>`).join('')}
+  <p class="dim" style="margin:6px 0 0">${esc(e.caveat)}</p>`}
+const runs={1:()=>qualify('lot-a'),2:async()=>{if(curLot!=='lot-a'||!$('verdict'))await qualify('lot-a');await ticket('lot-a','g15')},3:()=>qualify('lot-b'),4:scan,5:evalr};
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await runs[b.dataset.run]()}catch(e){alert(e.message)}b.disabled=false});
+baseline();
+</script></body></html>
