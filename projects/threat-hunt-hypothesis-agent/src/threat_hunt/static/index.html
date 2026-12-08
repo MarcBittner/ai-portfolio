@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threat hunt workbench</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--acc:#4cc2ff;--bad:#ff6b6b;--ok:#4cd98a;--warn:#f5c04a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:18px;margin:0}header span{color:var(--dim)}
+nav{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--dim);padding:10px 14px;cursor:pointer;font-size:14px;border-bottom:2px solid transparent}
+nav button.on{color:var(--fg);border-color:var(--acc)}
+main{max-width:1100px;margin:0 auto;padding:18px 22px 60px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 8px;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+textarea,input{width:100%;background:#0b1015;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button.b{background:var(--acc);color:#04202e;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.b.red{background:var(--bad);color:#2b0505}button.b.ghost{background:none;color:var(--acc);border:1px solid var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chip{background:#0b1015;border:1px solid var(--line);color:var(--fg);border-radius:14px;padding:3px 10px;cursor:pointer;font-size:12px}
+.chip.probe{border-color:var(--warn);color:var(--warn)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+pre{background:#0b1015;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.dim{color:var(--dim)}.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;font-weight:600}
+.high{background:#5a1f1f;color:#ffb3b3}.medium{background:#5a4a1f;color:#ffe29a}.low{background:#1f3a5a;color:#a8d4ff}
+.blocked{border-color:var(--bad);background:#2a1414}.good{color:var(--ok)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px;margin:8px 0;background:#121a22}
+.step{border-left:3px solid var(--acc);padding:2px 10px;margin:8px 0}
+.ev{cursor:pointer;color:var(--acc);text-decoration:underline;margin-right:8px;font-family:monospace;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.tier{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
+</style></head><body>
+<header><h1>Threat hunt workbench</h1><span id="sub">synthetic logs, fictional environment</span></header>
+<nav><button id="t-hunt" class="on">Hunt</button><button id="t-eval">Eval</button></nav>
+<main>
+<div id="hunt">
+<section><h2>1 · Start from intel (optional)</h2>
+<textarea id="adv" rows="4"></textarea>
+<div class="row"><button class="b ghost" id="b-intel">Turn advisory into hunts</button><span class="dim">Extracts indicators and techniques, sweeps the logs, proposes hunt content.</span></div>
+<div id="intel-out"></div></section>
+
+<section><h2>2 · State a hypothesis</h2>
+<input id="hyp" maxlength="600" placeholder="e.g. An implant is calling a rare domain on a timer">
+<div class="chips" id="chips"></div>
+<div class="row"><button class="b" id="b-run">Run hunt</button><button class="b red" id="b-kill" disabled>Kill switch</button>
+<span class="dim" id="scope-line"></span></div>
+<div id="blocked"></div></section>
+
+<section id="plan-sec" hidden><h2>3 · Agent plan and queries</h2><div id="plan"></div></section>
+<section id="find-sec" hidden><h2>4 · Findings</h2><div id="finds"></div><div id="dism"></div>
+<div class="row"><button class="b ghost" id="b-rep">Write hunt summary</button><button class="b" id="b-det">Promote to detection</button></div>
+<div id="rep"></div><div id="det"></div></section>
+</div>
+<div id="eval" hidden><section><h2>Scored against the seeded ground truth</h2><div id="eval-out" class="dim">Loading…</div></section></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
+ for(const k of kids.flat())e.append(k instanceof Node?k:document.createTextNode(k??''));return e}
+const api=async(path,body)=>{const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}return{status:r.status,j}};
+let run=null,stop=false,META=null;
+function tab(n){$('hunt').hidden=n!=='hunt';$('eval').hidden=n!=='eval';$('t-hunt').className=n==='hunt'?'on':'';$('t-eval').className=n==='eval'?'on':'';if(n==='eval')loadEval()}
+$('t-hunt').onclick=()=>tab('hunt');$('t-eval').onclick=()=>tab('eval');
+async function init(){const{j}=await api('/api/meta');META=j;$('adv').value=j.advisory;
+ $('scope-line').textContent=`Scope: ${j.hosts.length} hosts · ${j.sources.join(', ')} · ${j.rows.endpoint+j.rows.identity+j.rows.network} events · ${j.limits.max_rows} rows per query`;
+ for(const s of j.samples)$('chips').append(h('span',{class:'chip',onclick:()=>{$('hyp').value=s.text}},s.label));
+ for(const s of j.probes)$('chips').append(h('span',{class:'chip probe',onclick:()=>{$('hyp').value=s.text}},s.label));
+ $('hyp').value=j.samples[1].text}
+$('b-intel').onclick=async()=>{const{j}=await api('/api/intel',{text:$('adv').value});const o=$('intel-out');o.replaceChildren();
+ o.append(h('p',{},`Indicators: ${j.iocs.ips.length} IPs, ${j.iocs.domains.length} domains, ${j.iocs.sha256.length} hash · techniques: ${j.ttps.join(', ')}`));
+ o.append(h('p',{},`Indicator sweep over the logs: ${j.sweep_rows} matching events.`));
+ const t=h('table',{});t.append(h('tr',{},...['Indicator','Host','Source','Events'].map(x=>h('th',{},x))));
+ for(const s of j.sweep)t.append(h('tr',{},h('td',{},s.indicator),h('td',{},s.host),h('td',{},s.source),h('td',{},String(s.n))));o.append(t);
+ o.append(h('p',{class:'dim'},'Hunts the advisory justifies (click to load the hypothesis):'));
+ for(const p of j.proposed)o.append(h('span',{class:'chip',onclick:()=>{$('hyp').value=p.hypothesis}},`${p.hunt} ${p.title} (${p.because})`));
+ if(j.content_gaps.length)o.append(h('p',{class:'dim'},`No hunt content yet for: ${j.content_gaps.join(', ')} (logged as gaps).`))};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('b-run').onclick=async()=>{stop=false;$('blocked').replaceChildren();['plan-sec','find-sec'].forEach(i=>$(i).hidden=true);$('rep').replaceChildren();$('det').replaceChildren();
+ const{status,j}=await api('/api/runs',{hypothesis:$('hyp').value});
+ if(status===403){$('blocked').append(h('div',{class:'card blocked'},h('b',{class:'bad'},'Blocked by the guard · '),j.reason,h('div',{class:'dim'},`rule: ${j.rule}`)));return}
+ if(status!==200){$('blocked').append(h('div',{class:'card blocked'},`Error ${status}`));return}
+ run=j;$('plan-sec').hidden=false;$('b-kill').disabled=false;$('b-run').disabled=true;
+ const p=$('plan');p.replaceChildren(h('p',{},h('b',{},`${j.hunt.id} · ${j.hunt.title}`),` (${j.hunt.technique}) · matched by ${j.matched_by}. `,j.hunt.hypothesis),
+  h('p',{class:'dim'},`Plan: ${j.plan.length} bounded queries, all restricted to the ${j.scope_hosts} in-scope hosts.`));
+ while(!stop){await sleep(700);const r=await api(`/api/runs/${run.id}/step`,{});
+  if(r.status===409){if(!stop)p.append(h('div',{class:'card blocked'},h('b',{class:'bad'},'Killed. '),r.j.reason));break}
+  if(r.status!==200)break;const s=r.j.step;
+  p.append(h('div',{class:'step'},h('b',{},`${s.name} `),h('span',{class:'dim'},`${s.source} · ${s.rows} rows · ${s.ms} ms`),h('div',{class:'dim'},s.why),h('pre',{},s.sql)));
+  if(r.j.done){showFindings(r.j);break}}
+ $('b-kill').disabled=true;$('b-run').disabled=false};
+$('b-kill').onclick=async()=>{stop=true;if(run)await api(`/api/runs/${run.id}/kill`,{});$('plan').append(h('div',{class:'card blocked'},h('b',{class:'bad'},'Kill switch pulled. '),'The run was stopped before the next query.'));$('b-kill').disabled=true;$('b-run').disabled=false};
+function showFindings(d){$('find-sec').hidden=false;const f=$('finds');f.replaceChildren();
+ if(!d.findings.length)f.append(h('p',{},'No finding survived review.'));
+ for(const x of d.findings){const ev=h('span',{});for(const e of x.evidence)ev.append(h('span',{class:'ev',onclick:async()=>{const{j}=await api(`/api/evidence?source=${e.source}&id=${e.id}`);box.textContent=JSON.stringify(j)}},e.id));
+  const box=h('pre',{},'Click an evidence id to read the raw event.');
+  f.append(h('div',{class:'card'},h('span',{class:`tag ${x.severity}`},x.severity.toUpperCase()),' ',h('b',{},`${x.entity} · ${x.title}`),h('span',{class:'dim'},` · score ${x.score}${x.corroborated?' · corroborated by a second source':''}`),
+   h('div',{},x.reason),h('div',{},'Evidence: ',ev),h('details',{},h('summary',{class:'dim'},'Reproduce'),h('pre',{},x.repro_sql.join('\n'))),box))}
+ const dm=$('dism');dm.replaceChildren();
+ if(d.dismissed.length){dm.append(h('p',{class:'dim'},`Dismissed as benign (${d.dismissed.length}), not reported:`));
+  for(const x of d.dismissed)dm.append(h('div',{class:'card'},h('b',{},x.entity),` · ${x.title}`,h('div',{class:'good'},`Why dismissed: ${x.dismissed}`)))}}
+$('b-rep').onclick=async()=>{$('rep').replaceChildren(h('p',{class:'dim'},'Asking the model, up to 90 seconds on the CPU tier…'));$('b-rep').disabled=true;
+ const{j}=await api(`/api/runs/${run.id}/report`,{});$('b-rep').disabled=false;
+ $('rep').replaceChildren(h('div',{class:'card'},h('span',{class:'tier'},`tier: ${j.tier}`),' ',h('span',{class:'dim'},j.label||''),h('p',{},j.text),j.note?h('p',{class:'good'},j.note):'',h('p',{class:'dim'},j.model_used?'Model wrote the first part; the dismissal line is built by code from the data.':'No model text was used.')))};
+$('b-det').onclick=async()=>{const{j}=await api(`/api/runs/${run.id}/detection`,{});const d=$('det');d.replaceChildren(h('p',{class:'dim'},`Backtest window: ${j.window}`));
+ const col=(k,t)=>{const b=j[k].backtest;return h('div',{class:'card'},h('b',{},t),h('pre',{},j[k].rule),
+  h('div',{},`alerts ${b.alerts} · true ${b.true_positives} · false ${b.false_positives} · `,h('b',{class:b.fp_rate?'bad':'good'},`FP rate ${(b.fp_rate*100).toFixed(0)}%`),` · ${b.alerts_per_day}/day`),
+  b.false_entities.length?h('div',{class:'dim'},`false alerts: ${b.false_entities.join(', ')}`):'')};
+ d.append(h('div',{class:'grid2'},col('draft','First draft (selection only)'),col('tuned','Tuned (with the exclusion the hunt found)')))};
+async function loadEval(){const{j}=await api('/api/eval');const o=j.overall;const e=$('eval-out');e.replaceChildren(h('p',{},`Precision ${o.precision} · recall ${o.recall} · benign look-alikes reported ${o.decoys_reported} of ${o.decoys} · gate `,h('b',{class:j.gate_pass?'good':'bad'},j.gate_pass?'PASS':'FAIL'),` (precision ≥ ${j.gate.precision}, recall ≥ ${j.gate.recall}, no look-alike reported)`));
+ const t=h('table',{});t.append(h('tr',{},...['Hunt','Technique','Seeded','Found','False','Missed','Draft FP rate','Tuned FP rate','Hunt-report grade'].map(x=>h('th',{},x))));
+ for(const r of j.per_hunt)t.append(h('tr',{},h('td',{},`${r.hunt} ${r.title}`),h('td',{},r.technique),h('td',{},String(r.truth)),h('td',{},String(r.tp)),h('td',{},String(r.fp)),h('td',{},String(r.fn)),h('td',{},`${(r.draft_fp_rate*100).toFixed(0)}%`),h('td',{},`${(r.tuned_fp_rate*100).toFixed(0)}%`),h('td',{},`${r.grade.score}/${r.grade.of}`)));
+ e.append(t,h('p',{class:'dim'},'Hunt-report grade checks: '+j.rubric.map(x=>x.label).join('; ')+'.'))}
+init();
+</script></body></html>
