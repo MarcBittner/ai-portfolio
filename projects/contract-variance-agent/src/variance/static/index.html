@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contract variance agent</title>
+<style>
+:root{--ink:#182433;--mut:#5d6b7c;--line:#dde3ea;--bg:#f6f8fa;--acc:#0b6bcb;--good:#12703a;--bad:#a8321f;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:20px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+.mut{color:var(--mut);font-size:13px}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:4px 12px;cursor:pointer}
+button.ghost{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;border:1px solid currentColor}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.step{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:6px 0}
+.memo{background:var(--bg);border-radius:8px;padding:10px;margin:8px 0}
+textarea,select{font:inherit;width:100%;padding:6px;border:1px solid var(--line);border-radius:6px}
+pre{background:var(--bg);padding:8px;border-radius:6px;white-space:pre-wrap;margin:6px 0}
+</style></head><body><main>
+<h1>Contract variance agent</h1>
+<div class="mut">Finds money lost between what a health system's contracts say and what was actually paid or billed. All data is synthetic. The model reads awkward clauses and drafts the memo; code computes every dollar and rejects what it cannot verify.</div>
+
+<section><h2>1. Work queue</h2><div id="totals">Loading…</div>
+<p class="mut">Start with the top row. Then try a row marked <b>clear</b>: a base-rate check calls it money lost, the contract says otherwise.</p>
+<div class="scroll"><table id="queue"></table></div><button class="ghost" id="more">Show all rows</button></section>
+
+<section id="case"><h2>2. Investigation</h2><div class="mut">Pick a line above.</div></section>
+
+<section><h2>3. Does the model add value? Read the clauses the rules cannot</h2>
+<div class="mut">These clauses are worded so the pattern extractors fail. The model reads each one; a value that is not written in the clause is thrown out. The score is then recomputed against the terms that generated the data.</div>
+<p><button id="arm">Run the model arm</button> <span id="armstatus" class="mut"></span></p>
+<div class="scroll"><table id="reads"></table></div><div id="score"></div></section>
+
+<section><h2>4. Experiment: what each design change is worth</h2><div id="exp">Running…</div></section>
+
+<section><h2>5. Extractor bench</h2><div class="mut">A new clause type is one entry: a pattern, an instruction and its fields. Edit the clause and compare rules with the model.</div>
+<p><select id="kind"><option>amend</option><option>base</option><option>exception</option><option>tier</option></select></p>
+<textarea id="text" rows="3">Beginning with the first day of June 2026, reimbursement for sepsis admission moves to $13,950.</textarea>
+<p><button id="extract">Extract</button></p><div id="extracted"></div></section>
+<p class="mut">Technical details are in the project README (<a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/contract-variance-agent">source</a>).</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=v=>'$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:2});
+const api=async(p,body)=>{const r=await fetch(p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d};
+const STATUS={opportunity:['bad','money lost'],needs_reading:['warn','unread clause'],clear:['good','clear']};
+let rows=[],areas={},all=false;
+function drawQueue(){
+ const pick=s=>rows.filter(r=>r.status===s).slice(0,s==='opportunity'?6:3);
+ const show=all?rows:[...pick('opportunity'),...pick('needs_reading'),...pick('clear')];
+ $('#queue').innerHTML='<tr><th>Line</th><th>Area</th><th>Item</th><th>Actual</th><th>Validated loss</th><th>Base-rate check says</th><th>Status</th><th></th></tr>'+
+ show.map(r=>`<tr><td>${r.id}</td><td>${areas[r.area]}</td><td>${esc(r.name)} ×${r.qty}${r.flag?` <span class="tag warn">${r.flag}</span>`:''}</td><td>${usd(r.amount)}</td><td>${r.status==='opportunity'?usd(r.variance):'–'}</td><td>${r.base_only_variance?usd(r.base_only_variance):'–'}</td><td><span class="tag ${STATUS[r.status][0]}">${STATUS[r.status][1]}</span></td><td><button data-line="${r.id}">Investigate</button></td></tr>`).join('');
+}
+async function load(){
+ const q=await api('/api/queue');rows=q.rows;areas=q.areas;
+ $('#totals').innerHTML=`<b>${usd(q.value)}</b> validated across ${q.opportunities} of ${q.lines} lines · ${q.false_alarms_avoided} false alarms a base-rate check would have raised`;
+ drawQueue();
+}
+$('#more').onclick=()=>{all=!all;$('#more').textContent=all?'Show fewer':'Show all rows';drawQueue()};
+$('#queue').onclick=async e=>{
+ const id=e.target.dataset.line;if(!id)return;
+ const box=$('#case');box.innerHTML=`<h2>2. Investigation of ${id}</h2><div class="mut">Agent is working (a small CPU model; a first run can take up to a minute)…</div>`;box.scrollIntoView({behavior:'smooth'});
+ try{
+  const d=await api('/api/investigate',{line:id}),r=d.result;
+  box.innerHTML=`<h2>2. Investigation of ${id}</h2>`+
+  d.trace.map((s,i)=>`<div class="step"><b>${i+1}. ${s.tool}</b>${(s.evidence||[]).map(v=>`<div class="mut">${v.clause} (${esc(v.read_by)}): “${esc(v.text)}”${v.attempts.filter(a=>!a.accepted).map(a=>`<div class="warn">rejected: ${esc(a.check)} · reply ${esc(a.reply)}</div>`).join('')}</div>`).join('')}</div>`).join('')+
+  (r.status==='opportunity'?`<p class="bad"><b>Validated loss ${usd(r.variance)}</b>: expected ${usd(r.expected)} under clause ${r.clause}.</p><div class="memo">${esc(d.memo.text)}<div class="mut">Written by ${d.memo.by} · ${esc(d.memo.note)}</div></div><button data-decide="1">Approve dispute</button> <button class="ghost" data-decide="0">Dismiss</button><div id="audit"></div>`
+   :r.status==='clear'?`<p class="good"><b>Clear.</b> ${usd(r.expected)} is correct under clause ${r.clause}. Nothing to dispute.</p>`
+   :`<p class="warn"><b>Abstained.</b> Clause ${r.unread.join(', ')} could not be read with confidence. A person should read it.</p>`);
+  box.querySelectorAll('[data-decide]').forEach(b=>b.onclick=async()=>{const a=await api('/api/decide',{line:id,approve:b.dataset.decide==='1'});$('#audit').innerHTML='<div class="mut">Audit trail: '+a.audit.slice(0,4).map(x=>`${x.line} ${x.decision} ${usd(x.amount)}`).join(' · ')+'</div>'});
+ }catch(err){box.innerHTML+=`<p class="bad">${esc(err.message)}</p>`}
+};
+$('#arm').onclick=async()=>{
+ $('#arm').disabled=true;$('#score').innerHTML='';
+ const list=await api('/api/unread');let table='<tr><th>Clause</th><th>Text</th><th>Reading</th><th>Result</th></tr>';
+ for(const [i,c] of list.entries()){
+  $('#armstatus').textContent=`reading ${i+1} of ${list.length}…`;
+  const d=await api('/api/model-arm/read',{clause:c.id});
+  table+=`<tr><td>${c.id}</td><td>${esc(c.text)}</td><td>${d.terms?esc(JSON.stringify(d.terms)):'–'}<div class="mut">${esc(d.how)}</div></td><td>${d.correct===true?'<span class="tag good">correct</span>':d.correct===false?'<span class="tag bad">wrong</span>':'<span class="tag warn">abstained</span>'}</td></tr>`;
+  $('#reads').innerHTML=table;
+ }
+ const s=await api('/api/model-arm/score');
+ const row=(n,v)=>`<tr><td>${n}</td><td>${usd(v.net)}</td><td>${v.found}</td><td>${v.false}</td><td>${v.missed}</td></tr>`;
+ $('#score').innerHTML='<table><tr><th>This health system</th><th>Net value</th><th>Losses found</th><th>False claims</th><th>Missed</th></tr>'+row('Rules only',s.rules_only)+row('Rules + model reading',s.with_model)+'</table>';
+ $('#armstatus').textContent=`done: ${s.clauses_read} of ${list.length} accepted`;$('#arm').disabled=false;
+};
+$('#extract').onclick=async()=>{
+ $('#extracted').innerHTML='<div class="mut">Reading…</div>';
+ try{const d=await api('/api/extract',{kind:$('#kind').value,text:$('#text').value});
+ $('#extracted').innerHTML=`<pre>rules: ${d.rules?esc(JSON.stringify(d.rules)):'no match'}\nmodel: ${d.model.terms?esc(JSON.stringify(d.model.terms)):'rejected or unavailable'}\ncheck: ${esc(d.model.check)}\nanswered by: ${esc(d.model.label)}</pre>`}
+ catch(err){$('#extracted').innerHTML=`<p class="bad">${esc(err.message)}</p>`}
+};
+api('/api/experiment').then(x=>{
+ $('#exp').innerHTML=`<div class="mut">${x.worlds} synthetic health systems, same data for every arm. Net value = validated losses found minus dollars falsely claimed, per system. Interval: paired bootstrap, 95%.</div><div class="scroll"><table><tr><th>Arm</th><th>Net value</th><th>Gain over previous (95% CI)</th><th>Area</th><th>Precision</th><th>Recall</th><th>Falsely claimed</th></tr>`+
+ x.arms.map(a=>Object.entries(a.areas).map(([k,r],i)=>`<tr>${i?'':`<td rowspan="3"><b>${a.arm}</b> ${esc(a.title)}</td><td rowspan="3">${usd(a.net)}</td><td rowspan="3">${a.vs_previous?`${usd(a.vs_previous.mean)} (${usd(a.vs_previous.ci95[0])} to ${usd(a.vs_previous.ci95[1])})`:'–'}</td>`}<td>${x.areas[k]}</td><td>${r.precision}</td><td>${r.recall}</td><td>${usd(r.false)}</td></tr>`).join('')).join('')+
+ `</table></div><p class="${x.gate_failures.length?'bad':'good'}">Regression gate: ${x.gate_failures.length?'FAIL '+esc(x.gate_failures.join('; ')):'pass'}</p>`;
+});
+load();
+</script></body></html>
