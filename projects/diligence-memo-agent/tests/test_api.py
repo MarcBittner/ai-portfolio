@@ -24,6 +24,8 @@ def test_extract_summary_and_queue(client):
     assert s["total"] == 17 and s["established"] + s["routed"] == 17 and s["routed"] == 5
     keys = {q["key"] for q in client.get("/api/queue").json()["items"]}
     assert {"lease_term", "purchase_option", "decommissioning_bond", "ground_rent"} <= keys
+    hint = {q["key"]: q["hint"] for q in client.get("/api/queue").json()["items"]}
+    assert hint["lease_term"] == {"doc": "D3", "page": 1}
 
 
 def test_ask_abstain_is_queued_and_idempotent(client):

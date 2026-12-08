@@ -68,9 +68,11 @@ def extract_term(index: Index, term: Term, cfg: Config = Config()) -> dict:
     if not cands:
         if unreadable and cfg.unreadable_check:
             u = unreadable[-1]
-            return {**base, "status": "review", "value": None,
+            return {**base, "status": "review", "value": None, "hint": {"doc": u["doc"], "page": u["page"]},
                     "reason": f"{u['doc_title']} p.{u['page']} changes this term but the value cannot be read"}
+        top = base["retrieved"][0] if base["retrieved"] else None
         return {**base, "status": "not_found", "value": None,
+                "hint": {"doc": top["doc"], "page": top["page"]} if top else None,
                 "reason": "retrieved passages contain no value for this term" if hits
                 else "no passage retrieved"}
     win = cands[-1] if term.chain else cands[0]
@@ -79,11 +81,12 @@ def extract_term(index: Index, term: Term, cfg: Config = Config()) -> dict:
         later = [u for u in unreadable if u["date"] > win["date"]]
         if later:
             u = later[-1]
-            return {**base, "status": "review", "value": None,
+            return {**base, "status": "review", "value": None, "hint": {"doc": u["doc"], "page": u["page"]},
                     "reason": f"{u['doc_title']} p.{u['page']} changes this term but the value cannot be read; "
                               f"last readable value is {win['display']} ({win['doc_title']} p.{win['page']})",
                     "last_readable": {k: win[k] for k in ("doc", "page", "display")}}
     out = {**base, "status": "found", "value": win["display"], "doc": win["doc"],
+           "hint": {"doc": win["doc"], "page": win["page"]},
            "doc_title": win["doc_title"], "page": win["page"], "start": win["start"], "end": win["end"],
            "quote": win["quote"], "scan": win["scan"],
            "supersedes": [{"doc": c["doc"], "doc_title": c["doc_title"], "page": c["page"],
