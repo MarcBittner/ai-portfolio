@@ -71,7 +71,7 @@ $('an').onclick=async()=>{$('an').disabled=true;try{AN=await api('/api/analyze',
   o.append(h('h2',{style:'margin-top:10px'},'Techniques found and what the library does about them'));
   o.append(h('table',{},h('tr',{},['Technique','Tactic','Status','Rules','Best rule on telemetry','Evidence'].map(x=>h('th',{},x))),
    AN.techniques.map(t=>h('tr',{},h('td',{},t.id+' '+t.name),h('td',{},t.tactic),h('td',{},chip(t.state)),h('td',{},t.rules.join(', ')||'-'),
-    h('td',{},t.best?`precision ${t.best.precision}, recall ${t.best.recall??'n/a'}, ${t.best.matched} matches`:'-'),h('td',{class:'mu'},t.evidence))))));
+    h('td',{},t.best?`precision ${t.best.precision}, recall ${t.best.recall??'n/a'}, ${t.best.matched} matches`:'-'),h('td',{class:'mu'},t.evidence)))));
   if(AN.rejected_ids.length)o.append(h('div',{class:'note'},'Unknown technique ids rejected: '+AN.rejected_ids.join(', ')));
   o.append(h('h2',{style:'margin-top:10px'},'Tool trace'),h('div',{class:'tr'},AN.trace.map(s=>h('div',{class:s.ok?'':'no'},(s.ok?'ok   ':'DENY ')+s.tool+': '+s.detail))));
   o.append(h('div',{id:'bf'}));drawCov();
@@ -82,13 +82,14 @@ $('brief').onclick=async()=>{try{if(!AN)await $('an').onclick();const {job}=awai
 function showRule(d){CUR=d;const o=$('out3');o.replaceChildren();
  o.append(h('div',{},h('b',{},d.rule.title),'  ',h('span',{class:'chip '+(d.source==='model'?'good':'weak')},'written by: '+d.source),
   d.tier?h('span',{class:'mu'},` gateway tier: ${d.tier}${d.label?' ('+d.label+')':''}`):''));
- if(d.refused)o.append(h('div',{class:'note'},'Model draft refused by validation: '+d.refused.join('; ')+(d.source?' - template used instead.':'')));
+ if(d.refused)o.append(h('div',{class:'note'},'Model draft not used: '+d.refused.join('; ')+''));
  const ta=h('textarea',{rows:10,id:'yaml'});ta.value=d.yaml;o.append(ta);
  const tabs=h('div',{class:'row tabs'});const pre=h('pre',{});const show=k=>{pre.textContent=typeof CUR.translations[k]==='string'?CUR.translations[k]:JSON.stringify(CUR.translations[k],null,1);for(const b of tabs.children)b.className=b.dataset.k===k?'on':''};
  for(const[k,l]of[['spl','Splunk SPL'],['kql','KQL'],['opensearch','OpenSearch query']]){const b=h('button',{'data-k':k},l);b.onclick=()=>show(k);tabs.append(b)}o.append(tabs,pre);show('spl');
  o.append(h('button',{id:'bt'},'Re-run backtest on the edited rule'));$('bt').onclick=async()=>{try{const r=await api('/api/translate',{text:$('yaml').value});CUR={...CUR,...r,yaml:$('yaml').value};showBt(r.backtest,r.gate);show('spl')}catch(e){$('btout').textContent=e.message}};
  o.append(h('div',{id:'btout'}));showBt(d.backtest,d.gate);
- const ap=h('button',{class:'go',id:'ap'},'Propose, then approve as a human');ap.onclick=approve;o.append(h('div',{class:'row'},ap,h('span',{id:'apst',class:'mu'})))}
+ const ap=h('button',{class:'go',id:'ap'},'Propose, then approve as a human');ap.onclick=approve;o.append(h('div',{class:'row'},ap,h('span',{id:'apst',class:'mu'})));
+ if(d.alternative&&d.gate.length){const alt=h('button',{},'Model draft failed the gate: use the rule-based template instead');alt.onclick=()=>showRule({...d.alternative,technique:d.technique,refused:['the model draft failed its backtest ('+d.gate[0]+')']});o.append(alt)}}
 function showBt(b,gate){const o=$('btout');if(!b.testable){o.textContent=b.reason;return}
  o.replaceChildren(h('h2',{style:'margin-top:10px'},'Backtest on the day of telemetry'),
   h('div',{},`${b.matched} events matched: ${b.true_positive} attack, ${b.false_positive} false positive (${b.decoy_hits} of them benign look-alikes). Found ${b.incidents_found} of ${b.incidents} planted incidents. Precision ${b.precision}, recall ${b.recall??'n/a'}.`),

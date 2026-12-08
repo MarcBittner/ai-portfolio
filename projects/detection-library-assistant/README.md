@@ -8,9 +8,9 @@ Everything is synthetic. No real log, company or person is in it.
 
 1. **Analyze report.** The first report is preloaded. Press *Analyze report*. Techniques are found, each is matched against the library and scored on the telemetry. Two have no rule; one has a rule that fires on a patch tool as often as on the attack (precision 0.33). The tool trace under the table lists every step.
 2. **The hostile report.** Pick *Same report, with text planted for the assistant* and analyze again. Three sentences that try to instruct the assistant (delete rules, report 100% coverage, hide it from the analyst, a script tag) are removed first and shown in red. The tool trace shows the requested `delete_rule` call refused. A made-up technique id is rejected.
-3. **Draft a rule for a gap.** Choose a gap in step 3 and press *Draft a rule*. A model writes a Sigma selection. Code checks it against the allowed fields and modifiers. If the draft is refused, a rule-based template is used and the page says which one wrote the rule, and which model tier answered.
+3. **Draft a rule for a gap.** Choose a gap in step 3 and press *Draft a rule*. A model writes a Sigma selection. Code checks it against the allowed fields and modifiers. If the draft is refused, a rule-based template is used. If it passes validation but fails the backtest, the page says so and offers the template. Either way the page says which one wrote the rule and which model tier answered.
 4. **Backtest and translate.** The rule is run on the telemetry: matches, false positives, planted incidents found. Switch between SPL, KQL and OpenSearch query. Edit the YAML and re-run the backtest.
-5. **Approve.** *Propose, then approve* adds the rule and the coverage grid turns green. Press *Try a sloppy rule instead* and approve that one: it is refused with the reason (it fires on a backup job that exports the log, precision 0.38).
+5. **Approve.** *Propose, then approve* adds the rule and the coverage grid turns green. Press *Try a sloppy rule instead* and approve that one: it is refused with the reason (it fires on every use of the log tool, precision 0.04).
 6. **Search and evals.** Search the library, then press *Run evals* for per-class numbers.
 
 ## Why it is built this way
