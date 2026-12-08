@@ -97,6 +97,7 @@ jobs:
           - zero-trust-access-explainer
           - library-assistant-rag
           - fleet-bringup-console
+          - detection-engineering-agent
           - board-governance-rls-demo
           - agent-deployment-pipeline
           - ci-cluster-first-responder
