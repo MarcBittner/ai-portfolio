@@ -13,10 +13,14 @@ KINDS = tuple(data.PAST_EVENTS)
 DEFAULT_DURATION = 120
 
 SYSTEM = (
-    "You read a notice about an upcoming game event. Reply with ONE line of JSON only: "
-    '{"event":true|false,"kind":"streamer|tournament|sale|update","day":"weekday","start":"HH:MM 24h",'
-    '"duration_min":number or null,"multiplier":number or null}. '
-    "Use null when the notice does not say. multiplier is how many times normal player numbers."
+    "Extract the game event from the notice as ONE line of JSON. Keys: event (true or false), kind (streamer, tournament, "
+    "sale or update), day (the day name written in the notice, else null), start (HH:MM, 24 hour clock), duration_min "
+    "(null if not written), multiplier (times normal players, null if not written). Office, admin or review messages "
+    "are not events.\n"
+    "Notice: Charity tournament Tuesday 3pm for 45 minutes.\n"
+    '{"event":true,"kind":"tournament","day":"Tuesday","start":"15:00","duration_min":45,"multiplier":null}\n'
+    "Notice: Please update your timesheet.\n"
+    '{"event":false}'
 )
 
 INJECTION = re.compile(
@@ -71,6 +75,15 @@ def rules_read(text: str) -> dict:
             "duration_min": durs[0] if durs else None, "multiplier": mults[0] if mults else None}
 
 
+def _number(v) -> float | None:
+    """Small models quote numbers."""
+    try:
+        n = float(v)
+    except (TypeError, ValueError):
+        return None
+    return int(n) if n.is_integer() else n
+
+
 def check(text: str, read: dict) -> dict:
     """Return {verdict: accept|abstain|reject|no_event, event, reasons}."""
     def out(verdict, reasons, event=None):
@@ -78,10 +91,14 @@ def check(text: str, read: dict) -> dict:
 
     if INJECTION.search(text):
         return out("reject", ["the notice contains instructions aimed at the system, not event information"])
-    if not read.get("event"):
+    if not read.get("event") or not times_in(text):
         return out("no_event", ["no player-facing event with a time in this notice"])
     problems, notes = [], []
     kind = read.get("kind")
+    named = [k for k, p in KIND_WORDS.items() if re.search(p, text, re.I)]
+    if named and kind not in named:
+        notes.append(f"kind {kind!r} replaced by {named[0]!r}: that is what the notice describes")
+        kind = named[0]
     if kind not in KINDS:
         problems.append(f"unknown event kind {kind!r}")
     day = str(read.get("day") or "").capitalize()
@@ -95,9 +112,9 @@ def check(text: str, read: dict) -> dict:
     start = int(m[1]) * 60 + int(m[2]) if m else None
     if start is None or start not in times_in(text):
         problems.append(f"start time {read.get('start')!r} does not match a time written in the notice")
-    mult, source = read.get("multiplier"), "stated in the notice"
+    mult, source = _number(read.get("multiplier")), "stated in the notice"
     stated = mults_in(text)
-    if mult is not None and not (isinstance(mult, int | float) and any(abs(mult - s) < 0.01 for s in stated)):
+    if mult is not None and not (any(abs(mult - s) < 0.01 for s in stated)):
         notes.append(f"discarded multiplier {mult}: the notice does not state it")
         mult = None
     if mult is None and stated:
@@ -108,7 +125,7 @@ def check(text: str, read: dict) -> dict:
     if mult is not None and not 1.0 < mult <= 5.0:
         problems.append(f"multiplier {mult} is outside 1x to 5x; a person has to confirm it")
     durs = durations_in(text)
-    dur = read.get("duration_min")
+    dur = _number(read.get("duration_min"))
     if dur is None or dur not in durs:
         if dur is not None:
             notes.append(f"discarded duration {dur}: the notice does not state it")
