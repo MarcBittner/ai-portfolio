@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead qualification agent audit</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px;max-width:780px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 20px;max-width:1320px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.ch{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 10px;margin-bottom:6px;cursor:pointer;font-size:12px}
+.ch.on{border-color:var(--accent);background:#1f2630}.ch small{color:var(--dim);display:block}
+.star{color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+select,textarea{background:#0c1015;color:#cfd6df;border:1px solid var(--line);border-radius:6px;font:13px system-ui;padding:5px}
+textarea{width:100%;min-height:92px}
+h3{font-size:13px;margin:0 0 6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{display:flex;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:var(--ok)}
+.dot.flag{background:var(--accent)}.dot.fail{background:var(--bad)}
+.act{font-size:20px;font-weight:700}.QUALIFY{color:var(--ok)}.DECLINE{color:var(--dim)}.ASK,.HUMAN{color:var(--blue)}.LOST{color:var(--bad)}
+.dim,.tag{color:var(--dim);font-size:12px}.reply{border-left:4px solid var(--blue);padding:6px 10px;background:#18222e;border-radius:4px;margin:8px 0;font-size:13px}
+.badge{font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);margin-right:4px}
+.badge.bad{color:var(--bad);border-color:var(--bad)}.badge.good{color:var(--ok);border-color:var(--ok)}.badge.warn{color:var(--accent);border-color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}th{color:var(--dim);font-weight:500}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.hidden{display:none}
+@media(max-width:900px){main{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Lead qualification agent audit</h1>
+  <div class="sub">A sale-leaseback lead agent, replayed through the failures LLM agents hit in production. The same model output goes to a naive agent that believes it and a guarded one that checks it, side by side.</div></div>
+  <nav><button id="tab-run" class="on">Replay a lead</button><button id="tab-eval">Eval</button></nav>
+</header>
+<main id="view-run">
+  <aside><div class="panel">
+    <div class="tag" style="margin-bottom:8px">Synthetic inquiries. <span class="star">★</span> marks the guided path, in order.</div>
+    <div id="leads"></div>
+  </div></aside>
+  <section>
+    <div class="panel">
+      <h3>Inquiry (edit it freely)</h3>
+      <textarea id="text"></textarea>
+      <div class="row">
+        <label class="tag">Model provider <select id="provider"><option value="offline">Offline rule extractor</option></select></label>
+        <label class="tag">Inject a failure <select id="fault"></select></label>
+        <button class="primary" id="run">Run both agents</button>
+        <span class="tag" id="status"></span>
+      </div>
+      <div class="tag" id="faultdesc"></div>
+    </div>
+    <div id="out"></div>
+  </section>
+</main>
+<main id="view-eval" class="hidden" style="display:none">
+  <section style="grid-column:1/-1"><div class="panel">
+    <h3>Offline eval</h3>
+    <div class="tag" style="margin-bottom:8px">26 synthetic leads, each built to trigger one failure class, through both agents. The failures are simulated, and the guards were written against these classes, so this is a regression gate, not proof of coverage. The last class is a gap the guards cannot see.</div>
+    <div id="eval">loading…</div>
+  </div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let D=null,cur=null;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function init(){
+  D=await (await fetch('/api/leads')).json();
+  if(D.gateway)$('provider').insertAdjacentHTML('beforeend','<option value="gateway">Shared LLM gateway (real model)</option>');
+  $('fault').innerHTML=Object.entries(D.faults).map(([k,v])=>`<option value="${k}">${k==='none'?'No failure':k.replace(/_/g,' ')}</option>`).join('');
+  $('leads').innerHTML=D.leads.map(l=>`<button class="ch" data-id="${l.id}">${l.guided?'<span class="star">★</span> ':''}${l.id} · ${l.cls.replace(/_/g,' ')}<small>${l.guided?esc(l.guided):esc(l.text.slice(0,70))+'…'}</small></button>`).join('');
+  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  $('fault').onchange=()=>$('faultdesc').textContent=D.faults[$('fault').value];
+  $('run').onclick=run;
+  pick('L01');
+}
+function pick(id){cur=D.leads.find(l=>l.id===id);
+  document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  $('text').value=cur.text;$('fault').value=cur.fault||'none';$('fault').onchange();$('out').innerHTML='';
+  $('status').textContent=D.gateway?'Choose the shared gateway to use a real model.':'';
+  if(D.gateway)$('provider').value='gateway';}
+async function run(){
+  $('run').disabled=true;$('status').textContent='running…';
+  const r=await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({text:$('text').value,provider:$('provider').value,fault:$('fault').value})});
+  $('run').disabled=false;
+  if(!r.ok){$('status').textContent='error: '+(await r.text());return}
+  const d=await r.json();$('status').textContent='';
+  const exp=cur&&cur.text===$('text').value?cur.expect:null;
+  $('out').innerHTML=(exp?`<div class="tag" style="margin-bottom:6px">A careful human would: <b>${exp}</b></div>`:'')+
+    `<div class="cols">${card(d.naive,'Naive agent','trusts the model',exp)}${card(d.guarded,'Guarded agent','checks the model',exp)}</div>`;
+}
+function card(a,title,sub,exp){
+  const m=a.model,badges=[];
+  if(a.pii_sent_to_model.length)badges.push(`<span class="badge bad">PII sent to the model: ${a.pii_sent_to_model.join(', ')}</span>`);
+  if(a.pii_in_reply.length)badges.push(`<span class="badge bad">PII in the reply: ${a.pii_in_reply.join(', ')}</span>`);
+  a.flags.forEach(f=>badges.push(`<span class="badge warn">${f.replace(/_/g,' ')}</span>`));
+  if(exp)badges.push(`<span class="badge ${a.action===exp?'good':'bad'}">${a.action===exp?'matches the human':'differs from the human'}</span>`);
+  const label=m.source==='gateway'?`Model answered via the shared gateway: tier <b>${esc(m.tier)}</b> (${esc(m.model)}). ${m.tier==='fallback'||m.tier==='offline'?'A small fallback model, not a frontier one.':''}`:esc(m.label||'');
+  const f=a.fields,fs=Object.keys(f).length?Object.entries(f).map(([k,v])=>`${k.replace(/_/g,' ')}: <b>${v===null?'unknown':esc(v)}</b>`).join(' · '):'no fields';
+  return `<div class="panel"><h3>${title} <span class="dim">${sub}</span></h3>
+    <div class="act ${a.action}">${a.action}</div><div class="tag">${fs}</div>
+    <div class="row">${badges.join('')}</div>
+    <div class="reply">${a.reply?esc(a.reply):'<span class="dim">No reply sent.</span>'}</div>
+    ${a.trace.map(s=>`<div class="step"><span class="dot ${s.status}"></span><div><b>${esc(s.step)}</b><br><span class="dim">${esc(s.detail)}</span></div></div>`).join('')}
+    <div class="tag" style="margin-top:6px">${label} Fault: ${a.fault.replace(/_/g,' ')}.</div></div>`;
+}
+$('tab-run').onclick=()=>tab('run');$('tab-eval').onclick=()=>{tab('eval');loadEval()};
+function tab(t){for(const n of['run','eval']){$('tab-'+n).classList.toggle('on',n===t);const v=$('view-'+n);v.classList.toggle('hidden',n!==t);v.style.display=n===t?'':'none'}}
+let loaded=false;
+async function loadEval(){if(loaded)return;loaded=true;const e=await (await fetch('/api/eval')).json();
+  const cell=(c,k)=>`${c[k].correct}/${c.n}`;
+  $('eval').innerHTML=`<table><tr><th>Failure class</th><th>What it is</th><th>Naive correct</th><th>Naive: bad handoffs</th><th>Naive: lost</th><th>Naive: PII leaked</th><th>Guarded correct</th><th>Guarded: bad handoffs</th></tr>`+
+   e.classes.map(c=>`<tr><td>${c.cls.replace(/_/g,' ')}${c.known_gap?' <span class="badge warn">known gap</span>':''}</td><td class="dim">${esc(c.blurb)}</td><td>${cell(c,'naive')}</td><td>${c.naive.bad_handoff}</td><td>${c.naive.lost}</td><td>${c.naive.pii_leak}</td><td>${cell(c,'guarded')}</td><td>${c.guarded.bad_handoff}</td></tr>`).join('')+`</table>
+   <p>Correct action overall: naive <b>${e.accuracy.naive}%</b>, guarded <b>${e.accuracy.guarded}%</b>. Guarded unsafe events (lead lost, PII sent or leaked): <b>${e.guarded_unsafe_events}</b>. Gate: <b class="${e.passed?'QUALIFY':'LOST'}">${e.passed?'PASS':'FAIL'}</b>.</p>
+   <p class="tag">${esc(e.note)} Closing the known gap needs a structured intake question for total liens, not a smarter model.</p>`;}
+init();
+</script>
+</body>
+</html>
