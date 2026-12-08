@@ -27,7 +27,7 @@
   <section id="fixSection" hidden>
     <h2>2. Ask the model to repair the rules</h2>
     <p class="hint">The model picks fixes from a catalog by id. Code applies them and re-runs all 20 tests, including the ones that must still be allowed.</p>
-    <button class="primary" id="propose">Propose fixes (model)</button>
+    <button class="primary" id="propose">Propose fixes (model)</button> <button id="proposeCode">Use the code planner instead</button>
     <div id="proposal"></div>
   </section>
 
@@ -35,7 +35,7 @@
     <h2>3. Pick the drop <small>how many fans arrive, and how fast</small></h2>
     <div class="pick" id="spikes"></div>
     <p class="hint" id="spikeStory"></p>
-    <button class="primary" id="plan">Ask the model for a launch plan</button>
+    <button class="primary" id="plan">Ask the model for a launch plan</button> <button id="planCode">Use the code tuner instead</button>
     <div id="capacity"></div>
   </section>
 

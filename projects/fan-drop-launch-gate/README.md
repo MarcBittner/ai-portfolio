@@ -15,8 +15,10 @@ An artist announces a drop. Fans arrive in minutes, many of them signed in, and 
 1. Open the page. The first pull request (leaderboard) is already tested: two tests fail, one of them a leak of email, city and birth date to other fans.
 2. Press **Propose fixes (model)**. Read the label for which model answered, the chosen fix ids and the re-run table.
 3. In step 3 keep the album pre-save drop and press **Ask the model for a launch plan**. Compare the three columns.
-4. Read the gate in step 4. Then pick another pull request or spike and see it flip to NO-GO until both are fixed.
+4. Read the gate in step 4. If the model's answers were wrong, use the two "code" buttons and watch it turn to GO. Then pick another pull request or spike and see it flip to NO-GO until both are fixed.
 5. Open the **Eval** tab for the code-only checks.
+
+The shared model on the free tier is small and often wrong, which is the point: the table shows exactly how (an over-broad fix, a missed fix, a plan that queues too long). Press **Use the code planner instead** and **Use the code tuner instead** to see the gate turn to GO.
 
 If the shared model is busy, offline or out of allowance, the page says so and shows what the code answered instead. The label always names the tier that produced the text.
 

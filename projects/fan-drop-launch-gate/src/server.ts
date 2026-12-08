@@ -51,12 +51,12 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       if (url.pathname === "/api/rules/propose") {
         const sc = scenario(b.scenario);
         if (!sc) return send(res, 400, { error: "unknown scenario" });
-        return send(res, 200, await proposeRules(sc.policy, b.useModel === false ? undefined : gatewayAsk(visitor(req))));
+        return send(res, 200, await proposeRules(sc.policy, b.useModel === false ? undefined : gatewayAsk(visitor(req)), b.useModel === false));
       }
       if (url.pathname === "/api/capacity") {
         const sp = spike(b.spike);
         if (!sp) return send(res, 400, { error: "unknown spike" });
-        return send(res, 200, await proposeCapacity(sp, b.useModel === false ? undefined : gatewayAsk(visitor(req))));
+        return send(res, 200, await proposeCapacity(sp, b.useModel === false ? undefined : gatewayAsk(visitor(req)), b.useModel === false));
       }
       if (url.pathname === "/api/gate") {
         const sc = scenario(b.scenario);
