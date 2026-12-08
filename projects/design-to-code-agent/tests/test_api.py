@@ -41,7 +41,7 @@ def test_accept_changes_source_and_undo_restores_it(c):
 def test_partial_accept_applies_only_ticked_changes(c):
     p = propose(c, "Make the main call to action larger and say 'Start free trial'")
     out = c.post(f"/api/proposals/{p['id']}/decide", json={"accept": [1]}, headers=H).json()
-    assert out["applied"] == [1] and 'size="lg"' not in out["source"] and "Start free trial" in out["source"]
+    assert out["applied"] == [1] and 'size="md">Start free trial' in out["source"]
 
 
 def test_reject_all_changes_nothing_and_is_audited(c):
@@ -81,12 +81,13 @@ def test_role_cannot_be_escalated_at_decide_time(c):
 
 
 def test_every_decision_is_audited_in_an_intact_chain(c):
-    p = propose(c, "Make the Pro button larger")
-    c.post(f"/api/proposals/{p['id']}/decide", json={"accept": [0]}, headers=H)
-    state = c.post("/api/undo", json={}, headers=H).json()
+    h = {"x-session": "audit-chain"}
+    p = propose(c, "Make the Pro button larger", h=h)
+    c.post(f"/api/proposals/{p['id']}/decide", json={"accept": [0]}, headers=h)
+    state = c.post("/api/undo", json={}, headers=h).json()
     kinds = [e["kind"] for e in state["audit"]]
-    assert kinds == ["reset", "propose", "accept", "undo"] and state["chain_ok"]
-    assert state["audit"][1]["prompt"] == "Make the Pro button larger"
+    assert kinds == ["propose", "accept", "undo"] and state["chain_ok"]
+    assert state["audit"][0]["prompt"] == "Make the Pro button larger"
 
 
 def test_workspaces_are_isolated_per_session(c):

@@ -208,7 +208,8 @@ def _system_text() -> str:
         '{"ops":[...]} and nothing else. Operations: '
         '{"kind":"set_prop","node":ID,"prop":NAME,"value":V} | {"kind":"set_text","node":ID,"text":S} | '
         '{"kind":"insert","parent":ID,"tag":TAG,"props":{NAME:V},"text":S} | {"kind":"remove","node":ID}. '
-        "Copy node ids exactly as written in the outline (never invent one) and use only these components and props; a prop value is ONE value, "
+        "Copy node ids exactly as written in the outline (never invent one) and use only these "
+        "components and props; a prop value is ONE value, "
         "never a list; never invent colours or styles. If the request cannot be done with these "
         'operations, reply {"ops":[]}.\nDesign system:\n' + "\n".join(lines) + "\n"
         "Examples:\n"

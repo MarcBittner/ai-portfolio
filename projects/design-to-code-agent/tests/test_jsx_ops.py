@@ -24,7 +24,7 @@ def test_parse_rejects_unsafe_or_broken_input(src):
 def test_set_prop_applies_to_a_copy():
     res = ops.apply(ROOT, {"kind": "set_prop", "node": "cta", "prop": "size", "value": "lg"}, "designer")
     assert res.ok and find(res.root, "cta")[0].props["size"] == "lg"
-    assert "size" not in find(ROOT, "cta")[0].props
+    assert find(ROOT, "cta")[0].props["size"] == "md"
 
 
 @pytest.mark.parametrize(
