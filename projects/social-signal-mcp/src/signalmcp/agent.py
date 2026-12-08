@@ -18,7 +18,7 @@ MAX_WORDS = 90
 _NUM = re.compile(r"\d+(?:\.\d+)?")
 _ID = re.compile(r"\[((?:microblog|video|forum):[a-z]+\d+)\]")
 _SYSTEM = ("You brief a marketing team. Use only the facts given. Write two short sentences, "
-           "under 60 words. Copy numbers exactly. Cite post ids in square brackets.")
+           "under 45 words. Copy numbers exactly. Cite post ids in square brackets.")
 _llm_slots = asyncio.Semaphore(2)
 
 
@@ -71,14 +71,18 @@ def facts(steps: list[dict]) -> tuple[list[str], set[str]]:
     return lines, ids
 
 
+def _canon(number: str) -> str:
+    return number.lstrip("0") or "0" if "." not in number else number
+
+
 def validate(answer: str, fact_lines: list[str], ids: set[str]) -> str | None:
     """None when the narration is grounded, else the reason it was rejected."""
     if not answer.strip():
         return "empty answer"
     if len(answer.split()) > MAX_WORDS:
         return "answer too long"
-    allowed = set(_NUM.findall(" ".join(fact_lines)))
-    bad = [n for n in _NUM.findall(_ID.sub("", answer)) if n not in allowed]
+    allowed = {_canon(n) for n in _NUM.findall(" ".join(fact_lines))}
+    bad = [n for n in _NUM.findall(_ID.sub("", answer)) if _canon(n) not in allowed]
     if bad:
         return f"number {bad[0]} is not in the tool output"
     cited = [c for c in _ID.findall(answer) if c not in ids]

@@ -42,7 +42,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 $('#snippet').textContent='claude mcp add --transport http social-signal '+location.origin+'/mcp\n\ncurl -s '+location.origin+'/ingest/stats';
 async function j(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
 async function ask(question){
-  const out=$('#out');out.replaceChildren(el('p','mute','Calling tools through the MCP client…'));$('#go').disabled=true;
+  const out=$('#out');out.replaceChildren(el('p','mute','Calling tools through the MCP client, then asking the model (the small shared model can take up to a minute; a template answer is shown if it does not reply)…'));$('#go').disabled=true;
   try{
     const d=await j('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question})});
     out.replaceChildren();
