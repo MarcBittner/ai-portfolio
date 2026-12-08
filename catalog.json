@@ -1143,5 +1143,10 @@
     "name": "outage-replay-pilot-workbench",
     "tag": "Replays a seeded outage through a root-cause agent whose cited log, span and change ids resolve to records, abstains when a change feed is missing, and scopes a customer pilot from the tools they run; a model drafts the RCA and code rejects invented ids or numbers",
     "url": "https://outage-replay-pilot-workbench.demo.tanglement.ai"
+  },
+  {
+    "name": "aws-console-walkthrough-lab",
+    "tag": "Seeded EC2, S3, IAM and VPC faults in a synthetic AWS account: tested code finds the root cause and proves the fix on a copy, then writes the console click-path walkthrough with CLI and Terraform and exports a validated training record; a model writes the trainer note and code rejects invented ids or numbers",
+    "url": "https://aws-console-walkthrough-lab.demo.tanglement.ai"
   }
 ]
