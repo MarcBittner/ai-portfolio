@@ -98,7 +98,7 @@ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{setW(b.dataset.p
 ['#wc','#wr','#ws'].forEach(s=>$(s).onchange=()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('on'));road()});
 $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Drafting...';
  try{const d=await post('/api/roadmap/draft',weights());
-  const ok=d.grounded?bd('citations and numbers checked','ok'):bd('model reply rejected, template shown','high');
+  const ok=d.tier==='offline'?bd('template shown: no model reply','medium'):d.grounded?bd('model reply passed: citations and numbers checked','ok'):bd('model reply rejected, template shown','high');
   $('#rm').innerHTML=renderDoc(d,`<p>${ok} ${bd('tier: '+d.tier,'no_slo')} <span class="dim">${esc(d.label)}</span></p>`)}
  catch(e){$('#rm').innerHTML=`<p class="err">${esc(e.message)}</p>`}b.disabled=false;b.textContent='Draft the design doc'};
 

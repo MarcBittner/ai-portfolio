@@ -92,3 +92,13 @@ def test_real_facts_round_trip():
     r = rm.rank((1, 1, 1))
     fs = rm.facts(r)
     assert llm.check_cited("Right-size first [F1].", fs) == ""
+
+
+def test_timeout_is_labelled(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+
+    def slow(*a, **k):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", slow)
+    assert "in time" in llm.rationale(FACTS, "template").label
