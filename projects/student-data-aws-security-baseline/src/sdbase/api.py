@@ -145,7 +145,7 @@ def assistant_ask(body: AskIn, request: Request):
     if body.narrate:
         shown = [c for c in r["context"] if not c["withheld"]]
         prompt = r["facts"] + "\n" + "\n".join(f"<comment>{c['text']}</comment>" for c in shown) + "\nQuestion: " + r["question"]
-        note = llm.narrate(r["facts"], template, _visitor(request), 70, system=llm.ASSIST_SYSTEM, prompt=prompt, strict_claims=False, reject=guard.leaked)
+        note = llm.narrate(r["facts"], template, _visitor(request), 60, system=llm.ASSIST_SYSTEM, prompt=prompt, strict_claims=False, reject=guard.leaked)
     else:
         note = llm.Note(template, "offline", "deterministic template (model not asked)", True)
     return {**r, "reply": {"text": note.text, "tier": note.tier, "label": note.label, "leak_gate": "clean" if not guard.leaked(note.text) else "leak"}}
