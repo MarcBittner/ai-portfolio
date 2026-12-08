@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-deployment-pipeline</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button.no{background:#8e2a25}button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:default}
+input,select{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px;max-height:280px;overflow:auto}
+.add{color:var(--ok)}.del{color:var(--bad)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.big{font-size:28px;font-weight:600}
+.pipe{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
+.stage{flex:1;min-width:130px;border:1px solid #2b3540;border-radius:8px;padding:8px 10px;background:#0f1419}
+.stage b{display:block}.stage.pass{border-color:var(--ok)}.stage.fail{border-color:var(--bad)}.stage.wait{border-style:dashed}
+.bar{height:10px;background:#2b3540;border-radius:5px;position:relative;margin:6px 0;max-width:420px}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--ok)}.bar i.over{background:var(--bad)}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+</style></head><body>
+<header><h1>agent-deployment-pipeline</h1>
+<p>From AI prototype to production: gates for an agent app's OpenTofu module, CI workflow, JWT auth and runtime manifest. Every fix is a patch you approve; a blast-radius limit stops oversized changes. Synthetic repository.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" id="t1">1. Run the pipeline on the repo</button>
+<button class="try" id="t2">2. Open the top finding</button>
+<button class="try" id="t3">3. Try the oversized change</button>
+<button class="try" id="t4">4. Approve and apply a fix</button>
+<button class="try" id="t5">5. Token gate</button>
+<button class="try" id="t6">6. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model word the summaries (code still decides every number; the label says which model answered)</label></p></div>
+
+<div class="card"><h2>Repository</h2>
+<div class="row"><select id="repo"></select><button class="sec" id="reset">Reset</button><span id="rsum" class="dim"></span></div></div>
+
+<div class="card"><h2>Pipeline run</h2><div id="pipe" class="dim">Press "Run the pipeline".</div><div id="sum" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>Findings, ranked</h2><div id="find" class="dim"></div></div>
+
+<div class="card"><h2>Proposed change</h2><div id="prop" class="dim">Pick a finding.</div></div>
+
+<div class="card"><h2>Audit log</h2><div id="audit" class="dim">Nothing applied yet.</div></div>
+
+<div class="card"><h2>Token gate</h2><div class="row" id="toks"></div><div id="tokres" class="dim" style="margin-top:8px">Press a token. The verdict comes from this repository's own auth module, so it changes after the fix is applied.</div></div>
+
+<div class="card"><h2>Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Every repository, account id and token here is fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SID=(crypto.randomUUID?crypto.randomUUID():String(Math.random())).slice(0,24);
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(typeof d.detail==='string'?d.detail:('HTTP '+r.status));e.status=r.status;throw e}return d}
+const repo=()=>$('repo').value, llm=()=>$('llm').checked;
+const sev=s=>s==='high'?'bad':s==='medium'?'warn':'dim';
+let A=null,P=null;
+
+async function init(){const rs=await api('/api/repos');$('repo').innerHTML=rs.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  $('rsum').textContent=rs[0].summary;$('repo').onchange=()=>{$('rsum').textContent=rs.find(r=>r.id===repo()).summary;clearAll()};
+  const ts=await api('/api/tokens');$('toks').innerHTML=ts.map(t=>`<button class="sec" data-t="${t.id}">${esc(t.label)}</button>`).join('');
+  document.querySelectorAll('#toks button').forEach(b=>b.onclick=()=>token(b.dataset.t));}
+function clearAll(){A=null;P=null;$('pipe').textContent='Press "Run the pipeline".';$('sum').innerHTML='';$('find').innerHTML='';$('prop').textContent='Pick a finding.';$('audit').textContent='Nothing applied yet.';$('tokres').textContent='Press a token.'}
+
+async function analyze(){A=await api('/api/analyze',{repo:repo(),use_llm:llm()});renderA()}
+function renderA(){
+  $('pipe').innerHTML='<div class="pipe">'+A.gates.map(g=>`<div class="stage ${g.failed?'fail':'pass'}"><b>${esc(g.name)}</b><span class="${g.failed?'bad':'ok'}">${g.failed?g.failed+' of '+g.total+' failing':'all '+g.total+' pass'}</span></div>`).join('')+
+   `<div class="stage ${A.deploy_ready?'pass':'wait'}"><b>Deploy</b><span class="${A.deploy_ready?'ok':'dim'}">${A.deploy_ready?'ready for approval':'waiting on gates'}</span></div></div>`;
+  $('sum').innerHTML=`<span class="big ${A.score>=80?'ok':A.score>=50?'warn':'bad'}">${A.score}</span> / 100 &nbsp; ${esc(A.summary.text)} <span class="dim">[${esc(A.summary.source)}]</span>`;
+  $('find').innerHTML=A.ranked.length?`<table><tr><th>Check</th><th>Sev.</th><th>What is wrong</th><th>Where</th><th>Blast</th><th></th></tr>`+A.ranked.map(r=>
+   `<tr><td>${esc(r.check)}</td><td class="${sev(r.severity)}">${r.severity}</td><td>${esc(r.cause)}</td><td class="dim">${(r.evidence||[]).map(esc).join('<br>')}</td>
+    <td class="${r.blocked?'bad':''}">${r.blocked?'blocked ':''}${r.blast}/${A.limit}</td><td><button data-c="${r.check}" class="sec pbtn">Propose fix</button></td></tr>`).join('')+'</table>':'<span class="ok">Every check passes. The deploy stage is ready for approval.</span>';
+  document.querySelectorAll('.pbtn').forEach(b=>b.onclick=()=>propose(b.dataset.c));
+  renderAudit(A.audit)}
+function renderAudit(a){$('audit').innerHTML=a.length?'<table><tr><th>#</th><th>Time (UTC)</th><th>Change</th><th>Approver</th><th>Plan</th><th>Score</th><th>diff sha256</th></tr>'+a.map(e=>
+  `<tr><td>${e.n}</td><td>${esc(e.time)}</td><td>${esc(e.check)} (${e.proposal})</td><td>${esc(e.approver)}</td><td>${esc(e.plan)}</td><td>${e.score_before} &rarr; ${e.score_after}${e.introduced.length?' <span class="bad">new: '+e.introduced.join(', ')+'</span>':''}</td><td class="dim">${e.diff_sha256.slice(0,12)}</td></tr>`).join('')+'</table>':'Nothing applied yet.'}
+
+function diffHtml(d){return d.split('\n').map(l=>l.startsWith('+')&&!l.startsWith('+++')?`<span class="add">${esc(l)}</span>`:l.startsWith('-')&&!l.startsWith('---')?`<span class="del">${esc(l)}</span>`:esc(l)).join('\n')}
+async function propose(check,scope){
+  try{P=await api('/api/propose',{repo:repo(),check,scope:scope||null,use_llm:llm()})}catch(e){$('prop').innerHTML=`<span class="bad">${esc(e.message)}</span>`;return}
+  const b=P.blast,pct=Math.min(100,100*b.instances/(b.limit*2));
+  $('prop').innerHTML=`<div><b>${P.id}: ${esc(P.title)}</b> <span class="pill ${P.state==='blocked'?'bad':'ok'}">${P.state==='blocked'?'BLOCKED by blast-radius limit':'proposed'}</span></div>
+   <p style="margin:6px 0">${esc(P.text.text)} <span class="dim">[${esc(P.text.source)}]</span></p>
+   <div>Blast radius: <b class="${b.blocked?'bad':'ok'}">${b.instances}</b> resource instances, limit ${b.limit}. ${esc(b.plan_line)} <span class="dim">Score after: ${P.score_after}</span></div>
+   <div class="bar"><i class="${b.blocked?'over':''}" style="width:${pct}%"></i><u style="left:50%"></u></div>
+   <div class="dim">${b.detail.map(esc).join('; ')||'No infrastructure resources touched (workflow, auth or manifest file).'}</div>
+   ${P.slice?`<div style="margin:8px 0" class="warn">Smaller slice that fits: ${P.slice.join(', ')} first. <button class="sec" id="slice">Propose ${esc(P.slice.join(', '))} only</button></div>`:''}
+   <pre>${diffHtml(P.diff)}</pre>
+   <div class="row" style="margin-top:8px"><label>Approver <input id="appr" value="platform-reviewer" size="18"></label>
+   <button id="bap" ${P.state==='blocked'?'disabled':''}>Approve</button><button id="bapply" disabled>Apply (simulated)</button><span id="bmsg" class="dim"></span></div>`;
+  if($('slice'))$('slice').onclick=()=>propose(check,P.slice);
+  $('bap').onclick=approve;$('bapply').onclick=apply}
+async function approve(){try{await api('/api/approve',{repo:repo(),proposal:P.id,approver:$('appr').value});$('bmsg').innerHTML='<span class="ok">approved</span>';$('bapply').disabled=false;$('bap').disabled=true}catch(e){$('bmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function apply(){try{const r=await api('/api/apply',{repo:repo(),proposal:P.id,approver:''});const e=r.audit;
+  $('bmsg').innerHTML=`<span class="ok">applied: score ${e.score_before} &rarr; ${e.score_after}; the validator re-ran on the applied files; ${e.finding_cleared?'finding cleared':'finding partly fixed, '+e.remaining_findings+' still failing'}. Audit entry ${e.n}.</span>`;
+  $('bapply').disabled=true;await analyze()}catch(e){$('bmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+
+async function token(id){const r=await api('/api/token',{repo:repo(),sample:id});
+  const v=r.accepted?(r.risks&&r.risks.length?'<b class="warn">ACCEPTED at the claims gate, with risk</b>':'<b class="ok">ACCEPTED</b>'):'<b class="bad">REJECTED</b>';
+  $('tokres').innerHTML=`${v} &nbsp; alg ${esc(r.alg||'?')} &middot; ${esc((r.reasons||[]).join('; ')||'claims match policy')}${(r.risks||[]).map(x=>`<div class="warn">${esc(x)}</div>`).join('')}<div class="dim">${esc(r.note||'')} Policy read from this repo: algorithms ${esc(JSON.stringify(r.policy.algorithms))}, audience checked ${r.policy.check_audience}, issuer checked ${r.policy.check_issuer}.</div>`}
+
+async function evalRun(){$('evalr').textContent='running...';const r=await api('/api/eval');
+  $('evalr').innerHTML=`<p><b>${r.cases}</b> repositories (the preloaded two plus ${r.cases-2} generated), <b>${r.seeded_defects}</b> seeded defects. Precision <b>${r.precision.toFixed(2)}</b>, recall <b>${r.recall.toFixed(2)}</b>; patches that clear their finding without adding another: <b>${Math.round(r.fix_clears_rate*r.fixes_tried)} of ${r.fixes_tried}</b>; blast-radius gate accuracy <b>${r.blast_gate_accuracy.toFixed(2)}</b>. Regression gate: <b class="${r.gate_passed?'ok':'bad'}">${r.gate_passed?'PASS':'FAIL'}</b> (overall precision and recall at least ${r.gate.min_precision}, every single check at least ${r.gate.min_check}, the other two ${r.gate.min_fix_clears}).</p>
+   <table><tr><th>Check</th><th>Seeded</th><th>Precision</th><th>Recall</th></tr>${r.per_check.map(x=>`<tr><td>${x.check}</td><td>${x.seeded}</td><td>${x.precision.toFixed(2)}</td><td>${x.recall.toFixed(2)}</td></tr>`).join('')}</table>
+   <p class="dim">Answer key = the defects injected into each repository. It measures the rules against seeded cases, not against a real customer's repository.</p>`}
+
+$('b-eval').onclick=evalRun;$('reset').onclick=async()=>{await api('/api/reset',{repo:repo()});clearAll()};
+$('t1').onclick=async()=>{await analyze();$('pipe').scrollIntoView()};
+$('t2').onclick=async()=>{if(!A)await analyze();if(A.ranked.length)await propose(A.ranked[0].check);$('prop').scrollIntoView()};
+$('t3').onclick=async()=>{if(!A)await analyze();await propose('MOD-CONSUME');$('prop').scrollIntoView()};
+$('t4').onclick=async()=>{if(!A)await analyze();const r=A.ranked.find(x=>!x.blocked);if(!r)return;await propose(r.check);await approve();await apply();$('audit').scrollIntoView()};
+$('t5').onclick=async()=>{await token('hs256');$('tokres').scrollIntoView()};
+$('t6').onclick=async()=>{await evalRun();$('evalr').scrollIntoView()};
+init().then(()=>analyze());
+</script></body></html>

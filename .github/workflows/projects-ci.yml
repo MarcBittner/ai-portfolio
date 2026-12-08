@@ -86,6 +86,7 @@ jobs:
           - terraform-policy-review-agent
           - library-assistant-rag
           - board-governance-rls-demo
+          - agent-deployment-pipeline
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
