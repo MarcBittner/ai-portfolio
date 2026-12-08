@@ -153,7 +153,7 @@ async function callGateway(userMsg: string): Promise<{ lines: ExtractedLine[]; m
   const data = await post(
     `${GATEWAY_URL}/v1/chat/completions`,
     {
-      max_tokens: 2048,
+      max_tokens: 700, // the gateway rejects anything above 1024
       messages: [
         { role: "system", content: SYSTEM },
         { role: "user", content: userMsg },
