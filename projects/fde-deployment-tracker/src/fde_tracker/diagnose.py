@@ -22,7 +22,8 @@ MEANING = {
     "tls_expired": ("The customer's endpoint certificate has expired.",
                     "Ask the customer to renew the certificate; do not disable verification."),
     "secret_rotation": ("Deliveries are signed with a key the receiver no longer accepts.",
-                        "Fetch the new signing secret, update the vault reference, re-sign and replay the failed deliveries."),
+                        "Fetch the new signing secret, update the vault reference, "
+                        "re-sign and replay the failed deliveries."),
     "region_mismatch": ("Requests are being served from a region the customer's rules do not allow.",
                         "Pin the deployment to the contracted region and replay."),
     "schema_drift": ("The payload no longer matches the agreed fields.",
