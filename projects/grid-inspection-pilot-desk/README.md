@@ -10,7 +10,7 @@ A pilot kit for an inspection-AI product sold to power utilities: size the work 
 2. Switch the customer to the **distribution utility** (drone photos on a local share, a different asset system, thermal imagery) and size it again. The effort grows and thermal imagery shows up under "out of reach".
 3. Open **Pilot validation** and press **Run the pilot on this sample**. First the data reality: how many asset ids in the export match the GIS register as exported, what the proposed fixes recover, photos taken far from their asset, duplicate rows. Then per-class precision and recall at the threshold that meets the reviewers' precision target, with a verdict per class. Change the threshold and watch recall trade against reviewer load. The map shows correct findings, false alarms and missed defects along the line.
 4. Open **Work orders**, press **Propose**, tick two or three, tick *make the first send fail* and *send twice*, press **Send approved**. You see a 503 then a retry that succeeds, and the second send suppressed as a duplicate. Untick those, tick *tamper*, send again: the signature check rejects it. Unticked orders are never sent.
-5. Open **Security review** and click the first question. The answer cites fact ids. Click the last one (a contract question): nothing in the table covers it, so the desk declines.
+5. Open **Security review** and click the first question. The answer cites the fact it used. On the third question the small model often cites a fact id it was not given: the draft is rejected, the deterministic answer is shown and the label says why. Click the last one (a contract question): nothing in the table covers it, so the desk declines.
 6. Open **Eval** for the numbers behind all of this.
 
 ## What it shows

@@ -91,8 +91,8 @@ def presets() -> dict:
             "classes": LABELS, "questions": SAMPLE_QUESTIONS}
 
 
-SAMPLE_QUESTIONS = ["Does our imagery leave our network?", "Can someone alter the webhook payload in transit?",
-                    "Could it create the same work order twice?", "Can you connect to our SCADA system?",
+SAMPLE_QUESTIONS = ["Could it create the same work order twice?", "Can someone alter the webhook payload in transit?",
+                    "Does our imagery leave our network?", "Can you connect to our SCADA system?",
                     "What does the contract cost?"]
 
 
@@ -151,7 +151,7 @@ def ask(req: AskReq, request: Request) -> dict:
         return {**r, "text": "Not in the facts table. I would not guess: this goes to the CTO or the security team.",
                 "source": "abstained", "label": "No model call: nothing in the facts table matches well enough."}
     text, ids, det = narrate.answer_facts(r["facts"])
-    prompt = f"Question: {req.question}\nFacts:\n{text}"
+    prompt = f"Question: {req.question}\nFact:\n{text}"
     return {**r, **narrate.narrate(narrate.ANSWER_SYSTEM, text, ids, det, _visitor(request), prompt=prompt)}
 
 
