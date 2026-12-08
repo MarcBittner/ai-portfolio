@@ -67,6 +67,10 @@ class Limiter:
             self._upstream += 1
             return True
 
+    def exhaust(self) -> None:
+        with self._lock:
+            self._day, self._upstream = self._today(), UPSTREAM_DAILY
+
     def stats(self) -> dict:
         with self._lock:
             used = self._upstream if self._day == self._today() else 0
@@ -139,6 +143,11 @@ def _free(messages: list[dict], max_tokens: int | None) -> tuple[str, str]:
         try:
             data = _post("https://openrouter.ai/api/v1/chat/completions", payload, key)
             return _text(data), str(data.get("model") or FREE_MODELS[0])
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 429:
+                limiter.exhaust()
+                break
         except (urllib.error.URLError, OSError, KeyError, ValueError, TimeoutError) as e:
             last = e
     raise RuntimeError(f"free tier failed: {type(last).__name__}")
