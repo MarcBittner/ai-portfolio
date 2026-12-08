@@ -1070,6 +1070,11 @@
     "url": "https://student-data-aws-security-baseline.demo.tanglement.ai"
   },
   {
+    "name": "governed-agent-launch-desk",
+    "tag": "Launch kit for a governed AI agent: working-backwards plan from customer notes, swappable classifier, human approval queue, pre-launch eval gate, hash-chained audit and monthly review on invoice-exception emails.",
+    "url": "https://governed-agent-launch-desk.demo.tanglement.ai"
+  },
+  {
     "name": "member-api-query-tuner",
     "tag": "Slow-endpoint tuning for a coaching API: a model proposes an index or rewrite, code proves it by running it, the Postgres migration waits for approval, eval",
     "url": "https://member-api-query-tuner.demo.tanglement.ai"
