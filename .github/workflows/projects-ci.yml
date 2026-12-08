@@ -121,6 +121,7 @@ jobs:
           - credential-issuance-review
           - ai-document-review-rubric
           - code-evaluation-dataset-builder
+          - cad-agent-mcp-service
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
