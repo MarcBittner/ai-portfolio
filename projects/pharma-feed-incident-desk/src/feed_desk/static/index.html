@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharma feed incident desk</title>
+<style>
+:root{--bg:#f5f7f6;--card:#fff;--ink:#16302b;--mut:#5b6f6a;--line:#d9e2df;--acc:#0f766e;--red:#b42318;--amb:#b45309;--grn:#067647}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#0b3d38;color:#fff;padding:12px 20px}header h1{margin:0;font-size:18px}header p{margin:2px 0 0;opacity:.85;font-size:13px}
+main{display:grid;grid-template-columns:340px 1fr 380px;gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 8px}
+button{font:inherit;border:1px solid var(--line);background:#fafcfb;border-radius:4px;padding:6px 10px;cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button:hover{filter:brightness(.96)}
+.sample{display:block;width:100%;text-align:left;margin-bottom:6px}
+textarea{width:100%;height:150px;font:12px ui-monospace,monospace;padding:6px;border:1px solid var(--line);border-radius:4px}
+select{font:inherit;padding:4px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8eeec;margin-right:4px}
+.P1{background:#fee4e2;color:var(--red)}.P2{background:#fef0c7;color:var(--amb)}.P3{background:#dbeafe}.P4{background:#d1fadf;color:var(--grn)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{text-align:left;padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.warn{color:var(--red)}.ok{color:var(--grn)}.mut{color:var(--mut)}
+ol{padding-left:18px;margin:6px 0}code{background:#eef2f1;padding:0 3px;border-radius:3px}
+</style></head><body>
+<header><h1>Pharma feed incident desk</h1><p>Synthetic specialty pharmacy, hub and payer files. Code validates and decides severity, SLA and owner; the shared model only drafts the customer update and the root-cause note from computed facts, and every draft says which tier wrote it.</p></header>
+<main>
+<section>
+ <div class="card"><h2>Try this (3 minutes)</h2>
+ <ol><li>Press <b>PHI typed into the notes column</b>: P1, Privacy and Security, values masked.</li>
+ <li>Press <b>Pharmacy renamed two columns</b>: the rename is named, Premier SLA is half the Standard one.</li>
+ <li>Press <b>Hub file arrives 15% full</b>: the injected instruction in the file is ignored.</li>
+ <li>Open <b>Support operations</b> and <b>Run eval</b>.</li></ol>
+ <div id="samples"></div></div>
+ <div class="card"><h2>Feed</h2>
+ <p><select id="feed"></select> <select id="tier"><option>standard</option><option>premier</option></select> <button class="p" id="go">Validate</button></p>
+ <textarea id="text" maxlength="20000" spellcheck="false"></textarea><p class="mut">Edit the CSV and validate again.</p></div>
+</section>
+<section id="out"><div class="card mut">No file validated yet. Pick a sample on the left.</div></section>
+<section>
+ <div class="card"><h2>Support operations (30 days)</h2><button id="met">Load metrics</button><div id="metrics"></div></div>
+ <div class="card"><h2>Eval (13 labelled feeds)</h2><button id="ev">Run eval</button><div id="eval"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||r.status);return b};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const FEEDS={pharmacy_dispense:'Pharmacy dispense',hub_referral:'Hub referral',payer_claims:'Payer claims'};
+$('feed').innerHTML=Object.entries(FEEDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+async function loadSamples(){const s=await j('/api/samples');$('samples').innerHTML=s.map(x=>`<button class="sample" data-id="${x.id}">${esc(x.label)}</button>`).join('');
+ document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{const x=s.find(y=>y.id===b.dataset.id);$('feed').value=x.feed;$('tier').value=x.tier;$('text').value=x.text;go()})}
+function card(t,b){return `<div class="card"><h2>${t}</h2>${b}</div>`}
+async function go(){
+ const body={feed:$('feed').value,tier:$('tier').value,text:$('text').value};
+ $('out').innerHTML=card('Working','<span class="mut">Validating...</span>');
+ let t;try{t=await post('/api/validate',body)}catch(e){$('out').innerHTML=card('Error',esc(e.message));return}
+ render(t);if($('metrics').innerHTML)metrics();
+ let a;try{a=await post('/api/narrate',body)}catch(e){$('ai').innerHTML='<span class="warn">'+esc(e.message)+'</span>';return}
+ renderAi(a)}
+function render(t){let h='';
+ h+=card(`${t.id}: ${esc(t.feed_label)}`,`<span class="tag ${t.priority}">${t.priority}</span><span class="tag">${esc(t.cause.replace(/_/g,' '))}</span><span class="tag">owner: ${esc(t.owner)}</span><span class="tag">${esc(t.tier)}</span>
+ <p><b>${esc(t.action)}.</b> ${t.rows} rows. SLA: first response ${t.sla.first_response_min} min, resolution ${t.sla.resolution_min} min.</p>
+ ${t.injection_ignored?'<p class="warn">Instruction-like text inside the file was ignored: the model never sees file rows and routing is decided by code.</p>':''}`);
+ h+=card('Findings','<table>'+t.findings.map(f=>`<tr><td><span class="tag ${f.severity}">${f.severity}</span></td><td>${esc(f.code)}</td><td>${esc(f.detail)}${f.example?` <span class="mut">example: <code>${esc(f.example)}</code> (masked)</span>`:''}</td></tr>`).join('')+'</table>');
+ h+=card('Drafts from the shared model','<div id="ai" class="mut">Asking the shared gateway...</div>');
+ $('out').innerHTML=h}
+function lab(r){return r.tier==='offline'?`<span class="warn">template: ${esc(r.label)}</span>`:`<span class="mut">written by tier "${esc(r.tier)}"${r.label?': '+esc(r.label):''}</span>`}
+function renderAi(a){$('ai').innerHTML=`<p><b>Customer update:</b> ${esc(a.customer_update.text)}<br>${lab(a.customer_update)}</p><p><b>Root-cause note:</b> ${esc(a.rca.text)}<br>${lab(a.rca)}</p>`}
+async function metrics(){const m=await j('/api/metrics');
+ $('metrics').innerHTML=`<p>${m.incidents} incidents (${m.open} open). SLA attainment <b>${m.sla_attainment_pct}%</b> over ${m.closed} closed. Mean time to resolve ${m.mean_resolve_min} min. Weekly volume, oldest first: ${m.weekly_volume.join(', ')}.</p>
+ <p><b>${m.support_load_share_pct}%</b> of incidents are repeats of the same sender and cause. Permanent-fix candidates:</p><table>`+m.recurring.map(r=>`<tr><td>${esc(r.source)}</td><td>${esc(r.cause.replace(/_/g,' '))} x${r.count}</td><td class="mut">${esc(r.fix)}</td></tr>`).join('')+'</table>'}
+$('go').onclick=go;$('met').onclick=metrics;
+$('ev').onclick=async()=>{const r=await j('/api/eval');$('eval').innerHTML=`<p>priority ${(r.accuracy.priority*100).toFixed(0)}% - cause ${(r.accuracy.cause*100).toFixed(0)}% - owner ${(r.accuracy.owner*100).toFixed(0)}% (n=${r.n})</p><table>`+r.rows.map(x=>`<tr><td>${x.pass?'pass':'FAIL'}</td><td>${esc(x.feed)}</td><td class="mut">${x.got.priority} ${esc(x.got.cause)}</td></tr>`).join('')+'</table>'};
+loadSamples();
+</script></body></html>

@@ -242,6 +242,7 @@ jobs:
           - internal-ai-enablement-kit
           - jenkins-pipeline-migration-assistant
           - jsm-service-desk-agent
+          - pharma-feed-incident-desk
           - k8s-gitops-incident-copilot
           - legacy-estate-aws-cutover-planner
           - llm-feature-platform
