@@ -72,35 +72,39 @@ def attach_chart_note(ctx: dict) -> Result:
 def _facts_paragraph(c: dict, cat: str) -> str:
     base = f"Claim {c['id']} for CPT {c['cpt']} (diagnosis {c['dx']}) on {c['dos']}, billed at ${c['billed']:,.2f}, was denied as {c['carc']}."
     if cat == "medical_necessity":
-        return base + f" The record shows: {c['chart']} We ask for reconsideration on medical necessity."
+        return base + f" The record shows: {c['chart']}"
     if cat == "authorization":
-        return base + f" Authorization {c['auth']} was on file for this service. We ask for reconsideration."
+        return base + f" Authorization {c['auth']} was on file for this service."
     if cat == "coding":
         return base + " The missing information has been added and the corrected claim is attached."
-    return base + " We ask for reconsideration."
+    return base
+
+
+CLOSING = {"coding": "We ask that the corrected claim be processed.", "authorization": "We ask for reconsideration given the authorization on file."}
 
 
 def draft_appeal(ctx: dict, tone: str) -> Result:
     c, cat = ctx["claim"], ctx["category"]
     facts = _facts_paragraph(c, cat)
+    default = CLOSING.get(cat, "We ask for reconsideration on medical necessity." if cat == "medical_necessity" else "We ask for reconsideration.")
     allowed = guard.codes_in(" ".join(str(v) for v in c.values()))
-    required = [c["cpt"], f"${c['billed']:,.2f}"]
     if ctx.get("bad_model"):
         res = llm.LLMResult(BAD_DRAFT, "scripted", "scripted wrong reply", "", 0)
     else:
         res = llm.complete(
-            f"You edit appeal letters. Rewrite the text in a {tone} tone in at most three sentences. "
-            "Keep every code, date and dollar amount exactly. Add no new facts.",
-            facts, max_tokens=60, visitor=ctx.get("visitor", ""))
-    chosen, source, viol, rejected = facts, "code text", [], ""
+            f"You write one sentence for an insurance appeal letter, in a {tone} tone. Ask the payer to reconsider. "
+            "Use no numbers, codes or dates.",
+            f"Denial reason: {cat.replace('_', ' ')}. Sentence:", max_tokens=40, visitor=ctx.get("visitor", ""))
+    sentence, source, viol, rejected = default, "code text", [], ""
     if res.text.strip():
-        viol = guard.check(res.text, allowed, [c["billed"]], required)
+        viol = guard.check(res.text.strip(), allowed, [c["billed"]], [])
         if viol:
             rejected = res.text
         else:
-            chosen, source = res.text.strip(), "model"
-    ctx["appeal"] = {"text": chosen, "source": source, "violations": viol, "rejected_draft": rejected, "model": res.to_dict()}
-    note = f"appeal drafted ({source})" + (f"; guard blocked the model draft ({len(viol)} problems)" if viol else "")
+            sentence, source = res.text.strip(), "model"
+    ctx["appeal"] = {"text": f"{facts} {sentence}", "source": source, "violations": viol, "rejected_draft": rejected,
+                     "model": res.to_dict()}
+    note = f"appeal drafted ({source})" + (f"; guard blocked the model sentence ({len(viol)} problems)" if viol else "")
     return Result("ok", note, {"source": source, "violations": [v["code"] for v in viol]})
 
 
