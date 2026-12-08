@@ -30,8 +30,10 @@ FIXES = {
 }
 SEVERITY = {"stale_secret": "high", "signature_mismatch": "high", "duplicate_side_effect": "high",
             "out_of_order": "high", "dead_letter": "high", "transient_retry": "info"}
-KEYWORD = {"stale_secret": "secret", "signature_mismatch": "signature", "duplicate_side_effect": "duplicate",
-           "out_of_order": "order", "dead_letter": "replay", "transient_retry": "retry"}
+KEYWORD = {"stale_secret": ("secret",), "signature_mismatch": ("signature",),
+           "duplicate_side_effect": ("duplicate", "idempot", "twice", "more than once"),
+           "out_of_order": ("order", "older", "stale", "overwr"), "dead_letter": ("replay", "dead", "gave up"),
+           "transient_retry": ("retry",)}
 REQUIRED = {"event_id", "seq", "type", "report_id", "attempt", "at", "http_status", "sig_ok", "effect"}
 
 
@@ -112,6 +114,6 @@ def narrate(res: dict[str, Any], visitor: str = "") -> dict[str, str]:
     if reply:
         cited = set(re.findall(r"evt_\d+", reply.text))
         known = {e["event_id"] for f in res["findings"] for e in f["evidence"]}
-        if cited <= known and KEYWORD[top["code"]] in reply.text.lower():
+        if cited <= known and any(k in reply.text.lower() for k in KEYWORD[top["code"]]):
             return {"text": reply.text, "source": llm.source_label(reply)}
     return {"text": base, "source": llm.source_label(reply, used_fallback=reply is not None)}
