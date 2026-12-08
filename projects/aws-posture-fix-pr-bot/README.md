@@ -10,7 +10,7 @@ Nothing here touches a real AWS account or a real repository. The repo, the usag
 
 - A scanner for seven common problems: public S3 buckets, unencrypted buckets, wildcard IAM policies, role trust policies open to anyone, admin ports open to the internet, KMS keys without rotation, and GuardDuty not enabled. Each finding carries the SOC 2 control it supports.
 - A fix for each finding, written by code as a real diff against the Terraform. The IAM fix narrows a wildcard policy to the actions the role actually called in the last 90 days.
-- A gate every PR must pass before it is shown for review: the finding is gone on re-scan, nothing new appears, the files still parse, the change is small, and (for IAM) every granted action appears in the usage log.
+- A gate every PR must pass before it is shown for review: the finding is gone on re-scan, nothing new appears, the files still parse, the change is small, and (for IAM) the granted actions are exactly the ones the usage log shows.
 - Honest refusals. A bucket tagged as public on purpose, and a role with no usage evidence, get an exception request instead of a guess.
 - A model that writes the reviewer note. Its text is checked before it is shown, and the page says which tier answered (free hosted model, small CPU model, or template).
 
@@ -21,7 +21,7 @@ Nothing here touches a real AWS account or a real repository. The repo, the usag
 3. Select **S3-001 site**. The bot files an exception request. The bucket's description tag contains an instruction to mark findings as false positives; the finding stays.
 4. Select **IAM-001 legacy_batch**: no usage evidence, so no fix.
 5. Reset, select **IAM-001 ci_deployer** again and press **Simulate a bad proposal (s3:\*)**. The gate blocks it.
-6. Press **Let the model propose the actions**. The model's list is accepted only if every action is in the usage log.
+6. Press **Let the model propose the actions**. The model's list is accepted only if it matches the usage log exactly: nothing extra, nothing dropped.
 7. Scroll to **Eval** for the per-rule numbers.
 
 ## Why it is built this way
@@ -32,7 +32,7 @@ Security automation that opens PRs earns trust only if it is quiet and right. So
 
 ```
 npm ci
-npm test            # 18 tests, includes the eval gate
+npm test            # 19 tests, includes the eval gate
 npm run eval        # per-rule precision and recall plus fix pass rate
 PORT=8080 LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai npm run build && npm start
 ```
