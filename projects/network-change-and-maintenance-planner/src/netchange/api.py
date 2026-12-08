@@ -127,7 +127,7 @@ def opinion(cid: str, request: Request):
 def case_brief(cid: str, request: Request):
     c = _case(cid)
     res = tg.investigate(c)
-    out = llm.narrate(tg.facts(c, res), tg.template(c, res), _visitor(request))
+    out = llm.narrate(tg.facts(c, res), tg.template(c, res), _visitor(request), llm.SYS_INCIDENT)
     return {"text": out.text, "tier": out.tier, "label": out.label, "grounded": out.grounded}
 
 
