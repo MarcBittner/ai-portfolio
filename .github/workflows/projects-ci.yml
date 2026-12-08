@@ -19,6 +19,7 @@ jobs:
           - supply-chain-policy-rollout-kit
           - pii-redactor
           - api-to-mcp-workflow-builder
+          - outage-replay-pilot-workbench
           - wealth-advisor-planning-agent
           - game-fleet-spike-rollout-desk
           - ai-coaching-telemetry-platform

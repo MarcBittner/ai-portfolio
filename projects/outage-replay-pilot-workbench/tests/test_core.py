@@ -62,6 +62,8 @@ def test_check_rejects_invented_id_number_and_uncited():
     assert "no evidence id" in narrate.check("A flag did it.", facts, ids)
     assert "do not exist" in narrate.check("See [L99].", facts, ids)
     assert "number" in narrate.check("It hit 87% [C3].", facts, ids)
+    assert narrate.check("Flag [C3, L9] did it.", facts, ids) is None
+    assert "key item" in narrate.check("Misses [L9].", facts, ids, must=("C3",))
 
 
 def test_plan_reports_coverage_gap():
