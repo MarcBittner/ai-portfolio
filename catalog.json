@@ -393,5 +393,10 @@
     "name": "vector-search-poc-benchmarker",
     "tag": "Vector-search pilot benchmarker: a prospect's sample corpus and call notes go in; 24 index designs are measured against exact search for recall, latency and projected cost, and a recommendation is validated by replay before it is called ready. Metadata-drift, wrong-dimension and duplicate defects block the plan, with an eval over 12 corpora.",
     "url": "https://vector-search-poc-benchmarker.demo.tanglement.ai"
+  },
+  {
+    "name": "cad-agent-mcp-service",
+    "tag": "MCP server for CAD operations used by AI agents: tools to create, drill, check and quote parts, a job queue that runs untrusted scripts under CPU, memory and time limits, and a hash-chained audit record for every call. Scoped tokens, a 15-attack red-team suite and an 8-brief design eval.",
+    "url": "https://cad-agent-mcp-service.demo.tanglement.ai"
   }
 ]
