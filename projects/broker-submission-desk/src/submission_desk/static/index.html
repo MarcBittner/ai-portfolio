@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Broker submission desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:18px;margin:0 0 8px}section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:14px 0}
+button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #1f5fbf;background:#1f5fbf;color:#fff;cursor:pointer}button.alt{background:#fff;color:#1f5fbf}button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;height:190px}input,select{font:inherit;padding:5px}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}td,th{border-bottom:1px solid #e5e8ec;padding:6px;text-align:left;vertical-align:top}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;background:#eef}.accepted,.in{background:#d9f2e1}.conflict,.decline{background:#fbdada}.review,.needs{background:#fdf0c8}.missing{background:#e9ebee}
+small,.muted{color:#5c6773}.src{white-space:pre-wrap;font:12px ui-monospace,monospace;color:#444}.model{font-weight:600}
+</style></head><body><main>
+<h1>Broker submission desk</h1>
+<div class="muted">A broker's messy email becomes checked data, quotes get compared, and carriers get matched. A language model proposes; code checks every value against the document. All data is fictional.</div>
+
+<section><h2>1. Read a submission</h2>
+<select id="sample"></select>
+<textarea id="doc" aria-label="submission text"></textarea>
+<button id="run">Extract fields</button> <label><input type="checkbox" id="usemodel" checked> use the language model</label>
+<span id="status" class="muted"></span>
+<div id="fields"></div></section>
+
+<section><h2>2. Compare quotes</h2>
+<div class="muted">Required: $1M occurrence, $2M aggregate, deductible at most $5,000, and three named coverages. The cheapest quote is not always the one to send.</div>
+<p><button id="cmp">Compare three quotes</button> <button id="note" class="alt" disabled>Draft the client note</button></p>
+<div id="quotes"></div><div id="noteout"></div></section>
+
+<section><h2>3. Find a market</h2>
+<input id="biz" size="38" value="commercial roofing contractor"> state <input id="st" size="2" value="TX"> revenue <input id="rev" size="9" value="6800000"> losses <input id="loss" size="2" value="3">
+<button id="find">Search appetite</button><div id="markets"></div></section>
+
+<section><h2>4. How good is it?</h2>
+<div class="muted">Scored on a small labelled set of fictional documents, rules path only, so it repeats exactly.</div>
+<p><button id="evalbtn">Run the eval</button></p><div id="eval"></div></section>
+
+<p class="muted">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/broker-submission-desk">README</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error('request failed ('+r.status+')');return r.json()};
+const fmt=(f,v)=>v==null?'':(['revenue','occurrence_limit','aggregate_limit','loss_incurred'].includes(f)?'$'+Number(v).toLocaleString():esc(v));
+const tag=s=>`<span class="tag ${s.split(' ')[0]}">${esc(s)}</span>`;
+let samples={},rows=[];
+api('/api/samples').then(s=>{samples=s;$('sample').innerHTML=Object.entries(s).map(([k,v])=>`<option value="${k}">${esc(v.title)}</option>`).join('');$('doc').value=s.bakery.text});
+$('sample').onchange=e=>{$('doc').value=samples[e.target.value].text;$('fields').innerHTML='';$('status').textContent=''};
+$('run').onclick=async()=>{$('run').disabled=true;$('fields').innerHTML='';$('status').textContent='Reading… a CPU model can take up to 40 seconds.';
+ try{const d=await api('/api/extract',{text:$('doc').value,use_model:$('usemodel').checked});rows=d.fields;
+ $('status').innerHTML=`Answered by: <span class="model">${esc(d.model)}</span>`;
+ $('fields').innerHTML='<table><tr><th>Field</th><th>Status</th><th>Value and evidence</th><th>Your decision</th></tr>'+rows.map(r=>`<tr><td>${esc(r.label)}${r.required?' *':''}</td><td>${tag(r.status)}<br><small>${esc(r.why)}</small></td><td>${r.candidates.map(c=>`<div><b>${fmt(r.field,c.value)}</b> <small>${esc(c.by)}: “${esc(c.quote)}”</small></div>`).join('')}</td><td>${r.status==='accepted'?'':`<input data-f="${r.field}" size="12" aria-label="${esc(r.label)}">`+(r.status!=='missing'?r.candidates.filter((c,i,a)=>a.findIndex(x=>x.value===c.value)===i).map(c=>` <button class="alt pick" data-f="${r.field}" data-v="${esc(c.value)}">use ${fmt(r.field,c.value)}</button>`).join(''):'')}</td></tr>`).join('')+'</table>'+
+ (d.rejected.length?`<p><b>Model claims thrown out by the checks:</b></p><ul>${d.rejected.map(x=>`<li>${esc(x.field)} = ${esc(x.value)}: ${esc(x.reason)}</li>`).join('')}</ul>`:'')+'<p><button id="export">Send to the agency system</button></p><div id="exp"></div>';
+ document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{document.querySelector(`input[data-f="${b.dataset.f}"]`).value=b.dataset.v});
+ $('export').onclick=async()=>{const dec={};document.querySelectorAll('input[data-f]').forEach(i=>{if(i.value.trim())dec[i.dataset.f]=i.value.trim()});
+  const x=await api('/api/export',{fields:rows,decisions:dec});
+  $('exp').innerHTML=x.ok?`<p>${tag('accepted')} Record built (simulated, nothing leaves this page).</p><div class="src">${esc(JSON.stringify(x.record,null,2))}</div><small>${x.audit.map(esc).join('<br>')}</small>`:`<p>${tag('conflict')} Blocked:</p><ul>${x.blockers.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`};
+ }catch(e){$('status').textContent=e.message}$('run').disabled=false};
+$('cmp').onclick=async()=>{const c=await api('/api/quotes');$('note').disabled=false;
+ $('quotes').innerHTML='<table><tr><th>Carrier</th><th>Premium</th><th>Occurrence / aggregate</th><th>Deductible</th><th>Problems found</th></tr>'+c.rows.map(r=>`<tr><td>${esc(r.carrier)}${r.carrier===c.recommended?' '+tag('accepted').replace('>accepted<','>recommended<'):''}${r.carrier===c.cheapest?' <small>cheapest</small>':''}<details><summary><small>quote text</small></summary><div class="src">${esc(r.source)}</div></details></td><td>$${r.premium.toLocaleString()}</td><td>$${r.occurrence_limit.toLocaleString()} / $${r.aggregate_limit.toLocaleString()}</td><td>$${r.deductible.toLocaleString()}</td><td>${r.gaps.map(esc).join('<br>')||'none'}</td></tr>`).join('')+'</table>'};
+$('note').onclick=async()=>{$('note').disabled=true;$('noteout').textContent='Drafting…';const n=await api('/api/quotes/note',{});
+ $('noteout').innerHTML=`<p>${esc(n.note)}</p><small>Written by: ${esc(n.source)}</small>`+(n.rejected?`<details><summary><small>Model draft rejected: ${esc(n.rejected.reason)}</small></summary><div class="src">${esc(n.rejected.draft)}</div></details>`:'');$('note').disabled=false};
+$('find').onclick=async()=>{const num=id=>$(id).value.trim()===''?null:Number($(id).value.replace(/[$,]/g,''));
+ const m=await api('/api/appetite',{business:$('biz').value,state:$('st').value,revenue:num('rev'),losses:num('loss')});
+ $('markets').innerHTML='<table><tr><th>Carrier</th><th>Verdict</th><th>Match</th><th>Guideline cited</th></tr>'+m.map(r=>`<tr><td>${esc(r.carrier)}</td><td>${tag(r.verdict)}<br><small>${r.reasons.map(esc).join('; ')}</small></td><td>${r.score}</td><td><b>${esc(r.id)}</b> ${esc(r.guideline)}</td></tr>`).join('')+'</table>'};
+$('evalbtn').onclick=async()=>{const e=await api('/api/eval');
+ $('eval').innerHTML=`<p>${tag(e.passed?'accepted':'conflict').replace(/>(accepted|conflict)</,e.passed?'>gate passed<':'>gate failed<')} precision ${e.precision}, recall ${e.recall} over ${e.documents} documents (gate: precision ≥ ${e.gate.min_precision}, recall ≥ ${e.gate.min_recall})</p><table><tr><th>Field</th><th>Present</th><th>Correct</th><th>Wrong</th><th>Missed</th><th>Correctly left blank</th></tr>${e.table.map(t=>`<tr><td>${esc(t.field)}</td><td>${t.present}</td><td>${t.correct}</td><td>${t.wrong}</td><td>${t.missed}</td><td>${t.correctly_blank}</td></tr>`).join('')}</table>`+(e.misses.length?`<p><b>Known misses (what the model path is for):</b></p><ul>${e.misses.map(m=>`<li>${esc(m.field)}: expected ${esc(m.expected)}, got ${esc(m.got??'nothing')} <small>“${esc(m.doc)}…”</small></li>`).join('')}</ul>`:'')};
+</script></body></html>
