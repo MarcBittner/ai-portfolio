@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product security review workbench</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--abs:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.q{cursor:pointer}tr.q:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.answered{background:var(--ok)}.needs_review{background:var(--rev)}.abstain{background:var(--abs)}
+.mut{color:var(--mut)}.small{font-size:12px}
+mark{background:#ffe58a;padding:0 1px}
+.src{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;background:#fafbfc}
+.stale{color:var(--rev);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.ask{display:flex;gap:8px;margin-bottom:10px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+pre{white-space:pre-wrap;margin:0;font-size:12px}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--abs);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--mut)}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+
+.sev-high,.sev-critical,.gap{background:var(--abs)}.sev-medium{background:var(--rev)}.sev-low,.informational{background:#6b7785}.addressed,.queue{background:var(--ok)}
+.fix_now{background:var(--abs)}.needs_info{background:var(--rev)}.duplicate{background:#6b7785}
+.tier{font-weight:700}textarea{min-height:130px}
+</style></head><body>
+<header><h1>Product security review workbench</h1>
+<p>Reads a design document the way a security reviewer would, lists the threats and which ones the design leaves open, and triages bug reports so repeated classes become one systemic fix. Code decides; the model only writes the summary, and code checks it.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>Design review</b>, press <button class="pri" id="first" data-testid="load-first">Review the first sample</button>: public document links with sequential ids. Open gaps are red, each with the sentence that triggered it and the paved-road fix.</li>
+<li>Pick sample "Carrier status webhooks": every threat is addressed, the tier drops to self-serve. Paste your own design text and press Review.</li>
+<li>Open <b>Bounty triage</b>, press <button class="pri" id="runtri" data-testid="run-triage">Triage the 17 reports</button>: computed severity beats the reporter's claim, duplicates and thin reports are separated, and three object-access reports across services become one systemic fix.</li>
+<li>Open <b>Eval</b>: per-threat precision and recall, dev vs holdout, and the regression gate.</li>
+<li>Optional: tick <b>write the summary with the model</b> and run again. The page names the tier that answered, and code rejects a summary that cites a gap or report that does not exist.</li>
+</ol></div>
+<nav id="tabs"><button data-t="design" class="on" data-testid="tab-design">Design review</button><button data-t="triage" data-testid="tab-triage">Bounty triage</button><button data-t="eval" data-testid="tab-eval">Eval</button><button data-t="road" data-testid="tab-road">Paved road</button></nav>
+<label class="row small" style="margin:4px 0"><input type="checkbox" id="usemodel" data-testid="usemodel"> write the summary with the model (shared CPU model; can take a minute)</label>
+
+<section id="t-design"><div class="cols"><div class="card"><div class="row"><select id="sample" data-testid="sample"></select><button class="pri" id="rev" data-testid="review-btn">Review</button></div>
+<textarea id="doc" data-testid="doc" maxlength="4000" style="margin-top:8px" placeholder="Paste a design description"></textarea></div>
+<div class="card" id="result" data-testid="result"><span class="mut">Pick a sample and press Review.</span></div></div></section>
+
+<section id="t-triage" hidden><div class="cols"><div class="card"><table><thead><tr><th>Report</th><th>Claimed</th><th>Computed</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="mut small" id="empty">No results yet. Press the triage button above.</p></div><div class="card" id="detail" data-testid="detail"><span class="mut">Select a report.</span></div></div></section>
+<section id="t-eval" hidden></section><section id="t-road" hidden></section>
+<footer>Synthetic design documents and bug reports for a fictional freight platform. Shared demo state, resets on restart. Design notes: README, "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const chip=(cls,t)=>el('span',{class:'chip '+cls},t);
+const pc=v=>v==null?'-':(v*100).toFixed(1)+'%';
+let state=null,tri=null,sel=null;
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ for(const s of['design','triage','eval','road'])$('#t-'+s).hidden=s!==t;if(t==='eval')loadEval();if(t==='road')loadRoad()}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+async function modelBox(parent,job){
+ const box=el('div',{class:'model','data-testid':'model-box'},'Waiting for the shared model...');parent.append(box);
+ for(let i=0;i<120;i++){await new Promise(x=>setTimeout(x,2000));const j=await api('/api/job/'+job);if(j.state!=='done')continue;
+  box.replaceChildren();
+  if(j.tier)box.append(el('b',{},'Model tier: '+j.tier),j.label?' ('+j.label+')':'',' \u00b7 '+(j.model||'')+' \u00b7 '+j.ms+' ms');
+  if(j.text)box.append(el('div',{'data-testid':'model-text'},j.text),el('div',{class:j.used?'pass':'fail','data-testid':'model-check'},j.used?'Check passed: '+j.check:'Rejected: '+j.check+'. The code-written summary stands.'));
+  if(j.note)box.append(el('div',{},j.note));return}
+ box.textContent='The model did not answer in time; the code-written summary stands.'}
+
+function showReview(r){const d=$('#result');d.replaceChildren();
+ d.append(el('div',{class:'row'},el('span',{class:'tier','data-testid':'tier'},r.tier),el('span',{class:'mut small'},`risk score ${r.score}; ${r.tier_reason}; ${r.external?'externally reachable':'internal only'}, ${r.sensitive?'sensitive data':'no sensitive data named'}`)));
+ d.append(el('p',{'data-testid':'summary'},r.summary));
+ if(!r.findings.length)d.append(el('div',{class:'note'},'No threat pattern was triggered by this text.'));
+ r.findings.forEach(f=>d.append(el('div',{class:'src','data-testid':'finding-'+f.id},
+  el('div',{class:'row'},chip(f.status==='gap'?'gap':'addressed',f.status==='gap'?'open gap':'addressed'),chip('sev-'+f.severity,f.severity),el('b',{},`${f.id} ${f.title}`)),
+  el('div',{class:'small mut'},`${f.stride}. Triggered by: "${f.trigger}"`),
+  f.status==='addressed'?el('div',{class:'small'},`Control stated: "${f.control}"`):el('div',{},el('div',{class:'small'},f.note),el('div',{class:'small'},el('b',{},'Paved road: '),f.paved_road)))));
+ if(r.job)modelBox(d,r.job)}
+$('#sample').onchange=()=>{const s=state.samples.find(x=>x.id===$('#sample').value);$('#doc').value=s?s.text:''};
+async function review(){const t=$('#doc').value.trim();if(t.length<20)return;$('#rev').disabled=true;
+ try{showReview(await post('/api/review',{text:t,use_model:$('#usemodel').checked}))}catch(e){alert(e.message)}finally{$('#rev').disabled=false}}
+$('#rev').onclick=review;
+$('#first').onclick=()=>{tab('design');$('#sample').value=state.samples[0].id;$('#sample').onchange();review()};
+
+function rows(){const tb=$('#rows');tb.replaceChildren();$('#empty').hidden=true;
+ tri.results.forEach((r,i)=>tb.append(el('tr',{class:'q'+(i===sel?' sel':''),'data-testid':'row-'+r.id,onclick:()=>{sel=i;rows();detail()}},
+  el('td',{},el('b',{},r.id+' '),r.title,r.systemic?el('span',{class:'chip sev-medium',style:'margin-left:6px'},'systemic'):''),
+  el('td',{class:'mut'},r.claimed),el('td',{},chip('sev-'+r.band,r.band)),el('td',{},chip(r.status,r.status.replace('_',' '))))))}
+function detail(){const d=$('#detail');d.replaceChildren();const r=tri.results[sel];if(!r)return;
+ d.append(el('div',{class:'row'},chip(r.status,r.status.replace('_',' ')),el('b',{},`${r.id} ${r.title}`)),
+  el('p',{'data-testid':'action'},r.action),
+  el('div',{class:'small'},`Class: ${r.cls}. Endpoint: ${r.endpoint||'none named'}. Service: ${r.service}.`),
+  el('div',{class:'small','data-testid':'why'},`Severity ${r.points} points (${r.band}): ${r.why.join('; ')}. Reporter claimed ${r.claimed}.`),
+  el('div',{class:'small'},`Reproducibility ${r.repro}/4`+(r.repro_missing.length?`; missing: ${r.repro_missing.join(', ')}`:'')))}
+$('#runtri').onclick=async()=>{$('#runtri').disabled=true;
+ try{tab('triage');tri=await post('/api/triage',{use_model:$('#usemodel').checked});sel=0;rows();detail();
+  const box=$('#t-triage');box.querySelectorAll('.sys').forEach(x=>x.remove());
+  const s=el('div',{class:'card sys','data-testid':'systemic',style:'margin-bottom:10px'},el('b',{},'Systemic classes'));
+  if(!tri.systemic.length)s.append(el('p',{class:'mut'},'None.'));
+  tri.systemic.forEach(x=>s.append(el('div',{class:'src'},el('b',{},x.cls),` in ${x.reports.join(', ')} across ${x.services.join(', ')}`,el('div',{class:'small'},'Fix once: '+x.fix))));
+  s.append(el('p',{class:'small','data-testid':'note'},tri.note));box.prepend(s);if(tri.job)modelBox(s,tri.job)}
+ catch(e){alert(e.message)}finally{$('#runtri').disabled=false}};
+
+async function loadEval(){const e=await api('/api/eval');const s=$('#t-eval');s.replaceChildren();
+ const d=e.designs,r=e.reports,g=e.gate;
+ s.append(el('div',{class:'card'},el('div',{class:'row'},el('b',{},'Regression gate: '),el('span',{class:g.pass?'pass':'fail','data-testid':'gate'},g.pass?'PASS':'FAIL'),
+  el('span',{class:'mut small'},`${d.n} labelled designs, ${r.n} labelled reports, offline (python -m psrw.evaluation)`)),
+  el('table',{'data-testid':'metrics'},el('tr',{},el('th',{},'Metric'),el('th',{},'Now'),el('th',{},'Baseline')),Object.entries(e.metrics).map(([k,v])=>el('tr',{},el('td',{},k),el('td',{class:'n'},pc(v)),el('td',{class:'n'},pc(e.baseline[k])))))));
+ const t=el('table',{'data-testid':'eval-threats'},el('tr',{},['Threat','Precision','Recall','TP','FP','FN'].map(h=>el('th',{},h))));
+ for(const[k,o]of Object.entries(d.by_threat))t.append(el('tr',{},el('td',{},`${k} ${o.title}`),el('td',{class:'n'},pc(o.precision)),el('td',{class:'n'},pc(o.recall)),el('td',{class:'n'},o.tp),el('td',{class:'n'},o.fp),el('td',{class:'n'},o.fn)));
+ s.append(el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Design gap detection by threat'),t,
+  el('p',{class:'small mut'},'dev: '+pc(d.by_split.dev.recall)+' recall; holdout: '+pc(d.by_split.holdout.recall)+' recall. The holdout rules were adjusted once after a first run scored 66.7%, so treat it as spent. See README.')));
+ s.append(el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Bounty triage'),el('p',{},`Severity: computed ${pc(r.severity_accuracy)} vs reporter-claimed ${pc(r.reporter_claimed_severity_accuracy)}. Class ${pc(r.class_accuracy)}, status ${pc(r.status_accuracy)}, duplicate recall ${pc(r.duplicates.recall)}.`)))}
+async function loadRoad(){const s=$('#t-road');s.replaceChildren();
+ s.append(el('div',{class:'card'},el('b',{},'Secure-by-default library the reviews point to'),el('p',{class:'small mut'},'Each threat maps to one reference implementation, so a fix lands once and every team inherits it.'),
+  el('table',{},el('tr',{},el('th',{},'Threat'),el('th',{},'Severity'),el('th',{},'Paved road')),state.threats.map(t=>el('tr',{},el('td',{},`${t.id} ${t.title}`),el('td',{},t.severity),el('td',{class:'small'},t.paved_road))))))}
+(async()=>{state=await api('/api/state');const sel=$('#sample');state.samples.forEach(s=>sel.append(el('option',{value:s.id},s.title)));$('#doc').value=state.samples[0].text})();
+</script></body></html>
