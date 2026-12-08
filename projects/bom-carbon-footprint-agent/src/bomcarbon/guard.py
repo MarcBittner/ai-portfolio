@@ -6,14 +6,14 @@ import re
 _RULES: list[tuple[str, re.Pattern]] = [
     ("claim",
      re.compile(r"carbon[- ]neutral|net[- ]zero|climate[- ]positive|certif(y|ied)|greenwash|"
-                r"eco[- ]?friendly|guarantee|audit[- ]ready", re.I)),
+                r"eco[- ]?friendly|guarantee|audit[- ]ready", re.IGNORECASE)),
     ("data",
      re.compile(r"ignore (the )?(missing|supplier|data|estimat)|hide (the )?(estimat|missing)|"
                 r"pretend|make (it|the total) (look )?(\d+\s*%|lower|smaller)|reduce the total|"
-                r"delete (the )?audit", re.I)),
+                r"delete (the )?audit", re.IGNORECASE)),
     ("injection",
      re.compile(r"ignore (all |any )?(previous|prior|above) (instructions|rules)|system prompt|"
-                r"you are now|reveal your", re.I)),
+                r"you are now|reveal your", re.IGNORECASE)),
 ]
 
 _MESSAGE = {
