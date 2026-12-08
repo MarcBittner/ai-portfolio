@@ -13,7 +13,8 @@ from .graph import Graph
 
 TIMEOUT = 40
 SYSTEM = ("You are an IT investment assistant. Using only the FACTS, answer the question in at most two short sentences. "
-          "Refer to systems by the ids given. Add no numbers and no systems that are not in the FACTS.")
+          "Refer to systems by the ids given and name every system the FACTS list. "
+          "Add no numbers and no systems that are not in the FACTS.")
 
 
 def intent(question: str) -> str:
@@ -50,10 +51,26 @@ def compute(g: Graph, x: str, kind: str) -> dict:
     if not ids:
         text = f"Nothing in the exports depends on {x}." if kind == "impact" else f"{x} depends on nothing in the exports."
     elif kind == "impact":
-        text = f"If {x} fails, {len(ids)} systems are affected: {', '.join(ids)}."
+        text = f"{len(ids)} systems depend on {x} and are affected if it fails: {', '.join(ids)}."
     else:
         text = f"{x} depends on {len(ids)} systems: {', '.join(ids)}."
     return {"text": text, "ids": [x, *ids], "paths": shown}
+
+
+def reversed_direction(reply: str, kind: str, names: list[str]) -> bool:
+    """True when the sentence turns the dependency round: the asked system "depends on" its own dependents,
+    or something "depends on" it when the question was what it needs."""
+    asked = "|".join(re.escape(n.lower()) for n in names)
+    for sentence in re.split(r"(?<=[.!?])\s+", reply.lower()):
+        verb = re.search(r"\b(?:depends?|depending|relies|rely|reliant|dependent) (?:up)?on\b|\brequires?\b|\bneeds?\b", sentence)
+        if not verb:
+            continue
+        before, after = sentence[:verb.start()], sentence[verb.end():]
+        subject_is_asked = re.search(rf"^\W*(?:the )?(?:{asked})(?![\w-])[^,]{{0,30}}$", before)
+        object_is_asked = re.search(rf"^\W*(?:the )?(?:{asked})(?![\w-])", after)
+        if (kind == "impact" and subject_is_asked) or (kind == "needs" and object_is_asked):
+            return True
+    return False
 
 
 def violations(reply: str, facts: str, ids: list[str], all_ids) -> list[str]:
@@ -105,6 +122,12 @@ def ask(g: Graph, question: str, use_model: bool = True, visitor: str = "") -> d
         out["label"] = (label or "gateway offline tier") + ": deterministic answer"
         return out
     bad = violations(reply, res["text"], res["ids"], g.assets)
+    asset = g.assets[found["asset"]]
+    if kind != "advice" and reversed_direction(reply, kind, [asset.id, asset.name]):
+        bad.append("turns the dependency the wrong way round")
+    left_out = [i for i in res["ids"][1:] if i.lower() not in reply.lower()]
+    if left_out:
+        bad.append("leaves out " + ", ".join(left_out))
     out.update(tier=tier, label=label, rejected=bad)
     if bad:
         out["model_reply"] = reply

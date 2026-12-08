@@ -59,13 +59,26 @@ def test_validator_rejects_invented_systems_and_numbers():
     assert assistant.violations("Everything is fine.", facts, ids, all_ids)
 
 
+def test_reversed_dependency_is_caught():
+    names = ["orders-db", "Orders database"]
+    assert assistant.reversed_direction("The orders database depends on the order-api and web-store.", "impact", names)
+    assert not assistant.reversed_direction("order-api and web-store depend on orders-db.", "impact", names)
+    assert not assistant.reversed_direction("If orders-db fails, web-store, which relies on it, stops.", "impact", names)
+    assert assistant.reversed_direction("auth-svc depends on orders-db.", "needs", names)
+    assert not assistant.reversed_direction("orders-db depends on nothing.", "needs", names)
+
+
 def test_model_reply_is_checked_and_labelled(graph, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway")
     monkeypatch.setattr(assistant, "_call", lambda *a: ("crm-db breaks too.", "fallback", "small model"))
     out = assistant.ask(graph, "what depends on orders-db")
     assert out["rejected"] and out["answer"] == out["facts"] and out["tier"] == "fallback"
     monkeypatch.setattr(assistant, "_call", lambda *a: ("order-api depends on orders-db.", "free", "free model"))
-    assert assistant.ask(graph, "what depends on orders-db")["answer"] == "order-api depends on orders-db."
+    full = "order-api, payment-gw, warehouse-lake, bi-reports, mobile-app and web-store depend on orders-db."
+    monkeypatch.setattr(assistant, "_call", lambda *a: (full, "free", "free model"))
+    assert assistant.ask(graph, "what depends on orders-db")["answer"] == full
+    monkeypatch.setattr(assistant, "_call", lambda *a: ("orders-db goes down.", "free", "free model"))
+    assert any("leaves out" in r for r in assistant.ask(graph, "what depends on orders-db")["rejected"])
 
 
 def test_intents_and_eval_gate(graph):
