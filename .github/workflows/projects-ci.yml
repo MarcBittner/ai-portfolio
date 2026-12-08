@@ -162,6 +162,7 @@ jobs:
           - infra-strategy-advisor
           - agent-access-broker
           - social-signal-mcp
+          - endpoint-fleet-migration-planner
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}

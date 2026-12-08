@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Endpoint fleet migration planner</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#667085;--line:#dde1e8;--ok:#0a7a3d;--bad:#b42318;--warn:#a15c00;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 22px;background:#101828;color:#fff}header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:#c7cdd8;font-size:13px}
+nav{display:flex;gap:4px;padding:0 22px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:18px 22px;max-width:1100px}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1 1 220px}
+.big{font-size:26px;font-weight:700}.mut{color:var(--mut)}.small{font-size:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+button.go,select,input,textarea{font:inherit}button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:6px 12px;cursor:pointer}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px}textarea{font-family:ui-monospace,monospace;font-size:12.5px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#eef1f6}
+.healthy,.PROMOTE,.pass{background:#d9f2e3;color:var(--ok)}.unhealthy,.PAUSE,.fail,.error,.HOLD{background:#fde4e1;color:var(--bad)}
+.unreliable,.warn,.cannot_evaluate{background:#fdeed2;color:var(--warn)}
+pre{background:#101828;color:#e6e9ef;padding:10px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0}
+.chip{display:inline-block;border:1px solid var(--line);background:#f1f4f9;border-radius:12px;padding:1px 9px;margin:2px;font-size:12px;cursor:pointer}
+.tier{font-size:12px;color:var(--mut);margin-top:4px}tr.sel{background:#eef3ff}tr.click{cursor:pointer}
+.bar{height:10px;background:#e8ebf0;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+</style></head><body>
+<header><h1>Endpoint fleet migration planner</h1><p>A synthetic 245-device Windows, macOS and Linux fleet moving to an osquery-based management server. Code decides; the model drafts and explains.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="health"><div class="row" id="kpis"></div>
+ <div class="card"><b>Why devices are not reporting</b> <span class="mut small">One row per fix, not per device. Click a row to list its devices.</span>
+ <table id="cohorts"></table></div>
+ <div class="card"><b>Devices</b> <span id="devhead" class="mut small"></span><table id="devs"></table></div>
+ <div class="card" id="devdetail" style="display:none"></div></section>
+<section id="config"><div class="card"><b>Pull request against the fleet configuration</b>
+ <p class="mut small">CI runs the policy linter on every changed file. Errors block the merge.</p><div id="pr"></div></div>
+ <div class="card"><b>Drift: what the server holds vs what git says</b><div id="drift"></div></div></section>
+<section id="policy"><div class="card"><b>Ask for a policy in plain English</b>
+ <p class="mut small">The model writes an osquery query. The linter checks it. The dry run executes it on every targeted device, and keeps "cannot evaluate" and "no data" apart from "fail".</p>
+ <div class="row"><div style="flex:3"><input id="req" value="Flag laptops where disk encryption is off"></div>
+ <div><select id="plat"><option value="macos">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="all">all platforms</option></select></div>
+ <div style="flex:0 0 auto"><button class="go" id="draft">Draft policy</button></div></div>
+ <p class="small">Try: <span class="chip" data-req="Flag laptops where disk encryption is off" data-plat="macos">encryption, macOS</span>
+ <span class="chip" data-req="Flag laptops where disk encryption is off" data-plat="all">encryption, all platforms</span>
+ <span class="chip" data-req="Flag laptops where disk encryption is off" data-plat="windows">encryption, Windows</span>
+ <span class="chip" data-req="Agent must be a current version" data-plat="all">agent version, all platforms</span></p>
+ <div id="draftout"></div></div></section>
+<section id="rollout"><div class="card"><b>Phased rollout with acceptance gates</b>
+ <p class="mut small">Pilot = one device from every OS, management tool and network cohort. Each later wave starts with the fixes found earlier. A failed gate pauses the wave and names the cohort, the fix and the owner.</p>
+ <div id="waves"></div></div></section>
+<section id="coexist"><div class="card"><b>Who owns what while two tools coexist</b><div id="cx"></div></div></section>
+<section id="eval"><div class="card"><b>Eval (runs offline, no model)</b><div id="ev"></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),J=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(r=>r.json());
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pill=(t,c)=>`<span class="pill ${c||t}">${esc(t)}</span>`;
+const tabs=[['health','Fleet health'],['config','Config as code'],['policy','Policy drafting'],['rollout','Rollout gates'],['coexist','Coexistence'],['eval','Eval']];
+$('#tabs').innerHTML=tabs.map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
+function show(k){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==k));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==k));if(!loaded[k]){loaded[k]=1;load[k]()}}
+const loaded={};
+$('#tabs').onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
+const load={
+ async health(){const p=await J('/api/population');
+  $('#kpis').innerHTML=[[p.expected_devices,'devices the identity inventory says exist'],[p.enrollment_pct+'%',p.enrolled+' enrolled in the fleet server'],[p.freshness_pct+'%','of enrolled have fresh results'],[p.healthy,'truly healthy'],[p.ghost_records,'ghost records in the console (not real devices)']]
+   .map(([a,b])=>`<div class="card"><div class="big">${a}</div><div class="mut small">${b}</div></div>`).join('');
+  $('#cohorts').innerHTML='<tr><th>OS</th><th>Cause</th><th>State</th><th>n</th><th>Fix</th><th>Owner</th></tr>'+p.cohorts.map(c=>`<tr class="click" data-c="${c.cause}"><td>${c.os}</td><td>${c.cause}<div class="mut small">${esc(p.causes[c.cause])}</div></td><td>${pill(c.state,c.state=='missing-expected'||c.state=='not-migrated'||c.state=='out-of-scope'?'warn':c.state)}</td><td>${c.n}</td><td>${esc(c.action)}</td><td>${esc(c.owner)}</td></tr>`).join('');
+  $('#cohorts').onclick=e=>{const r=e.target.closest('tr[data-c]');if(r)devs(r.dataset.c)};devs('mdm_conflict')},
+ async config(){const c=await J('/api/config');const pr=c.pull_request;
+  $('#pr').innerHTML=`<p>Merge ${pill(pr.merge_allowed?'ALLOWED':'BLOCKED',pr.merge_allowed?'PROMOTE':'PAUSE')} <span class="mut small">base ${pr.base_digest} → head ${pr.head_digest}</span></p>`+pr.files.map(f=>`<div class="card"><b>${f.name}</b> ${pill(f.ok?'pass':'fail')}<pre>${esc(f.yaml)}</pre>${f.issues.map(i=>`<div>${pill(i.level,i.level)} <code>${i.code}</code> ${esc(i.msg)}</div>`).join('')||'<span class="mut">no findings</span>'}</div>`).join('');
+  const d=c.drift;$('#drift').innerHTML=`<p>Committed ${d.committed_digest}, live ${d.live_digest}: ${pill(d.in_sync?'in sync':'DRIFTED',d.in_sync?'pass':'fail')}</p><table><tr><th>Policy</th><th>Kind</th><th>Detail</th></tr>${d.items.map(i=>`<tr><td>${i.name}</td><td>${pill(i.kind,'warn')}</td><td>${esc(i.detail)}${i.git?`<pre>git:  ${esc(JSON.stringify(i.git))}\nlive: ${esc(JSON.stringify(i.live))}</pre>`:''}</td></tr>`).join('')}</table><p><b>Recovery plan</b> (restoring from git ${d.recovery_checked?'passes':'fails'} the linter)</p><ol>${d.recovery_plan.map(s=>`<li>${esc(s.step)} <span class="mut small">${s.reversible?'':'(needs a person)'}</span></li>`).join('')}</ol>`},
+ policy(){draft()},
+ async rollout(){const r=await J('/api/rollout');
+  $('#waves').innerHTML=`<p class="small mut">Gates: enrollment ≥ ${r.gates.enrollment}, freshness ≥ ${r.gates.freshness}, employee impact ≤ ${r.gates.employee_impact}</p>`+r.sequence.map(s=>`<div class="card"><b>${esc(s.name)}</b> · ${s.size} devices ${pill(s.verdict)} ${s.verdict=='PAUSE'?'→ after fixes '+pill(s.after_fixes):''}
+   <table>${s.gates.map(g=>`<tr><td>${g.gate}</td><td>${g.value}</td><td class="mut">${g.need}</td><td>${pill(g.pass?'pass':'fail')}</td></tr>`).join('')}</table>
+   ${s.fixes_known.length?`<p class="small mut">Fixes already applied from earlier waves: ${s.fixes_known.join(', ')}</p>`:''}
+   ${s.recovery.length?`<b class="small">${s.verdict=='PAUSE'?'Pause and recovery':'Findings to fix (pilot is for finding them)'}</b><table>${s.recovery.map(x=>`<tr><td>${x.os} · ${x.cause} · ${x.n}</td><td>${esc(x.do)}</td><td>${esc(x.owner)}</td><td class="small">${esc(x.pause_scope)}</td></tr>`).join('')}</table>`:'<span class="mut small">no new findings</span>'}</div>`).join('')},
+ async coexist(){const c=await J('/api/coexistence');$('#cx').innerHTML=`<p>${esc(c.summary)}. Resolve conflicts before ${c.must_resolve_before}.</p><table><tr><th>Capability</th><th>Today</th><th>Target</th><th>Decision</th><th>Note</th></tr>${c.rows.map(r=>`<tr><td>${esc(r.capability)}</td><td>${r.today}</td><td>${r.target}</td><td>${pill(r.decision,r.decision=='conflict'?'fail':r.decision=='migrate'?'pass':'warn')}</td><td class="small">${esc(r.note)}</td></tr>`).join('')}</table>`},
+ async eval(){const e=await J('/api/eval'),d=e.diagnosis;$('#ev').innerHTML=`<p>Diagnosis rules: ${d.accuracy} over ${d.n} devices, including ${d.hard_cases} hand-written edge cases (${d.hard_right} right). Linter: ${e.lint.right}/${e.lint.n}.</p><table><tr><th>Cause</th><th>n</th><th>right</th></tr>${Object.entries(d.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.right}</td></tr>`).join('')}</table><p><b>Regression gate</b></p>${Object.entries(e.gate).map(([k,v])=>`<div>${pill(v?'pass':'fail')} ${k}</div>`).join('')}<p class="small mut">The fleet is synthetic and its failures are injected, so the per-class rows show the rules are consistent with the generator, not that they would hold on a real fleet; the edge cases are written by hand to test the boundaries.</p>`}
+};
+async function devs(cause){$('#devhead').textContent='· '+cause;const r=await J('/api/devices?cause='+cause);
+ $('#devs').innerHTML='<tr><th>Id</th><th>Host</th><th>OS</th><th>Tool</th><th>Segment</th><th>State</th></tr>'+r.map(d=>`<tr class="click" data-d="${d.id}"><td>${d.id}</td><td>${d.host}</td><td>${d.os}</td><td>${d.mdm}</td><td>${d.segment}</td><td>${pill(d.state,d.state=='healthy'?'healthy':d.state=='unhealthy'?'unhealthy':'warn')}</td></tr>`).join('');
+ $('#devs').onclick=e=>{const t=e.target.closest('tr[data-d]');if(t)detail(t.dataset.d)}}
+async function detail(id){const r=await J('/api/device/'+id),x=r.diagnosis;const el=$('#devdetail');el.style.display='block';
+ el.innerHTML=`<b>${id}</b> ${pill(x.state,x.state=='healthy'?'healthy':x.state=='unhealthy'?'unhealthy':'warn')} <b>${x.cause}</b><p>${esc(x.meaning)}</p><p class="small mut">Evidence (click to read):</p><div>${r.evidence.map(e=>`<span class="chip" title="${esc(e.text)}" data-t="${esc(e.text)}">${esc(e.ref)}</span>`).join('')}</div><pre id="evtext">${esc(r.device.log.join('\n'))}</pre><p><b>Next step:</b> ${esc(x.action)} <span class="mut">(owner: ${esc(x.owner)})</span></p><button class="go" id="expl">Explain with the model</button><div id="explout"></div>`;
+ el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>$('#evtext').textContent=c.dataset.t);
+ $('#expl').onclick=async()=>{$('#explout').innerHTML='<p class="mut">asking the model…</p>';const o=await J('/api/device/'+id+'/explain',{});const p=o.opinion;
+  $('#explout').innerHTML=`<p>${esc(o.note)}</p><div class="tier">${esc(o.tier)} · ${esc(o.label)}${o.grounded?'':' · NOT grounded'}</div><p><b>Model second opinion:</b> ${p.cause?`${p.cause} → ${pill(p.status,p.status=='agrees'?'pass':'warn')} ${esc(p.reason||'')}`:esc(p.label||p.reason||p.status)}</p>`};
+ el.scrollIntoView({behavior:'smooth'})}
+async function draft(){const o=$('#draftout');o.innerHTML='<p class="mut">drafting…</p>';
+ const r=await J('/api/draft',{request:$('#req').value,platform:$('#plat').value});
+ let h=`<pre>${esc(r.sql)}</pre><div class="tier">source: <b>${r.source}</b> · tier ${esc(r.tier)} · ${esc(r.label)}</div>`;
+ if(r.model_sql&&r.source!='model')h+=`<p class="small">Model proposed: <code>${esc(r.model_sql)}</code> (rejected by the linter)</p>`;
+ h+=`<p>Linter ${pill(r.lint.ok?'pass':'fail')}</p>`+r.lint.issues.map(i=>`<div>${pill(i.level,i.level)} <code>${i.code}</code> ${esc(i.msg)}</div>`).join('');
+ if(r.split)h+=`<p><b>Split by platform</b></p>`+r.split.map(s=>`<div><code>${s.platform}</code> ${pill(s.lint?'pass':'fail')} <code>${esc(s.query)}</code></div>`).join('');
+ if(r.dry_run){const d=r.dry_run;h+=`<p><b>Dry run on the fleet</b> · ${d.pass_pct}% of ${d.answered} answering devices pass</p><table><tr><th>OS</th><th>pass</th><th>fail</th><th>cannot evaluate</th><th>no data</th></tr>${Object.entries(d.by_os).map(([k,v])=>`<tr><td>${k}</td><td>${v.pass}</td><td>${v.fail}</td><td>${v.cannot_evaluate}</td><td>${v.no_data}</td></tr>`).join('')}</table>${r.suspect?`<p><span class="pill fail">CHECK THE LOGIC</span> The model's query passes ${d.pass_pct}% of devices; the reference compliant-query passes ${r.reference.pass_pct}% (<code>${esc(r.reference.query)}</code>). It probably selects the violation instead of the compliant state.</p>`:r.reference?`<p class="small mut">Cross-check: reference query passes ${r.reference.pass_pct}%.</p>`:''}<p class="small mut">“No data” = the device is offline, not enrolled or its agent is down: it is not counted as healthy or failing.</p>`}
+ o.innerHTML=h}
+$('#draft').onclick=draft;
+document.querySelectorAll('[data-req]').forEach(c=>c.onclick=()=>{$('#req').value=c.dataset.req;$('#plat').value=c.dataset.plat;draft()});
+show('health');
+</script></body></html>
