@@ -16,6 +16,7 @@ def test_eval_gate_all_correct():
     r = evaluate.report()
     assert r["verdict_accuracy"] == 1.0
     assert r["citation_recall"] == 1.0
+    assert r["retrieval_recall"] == 1.0
     assert r["approval_gate_accuracy"] == 1.0
     assert r["n"] == len(CASES) == 12
 
