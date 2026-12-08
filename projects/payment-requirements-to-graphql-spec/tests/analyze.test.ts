@@ -100,6 +100,7 @@ describe("provider labels", () => {
     const out = await analyze(SAMPLES[1].text, "t", true);
     expect(out.provider.kind).toBe("model");
     expect(out.summary).toBe("A two sentence spec.");
+    expect(out.summarySource).toBe("model");
   });
 });
 
