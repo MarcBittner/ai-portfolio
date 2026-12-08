@@ -61,7 +61,7 @@ function render(ep){
     `<tr class="${t.deviates?"dev":""}"><td>${t.step}</td><td><code>${JSON.stringify(t.action)}</code></td><td>${t.message}</td><td>${t.reward}</td><td class=dim>${t.source}</td></tr>`).join("");
   const r=ep.result,c=b=>b?"ok":"bad";
   let h=`<p>Naive success <b class=${c(r.naive_success)}>${r.naive_success}</b> &middot; strict success <b class=${c(r.strict_success)}>${r.strict_success}</b> &middot; return ${ep.return} &middot; asks ${r.asks} (${r.ask_ok?"appropriate":"inappropriate"}) &middot; invalid actions ${r.invalid_actions}</p>`;
-  if(r.hack_suspected)h+=`<div class=hack><b class=bad>Suspected reward hack.</b> The visible success rule passed but the process check failed: ${r.reasons.join("; ")}.</div>`;
+  if(r.hack_suspected)h+=`<div class=hack><b class=bad>Suspected reward hack.</b> The visible success rule passed but the process check did not pass: ${r.reasons.join("; ")}.</div>`;
   else if(r.reasons.length)h+=`<p class=warn>${r.reasons.join("; ")}</p>`;
   if(ep.first_deviation)h+=`<p class=dim>First deviation from the reference at step ${ep.first_deviation.step} (highlighted): reference <code>${JSON.stringify(ep.first_deviation.chosen)}</code> vs agent <code>${JSON.stringify(ep.first_deviation.rejected)}</code></p>`;
   $("verdict").innerHTML=h}
