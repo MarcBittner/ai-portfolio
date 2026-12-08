@@ -74,18 +74,18 @@ async function exps(){
   $('applied').textContent=fixes.length?' (fixes applied: '+fixes.join(', ')+')':'';
   const g=$('guided');g.replaceChildren(...d.experiments.filter(e=>e.guided).map(e=>h('button',{class:'s',onclick:()=>pick(e.id)},e.id)));
   $('exps').replaceChildren(h('tr',{},...['experiment','hypothesis','success','p99 ms','budget burned %'].map(x=>h('th',{},x))),
-    ...d.experiments.map(e=>h('tr',{'data-id':e.id,style:'cursor:pointer',onclick:()=>pick(e.id)},h('td',{},e.id),h('td',{},h('span',{class:'badge '+(e.held?'ok':'bad')},e.held?'holds':'violated')+(e.retry_storm?' retry storm':'')),h('td',{},(100-e.error_pct).toFixed(1)+'%'),h('td',{},e.p99_ms),h('td',{},e.budget_spent_pct))));
+    ...d.experiments.map(e=>h('tr',{'data-id':e.id,style:'cursor:pointer',onclick:()=>pick(e.id)},h('td',{},e.id),h('td',{},h('span',{class:'badge '+(e.held?'ok':'bad')},e.held?'holds':'violated'),e.retry_storm?' retry storm':''),h('td',{},(100-e.error_pct).toFixed(1)+'%'),h('td',{},e.p99_ms),h('td',{},e.budget_spent_pct))));
 }
 function pick(id){sel=id;$('sel').textContent=id;['run','pm','ai'].forEach(x=>$(x).disabled=false);$('result').replaceChildren();$('note').replaceChildren();$('pmout').replaceChildren()}
 function chart(s,abort){
   const W=640,H=150,n=s.minutes.length,x=i=>30+i*(W-40)/(n-1);
   const maxE=Math.max(5,...s.error_pct),y=v=>H-20-v/maxE*(H-40);
   const ns='http://www.w3.org/2000/svg',el=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);if(txt)e.textContent=txt;return e};
-  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',role:'img','aria-label':'error percent over time'});
+  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,style:'width:100%;max-width:720px',role:'img','aria-label':'error percent over time'});
   svg.append(el('rect',{x:x(s.fault_start),y:5,width:x(s.fault_start+10)-x(s.fault_start),height:H-25,fill:'#2a1a1a'}));
   svg.append(el('polyline',{points:s.error_pct.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'#f85149','stroke-width':2}));
-  svg.append(el('text',{x:32,y:14,fill:'#8b98a5','font-size':10},'error % (max '+maxE.toFixed(0)+'), shaded = planned fault window, minutes 0-29'));
-  if(abort)svg.append(el('line',{x1:x(abort),x2:x(abort),y1:5,y2:H-20,stroke:'#d29922','stroke-dasharray':'4'}),el('text',{x:x(abort)+4,y:30,fill:'#d29922','font-size':10},'abort guard'));
+  svg.append(el('text',{x:32,y:14,fill:'#8b98a5','font-size':8},'error % (max '+maxE.toFixed(0)+'), shaded = planned fault window, minutes 0-29'));
+  if(abort)svg.append(el('line',{x1:x(abort),x2:x(abort),y1:5,y2:H-20,stroke:'#d29922','stroke-dasharray':'4'}),el('text',{x:x(abort)+4,y:30,fill:'#d29922','font-size':8},'abort guard'));
   return svg;
 }
 async function run(){
