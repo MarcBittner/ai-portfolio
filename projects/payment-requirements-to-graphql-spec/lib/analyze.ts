@@ -17,6 +17,7 @@ export interface RuleRow {
 export interface Analysis {
   rules: RuleRow[];
   summary: string;
+  summarySource: "model" | "template";
   sdl: string;
   scenarios: ScenarioResult[];
   reference: ReferenceFlow;
@@ -67,6 +68,7 @@ export async function analyze(text: string, visitor: string, useModel: boolean):
   const kw = ruleSet(evidence);
   let model: RuleId[] | null = null;
   let summary = templateSummary(kw);
+  let summarySource: Analysis["summarySource"] = "template";
   let provider: Analysis["provider"] = {
     kind: "deterministic",
     tier: "none",
@@ -85,7 +87,10 @@ export async function analyze(text: string, visitor: string, useModel: boolean):
         tier: cls.answer.tier,
         label: cls.answer.label || `answered by tier ${cls.answer.tier}`,
       };
-      if (sum.ok && sum.answer.tier !== "offline" && sum.answer.text.trim()) summary = sum.answer.text.trim();
+      if (sum.ok && sum.answer.tier !== "offline" && sum.answer.text.trim()) {
+        summary = sum.answer.text.trim();
+        summarySource = "model";
+      }
     } else {
       const why = cls.ok ? `gateway answered on the offline tier (${cls.answer.label})` : cls.reason;
       provider = { kind: "deterministic", tier: cls.ok ? cls.answer.tier : "none", label: `${why}: keyword rules and a template summary` };
@@ -94,5 +99,5 @@ export async function analyze(text: string, visitor: string, useModel: boolean):
 
   const rules = mergeRules(evidence, model);
   const enabled = rules.filter((r) => r.enabled).map((r) => r.id);
-  return { rules, summary, provider, ...(await evaluateRules(enabled)) };
+  return { rules, summary, summarySource, provider, ...(await evaluateRules(enabled)) };
 }

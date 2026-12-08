@@ -1468,5 +1468,10 @@
     "name": "service-resolution-copilot",
     "tag": "Ticket resolution RAG: hybrid retrieval eval, verified citations, abstain/escalate, PII redaction, approval gate",
     "url": "https://service-resolution-copilot.demo.tanglement.ai"
+  },
+  {
+    "name": "payment-requirements-to-graphql-spec",
+    "tag": "Legal-payments requirement text to checked trust-accounting rules, a generated GraphQL schema and end-to-end attack scenarios that expose what the requirement leaves open (Next.js/TypeScript).",
+    "url": "https://payment-requirements-to-graphql-spec.demo.tanglement.ai"
   }
 ]

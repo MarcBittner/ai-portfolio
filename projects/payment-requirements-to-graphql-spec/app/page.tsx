@@ -105,7 +105,7 @@ export default function Page() {
           </table>
 
           <h2>3. Spec summary</h2>
-          <p data-testid="summary">{a.summary}</p>
+          <p data-testid="summary">{a.summary} <span className="muted">({a.summarySource === "model" ? "written by the model" : "template from the enforced rules: no model summary"})</span></p>
 
           <h2>4. Generated GraphQL schema</h2>
           <pre data-testid="sdl">{view.sdl}</pre>
