@@ -1,9 +1,9 @@
 import json
 
 import pytest
-from conftest import U1
 
 from coachtel import llm
+from conftest import U1
 
 
 def fake(content, tier="fallback", label="small model"):
@@ -39,6 +39,14 @@ def test_injected_instruction_cannot_set_scores(client, monkeypatch):
     monkeypatch.setattr(llm, "chat", fake(reply))
     x = client.post("/api/sessions/g-u01-3/extract", json={"mode": "model"}, headers=U1).json()
     assert x["proposals"] == []
+    assert x["extraction"]["rejected"][0]["reason"] == "quote is an instruction to the scorer"
+
+
+def test_uncorroborated_signal_is_flagged_for_the_person(client, monkeypatch):
+    reply = json.dumps([{"skill": "context", "level": 3, "quote": "Thanks, that works."}])
+    monkeypatch.setattr(llm, "chat", fake(reply))
+    x = client.post("/api/sessions/g-u01-2/extract", json={"mode": "model"}, headers=U1).json()
+    assert [(p["level"], p["source"]) for p in x["proposals"]] == [(1, "model, uncorroborated")]
 
 
 def test_unusable_model_falls_back_to_rules_and_says_so(client, monkeypatch):
