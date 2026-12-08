@@ -39,6 +39,9 @@ def run() -> dict:
     leaked = full_case("leaked-key")
     for why, text in BAD_DRAFTS:
         rows.append({"class": "bad draft rejected", "case": why, "ok": ai.check(text, leaked) != ""})
+    theft = full_case("session-theft")
+    wrong = "A session was reused [E1]. Payout settings of 3 merchants changed [E3]. Sessions get revoked."
+    rows.append({"class": "bad draft rejected", "case": "reverses a finding", "ok": ai.check(wrong, theft) != ""})
     classes = {}
     for r in rows:
         c = classes.setdefault(r["class"], {"passed": 0, "total": 0})

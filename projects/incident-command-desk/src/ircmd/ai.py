@@ -86,6 +86,8 @@ def check(text: str, case: dict) -> str:
         return f"claims more than the evidence shows ('{w}')"
     if re.search(r"\b(money|funds|stolen|exfiltrat)", low) and not re.search(r"money|funds|stolen|exfiltrat", source.lower()):
         return "claims a loss the evidence does not show"
+    if "changed no" in source and re.search(r"(?<!nothing )(?<!was )\b(changed|modified|altered)\b(?! no)", low):
+        return "says something was changed when the evidence says it was not"
     if engine.assess(case)["severity"] == "SEV4" and re.search(r"\b(contain|isolat|revok|disabl|block|stop)", low):
         return "asks for containment although this is an approved change"
     if engine.assess(case)["severity"] == "SEV1" and not re.search(r"data|customer|record|object", low):
