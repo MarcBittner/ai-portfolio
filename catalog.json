@@ -1348,5 +1348,10 @@
     "name": "multi-site-ops-metrics-chat",
     "tag": "Operations questions over a 65-practice, 8-state group in plain language: a model picks a metric from a curated list, code validates it and runs the query, and any ask for individual patients is refused before a model sees it.",
     "url": "https://multi-site-ops-metrics-chat.demo.tanglement.ai"
+  },
+  {
+    "name": "sharded-postgres-query-router",
+    "tag": "Sharding router for Postgres-shaped SQL: plans one-shard, scatter-gather and refused statements, checks every result against an unsharded copy, accepts a model's rewrite only if it returns the same rows, rehearses a 2-to-4 reshard that blocks cutover on a lost write, eval.",
+    "url": "https://sharded-postgres-query-router.demo.tanglement.ai"
   }
 ]

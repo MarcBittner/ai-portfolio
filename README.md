@@ -134,6 +134,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [causal-model-release-pipeline](https://causal-model-release-pipeline.demo.tanglement.ai) — Release path for a causal graph, a state space forecast and a latent predictor: data contract, gate against the serving champion, drift check, retrain and rollback, with a model reviewer that code overrules when they disagree.
 - [ssai-manifest-lab](https://ssai-manifest-lab.demo.tanglement.ai) — A Go service that builds per-session live HLS playlists with server-side ad insertion, lints them for the defects that break playback, runs a concurrent peak-load test, prices an encode ladder against CDN cost, and triages playback incidents; model-written notes may only cite what the code found.
 - [spec-sheet-extraction-eval-lab](https://spec-sheet-extraction-eval-lab.demo.tanglement.ai) — Spec sheets and safety data sheets to structured fields: rules read what they can, the model only sees leftovers and its quotes are checked, a golden-set eval gates every change per field. TypeScript.
+- [sharded-postgres-query-router](https://sharded-postgres-query-router.demo.tanglement.ai) — Sharding router for Postgres-shaped SQL: plans one-shard, scatter-gather and refused statements, checks every result against an unsharded copy, accepts a model's rewrite only if it returns the same rows, rehearses a 2-to-4 reshard that blocks cutover on a lost write, eval.
 
 ## Live demos
 
