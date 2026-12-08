@@ -12,7 +12,7 @@ The backend of an AI filmmaking tool, small enough to read in an afternoon. You 
 ## Try this (about 3 minutes)
 
 1. **Open the page.** Studio A already has a finished storyboard. Each card shows the provider, latency, cost and retries.
-2. **Plan a scene.** Press guided input **1** and wait for the plan (a few seconds when the model answers; up to 30 s when the shared CPU model is busy, after which the rule planner answers and the page says so). A chip names who planned it. Edit a shot, press *undo last edit*, then **Reject** and **Reopen**.
+2. **Plan a scene.** Press guided input **1** and wait for the plan (a few seconds when the model answers; up to 50 s when the shared CPU model is busy, after which the rule planner answers and the page says so). A chip names who planned it. Edit a shot, press *undo last edit*, then **Reject** and **Reopen**.
 3. **Render.** Press **Approve & render**. Cards move queued, running, succeeded live. **Regenerate** a card, then restore version 1 from its drop-down.
 4. **Break a provider.** Press guided input **2**: the video provider is taken down. Jobs retry, the breaker opens, and the motion shots finish on the image provider marked **degraded**. Open **Observability** to see the breaker, the retries and the spend.
 5. **Refusals and boundaries.** Press guided input **3**: the guard refuses it before any model call and writes an audit row. On the **Boundary** tab run the checks: another workspace gets 404, a viewer gets 403, an over-budget plan gets 402.
