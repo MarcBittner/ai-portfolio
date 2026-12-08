@@ -89,8 +89,11 @@ def _post(url: str, payload: dict, headers: dict, timeout: float) -> dict:
     req.add_header("content-type", "application/json")
     for k, v in headers.items():
         req.add_header(k, v)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode())
+    except (OSError, ValueError) as e:
+        raise ProviderError(f"upstream call failed: {e}") from e
 
 
 def call(
