@@ -39,4 +39,4 @@ LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn ircmd.api:app --p
 | `data.py` | the three invented incidents and a year of closed ones |
 | `evaluate.py` | labelled incidents and scripted bad drafts |
 
-Without `LLM_GATEWAY_URL`, or when no model answers, the playbook order and code summaries are used and the page says so. Limits: the collectors return fixture data, injection detection is a pattern list that a real deployment would back with source-level trust labels, the roles are chosen on the page and not authenticated, and the notification periods are illustrative.
+Without `LLM_GATEWAY_URL`, or when no model answers, the playbook order and code summaries are used and the page says so. Limits: the draft checks catch known failure shapes (invented figures and citations, blame, overclaims) and are not full fact checking, so a person still reads the summary; the collectors return fixture data, injection detection is a pattern list that a real deployment would back with source-level trust labels, the roles are chosen on the page and not authenticated, and the notification periods are illustrative.
