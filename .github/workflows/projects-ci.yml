@@ -107,6 +107,7 @@ jobs:
           - case-evidence-search-assistant
           - model-eval-sandbox
           - search-noise-cutter
+          - bitemporal-market-data-lake
           - rl-env-platform
           - agentic-coding-rubric-lab
           - clinical-ai-eval-harness
