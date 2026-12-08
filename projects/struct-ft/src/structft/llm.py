@@ -58,7 +58,8 @@ def _post(url: str, payload: dict, headers: dict | None = None) -> dict:
     req = urllib.request.Request(
         url, data=json.dumps(payload).encode(), method="POST",
         headers={"content-type": "application/json", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=float(_env("LLM_TIMEOUT", "45"))) as resp:  # noqa: S310
+    timeout = float(_env("LLM_TIMEOUT", "45"))
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
         return json.loads(resp.read().decode())
 
 
