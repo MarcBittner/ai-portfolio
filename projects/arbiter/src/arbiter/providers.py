@@ -25,6 +25,8 @@ from .registry import Model
 _OLLAMA_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 _GATEWAY_URL = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
 last_gateway_tier = ""
+# the gateway's CPU tier generates ~5 tok/s inside a 40 s budget
+GATEWAY_MAX_TOKENS = int(os.environ.get("GATEWAY_MAX_TOKENS", "160"))
 
 
 class ProviderError(RuntimeError):
@@ -191,7 +193,7 @@ def call(
         global last_gateway_tier
         msgs = ([{"role": "system", "content": sys_text}] if sys_text else []) + convo
         out = _post(f"{_GATEWAY_URL}/v1/chat/completions",
-                    {"messages": msgs, "max_tokens": max_tokens}, {
+                    {"messages": msgs, "max_tokens": min(max_tokens, GATEWAY_MAX_TOKENS)}, {
                         "x-visitor-id": os.environ.get("LLM_VISITOR_ID", "")},
                     timeout=float(os.environ.get("LLM_TIMEOUT", "90")))
         tier = out.get("x_tier", "unknown")

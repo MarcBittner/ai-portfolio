@@ -151,6 +151,7 @@ def report(scenario: str = "sonnet-to-haiku"):
 
 
 LIVE_CAP = 6
+GATEWAY_LIVE_CAP = 2
 REFERENCE_BASELINE = "claude-sonnet-4-6"
 
 
@@ -164,6 +165,7 @@ def simulate(req: SimulateRequest):
     standin = None
     if bm is not None and bm.in_price == 0 and bm.out_price == 0:
         standin, baseline = bm, REFERENCE_BASELINE
+    live_cap = GATEWAY_LIVE_CAP if standin and standin.provider == "gateway" else LIVE_CAP
     reqs = generate(req.n, req.seed, baseline_id=baseline)
 
     def run(r, **kw):
@@ -182,7 +184,7 @@ def simulate(req: SimulateRequest):
     for r in reqs:
         tc = _classify.classify(r["messages"], max_tokens=r.get("max_tokens", 400),
                                 wants_json=bool(r.get("response_format"))).task_class
-        if standin is not None and tc not in seen and len(live) < LIVE_CAP:
+        if standin is not None and tc not in seen and len(live) < live_cap:
             seen.add(tc)
             live.append(r)
         else:
@@ -190,7 +192,7 @@ def simulate(req: SimulateRequest):
     if standin is None:
         live, rest = [], reqs
 
-    with ThreadPoolExecutor(max_workers=LIVE_CAP) as pool:
+    with ThreadPoolExecutor(max_workers=live_cap) as pool:
         list(pool.map(lambda r: run(r, measure=True), live))
     if cfg.mode == "route" and proxy.measured:
         measured = RouteConfig(**{**cfg.to_dict(), "min_samples": 1})
