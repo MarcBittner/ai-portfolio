@@ -75,8 +75,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 const sev={blocker:'bad',warn:'warnc'};
 let cur='';
 async function review(p){
-  cur=p;const r=await api('/api/review',{profile:p});const c=r.capacity,o=r.capacity_optimized,pr=r.profile;
-  $('#rev-out').innerHTML=`<div class="card"><h3>${esc(r.profile.name)} <span class="badge ${r.go?'ok':'bad'}">${r.go?'ready to start the pilot':r.blockers+' blocker(s): not ready'}</span></h3>
+  cur=p;const r=await api('/api/review',{profile:p});const pr=r.network;
+  $('#rev-out').innerHTML=`<div class="card"><h3>${esc(r.profile)} <span class="badge ${r.go?'ok':'bad'}">${r.go?'ready to start the pilot':r.blockers+' blocker(s): not ready'}</span></h3>
   <div class="note">Egress ${esc(pr.egress)} · model ${esc(pr.model_hosting)} · segments ${esc(pr.segments.join(', '))} · identity ${esc(pr.idp)}</div>
   <table><tr><th>Severity</th><th>Finding</th><th>Fix</th></tr>${r.findings.map(f=>`<tr><td><span class="badge ${sev[f.severity]}">${f.severity}</span></td><td>${esc(f.finding)}</td><td>${esc(f.fix)}</td></tr>`).join('')||'<tr><td colspan=3>No findings.</td></tr>'}</table>
   <h4>Where things run</h4><ul>${r.topology.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>

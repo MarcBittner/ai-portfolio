@@ -60,7 +60,7 @@ def review(body: ReviewIn) -> dict:
     p = readiness.PROFILES.get(body.profile)
     if p is None:
         raise HTTPException(404, "no such profile")
-    return {"profile": p, **readiness.review(p)}
+    return {"network": p, **readiness.review(p)}
 
 
 @app.post("/api/size")
