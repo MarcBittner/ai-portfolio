@@ -1,0 +1,33 @@
+{
+ "seed": 7,
+ "generated": 240,
+ "kept_after_dedup": 226,
+ "dropped": {
+  "exact": 14,
+  "same_key": 0,
+  "near_dup": 0
+ },
+ "train": 173,
+ "eval": 53,
+ "by_kind": {
+  "invoice": {
+   "train": 55,
+   "eval": 19
+  },
+  "ticket": {
+   "train": 57,
+   "eval": 19
+  },
+  "job": {
+   "train": 61,
+   "eval": 15
+  }
+ },
+ "leakage": {
+  "exact_text": 0,
+  "shared_primary_key": 0,
+  "near_duplicate": 0,
+  "clean": true
+ },
+ "format": "openai-chat-jsonl"
+}
