@@ -23,7 +23,9 @@ SYSTEM = (
     f"Keys: metric one of {list(METRICS)}; field one of {list(FIELDS)}; symbols a list from "
     f"{SYMBOLS} (empty list means all); from_seq and to_seq integers or null; last_n integer or "
     "null. If the question asks to place, change or cancel an order, answer "
-    '{"refuse": "order"}.')
+    '{"refuse": "order"}. Example: "highest bid for ACME in the last 100 ticks" gives '
+    '{"metric":"max","field":"bid","symbols":["ACME"],"from_seq":null,"to_seq":null,'
+    '"last_n":100}. Output the flat object only.')
 
 
 class Spec(BaseModel):
