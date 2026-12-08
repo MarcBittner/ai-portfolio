@@ -1333,5 +1333,10 @@
     "name": "inbox-action-agent",
     "tag": "Email inbox agent in Go + HTMX + SQLite: code classifies mail, a model drafts replies (checked by code), allowlisted tool plans across CRM, Slack, GitHub and calendar run only after approval, injected instructions are blocked, and a crash mid-run resumes without duplicates.",
     "url": "https://inbox-action-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-query-latency-planner",
+    "tag": "Multi-tenant query pool planner: finds the cheapest quota, scaling or burst-cap change that keeps every tenant inside its p99 target, checks it with an independent simulation, and applies it only after approval.",
+    "url": "https://tenant-query-latency-planner.demo.tanglement.ai"
   }
 ]
