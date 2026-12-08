@@ -95,3 +95,4 @@ def test_direction_guard():
 def test_split_decimals_are_joined_before_the_check():
     text = assistant.join_decimals("Lift was 3. 9% with a 0. 007 chance. We ran 2. 4 regions followed.")
     assert text.startswith("Lift was 3.9% with a 0.007 chance.")
+    assert assistant.join_decimals("a return of 1. 64.") == "a return of 1.64."
