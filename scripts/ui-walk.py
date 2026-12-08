@@ -382,6 +382,13 @@ def trueline_runner(i):
     def run(page):
         page.wait_for_selector("a[href='/demo']")
         page.click("a[href='/demo']")
+        if i == 1:
+            page.click("text=Extract and reconcile")
+            def done_live():
+                page.wait_for_selector("[data-testid=live-result]", timeout=STEP_MS)
+                if "read by" not in page.inner_text("[data-testid=live-result]"):
+                    raise RuntimeError("live extraction did not say who read it")
+            return ["[data-testid=live-result]"], {}, done_live, None
         def done():
             page.wait_for_function("()=>/Recoverable/.test(document.body.innerText)&&/red|amber/i.test(document.body.innerText)",
                                    timeout=STEP_MS)
@@ -469,7 +476,7 @@ def main(argv):
             elif cfg["kind"] == "persona":
                 items = [(i, f"persona {i + 1}", persona_runner(i)) for i in range(3)]
             elif cfg["kind"] == "trueline":
-                items = [(0, "guest demo", trueline_runner(0))]
+                items = [(0, "guest demo", trueline_runner(0)), (1, "live extraction", trueline_runner(1))]
             elif cfg["kind"] == "relaytoken":
                 items = [(i, l, relaytoken_runner(i)) for i, l in enumerate(["mint", "verify", "breaker suite"])]
             elif cfg["kind"] == "json-api":
