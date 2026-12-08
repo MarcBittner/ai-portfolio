@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helm deployment debug agent</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.guide b{margin-right:6px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s,.tryit-b{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.cust{cursor:pointer}.cust.sel{border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.critical,.fail,.blocked,.failed,.confirmed,.high{color:var(--bad);border-color:var(--bad)}
+.medium,.latent{color:var(--warn);border-color:var(--warn)}
+.pass,.ready,.deployed{color:var(--ok);border-color:var(--ok)}
+.low,.unconfirmed{color:var(--dim)}
+.banner{font-size:16px;padding:12px;border-radius:8px;border:1px solid;margin-bottom:12px;background:var(--panel)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:360px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}
+select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.tier{font-size:12px;color:var(--dim)}
+textarea{width:100%;min-height:220px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+.add{color:var(--ok)}.del{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+<h1>Helm deployment debug agent</h1>
+<p>A failing release, its logs and the recorded cluster state in; a diagnosis, a values patch checked by a chart linter, and an escalation case out. Synthetic customers. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/helm-deployment-debug-agent#technical-details">Technical details</a></p>
+</header>
+<nav><button id="t-main" class="on" data-tab="main">Debug a release</button><button id="t-evalrep" data-tab="evalrep">Eval</button></nav>
+<main>
+<section id="main">
+<div class="guide" id="tryit"><b>Try this (3 minutes):</b>
+<button class="tryit-b" data-c="harborline">1. Healthy install: the patch is empty and passes</button>
+<button class="tryit-b" data-c="fenwick">2. Failed upgrade: diagnose, patch, validate</button>
+<button class="tryit-b" data-c="orrin">3. Old cluster: a workaround, a product case, a blocker</button>
+</div>
+<div class="grid" id="custs"></div>
+<div class="bar">
+<button class="p" id="b-analyze">1. Analyze</button>
+<button class="p" id="b-diag" disabled>2. Diagnose</button>
+<button class="p" id="b-gen" disabled>3. Generate patch</button>
+</div>
+<div id="out"></div>
+<div class="card hidden" id="own">
+<h3>Check your own values</h3>
+<p class="dim">Edit the values and press Validate: the same linter and cluster-state checks run on exactly this text.</p>
+<textarea id="vals" spellcheck="false"></textarea>
+<div class="bar"><button class="s" id="b-validate">Validate</button><button class="s" id="b-theirs">Load the customer's own attempt</button></div>
+<div id="vout"></div>
+</div>
+<div class="card hidden" id="explainbox">
+<h3>Write it up</h3>
+<div class="bar"><select id="aud"><option value="customer">Update for the customer</option><option value="product">Case for product and engineering</option></select>
+<button class="s" id="b-explain">Write</button></div>
+<div id="explain" class="dim">Pick an audience and press Write.</div>
+</div>
+</section>
+<section id="evalrep" class="hidden"><div id="evalout" class="dim">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cust=null, eng=null, dg=null, gen=null, custList=[], shown={a:false,d:false,g:false};
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  if(!r.ok) throw new Error(u+' '+r.status); return r.json();}
+function renderCusts(){
+  $('#custs').innerHTML=custList.map(c=>`<div class="card cust ${c.id===cust?'sel':''}" data-id="${c.id}">
+   <h3>${esc(c.name)}</h3><span class="badge ${c.status}">release ${esc(c.status)}</span><span class="badge">revision ${c.revision}</span><p>${esc(c.situation)}</p></div>`).join('');
+  document.querySelectorAll('.cust').forEach(e=>e.onclick=()=>pick(e.dataset.id));
+}
+function pick(id){cust=id;eng=dg=gen=null;shown={a:false,d:false,g:false};$('#out').innerHTML='';
+  ['own','explainbox'].forEach(i=>$('#'+i).classList.add('hidden'));$('#b-diag').disabled=true;$('#b-gen').disabled=true;$('#vout').innerHTML='';renderCusts();}
+function inputs(){const e=eng;return `<div class="card"><h3>What the customer sent: release <b>${esc(e.release.name)}</b> in <b>${esc(e.release.namespace)}</b>, revision ${e.release.revision}, status <span class="badge ${e.release.status}">${esc(e.release.status)}</span></h3>
+ <div class="grid"><div><b>Call notes</b><pre>${esc(e.notes)}</pre></div><div><b>Release logs</b><pre>${esc(e.logs.map((l,i)=>(i+1)+'  '+l).join('\n'))}</pre></div></div>
+ <details><summary>values.yaml as pasted</summary><pre>${esc(e.values)}</pre></details></div>`;}
+function analysis(){const a=eng.analysis;
+ return `<div class="card"><h3>Requirements heard on the call</h3>`+(a.requirements.length?'<table><tr><th>Requirement</th><th>Source</th></tr>'+a.requirements.map(r=>`<tr><td>${esc(r.text)}</td><td class="dim">${esc(r.source)}: ${esc(r.quote)}</td></tr>`).join('')+'</table>':'<span class="dim">None.</span>')+`</div>
+ <div class="card"><h3>Risks, each with its source</h3>`+(a.risks.length?'<table><tr><th>Severity</th><th>Risk</th><th>Source</th></tr>'+a.risks.map(r=>`<tr><td><span class="badge ${r.severity}">${r.severity}</span></td><td>${esc(r.text)}</td><td class="dim">${esc(r.source)}${r.quote?': '+esc(r.quote):''}</td></tr>`).join('')+'</table>':'<span class="dim">None found.</span>')+`</div>
+ <div class="card"><h3>Plan</h3><table><tr><th>Step</th><th>Owner</th></tr>`+a.plan.map(p=>`<tr><td>${esc(p.step)}</td><td><span class="badge">${esc(p.owner)}</span></td></tr>`).join('')+`</table></div>`;}
+function diagCard(){return `<div class="card"><h3>Diagnosis: logs read, then confirmed against the values and the recorded cluster</h3>`+(dg.findings.length?dg.findings.map(f=>`<div class="card"><span class="badge ${f.state}">${f.state}</span><b>${esc(f.title)}</b>
+  ${f.escalate?'<span class="badge medium">product case</span>':''}<div class="dim">${esc(f.detail)}</div><pre>${esc(f.evidence.join('\n'))}</pre>
+  <div><b>Proposed fix:</b> ${f.fix?esc(f.fix.text)+' <span class="badge">owner: '+esc(f.owner)+'</span>':'none possible from the chart: <span class="badge">owner: '+esc(f.owner)+'</span>'}</div></div>`).join(''):'<span class="dim">No fault found: the logs are clean and every check passes.</span>')+`</div>`;}
+function checkTable(v){return `<table><tr><th></th><th>Check</th></tr>`+v.checks.map(c=>`<tr><td><span class="badge ${c.ok?'pass':'fail'}">${c.ok?'pass':'fail'}</span></td><td>${esc(c.name)}<br><span class="dim">${esc(c.detail)}</span></td></tr>`).join('')+`</table>`;}
+function diffHtml(d){return d?d.split('\n').map(l=>`<span class="${l.startsWith('+')&&!l.startsWith('+++')?'add':l.startsWith('-')&&!l.startsWith('---')?'del':''}">${esc(l)}</span>`).join('\n'):'No change needed.';}
+function genCard(){const g=gen,ok=g.status==='ready';
+ return `<div class="banner ${g.status}"><b>${ok?'Patch validated: ready to roll out.':'Not ready.'}</b> ${ok?'Every check passes on the patched values.':esc(g.blockers.join(' | '))}</div>
+ <div class="card"><h3>Generated values patch <span class="badge ${g.status}">${ok?'ready':'not ready'}</span></h3><div class="grid"><div><pre>${diffHtml(g.diff)}</pre></div><div>${g.validation.parse_ok?checkTable(g.validation):'<span class="badge fail">fail</span> '+esc(g.validation.error)}
+ <p><b>Simulated rollout of the patched values</b></p><pre>${esc(g.validation.rollout.join('\n'))}</pre></div></div>
+ ${g.escalations.length?'<p class="dim">The patch is a workaround. A product case was opened for: '+esc(g.escalations.join(', '))+'. Use Write it up, product audience.</p>':''}
+ ${ok?'':'<p class="dim">A patch is ready only when the validator passes on the text you can see and no logged symptom is left unexplained.</p>'}</div>`;}
+function render(){
+  if(!eng)return;
+  $('#out').innerHTML=inputs()+(shown.a?analysis():'')+(shown.d&&dg?diagCard():'')+(shown.g&&gen?genCard():'');
+  $('#b-diag').disabled=false;$('#b-gen').disabled=false;
+}
+async function ensure(){if(!eng)eng=await post('/api/engagement',{customer:cust});}
+async function doA(){await ensure();shown.a=true;render();}
+async function doD(){await ensure();if(!dg)dg=await post('/api/diagnose',{customer:cust});shown.d=true;render();}
+async function doG(){await doD();if(!gen)gen=await post('/api/generate',{customer:cust});shown.g=true;render();
+  $('#vals').value=gen.values;['own','explainbox'].forEach(i=>$('#'+i).classList.remove('hidden'));}
+$('#b-analyze').onclick=()=>{if(cust)doA();};
+$('#b-diag').onclick=doD;$('#b-gen').onclick=doG;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{pick(b.dataset.c);await doA();await doD();await doG();$('#explain').textContent='Pick an audience and press Write.';});
+$('#b-validate').onclick=async()=>{const r=await post('/api/validate',{customer:cust,values:$('#vals').value});
+  $('#vout').innerHTML=`<div class="banner ${r.status}"><b>${r.status==='ready'?'Validator pass.':'Validator fail.'}</b> ${r.parse_ok?(r.issues.length?esc(r.issues.map(i=>i.detail).join(' | ')):'Every check passes.'):esc(r.error)}</div>`+(r.parse_ok?`<div class="grid"><div>${checkTable(r)}</div><div><pre>${esc(r.rollout.join('\n'))}</pre></div></div>`:'');};
+$('#b-theirs').onclick=async()=>{const r=await post('/api/suggestion',{customer:cust});$('#vals').value=r.values;$('#vout').innerHTML='<p class="dim">Loaded: '+esc(r.note)+'. Press Validate.</p>';};
+$('#b-explain').onclick=async()=>{const e=$('#explain');e.className='dim';e.textContent='Asking the model... a small CPU model can take up to a minute on a cold request; the guided samples are pre-answered.';$('#b-explain').disabled=true;
+  try{const r=await post('/api/explain',{customer:cust,audience:$('#aud').value});
+    e.className='';e.innerHTML=`<p>${esc(r.text)}</p><div class="tier">Written by: ${esc(r.tier)} tier. ${esc(r.label)}${r.grounded?'':'. The model reply stated a number that is not in the computed facts, so the template is shown.'}</div>`;
+  }catch(x){e.className='dim';e.textContent='Write-up unavailable: '+x.message;}$('#b-explain').disabled=false;};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#main').classList.toggle('hidden',b.dataset.tab!=='main');$('#evalrep').classList.toggle('hidden',b.dataset.tab!=='evalrep');
+  if(b.dataset.tab==='evalrep'&&!$('#evalout').dataset.done){const r=await (await fetch('/api/eval')).json();$('#evalout').dataset.done=1;const s=r.summary;
+    $('#evalout').className='';$('#evalout').innerHTML=`<div class="banner ${r.gate_pass?'ready':'blocked'}">${s.scenarios} labelled scenarios: cause exact match ${Math.round(s.cause_exact*100)}%, ready/blocked ${Math.round(s.status_acc*100)}%. ${s.patch_cases} patch cases: ${Math.round(s.patch_acc*100)}%. Gate ${r.gate_pass?'PASS':'FAIL'}.</div>
+    <p class="dim">Each scenario is a customer plus faults injected by hand with the expected outcome written down first, including one where the log lies and the validator must not mark the release ready. It checks the logic on known cases; it does not claim to cover real clusters.</p>
+    <div class="card"><table><tr><th>Scenario</th><th>Expected causes</th><th>Got</th><th>Status</th></tr>`+r.rows.map(x=>`<tr><td>${esc(x.scenario)}</td><td>${esc(x.expected_causes.join(', ')||'-')}</td><td><span class="badge ${x.cause_ok?'pass':'fail'}">${esc(x.got_causes.join(', ')||'-')}</span></td><td><span class="badge ${x.status_ok?'pass':'fail'}">${esc(x.got_status)}</span></td></tr>`).join('')+`</table></div>
+    <div class="card"><table><tr><th>Patch case</th><th>Expected</th><th>Got</th><th>Causes found</th></tr>`+r.patches.map(x=>`<tr><td>${esc(x.case)}</td><td>${esc(x.expected_status)}</td><td><span class="badge ${x.ok?'pass':'fail'}">${esc(x.got_status)}</span></td><td class="dim">${esc(x.got_causes.join(', ')||'-')}</td></tr>`).join('')+`</table></div>
+    <div class="card"><table><tr><th>Cause</th><th>tp</th><th>fp</th><th>fn</th><th>Precision</th><th>Recall</th></tr>`+r.classes.map(c=>`<tr><td>${esc(c.cause)}</td><td>${c.tp}</td><td>${c.fp}</td><td>${c.fn}</td><td>${c.precision.toFixed(2)}</td><td>${c.recall.toFixed(2)}</td></tr>`).join('')+`</table></div>`;}});
+(async()=>{custList=await (await fetch('/api/customers')).json();pick(custList[0].id);})();
+</script>
+</body>
+</html>
