@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinical note coding: evals and a promotion gate</title>
+<style>
+:root{--ink:#17202a;--mute:#5b6773;--line:#d9e0e6;--bg:#f6f8fa;--ok:#1a7f4b;--bad:#b42318;--warn:#a15c00;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}p{margin:6px 0}.mute{color:var(--mute)}
+section,.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+button,select{font:inherit;padding:6px 12px;border:1px solid #9aa7b3;border-radius:6px;background:#fff;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;border:1px solid var(--line);background:var(--bg)}
+.tag.ok{border-color:var(--ok)}.tag.bad{border-color:var(--bad)}
+.sent{padding:5px 8px;border-left:4px solid var(--line);margin:3px 0;background:#fcfdfe}.sent.exp{border-color:var(--ok)}.sent.fp{border-color:var(--bad);background:#fff4f2}
+.cases{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:6px}.cases div{padding:4px 10px;cursor:pointer;border-bottom:1px solid var(--line);font-size:13.5px}.cases div:hover,.cases div.sel{background:#eef3ff}
+.guide{background:#eef3ff;border-color:#c5d3fb}.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:3px 0}
+pre{background:#101820;color:#e6edf3;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.cl{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}
+</style></head><body><main>
+<h1>Clinical note coding: evals and a promotion gate</h1>
+<p class="mute">Dental visit notes go in, procedure codes come out, each with the sentence that supports it. A prompt version reaches production only by passing a per-code regression gate scored against expert labels. All notes are synthetic.</p>
+<div class="row" id="top"></div>
+
+<section class="guide"><h2>Try this (about 3 minutes)</h2>
+<ol>
+<li><button class="p" id="g1">Run eval on production</button> per-slice scores, per-code table, revenue captured and billed-but-unsupported fees.</li>
+<li><button id="g2">Open a failed case</button> the note, the expert labels, what the extractor coded and why the judge disagrees.</li>
+<li><button id="g3">Show failure clusters</button> then add one as a new test case.</li>
+<li><button id="g4">Try to promote v4</button> the gate blocks it and names the slices. <button id="g5">Promote v3</button> it passes.</li>
+<li><button id="g6">Ask a live model about the case</button> the shared gateway answers; code checks the reply and the page labels the tier.</li>
+</ol></section>
+
+<section id="s1"><h2>1. Eval</h2>
+<div class="row"><label>Prompt version <select id="ver"></select></label><button class="p" id="run">Run eval</button><span id="prod" class="mute"></span></div>
+<p class="mute" id="vsum"></p><details><summary>Prompt text for this version</summary><pre id="vprompt"></pre></details>
+<div id="evalout"></div></section>
+
+<section id="s2"><h2>2. Cases</h2>
+<div class="row"><label><input type="checkbox" id="onlyfail" checked> failed only</label><span class="mute" id="casecount"></span></div>
+<div class="cases" id="cases"></div><div id="casedetail"></div></section>
+
+<section id="s3"><h2>3. Failure clusters</h2><p class="mute">Errors grouped by cause. Adding a cluster creates a new labelled case in the same scenario; it joins every later run.</p><div id="clusters"></div></section>
+
+<section id="s4"><h2>4. Gate</h2>
+<div class="row"><label>Candidate <select id="cand"></select></label><button class="p" id="rungate">Run gate</button><button id="promote">Promote if it passes</button></div>
+<div id="gateout"></div>
+<p class="mute">The same check runs in CI: <code>python -m codingevals.cli gate v4</code> exits 1 when the gate blocks.</p></section>
+<p class="mute">How it is built: see the README, section "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=(p,b)=>fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>({status:r.status,data:await r.json()}));
+const pct=x=>(x*100).toFixed(1)+'%',f2=x=>x.toFixed(2);
+let OV,REP,CODES,SEL=null;
+async function init(){
+  OV=(await api('/api/overview')).data;CODES=OV.codes;
+  $('ver').innerHTML=OV.versions.map(v=>`<option value="${v.id}">${v.id}${v.id===OV.production?' (production)':''}</option>`).join('');
+  $('ver').value=OV.production;
+  $('cand').innerHTML=OV.versions.filter(v=>v.id!==OV.production).map(v=>`<option value="${v.id}">${v.id}</option>`).join('');
+  $('cand').value='v4';header();verInfo();await runEval();
+}
+function header(){const j=OV.judge;
+  $('top').innerHTML=`<span class="tag ok">production: ${OV.production}</span><span class="tag ${j.ok?'ok':'bad'}">judge vs experts: ${pct(j.agreement)} agreement, kappa ${j.kappa} (needs ${pct(j.min_agreement)} / ${j.min_kappa})</span><span class="tag">${OV.cases} cases${OV.added?` (${OV.added} added)`:''}, 4 slices</span>`;
+  $('prod').textContent='production is '+OV.production}
+function verInfo(){const v=OV.versions.find(x=>x.id===$('ver').value);$('vsum').textContent=v.summary;$('vprompt').textContent=v.prompt}
+$('ver').onchange=()=>{verInfo();runEval()};
+async function refreshOv(){OV=(await api('/api/overview')).data;header();const cur=$('cand').value;
+  $('ver').innerHTML=OV.versions.map(v=>`<option value="${v.id}">${v.id}${v.id===OV.production?' (production)':''}</option>`).join('');
+  $('cand').innerHTML=OV.versions.filter(v=>v.id!==OV.production).map(v=>`<option value="${v.id}">${v.id}</option>`).join('');if(cur&&[...$('cand').options].some(o=>o.value===cur))$('cand').value=cur}
+async function runEval(){
+  const v=$('ver').value;REP=(await api('/api/eval',{version:v})).data;
+  const r=REP,o=r.overall;
+  $('evalout').innerHTML=`<div class="kpis">
+   <div class="kpi"><b>${f2(o.f1)}</b><span>F1 (precision ${f2(o.precision)}, recall ${f2(o.recall)})</span></div>
+   <div class="kpi"><b>${pct(r.revenue.capture_rate)}</b><span>revenue captured ($${r.revenue.captured} of $${r.revenue.expected})</span></div>
+   <div class="kpi"><b class="${r.revenue.compliance_exposure?'bad':'ok'}">$${r.revenue.compliance_exposure}</b><span>billed but not supported (compliance risk)</span></div>
+   <div class="kpi"><b>${r.judge.false_claims_caught}/${r.judge.false_claims}</b><span>false claims the evidence judge flags</span></div>
+   <div class="kpi"><b>${r.held}</b><span>combinations held by rules</span></div>
+   <div class="kpi"><b>${r.ms} ms</b><span>${r.model_calls} model calls, ${r.cases} cases${r.stored.matches?', matches stored report':''}</span></div></div>
+   <div class="cols"><div><h2>Per slice</h2><table><tr><th>slice</th><th class="n">F1</th><th class="n">P</th><th class="n">R</th><th class="n">exact notes</th></tr>
+   ${Object.entries(r.per_slice).map(([s,x])=>`<tr><td>${s}</td><td class="n">${f2(x.f1)}</td><td class="n">${f2(x.precision)}</td><td class="n">${f2(x.recall)}</td><td class="n">${x.cases_exact}/${x.cases}</td></tr>`).join('')}</table>
+   <h2 style="margin-top:12px">Confusions</h2><table><tr><th>expected</th><th>coded</th><th class="n">n</th></tr>
+   ${r.confusions.slice(0,8).map(c=>`<tr><td>${c.expected}</td><td>${c.predicted}</td><td class="n">${c.count}</td></tr>`).join('')||'<tr><td colspan=3 class="ok">none</td></tr>'}</table></div>
+   <div><h2>Per code</h2><table><tr><th>code</th><th class="n">n</th><th class="n">P</th><th class="n">R</th><th class="n">F1</th></tr>
+   ${Object.entries(r.per_code).map(([c,x])=>`<tr title="${esc(x.name)}"><td>${c} <span class="mute">${esc(x.name.slice(0,22))}</span></td><td class="n">${x.support}</td><td class="n ${x.precision<.9?'bad':''}">${f2(x.precision)}</td><td class="n ${x.recall<.9?'bad':''}">${f2(x.recall)}</td><td class="n">${f2(x.f1)}</td></tr>`).join('')}</table></div></div>`;
+  listCases();clusters();
+}
+function listCases(){
+  const only=$('onlyfail').checked,rs=REP.results.filter(x=>!only||!x.pass);
+  $('casecount').textContent=`${rs.length} of ${REP.results.length} cases shown`;
+  $('cases').innerHTML=rs.map(x=>`<div data-id="${x.id}" class="${SEL===x.id?'sel':''}"><span class="tag ${x.pass?'ok':'bad'}">${x.pass?'ok':'fail'}</span> ${x.id} <span class="mute">${x.slice}${x.added?' (added)':''}${x.fp.length?' coded extra '+x.fp.join(','):''}${x.fn.length?' missed '+x.fn.join(','):''}</span></div>`).join('')||'<div class="ok">no failed cases</div>';
+  document.querySelectorAll('#cases div[data-id]').forEach(d=>d.onclick=()=>openCase(d.dataset.id));
+}
+$('onlyfail').onchange=listCases;
+async function openCase(id){
+  SEL=id;listCases();const v=$('ver').value;const c=(await api(`/api/case/${id}?version=${v}`)).data;
+  const exp=Object.fromEntries(c.expected.map(e=>[e.sentence_idx,e.code])),pred=Object.fromEntries(c.predicted.map(p=>[p.sentence_idx,p]));
+  $('casedetail').innerHTML=`<div class="cols" style="margin-top:10px"><div><h2>Note ${esc(id)}</h2>${c.sentences.map((s,i)=>`<div class="sent ${exp[i]?'exp':''} ${pred[i]&&!pred[i].correct?'fp':''}">${i+1}. ${esc(s)}${exp[i]?` <span class="tag ok">expert: ${exp[i]}</span>`:''}${pred[i]?` <span class="tag ${pred[i].correct?'ok':'bad'}">coded: ${pred[i].code}</span>`:''}</div>`).join('')}</div>
+   <div><h2>Expert vs ${v}</h2><table><tr><th>code</th><th>expert</th><th>${v}</th></tr>${[...new Set([...c.expected.map(e=>e.code),...c.predicted.map(p=>p.code)])].map(k=>`<tr><td>${k} <span class="mute">${esc(CODES[k].name)}</span></td><td>${c.expected.some(e=>e.code===k)?'yes':'-'}</td><td class="${c.tp.includes(k)?'ok':'bad'}">${c.predicted.some(p=>p.code===k)?'yes':'-'}</td></tr>`).join('')}</table>
+   <h2 style="margin-top:10px">Evidence judge</h2>${c.predicted.map(p=>`<p><b>${p.code}</b> <span class="${p.judge_supported?'ok':'bad'}">${p.judge_supported?'supported':'not supported'}</span>: ${esc(p.judge_why)}${p.judge_supported&&!p.correct?' <span class="warn">(the judge cannot see this error: right procedure, wrong code variant)</span>':''}</p>`).join('')||'<p class="mute">nothing coded</p>'}
+   ${c.held.map(h=>`<p class="warn">Held: ${h.codes.join(' + ')} (${esc(h.reason)})</p>`).join('')}
+   <div class="row"><button id="livebtn">Ask a live model</button><span class="mute">prompt ${v}</span></div><div id="liveout"></div></div></div>`;
+  $('livebtn').onclick=()=>live(id);$('casedetail').scrollIntoView({block:'nearest'});
+}
+async function live(id){
+  const v=$('ver').value;$('livebtn').disabled=true;$('liveout').innerHTML='<p class="mute">Asking the shared gateway (a small CPU model can take up to a minute)...</p>';
+  const t0=performance.now();const r=(await api('/api/live',{case_id:id,version:v})).data;$('livebtn').disabled=false;
+  if(r.limited){$('liveout').innerHTML='<p class="warn">The free model allowance is used up for now; try again later.</p>';return}
+  const g=r.graded,secs=((performance.now()-t0)/1000).toFixed(1);
+  $('liveout').innerHTML=`<p><span class="tag ${r.model_answered?'ok':'bad'}">${r.model_answered?'model answered':'no model answered'}</span> <b>${esc(r.source)}</b> (${secs}s)</p>
+   ${r.model_answered?`<p class="mute">Raw reply: <code>${esc(r.raw)}</code></p>`:'<p class="warn">The offline extractor result is shown instead; it is not a model answer.</p>'}
+   ${g.held.map(h=>`<p class="warn">Held by rule: ${h.codes.join(' + ')} (${esc(h.reason)})</p>`).join('')}
+   ${r.rejected.length?`<p class="warn">Rejected by code: ${r.rejected.map(esc).join('; ')}</p>`:''}
+   <p>Coded: ${g.predicted.map(p=>`<span class="tag ${p.correct?'ok':'bad'}">${p.code}</span>`).join(' ')||'nothing'} &nbsp; Expert: ${g.expected.map(e=>`<span class="tag">${e.code}</span>`).join(' ')} &nbsp; <b class="${g.pass?'ok':'bad'}">${g.pass?'matches the experts':'differs from the experts'}</b></p>`;
+}
+async function clusters(){
+  const v=$('ver').value,cs=REP.clusters;
+  $('clusters').innerHTML=cs.map(c=>`<div class="cl"><div class="row"><b>${esc(c.label)}</b><span class="tag">${c.count} case${c.count>1?'s':''}</span><span class="tag">${c.codes.join(', ')}</span><span class="tag">${c.slices.join(', ')}</span></div><p class="mute">${esc(c.hint)}</p><button data-c="${c.id}">Add as test case</button> <span id="add-${c.id.replace(/\W/g,'_')}"></span></div>`).join('')||'<p class="ok">No failures to cluster.</p>';
+  document.querySelectorAll('#clusters button[data-c]').forEach(b=>b.onclick=async()=>{
+    const r=(await api('/api/clusters/add',{version:v,cluster:b.dataset.c})).data;
+    $('add-'+b.dataset.c.replace(/\W/g,'_')).innerHTML=`<span class="ok">${r.case.already?'already added':'added'}: ${esc(r.case.id)}</span> <span class="mute">(${r.cases_total} cases now; run eval to include it)</span>`;await refreshOv()});
+}
+async function gateRun(promote){
+  const c=$('cand').value;const r=await api(promote?'/api/promote':'/api/gate',{[promote?'version':'candidate']:c});const g=r.data;
+  $('gateout').innerHTML=`<div class="card"><h2 class="${g.pass?'ok':'bad'}">${g.pass?'Gate passed':'Gate blocked'}: ${g.candidate} against ${g.baseline}${g.pass?'':', failing slices: '+g.failing_slices.join(', ')}</h2>
+   ${promote?`<p><b>${g.promoted?`${g.candidate} is now production.`:`Not promoted. Production stays ${g.production}.`}</b></p>`:''}
+   <table>${g.checks.map(k=>`<tr><td class="${k.pass?'ok':'bad'}">${k.pass?'pass':'FAIL'}</td><td>${esc(k.name)}</td><td>${esc(k.detail)}</td></tr>`).join('')}</table>
+   <p class="mute">F1 ${g.deltas.f1>=0?'+':''}${g.deltas.f1}, revenue captured ${g.deltas.capture_rate>=0?'+':''}${pct(g.deltas.capture_rate)}, unsupported fees ${g.deltas.compliance_exposure>=0?'+':''}$${g.deltas.compliance_exposure}. A blended F1 can hide a regression; the gate checks each code and slice.</p></div>`;
+  if(promote&&g.promoted){await refreshOv();$('ver').value=g.production;verInfo();await runEval()}
+}
+$('run').onclick=runEval;$('rungate').onclick=()=>gateRun(false);$('promote').onclick=()=>gateRun(true);
+$('g1').onclick=async()=>{$('ver').value=OV.production;verInfo();await runEval();$('s1').scrollIntoView()};
+$('g2').onclick=async()=>{$('onlyfail').checked=true;listCases();const f=REP.results.find(x=>x.id==='crown_planned-0'&&!x.pass)||REP.results.find(x=>!x.pass);if(f){await openCase(f.id);$('s2').scrollIntoView()}};
+$('g3').onclick=()=>$('s3').scrollIntoView();
+$('g4').onclick=()=>{$('cand').value='v4';gateRun(false);$('s4').scrollIntoView()};
+$('g5').onclick=()=>{$('cand').value='v3';gateRun(true);$('s4').scrollIntoView()};
+$('g6').onclick=async()=>{if(!SEL)await $('g2').onclick();live(SEL);$('casedetail').scrollIntoView()};
+init();
+</script></body></html>

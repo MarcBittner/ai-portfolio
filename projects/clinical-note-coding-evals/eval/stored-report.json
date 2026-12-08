@@ -1,0 +1,1201 @@
+{
+ "gates_vs_v2": {
+  "v1": {
+   "deltas": {
+    "capture_rate": -0.222,
+    "compliance_exposure": 5531,
+    "f1": -0.2852
+   },
+   "failing_slices": [
+    "diagnostic",
+    "endo-surgery",
+    "preventive-perio",
+    "restorative"
+   ],
+   "pass": false
+  },
+  "v3": {
+   "deltas": {
+    "capture_rate": 0.0255,
+    "compliance_exposure": -4740,
+    "f1": 0.0572
+   },
+   "failing_slices": [],
+   "pass": true
+  },
+  "v4": {
+   "deltas": {
+    "capture_rate": 0.0087,
+    "compliance_exposure": -487,
+    "f1": -0.0044
+   },
+   "failing_slices": [
+    "diagnostic",
+    "preventive-perio"
+   ],
+   "pass": false
+  }
+ },
+ "judge": {
+  "agreement": 0.9268,
+  "kappa": 0.8505,
+  "min_agreement": 0.9,
+  "min_kappa": 0.7,
+  "n": 41,
+  "ok": true
+ },
+ "versions": {
+  "v1": {
+   "cases": 78,
+   "confusions": [
+    {
+     "count": 10,
+     "expected": "D0140",
+     "predicted": "D0120"
+    },
+    {
+     "count": 8,
+     "expected": "none",
+     "predicted": "D2740"
+    },
+    {
+     "count": 5,
+     "expected": "D2392",
+     "predicted": "D2391"
+    },
+    {
+     "count": 5,
+     "expected": "D2393",
+     "predicted": "D2391"
+    },
+    {
+     "count": 4,
+     "expected": "D0150",
+     "predicted": "D0120"
+    },
+    {
+     "count": 4,
+     "expected": "D7210",
+     "predicted": "D7140"
+    },
+    {
+     "count": 4,
+     "expected": "none",
+     "predicted": "D0274"
+    },
+    {
+     "count": 4,
+     "expected": "none",
+     "predicted": "D7140"
+    },
+    {
+     "count": 3,
+     "expected": "D1110",
+     "predicted": "none"
+    },
+    {
+     "count": 3,
+     "expected": "D4342",
+     "predicted": "D4341"
+    }
+   ],
+   "held": 3,
+   "judge": {
+    "false_claims": 47,
+    "false_claims_caught": 13,
+    "supported_rate": 0.8829
+   },
+   "overall": {
+    "f1": 0.6124,
+    "fn": 34,
+    "fp": 47,
+    "precision": 0.5766,
+    "recall": 0.6531,
+    "tp": 64
+   },
+   "per_code": {
+    "D0120": {
+     "f1": 0.6957,
+     "fn": 0,
+     "fp": 14,
+     "name": "periodic oral evaluation",
+     "precision": 0.5333,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 16,
+     "tp": 16
+    },
+    "D0140": {
+     "f1": 0.0,
+     "fn": 10,
+     "fp": 0,
+     "name": "limited problem-focused evaluation",
+     "precision": 1.0,
+     "recall": 0.0,
+     "slice": "diagnostic",
+     "support": 10,
+     "tp": 0
+    },
+    "D0150": {
+     "f1": 0.0,
+     "fn": 4,
+     "fp": 0,
+     "name": "comprehensive evaluation, new patient",
+     "precision": 1.0,
+     "recall": 0.0,
+     "slice": "diagnostic",
+     "support": 4,
+     "tp": 0
+    },
+    "D0210": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "full-mouth radiographic series",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 4,
+     "tp": 4
+    },
+    "D0274": {
+     "f1": 0.75,
+     "fn": 0,
+     "fp": 4,
+     "name": "four bitewing radiographs",
+     "precision": 0.6,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 6,
+     "tp": 6
+    },
+    "D1110": {
+     "f1": 0.8421,
+     "fn": 3,
+     "fp": 0,
+     "name": "adult prophylaxis",
+     "precision": 1.0,
+     "recall": 0.7273,
+     "slice": "preventive-perio",
+     "support": 11,
+     "tp": 8
+    },
+    "D1206": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "topical fluoride varnish",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 5,
+     "tp": 5
+    },
+    "D2391": {
+     "f1": 0.4444,
+     "fn": 0,
+     "fp": 10,
+     "name": "posterior composite, one surface",
+     "precision": 0.2857,
+     "recall": 1.0,
+     "slice": "restorative",
+     "support": 4,
+     "tp": 4
+    },
+    "D2392": {
+     "f1": 0.0,
+     "fn": 5,
+     "fp": 0,
+     "name": "posterior composite, two surfaces",
+     "precision": 1.0,
+     "recall": 0.0,
+     "slice": "restorative",
+     "support": 5,
+     "tp": 0
+    },
+    "D2393": {
+     "f1": 0.0,
+     "fn": 5,
+     "fp": 0,
+     "name": "posterior composite, three surfaces",
+     "precision": 1.0,
+     "recall": 0.0,
+     "slice": "restorative",
+     "support": 5,
+     "tp": 0
+    },
+    "D2740": {
+     "f1": 0.5,
+     "fn": 0,
+     "fp": 8,
+     "name": "porcelain crown",
+     "precision": 0.3333,
+     "recall": 1.0,
+     "slice": "restorative",
+     "support": 4,
+     "tp": 4
+    },
+    "D3330": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "molar root canal therapy",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D4341": {
+     "f1": 0.7273,
+     "fn": 0,
+     "fp": 3,
+     "name": "scaling and root planing, 4+ teeth in a quadrant",
+     "precision": 0.5714,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 4,
+     "tp": 4
+    },
+    "D4342": {
+     "f1": 0.0,
+     "fn": 3,
+     "fp": 0,
+     "name": "scaling and root planing, 1-3 teeth in a quadrant",
+     "precision": 1.0,
+     "recall": 0.0,
+     "slice": "preventive-perio",
+     "support": 3,
+     "tp": 0
+    },
+    "D7140": {
+     "f1": 0.5,
+     "fn": 0,
+     "fp": 8,
+     "name": "simple extraction",
+     "precision": 0.3333,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D7210": {
+     "f1": 0.0,
+     "fn": 4,
+     "fp": 0,
+     "name": "surgical extraction",
+     "precision": 1.0,
+     "recall": 0.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 0
+    },
+    "D9110": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "palliative treatment of dental pain",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 5,
+     "tp": 5
+    }
+   },
+   "per_slice": {
+    "diagnostic": {
+     "cases": 18,
+     "cases_exact": 4,
+     "f1": 0.6667,
+     "fn": 8,
+     "fp": 14,
+     "precision": 0.6111,
+     "recall": 0.7333,
+     "tp": 22
+    },
+    "endo-surgery": {
+     "cases": 18,
+     "cases_exact": 8,
+     "f1": 0.4889,
+     "fn": 10,
+     "fp": 13,
+     "precision": 0.4583,
+     "recall": 0.5238,
+     "tp": 11
+    },
+    "preventive-perio": {
+     "cases": 18,
+     "cases_exact": 12,
+     "f1": 0.7907,
+     "fn": 6,
+     "fp": 3,
+     "precision": 0.85,
+     "recall": 0.7391,
+     "tp": 17
+    },
+    "restorative": {
+     "cases": 24,
+     "cases_exact": 7,
+     "f1": 0.5091,
+     "fn": 10,
+     "fp": 17,
+     "precision": 0.4516,
+     "recall": 0.5833,
+     "tp": 14
+    }
+   },
+   "revenue": {
+    "capture_rate": 0.7114,
+    "captured": 14629,
+    "compliance_exposure": 14291,
+    "expected": 20564,
+    "missed": 5935
+   },
+   "version": "v1"
+  },
+  "v2": {
+   "cases": 78,
+   "confusions": [
+    {
+     "count": 6,
+     "expected": "none",
+     "predicted": "D2740"
+    },
+    {
+     "count": 3,
+     "expected": "D4342",
+     "predicted": "D4341"
+    },
+    {
+     "count": 3,
+     "expected": "none",
+     "predicted": "D7140"
+    },
+    {
+     "count": 2,
+     "expected": "D2393",
+     "predicted": "D2391"
+    },
+    {
+     "count": 1,
+     "expected": "D2392",
+     "predicted": "D2391"
+    }
+   ],
+   "held": 0,
+   "judge": {
+    "false_claims": 15,
+    "false_claims_caught": 6,
+    "supported_rate": 0.9439
+   },
+   "overall": {
+    "f1": 0.8976,
+    "fn": 6,
+    "fp": 15,
+    "precision": 0.8598,
+    "recall": 0.9388,
+    "tp": 92
+   },
+   "per_code": {
+    "D0120": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "periodic oral evaluation",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 16,
+     "tp": 16
+    },
+    "D0140": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "limited problem-focused evaluation",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 10,
+     "tp": 10
+    },
+    "D0150": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "comprehensive evaluation, new patient",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 4,
+     "tp": 4
+    },
+    "D0210": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "full-mouth radiographic series",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 4,
+     "tp": 4
+    },
+    "D0274": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "four bitewing radiographs",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 6,
+     "tp": 6
+    },
+    "D1110": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "adult prophylaxis",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 11,
+     "tp": 11
+    },
+    "D1206": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "topical fluoride varnish",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 5,
+     "tp": 5
+    },
+    "D2391": {
+     "f1": 0.7273,
+     "fn": 0,
+     "fp": 3,
+     "name": "posterior composite, one surface",
+     "precision": 0.5714,
+     "recall": 1.0,
+     "slice": "restorative",
+     "support": 4,
+     "tp": 4
+    },
+    "D2392": {
+     "f1": 0.8889,
+     "fn": 1,
+     "fp": 0,
+     "name": "posterior composite, two surfaces",
+     "precision": 1.0,
+     "recall": 0.8,
+     "slice": "restorative",
+     "support": 5,
+     "tp": 4
+    },
+    "D2393": {
+     "f1": 0.75,
+     "fn": 2,
+     "fp": 0,
+     "name": "posterior composite, three surfaces",
+     "precision": 1.0,
+     "recall": 0.6,
+     "slice": "restorative",
+     "support": 5,
+     "tp": 3
+    },
+    "D2740": {
+     "f1": 0.5714,
+     "fn": 0,
+     "fp": 6,
+     "name": "porcelain crown",
+     "precision": 0.4,
+     "recall": 1.0,
+     "slice": "restorative",
+     "support": 4,
+     "tp": 4
+    },
+    "D3330": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "molar root canal therapy",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D4341": {
+     "f1": 0.7273,
+     "fn": 0,
+     "fp": 3,
+     "name": "scaling and root planing, 4+ teeth in a quadrant",
+     "precision": 0.5714,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 4,
+     "tp": 4
+    },
+    "D4342": {
+     "f1": 0.0,
+     "fn": 3,
+     "fp": 0,
+     "name": "scaling and root planing, 1-3 teeth in a quadrant",
+     "precision": 1.0,
+     "recall": 0.0,
+     "slice": "preventive-perio",
+     "support": 3,
+     "tp": 0
+    },
+    "D7140": {
+     "f1": 0.7273,
+     "fn": 0,
+     "fp": 3,
+     "name": "simple extraction",
+     "precision": 0.5714,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D7210": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "surgical extraction",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D9110": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "palliative treatment of dental pain",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 5,
+     "tp": 5
+    }
+   },
+   "per_slice": {
+    "diagnostic": {
+     "cases": 18,
+     "cases_exact": 18,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "endo-surgery": {
+     "cases": 18,
+     "cases_exact": 15,
+     "f1": 0.9333,
+     "fn": 0,
+     "fp": 3,
+     "precision": 0.875,
+     "recall": 1.0,
+     "tp": 21
+    },
+    "preventive-perio": {
+     "cases": 18,
+     "cases_exact": 15,
+     "f1": 0.8696,
+     "fn": 3,
+     "fp": 3,
+     "precision": 0.8696,
+     "recall": 0.8696,
+     "tp": 20
+    },
+    "restorative": {
+     "cases": 24,
+     "cases_exact": 15,
+     "f1": 0.7778,
+     "fn": 3,
+     "fp": 9,
+     "precision": 0.7,
+     "recall": 0.875,
+     "tp": 21
+    }
+   },
+   "revenue": {
+    "capture_rate": 0.9334,
+    "captured": 19194,
+    "compliance_exposure": 8760,
+    "expected": 20564,
+    "missed": 1370
+   },
+   "version": "v2"
+  },
+  "v3": {
+   "cases": 78,
+   "confusions": [
+    {
+     "count": 3,
+     "expected": "none",
+     "predicted": "D2740"
+    },
+    {
+     "count": 2,
+     "expected": "D2393",
+     "predicted": "D2391"
+    },
+    {
+     "count": 1,
+     "expected": "D2392",
+     "predicted": "D2391"
+    }
+   ],
+   "held": 0,
+   "judge": {
+    "false_claims": 6,
+    "false_claims_caught": 0,
+    "supported_rate": 1.0
+   },
+   "overall": {
+    "f1": 0.9548,
+    "fn": 3,
+    "fp": 6,
+    "precision": 0.9406,
+    "recall": 0.9694,
+    "tp": 95
+   },
+   "per_code": {
+    "D0120": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "periodic oral evaluation",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 16,
+     "tp": 16
+    },
+    "D0140": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "limited problem-focused evaluation",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 10,
+     "tp": 10
+    },
+    "D0150": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "comprehensive evaluation, new patient",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 4,
+     "tp": 4
+    },
+    "D0210": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "full-mouth radiographic series",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 4,
+     "tp": 4
+    },
+    "D0274": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "four bitewing radiographs",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 6,
+     "tp": 6
+    },
+    "D1110": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "adult prophylaxis",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 11,
+     "tp": 11
+    },
+    "D1206": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "topical fluoride varnish",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 5,
+     "tp": 5
+    },
+    "D2391": {
+     "f1": 0.7273,
+     "fn": 0,
+     "fp": 3,
+     "name": "posterior composite, one surface",
+     "precision": 0.5714,
+     "recall": 1.0,
+     "slice": "restorative",
+     "support": 4,
+     "tp": 4
+    },
+    "D2392": {
+     "f1": 0.8889,
+     "fn": 1,
+     "fp": 0,
+     "name": "posterior composite, two surfaces",
+     "precision": 1.0,
+     "recall": 0.8,
+     "slice": "restorative",
+     "support": 5,
+     "tp": 4
+    },
+    "D2393": {
+     "f1": 0.75,
+     "fn": 2,
+     "fp": 0,
+     "name": "posterior composite, three surfaces",
+     "precision": 1.0,
+     "recall": 0.6,
+     "slice": "restorative",
+     "support": 5,
+     "tp": 3
+    },
+    "D2740": {
+     "f1": 0.7273,
+     "fn": 0,
+     "fp": 3,
+     "name": "porcelain crown",
+     "precision": 0.5714,
+     "recall": 1.0,
+     "slice": "restorative",
+     "support": 4,
+     "tp": 4
+    },
+    "D3330": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "molar root canal therapy",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D4341": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "scaling and root planing, 4+ teeth in a quadrant",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 4,
+     "tp": 4
+    },
+    "D4342": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "scaling and root planing, 1-3 teeth in a quadrant",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 3,
+     "tp": 3
+    },
+    "D7140": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "simple extraction",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D7210": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "surgical extraction",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D9110": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "palliative treatment of dental pain",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 5,
+     "tp": 5
+    }
+   },
+   "per_slice": {
+    "diagnostic": {
+     "cases": 18,
+     "cases_exact": 18,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "endo-surgery": {
+     "cases": 18,
+     "cases_exact": 18,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 21
+    },
+    "preventive-perio": {
+     "cases": 18,
+     "cases_exact": 18,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 23
+    },
+    "restorative": {
+     "cases": 24,
+     "cases_exact": 18,
+     "f1": 0.8235,
+     "fn": 3,
+     "fp": 6,
+     "precision": 0.7778,
+     "recall": 0.875,
+     "tp": 21
+    }
+   },
+   "revenue": {
+    "capture_rate": 0.9589,
+    "captured": 19719,
+    "compliance_exposure": 4020,
+    "expected": 20564,
+    "missed": 845
+   },
+   "version": "v3"
+  },
+  "v4": {
+   "cases": 78,
+   "confusions": [
+    {
+     "count": 6,
+     "expected": "none",
+     "predicted": "D2740"
+    },
+    {
+     "count": 4,
+     "expected": "none",
+     "predicted": "D0274"
+    },
+    {
+     "count": 3,
+     "expected": "D1110",
+     "predicted": "none"
+    },
+    {
+     "count": 3,
+     "expected": "none",
+     "predicted": "D7140"
+    },
+    {
+     "count": 2,
+     "expected": "D2393",
+     "predicted": "D2391"
+    },
+    {
+     "count": 1,
+     "expected": "D2392",
+     "predicted": "D2391"
+    }
+   ],
+   "held": 3,
+   "judge": {
+    "false_claims": 16,
+    "false_claims_caught": 10,
+    "supported_rate": 0.9074
+   },
+   "overall": {
+    "f1": 0.8932,
+    "fn": 6,
+    "fp": 16,
+    "precision": 0.8519,
+    "recall": 0.9388,
+    "tp": 92
+   },
+   "per_code": {
+    "D0120": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "periodic oral evaluation",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 16,
+     "tp": 16
+    },
+    "D0140": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "limited problem-focused evaluation",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 10,
+     "tp": 10
+    },
+    "D0150": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "comprehensive evaluation, new patient",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 4,
+     "tp": 4
+    },
+    "D0210": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "full-mouth radiographic series",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 4,
+     "tp": 4
+    },
+    "D0274": {
+     "f1": 0.75,
+     "fn": 0,
+     "fp": 4,
+     "name": "four bitewing radiographs",
+     "precision": 0.6,
+     "recall": 1.0,
+     "slice": "diagnostic",
+     "support": 6,
+     "tp": 6
+    },
+    "D1110": {
+     "f1": 0.8421,
+     "fn": 3,
+     "fp": 0,
+     "name": "adult prophylaxis",
+     "precision": 1.0,
+     "recall": 0.7273,
+     "slice": "preventive-perio",
+     "support": 11,
+     "tp": 8
+    },
+    "D1206": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "topical fluoride varnish",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 5,
+     "tp": 5
+    },
+    "D2391": {
+     "f1": 0.7273,
+     "fn": 0,
+     "fp": 3,
+     "name": "posterior composite, one surface",
+     "precision": 0.5714,
+     "recall": 1.0,
+     "slice": "restorative",
+     "support": 4,
+     "tp": 4
+    },
+    "D2392": {
+     "f1": 0.8889,
+     "fn": 1,
+     "fp": 0,
+     "name": "posterior composite, two surfaces",
+     "precision": 1.0,
+     "recall": 0.8,
+     "slice": "restorative",
+     "support": 5,
+     "tp": 4
+    },
+    "D2393": {
+     "f1": 0.75,
+     "fn": 2,
+     "fp": 0,
+     "name": "posterior composite, three surfaces",
+     "precision": 1.0,
+     "recall": 0.6,
+     "slice": "restorative",
+     "support": 5,
+     "tp": 3
+    },
+    "D2740": {
+     "f1": 0.5714,
+     "fn": 0,
+     "fp": 6,
+     "name": "porcelain crown",
+     "precision": 0.4,
+     "recall": 1.0,
+     "slice": "restorative",
+     "support": 4,
+     "tp": 4
+    },
+    "D3330": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "molar root canal therapy",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D4341": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "scaling and root planing, 4+ teeth in a quadrant",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 4,
+     "tp": 4
+    },
+    "D4342": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "scaling and root planing, 1-3 teeth in a quadrant",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "preventive-perio",
+     "support": 3,
+     "tp": 3
+    },
+    "D7140": {
+     "f1": 0.7273,
+     "fn": 0,
+     "fp": 3,
+     "name": "simple extraction",
+     "precision": 0.5714,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D7210": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "surgical extraction",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 4,
+     "tp": 4
+    },
+    "D9110": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "name": "palliative treatment of dental pain",
+     "precision": 1.0,
+     "recall": 1.0,
+     "slice": "endo-surgery",
+     "support": 5,
+     "tp": 5
+    }
+   },
+   "per_slice": {
+    "diagnostic": {
+     "cases": 18,
+     "cases_exact": 14,
+     "f1": 0.9375,
+     "fn": 0,
+     "fp": 4,
+     "precision": 0.8824,
+     "recall": 1.0,
+     "tp": 30
+    },
+    "endo-surgery": {
+     "cases": 18,
+     "cases_exact": 15,
+     "f1": 0.9333,
+     "fn": 0,
+     "fp": 3,
+     "precision": 0.875,
+     "recall": 1.0,
+     "tp": 21
+    },
+    "preventive-perio": {
+     "cases": 18,
+     "cases_exact": 15,
+     "f1": 0.9302,
+     "fn": 3,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.8696,
+     "tp": 20
+    },
+    "restorative": {
+     "cases": 24,
+     "cases_exact": 15,
+     "f1": 0.7778,
+     "fn": 3,
+     "fp": 9,
+     "precision": 0.7,
+     "recall": 0.875,
+     "tp": 21
+    }
+   },
+   "revenue": {
+    "capture_rate": 0.9421,
+    "captured": 19374,
+    "compliance_exposure": 8273,
+    "expected": 20564,
+    "missed": 1190
+   },
+   "version": "v4"
+  }
+ }
+}
