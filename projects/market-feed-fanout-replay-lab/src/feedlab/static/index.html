@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market feed fan-out, replay and questions</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mut:#8b98a8;--ac:#4fa3ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mut);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;font-size:14px}
+nav button.on{color:var(--fg);border-color:var(--ac)}
+main{padding:16px 20px;max-width:1100px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}.stat b{display:block;font-size:20px}.stat span{color:var(--mut);font-size:12px}
+button.a{background:var(--ac);color:#04121f;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:600}button.a:disabled{opacity:.5;cursor:default}
+button.g{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;text-align:left}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:500;font-size:12px}tr.rp td{color:var(--warn)}input,select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input.q{flex:1;min-width:260px}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+code{background:var(--bg);padding:1px 5px;border-radius:4px}pre{background:var(--bg);padding:8px;border-radius:6px;overflow:auto;margin:6px 0 0}
+.log div{padding:3px 0;border-bottom:1px solid var(--line)}canvas{width:100%;height:90px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.tag{font-size:11px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--mut)}
+</style></head>
+<body><div id="app">
+<header><h1>Market feed fan-out, replay and questions</h1>
+<p>A synthetic exchange feed fanned out over WebSockets with sequence numbers, replay after a gap and a latency dashboard. A model turns plain-English questions into feed queries that code validates and runs. All data is synthetic.</p></header>
+<nav><button v-for="t in tabs" :key="t[0]" :class="{on:tab===t[0]}" @click="tab=t[0]">{{t[1]}}</button></nav>
+<main>
+
+<section v-show="tab==='live'">
+<div class="card"><div class="row">
+ <b :class="conn?'ok':'bad'">{{conn?'connected':'disconnected'}}</b>
+ <label class="mut">symbols <select v-model="symsel" @change="connect(0)"><option value="">all six</option><option v-for="s in symbols" :key="s">{{s}}</option></select></label>
+ <button class="a" id="stall" :disabled="!conn||stalling" @click="stall">Stall my connection 3 s</button>
+ <span class="mut">The server keeps publishing. My small queue overflows, the server drops the oldest ticks and tells me exactly which sequence range I missed.</span></div></div>
+<div class="grid">
+ <div class="stat"><b id="n-recv">{{recv}}</b><span>ticks received</span></div>
+ <div class="stat"><b id="n-seq">{{lastSeq}}</b><span>latest sequence</span></div>
+ <div class="stat"><b id="n-missing" :class="missing?'bad':'ok'">{{missing}}</b><span>missing in my window</span></div>
+ <div class="stat"><b id="n-p50">{{p50.toLocaleString()}} µs</b><span>delivery p50 (mine)</span></div>
+ <div class="stat"><b id="n-p99">{{p99.toLocaleString()}} µs</b><span>delivery p99 (mine)</span></div>
+ <div class="stat"><b>{{server.subscribers}}</b><span>subscribers now</span></div>
+ <div class="stat"><b>{{server.p99_us.toLocaleString()}} µs</b><span>server p99, all subscribers</span></div>
+ <div class="stat"><b>{{server.dropped}}</b><span>ticks dropped (all subscribers)</span></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="mut" style="margin-bottom:4px">Delivery latency per tick (µs, newest right). A stall shows as a spike: ticks waited in the queue.</div><canvas id="chart" width="1000" height="90"></canvas></div>
+<div class="row" style="align-items:flex-start">
+<div class="card" style="flex:2;min-width:380px"><table><thead><tr><th>sym</th><th>bid</th><th>ask</th><th>last</th><th>size</th><th>seq</th><th>lat µs</th></tr></thead>
+<tbody><tr v-for="t in rows" :key="t.seq+(t.replay?'r':'')" :class="{rp:t.replay}"><td>{{t.sym}}</td><td>{{t.bid}}</td><td>{{t.ask}}</td><td>{{t.last}}</td><td>{{t.size}}</td><td>{{t.seq}}</td><td>{{t.replay?'replay':t.lat_us}}</td></tr></tbody></table></div>
+<div class="card log" id="events" style="flex:1;min-width:280px"><b>Events</b><div v-for="(e,i) in events" :key="i" :class="e.cls">{{e.t}}</div><div v-if="!events.length" class="mut">Press the stall button.</div></div>
+</div></section>
+
+<section v-show="tab==='ask'">
+<div class="card"><p style="margin-top:0">Ask about a fixed 6,000-tick session in plain English. The model proposes a query as JSON; code checks it against a closed schema and the symbol list, compares it with a rule reader and runs it. Order requests are refused.</p>
+<div class="row"><input class="q" id="q" v-model="question" @keyup.enter="doAsk"><button class="a" id="ask" :disabled="busy" @click="doAsk">Ask</button>
+<label class="mut"><input type="checkbox" v-model="useModel"> use the model</label></div>
+<div class="row" style="margin-top:8px"><button class="g" v-for="s in samples" :key="s" @click="question=s;doAsk()">{{s}}</button></div></div>
+<div class="card" id="answer" v-if="busy"><span class="mut">Reading the question (the small CPU model can take up to a minute)…</span></div>
+<div class="card" id="answer" v-else-if="ans">
+ <div><b :class="ans.status==='answered'?'ok':'warn'">{{ans.status}}</b> <span class="tag">read by {{ans.read_by}}</span></div>
+ <div v-if="ans.status==='answered'" style="font-size:20px;margin:6px 0"><b>{{ans.result.value}}</b> <span class="mut" style="font-size:13px">over {{ans.result.rows}} ticks<span v-if="ans.result.at_seq">, at seq {{ans.result.at_seq}}</span></span></div>
+ <div v-else class="warn">{{ans.reason}}</div>
+ <div v-if="ans.note" class="mut">{{ans.note}}</div>
+ <div v-if="ans.spec" class="mut">Query run: <code>{{JSON.stringify(ans.spec)}}</code></div>
+ <div v-if="ans.model_reading" class="mut" style="margin-top:6px">Model: <span v-if="ans.model_reading.tier">answered from tier <b>{{ans.model_reading.tier}}</b><span v-if="ans.model_reading.label"> ({{ans.model_reading.label}})</span></span><span v-if="ans.model_reading.error"> {{ans.model_reading.error}}</span><span v-if="ans.model_reading.refuse"> judged this an order request</span>
+ <pre v-if="ans.model_reading.raw">{{ans.model_reading.raw}}</pre></div>
+</div></section>
+
+<section v-show="tab==='quality'">
+<div class="card"><p style="margin-top:0">Detectors run over the same session and name the sequence number each finding rests on. The model writes the status note; if it states a number that is not in the facts, the template text is shown instead.</p>
+<table><thead><tr><th>fault</th><th>sym</th><th>seq</th><th style="text-align:left">detail</th><th></th></tr></thead>
+<tbody><tr v-for="f in findings" :key="f.id"><td>{{f.kind}}</td><td>{{f.sym}}</td><td>{{f.seq}}</td><td style="text-align:left">{{f.detail}}</td><td><button class="g" @click="doExplain(f)">Explain</button> <button class="g" @click="doEvidence(f)">Evidence</button></td></tr></tbody></table></div>
+<div class="card" id="explain" v-if="expl"><b>{{expl.id}}</b> <span class="tag">{{expl.res.source}}</span><div style="margin:6px 0">{{expl.res.text}}</div><div v-if="expl.res.why" class="warn">{{expl.res.why}}</div></div>
+<div class="card" v-if="evid"><b>Ticks around seq {{evid.seq}}</b><table><thead><tr><th>sym</th><th>bid</th><th>ask</th><th>last</th><th>ts</th><th>seq</th></tr></thead><tbody><tr v-for="(t,i) in evid.ticks" :key="i"><td>{{t.sym}}</td><td>{{t.bid}}</td><td>{{t.ask}}</td><td>{{t.last}}</td><td>{{t.ts}}</td><td>{{t.seq}}</td></tr></tbody></table></div>
+</section>
+
+<section v-show="tab==='eval'"><div class="card" id="evalcard"><p style="margin-top:0">Offline eval, no model call: the rule reader on a labelled question set, and the detectors against the faults injected into the session.</p>
+<div v-if="ev"><b :class="ev.passed?'ok':'bad'">Regression gate {{ev.passed?'PASS':'FAIL'}}</b>
+<table style="margin-top:8px"><thead><tr><th>question class</th><th>correct</th></tr></thead><tbody><tr v-for="(v,k) in ev.questions.classes" :key="k"><td>{{k}}</td><td>{{v[0]}}/{{v[1]}}</td></tr></tbody></table>
+<table style="margin-top:8px"><thead><tr><th>fault</th><th>injected</th><th>found</th><th>hit</th><th>false alarms</th></tr></thead><tbody><tr v-for="(v,k) in ev.detectors.kinds" :key="k"><td>{{k}}</td><td>{{v.truth}}</td><td>{{v.found}}</td><td>{{v.hit}}</td><td>{{v.false_alarms}}</td></tr></tbody></table></div></div></section>
+</main></div>
+<script src="/assets/vue.global.prod.js"></script>
+<script>
+const {createApp}=Vue;
+const pctl=(a,p)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p/100*s.length))]};
+createApp({data(){return{tabs:[['live','Live feed'],['ask','Ask the feed'],['quality','Data quality'],['eval','Eval']],tab:'live',
+ symbols:[],samples:[],symsel:'',conn:false,ws:null,recv:0,lastSeq:0,rows:[],lat:[],seen:new Set(),firstSeq:0,events:[],server:{subscribers:0,p99_us:0,dropped:0},stalling:false,
+ question:'',useModel:true,busy:false,ans:null,findings:[],expl:null,evid:null,ev:null}},
+computed:{p50(){return Math.round(pctl(this.lat,50))},p99(){return Math.round(pctl(this.lat,99))},
+ missing(){if(this.symsel||!this.firstSeq)return 0;let m=0;for(let s=this.firstSeq;s<=this.lastSeq;s++)if(!this.seen.has(s))m++;return m}},
+async mounted(){const i=await (await fetch('/api/info')).json();this.symbols=i.symbols;this.samples=i.samples;this.question=i.samples[0];
+ this.connect();setInterval(()=>this.poll(),2000);this.poll();
+ this.findings=(await (await fetch('/api/quality')).json()).findings;this.ev=await (await fetch('/api/eval')).json();setInterval(()=>this.draw(),400)},
+methods:{log(t,cls=''){this.events.unshift({t:new Date().toLocaleTimeString()+'  '+t,cls});this.events=this.events.slice(0,12)},
+ async poll(){try{this.server=await (await fetch('/api/stats')).json()}catch(e){}},
+ connect(){if(this.ws){this.ws.onclose=null;this.ws.close()}
+  this.recv=0;this.rows=[];this.lat=[];this.seen=new Set();this.firstSeq=0;this.lastSeq=0;
+  const p=location.protocol==='https:'?'wss':'ws';const q=this.symsel?`?symbols=${this.symsel}&cap=64`:'?cap=64';
+  const ws=new WebSocket(`${p}://${location.host}/ws${q}`);this.ws=ws;
+  ws.onopen=()=>{this.conn=true};ws.onclose=()=>{this.conn=false;setTimeout(()=>{if(this.ws===ws)this.connect()},1500)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+   if(m.type==='tick'){const fresh=!this.seen.has(m.seq);this.seen.add(m.seq);
+    if(!this.firstSeq)this.firstSeq=m.seq;
+    if(fresh){this.recv++;if(m.seq>this.lastSeq)this.lastSeq=m.seq;if(!m.replay){this.lat.push(m.lat_us);if(this.lat.length>300)this.lat.shift()}}
+    this.rows.unshift(m);if(this.rows.length>12)this.rows.pop();
+    if(this.seen.size>20000){this.seen=new Set([...this.seen].slice(-10000))}}
+   else if(m.type==='gap'){this.log(`gap reported: sequence ${m.from} to ${m.to} was dropped (${m.dropped} ticks). Requesting replay.`,'warn');
+    ws.send(JSON.stringify({type:'replay',from_seq:m.from,to_seq:m.to}))}
+   else if(m.type==='replay_info'){this.log(`replay ${m.from} to ${m.to}: ${m.count} ticks served from the ring buffer`+(m.truncated?' (ring no longer held the start)':''),'ok');setTimeout(()=>this.log(`recovered. Missing in my window: ${this.missing}`,this.missing?'bad':'ok'),700)}}},
+ stall(){this.stalling=true;this.log('stalling my reads for 3 s; the server keeps publishing');this.ws.send(JSON.stringify({type:'stall',ms:3000}));setTimeout(()=>{this.stalling=false},3500)},
+ draw(){const c=document.getElementById('chart');if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const d=this.lat;if(!d.length)return;
+  const mx=Math.max(...d,1);g.strokeStyle='#4fa3ff';g.beginPath();d.forEach((v,i)=>{const x=i/(Math.max(d.length-1,1))*c.width,y=c.height-4-(v/mx)*(c.height-14);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  g.fillStyle='#8b98a8';g.font='11px sans-serif';g.fillText(Math.round(mx)+' µs',4,11)},
+ async doAsk(){if(this.busy)return;this.busy=true;this.ans=null;try{const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:this.question,use_model:this.useModel})});this.ans=await r.json()}finally{this.busy=false}},
+ async doExplain(f){this.expl={id:f.id,res:{text:'Writing…',source:'…'}};const r=await fetch('/api/explain',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:f.id})});this.expl={id:f.id,res:await r.json()}},
+ async doEvidence(f){const r=await (await fetch('/api/evidence/'+f.seq)).json();this.evid={seq:f.seq,ticks:r.ticks}}}}).mount('#app');
+</script></body></html>

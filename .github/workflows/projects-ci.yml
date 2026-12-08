@@ -167,6 +167,7 @@ jobs:
           - asset-custody-ledger
           - datacenter-physical-cyber-security-ops
           - exchange-delivery-and-slo-console
+          - market-feed-fanout-replay-lab
           - chaos-experiment-postmortem-lab
           - gpu-cloud-security-iac-baseline
           - student-data-aws-security-baseline
