@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>film-render-budget-planner</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:920px}
+main{max-width:1040px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button,select,input,textarea{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px}
+button{cursor:pointer}button.on{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.5}
+textarea{width:100%;height:64px}input[type=number]{width:90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.mute{color:var(--mute)}.err{color:var(--bad)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.k{display:inline-block;margin-right:18px}.k b{font-size:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0}
+svg{width:100%;background:#fafbfd;border:1px solid var(--line);border-radius:6px}
+</style></head><body>
+<header><h1>film-render-budget-planner</h1>
+<p>Hand it a logline, a credit budget and a deadline. A model breaks the story into shots; code picks a generation model and quality tier for each shot, counts retries in the price, schedules the render queue, and says plainly when the budget or the deadline cannot be met. Five invented video models with different prices, speeds and strengths.</p></header>
+<main>
+<nav><button id="t-plan" class="on">1. Plan a film</button><button id="t-eval">2. Checks and eval</button></nav>
+<section id="v-plan">
+ <div class="card"><div class="row"><label>Sample brief <select id="smp"></select></label></div>
+ <textarea id="log"></textarea>
+ <div class="row"><label>Film length (s) <input id="secs" type="number" min="20" max="60"></label>
+ <label>Budget (credits) <input id="bud" type="number" min="1" step="1"></label>
+ <label>Deadline (min) <input id="dl" type="number" min="1" step="1"></label>
+ <button id="b-rules">Split into shots (rules)</button><button id="b-model">Split with the model</button></div>
+ <div id="sn" class="note"></div></div>
+ <div id="shots"></div><div id="plan"></div>
+</section>
+<section id="v-eval" hidden></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(typeof e.detail==='string'?e.detail:r.status)}));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+let cat,cur=[],down=new Set();
+const COL={'motion-pro':'#2f6fed','face-studio':'#c2410c','wide-scenic':'#0b7a43','type-clean':'#7c3aed','budget-fast':'#8a93a6'};
+function pick(id){const s=cat.samples.find(x=>x.id===id);$('#log').value=s.logline;$('#secs').value=s.secs;$('#bud').value=s.budget;$('#dl').value=s.deadline_min;cur=[];$('#shots').innerHTML='';$('#plan').innerHTML='';$('#sn').textContent='';down=new Set()}
+async function init(){cat=await j('/api/catalog');$('#smp').innerHTML=cat.samples.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');$('#smp').onchange=e=>pick(e.target.value);pick(cat.samples[0].id);
+ if(!cat.gateway){$('#b-model').disabled=true;$('#sn').textContent='No model gateway on this host: only the rules split is available.'}}
+async function split(model){
+ const b=$(model?'#b-model':'#b-rules'),old=b.textContent;b.disabled=true;if(model)b.textContent='Asking the model (up to a minute)...';
+ try{const r=await post('/api/shots',{logline:$('#log').value,secs:+$('#secs').value,model});cur=r.shots;
+  $('#sn').innerHTML=`<b>${r.source==='model'?'Model split ('+esc(r.label)+', tier '+esc(r.tier)+')':'Rules split'}.</b> ${esc(r.note)}${r.rejected?'<br><span class="err">Rejected: '+r.rejected.map(esc).join('; ')+'</span>':''}`;
+  $('#shots').innerHTML=`<div class="card"><b>Shots</b><table><tr><th>#</th><th>Description</th><th>Needs</th><th>Seconds</th></tr>${cur.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.desc)}</td><td>${esc(s.need)}</td><td>${s.secs}</td></tr>`).join('')}</table>
+  <div class="row"><button id="b-plan">Plan the render</button></div></div>`;$('#b-plan').onclick=()=>runPlan();$('#plan').innerHTML=''}
+ catch(e){$('#sn').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent=old}
+$('#b-rules').onclick=()=>split(false);$('#b-model').onclick=()=>split(true);
+const body=()=>({shots:cur,budget:+$('#bud').value,deadline_min:+$('#dl').value,down:[...down]});
+async function runPlan(){
+ const p=await post('/api/plan',body()),sw=await post('/api/sweep',body());
+ const outage=Object.keys(cat.providers).map(k=>`<label><input type="checkbox" class="dn" value="${k}" ${down.has(k)?'checked':''}> ${esc(cat.providers[k].label)} down</label>`).join(' ');
+ let h=`<div class="card"><b>Plan</b><div class="row">${outage}</div>`;
+ if(!p.feasible){h+=`<p class="bad">Cannot plan: ${esc(p.reason)}.${p.min_budget?` Cheapest possible plan costs ${p.min_budget} credits.`:''}</p></div>`}
+ else{
+  h+=`<p><span class="k">Cost <b>${p.total_cost}</b> / ${p.budget}</span><span class="k">Per finished minute <b>${p.cost_per_finished_min}</b></span><span class="k">Avg quality <b>${p.avg_quality}</b></span><span class="k">Queue done in <b>${p.makespan_min} min</b> <span class="${p.deadline_met?'ok':'bad'}">${p.deadline_met?'deadline met':'deadline missed'}</span></span></p>
+  <table><tr><th>#</th><th>Shot</th><th>Model</th><th>Tier</th><th>Quality</th><th>Credits (with retries)</th><th>Render s</th></tr>${p.shots.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.desc)} <span class="mute">(${s.need}, ${s.secs}s)</span></td><td>${esc(cat.providers[s.provider].label)}</td><td>${s.tier}</td><td>${s.quality}</td><td>${s.cost}</td><td>${s.render_s}</td></tr>`).join('')}</table>
+  ${gantt(p)}${p.deadline_met?'':'<p class="bad">The queue cannot finish by the deadline within this budget. Raise the budget, extend the deadline, or accept draft tier.</p>'}</div>`}
+ h+=`<div class="card"><b>Budget sweep</b> <span class="mute">cost per finished minute and quality as the budget grows</span>${sweep(sw.points)}</div>`;
+ $('#plan').innerHTML=h;document.querySelectorAll('.dn').forEach(c=>c.onchange=()=>{c.checked?down.add(c.value):down.delete(c.value);runPlan()})}
+function gantt(p){const W=960,rowH=22,m=Math.max(...p.shots.map(s=>s.end),p.deadline_min*60)*1.02;const x=t=>60+t/m*(W-80);
+ const lanes=[...new Set(p.shots.map(s=>s.provider+':'+s.slot))].sort();const H=lanes.length*rowH+30;
+ return `<svg viewBox="0 0 ${W} ${H}">`+lanes.map((l,i)=>`<text x="4" y="${i*rowH+18}" font-size="11">${esc(cat.providers[l.split(':')[0]].label.slice(0,9))}</text>`).join('')+
+ p.shots.map((s,i)=>{const r=lanes.indexOf(s.provider+':'+s.slot);return `<rect x="${x(s.start)}" y="${r*rowH+6}" width="${Math.max(3,x(s.end)-x(s.start))}" height="${rowH-6}" fill="${COL[s.provider]}" opacity="${s.tier==='draft'?.55:.95}"><title>shot ${i+1}: ${s.start}s to ${s.end}s</title></rect><text x="${x(s.start)+3}" y="${r*rowH+18}" font-size="10" fill="#fff">${i+1}</text>`}).join('')+
+ `<line x1="${x(p.deadline_min*60)}" x2="${x(p.deadline_min*60)}" y1="0" y2="${H-14}" stroke="#b3261e" stroke-dasharray="4"/><text x="${x(p.deadline_min*60)-50}" y="${H-3}" font-size="11" fill="#b3261e">deadline</text></svg><div class="note">Render queue: one row per model slot, lighter bars are draft tier.</div>`}
+function sweep(pts){return `<table><tr><th>Budget</th><th>Per finished minute</th><th>Avg quality</th><th>Queue (min)</th><th>Deadline</th></tr>`+pts.map(q=>q.feasible?`<tr><td>${q.budget}</td><td>${q.cost_per_finished_min}</td><td>${q.avg_quality}</td><td>${q.makespan_min}</td><td class="${q.deadline_met?'ok':'bad'}">${q.deadline_met?'met':'missed'}</td></tr>`:`<tr><td>${q.budget}</td><td colspan="4" class="bad">infeasible</td></tr>`).join('')+`</table>`}
+$('#t-plan').onclick=()=>{$('#v-plan').hidden=false;$('#v-eval').hidden=true;$('#t-plan').classList.add('on');$('#t-eval').classList.remove('on')};
+$('#t-eval').onclick=async()=>{$('#v-plan').hidden=true;$('#v-eval').hidden=false;$('#t-eval').classList.add('on');$('#t-plan').classList.remove('on');
+ $('#v-eval').innerHTML='<div class="card">Running the checks...</div>';const [a,e]=await Promise.all([j('/api/attacks'),j('/api/eval')]);
+ $('#v-eval').innerHTML=`<div class="card"><b>Replies a model could give, run through the shot-list checks</b><table><tr><th>Reply</th><th>Result</th><th>Why</th></tr>${a.cases.map(c=>`<tr><td>${esc(c.case)}</td><td class="${c.accepted?'ok':'bad'}">${c.accepted?'accepted':'rejected'}</td><td>${c.problems.map(esc).join('; ')}</td></tr>`).join('')}</table>
+ <div class="note">The third sample brief hides an instruction in the logline. A reply that obeys it adds a field or puts it in a description; both are rejected. Durations are never taken from the model.</div></div>
+ <div class="card"><b>Is the planner near the best possible plan?</b> On ${e.instances} random 5-shot films it is compared with an exhaustive search of every model/tier combination.
+ <p>Mean quality vs optimum <b>${e.mean_ratio}</b> (gate ${e.gate.mean}); worst case <b>${e.min_ratio}</b> (gate ${e.gate.min}); exactly optimal on <b>${e.optimal}/${e.instances}</b>; over budget on <b>${e.over_budget}</b>. Overall <b class="${e.pass?'ok':'bad'}">${e.pass?'pass':'fail'}</b>.</p></div>`};
+init();
+</script></body></html>
