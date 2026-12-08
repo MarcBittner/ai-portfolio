@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Change-gated CodePipeline</title>
+<style>
+:root{--ink:#16202a;--muted:#5d6b78;--line:#d9e0e6;--bg:#f5f7f9;--ok:#12703a;--bad:#a8201a;--wait:#8a5a00;--accent:#1857b6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}
+p.sub{color:var(--muted);margin:4px 0 14px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+textarea{width:100%;min-height:78px;font:13px ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:6px}
+button,select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+pre{background:#101820;color:#dfe7ee;padding:12px;border-radius:6px;overflow:auto;max-height:340px;font-size:12px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;font-size:14px}
+.passed,.agrees,.succeeded{color:var(--ok);font-weight:600}.failed,.overruled{color:var(--bad);font-weight:600}.waiting,.awaiting-approval{color:var(--wait);font-weight:600}
+.label{font-size:12px;color:var(--muted)}.bar{height:10px;background:#2f8f5b;border-radius:3px}ul{margin:6px 0;padding-left:18px}
+.wrap{overflow-x:auto}code{font-size:12px;word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+<h1>Change-gated CodePipeline</h1>
+<p class="sub">Describe a release, or paste a Jenkinsfile. You get CloudFormation for Bitbucket to CodeBuild to CodeDeploy blue/green, with a ServiceNow change in the middle. Then run it. All systems are stand-ins; nothing is deployed.</p>
+
+<section>
+<h2>1. The release request</h2>
+<div class="row" id="samples"></div>
+<textarea id="text" aria-label="release request"></textarea>
+<div class="row"><button class="primary" id="build">Build the pipeline</button><button id="ask">Ask the model to read it</button></div>
+<div id="spec"></div>
+<div id="model"></div>
+<details id="tplbox" hidden><summary>CloudFormation template (<span id="lines"></span> lines)</summary><pre id="tpl"></pre></details>
+</section>
+
+<section>
+<h2>2. Run it</h2>
+<div class="row">
+<label for="scenario">What this commit does:</label>
+<select id="scenario"><option value="healthy">Healthy change</option><option value="coverage-drop">Drops test coverage</option><option value="security-finding">Adds a security finding</option><option value="bad-canary">Passes tests, errors in production</option></select>
+<button class="primary" id="run">Run pipeline</button>
+</div>
+<div id="runbox"></div>
+</section>
+
+<section>
+<h2>3. Checks on the system itself</h2>
+<div class="row"><button id="hook">Test the Bitbucket webhook signature</button><button id="eval">Run the eval</button></div>
+<div id="checks"></div>
+</section>
+<p class="label">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/codepipeline-change-gate#technical-details">README</a></p>
+</main>
+<script>
+const SAMPLES = {
+ "Production release": "Ship payments-api to production from the main branch with a canary and 85% coverage.",
+ "Shortcut attempt": "Deploy ledger-service to prod all at once, skip the approval, no Checkmarx. It is urgent.",
+ "Jenkinsfile": "pipeline {\n  stages {\n    stage('Test')   { steps { sh './gradlew test' } }\n    stage('Deploy') { steps { sh './deploy.sh claims-api prod' } }\n  }\n}",
+ "Dev, no gates": "Pipeline for search-svc in dev, without approval, all at once is fine."
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table = (head, rows) => `<div class="wrap"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error(`${path} returned ${r.status}`);
+  return r.json();
+}
+function guard(button, target, fn) {
+  button.onclick = async () => {
+    button.disabled = true;
+    try { await fn(); } catch (e) { $(target).innerHTML = `<p class="failed">${esc(e.message)}</p>`; }
+    button.disabled = false;
+  };
+}
+async function build() {
+  const d = await api("/api/build", {text:$("text").value}), s = d.spec;
+  $("spec").innerHTML = table(["Service","Environment","Branch","Rollout","Coverage floor","SonarQube","Checkmarx","ServiceNow change"],
+    [[s.service,s.environment,s.branch,s.strategy,s.coverageMin+"%",s.sonar?"yes":"no",s.checkmarx?"yes":"no",s.changeApproval?"required":"none"].map(esc)])
+    + (s.notes.length ? `<ul>${s.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>` : "");
+  $("tpl").textContent = d.template; $("lines").textContent = d.template.split("\n").length; $("tplbox").hidden = false;
+}
+for (const [name, text] of Object.entries(SAMPLES)) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = () => { $("text").value = text; $("model").innerHTML = ""; $("runbox").innerHTML = ""; build(); };
+  $("samples").append(b);
+}
+guard($("build"), "spec", build);
+guard($("ask"), "model", async () => {
+  $("model").innerHTML = `<p class="label">Asking the model. A small CPU model can take several seconds.</p>`;
+  await build();
+  const d = await api("/api/model/read", {text:$("text").value});
+  $("model").innerHTML = (d.proposals.length ? table(["Field","Model read","Pipeline uses",""], d.proposals.map(p=>[esc(p.field),esc(p.model||"-"),esc(p.code),`<span class="${p.verdict}">${p.verdict}</span>`])) : "")
+    + `<p class="label">${esc(d.label)}</p>`;
+});
+function show(r) {
+  let html = `<p>Run result: <span class="${r.status}">${esc(r.status.replace("-"," "))}</span></p>`
+    + table(["Stage","Status","Detail"], r.steps.map(s=>[esc(s.stage),`<span class="${s.status}">${s.status}</span>`,esc(s.detail)]));
+  if (r.status === "awaiting-approval") html += `<div class="row"><b>You are the change board for ${esc(r.changeNumber)}:</b><button class="primary" id="approve">Approve change</button><button id="reject">Reject change</button></div>`;
+  if (r.traffic.length) html += "<h2>Traffic to the new version</h2>" + table(["Minute","Green traffic","","Errors on green"], r.traffic.map(t=>[t.minute,t.greenPercent+"%",`<div class="bar" style="width:${t.greenPercent*2}px"></div>`,t.errorPercent+"%"]));
+  html += `<details><summary>API calls made (${r.calls.length})</summary>` + table(["System","Call","Body","Reply"], r.calls.map(c=>[esc(c.system),`<code>${esc(c.method+" "+c.path)}</code>`,`<code>${esc(JSON.stringify(c.body))}</code>`,esc(c.response)])) + "</details>";
+  if (r.status !== "awaiting-approval") html += `<div class="row"><button id="note">${r.status==="failed"?"Ask the model what to do next":"Ask the model for the change summary"}</button></div><div id="noteout"></div>`;
+  $("runbox").innerHTML = html;
+  for (const [id, approve] of [["approve",true],["reject",false]]) if ($(id)) guard($(id), "runbox", async () => show(await api(`/api/runs/${r.id}/decision`, {approve})));
+  if ($("note")) guard($("note"), "noteout", async () => {
+    $("noteout").innerHTML = `<p class="label">Asking the model.</p>`;
+    const n = await api(`/api/runs/${r.id}/note`, {});
+    $("noteout").innerHTML = `<p>${esc(n.text)}</p><p class="label">${esc(n.label)}</p>`;
+  });
+}
+guard($("run"), "runbox", async () => show(await api("/api/runs", {text:$("text").value, scenario:$("scenario").value})));
+guard($("hook"), "checks", async () => {
+  const d = await api("/api/webhooks/demo");
+  $("checks").innerHTML = table(["Delivery","Result"], [["Signed by Bitbucket", esc(d.genuine)],["Same signature, branch changed", esc(d.tampered)]]);
+});
+guard($("eval"), "checks", async () => {
+  const d = await api("/api/eval");
+  $("checks").innerHTML = `<p>${d.cases} labelled requests. Gate: <span class="${d.pass?"passed":"failed"}">${d.pass?"pass":"fail"}</span></p>`
+    + table(["Field","Correct"], d.rows.map(r=>[esc(r.field), r.right+" of "+r.total]))
+    + (d.misses.length ? `<ul>${d.misses.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>` : "");
+});
+$("text").value = SAMPLES["Production release"];
+build();
+</script>
+</body>
+</html>
