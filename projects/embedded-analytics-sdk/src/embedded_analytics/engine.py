@@ -74,8 +74,10 @@ def answer(question: str, tenant_id: str, mode: str = "rules", visitor: str = ""
         if mspec is not None:
             spec = mspec
             out["planner"]["used"] = "model"
-            out["planner"]["agrees_with_rules"] = rules_spec is not None and (
-                mspec.to_dict() == rules_spec.to_dict())
+            agrees = rules_spec is not None and mspec.to_dict() == rules_spec.to_dict()
+            out["planner"]["agrees_with_rules"] = agrees
+            if rules_spec is not None and not agrees:
+                out["planner"]["note"] = "the rules planner would have run: " + describe(rules_spec)
         elif spec is not None:
             out["planner"]["note"] = (info["error"] or "") + "; the rules planner answered"
     elif mode == "ai":
