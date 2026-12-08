@@ -78,10 +78,13 @@ def validate(text: str, fs: list[dict]) -> list[str]:
     return problems
 
 
-def draft(visitor: str = "") -> dict:
+def draft(visitor: str = "", model: bool = True) -> dict:
     fs = facts()
     bullet = "; ".join(f"{f['item']} {f['title']} ({f['detail']})" for f in fs)
     fb = template(fs)
+    if not model:
+        return {"summary": {"text": fb, "tier": "offline", "label": "deterministic template"}, "findings": fs,
+                "problems": [], "as_of": AS_OF, "open_items": sum(1 for i in ITEMS if i["status"] != "done")}
     out = llm.chat("You write the opening paragraph of a weekly pod-health update to a head of engineering: "
                    "two plain sentences, no lists, no names, only the work-item ids and numbers given.",
                    f"Verified risks: {bullet}.", fb, visitor, max_tokens=110)
