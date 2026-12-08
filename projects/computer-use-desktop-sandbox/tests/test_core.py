@@ -121,6 +121,7 @@ def test_takeover_pauses_agent_and_refuses_agent_input(svc):
     while r.status not in ("done", "failed"):
         svc.step_run(r.id)
     assert r.status == "done"
+    assert any(e["kind"] == "redo" for e in r.events)
 
 
 def test_human_input_requires_takeover(svc):
