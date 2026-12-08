@@ -71,6 +71,7 @@ jobs:
           - pentest-scoping-field-toolkit
           - threat-hunt-hypothesis-agent
           - gateway-appsec-review-agent
+          - product-security-review-workbench
           - multi-tenant-platform-security-review
           - marketing-data-agent
           - agent-harness-bench
