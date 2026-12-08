@@ -14,8 +14,8 @@ ACTION = {"page": "page the on-call engineer now and freeze deploys for this bra
 
 def facts(result: dict) -> str:
     firing = next((c for c in result["checks"] if c["firing"]), None)
-    burn = (f"burn rate {firing['long_burn']} times budget over {firing['long']}" if firing
-            else "no burn-rate rule firing")
+    burn = (f"Burn rate {firing['long_burn']} times budget over {firing['long']}" if firing
+            else "No burn-rate rule firing")
     return (f"Brand: {result['brand']}. Situation: {result['title']}. {burn}. "
             f"Error budget used: {result['budget_spent_pct']}%. Decision: {ACTION[result['severity']]}.")
 
