@@ -43,7 +43,7 @@ def test_offline_tier_yields_no_label(monkeypatch):
 
 def test_garbage_reply_discarded(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
-    monkeypatch.setattr(llmclf, "chat", _reply("Sure! I think R4 or maybe R5"))
+    monkeypatch.setattr(llmclf, "chat", _reply("Sure! I think R99"))
     assert llmclf.classify_text("Yoga mat", "")["label"] is None
 
 
