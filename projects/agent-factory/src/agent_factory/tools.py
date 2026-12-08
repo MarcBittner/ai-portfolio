@@ -285,3 +285,46 @@ def tool_catalog(names: list[str] | None = None) -> list[dict]:
          "params": [vars(p) for p in t.params]}
         for n in chosen if (t := TOOLS.get(n))
     ]
+
+
+_JSON_TYPE = {"string": "string", "number": "number"}
+
+
+def tool_schema(name: str) -> dict:
+    """JSON-schema for a tool's arguments, derived from its typed ``Param`` spec."""
+    t = TOOLS[name]
+    return {"type": "object",
+            "properties": {p.name: {"type": _JSON_TYPE.get(p.type, "string"),
+                                    "description": p.description} for p in t.params},
+            "required": [p.name for p in t.params if p.required],
+            "additionalProperties": False}
+
+
+def openai_tools(names: list[str] | None = None) -> list[dict]:
+    return [{"type": "function",
+             "function": {"name": n, "description": TOOLS[n].description,
+                          "parameters": tool_schema(n)}}
+            for n in (names or TOOL_NAMES) if n in TOOLS]
+
+
+def validate_args(name: str, args: object) -> str | None:
+    """Check ``args`` against the tool's schema; return an error string or None."""
+    if name not in TOOLS:
+        return f"unknown tool: {name}"
+    if not isinstance(args, dict):
+        return "arguments must be a JSON object"
+    schema = tool_schema(name)
+    props = schema["properties"]
+    for key in schema["required"]:
+        if key not in args:
+            return f"missing required argument: {key}"
+    for key, value in args.items():
+        if key not in props:
+            return f"unexpected argument: {key}"
+        kind = props[key]["type"]
+        if kind == "string" and not isinstance(value, str):
+            return f"argument {key} must be a string"
+        if kind == "number" and (isinstance(value, bool)
+                                 or not isinstance(value, (int, float))):
+            return f"argument {key} must be a number"
+    return None

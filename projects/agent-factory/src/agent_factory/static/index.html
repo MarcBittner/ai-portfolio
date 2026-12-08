@@ -636,7 +636,7 @@ function render(r){
     </div>`).join("");
   const route=r.routing?`${r.routing.provider} / ${esc(shortModel(r.routing.model)||r.routing.model)}`:'—';
   const meta=[
-    badge(r.planner==='llm'?'b-info':'', `planner: ${r.planner}`),
+    badge(r.planner==='llm'?'b-info':'', `path: ${r.path||(r.planner==='llm'?'json-planner':'offline')}`),
     r.routing?badge(r.client?'b-info':'', `route: ${route}`):'',
     badge('', `${(r.steps||[]).length} step(s)`),
     badge('', `~${r.tokens_estimated} tok`),
@@ -801,6 +801,11 @@ async function loadDiag(){
         <div class="kv"><span>resolved chain</span><b class="mono">${r.resolved_order.join(' → ')}</b></div>
         <div class="kv"><span>host Ollama (server)</span><b class="mono">${r.ollama_reachable?'reachable':'unreachable'}</b></div>
         <p style="margin-top:8px">${esc(r.why)}.</p>
+      </div>
+      <div><h4>Agent path</h4>
+        <div class="kv"><span>active</span><b class="mono">${esc(d.agent_path.active)}</b></div>
+        <div class="kv"><span>fallback order</span><b class="mono">${d.agent_path.order.join(' → ')}</b></div>
+        <p style="margin-top:8px">${esc(d.agent_path.why)}.</p>
       </div>
       <div><h4>Providers</h4><div>${provs}</div>
         <div class="kv" style="margin-top:8px"><span>free fallbacks</span><b class="mono">${(r.free_models||[]).map(shortModel).join(', ')||'—'}</b></div>
