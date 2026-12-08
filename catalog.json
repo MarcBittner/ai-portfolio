@@ -343,5 +343,10 @@
     "name": "coding-agent-workspace-harness",
     "tag": "Coding-agent harness in Go: isolated workspaces, schema-checked tool calls, human approval gate, injection guard, crash-safe resume, per-behaviour eval gate",
     "url": "https://coding-agent-workspace-harness.demo.tanglement.ai"
+  },
+  {
+    "name": "rl-env-platform",
+    "tag": "Run registry and job runner for RL environment domains: provenance per run, per-slice comparison, regression gate that names the slice, retries, and an AI summary whose numbers are checked against the registry.",
+    "url": "https://rl-env-platform.demo.tanglement.ai"
   }
 ]
