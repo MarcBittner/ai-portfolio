@@ -1543,5 +1543,10 @@
     "name": "recovery-negotiation-agent",
     "tag": "An agent that talks to someone behind on a bill. Code decides who may be contacted, how and when, and which payment plan to offer; the model only phrases it, and a guard checks every reply, with a review queue, an audit chain and an offline eval.",
     "url": "https://recovery-negotiation-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "claim-origination-matching-desk",
+    "tag": "Incident notices become scored, cited case files for human review; people are matched to open claims only through data sources they permit, with an access log, an eval gate against a baseline and a cost panel.",
+    "url": "https://claim-origination-matching-desk.demo.tanglement.ai"
   }
 ]
