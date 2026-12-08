@@ -16,6 +16,7 @@ jobs:
       matrix:
         project:
           - governed-agent-launch-desk
+          - clinical-intake-agent-review-desk
           - prototype-ab-significance-lab
           - merchant-integration-scoping-desk
           - time-entry-pipeline
