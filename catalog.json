@@ -1053,5 +1053,10 @@
     "name": "audit-evidence-drift-monitor",
     "tag": "Weekly cloud evidence tested against SOC 2, ISO 27001 and FedRAMP controls: drift grouped by cause, expiring evidence, auditor requests answered from evidence with verified AI wording",
     "url": "https://audit-evidence-drift-monitor.demo.tanglement.ai"
+  },
+  {
+    "name": "student-data-aws-security-baseline",
+    "tag": "AWS security baseline for a student-data platform: a validated Terraform module, policy-as-code findings with fix pull requests behind a blast-radius gate, a PR gate, a threat-model helper and an injection probe on a teacher-facing AI assistant.",
+    "url": "https://student-data-aws-security-baseline.demo.tanglement.ai"
   }
 ]
