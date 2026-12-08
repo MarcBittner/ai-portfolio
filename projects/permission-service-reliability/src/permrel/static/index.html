@@ -92,7 +92,7 @@ async function pick(key){
   cur=key;$('inc').value=key;after=null;proposal=null;inv=null;
   data=await api('/api/incidents/'+key);
   $('alert').innerHTML=`<b>${esc(data.title)}</b> &nbsp; <span class="pill warn">${esc(data.alert.name)}</span> fired at <b>${data.alert.at}</b> in ${data.alert.region}. <span class="dim">Charts: 14:00Z to 16:00Z, red line = alert.</span>`;
-  charts();$('inv').innerHTML='<span class="dim">Press Investigate.</span>';$('slo').innerHTML='<span class="dim">Appears with the investigation.</span>';$('tl').innerHTML='';
+  charts();$('evid').innerHTML='Click an [E#] chip to open the query and result behind a claim.';$('inv').innerHTML='<span class="dim">Press Investigate.</span>';$('slo').innerHTML='<span class="dim">Appears with the investigation.</span>';$('tl').innerHTML='';
   $('prop').innerHTML='<span class="dim">The agent\'s recommendation fills this in; you can propose any action.</span>';setBtns(false,false);
 }
 function chips(ev){return `<span class="ev" data-ev="${ev}">${ev}</span>`}
