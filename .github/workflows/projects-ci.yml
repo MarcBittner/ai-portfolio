@@ -290,6 +290,20 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  payment-requirements-to-graphql-spec:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/payment-requirements-to-graphql-spec
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval
+
   plain-english-ui-checker:
     runs-on: ubuntu-latest
     defaults:
