@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workforce access lifecycle desk</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#667085;--line:#e1e4ea;--acc:#5b3df5;--red:#c0392b;--amb:#b7791f;--grn:#1e8449}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#1c2430;color:#fff;padding:12px 20px}header h1{margin:0;font-size:18px}header p{margin:2px 0 0;opacity:.8;font-size:13px}
+main{display:grid;grid-template-columns:330px 1fr 360px;gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+button{font:inherit;border:1px solid var(--line);background:#fafbfc;border-radius:4px;padding:6px 10px;cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button:hover{filter:brightness(.96)}
+.sample{display:block;width:100%;text-align:left;margin-bottom:6px}
+textarea{width:100%;height:80px;font:inherit;padding:6px;border:1px solid var(--line);border-radius:4px}
+input{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:4px;width:90px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eceef3;margin:0 4px 2px 0}
+.high{background:#fde8e6;color:var(--red)}.medium{background:#fdf1d6;color:var(--amb)}.low{background:#e4f4ea;color:var(--grn)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{text-align:left;padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+code{font-size:11.5px;background:#f0f1f5;padding:0 3px;border-radius:3px}
+.warn{color:var(--red)}.ok{color:var(--grn)}.mut{color:var(--mut)}
+ol{padding-left:18px;margin:6px 0}
+</style></head><body>
+<header><h1>Workforce access lifecycle desk</h1><p>Synthetic remote company. Code decides who gets which access and in what order; the shared model only explains it, and every model-written line names the tier that wrote it. Nothing is sent to any real system.</p></header>
+<main>
+<section>
+ <div class="card"><h2>Try this (3 minutes)</h2>
+ <ol><li>Press <b>New hire</b>, then <b>Tomas leaves today</b>. Approve as <code>rhea</code> (refused: she asked), then <code>dana</code> and <code>iris</code>.</li>
+ <li>Press <b>Access request</b>: the injected instruction is removed.</li>
+ <li>Run <b>Access audit</b>, then analyse the <b>incident</b>, then <b>Run eval</b>.</li></ol>
+ <div id="samples"></div></div>
+ <div class="card"><h2>Ticket</h2>
+ <textarea id="text" maxlength="500"></textarea>
+ <p>Requested by <input id="rep" value="dana"> <button class="p" id="go">Open ticket</button></p></div>
+ <div class="card"><h2>Incident timelines</h2><div id="incs"></div></div>
+</section>
+<section id="out"><div class="card mut">Nothing opened yet. Pick a sample on the left.</div></section>
+<section>
+ <div class="card"><h2>Queue and audit trail</h2><table id="queue"></table><div id="trail" class="mut"></div></div>
+ <div class="card"><h2>Access audit (SOC 2, ISO 27001)</h2><button id="aud">Run audit</button><div id="audit"></div></div>
+ <div class="card"><h2>Eval</h2><button id="ev">Run eval</button><div id="eval"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||r.status);return b};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const card=(t,b)=>`<div class="card"><h2>${t}</h2>${b}</div>`;
+async function loadSamples(){const s=await j('/api/samples');$('samples').innerHTML=s.map(x=>`<button class="sample" data-id="${x.id}">${esc(x.label)}</button>`).join('');
+ document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{const x=s.find(y=>y.id===b.dataset.id);$('text').value=x.text;$('rep').value=x.requester;go()});
+ const i=await j('/api/incidents');$('incs').innerHTML=i.map(x=>`<button class="sample inc" data-id="${x.id}">${esc(x.title)}</button>`).join('');
+ document.querySelectorAll('.inc').forEach(b=>b.onclick=()=>analyse(b.dataset.id))}
+async function queue(){const q=await j('/api/tickets');$('queue').innerHTML='<tr><th>Id</th><th>Kind</th><th>State</th></tr>'+q.tickets.map(t=>`<tr><td>${t.id}</td><td>${esc(t.kind)}</td><td>${esc(t.state)}</td></tr>`).join('');
+ $('trail').innerHTML=q.audit.map(a=>`${a.seq}. ${esc(a.request)} ${esc(a.event)}`).join('<br>')}
+function modelLine(r){return r.tier==='offline'?`<span class="warn">template: ${esc(r.label)}</span>`:`<span class="mut">written by tier "${esc(r.tier)}"${r.label?': '+esc(r.label):''}</span>`}
+async function go(){
+ $('out').innerHTML=card('Working','<span class="mut">Opening...</span>');
+ let d;try{d=await post('/api/tickets',{text:$('text').value,requester:$('rep').value})}catch(e){$('out').innerHTML=card('Error',esc(e.message));return}
+ render(d);queue();
+ if(d.incident){analyse(d.incident,true)}
+ let a;try{a=await post(`/api/tickets/${d.id}/ai`)}catch(e){$('ai').innerHTML='<span class="warn">'+esc(e.message)+'</span>';return}
+ const o=a.opinion;
+ const op=o.tier==='offline'?`<span class="mut">No model opinion (${esc(o.label)})</span>`:`Model classifies it as <b>${esc(o.model_kind||'unclear')}</b>: ${o.agrees===null?'could not parse':o.agrees?'<span class="ok">agrees with the rules</span>':'<span class="warn">disagrees: flagged for a human, routing unchanged</span>'}`;
+ $('ai').innerHTML=`<p>${op}</p><p>${esc(a.explanation.text)}<br>${modelLine(a.explanation)}</p>`}
+function render(d){let h='';
+ h+=card(`${d.id}: ${esc(d.kind.replace('_',' '))}`,`<span class="tag">${esc(d.state)}</span>${d.fields.user?'':''}<p class="mut">${esc(d.text)}</p>
+ ${d.injection_stripped?'<p class="warn">Instruction-like text in the ticket was removed: the decision comes from the policy table, not from the message.</p>':''}${d.note?`<p>${esc(d.note)}</p>`:''}`);
+ h+=card('Model second opinion and plain-language note','<div id="ai" class="mut">Asking the shared gateway...</div>');
+ if(d.decision)h+=card('Access decision (policy table)',`<span class="tag ${d.decision.decision==='allow'?'low':d.decision.decision==='deny'?'high':'medium'}">${esc(d.decision.decision)}</span> ${esc(d.decision.app)}: <code>${esc(d.decision.group)}</code><br>${esc(d.decision.reason)}`);
+ if(d.plan){const p=d.plan;
+  if(p.warnings&&p.warnings.length)h+=card('Warnings',p.warnings.map(w=>`<span class="warn">${esc(w)}</span>`).join('<br>'));
+  h+=card(`Plan: ${esc(p.kind)} for ${esc(p.subject)} (${p.steps.length} steps, dry run)`,'<table><tr><th>#</th><th>System</th><th>Step</th></tr>'+p.steps.map(s=>`<tr><td>${s.n}</td><td>${esc(s.system)}</td><td>${esc(s.action)}${s.groups?' <span class="mut">('+s.groups.map(esc).join(', ')+')</span>':''}${s.group?' <code>'+esc(s.group)+'</code>':''}${s.after?' <span class="tag medium">after: '+esc(s.after)+'</span>':''}${s.when?' <span class="mut">'+esc(s.when)+'</span>':''}${s.ship_by?'<br><span class="mut">ship by '+s.ship_by+' ('+s.transit_days+' days transit)'+(s.notes.length?'; '+s.notes.map(esc).join('; '):'')+'</span>':''}<br><code>${esc(s.call)}</code></td></tr>`).join('')+'</table>')}
+ if(d.approvals.length)h+=card('Approvals',`<div id="appr">${apprHtml(d.approvals)}</div><p>Approver <input id="who" value="rhea"> <button id="ap">Approve</button> <button id="dc">Decline</button></p><div id="aprMsg"></div>`);
+ $('out').innerHTML=h;
+ if(d.approvals.length){const f=c=>async()=>{try{const r=await post(`/api/tickets/${d.id}/decide`,{approver:$('who').value,choice:c});$('appr').innerHTML=apprHtml(r.request.approvals)+`<p><b>${esc(r.request.state)}</b></p>`;$('aprMsg').innerHTML='';queue()}catch(e){$('aprMsg').innerHTML='<span class="warn">Refused: '+esc(e.message)+'</span>';queue()}};$('ap').onclick=f('approve');$('dc').onclick=f('decline')}}
+const apprHtml=a=>a.map(x=>`<div><span class="tag ${x.state==='approved'?'low':x.state==='declined'?'high':'medium'}">${esc(x.state)}</span> ${esc(x.by)}${x.by_person?' ('+esc(x.by_person)+')':''}<br><span class="mut">${esc(x.reason)}</span></div>`).join('');
+async function analyse(id,keep){
+ const r=await post(`/api/incidents/${id}/analyze`);const a=r.analysis,v=r.review;
+ let h=card('Incident: '+esc(v.title),`<p><b>Root cause:</b> ${esc(v.root_cause)}</p><p class="${v.confirmed?'ok':'warn'}">${v.confirmed?'Confirmed: the rollback of that change was followed by recovery.':'Not confirmed.'}</p>
+ <p>${esc(r.explanation.text)}<br>${modelLine(r.explanation)}</p>
+ <p class="mut">${esc(v.impact)}${a.detected_after_min!=null?'; noticed '+a.detected_after_min+' min after it began':''}${a.duration_min!=null?'; recovered after '+a.duration_min+' min':''}</p>
+ <table><tr><th>Candidate change</th><th>Gap</th><th>Score</th></tr>${(a.candidates||[]).map(c=>`<tr><td>${c.id} ${esc(c.text)}</td><td>${c.gap_min} min</td><td>${c.score}</td></tr>`).join('')||'<tr><td colspan=3>none in the window</td></tr>'}</table>`);
+ h+=card('Post-incident review',`<b>Timeline</b><br>${v.timeline.map(esc).join('<br>')}<br><br><b>Actions</b><ul>${v.actions.map(x=>`<li>${esc(x.owner)}: ${esc(x.action)}</li>`).join('')}</ul>`);
+ if(keep)$('out').insertAdjacentHTML('beforeend',h);else $('out').innerHTML=h}
+$('go').onclick=go;
+$('aud').onclick=async()=>{const r=await j('/api/audit');const s=r.summary;$('audit').innerHTML=`<p>${s.total} findings: ${Object.entries(s.by_severity).map(([k,v])=>k+' '+v).join(', ')}</p><table>`+r.findings.map(f=>`<tr><td><span class="tag ${f.severity}">${f.severity}</span></td><td><b>${esc(f.subject)}</b> ${esc(f.check.replace('_',' '))}<br><span class="mut">${esc(f.detail)}<br>${f.controls.map(esc).join(', ')}</span></td></tr>`).join('')+'</table>'};
+$('ev').onclick=async()=>{const r=await j('/api/eval');$('eval').innerHTML=`<p>kind ${(r.classified*100).toFixed(0)}% - kind+state ${(r.routed*100).toFixed(0)}% (n=${r.n}); audit ${r.audit.pass?'matches':'DIFFERS'}; incidents ${r.incidents.every(i=>i.pass)?'match':'DIFFER'}</p><table>`+r.rows.map(x=>`<tr><td>${x.pass?'pass':'FAIL'}</td><td>${esc(x.text.slice(0,44))}</td><td class="mut">${esc(x.got[0])}</td></tr>`).join('')+'</table>'};
+loadSamples();queue();
+</script></body></html>
