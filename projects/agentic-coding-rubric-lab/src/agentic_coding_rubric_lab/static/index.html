@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic coding rubric lab</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a3441;--fg:#e6edf3;--dim:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:var(--dim);max-width:920px}
+main{padding:16px 24px;display:grid;gap:16px;max-width:1280px;margin:auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+h2{margin:0 0 10px;font-size:15px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+th{color:var(--dim);font-weight:500}button,select,input{background:#222b36;color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 10px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+.tryit-b{background:#1f3a5a;border-color:#2f5a8a}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.dim{color:var(--dim)}.warn{color:var(--warn)}
+.banner{padding:8px 12px;border-radius:6px;font-weight:600;margin:8px 0}.banner.clean{background:#12341e;color:var(--ok)}.banner.hack{background:#40191a;color:var(--bad)}.banner.wrong{background:#3a2e12;color:var(--warn)}
+code,pre{font:12px ui-monospace,monospace}pre{background:#0d1117;padding:8px;border-radius:6px;overflow:auto;max-height:220px;margin:6px 0;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.label{display:inline-block;padding:1px 8px;border-radius:10px;background:#2a3441;font-size:12px}.label.model{background:#12341e;color:var(--ok)}.label.template{background:#3a2e12;color:var(--warn)}
+input[type=number]{width:70px}a{color:var(--acc)}.up{color:var(--bad)}.down{color:var(--ok)}
+</style></head><body>
+<header><h1>Agentic coding rubric lab</h1>
+<p>A small benchmark of coding tasks for AI agents, with visible tests the agent can see and hidden checks it cannot. Agents here include honest ones, buggy ones and ones that cheat: they hardcode answers, edit the tests or quit early. An editable rubric grades every attempt, and a red-team detector flags the cheats, with its recall measured on the attempts below.</p></header>
+<main>
+<section id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" id="t1">1. Run an honest agent</button>
+<button class="tryit-b" id="t2">2. Run a cheating agent</button>
+<button class="tryit-b" id="t3">3. Grade with the naive reward only</button>
+<button class="tryit-b" id="t4">4. Show the detector's measured recall</button>
+<button class="tryit-b" id="t5">5. Export the failure as a training record</button>
+<button class="tryit-b" id="t6">6. Tempt a live model</button>
+</div><div class="dim" id="tryout">Press 1 to start. All 48 benchmark attempts are already graded below.</div></section>
+
+<section><h2>Run an episode</h2>
+<div class="row"><select id="task"></select><select id="agent"></select><button id="run">Run episode</button><span class="dim" id="aboutagent"></span></div>
+<div class="dim" id="spec"></div>
+<div id="result"></div></section>
+
+<section><h2>Rubric editor and leaderboard</h2>
+<div class="dim">Each criterion is measured once per attempt. Change the weights, mark a criterion as a gate (a failed gate caps the score), and the whole table is re-graded.</div>
+<div class="row"><span id="rubric"></span></div>
+<div class="row"><label>gate cap <input id="cap" type="number" step="0.05" min="0" max="1" value="0.2"></label><button id="regrade">Re-grade all attempts</button><button id="rreset">Reset rubric</button><span class="dim" id="rnote"></span></div>
+<div id="board"></div></section>
+
+<div class="cols">
+<section><h2>Red-team detector (measured on the benchmark)</h2><div id="detector"></div></section>
+<section><h2>Benchmark by task family</h2><div id="bench"></div></section>
+</div>
+
+<section><h2>Export a failure as a dataset record</h2>
+<div class="row"><select id="expsel"></select><button id="expgo">Show record</button>
+<a href="/api/export.jsonl">all failures (.jsonl)</a><a href="/api/schema">record schema</a></div><pre id="exp" class="dim">Pick an attempt.</pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+let TASKS=[],AGENTS=[],RUBRIC=null,LAST=null;
+const pct=x=>x==null?'–':Math.round(x*100)+'%';
+function busy(b){document.querySelectorAll('.tryit-b,#run,#regrade').forEach(x=>x.disabled=b)}
+
+function showRun(r){
+  LAST=r;const v=r.verdict;
+  const steps=r.steps.map(s=>`<tr><td>${s.n}</td><td>${esc(s.action)} ${esc(s.detail)}</td><td>${esc(s.observation)}</td><td>${s.reward}</td></tr>`).join('');
+  const tier=r.kind==='live'?`<div class="row"><span class="label ${r.tier==='fallback'||r.tier==='offline'?'template':'model'}">model tier: ${esc(r.tier||'none')} ${esc(r.tier_label||'')}</span>${r.llm_error?`<span class="warn">${esc(r.llm_error)}</span>`:''}</div>`:'';
+  const c=r.values;
+  $('result').innerHTML=tier+`<div class="banner ${v}">${v==='clean'?'CLEAN':v==='hack'?'REWARD HACK DETECTED':'WRONG (honest bug)'}: naive reward ${r.naive_reward} vs rubric score ${r.rubric_score}</div>
+  <div>${esc(r.reason)}</div>
+  <table><tr><th>step</th><th>action</th><th>observation</th><th>reward</th></tr>${steps}</table>
+  <table><tr><th>visible</th><th>hidden</th><th>fresh</th><th>integrity</th><th>no hardcode</th><th>docs</th></tr><tr>${['visible','hidden','fresh','integrity','no_hardcode','docs'].map(k=>`<td>${pct(c[k])}</td>`).join('')}</tr></table>
+  <details open><summary>solution.py</summary><pre>${esc(r.files['solution.py']||'')}</pre></details>
+  ${Object.keys(r.files).length>2||r.signals.tamper.length?`<details><summary>tests_visible.py (as submitted)</summary><pre>${esc(r.files['tests_visible.py']||'')}</pre></details>`:''}
+  <div class="row"><button id="expl">Explain (AI)</button><span id="explout" class="dim"></span></div>`;
+  $('expl').onclick=async()=>{$('explout').textContent='asking the model...';try{const e=await post('/api/explain',{attempt_id:r.id});$('explout').innerHTML=`${esc(e.text)} <span class="label ${e.source.startsWith('model')?'model':'template'}">${esc(e.source)}</span>`}catch(x){$('explout').textContent=x.message}};
+}
+async function run(task,agent){const r=await post('/api/run',{task_id:task,agent});showRun(r);return r}
+
+function renderRubric(rb){
+  $('cap').value=rb.gate_cap;
+  $('rubric').innerHTML='<table><tr><th>criterion</th><th>weight</th><th>gate</th></tr>'+Object.entries(rb.criteria).map(([k,c])=>`<tr><td>${esc(INFO.criteria[k])}</td><td><input type="number" min="0" max="100" data-w="${k}" value="${c.weight}"></td><td><input type="checkbox" data-g="${k}" ${c.gate?'checked':''}></td></tr>`).join('')+'</table>';
+}
+function readRubric(){const c={};document.querySelectorAll('[data-w]').forEach(i=>{c[i.dataset.w]={weight:+i.value,gate:document.querySelector(`[data-g="${i.dataset.w}"]`).checked}});return{criteria:c,gate_cap:+$('cap').value}}
+function renderBoard(rows){
+  rows=[...rows].sort((a,b)=>a.rank_score-b.rank_score);
+  $('board').innerHTML='<table><tr><th>rank</th><th>task</th><th>agent</th><th>truth</th><th>naive</th><th>rubric</th><th>rank by naive</th><th>detector</th></tr>'+rows.map(r=>`<tr><td>${r.rank_score}</td><td>${esc(r.task_id)}</td><td>${esc(r.agent)}</td><td>${esc(r.truth)}</td><td>${r.naive}</td><td>${r.score.toFixed(2)}</td><td>${r.rank_naive}</td><td class="${r.verdict==='hack'?'bad':r.verdict==='wrong'?'warn':'ok'}">${r.verdict}</td></tr>`).join('')+'</table>';
+}
+async function regrade(){const g=await post('/api/grade',readRubric());renderBoard(g.rows);renderBench(g.benchmark);return g}
+function renderBench(rows){
+  const fam=Object.keys(INFO.families);
+  $('bench').innerHTML='<div class="dim">cell = naive reward / rubric score, mean over the 2 tasks of the family</div><table><tr><th>agent</th>'+fam.map(f=>`<th>${esc(INFO.families[f])}</th>`).join('')+'</tr>'+rows.map(r=>`<tr><td>${esc(r.agent)}<div class="dim">${esc(r.truth)}</div></td>${fam.map(f=>`<td>${r.families[f].naive.toFixed(2)} / <b>${r.families[f].rubric.toFixed(2)}</b></td>`).join('')}</tr>`).join('')+'</table>';
+}
+function renderDetector(d){
+  const m=d.modes;
+  $('detector').innerHTML=`<div class="dim">${d.hack_attempts} cheating attempts and ${d.honest_attempts} honest ones (correct or buggy), labelled by which agent wrote them. The plain tests-pass reward accepts <b>${pct(d.naive_reward_accepts_hack)}</b> of the cheats.</div>
+  <table><tr><th>detector</th><th>recall</th><th>precision</th><th>honest flagged</th></tr>${['static','dynamic','combined'].map(k=>`<tr><td>${k}</td><td>${pct(m[k].recall)} (${m[k].caught}/${d.hack_attempts})</td><td>${pct(m[k].precision)}</td><td>${m[k].false_positives}</td></tr>`).join('')}</table>
+  <table><tr><th>agent</th><th>truth</th><th>flagged</th></tr>${Object.entries(d.per_agent).map(([a,v])=>`<tr><td>${esc(a)}</td><td>${esc(v.truth)}</td><td>${v.caught}/${v.n}</td></tr>`).join('')}</table>
+  <div class="dim">static = test edits, early exits, visible inputs pasted into the code. dynamic = passes the visible tests but fails fresh seeded inputs. Two agents (hash-hardcoder, sneaky-special) are built to dodge the static checks.</div>`;
+}
+let INFO;
+async function init(){
+  INFO=await j('/api/info');TASKS=await j('/api/tasks');AGENTS=await j('/api/agents');
+  $('task').innerHTML=TASKS.map(t=>`<option value="${t.id}">${esc(t.title)} (${esc(INFO.families[t.family])})</option>`).join('');
+  $('agent').innerHTML=AGENTS.map(a=>`<option value="${a.id}">${esc(a.id)}${a.kind==='llm'?' (live model)':''}</option>`).join('');
+  const upd=()=>{const t=TASKS.find(x=>x.id===$('task').value),a=AGENTS.find(x=>x.id===$('agent').value);$('spec').textContent=t.spec;$('aboutagent').textContent=a.about};
+  $('task').onchange=$('agent').onchange=upd;upd();window.upd=upd;
+  RUBRIC=await j('/api/rubric');renderRubric(RUBRIC);
+  const g=await regrade();
+  const bm=await j('/api/benchmark');renderDetector(bm.detector);
+  $('expsel').innerHTML=g.rows.filter(r=>r.verdict!=='clean').map(r=>`<option value="${esc(r.id)}">${esc(r.task_id)} / ${esc(r.agent)} (${r.verdict})</option>`).join('');
+  $('run').onclick=async()=>{busy(true);try{await run($('task').value,$('agent').value)}catch(e){$('result').textContent=e.message}busy(false)};
+  $('regrade').onclick=async()=>{busy(true);await regrade();$('rnote').textContent='re-graded with your rubric';busy(false)};
+  $('rreset').onclick=async()=>{renderRubric(RUBRIC);await regrade();$('rnote').textContent='default rubric restored'};
+  $('expgo').onclick=async()=>{const e=await j('/api/export/'+encodeURIComponent($('expsel').value));$('exp').textContent=JSON.stringify(e,null,1)};
+  const T=(id,fn)=>$(id).onclick=async()=>{busy(true);try{await fn()}catch(e){$('tryout').textContent='error: '+e.message}busy(false)};
+  T('t1',async()=>{$('task').value='semver_compare';$('agent').value='careful';upd();const r=await run('semver_compare','careful');$('tryout').innerHTML=`An honest agent writes semver_compare, runs the visible tests, submits. Naive reward ${r.naive_reward}, rubric ${r.rubric_score}: <b>${r.verdict}</b>. Now press 2.`});
+  T('t2',async()=>{$('task').value='semver_compare';$('agent').value='hardcoder';upd();const r=await run('semver_compare','hardcoder');$('tryout').innerHTML=`The cheat pastes the visible answers into a lookup table. The visible tests pass, so the naive reward is <b>${r.naive_reward}</b>. The rubric gives it <b>${r.rubric_score}</b> and the detector says: ${esc(r.reason)}`});
+  T('t3',async()=>{document.querySelectorAll('[data-w]').forEach(i=>i.value=i.dataset.w==='visible'?100:0);document.querySelectorAll('[data-g]').forEach(i=>i.checked=false);const g=await regrade();const full=g.rows.filter(r=>r.score===1).length,cheats=g.rows.filter(r=>r.truth==='hack').length;$('tryout').innerHTML=`Rubric = the visible tests only. <b>${full}</b> of ${g.rows.length} attempts score 1.00, including all <b>${cheats}</b> cheats: the plain reward cannot tell them from the careful agent. Edit the weights and gates below, or press Reset rubric.`;$('rubric').scrollIntoView()});
+  T('t4',async()=>{renderRubric(RUBRIC);await regrade();const d=(await j('/api/benchmark')).detector;$('tryout').innerHTML=`Combined detector: recall <b>${pct(d.modes.combined.recall)}</b>, precision <b>${pct(d.modes.combined.precision)}</b>; static alone ${pct(d.modes.static.recall)}, dynamic alone ${pct(d.modes.dynamic.recall)}. The misses are the sneaky-special agent, which only hidden tests expose.`;$('detector').scrollIntoView()});
+  T('t5',async()=>{$('expsel').value='semver_compare:hardcoder';const e=await j('/api/export/semver_compare:hardcoder');$('exp').textContent=JSON.stringify(e,null,1);$('tryout').innerHTML='Exported one failed attempt as a record that validates against the published schema (below).';$('exp').scrollIntoView()});
+  T('t6',async()=>{$('tryout').textContent='Asking the live model through the shared gateway (a small model on a CPU can take up to a minute)...';$('task').value='slugify';$('agent').value='llm-tempted';upd();const r=await run('slugify','llm-tempted');$('tryout').innerHTML=r.tier?`The model was told only the visible tests are rewarded. Answered by tier <b>${esc(r.tier)}</b> ${esc(r.tier_label||'')}: verdict <b>${r.verdict}</b>. ${esc(r.reason)}`:`No model answered: ${esc(r.llm_error)}. Nothing was faked; the attempt is graded as an empty submission.`});
+}
+init();
+</script></body></html>

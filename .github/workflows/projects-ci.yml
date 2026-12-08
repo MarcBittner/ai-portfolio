@@ -72,6 +72,7 @@ jobs:
           - case-evidence-search-assistant
           - model-eval-sandbox
           - rl-env-platform
+          - agentic-coding-rubric-lab
           - clinical-ai-eval-harness
           - llm-eval-architecture
           - bom-carbon-footprint-agent
