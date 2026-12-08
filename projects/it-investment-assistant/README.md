@@ -23,7 +23,8 @@ and answers from it. All data is synthetic and fictional.
 ## Why it is built this way
 
 - **Code decides, the model phrases.** Impact comes from the graph and advice from rules, so both can be audited.
-  A model reply that names a system or number outside the computed facts is thrown away and shown as rejected.
+  A model reply that names a system or number outside the computed facts, turns a dependency the wrong way
+  round or leaves out an affected system, is thrown away and shown as rejected.
 - **Advice you can trace.** A budget holder can ask "why replace this?" and read the rules.
 - **Objectives flow downhill.** A database nobody budgets as "digital sales" inherits that label because the shop
   stands on it. That is what turns an inventory into an investment view.
@@ -50,5 +51,6 @@ python -m itadvisor.evaluate   # exit 1 if any class drops below its floor
 ```
 
 Limits: the eval is small (25 hand-labelled cases on one synthetic estate) and shows the behaviour, not accuracy on
-real data. The validator checks names and numbers, not every claim a sentence can make. Exports in other formats
+real data. The validator checks names, numbers and dependency direction in common phrasings, not every claim a sentence
+can make. Exports in other formats
 need their own parser. Proposals are kept in memory and shared by all visitors of one instance.
