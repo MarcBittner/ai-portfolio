@@ -26,7 +26,7 @@ def draft(first: str, purpose: str, plan: str, visitor: str, use_model: bool) ->
     """Returns (message, source label, rejected model text)."""
     fallback = template(first, purpose, plan)
     if not use_model:
-        return fallback, "offline template (model not requested)", ""
+        return fallback, "standard template (the model drafts one message per run)", ""
     try:
         reply = llm.chat(SYSTEM, f"Member first name: {first}. Plan: {plan}. Offer: help with {purpose}. Ask them to reply YES.", visitor, max_tokens=90)
     except llm.LimitReached as e:
