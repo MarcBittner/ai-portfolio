@@ -190,6 +190,11 @@
     "url": "https://case-evidence-search-assistant.demo.tanglement.ai"
   },
   {
+    "name": "clinical-intake-agent-review-desk",
+    "tag": "Patient intake agent with tools, code-enforced safety floors and a clinician review queue; four agent versions scored against clinician labels, with a gate that blocks any version that misses a dangerous case.",
+    "url": "https://clinical-intake-agent-review-desk.demo.tanglement.ai"
+  },
+  {
     "name": "patient-trajectory-agent-bench",
     "tag": "Outcome-graded agent environment over simulated patient trajectories: a verifier, a reward-hack detector, a reproducible benchmark and an LLM planner.",
     "url": "https://patient-trajectory-agent-bench.demo.tanglement.ai"
