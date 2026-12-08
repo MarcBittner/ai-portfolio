@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows patch rollout guardian</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5d6b7c;--line:#d9dee5;--ok:#1b7a43;--warn:#a86400;--bad:#b3261e;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 22px;background:#fff;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0}header p{margin:4px 0 0;color:var(--mute)}
+nav{display:flex;gap:4px;padding:10px 22px 0;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:1px solid var(--line);border-bottom:none;background:#eef1f5;padding:7px 14px;border-radius:6px 6px 0 0;cursor:pointer;font:inherit}
+nav button.on{background:var(--bg);font-weight:600}
+main{padding:18px 22px;max-width:1180px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600;font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#e8ecf1}
+.healthy,.open,.pass,.not-yet-due{background:#dff3e6;color:var(--ok)}.hold,.unverified,.security-drift,.scheduled{background:#fdecc8;color:var(--warn)}
+.halt,.blocked,.failed-update,.reboot-stuck{background:#f9dcd9;color:var(--bad)}
+button.act{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+button:disabled{opacity:.5}textarea,input,select{font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:6px;width:100%}
+textarea{height:210px}.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1 1 380px}.mute{color:var(--mute)}.err{color:var(--bad)}
+.steps{counter-reset:s;padding-left:0;list-style:none;margin:6px 0 0}.steps li{counter-increment:s;padding:2px 0}.steps li::before{content:counter(s)".";font-weight:700;margin-right:6px;color:var(--acc)}
+pre{background:#f1f3f6;padding:8px;border-radius:6px;overflow:auto;margin:6px 0;white-space:pre-wrap}.gap{background:#fff4f3}
+.chips button{margin:2px 4px 2px 0}.hide{display:none}
+</style></head><body>
+<header><h1>Windows patch rollout guardian</h1>
+<p>A synthetic 72-device Windows fleet. The management console says one thing; the endpoint agent says another. Code decides the verdicts; the model drafts and is checked.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="p-fleet"><div class="card"><b>Try this (3 minutes)</b>
+<ol class="steps"><li>Read the ring gate below: the console reports 88.9% for the broad ring, the agents show 50%.</li>
+<li>Press <i>Lower pilot threshold to 80</i>: the pilot ring opens, and the broad ring is now what halts the release.</li>
+<li>Press <i>Break the policy</i>: the policy check rejects it with the reason, as a pull-request check would.</li>
+<li>Open <b>Failures</b>, then <b>osquery</b>, then <b>Eval</b>.</li></ol></div>
+<div class="card"><b>Ring policy</b> <span class="mute">(the file a GitOps repo would hold)</span>
+<textarea id="policy" spellcheck="false"></textarea>
+<p class="chips"><button class="act" id="run-policy">Check and evaluate</button><button class="alt" id="lower-pilot">Lower pilot threshold to 80</button><button class="alt" id="break-policy">Break the policy</button><button class="alt" id="reset-policy">Reset</button></p>
+<div id="policy-errors" class="err"></div></div>
+<div class="card"><b>Ring gate</b><table id="rings"><thead><tr><th>Ring</th><th>Devices</th><th>Console says</th><th>Agents say</th><th>Failed</th><th>Unverified</th><th>Decision</th><th>Release gate</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><b>Devices where the console and the agent disagree</b> <span class="mute" id="gapcount"></span>
+<table id="gaps"><thead><tr><th>Device</th><th>Ring</th><th>Console</th><th>Build</th><th>Agent last seen</th><th>Actual state</th></tr></thead><tbody></tbody></table></div></section>
+
+<section id="p-fail" class="hide"><div class="card"><b>Failure clusters</b> <span class="mute">Devices grouped by cause; one runbook action each, from a fixed catalog.</span>
+<table id="clusters"><thead><tr><th>Cause</th><th>Devices</th><th>Action</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row"><div class="card"><b>Incident update</b>
+<p class="chips"><button class="act" id="nar-off">Write it (offline)</button><button class="alt" id="nar-llm">Write it with the model</button></p>
+<pre id="narrative" class="mute">Pick a cluster, then write the update.</pre><div id="nar-meta" class="mute"></div></div>
+<div class="card"><b>Remediation proposal</b> <span class="mute">Nothing runs until a person approves. The apply step is simulated.</span>
+<p class="chips"><button class="act" id="propose">Propose for the selected cluster</button></p><div id="proposal" class="mute">No proposal yet.</div>
+<b>Audit log</b><table id="audit"><tbody></tbody></table></div></div></section>
+
+<section id="p-osq" class="hide"><div class="card"><b>Ask the fleet a question</b>
+<p class="chips" id="qchips"></p>
+<input id="q" value="Which devices are behind the target build?"><p class="chips"><button class="act" id="ask-off">Ask (template)</button><button class="alt" id="ask-llm">Ask with the model</button></p>
+<b>Query</b> <span class="mute">edit it and run to see the linter</span>
+<textarea id="sql" style="height:70px" spellcheck="false"></textarea>
+<p class="chips"><label>Schedule interval (s) <input id="interval" type="number" value="3600" style="width:90px"></label> <button class="act" id="run-sql">Lint and run</button></p>
+<div id="qmeta" class="mute"></div><div id="lint" class="err"></div><div id="qres"></div></div></section>
+
+<section id="p-eval" class="hide"><div class="card"><b>Eval and gate</b> <span class="mute">Labelled cases; a change that lowers a score is blocked.</span>
+<table id="eval"><thead><tr><th>Suite</th><th>Passed</th><th>Baseline</th><th>Gate</th></tr></thead><tbody></tbody></table>
+<p class="mute">Expected host sets for the question suite are computed from the device records, not from the SQL. The model path is not in these numbers: it is checked live by the same linter and guard.</p></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const pill=v=>el('span','pill '+v,v);
+const api=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{if(!r.ok)throw new Error((await r.text()).slice(0,200));return r.json()});
+let DEFAULT='',selected=null;
+const tabs=[['fleet','Fleet & gate'],['fail','Failures'],['osq','osquery'],['eval','Eval']];
+tabs.forEach(([k,l])=>{const b=el('button','',l);b.id='tab-'+k;b.onclick=()=>show(k);$('#tabs').append(b)});
+function show(k){tabs.forEach(([t])=>{$('#p-'+t).classList.toggle('hide',t!==k);$('#tab-'+t).classList.toggle('on',t===k)});if(k==='eval')loadEval();if(k==='fail')loadClusters()}
+function row(tb,cells){const tr=el('tr');cells.forEach(c=>{const td=el('td');if(c instanceof Node)td.append(c);else td.textContent=c??'-';tr.append(td)});tb.append(tr);return tr}
+async function runPolicy(){
+  const r=await api('/api/policy',{text:$('#policy').value});
+  $('#policy-errors').replaceChildren(...r.errors.map(e=>el('div','',e)));
+  if(!r.valid){return}
+  const tb=$('#rings tbody');tb.replaceChildren();
+  r.rings.forEach(x=>{const g=el('span');if(x.blocked_by)g.append(pill('blocked'),' by '+x.blocked_by);else g.append(pill(x.gate));
+    row(tb,[x.ring,x.devices,x.reported_pct+'%',x.actual_pct===null?'not offered yet':x.actual_pct+'%',x.failed,x.unverified,pill(x.decision),g])});
+  const gb=$('#gaps tbody');gb.replaceChildren();const gaps=r.devices.filter(d=>d.gap);
+  $('#gapcount').textContent='('+gaps.length+' of '+r.devices.length+' devices)';
+  gaps.forEach(d=>row(gb,[d.id,d.ring,d.reported,d.build,d.agent_seen_hours+' h ago',pill(d.class)]).className='gap');
+}
+$('#run-policy').onclick=runPolicy;
+$('#lower-pilot').onclick=()=>{const p=JSON.parse($('#policy').value);p.rings[1].min_success_pct=80;$('#policy').value=JSON.stringify(p,null,1);runPolicy()};
+$('#break-policy').onclick=()=>{const p=JSON.parse(DEFAULT);p.rings[2].offer_after_days=2;p.rings[0].min_success_pct=99;$('#policy').value=JSON.stringify(p,null,1);runPolicy()};
+$('#reset-policy').onclick=()=>{$('#policy').value=DEFAULT;runPolicy()};
+async function loadClusters(){
+  const cl=await api('/api/clusters');const tb=$('#clusters tbody');tb.replaceChildren();
+  cl.forEach(c=>{const b=el('button','alt','Select');b.onclick=()=>{selected=c;$('#narrative').textContent='Selected '+c.id+'. Write the update.';$('#nar-meta').textContent='';[...tb.rows].forEach(r=>r.style.background='');tr.style.background='#eaf1fc'};
+    const tr=row(tb,[el('span','',c.id+' - '+c.cause),c.count+' ('+c.devices.slice(0,4).join(', ')+(c.count>4?', ...':'')+')',c.action,b]);tr.dataset.id=c.id});
+  if(!selected&&cl.length){tb.rows[0].querySelector('button').click()}
+}
+async function narrative(engine){
+  if(!selected)return;$('#narrative').textContent='working...';$('#nar-meta').replaceChildren();
+  const r=await api('/api/narrative',{cluster:selected.id,engine});
+  $('#narrative').textContent=r.text;
+  const m=$('#nar-meta');m.replaceChildren();
+  m.append('Source: '+(r.source==='model'?'model draft, passed the guard':'offline text')+(r.tier&&r.tier!=='offline'?' | tier: '+r.tier:''));
+  r.rejected.forEach(x=>m.append(el('div','err','Model draft rejected: '+x)));
+}
+$('#nar-off').onclick=()=>narrative('offline');$('#nar-llm').onclick=()=>narrative('llm');
+async function loadAudit(){const a=await api('/api/audit');const tb=$('#audit tbody');tb.replaceChildren();a.slice(-8).forEach(x=>row(tb,['#'+x.n,x.event,'proposal '+x.proposal+(x.reviewer?' by '+x.reviewer:'')]))}
+$('#propose').onclick=async()=>{
+  if(!selected)return;const p=await api('/api/proposals',{cluster:selected.id});renderProposal(p);loadAudit()};
+function renderProposal(p){
+  const d=$('#proposal');d.replaceChildren();d.append(el('div','','Proposal '+p.id+': '+p.action+' on '+p.devices+' devices, first batch '+p.batch+', '+p.retry.max_retries+' retries (backoff '+p.retry.backoff_hours.join('h, ')+'h), then: '+p.retry.then+'.'),pill(p.status));
+  if(p.status==='proposed'){const a=el('button','act','Approve');a.onclick=async()=>{renderProposal(await api('/api/proposals/'+p.id+'/decide',{action:'approve'}));loadAudit()};const r=el('button','alt','Reject');r.onclick=async()=>{renderProposal(await api('/api/proposals/'+p.id+'/decide',{action:'reject'}));loadAudit()};d.append(' ',a,' ',r)}
+  if(p.result)d.append(el('div','mute',p.result));
+}
+const QS=['Which devices are behind the target build?','Which machines have BitLocker off?','Show hosts with low free disk space','Which devices have an outdated Chrome?','Which agents are silent or not reporting?'];
+QS.forEach(q=>{const b=el('button','alt',q);b.onclick=()=>{$('#q').value=q;ask('offline')};$('#qchips').append(b)});
+async function exec(body){
+  $('#qmeta').textContent='running...';$('#lint').replaceChildren();$('#qres').replaceChildren();
+  const r=await api('/api/query',body);
+  if(r.sql)$('#sql').value=r.sql;
+  $('#qmeta').textContent='Query source: '+r.engine+(r.tier&&r.tier!=='offline'?' | tier: '+r.tier:'')+(r.note?' | '+r.note:'');
+  $('#lint').replaceChildren(...r.lint.map(l=>el('div','',l.rule+': '+l.message)));
+  if(!r.result)return;
+  const x=r.result,t=el('table'),h=el('tr');x.columns.forEach(c=>h.append(el('th','',c)));t.append(h);
+  x.rows.slice(0,40).forEach(o=>{const tr=el('tr',o._stale?'gap':'');x.columns.forEach(c=>tr.append(el('td','',o[c])));if(o._stale)tr.append(el('td','mute','stale agent: last known value'));t.append(tr)});
+  const s=el('div','mute',x.rows.length+' rows'+(x.truncated?' (capped)':'')+'; '+x.stale_rows+' from hosts whose agent is stale; '+x.hosts_without_fresh_result+' of '+x.fleet+' hosts have no fresh result, so an empty answer does not mean healthy.');
+  $('#qres').append(s,t);
+}
+const ask=engine=>exec({question:$('#q').value,engine,interval:+$('#interval').value});
+$('#ask-off').onclick=()=>ask('offline');$('#ask-llm').onclick=()=>ask('llm');
+$('#run-sql').onclick=()=>exec({sql:$('#sql').value,interval:+$('#interval').value});
+async function loadEval(){const r=await api('/api/eval');const tb=$('#eval tbody');tb.replaceChildren();
+  r.suites.forEach(s=>row(tb,[s.name,s.passed+' / '+s.total,s.baseline,pill(s.gate)]));row(tb,[el('b','','Overall gate'),'','',pill(r.gate)])}
+(async()=>{const c=await api('/api/config');DEFAULT=c.policy;$('#policy').value=DEFAULT;show('fleet');runPolicy()})();
+</script></body></html>
