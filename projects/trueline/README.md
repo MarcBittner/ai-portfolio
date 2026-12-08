@@ -16,6 +16,8 @@ TypeScript.
 
 **Live:** https://trueline-8u6x.onrender.com · synthetic sample data — the app runs on your real data too.
 
+**No sign-in needed to look around:** [`/demo`](https://trueline-8u6x.onrender.com/demo) runs the bundled synthetic invoices through the same deterministic verify → reconcile → flag code, read-only, with no account. Signing in unlocks the full workspace (upload, review, evals).
+
 ![trueline](docs/screenshot.png)
 
 ---
@@ -562,7 +564,7 @@ prompt, or model change. Pinned numbers (asserted by a vitest test): `n=18`, pre
 
 Clerk JWT (`convex` template, `aud=convex`) → `ConvexProviderWithClerk`
 (`app/providers.tsx`) → validated by `convex/auth.config.ts` (`CLERK_JWT_ISSUER_DOMAIN`) →
-functions derive `orgId` from `ctx.auth.getUserIdentity()`. `middleware.ts` gates `/app(.*)`.
+functions derive `orgId` from `ctx.auth.getUserIdentity()`. `middleware.ts` gates `/app(.*)`; `/demo` is public and computes from bundled data (`convex/lib/guestDemo.ts`), no Convex or Clerk call.
 Read queries use an `optionalOrg` helper (return empty instead of throwing while auth
 settles) so the client never crashes; the extract action writes idempotently (keyed on the
 invoice `_id`) because actions are not auto-retried.

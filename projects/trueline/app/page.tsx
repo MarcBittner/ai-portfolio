@@ -65,6 +65,9 @@ export default function Landing() {
             Open the workspace →
           </Link>
         </SignedIn>
+        <Link href="/demo" className={buttonCls("secondary", "ml-3 px-5 py-2.5")}>
+          Try the demo — no sign-in
+        </Link>
         <p className="mt-2 text-xs text-[--color-muted]">
           A demo organization is seeded with synthetic sample invoices the moment you sign in — or upload your own contract and invoices to run it on real data.
         </p>
