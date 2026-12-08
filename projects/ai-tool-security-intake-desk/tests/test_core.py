@@ -118,3 +118,13 @@ def test_plan_narrows_every_scope_that_has_a_narrower_one():
     d = Desk()
     d.run_review("meetnotes", False)
     assert d.propose("meetnotes")["granted_scopes"] == ["openid", "email", "calendar.events.readonly", "drive.file"]
+
+
+def test_note_must_state_the_decision(monkeypatch):
+    monkeypatch.setattr("intake.desk.llm.chat", lambda *a, **k: {"text": "Looks fine to me.", "tier": "fallback", "label": "fake"})
+    d = Desk()
+    d.run_review("slidesmith", False)
+    n = d.note("slidesmith")
+    assert n["tier"] == "offline" and "decision" in n["label"]
+    monkeypatch.setattr("intake.desk.llm.chat", lambda *a, **k: {"text": "SlideSmith: reject. It trains on content.", "tier": "fallback", "label": "fake"})
+    assert d.note("slidesmith")["tier"] == "fallback"

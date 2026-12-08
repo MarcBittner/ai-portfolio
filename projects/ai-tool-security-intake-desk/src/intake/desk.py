@@ -94,11 +94,14 @@ class Desk:
         facts = "; ".join(f"{f['rule']}: {f['status']} - {f['why']}" for f in issues) or "all checks passed"
         fallback = (f"{r['tool']}: {rv['decision'].replace('_', ' ')}. "
                     + (" ".join(f"{f['why']}" + (f" Action: {f['action']}." if f["action"] else "") for f in issues[:3]) or "All checks passed."))
+        phrase = rv["decision"].replace("_", " ")
         out = llm.chat("You write two plain sentences for a non-technical colleague explaining a security "
                        "review result. Use only the facts given. Do not change the decision.",
-                       f"Tool {r['tool']} decision {rv['decision']}. Facts: {facts}.", fallback, visitor,
-                       max_tokens=80)
-        if rv["decision"].split("_")[0] not in out["text"].lower() and out["tier"] != "offline":
+                       f"Begin exactly with: {r['tool']}: {phrase}. Then explain, using these facts: {facts}.",
+                       fallback, visitor, max_tokens=60)
+        stem = {"approve": "approve", "approve_with_conditions": "condition", "needs_info": "needs",
+                "reject": "reject"}[rv["decision"]]
+        if out["tier"] != "offline" and stem not in out["text"].lower():
             out = {"text": fallback, "tier": "offline",
                    "label": "deterministic template (model note did not state the decision)"}
         r["note"] = out
