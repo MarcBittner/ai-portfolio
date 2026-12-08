@@ -998,5 +998,10 @@
     "name": "customer-ai-reference-deployment",
     "tag": "A support assistant built for production review: answers only from documents the caller's role may read, tools held to written limits, an audit log, and a scorecard that decides whether it may launch.",
     "url": "https://customer-ai-reference-deployment.demo.tanglement.ai"
+  },
+  {
+    "name": "msp-service-offer-builder",
+    "tag": "Turns a backup and restore runbook into a tiered, priced managed-service offer: extracts what the runbook commits to, classifies the tier it supports with a gap list, sizes and prices the footprint, maps compliance fit, and checks model-written partner copy with a review gate that rejects absolute promises and numbers the calculator did not produce; roadmap-to-partner recommendations and a workshop-to-launch adoption tracker.",
+    "url": "https://msp-service-offer-builder.demo.tanglement.ai"
   }
 ]
