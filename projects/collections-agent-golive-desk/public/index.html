@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collections agent go-live desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Collections agent go-live desk</h1>
+  <p>A loan-collections phone agent being taken live at a credit union. The model words the replies. Code decides who may be called, what may be said, and which terms are offered. A change ships only when every golden transcript still passes. All members and credit unions are made up.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Place a call <small>start with the first one</small></h2>
+    <div id="scenarios" class="row"></div>
+    <label class="check"><input type="checkbox" id="useModel" checked> Let the shared free model word the replies (every line says who wrote it; slow answers can take a few seconds)</label>
+  </section>
+
+  <section id="callSection" hidden>
+    <h2>2. The call <small id="callTitle"></small></h2>
+    <div class="cols">
+      <div>
+        <div id="chat" aria-live="polite"></div>
+        <div id="suggest" class="row"></div>
+        <form id="sayForm" class="row"><input id="say" maxlength="300" placeholder="Say something as the member" autocomplete="off"><button class="primary">Say</button></form>
+        <p id="outcome" class="hint"></p>
+      </div>
+      <div>
+        <h3>What the code did</h3>
+        <ul id="steps"></ul>
+        <h3>Temporal workflow <small id="status"></small></h3>
+        <ol id="events"></ol>
+        <details><summary>What the logs keep (identity data masked)</summary><pre id="log"></pre></details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Go-live gate <small>a request from the kickoff meeting: does it ship?</small></h2>
+    <div id="changes" class="row"></div>
+    <div id="verdict"></div>
+    <div class="tablewrap"><table id="gate"></table></div>
+  </section>
+
+  <section>
+    <h2>4. The integration underneath</h2>
+    <p class="hint">The core system answers in fixed-width records. The agent never reads them: it calls MCP tools with a short-lived machine token, and the token, not the model, decides which credit union's data is visible.</p>
+    <p>MCP tools: <code id="tools"></code></p>
+    <pre id="record"></pre>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
