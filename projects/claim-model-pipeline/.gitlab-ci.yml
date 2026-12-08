@@ -1,0 +1,31 @@
+# Runs from this directory as its own repository. The gates are the ones the web page runs.
+stages: [test, scan, eval, canary, promote]
+default:
+  image: python:3.11-slim
+  before_script: [pip install -q -e ".[dev]"]
+variables:
+  RELEASE: good
+
+test:
+  stage: test
+  script: [ruff check src tests, pytest -q]
+
+iam-scan:
+  stage: scan
+  script: ["python -m claimpipe.cli scan --release $RELEASE"]
+
+eval:
+  stage: eval
+  script: ["python -m claimpipe.cli eval --release $RELEASE"]
+
+canary:
+  stage: canary
+  script: ["python -m claimpipe.cli canary --release $RELEASE"]
+
+promote:
+  stage: promote
+  when: manual
+  environment: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script: ["echo promote $RELEASE"]
