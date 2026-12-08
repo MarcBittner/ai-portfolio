@@ -43,7 +43,7 @@ def test_narration_must_cite_evidence(monkeypatch):
     assert "firewall" in out["text"].lower() and "rejected" in out["source"]
     monkeypatch.setattr(llm, "chat", _fake("The firewall drops 10.20.0.5 to 10.30.4.9:502; ask for a rule.", "fallback"))
     out = narrate(res)
-    assert out["text"].startswith("The firewall drops") and out["source"].startswith("small fallback model")
+    assert out["text"].startswith("The firewall drops") and out["source"] == "m"
 
 
 def test_gateway_offline_tier_is_discarded(monkeypatch):
