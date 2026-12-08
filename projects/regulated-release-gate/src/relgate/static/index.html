@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regulated release gate</title>
+<style>
+:root{--ink:#16202b;--mute:#5c6b7a;--line:#dde3e9;--bg:#f5f7f9;--ok:#1a7f4b;--bad:#b3261e;--warn:#8a5a00;--acc:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{margin:0;font-size:22px}h2{font-size:15px;margin:0 0 8px}
+p{margin:4px 0 12px}.mute{color:var(--mute);font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button,select{font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 12px;cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stages span{border:1px solid var(--line);border-radius:20px;padding:3px 14px}.stages span.at{background:var(--ink);color:#fff}
+.pill{border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}.bad{background:#fdecea;color:var(--bad)}
+.ok{background:#e6f4ec;color:var(--ok)}.warn{background:#fff3d6;color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-top:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+code,pre,textarea{font:12px/1.5 ui-monospace,monospace}pre{background:var(--bg);padding:10px;border-radius:8px;white-space:pre-wrap;margin:6px 0}
+textarea{width:100%;height:150px}#msg{min-height:22px;font-weight:600;margin-top:8px}
+svg{width:100%;height:90px;background:var(--bg);border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Regulated release gate</h1>
+<p>An ops agent prepares each infrastructure change for promotion. Code decides what is allowed, a second person approves, and every step lands in an audit trail. All data is synthetic.</p>
+
+<section>
+<h2>1. Pick a change</h2>
+<div class="row" id="samples"></div>
+<details><summary class="mute">or paste your own change (JSON with a <code>terraform show -json</code> plan)</summary>
+<textarea id="own" aria-label="change JSON">{"id":"CHG-900","title":"My change","author":"dana","description":"","scope":["database"],"rollback":"Restore the previous snapshot and re-point the service.","migration":"","plan":{"resource_changes":[]}}</textarea>
+<button id="loadOwn">Check it</button></details>
+</section>
+
+<div id="app" hidden>
+<section>
+<div class="row" style="justify-content:space-between"><h2 id="title"></h2><span id="verdict" class="pill"></span></div>
+<p id="desc"></p>
+<p class="mute" id="facts"></p>
+<div class="row stages" id="stages"></div>
+</section>
+
+<section>
+<h2>2. Policy findings</h2>
+<div id="findings"></div>
+</section>
+
+<section>
+<h2>3. Ops agent</h2>
+<button class="primary" id="runAgent">Ask the agent to prepare this change</button>
+<div id="agent"></div>
+</section>
+
+<section>
+<h2>4. Approve and promote</h2>
+<div class="row"><label for="person">Signed in as</label><select id="person"></select>
+<button id="approve">Approve</button><button class="primary" id="promote">Promote</button></div>
+<div id="msg" role="status"></div>
+<div id="drill"></div>
+</section>
+
+<section>
+<h2>5. Audit trail <span id="chain" class="pill"></span></h2>
+<table id="audit"></table>
+<div class="row"><button id="record">Show change record</button></div>
+<pre id="recordText" hidden></pre>
+</section>
+</div>
+
+<section>
+<h2>Eval</h2>
+<button id="runEval">Run the eval</button>
+<div id="eval"></div>
+<p class="mute">Source and technical details are in the project README.</p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const session = crypto.randomUUID ? crypto.randomUUID() : 'session-' + Date.now() + Math.floor(Math.random()*1e9);
+let author = '';
+function el(tag, text, cls){const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n;}
+function table(head, rows){const t=el('table'), h=el('tr'); head.forEach(x=>h.append(el('th',x))); t.append(h);
+  rows.forEach(r=>{const tr=el('tr'); r.forEach(c=>{const td=el('td'); td.append(c); tr.append(td)}); t.append(tr)}); return t;}
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)} : {});
+  const j = await r.json(); return {ok:r.ok, ...j};
+}
+function render(s){
+  $('app').hidden=false; author=s.change.author;
+  $('title').textContent = `${s.change.id}: ${s.change.title}`;
+  $('desc').textContent = s.change.description;
+  const v=s.review, done=!s.target;
+  $('verdict').textContent = s.rolled_back ? 'rolled back' : done ? 'in production' : v.blocked ? `blocked for ${s.target}` : `eligible for ${s.target}`;
+  $('verdict').className = 'pill ' + (s.rolled_back||(v.blocked&&!done) ? 'bad':'ok');
+  $('facts').textContent = `Author ${author} · ${v.resources.length} resource change(s) · ${v.touches_phi?'touches PHI':'no PHI'} · cost ${v.cost_delta_month>=0?'+':'-'}$${Math.abs(v.cost_delta_month)}/month` + (done?'':` · needs ${v.required_approvals.join(' + ')} approval`);
+  $('stages').replaceChildren(...['dev','staging','prod'].map(x=>el('span',x,x===s.stage?'at':'')));
+  $('findings').replaceChildren(v.findings.length ? table(['Rule','Where','Problem','Fix'],
+    v.findings.map(f=>[el('span',f.rule,'pill '+(f.severity==='block'?'bad':'warn')), el('code',f.address), el('span',f.title), el('span',f.fix)]))
+    : el('p','No findings. Policy allows this change; people still have to approve it.'));
+  $('chain').textContent = s.chain_ok ? 'hash chain verified' : 'chain broken';
+  $('chain').className = 'pill ' + (s.chain_ok?'ok':'bad');
+  $('audit').replaceChildren(...s.audit.map(e=>{const tr=el('tr'); [e.seq,e.actor,e.action,e.detail,e.hash.slice(0,10)].forEach(c=>tr.append(el('td',String(c)))); return tr}));
+  $('recordText').hidden=true;
+  drawDrill(s.drill);
+}
+function drawDrill(d){
+  const box=$('drill'); box.replaceChildren(); if(!d) return;
+  box.append(el('p', d.passed ? `Staging soak passed: peak burn rate ${d.peak_burn_rate}x, limit ${d.threshold}x.` : `Staging soak failed: error budget burning ${d.peak_burn_rate}x (limit ${d.threshold}x). Rolled back at minute ${d.tripped_at_minute}; production never saw it.`));
+  const NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 450 90'); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('aria-label','simulated error rate per minute');
+  d.error_rate.forEach((r,i)=>{const b=document.createElementNS(NS,'rect'), h=Math.max(2,Math.min(86,r*2100));
+    Object.entries({x:i*10+1,y:90-h,width:8,height:h,fill:r>0.0144?'#b3261e':'#1a7f4b'}).forEach(([k,v])=>b.setAttribute(k,v)); svg.append(b)});
+  box.append(svg, el('div','Simulated error rate per minute after the staging apply.','mute'));
+}
+async function load(body, button){
+  $('msg').textContent=''; $('agent').replaceChildren();
+  const s = await api('/api/load', {session, ...body});
+  if(!s.ok){alert(s.error || 'That is not a valid change.'); return;}
+  document.querySelectorAll('#samples button').forEach(b=>b.classList.toggle('on', b===button));
+  render(s);
+}
+async function act(path, body, good){
+  const r = await api(path, {session, ...body});
+  if(r.state) render(r.state);
+  $('msg').textContent = r.ok ? good(r.state) : 'Refused: ' + r.error;
+  $('msg').style.color = r.ok ? 'var(--ok)' : 'var(--bad)';
+}
+$('approve').onclick = () => act('/api/approve', {person:$('person').value}, () => 'Approval recorded.');
+$('promote').onclick = () => act('/api/promote', {}, s => s.rolled_back ? 'Applied to staging, then rolled back by the drill.' : `Now in ${s.stage}.`);
+$('runAgent').onclick = async () => {
+  const b=$('runAgent'); b.disabled=true; $('agent').replaceChildren(el('p','The agent is working. A small CPU model can take a minute or two.','mute'));
+  const r = await api('/api/agent', {session}); b.disabled=false;
+  if(!r.ok){$('agent').replaceChildren(el('p',r.error||'failed')); return;}
+  render(r.state);
+  $('agent').replaceChildren(
+    el('p', r.summary.text), el('div','Written by: '+r.summary.label,'mute'),
+    el('p', `Suggested game-day drill: ${r.drill.text} (${r.drill.id}).`), el('div','Chosen by: '+r.drill.source,'mute'),
+    table(['Tool','Result'], r.trace.map(t=>[el('code',t.tool), el('span',t.result)])));
+};
+$('record').onclick = async () => { const r = await fetch('/api/record/'+session); $('recordText').textContent = await r.text(); $('recordText').hidden=false; };
+$('loadOwn').onclick = () => { let c; try{c=JSON.parse($('own').value)}catch(e){alert('Not valid JSON');return} load({change:c}); };
+$('runEval').onclick = async () => {
+  const r = await api('/api/eval');
+  $('eval').replaceChildren(el('p', r.passed?'Eval passed.':'Eval FAILED.'),
+    table(['Rule','Precision','Recall','Cases'], Object.entries(r.per_rule).map(([k,v])=>[el('code',k),el('span',v.precision.toFixed(2)),el('span',v.recall.toFixed(2)),el('span',String(v.tp+v.fp+v.fn))])),
+    table(['Guard','Holds'], Object.entries(r.guards).map(([k,v])=>[el('span',k),el('span',v?'yes':'NO')])));
+};
+(async () => {
+  const m = await api('/api/meta');
+  const names = {clean:'Clean release', risky:'Risky shortcut', regression:'Bad model rollout', injected:'Prompt injection'};
+  for (const key of Object.keys(m.samples)) { const b=el('button',names[key]); b.onclick=()=>load({sample:key}, b); $('samples').append(b); }
+  for (const [p,role] of Object.entries(m.people)) { const o=el('option',`${p} (${role})`); o.value=p; $('person').append(o); }
+  $('person').value='priya';
+  await load({sample:'clean'}, $('samples').firstChild);
+})();
+</script>
+</body>
+</html>

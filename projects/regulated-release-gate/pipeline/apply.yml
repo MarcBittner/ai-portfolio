@@ -1,0 +1,38 @@
+# Template: plan, gate, wait for the environment's reviewers, apply exactly the plan that was gated.
+name: apply
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true }
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ vars.PLAN_ROLE_ARN }}", aws-region: "${{ vars.AWS_REGION }}" }
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_wrapper: false }
+      - run: terraform -chdir=terraform/live init -backend-config=${{ inputs.environment }}.s3.tfbackend
+      - run: terraform -chdir=terraform/live plan -var-file=${{ inputs.environment }}.tfvars -out=tfplan
+      - run: terraform -chdir=terraform/live show -json tfplan > plan.json
+      # change-request.json holds id, title, author, description, scope, rollback and migration.
+      - run: jq --slurpfile p plan.json '. + {plan: $p[0]}' change-request.json > change.json
+      - run: pip install . && python -m relgate.gate change.json --env ${{ inputs.environment }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "tfplan-${{ inputs.environment }}", path: terraform/live/tfplan, retention-days: 5 }
+
+  apply:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ vars.APPLY_ROLE_ARN }}", aws-region: "${{ vars.AWS_REGION }}" }
+      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/download-artifact@v4
+        with: { name: "tfplan-${{ inputs.environment }}", path: terraform/live }
+      - run: terraform -chdir=terraform/live init -backend-config=${{ inputs.environment }}.s3.tfbackend
+      - run: terraform -chdir=terraform/live apply tfplan
