@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outage replay pilot workbench</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.sc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.sc.on{border-color:var(--accent);background:#1f2630}.sc small{color:var(--dim);display:block}
+.star{color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+button.sec{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button.sec.on{border-color:var(--accent);color:var(--accent)}
+.alert{border-left:4px solid var(--bad);padding:8px 12px;margin-bottom:12px;background:#2a1b1b;border-radius:4px}
+.tag{font-size:11px;color:var(--dim)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:11px;padding:2px 8px;border-radius:10px;background:#222a35;color:var(--dim)}
+.chip.on{color:var(--ok);background:#18291f}.chip.off{color:var(--bad);background:#2a1b1b}
+.verdict{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;background:var(--panel)}
+.verdict.cause{border-color:var(--ok)}.verdict.abstain{border-color:var(--accent)}
+.vh{font-weight:600;margin-bottom:4px}.cause .vh{color:var(--ok)}.abstain .vh{color:var(--accent)}
+.ev{font-family:ui-monospace,monospace;font-size:12px;margin:2px 0}.ev b{color:var(--blue)}
+.bar{display:inline-block;height:8px;background:var(--blue);border-radius:2px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}th{color:var(--dim);font-weight:500}
+.try{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-bottom:12px;color:var(--dim);font-size:13px}
+.try b{color:var(--ink)}
+.good{color:var(--ok)}.warn{color:var(--accent)}.bad{color:var(--bad)}
+pre{white-space:pre-wrap;margin:0;font-size:12px;color:#cfd6df}
+label.tool{display:block;font-size:13px}
+.hidden{display:none}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Outage replay pilot workbench</h1>
+  <div class="sub">Replay a seeded outage through a root-cause agent whose evidence you can check, then scope the pilot from the prospect's tool list. Synthetic data.</div></div>
+  <nav>
+    <button id="tab-replay" class="on">Replay</button>
+    <button id="tab-plan">Pilot plan</button>
+    <button id="tab-eval">Eval</button>
+  </nav>
+</header>
+
+<main id="view-replay">
+  <aside>
+    <div class="panel">
+      <div class="tag" style="margin-bottom:8px">1. Pick an outage. <span class="star">★</span> marks the guided ones.</div>
+      <div id="scenarios"></div>
+    </div>
+    <div class="panel">
+      <div class="tag" style="margin-bottom:6px">2. Prospect profile: what the pilot can read</div>
+      <div id="presets" class="row" style="margin-bottom:8px"></div>
+      <div id="tools"></div>
+    </div>
+  </aside>
+  <section>
+    <div class="try"><b>Try this:</b> press <b>Play replay</b> and watch the agent move from "not sure yet" to a named change, with ids you can check. Press <b>Write the RCA</b> (a model drafts it; code rejects any id or number it invented). Then switch the profile to <b>Marketplace on a log platform</b>, pick <b>★3 Payments cannot reach the database</b> and replay: the agent abstains and says which change feed is missing. Open <b>Pilot plan</b> and <b>Eval</b> next.</div>
+    <div id="alert" class="alert"></div>
+    <div class="row" id="coverage" style="margin-bottom:8px"></div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="primary" id="play">Play replay</button>
+      <span id="ticks" class="row"></span>
+    </div>
+    <div id="changes" class="panel"></div>
+    <div id="tickview"></div>
+    <div id="rca" class="panel hidden"></div>
+    <div id="card" class="panel hidden"></div>
+  </section>
+</main>
+
+<main id="view-plan" class="hidden" style="grid-template-columns:1fr">
+  <section>
+    <div class="panel"><div class="tag">The tool list from the profile on the Replay tab drives this plan.</div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="mkplan">Build pilot plan</button><button class="sec" id="mknote">Draft the follow-up note</button></div></div>
+    <div id="note" class="panel hidden"></div>
+    <div id="plan"></div>
+  </section>
+</main>
+
+<main id="view-eval" class="hidden" style="grid-template-columns:1fr">
+  <section><div class="panel"><div id="evaltxt" class="tag">Loading...</div></div>
+    <div class="panel"><div class="tag">Synthetic incidents with stored ground truth: this grades the analysis against generated outages, not real traffic. The tables below are the output of <code>./run.sh eval</code>.</div></div></section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let scenarios=[],profiles=null,state={scenario:'connection-pool-shrunk',tools:[],res:null,tick:0};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()});
+
+function tab(name){for(const t of['replay','plan','eval']){$('#view-'+t).classList.toggle('hidden',t!==name);$('#tab-'+t).classList.toggle('on',t===name)}
+  if(name==='eval')loadEval()}
+for(const t of['replay','plan','eval'])$('#tab-'+t).onclick=()=>tab(t);
+
+function drawScenarios(){$('#scenarios').innerHTML=scenarios.map(s=>`<button class="sc ${s.id===state.scenario?'on':''}" data-id="${s.id}"><b>${s.guided?'<span class="star">★</span> ':''}${esc(s.title)}</b><small>${esc(s.stack)}</small></button>`).join('');
+  document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{state.scenario=b.dataset.id;drawScenarios();load()})}
+function drawProfile(){
+  $('#presets').innerHTML=Object.entries(profiles.presets).map(([k,p])=>`<button class="sec preset" data-k="${k}">${esc(p.name)}</button>`).join('');
+  document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{state.tools=[...profiles.presets[b.dataset.k].tools];drawProfile();load()});
+  $('#tools').innerHTML=Object.entries(profiles.tools).map(([k,t])=>`<label class="tool"><input type="checkbox" data-t="${k}" ${state.tools.includes(k)?'checked':''}> ${esc(t.name)} <span class="tag">${t.signals.join(', ')||'context only'}</span></label>`).join('');
+  document.querySelectorAll('#tools input').forEach(i=>i.onchange=()=>{state.tools=[...document.querySelectorAll('#tools input:checked')].map(x=>x.dataset.t);load()})}
+
+async function load(){
+  $('#rca').classList.add('hidden');$('#card').classList.add('hidden');
+  const r=await post('/api/replay',{scenario:state.scenario,seed:0,tools:state.tools});
+  state.res=r;state.tick=-1;
+  $('#alert').innerHTML=`<b>${esc(r.title)}</b><br>${esc(r.blurb)}`;
+  const all=['logs','traces','deploy','iac','flag','config'];const have=r.ticks[0].kinds;
+  $('#coverage').innerHTML='<span class="tag">Connected signals:</span>'+all.map(k=>`<span class="chip ${have.includes(k)?'on':'off'}">${k}</span>`).join('');
+  $('#changes').innerHTML='<div class="tag">Change feed (minutes from the alert)</div><table><tr><th>id</th><th>min</th><th>kind</th><th>service</th><th>change</th></tr>'+
+    r.changes.map(c=>`<tr><td>${c.id}</td><td>${c.minute}</td><td>${c.kind}</td><td>${c.svc}</td><td>${esc(c.desc)}</td></tr>`).join('')+'</table>';
+  $('#ticks').innerHTML=r.ticks.map((t,i)=>`<button class="sec tickbtn" data-i="${i}">${t.minutes===0?'At alert':'+'+t.minutes+' min'}</button>`).join('');
+  document.querySelectorAll('.tickbtn').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+  $('#tickview').innerHTML='<div class="tag">Press Play replay, or pick a point in time.</div>';
+}
+function show(i){
+  state.tick=i;const t=state.res.ticks[i];
+  document.querySelectorAll('.tickbtn').forEach((b,j)=>b.classList.toggle('on',j===i));
+  let h=`<div class="verdict ${t.verdict}"><div class="vh">${t.verdict==='cause'?'Cause named':'Not sure yet: abstaining'} ${t.minutes===0?'at the alert':'at +'+t.minutes+' min'}</div>`;
+  if(t.verdict==='cause'){const p=t.top;const ruled=state.res.changes.filter(c=>c.id!==p.change&&c.minute*60<=t.minutes*60).map(c=>c.id);h+=`<div>${esc(p.kind)} change <b>${p.change}</b> on ${esc(p.svc)}: ${esc(p.desc)}</div><div class="tag">score ${p.score}; matched on: ${p.words.map(esc).join(', ')}. Ruled out: ${ruled.join(', ')||'none'} (no new error pattern follows them).</div>`+
+    '<div style="margin-top:6px">'+p.evidence_items.map(e=>`<div class="ev"><b>[${e.id}]</b> ${esc(e.kind)} at ${e.minute} min: ${esc(e.text)}</div>`).join('')+'</div>'}
+  else h+=`<div>${esc(t.reason)}</div>`;
+  h+='</div>';
+  if(t.hypotheses.length){const mx=Math.max(...t.hypotheses.map(x=>x.score));h+='<div class="panel"><div class="tag">Ranked candidates</div><table><tr><th>change</th><th>score</th><th></th><th>new log patterns linked to it</th></tr>'+
+    t.hypotheses.map(x=>`<tr><td>${x.change} ${esc(x.desc)}</td><td>${x.score}</td><td><span class="bar" style="width:${Math.round(100*x.score/mx)}px"></span></td><td>${x.linked.map(esc).join('<br>')}</td></tr>`).join('')+'</table></div>'}
+  if(t.slow_edges.length)h+='<div class="panel"><div class="tag">Trace edges slower than baseline</div><table><tr><th>edge</th><th>baseline ms</th><th>now ms</th><th>x</th><th>worst span</th></tr>'+
+    t.slow_edges.map(e=>`<tr><td>${e.edge}</td><td>${e.baseline_ms}</td><td>${e.recent_ms}</td><td>${e.ratio}</td><td>[${e.worst}] ${e.worst_item.text}</td></tr>`).join('')+'</table></div>';
+  $('#tickview').innerHTML=h;
+  const cause=state.res.ticks.findIndex(x=>x.verdict==='cause');
+  if(t.verdict==='cause'){$('#rca').classList.remove('hidden');$('#rca').innerHTML='<button class="primary" id="wr">Write the RCA</button> <span class="tag">a model drafts it; code checks every id and number</span>';$('#wr').onclick=narrate}
+  else $('#rca').classList.add('hidden');
+  showCard()}
+function showCard(){const c=state.res.card,r=state.res;const el=$('#card');el.classList.remove('hidden');
+  const t=c.minutes_to_correct;
+  let h='<div class="tag">Scorecard against the stored truth for this outage</div>';
+  if(r.ticks[0].verdict==='abstain'&&c.correct&&c.recall===null)h+='<div class="good">Correct: the agent abstained. Nothing changed and no new error pattern appeared.</div>';
+  else if(c.correct)h+=`<div class="good">Correct change named at ${t===0?'the alert':'+'+t+' min after the alert'}. Recorded manual diagnosis for this class: ${c.manual_minutes} min. Evidence recall ${c.recall}, precision ${c.precision}.</div>`;
+  else h+=`<div class="warn">The correct change was not named within ${r.ticks[r.ticks.length-1].minutes} min of the alert with the signals this profile connects. Manual diagnosis took ${c.manual_minutes} min. Try a profile with the missing change feed.</div>`;
+  if(c.false_cause_at.length)h+='<div class="bad">A wrong cause was named: this is the failure the eval gates on.</div>';
+  h+='<div class="tag">The manual time is the recorded timeline of the synthetic incident, not a measurement of any real team.</div>';
+  el.innerHTML=h}
+async function narrate(){$('#rca').innerHTML='Writing...';const t=state.res.ticks[state.tick];
+  try{const r=await post('/api/replay/narrate',{scenario:state.scenario,seed:0,tools:state.tools,minutes:t.minutes});
+    $('#rca').innerHTML=`<div id="rcatext">${esc(r.text)}</div><div class="tag" id="rcalabel">${esc(r.label)}</div>`+(r.source==='rejected'?`<div class="tag">Rejected draft: ${esc(r.draft)}</div>`:'')}
+  catch(e){$('#rca').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+$('#play').onclick=async()=>{if(!state.res)return;for(let i=0;i<state.res.ticks.length;i++){show(i);await new Promise(r=>setTimeout(r,900))}};
+
+$('#mkplan').onclick=async()=>{const p=await post('/api/plan',{tools:state.tools});
+  let h=`<div class="panel"><div class="tag">Connectors (all read-only)</div><table><tr><th>tool</th><th>access</th><th>signals</th></tr>`+p.connectors.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.access)}</td><td>${c.signals.join(', ')||'context'}</td></tr>`).join('')+'</table></div>';
+  h+='<div class="panel"><div class="tag">Which incident classes this profile can diagnose</div><table><tr><th>class</th><th>covered</th><th>replayed correct (4 seeds)</th><th>missing</th></tr>'+p.classes.map(c=>`<tr><td>${esc(c.title)}</td><td class="${c.covered?'good':'bad'}">${c.covered?'yes':'no'}</td><td>${c.replayed_correct}</td><td>${c.missing.map(esc).join(', ')}</td></tr>`).join('')+'</table></div>';
+  h+='<div class="panel"><div class="tag">Success criteria</div><ul>'+p.success_criteria.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul><div class="tag">Four-week plan</div><table>'+p.milestones.map(m=>`<tr><td>${m[0]}</td><td>${esc(m[1])}</td></tr>`).join('')+'</table></div>';
+  h+='<div class="panel"><div class="tag">Security and procurement checklist</div><table>'+p.checklist.map(i=>`<tr><td>${i.id}</td><td>${i.group}</td><td>${esc(i.text)}</td></tr>`).join('')+'</table></div>';
+  $('#plan').innerHTML=h};
+$('#mknote').onclick=async()=>{$('#note').classList.remove('hidden');$('#note').innerHTML='Drafting...';
+  const r=await post('/api/plan/note',{tools:state.tools});
+  $('#note').innerHTML=`<div id="notetext">${esc(r.text)}</div><div class="tag">${esc(r.label)}</div>`};
+async function loadEval(){const r=await fetch('/api/eval').then(x=>x.json());$('#evaltxt').innerHTML='<pre>'+esc(r.table)+'</pre>'}
+
+(async()=>{scenarios=await fetch('/api/scenarios').then(r=>r.json());profiles=await fetch('/api/profiles').then(r=>r.json());
+  state.tools=[...profiles.presets['fintech-k8s'].tools];drawScenarios();drawProfile();await load()})();
+</script>
+</body>
+</html>
