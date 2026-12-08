@@ -51,6 +51,7 @@ jobs:
           - model-eval-sandbox
           - clinical-ai-eval-harness
           - bom-carbon-footprint-agent
+          - fragmented-data-entity-resolver
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}

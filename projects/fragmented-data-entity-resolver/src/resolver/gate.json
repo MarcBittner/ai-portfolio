@@ -1,0 +1,17 @@
+{
+ "modes": {
+  "rules only": {
+   "precision": 1.0,
+   "recall": 0.98
+  },
+  "rules + proposer": {
+   "precision": 1.0,
+   "recall": 0.98
+  },
+  "rules + proposer + reviewer": {
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ },
+ "proposer_accuracy": 1.0
+}

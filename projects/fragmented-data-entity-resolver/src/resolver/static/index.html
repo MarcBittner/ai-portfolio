@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fragmented-data entity resolver</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#2a3644;--tx:#e6edf3;--dim:#8b9bab;--ac:#4fb3ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}
+header p{margin:4px 0 0;color:var(--dim);max-width:900px}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{color:var(--tx);border-color:var(--ac);background:var(--card)}
+main{padding:16px 20px;max-width:1100px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 12px}
+button.act{background:var(--ac);color:#04121f;border:0;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer}
+button.act:disabled{opacity:.5;cursor:wait}button.ghost{background:none;color:var(--ac);border:1px solid var(--ac);padding:6px 12px;border-radius:6px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.dim{color:var(--dim)}code{font:12px ui-monospace,monospace}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.stat{font-size:22px;font-weight:600}.stat small{display:block;font-size:12px;color:var(--dim);font-weight:400}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.label{font-size:12px;color:var(--warn)}
+</style></head><body>
+<header><h1>Fragmented-data entity resolver</h1>
+<p>Three systems hold the same people under different spellings. Sources tokenise their own data, so the linker only sees hashes and Bloom filters. Rules decide the clear cases, an AI triages the grey zone, a person approves or rejects, and every decision is audited and scored against a hidden answer key. Synthetic data only.</p></header>
+<nav id="nav"></nav><main id="main"></main>
+<script>
+const TABS=[["start","1 · Link"],["entity","2 · Entities"],["queue","3 · Review queue"],["eval","4 · Eval"],["audit","Audit log"],["src","Sources vs linker view"]];
+let tab="start",status={},busy=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+function nav(){$("#nav").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${k==tab?"on":""}">${l}</button>`).join("");
+ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;show()})}
+async function show(){nav();$("#main").innerHTML='<p class="dim">loading…</p>';({start,entity,queue,eval:evalTab,audit,src}[tab])()}
+async function start(){
+ status=await j("/api/status");const r=await j("/api/run");
+ $("#main").innerHTML=`<div class="card"><div class="row">
+ <div class="stat">${r.records}<small>records in ${Object.keys(r.sources).length} sources</small></div>
+ <div class="stat">${r.all_pairs.toLocaleString()}<small>possible pairs</small></div>
+ <div class="stat">${r.candidates}<small>after blocking on tokens</small></div>
+ <div class="stat ok">${r.merged_by_rule}<small>merged by rule</small></div>
+ <div class="stat warn">${r.review}<small>grey zone → review</small></div>
+ <div class="stat">${r.entities}<small>entities now</small></div></div></div>
+ <div class="card"><p><b>Try this (about 3 minutes)</b></p><ol>
+ <li>Open <b>2 · Entities</b>: each person is one entity, every field names the record it came from, every link names its rule.</li>
+ <li>Open <b>3 · Review queue</b>, press <b>Ask AI</b> on a pair, then approve or reject. Look at <b>Audit log</b>.</li>
+ <li>Open <b>4 · Eval</b>: precision and recall per source pair against the answer key, and the regression gate.</li></ol>
+ <p class="dim">Proposer: ${esc(status.proposer)}. Every AI answer is labelled with the tier that produced it.</p>
+ <button class="ghost" id="reset">Reset reviewer decisions</button></div>`;
+ $("#reset").onclick=async()=>{await post("/api/reset");show()}}
+async function entity(){
+ const es=(await j("/api/entities")).filter(e=>e.size>1).sort((a,b)=>b.size-a.size);
+ $("#main").innerHTML=`<p class="dim">${es.length} multi-record entities. Values are masked: the review view never shows full personal data.</p>`+es.map(e=>`<div class="card">
+ <div class="row"><b>${e.id}</b><span class="pill">${e.size} records · ${e.sources.join(" + ")}</span></div>
+ <table><tr><th>field</th><th>value</th><th>taken from</th></tr>${Object.entries(e.golden).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v.value)}</td><td><code>${v.from}</code> <span class="dim">${v.source}</span></td></tr>`).join("")}</table>
+ <p class="dim">links: ${e.links.map(l=>`<code>${l.pair.join("↔")}</code> ${esc(l.rule)}`).join(" · ")}</p></div>`).join("")}
+function feats(f){return Object.entries(f).map(([k,v])=>`<span class="pill">${k} ${v===null?"–":v===0||v===1?(v?"✓":"✗"):v}</span>`).join(" ")}
+async function queue(){
+ const q=await j("/api/queue");const open=q.filter(x=>!x.decision);
+ $("#main").innerHTML=`<p class="dim">${open.length} open of ${q.length}. The proposer suggests; only you decide. <button class="ghost" id="all">Ask AI for all open</button></p><div id="items"></div>`;
+ const draw=x=>`<div class="card" id="p-${x.a}-${x.b}"><div class="cols">
+ <div><b>${x.a}</b> <span class="dim">${x.src[0]}</span><br>${esc(x.mask.a.name)}<br>${esc(x.mask.a.email)} · ${esc(x.mask.a.phone)}<br>${esc(x.mask.a.dob)} · ${esc(x.mask.a.address)}</div>
+ <div><b>${x.b}</b> <span class="dim">${x.src[1]}</span><br>${esc(x.mask.b.name)}<br>${esc(x.mask.b.email)} · ${esc(x.mask.b.phone)}<br>${esc(x.mask.b.dob)} · ${esc(x.mask.b.address)}</div></div>
+ <p>${feats(x.feats)} <span class="dim">score ${x.score}</span></p>
+ <p>Proposal: <b class="${x.proposal.verdict=="merge"?"ok":x.proposal.verdict=="no_merge"?"bad":"warn"}">${x.proposal.verdict}</b> — ${esc(x.proposal.reason)}<br>
+ <span class="label">${x.proposal_live?"":"not asked yet · showing rule-based triage · "}${esc(x.proposal.label)}</span></p>
+ <p>${x.decision?`<b>Decided: ${x.decision}</b>`:`<button class="ghost" data-ask>Ask AI</button> <button class="act" data-v="merge">Approve merge</button> <button class="ghost" data-v="no_merge">Reject</button>`}</p></div>`;
+ const paint=x=>{const el=document.getElementById(`p-${x.a}-${x.b}`);const h=draw(x);if(el){el.outerHTML=h}else $("#items").insertAdjacentHTML("beforeend",h);wire(x)};
+ const wire=x=>{const el=document.getElementById(`p-${x.a}-${x.b}`);
+  el.querySelector("[data-ask]")?.addEventListener("click",async e=>{e.target.disabled=true;e.target.textContent="asking…";paint(await post("/api/propose",{a:x.a,b:x.b}))});
+  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=async()=>paint(await post("/api/decide",{a:x.a,b:x.b,verdict:b.dataset.v})))};
+ q.forEach(paint);
+ $("#all").onclick=async e=>{e.target.disabled=true;let n=0;for(const x of open){e.target.textContent=`asking ${++n}/${open.length}…`;paint(await post("/api/propose",{a:x.a,b:x.b}))}e.target.textContent="done"}}
+function prf(o){return `<td>${o.precision.toFixed(3)}</td><td>${o.recall.toFixed(3)}</td><td>${o.f1.toFixed(3)}</td><td>${o.tp}/${o.fp}/${o.fn}</td>`}
+async function evalTab(){
+ const r=await j("/api/eval");const g=r.grey_zone,l=r.live_proposals;
+ $("#main").innerHTML=`<div class="card"><b>Regression gate:</b> <span class="${r.gate_failures.length?"bad":"ok"}">${r.gate_failures.length?"FAIL "+r.gate_failures.join("; "):"pass"}</span>
+ <span class="dim"> · floors in gate.json · same numbers on every run (offline, fixed seed)</span></div>`
+ +Object.entries(r.modes).map(([m,row])=>`<div class="card"><b>${m}</b><table><tr><th>pairs</th><th>precision</th><th>recall</th><th>F1</th><th>tp/fp/fn</th></tr>
+ <tr><td><b>overall</b></td>${prf(row.overall)}</tr>${Object.entries(row.classes).map(([k,c])=>`<tr><td>${k}</td>${prf(c)}</tr>`).join("")}</table></div>`).join("")
+ +`<div class="card"><b>Grey zone triage (rule-based proposer)</b><p>${g.pairs} pairs · ${g.proposer_committed} committed, ${g.proposer_correct} correct · ${g.left_for_human} left to a person</p>
+ <b>Live AI proposals this session</b><p>${l.asked?`${l.asked} asked · ${l.committed} committed, ${l.correct} correct vs key · ${l.unsure} unsure · tiers: ${l.tiers.join(", ")}`:"none yet — use Ask AI in the review queue"}</p></div>`}
+async function audit(){
+ const a=await j("/api/audit");
+ $("#main").innerHTML=a.length?`<table><tr><th>time (UTC)</th><th>pair</th><th>decision</th><th>proposal</th><th>overrode</th></tr>${a.map(x=>`<tr><td>${x.t}</td><td><code>${x.pair.join(" ↔ ")}</code></td><td>${x.verdict}</td><td>${x.proposal} <span class="dim">${esc(x.proposal_label)}</span></td><td>${x.overrode_proposal?"yes":"no"}</td></tr>`).join("")}</table>`:'<p class="dim">No decisions yet.</p>'}
+async function src(){
+ const r=await j("/api/records");
+ $("#main").innerHTML=`<p class="dim">Left: what each source holds (synthetic). Right: all the linker receives. First 40 records.</p><table><tr><th>id</th><th>name</th><th>email</th><th>phone</th><th>dob</th><th>linker: email / phone / dob tokens</th></tr>
+ ${r.slice(0,40).map(x=>`<tr><td><code>${x.raw.id}</code></td><td>${esc(x.raw.first+" "+x.raw.last)}</td><td>${esc(x.raw.email)}</td><td>${esc(x.raw.phone)}</td><td>${esc(x.raw.dob)}</td><td><code>${x.linker.email||"–"} / ${x.linker.phone||"–"} / ${x.linker.dob[0]||"–"}</code></td></tr>`).join("")}</table>`}
+show();
+</script></body></html>
