@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dev-environment-platform-ops</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto;max-width:100%}textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>dev-environment-platform-ops</h1>
+<p>A synthetic internal developer platform: Kubernetes workspaces built from Terraform templates, plus its release pipeline. The advisor finds what is drifting, failing or wasting money, proposes each fix behind an approval gate with a blast-radius check, and an AI diagnoses a broken workspace from its logs and Terraform plan. All names and numbers are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Analyze the platform</button>
+<button class="try" data-run="2">2. Open the big rebuild (blocked)</button>
+<button class="try" data-run="3">3. Fix it in safe steps</button>
+<button class="try" data-run="4">4. Diagnose a broken workspace</button>
+<button class="try" data-run="5">5. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model write the explanation (code validates every number in it)</label>
+ &nbsp;<button class="sec" id="b-reset">Reset platform</button></p></div>
+
+<div class="card"><h2>Platform now</h2><div class="kpi" id="kpi"></div>
+<div id="tpls" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>1 · Findings</h2><div class="row"><button id="b-an">Analyze</button><span class="dim" id="an-note"></span></div><div id="finds" class="dim">Press Analyze.</div></div>
+
+<div class="card" id="detail-card"><h2>2 · Proposed change</h2><div id="detail" class="dim">Open a finding above.</div></div>
+
+<div class="card"><h2>3 · Audit log</h2><div id="audit" class="dim">Nothing approved or applied yet.</div></div>
+
+<div class="card" id="diag-card"><h2>4 · Diagnose a broken workspace</h2>
+<div class="row"><select id="smp"></select><button id="b-diag">Diagnose</button><button class="sec" id="b-own">Diagnose pasted text</button></div>
+<div class="two" style="margin-top:8px"><div><div class="dim">Provisioning log</div><textarea id="logs" rows="9"></textarea></div>
+<div><div class="dim">Terraform plan (optional)</div><textarea id="plan" rows="9"></textarea></div></div>
+<div id="diag" class="dim" style="margin-top:8px">Pick a workspace and press Diagnose.</div></div>
+
+<div class="card"><h2>5 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". The numbers come from tested code; the model only explains.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
+const sid=(sessionStorage.sid=sessionStorage.sid||Math.random().toString(36).slice(2,12));
+let applied=[],finds=[],cur=null,samples={};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const base=()=>({applied,session:sid});
+const MET={drifted:['Drifted workspaces',v=>v],failed_week:['Failed provisions / week',v=>v],idle_usd_month:['Idle compute',v=>usd(v)+'/mo'],
+ support_days:['Cluster support ends in',v=>v+' days'],static_keys:['Static cloud keys',v=>v],unsigned:['Unsigned artifacts (30 d)',v=>v]};
+function renderSummary(s){const m=s.metrics;
+  $('kpi').innerHTML=Object.entries(MET).map(([k,[l,f]])=>`<div><span class="dim">${l}</span><b class="${(k==='support_days'?m[k]<60:m[k]>0)?'warn':'ok'}">${f(m[k])}</b></div>`).join('')
+   +`<div><span class="dim">Cluster</span><b>${esc(s.cluster.version)}</b><span class="dim">${s.cluster.nodes} nodes</span></div>`;
+  $('tpls').innerHTML='<table><tr><th>Template</th><th>Git</th><th>Workspaces</th><th>Drifted</th><th>Autostop</th><th>Provision failures</th><th>Idle compute</th></tr>'+s.templates.map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.git_version)}</td><td>${t.workspaces}</td>
+   <td class="${t.drifted?'bad':'dim'}">${t.drifted}</td><td>${t.autostop_h==null?'<span class="warn">none</span>':t.autostop_h+' h'}</td>
+   <td class="${t.fail_pct>=10?'bad':'dim'}">${t.fail_pct}% of ${t.attempts}${t.cause&&t.fail_pct>=10?' ('+esc(t.cause)+')':''}</td><td>${usd(t.idle_usd_month)}/mo</td></tr>`).join('')+'</table>'}
+async function refresh(){const d=await api('/api/state',{applied});renderSummary(d.summary)}
+async function analyze(){const d=await api('/api/analyze',{applied});finds=d.findings;renderSummary(d.summary);
+  $('an-note').textContent=finds.length+' finding(s), most urgent first';
+  $('finds').innerHTML=finds.length?finds.map((f,i)=>`<div class="find ${cur&&cur.id===f.id?'sel':''}" data-i="${i}"><b>${esc(f.title)}</b>
+    <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'blocked':'passes checks'}</span><span class="pill dim">${esc(f.kind)}</span><div class="dim">${esc(f.rationale)}</div></div>`).join('')
+    :'<span class="ok">No findings: nothing here needs changing.</span>';
+  document.querySelectorAll('.find').forEach(el=>el.onclick=()=>openRec(finds[+el.dataset.i]));return d}
+function checks(b){return b.checks.map(c=>`<div class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'} <b>${esc(c.rule)}</b> <span class="dim">${esc(c.detail)}</span></div>`).join('')}
+function diffHtml(d){return '<pre class="diff">'+d.map(l=>`<span class="${l[0]==='-'?'a':l[0]==='+'?'b':''}">${esc(l)}</span>`).join('\n')+'</pre>'}
+function effect(b,a){return Object.entries(MET).filter(([k])=>b[k]!==a[k]).map(([k,[l,f]])=>`<tr><td>${l}</td><td>${f(b[k])} to ${f(a[k])}</td></tr>`).join('')||'<tr><td colspan="2" class="dim">no metric change</td></tr>'}
+async function openRec(f){cur=f;
+  $('detail').innerHTML=`<p><b>${esc(f.title)}</b> <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'BLOCKED by blast-radius check':'within limits'}</span></p>
+   <div class="two"><div><div class="dim">Diff</div>${diffHtml(f.diff)}
+   <div class="dim" style="margin-top:8px">Computed effect (before to after)</div><table>${effect(f.before,f.after)}</table></div>
+   <div><div class="dim">Blast radius: ${esc(f.blast.scope)}</div>${checks(f.blast)}</div></div>
+   <p id="why"></p><div class="row" id="acts"></div><div id="altbox"></div>`;
+  $('detail-card').scrollIntoView({block:'nearest'});
+  renderActs(f);
+  $('why').innerHTML=esc(f.rationale)+($('llm').checked?' <span class="pill dim">computed text; model explanation loading, up to 60 s on the small model</span>':' <span class="pill dim">source: computed text</span>');
+  try{const e=await api('/api/explain',{...base(),change:f.id,use_llm:$('llm').checked});
+    if(cur===f&&$('why'))$('why').innerHTML=`${esc(e.text)} <span class="pill dim">source: ${esc(e.source)}</span>`}catch(e){if(cur===f&&$('why'))$('why').innerHTML=esc(f.rationale)+` <span class="pill dim">source: offline rules</span>`}}
+function openAlt(f){const al=f.alternative;return {...f,id:al.id,title:al.label,blast:al.blast,alternative:null,diff:al.diff,after:al.after,rationale:f.rationale+' '+al.rationale}}
+function renderActs(f){
+  const blocked=f.blast.blocked;
+  $('acts').innerHTML=`<button id="b-appr" ${blocked?'':''}>Approve</button><button id="b-apply" disabled>Apply (simulated)</button><span id="act-note" class="dim">${blocked?'Approve is refused while a check fails: press it to see the refusal logged.':'Approve first; apply stays off until then.'}</span>`;
+  $('b-appr').onclick=async()=>{try{await api('/api/approve',{...base(),change:f.id});$('b-apply').disabled=false;$('b-appr').disabled=true;$('act-note').textContent='Approved. Apply runs the change in the simulation.';auditLoad()}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;auditLoad()}};
+  $('b-apply').onclick=async()=>{try{const d=await api('/api/apply',{...base(),change:f.id});applied=d.applied;cur=null;
+    $('detail').innerHTML=`<p class="ok"><b>Applied (simulated):</b> ${esc(f.id)}</p><table>${effect(d.before,d.after)}</table><p class="dim">Findings were recomputed on the new state.</p>`;
+    await analyze();auditLoad()}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;auditLoad()}};
+  if(f.alternative){const al=f.alternative;$('altbox').innerHTML=`<div class="card" style="margin:10px 0 0"><b>Safer path:</b> ${esc(al.label)}
+    <span class="pill ${al.blast.blocked?'bad':'ok'}">${al.blast.blocked?'blocked':'passes checks'}</span>${checks(al.blast)}<div class="row" style="margin-top:6px"><button class="sec" id="b-alt">Open this smaller change</button></div></div>`;
+    $('b-alt').onclick=()=>openRec(openAlt(f))}}
+async function auditLoad(){const d=await api('/api/audit?session='+sid);
+  $('audit').innerHTML=d.audit.length?'<table><tr><th>#</th><th>time (UTC)</th><th>action</th><th>change</th><th>detail</th></tr>'+d.audit.map(e=>`<tr><td>${e.n}</td><td>${e.at}</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td><td>${esc(e.change)}</td><td class="dim">${esc(e.detail)}</td></tr>`).join('')+'</table>':'Nothing approved or applied yet.'}
+function pick(){const s=samples[$('smp').value];if(s){$('logs').value=s.logs;$('plan').value=s.plan}}
+async function diagnose(body){$('diag').textContent='Diagnosing...';const d=await api('/api/diagnose',{...body,use_llm:false});
+  const ev=d.evidence.map(e=>`<div><span class="dim">line ${e.line}</span> <code>${esc(e.text)}</code></div>`).join('');
+  const p=d.plan,llm=$('llm').checked;
+  $('diag').innerHTML=d.cause?`<p><b>Cause: ${esc(d.cause.replace(/_/g,' '))}</b> <span class="pill ${d.confidence==='high'?'ok':'warn'}">${esc(d.confidence)} confidence</span> ${d.other_causes.length?'<span class="dim">also matched: '+esc(d.other_causes.join(', '))+'</span>':''}</p>
+   <div class="two"><div><div class="dim">Evidence quoted from the log</div>${ev||'<span class="dim">none: from the plan</span>'}</div>
+   <div><div class="dim">Terraform plan</div>${p?`<div>${p.add} to add, ${p.change} to change, ${p.destroy} to destroy</div><div class="${d.plan_risk==='none'?'ok':'bad'}">risk: ${esc(d.plan_risk)}</div>`:'<span class="dim">no plan given</span>'}</div></div>
+   <p id="dx">${esc(d.explanation.text)} <span class="pill dim">${llm?'rules text; model explanation loading, up to 60 s':'source: '+esc(d.explanation.source)}</span></p>`
+   :`<p class="warn">No known failure signature found in ${d.log_lines} log lines.</p>`;
+  if(d.cause&&llm){try{const m=await api('/api/diagnose',{...body,use_llm:true});if($('dx'))$('dx').innerHTML=`${esc(m.explanation.text)} <span class="pill dim">source: ${esc(m.explanation.source)}</span>`}catch(e){if($('dx'))$('dx').innerHTML=esc(d.explanation.text)+' <span class="pill dim">source: offline rules</span>'}}}
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${d.cases} platforms (the seeded one plus generated ones with injected faults and near-miss negatives) and ${d.diagnosis.cases} labelled log snippets. Gate: precision and recall at least ${d.gate.precision}, all fixes converge at least ${d.gate.converged}, diagnosis accuracy at least ${d.gate.diagnosis}. <span class="pill ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span></p>
+   <table><tr><th>Class</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>${Object.entries(d.per_class).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.tp}</td><td>${v.fp}</td><td>${v.fn}</td><td>${v.precision}</td><td>${v.recall}</td></tr>`).join('')}</table>
+   <p>Diagnosis: ${d.diagnosis.correct} of ${d.diagnosis.cases} correct (${d.diagnosis.accuracy}), including snippets with benign warnings that must give no cause.</p>
+   <p class="dim">Applying every proposed change (waves and prerequisites when blocked) leaves no findings in ${(d.converged*100).toFixed(0)}% of platforms. ${esc(d.note)}</p>`}
+const guard=fn=>async()=>{try{await fn()}catch(e){alert(e.message)}};
+$('b-an').onclick=guard(analyze);$('b-eval').onclick=guard(evalRun);$('smp').onchange=pick;
+$('b-diag').onclick=guard(()=>diagnose({sample:$('smp').value}));
+$('b-own').onclick=guard(()=>diagnose({logs:$('logs').value,plan:$('plan').value}));
+$('b-reset').onclick=guard(async()=>{applied=[];cur=null;$('detail').textContent='Open a finding above.';$('finds').textContent='Press Analyze.';await refresh()});
+async function guided(n){
+  if(n==1){await analyze();$('finds').scrollIntoView({block:'nearest'})}
+  if(n==2){await analyze();const f=finds.find(x=>x.kind==='template_drift');if(f)await openRec(f)}
+  if(n==3){await analyze();const f=finds.find(x=>x.kind==='template_drift'&&x.alternative);if(f)await openRec(openAlt(f))}
+  if(n==4){$('smp').value='ds-03';pick();await diagnose({sample:'ds-03'});$('diag-card').scrollIntoView({block:'nearest'})}
+  if(n==5){await evalRun();$('evalr').scrollIntoView({block:'nearest'})}}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+api('/api/samples').then(d=>{samples=d.samples;$('smp').innerHTML=Object.entries(samples).map(([k,v])=>`<option value="${esc(k)}">${esc(v.title)}</option>`).join('');pick()});
+refresh().then(analyze).then(()=>fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false}));auditLoad();
+</script></body></html>
