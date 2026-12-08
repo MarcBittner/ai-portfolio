@@ -4,7 +4,8 @@ from __future__ import annotations
 import json
 import re
 
-from . import llm, workspace as ws
+from . import llm
+from . import workspace as ws
 from .schema import validate
 from .tools import TOOLS
 
