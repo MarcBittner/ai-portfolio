@@ -1048,5 +1048,10 @@
     "name": "device-trust-gate-desk",
     "tag": "Device-posture sign-in gate (Jamf/Intune): verified findings, approval-gated tickets, Okta Terraform",
     "url": "https://device-trust-gate-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "audit-evidence-drift-monitor",
+    "tag": "Weekly cloud evidence tested against SOC 2, ISO 27001 and FedRAMP controls: drift grouped by cause, expiring evidence, auditor requests answered from evidence with verified AI wording",
+    "url": "https://audit-evidence-drift-monitor.demo.tanglement.ai"
   }
 ]
