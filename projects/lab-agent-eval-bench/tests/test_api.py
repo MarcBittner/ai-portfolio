@@ -49,7 +49,7 @@ def test_llm_agent_labels_fallback_when_gateway_down(monkeypatch):
     def down(_):
         raise OSError("no network")
     monkeypatch.setattr(llm_agent, "call_gateway", down)
-    import lab_agent_eval_bench.api as api
+    from lab_agent_eval_bench import api
     monkeypatch.setattr(api, "make_chooser", lambda: llm_agent.make_chooser(down))
     ep = c.post("/api/episode", json={"family": "calibrated_read", "seed": 0, "agent": "llm"}).json()
     assert ep["llm_steps"] == 0 and ep["fallback_steps"] == len(ep["trajectory"])
