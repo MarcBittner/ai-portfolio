@@ -50,6 +50,7 @@ jobs:
           - gcp-foundation-review
           - azure-bicep-walkthrough-kit
           - azure-customer-stamp-auditor
+          - monitoring-miss-replay-desk
           - permission-service-reliability
           - cyber-range-cloud-reliability-planner
           - multimodal-ocr

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoring miss replay desk</title>
+<style>
+:root{--ink:#1b2430;--mut:#5d6b7a;--line:#d8dee6;--bg:#f6f8fa;--red:#c0392b;--grn:#1e8449;--blu:#1f5fae;--amb:#b9770e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+button,select,input{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button.go{background:var(--blu);color:#fff;border-color:var(--blu);cursor:pointer}button.go:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.mut{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.sig{border:1px solid var(--line);border-radius:6px;padding:6px;background:#fff}.sig b{font-size:12px}
+.sig .st{float:right;font-size:11px;padding:0 6px;border-radius:8px;color:#fff}
+.st.blind{background:var(--red)}.st.loose{background:var(--amb)}.st.covered{background:var(--grn)}.st.ok{background:#9aa5b1}
+svg{width:100%;height:80px;display:block}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+pre{background:#10171f;color:#d6e2ee;padding:10px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;color:#fff}.ok{background:var(--grn)}.no{background:var(--red)}
+.src{font-size:12px;color:var(--mut)}.hide{display:none}
+</style></head><body><main>
+<h1>Monitoring miss replay desk</h1>
+<p class="lead">A production API stack (gateway, Fargate pods, Aurora, Lambda) had an incident its alarms did not catch. Replay it, find the signals nobody alerted on, and let a model propose the alarm. Code replays the proposal against the incident and a quiet day before it is accepted. All data is synthetic.</p>
+
+<div class="card"><h2>Incident</h2>
+<div class="row"><select id="scn"></select><span id="story" class="mut"></span></div></div>
+
+<div class="card"><h2>1. What the alarms we had would have done</h2>
+<div class="row"><button class="go" id="b1">Replay existing alarms</button></div>
+<div id="o1"></div><div class="grid" id="charts"></div></div>
+
+<div class="card"><h2>2. Which signals moved first, and who was watching them</h2>
+<div class="row"><button class="go" id="b2">Find the blind spots</button></div><div id="o2"></div></div>
+
+<div class="card"><h2>3. Propose an alarm</h2>
+<div class="row"><button class="go" id="b3">Ask the model to propose one</button>
+<label><input type="checkbox" id="llm" checked> use the model (otherwise code only)</label></div>
+<div id="o3"></div>
+<div class="row mut">Or try your own: <select id="m"></select> above <input id="t" size="6" value="100"> for <input id="f" size="3" value="1"> min <button id="b3b">Grade it</button></div>
+<div id="o3b"></div></div>
+
+<div class="card"><h2>4. Postmortem paragraph</h2>
+<div class="row"><button class="go" id="b4">Write it</button></div><div id="o4"></div></div>
+
+<div class="card"><h2>5. Eval: does the method find the planted cause?</h2>
+<div class="row"><button class="go" id="b5">Run the eval</button></div><div id="o5"></div></div>
+<p class="mut">Technical details: see the project README.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let S=null,A=null,P=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error(p+' '+r.status);return r.json()}
+async function load(){const l=await api('/api/scenarios');
+ $('scn').innerHTML=l.scenarios.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');$('scn').value=l.default;
+ $('m').innerHTML=Object.entries(l.metrics).map(([k,v])=>`<option value="${k}">${k}</option>`).join('');
+ window.META=l;await pick()}
+async function pick(){S=await api('/api/scenario/'+$('scn').value);A=null;P=null;
+ $('story').textContent=S.story;$('m').value=S.cause;['o1','o2','o3','o3b','o4'].forEach(i=>$(i).innerHTML='');draw()}
+function draw(){const rules=(A?A.replay.rules:S.rules),st={};if(A)A.signals.forEach(i=>st[i.metric]=i.status);
+ $('charts').innerHTML=Object.keys(S.signals).map(m=>{const v=S.series[m],mx=Math.max(...v,...rules.filter(r=>r.metric==m).map(r=>r.threshold),1),W=240,H=70;
+  const x=t=>t/(v.length-1)*W,y=a=>H-a/mx*(H-4)-2;let s=`<svg viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="#1f5fae" stroke-width="1.2" points="${v.map((a,t)=>x(t)+','+y(a)).join(' ')}"/>`;
+  rules.filter(r=>r.metric==m).forEach(r=>{s+=`<line x1="0" x2="${W}" y1="${y(r.threshold)}" y2="${y(r.threshold)}" stroke="${r.id.startsWith('proposed')?'#1e8449':'#c0392b'}" stroke-dasharray="4 3"/>`});
+  if(S.impact_start!=null)s+=`<line x1="${x(S.impact_start)}" x2="${x(S.impact_start)}" y1="0" y2="${H}" stroke="#555" stroke-dasharray="2 2"/>`;
+  if(S.ticket_min!=null)s+=`<line x1="${x(S.ticket_min)}" x2="${x(S.ticket_min)}" y1="0" y2="${H}" stroke="#b9770e"/>`;
+  if(P&&P.metric==m&&P.fires_at!=null)s+=`<circle cx="${x(P.fires_at)}" cy="${y(v[P.fires_at])}" r="4" fill="#1e8449"/>`;
+  const b=st[m]?`<span class="st ${st[m]}">${st[m]}</span>`:'';return `<div class="sig"><b>${S.signals[m].label}</b>${b}${s}</svg></div>`}).join('')}
+$('scn').onchange=pick;
+$('b1').onclick=async()=>{A=await api('/api/analyze',{scenario:S.id});const r=A.replay;draw();
+ $('o1').innerHTML=`<p>Customers were affected from minute <b>${r.impact_start}</b> (dashed grey; p99 above 1500 ms). Detection came from a <b>${r.detected_by}</b> at minute <b>${r.detected_at}</b>, <b>${r.delay_min} minutes</b> after impact (amber line).</p>
+ <table><tr><th>alarm</th><th>metric</th><th>threshold</th><th>for</th><th>fired</th><th>incident peak</th></tr>${r.rules.map(x=>`<tr><td>${x.id}</td><td>${x.metric}</td><td>${x.threshold}</td><td>${x.for_min} min</td><td>${x.fires_at??'never'}</td><td>${x.peak}</td></tr>`).join('')}</table>`};
+$('b2').onclick=async()=>{if(!A)A=await api('/api/analyze',{scenario:S.id});draw();
+ $('o2').innerHTML=`<table><tr><th>signal</th><th>first moved</th><th>before impact</th><th>alarm status</th></tr>${A.signals.map(i=>`<tr><td>${i.label}</td><td>minute ${i.onset}</td><td>${i.minutes_before_impact} min</td><td><span class="badge ${i.status==='covered'?'ok':'no'}">${i.status}</span> ${i.rule?`threshold ${i.rule.threshold}, peak ${i.peak}`:'no alarm exists'}</td></tr>`).join('')}</table>
+ <p>Earliest unalarmed signal: <b>${A.signals.find(i=>i.metric===A.earliest_gap).label}</b>. The alarms in place watch other things than this failure.</p>`};
+function gradeHtml(g){if(!g)return'';const r=g.rule;return `<p><span class="badge ${g.accepted?'ok':'no'}">${g.accepted?'accepted':'rejected'}</span> ${r.metric} &gt; ${r.threshold} for ${r.for_min} min: ${g.fires_at==null?'never fires':`fires at minute ${g.fires_at} (${g.lead_min} min ${g.lead_min>=0?'before':'after'} customer impact)`}, ${g.false_alarms} false alarm(s) on a quiet day.${g.reasons.length?' Why not: '+esc(g.reasons.join('; ')):''}</p>`}
+$('b3').onclick=async()=>{$('b3').disabled=true;$('o3').innerHTML='<p class="mut">Asking (the small model on CPU can take 10-40 s)...</p>';
+ try{const p=await api('/api/propose',{scenario:S.id,use_llm:$('llm').checked});if(!A)A=await api('/api/analyze',{scenario:S.id});
+ P=p.chosen&&p.chosen.accepted?{metric:p.chosen.rule.metric,fires_at:p.chosen.fires_at}:null;
+ S.rules=S.rules.filter(r=>!r.id.startsWith('proposed'));if(p.chosen)A.replay.rules=A.replay.rules.concat([{...p.chosen.rule,fires_at:p.chosen.fires_at,peak:0}]);draw();
+ $('o3').innerHTML=(p.model_text?`<p>Model said: <code>${esc(p.model_text)}</code></p>`+gradeHtml(p.model_grade):'<p class="mut">No usable model proposal; code proposal below.</p>')+
+ `<p><b>Used:</b> ${p.used==='model'?'the model\'s rule':'the code-derived rule'}</p>`+(p.used==='code'?gradeHtml(p.code_grade):'')+`<p class="src">Source: ${esc(p.source)}</p><pre>${esc(p.terraform)}</pre>`}
+ catch(e){$('o3').textContent=String(e)}$('b3').disabled=false};
+$('b3b').onclick=async()=>{try{const g=await api('/api/grade',{scenario:S.id,metric:$('m').value,threshold:+$('t').value,for_min:+$('f').value});$('o3b').innerHTML=gradeHtml(g)+(g.terraform?`<pre>${esc(g.terraform)}</pre>`:'')}catch(e){$('o3b').textContent='Enter a threshold of 0 or more and 1-30 minutes.'}};
+$('b4').onclick=async()=>{$('b4').disabled=true;$('o4').innerHTML='<p class="mut">Writing...</p>';try{const r=await api('/api/postmortem',{scenario:S.id,use_llm:$('llm').checked});
+ $('o4').innerHTML=`<p>${esc(r.text)}</p><p class="src">Source: ${esc(r.source)}. A model sentence is kept only if every number in it appears in the replayed facts.</p>`}catch(e){$('o4').textContent=String(e)}$('b4').disabled=false};
+$('b5').onclick=async()=>{const e=await api('/api/eval');$('o5').innerHTML=`<table><tr><th>class</th><th>n</th><th>cause found</th><th>proposal accepted</th><th>existing alarms missed it</th><th>mean lead</th></tr>${e.rows.map(r=>`<tr><td>${r.class}</td><td>${r.n}</td><td>${Math.round(r.cause_found*100)}%</td><td>${Math.round(r.proposal_valid*100)}%</td><td>${Math.round(r.alarms_missed*100)}%</td><td>${r.mean_lead_min} min</td></tr>`).join('')}</table><p>Gate: <span class="badge ${e.passed?'ok':'no'}">${e.passed?'pass':'fail'}</span> Offline, generated incidents with the cause planted, plus quiet days that must produce no proposal.</p>`};
+load();
+</script></body></html>
