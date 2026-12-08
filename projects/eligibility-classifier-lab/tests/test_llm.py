@@ -30,7 +30,8 @@ def test_fallback_tier_is_reported(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
     monkeypatch.setattr(llmclf, "chat", _reply("R4"))
     r = llmclf.classify_text("Yoga mat", "")
-    assert r["label"] == "LMN" and r["rule"] == "R4" and r["tier"] == "fallback" and r["tier_label"] == "small CPU model"
+    assert (r["label"], r["rule"], r["tier"]) == ("LMN", "R4", "fallback")
+    assert r["tier_label"] == "small CPU model"
 
 
 def test_offline_tier_yields_no_label(monkeypatch):
