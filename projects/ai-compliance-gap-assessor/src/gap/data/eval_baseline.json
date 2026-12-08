@@ -1,0 +1,10 @@
+{
+ "holdout": {
+  "recall": 0.857,
+  "precision": 0.769
+ },
+ "dev": {
+  "recall": 0.981,
+  "precision": 0.914
+ }
+}

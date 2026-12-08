@@ -1,0 +1,187 @@
+[
+ {
+  "id": "d1",
+  "split": "dev",
+  "text": "Add an AI assistant that drafts replies to customers using their past tickets and a third-party language model.",
+  "expected": [
+   "C05",
+   "C09",
+   "C10",
+   "C12",
+   "C16",
+   "C17",
+   "C19",
+   "C20",
+   "C21",
+   "C22",
+   "C23",
+   "C24"
+  ]
+ },
+ {
+  "id": "d2",
+  "split": "dev",
+  "text": "Open a new data centre region in Frankfurt and store EU customer files there.",
+  "expected": [
+   "C04",
+   "C09",
+   "C11",
+   "C12",
+   "C14",
+   "C15",
+   "C16",
+   "C17",
+   "C18"
+  ]
+ },
+ {
+  "id": "d3",
+  "split": "dev",
+  "text": "Give support staff admin console access to customer workspaces with health data for debugging.",
+  "expected": [
+   "C01",
+   "C02",
+   "C03",
+   "C07",
+   "C08",
+   "C13",
+   "C16",
+   "C17"
+  ]
+ },
+ {
+  "id": "d4",
+  "split": "dev",
+  "text": "Change the colour of the marketing site header and update the pricing page copy.",
+  "expected": []
+ },
+ {
+  "id": "d5",
+  "split": "dev",
+  "text": "Let enterprise customers bring their own encryption keys for stored files.",
+  "expected": [
+   "C04",
+   "C06",
+   "C09",
+   "C14"
+  ]
+ },
+ {
+  "id": "d6",
+  "split": "dev",
+  "text": "Ship a semantic search feature that embeds file contents and searches across shared folders.",
+  "expected": [
+   "C04",
+   "C09",
+   "C10",
+   "C14",
+   "C16",
+   "C19",
+   "C21",
+   "C23"
+  ]
+ },
+ {
+  "id": "d7",
+  "split": "dev",
+  "text": "Adopt a new payment processor API for card billing.",
+  "expected": [
+   "C05",
+   "C09",
+   "C10",
+   "C12"
+  ]
+ },
+ {
+  "id": "d8",
+  "split": "dev",
+  "text": "Roll out an agent that can call internal tools, read documents and file tickets on behalf of employees.",
+  "expected": [
+   "C01",
+   "C07",
+   "C09",
+   "C10",
+   "C19",
+   "C21",
+   "C22",
+   "C23",
+   "C24"
+  ]
+ },
+ {
+  "id": "h1",
+  "split": "holdout",
+  "text": "Introduce an AI generated meeting summary that is emailed to attendees.",
+  "expected": [
+   "C05",
+   "C12",
+   "C16",
+   "C19",
+   "C20",
+   "C21",
+   "C22",
+   "C23",
+   "C24"
+  ]
+ },
+ {
+  "id": "h2",
+  "split": "holdout",
+  "text": "Move audit logs to a new vendor-hosted logging platform.",
+  "expected": [
+   "C05",
+   "C07",
+   "C08",
+   "C12",
+   "C14"
+  ]
+ },
+ {
+  "id": "h3",
+  "split": "holdout",
+  "text": "Let admins reset another user's password from the support console.",
+  "expected": [
+   "C01",
+   "C02",
+   "C03",
+   "C07",
+   "C08"
+  ]
+ },
+ {
+  "id": "h4",
+  "split": "holdout",
+  "text": "Rename an internal wiki page and fix a typo in the onboarding guide.",
+  "expected": []
+ },
+ {
+  "id": "h5",
+  "split": "holdout",
+  "text": "Start storing patient files from a clinic customer in a new database.",
+  "expected": [
+   "C01",
+   "C04",
+   "C07",
+   "C13",
+   "C14",
+   "C16",
+   "C17"
+  ]
+ },
+ {
+  "id": "h6",
+  "split": "holdout",
+  "text": "Release a customer-facing chatbot built on a hosted language model to answer product questions.",
+  "expected": [
+   "C05",
+   "C09",
+   "C12",
+   "C17",
+   "C19",
+   "C20",
+   "C22",
+   "C23",
+   "C24"
+  ]
+ }
+]

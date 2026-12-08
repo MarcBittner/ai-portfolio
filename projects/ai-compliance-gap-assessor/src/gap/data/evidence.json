@@ -1,0 +1,308 @@
+[
+ {
+  "id": "E01",
+  "title": "Access control policy",
+  "kind": "design",
+  "controls": [
+   "C01",
+   "C02",
+   "C03"
+  ],
+  "date": "2026-03-10",
+  "result": "pass",
+  "note": "",
+  "owner": "Security"
+ },
+ {
+  "id": "E02",
+  "title": "Role matrix export from identity provider",
+  "kind": "operating",
+  "controls": [
+   "C01"
+  ],
+  "date": "2026-10-20",
+  "result": "pass",
+  "note": "",
+  "owner": "IT"
+ },
+ {
+  "id": "E03",
+  "title": "Q3 access review sign-off",
+  "kind": "operating",
+  "controls": [
+   "C02"
+  ],
+  "date": "2026-10-05",
+  "result": "pass",
+  "note": "",
+  "owner": "IT"
+ },
+ {
+  "id": "E05",
+  "title": "Admin console MFA enforcement report",
+  "kind": "operating",
+  "controls": [
+   "C03"
+  ],
+  "date": "2025-08-14",
+  "result": "pass",
+  "note": "Last run Aug 2025.",
+  "owner": "IT"
+ },
+ {
+  "id": "E06",
+  "title": "Encryption standard",
+  "kind": "design",
+  "controls": [
+   "C04",
+   "C05",
+   "C06"
+  ],
+  "date": "2026-02-01",
+  "result": "pass",
+  "note": "",
+  "owner": "Infrastructure"
+ },
+ {
+  "id": "E07",
+  "title": "Storage encryption configuration scan",
+  "kind": "operating",
+  "controls": [
+   "C04"
+  ],
+  "date": "2026-11-02",
+  "result": "pass",
+  "note": "",
+  "owner": "Infrastructure"
+ },
+ {
+  "id": "E08",
+  "title": "TLS configuration scan",
+  "kind": "operating",
+  "controls": [
+   "C05"
+  ],
+  "date": "2026-11-02",
+  "result": "exception",
+  "note": "TLS 1.0 still enabled on the legacy upload endpoint.",
+  "owner": "Infrastructure"
+ },
+ {
+  "id": "E09",
+  "title": "Central log pipeline: customer-data access events",
+  "kind": "operating",
+  "controls": [
+   "C07"
+  ],
+  "date": "2026-10-28",
+  "result": "pass",
+  "note": "",
+  "owner": "Security Engineering"
+ },
+ {
+  "id": "E11",
+  "title": "Alerting runbook",
+  "kind": "design",
+  "controls": [
+   "C08"
+  ],
+  "date": "2026-04-18",
+  "result": "pass",
+  "note": "",
+  "owner": "Security Operations"
+ },
+ {
+  "id": "E12",
+  "title": "Change management policy",
+  "kind": "design",
+  "controls": [
+   "C09",
+   "C10"
+  ],
+  "date": "2026-01-22",
+  "result": "pass",
+  "note": "",
+  "owner": "Engineering"
+ },
+ {
+  "id": "E13",
+  "title": "Approved pull request sample, Q3",
+  "kind": "operating",
+  "controls": [
+   "C09"
+  ],
+  "date": "2026-10-15",
+  "result": "pass",
+  "note": "",
+  "owner": "Engineering"
+ },
+ {
+  "id": "E14",
+  "title": "CI static analysis and dependency scan reports",
+  "kind": "operating",
+  "controls": [
+   "C10"
+  ],
+  "date": "2026-11-10",
+  "result": "pass",
+  "note": "",
+  "owner": "Engineering"
+ },
+ {
+  "id": "E15",
+  "title": "Vulnerability management policy",
+  "kind": "design",
+  "controls": [
+   "C11"
+  ],
+  "date": "2026-02-12",
+  "result": "pass",
+  "note": "",
+  "owner": "Security"
+ },
+ {
+  "id": "E16",
+  "title": "Vulnerability SLA report",
+  "kind": "operating",
+  "controls": [
+   "C11"
+  ],
+  "date": "2026-11-12",
+  "result": "exception",
+  "note": "Fourteen critical findings are past the 30-day limit.",
+  "owner": "Security Engineering"
+ },
+ {
+  "id": "E17",
+  "title": "Vendor risk procedure",
+  "kind": "design",
+  "controls": [
+   "C12"
+  ],
+  "date": "2026-01-30",
+  "result": "pass",
+  "note": "",
+  "owner": "Security"
+ },
+ {
+  "id": "E18",
+  "title": "Completed vendor reviews, Q2",
+  "kind": "operating",
+  "controls": [
+   "C12"
+  ],
+  "date": "2026-05-20",
+  "result": "pass",
+  "note": "",
+  "owner": "Security"
+ },
+ {
+  "id": "E19",
+  "title": "Retention and deletion standard",
+  "kind": "design",
+  "controls": [
+   "C14"
+  ],
+  "date": "2026-03-02",
+  "result": "pass",
+  "note": "",
+  "owner": "Data Governance"
+ },
+ {
+  "id": "E20",
+  "title": "Scheduled deletion job run log",
+  "kind": "operating",
+  "controls": [
+   "C14"
+  ],
+  "date": "2026-10-30",
+  "result": "pass",
+  "note": "",
+  "owner": "Data Governance"
+ },
+ {
+  "id": "E21",
+  "title": "Incident response plan",
+  "kind": "design",
+  "controls": [
+   "C17"
+  ],
+  "date": "2026-02-20",
+  "result": "pass",
+  "note": "",
+  "owner": "Security Operations"
+ },
+ {
+  "id": "E22",
+  "title": "Incident tabletop exercise report",
+  "kind": "operating",
+  "controls": [
+   "C17"
+  ],
+  "date": "2025-06-12",
+  "result": "pass",
+  "note": "Last exercise June 2025.",
+  "owner": "Security Operations"
+ },
+ {
+  "id": "E23",
+  "title": "Disaster recovery plan",
+  "kind": "design",
+  "controls": [
+   "C18"
+  ],
+  "date": "2026-03-15",
+  "result": "pass",
+  "note": "",
+  "owner": "Infrastructure"
+ },
+ {
+  "id": "E24",
+  "title": "Backup restore test",
+  "kind": "operating",
+  "controls": [
+   "C18"
+  ],
+  "date": "2026-08-22",
+  "result": "pass",
+  "note": "",
+  "owner": "Infrastructure"
+ },
+ {
+  "id": "E25",
+  "title": "Privacy impact assessment template",
+  "kind": "design",
+  "controls": [
+   "C16"
+  ],
+  "date": "2026-01-15",
+  "result": "pass",
+  "note": "",
+  "owner": "Privacy"
+ },
+ {
+  "id": "E26",
+  "title": "Responsible AI use policy",
+  "kind": "design",
+  "controls": [
+   "C19",
+   "C24"
+  ],
+  "date": "2026-06-04",
+  "result": "pass",
+  "note": "",
+  "owner": "AI Governance"
+ },
+ {
+  "id": "E27",
+  "title": "Prompt-injection test of the internal assistant",
+  "kind": "operating",
+  "controls": [
+   "C22"
+  ],
+  "date": "2025-10-03",
+  "result": "pass",
+  "note": "",
+  "owner": "Security Engineering"
+ }
+]
