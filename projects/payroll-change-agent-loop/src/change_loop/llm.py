@@ -7,10 +7,10 @@ import urllib.error
 import urllib.request
 
 GATEWAY = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
-TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "90"))
+TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "60"))
 
 
-BUSY_RETRIES = 4
+BUSY_RETRIES = 1
 
 
 def _busy(e) -> bool:
