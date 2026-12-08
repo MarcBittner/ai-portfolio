@@ -1,0 +1,33 @@
+name: regreview-walk
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Base URL to walk (blank = start the container build locally on the runner)"
+        default: ""
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: build and start the container
+        if: ${{ github.event.inputs.url == '' }}
+        run: |
+          docker build -t regreview projects/regulatory-review-copilot
+          docker run -d --name regreview -p 8080:8080 -m 512m regreview
+          for i in $(seq 1 30); do curl -sf localhost:8080/health && break; sleep 1; done
+          echo "docker health:" $(docker inspect --format '{{.State.Health.Status}}' regreview)
+      - name: walk the guided path
+        run: |
+          mkdir -p walk-out
+          python projects/regulatory-review-copilot/tests/walk_ui.py "${{ github.event.inputs.url || 'http://localhost:8080' }}" walk-out | tee walk-out/walk.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regreview-walk
+          path: walk-out
