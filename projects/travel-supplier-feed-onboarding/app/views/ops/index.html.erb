@@ -1,0 +1,15 @@
+<section>
+  <h2>Ops monitor</h2>
+  <p class="muted">What an on-call engineer would watch after shipping an integration: counts, reject reasons, and the event stream (in-memory demo store; resets on restart).</p>
+  <p><b><%= @imports %></b> imports · <b><%= @bookings %></b> bookings · <b><%= @errors %></b> errors</p>
+  <h3>Reject reasons</h3>
+  <table>
+    <% if @rejects.empty? %><tr><td class="muted">none yet</td></tr><% end %>
+    <% @rejects.sort_by { |_, v| -v }.each do |reason, n| %><tr><td><%= reason %></td><td class="num"><%= n %></td></tr><% end %>
+  </table>
+  <h3>Events</h3>
+  <table>
+    <tr><th>When (UTC)</th><th>Kind</th><th>Message</th></tr>
+    <% @events.each do |e| %><tr><td><%= e.created_at.strftime("%H:%M:%S") %></td><td><%= e.kind %></td><td><%= e.message %></td></tr><% end %>
+  </table>
+</section>

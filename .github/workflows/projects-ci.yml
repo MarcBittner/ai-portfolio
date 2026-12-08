@@ -399,3 +399,20 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run eval
+
+  travel-supplier-feed-onboarding:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/travel-supplier-feed-onboarding
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: projects/travel-supplier-feed-onboarding
+      - run: bundle exec rails test
+      - run: bundle exec rails eval
