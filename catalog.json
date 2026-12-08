@@ -923,5 +923,10 @@
     "name": "endpoint-fleet-migration-planner",
     "tag": "Endpoint fleet migration planner: fleet health that separates silent from healthy devices, osquery policy lint with a real dry run, config drift and recovery, phased rollout with pause gates, and a model that drafts policies and explains devices under code checks.",
     "url": "https://endpoint-fleet-migration-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "perf-test-self-service-kit",
+    "tag": "Self-service performance testing: a k6 test and CI job from a plain-English description, and run analysis that compares each run with its own history.",
+    "url": "https://perf-test-self-service-kit.demo.tanglement.ai"
   }
 ]

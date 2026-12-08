@@ -34,6 +34,15 @@ def test_analyze_model_text_kept_only_if_numbers_match(monkeypatch):
     assert "rejected" in r["source"]
 
 
+def test_model_text_with_wrong_direction_rejected(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    r = client.post("/api/analyze", json={"scenario": "quiet-regression"}).json()
+    p95 = r["run"]["candidate"]["p95_ms"]
+    monkeypatch.setattr(llm, "chat", _fake(f"code-search-service improved, p95 is now {p95}."))
+    r = client.post("/api/analyze", json={"scenario": "quiet-regression", "use_llm": True}).json()
+    assert "rejected" in r["source"]
+
+
 def test_generate_ok_and_incomplete():
     sample = client.get("/api/sample").json()["text"]
     r = client.post("/api/generate", json={"text": sample}).json()

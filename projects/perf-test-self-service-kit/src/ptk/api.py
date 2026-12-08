@@ -24,6 +24,11 @@ def _visitor(req: Request) -> str:
     return fwd.split(",")[0].strip() or (req.client.host if req.client else "")
 
 
+def _wrong_direction(text: str, res: dict[str, Any]) -> bool:
+    slower = res["delta_pct"] > 0
+    return bool(re.search(r"improv|faster|reduc|lower|decreas|better", text, re.I)) if slower else bool(re.search(r"regress|slower|worse|degrad", text, re.I))
+
+
 class RunReq(BaseModel):
     scenario: str
     seed: int = Field(0, ge=0, lt=100)
@@ -69,7 +74,7 @@ def analyze_run(req: RunReq, request: Request) -> dict[str, Any]:
         except llm.LimitReached:
             reply, source = None, LIMIT_LABEL
         if reply:
-            if run["service"] in reply.text and numbers(reply.text) <= numbers(facts):
+            if run["service"] in reply.text and numbers(reply.text) <= numbers(facts) and not _wrong_direction(reply.text, res):
                 text, source = text + "\n\n" + reply.text, llm.source_label(reply)
             else:
                 source = llm.source_label(reply, rejected=True)
