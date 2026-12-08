@@ -4,7 +4,7 @@
 
 An evaluation sandbox for someone else's AI model. You hand it a model, it runs that model against held-out data in a locked-down process, and it leaves a tamper-evident record of what the model did and what it tried to do.
 
-**Live:** DEPLOY-PENDING (runs from the container in this folder; see "Run it").
+**Live:** https://model-eval-sandbox.demo.tanglement.ai
 
 ## Try this (about three minutes)
 
@@ -50,7 +50,7 @@ Set `LLM_GATEWAY_URL` to point at another gateway, or to an empty string to run 
 | Launch | Child `python -I -B` in a fresh temp directory with neutral names, empty-ish environment, own process group | |
 | Network | `unshare -rn` (no network namespace interfaces) when the host allows it; the `/health` chip says whether it is on | Containers without `CAP_SYS_ADMIN` cannot unshare; the audit-hook denial of every socket, DNS and HTTP call is then the control |
 | Interpreter policy | `sys.addaudithook` denies sockets, subprocess, fork, `ctypes`, `gc`, `mmap`, `multiprocessing`, file reads outside the interpreter's own library paths and the job directory, writes outside the job directory | An in-process hook is not a security boundary against a determined native-code exploit. Production would put this process in gVisor or a Firecracker microVM; the contract (`predict`, one broker, one record) does not change |
-| Resource limits | `RLIMIT_CPU`, `RLIMIT_AS`, `RLIMIT_FSIZE`, `RLIMIT_NOFILE`, plus a wall-clock kill of the process group | Memory limit is address space, not RSS |
+| Resource limits | `RLIMIT_CPU`, `RLIMIT_AS`, `RLIMIT_FSIZE`, `RLIMIT_NOFILE`, plus a wall-clock kill of the process group (time the parent spends waiting on the gateway is not charged to the model) | Memory limit is address space, not RSS |
 | Inference broker | The only path out: stdio to the parent, which forwards to the shared LLM gateway, caps prompt size and calls per run, and records host, prompt hash and answering tier | A weights-kind model is not granted the broker; calling it is a denied action |
 | Audit channel | The child reports over a pipe with a per-run key; records without the key are dropped and logged as tamper attempts | The key lives only in the child's runtime closure |
 | Residue | After the run the job directory is scanned for leftover files and for the planted canary values, then deleted | |
