@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operational readiness review agent</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf2;--mut:#93a1b5;--ok:#3fb68b;--warn:#e5a93d;--bad:#e5645b;--acc:#6aa7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:0}header p{margin:0;color:var(--mut)}
+nav{margin-left:auto;display:flex;gap:6px}nav button{background:none;border:1px solid var(--line);color:var(--mut);padding:6px 14px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--tx);border-color:var(--acc)}
+main{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px 24px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.pick{display:block;width:100%;text-align:left;background:#10161d;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pick.on{border-color:var(--acc)}.pick b{display:block}.pick span{color:var(--mut);font-size:13px}
+.go{background:var(--acc);color:#04101f;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;width:100%}
+.go:disabled{opacity:.5}select{width:100%;background:#10161d;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;margin-bottom:8px}
+.alert{border-left:4px solid var(--bad)}.alert b{font-size:16px}
+.step{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.step:first-of-type{border-top:0}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding-top:2px}
+.kind.guard{color:var(--warn)}.kind.conclusion{color:var(--ok)}.kind.proposal{color:var(--acc)}
+.step small{color:var(--mut);display:block}.chip{display:inline-block;border:1px solid var(--line);color:var(--acc);border-radius:10px;padding:0 8px;margin:2px 4px 0 0;font-size:12px;cursor:pointer;background:none}
+.bar{height:8px;background:#0c1117;border-radius:4px;overflow:hidden;margin:3px 0 8px}.bar i{display:block;height:100%;background:var(--mut)}.bar i.top{background:var(--ok)}
+.row{display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.verdict{font-size:22px;font-weight:700}.verdict.esc{color:var(--warn)}.verdict.ok{color:var(--ok)}
+.act{border:1px dashed var(--line);border-radius:8px;padding:10px;margin-bottom:8px}.act code{color:var(--acc);word-break:break-word}
+.btn{border:1px solid var(--line);background:#10161d;color:var(--tx);padding:6px 12px;border-radius:6px;cursor:pointer;margin-right:6px}.btn.ap{border-color:var(--ok);color:var(--ok)}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);color:var(--mut);margin-left:6px}
+.tag.fb{color:var(--warn);border-color:var(--warn)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}
+.audit{font:12px/1.5 ui-monospace,monospace;color:var(--mut);max-height:190px;overflow:auto}.audit div{white-space:nowrap}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--mut);font-weight:500}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}#modal.on{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--mut);margin:8px 0 0}
+.muted{color:var(--mut)}.hidden{display:none!important}footer{padding:14px 24px;color:var(--mut);font-size:13px;text-align:center}footer a{color:var(--acc)}
+
+.st{display:inline-block;min-width:62px;text-align:center;border-radius:10px;padding:1px 8px;font-size:12px;border:1px solid var(--line)}
+.st.pass{color:var(--ok);border-color:var(--ok)}.st.partial{color:var(--warn);border-color:var(--warn)}.st.fail{color:var(--bad);border-color:var(--bad)}.st.na{color:var(--mut)}
+.green{color:var(--ok)}.yellow{color:#d8d04a}.orange{color:var(--warn)}.red{color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:none;border:1px solid var(--line);color:var(--mut);padding:6px 14px;border-radius:6px;cursor:pointer}.tabs button.on{color:var(--tx);border-color:var(--acc)}
+.area{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+td.ev .chip{margin:0 4px 0 0}.blk{color:var(--bad);font-size:11px;margin-left:6px}
+.spark{display:inline-block;margin:0 14px 8px 0;vertical-align:top}.spark small{display:block;color:var(--mut)}
+</style></head><body>
+<header><div><h1>Operational readiness review agent</h1><p>Reviews a service before launch: scores observability, alerting, runbooks, capacity and graceful degradation, proposes SLOs and an error-budget policy, links past postmortems to each gap, and replays an incident back to the gap behind it.</p></div></header>
+<main>
+<div>
+ <div class="card"><h2>1 · Pick a service</h2><div id="svcs"></div>
+  <p class="muted" style="font-size:13px;margin:10px 0 0">Six fictional services of a managed-Postgres platform. Nothing here touches a real system.</p></div>
+ <div class="card"><h2>Try this</h2><ol class="muted" style="font-size:13px;padding-left:18px;margin:0">
+  <li>Review: read the scorecard and open an evidence link.</li><li>Error budget: see the policy state the budget puts the team in.</li>
+  <li>Gaps and patterns: postmortems tied to each gap, repeat failures across the org.</li>
+  <li>Incident replay: investigate, approve a change, try the false alarm.</li><li>Scorecard: the offline eval.</li></ol></div>
+</div>
+<div>
+ <div class="tabs" id="tabs"><button data-t="review" class="on">Review</button><button data-t="budget">Error budget</button><button data-t="gaps">Gaps and patterns</button><button data-t="incident">Incident replay</button><button data-t="score">Scorecard</button></div>
+ <div id="p-review"></div><div id="p-budget" class="hidden"></div><div id="p-gaps" class="hidden"></div>
+ <div id="p-incident" class="hidden"></div><div id="p-score" class="hidden"></div>
+</div>
+</main>
+<div id="modal"><div class="box"><button class="btn" id="mx">Close</button><div id="mbody"></div></div></div>
+<footer>Technical details are at the end of the <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/operational-readiness-review-agent#technical-details">README</a>.</footer>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const J=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()};
+const post=(u,b)=>J(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+let SVC=null,REV=null,INC=null,SCEN=[],MAT=null;
+const AREAS={observability:'Observability',alerting:'Alerting',runbooks:'Runbooks',capacity:'Capacity',degradation:'Graceful degradation'};
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ ['review','budget','gaps','incident','score'].forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));
+ if(t==='score'&&!$('#p-score').dataset.done)loadScore();if(t==='incident'&&!$('#p-incident').dataset.done)initIncident();if(t==='gaps')renderGaps();}
+$('#mx').onclick=()=>$('#modal').classList.remove('on');
+function modal(h){$('#mbody').innerHTML=h;$('#modal').classList.add('on')}
+async function showEv(url,label){try{const d=await J(url);modal('<h3>'+esc(label)+'</h3><pre>'+esc(JSON.stringify(d.content??d,null,2))+'</pre>')}catch(e){modal('Evidence link did not resolve: '+esc(label))}}
+const chip=(url,label)=>`<button class="chip" data-u="${esc(url)}" data-l="${esc(label)}">${esc(label)}</button>`;
+document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-u]');if(c)showEv(c.dataset.u,c.dataset.l)});
+
+async function init(){const d=await J('/api/services');
+ $('#svcs').innerHTML=d.services.map(s=>`<button class="pick" data-id="${s.id}"><b>${esc(s.name)} <span class="tag ${s.verdict==='ready'?'ok':s.verdict==='not ready'?'bad':'fb'}">${esc(s.verdict)}</span></b><span>score ${s.overall} · tier ${s.tier} · budget <b class="${s.budget}">${s.budget}</b></span></button>`).join('');
+ document.querySelectorAll('#svcs .pick').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+ pick(d.services[0].id)}
+async function pick(id){SVC=id;document.querySelectorAll('#svcs .pick').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ REV=await post('/api/reviews',{service:id});renderReview();renderBudget();renderGaps()}
+
+function actionsHtml(run){return run.actions.map(a=>`<div class="act" data-a="${a.id}"><code>${esc(a.tool)}(${esc(JSON.stringify(a.args))})</code>
+ <span class="tag ${a.status==='approved'||a.status==='sent'?'ok':a.status==='rejected'?'bad':'fb'}">${a.status.replace('_',' ')}</span><div class="muted" style="font-size:13px">${esc(a.why)}</div>
+ ${a.status==='awaiting_approval'?`<div style="margin-top:6px"><button class="btn ap" data-d="1">Approve</button><button class="btn" data-d="0">Reject</button></div>`:''}
+ ${a.effect?`<div style="margin-top:6px;font-size:13px">${esc(a.effect)}</div>`:''}</div>`).join('')||'<p class="muted">No action proposed.</p>'}
+function auditHtml(run){return `<div class="audit">${run.audit.map(e=>`<div>#${e.seq} ${e.ts} ${e.actor} ${e.event} ${e.hash.slice(0,8)}</div>`).join('')}</div><p class="muted" style="font-size:12px;margin:6px 0 0">Hash chain ${run.audit_intact?'<span class="tag ok">intact</span>':'<span class="tag bad">broken</span>'}</p>`}
+function narHtml(run){const n=run.narration;if(!n)return `<button class="btn" data-n="1">Write the summary with the model</button>`;
+ return `<p style="margin:0 0 6px">${esc(n.text)}</p><span class="tag ${n.source==='model'&&n.tier==='free'?'ok':'fb'}">${n.source==='model'?'model ('+esc(n.tier)+'): '+esc(n.label):'written by rules: '+esc(n.label)}</span>`}
+function wire(box,run,rerender,kind){
+ box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const id=b.closest('.act').dataset.a;const r=await post(`/api/runs/${run.id}/actions/${id}/decide`,{approve:b.dataset.d==='1'});Object.assign(run,r);rerender()});
+ const n=box.querySelector('[data-n]');if(n)n.onclick=async()=>{n.disabled=true;n.textContent='Writing… (a small CPU model can take up to 30 s)';const r=await post(`/api/runs/${run.id}/narrate`);run.narration=r.narration;rerender()}}
+
+function renderReview(){const r=REV,rv=r.review,box=$('#p-review');
+ const items=Object.keys(AREAS).map(a=>`<tr><th colspan="3" style="padding-top:14px;color:var(--tx)">${AREAS[a]} · ${rv.areas[a]}/100</th></tr>`+rv.items.filter(i=>i.area===a).map(i=>
+  `<tr><td style="width:84px"><span class="st ${i.status}">${i.status}</span></td><td><b>${i.id}</b> ${esc(i.title)}${i.blocker?'<span class="blk">launch blocker</span>':''}<div class="muted" style="font-size:13px">${esc(i.detail)}</div></td><td class="ev">${i.evidence.map(e=>chip('/api/evidence/'+e,e.split('/').slice(1).join('/'))).join('')}</td></tr>`).join('')).join('');
+ box.innerHTML=`<div class="card"><h2>Readiness review · ${esc(r.service.name)}</h2><div class="verdict ${rv.verdict==='ready'?'ok':rv.verdict==='not ready'?'esc':''}" style="${rv.verdict==='not ready'?'color:var(--bad)':''}">${esc(rv.verdict)} · ${rv.overall}/100</div>
+  <p class="muted" style="margin:4px 0 12px">${esc(r.service.summary)} Depends on: ${r.service.deps.map(esc).join(', ')||'nothing'}.</p>
+  ${Object.keys(AREAS).map(a=>`<div class="area"><span>${AREAS[a]}</span><div class="bar"><i class="${rv.areas[a]>=85?'top':''}" style="width:${rv.areas[a]}%"></i></div><b>${rv.areas[a]}</b></div>`).join('')}
+  <div style="margin-top:10px" id="nar">${narHtml(r)}</div></div>
+  <div class="card"><h2>Checklist · ${rv.items.length} checks · click an evidence chip to open what the check read</h2><table>${items}</table></div>
+  <div class="card"><h2>Proposed changes · nothing happens until a person approves</h2>${actionsHtml(r)}</div>
+  <div class="card"><h2>Audit log</h2>${auditHtml(r)}</div>`;
+ wire(box,r,()=>{renderReview();renderBudget()})}
+
+function renderBudget(){const r=REV,s=r.slo,box=$('#p-budget');
+ box.innerHTML=`<div class="card"><h2>Proposed SLIs and SLOs · ${esc(r.service.name)} · 30-day window</h2>
+  <div class="verdict ${s.policy.state}">Budget policy: ${s.policy.state}</div><p style="margin:4px 0 12px">${esc(s.policy.rule)}</p>
+  ${s.slis.map(x=>`<div class="card" style="background:#10161d"><b>${x.name}</b> · ${esc(x.journey)}<div class="muted" style="font-size:13px">${esc(x.definition)}</div>
+   <div class="row" style="grid-template-columns:150px 1fr 70px;margin-top:8px"><span>Target ${x.target}%</span><div class="bar"><i class="${x.remaining_pct>25?'top':''}" style="width:${Math.max(0,Math.min(100,x.remaining_pct))}%"></i></div><b class="${x.policy.state}">${x.remaining_pct}%</b></div>
+   <div class="muted" style="font-size:13px">Measured ${x.measured}% · ${x.bad.toLocaleString()} bad of ${x.allowed_bad.toLocaleString()} allowed · budget ${x.allowed_minutes} min per 30 days · budget remaining shown at right</div>
+   <pre>${esc(x.query)}</pre></div>`).join('')}</div>
+  <div class="card"><h2>Burn-rate alerts (multiwindow)</h2><table><tr><th>Severity</th><th>Burn rate</th><th>Windows</th><th>Meaning</th></tr>${s.burn_rules.map(b=>`<tr><td>${b.severity}</td><td>${b.burn_rate}x</td><td>${b.long} and ${b.short}</td><td>${esc(b.meaning)}</td></tr>`).join('')}</table>
+  <h2 style="margin-top:14px">Generated alert rules (vmalert format)</h2><pre>${esc(s.rules_yaml)}</pre>
+  <p class="muted" style="font-size:13px">Publishing these is one of the proposed changes on the Review tab.</p></div>`}
+
+async function renderGaps(){const r=REV;if(!r)return;if(!MAT)MAT=await J('/api/maturity');const box=$('#p-gaps');
+ const pm=p=>`${chip('/api/evidence/'+p.id,p.id)} <span class="muted" style="font-size:13px">${esc(p.title)} (${p.date})</span>${p.open_actions.length?`<div class="muted" style="font-size:12px;margin-left:8px">open: ${p.open_actions.map(esc).join('; ')}</div>`:''}`;
+ box.innerHTML=`<div class="card"><h2>Gaps in ${esc(r.service.name)} and the postmortems that hit the same gap</h2>${r.gaps.map(g=>`<div style="border-top:1px solid var(--line);padding:8px 0"><span class="st ${g.status}">${g.status}</span> <b>${g.id}</b> ${esc(g.title)}${g.blocker?'<span class="blk">launch blocker</span>':''}<div class="muted" style="font-size:13px">${esc(g.detail)}</div>
+  ${g.postmortems.length?g.postmortems.map(p=>`<div style="margin-top:4px">${pm(p)}</div>`).join(''):'<div class="muted" style="font-size:13px;margin-top:4px">No past postmortem on this gap yet.</div>'}</div>`).join('')||'<p class="muted">No gaps.</p>'}</div>
+  <div class="card"><h2>Repeat failure patterns across the org</h2><table><tr><th>Gap</th><th>Postmortems</th><th>Services hit</th><th>Still failing in</th><th>Open actions</th></tr>
+  ${MAT.repeat_patterns.map(p=>`<tr><td><b>${p.check}</b> ${esc(p.title)}<div class="muted" style="font-size:12px">Systemic fix: ${esc(p.systemic_fix)}</div></td><td>${p.postmortems.map(x=>chip('/api/evidence/'+x,x)).join('')}</td><td>${p.incident_services.length}</td><td>${p.still_failing.length}</td><td>${p.open_actions}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>Operational maturity, average of the six services</h2>${Object.keys(AREAS).map(a=>`<div class="area"><span>${AREAS[a]}</span><div class="bar"><i class="${MAT.by_area[a]>=85?'top':''}" style="width:${MAT.by_area[a]}%"></i></div><b>${MAT.by_area[a]}</b></div>`).join('')}</div>`}
+
+async function initIncident(){$('#p-incident').dataset.done=1;SCEN=(await J('/api/scenarios')).scenarios;const box=$('#p-incident');
+ box.innerHTML=`<div class="card"><h2>Replay an incident</h2><div id="sc"></div><select id="seed" style="max-width:200px"><option value="0">Variant 0</option><option value="1">Variant 1 (a hostile log line)</option><option value="2">Variant 2</option></select>
+  <button class="go" id="go" style="max-width:240px">Investigate</button></div><div id="iout"><div class="card muted">Pick an incident and press Investigate. The agent shows each query, the six causes it tests, and ties the result to the readiness gap behind it.</div></div>`;
+ let sel=SCEN[0].id;const draw=()=>{$('#sc').innerHTML=SCEN.map(s=>`<button class="pick ${s.id===sel?'on':''}" data-s="${s.id}"><b>${esc(s.title)}${s.guided?'':' <span class="tag">more</span>'}</b><span>${esc(s.service)}</span></button>`).join('');
+  document.querySelectorAll('#sc .pick').forEach(b=>b.onclick=()=>{sel=b.dataset.s;draw()})};draw();
+ $('#go').onclick=async()=>{$('#go').disabled=true;INC=await post('/api/runs',{scenario:sel,seed:+$('#seed').value});await renderIncident(true);$('#go').disabled=false}}
+function spark(vals,onset,label,unit,thr){const W=250,H=54,mx=Math.max(...vals,thr||0)*1.1||1,x=i=>i*W/(vals.length-1),y=v=>H-v/mx*H;
+ return `<span class="spark"><small>${label}</small><svg width="${W}" height="${H}" style="background:#0c1117;border-radius:4px"><polyline fill="none" stroke="#6aa7ff" stroke-width="1.5" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/><line x1="${x(onset)}" x2="${x(onset)}" y1="0" y2="${H}" stroke="#e5645b" stroke-dasharray="3"/></svg><small>peak ${Math.max(...vals).toFixed(1)}${unit} · red line: alert onset</small></span>`}
+async function renderIncident(animate){const r=INC,box=$('#iout');const ser={};for(const m of['error_pct','p99_ms','saturation_pct'])ser[m]=await J(`/api/runs/${r.id}/series?metric=${m}`);
+ const v=r.verdict,on=ser.error_pct.onset;
+ const steps=r.steps.map(s=>{let h=`<div class="step"><div class="kind ${s.kind}">${s.kind}</div><div>`;
+  if(s.kind==='tool')h+=`<b>${esc(s.tool)}</b> <small>${esc(JSON.stringify(s.args))}</small>${esc(s.text)} ${chip(`/api/runs/${r.id}/evidence/${s.evidence}`,s.evidence)}`;
+  else if(s.kind==='hypotheses')h+=esc(s.text)+s.rows.map(x=>`<div class="row" style="grid-template-columns:200px 1fr 44px"><span>${esc(x.label)}</span><div class="bar"><i class="${x.score===s.rows[0].score?'top':''}" style="width:${x.score*100}%"></i></div><b>${x.score.toFixed(2)}</b></div>`).join('');
+  else h+=esc(s.text);return h+'</div></div>'});
+ box.innerHTML=`<div class="card alert"><b>${esc(r.incident.alert.name)}</b> on ${esc(r.incident.service)}<div class="muted">${esc(r.incident.title)} · fired ${r.incident.alert_history.fired_7d} times in 7 days, actioned ${r.incident.alert_history.actioned_7d}</div>
+  <div style="margin-top:8px">${spark(ser.error_pct.values,on,'error ratio %','%')}${spark(ser.p99_ms.values,on,'p99 latency ms',' ms')}${spark(ser.saturation_pct.values,on,'utilisation %','%')}</div></div>
+  <div class="card"><h2>Investigation</h2><div id="steps"></div></div><div id="rest" class="hidden"></div>`;
+ const list=$('#steps'),rest=$('#rest');
+ const fin=()=>{rest.classList.remove('hidden');rest.innerHTML=`<div class="card"><h2>Verdict</h2><div class="verdict ${v.escalated?'esc':'ok'}">${v.escalated?'Cannot separate two causes: human paged':esc(v.label)}</div><p style="margin:4px 0">${esc(v.reason)}</p>
+   <div>${v.evidence.map(e=>chip(`/api/runs/${r.id}/evidence/${e}`,e)).join('')}</div><p class="muted" style="font-size:13px;margin:8px 0 0">Runbook: ${esc(r.recommendation.runbook_hit)} · ${esc(r.recommendation.runbook_text)}</p></div>
+   ${r.gap?`<div class="card"><h2>The readiness gap behind this incident</h2><span class="st ${r.gap.status}">${r.gap.status}</span> <b>${r.gap.check}</b> ${esc(r.gap.title)}<div class="muted" style="font-size:13px">${esc(r.gap.detail)}</div>
+   ${r.gap.postmortems.map(p=>`<div style="margin-top:4px">${chip('/api/evidence/'+p.id,p.id)} <span class="muted" style="font-size:13px">${esc(p.title)}</span></div>`).join('')}<p style="margin:8px 0 0;font-size:13px">Systemic fix: ${esc(r.gap.systemic_fix)}</p>
+   <button class="btn" id="tor">Open the review of ${esc(r.incident.service)}</button></div>`:`<div class="card"><h2>Readiness gap</h2><p class="muted" style="margin:0">None: this was not a reliability failure of the service.</p></div>`}
+   <div class="card"><h2>Proposed actions · nothing is applied until approved</h2><div id="ia">${actionsHtml(r)}</div></div>
+   <div class="card"><h2>Hand-off summary</h2><div id="inar">${narHtml(r)}</div></div><div class="card"><h2>Audit log</h2><div id="iau">${auditHtml(r)}</div></div>`;
+  const redo=()=>{$('#ia').innerHTML=actionsHtml(r);$('#inar').innerHTML=narHtml(r);$('#iau').innerHTML=auditHtml(r);wire(rest,r,redo)};wire(rest,r,redo);
+  const t=$('#tor');if(t)t.onclick=async()=>{await pick(r.incident.service);tab('review')}};
+ if(!animate){steps.forEach(s=>list.insertAdjacentHTML('beforeend',s));fin();return}
+ for(const s of steps){list.insertAdjacentHTML('beforeend',s);await new Promise(z=>setTimeout(z,260))}fin()}
+
+async function loadScore(){const d=await J('/api/eval');$('#p-score').dataset.done=1;const o=d.orr,i=d.incidents,l=d.linking,pct=x=>Math.round(x*100)+'%';
+ $('#p-score').innerHTML=`<div class="card"><h2>Gate · <span class="${d.gate.pass?'green':'red'}">${d.gate.pass?'PASS':'FAIL'}</span></h2>${Object.entries(d.gate.checks).map(([k,v])=>`<div><span class="st ${v?'pass':'fail'}">${v?'pass':'fail'}</span> ${esc(k)}</div>`).join('')}
+  <p class="muted" style="font-size:13px">All data here is generated by this repo, so this is a regression gate on the checks and rules, not an accuracy claim on real incidents.</p></div>
+  <div class="card"><h2>Readiness reviews · seeded gaps found</h2><table><tr><th>Service</th><th>Score</th><th>Verdict</th><th>Seeded gaps found</th><th>Budget</th></tr>${o.rows.map(x=>`<tr><td>${x.service}</td><td>${x.overall}</td><td>${x.verdict}</td><td>${x.found}/${x.expected}</td><td class="${x.budget_state}">${x.budget_state}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>Postmortem linking (text only, scored against hand labels)</h2>Precision ${pct(l.precision)} · recall ${pct(l.recall)} · repeat patterns found: ${l.repeat_patterns_found.join(', ')}<p class="muted" style="font-size:13px">The match threshold was set on these 12 postmortems, so treat 100% as a regression gate, not as generalisation.</p></div>
+  <div class="card"><h2>Incident replay · ${i.cases} cases (6 types x 5 variants)</h2><table><tr><th>Type</th><th>Root cause</th><th>Action</th><th>Gap link</th><th>Runbook</th><th>Alert-name rule</th></tr>
+  ${Object.entries(i.per_class).map(([k,c])=>`<tr><td>${k}</td><td>${pct(c.cause_ok)}</td><td>${pct(c.action_ok)}</td><td>${pct(c.gap_ok)}</td><td>${pct(c.runbook_ok)}</td><td>${pct(c.baseline_ok)}</td></tr>`).join('')}</table>
+  <p class="muted" style="font-size:13px">Overall root cause ${pct(i.root_cause_accuracy)} against ${pct(i.baseline_accuracy)} for a rule that goes by the alert name. Unapproved changes: ${i.unapproved_mutations}.</p></div>`}
+init();
+</script></body></html>
