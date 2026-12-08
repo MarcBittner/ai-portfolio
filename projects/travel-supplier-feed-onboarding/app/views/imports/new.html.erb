@@ -1,0 +1,22 @@
+<section class="lead">
+  <p>A travel agency back office receives commission statements from many suppliers, each in its own shape. Pick one, let the model propose how its columns map onto the agency's schema, check the mapping, import it, and see what reconciles.</p>
+  <p class="muted">Try it in about three minutes: pick a feed, click <b>Propose mapping</b>, correct anything you disagree with, click <b>Run import</b>. Run it twice to see the import is idempotent.</p>
+</section>
+
+<section>
+  <h2>1. Pick a supplier feed</h2>
+  <%= form_with url: propose_imports_path, data: { turbo_frame: "workspace", controller: "busy", action: "turbo:submit-start->busy#start" } do |f| %>
+    <% @samples.each_with_index do |s, i| %>
+      <label class="pick">
+        <%= radio_button_tag :sample, s.key, i.zero? %>
+        <span><b><%= s.label %></b><br><span class="muted"><%= s.blurb %></span></span>
+        <%= link_to "preview raw feed", sample_path(s.key), data: { turbo_frame: "preview" }, class: "small" %>
+      </label>
+    <% end %>
+    <button type="submit" data-busy-target="button">Propose mapping</button>
+    <span data-busy-target="note" hidden class="muted">Asking the model, up to 40 seconds on the free CPU model…</span>
+  <% end %>
+  <turbo-frame id="preview"></turbo-frame>
+</section>
+
+<turbo-frame id="workspace"></turbo-frame>
