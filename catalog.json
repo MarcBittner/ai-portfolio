@@ -293,5 +293,10 @@
     "name": "agent-fleet-enterprise-controls",
     "tag": "Enterprise controls for coding-agent fleets: SSO role mapping, per-action policy with command analysis, secret redaction, hash-chained audit, kill switch, model-drafted policy with a simulator gate. Python, FastAPI, per-class eval.",
     "url": "https://agent-fleet-enterprise-controls.demo.tanglement.ai"
+  },
+  {
+    "name": "ci-cd-supply-chain-guard",
+    "tag": "CI/CD and Mac-fleet security guard: bounded read-only agent, 12 planted pipeline and fleet issues with file-and-line evidence, SOC 2 evidence pack, fleet change threat model behind an approval gate, per-class eval",
+    "url": "https://ci-cd-supply-chain-guard.demo.tanglement.ai"
   }
 ]
