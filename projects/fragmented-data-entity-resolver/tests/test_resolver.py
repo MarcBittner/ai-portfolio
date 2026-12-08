@@ -85,7 +85,7 @@ def test_card_has_no_raw_values():
     c = ai.card(p, e.toks[p.a], e.toks[p.b])
     for i in (p.a, p.b):
         r = e.raw[i]
-        assert r.email not in c and r.dob not in c and r.last not in c
+        assert all(v not in c for v in (r.email, r.dob, r.last) if v)
 
 
 def test_gateway_offline_tier_falls_back_labelled(monkeypatch):
