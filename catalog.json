@@ -1453,5 +1453,10 @@
     "name": "agent-platform-sdk",
     "tag": "Small agent platform with two agents on it (pharmacy support, clinical decision support): every action passes one gate (role, replay, validation, hash-chained audit), the model only labels and rewords and code checks it, 44-case eval gate, production-incident-to-eval loop, model routing with cost",
     "url": "https://agent-platform-sdk.demo.tanglement.ai"
+  },
+  {
+    "name": "grid-inspection-pilot-desk",
+    "tag": "A utility inspection-AI pilot kit: scope the work from the customer's stack, validate findings on their own labelled sample after fixing asset-id and GPS data problems, push approved findings as signed idempotent work orders, and answer security review from cited facts the model cannot extend.",
+    "url": "https://grid-inspection-pilot-desk.demo.tanglement.ai"
   }
 ]
