@@ -35,6 +35,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - **[quorum](https://quorum.demo.tanglement.ai)** — Multi-agent workflow DAG with parallel fan-out, PII redaction and tamper-evident audit.
 - **[llm-gateway](https://llm-gateway.demo.tanglement.ai)** — LLM gateway with firewall, PII/secret redaction, routing and a tamper-evident audit log.
 - **[slo-kit](https://slo-kit.demo.tanglement.ai)** — SRE for AI services: RED metrics, SLOs, error budgets and traces.
+- **[payer-call-agent-desk](https://payer-call-agent-desk.demo.tanglement.ai)** — An AI agent that phones health plans for a clinic: works the phone menu from the prompts it hears, gives only the identifiers asked and declines an SSN, redacts patient data before any model call, files the call outcome (claim status, eligibility, prior authorization) with every model value checked against the call, and holds uncertain calls for a person; 12-call eval over 3 plans with an auto-file accuracy gate.
 
 ## More demos
 
