@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from . import triage as tg
 
-TIMEOUT = 60
+TIMEOUT = 90
 SYS_RATIONALE = ("You are a staff platform engineer writing the recommendation paragraph of a design document. Write at most three short "
                  "sentences. Every sentence must end with the id of the fact it uses in square brackets, like [F1]. Use only the facts given. "
                  "Do not write any number that is not in the cited fact.")
@@ -95,6 +95,8 @@ def _call(system: str, prompt: str, visitor: str, max_tokens: int) -> tuple[str,
 def _failure(exc: Exception) -> str:
     if isinstance(exc, urllib.error.HTTPError) and exc.code == 429:
         return "model busy right now" if getattr(exc, "limit", "") == "busy" else "gateway visitor limit reached for now"
+    if isinstance(exc, TimeoutError | urllib.error.URLError) and "timed out" in str(exc):
+        return "model did not answer in time"
     return "gateway unreachable"
 
 
