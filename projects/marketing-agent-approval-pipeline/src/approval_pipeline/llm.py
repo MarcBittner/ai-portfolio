@@ -16,7 +16,7 @@ def gateway_url() -> str:
     return os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
 
 
-def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 120) -> tuple[str, dict]:
+def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 120, timeout: float = TIMEOUT) -> tuple[str, dict]:
     """Return (text, tier info). Raises GatewayUnavailable when no model answered."""
     base = gateway_url()
     if not base:
@@ -31,7 +31,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 120) -> 
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310 - operator-set URL
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - operator-set URL
             data = json.loads(resp.read().decode())
     except urllib.error.HTTPError as exc:
         raise GatewayUnavailable(f"gateway HTTP {exc.code}") from exc

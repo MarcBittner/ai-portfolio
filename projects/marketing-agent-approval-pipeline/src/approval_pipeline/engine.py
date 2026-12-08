@@ -43,7 +43,7 @@ def propose_plan(task: str, live: bool, visitor: str) -> tuple[list[str], str, d
         system = ("You plan tool calls for a marketing agent. Tools: " + ", ".join(CANON) +
                   ". Reply with tool names only, comma separated, in order.")
         try:
-            text, tier = llm.chat(system, task, visitor=visitor, max_tokens=60)
+            text, tier = llm.chat(system, task, visitor=visitor, max_tokens=40, timeout=20)
             names = [n for n in re.findall(r"[a-z_]+", text.lower()) if n in TOOLS]
             if names:
                 plan, changes = normalize(names, task)
