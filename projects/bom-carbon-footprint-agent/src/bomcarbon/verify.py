@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-_NUM = re.compile(r"(\d[\d,]*\.?\d*)\s*kg", re.I)
+_NUM = re.compile(r"(\d[\d,]*\.?\d*)\s*kg", re.IGNORECASE)
 _ID = re.compile(r"\bL\d{2,3}\b")
 TOL = 0.005
 

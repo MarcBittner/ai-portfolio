@@ -69,7 +69,7 @@ def _llm_map(rows, maps, route, visitor):
         return
     route["tier"], route["label"] = res["tier"], res["label"] or res["tier"]
     try:
-        arr = json.loads(re.search(r"\[.*\]", res["text"], re.S).group(0))
+        arr = json.loads(re.search(r"\[.*\]", res["text"], re.DOTALL).group(0))
     except (AttributeError, ValueError):
         route["note"] = "model reply was not valid JSON; rules answered"
         return

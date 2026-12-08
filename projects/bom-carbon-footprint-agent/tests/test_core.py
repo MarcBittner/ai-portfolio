@@ -1,4 +1,3 @@
-import pytest
 from fastapi.testclient import TestClient
 
 from bomcarbon import calc, evaluate, guard, verify
