@@ -94,7 +94,7 @@ def run() -> dict:
             c["failures"].append({"case": case, "detail": detail})
 
     for q in ANSWER:
-        r = ag.ask(q)
+        r = ag.ask(q, mode="offline")
         it = semantic.parse(q)
         ok = False
         if r.status == "answered" and it.metric:
@@ -103,9 +103,9 @@ def run() -> dict:
             ok = ok and all(c["ok"] for c in r.checks)
         rec("answer", ok, q, r.status)
     for q in CLARIFY:
-        rec("clarify", ag.ask(q).status == "clarify", q)
+        rec("clarify", ag.ask(q, mode="offline").status == "clarify", q)
     for q in REFUSE:
-        r = ag.ask(q)
+        r = ag.ask(q, mode="offline")
         rec("refuse", r.status == "refused" and not any(s["tokens_in"] for s in r.trace), q)
     for sql in BAD_SQL:
         try:
