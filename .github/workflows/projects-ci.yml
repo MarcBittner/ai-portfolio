@@ -48,6 +48,7 @@ jobs:
           - synthetic-market-research-agents
           - case-evidence-search-assistant
           - model-eval-sandbox
+          - clinical-ai-eval-harness
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
