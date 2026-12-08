@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from .warehouse import SCHEMA
 
 SQL_SYSTEM = (
-    "You write one read-only SQLite SELECT for a marketing warehouse. Tables and columns: "
+    "One read-only SQLite SELECT for: "
     + "; ".join(f"{t}({', '.join(c)})" for t, c in SCHEMA.items())
     + ". segment in vip|loyal|new|lapsed; region in na-west|na-east|emea|apac; "
       "channel in email|sms|push; rates are percentages. Reply with the SQL only."
@@ -51,7 +51,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 300) -> 
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with urllib.request.urlopen(req, timeout=110) as r:
             d = json.loads(r.read())
         if d.get("x_tier") == "offline":
             raise GatewayUnavailable("gateway has no model reachable (offline tier)")
