@@ -177,5 +177,6 @@
  "platform-scale-planning-desk": "https://platform-scale-planning-desk.demo.tanglement.ai",
  "merchant-integration-scoping-desk": "https://merchant-integration-scoping-desk.demo.tanglement.ai",
  "api-to-mcp-workflow-builder": "https://api-to-mcp-workflow-builder.demo.tanglement.ai",
- "order-agent-harness": "https://order-agent-harness.demo.tanglement.ai"
+ "order-agent-harness": "https://order-agent-harness.demo.tanglement.ai",
+ "canary-release-judge": "https://canary-release-judge.demo.tanglement.ai"
 }
