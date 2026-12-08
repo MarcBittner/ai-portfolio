@@ -70,6 +70,7 @@ jobs:
           - voice-agent-rl-environment
           - llm-inference-router
           - deterministic-workflow-agent
+          - provider-onboarding-conformance
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
