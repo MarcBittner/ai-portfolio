@@ -1618,5 +1618,10 @@
     "name": "payer-call-agent-desk",
     "tag": "An AI agent that phones health plans for a clinic: works the phone menu from the prompts it hears, gives only the identifiers asked and declines an SSN, redacts patient data before any model call, files the call outcome (claim status, eligibility, prior authorization) with every model value checked against the call, and holds uncertain calls for a person; 12-call eval over 3 plans with an auto-file accuracy gate.",
     "url": "https://payer-call-agent-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-usage-sensor-risk-pipeline",
+    "tag": "Endpoint sensors report AI use; an event-driven, multi-tenant pipeline builds the AI application inventory, scores risk and decides allow, coach or block per tenant policy. Code redacts payloads, scores and decides; a model only judges ambiguous traffic (validated labels, else abstain) and words the coaching note. Eval against a host-list baseline, throughput figure.",
+    "url": "https://ai-usage-sensor-risk-pipeline.demo.tanglement.ai"
   }
 ]
