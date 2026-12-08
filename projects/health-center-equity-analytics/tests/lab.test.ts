@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createServer } from "node:http";
 import { AddressInfo } from "node:net";
 import { generate, PATIENTS } from "../src/data";
-import { EVAL_SET } from "../src/evalset";
+import { EVAL_SET, SAMPLES } from "../src/evalset";
 import { runEval } from "../src/evalrun";
 import { compute, MIN_CELL, wilson } from "../src/measures";
 import { ask, numbersGrounded, templateSummary } from "../src/pipeline";
@@ -76,7 +76,7 @@ test("rule parser handles direct and filtered questions", () => {
 
 test("without a model, an unparseable paraphrase abstains and says so", async () => {
   delete process.env.LLM_GATEWAY_URL;
-  const a = await ask("Who is keeping their pressure in range, split by payer?", { useModel: false, visitor: "t" });
+  const a = await ask(SAMPLES[1], { useModel: false, visitor: "t" });
   assert.equal(a.status, "abstained");
 });
 
@@ -100,6 +100,8 @@ test("end to end with a stub gateway: valid, invalid and unreachable model outpu
   await new Promise<void>((r) => gw.listen(0, r));
   process.env.LLM_GATEWAY_URL = `http://127.0.0.1:${(gw.address() as AddressInfo).port}`;
   const q = "How are we doing on sugar control for our uninsured folks, split by clinic?";
+  const rulesOnly = ruleParse(q).spec;
+  assert.ok(rulesOnly);
   const good = await ask(q, { useModel: true, visitor: "t" });
   assert.equal(good.parsedBy, "model");
   assert.equal(good.agreesWithRules, true);
