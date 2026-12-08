@@ -28,6 +28,7 @@ jobs:
           - attribution-pipeline-ops
           - metrics-support-expert-agent
           - gcp-foundation-review
+          - azure-bicep-walkthrough-kit
           - permission-service-reliability
           - cyber-range-cloud-reliability-planner
           - multimodal-ocr
