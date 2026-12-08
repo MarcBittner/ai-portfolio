@@ -25,7 +25,7 @@ pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10
  <div class="bar"><button class="p" id="plan">Plan it</button><span class="dim" id="busy"></span></div>
 </div>
 <div id="result" hidden>
- <div class="card"><b>What the model read</b> <span class="badge" id="tier"></span><div class="scroll"><table id="intent"></table></div><div class="warn" id="rejected"></div></div>
+ <div class="card"><b>What was read from the request</b> <span class="badge" id="tier"></span><div class="scroll"><table id="intent"></table></div><div class="warn" id="rejected"></div></div>
  <h2>2. Gates</h2><div class="card scroll"><table id="gates"></table></div>
  <div class="card"><b id="chg"></b><div class="bar"><input id="who" value="reviewer" maxlength="40" aria-label="approver"><button id="approve">Approve</button><button id="sync">Sync with Argo CD (simulated)</button><span class="bad" id="err"></span></div><div class="scroll"><table id="audit"></table></div></div>
  <h2>3. Generated files</h2><div class="card"><div class="bar" id="tabs"></div><pre id="file"></pre></div>
@@ -66,7 +66,7 @@ async function runAlert(id,btn){[...$('scen').children].forEach(c=>c.classList.r
  try{const j=await api('/api/alerts',{scenario:id});box.textContent='';
   const sev=j.severity==='page'?'bad':j.severity==='ticket'?'warn':'ok';
   box.append(el('h3',sev,j.brand+': '+(j.severity==='none'?'no alert':j.severity.toUpperCase())+' · '+j.budget_spent_pct+'% of the 30-day error budget used'));
-  const sp=el('div','spark');sp.title='error ratio per hour, last 48 hours';const max=Math.max(...j.hourly_error_pct,0.1);j.hourly_error_pct.forEach(v=>{const i=el('i');i.style.height=(v/max*100)+'%';sp.append(i)});box.append(sp,el('div','dim','error ratio per hour, last 48 hours (SLO '+j.slo+'%)'));
+  const sp=el('div','spark');sp.title='error ratio per hour, last 48 hours';const max=Math.max(...j.hourly_error_pct,1);j.hourly_error_pct.forEach(v=>{const i=el('i');i.style.height=(v/max*100)+'%';sp.append(i)});box.append(sp,el('div','dim','error ratio per hour, last 48 hours (SLO '+j.slo+'%)'));
   const w=el('div','scroll'),t=el('table');rows(t,['rule','threshold','long window burn','short window burn','state'],j.checks.map(c=>[c.severity+' '+c.long+' + '+c.short,c.factor+'x',c.long_burn+'x',c.short_burn+'x',[c.firing?'firing':'quiet',c.firing?'=bad':'=dim']]));w.append(t);box.append(w);
   const n=el('p','',j.note.text+' ');n.append(el('span','badge',j.note.tier+' · '+j.note.label));box.append(n)}catch(e){box.textContent=e.message}}
 $('evalbtn').onclick=async()=>{const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
