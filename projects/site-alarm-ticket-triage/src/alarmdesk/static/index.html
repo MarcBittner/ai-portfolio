@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>site-alarm-ticket-triage</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:12px 20px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:12px 14px;margin:12px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+textarea{width:100%;height:90px;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+tr.t{cursor:pointer}tr.t:hover{background:#222c36}tr.sel{background:#1c2b3d}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.p1{color:var(--bad)}.p2{color:var(--warn)}.p3{color:var(--acc)}.p4{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.tree div{padding:2px 0}.tree .c{margin-left:22px}
+.src{font-size:12px;margin-top:4px}
+</style></head><body>
+<header><h1>site-alarm-ticket-triage</h1>
+<p>Five data centers raise alarms at once. The desk de-duplicates the queue, groups alarms into root causes, opens SLA-tracked tickets, and drafts each ticket's text. Synthetic, fictional sites.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" id="s1">1. Replay the storm</button>
+<button class="try" id="s2">2. Open the Ashburn power ticket</button>
+<button class="try" id="s3">3. Draft its text with AI</button>
+<button class="try" id="s4">4. Planned test at Dallas</button>
+<button class="try" id="s5">5. Let 30 minutes pass</button>
+<button class="try" id="s6">6. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Model wording is optional and checked by code before it is shown: <label><input type="checkbox" id="llm" checked> use a free hosted model for ticket text</label></p>
+<div id="msg" class="dim" style="margin-top:6px"></div></div>
+
+<div class="card"><h2>Alarm queue</h2>
+<textarea id="feed" spellcheck="false" placeholder="One JSON alarm per line"></textarea>
+<div class="row" style="margin-top:6px"><button id="replay">Replay this feed</button><button class="sec" id="loadfeed">Reload sample feed</button>
+<span class="dim" id="qstat"></span></div>
+<div id="dlq" class="dim"></div></div>
+
+<div class="grid">
+<div class="card"><h2>Tickets <span class="dim" id="now"></span></h2>
+<table id="tt"><thead><tr><th>Ticket</th><th>Pri</th><th>Site / root</th><th>Queue</th><th>State</th><th>SLA</th></tr></thead><tbody></tbody></table>
+<div id="supp" class="dim" style="margin-top:8px"></div></div>
+<div class="card"><h2>Ticket detail</h2><div id="detail" class="dim">Pick a ticket.</div></div>
+</div>
+
+<div class="card"><h2>Audit log <span id="aok" class="dim"></span></h2><pre id="audit" class="dim"></pre></div>
+<div class="card" id="evalc" style="display:none"><h2>Eval</h2><div id="evalout"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));
+let sel=null,tickets=[],now="";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:{"content-type":"application/json","x-session":sid},body:body===undefined?undefined:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.detail||("HTTP "+r.status));
+  return d;
+}
+const say=(t,c="dim")=>{$("msg").className=c;$("msg").textContent=t};
+const sla=t=>t.state!=="open"?`<span class="ok">${t.state}</span>`:(t.sla_left_s<0?`<span class="bad">breached ${Math.round(-t.sla_left_s/60)} min ago${t.escalated?", paged":""}</span>`:`<span class="warn">${Math.round(t.sla_left_s/60)} min left</span>`);
+function renderTickets(){
+  $("now").textContent=now?`(clock ${now} UTC)`:"";
+  $("tt").querySelector("tbody").innerHTML=tickets.map(t=>{const i=t.incident;
+    return `<tr class="t ${sel===t.id?"sel":""}" data-id="${t.id}"><td>${t.id}</td><td><span class="pill p${i.priority}">P${i.priority}</span></td><td><b>${i.site}</b> ${esc(i.root.equip)}<br><span class="dim">${esc(i.root.label)}${i.alarm_ids.length>1?` · ${i.alarm_ids.length} alarms`:""}</span></td><td>${t.queue}</td><td>${t.state}${t.assignee?`<br><span class="dim">${esc(t.assignee)}</span>`:""}</td><td>${sla(t)}</td></tr>`}).join("");
+  document.querySelectorAll("tr.t").forEach(r=>r.onclick=()=>open(r.dataset.id));
+  if(sel) renderDetail();
+}
+function renderDetail(){
+  const t=tickets.find(x=>x.id===sel); if(!t){return}
+  const i=t.incident,root=i.events[0];
+  const kids=i.events.slice(1).map(e=>`<div class="c dim">└ ${esc(e.equip)} · ${esc(e.type)}${e.repeats>1?` × ${e.repeats}`:""}</div>`).join("");
+  const d=t.draft;
+  $("detail").className="";
+  $("detail").innerHTML=`<div><b>${t.id}</b> <span class="pill p${i.priority}">P${i.priority}</span> → ${t.queue}, acknowledge within ${i.sla_min} min</div>
+  <div class="dim" style="margin:4px 0">${i.priority_why.map(esc).join(" · ")}</div>
+  <div class="tree"><div>root: <b>${esc(root.equip)}</b> · ${esc(root.type)} × ${root.repeats}</div>${kids}</div>
+  <div style="margin-top:8px"><b>Runbook</b><ol style="margin:4px 0 0 18px;padding:0">${i.runbook.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
+  <div style="margin-top:8px"><b>Ticket text</b> ${d?"":'<span class="dim">(not drafted yet)</span>'}
+  ${d?`<div id="dtitle"><b>${esc(d.title)}</b></div><div id="dbody">${esc(d.body)}</div><div class="src ${d.rejected?"warn":"dim"}">source: ${esc(d.source)}${d.rejected?` · model text rejected: ${esc(d.rejected)}`:""}</div>`:""}</div>
+  <div class="row" style="margin-top:8px"><button data-a="draft">Draft text</button><button class="sec" data-a="ack">Acknowledge</button><button class="sec" data-a="resolve">Resolve</button></div>
+  ${t.comments.length?`<div class="dim" style="margin-top:6px">${t.comments.map(c=>esc(c.who)+": "+esc(c.text)).join("<br>")}</div>`:""}`;
+  $("detail").querySelectorAll("button").forEach(b=>b.onclick=()=>act(b.dataset.a));
+}
+async function refresh(){const d=await api("/api/tickets");tickets=d.tickets;now=d.now;renderTickets();audit(d.audit,d.audit_ok)}
+function audit(a,ok){$("aok").textContent=ok?"(hash chain verified)":"(CHAIN BROKEN)";$("aok").className=ok?"ok":"bad";
+  $("audit").textContent=(a||[]).slice(-12).map(r=>`#${r.n} ${r.hash} ${r.ticket} ${r.actor} ${r.action} ${r.note}`).join("\n")}
+function open(id){sel=id;renderTickets()}
+async function replay(){
+  const lines=$("feed").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  say("Replaying…");
+  const d=await api("/api/replay",{lines});
+  const q=d.queue;
+  $("qstat").textContent=`${q.received} messages · ${q.duplicates} duplicate deliveries dropped · ${q.dead_letter.length} dead-lettered · ${q.accepted} alarms → ${d.incidents} incidents`;
+  $("dlq").innerHTML=q.dead_letter.map(x=>`dead letter: <code>${esc(x.body)}</code> — ${esc(x.reason)}`).join("<br>");
+  $("supp").innerHTML=d.suppressed.length?"Suppressed (planned work): "+d.suppressed.map(s=>`${s.site} ${esc(s.equip)} ${esc(s.type)} — ${esc(s.window)}`).join("; "):"";
+  tickets=d.tickets;now=d.now;renderTickets();await refresh();
+  say(`${q.accepted} alarms became ${d.incidents} tickets (one per root cause, not one per alarm).`,"ok");
+}
+async function act(a){
+  if(a==="draft"){say("Drafting…");const d=await api(`/api/tickets/${sel}/draft`,{use_llm:$("llm").checked});say("Drafted. Source: "+d.source,d.rejected?"warn":"ok");await refresh();return}
+  await api(`/api/tickets/${sel}/action`,{action:a,actor:"operator"});await refresh();say(a+" recorded.","ok");
+}
+async function loadFeed(){const d=await api("/api/feed");$("feed").value=d.lines.join("\n")}
+$("replay").onclick=()=>replay().catch(e=>say(e.message,"bad"));
+$("loadfeed").onclick=()=>loadFeed();
+$("s1").onclick=async()=>{try{await loadFeed();await replay()}catch(e){say(e.message,"bad")}};
+$("s2").onclick=async()=>{const t=tickets.find(t=>t.incident.key==="iad1|ups-a|on_battery");if(!t)return say("Press step 1 first.","warn");open(t.id);say("One UPS fault explains the PDU undervoltage, the hot rack and the silent sensor: 5 alarms, 1 ticket, raised to P1 because a rack is heating up.","ok")};
+$("s3").onclick=async()=>{const t=tickets.find(t=>t.incident.key==="iad1|ups-a|on_battery");if(!t)return say("Press step 1 first.","warn");open(t.id);try{await act("draft")}catch(e){say(e.message,"bad")}};
+$("s4").onclick=()=>{const t=tickets.find(t=>t.incident.key==="dfw1|door-3|door_forced");if(!t)return say("Press step 1 first.","warn");open(t.id);say("The UPS-B battery test (change window) was suppressed: its three alarms opened no ticket. The door forced open during the window is never suppressed and is P1.","ok")};
+$("s5").onclick=async()=>{try{const d=await api("/api/clock",{minutes:30});const n=d.escalations.length;await refresh();say(n?`30 minutes later: ${n} unacknowledged ticket(s) past SLA paged their on-call lead (${d.escalations.map(e=>e.ticket+" → "+e.paged).join("; ")}).`:"Nothing past SLA.","ok")}catch(e){say(e.message,"bad")}};
+$("s6").onclick=async()=>{try{const d=await api("/api/eval");$("evalc").style.display="block";const s=d.summary;
+  $("evalout").innerHTML=`<table><tbody>${Object.entries(s).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</tbody></table>
+  <p>Gate: ${Object.entries(d.gate).map(([k,v])=>`<span class="${v?"ok":"bad"}">${v?"pass":"FAIL"} ${esc(k)}</span>`).join(" · ")}</p>
+  <p class="dim">Baseline: ${esc(d.baseline)}. Misses (${d.failures.length}): ${[...new Set(d.failures.map(f=>f.note))].map(esc).join("; ")||"none"}.</p>`;
+  $("evalc").scrollIntoView();say("Eval done.","ok")}catch(e){say(e.message,"bad")}};
+loadFeed();
+</script></body></html>
