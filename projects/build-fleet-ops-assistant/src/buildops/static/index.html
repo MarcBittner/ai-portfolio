@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build farm operations assistant</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--ok)}.warnc{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+td.n,th.n{text-align:right}
+pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.hide{display:none}
+.rack{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:3px 0 8px}
+.srv{height:22px;border-radius:3px;font-size:10px;color:#fff;text-align:center;line-height:22px}
+.s-ready{background:#3f9d6b}.s-stuck{background:#c9453b}.s-retry{background:#d9a33a}
+.hl{outline:3px solid var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>Build farm operations assistant</h1>
+<p>A fictional Nix build farm: 24 builders in four pools, 756 builds from the last 24 hours. Slow and failing builds are grouped by root cause, each fix is proposed as a config diff with a blast-radius check, and nothing is applied without approval.</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="console" aria-selected="true">Console</button>
+<button role="tab" data-tab="farm" aria-selected="false">Farm</button>
+<button role="tab" data-tab="handover" aria-selected="false">Handover</button>
+<button role="tab" data-tab="eval" aria-selected="false">Eval</button>
+<button role="tab" data-tab="ops" aria-selected="false">Audit and ops</button>
+</nav>
+<main>
+<section id="tab-console">
+<p class="dim">About three minutes: 1) press <b>Analyze</b>. 2) Press <b>Explain</b> on a finding, then open its <b>Proposed change</b> for the diff and blast radius. 3) Approve the cache change and run the simulated apply: the projected numbers move. 4) Try the 10-builder pool change: it is blocked until narrowed to a canary. 5) Open <b>Handover</b>, then <b>Eval</b>.</p>
+<div class="row"><button class="go" id="analyze">Analyze build farm</button><span class="note" id="status"></span></div>
+<div id="out"></div>
+</section>
+<section id="tab-farm" class="hide"><div id="farminner">Loading...</div></section>
+<section id="tab-handover" class="hide"><div class="row"><button class="go" id="hbtn">Write handover note</button><span class="note">Built from the current findings, proposal states and audit log.</span></div><pre id="hout">Press the button.</pre></section>
+<section id="tab-eval" class="hide"><div id="evalinner">Loading...</div></section>
+<section id="tab-ops" class="hide"><div id="opsinner">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||u+" "+r.status);return b};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+let loaded={},lastFleet=[];
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["console","farm","handover","eval","ops"].forEach(t=>$("#tab-"+t).classList.toggle("hide",t!==b.dataset.tab));
+  load(b.dataset.tab);
+});
+const kpi=(l,v,sub)=>`<div class="kpi"><span class="note">${l}</span><b>${v}</b><span class="note">${sub||""}</span></div>`;
+function kpis(m,p){
+  const d=(a,b,s="")=>a===b?"":` &rarr; <b class="ok">${b}${s}</b> projected`;
+  return `<div class="kpis">${kpi("Builds succeeded",m.success_pct+"%",d(m.success_pct,p.success_pct,"%"))}
+  ${kpi("Served from the binary cache",m.cache_hit_pct+"%",d(m.cache_hit_pct,p.cache_hit_pct,"%"))}
+  ${kpi("Queue wait, p95",m.p95_wait_min+" min",d(m.p95_wait_min,p.p95_wait_min," min"))}
+  ${kpi("Within wait target",m.within_wait_pct+"%","SLO: "+m.slo+" &middot; "+(p.slo_met?"<b class='ok'>met when projected</b>":(m.slo_met?"met":"<b class='bad'>not met</b>")))}
+  ${kpi("Minutes lost to failed builds",m.failed_minutes,d(m.failed_minutes,p.failed_minutes))}
+  ${kpi("Minutes rebuilt, not fetched",m.rebuilt_minutes,d(m.rebuilt_minutes,p.rebuilt_minutes))}</div>`;
+}
+function proposal(p,f){
+  if(!p)return "";
+  const st=p.status,b=p.blast;
+  let h=`<div class="card" data-pid="${esc(p.id)}"><b>${esc(p.title)}</b> <span class="badge ${st==="applied"?"ok":b.blocked?"bad":"warnc"}">${st}</span>
+  <pre>${esc(p.diff)}</pre>
+  <div class="note">Blast radius: <b class="${b.blocked?"bad":"ok"}">${b.builders} builders, ${b.pct}%</b> of the farm (limit ${b.limit_pct}%). ${b.blocked?esc(b.reason):"Within the limit."}</div>`;
+  if(p.simulated)h+=`<div class="note ok">${esc(p.simulated)}</div>`;
+  else h+=`<div class="row">
+    <button class="go act" data-do="approve" ${st!=="proposed"?"disabled":""}>Approve</button>
+    <button class="alt act" data-do="reject" ${st!=="proposed"?"disabled":""}>Reject</button>
+    <button class="alt act" data-do="apply" ${st!=="approved"?"disabled":""}>Run simulated apply</button></div>`;
+  return h+`<div class="note" id="msg-${esc(p.id)}"></div></div>`;
+}
+function render(a){
+  const m=a.metrics;
+  let h=kpis(m,a.projected)+`<h3>Findings: failures grouped by root cause</h3>
+  <p class="note">${a.findings.length} root causes explain the slow and failing builds. ${a.transient_builds} build(s) failed once for their own reasons and were left out as transient.</p>`;
+  h+=a.findings.map(f=>`<div class="card" data-fid="${esc(f.id)}"><div class="row"><b>${esc(f.error)}</b><span class="badge">${esc(f.attr)} = ${esc(f.value)}</span><span class="note">${f.builds} of ${f.exposed} builds &middot; ${f.builders.length} builder(s) &middot; ${f.wasted_minutes} min lost</span>
+    <button class="alt hl-btn">Show on farm</button></div>
+    <div class="row"><label class="note"><input type="checkbox" class="usemodel" checked> language model words the explanation</label>
+    <label class="note"><input type="checkbox" class="bad"> simulate a wrong model answer</label>
+    <button class="alt explain">Explain</button></div><div class="expl note"></div>
+    <details><summary>Proposed change</summary>${proposal(f.proposal)}${f.canary?`<p class="note">This change is too large to approve whole. Narrow it:</p>${proposal(f.canary)}`:""}</details></div>`).join("");
+  $("#out").innerHTML=h;
+  document.querySelectorAll("#out .explain").forEach(b=>b.onclick=()=>explain(b));
+  document.querySelectorAll("#out .act").forEach(b=>b.onclick=()=>act(b));
+  document.querySelectorAll("#out .hl-btn").forEach(b=>b.onclick=()=>{
+    const f=a.findings.find(x=>x.id===b.closest("[data-fid]").dataset.fid);
+    document.querySelector('[data-tab=farm]').click();setTimeout(()=>f.builders.forEach(s=>document.getElementById("srv-"+s)?.classList.add("hl")),300)});
+}
+async function explain(b){
+  const c=b.closest("[data-fid]"),out=c.querySelector(".expl");b.disabled=true;out.textContent="Working (a small CPU model can take 10-30 s)...";
+  try{const r=await post(`/api/findings/${encodeURIComponent(c.dataset.fid)}/explain`,{use_model:c.querySelector(".usemodel").checked,simulate_bad:c.querySelector(".bad").checked});
+    const v=r.verification;let src;
+    if(r.answer_source==="model")src=`Worded by a model: ${esc(r.model||"")}, tier "${esc(r.tier)}"${r.tier==="fallback"?" (small CPU model, less capable than the hosted free models)":""}. Numbers and ids checked by code.`;
+    else if(r.tier==="error")src=`The model could not be reached (${esc(r.model_error)}); this is the template text.`;
+    else if(r.tier==="offline")src="The gateway answered from its offline tier, which is not a language model; this is the template text.";
+    else if(r.tier==="simulated")src="A deliberately wrong model answer was simulated; the checks caught it and the template text is shown.";
+    else if(r.model_called)src="The model's answer failed verification; this is the template text.";
+    else src="Template text. No model was used.";
+    out.innerHTML=`<p style="font-size:15px;color:var(--ink)">${esc(r.answer)}</p><div>${src}</div>`+(v?`<div>Model text: <i>${esc(r.model_text)}</i><br>Numbers matching the analysis: ${v.numbers_ok.join(", ")||"none"} &middot; not in the analysis: <b class="${v.numbers_bad.length?"bad":""}">${v.numbers_bad.join(", ")||"none"}</b> &middot; unknown ids: <b class="${v.ids_bad.length?"bad":""}">${v.ids_bad.join(", ")||"none"}</b></div>`:"");
+  }catch(e){out.textContent="Failed: "+e.message}
+  b.disabled=false;
+}
+async function act(b){
+  const c=b.closest("[data-pid]"),pid=c.dataset.pid,what=b.dataset.do,msg=c.querySelector(".note:last-child");
+  try{
+    if(what==="apply")await post(`/api/proposals/${encodeURIComponent(pid)}/apply`);
+    else await post(`/api/proposals/${encodeURIComponent(pid)}/decide`,{approve:what==="approve"});
+    const open=[...document.querySelectorAll("#out details[open]")].map(d=>d.closest("[data-fid]").dataset.fid);
+    await analyze(open);
+  }catch(e){msg.innerHTML=`<b class="bad">Refused: ${esc(e.message)}</b>`}
+}
+async function analyze(reopen){
+  $("#analyze").disabled=true;$("#status").textContent="Analyzing...";
+  try{render(await j("/api/analyze"));(reopen||[]).forEach(id=>document.querySelector(`[data-fid="${CSS.escape(id)}"] details`).open=true)}
+  catch(e){$("#out").innerHTML=`<div class="card bad">Request failed: ${esc(e.message)}</div>`}
+  $("#analyze").disabled=false;$("#status").textContent="";
+}
+async function load(t){
+  if(loaded[t]&&t!=="ops")return;loaded[t]=1;
+  if(t==="farm"){const f=await j("/api/farm");
+    $("#farminner").innerHTML=`<table><tr><th>pool</th><th class="n">builders</th><th class="n">builds</th><th class="n">failed</th><th class="n">cache hit</th><th class="n">p95 queue wait</th></tr>${f.pools.map(p=>`<tr><td>${p.pool}</td><td class="n">${p.builders}</td><td class="n">${p.builds}</td><td class="n">${p.failed}</td><td class="n">${p.cache_hit_pct}%</td><td class="n">${p.p95_wait_min} min</td></tr>`).join("")}</table>
+    <p class="note">Each tile is a builder. Red: more than half of its builds failed. Amber: some failed. Green: none. Hover for the most common error.</p>`+[...new Set(f.builders.map(b=>b.pool))].map(pl=>`<b>${pl}</b><div class="rack">${f.builders.filter(b=>b.pool===pl).map(b=>`<div id="srv-${b.id}" class="srv ${b.failed/b.builds>.5?"s-stuck":b.failed?"s-retry":"s-ready"}" title="${b.id}: ${b.failed} of ${b.builds} builds failed ${b.top_error||""}">${b.id.slice(-2)}</div>`).join("")}</div>`).join("")}
+  if(t==="eval"){const e=await j("/api/eval");
+    const sp=(n,s)=>`<tr><td>${n}</td><td class="n">${s.seeds.length}</td><td class="n">${s.problems}</td><td class="n">${s.found_exactly}</td><td class="n">${s.recall}</td><td class="n">${s.precision}</td><td class="n">${s.action_acc}</td><td class="n">${s.false_findings.length}</td></tr>`;
+    $("#evalinner").innerHTML=`<p>Offline, no model. Same digest every run: <b>${e.digest}</b>. Gate: <b class="${e.gate_passed?"ok":"bad"}">${e.gate_passed?"PASS":"FAIL"}</b> (recall, precision and action accuracy each at least ${e.gate.recall}).</p>
+    <table><tr><th>split</th><th class="n">farms</th><th class="n">planted problems</th><th class="n">found exactly</th><th class="n">recall</th><th class="n">precision</th><th class="n">right fix</th><th class="n">false findings</th></tr>${sp("development",e.dev)}${sp("held-out",e.held_out)}</table>
+    <div class="grid"><div><h3>Per problem type (held-out)</h3><table><tr><th>problem</th><th class="n">cases</th><th class="n">found</th><th class="n">right fix</th></tr>${Object.entries(e.held_out.per_class).map(([k,v])=>`<tr><td>${k}</td><td class="n">${v.n}</td><td class="n">${v.found}</td><td class="n">${v.action_ok}</td></tr>`).join("")}</table></div>
+    <div><h3>Other checks</h3><table><tr><td>Findings on farms with no planted problem (8 farms)</td><td class="n">${e.no_problem_farms_findings}</td></tr>
+    <tr><td>Oversized changes blocked, in-limit changes allowed</td><td class="n">${e.dev.blast_check_ok&&e.held_out.blast_check_ok?"yes":"NO"}</td></tr>
+    <tr><td>Wrong model texts caught</td><td class="n">${e.drift.caught} of ${e.drift.corrupted}</td></tr>
+    <tr><td>Correct text passes</td><td class="n">${e.drift.clean_passes}</td></tr></table></div></div>
+    <p class="note">Each farm is regenerated from a seed with the problems placed in different pools, packages and builders. The answer key comes from the generator, the findings from the analyser; they share no code.</p>`}
+  if(t==="ops"){const [o,a]=await Promise.all([j("/api/ops"),j("/api/audit")]);
+    $("#opsinner").innerHTML=`<p>Gateway configured: <b>${o.gateway_configured}</b> &middot; uptime ${o.uptime_s}s &middot; version ${o.version}</p>
+    <div class="grid"><div><h3>Audit log</h3>${a.length?`<table>${a.map(x=>`<tr><td>${x.t}</td><td>${x.kind}</td><td>${esc(Object.entries(x).filter(([k])=>!["t","kind"].includes(k)).map(([k,v])=>k+"="+v).join("  "))}</td></tr>`).join("")}</table>`:'<p class="note">Nothing yet.</p>'}</div>
+    <div><h3>Counters</h3><table>${Object.entries(o.counters).map(([k,v])=>`<tr><td>${k.replace(/_/g," ")}</td><td class="n">${v}</td></tr>`).join("")}</table></div></div>`}
+}
+$("#analyze").onclick=()=>analyze();
+$("#hbtn").onclick=async()=>{$("#hout").textContent="Working...";try{$("#hout").textContent=(await j("/api/handover")).text}catch(e){$("#hout").textContent="Failed: "+e.message}};
+</script>
+</body>
+</html>
