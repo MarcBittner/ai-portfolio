@@ -12,7 +12,7 @@ from casefile.text import content_stems, norm
 
 MIN_COVERAGE = 0.6
 MAX_CLAIMS = 3
-_WHEN = re.compile(r"^\s*(what time|when|at what time)\b", re.I)
+_WHEN = re.compile(r"^\s*(what time|when|at what time)\b", re.IGNORECASE)
 _CLOCK = re.compile(r"\b\d{1,2}:\d{2}\b|\b\d{2}/\d{2}/\d{4}\b")
 
 Chat = Callable[[str, str, str], dict | None]
