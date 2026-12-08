@@ -1,0 +1,74 @@
+{
+  "seeds": [
+    7,
+    11,
+    23
+  ],
+  "gate": {
+    "min_class_recall": 1.0,
+    "max_false_findings_clean": 0,
+    "min_hardened_corr": 0.85,
+    "min_all_defects_corr": 0.85
+  },
+  "clean_false_findings": 0,
+  "by_defect": {
+    "duplicates": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0,
+      "fragile_crashed": 0,
+      "fragile_corr": 0.876,
+      "hardened_corr": 1.0
+    },
+    "bad_values": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0,
+      "fragile_crashed": 3,
+      "fragile_corr": null,
+      "hardened_corr": 0.946
+    },
+    "zero_followers": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0,
+      "fragile_crashed": 3,
+      "fragile_corr": null,
+      "hardened_corr": 0.996
+    },
+    "unit_drift": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0,
+      "fragile_crashed": 0,
+      "fragile_corr": 0.635,
+      "hardened_corr": 0.998
+    },
+    "stale_source": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0,
+      "fragile_crashed": 0,
+      "fragile_corr": 0.961,
+      "hardened_corr": 1.0
+    },
+    "bot_spike": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0,
+      "fragile_crashed": 0,
+      "fragile_corr": 0.93,
+      "hardened_corr": 0.992
+    },
+    "late_arrival": {
+      "seeds": 3,
+      "detected": 3,
+      "other_classes_flagged": 0,
+      "fragile_crashed": 0,
+      "fragile_corr": 0.948,
+      "hardened_corr": 1.0
+    }
+  },
+  "all_defects_hardened_corr": 0.929,
+  "passes_gate": true
+}
