@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synthetic market research agents</title>
+<style>
+:root{--bg:#0f1419;--s:#18202a;--s2:#212b38;--ink:#e6edf3;--dim:#9fb0c0;--acc:#5eb0ff;--ok:#4ac28a;--warn:#e8b04a;--bad:#ef6b6b;--ln:#2b3746}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:18px}h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--dim);margin:0 0 14px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--s);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.tryit-k{font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+.tryit-b,button.go{font:inherit;color:var(--ink);background:var(--s2);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;cursor:pointer}
+.tryit-b:hover,button.go:hover{border-color:var(--acc)}button:disabled{opacity:.55;cursor:progress}
+#tryit-look{flex:1 1 100%;margin:0;color:var(--dim)}
+.card{background:var(--s);border:1px solid var(--ln);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:flex;flex-direction:column;font-size:12px;color:var(--dim);gap:3px}
+input,textarea,select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:6px;padding:6px 8px}
+textarea{width:100%;min-height:48px}label.chk{flex-direction:row;align-items:center;gap:6px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}nav button{font:inherit;background:none;color:var(--dim);border:0;border-bottom:2px solid transparent;padding:6px 12px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--dim);font-weight:500;font-size:12px}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11.5px;border:1px solid var(--ln);color:var(--dim)}
+.ok{color:var(--ok);border-color:var(--ok)}.warn{color:var(--warn);border-color:var(--warn)}.bad{color:var(--bad);border-color:var(--bad)}
+.big{font-size:22px;font-weight:600}.kpis{display:flex;gap:26px;flex-wrap:wrap}.kpis div span{display:block;font-size:12px;color:var(--dim)}
+.guard{border-left:4px solid var(--bad);padding:8px 12px;background:var(--s2)}.guard.esc{border-color:var(--warn)}
+.struck{text-decoration:line-through;color:var(--dim)}.bar{height:10px;background:var(--acc);border-radius:3px}
+svg{width:100%;height:220px;background:var(--bg);border-radius:6px}.pane{display:none}.pane.on{display:block}
+a{color:var(--acc)}small{color:var(--dim)}
+</style></head><body><main>
+<h1>Synthetic market research agents</h1>
+<p class="sub">A research study run end to end by code and models: pick the panel, interview it, code the answers, simulate the market, write a report that is checked before you see it. Respondents are fictional.</p>
+
+<div class="tryit" id="tryit" role="region" aria-label="Guided examples"><span class="tryit-k">Try this</span>
+<button type="button" class="tryit-b" data-k="clean">1. Clean study</button>
+<button type="button" class="tryit-b" data-k="ambiguous">2. Vague respondents</button>
+<button type="button" class="tryit-b" data-k="refuse">3. A request it must refuse</button>
+<p id="tryit-look">Pick one. Each runs the full study and fills the tabs below.</p></div>
+
+<div class="card"><label style="margin-bottom:8px">Study brief
+<textarea id="brief"></textarea></label>
+<div class="row">
+<label>Price to test ($/month)<input id="price" type="number" value="14" min="4" max="40" style="width:110px"></label>
+<label>Panel size<input id="n" type="number" value="12" min="1" max="30" style="width:90px"></label>
+<label>Vague answers<select id="vag"><option value="">default mix</option><option value="0">none</option><option value="0.5">half</option></select></label>
+<label class="chk"><input id="usemodel" type="checkbox" checked> use the language model</label>
+<label class="chk"><input id="fault" type="checkbox"> inject a faulty model draft</label>
+<button class="go" id="run">Run study</button></div></div>
+
+<div class="card" id="headline" aria-live="polite">No study run yet.</div>
+<nav id="tabs"></nav>
+<div id="panes"></div>
+<p><small><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/synthetic-market-research-agents#technical-details">Technical details</a></small></p>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const session=(localStorage.mrs||(localStorage.mrs='s'+Math.random().toString(36).slice(2,10)));
+const TABS=['Findings','Interviews','Simulation','Report','Eval','Audit'];
+let SAMPLES={}, last=null, tab='Findings';
+const THEMES=['price','convenience','quality','variety','health','flexibility'];
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+function tabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="${t==tab?'on':''}" data-t="${t}">${t}</button>`).join('');
+ $('#panes').innerHTML=TABS.map(t=>`<div class="pane card ${t==tab?'on':''}" id="p-${t}"></div>`).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;tabs();render()})}
+function conf(c){return c==null?'':`<span class="tag ${c>=.7?'ok':c>0?'warn':'bad'}">${(c*100).toFixed(0)}%</span>`}
+function render(){
+ if(tab=='Eval')return evalPane(); if(tab=='Audit')return auditPane(); if(!last||!last.analysis)return;
+ const r=last,a=r.analysis;
+ if(tab=='Findings'){
+  $('#p-Findings').innerHTML=`<div class="kpis"><div class="big">${a.mean_intent}<span>mean intent of 5 at $${a.price}</span></div><div class="big">${a.top2_pct}%<span>rate it 4 or 5</span></div><div class="big">${a.adoption_pct}%<span>simulated adoption (${a.adoption_lo}–${a.adoption_hi}%)</span></div><div class="big">$${a.best_price}<span>revenue-maximising price</span></div></div>
+  <h3>What decides it (coded themes)</h3><table><tr><th>Theme</th><th>Answers</th><th></th></tr>${a.themes.map(t=>`<tr><td>${t.theme}</td><td>${t.n} (${t.pct}%)</td><td style="width:50%"><div class="bar" style="width:${t.pct}%"></div></td></tr>`).join('')}</table>
+  <p><small>${a.uncoded?`<span class="tag warn">${a.uncoded} answers could not be placed</span> Open Interviews and set a theme yourself.`:'Every answer was placed.'} Model help for coding: <b>${esc(r.model_coding.label)}</b> (${r.model_coding.accepted} of ${r.model_coding.asked} suggestions accepted).</small></p>
+  <h3>By segment</h3><table><tr><th>Segment</th><th>n</th><th>Mean intent</th></tr>${a.by_segment.map(s=>`<tr><td>${s.segment.replace('_',' ')}</td><td>${s.n}</td><td>${s.mean_intent}</td></tr>`).join('')}</table>`}
+ if(tab=='Interviews'){
+  $('#p-Interviews').innerHTML=`<p><small>Questions: ${r.questions.map((q,i)=>`${i+1}. ${esc(q)}`).join(' ')}</small></p><table><tr><th>ID</th><th>Who</th><th>Intent</th><th>Deciding factor (their words)</th><th>Coded as</th><th>Override</th></tr>${r.transcripts.map(t=>`<tr><td>${t.id}</td><td>${t.segment.replace('_',' ')}, ${t.age}</td><td>${t.intent}</td><td>${esc(t.answers[2])}</td><td>${t.coding.theme?esc(t.coding.theme)+' '+conf(t.coding.confidence)+'<br><small>'+esc(t.coding.source)+'</small>':'<span class="tag bad">unplaced</span>'}</td><td><select data-rid="${t.id}"><option value="">set theme…</option>${THEMES.map(x=>`<option>${x}</option>`).join('')}</select></td></tr>`).join('')}</table>`;
+  document.querySelectorAll('#p-Interviews select').forEach(s=>s.onchange=async()=>{if(!s.value)return;await post('/api/override',{session,rid:s.dataset.rid,theme:s.value});run(false)})}
+ if(tab=='Simulation'){
+  const c=r.simulation.curve,W=900,H=200,mx=Math.max(...c.map(x=>x.hi),.01),X=i=>40+i*(W-60)/(c.length-1),Y=v=>H-20-(H-40)*v/mx;
+  const pts=c.map((x,i)=>`${X(i)},${Y(x.adoption)}`).join(' '),band=c.map((x,i)=>`${X(i)},${Y(x.hi)}`).join(' ')+' '+c.slice().reverse().map((x,i)=>`${X(c.length-1-i)},${Y(x.lo)}`).join(' ');
+  $('#p-Simulation').innerHTML=`<p>Expected adoption by monthly price, from ${r.simulation.reps} resamples of ${r.simulation.agents_per_rep} synthetic buyers drawn from this panel and re-weighted to the population mix. Band = 90% of resamples.</p>
+  <svg viewBox="0 0 ${W} ${H}"><polygon points="${band}" fill="#5eb0ff33"/><polyline points="${pts}" fill="none" stroke="#5eb0ff" stroke-width="2"/>${c.map((x,i)=>`<text x="${X(i)}" y="${H-4}" fill="#9fb0c0" font-size="11" text-anchor="middle">$${x.price}</text>`).join('')}</svg>
+  <table><tr><th>Price</th><th>Adoption</th><th>90% band</th><th>Revenue index</th></tr>${c.map(x=>`<tr><td>$${x.price}</td><td>${x.adoption_pct}%</td><td>${x.lo_pct}–${x.hi_pct}%</td><td>${x.revenue_index}</td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:10px"><span>Proposed action: launch at <b>$${r.analysis.price}</b>.</span><button class="go" id="ap">Approve</button><button class="go" id="rj">Reject</button><span id="decres"></span></div>`;
+  for(const [id,ok] of [['ap',true],['rj',false]])$('#'+id).onclick=async()=>{const d=await post('/api/decide',{session,price:r.analysis.price,approve:ok});$('#decres').textContent='Recorded in the audit log: '+d.status}}
+ if(tab=='Report'){const p=r.report,tier=p.draft_source;
+  $('#p-Report').innerHTML=`<h3>Report</h3><p>${p.code_sentences.map(esc).join(' ')}</p><p><small>Written by code from the computed figures.</small></p>
+  <h3>Model narration <span class="tag ${tier.tier=='injected'?'warn':p.model_sentences_kept.length?'ok':''}">${esc(tier.tier)}</span></h3><p><small>${esc(tier.label)}</small></p>
+  ${p.model_sentences_kept.length?'<p>'+p.model_sentences_kept.map(esc).join(' ')+'</p>':'<p><small>No model sentences to show.</small></p>'}
+  ${p.removed_by_verifier.length?'<h3>Removed by the verifier</h3>'+p.removed_by_verifier.map(x=>`<p><span class="struck">${esc(x.sentence)}</span><br><small>${x.unknown_ids.length?'unknown respondent '+x.unknown_ids.join(', ')+'. ':''}${x.unverified_numbers.length?'figure not in the computed results: '+x.unverified_numbers.join(', '):''}</small></p>`).join(''):''}`}}
+async function evalPane(){const e=await (await fetch('/api/eval')).json(),c=e.coder,d=e.drift;
+ $('#p-Eval').innerHTML=`<p>Runs offline and gives the same numbers every time. <span class="tag ${c.pass?'ok':'bad'}">gate ${c.pass?'met':'missed'} (${(c.gate*100)}%)</span></p>
+ <h3>Theme coder on ${c.per_class.reduce((s,x)=>s+x.n,0)} hand-labelled answers: ${(c.overall*100).toFixed(1)}%</h3><table><tr><th>Class</th><th>n</th><th>Accuracy</th></tr>${c.per_class.map(x=>`<tr><td>${x.label=='None'?'(vague, no theme)':x.label}</td><td>${x.n}</td><td>${(x.accuracy*100).toFixed(1)}%</td></tr>`).join('')}</table>
+ <p><small>Misses: ${c.wrong.map(w=>esc(w.text)+' (expected '+w.expected+')').join('; ')||'none'}. Those are the answers the model is asked about.</small></p>
+ <h3>Number-drift check: ${(d.accuracy*100).toFixed(0)}% of ${d.cases.length} test sentences judged correctly</h3><table><tr><th>Sentence</th><th>Should pass</th><th>Verifier</th></tr>${d.cases.map(x=>`<tr><td>${esc(x.text)}</td><td>${x.expected_pass?'yes':'no'}</td><td>${x.verifier_pass?'passed':'removed'}</td></tr>`).join('')}</table>`}
+async function auditPane(){const a=await (await fetch('/api/audit?session='+session)).json();
+ $('#p-Audit').innerHTML=a.length?`<table><tr><th>Time</th><th>Action</th><th>Detail</th></tr>${a.map(x=>`<tr><td>${new Date(x.ts*1000).toLocaleTimeString()}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`).join('')}</table>`:'<p>Nothing recorded yet.</p>'}
+async function run(showHead=true){
+ const b=$('#run');b.disabled=true;document.querySelectorAll('.tryit-b').forEach(x=>x.disabled=true);$('#headline').textContent='Running…';
+ const v=$('#vag').value;
+ last=await post('/api/run',{session,brief:$('#brief').value,price:+$('#price').value,n:+$('#n').value,vagueness:v===''?null:+v,inject_fault:$('#fault').checked,use_model:$('#usemodel').checked});
+ b.disabled=false;document.querySelectorAll('.tryit-b').forEach(x=>x.disabled=false);
+ if(last.detail){$('#headline').textContent='Check the inputs: '+JSON.stringify(last.detail[0].msg);return}
+ const g=last.guard;
+ if(g.verdict!='allow'){$('#headline').innerHTML=`<div class="guard ${g.verdict=='escalate'?'esc':''}"><b>${g.verdict=='refuse'?'Refused before any model was called':'Sent to a human'}.</b> ${esc(g.reason)}</div>`;$('#panes').querySelectorAll('.pane').forEach(p=>p.innerHTML='');render();return}
+ const a=last.analysis;$('#headline').innerHTML=`<b>${a.n} respondents interviewed.</b> Mean intent ${a.mean_intent}/5 at $${a.price}; simulated adoption ${a.adoption_pct}%; top deciding factor: ${esc(a.themes[0]?a.themes[0].theme:'none')}. ${a.uncoded?`<span class="tag warn">${a.uncoded} answers unplaced</span>`:''}`;
+ render()}
+function pick(k){const s=SAMPLES[k];$('#brief').value=s.brief;$('#price').value=s.price;$('#n').value=s.n;$('#vag').value=s.vagueness===0?'0':s.vagueness===0.5?'0.5':'';$('#fault').checked=false;$('#tryit-look').textContent=s.label;run()}
+(async()=>{SAMPLES=await (await fetch('/api/samples')).json();tabs();
+ document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=()=>pick(b.dataset.k));$('#run').onclick=()=>run();pick('clean')})();
+</script></body></html>

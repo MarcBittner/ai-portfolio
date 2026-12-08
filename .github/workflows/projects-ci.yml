@@ -39,6 +39,7 @@ jobs:
           - agent-harness-bench
           - computer-use-desktop-sandbox
           - regulatory-review-copilot
+          - synthetic-market-research-agents
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
