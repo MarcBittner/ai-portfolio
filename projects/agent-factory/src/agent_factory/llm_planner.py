@@ -10,7 +10,7 @@ falls back to the deterministic path.
 from agent_factory import llm
 from agent_factory.planner import Step
 from agent_factory.spec import AgentSpec
-from agent_factory.tools import tool_catalog
+from agent_factory.tools import _DOCS, tool_catalog
 
 _PLAN_SYS = (
     "You are the planner for a tool-using agent. Given a task and a list of "
@@ -18,7 +18,8 @@ _PLAN_SYS = (
     '{"thought": str, "tool": str, "args": object}. Use ONLY the listed tools and '
     "their named arguments. To feed one step's result into a later step, put the "
     'placeholder {0}, {1}, ... (the index of the earlier step) in a string arg. '
-    "Output ONLY the JSON array, no prose."
+    "Arg values must be literal values or {N} placeholders, never prose copied "
+    "from an observation. Output ONLY the JSON array, no prose."
 )
 
 
@@ -27,6 +28,8 @@ def _catalog_text(spec: AgentSpec) -> str:
     for t in tool_catalog(spec.tools):
         args = ", ".join(f"{p['name']}:{p['type']}" for p in t["params"])
         lines.append(f"- {t['name']}({args}) — {t['description']}")
+        if t["name"] == "doc_fetch":
+            lines.append(f"  valid doc_id values: {', '.join(_DOCS)}")
     return "\n".join(lines)
 
 
