@@ -1523,5 +1523,10 @@
     "name": "master-schedule-repair-desk",
     "tag": "School timetable repair: a rule checker finds what a disruption breaks, code ranks legal repairs by students left without a seat, the model picks and words the notice, both answers checked; stops when no certified substitute exists. Python, FastAPI, ranked-vs-naive eval.",
     "url": "https://master-schedule-repair-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payroll-change-agent-loop",
+    "tag": "Agent loop for payroll rule changes: spec, plan, execute, verify; model patches checked by code, failed checks fed back, human approval",
+    "url": "https://payroll-change-agent-loop.demo.tanglement.ai"
   }
 ]
