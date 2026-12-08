@@ -64,8 +64,7 @@ def terraform(cloud: str, rows: list[dict], spot_share: float) -> str:
 def gate(rows: list[dict], forecast: list[float], report: dict, budget_usd: int, spot_share: float) -> list[dict]:
     step = 60 // data.STEP_MIN
     uncovered = [r["hour"] for r in rows
-                 if r["nodes"] * sim.SERVERS_PER_NODE * sim.PLAYERS_PER_SERVER < max(forecast[r["hour"] * step:(r["hour"] + 1) * step])
-                 and r["nodes"] < sim.MAX_NODES]
+                 if r["nodes"] * sim.SERVERS_PER_NODE * sim.PLAYERS_PER_SERVER < max(forecast[r["hour"] * step:(r["hour"] + 1) * step])]
     peak = max(r["nodes"] for r in rows)
     return [
         {"check": "capacity covers the forecast in every hour", "ok": not uncovered,
