@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference platform onboarding desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s,.tryit-b{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.fail,.reject,.fix_first{color:var(--bad);border-color:var(--bad)}
+.hold,.model{color:var(--warn);border-color:var(--warn)}
+.pass,.approve,.admit{color:var(--ok);border-color:var(--ok)}
+.banner{font-size:16px;padding:12px;border-radius:8px;border:1px solid;margin-bottom:12px;background:var(--panel)}
+textarea{width:100%;min-height:96px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}.tier{font-size:12px;color:var(--dim)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.kv span:nth-child(odd){color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>Inference platform onboarding desk</h1>
+<p>Sign a customer up, score the signup for fraud with named evidence, issue their Kubernetes tenant, and admit their GPU host. Invented customers and hosts. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/inference-platform-onboarding-desk#technical-details">Technical details</a></p>
+</header>
+<nav><button class="on" data-tab="cust">1. Customer signup</button><button data-tab="host">2. GPU host</button><button data-tab="evalrep">3. Eval</button></nav>
+<main>
+<section id="cust">
+<div class="guide"><b>Try this (3 minutes):</b> press <b>1. Support-bot startup</b> (approved, tenant YAML issued), then <b>3. Mining in other words</b> (rules miss it, the model finds it), then <b>4. Stolen card pattern</b> (rejected). Then <b>Summary</b>.<br><span id="apps"></span></div>
+<div class="grid">
+<div class="card"><h3>Application</h3><div id="form"></div>
+<div class="bar"><label><input type="checkbox" id="usemodel" checked> Let a model read the use case (its category counts only if its quote is in the text)</label></div>
+<div class="bar"><button class="p" id="b-rev">Review signup</button></div></div>
+<div id="revout" class="dim">Pick a sample or edit the form, then press Review.</div>
+</div>
+</section>
+<section id="host" class="hidden">
+<div class="guide"><b>Try this:</b> press <b>A. Healthy NVIDIA host</b> (admitted, join manifest), then <b>B. AMD host, old stack</b> (blocked, three fixes), then <b>Summary</b>.<br><span id="hosts"></span></div>
+<div class="grid">
+<div class="card"><h3>Host report (key: value lines)</h3><textarea id="hosttext" maxlength="2000"></textarea>
+<div class="bar"><button class="p" id="b-node">Check host</button></div></div>
+<div id="nodeout" class="dim">Pick a sample host, then press Check.</div>
+</div>
+</section>
+<section id="evalrep" class="hidden"><div id="evalout" class="dim">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  if(!r.ok) throw new Error(u+' '+r.status); return r.json();}
+const F=[['email','Email','text'],['company','Company','text'],['card_country','Card country','text'],['ip_country','Signup country','text'],
+ ['gpus_requested','GPUs asked','number'],['accounts_on_card','Accounts on this card','number'],['prepaid_card','Prepaid card','check'],['evidence_site','Has site / repo','check']];
+$('#form').innerHTML=F.map(([k,l,t])=>t==='check'?`<label style="display:block"><input type="checkbox" id="f-${k}"> ${l}</label>`:
+ `<label class="kv"><span>${l}</span><input id="f-${k}" type="${t}" style="width:100%;background:#0b0f14;color:inherit;border:1px solid var(--line);border-radius:4px;padding:3px"></label>`).join('')+
+ '<label>Use case</label><textarea id="f-use_case" maxlength="600"></textarea>';
+function fill(a){F.forEach(([k,,t])=>{const e=$('#f-'+k);const v=a[k]??(t==='check'?(k==='evidence_site'):t==='number'?1:'');t==='check'?e.checked=!!v:e.value=v});$('#f-use_case').value=a.use_case}
+function read(){const o={use_case:$('#f-use_case').value};F.forEach(([k,,t])=>{const e=$('#f-'+k);o[k]=t==='check'?e.checked:t==='number'?Number(e.value):e.value});return o}
+let rev=null,node=null,S=null;
+function tierNote(m){return `<span class="tier">${esc(m.label)}${m.tier&&m.tier!=='offline'?' · tier: '+esc(m.tier):''}</span>`}
+async function review(){$('#revout').innerHTML='<span class="dim">Reviewing...</span>';
+ rev=await post('/api/review',{application:read(),use_model:$('#usemodel').checked});const r=rev,q=r.quota;
+ const sig=r.signals.map(s=>`<tr><td>${esc(s.name)}${s.source==='model'?' <span class="badge model">model</span>':''}</td><td>+${s.weight}</td><td class="dim">${esc(s.evidence)}</td></tr>`).join('')||'<tr><td colspan=3 class="dim">No fraud signals fired.</td></tr>';
+ const m=r.model;
+ $('#revout').innerHTML=`<div><div class="banner"><span class="badge ${r.decision}">${r.decision.toUpperCase()}</span> score ${r.score} (hold at ${r.thresholds.hold}, reject at ${r.thresholds.reject}) ${r.reasons.map(esc).join('; ')}</div>
+ <div class="card"><h3>Signals</h3><table><tr><th>Signal</th><th>Weight</th><th>Evidence</th></tr>${sig}</table></div>
+ <div class="card"><h3>Model read of the use case</h3>${m.category?`category <b>${esc(m.category)}</b>, quote "${esc(m.quote)}"<br>`:''}${tierNote(m)}</div>
+ <div class="card"><h3>Quota</h3><div class="kv"><span>Tier</span><span>${q.tier}</span><span>GPUs</span><span>${q.gpus}</span><span>Spend cap</span><span>$${q.spend_cap_usd}</span><span>Prepay</span><span>${q.prepay_required?'required':'no'}</span></div></div>
+ <div class="card"><h3>Tenant manifests</h3>${r.manifest?`<pre>${esc(r.manifest)}</pre>`:'<span class="dim">No compute granted: nothing is created.</span>'}</div>
+ <div class="bar"><button class="s" id="b-sum">Summary</button></div><div id="sumout"></div></div>`;
+ $('#b-sum').onclick=()=>summary('review',rev,'#sumout')}
+async function summary(kind,result,sel){$(sel).innerHTML='<span class="dim">Writing...</span>';
+ const s=await post('/api/summary',{kind,result});
+ $(sel).innerHTML=`<div class="card"><h3>Summary</h3>${esc(s.text)}<br><span class="tier">${s.grounded&&s.tier!=='offline'?'written by tier: '+esc(s.tier)+' · '+esc(s.label):'template text · '+esc(s.label)}</span></div>`}
+async function checkHost(){$('#nodeout').innerHTML='<span class="dim">Checking...</span>';
+ node=await post('/api/node',{text:$('#hosttext').value});const n=node;
+ const rows=n.checks.map(c=>`<tr><td>${esc(c.name)}</td><td><span class="badge ${c.ok?'pass':c.blocking?'fail':'hold'}">${c.ok?'pass':c.blocking?'blocks':'warn'}</span></td><td class="dim">${esc(c.observed)}</td><td>${esc(c.fix)}</td></tr>`).join('');
+ $('#nodeout').innerHTML=`<div><div class="banner"><span class="badge ${n.verdict}">${n.verdict==='admit'?'ADMIT':'FIX FIRST'}</span> ${n.blockers.length?'blocking: '+n.blockers.map(esc).join(', '):'every blocking check passed'}</div>
+ <div class="card"><h3>Admission checks</h3><table><tr><th>Check</th><th></th><th>Observed</th><th>Fix</th></tr>${rows}</table></div>
+ <div class="card"><h3>Join manifest</h3>${n.manifest?`<pre>${esc(n.manifest)}</pre>`:'<span class="dim">Not issued until every blocking check passes.</span>'}</div>
+ <div class="bar"><button class="s" id="b-nsum">Summary</button></div><div id="nsumout"></div></div>`;
+ $('#b-nsum').onclick=()=>summary('node',node,'#nsumout')}
+async function evalTab(){const e=await (await fetch('/api/eval')).json();
+ const pc=Object.entries(e.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.precision??'-'}</td><td>${v.recall??'-'}</td></tr>`).join('');
+ $('#evalout').innerHTML=`<div class="banner">${e.correct} of ${e.total} labelled signups decided as expected by the rules alone (no model).</div>
+ <div class="grid"><div class="card"><h3>Per class</h3><table><tr><th>Class</th><th>n</th><th>Precision</th><th>Recall</th></tr>${pc}</table>
+ <p><b>Approved but should not have been:</b> ${e.bad_approvals.map(esc).join(', ')||'none'}<br><b>Held but was fine:</b> ${e.false_holds.map(esc).join(', ')||'none'}</p>
+ <p class="dim">The first is the paraphrased-mining case: the model path catches it in Customer signup. The second is a research chatbot that merely mentions a coin.</p></div>
+ <div class="card"><h3>Cases</h3><table><tr><th>Case</th><th>Expected</th><th>Got</th><th>Score</th></tr>${e.rows.map(r=>`<tr><td>${esc(r.case)}</td><td>${r.expected}</td><td><span class="badge ${r.ok?'pass':'fail'}">${r.got}</span></td><td>${r.score}</td></tr>`).join('')}</table></div></div>`}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ ['cust','host','evalrep'].forEach(t=>$('#'+t).classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='evalrep')evalTab()});
+$('#b-rev').onclick=review;$('#b-node').onclick=checkHost;
+(async()=>{S=await (await fetch('/api/samples')).json();
+ $('#apps').innerHTML=S.applications.map((a,i)=>`<button class="tryit-b" data-i="${i}">${esc(a.name)}</button>`).join('');
+ $('#apps').querySelectorAll('button').forEach(b=>b.onclick=()=>{fill(S.applications[b.dataset.i].app);review()});
+ $('#hosts').innerHTML=S.hosts.map((h,i)=>`<button class="tryit-b" data-i="${i}">${esc(h.name)}</button>`).join('');
+ $('#hosts').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#hosttext').value=S.hosts[b.dataset.i].text;checkHost()});
+ fill(S.applications[0].app);$('#hosttext').value=S.hosts[0].text})();
+</script>
+</body>
+</html>
