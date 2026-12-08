@@ -147,7 +147,7 @@ func (s *Server) planAnswer(ctx context.Context, v string) llm.Answer {
 	fmt.Fprintf(&tmpl, "Start with [%s] %s: busiest and no money risk, so it proves the router and the kill switch. ", first.ID, first.Endpoint)
 	fmt.Fprintf(&tmpl, "Money writes come last: [%s] %s only after the reads ahead of it run clean in shadow. ", last.ID, last.Endpoint)
 	tmpl.WriteString("Each slice ships behind a route flag that sends it back to legacy.")
-	return s.ask(ctx, v, "plan", sysPlan, "Facts: "+facts.String()+"\nWrite: say which slice goes first and which goes last, and why.", facts.String(), ids, []string{"[" + first.ID + "]", "[" + last.ID + "]"}, tmpl.String(), 100)
+	return s.ask(ctx, v, "plan", sysPlan, fmt.Sprintf("Facts: %s\nFirst slice: %s %s (risk %s). Last slice: %s %s (risk %s).\nWrite two sentences: why [%s] is the safest place to start, and why [%s] must wait for the others.", facts.String(), first.ID, first.Endpoint, first.Risk, last.ID, last.Endpoint, last.Risk, first.ID, last.ID), facts.String(), ids, []string{"[" + first.ID + "]", "[" + last.ID + "]"}, tmpl.String(), 100)
 }
 
 func (s *Server) samples(w http.ResponseWriter, r *http.Request) {
@@ -176,7 +176,7 @@ func (s *Server) reviewAnswer(ctx context.Context, v, code string) (review.Resul
 	fmt.Fprintf(&facts, "Verdict %s: %s.", res.Verdict, res.Reason)
 	fb := tmpl.String() + "Verdict: " + res.Verdict + ". " + res.Reason + "."
 	sys := "You write a code review note on agent-written payment code. Reply in exactly two sentences. Put each finding id in square brackets such as [MP-1] and use the verdict word. Use only the facts given; never write a number that is not in the facts."
-	a := s.ask(ctx, v, "rev:"+code, sys, "Facts: "+facts.String(), facts.String(), ids, append(bracket(ids), res.Verdict), fb, 100)
+	a := s.ask(ctx, v, "rev:"+code, sys, fmt.Sprintf("Facts: %s\nWrite two sentences: name each finding id in square brackets, and say the verdict is %s because of the reason given.", facts.String(), res.Verdict), facts.String(), ids, append(bracket(ids), res.Verdict), fb, 100)
 	return res, a, nil
 }
 
