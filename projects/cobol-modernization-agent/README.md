@@ -33,6 +33,7 @@ Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to switch the model on.
 ## Technical details
 
 - **Workflow:** a LangGraph `StateGraph`: comprehend, draft, gate, one repair round or the deterministic translator, propose, then an interrupt before release. State is held by an in-memory checkpointer (last 100 runs).
+- **Time limit:** a run spends at most about 90 seconds waiting on the model, then goes on without it and says so.
 - **Legacy side:** `cobol.py` interprets a small subset (PIC, COMPUTE, MOVE, ADD, SUBTRACT GIVING, nested IF) with COBOL storage rules: extra decimals are cut unless `ROUNDED`.
 - **Cases:** every constant an input is compared with, one step below and above, plus a few awkward values; at most 240 per program. This is boundary testing, not a proof.
 - **Sandbox:** AST allowlist (no loops, imports other than `decimal`, or attributes other than `quantize`), numbers become `Decimal`, text cannot be concatenated, no builtins besides `min` and `max`.
