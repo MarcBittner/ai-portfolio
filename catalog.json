@@ -323,5 +323,10 @@
     "name": "exchange-delivery-and-slo-console",
     "tag": "Staged rollout with SLO gates and auto-rollback, incident agent with evidence links, approval-gated actions, Terraform plan review, blameless postmortem",
     "url": "https://exchange-delivery-and-slo-console.demo.tanglement.ai"
+  },
+  {
+    "name": "agentic-coding-rubric-lab",
+    "tag": "Rubric and red-team workbench for coding agents: gym-style env, editable rubric, reward-hacking detector with measured recall, JSONL export",
+    "url": "https://agentic-coding-rubric-lab.demo.tanglement.ai"
   }
 ]
