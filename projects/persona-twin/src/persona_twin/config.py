@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openrouter_api_key: str | None = None
 
+    # Shared free-LLM gateway (https://llm-gateway.demo.tanglement.ai)
+    gateway_url: str | None = Field(default=None, validation_alias="LLM_GATEWAY_URL")
+
     # Ollama (local models; e.g. http://localhost:11434)
     ollama_base_url: str | None = None
     ollama_embed_model: str = "nomic-embed-text"
@@ -90,6 +93,8 @@ class Settings(BaseSettings):
         from persona_twin.llm.custom import parse_extra_providers
 
         backends.extend(p.name for p in parse_extra_providers(self.extra_providers))
+        if self.gateway_url:
+            backends.append("gateway")
         backends.append("mock")
         return backends
 
