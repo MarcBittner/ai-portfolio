@@ -19,7 +19,17 @@ if [ "${2:-}" != "--no-build" ]; then
   gh workflow run oracle-image.yml -R $REPO -f project="$P" >/dev/null
   sleep 8
   RUN=$(gh run list -R $REPO --workflow oracle-image.yml -L 20 --json databaseId,displayTitle -q "[.[]|select(.displayTitle==\"oracle-image $P\")][0].databaseId")
-  gh run watch "$RUN" -R $REPO --interval 60 --exit-status >/dev/null || { echo "image build failed: run $RUN"; exit 1; }
+  # one REST call per poll: gh run watch polls several endpoints a minute and ~40 lanes exhaust the core quota
+  while :; do
+    left=$(gh api rate_limit -q .resources.core.remaining 2>/dev/null || echo 9999)
+    if [ "$left" -lt 500 ]; then sleep 300; continue; fi
+    st=$(gh run view "$RUN" -R $REPO --json status,conclusion -q '.status+" "+.conclusion' 2>/dev/null || echo "")
+    case "$st" in
+      "completed success") break ;;
+      completed*) echo "image build failed: run $RUN ($st)"; exit 1 ;;
+    esac
+    sleep "${DEPLOY_POLL_S:-120}"
+  done
   echo "built run $RUN"
 fi
 
