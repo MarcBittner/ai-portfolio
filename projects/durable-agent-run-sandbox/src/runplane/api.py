@@ -131,7 +131,7 @@ def read(run_id: str):
 
 @app.post("/api/sandbox")
 def execute(body: Code):
-    if not sandbox_slot.acquire(timeout=10):
+    if not sandbox_slot.acquire(timeout=30):
         raise HTTPException(429, "the sandbox is busy, try again")
     try:
         return sandbox.run(body.code, require=True)
