@@ -209,3 +209,8 @@ def test_gateway_visitor_limit_no_retry(monkeypatch):
     with pytest.raises(llm.GatewayError, match="allowance"):
         llm.chat("s", "p")
     assert len(calls) == 1
+
+
+def test_tidy_drops_cut_sentence():
+    assert explain.tidy("You put in $250.00. Then you spent $4") == "You put in $250.00."
+    assert explain.tidy("Done.") == "Done."

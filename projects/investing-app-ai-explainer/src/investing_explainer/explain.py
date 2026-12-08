@@ -15,10 +15,18 @@ _ADVICE_WORDS = re.compile(
 )
 
 SYSTEM = (
-    "You write a short monthly summary for a consumer investing app. Use only the facts "
-    "given. Copy every number exactly as written. Two or three plain sentences. Never "
-    "recommend, predict or advise."
+    "Rewrite the draft in friendlier plain words. Keep every dollar amount and number exactly "
+    "as written. Do not add any number, advice or prediction. Two or three sentences."
 )
+
+
+def tidy(text: str) -> str:
+    """Drop a trailing sentence cut off by the token limit."""
+    text = text.strip()
+    if text.endswith((".", "!")):
+        return text
+    cut = max(text.rfind(". "), text.rfind("! "))
+    return text[: cut + 1] if cut > 0 else text
 
 
 def month_name(month: str) -> str:

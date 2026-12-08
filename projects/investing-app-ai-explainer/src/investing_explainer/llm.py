@@ -8,7 +8,7 @@ import time
 import urllib.error
 import urllib.request
 
-TIMEOUT = 40
+TIMEOUT = 75
 
 
 class GatewayError(Exception):
@@ -19,7 +19,7 @@ def configured() -> bool:
     return bool(os.environ.get("LLM_GATEWAY_URL"))
 
 
-def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 100) -> dict:
+def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 130) -> dict:
     url = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
     if not url:
         raise GatewayError("LLM_GATEWAY_URL is not set")
