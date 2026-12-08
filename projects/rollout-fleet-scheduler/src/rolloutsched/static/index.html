@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollout fleet scheduler</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:1px 4px 1px 0}
+.ok{color:var(--ok);border-color:var(--ok)}.bad{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{color:var(--dim);font-weight:500}
+tr.row{cursor:pointer}tr.row:hover{background:#1d2630}tr.sel{background:#14283a}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.kpi div{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:110px}.kpi b{display:block;font-size:18px}
+.dim{color:var(--dim)}svg{width:100%;height:180px;background:#0b0f14;border:1px solid var(--line);border-radius:6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Rollout fleet scheduler</h1><p>Fan RL-style rollouts over preemptible GPU workers: retries, checkpoint resume, autoscaling, hedging and a cost dashboard. A simulation; every number is computed by a small model, not measured.</p></header>
+<main>
+<div class="guide"><b>Try this:</b> 1) keep <b>RL rollouts, long tail</b> and <b>storm</b>, read the six policies. 2) Click <b>auto-spot</b> then <b>auto-spot-ckpt</b>: same pool, rollouts lost versus saved by checkpoints. 3) Press <b>Ask the advisor</b>: the model picks an option, code checks it against the numbers. 4) Read the <b>Eval</b> table at the bottom.</div>
+<div class="bar">
+<label>Workload <select id="wl"></select></label>
+<label>Preemptions <select id="pr"></select></label>
+<label>Goal <select id="goal"></select></label>
+<button class="p" id="advise">Ask the advisor</button>
+<button class="s" id="note">AI note on selected run</button>
+<span id="wltext" class="dim"></span>
+</div>
+<div class="card"><h2 style="margin-top:0">Policies</h2><table id="tbl"></table></div>
+<div class="cols">
+<div class="card"><h2 style="margin-top:0" id="runtitle">Selected run</h2><div class="kpi" id="kpi"></div><svg id="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg><div class="dim" id="legend"></div></div>
+<div class="card"><h2 style="margin-top:0">Advisor</h2><div id="advisor" class="dim">Press "Ask the advisor". The model sees the six options and the goal and answers with a letter. Code then checks that the pick is feasible and compares it with the true optimum.</div><h2>AI note</h2><div id="notebox" class="dim">Press "AI note on selected run".</div></div>
+</div>
+<div class="card"><h2 style="margin-top:0">Eval</h2><div id="eval" class="dim">loading...</div></div>
+<p class="dim">Prices: spot $0.90, on-demand $2.80 per GPU hour (toy figures). Details: README "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let sel=null,rows=[],cfg=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+const q=()=>`workload=${$('wl').value}&pressure=${$('pr').value}`;
+const body=x=>({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({workload:$('wl').value,pressure:$('pr').value,...x})});
+async function init(){cfg=await j('/api/config');
+$('wl').innerHTML=cfg.workloads.map(w=>`<option value="${w.id}">${esc(w.label)}</option>`).join('');
+$('pr').innerHTML=cfg.pressure.map(p=>`<option value="${p.id}" ${p.id==='storm'?'selected':''}>${p.id} (${p.preemptions_per_gpu_hour}/GPU-hour)</option>`).join('');
+$('goal').innerHTML=cfg.goals.map(g=>`<option value="${g.id}">${esc(g.label)}</option>`).join('');
+$('wl').onchange=$('pr').onchange=load;$('advise').onclick=advise;$('note').onclick=note;
+j('/api/eval').then(e=>{$('eval').innerHTML=`<b>${e.passed}/${e.total} checks pass</b><table>`+e.checks.map(c=>`<tr><td><span class="badge ${c.pass?'ok':'bad'}">${c.pass?'pass':'FAIL'}</span></td><td>${esc(c.check)}</td><td class="dim">${esc(c.detail)}</td></tr>`).join('')+'</table>'});
+load()}
+async function load(){$('wltext').textContent=cfg.workloads.find(w=>w.id===$('wl').value).text;
+rows=(await j('/api/compare?'+q())).rows;
+$('tbl').innerHTML='<tr><th></th><th>Policy</th><th>Done</th><th>Failed</th><th>Time</th><th>Cost</th><th>Preempted</th><th>GPU-s lost</th><th>Utilisation</th><th>Peak GPUs</th></tr>'+rows.map(r=>`<tr class="row" data-id="${r.policy}"><td>${r.letter}</td><td>${esc(r.label)}<div class="dim">${r.policy}</div></td><td>${r.done}/${r.rollouts}</td><td><span class="badge ${r.failed?'bad':'ok'}">${r.failed}</span></td><td>${(r.makespan_s/60).toFixed(1)} min</td><td>$${r.cost_usd.toFixed(2)}</td><td>${r.preemptions}</td><td>${r.lost_gpu_s}</td><td>${r.utilisation_pct}%</td><td>${r.peak_workers}</td></tr>`).join('');
+document.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>select(tr.dataset.id));
+$('advisor').textContent='Press "Ask the advisor".';$('notebox').textContent='Press "AI note on selected run".';
+select(sel&&rows.find(r=>r.policy===sel)?sel:rows[0].policy)}
+async function select(id){sel=id;document.querySelectorAll('tr.row').forEach(tr=>tr.classList.toggle('sel',tr.dataset.id===id));
+const r=await j(`/api/run/${id}?`+q());$('runtitle').textContent='Selected run: '+r.label;
+$('kpi').innerHTML=[['Time',(r.makespan_s/60).toFixed(1)+' min'],['Cost','$'+r.cost_usd.toFixed(2)],['Per rollout','$'+(r.cost_per_rollout_usd??0).toFixed(3)],['Utilisation',r.utilisation_pct+'%'],['Retries',r.retries],['Failed',r.failed]].map(([a,b])=>`<div class="dim">${a}<b style="color:var(--fg)">${b}</b></div>`).join('');
+chart(r.timeline)}
+function chart(tl){const W=600,H=180,mx=Math.max(...tl.map(p=>p.t))||1,my=Math.max(...tl.map(p=>Math.max(p.workers,p.pending/4)))||1;
+const x=t=>t/mx*W,y=v=>H-6-v/my*(H-14);const line=(f,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${tl.map(p=>x(p.t)+','+y(f(p))).join(' ')}"/>`;
+$('chart').innerHTML=line(p=>p.workers,'#58a6ff')+line(p=>p.busy,'#3fb950')+line(p=>p.pending/4,'#d29922');
+$('legend').innerHTML='<span style="color:#58a6ff">blue: GPUs billed</span> · <span style="color:#3fb950">green: GPUs busy</span> · <span style="color:#d29922">amber: queued rollouts (quarter scale)</span> · x axis: 0 to '+(mx/60).toFixed(0)+' min'}
+async function advise(){$('advisor').textContent='asking the model (a few seconds on the small CPU model)...';
+try{const a=await j('/api/advise',body({goal:$('goal').value}));
+const cls={optimal:'ok','feasible-not-optimal':'warn',infeasible:'bad',unparseable:'bad'}[a.verdict];
+$('advisor').innerHTML=`<div>Goal: <b>${esc(a.goal)}</b></div><div>Model (${esc(a.tier)}: ${esc(a.label)}) answered: <b>${esc(a.model_pick||'no usable letter')}</b> <span class="badge ${cls}">${a.verdict}</span></div><div>Code's optimum: <b>${esc(a.optimum||'none feasible')}</b>. Shown as the recommendation: <b>${esc(a.shown||'-')}</b>${a.accepted?'':' (model pick rejected by code)'}</div><pre style="white-space:pre-wrap" class="dim">${a.options.map(esc).join('\n')}</pre>`;
+if(a.shown){const r=rows.find(x=>x.letter===a.shown);if(r)select(r.policy)}}catch(e){$('advisor').textContent='error: '+e.message}}
+async function note(){$('notebox').textContent='asking the model...';
+try{const n=await j('/api/narrate',body({policy:sel}));$('notebox').innerHTML=`${esc(n.text)}<div class="dim">tier: ${esc(n.tier)} · ${esc(n.label)} · ${n.grounded?'numbers checked against the run':'model reply rejected'}</div>`}catch(e){$('notebox').textContent='error: '+e.message}}
+init();
+</script>
+</body>
+</html>
