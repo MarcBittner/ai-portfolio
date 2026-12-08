@@ -4,6 +4,8 @@ A software product wants to give each of its customers reports and dashboards in
 
 **Live:** https://embedded-analytics-sdk.demo.tanglement.ai (synthetic data for three fictional payment companies, no sign-in)
 
+![A plain-English question answered with a chart, summary and SQL](docs/screenshot.png)
+
 ## Try this (about three minutes)
 
 1. Open the page. You are the first fictional company. The question box already holds "Failure rate by rail, last 30 days". Press **Ask**. You get a bar chart, a summary, and a badge saying whether a model or plain rules planned the query. One rail stands out. Open **SQL that ran**.
