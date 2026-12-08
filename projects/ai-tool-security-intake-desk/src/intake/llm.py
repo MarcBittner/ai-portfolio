@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -14,7 +15,8 @@ def gateway_url() -> str:
     return os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
 
 
-def chat(system: str, prompt: str, fallback: str, visitor: str = "", max_tokens: int = 220) -> dict:
+def chat(system: str, prompt: str, fallback: str, visitor: str = "", max_tokens: int = 220,
+         _retry: bool = True) -> dict:
     base = gateway_url()
     if not base:
         return {"text": fallback, "tier": "offline", "label": "deterministic template (no gateway configured)"}
@@ -31,6 +33,9 @@ def chat(system: str, prompt: str, fallback: str, visitor: str = "", max_tokens:
         text = d["choices"][0]["message"]["content"].strip()
         tier, label = d.get("x_tier", "?"), d.get("x_label", "")
     except urllib.error.HTTPError as e:
+        if e.code == 429 and _retry:
+            time.sleep(min(float(e.headers.get("Retry-After") or 3), 10))
+            return chat(system, prompt, fallback, visitor, max_tokens, _retry=False)
         why = "rate limit reached" if e.code == 429 else f"gateway HTTP {e.code}"
         return {"text": fallback, "tier": "offline", "label": f"deterministic template ({why})"}
     except (OSError, KeyError, ValueError, IndexError):
