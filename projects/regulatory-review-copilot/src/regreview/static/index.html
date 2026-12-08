@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regulatory review copilot</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5d6877;--line:#d9dee6;--acc:#1f5fbf;--ok:#17803d;--bad:#b3261e;--warn:#9a6700;--hl:#ffe58a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 24px;background:#10233f;color:#fff}
+header h1{margin:0 0 4px;font-size:20px}
+header p{margin:0;color:#c5d3ea;max-width:900px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;padding:16px 24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:6px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.go{background:var(--acc);color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}
+button.go:disabled{opacity:.5;cursor:wait}
+button.small{border:1px solid var(--line);background:#fff;padding:3px 9px;border-radius:5px;cursor:pointer;font:inherit;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--mut);margin-right:4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.pill.ok{border-color:var(--ok)}.pill.bad{border-color:var(--bad)}.pill.warn{border-color:var(--warn)}
+input[type=text],select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px}
+#q{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.guided{background:#eef3fb;border:1px solid #c9d8f0;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px;text-align:left}
+#viewer pre{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,monospace;margin:0;background:#fbfbfc;border:1px solid var(--line);border-radius:6px;padding:10px}
+mark{background:var(--hl);padding:0 1px;border-radius:2px}
+.ans{font-size:17px;font-weight:600}
+.trace li{font-size:13px;color:var(--mut)}
+.steps{font-size:13px;color:var(--mut);margin:0 0 10px;padding-left:18px}
+.doc{border-bottom:1px solid var(--line);padding:6px 0;font-size:13px}
+.doc a{color:var(--acc);cursor:pointer;text-decoration:underline}
+footer{padding:8px 24px 28px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Regulatory review copilot</h1>
+  <p>Multi-document review of a synthetic drug-regulatory dossier. Every answer carries a page-and-character citation that code checks against the page text. When the evidence is missing, the system says "not found" and routes the question to an expert instead of guessing.</p>
+</header>
+<main>
+<section>
+  <div class="tabs" role="tablist">
+    <button id="tab-extract" class="on" data-tab="extract">1 Extract terms</button>
+    <button id="tab-ask" data-tab="ask">2 Ask a question</button>
+    <button id="tab-review" data-tab="review">3 Expert review</button>
+    <button id="tab-eval" data-tab="eval">4 Eval and gate</button>
+  </div>
+
+  <div id="pane-extract" class="card">
+    <h2>Extract the key terms from the whole bundle</h2>
+    <p class="mut">Click <b>Extract</b>. Each value cites a page; click the citation to see the highlighted source. Where an amendment changes a term, the latest version wins and the superseded text is listed.</p>
+    <div class="row"><button class="go" id="extract-btn">Extract</button><span id="extract-status" class="mut"></span></div>
+    <table id="terms"><thead><tr><th>Term</th><th>Value</th><th>Source</th><th></th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div id="pane-ask" class="card" hidden>
+    <h2>Ask the bundle</h2>
+    <p class="mut">Try the guided questions. The last two cannot be answered from the documents.</p>
+    <div class="row" id="guided"></div>
+    <input type="text" id="q" maxlength="300" placeholder="Ask about the dossier">
+    <div class="row">
+      <button class="go" id="ask-btn">Ask</button>
+      <label class="mut">Answer engine
+        <select id="engine"><option value="offline">offline extractor (default)</option><option value="llm">free LLM via shared gateway</option></select>
+      </label>
+    </div>
+    <div id="answer"></div>
+    <ol class="trace" id="trace"></ol>
+  </div>
+
+  <div id="pane-review" class="card" hidden>
+    <h2>Expert review queue</h2>
+    <p class="mut">Abstained questions and extracted terms wait here. Approve, or correct with the right value. Each decision is logged and becomes a new evaluation case.</p>
+    <div id="queue"></div>
+    <h2 style="margin-top:14px">Audit log</h2>
+    <table id="audit"><thead><tr><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div id="pane-eval" class="card" hidden>
+    <h2>Eval against the expert answer key</h2>
+    <p class="mut">22 answerable and 6 unanswerable questions, scored per document type. A change ships only if it passes the gate against the committed baseline. Results are deterministic and run offline.</p>
+    <div class="row"><button class="go" id="eval-btn">Run eval</button><span id="eval-status" class="mut"></span></div>
+    <table id="eval-variants"><thead><tr><th>Candidate change</th><th>Recall</th><th>Precision</th><th>False-positive rate</th><th>Gate</th></tr></thead><tbody></tbody></table>
+    <div id="eval-problems" class="mut" style="margin-top:8px"></div>
+    <h2 style="margin-top:14px">Baseline by document type</h2>
+    <table id="eval-types"><thead><tr><th>Document type</th><th>Answerable</th><th>Recall</th><th>Unanswerable</th><th>False positives</th></tr></thead><tbody></tbody></table>
+    <h2 style="margin-top:14px">Baseline cases that did not pass</h2>
+    <div id="eval-misses" class="mut"></div>
+  </div>
+</section>
+
+<aside>
+  <div class="card" id="viewer-card">
+    <h2>Source viewer</h2>
+    <div id="viewer-head" class="mut">Click a citation to open its page here.</div>
+    <div id="viewer"><pre></pre></div>
+  </div>
+  <div class="card">
+    <h2>The bundle</h2>
+    <div id="doclist"></div>
+  </div>
+</aside>
+</main>
+<footer>Synthetic, fictional documents. The offline extractor is the default; a model only proposes an answer and quote, and code verifies the quote exists in the cited page. See the README "Technical details".</footer>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  kids.forEach(k => e.append(k));
+  return e;
+};
+async function api(path, opts) {
+  const r = await fetch(path, opts && {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(opts)});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || ('request failed ' + r.status));
+  return r.json();
+}
+const docs = {};
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['extract', 'ask', 'review', 'eval'].forEach(t => $('#pane-' + t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab === 'review') loadReview();
+  if (b.dataset.tab === 'eval' && !$('#eval-variants tbody').children.length) runEval();
+});
+
+async function showCite(c) {
+  const p = await api(`/api/docs/${c.doc_id}/pages/${c.page}`);
+  $('#viewer-head').textContent = `${p.title}, version ${p.version}, page ${p.page} of ${p.pages}. Characters ${c.start} to ${c.end}. Page fingerprint ${p.sha}.`;
+  const pre = $('#viewer pre');
+  pre.textContent = '';
+  pre.append(p.text.slice(0, c.start), el('mark', {textContent: p.text.slice(c.start, c.end), id: 'hl'}), p.text.slice(c.end));
+  $('#hl').scrollIntoView({block: 'nearest'});
+}
+
+function citeButton(c) {
+  return el('button', {className: 'small cite', textContent: `${c.doc_id} v${c.version} p${c.page}`, onclick: () => showCite(c)});
+}
+
+function valueCell(r) {
+  if (r.status !== 'answered') return el('span', {className: 'bad', textContent: 'not found, sent to expert'});
+  const v = r.answer.length > 70 ? r.answer.slice(0, 70) + '…' : r.answer;
+  return el('b', {textContent: v});
+}
+
+$('#extract-btn').onclick = async () => {
+  const btn = $('#extract-btn'); btn.disabled = true; $('#extract-status').textContent = 'extracting…';
+  try {
+    const d = await api('/api/extract', {});
+    const tb = $('#terms tbody'); tb.textContent = '';
+    d.rows.forEach(r => {
+      const src = el('td');
+      if (r.citation) {
+        src.append(citeButton(r.citation), el('span', {className: 'pill ok', textContent: 'citation verified'}));
+        if (r.superseded.length) src.append(el('div', {className: 'mut', textContent: 'supersedes ' + r.superseded.map(s => `${s.doc_id} (${s.quote.slice(0, 60)})`).join('; ')}));
+      } else src.append(el('span', {className: 'mut', textContent: r.reason}));
+      tb.append(el('tr', {}, el('td', {textContent: r.term}), el('td', {}, valueCell(r)), src,
+        el('td', {textContent: r.status === 'answered' ? '' : 'in review queue', className: 'mut'})));
+    });
+    $('#extract-status').textContent = `${d.found} of ${d.total} terms found with a verified citation; ${d.total - d.found} sent to the review queue`;
+  } catch (e) { $('#extract-status').textContent = 'extract did not complete: ' + e.message; }
+  btn.disabled = false;
+};
+
+async function ask(question) {
+  $('#q').value = question;
+  const btn = $('#ask-btn'); btn.disabled = true;
+  const out = $('#answer'); out.textContent = 'working…'; $('#trace').textContent = '';
+  try {
+    const r = await api('/api/ask', {question, engine: $('#engine').value});
+    out.textContent = '';
+    if (r.status === 'answered') {
+      out.append(el('div', {className: 'ans', textContent: r.answer}), citeButton(r.citation),
+        el('span', {className: 'pill ok', textContent: 'citation verified in page text'}),
+        el('div', {className: 'mut', textContent: `Answered by: ${r.engine.label}`}));
+      if (r.superseded.length) out.append(el('div', {className: 'warn', textContent: 'Superseded: ' + r.superseded.map(s => `${s.doc_id} said "${s.quote}"`).join('; ')}));
+      showCite(r.citation);
+    } else {
+      out.append(el('div', {className: 'ans bad', textContent: 'Not found in the bundle'}),
+        el('div', {textContent: r.reason}),
+        el('div', {className: 'mut', textContent: r.queue_id ? `Queued for expert review as item ${r.queue_id}.` : 'The review queue is full.'}),
+        el('div', {className: 'mut', textContent: `Engine: ${r.engine.label}`}));
+    }
+    r.trace.forEach(t => $('#trace').append(el('li', {textContent: `${t.node}: ${t.note}`})));
+  } catch (e) { out.textContent = 'Ask did not complete: ' + e.message; }
+  btn.disabled = false;
+}
+$('#ask-btn').onclick = () => $('#q').value.trim().length > 2 && ask($('#q').value.trim());
+$('#q').onkeydown = e => e.key === 'Enter' && $('#ask-btn').click();
+
+async function loadReview() {
+  const [q, a] = await Promise.all([api('/api/review'), api('/api/audit')]);
+  const box = $('#queue'); box.textContent = '';
+  if (!q.length) box.append(el('div', {className: 'mut', textContent: 'Nothing queued yet. Run Extract or ask an unanswerable question.'}));
+  q.forEach(it => {
+    const row = el('div', {className: 'doc'});
+    row.append(el('b', {textContent: it.question}), el('span', {className: 'pill ' + (it.status === 'open' ? 'warn' : 'ok'), textContent: it.status}));
+    row.append(el('div', {className: 'mut', textContent: it.kind === 'claim' ? `Proposed: ${it.proposed}` : `Abstained: ${it.reason}`}));
+    if (it.status === 'open') {
+      const val = el('input', {type: 'text', placeholder: 'correct value', size: 16});
+      const doc = el('select'); doc.append(el('option', {value: '', textContent: it.citation ? 'source as cited' : 'source document'}));
+      Object.values(docs).forEach(d => doc.append(el('option', {value: d.id, textContent: d.id})));
+      const msg = el('span', {className: 'mut'});
+      const send = async (action) => {
+        try {
+          const r = await api(`/api/review/${it.id}/decide`, {action, value: val.value, doc_id: doc.value || null});
+          msg.textContent = `${r.status}${r.eval_case ? '; added eval case ' + r.eval_case : ''}`;
+          setTimeout(loadReview, 600);
+        } catch (e) { msg.textContent = e.message; }
+      };
+      row.append(el('div', {className: 'row'}, el('button', {className: 'small approve', textContent: it.kind === 'claim' ? 'Approve' : 'Confirm not in bundle', onclick: () => send('approve')}),
+        val, doc, el('button', {className: 'small correct', textContent: 'Correct', onclick: () => send('correct')}), msg));
+    }
+    box.append(row);
+  });
+  const tb = $('#audit tbody'); tb.textContent = '';
+  a.slice(0, 20).forEach(x => tb.append(el('tr', {}, el('td', {textContent: x.actor}), el('td', {textContent: x.action}),
+    el('td', {className: 'mut', textContent: JSON.stringify(x.detail).slice(0, 140)}))));
+}
+
+const pct = v => v == null ? 'n/a' : (v * 100).toFixed(0) + '%';
+async function runEval() {
+  const btn = $('#eval-btn'); btn.disabled = true; $('#eval-status').textContent = 'running…';
+  try {
+    const d = await api('/api/eval');
+    const tb = $('#eval-variants tbody'); tb.textContent = ''; $('#eval-problems').textContent = '';
+    Object.entries(d.variants).forEach(([name, v]) => {
+      const o = v.report.overall;
+      tb.append(el('tr', {}, el('td', {textContent: name + ': ' + v.description}), el('td', {textContent: pct(o.recall)}),
+        el('td', {textContent: pct(o.precision)}), el('td', {textContent: pct(o.fp_rate)}),
+        el('td', {}, el('span', {className: 'pill ' + (v.gate.pass ? 'ok' : 'bad'), textContent: v.gate.pass ? 'pass' : 'blocked'}))));
+      if (!v.gate.pass) $('#eval-problems').append(el('div', {textContent: `${name} blocked: ${v.gate.problems.join('; ')}`}));
+    });
+    const base = d.variants.baseline.report;
+    const tt = $('#eval-types tbody'); tt.textContent = '';
+    Object.entries(base.by_type).forEach(([t, r]) => tt.append(el('tr', {}, el('td', {textContent: t}), el('td', {textContent: r.answerable}),
+      el('td', {textContent: pct(r.recall)}), el('td', {textContent: r.unanswerable}), el('td', {textContent: r.unanswerable ? `${r.fp} of ${r.unanswerable}` : 'n/a'}))));
+    const miss = base.cases.filter(c => !['tp', 'tn'].includes(c.grade));
+    $('#eval-misses').textContent = miss.length ? miss.map(c => `${c.question} (${c.grade})`).join('; ') : 'none';
+    $('#eval-status').textContent = `${d.expert_cases} expert-added case(s) included`;
+  } catch (e) { $('#eval-status').textContent = 'eval did not complete: ' + e.message; }
+  btn.disabled = false;
+}
+$('#eval-btn').onclick = runEval;
+
+(async () => {
+  const [list, cfg] = await Promise.all([api('/api/docs'), api('/api/config')]);
+  list.forEach(d => docs[d.id] = d);
+  const box = $('#doclist');
+  list.forEach(d => {
+    const row = el('div', {className: 'doc'}, el('a', {textContent: d.title, onclick: () => showCite({doc_id: d.id, page: 1, start: 0, end: 0, version: d.version})}),
+      el('div', {className: 'mut', textContent: `${d.id}, version ${d.version}, ${d.effective}, ${d.pages} page(s)`}));
+    if (d.scan) row.append(el('span', {className: 'pill warn', textContent: `scan, rotated ${d.rotation_corrected} degrees, ${d.ocr_repairs} OCR repairs`}));
+    Object.entries(d.redactions).forEach(([k, n]) => row.append(el('span', {className: 'pill warn', textContent: `${n} ${k} redacted before indexing`})));
+    box.append(row);
+  });
+  const g = $('#guided');
+  cfg.guided.forEach(q => g.append(el('button', {className: 'guided', textContent: q, onclick: () => ask(q)})));
+  if (!cfg.llm_gateway) $('#engine').options[1].textContent = 'free LLM via shared gateway (not configured here)';
+})();
+</script>
+</body>
+</html>

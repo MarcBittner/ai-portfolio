@@ -1,0 +1,103 @@
+{
+ "overall": {
+  "answerable": 22,
+  "unanswerable": 6,
+  "tp": 21,
+  "wrong": 0,
+  "fn": 1,
+  "fp": 0,
+  "recall": 0.955,
+  "precision": 1.0,
+  "fp_rate": 0.0
+ },
+ "by_type": {
+  "amendment": {
+   "answerable": 2,
+   "unanswerable": 0,
+   "tp": 2,
+   "wrong": 0,
+   "fn": 0,
+   "fp": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "fp_rate": null
+  },
+  "cmc": {
+   "answerable": 3,
+   "unanswerable": 1,
+   "tp": 2,
+   "wrong": 0,
+   "fn": 1,
+   "fp": 0,
+   "recall": 0.667,
+   "precision": 1.0,
+   "fp_rate": 0.0
+  },
+  "csr": {
+   "answerable": 5,
+   "unanswerable": 2,
+   "tp": 5,
+   "wrong": 0,
+   "fn": 0,
+   "fp": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "fp_rate": 0.0
+  },
+  "lab_scan": {
+   "answerable": 2,
+   "unanswerable": 1,
+   "tp": 2,
+   "wrong": 0,
+   "fn": 0,
+   "fp": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "fp_rate": 0.0
+  },
+  "labeling": {
+   "answerable": 2,
+   "unanswerable": 1,
+   "tp": 2,
+   "wrong": 0,
+   "fn": 0,
+   "fp": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "fp_rate": 0.0
+  },
+  "listing": {
+   "answerable": 2,
+   "unanswerable": 0,
+   "tp": 2,
+   "wrong": 0,
+   "fn": 0,
+   "fp": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "fp_rate": null
+  },
+  "minutes": {
+   "answerable": 2,
+   "unanswerable": 1,
+   "tp": 2,
+   "wrong": 0,
+   "fn": 0,
+   "fp": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "fp_rate": 0.0
+  },
+  "protocol": {
+   "answerable": 4,
+   "unanswerable": 0,
+   "tp": 4,
+   "wrong": 0,
+   "fn": 0,
+   "fp": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "fp_rate": null
+  }
+ }
+}
