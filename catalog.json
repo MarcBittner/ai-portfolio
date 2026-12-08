@@ -948,5 +948,10 @@
     "name": "guided-api-integration-sandbox",
     "tag": "Onboard a customer onto a background-screening API: workflow map, HCM record mapping, signed webhooks with retries and a breakable receiver, fault diagnosis with escalation, and a read-only SQL console.",
     "url": "https://guided-api-integration-sandbox.demo.tanglement.ai"
+  },
+  {
+    "name": "object-storage-workload-validator",
+    "tag": "Turns a customer's storage workload brief into a sized plan, runs written pass/fail criteria with boto3 against a live S3-compatible endpoint, and writes up product gaps as evidence.",
+    "url": "https://object-storage-workload-validator.demo.tanglement.ai"
   }
 ]

@@ -130,9 +130,10 @@ def extract(text: str) -> Profile:
 
 def _quote(text: str, word: str) -> str:
     i = text.lower().index(word)
-    a = text.rfind(" ", 0, max(0, i - 25)) + 1 if i > 25 else 0
-    z = text.find(" ", min(len(text), i + len(word) + 25))
-    return text[a:z if z != -1 else len(text)].strip(" ,.;")
+    a = max(text.rfind(". ", 0, i) + 2, 0) if text.rfind(". ", 0, i) != -1 else 0
+    z = text.find(". ", i)
+    sent = text[a:z if z != -1 else len(text)].strip(" ,.;")
+    return sent if len(sent) <= 150 else sent[max(0, i - a - 60):i - a + len(word) + 60].strip(" ,.;")
 
 
 def merge_model(base: Profile, proposal: dict | None, text: str) -> tuple[Profile, list[dict]]:
