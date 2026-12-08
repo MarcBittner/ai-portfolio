@@ -11,10 +11,11 @@ from replay import llm
 _NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 _ID = re.compile(r"\[([A-Z]\d+(?:\s*,\s*[A-Z]\d+)*)\]")
 RCA_SYSTEM = ("You are an on-call assistant. In two short sentences state the most likely "
-              "cause using only the facts given. Cite evidence ids in square brackets, like [L3].")
+              "cause using only the facts given, citing the change id first and then log ids, "
+              "each in its own square brackets, like [C2] and [L3].")
 NOTE_SYSTEM = ("You write a short follow-up to a prospect's engineering team. In two short "
-               "sentences say what the pilot will connect, then restate the coverage gap item, using "
-               "only the facts given. Cite item ids in square brackets, like [P2].")
+               "sentences say what the pilot will connect, then copy the Coverage gap item, using "
+               "only the facts given. Cite each item id in its own square brackets, like [P2].")
 
 
 def rca_facts(card_tick: dict) -> tuple[str, list[str], str]:
