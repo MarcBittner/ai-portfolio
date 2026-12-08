@@ -79,9 +79,9 @@ def resolve_order(provider: str | None = "auto") -> list[str]:
         return ["openrouter", "offline"]
     if mode == "paid":
         return ["anthropic", "offline"]
-    order = ["ollama"] if ollama_reachable() else []
     if mode == "offline":
-        return [*order, "offline"]
+        return ["offline"]
+    order = ["ollama"] if ollama_reachable() else []
     if _env("ANTHROPIC_API_KEY"):
         order.append("anthropic")
     if _env("OPENROUTER_API_KEY"):
