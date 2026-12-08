@@ -180,5 +180,6 @@
  "api-to-mcp-workflow-builder": "https://api-to-mcp-workflow-builder.demo.tanglement.ai",
  "order-agent-harness": "https://order-agent-harness.demo.tanglement.ai",
  "canary-release-judge": "https://canary-release-judge.demo.tanglement.ai",
- "multicloud-reference-environment-builder": "https://multicloud-reference-environment-builder.demo.tanglement.ai"
+ "multicloud-reference-environment-builder": "https://multicloud-reference-environment-builder.demo.tanglement.ai",
+ "prototype-ab-significance-lab": "https://prototype-ab-significance-lab.demo.tanglement.ai"
 }

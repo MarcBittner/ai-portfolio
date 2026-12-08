@@ -1263,5 +1263,10 @@
     "name": "supervised-security-agent-console",
     "tag": "A supervised security agent over a simulated web, cloud and AI target: scope guard, human approval for active probes, re-test of every candidate, reach-and-impact triage, eval against hand labels.",
     "url": "https://supervised-security-agent-console.demo.tanglement.ai"
+  },
+  {
+    "name": "prototype-ab-significance-lab",
+    "tag": "Compares two working prototypes of the same job on the same labelled cases: paired significance test, interval on the gap, cases needed to be sure, a model variant labelled by the tier that answered, and an A/A check on the test itself.",
+    "url": "https://prototype-ab-significance-lab.demo.tanglement.ai"
   }
 ]
