@@ -81,6 +81,11 @@ async def _provider_stream(
         yield response.text
 
 
+def _shown_model(spec: ModelSpec, response: LLMResponse) -> str:
+    """The gateway picks its own model per call; show the tier that answered."""
+    return response.model if spec.provider == "gateway" else spec.id
+
+
 class LLMRouter:
     def __init__(
         self,
@@ -150,7 +155,7 @@ class LLMRouter:
                 observe_llm(spec.provider, spec.id, task, response.latency_ms)
                 decision = RoutingDecision(
                     provider=spec.provider,
-                    model=spec.id,
+                    model=_shown_model(spec, response),
                     objective=objective,
                     task=task,
                     fallbacks_taken=fallbacks,
@@ -219,17 +224,22 @@ class LLMRouter:
                     input_tokens=len(request.system + request.user) // 4,
                     output_tokens=len(text) // 4,
                 )
+                shown = (
+                    getattr(provider, "last_model", None) or spec.id
+                    if spec.provider == "gateway"
+                    else spec.id
+                )
                 response = LLMResponse(
                     text=text,
                     provider=spec.provider,
-                    model=spec.id,
+                    model=shown,
                     usage=usage,
                     latency_ms=round((time.perf_counter() - started) * 1000, 1),
                     cost_usd=spec.cost_usd(usage.input_tokens, usage.output_tokens),
                 )
                 decision = RoutingDecision(
                     provider=spec.provider,
-                    model=spec.id,
+                    model=shown,
                     objective=objective,
                     task=task,
                     fallbacks_taken=fallbacks,

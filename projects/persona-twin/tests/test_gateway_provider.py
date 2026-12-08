@@ -98,3 +98,19 @@ async def test_structured_ask_wraps_prose_and_cites_retrieved_chunks(gateway):
     )
     assert parsed.answered and parsed.citations == ["a/garden:0"]
     assert resp.provider == "gateway"
+
+
+async def test_routing_decision_names_the_answering_tier(gateway):
+    url = gateway(
+        {
+            "choices": [{"message": {"content": "hello"}}],
+            "model": "qwen2.5-3b-instruct",
+            "x_tier": "fallback",
+            "x_label": "small CPU model",
+        }
+    )
+    router = get_router(Settings(_env_file=None, gateway_url=url))
+    _, decision = await router.complete(REQ)
+    assert decision.model == "fallback: qwen2.5-3b-instruct (small CPU model)"
+    events = [e async for e in router.stream_complete(REQ)]
+    assert events[-1].decision.model == "fallback: qwen2.5-3b-instruct (small CPU model)"
