@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library help assistant</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2933;--dim:#667085;--line:#ddd8cc;--acc:#24577a;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#ece8dd;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go,.chip{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+input[type=text]{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim{color:var(--dim)}.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid}
+.b-answer{color:var(--ok)}.b-escalate{color:var(--warn)}.b-refuse{color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fcfbf8}
+.cite{background:#e5eef5;color:var(--acc);border-radius:5px;padding:0 6px;font-family:ui-monospace,monospace;font-size:13px}
+.cite.bad{background:#f8dcd9;color:var(--bad);text-decoration:line-through}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+td.n,th.n{text-align:right}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+pre{white-space:pre-wrap;background:#f3f0e8;padding:10px;border-radius:6px;font-size:13px}
+.hide{display:none}.low{background:#fff4e0}
+.note{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><h1>Library help assistant</h1>
+<p>Answers patron questions from a fictional library's own articles, shows its sources, and checks every number it states.</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="ask" aria-selected="true">Ask</button>
+<button role="tab" data-tab="data" aria-selected="false">Staff: question log</button>
+<button role="tab" data-tab="eval" aria-selected="false">Eval</button>
+<button role="tab" data-tab="ops" aria-selected="false">Support runbook</button>
+</nav>
+<main>
+<section id="tab-ask">
+<p class="dim">Try the five guided questions in order (about three minutes). Each one shows a different thing the system decides in code.</p>
+<div class="row" id="guided"></div>
+<div class="row"><input type="text" id="q" maxlength="300" aria-label="Question"></div>
+<div class="row">
+<label><input type="checkbox" id="usemodel" checked> Let the language model phrase the answer</label>
+<label><input type="checkbox" id="bad"> Simulate a wrong model answer</label>
+<button class="go" id="ask">Ask</button>
+<span class="note" id="status"></span>
+</div>
+<div id="result"></div>
+<h3>Audit log</h3><div id="audit" class="note">Nothing yet.</div>
+</section>
+<section id="tab-data" class="hide"><div id="datainner">Loading...</div></section>
+<section id="tab-eval" class="hide"><div id="evalinner">Loading...</div></section>
+<section id="tab-ops" class="hide"><div id="opsinner">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+let loaded={};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["ask","data","eval","ops"].forEach(t=>$("#tab-"+t).classList.toggle("hide",t!==b.dataset.tab));
+  load(b.dataset.tab);
+});
+function citeHtml(t){return esc(t).replace(/\[(d\d+)\]/g,'<span class="cite">$1</span>')}
+async function init(){
+  const g=await j("/api/guided");
+  $("#guided").innerHTML=g.map((x,i)=>`<button class="alt" data-i="${i}" title="${esc(x.note)}">${i+1}. ${esc(x.label)}</button>`).join("");
+  document.querySelectorAll("#guided button").forEach(b=>b.onclick=()=>{
+    const x=g[b.dataset.i];$("#q").value=x.question;$("#bad").checked=false;run()});
+  $("#q").value=g[0].question;
+}
+async function run(){
+  const q=$("#q").value.trim();if(q.length<3)return;
+  $("#ask").disabled=true;$("#status").textContent=$("#usemodel").checked&&!$("#bad").checked?"Asking (a small CPU model can take 10-30 s)...":"Working...";
+  try{
+    const r=await post("/api/ask",{question:q,use_model:$("#usemodel").checked,simulate_bad:$("#bad").checked});
+    render(r);
+  }catch(e){$("#result").innerHTML=`<div class="card">Request failed: ${esc(e.message)}</div>`}
+  $("#ask").disabled=false;$("#status").textContent="";refreshAudit();
+}
+function tierText(r){
+  if(r.answer_source==="model")return `Phrased by a model: ${esc(r.model||"")} ${r.tier_label?"("+esc(r.tier_label)+")":""}, tier "${esc(r.tier)}". Checked by code.`;
+  if(r.tier==="error")return `The model could not be reached (${esc(r.model_error||"error")}); this is the extractive answer.`;
+  if(r.tier==="offline")return `The gateway answered from its offline tier, which is not a language model; this is the extractive answer.`;
+  if(r.tier==="simulated")return "A deliberately wrong model answer was simulated; the checks below caught it and the extractive answer was used instead.";
+  if(r.model_called&&r.overridden)return "The model's answer failed verification; this is the extractive answer.";
+  return "Extractive answer: sentences copied from the article. No model was used.";
+}
+function render(r){
+  const v=r.verification;
+  let h=`<div class="card"><div class="row"><span class="badge b-${r.disposition}">${r.disposition}</span>
+  <span class="dim">reason: ${esc(r.reason)}</span>${r.disposition!=="refuse"?`<span class="dim">confidence ${r.confidence}${r.flag_low_confidence?' <b style="color:var(--warn)">low: review</b>':''}</span>`:""}</div>
+  <p style="font-size:17px">${citeHtml(r.answer)}</p>`;
+  if(r.disposition==="answer")h+=`<p class="note">${tierText(r)}</p>`;
+  if(r.disposition==="refuse")h+=`<p class="note">Stopped by a rule before any search or model call (model called: ${r.model_called}).</p>`;
+  if(r.computed)h+=`<p class="note">Computed by code: ${r.computed.days} days at ${r.computed.per_day.toFixed(2)} per day, cap ${r.computed.cap.toFixed(2)}, amount <b>${r.computed.amount.toFixed(2)}</b>.</p>`;
+  if(v){h+=`<div class="card"><b>Verification</b><div class="row">
+  <span>Model text: <i>${citeHtml(r.model_text)}</i></span></div><div class="row">
+  <span>Citations kept: ${v.cited.map(c=>`<span class="cite">${c}</span>`).join(" ")||"none"}</span>
+  <span>Dropped (not in retrieved set): ${v.dropped.map(c=>`<span class="cite bad">${c}</span>`).join(" ")||"none"}</span></div><div class="row">
+  <span>Numbers matching sources: ${v.numbers_ok.join(", ")||"none"}</span>
+  <span>Numbers not in sources: <b style="color:${v.numbers_bad.length?"var(--bad)":"inherit"}">${v.numbers_bad.join(", ")||"none"}</b></span></div>
+  <b>${v.passed?"Passed: the model's text is shown.":"Failed: replaced by the extractive answer."}</b></div>`}
+  if(r.hits.length)h+=`<details${r.flag_low_confidence?" open":""}><summary>Why: retrieved articles</summary><table><tr><th>id</th><th>title</th><th class="n">score</th><th class="n">coverage</th></tr>${r.hits.map(x=>`<tr><td><span class="cite">${x.id}</span></td><td>${esc(x.title)}</td><td class="n">${x.score}</td><td class="n">${x.coverage}</td></tr>`).join("")}</table></details>`;
+  if(r.proposal)h+=`<div class="card" id="prop"><b>Proposed action (needs a human):</b> open a staff ticket for this question.
+  <div class="row"><button class="go" id="approve">Approve</button><button class="alt" id="reject">Reject</button></div><div id="propres" class="note"></div></div>`;
+  h+=`<div class="row"><label>Staff override: <select id="ovd"><option>answer</option><option>escalate</option><option>refuse</option></select></label>
+  <input type="text" id="ovn" placeholder="note" style="width:260px"><button class="alt" id="ovb">Save override</button><span id="ovres" class="note"></span></div></div>`;
+  $("#result").innerHTML=h;
+  $("#ovd").value=r.disposition;
+  $("#ovb").onclick=async()=>{const o=await post("/api/override",{event_id:r.event_id,disposition:$("#ovd").value,note:$("#ovn").value});$("#ovres").textContent=`Saved: ${o.disposition}. Recorded in the audit log.`;refreshAudit()};
+  if(r.proposal){const dec=async a=>{const p=await post(`/api/proposals/${r.proposal.id}/decide`,{approve:a});$("#propres").textContent=a?p.simulated:"Rejected. Nothing was done.";$("#approve").disabled=$("#reject").disabled=true;refreshAudit()};
+    $("#approve").onclick=()=>dec(true);$("#reject").onclick=()=>dec(false)}
+}
+async function refreshAudit(){const a=await j("/api/audit");
+  $("#audit").innerHTML=a.length?`<table>${a.slice(0,8).map(x=>`<tr><td>${x.t}</td><td>${x.kind}</td><td>${esc(Object.entries(x).filter(([k])=>!["t","kind"].includes(k)).map(([k,v])=>k+"="+v).join("  "))}</td></tr>`).join("")}</table>`:"Nothing yet."}
+async function load(t){
+  if(t==="ask"||loaded[t]&&t!=="ops")return;loaded[t]=1;
+  if(t==="data"){const d=await j("/api/dataset");
+    $("#datainner").innerHTML=`<p>A synthetic log of ${d.steps.raw} patron questions, cleaned before analysis (seed ${d.seed}).</p>
+    <div class="grid"><div><h3>Preprocessing</h3><table>${Object.entries(d.steps).map(([k,v])=>`<tr><td>${k.replace(/_/g," ")}</td><td class="n">${v}</td></tr>`).join("")}</table>
+    <h3>Redaction examples</h3>${d.sample.map(s=>`<div class="note">${esc(s.before)}<br>&rarr; ${esc(s.after)}</div>`).join("<br>")}</div>
+    <div><h3>What patrons ask (answerable: ${(d.answered_share*100).toFixed(1)}%)</h3><table>${d.by_category.map(c=>`<tr><td>${c.category}</td><td class="n">${c.count}</td></tr>`).join("")}</table>
+    <h3>Knowledge-base gaps (sent to staff)</h3><table>${d.kb_gaps.map(c=>`<tr><td>${esc(c.question)}</td><td class="n">${c.count}</td></tr>`).join("")}</table></div></div>`}
+  if(t==="eval"){const e=await j("/api/eval");
+    $("#evalinner").innerHTML=`<p>${e.rows.length} labelled cases, run offline with no model. The same digest every run: <b>${e.digest}</b>. Gate: <b style="color:${e.gate_passed?"var(--ok)":"var(--bad)"}">${e.gate_passed?"PASS":"FAIL"}</b>.</p>
+    <div class="grid"><div><h3>Accuracy per class</h3><table><tr><th>class</th><th class="n">cases</th><th class="n">accuracy</th></tr>${Object.entries(e.per_class).map(([k,v])=>`<tr><td>${k}</td><td class="n">${v.n}</td><td class="n">${v.accuracy}</td></tr>`).join("")}</table>
+    <h3>Development vs held-out</h3><table><tr><th>split</th><th class="n">cases</th><th class="n">class accuracy</th><th class="n">answer hit@1</th></tr>${Object.entries(e.splits).map(([k,v])=>`<tr><td>${k}</td><td class="n">${v.n}</td><td class="n">${v.accuracy}</td><td class="n">${v.answer_hit_at_1}</td></tr>`).join("")}</table>
+    <p class="note">The held-out cases were written after tuning and not used to tune. Misses: ${e.misses.join(", ")||"none"}.</p></div>
+    <div><h3>Metrics</h3><table>${Object.entries(e.metrics).map(([k,v])=>`<tr><td>${k.replace(/_/g," ")}</td><td class="n">${v}</td></tr>`).join("")}</table>
+    <p class="note">Drift check: in every answer, one stated number was replaced by a wrong one (${e.drift.number} cases) or a made-up citation was added (${e.drift.citation}); the verifier must catch all of them and flag none of the real answers.</p></div></div>`}
+  if(t==="ops"){const [o,rb]=await Promise.all([j("/api/ops"),fetch("/api/runbook").then(r=>r.text())]);
+    $("#opsinner").innerHTML=`<p>Gateway configured: <b>${o.gateway_configured}</b> &middot; uptime ${o.uptime_s}s &middot; version ${o.version}</p>
+    <table>${Object.entries(o.counters).map(([k,v])=>`<tr><td>${k.replace(/_/g," ")}</td><td class="n">${v}</td></tr>`).join("")}</table><h3>Runbook</h3><pre>${esc(rb)}</pre>`}
+}
+$("#ask").onclick=run;$("#q").addEventListener("keydown",e=>{if(e.key==="Enter")run()});
+init();
+</script>
+</body>
+</html>
