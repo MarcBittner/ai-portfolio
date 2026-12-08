@@ -60,7 +60,9 @@ def chat(prompt: str, visitor: str = "") -> tuple[str, str, str]:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310 - operator-set URL
             d = json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
-        raise GatewayUnavailable(f"gateway HTTP {e.code}") from e
+        raise GatewayUnavailable(
+            f"gateway HTTP {e.code}" + (" (busy or visitor limit)" if e.code == 429 else "")
+        ) from e
     except (urllib.error.URLError, OSError, ValueError, TimeoutError) as e:
         raise GatewayUnavailable(type(e).__name__) from e
     tier = d.get("x_tier", "unknown")
