@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone request concierge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>A phone call becomes a booked service, and stays reliable</h1>
+  <p>An older adult phones in a plain request. The model helps read it, code validates every field, a dispatcher books a provider with retry and failover, and a monitor checks the reliability goal. REST and GraphQL expose the same service.</p>
+  <nav>
+    <button class="tab on" data-tab="flow">Walkthrough</button>
+    <button class="tab" data-tab="api">API</button>
+    <button class="tab" data-tab="eval">Eval</button>
+  </nav>
+</header>
+<main id="flow">
+  <section>
+    <h2>1. The call (transcript)</h2>
+    <div id="samples" class="row"></div>
+    <textarea id="transcript" rows="3" maxlength="1200"></textarea>
+    <label class="mut"><input type="checkbox" id="useModel" checked> Let the shared model fill gaps the rules leave (every value must appear in the call; tier shown)</label>
+    <h2>Provider board</h2>
+    <p class="mut">Mark providers as down to see the dispatcher route around them.</p>
+    <div id="board" class="row"></div>
+    <div class="row"><button id="run" class="primary">Book it</button></div>
+  </section>
+  <section id="outsec" hidden>
+    <h2>2. What the system understood</h2>
+    <table id="fields"></table>
+    <div id="modelnote"></div>
+    <div id="questions"></div>
+    <h2>3. Dispatch</h2>
+    <div id="status"></div>
+    <table id="attempts"></table>
+  </section>
+  <section>
+    <h2>4. Reliability over a simulated day</h2>
+    <p class="mut">400 synthetic requests. One ride provider is down for part of the day and every attempt has a 3% chance to fail. Compare one attempt on one provider with retry, failover and a circuit breaker.</p>
+    <div class="row"><button id="sim" class="primary">Run the day</button></div>
+    <div id="simout"></div>
+  </section>
+</main>
+<main id="api" hidden>
+  <section>
+    <h2>GraphQL</h2>
+    <p class="mut">The same booking as the walkthrough, through <code>POST /graphql</code>. Edit it and run it.</p>
+    <textarea id="gq" rows="9"></textarea>
+    <div class="row"><button id="gqrun" class="primary">Run query</button></div>
+    <pre id="gqout"></pre>
+    <h2>REST</h2>
+    <pre>POST /api/calls   {"callId":"c-1","transcript":"...","down":["rides-a"]}   idempotent on callId
+GET  /api/calls
+POST /api/reliability
+GET  /health</pre>
+  </section>
+</main>
+<main id="eval" hidden>
+  <section><h2>Eval on 13 labelled calls and the simulated day</h2><div id="evalout">loading</div></section>
+</main>
+<footer><p class="mut">Synthetic data throughout. Details: the project README, "Technical details".</p></footer>
+<script src="app.js"></script>
+</body>
+</html>

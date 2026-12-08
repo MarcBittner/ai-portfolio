@@ -1,0 +1,16 @@
+{
+  "name": "phone-request-concierge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phone-call requests from older adults become validated service orders, dispatched with retry, failover and a circuit breaker, behind REST and GraphQL.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/",
+    "eval": "npm run build && node dist/src/eval-cli.js",
+    "prewarm": "npm run build && node dist/src/prewarm-cli.js"
+  },
+  "dependencies": { "graphql": "^16.9.0" },
+  "devDependencies": { "@types/node": "^20", "typescript": "^5.7.0" }
+}
