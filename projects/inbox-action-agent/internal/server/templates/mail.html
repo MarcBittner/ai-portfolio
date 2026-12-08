@@ -1,0 +1,4 @@
+<div class="card"><div class="mut">From {{.Name}} &lt;{{.From}}&gt;</div><h3 style="margin:4px 0 8px;font-size:17px">{{.Subject}}</h3>
+<p style="white-space:pre-wrap">{{.Body}}</p>
+<button class="go" hx-post="/triage/{{.ID}}" hx-target="#plan" hx-indicator="#spin" id="triage">Triage</button> <span id="spin" class="htmx-indicator mut">asking the model...</span></div>
+<div id="plan"></div>

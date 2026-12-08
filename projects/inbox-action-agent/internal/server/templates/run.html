@@ -1,0 +1,7 @@
+<div class="card" style="margin-top:12px" id="runcard"><b>Run {{.Run.ID}}</b> <span class="tag" id="runstatus">{{.Run.Status}}</span>
+{{range .Run.Steps}}<div class="step"><code>{{.Tool}}</code> {{if eq .Status "done"}}<span class="done">done</span>{{else if eq .Status "blocked"}}<span class="blocked">blocked, never run</span>{{else}}<span class="pend">{{.Status}}</span>{{end}}</div>{{end}}
+{{if .Crashed}}<p class="blocked" id="crashmsg">Process crashed after writing a step's effect and before recording it.</p>
+<button class="go" id="resume" hx-post="/resume/{{.Run.ID}}" hx-target="#runcard" hx-swap="outerHTML">Resume run</button>{{end}}
+{{if gt .Run.Suppressed 0}}<p class="done" id="suppressed">On resume the repeated call was recognised by its idempotency key and skipped ({{.Run.Suppressed}} duplicate suppressed).</p>{{end}}
+</div>
+<div class="card" id="effects" hx-swap-oob="true"><h3 style="margin-top:0">Tool state</h3>{{template "effectsbody" .Effects}}</div>
