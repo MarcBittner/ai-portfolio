@@ -53,7 +53,7 @@ def report(review_factor: float = 1.0) -> dict[str, Any]:
             totals["selected_min"] += cost["minutes"]
             gated["ci"].append(r["ci"] * cost["wall_minutes"] / full["wall_minutes"])
             gated["review"].append(0.1 if lane == "AUTO_MERGE" else r["review"] * review_factor)
-            gated["qa"].append(0.0 if lane == "AUTO_MERGE" else r["qa"])
+            gated["qa"].append(cost["wall_minutes"] / 60 if lane == "AUTO_MERGE" else r["qa"])
         after = {s: statistics.median(v) for s, v in gated.items()}
         slow = max(STAGES, key=lambda s: now[s])
         teams[team] = {"now_h": {s: round(v, 1) for s, v in now.items()}, "gated_h": {s: round(v, 1) for s, v in after.items()},
