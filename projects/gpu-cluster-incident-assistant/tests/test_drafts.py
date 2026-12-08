@@ -64,6 +64,7 @@ def test_customer_message_owner_matches_attribution():
 def test_validate_rejects_invented_numbers_and_wrong_owner():
     allowed = "Measured 207.6 GB/s of 360 expected, 42.3 percent below. Owner: provider."
     assert drafts.validate("The provider is fixing it; 207.6 GB/s now.", allowed, "provider") is None
+    assert "omits computed figure" in drafts.validate("The provider is fixing it.", allowed, "provider", ("207.6",))
     assert "not in the computed facts" in drafts.validate("The provider will fix it in 4 hours.", allowed, "provider")
     assert "owner" in drafts.validate("It is a fabric issue, 207.6 GB/s.", allowed, "provider")
 
@@ -75,13 +76,13 @@ def test_narrate_without_gateway_is_deterministic(monkeypatch):
 
 
 def test_narrate_accepts_grounded_model_text(gw):
-    gw.reply = "The provider owns this fault on n05: bus bandwidth is 207.6 GB/s against 360 expected."
+    gw.reply = "The provider owns this fault on n05: bus bandwidth is 207.6 GB/s, 42.3 percent below the 360 expected."
     r = drafts.narrate(*run())
     assert r["source"] == "model" and r["tier"] == "fallback" and r["label"] == "small CPU model"
 
 
 def test_narrate_rejects_hallucinated_number(gw):
-    gw.reply = "The provider will replace the cable within 48 hours; bandwidth is 207.6 GB/s."
+    gw.reply = "The provider will replace the cable within 48 hours; bandwidth is 207.6 GB/s, 42.3 percent below."
     r = drafts.narrate(*run())
     assert r["source"] == "deterministic" and "48" in r["validation"] and "48 hours" in r["rejected_text"]
 
@@ -112,3 +113,11 @@ def test_gateway_429_is_retried_then_reported_as_busy(monkeypatch):
     monkeypatch.setattr(llm.urllib.request, "urlopen", boom)
     a = llm.chat("s", "u")
     assert len(calls) == llm.RETRIES and a.tier == "error" and "busy" in a.label
+
+
+def test_validate_rejects_swapped_shortfall():
+    allowed = "Measured 138.7 GB/s of 360 expected, 61.5 percent below. Owner: provider."
+    bad = "The provider owns it: 138.7 GB/s is 360 GB/s below expected."
+    assert "shortfall" in drafts.validate(bad, allowed, "provider", ("138.7",), "61.5")
+    good = "The provider owns it: 138.7 GB/s, 61.5% below the 360 expected."
+    assert drafts.validate(good, allowed, "provider", ("138.7", "61.5"), "61.5") is None
