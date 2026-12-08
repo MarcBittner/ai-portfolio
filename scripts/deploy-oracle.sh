@@ -18,8 +18,8 @@ MEM=256m CPUS=0.5 HOSTNAME_=$P EXTRA_ENV= DATA_DIR=
 if [ "${2:-}" != "--no-build" ]; then
   gh workflow run oracle-image.yml -R $REPO -f project="$P" >/dev/null
   sleep 8
-  RUN=$(gh run list -R $REPO --workflow oracle-image.yml -L 1 --json databaseId -q '.[0].databaseId')
-  gh run watch "$RUN" -R $REPO --exit-status >/dev/null || { echo "image build failed: run $RUN"; exit 1; }
+  RUN=$(gh run list -R $REPO --workflow oracle-image.yml -L 20 --json databaseId,displayTitle -q "[.[]|select(.displayTitle==\"oracle-image $P\")][0].databaseId")
+  gh run watch "$RUN" -R $REPO --interval 60 --exit-status >/dev/null || { echo "image build failed: run $RUN"; exit 1; }
   echo "built run $RUN"
 fi
 
