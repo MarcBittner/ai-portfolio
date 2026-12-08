@@ -1077,5 +1077,10 @@
     "name": "aws-posture-fix-pr-bot",
     "tag": "Terraform posture scanner for IAM, S3, network, KMS and GuardDuty that drafts gated fix PRs: least-privilege IAM from a usage log, exception requests instead of guesses, model-written reviewer notes that are validated, and a per-rule eval.",
     "url": "https://aws-posture-fix-pr-bot.demo.tanglement.ai"
+  },
+  {
+    "name": "content-enrichment-pipeline",
+    "tag": "Headless content lake: a save fires a webhook, an AI pipeline fills tags, summary and SEO title with the source of each, previews web, email and social, and a gate blocks unprovable claims before publish.",
+    "url": "https://content-enrichment-pipeline.demo.tanglement.ai"
   }
 ]
