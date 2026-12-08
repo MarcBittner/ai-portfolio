@@ -64,16 +64,18 @@ ${f('slug',esc(d.slug))}${f('body',esc(d.body).replace(/\n\n/g,'<br><br>'))}
 ${f('tags',(d.tags||[]).map(t=>`<span class="b">${esc(t)}</span>`).join('')+(d.tags&&d.tags.length?badge(p.tags):'<span class="b warn">empty</span>'))}
 ${f('summary',d.summary?esc(d.summary)+' '+badge(p.summary):'<span class="b warn">empty</span>')}
 ${f('seoTitle',d.seoTitle?esc(d.seoTitle)+' '+badge(p.seoTitle):'<span class="b warn">empty</span>')}
+<div class="row"><div class="k">confirm tags</div><div><input type="text" id="tagin" value="${esc((d.tags||[]).join(', '))}" placeholder="comma separated, from the vocabulary" style="width:280px"><button class="go alt" id="conf">Confirm tags</button></div></div>
 <div style="margin-top:8px"><button class="go" id="save">Save draft (fires webhook)</button><button class="go alt" id="prev">Preview</button>
 <input type="text" id="who" placeholder="your name to approve"><button class="go" id="pub">Approve and publish</button></div><div id="out"></div>`;
-$('save').onclick=save;$('prev').onclick=preview;$('pub').onclick=pub}
+$('conf').onclick=confirmTags;$('save').onclick=()=>save();$('prev').onclick=preview;$('pub').onclick=pub}
 function traceHtml(t){let h=`<div>event <span class="b">#${t.event.seq} ${esc(t.event.op)}</span> rev ${t.event.rev} from <span class="b">${esc(t.event.source)}</span> on <b>${esc(t.event.id)}</b></div>`;
 if(t.skipped)h+=`<div class="b warn">skipped: ${esc(t.skipped)}</div>`;
 for(const s of t.steps)h+=`<div class="row"><div class="k">${esc(s.field)}</div><div>${badge(s)} ${esc(Array.isArray(s.value)?s.value.join(', ')||'(none)':s.value)}<br><small>${esc(s.note)}${s.label?' · '+esc(s.label):''}</small></div></div>`;
 if(t.write)h+=`<div style="margin-top:6px">pipeline wrote rev ${t.write.rev} → delivered back to itself: ${t.loop&&t.loop.skipped?'<span class="b ok">'+esc(t.loop.skipped)+'</span>':''}</div>`;return h}
 async function busy(on){$('busy').style.display=on?'inline':'none';document.querySelectorAll('button').forEach(b=>b.disabled=on)}
-async function save(){busy(true);const r=await api(`/api/docs/${sel}/save`,{method:'POST',body:JSON.stringify({use_model:$('usemodel').checked})});busy(false);
+async function save(fields){busy(true);const r=await api(`/api/docs/${sel}/save`,{method:'POST',body:JSON.stringify({use_model:$('usemodel').checked,fields:fields&&fields.tags?fields:null})});busy(false);
 if(!r.ok){$('out').innerHTML=`<div class="err">${esc(JSON.stringify(r.j))}</div>`;return}state=r.j.state;$('trace').innerHTML=traceHtml(r.j.trace);renderDocs();showDoc()}
+function confirmTags(){save({tags:$('tagin').value.split(',').map(x=>x.trim()).filter(Boolean)})}
 async function preview(){const r=await api(`/api/docs/${sel}/preview`);const o=$('out');if(!r.ok){o.innerHTML=`<div class="err">${esc(r.j.detail)}</div>`;return}
 const c=r.j.channels;o.innerHTML=`<div class="cols"><div class="ch"><h3>WEB ${esc(c.web.slug)}</h3><b>${esc(c.web.h1)}</b><br><small>meta title: ${esc(c.web.meta_title)}<br>meta description: ${esc(c.web.meta_description)}</small></div>
 <div class="ch"><h3>EMAIL</h3><b>${esc(c.email.subject)}</b><br><small>preheader: ${esc(c.email.preheader)}</small></div>

@@ -90,6 +90,10 @@ def test_model_decides_tag_and_is_labelled(gw):
     assert step["source"] == "model" and step["tier"] == "fallback" and step["value"] == ["packs"]
     summ = r["trace"]["steps"][1]
     assert summ["source"] == "model"
+    blocked = c.post("/api/docs/rucksack-note/publish", json={"approved_by": "Ed"})
+    assert blocked.status_code == 409 and any("suggested by the model" in x for x in blocked.json()["reasons"])
+    c.post("/api/docs/rucksack-note/save", json={"fields": {"tags": ["packs"]}})
+    assert c.post("/api/docs/rucksack-note/publish", json={"approved_by": "Ed"}).json()["published"] is True
 
 
 def test_model_junk_rejected(gw):
