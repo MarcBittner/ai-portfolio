@@ -88,7 +88,7 @@ async function run(){
   $("#ask").disabled=false;$("#status").textContent="";refreshAudit();
 }
 function tierText(r){
-  if(r.answer_source==="model")return `Phrased by a model: ${esc(r.model||"")} ${r.tier_label?"("+esc(r.tier_label)+")":""}, tier "${esc(r.tier)}". Checked by code.`;
+  if(r.answer_source==="model")return `Phrased by a model: ${esc(r.model||"")}, tier "${esc(r.tier)}"${r.tier==="fallback"?" (small CPU model, shorter and less capable than the hosted free models)":""}. Checked by code.`;
   if(r.tier==="error")return `The model could not be reached (${esc(r.model_error||"error")}); this is the extractive answer.`;
   if(r.tier==="offline")return `The gateway answered from its offline tier, which is not a language model; this is the extractive answer.`;
   if(r.tier==="simulated")return "A deliberately wrong model answer was simulated; the checks below caught it and the extractive answer was used instead.";
@@ -106,7 +106,7 @@ function render(r){
   if(v){h+=`<div class="card"><b>Verification</b><div class="row">
   <span>Model text: <i>${citeHtml(r.model_text)}</i></span></div><div class="row">
   <span>Citations kept: ${v.cited.map(c=>`<span class="cite">${c}</span>`).join(" ")||"none"}</span>
-  <span>Dropped (not in retrieved set): ${v.dropped.map(c=>`<span class="cite bad">${c}</span>`).join(" ")||"none"}</span></div><div class="row">
+  ${v.cites_added_by_code.length?`<span>Added by code (model cited nothing valid): ${v.cites_added_by_code.map(c=>`<span class="cite">${c}</span>`).join(" ")}</span>`:""}<span>Dropped (not in retrieved set): ${v.dropped.map(c=>`<span class="cite bad">${c}</span>`).join(" ")||"none"}</span></div><div class="row">
   <span>Numbers matching sources: ${v.numbers_ok.join(", ")||"none"}</span>
   <span>Numbers not in sources: <b style="color:${v.numbers_bad.length?"var(--bad)":"inherit"}">${v.numbers_bad.join(", ")||"none"}</b></span></div>
   <b>${v.passed?"Passed: the model's text is shown.":"Failed: replaced by the extractive answer."}</b></div>`}
