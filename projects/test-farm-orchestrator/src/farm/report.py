@@ -30,12 +30,17 @@ def prompt_text(f: dict) -> str:
         lines.append(f"- {x['id']} in {x['pool']}: {x['evidence']}")
     if f["noisy"]:
         lines.append(f"Tests that flake everywhere with no cluster: {', '.join(f['noisy'])}.")
-    lines.append("Proposed changes: " + "; ".join(
-        f"{c.id} {c.title}" for c in f["changes"]) + ".")
-    lines.append("Write 2 sentences on why the flaky clusters happened and 1 sentence on "
-                 "the capacity bottleneck. Then rank the changes, most valuable first, as "
-                 "lines starting with '- ' naming the change id and one reason.")
+    ranked = ranked_changes(f["changes"])
+    lines.append("Changes, already ranked most valuable first by the planner: " + "; ".join(
+        f"{c.id} {c.title}" for c in ranked) + ".")
+    lines.append("Write 2 sentences saying why the flaky clusters named above happened, using "
+                 "only those facts. Then one line per change in the ranked order, each as "
+                 "'- Cn: reason in at most 12 words'.")
     return "\n".join(lines)
+
+
+def ranked_changes(changes: list[Change]) -> list[Change]:
+    return sorted(changes, key=_score)
 
 
 def offline_text(f: dict) -> str:
@@ -53,9 +58,7 @@ def offline_text(f: dict) -> str:
             f"not the tests.")
     if ios:
         parts.append(f"{ios['pool']} is short of capacity: {ios['evidence']}")
-    rank = {c.id: c for c in f["changes"]}
-    order = sorted(rank, key=lambda i: _score(rank[i]))
-    body = "\n".join(f"- {i}: {rank[i].title} ({_why(rank[i])})" for i in order)
+    body = "\n".join(f"- {c.id}: {c.title} ({_why(c)})" for c in ranked_changes(f["changes"]))
     return " ".join(parts) + "\n" + body
 
 
@@ -106,11 +109,11 @@ def draft(pools: list[Pool], visitor: str = "") -> dict:
               "deterministic template: no model answered" if not llm.configured()
               else "deterministic template: gateway offline tier or unreachable"}
     prose = offline_text(f)
-    got = llm.complete(SYSTEM, prompt, visitor, max_tokens=220)
+    got = llm.complete(SYSTEM, prompt, visitor, max_tokens=160)
     if got:
         ok, why = grounded(got.text, prompt, pools, tests)
         if ok:
-            prose = got.text
+            prose = re.sub(r"(?m)^(\s*-)(\s*-)+", r"\1", got.text)
             label = got.label or ("free hosted model" if got.tier != "cache" else "cached answer")
             source = {"kind": "llm", "tier": got.tier, "label": label, "model": got.model}
         else:
