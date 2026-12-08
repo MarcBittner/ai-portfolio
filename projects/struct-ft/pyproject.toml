@@ -29,7 +29,7 @@ packages = ["src/structft"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 90
+line-length = 100
 src = ["src", "tests"]
 
 [tool.ruff.lint]
