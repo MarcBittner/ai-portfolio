@@ -60,7 +60,8 @@ def explain(name: str, visitor: str = "") -> dict:
                    f"{name} on {t['cases']} labelled documents, {t['runs']} runs. Decision: {row['decision']}. "
                    f"Average {row['rate'] * 100:.1f}% against {t['baseline']['rate'] * 100:.1f}% today. {row['why']}.",
                    fb, visitor, max_tokens=100)
-    allowed = {f"{x * 100:.1f}" for x in (row["rate"], row["low"], t["baseline"]["rate"], row["spread"])}
+    allowed = {f"{x * 100:.1f}" for x in (row["rate"], row["low"], t["baseline"]["rate"], row["spread"],
+                                          abs(row["rate"] - t["baseline"]["rate"]))}
     bad = [x for x in re.findall(r"\d+\.\d+", out["text"]) if x not in allowed]
     if bad:
         out = {"text": fb, "tier": "offline", "label": f"deterministic template (model stated {bad[0]}, not in the computed numbers)"}
