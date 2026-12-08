@@ -1,4 +1,5 @@
 name: oracle-image
+run-name: oracle-image ${{ inputs.project }}
 on:
   workflow_dispatch:
     inputs:
