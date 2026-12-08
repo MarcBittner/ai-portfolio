@@ -156,14 +156,14 @@ def rag_runner(page):
 
 def agent_evals_runner(page):
     page.wait_for_selector("#cmpbtn")
-    base = texts(page, ["#lb"])
+    base = texts(page, ["#lb tbody"])
     page.click("#cmpbtn")
     def done():
         page.wait_for_function(
             "()=>{const s=document.querySelector('#cmpstatus').textContent;return /scored|failed/.test(s)}",
             timeout=STEP_MS)
         page.wait_for_function("()=>document.querySelectorAll('#lb tbody tr').length>1", timeout=STEP_MS)
-    return ["#lb", "#cmpstatus", "#findings"], {**base, "#cmpstatus": "", "#findings": ""}, done, "#cmpstatus"
+    return ["#lb tbody", "#cmpstatus", "#findings"], {**base, "#cmpstatus": "", "#findings": ""}, done, "#cmpstatus"
 
 
 def llm_trace_runner(page):
