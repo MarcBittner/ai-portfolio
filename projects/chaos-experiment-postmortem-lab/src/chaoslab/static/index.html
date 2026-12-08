@@ -108,7 +108,7 @@ async function pm(){
     h('div',{class:'dim'},'Blameless language check: '+(p.blameless_checked?'passed':'FAILED'))));
 }
 async function ai(){
-  $('note').replaceChildren(h('div',{class:'dim'},'asking the model (the small CPU model can take 10-30 s)...'));
+  $('note').replaceChildren(h('div',{class:'dim'},'asking the model (the small CPU model can take up to a minute)...'));
   const out=[];
   for(const kind of['hypothesis','postmortem']){
     const n=await j('/api/narrate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,id:sel,fixes:fixes.join(',')})});
