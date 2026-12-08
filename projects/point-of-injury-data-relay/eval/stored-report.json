@@ -1,0 +1,67 @@
+{
+  "casualties": 60,
+  "casualty_hours": 60.0,
+  "gate": {
+    "min_recall": 0.9,
+    "max_false_per_hour": 0.25
+  },
+  "detectors": {
+    "naive-si": {
+      "recall": 1.0,
+      "false_alerts": 43,
+      "false_per_hour": 0.717,
+      "median_delay_s": 157.5,
+      "by_class": {
+        "hemorrhage": {
+          "cases": 24,
+          "detected": 24,
+          "recall": 1.0
+        },
+        "compensated": {
+          "cases": 12,
+          "detected": 12,
+          "recall": 1.0
+        }
+      },
+      "passes_gate": false
+    },
+    "persistent-si": {
+      "recall": 0.75,
+      "false_alerts": 0,
+      "false_per_hour": 0.0,
+      "median_delay_s": 225,
+      "by_class": {
+        "hemorrhage": {
+          "cases": 24,
+          "detected": 24,
+          "recall": 1.0
+        },
+        "compensated": {
+          "cases": 12,
+          "detected": 3,
+          "recall": 0.25
+        }
+      },
+      "passes_gate": false
+    },
+    "persistent-si+trend": {
+      "recall": 0.917,
+      "false_alerts": 0,
+      "false_per_hour": 0.0,
+      "median_delay_s": 270,
+      "by_class": {
+        "hemorrhage": {
+          "cases": 24,
+          "detected": 24,
+          "recall": 1.0
+        },
+        "compensated": {
+          "cases": 12,
+          "detected": 9,
+          "recall": 0.75
+        }
+      },
+      "passes_gate": true
+    }
+  }
+}

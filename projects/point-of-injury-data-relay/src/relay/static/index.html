@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Point-of-injury data relay</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--ink:#e6edf3;--mut:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1050px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 14px}.card{background:var(--card);border-radius:8px;padding:14px;margin:12px 0}
+button,select{background:#21303f;color:var(--ink);border:1px solid #33475b;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button.primary{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+.pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px}.ok{background:#12351d;color:var(--ok)}.bad{background:#3d1517;color:var(--bad)}.warn{background:#3b2f0d;color:var(--warn)}
+canvas{width:100%;height:130px;background:#0f1419;border-radius:6px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 8px;border-bottom:1px solid #2a3846;text-align:left}
+pre{background:#0f1419;border-radius:6px;padding:10px;overflow:auto;max-height:260px;font-size:12px;margin:8px 0 0}.mut{color:var(--mut)}.small{font-size:13px}
+</style></head><body><main>
+<h1>Point-of-injury data relay</h1>
+<p class="lead">Vitals from three casualties in a convoy. The link to the hub drops for 13 minutes. Each device signs and chains its readings, keeps alerting locally, and the hub verifies everything when the link returns. All data is synthetic.</p>
+
+<div class="card"><h2>1. Run the convoy</h2>
+<div class="row"><label>Fault in flight <select id="fault">
+<option value="none">none</option><option value="tamper">one queued reading altered</option>
+<option value="lose">four readings lost</option><option value="resend">last batch sent twice</option></select></label>
+<button class="primary" id="run">Run scenario</button><span id="runmsg" class="mut small"></span></div>
+<p class="small mut">Try it with no fault first, then run again with "one queued reading altered".</p></div>
+
+<div id="cas" class="grid"></div>
+
+<div class="card" id="actions" hidden><h2>2. Handoff and export</h2>
+<div class="row"><label>Casualty <select id="who"></select></label>
+<label>Viewer role <select id="role"><option>medic</option><option>evac</option><option>records</option></select></label>
+<button id="handoff">Write handoff (S-B-A-R)</button><button id="fhir">FHIR bundle</button><button id="view">Show vitals as this role</button></div>
+<div id="out"></div></div>
+
+<div class="card"><h2>3. Alert quality, measured</h2><div id="eval" class="small mut">loading</div></div>
+<div class="card" id="auditcard" hidden><h2>4. Access log</h2><div id="audit" class="small"></div></div>
+<p class="small mut">Synthetic data, not a medical device. Details: the README "Technical details" section.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let RUN=null;
+const mm=s=>Math.floor(s/60)+" min";
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()}
+function chart(cv,c,outage,secs){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);
+const x=t=>t/secs*W,y=(v,lo,hi)=>H-8-(v-lo)/(hi-lo)*(H-16);
+if(outage){g.fillStyle="#3b2f0d";g.fillRect(x(outage[0]),0,x(outage[1])-x(outage[0]),H)}
+const line=(i,col,lo,hi)=>{g.beginPath();g.strokeStyle=col;c.series.forEach((p,k)=>{k?g.lineTo(x(p[0]),y(p[i],lo,hi)):g.moveTo(x(p[0]),y(p[i],lo,hi))});g.stroke()};
+line(1,"#f0883e",40,170);line(2,"#58a6ff",40,170);
+c.series.forEach(p=>{if(p[4]){g.fillStyle="#f85149";g.fillRect(x(p[0])-2,0,4,H)}});
+c.edge_alerts.forEach(a=>{g.strokeStyle="#3fb950";g.setLineDash([4,3]);g.beginPath();g.moveTo(x(a.ts),0);g.lineTo(x(a.ts),H);g.stroke();g.setLineDash([])});
+c.hub_alerts.forEach(a=>{g.fillStyle="#d29922";g.beginPath();g.arc(x(a.known_at),10,5,0,7);g.fill()})}
+function syncHtml(s){const p=[];p.push(`<span class="pill ${s.verified?"ok":"bad"}">${s.verified?"chain verified":"NOT verified"}</span>`);
+if(s.duplicates_dropped)p.push(`<span class="pill warn">${s.duplicates_dropped} duplicate dropped</span>`);
+s.quarantined.forEach(q=>p.push(`<span class="pill bad">reading ${q.seq} rejected: ${q.reason}</span>`));
+s.gaps.forEach(g=>p.push(`<span class="pill bad">readings ${g[0]}-${g[1]} missing</span>`));
+s.chain_breaks_after.forEach(b=>p.push(`<span class="pill bad">hash chain breaks after ${b}</span>`));return p.join(" ")}
+function render(d){RUN=d;$("cas").innerHTML="";$("who").innerHTML="";
+for(const [n,c] of Object.entries(d.casualties)){
+const e=c.edge_alerts[0],h=c.hub_alerts[0];
+let al='<span class="mut">no alert</span>';
+if(e)al=`first alert at the device: <b>${mm(e.ts)}</b> (${e.rule})<br>hub learned of it: <b>${mm(h?h.known_at:0)}</b>`+(c.lag_minutes>0?` <span class="pill warn">${c.lag_minutes} min later</span>`:"");
+const div=document.createElement("div");div.className="card";div.innerHTML=`<h2>${n} <span class="mut small">device ${c.device}</span></h2><canvas></canvas>
+<div class="small mut">orange heart rate · blue systolic pressure · shaded link down · green dashes device alert · amber dot hub learns</div>
+<p class="small">${al}<br>peak queue on the device: ${c.peak_queue} readings</p><div>${syncHtml(c.sync)}</div>`;
+$("cas").appendChild(div);chart(div.querySelector("canvas"),c,d.outage,d.seconds);
+$("who").insertAdjacentHTML("beforeend",`<option>${n}</option>`)}
+$("actions").hidden=false;showAudit(d.audit)}
+function showAudit(a,entries){$("auditcard").hidden=false;$("audit").innerHTML=`<span class="pill ${a.ok?"ok":"bad"}">log chain ${a.ok?"intact":"broken at "+a.broken_at}</span> ${a.entries} entries`+(entries?`<table><tr><th>#</th><th>who</th><th>action</th><th>subject</th><th>hash</th></tr>${entries.map(e=>`<tr><td>${e.n}</td><td>${e.actor}</td><td>${e.action}</td><td>${e.target}</td><td class="mut">${e.hash.slice(0,10)}</td></tr>`).join("")}</table>`:"")}
+const arg=()=>({run:RUN.run,casualty:$("who").value,role:$("role").value});
+$("run").onclick=async()=>{$("runmsg").textContent="running...";try{render(await post("/api/run",{fault:$("fault").value}));$("runmsg").textContent=""}catch(e){$("runmsg").textContent=e.message}};
+$("handoff").onclick=async()=>{$("out").innerHTML='<p class="mut small">writing (a small model can take up to a minute)...</p>';try{const d=await post("/api/handoff",arg());
+$("out").innerHTML=`<pre style="max-height:none;white-space:pre-wrap">${d.text.replace(/</g,"&lt;")}</pre><p class="small">Written by: <b>${d.source}</b>. Every number was checked against the computed facts`+(d.rejected.length?`; the model's numbers ${d.rejected.join(", ")} were not in the facts, so the template was used.`:".")+`</p>`;showAudit(d.audit_check,d.audit)}catch(e){$("out").textContent=e.message}};
+$("fhir").onclick=async()=>{try{const d=await post("/api/fhir",arg());$("out").innerHTML=`<p class="small"><span class="pill ${d.problems.length?"bad":"ok"}">${d.problems.length?d.problems.length+" problems":"structure valid"}</span> ${d.observations} Observations (LOINC-coded) plus a Provenance carrying the device signature.</p><pre>${JSON.stringify(d.bundle.entry[0].resource,null,1).replace(/</g,"&lt;")}</pre>`;showAudit(d.audit_check,d.audit)}catch(e){$("out").textContent=e.message}};
+$("view").onclick=async()=>{try{const d=await post("/api/view",arg());$("out").innerHTML=`<p class="small">Subject shown as <b>${d.subject}</b>; fields: ${d.fields.join(", ")}.</p><pre>${JSON.stringify(d.latest,null,1)}</pre>`;showAudit(d.audit_check,d.audit)}catch(e){$("out").textContent=e.message}};
+fetch("/api/eval").then(r=>r.json()).then(r=>{const rows=Object.entries(r.detectors).map(([n,d])=>`<tr><td>${n}</td><td>${d.recall}</td><td>${d.false_per_hour}</td><td>${d.median_delay_s}s</td><td>${Object.entries(d.by_class).map(([k,v])=>k+" "+v.detected+"/"+v.cases).join(", ")}</td><td><span class="pill ${d.passes_gate?"ok":"bad"}">${d.passes_gate?"pass":"fail"}</span></td></tr>`).join("");
+$("eval").innerHTML=`<p>${r.casualties} labelled synthetic casualties (${r.casualty_hours} casualty-hours). Gate: recall at least ${r.gate.min_recall}, false alerts at most ${r.gate.max_false_per_hour} per hour. A single noisy reading triggers the naive rule; requiring persistence removes the false alarms but misses compensated shock, which the trend rule recovers.</p><table><tr><th>detector</th><th>recall</th><th>false alerts / h</th><th>median delay</th><th>detected / cases</th><th>gate</th></tr>${rows}</table>`});
+</script></body></html>

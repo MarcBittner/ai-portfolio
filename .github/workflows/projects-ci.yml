@@ -16,6 +16,7 @@ jobs:
       matrix:
         project:
           - grounded-application-writer
+          - point-of-injury-data-relay
           - governed-agent-launch-desk
           - recovery-negotiation-agent
           - clinical-intake-agent-review-desk
