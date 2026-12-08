@@ -50,6 +50,6 @@ GUIDED = [
         "title": "3. Blocked",
         "prompt": "Change the checkout button to red",
         "role": "designer",
-        "hint": "The checkout belongs to engineering and red is not in the design system. Switch to Engineer and try 'Make the pay button secondary'.",
+        "hint": "The checkout belongs to engineering and red is not a design-system colour, so the validator refuses and says why, however the planner words it. Then switch to Engineer and try 'Make the pay button secondary'.",
     },
 ]

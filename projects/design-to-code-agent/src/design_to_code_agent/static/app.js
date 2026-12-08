@@ -144,7 +144,7 @@ function evalTable(rep) {
     (fails ? `<p>Missed:</p><ul>${fails}</ul>` : "");
 }
 async function runEval(kind) {
-  $("eval-out").textContent = "Running…";
+  $("eval-out").textContent = kind === "gateway" ? "Running 3 prompts through the model; this can take a minute…" : "Running…";
   try { $("eval-out").innerHTML = evalTable(await api("/api/eval?planner_kind=" + kind)); }
   catch (e) { $("eval-out").textContent = e.message; }
 }
