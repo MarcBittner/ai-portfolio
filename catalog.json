@@ -1553,5 +1553,10 @@
     "name": "video-pipeline-search-lab",
     "tag": "Eight videos run through a five-stage pipeline with spot-GPU reclaims, a corrupt upload and a lost acknowledgement, comparing per-stage checkpoints with whole-asset retry on cost and duplicates; then tenant-scoped hybrid retrieval with re-ranking, a labelled eval, and cited answers whose citations code verifies.",
     "url": "https://video-pipeline-search-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "roadmap-capacity-negotiator",
+    "tag": "Quarter planner for an engineering head: what fits after bug fixes, on-call and a reliability hold, which hard deadline slips, and a hire or no-hire verdict; a model sorts incoming requests and drafts replies that code checks.",
+    "url": "https://roadmap-capacity-negotiator.demo.tanglement.ai"
   }
 ]
