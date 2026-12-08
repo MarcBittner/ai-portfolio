@@ -20,7 +20,7 @@ packages = ["src/design_to_code_agent"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 110
+line-length = 130
 src = ["src", "tests"]
 
 [tool.ruff.lint]
