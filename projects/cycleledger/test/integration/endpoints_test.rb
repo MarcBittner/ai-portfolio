@@ -19,7 +19,7 @@ class EndpointsTest < ActionDispatch::IntegrationTest
     get "/", headers: { "Accept" => "text/html" }
     assert_response :success
     assert_includes response.body, "<title>cycleledger</title>"
-    get "/"
+    get "/", headers: { "Accept" => "application/json" }
     assert_equal "cycleledger", JSON.parse(response.body)["service"]
   end
 
