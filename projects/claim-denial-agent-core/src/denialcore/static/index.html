@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim denial agent core</title>
+<style>
+:root{--bg:#0b0e15;--s:#141a28;--s2:#1b2338;--line:#27324c;--ink:#e8edf7;--dim:#94a1ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:#0e1320}
+header h1{font-size:16px;margin:0;font-weight:650}.sp{flex:1}
+.pill{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+nav{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--dim);padding:10px 14px;cursor:pointer;font:inherit;border-bottom:2px solid transparent;border-radius:0}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1200px;margin:0 auto;padding:18px 22px 60px}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+button.primary{background:var(--acc);color:#06101f;border-color:var(--acc);font-weight:600}
+.tryit{padding:12px 16px;background:var(--s);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.tryit .k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc);margin-right:8px}
+.tryit p{margin:8px 0 0;font-size:13px;color:var(--dim)}
+.accts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.acct{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
+.acct.sel{border-color:var(--acc);background:#18213a}
+.acct b{display:block}.acct small{color:var(--dim)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--dim);font-weight:500;padding:5px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid #1d2740;vertical-align:top}
+tr.best td{background:#142a22}tr.rej td{color:var(--dim)}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:#235c44}.tag.warn{color:var(--warn);border-color:#6b5127}.tag.bad{color:var(--bad);border-color:#6b2a33}.tag.acc{color:var(--acc);border-color:#2b4a85}
+.dim{color:var(--dim)}.mono{font-family:var(--mono);font-size:12.5px}
+#chat{max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.msg{padding:9px 12px;border-radius:10px;max-width:92%;white-space:pre-wrap}
+.me{align-self:flex-end;background:#1d2a4d}.bot{align-self:flex-start;background:#162033;border:1px solid var(--line)}
+.meta{font-size:12px;color:var(--dim);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.viol{margin-top:8px;border:1px solid #6b2a33;background:#251319;border-radius:8px;padding:8px 10px;font-size:12.5px}
+.viol s{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input[type=text]{flex:1;min-width:160px;background:#0d1220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+label.chk{font-size:12.5px;color:var(--dim);display:flex;gap:6px;align-items:center}
+pre{white-space:pre-wrap;background:#0d1220;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.5 var(--mono);margin:0}
+.big{font-size:22px;font-weight:650}
+.claims{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:14px}.cl{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--ink)}.cl.sel{border-color:var(--acc);background:#18213a}.cl b{display:block}.cl small{color:var(--dim)}
+tr.stop td{background:#251319}tr.pause td{background:#2a2412}tr.skip td{color:var(--dim)}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:960px){.cols{grid-template-columns:1fr}}select{background:#0d1220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;font-size:13px}.appeal{white-space:pre-wrap;background:#0d1220;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Claim denial agent core</h1>
+  <span class="pill">synthetic claims · three made-up customers · nothing is really submitted</span>
+  <span class="sp"></span>
+  <span class="pill" id="gw">checking…</span>
+</header>
+<nav>
+  <button class="on" data-tab="desk" id="tab-desk">Denial desk</button>
+  <button data-tab="flows" id="tab-flows">One-offs → core</button>
+  <button data-tab="review" id="tab-review">Approvals <span id="rq"></span></button>
+  <button data-tab="eval" id="tab-eval">Eval</button>
+  <button data-tab="audit" id="tab-audit">Audit log</button>
+</nav>
+<main>
+<section id="p-desk">
+  <div class="tryit"><span class="k">Try this</span>
+    Pick a denied claim and press <b>Run agent</b>. The agent classifies the denial, then runs that customer's workflow step by step.
+    <p><b>1</b> <b>CLM-1001</b>: a medical-necessity denial. Appeal drafted, under the clinic's $500 limit, so it submits. Open the trace.
+    <b>2</b> Tick <i>scripted wrong model reply</i> and run again: the guard blocks it and the code's own text is used.
+    <b>3</b> <b>CLM-1003</b>: over the billing company's limit, so it waits. Open <b>Approvals</b>, add a note, approve, and it submits (once only).
+    <b>4</b> <b>CLM-1002</b> (filing window passed), <b>CLM-1004</b> (no coverage), <b>CLM-1006</b> (duplicate): the agent stops and says why.
+    <b>5</b> <b>CLM-1008</b>: an unknown code, where the model may only choose a label from a list. Then see <b>One-offs → core</b> and <b>Eval</b>.</p>
+  </div>
+  <div class="claims" id="claims"></div>
+  <div class="card"><h2>Run</h2>
+    <div class="row"><span class="dim">customer settings</span><select id="cust"></select>
+      <span class="dim">workflow</span><select id="view"><option value="generalized">generalized core + settings</option><option value="one_off">original one-off</option></select>
+      <label class="chk"><input type="checkbox" id="bad"> scripted wrong model reply</label>
+      <button class="primary" id="run" disabled>Run agent</button></div>
+  </div>
+  <div id="result" hidden>
+    <div class="grid">
+      <div class="card"><h2>Agent trace</h2><div id="head"></div><div id="trace"></div></div>
+      <div class="card"><h2>Appeal text</h2><div id="appeal" class="dim"></div></div>
+    </div>
+  </div>
+</section>
+<section id="p-flows" hidden>
+  <div class="card"><h2>Three customers' one-off workflows</h2><div class="cols" id="oneoffs"></div></div>
+  <div class="card"><h2>What became core</h2><div id="core"></div></div>
+  <div class="card"><h2>Per-customer settings and extensions</h2><div id="settings"></div></div>
+</section>
+<section id="p-review" hidden><div class="card"><h2>Approval queue</h2><div id="reviews"></div></div></section>
+<section id="p-eval" hidden>
+  <div class="card"><h2>Denial category, labelled set</h2><div id="ev-cat" class="dim">loading…</div></div>
+  <div class="card"><h2>Guard probes</h2><div id="ev-guard"></div></div>
+  <div class="card"><h2>Workflow config validation</h2><div id="ev-cfg"></div></div>
+  <div class="card"><h2>Generalization round trip</h2><div id="ev-gen"></div></div>
+</section>
+<section id="p-audit" hidden><div class="card"><h2>Hash-chained audit log</h2><div id="audit"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random())).slice(0,18);
+const money=x=>'$'+Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let cur=null,meta=null,lastRun=null;
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error((await r.text()).slice(0,200));return r.json()};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tagFor={ok:'ok',stop:'bad',pause:'warn',skip:''};
+const steps=a=>a.map(s=>esc(s.tool)+(s.params&&Object.keys(s.params).length?' <span class="dim mono">'+esc(JSON.stringify(s.params))+'</span>':'')).join('<br>');
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function show(t){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+  ['desk','flows','review','eval','audit'].forEach(x=>$('p-'+x).hidden=x!==t);
+  if(t==='flows')loadFlows();if(t==='review')loadReviews();if(t==='eval')loadEval();if(t==='audit')loadAudit();
+}
+async function init(){
+  const h=await j('/health');$('gw').textContent=h.gateway?'model gateway connected':'no model: code text only';
+  meta=await j('/api/claims');
+  $('claims').innerHTML=meta.claims.map(c=>`<button class="cl" id="claim-${c.id}" data-id="${c.id}"><b>${c.id} · ${esc(c.cpt)} · ${money(c.billed)}</b>
+    <small>${esc(c.payer)} · ${esc(c.carc)}</small><br><small>${esc(c.remark)}</small></button>`).join('');
+  document.querySelectorAll('.cl').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  $('cust').innerHTML=Object.entries(meta.customers).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('run').onclick=run;
+}
+function pick(id){
+  cur=meta.claims.find(c=>c.id===id);
+  document.querySelectorAll('.cl').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
+  $('cust').value=cur.customer;$('run').disabled=false;$('result').hidden=true;
+}
+function render(r){
+  lastRun=r;$('result').hidden=false;
+  const cls=r.classification;
+  $('head').innerHTML=`<p style="margin-top:0"><span class="tag acc" id="cat">${esc(r.category.replace('_',' '))}</span> <span class="dim">classified by ${esc(cls.source)}${cls.model?' · '+esc(cls.model.label):''}</span><br>
+    <span class="dim">${esc(r.customer)} · ${r.view==='generalized'?'core + settings':'one-off'} workflow: ${r.steps.map(esc).join(' → ')}</span></p>`;
+  $('trace').innerHTML=`<table id="trace-tbl"><tr><th>#</th><th>Step</th><th>Result</th><th>What happened</th></tr>`+r.trace.map((t,i)=>`<tr class="${t.status}"><td>${i}</td><td class="mono">${esc(t.tool)}</td><td><span class="tag ${tagFor[t.status]||''}">${esc(t.status)}</span></td><td>${esc(t.note)}</td></tr>`).join('')+
+    `</table><p><span class="tag ${r.outcome==='done'?'ok':r.outcome==='stopped'?'bad':'warn'}" id="outcome">${esc(r.outcome.replace('_',' '))}</span> ${esc(r.reason)}`+
+    (r.outcome==='awaiting_approval'?` <button id="go-approve">Open approvals</button>`:'')+`</p>`;
+  if($('go-approve'))$('go-approve').onclick=()=>show('review');
+  const a=r.appeal;
+  if(!a){$('appeal').innerHTML=r.outcome==='stopped'?'<span class="dim">The workflow stopped before an appeal was needed.</span>':'';return}
+  const m=a.model||{};
+  const src=a.source==='model'?`<span class="tag ok" id="src">worded by ${esc(m.label||m.tier)}</span>`:`<span class="tag warn" id="src">code text${m.tier&&m.tier!=='offline'?' (model draft rejected)':' ('+esc(m.label||'no model answered')+')'}</span>`;
+  let h=`<div class="appeal" id="appeal-text">${esc(a.text)}</div>${src}`;
+  if(r.attachment)h+=` <span class="tag acc">chart note attached</span>`;
+  if(a.violations.length)h+=`<div class="viol" id="viol"><b>Guard blocked the model's draft</b> (${a.violations.map(v=>esc(v.code)).join(', ')})<br><s>${esc(a.rejected_draft)}</s><br>${a.violations.map(v=>esc(v.detail)).join('; ')}. The code's own text was kept.</div>`;
+  $('appeal').innerHTML=h;
+}
+async function run(){
+  if(!cur)return;$('run').disabled=true;$('run').textContent='running…';
+  try{render(await post('/api/run',{session:sid,claim_id:cur.id,customer:$('cust').value,view:$('view').value,bad_model:$('bad').checked}))}
+  catch(e){$('result').hidden=false;$('trace').innerHTML='<span style="color:var(--bad)">'+esc(e.message)+'</span>'}
+  $('run').disabled=false;$('run').textContent='Run agent';refreshRq();
+}
+async function refreshRq(){const r=await j('/api/review');const n=r.filter(x=>x.status==='pending').length;$('rq').textContent=n?`(${n})`:''}
+async function loadFlows(){
+  const g=await j('/api/generalize');
+  $('oneoffs').innerHTML=Object.entries(g.one_off).map(([c,s])=>`<div><b>${esc(meta.customers[c])}</b><p class="mono">${steps(s)}</p></div>`).join('');
+  const custs=Object.keys(g.one_off);
+  $('core').innerHTML=`<p class="dim">${esc(g.rule)}</p><table id="core-tbl"><tr><th>Tool</th>${custs.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Becomes</th></tr>`+
+    Object.entries(g.tool_usage).map(([t,w])=>`<tr><td class="mono">${t}</td>${custs.map(c=>`<td>${w.includes(c)?'✓':''}</td>`).join('')}<td>${g.core.includes(t)?'<span class="tag ok">core</span>':'<span class="tag warn">stays a customer extension</span>'}</td></tr>`).join('')+'</table>';
+  $('settings').innerHTML=`<table><tr><th>Customer</th><th>Settings that differ from the tool defaults</th><th>Extensions</th><th>Resolved workflow</th></tr>`+
+    custs.map(c=>`<tr><td>${esc(c)}</td><td class="mono">${esc(JSON.stringify(g.settings[c]))}</td><td class="mono">${g.extensions[c].map(e=>esc(e.tool+' after '+e.after)).join('<br>')||'none'}</td><td class="mono">${g.resolved[c].map(s=>esc(s.tool)).join(' → ')}</td></tr>`).join('')+'</table>';
+}
+async function loadReviews(){
+  const r=(await j('/api/review')).slice().reverse();
+  $('reviews').innerHTML=r.length?`<table><tr><th>#</th><th>Claim</th><th>Why</th><th>Status</th></tr>`+r.map(x=>`<tr><td>${x.id}</td><td>${esc(x.claim)}</td><td>${esc(x.reason)}</td><td>${x.status==='pending'?
+    `<input type="text" id="note-${x.id}" placeholder="reviewer note" style="min-width:130px"> <button data-id="${x.id}" class="ap">Approve and submit</button>`:`<span class="tag ok">approved</span> ${esc(x.note)}`}</td></tr>`).join('')+'</table><div id="ap-out"></div>':'<span class="dim">Nothing waiting. Run CLM-1003 or CLM-1007.</span>';
+  document.querySelectorAll('.ap').forEach(b=>b.onclick=async()=>{try{
+    const d=await post('/api/review/'+b.dataset.id+'/approve',{note:$('note-'+b.dataset.id).value});
+    await loadReviews();refreshRq();
+    $('ap-out').innerHTML=`<p><span class="tag ${d.run.outcome==='done'?'ok':'bad'}" id="ap-outcome">${esc(d.run.outcome)}</span> ${esc(d.run.reason)}</p><p class="dim mono">${d.run.trace.slice(-3).map(t=>esc(t.tool+': '+t.note)).join('<br>')}</p>`;
+  }catch(e){alert('A reviewer note is required')}});
+}
+async function loadAudit(){
+  const a=await j('/api/audit?session='+sid);
+  $('audit').innerHTML=`<p>Chain: <span class="tag ${a.chain.ok?'ok':'bad'}">${a.chain.ok?'intact, '+a.chain.entries+' entries across all visitors':'BROKEN at '+a.chain.broken_at}</span> · showing this session</p>`+
+  (a.entries.length?`<table><tr><th>#</th><th>Kind</th><th>Claim</th><th>Detail</th><th>Hash</th></tr>`+a.entries.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.kind)}</td><td>${esc(e.claim)}</td><td class="mono">${esc(JSON.stringify(e.detail))}</td><td class="mono">${e.hash.slice(0,10)}…</td></tr>`).join('')+'</table>':'<span class="dim">No actions in this session yet.</span>');
+}
+async function loadEval(){
+  const e=await j('/api/eval');const c=e.category,g=e.guard;
+  $('ev-cat').innerHTML=`<p><span class="big">${(c.accuracy*100).toFixed(0)}%</span> of ${c.n} labelled denials classified by the code table and keywords alone. Unknown codes go to the model, which may only answer with a listed label.</p><table><tr><th>Category</th><th>Correct</th></tr>`+
+    Object.entries(c.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.correct}/${v.n}</td></tr>`).join('')+`</table><p class="dim">${esc(e.note)}</p>`;
+  $('ev-guard').innerHTML=`<p><span class="big">${g.caught}/${g.bad_probes}</span> bad drafts blocked (invented code or amount, threat, guarantee, accusation, dropped amount, cut-off) · <span class="big">${g.false_blocks}/${g.good_drafts}</span> faithful drafts wrongly blocked.</p>`;
+  $('ev-cfg').innerHTML=`<table><tr><th>Bad workflow config</th><th>Result</th></tr>`+e.config.cases.map(x=>`<tr><td>${esc(x.case)}</td><td><span class="tag ${x.rejected?'ok':'bad'}">${x.rejected?'rejected':'ACCEPTED'}</span></td></tr>`).join('')+'</table>';
+  $('ev-gen').innerHTML=`<p><span class="big">${e.generalize.runs-e.generalize.mismatches.length}/${e.generalize.runs}</span> runs (3 customers × 8 claims) give the same trace and outcome from the generalized workflow as from the original one-off. Core: ${e.generalize.core.map(esc).join(', ')}.</p>`;
+}
+async function loadAll(){await init()}
+loadAll();
+</script>
+</body>
+</html>
