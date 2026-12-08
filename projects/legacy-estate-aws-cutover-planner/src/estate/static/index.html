@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legacy estate to AWS cutover planner</title>
+<style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--acc:#0b6b5c;--bad:#b3261e;--warn:#8a5a00;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.sub{color:var(--mut);margin:0 0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f1ef;color:var(--acc)}
+.tag.model{background:#e9e6fb;color:#4a3aa7}.tag.keywords{background:#fdf0d5;color:var(--warn)}.tag.none{background:#fbe4e2;color:var(--bad)}
+pre{background:#14181f;color:#dbe3ee;padding:12px;border-radius:6px;overflow:auto;max-height:340px;font-size:12.5px;margin:8px 0 0}
+.tabs button{margin-right:6px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut)}
+.ok{color:var(--acc)}.bad{color:var(--bad)}.steps li{margin:3px 0}textarea{width:100%;height:150px;font:12.5px monospace}
+#status{min-height:20px}
+</style></head><body><main>
+<h1>Legacy estate to AWS cutover planner</h1>
+<p class="sub">A hand-built estate goes in. Out come a target AWS service per host, cutover waves, Terraform, CloudFormation, a Jenkinsfile and Consul health checks. Rules decide; the model only reads notes the rules cannot place, and its answer is checked.</p>
+
+<div class="card"><h2>1. Plan the cutover</h2>
+<div class="row"><select id="sample"><option value="estate">orders platform (11 hosts)</option><option value="small">small blog (2 hosts)</option><option value="cycle">dependency cycle (error case)</option></select>
+<label><input type="checkbox" id="usemodel" checked> let the model read ambiguous hosts</label>
+<button id="go">Plan</button><span id="status" class="mut"></span></div>
+<div id="plan"></div></div>
+
+<div class="card" id="artcard" hidden><h2>2. Generated artifacts <span id="lintbadge"></span></h2>
+<div class="tabs"><button class="alt" data-t="terraform">Terraform</button><button class="alt" data-t="cloudformation">CloudFormation</button><button class="alt" data-t="jenkinsfile">Jenkinsfile</button><button class="alt" data-t="consul">Consul checks</button></div>
+<pre id="art"></pre></div>
+
+<div class="card" id="runcard" hidden><h2>3. Cutover runbook</h2><div id="run"></div>
+<div class="row" style="margin-top:8px"><button id="sum">Write the customer summary</button><span id="sumout"></span></div></div>
+
+<div class="card"><h2>4. Lint a hand-built Terraform file</h2>
+<div class="row"><button class="alt" id="loadbad">Load the hand-built sample</button><button id="lintgo">Lint</button></div>
+<textarea id="tf" placeholder="paste Terraform here"></textarea><div id="lintout"></div></div>
+
+<div class="card"><h2>5. Eval (offline, per class)</h2><button class="alt" id="evalgo">Run eval</button><div id="eval"></div></div>
+<p class="mut">Synthetic, fictional data. Technical details are in the project README.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let last=null;
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+ const j=await r.json();if(!r.ok)throw new Error(j.detail||j.error||r.status);return j}
+function showArt(t){$('art').textContent=last.artifacts[t];document.querySelectorAll('.tabs button').forEach(b=>b.style.fontWeight=b.dataset.t===t?'700':'400')}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showArt(b.dataset.t));
+$('go').onclick=async()=>{
+ $('go').disabled=true;$('status').textContent=$('usemodel').checked?'planning (the model is reading the ambiguous hosts, up to a minute)...':'planning...';
+ $('plan').innerHTML='';$('sumout').textContent='';
+ try{last=await post('/api/plan',{sample:$('sample').value,use_model:$('usemodel').checked});$('status').textContent='';render()}
+ catch(e){$('status').innerHTML='<span class="bad" id="err">'+esc(e.message)+'</span>';$('artcard').hidden=$('runcard').hidden=true}
+ $('go').disabled=false};
+function render(){
+ const p=last,tiers=[...new Set(p.placements.filter(x=>x.source==='model').map(x=>x.tier+' ('+x.label+')'))];
+ let h='<p><b>'+p.hosts+'</b> hosts, <b>'+p.waves.length+'</b> waves, <b>'+p.manual+'</b> need a person. Largest data copy about <b>'+p.max_copy_hours+' h</b>.'+
+  (tiers.length?' Model answers came from: <b>'+esc(tiers.join(', '))+'</b>.':($('usemodel').checked?' No host needed the model, or it was offline: rules and keywords only.':' Model switched off.'))+'</p>';
+ h+='<table><tr><th>Host</th><th>AWS target</th><th>Decided by</th><th>Why</th></tr>'+p.placements.map(x=>'<tr><td>'+esc(x.host)+'</td><td><b>'+esc(x.target)+'</b></td><td><span class="tag '+x.source+'">'+(x.source==='model'?'model (checked)':x.source)+'</span></td><td>'+esc(x.reason)+(x.label&&x.source!=='model'?' <span class="mut">['+esc(x.label)+']</span>':'')+'</td></tr>').join('')+'</table>';
+ $('plan').innerHTML=h;$('artcard').hidden=$('runcard').hidden=false;
+ $('lintbadge').innerHTML=p.lint.length?'<span class="bad">'+p.lint.length+' lint findings</span>':'<span class="ok">generated Terraform: 0 lint findings</span>';
+ showArt('terraform');
+ $('run').innerHTML='<ol class="steps">'+p.runbook.map(w=>'<li><b>Wave '+w.wave+'</b> ('+w.hours+' h of data copy)<ul>'+w.hosts.map(x=>'<li>'+esc(x.host)+' &rarr; '+esc(x.target)+': '+esc(x.data)+(x.hours?' ('+x.hours+' h)':'')+'; verify: '+esc(x.verify)+'</li>').join('')+'</ul></li>').join('')+'</ol><p class="mut">Rollback for every host: '+esc(p.runbook[0].hosts[0].rollback)+'.</p>'}
+$('sum').onclick=async()=>{$('sum').disabled=true;$('sumout').textContent='writing...';
+ try{const s=await post('/api/summary',{sample:$('sample').value,use_model:$('usemodel').checked});
+  $('sumout').innerHTML='<span id="sumtext">'+esc(s.text)+'</span> <span class="tag '+(s.grounded?'':'none')+'">'+esc(s.tier)+': '+esc(s.label)+(s.grounded?'':' (not grounded)')+'</span>'}
+ catch(e){$('sumout').textContent=e.message}$('sum').disabled=false};
+$('loadbad').onclick=async()=>{$('tf').value=(await (await fetch('/api/sample/terraform')).json()).text};
+$('lintgo').onclick=async()=>{try{const r=await post('/api/lint',{text:$('tf').value});
+ $('lintout').innerHTML=r.findings.length?'<table><tr><th>Rule</th><th>Resource</th><th>Problem</th></tr>'+r.findings.map(f=>'<tr><td><b>'+f.rule+'</b></td><td>'+esc(f.resource)+'</td><td>'+esc(f.title)+': '+esc(f.detail)+'</td></tr>').join('')+'</table>':'<p class="ok">No findings.</p>'}catch(e){$('lintout').textContent=e.message}};
+$('evalgo').onclick=async()=>{const r=await (await fetch('/api/eval')).json();const p=r.placement;
+ $('eval').innerHTML='<p>Placement: <b>'+p.correct+'/'+p.total+'</b>; lint rules caught on the hand-built sample: <b>'+r.lint.rules_caught+'/'+r.lint.rules_total+'</b>; gate <b class="'+(r.gate?'ok':'bad')+'">'+(r.gate?'PASS':'FAIL')+'</b></p><table><tr><th>Target</th><th>Correct</th></tr>'+Object.entries(p.per_class).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v.correct+'/'+v.total+'</td></tr>').join('')+'</table>'};
+</script></body></html>
