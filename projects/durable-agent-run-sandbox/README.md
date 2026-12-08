@@ -1,5 +1,7 @@
 # durable-agent-run-sandbox
 
+![durable-agent-run-sandbox](docs/screenshot.png)
+
 **Live:** https://durable-agent-run-sandbox.demo.tanglement.ai
 
 A small platform for running AI agents that you do not fully trust. Three agents (one investigates a rise in errors, one fixes a bug, one reviews code for security defects) run on worker processes. Every model call and tool call is saved as it happens, so a run survives losing its worker. Any code an agent runs is locked down by the Linux kernel, each run gets its own short-lived credential, and every step is traced. All data is synthetic.
