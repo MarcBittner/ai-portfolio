@@ -6,8 +6,8 @@ SITES = {
     "cloud": {
         "label": "Cloud: customer's own VPC",
         "customer": "Northwind Freight (fictional)",
-        "data_path": ("Agent and customer systems sit in the sa"
-                      "me private network."),
+        "data_path": ("Agent and customer systems sit in the "
+                      "same private network."),
         "runtime": "kubernetes",
         "egress": ["llm-gateway", "idp", "crm", "warehouse", "tickets"],
         "model_endpoint": "llm-gateway",
@@ -15,8 +15,8 @@ SITES = {
     "onprem": {
         "label": "On-premises: no internet egress",
         "customer": "Alder Valley Utilities (fictional)",
-        "data_path": ("Everything, the model included, runs on "
-                      "the customer's servers."),
+        "data_path": ("Everything, the model included, runs "
+                      "on the customer's servers."),
         "runtime": "compose",
         "egress": ["local-model", "idp", "crm", "warehouse", "tickets"],
         "model_endpoint": "local-model",
@@ -24,8 +24,8 @@ SITES = {
     "hybrid": {
         "label": "Hybrid: agent in cloud, data on-site",
         "customer": "Brightline Clinics Supply (fictional)",
-        "data_path": ("The agent reaches on-site CRM and wareho"
-                      "use over a private link the customer controls."),
+        "data_path": ("The agent reaches on-site CRM and "
+                      "warehouse over a private link the customer controls."),
         "runtime": "kubernetes",
         "egress": ["llm-gateway", "idp", "crm", "warehouse", "tickets"],
         "model_endpoint": "llm-gateway",
