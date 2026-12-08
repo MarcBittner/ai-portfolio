@@ -1373,5 +1373,10 @@
     "name": "game-fleet-spike-rollout-desk",
     "tag": "Shared-state game fleet: a simulator replays a viral spike plus a rolling update, a model proposes the scaling and drain policy and code grades it by games killed and cost, with a generated machine-readable runbook and citation-checked incident triage.",
     "url": "https://game-fleet-spike-rollout-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-tool-security-intake-desk",
+    "tag": "Security review of an AI tool before purchase: model picks the binding vendor sentences, code verifies and scores data handling and OAuth scopes, approval-gated Workspace plan with audit and drift check",
+    "url": "https://ai-tool-security-intake-desk.demo.tanglement.ai"
   }
 ]
