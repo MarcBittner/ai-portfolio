@@ -224,6 +224,41 @@ def complete_json(prompt: str, system: str, provider: str | None = "auto",
         return None, result
 
 
+def complete_tools(messages: list[dict], tools: list[dict],
+                   provider: str | None = "auto", model: str | None = None,
+                   ) -> tuple[dict | None, LLMResult]:
+    """One OpenAI-compatible ``tools`` chat turn over the same provider chain.
+
+    Returns ``(assistant_message, result)``; the message may carry ``tool_calls``.
+    ``None`` means no tool-capable provider answered (mock / Anthropic / errors),
+    so callers fall back to the JSON planner."""
+    fallbacks: list[str] = []
+    for p in _resolve_order(provider):
+        m = _model_for(p, model)
+        if p == "openrouter" and OPENROUTER_API_KEY:
+            base, key = "https://openrouter.ai/api/v1", OPENROUTER_API_KEY
+        elif p == "openai" and OPENAI_API_KEY:
+            base, key = "https://api.openai.com/v1", OPENAI_API_KEY
+        elif p == "ollama":
+            base, key = f"{OLLAMA_BASE_URL}/v1", "ollama"
+        else:
+            continue
+        payload: dict = {"model": m, "messages": messages, "tools": tools}
+        if p == "openrouter" and m.endswith(":free"):
+            payload["models"] = OPENROUTER_FREE_FALLBACKS
+        try:
+            data = _post(f"{base}/chat/completions", payload,
+                         headers={"authorization": f"Bearer {key}"})
+            msg = data["choices"][0]["message"]
+            return msg, LLMResult(text=msg.get("content") or "", provider=p,
+                                  model=m, fallbacks=fallbacks)
+        except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError,
+                TimeoutError) as exc:
+            fallbacks.append(f"{p}: {type(exc).__name__}")
+    return None, LLMResult(text="", provider="mock", model="mock",
+                           fallbacks=fallbacks)
+
+
 def reachable(timeout: float = 1.5) -> bool:
     """Quick Ollama reachability check for the UI (GET /api/tags)."""
     try:

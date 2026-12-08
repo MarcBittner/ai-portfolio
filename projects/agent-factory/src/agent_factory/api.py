@@ -103,6 +103,13 @@ def diagnostics(selftest: bool = False) -> dict:
             "free_models": status["free_models"],
         },
         "tools": {"count": len(TOOL_NAMES), "names": TOOL_NAMES},
+        "agent_path": {
+            "active": ("offline" if lead == "mock" else
+                       "json-planner" if lead == "anthropic" else "native"),
+            "order": ["native", "json-planner", "offline"],
+            "why": "native OpenAI-style tool_calls when the lead provider supports "
+                   "them; else the JSON planner; else the offline rule planner",
+        },
         "templates": {"count": len(TEMPLATES)},
     }
     if selftest:

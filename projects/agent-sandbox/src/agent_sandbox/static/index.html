@@ -573,9 +573,11 @@ async function run(){
   finally{btn.classList.remove("loading");}
 }
 function render(data){
-  const via=data.planner==="llm"&&data.routing
-    ? `planner: LLM via ${esc(data.routing.provider)} (${esc(data.routing.model)})`
-    : `planner: rule${data.routing?" (LLM unavailable → fallback)":""}`;
+  const via=data.path==="native"&&data.routing
+    ? `path: native tool-calling via ${esc(data.routing.provider)} (${esc(data.routing.model)})`
+    : data.planner==="llm"&&data.routing
+    ? `path: json-planner via ${esc(data.routing.provider)} (${esc(data.routing.model)})`
+    : `path: offline (rule planner)${data.routing?" (LLM unavailable → fallback)":""}`;
   $("#answerPanel").style.display="";
   $("#answerPanel").classList.add("in");
   $("#answer").innerHTML=
