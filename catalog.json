@@ -418,5 +418,10 @@
     "name": "identity-flow-poc-builder",
     "tag": "Identity POC builder: call notes and recorded pilot samples to a generated sign-in flow, mock login replay, agent token-exchange policy and a validated integration checklist, scored by a seeded eval.",
     "url": "https://identity-flow-poc-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "compliance-integration-poc-assistant",
+    "tag": "Pre-sales compliance assistant: a prospect stack becomes automatable checks, framework coverage and a validated read-only integration design, with connector failures diagnosed from the call log.",
+    "url": "https://compliance-poc.demo.tanglement.ai"
   }
 ]

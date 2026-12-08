@@ -99,6 +99,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [cad-agent-mcp-service](https://cad-agent-mcp-service.demo.tanglement.ai) — MCP server for CAD operations used by AI agents: tools to create, drill, check and quote parts, a job queue that runs untrusted scripts under CPU, memory and time limits, and a hash-chained audit record for every call. Scoped tokens, a 15-attack red-team suite and an 8-brief design eval.
 - [mesh-vpn-connectivity-debugger](https://mesh-vpn-connectivity-debugger.demo.tanglement.ai) — Mesh VPN escalation workbench: netcheck and client logs to cause, a validated fix or engineering handoff bundle (policy simulator, goroutine-leak evidence, version matrix).
 - [identity-flow-poc-builder](https://identity-flow-poc-builder.demo.tanglement.ai) — identity POC builder: call notes and recorded pilot samples become a sign-in flow, a mock login replay, an agent token-exchange policy and a validated checklist; a broken pilot is diagnosed and fixed, scored by a seeded eval.
+- [compliance-integration-poc-assistant](https://compliance-poc.demo.tanglement.ai) — Pre-sales compliance assistant: a prospect stack becomes automatable checks, framework coverage and a validated read-only integration design, with connector failures diagnosed from the call log.
 
 ## Live demos
 
