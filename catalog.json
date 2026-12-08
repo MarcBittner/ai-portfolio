@@ -1358,5 +1358,8 @@
     "name": "film-render-budget-planner",
     "tag": "Plan a whole AI film against a credit budget and a deadline: a model splits the story into shots, code picks a video model and tier per shot with retries priced in, schedules the render queue and says when the budget or deadline cannot be met.",
     "url": "https://film-render-budget-planner.demo.tanglement.ai"
+    "name": "fan-drop-launch-gate",
+    "tag": "Pre-launch gate for a fan drop in TypeScript: Firestore-style security rules tested for fan-data leaks, a model that proposes fixes which code applies and re-tests, a drop-day edge-cache and queue plan graded by a simulator, and a go/no-go gate.",
+    "url": "https://fan-drop-launch-gate.demo.tanglement.ai"
   }
 ]
