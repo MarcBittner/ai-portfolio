@@ -46,6 +46,11 @@ def offline_summary(t: dict[str, Any]) -> str:
             f"{t['evidence'][0]}. Next: {t['next']}")
 
 
+def _complete_sentences(text: str) -> str:
+    cut = max(text.rfind(c) for c in ".!?")
+    return text[: cut + 1].strip() if cut >= 0 else ""
+
+
 def _nums(text: str) -> set[str]:
     return set(re.findall(r"\d+(?:\.\d+)?", text))
 
@@ -57,16 +62,19 @@ def summarise(t: dict[str, Any], visitor: str) -> dict[str, str]:
         reply = _ask(t, visitor)
     except llm.LimitReached:
         return {"text": base, "source": "offline rules (model busy: try again in a minute)"}
-    if reply and t["id"] in reply.text and _nums(reply.text) <= allowed:
-        return {"text": reply.text, "source": llm.source_label(reply)}
+    text = _complete_sentences(reply.text) if reply else ""
+    word = t["class"].split("_")[0]
+    if text and t["id"] in text and word in text.lower() and _nums(text) <= allowed:
+        return {"text": text, "source": llm.source_label(reply)}
     return {"text": base, "source": llm.source_label(reply, used_fallback=reply is not None)}
 
 
 def _ask(t: dict[str, Any], visitor: str) -> llm.Reply | None:
     return llm.chat(
         "You write the summary paragraph of a short post-mortem for an infrastructure team. "
-        "Two sentences. Use only the facts given. Keep the GPU id. Do not add numbers that are not given.",
+        "One sentence of at most 25 words that names the GPU id, the cause class and the next step. "
+        "Use only the facts given. Do not add numbers that are not given.",
         f"GPU {t['id']}, class {t['class']}, state {t['state']}, owner {t['owner']}\nEvidence:\n"
         + "\n".join(t["evidence"][:4]) + "\nTimeline:\n" + "\n".join(t["timeline"]),
-        visitor, 110,
+        visitor, 60,
     )
