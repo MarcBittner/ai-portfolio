@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSP service offer builder</title>
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#12263a;--mut:#5b6b7b;--line:#d9e0e6;--acc:#0b6e4f;--red:#b3261e;--amb:#a86400}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#12263a;color:#fff;padding:12px 20px}header h1{margin:0;font-size:18px}header p{margin:2px 0 0;opacity:.85;font-size:13px}
+main{display:grid;grid-template-columns:360px 1fr;gap:14px;padding:14px;max-width:1400px;margin:auto}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 8px}
+button{font:inherit;border:1px solid var(--line);background:#fafbfc;border-radius:4px;padding:6px 10px;cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button:hover{filter:brightness(.96)}
+.sample{display:block;width:100%;text-align:left;margin-bottom:6px}
+textarea{width:100%;height:150px;font:12px/1.4 ui-monospace,monospace;padding:6px;border:1px solid var(--line);border-radius:4px}
+input[type=number]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:4px;width:70px}
+label{margin-right:10px;white-space:nowrap}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;background:#e4ecf2;margin-right:4px}
+.tag.Gold{background:#fff0c2}.tag.Silver{background:#e6e9ee}.tag.Bronze{background:#f3dcc8}
+.mut{color:var(--mut)}.ok{color:var(--acc);font-weight:600}.bad{color:var(--red);font-weight:600}.warn{color:var(--amb)}
+pre{background:#f6f8fa;padding:8px;border-radius:4px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.big{font-size:22px;font-weight:700}
+</style></head><body>
+<header><h1>MSP service offer builder</h1><p>Backup runbook in, tiered and priced service offer out. Code computes the facts; the model writes the copy; a review gate checks it. Synthetic data.</p></header>
+<main>
+<section>
+ <div class="card"><h2>1. Pick a runbook</h2><div id="samples"></div></div>
+ <div class="card"><h2>Runbook text</h2><textarea id="text" maxlength="3000"></textarea>
+  <p><label>Protected TB <input type="number" id="tb" value="40" min="1"></label><label>Workloads <input type="number" id="wl" value="120" min="1"></label><label>Daily change % <input type="number" id="chg" value="3" step="0.5"></label></p>
+  <p><label><input type="checkbox" id="sov"> Sovereign region (+12% cost)</label></p>
+  <p>Frameworks: <label><input type="checkbox" class="fw" value="GDPR">GDPR</label><label><input type="checkbox" class="fw" value="HIPAA">HIPAA</label><label><input type="checkbox" class="fw" value="SOC2">SOC2</label></p>
+  <button class="p" id="go">Build offer</button></div>
+ <div class="card"><h2>Partner programme</h2><button id="adopt">Show adoption tracker</button> <button id="evb">Run eval</button></div>
+</section>
+<section>
+ <div id="out"><div class="card mut">Pick a runbook on the left and press Build offer.</div></div>
+ <div class="card" id="gatecard" style="display:none"><h2>Review gate demo</h2>
+  <p class="mut">A draft that over-promises and invents a price. The gate checks it against the calculator's numbers.</p>
+  <button id="gate">Check an over-promising draft</button><div id="gateout"></div></div>
+ <div class="card"><h2>Roadmap to partner recommendations</h2>
+  <p class="mut">Features matched to each partner's open gaps by code; the model phrases each note, the gate checks it.</p>
+  <div id="partners"></div><div id="road"></div></div>
+ <div class="card" id="adoptcard" style="display:none"><h2>Service adoption tracker</h2><div id="adoptout"></div></div>
+ <div class="card" id="evcard" style="display:none"><h2>Eval</h2><div id="evout"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||r.status);return b};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const usd=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+let S=null,bad='';
+const body=()=>({text:$('text').value,front_tb:+$('tb').value,workloads:+$('wl').value,change_pct:+$('chg').value,sovereign:$('sov').checked,frameworks:[...document.querySelectorAll('.fw:checked')].map(x=>x.value)});
+function card(t,b){return `<div class="card"><h2>${t}</h2>${b}</div>`}
+function label(o){return o.tier==='offline'?`<span class="warn">${esc(o.label)}</span>`:`<span class="mut">written by tier "${esc(o.tier)}"${o.label?': '+esc(o.label):''}</span>`}
+function gate(g){return g.passed?'<span class="ok">review gate: passed</span>':'<span class="bad">review gate: blocked</span> '+g.problems.map(esc).join('; ')}
+async function load(){const d=await j('/api/samples');bad=d.bad_draft;
+ $('samples').innerHTML=d.samples.map(x=>`<button class="sample" data-id="${x.id}">${esc(x.label)}</button>`).join('');
+ document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{const x=d.samples.find(y=>y.id===b.dataset.id);
+  $('text').value=x.text;$('tb').value=x.front_tb;$('wl').value=x.workloads;$('chg').value=x.change_pct;$('sov').checked=x.sovereign;
+  document.querySelectorAll('.fw').forEach(f=>f.checked=x.frameworks.includes(f.value));go()});
+ const p=await j('/api/roadmap/partners');$('partners').innerHTML=p.map(x=>`<button class="rp" data-id="${x.id}">${esc(x.name)} (${x.tier}, ${x.customers} customers)</button>`).join(' ');
+ document.querySelectorAll('.rp').forEach(b=>b.onclick=()=>road(b.dataset.id))}
+async function go(){
+ $('out').innerHTML=card('Working','<span class="mut">Building offer...</span>');
+ let o;try{o=await post('/api/offer',body())}catch(e){$('out').innerHTML=card('Error',esc(e.message));return}
+ const c=o.classification,p=o.pricing,s=o.sla;let h='';
+ h+=card('Runbook assessment',c.tier?`The runbook supports <span class="tag ${c.tier}">${c.tier}</span> as written (${o.claims.steps} steps read).`:`<span class="bad">Not sellable yet:</span> the runbook does not meet the entry tier.`)+'';
+ if(c.next_tier&&c.gaps_to_next.length)h+=card(`Gaps to ${c.tier?'the next tier, '+c.next_tier:c.next_tier}`,'<ul>'+c.gaps_to_next.map(g=>`<li>${esc(g)}</li>`).join('')+'</ul>');
+ if(o.sellable||true)h+=card(`Priced offer: ${o.offer_tier}${o.sellable?'':' (indicative)'}`,`<div class="big">${usd(p.monthly_price)} / month <span class="mut" style="font-size:14px">${usd(p.price_per_tb)} per TB</span></div>
+  <p>RPO ${s.rpo_h} h, RTO ${s.rto_h} h, retention ${s.retention_d} days, restore test every ${s.restore_test_days} days, ${s.immutable?'immutable':'mutable'}${s.isolated_recovery?', isolated recovery':''}.</p>
+  <table><tr><th>Sizing</th><td>${p.sizing.front_tb} TB protected, ${p.sizing.raw_tb} TB raw, ${p.sizing.stored_tb} TB stored after data reduction</td></tr>
+  <tr><th>Cost</th><td>storage ${usd(p.cost_parts.storage)}, operations ${usd(p.cost_parts.operations)}, workload fees ${usd(p.cost_parts.workload_fees)} = ${usd(p.monthly_cost)}${p.sovereign?' (incl. sovereign uplift)':''}</td></tr>
+  <tr><th>Margin</th><td>${p.margin_pct}% target</td></tr><tr><th>Customer case</th><td>customer doing it themselves: ${usd(p.customer_diy_monthly)} / month, saving ${p.customer_saving_pct}%</td></tr></table>`);
+ h+=card('Tier ladder for this footprint','<table><tr><th>Tier</th><th>Monthly price</th><th>Per TB</th><th>Margin</th></tr>'+o.ladder.map(l=>`<tr><td><span class="tag ${l.name}">${l.name}</span></td><td>${usd(l.monthly_price)}</td><td>${usd(l.price_per_tb)}</td><td>${l.margin_pct}%</td></tr>`).join('')+'</table>');
+ if(o.compliance.length)h+=card('Compliance fit','<table>'+o.compliance.map(x=>`<tr><td>${x.framework}</td><td>${x.supported?'<span class="ok">supported</span>':'<span class="bad">gap: '+x.missing.join(', ').replace(/_/g,' ')+'</span>'}</td><td class="mut">${esc(x.note)}</td></tr>`).join('')+'</table>');
+ h+=card('Service description for partners','<div id="nar" class="mut">Asking the shared gateway...</div>');
+ $('out').innerHTML=h;$('gatecard').style.display='block';$('gateout').innerHTML='';
+ try{const n=await post('/api/narrative',body());
+  $('nar').innerHTML=`<p>${esc(n.text)}</p><p>${label(n)}<br>${gate(n.gate)}</p>`+(n.blocked_draft?`<p class="mut">Blocked draft: ${esc(n.blocked_draft)}</p>`:'')}
+ catch(e){$('nar').innerHTML='<span class="warn">'+esc(e.message)+'</span>'}}
+async function road(id){$('road').innerHTML='<p class="mut">Matching...</p>';
+ const r=await j('/api/roadmap/'+id);
+ let h=`<p>${r.recommendations.length} of 5 roadmap items apply (skipped: ${r.skipped.join(', ')}).</p><div id="rl">`+r.recommendations.map(x=>`<p><b>${esc(x.title)}</b> <span class="tag">closes ${x.closes.join(', ').replace(/_/g,' ')}</span><br><span id="n-${x.id}" class="mut">${esc(x.summary)}</span></p>`).join('')+'</div>';
+ $('road').innerHTML=h;
+ try{const a=await post(`/api/roadmap/${id}/ai`);for(const [k,v] of Object.entries(a.notes))$('n-'+k).innerHTML=`${esc(v.text)} <br>${label(v)} ${gate(v.gate)}`}catch(e){}}
+$('go').onclick=go;
+$('gate').onclick=async()=>{const r=await post('/api/review',{...body(),draft:bad});$('gateout').innerHTML=`<pre>${esc(bad)}</pre>${gate(r)}`};
+$('adopt').onclick=async()=>{const a=await j('/api/adoption');$('adoptcard').style.display='block';
+ $('adoptout').innerHTML=`<p><span class="big">${a.conversion_pct}%</span> workshop-to-launch (${a.launched} of ${a.workshops}), ${a.sold_conversion_pct}% sold, ${a.avg_days_to_launch} days to launch on average, satisfaction ${a.avg_csat}.</p>
+ <table><tr><th>Partner</th><th>Region</th><th>Status</th><th>Days to launch</th><th>Sold</th><th>Satisfaction</th></tr>`+a.rows.map(r=>`<tr><td>${esc(r.partner)}</td><td>${r.region}</td><td>${r.status}</td><td>${r.days_to_launch??'-'}</td><td>${r.sold}</td><td>${r.csat}</td></tr>`).join('')+`</table><h2 style="margin-top:10px">Follow-ups</h2><ul>`+a.follow_ups.map(f=>`<li>${esc(f)}</li>`).join('')+'</ul>'};
+$('evb').onclick=async()=>{const r=await j('/api/eval');$('evcard').style.display='block';
+ $('evout').innerHTML=`<p>Tier extraction ${(r.tier_accuracy*100).toFixed(0)}% of ${r.n_tier} runbooks. Review gate ${(r.gate_accuracy*100).toFixed(0)}% of ${r.n_gate} drafts. These cases guard the rules, they do not score a model.</p><table>`+r.rows.map(x=>`<tr><td>${x.kind}</td><td>${esc(x.case.replace(/\n/g,' '))}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td>${x.pass?'<span class="ok">pass</span>':'<span class="bad">FAIL</span>'}</td></tr>`).join('')+'</table>'};
+load();
+</script></body></html>
