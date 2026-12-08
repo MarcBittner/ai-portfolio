@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-deploy-delivery-console</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:default}
+select,input[type=text]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.stg{display:inline-block;min-width:78px;text-align:center;padding:2px 6px;margin-right:4px;border-radius:4px;font-size:11px;border:1px solid #2b3540}
+.stg.done{background:#12341d;color:var(--ok)}.stg.fail,.stg.stuck{background:#3b1a1a;color:var(--bad)}.stg.wait{color:var(--dim)}
+tr.pick{cursor:pointer}tr.pick:hover{background:#222c36}tr.sel{background:#1c2a3a}
+details{margin:6px 0}summary{cursor:pointer;color:var(--acc)}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>agent-deploy-delivery-console</h1>
+<p>The forward-deployed engineer's console: agents plan, build and deploy into a customer's cloud; you review each step against a checklist, unblock stuck agents and approve the apply. Simulated accounts, fictional customers.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Portfolio of outcomes</button>
+<button class="tryit-b" data-run="2">2. Marlow: clean rollout to live</button>
+<button class="tryit-b" data-run="3">3. Quill: the agent gets stuck</button>
+<button class="tryit-b" data-run="4">4. Quill: unblock it and ship</button>
+<button class="tryit-b" data-run="5">5. Tidewater: live, smoke test fails</button>
+<button class="tryit-b" data-run="6">6. Tidewater: approve the fix</button>
+<button class="tryit-b" data-run="7">7. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model suggest the unblock hint, write the customer update and word the diagnosis (code validates each)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Portfolio: customer outcomes from intake to live</h2><div id="portfolio" class="dim">Loading...</div></div>
+
+<div class="card"><h2 id="ctitle">Outcome</h2><div id="notes"></div></div>
+<div class="card"><h2>1 · Plan and risks, each with its source</h2><div id="plan" class="dim"></div></div>
+<div class="card"><h2>2 · Agent work: build attempts and what it is stuck on</h2><div id="impl" class="dim"></div></div>
+<div class="card"><h2>3 · Your review checklist</h2><div id="review" class="dim"></div></div>
+<div class="card"><h2>4 · Deploy: plan, approval, apply</h2><div id="deploy" class="dim"></div></div>
+<div class="card"><h2>5 · Post-deploy smoke checks and diagnosis</h2><div id="smoke" class="dim"></div></div>
+<div class="card"><h2>6 · Update for the customer</h2><div id="update" class="dim"></div></div>
+<div class="card"><h2>7 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All customers, notes, repositories and cloud accounts are fictional and simulated.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+const fresh=()=>({hints:[],patches:[],approved_by:'',approved_hash:''});
+const st={marlow:fresh(),quill:fresh(),tidewater:fresh()};
+let cur='marlow',last=null;
+const cls=s=>s==='done'||s==='pass'?'ok':s==='fail'||s==='stuck'?'bad':'dim';
+
+async function portfolio(){const rows=await api('/api/portfolio',{states:st});
+  $('portfolio').innerHTML='<table>'+rows.map(r=>`<tr class="pick ${r.id===cur?'sel':''}" data-id="${r.id}"><td><b>${esc(r.name)}</b><br><span class="dim">${esc(r.tagline)}</span></td>
+  <td>${r.stages.map(s=>`<span class="stg ${s.status}" title="${esc(s.detail)}">${esc(s.key)}</span>`).join('')}</td><td><span class="pill ${r.status==='live and verified'?'ok':r.status==='live, smoke failed'||r.status==='agent stuck'?'bad':'warn'}">${esc(r.status)}</span></td></tr>`).join('')+'</table>';
+  document.querySelectorAll('#portfolio tr.pick').forEach(tr=>tr.onclick=()=>show(tr.dataset.id))}
+
+async function show(id){cur=id;const s=st[id];
+  const d=await api('/api/outcome',{customer:id,...s,use_llm:llm()});last=d;
+  const c=await api('/api/customers/'+id);
+  $('ctitle').textContent=d.customer.name+' · '+d.status;
+  $('notes').innerHTML='<table>'+c.notes.map(n=>`<tr><td><b>${esc(n.id)}</b></td><td class="dim">${esc(n.date)}<br>${esc(n.who)}</td><td>${esc(n.text)}</td></tr>`).join('')+'</table>';
+  $('plan').innerHTML='<table><tr><th>Task</th><th>Owner</th><th>From</th></tr>'+d.plan.tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.owner)}</td><td class="dim">${esc(t.sources.join(', '))}</td></tr>`).join('')+'</table>'+
+   '<table style="margin-top:10px"><tr><th>Risk</th><th>Severity</th><th>Derived from</th></tr>'+d.plan.risks.map(r=>`<tr><td>${esc(r.text)}${r.quote&&r.quote.indexOf(':')<0?`<br><span class="dim">"${esc(r.quote)}"</span>`:''}</td><td class="${r.severity==='high'?'bad':r.severity==='medium'?'warn':'dim'}">${esc(r.severity)}</td><td class="dim">${esc(r.sources.join(', '))}</td></tr>`).join('')+'</table>';
+  renderImpl(d);renderReview(d);renderDeploy(d);renderSmoke(d);
+  $('update').innerHTML=`<p>${esc(d.update.text)} <span class="dim">[${esc(d.update.source)}]</span></p>`;
+  await portfolio()}
+
+function renderImpl(d){const im=d.implement;
+  let h='<table><tr><th>#</th><th>Strategy</th><th>Build</th><th>Checks it broke</th></tr>'+im.attempts.map(a=>`<tr><td>${a.n}</td><td>${esc(a.strategy)}</td><td class="${a.build_ok?'ok':'bad'}">${a.build_ok?'built':'build error'}<br><span class="dim">${esc(a.build_log.slice(-2).join(' | '))}</span></td><td class="${a.failing.length?'bad':'ok'}">${esc(a.failing.join(', ')||'none')}</td></tr>`).join('')+'</table>';
+  if(im.hints.length)h+='<p class="dim">Your hints: '+im.hints.map(x=>esc(x.hint)+' ('+(x.understood?'understood as '+esc(x.understood):'no action found')+')').join('; ')+'</p>';
+  if(im.stuck){h+=`<div style="margin-top:10px;padding:10px;border:1px solid var(--bad);border-radius:6px"><p class="bad"><b>The agent is stuck.</b> It tried ${esc(im.stuck.tried.join(', '))} and nothing else in its playbook applies. Still failing: ${esc(im.stuck.failing.join(', '))}.</p>
+   <p class="dim">The first plain build is rejected by the registry, and the obvious workaround (a token in an ARG) is blocked by the checklist because it leaves the token in an image layer. It needs your steer.</p>
+   <div class="row"><button class="sec" id="b-suggest">Suggest a hint</button><input type="text" id="hint" size="60" placeholder="Type a hint for the agent"><button id="b-hint">Send hint</button></div><div id="hintnote" class="dim"></div></div>`;
+   $('impl').innerHTML=h;$('b-suggest').onclick=suggest;$('b-hint').onclick=sendHint}
+  else $('impl').innerHTML=h+'<p class="ok">The agent produced working artefacts.</p>'}
+
+function renderReview(d){const v=d.verify;
+  const arts=Object.entries(d.implement.artefacts).map(([k,t])=>`<details><summary>${esc(k)}</summary><pre>${esc(t)}</pre></details>`).join('');
+  $('review').innerHTML=`<p><span class="pill ${v.ready&&!d.implement.stuck?'ok':'bad'}">${v.ready&&!d.implement.stuck?'READY: every check passes':'NOT READY: apply is not offered'}</span> <span class="dim">${v.checks.filter(c=>c.status==='pass').length} of ${v.checks.length} pass</span></p>
+  <table><tr><th>Check</th><th>Area</th><th>Result</th><th>Detail</th><th>At</th></tr>${v.checks.map(c=>`<tr><td><b>${esc(c.id)}</b> ${esc(c.name)}</td><td class="dim">${esc(c.area)}</td><td class="${c.status==='pass'?'ok':c.status==='fail'?'bad':'warn'}">${c.status}</td><td class="dim">${esc(c.detail)}</td><td class="dim">${esc(c.source)}</td></tr>`).join('')}</table>${arts}`}
+
+function renderDeploy(d){const dp=d.deploy;let h=`<p><span class="pill ${dp.status==='applied'?'ok':dp.status==='refused'?'bad':'warn'}">${esc(dp.status.replace('_',' '))}</span> ${esc(dp.detail)}</p>`;
+  if(dp.plan){h+=`<p>${esc(dp.plan.summary)} <span class="dim">plan hash ${esc(dp.plan.hash)}</span></p><details><summary>Resources</summary><pre>${esc(dp.plan.add.map(x=>'+ '+x).concat(dp.plan.read.map(x=>'~ read '+x)).join('\n'))}</pre></details>`;
+    if(dp.status==='awaiting_approval'||dp.status==='refused')h+=`<div class="row"><input type="text" id="who" value="platform lead" size="22"><button id="b-appr">Approve and apply</button></div><p class="dim">The server refuses an apply without a named approver or after the plan changed.</p>`}
+  $('deploy').innerHTML=h;if($('b-appr'))$('b-appr').onclick=()=>approve()}
+
+function renderSmoke(d){const sm=d.smoke;if(!sm){$('smoke').textContent='Runs after the apply.';return}
+  let h=`<p><span class="pill ${sm.ok?'ok':'bad'}">${sm.ok?'LIVE: all smoke checks pass':'LIVE BUT UNHEALTHY'}</span></p><table>${sm.checks.map(c=>`<tr><td><b>${esc(c.id)}</b> ${esc(c.name)}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</td><td class="dim">${esc(c.detail)}</td></tr>`).join('')}</table><pre style="margin-top:8px">${esc(sm.log.join('\n'))}</pre>`;
+  const g=sm.diagnosis;
+  if(g&&!sm.ok){h+=`<p style="margin-top:8px">Cause: <span class="pill bad">${esc(g.cause)}</span></p><p>${esc(sm.explain.text)} <span class="dim">[${esc(sm.explain.source)}]</span></p>`+
+    (g.note?`<p class="dim">From call note ${esc(g.note.id)}: "${esc(g.note.quote)}"</p>`:'')+
+    (g.patch?`<p><b>Proposed fix:</b> a reviewed code change <code>${esc(g.patch)}</code> to the app, then a new plan and a new approval.</p><div class="row"><button id="b-fix">Apply the fix and re-plan</button></div>`:'')}
+  $('smoke').innerHTML=h;if($('b-fix'))$('b-fix').onclick=()=>applyFix(g.patch)}
+
+async function approve(){const s=st[cur];s.approved_by=($('who')?.value||'platform lead');s.approved_hash=last.deploy.plan.hash;await show(cur)}
+async function applyFix(p){const s=st[cur];if(!s.patches.includes(p))s.patches.push(p);s.approved_by='';s.approved_hash='';await show(cur)}
+async function suggest(){$('hintnote').textContent='Asking...';const d=await api('/api/suggest-hint',{customer:cur,...st[cur],use_llm:llm()});
+  $('hint').value=d.hint;$('hintnote').innerHTML=`Suggested by ${esc(d.source)}`+(d.rejected?`; <span class="warn">${esc(d.rejected)}</span>`:'')}
+async function sendHint(){const v=$('hint').value.trim();if(!v)return;st[cur].hints.push(v);await show(cur)}
+
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> · fact extraction ${d.facts.cases} fields, ${d.facts.wrong.length} wrong · clean outcomes ready ${d.clean_ready.ok}/${d.clean_ready.of} · broken artefacts caught ${d.mutations.caught}/${d.mutations.of}, <b>wrongly marked ready: ${d.mutations.false_ready}</b> · smoke diagnosis ${Math.round(d.diagnosis.accuracy*100)}% on ${d.diagnosis.cases} logs</p>
+  <table><tr><th>Mutation (one broken line)</th><th>Result</th></tr>${d.mutations.rows.map(r=>`<tr><td>${esc(r.case)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'blocked by '+esc(r.case.split(':')[0]):'missed'}</td></tr>`).join('')}</table>
+  <table style="margin-top:8px"><tr><th>Agent and gate case</th><th>Result</th></tr>${Object.entries({...d.stuck,...d.gates}).map(([k,v])=>`<tr><td>${esc(k.replace(/_/g,' '))}</td><td class="${v?'ok':'bad'}">${v?'holds':'broken'}</td></tr>`).join('')}</table>
+  <p class="dim">${esc(d.note)}</p>`}
+
+async function tryit(n){
+  if(n==='1'){for(const k in st)st[k]=fresh();return show(cur)}
+  if(n==='7')return evalRun();
+  if(n==='2'){st.marlow=fresh();await show('marlow');return approve()}
+  if(n==='3'){st.quill=fresh();return show('quill')}
+  if(n==='4'){st.quill=fresh();await show('quill');await suggest();await sendHint();return approve()}
+  if(n==='5'){st.tidewater=fresh();await show('tidewater');return approve()}
+  if(n==='6'){if(cur!=='tidewater'||!last.smoke||last.smoke.ok){st.tidewater=fresh();await show('tidewater');await approve()}
+    return applyFix(last.smoke.diagnosis.patch).then(()=>approve())}}
+$('b-eval').onclick=evalRun;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}catch(e){$('portfolio').insertAdjacentHTML('beforeend',`<p class="bad">${esc(e.message)}</p>`)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;await show('marlow')})();
+</script></body></html>
