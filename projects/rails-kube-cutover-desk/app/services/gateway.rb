@@ -38,6 +38,9 @@ module Gateway
 
   def self.reply_from(res)
     body = JSON.parse(res.body)
+    # The gateway's "offline" tier is placeholder text, not a model's answer.
+    return nil if body["x_tier"] == "offline"
+
     Reply.new(text: body.dig("choices", 0, "message", "content").to_s, tier: body["x_tier"].to_s, label: body["x_label"].to_s)
   end
 end
