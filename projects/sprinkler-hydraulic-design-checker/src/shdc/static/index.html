@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprinkler hydraulic design checker</title>
+<style>
+[hidden]{display:none!important}
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2430}
+header{background:#7a1f1f;color:#fff;padding:14px 24px}header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:#f0cfcf;font-size:13px}
+main{max-width:1040px;margin:0 auto;padding:16px 24px}
+nav button{border:0;background:#dfe5ec;padding:8px 16px;margin-right:4px;border-radius:6px 6px 0 0;cursor:pointer;font-size:14px}
+nav button.on{background:#fff;font-weight:600}
+section{background:#fff;padding:18px;border-radius:0 6px 6px 6px;box-shadow:0 1px 2px #0002}
+.chips button{margin:2px 4px 2px 0;padding:4px 10px;border:1px solid #c89b9b;background:#faf0f0;border-radius:14px;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;padding:9px;font:14px system-ui;border:1px solid #aab;border-radius:4px}
+.row{display:flex;gap:12px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.go{background:#b3261e;color:#fff;border:0;padding:8px 16px;border-radius:5px;font-size:14px;cursor:pointer}
+.go.alt{background:#35506f}
+.src{font-size:13px;color:#4a5668}
+.warn{background:#fff4d6;border-left:4px solid #e0a100;padding:6px 10px;margin:6px 0;font-size:13px}
+.chk{display:flex;gap:8px;margin:3px 0;font-size:14px}.chk b{min-width:46px}
+.pass{color:#2d7a13}.fail{color:#c0392b}.warnc{color:#b07800}
+.fail.b,.pass.b{font-weight:700}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+svg{width:100%;height:auto;background:#fbfbfd;border:1px solid #d3d9e0;border-radius:4px}
+svg .pipe{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #d3d9e0;padding:4px 7px;text-align:right}td:first-child,th:first-child{text-align:left}
+.box{background:#f3f6fa;border-left:4px solid #35506f;padding:8px 12px;margin:8px 0;font-size:14px}
+label{font-size:13px}input[type=number],select{width:78px;padding:3px}select{width:auto}
+pre{background:#1b2430;color:#d6e3f2;padding:8px;border-radius:4px;font-size:12px;max-height:160px;overflow:auto}
+</style></head><body>
+<header><h1>Sprinkler hydraulic design checker</h1><p>Describe a sprinkler layout in plain English or load a drawing. The calculation is code; the language model only reads the description and words the review. Fictional data, demo values: not a code-compliance tool.</p></header>
+<main>
+<nav><button id="t-d" class="on">Design</button><button id="t-e">Eval</button></nav>
+<section id="p-d">
+<div class="chips" id="samples"></div>
+<textarea id="text" rows="3" maxlength="600"></textarea>
+<div class="row"><label><input type="checkbox" id="usemodel"> let the shared model read the description and word the review <span id="gw" class="src"></span></label>
+<button class="go" id="build">Build layout and check it</button></div>
+<div id="parsenote"></div>
+<div class="cols"><div><svg id="plan" viewBox="0 0 600 400"></svg><div class="src" id="legend">Plan view. Click a pipe to change its size. Colour = velocity: green under 15 ft/s, amber 15 to 20, red over 20. Blue heads are in the remote design area.</div>
+<div class="row" id="pipeedit" hidden><span id="pe-name"></span><select id="pe-size"></select><button class="go alt" id="pe-apply">Apply size and recalculate</button></div></div>
+<div><h3 style="margin-top:0">Design</h3>
+<div class="row"><label>Hazard <select id="d-haz"></select></label><label>ft² per head <input type="number" id="d-cov" step="1"></label></div>
+<div class="row"><label>Static psi <input type="number" id="d-st"></label><label>Residual psi <input type="number" id="d-re"></label><label>at gpm <input type="number" id="d-fl"></label></div>
+<div class="row"><button class="go" id="check">Recalculate</button><button class="go alt" id="fix">Suggest fixes</button></div>
+<div id="result"></div></div></div>
+<div id="fixout"></div>
+<details style="margin-top:14px"><summary>Drawing round trip (DXF)</summary>
+<p class="src">Layers: PIPE-&lt;size&gt; lines, HEAD circles, a SOURCE point. Export the current layout, edit it in any CAD tool, paste it back.</p>
+<div class="row"><button class="go alt" id="dx-exp">Export current layout</button><button class="go" id="dx-imp">Import and check</button></div>
+<textarea id="dxf" rows="6" placeholder="ASCII DXF text"></textarea><div id="dxmsg"></div></details>
+</section>
+<section id="p-e" hidden>
+<div class="row"><button class="go" id="runeval">Run eval</button><span id="gatemsg"></span></div>
+<p class="src">Runs offline, no model: description parser accuracy per field, expected pass/fail verdicts and fixability on 5 layouts, flow and pressure invariants on 16 generated layouts, and DXF export-then-import giving the same result.</p>
+<div id="evalout"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+let net=null,sel=null,last=null,SIZES=[];
+$("t-d").onclick=()=>{$("p-d").hidden=false;$("p-e").hidden=true;$("t-d").className="on";$("t-e").className=""};
+$("t-e").onclick=()=>{$("p-d").hidden=true;$("p-e").hidden=false;$("t-e").className="on";$("t-d").className=""};
+const design=()=>({hazard:$("d-haz").value,coverage:+$("d-cov").value,static:+$("d-st").value,residual:+$("d-re").value,test_flow:+$("d-fl").value});
+function setDesign(d){$("d-haz").value=d.hazard;$("d-cov").value=d.coverage;$("d-st").value=d.static;$("d-re").value=d.residual;$("d-fl").value=d.test_flow}
+async function init(){
+ const i=await (await fetch("/api/info")).json();SIZES=i.sizes;
+ $("gw").textContent=i.gateway?"(small fallback models are labelled)":"(no model configured)";
+ for(const [k,v] of Object.entries(i.hazards))$("d-haz").append(new Option(v.label,k));
+ SIZES.forEach(s=>$("pe-size").append(new Option(s+" in",s)));
+ i.samples.forEach(s=>{const b=el("button",null,s.title);b.onclick=()=>{$("text").value=s.text;build()};$("samples").append(b)});
+ $("text").value=i.samples[0].text;
+}
+async function build(){
+ $("parsenote").replaceChildren(el("p","src","Reading the description…"));
+ const r=await post("/api/parse",{text:$("text").value,use_model:$("usemodel").checked});
+ if(!r.ok){$("parsenote").replaceChildren(el("div","warn",(await r.json()).detail));return}
+ const d=await r.json();net=d.network;setDesign(d.design);$("fixout").replaceChildren();
+ const n=el("div","box");n.append(el("div",null,"Read by: "+d.source));
+ n.append(el("div","src","Layout: "+Object.entries(d.params).filter(([k])=>d.stated.includes(k)).map(([k,v])=>k+" "+v).join(", ")));
+ d.notes.forEach(x=>n.append(el("div","src",x)));$("parsenote").replaceChildren(n);
+ await calc();
+}
+async function calc(){
+ const r=await post("/api/calc",{network:net,design:design()});
+ if(!r.ok){$("result").replaceChildren(el("div","warn",(await r.json()).detail));return}
+ last=await r.json();show(last);
+}
+function show(r){draw(r);const o=$("result");o.replaceChildren();
+ o.append(el("div","box","Needs "+r.required_psi+" psi at the riser for "+r.demand_gpm+" gpm ("+r.sprinkler_gpm+" sprinklers + "+r.hose_gpm+" hose). Supply gives "+r.available_psi+" psi. Margin "+r.margin_psi+" psi. "+r.active.length+" of "+r.n_heads+" heads in the remote area."));
+ r.checks.forEach(c=>{const d=el("div","chk");d.append(el("b",(c.status==="pass"?"pass":c.status==="warn"?"warnc":"fail")+" b",c.status.toUpperCase()));const s=el("span");s.append(el("span",null,c.label+". "),el("span","src",c.detail));d.append(s);o.append(d)});
+}
+function draw(r){
+ const svg=$("plan");svg.replaceChildren();const ns="http://www.w3.org/2000/svg";
+ const xs=net.nodes.map(n=>n.x),ys=net.nodes.map(n=>n.y);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sc=Math.min(540/Math.max(x1-x0,1),340/Math.max(y1-y0,1));const X=n=>30+(n.x-x0)*sc,Y=n=>370-(n.y-y0)*sc;
+ const by=Object.fromEntries(net.nodes.map(n=>[n.id,n])),pr=r?Object.fromEntries(r.pipes.map(p=>[p.id,p])):{};
+ net.pipes.forEach(p=>{const a=by[p.a],b=by[p.b],q=pr[p.id];const l=document.createElementNS(ns,"line");
+  l.setAttribute("x1",X(a));l.setAttribute("y1",Y(a));l.setAttribute("x2",X(b));l.setAttribute("y2",Y(b));
+  const v=q?q.velocity:0;l.setAttribute("stroke",!q||q.flow<0.01?"#b7bfc9":v>20?"#c0392b":v>15?"#e0a100":"#2d8a3a");
+  l.setAttribute("stroke-width",2+SIZES.indexOf(p.size)*1.2);l.setAttribute("class","pipe");
+  const t=document.createElementNS(ns,"title");t.textContent=p.id+" "+p.size+" in"+(q?", "+q.flow+" gpm, "+q.velocity+" ft/s":"");l.append(t);
+  l.onclick=()=>{sel=p.id;$("pipeedit").hidden=false;$("pe-name").textContent="Pipe "+p.id;$("pe-size").value=p.size};svg.append(l)});
+ net.nodes.forEach(n=>{if(n.k==null)return;const c=document.createElementNS(ns,"circle");c.setAttribute("cx",X(n));c.setAttribute("cy",Y(n));c.setAttribute("r",5);
+  c.setAttribute("fill",r&&r.active.includes(n.id)?"#1f6feb":"#fff");c.setAttribute("stroke","#1f6feb");svg.append(c)});
+ const s=by[net.source],t=document.createElementNS(ns,"text");t.setAttribute("x",X(s)+6);t.setAttribute("y",Y(s)+14);t.setAttribute("font-size",12);t.textContent="riser";svg.append(t);
+}
+$("pe-apply").onclick=async()=>{net.pipes.find(p=>p.id===sel).size=$("pe-size").value;await calc()};
+$("build").onclick=build;$("check").onclick=calc;
+$("fix").onclick=async()=>{
+ $("fixout").replaceChildren(el("p","src","Searching pipe sizes…"));
+ const r=await post("/api/review",{network:net,design:design(),use_model:$("usemodel").checked});
+ if(!r.ok){$("fixout").replaceChildren(el("div","warn",(await r.json()).detail));return}
+ const d=await r.json(),o=$("fixout");o.replaceChildren();o.append(el("h3",null,"Suggested fixes"));
+ if(d.steps.length){const t=el("table"),h=el("tr");["pipe","from","to","why","riser psi needed","supply margin"].forEach(c=>h.append(el("th",null,c)));t.append(h);
+  d.steps.forEach(s=>{const tr=el("tr");[s.pipe,s.from+" in",s.to+" in",s.reason,s.required_psi,s.margin_psi].forEach(c=>tr.append(el("td",null,c)));t.append(tr)});o.append(t)}
+ else o.append(el("p","src","No pipe-size change is proposed."));
+ o.append(el("div","box",(d.solved?"All checks pass after the changes. ":d.needs_layout_change?"Pipe sizes cannot fix this: the heads cover too much floor each, so the layout itself must change. ":"Not solved by pipe sizes alone. ")));
+ const rv=el("div","box");rv.append(el("div",null,d.review.text),el("div","src","Wording: "+d.review.source));d.review.notes.forEach(x=>rv.append(el("div","warn",x)));o.append(rv);
+ const b=el("button","go alt","Apply these sizes to the drawing");b.onclick=()=>{net=d.network;calc();o.replaceChildren()};o.append(b);
+};
+$("dx-exp").onclick=async()=>{if(!net)return;const r=await post("/api/dxf/export",net);$("dxf").value=await r.text()};
+$("dx-imp").onclick=async()=>{
+ const r=await post("/api/dxf/import",{text:$("dxf").value});
+ if(!r.ok){$("dxmsg").replaceChildren(el("div","warn",(await r.json()).detail));return}
+ net=await r.json();$("dxmsg").replaceChildren(el("div","src","Imported "+net.nodes.length+" nodes and "+net.pipes.length+" pipes. Set the hazard and ft² per head for this drawing."));await calc();
+};
+$("runeval").onclick=async()=>{
+ $("evalout").replaceChildren(el("p","src","Running…"));const d=await (await fetch("/api/eval")).json();const o=$("evalout");o.replaceChildren();
+ const ok=!d.gate_failures.length;$("gatemsg").replaceChildren(el("span",(ok?"pass":"fail")+" b",(ok?"GATE PASS":"GATE FAIL")+(ok?"":": "+d.gate_failures.join("; "))));
+ let t=el("table"),h=el("tr");["parser field","accuracy"].forEach(c=>h.append(el("th",null,c)));t.append(h);
+ Object.entries(d.parser.fields).forEach(([k,v])=>{const tr=el("tr");tr.append(el("td",null,k),el("td",null,v));t.append(tr)});
+ o.append(el("h4",null,"Description parser: "+d.parser.cases+" descriptions, overall "+d.parser.accuracy+" (gate "+d.gate_parse+")"),t);
+ t=el("table");h=el("tr");["layout","expected failures","got","fix steps","fixed","ok"].forEach(c=>h.append(el("th",null,c)));t.append(h);
+ d.verdicts.forEach(v=>{const tr=el("tr");[v.case,v.expected_fail.join(", ")||"none",v.got_fail.join(", ")||"none",v.fix_steps,v.fixed,v.ok?"yes":"NO"].forEach(c=>tr.append(el("td",null,c)));t.append(tr)});
+ o.append(el("h4",null,"Verdicts and fixes"),t);
+ o.append(el("p",null,"Invariants: "+d.invariants.layouts+" layouts, "+d.invariants.violations+" violations (flows balance, remote heads meet minimum flow, every pressure step = friction + elevation). DXF round trip: "+d.roundtrip.layouts+" layouts, largest difference "+d.roundtrip.max_diff_psi+" psi."));
+};
+init();
+</script></body></html>
