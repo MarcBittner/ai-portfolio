@@ -1087,5 +1087,10 @@
     "name": "paved-road-service-scaffolder",
     "tag": "A self-service platform tool: a plain-English service request becomes a checked spec, least-privilege Terraform, SLO alerts, a staging-then-prod pipeline and a cost estimate, with model-written notes that are validated and a named approver before anything is provisioned.",
     "url": "https://paved-road-service-scaffolder.demo.tanglement.ai"
+  },
+  {
+    "name": "selfhost-trace-stack-doctor",
+    "tag": "Self-hosted LLM-trace stack: compose audit with a re-checked patch, log causes confirmed against the config or a capacity model, and a 10x plan with Terraform autoscaling and burn-rate alert JSON; model text is checked against the facts.",
+    "url": "https://selfhost-trace-stack-doctor.demo.tanglement.ai"
   }
 ]

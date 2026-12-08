@@ -167,5 +167,6 @@
  "grc-controls-as-code-pipeline": "https://grc-controls-as-code-pipeline.demo.tanglement.ai",
  "saas-endpoint-lifecycle-automation": "https://saas-endpoint-lifecycle-automation.demo.tanglement.ai",
  "member-api-query-tuner": "https://member-api-query-tuner.demo.tanglement.ai",
- "paved-road-service-scaffolder": "https://paved-road-service-scaffolder.demo.tanglement.ai"
+ "paved-road-service-scaffolder": "https://paved-road-service-scaffolder.demo.tanglement.ai",
+ "selfhost-trace-stack-doctor": "https://selfhost-trace-stack-doctor.demo.tanglement.ai"
 }
