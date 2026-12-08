@@ -1,0 +1,18 @@
+{
+  "title": "Sample customer security review",
+  "questions": [
+    {"id": "q1", "text": "Is customer data encrypted at rest?"},
+    {"id": "q2", "text": "Which TLS versions do you support for data in transit?"},
+    {"id": "q3", "text": "Do you support TLS 1.0 or TLS 1.1 for legacy integrations?"},
+    {"id": "q4", "text": "Do you enforce multi-factor authentication for staff who access production?"},
+    {"id": "q5", "text": "How soon after confirming a security incident do you notify affected customers?"},
+    {"id": "q6", "text": "How long do you keep customer data after the contract ends?"},
+    {"id": "q7", "text": "How often is a penetration test run, and is it done by an independent party?"},
+    {"id": "q8", "text": "What are your RTO and RPO for the production service?"},
+    {"id": "q9", "text": "Do you run security reviews of your subprocessors?"},
+    {"id": "q10", "text": "Do you support customer-managed encryption keys?"},
+    {"id": "q11", "text": "Do you hold FedRAMP High authorization?"},
+    {"id": "q12", "text": "Do you operate a public bug bounty program?"}
+  ],
+  "guided": ["q1", "q6", "q3", "q11", "q12"]
+}
