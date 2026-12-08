@@ -35,7 +35,7 @@ def facts(growth_pct: float, vid: str) -> list[dict]:
     p, v = project(growth_pct), vendor(growth_pct, vid)
     if v is None:
         return []
-    out = [f"{v['name']} costs {v['now']} USD per month now and {v['later']} USD per month in {p['months']} months at {growth_pct} percent monthly growth"]
+    out = [f"{v['name']} costs {v['now']} USD per month now and {v['later']} USD per month in {p['months']} months at {growth_pct:g} percent monthly growth"]
     out += [f"Lever: {lv['label']}, worth {lv['usd']} USD per month ({lv['kind']})" for lv in v["levers"]]
     out.append(f"Gross margin moves from {p['gm_now']} to {p['gm_later']} percent without action; the levers across all vendors recover it to {p['gm_after_levers']}")
     return [{"id": f"F{n}", "text": t} for n, t in enumerate(out, 1)]

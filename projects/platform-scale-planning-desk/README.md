@@ -37,6 +37,7 @@ Set `LLM_GATEWAY_URL` to use a model; without it every draft is the deterministi
 
 - Python 3.11, FastAPI, one static page, no database, no external service besides the optional model gateway. Container: non-root, `$PORT`, `GET /health`, 192 MB.
 - `capacity.py`: load grows as `(1+g)^elasticity` per month per resource; months to limit is `ln(limit/current)/ln(1+r)`. `vendors.py`: spend and revenue projected at their own growth elasticities; lever values are a share of the projected bill. `uptime.py`: sweep over window boundaries, worst impact per segment, `math.fsum`. `headcount.py`: demand from limits that are late or inside the six-month horizon, vendor levers, a detection fix when 25% or more of incidents are found by customers, and standing work.
+- The checker proves each number is sourced from the cited fact, not that the sentence reads the fact correctly; the facts are phrased to keep that gap small and the tier label says when a small model wrote the text.
 - `llm.py`: one call path through the shared gateway; the reply is validated sentence by sentence (citation present, id known, numbers subset of the cited fact, length bound). Tier and label from the gateway are shown unchanged.
 - `evaluate.py`: 14 invariants and 9 checker cases, offline; `python -m scaledesk.evaluate --write` regenerates `eval-report.md` and exits 1 on regression.
 - Tests: `tests/test_core.py` (arithmetic, merge, triggers, checker), `tests/test_api.py` (endpoints, offline labelling, rejected model reply, gateway failure).
