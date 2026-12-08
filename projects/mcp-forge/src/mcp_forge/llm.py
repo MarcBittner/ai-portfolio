@@ -20,9 +20,9 @@ from mcp_forge.models import ToolCall, Turn
 
 PROVIDERS = ("ollama", "anthropic", "openrouter", "offline")
 _FREE_FALLBACKS = (
-    "google/gemma-4-31b-it:free,"
-    "nvidia/nemotron-3-super-120b-a12b:free,"
-    "nvidia/nemotron-3-nano-30b-a3b:free"
+    "nvidia/nemotron-3.5-lightning:free,"
+    "nvidia/nemotron-3-ultra-550b-a55b:free,"
+    "google/gemma-4-26b-a4b-it:free"
 )
 _reach: dict[str, tuple[float, bool]] = {}
 
@@ -62,7 +62,7 @@ def _model(provider: str) -> str:
     return {
         "ollama": _env("OLLAMA_MODEL", "llama3.1:8b"),
         "anthropic": _env("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"),
-        "openrouter": _env("OPENROUTER_MODEL", "google/gemma-4-31b-it:free"),
+        "openrouter": _env("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"),
         "offline": "rule-planner",
     }[provider]
 

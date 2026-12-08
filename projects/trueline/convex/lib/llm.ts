@@ -73,7 +73,16 @@ async function post(url: string, body: unknown, headers: Record<string, string>)
   return res.json();
 }
 
-export const DEFAULT_FREE_MODEL = process.env.OPENROUTER_MODEL ?? "google/gemma-4-31b-it:free";
+export const DEFAULT_FREE_MODEL = process.env.OPENROUTER_MODEL ?? "nvidia/nemotron-3.5-lightning:free";
+// OpenRouter caps `models` at 3; tried in order on 404/429.
+const FREE_FALLBACKS = (
+  process.env.OPENROUTER_FREE_FALLBACKS ??
+  "nvidia/nemotron-3.5-lightning:free,nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-26b-a4b-it:free"
+)
+  .split(",")
+  .map((m) => m.trim())
+  .filter(Boolean)
+  .slice(0, 3);
 export const DEFAULT_PAID_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5-20251001";
 export const DEFAULT_LOCAL_MODEL = process.env.OLLAMA_MODEL ?? "llama3.1:8b";
 // Autodetected: we probe this base URL and use local Ollama whenever it answers.
@@ -141,6 +150,7 @@ async function callOpenRouter(model: string, userMsg: string): Promise<Extracted
     "https://openrouter.ai/api/v1/chat/completions",
     {
       model,
+      ...(model.endsWith(":free") ? { models: FREE_FALLBACKS } : {}),
       messages: [
         { role: "system", content: SYSTEM },
         { role: "user", content: userMsg },
