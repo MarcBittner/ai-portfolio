@@ -120,6 +120,7 @@ jobs:
           - fintech-security-baseline-agent
           - credential-issuance-review
           - ai-document-review-rubric
+          - code-evaluation-dataset-builder
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
