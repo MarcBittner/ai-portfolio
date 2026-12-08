@@ -16,7 +16,7 @@ def gateway_url() -> str:
     return os.environ.get("LLM_GATEWAY_URL", DEFAULT_GATEWAY).rstrip("/")
 
 
-def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 300, timeout: float = 45) -> dict:
+def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 300, timeout: float = 60) -> dict:
     url = gateway_url()
     if not url:
         return {"text": "", "tier": "unreachable", "label": "no gateway configured"}
