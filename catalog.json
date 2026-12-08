@@ -17,7 +17,7 @@
   {
     "name": "evalkit",
     "tag": "Offline-first LLM eval toolkit + LLM-judge + regression gate",
-    "url": "https://evalkit-1rhn.onrender.com"
+    "url": "https://evalkit.demo.tanglement.ai"
   },
   {
     "name": "doc-extract",
