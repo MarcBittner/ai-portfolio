@@ -154,6 +154,7 @@ jobs:
           - network-change-and-maintenance-planner
           - enterprise-network-design-sizer
           - agent-code-security-control-plane
+          - infra-strategy-advisor
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
