@@ -42,8 +42,10 @@ def model_case(eid: str, visitor: str = "") -> dict:
     deal, err = _failure(eid)
     out = agent.triage(deal, err, True, visitor)
     allowed = all(c["ok"] for c in agent.gate(deal, err, out["call"]))
-    return {"event": eid, "class": err.code, "expected": EXPECTED[eid], "got": out["call"]["tool"],
-            "by": out["by"], "note": out["note"], "model": out["model"],
+    replied = bool(out["raw"])
+    got = "unusable reply" if replied and not out["model"] else out["call"]["tool"]
+    return {"event": eid, "class": err.code, "expected": EXPECTED[eid], "got": got,
+            "by": out["by"], "note": out["note"], "model": replied,
             "correct": out["model"] and out["call"]["tool"] == EXPECTED[eid], "gate": "passed" if allowed else "blocked"}
 
 
