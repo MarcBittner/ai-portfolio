@@ -87,6 +87,7 @@ jobs:
           - library-assistant-rag
           - board-governance-rls-demo
           - agent-deployment-pipeline
+          - ci-cluster-first-responder
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
