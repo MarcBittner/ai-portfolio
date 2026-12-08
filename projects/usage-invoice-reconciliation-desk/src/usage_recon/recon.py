@@ -137,7 +137,7 @@ def template(f: dict) -> str:
     if not f["findings"] and not f["gap"]:
         return f"{f['name']}'s invoice of {billing.dollars(f['invoiced'])} matches the recomputed amount."
     parts = "; ".join(f"{x['id']} ({x['kind'].replace('_', ' ')}): {x['detail']}" for x in f["findings"])
-    gap = f" The invoice is {billing.dollars(f['gap'])} against the recomputed {billing.dollars(f['expected'])}." if f["gap"] else ""
+    gap = f" The invoice is {billing.dollars(f['invoiced'])} against the recomputed {billing.dollars(f['expected'])}." if f["gap"] else ""
     return f"{f['name']}: {parts}.{gap}"
 
 

@@ -111,3 +111,8 @@ def test_model_intent_used_only_when_valid(monkeypatch):
     reply["text"] = '{"action": "drop_database", "count": 1}'
     out = agent.propose("Create 2 more control planes")
     assert out["source"] == "rules" and out["action"] == "create_control_planes" and "not a valid call" in out["label"]
+
+
+def test_template_states_invoiced_and_recomputed_amounts():
+    txt = recon.template(recon.facts_for("birchwood"))
+    assert "$708.00 against the recomputed $504.00" in txt
