@@ -94,7 +94,7 @@ def navigate(payer_id: str, call_type: str, identity: dict[str, str]) -> dict[st
                 events.append({"t_s": t, "kind": "fail", "text": "No option matches the goal."})
                 return {"connected": False, "events": events, "hold_s": held, "misroutes": misroutes, "sent_fields": sent, "wait_budget_s": t}
             key = ranked[0][0]
-            events.append({"t_s": t, "kind": "pressed", "text": f"Presses {key}: {ranked[0][1].rstrip('.')}"})
+            events.append({"t_s": t, "kind": "pressed", "text": f"Presses {key} ({ranked[0][1].rstrip('.')})"})
             node_id = n["options"][key]
     return {"connected": False, "events": events, "hold_s": held, "misroutes": misroutes, "sent_fields": sent, "wait_budget_s": t}
 
