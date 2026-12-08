@@ -58,6 +58,7 @@ jobs:
           - robot-recording-ingest-desk
           - ai-transformation-scoping-agent
           - slo-kit
+          - pulumi-preview-risk-reviewer
           - operational-readiness-review-agent
           - auth-platform-failure-mode-explorer
           - serverless-gpu-console
