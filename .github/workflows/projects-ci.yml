@@ -61,6 +61,7 @@ jobs:
           - facility-telemetry-copilot
           - gpu-fabric-network-monitor
           - fde-deployment-tracker
+          - guided-api-integration-sandbox
           - search-api-eval-for-agents
           - agent-deploy-delivery-console
           - agentic-dev-adoption-planner

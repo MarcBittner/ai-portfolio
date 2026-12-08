@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guided API integration sandbox</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--acc:#0b5fff;--bad:#b42318;--ok:#067647;--warn:#b54708}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:1060px;margin:0 auto;padding:16px 24px 48px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.on,button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}code,pre,textarea{font:12.5px ui-monospace,monospace}
+pre{background:#f0f3f6;padding:10px;border-radius:6px;overflow:auto;max-height:260px;margin:6px 0}
+textarea{width:100%;height:110px}.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;border:1px solid var(--line)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.mut{color:var(--mut)}.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:280px}
+.chip{display:inline-block;background:#eef2ff;border-radius:6px;padding:1px 7px;margin:0 4px 4px 0;font-size:12px}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+</style></head><body>
+<header><h1>Guided API integration sandbox</h1>
+<p>Onboard a customer onto a background-screening API: map the workflow, check their HCM records, submit candidates, watch signed webhooks and retries, find the fault. All data is fictional.</p></header>
+<main>
+<nav id="tabs"></nav>
+<div id="view"></div>
+<p class="mut" style="margin-top:32px">Model: <span id="llmstate">checking</span>. Code decides every verdict; a model only words the plan note and the diagnosis, and its output is rejected unless it cites real event ids. See the README, "Technical details".</p>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
+const S={cust:'rideco',mode:'stale_secret',run:null,customers:[],modes:{}};
+const TABS=['1 Kickoff plan','2 Map HCM records','3 Run the sandbox','4 Diagnose + query','5 Eval'];
+let tab=0;
+function tabs(){$('#tabs').innerHTML=TABS.map((t,i)=>`<button class="${i==tab?'on':''}" data-t="${i}">${t}</button>`).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;show()})}
+function custPick(){return `<div class="card">Customer: <select id="cust">${S.customers.map(c=>`<option value="${c.id}" ${c.id==S.cust?'selected':''}>${esc(c.name)} - ${esc(c.flow)}</option>`).join('')}</select> <span class="mut" id="tag"></span></div>`}
+function bindPick(){const sel=$('#cust');sel.onchange=()=>{S.cust=sel.value;S.run=null;show()};const c=S.customers.find(x=>x.id==S.cust);$('#tag').textContent=c.tagline}
+async function show(){tabs();[k1,k2,k3,k4,k5][tab]()}
+async function k1(){$('#view').innerHTML=custPick()+`<div class="card"><button class="go" id="go">Build the kickoff plan</button> <label><input type="checkbox" id="llm"> let a free model word the note</label><div id="out"></div></div>`;bindPick();
+ const go=async()=>{$('#out').innerHTML='<p class="mut">working...</p>';const p=await post('/api/plan',{customer:S.cust,use_llm:$('#llm').checked});
+  $('#out').innerHTML=`<h3>What the customer told us</h3><p class="mut">${esc(p.notes)}</p><h3>Workflow map (API calls, webhooks, data flows)</h3>
+  <table><tr><th>#</th><th>System</th><th>Call / event</th><th>Data</th></tr>${p.workflow.map(w=>`<tr><td>${w.step}</td><td>${esc(w.system)}</td><td><code>${esc(w.call)}</code></td><td>${esc(w.data)}</td></tr>`).join('')}</table>
+  <h3>Risks, each quoting its source sentence</h3><table>${p.risks.map(r=>`<tr><td><b>${esc(r.title)}</b> ${r.escalate?'<span class="tag bad">escalate to senior architect</span>':''}</td><td class="mut">"${esc(r.quote)}"</td><td>${esc(r.action)}</td></tr>`).join('')}</table>
+  <h3>Implementation phases</h3><table>${p.phases.map(x=>`<tr><td>${esc(x.phase)}</td><td>${esc(x.owner)}</td><td>${esc(x.exit)}</td></tr>`).join('')}</table>
+  <h3>Kickoff follow-up note</h3><p>${esc(p.note.text)}</p><p class="mut">Written by: ${esc(p.note.source)}</p>`};
+ $('#go').onclick=go;go()}
+async function k2(){$('#view').innerHTML=custPick()+'<div id="out" class="card mut">loading...</div>';bindPick();
+ const m=await fetch('/api/map/'+S.cust).then(r=>r.json());
+ $('#out').outerHTML=`<p class="mut">Nested worker records from the HCM become candidate payloads. A bad record is rejected with the reason before it reaches the API, the way a 422 would.</p>`+m.records.map(r=>`<div class="card"><div class="row"><div><b>${esc(r.worker_id)}</b> ${r.ok?'<span class="tag ok">maps cleanly</span>':'<span class="tag bad">rejected</span>'}
+  ${r.issues.map(i=>`<div class="${i.severity=='warn'?'warn':'bad'}">${esc(i.severity)}: ${esc(i.message)}</div>`).join('')}
+  <details><summary class="mut">HCM record</summary><pre>${esc(JSON.stringify(r.record,null,1))}</pre></details></div>
+  <div><span class="mut">candidate payload</span><pre>${r.payload?esc(JSON.stringify(r.payload,null,1)):'(none)'}</pre></div></div></div>`).join('')}
+async function k3(){$('#view').innerHTML=custPick()+`<div class="card">Receiver fault: <select id="mode">${Object.entries(S.modes).map(([k,v])=>`<option value="${k}" ${k==S.mode?'selected':''}>${k}</option>`).join('')}</select>
+ <button class="go" id="go">Submit candidates and deliver webhooks</button><div class="mut" id="mn"></div><div id="out"></div></div>`;bindPick();
+ const upd=()=>{S.mode=$('#mode').value;$('#mn').textContent=S.modes[S.mode]};$('#mode').onchange=upd;upd();
+ $('#go').onclick=async()=>{$('#out').innerHTML='<p class="mut">running...</p>';const r=S.run=await post('/api/run',{customer:S.cust,mode:S.mode});
+  $('#out').innerHTML=`<p>Run <code>${r.run_id}</code>. Accepted: ${r.accepted.length}. Rejected before the API (422): ${r.rejected.length}${r.rejected.map(x=>` <span class="tag bad">${esc(x.worker)}: ${esc(x.issues.map(i=>i.code).join(', '))}</span>`).join('')}</p>
+  <h3>Webhook deliveries (time is simulated seconds)</h3><table><tr><th>at</th><th>event</th><th>type</th><th>attempt</th><th>HTTP</th><th>signature at receiver</th><th>applied</th></tr>
+  ${r.deliveries.map(d=>`<tr><td>${d.at}</td><td><code>${d.event_id}</code></td><td>${d.type}</td><td>${d.attempt}</td><td class="${d.http_status==200?'ok':'bad'}">${d.http_status||'timeout'}</td><td class="${d.sig_ok?'ok':'bad'}">${d.sig_ok?'valid':'rejected'}</td><td>${d.effect?'yes':'-'}</td></tr>`).join('')}</table>
+  <h3>Platform vs customer system</h3><table><tr><th>report</th><th>platform</th><th>customer's system</th><th>completions applied</th></tr>
+  ${Object.entries(r.platform).map(([id,p])=>{const c=r.customer_view[id]||{};const bad=c.status!=p.status||c.completions>1;return `<tr><td><code>${id}</code></td><td>${p.status} (${p.result})</td><td class="${bad?'bad':'ok'}">${c.status||'never updated'}</td><td class="${c.completions>1?'bad':''}">${c.completions||0}</td></tr>`}).join('')}</table>
+  <p>${r.mismatches.length?`<b class="bad">${r.mismatches.length} mismatch(es).</b>`:'<b class="ok">Both sides agree.</b>'} Open step 4 to diagnose.</p>`}}
+async function k4(){if(!S.run){$('#view').innerHTML='<div class="card">Run the sandbox first (step 3).</div>';return}
+ const r=S.run;$('#view').innerHTML=`<div class="card"><button class="go" id="go">Diagnose run ${r.run_id}</button> <label><input type="checkbox" id="llm"> let a free model word it</label><div id="out"></div></div>
+ <div class="card"><b>Edit the log and diagnose it again</b> <span class="mut">(delivery rows as JSON; change an http_status or effect)</span><textarea id="log"></textarea><button id="again">Diagnose pasted log</button><div id="out2"></div></div>
+ <div class="card"><b>Data query</b> <span class="mut">(read-only SQL on this run: candidates, reports, events, deliveries)</span><div id="ex"></div><textarea id="sql" style="height:60px"></textarea><button id="q">Run query</button><div id="qout"></div></div>`;
+ $('#log').value=JSON.stringify(r.deliveries.slice(0,3),null,1);
+ const render=(d,el)=>{el.innerHTML=`<h3>Verdict: ${esc(d.verdict)}</h3>${d.findings.map(f=>`<div class="card"><span class="tag ${f.severity=='high'?'bad':'ok'}">${f.severity}</span> <b>${f.code}</b> (${f.count})<p>${esc(f.meaning)}</p><p><b>Fix:</b> ${esc(f.fix)}</p>${f.evidence.map(e=>`<span class="chip">${e.event_id} #${e.attempt} http ${e.http_status}</span>`).join('')}</div>`).join('')||`<p class="ok">${esc(d.summary)}</p>`}
+  ${d.escalate?`<p class="bad"><b>Escalate:</b> ${esc(d.escalate)}</p>`:''}<p>${esc(d.explain.text)}</p><p class="mut">Worded by: ${esc(d.explain.source)}</p>`};
+ $('#go').onclick=async()=>{$('#out').innerHTML='<p class="mut">working...</p>';render(await post('/api/diagnose',{run_id:r.run_id,use_llm:$('#llm').checked}),$('#out'))};
+ $('#again').onclick=async()=>{try{render(await post('/api/diagnose',{log:JSON.parse($('#log').value)}),$('#out2'))}catch(e){$('#out2').innerHTML=`<p class="bad">${esc(e.message)}</p>`}};
+ const ex=[['Events never delivered successfully',"SELECT e.id, e.type FROM events e WHERE e.id NOT IN (SELECT event_id FROM deliveries WHERE http_status=200)"],['Events applied more than once',"SELECT event_id, SUM(effect) AS applied FROM deliveries GROUP BY event_id HAVING applied>1"],['Failures by status',"SELECT http_status, COUNT(*) AS n FROM deliveries GROUP BY http_status"]];
+ $('#ex').innerHTML=ex.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join(' ');document.querySelectorAll('#ex button').forEach(b=>b.onclick=()=>{$('#sql').value=ex[b.dataset.i][1];$('#q').click()});
+ $('#sql').value=ex[0][1];
+ $('#q').onclick=async()=>{try{const q=await post('/api/query',{run_id:r.run_id,sql:$('#sql').value});$('#qout').innerHTML=q.rows.length?`<table><tr>${q.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${q.rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="ok">0 rows</p>'}catch(e){$('#qout').innerHTML=`<p class="bad">${esc(e.message)}</p>`}}}
+async function k5(){$('#view').innerHTML='<div class="card mut">running eval...</div>';const e=await fetch('/api/eval').then(r=>r.json());
+ $('#view').innerHTML=`<div class="card"><h3>Webhook log diagnosis: ${e.diagnosis.exact}/${e.diagnosis.cases} cases exact</h3><table><tr><th>fault class</th><th>precision</th><th>recall</th><th>cases</th></tr>
+ ${Object.entries(e.diagnosis.classes).map(([k,v])=>`<tr><td>${k}</td><td>${v.precision}</td><td>${v.recall}</td><td>${v.cases}</td></tr>`).join('')}</table>
+ <h3>HCM record mapping: ${e.mapping.exact}/${e.mapping.cases} records exact</h3>
+ <p class="${e.gate.pass?'ok':'bad'}"><b>Gate: ${e.gate.pass?'PASS':'FAIL'}</b> - ${esc(e.gate.rule)}. Cases were labelled by hand, including legitimate retries that must not be flagged.</p>
+ ${e.wrong.map(w=>`<p class="bad">${esc(w.case)}: expected ${w.expected}, got ${w.got}</p>`).join('')}</div>`}
+(async()=>{S.customers=await fetch('/api/customers').then(r=>r.json());S.modes=await fetch('/api/modes').then(r=>r.json());
+ fetch('/health').then(r=>r.json()).then(h=>$('#llmstate').textContent=h.llm_gateway?'shared free gateway connected (optional)':'offline rules only');show()})();
+</script></body></html>
