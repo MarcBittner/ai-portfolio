@@ -4,7 +4,7 @@ import re
 from itgd import blast, drift, tokens
 
 SYSTEM = ("You write short change tickets for an identity engineering team. Use only the facts given. "
-          "Two sentences, no lists, do not invent names, numbers or systems.")
+          "Two sentences, no lists, do not invent names, numbers or systems. Name the affected item exactly as written in the facts.")
 
 
 def facts_for(kind: str, ref: str, live: dict) -> dict:
@@ -13,7 +13,7 @@ def facts_for(kind: str, ref: str, live: dict) -> dict:
         if not f:
             raise KeyError(ref)
         text = f"Finding {f['fid']} on {f['subject']}: {f['title']}. Evidence: {f['evidence']}. Required fix: {f['fix']}"
-        return {"text": text, "must_any": [f["subject"].split(":")[-1], f["title"].lower()], "ref": f["fid"]}
+        return {"text": text, "must_any": [f["subject"].split(":")[-1], f["title"].lower(), *re.findall(r"[a-z]+\.[a-z]+", f["evidence"])], "ref": f["fid"]}
     if kind == "blast":
         r = blast.simulate(ref)
         text = (f"Proposed change {ref}: {r['title']}. Gate verdict: {r['verdict']}. Reason: {r['why']}. "
