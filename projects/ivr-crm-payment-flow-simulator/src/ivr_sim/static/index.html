@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IVR to CRM and payment flow simulator</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--acc:#0b5fff;--bad:#b42318;--ok:#067647;--warn:#b54708}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:1080px;margin:0 auto;padding:16px 24px 48px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.on,button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+code,pre,textarea{font:12.5px ui-monospace,monospace}pre{background:#f0f3f6;padding:10px;border-radius:6px;overflow:auto;max-height:240px;margin:6px 0}
+textarea{width:100%}.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;border:1px solid var(--line)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.mut{color:var(--mut)}.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:300px}
+.chip{display:inline-block;background:#eef2ff;border-radius:6px;padding:1px 7px;margin:0 4px 4px 0;font-size:12px}select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+.step{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:2px;font-size:12px}.step.api{border-color:var(--acc)}.step.transfer{border-color:var(--warn)}
+</style></head><body>
+<header><h1>IVR to CRM and payment flow simulator</h1>
+<p>Turn a customer's requirements into a call flow, run a scripted caller through it against mock CRM, billing and card-payment APIs, break the APIs on purpose, and see what the caller hears and what was charged. All data is fictional.</p></header>
+<main><nav id="tabs"></nav><div id="view"></div>
+<p class="mut" style="margin-top:32px">Model: <span id="llmstate">checking</span>. Code builds the flow, runs the call and decides every verdict; a model only proposes the feature list and words the diagnosis note, and both are rejected if they do not validate. See the README, "Technical details".</p></main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(typeof j.detail=='string'?j.detail:JSON.stringify(j.detail));return j});
+const S={sample:0,req:'',flow:null,call:null,scenario:'token_expired',policy:'naive',time:'14:05',smp:null};
+const TABS=['1 Requirements to flow','2 Review the flow','3 Place a test call','4 Diagnose and query','5 Eval'];let tab=0;
+function tabs(){$('#tabs').innerHTML=TABS.map((t,i)=>`<button class="${i==tab?'on':''}" data-t="${i}">${t}</button>`).join('');document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;show()})}
+async function show(){tabs();await [k1,k2,k3,k4,k5][tab]()}
+const lintTable=l=>l.length?`<table><tr><th>severity</th><th>rule</th><th>node</th><th>problem</th></tr>${l.map(x=>`<tr><td class="${x.severity=='error'?'bad':'warn'}">${x.severity}</td><td><code>${x.code}</code></td><td>${esc(x.node)}</td><td>${esc(x.message)}</td></tr>`).join('')}</table>`:'<p class="ok"><b>Lint clean:</b> every API call has an error branch, the payment is confirmed and idempotent, every path ends.</p>';
+async function k1(){const o=S.smp.requirements;$('#view').innerHTML=`<div class="card"><b>Customer requirements</b> <select id="smp">${o.map((x,i)=>`<option value="${i}" ${i==S.sample?'selected':''}>${esc(x.title)}</option>`).join('')}</select>
+ <textarea id="req" style="height:96px;margin-top:8px"></textarea><button class="go" id="go">Design the call flow</button> <label><input type="checkbox" id="llm"> let a free model propose the features</label><div id="out"></div></div>`;
+ $('#req').value=S.req||o[S.sample].text;$('#smp').onchange=()=>{S.sample=+$('#smp').value;S.req=o[S.sample].text;$('#req').value=S.req};
+ $('#go').onclick=async()=>{S.req=$('#req').value;$('#out').innerHTML='<p class="mut">designing...</p>';try{const d=await post('/api/design',{requirements:S.req,use_llm:$('#llm').checked});S.flow=d.flow;
+  $('#out').innerHTML=`<h3>Features found</h3><p>${d.features.map(f=>`<span class="chip">${f}</span>`).join('')||'<span class="mut">none</span>'}</p>
+  <p class="mut">Keyword baseline: ${d.baseline.join(', ')||'none'}${d.model?` &middot; model proposed: ${d.model.join(', ')}`:''}. Features chosen by: <b>${esc(d.source)}</b></p>
+  <h3>Generated call flow (${Object.keys(d.flow.nodes).length} nodes)</h3><p>${Object.entries(d.flow.nodes).map(([k,n])=>`<span class="step ${n.type}">${k}: ${n.type}${n.op?' '+n.op:''}</span>`).join('')}</p>
+  <h3>Design review</h3>${lintTable(d.lint)}<p>Next: step 2 lets you break the flow and watch the review catch it.</p>`}catch(e){$('#out').innerHTML=`<p class="bad">${esc(e.message)}</p>`}};$('#go').click()}
+async function k2(){if(!S.flow)S.flow=(await post('/api/design',{requirements:S.smp.requirements[0].text})).flow;
+ const muts=[['Remove the payment idempotency key',f=>delete f.nodes.pay_api?.idempotency],['Remove the billing error branch',f=>delete f.nodes.pay_bal?.on_error],['Skip the payment confirmation',f=>{if(f.nodes.pay_check)f.nodes.pay_check.branches.yes='pay_api'}],['Point menu key 1 at a missing node',f=>{if(f.nodes.menu)f.nodes.menu.branches['1']='nowhere'}]];
+ $('#view').innerHTML=`<div class="card"><b>Flow JSON</b> <span class="mut">(edit it; the review runs on what is here)</span><div id="mut" style="margin:6px 0"></div><textarea id="fj" style="height:240px"></textarea><button class="go" id="lint">Review this flow</button><div id="out"></div></div>`;
+ $('#fj').value=JSON.stringify(S.flow,null,1);$('#mut').innerHTML=muts.map((m,i)=>`<button data-i="${i}">${m[0]}</button>`).join(' ');
+ const rev=async()=>{try{const f=JSON.parse($('#fj').value);S.flow=f;const r=await post('/api/lint',{flow:f});$('#out').innerHTML=lintTable(r.findings)}catch(e){$('#out').innerHTML=`<p class="bad">${esc(e.message)}</p>`}};
+ $('#lint').onclick=rev;document.querySelectorAll('#mut button').forEach(b=>b.onclick=()=>{const f=JSON.parse($('#fj').value);muts[b.dataset.i][1](f);$('#fj').value=JSON.stringify(f,null,1);rev()});rev()}
+async function k3(){const sc=S.smp.scenarios,po=S.smp.policies;
+ $('#view').innerHTML=`<div class="card"><b>Naive client vs hardened client, same six faults</b><div id="mx" class="mut">running...</div></div>
+ <div class="card"><div class="row"><div>Fault: <select id="sc">${Object.keys(sc).map(k=>`<option ${k==S.scenario?'selected':''}>${k}</option>`).join('')}</select><div class="mut" id="scn"></div></div>
+ <div>API client: <select id="po">${Object.keys(po).map(k=>`<option ${k==S.policy?'selected':''}>${k}</option>`).join('')}</select><div class="mut" id="pon"></div></div>
+ <div>Call arrives: <select id="tm"><option ${S.time=='14:05'?'selected':''}>14:05</option><option ${S.time=='22:10'?'selected':''}>22:10</option></select><div class="mut">business hours are 08:00 to 18:00</div></div></div>
+ <button class="go" id="go" style="margin-top:8px">Place the call</button><div id="out"></div></div>`;
+ const up=()=>{S.scenario=$('#sc').value;S.policy=$('#po').value;S.time=$('#tm').value;$('#scn').textContent=sc[S.scenario];$('#pon').textContent=po[S.policy]};['#sc','#po','#tm'].forEach(s=>$(s).onchange=up);up();
+ const lab=x=>`<span class="${x.label=='wrong'?'bad':x.label=='correct'?'ok':'warn'}"><b>${x.label}</b></span>`;
+ fetch('/api/matrix').then(r=>r.json()).then(m=>{$('#mx').innerHTML=`<table><tr><th>fault</th><th>naive client</th><th>hardened client</th></tr>${m.map(r=>`<tr><td><code>${r.scenario}</code><div class="mut">${esc(r.blurb)}</div></td><td>${lab(r.naive)} (${r.naive.outcome}, ${r.naive.charges} charge${r.naive.charges==1?'':'s'})<div class="bad">${esc(r.naive.problems.join('; '))}</div></td><td>${lab(r.hardened)} (${r.hardened.outcome}, ${r.hardened.charges} charge${r.hardened.charges==1?'':'s'})</td></tr>`).join('')}</table>`});
+ $('#go').onclick=async()=>{$('#out').innerHTML='<p class="mut">calling...</p>';try{const r=S.call=await post('/api/run',{scenario:S.scenario,policy:S.policy,local_time:S.time,flow:S.flow||undefined});
+  $('#out').innerHTML=`<h3>Result: ${lab(r.verdict)} &middot; outcome <code>${r.outcome}</code> &middot; ${r.duration_ms} ms simulated &middot; ${r.charges.length} charge(s)</h3>
+  ${r.verdict.problems.map(p=>`<p class="bad"><b>${esc(p)}</b></p>`).join('')}${r.verdict.detail?`<p class="warn">${esc(r.verdict.detail)}${r.transfer_context?` Screen pop: <code>${esc(JSON.stringify(r.transfer_context))}</code>`:''}</p>`:''}
+  <h3>What the caller heard</h3><ol>${r.heard.map(h=>`<li>${esc(h)}</li>`).join('')}</ol>
+  <h3>API calls</h3><table><tr><th>#</th><th>ms</th><th>node</th><th>call</th><th>try</th><th>HTTP</th><th>note</th></tr>${r.events.filter(e=>e.kind=='api').map(e=>`<tr><td>${e.seq}</td><td>${e.t_ms}</td><td>${e.node}</td><td><code>${e.op}</code>${e.idempotency_key?` <span class="chip">key ${esc(e.idempotency_key)}</span>`:''}</td><td>${e.attempt}</td><td class="${e.status>=200&&e.status<300?'ok':'bad'}">${e.status||'timeout'}</td><td class="mut">${esc(e.note)}</td></tr>`).join('')}</table>
+  <h3>Card charges (provider's own export)</h3>${r.charges.length?`<table><tr><th>id</th><th>amount</th><th>idempotency key</th></tr>${r.charges.map(c=>`<tr><td>${c.id}</td><td>$${c.amount.toFixed(2)}</td><td>${esc(c.idempotency_key||'none')}</td></tr>`).join('')}</table>`:'<p class="mut">none</p>'}
+  <p>Next: step 4 diagnoses this call.</p>`}catch(e){$('#out').innerHTML=`<p class="bad">${esc(e.message)}</p>`}}}
+async function k4(){if(!S.call){$('#view').innerHTML='<div class="card">Place a test call first (step 3).</div>';return}const r=S.call;
+ $('#view').innerHTML=`<div class="card"><button class="go" id="go">Diagnose ${r.run_id}</button> <label><input type="checkbox" id="llm"> let a free model word the hand-off note</label><div id="out"></div></div>
+ <div class="card"><b>Data query</b> <span class="mut">(read-only SQL: api_calls, charges, prompts)</span><div id="ex"></div><textarea id="sql" style="height:56px"></textarea><button id="q">Run query</button><div id="qout"></div></div>`;
+ $('#go').onclick=async()=>{$('#out').innerHTML='<p class="mut">working...</p>';const d=await post('/api/diagnose',{run_id:r.run_id,use_llm:$('#llm').checked});
+  $('#out').innerHTML=`<h3>Verdict: ${esc(d.verdict)}</h3>${d.findings.map(f=>`<div class="card"><span class="tag ${f.handled?'ok':'bad'}">${f.handled?'handled':'UNHANDLED'}</span> <span class="tag">${f.severity}</span> <b>${f.code}</b><p>${esc(f.meaning)}</p><p><b>Fix:</b> ${esc(f.fix)}</p>${f.evidence.map(e=>`<span class="chip">event #${e}</span>`).join('')}</div>`).join('')||`<p class="ok">${esc(d.summary)}</p>`}
+  <p><b>Hand-off note:</b> ${esc(d.explain.text)}</p><p class="mut">Worded by: ${esc(d.explain.source)}</p>`};
+ const ex=[['Failed API calls',"SELECT seq, op, attempt, status FROM api_calls WHERE status NOT BETWEEN 200 AND 299"],['Charges per account',"SELECT account, COUNT(*) AS charges, SUM(amount) AS total FROM charges GROUP BY account"],['Slowest calls',"SELECT op, MAX(latency_ms) AS worst_ms FROM api_calls GROUP BY op ORDER BY worst_ms DESC"]];
+ $('#ex').innerHTML=ex.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join(' ');document.querySelectorAll('#ex button').forEach(b=>b.onclick=()=>{$('#sql').value=ex[b.dataset.i][1];$('#q').click()});$('#sql').value=ex[0][1];
+ $('#q').onclick=async()=>{try{const q=await post('/api/query',{run_id:r.run_id,sql:$('#sql').value});$('#qout').innerHTML=q.rows.length?`<table><tr>${q.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${q.rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="ok">0 rows</p>'}catch(e){$('#qout').innerHTML=`<p class="bad">${esc(e.message)}</p>`}};$('#go').click()}
+async function k5(){$('#view').innerHTML='<div class="card mut">running eval...</div>';const e=await fetch('/api/eval').then(r=>r.json());const tb=(o,a,b)=>`<table><tr><th>class</th><th>${a}</th><th>${b}</th><th>cases</th></tr>${Object.entries(o).map(([k,v])=>`<tr><td>${k}</td><td>${v.precision??v.caught}</td><td>${v.recall??''}</td><td>${v.cases}</td></tr>`).join('')}</table>`;
+ $('#view').innerHTML=`<div class="card"><h3>Fault diagnosis: ${e.diagnosis.exact}/${e.diagnosis.cases} cases exact; call verdicts ${e.verdicts.exact}/${e.verdicts.cases}</h3>${tb(e.diagnosis.classes,'precision','recall')}
+ <h3>Flow review: ${e.lint.caught}/${e.lint.mutations} seeded design mistakes caught; ${e.lint.generated_clean}/${e.lint.generated} generated flows lint clean</h3>${tb(e.lint.classes,'caught','')}
+ <h3>Requirements to features (keyword baseline): ${e.requirements.exact}/${e.requirements.cases} exact, precision ${e.requirements.micro.precision}, recall ${e.requirements.micro.recall}</h3>${tb(e.requirements.classes,'precision','recall')}<p class="mut">${esc(e.requirements.scored)}</p>
+ <p class="${e.gate.pass?'ok':'bad'}"><b>Gate: ${e.gate.pass?'PASS':'FAIL'}</b> - ${esc(e.gate.rule)}. Labels are hand-written, including legitimate retries that must not be flagged.</p>
+ ${e.wrong.map(w=>`<p class="bad">${esc(w.case)}: expected ${esc(w.expected)}, got ${esc(w.got)}</p>`).join('')}</div>`}
+(async()=>{S.smp=await fetch('/api/samples').then(r=>r.json());fetch('/health').then(r=>r.json()).then(h=>$('#llmstate').textContent=h.llm_gateway?'shared free gateway connected (optional)':'offline rules only');show()})();
+</script></body></html>

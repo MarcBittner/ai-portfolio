@@ -62,6 +62,7 @@ jobs:
           - gpu-fabric-network-monitor
           - fde-deployment-tracker
           - guided-api-integration-sandbox
+          - ivr-crm-payment-flow-simulator
           - search-api-eval-for-agents
           - agent-deploy-delivery-console
           - agent-change-landing-gate
