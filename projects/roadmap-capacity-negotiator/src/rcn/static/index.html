@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roadmap capacity negotiator</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut);max-width:980px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide,.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.guide ol{margin:6px 0 0;padding-left:20px}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.committed,.hire,.pass{background:var(--ok)}.deferred,.no{background:#6b7785}.late{background:var(--warn)}.BLOCK,.fail{background:var(--bad)}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.bad{background:#fdecea;border:1px solid #f3b8b3;border-radius:6px;padding:6px 10px;margin:6px 0}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.gantt{position:relative;height:14px;background:#eef1f4;border-radius:3px;min-width:160px}
+.gantt i{position:absolute;top:0;bottom:0;background:var(--ok);border-radius:3px}.gantt b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad)}
+textarea{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Roadmap capacity negotiator</h1>
+<p>One quarter for a fictional data-replication company with five engineering teams and thirteen competing requests from sales, support, compliance and the CTO. Code works out what fits after bug fixes, on-call and reliability holds, what misses a hard deadline, and whether to hire. The model sorts incoming requests and drafts replies; code checks every draft.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>Quarter plan</b>, read the team budgets: Connectors holds 15 weeks for reliability because its error budget is spent. Tick <b>Runtime loses an engineer</b>: the encryption deadline is missed by a week and the plan says so.</li>
+<li>Tick <b>Take Connectors' bug reserve to fund more features</b>: the plan is blocked. Untick it.</li>
+<li>Press <b>Draft reply</b> on a deferred request: the model words one sentence to the requester, and code rejects invented figures or promises.</li>
+<li>Open <b>Intake a request</b>, choose a sample and press <b>Sort it</b>. A keyword baseline and the model each place it; the plan reflows and shows which commitment was bumped.</li>
+<li>Open <b>Board note</b> for a two-sentence update, and <b>Check the checks</b> for planner cases, intake accuracy on held-out requests and the draft guards.</li>
+</ol></div>
+<nav id="tabs"><button data-t="plan" class="on">Quarter plan</button><button data-t="intake" data-testid="tab-intake">Intake a request</button><button data-t="board" data-testid="tab-board">Board note</button><button data-t="chk" data-testid="tab-chk">Check the checks</button></nav>
+<div id="v"></div>
+<footer>All data is fictional. Technical details are in the project README.</footer>
+</main>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==='class'?e.className=y:e.setAttribute(x,y);for(const c of k)e.append(c);return e};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const get=u=>fetch(u).then(r=>r.json());
+const chip=(c,t)=>el('span',{class:'chip '+c},t);
+const scn=new Set();let state=null,cur=null;
+async function poll(job,box){
+  box.replaceChildren(el('div',{class:'note'},'Model working through the shared gateway; the first call on the CPU model can take up to a minute.'));
+  for(let i=0;i<200;i++){const d=await get('/api/job/'+job);if(d.state!=='pending')return d;await new Promise(r=>setTimeout(r,1500))}
+  return {ok:false,note:'Timed out waiting for the model. The plain text stands.'}
+}
+function show(box,d){
+  const p=[];
+  if(d.model)p.push(el('div',{class:'small mut','data-testid':'tier'},`Answered by tier "${d.model.tier}" (${d.model.label||d.model.model}), ${d.model.ms} ms`));
+  if(d.text)p.push(el('div',{'data-testid':'draft'},(d.ok?'Accepted: ':'Rejected: ')+d.text));
+  if(d.note)p.push(el('div',{class:'note','data-testid':'note'},d.note));
+  box.replaceChildren(el('div',{class:'model'},...p));
+}
+function gantt(i){
+  if(i.start==null)return el('span',{class:'mut small'},'-');
+  const g=el('div',{class:'gantt'});
+  const s=el('i');s.style.left=(i.start/13*100)+'%';s.style.width=((i.end-i.start)/13*100)+'%';g.append(s);
+  if(i.deadline){const b=el('b');b.style.left=(i.deadline/13*100)+'%';g.append(b)}
+  return g;
+}
+async function planView(){
+  const v=$('#v');
+  const p=cur=await post('/api/plan',{scenarios:[...scn]});
+  const sc=el('div',{class:'card','data-testid':'scenarios'},el('strong',{},'What if '),...Object.entries(state.scenarios).map(([k,t])=>
+    el('label',{style:'margin-right:14px;white-space:nowrap'},Object.assign(el('input',{type:'checkbox','data-testid':'sc-'+k}),{checked:scn.has(k),onchange:e=>{e.target.checked?scn.add(k):scn.delete(k);planView()}}),' '+t)));
+  const top=el('div',{class:'card'},el('div',{class:'row'},
+    el('div',{},chip(p.blocked?'BLOCK':'pass',p.blocked?'PLAN BLOCKED':'PLAN OK')),
+    el('div',{'data-testid':'totals'},`Committed ${p.committed_weeks} engineer-weeks, $${p.committed_arr}k at stake; deferred $${p.deferred_arr}k; idle ${p.idle_weeks} weeks.`),
+    el('div',{class:'mut small'},p.diff.late.length||p.diff.bumped.length||p.diff.newly_committed.length?`Changed vs. base: ${[['late',p.diff.late],['bumped',p.diff.bumped],['newly committed',p.diff.newly_committed]].filter(x=>x[1].length).map(x=>x[0]+' '+x[1].join(', ')).join('; ')}`:'Base plan')));
+  const pol=p.policy.map(t=>el('div',{class:'bad','data-testid':'policy'},t));
+  const bt=el('table',{'data-testid':'budgets'},el('tr',{},...['Team','Capacity','Sev1/2 bugs','On-call','Reliability hold','Available','Committed','Idle','Error budget burn'].map(h=>el('th',{},h))),
+    ...p.budgets.map(b=>el('tr',{},el('td',{},b.name),el('td',{},b.capacity),el('td',{},b.bug_reserve),el('td',{},b.oncall),el('td',{},b.slo_freeze||'-'),el('td',{},b.available),el('td',{},b.committed),el('td',{},b.idle),el('td',{},Math.round(b.burn*100)+'% ('+b.slo+')'))));
+  const rt=el('table',{'data-testid':'requests'},el('tr',{},...['','Request','From','Team','Weeks','$k','Status','Weeks 0-13 (red = deadline)',''].map(h=>el('th',{},h))),
+    ...p.items.map(i=>{const out=el('div',{id:'rep-'+i.id});
+      const btn=i.status==='deferred'?Object.assign(el('button',{class:'sec','data-testid':'reply-'+i.id},'Draft reply'),{onclick:async()=>{btn.disabled=true;const r=await post('/api/reply/'+i.id,{scenarios:[...scn]});out.replaceChildren(el('div',{class:'small'},r.facts));const box=el('div');out.append(box);if(r.job)show(box,await poll(r.job,box));btn.disabled=false}}):'';
+      return el('tr',{'data-id':i.id},el('td',{},i.id),el('td',{},i.title,i.deadline?el('div',{class:'small mut'},'hard deadline week '+i.deadline):'',i.dep?el('div',{class:'small mut'},'needs '+i.dep):'',out),el('td',{},i.source),el('td',{},state.teams[i.team]),el('td',{},i.weeks),el('td',{},i.arr),
+        el('td',{},chip(i.status,i.status),i.late_by?el('div',{},chip('late','late '+i.late_by+'w')):'',i.why?el('div',{class:'small mut'},i.why):''),el('td',{},gantt(i)),el('td',{},btn))}));
+  const ht=el('div',{class:'card','data-testid':'hiring'},el('strong',{},'Hiring: '),p.hiring.hire?`one hire, in ${p.hiring.hire_name}.`:'none this quarter.',
+    el('table',{},...p.hiring.teams.map(h=>el('tr',{},el('td',{},h.name),el('td',{},chip(h.verdict,h.verdict==='hire'?'hire':'do not hire')),el('td',{class:'small'},h.why)))));
+  v.replaceChildren(sc,top,...pol,el('div',{class:'card'},bt),el('div',{class:'card'},rt),ht);
+}
+async function intakeView(){
+  const v=$('#v');
+  const sel=el('select',{'data-testid':'sample'},...state.samples.map(s=>el('option',{value:s.id},s.id+': '+s.text.slice(0,70)+'...')));
+  const ta=el('textarea',{rows:3,'data-testid':'intake-text',maxlength:400});
+  const arr=el('input',{type:'number',value:100,style:'width:80px','data-testid':'intake-arr'});
+  const src=el('select',{},...['Sales','Support','Marketing','Compliance','Product','Finance','CTO'].map(x=>el('option',{},x)));
+  const fill=()=>{const s=state.samples.find(x=>x.id===sel.value);ta.value=s.text;arr.value=s.arr;src.value=s.source};
+  sel.onchange=fill;fill();
+  const out=el('div',{'data-testid':'intake-out'});
+  const go=Object.assign(el('button',{class:'pri','data-testid':'sort'},'Sort it'),{onclick:async()=>{
+    go.disabled=true;out.replaceChildren(el('div',{class:'note'},'Working...'));
+    const r=await post('/api/intake',{text:ta.value,arr:+arr.value,source:src.value,scenarios:[...scn]});
+    if(r.detail){out.replaceChildren(el('div',{class:'bad'},JSON.stringify(r.detail)));go.disabled=false;return}
+    const flow=(f,label)=>el('div',{class:'card'},el('strong',{},label+': '),`${state.teams[f.team]}, size ${f.size} (${f.weeks} weeks). `,
+      f.diff.bumped.length?chip('late','bumps '+f.diff.bumped.join(', ')):chip('committed',f.diff.newly_committed.length?'fits in the plan':'does not fit; deferred'),
+      f.diff.late.length?el('div',{},'Newly late: '+f.diff.late.join(', ')):'');
+    const mbox=el('div',{'data-testid':'model-box'});
+    out.replaceChildren(flow(r.baseline,'Keyword baseline'),mbox);
+    if(r.job){const d=await poll(r.job,mbox);show(mbox,d);if(d.parsed)out.append(flow(d.model_flow,'Model'),el('div',{class:'small mut','data-testid':'agree'},d.agrees?'Model and baseline agree.':'Model and baseline disagree: the plan above uses each answer separately; a person decides.'))}
+    go.disabled=false}});
+  v.replaceChildren(el('div',{class:'card'},el('div',{class:'row'},'Sample:',sel,'Value at stake ($k)',arr,'From',src),ta,el('div',{class:'row'},go,el('span',{class:'mut small'},'Scenarios ticked on the Quarter plan tab apply here too.'))),out);
+}
+async function boardView(){
+  const v=$('#v');const out=el('div',{'data-testid':'board-out'});
+  const go=Object.assign(el('button',{class:'pri','data-testid':'board-go'},'Draft board note'),{onclick:async()=>{go.disabled=true;const r=await post('/api/board',{scenarios:[...scn]});out.replaceChildren(el('div',{class:'card'},el('strong',{},'Facts from the plan: '),r.facts));const box=el('div');out.append(box);show(box,await poll(r.job,box));go.disabled=false}});
+  v.replaceChildren(el('div',{class:'card'},'Drafts two sentences for the board from the current plan (scenarios ticked on the Quarter plan tab apply). The draft is rejected if it adds a figure, promises, contradicts the hiring decision or leaves out a reliability hold.',el('div',{},go)),out);
+}
+async function chkView(){
+  const v=$('#v');const c=await get('/api/check');
+  const tbl=(rows,cols)=>el('table',{},el('tr',{},...cols.map(x=>el('th',{},x[0]))),...rows.map(r=>el('tr',{},...cols.map(x=>el('td',{},x[1](r))))));
+  const ev=c.intake_eval;
+  v.replaceChildren(
+    el('div',{class:'card','data-testid':'selftest'},el('strong',{},'Planner cases '),chip(c.selftest_ok?'pass':'fail',c.selftest_ok?'all pass':'failing'),tbl(c.selftest,[['Case',r=>r.case],['Result',r=>chip(r.ok?'pass':'fail',r.ok?'pass':'fail')]])),
+    el('div',{class:'card','data-testid':'eval'},el('strong',{},'Keyword baseline for intake'),
+      el('p',{class:'small mut'},'The first set was used to write the keyword rules, so its score is not independent. The held-out set was written afterwards and is the honest number. The model is checked live on the Intake tab; its answers are only accepted in the form team=...; size=....'),
+      tbl([['Used to write the rules',ev.tuned_on],['Held out',ev.held_out]],[['Set',r=>r[0]],['Requests',r=>r[1].n],['Team right',r=>`${r[1].team}/${r[1].n}`],['Size right',r=>`${r[1].size}/${r[1].n}`],['Per team',r=>Object.entries(r[1].per_team).map(x=>x[0]+' '+x[1]).join(', ')]])),
+    el('div',{class:'card','data-testid':'guards'},el('strong',{},'Draft guards '),tbl(c.guards,[['Case',r=>r.case],['Accepted',r=>r.accepted?'yes':'no'],['Result',r=>chip(r.ok?'pass':'fail',r.ok?'as expected':'WRONG')],['Reason',r=>r.reason]])));
+}
+const views={plan:planView,intake:intakeView,board:boardView,chk:chkView};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));views[b.dataset.t]()});
+get('/api/state').then(s=>{state=s;planView()});
+</script></body></html>
