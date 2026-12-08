@@ -258,6 +258,7 @@ jobs:
           - windows-patch-rollout-guardian
           - workforce-access-lifecycle-desk
           - bank-release-safety-desk
+          - causal-model-release-pipeline
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
