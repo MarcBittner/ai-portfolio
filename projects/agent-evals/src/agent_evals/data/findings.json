@@ -1,0 +1,221 @@
+{
+  "k": 5,
+  "seed": 7,
+  "n_configs": 12,
+  "board": [
+    {
+      "key": "llm|steps8|rich",
+      "success_rate": 0.9733,
+      "pass_k": 0.9,
+      "traj_f1": 0.9684,
+      "failed_calls": 0.1533,
+      "usd_per_run": 0.0008826,
+      "usd_per_success": 0.0009068
+    },
+    {
+      "key": "llm|steps4|rich",
+      "success_rate": 0.9667,
+      "pass_k": 0.8333,
+      "traj_f1": 0.9524,
+      "failed_calls": 0.1533,
+      "usd_per_run": 0.0008949,
+      "usd_per_success": 0.0009257
+    },
+    {
+      "key": "rule|steps2|terse",
+      "success_rate": 0.8,
+      "pass_k": 0.8,
+      "traj_f1": 0.8167,
+      "failed_calls": 0.0333,
+      "usd_per_run": 0.0003713,
+      "usd_per_success": 0.0004641
+    },
+    {
+      "key": "rule|steps4|terse",
+      "success_rate": 0.8,
+      "pass_k": 0.8,
+      "traj_f1": 0.8167,
+      "failed_calls": 0.0333,
+      "usd_per_run": 0.0003713,
+      "usd_per_success": 0.0004641
+    },
+    {
+      "key": "rule|steps8|terse",
+      "success_rate": 0.8,
+      "pass_k": 0.8,
+      "traj_f1": 0.8167,
+      "failed_calls": 0.0333,
+      "usd_per_run": 0.0003713,
+      "usd_per_success": 0.0004641
+    },
+    {
+      "key": "rule|steps2|rich",
+      "success_rate": 0.8,
+      "pass_k": 0.8,
+      "traj_f1": 0.8167,
+      "failed_calls": 0.0333,
+      "usd_per_run": 0.0007794,
+      "usd_per_success": 0.0009742
+    },
+    {
+      "key": "rule|steps4|rich",
+      "success_rate": 0.8,
+      "pass_k": 0.8,
+      "traj_f1": 0.8167,
+      "failed_calls": 0.0333,
+      "usd_per_run": 0.0007794,
+      "usd_per_success": 0.0009742
+    },
+    {
+      "key": "rule|steps8|rich",
+      "success_rate": 0.8,
+      "pass_k": 0.8,
+      "traj_f1": 0.8167,
+      "failed_calls": 0.0333,
+      "usd_per_run": 0.0007794,
+      "usd_per_success": 0.0009742
+    },
+    {
+      "key": "llm|steps8|terse",
+      "success_rate": 0.9267,
+      "pass_k": 0.6667,
+      "traj_f1": 0.9253,
+      "failed_calls": 0.2533,
+      "usd_per_run": 0.0004463,
+      "usd_per_success": 0.0004816
+    },
+    {
+      "key": "llm|steps4|terse",
+      "success_rate": 0.9333,
+      "pass_k": 0.6667,
+      "traj_f1": 0.893,
+      "failed_calls": 0.3333,
+      "usd_per_run": 0.0004693,
+      "usd_per_success": 0.0005028
+    },
+    {
+      "key": "llm|steps2|rich",
+      "success_rate": 0.86,
+      "pass_k": 0.5667,
+      "traj_f1": 0.9422,
+      "failed_calls": 0.0867,
+      "usd_per_run": 0.0007956,
+      "usd_per_success": 0.0009251
+    },
+    {
+      "key": "llm|steps2|terse",
+      "success_rate": 0.76,
+      "pass_k": 0.3667,
+      "traj_f1": 0.8558,
+      "failed_calls": 0.2067,
+      "usd_per_run": 0.0003707,
+      "usd_per_success": 0.0004877
+    }
+  ],
+  "findings": [
+    {
+      "title": "pass^k is much harsher than average success",
+      "rows": [
+        {
+          "key": "llm|steps4|rich",
+          "success_rate": 0.9667,
+          "pass_k": 0.8333,
+          "traj_f1": 0.9524,
+          "failed_calls": 0.1533,
+          "usd_per_run": 0.0008949,
+          "usd_per_success": 0.0009257
+        },
+        {
+          "key": "llm|steps4|terse",
+          "success_rate": 0.9333,
+          "pass_k": 0.6667,
+          "traj_f1": 0.893,
+          "failed_calls": 0.3333,
+          "usd_per_run": 0.0004693,
+          "usd_per_success": 0.0005028
+        }
+      ],
+      "note": "A config can pass most single runs and still fail the same task on at least one of k runs; pass^k counts only tasks that pass every time."
+    },
+    {
+      "title": "Richer tool descriptions cost prompt tokens and buy reliability",
+      "rows": [
+        {
+          "key": "llm|steps8|terse",
+          "success_rate": 0.9267,
+          "pass_k": 0.6667,
+          "traj_f1": 0.9253,
+          "failed_calls": 0.2533,
+          "usd_per_run": 0.0004463,
+          "usd_per_success": 0.0004816
+        },
+        {
+          "key": "llm|steps8|rich",
+          "success_rate": 0.9733,
+          "pass_k": 0.9,
+          "traj_f1": 0.9684,
+          "failed_calls": 0.1533,
+          "usd_per_run": 0.0008826,
+          "usd_per_success": 0.0009068
+        }
+      ],
+      "note": "Same planner and budget; only the description text differs."
+    },
+    {
+      "title": "A deterministic rule planner is cheap, repeatable and capped",
+      "rows": [
+        {
+          "key": "rule|steps4|terse",
+          "success_rate": 0.8,
+          "pass_k": 0.8,
+          "traj_f1": 0.8167,
+          "failed_calls": 0.0333,
+          "usd_per_run": 0.0003713,
+          "usd_per_success": 0.0004641
+        },
+        {
+          "key": "llm|steps4|rich",
+          "success_rate": 0.9667,
+          "pass_k": 0.8333,
+          "traj_f1": 0.9524,
+          "failed_calls": 0.1533,
+          "usd_per_run": 0.0008949,
+          "usd_per_success": 0.0009257
+        }
+      ],
+      "note": "The rule planner never varies across seeds, but it cannot solve 6 of 30 tasks: t10, t23, t25, t28, t29, t30."
+    }
+  ],
+  "rule_unsolved": [
+    {
+      "id": "t10",
+      "question": "How many ounces are in 2 pounds?",
+      "traj_f1": 0.0
+    },
+    {
+      "id": "t23",
+      "question": "How many days between the founding of Quillon Labs and the launch of the Halden project?",
+      "traj_f1": 0.5
+    },
+    {
+      "id": "t25",
+      "question": "How much do 8 standard parcels weigh in pounds?",
+      "traj_f1": 0.0
+    },
+    {
+      "id": "t28",
+      "question": "Convert 72 fahrenheit to celsius and then to kelvin",
+      "traj_f1": 0.0
+    },
+    {
+      "id": "t29",
+      "question": "What is 15% of 240, plus 8?",
+      "traj_f1": 0.0
+    },
+    {
+      "id": "t30",
+      "question": "How many days between 2024-02-28 and 2024-03-01, times 3?",
+      "traj_f1": 0.0
+    }
+  ]
+}
