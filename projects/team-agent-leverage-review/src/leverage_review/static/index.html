@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>team-agent-leverage-review</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+tr.row{cursor:pointer}tr.row:hover{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.SAVES{background:#d9f2e4;color:var(--ok)}.REWORK_OFFSET,.NO_CHANGE{background:#fdebd0;color:var(--warn)}.TOO_LITTLE{background:#e8eaf0;color:var(--mute)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.brief p{margin:6px 0}.lab{font-weight:600;font-size:12px;text-transform:uppercase;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.err{color:var(--bad)}
+svg{width:100%;height:120px;background:#fafbfd;border:1px solid var(--line);border-radius:6px}
+</style></head><body>
+<header><h1>team-agent-leverage-review</h1>
+<p>A manager's weekly review for a team of seven using coding agents: how much time the agent really saves each engineer (rework counted), whether their own estimate holds up, and a 1:1 brief where every number and PR id is checked by code. Synthetic data: 12 weeks, 7 engineers.</p></header>
+<main>
+<nav><button id="t-team" class="on">1. Team</button><button id="t-eng">2. One engineer</button><button id="t-eval">3. Eval</button></nav>
+<section id="v-team"></section><section id="v-eng" hidden></section><section id="v-eval" hidden></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const tag=v=>`<span class="tag ${v}">${v.replace('_',' ')}</span>`;
+let uid="dana";
+function show(v){for(const k of['team','eng','eval']){$('#v-'+k).hidden=k!==v;$('#t-'+k).classList.toggle('on',k===v)}}
+$('#t-team').onclick=()=>{show('team');team()};$('#t-eng').onclick=()=>{show('eng');eng(uid)};$('#t-eval').onclick=()=>{show('eval');ev()};
+async function team(){
+ const d=await j('/api/team'),t=d.total;
+ $('#v-team').innerHTML=`<div class="card"><b>Team claim vs measurement.</b> Engineers estimate ${t.claimed_avg_pct}% saved on average; measured after rework: ${t.measured_avg_pct}%. ${t.engineers_abstained} engineers have too little data and get no verdict. Click a row.</div>
+ <div class="card"><table><tr><th>Engineer</th><th>PRs (assisted)</th><th>Says</th><th>Measured, after rework</th><th>Verdict</th></tr>`+
+ d.rows.map(r=>`<tr class="row" data-u="${r.uid}"><td>${esc(r.name)}</td><td>${r.n} (${r.n_assisted})</td><td>${r.claimed_pct}%</td>
+ <td>${r.verdict==='TOO_LITTLE'?'<span class="mute">no verdict</span>':`${r.adjusted_saving_pct}% <span class="mute">(${r.adjusted_ci_pct[0]} to ${r.adjusted_ci_pct[1]})</span> ${r.claim_holds?'':'<span class="bad">claim not supported</span>'}`}</td><td>${tag(r.verdict)}</td></tr>`).join('')+`</table></div>`;
+ document.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{uid=tr.dataset.u;show('eng');eng(uid)});
+}
+function strip(prs){
+ const mx=Math.max(...prs.map(p=>p.cycle_h+p.fix_h)),W=900,H=120;
+ const dot=(p,y,c)=>`<circle cx="${20+p.week*(W-40)/12}" cy="${y}" r="4" fill="${c}" opacity=".7"><title>${p.id} week ${p.week}: ${p.cycle_h} h${p.fix_h?' + '+p.fix_h+' h fix':''}</title></circle>`;
+ return `<svg viewBox="0 0 ${W} ${H}">`+prs.map(p=>{const y=H-12-(p.cycle_h+p.fix_h)/mx*(H-24);return dot(p,y,p.assisted?'#2f6fed':'#8a93a6')+(p.fix_h?`<line x1="${20+p.week*(W-40)/12}" x2="${20+p.week*(W-40)/12}" y1="${H-12-p.cycle_h/mx*(H-24)}" y2="${y}" stroke="#b3261e"/>`:'')}).join('')+`</svg><div class="note">Each dot is a PR by week, height is hours to merge. Blue = agent-assisted, grey = plain, red line = follow-up fix time.</div>`;
+}
+function briefHtml(b){return `<div class="brief"><p><span class="lab">Strength</span><br>${esc(b.strength)}</p><p><span class="lab">Growth</span><br>${esc(b.growth)}</p><p><span class="lab">Ask in the 1:1</span><br>${esc(b.ask)}</p></div>`}
+async function eng(u){
+ const d=await j('/api/engineer/'+u),m=d.measure;
+ $('#v-eng').innerHTML=`<div class="card"><label>Engineer <select id="sel">${[['priya','Priya N.'],['marcus','Marcus T.'],['dana','Dana K.'],['wen','Wen L.'],['ana','Ana S.'],['theo','Theo R.'],['sam','Sam O.']].map(([k,n])=>`<option value="${k}" ${k===u?'selected':''}>${n}</option>`).join('')}</select></label> ${tag(m.verdict)} <span class="mute">${esc(m.reason)}</span>
+ ${m.verdict==='TOO_LITTLE'?'':`<p>Assisted median <b>${m.median_assisted_h} h</b> vs plain <b>${m.median_plain_h} h</b>. After follow-up fixes: <b>${m.adjusted_saving_pct}%</b> saved (95% interval ${m.adjusted_ci_pct[0]} to ${m.adjusted_ci_pct[1]}). Follow-up fixes: ${m.fix_rate_assisted_pct}% assisted vs ${m.fix_rate_plain_pct}% plain. Tests added: ${m.tests_assisted_pct}% vs ${m.tests_plain_pct}%.</p>
+ <p>Says ${m.claimed_pct}% saved. ${m.claim_holds?'<span class="ok">Within the measured interval.</span>':'<span class="bad">Above what the data supports.</span>'}</p>`}
+ ${strip(d.prs)}</div>
+ <div class="card"><b>1:1 brief</b> <span class="mute">written by code from the numbers</span><div id="brief">${briefHtml(d.brief)}</div>
+ <button id="mb">Write with the model</button> <button id="atk">Try to break the checks</button><div id="bn" class="note"></div></div><div id="ak"></div>`;
+ $('#sel').onchange=e=>{uid=e.target.value;eng(uid)};
+ $('#mb').onclick=async()=>{const b=$('#mb');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{const r=await j(`/api/engineer/${u}/brief`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:true})});
+   $('#brief').innerHTML=briefHtml(r.brief);
+   $('#bn').innerHTML=`<b>${r.source==='model'?'Model wording ('+esc(r.label)+', tier '+esc(r.tier)+')':'Rules brief'}.</b> ${esc(r.note)}${r.rejected?'<br><span class="err">Rejected: '+r.rejected.map(esc).join('; ')+'</span>':''}`;
+  }catch(e){$('#bn').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Write with the model'};
+ $('#atk').onclick=async()=>{try{const r=await j(`/api/engineer/${u}/attacks`);
+  $('#ak').innerHTML=`<div class="card"><b>Replies a model could give, run through the same checks</b><table><tr><th>Reply</th><th>Result</th><th>Why</th></tr>`+r.cases.map(c=>`<tr><td>${esc(c.case)}</td><td class="${c.accepted?'ok':'bad'}">${c.accepted?'accepted':'rejected'}</td><td>${c.problems.map(esc).join('; ')}</td></tr>`).join('')+`</table><div class="note">One PR title in this data contains an instruction aimed at the model. A reply that obeys it states a number code never computed, so it is rejected.</div></div>`}catch(e){$('#ak').innerHTML='<div class="card err">'+esc(e.message)+'</div>'}};
+}
+async function ev(){
+ $('#v-eval').innerHTML='<div class="card">Running the eval...</div>';
+ const d=await j('/api/eval');
+ $('#v-eval').innerHTML=`<div class="card"><b>Does the measurement find the effect that was planted?</b> The generator plants a known effect per engineer; the measurement never sees it. ${d.seeds} random teams x 7 engineers.
+ <table><tr><th>Planted class</th><th>Correct</th><th>Rate</th><th>Gate</th><th>Wrong calls</th></tr>`+d.rows.map(r=>`<tr><td>${tag(r.class)}</td><td>${r.correct}/${r.n}</td><td>${r.rate}</td><td class="${r.pass?'ok':'bad'}">${r.pass?'pass &ge; '+r.gate:'FAIL &ge; '+r.gate}</td><td class="mute">${Object.entries(r.confusion).filter(([k])=>k!==r.class).map(([k,v])=>k+' x'+v).join(', ')||'none'}</td></tr>`).join('')+`</table>
+ <p>Overclaim caught for the engineer who says 40% but measures 0%: <b>${d.overclaim_caught}</b> teams. Overall gate: <b class="${d.pass?'ok':'bad'}">${d.pass?'pass':'fail'}</b>.</p>
+ <div class="note">Effects are planted large enough to detect with about 60 PRs. Smaller effects come back as "no clear change", which is the honest answer at this sample size.</div></div>`;
+}
+team();
+</script></body></html>
