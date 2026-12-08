@@ -13,7 +13,7 @@ class GatewayError(Exception):
     pass
 
 
-def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> tuple[str, str]:
+def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400, timeout: float = 30) -> tuple[str, str]:
     """Returns (text, label). Label is the tier that answered, e.g. 'free', 'fallback', 'offline'."""
     base = os.environ.get("LLM_GATEWAY_URL", DEFAULT_URL).rstrip("/")
     req = urllib.request.Request(
@@ -23,7 +23,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
-        with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "45"))) as r:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", timeout))) as r:  # noqa: S310
             d = json.loads(r.read())
         tier = d.get("x_tier", "unknown")
         label = d.get("x_label") or tier
