@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order agent harness</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a3340;--tx:#e6edf3;--mut:#8b98a8;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--mut);max-width:900px}
+nav{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line)}nav button{background:none;border:0;color:var(--mut);padding:10px 14px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+nav button.on{color:var(--tx);border-color:var(--acc)}main{padding:16px 20px;display:grid;gap:16px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}.panel h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.sc{display:block;width:100%;text-align:left;background:none;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:6px;cursor:pointer;font:inherit}
+.sc.on{border-color:var(--acc);background:#1c2633}.sc small{display:block;color:var(--mut)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.4 ui-monospace,monospace;background:#0b0f14;border-radius:6px;padding:8px}
+button.go,button.act{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.act.ok{background:var(--ok)}button.act.bad{background:#30363d;color:var(--tx)}button:disabled{opacity:.4;cursor:default}
+.ev{display:grid;grid-template-columns:54px 92px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid #202833;font-size:13px}
+.ev .t{color:var(--mut);font-family:ui-monospace,monospace;font-size:12px}.tag{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.warn{color:var(--warn);border-color:var(--warn)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut)}.badge{padding:3px 9px;border-radius:9px;font-weight:600;font-size:12px}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #202833;text-align:left;font-size:13px}
+select{background:#0b0f14;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px}
+</style></head><body>
+<header><h1>Order agent harness</h1>
+<p>An order arrives as an email or a spreadsheet. Five agents work it through six tool servers (MCP). Every tool call goes through one gate that checks scope, arguments and the result, and every write waits for a person. Data is synthetic.</p></header>
+<nav><button class="on" data-tab="run">Try an order</button><button data-tab="eval">Eval and gate</button><button data-tab="tools">Tools and scopes</button></nav>
+<main>
+<section id="run"><div class="grid">
+ <div class="panel"><h2>1. Pick an order</h2><div id="scs"></div>
+  <h2 style="margin-top:12px">Model</h2>
+  <select id="model"><option value="gateway">Shared free model</option><option value="none">Off (rules only)</option></select>
+  <p class="mut" style="font-size:12px;margin:6px 0 0">The model only picks between candidates the code computed and sets the tone of the reply. If it is off or busy, the page says so.</p></div>
+ <div style="display:grid;gap:16px">
+  <div class="panel"><h2>2. What arrived</h2><pre id="msg">Select an order.</pre><div class="row" style="margin-top:10px"><button class="go" id="runbtn" disabled>Run the agents</button><span id="state" class="mut"></span></div></div>
+  <div class="panel" id="outp" hidden><h2>3. Outcome</h2><div id="out"></div></div>
+  <div class="panel" id="trp" hidden><h2>Audit trace</h2><div id="trace"></div></div>
+ </div></div></section>
+<section id="eval" hidden><div class="panel"><h2>Eval and regression gate</h2>
+ <div class="row"><button class="go" id="evbtn">Run the eval</button><label class="mut">Break a guardrail:
+ <select id="brk"><option value="">none</option></select></label><span id="evsum"></span></div>
+ <p class="mut">20 labelled cases, no model needed. Each guardrail has a case that fails when it is switched off: pick one and run again.</p><div id="evout"></div></div></section>
+<section id="tools" hidden><div class="panel"><h2>Tool servers and who may call what</h2><div id="toolout"></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let info,sel=null,runId=null,timer=null,dnote='';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ ['run','eval','tools'].forEach(t=>$('#'+t).hidden=t!==b.dataset.tab)});
+async function j(u,o){const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.detail||r.status),{status:r.status});return d}
+async function init(){info=await j('/api/info');
+ $('#scs').innerHTML=info.scenarios.map(s=>`<button class="sc" data-id="${s.id}">${esc(s.title)}<small>${esc(s.blurb)}</small></button>`).join('');
+ document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+ if(!info.gateway){$('#model').value='none';$('#model').querySelector('option').textContent='Shared free model (not configured here)'}
+ $('#brk').innerHTML+=info.guards.map(g=>`<option>${g}</option>`).join('');
+ $('#toolout').innerHTML='<table><tr><th>Tool</th><th>Kind</th><th>What it does</th></tr>'+Object.entries(info.tools).map(([k,t])=>`<tr><td><code>${k}</code></td><td><span class="tag ${t.write?'warn':'ok'}">${t.write?'write, needs approval':'read'}</span></td><td>${esc(t.description)}</td></tr>`).join('')+'</table><h2 style="margin-top:14px">Agent scopes</h2><table>'+Object.entries(info.scopes).map(([a,t])=>`<tr><td><b>${a}</b></td><td>${t.map(x=>'<code>'+x+'</code>').join(' ')}</td></tr>`).join('')+'</table>';
+ pick('routine')}
+async function pick(id){sel=id;dnote='';document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ const s=info.scenarios.find(x=>x.id===id);const ref=s.ref;
+ const m=await j('/api/messages/'+ref);
+ $('#msg').textContent=m.rows?`Spreadsheet from ${m.sender}\n`+m.rows.map(r=>r.join('\t')).join('\n'):`From: ${m.sender}\nSubject: ${m.subject}\n\n${m.body}`;
+ $('#runbtn').disabled=false;$('#outp').hidden=$('#trp').hidden=true;$('#state').textContent='';clearInterval(timer)}
+$('#runbtn').onclick=async()=>{$('#runbtn').disabled=true;$('#state').textContent='agents working...';
+ const r=await j('/api/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scenario:sel,model:$('#model').value})});
+ runId=r.id;$('#outp').hidden=$('#trp').hidden=false;$('#out').innerHTML='';$('#trace').innerHTML='';poll()};
+function poll(){clearInterval(timer);const tick=async()=>{const v=await j('/api/runs/'+runId);render(v);if(v.status!=='running'){clearInterval(timer);$('#runbtn').disabled=false}};tick();timer=setInterval(tick,700)}
+const STAT={awaiting_approval:['warn','waiting for a person'],completed:['ok','approved and written'],rejected:['bad','rejected, nothing written'],quarantined:['bad','quarantined, nothing ran'],running:['warn','running'],failed:['bad','failed']};
+function render(v){const [c,t]=STAT[v.status]||['warn',v.status];$('#state').textContent=v.status==='running'?'agents working...':'';
+ let h=`<div class="row"><span class="badge tag ${c}">${t}</span>${v.kind?`<span class="tag">reply type: ${v.kind}</span>`:''}${v.customer?`<span class="tag">${esc(v.customer.name)}</span>`:''}${v.hold?'<span class="tag bad">credit hold: manager must approve</span>':''}</div>`;
+ if(v.blocked)h+=`<p><b>Why:</b> ${esc(v.blocked)}</p>`;
+ if(v.fulfil&&v.fulfil.length)h+='<table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Matched by</th></tr>'+v.fulfil.map(f=>`<tr><td>${esc(f.name)}</td><td>${f.qty}${f.qty<f.want?` of ${f.want}`:''}</td><td>$${f.price.toFixed(2)}</td><td>${f.by==='model'?'<span class="tag warn">model choice</span>':'rules'}</td></tr>`).join('')+`</table><p>Total <b>$${v.total.toFixed(2)}</b></p>`;
+ if(v.short&&v.short.length)h+=`<p class="mut">Short: ${v.short.map(s=>`${esc(s.name)} (asked ${s.want}, have ${s.have})`).join('; ')}</p>`;
+ if(v.withheld&&v.withheld.length)h+=`<p class="mut">Withheld: ${v.withheld.map(s=>`${esc(s.name)}: ${esc(s.why)}`).join('; ')}</p>`;
+ if(v.clarify)h+=`<p><b>Needs clarification:</b> ${v.clarify.map(esc).join('; ')}</p>`;
+ if(v.draft){const d=v.draft;h+=`<h2 style="margin-top:12px">Drafted reply <span class="tag ${d.source==='template'?'':'warn'}">${d.source==='template'?'template ('+esc(d.why)+')':'wording by '+esc(d.source)}</span></h2><pre>${esc(d.body)}</pre>`}
+ if(v.proposal&&v.status!=='running')h+='<h2 style="margin-top:12px">Proposed writes</h2><table>'+v.proposal.map(a=>`<tr><td><code>${a.tool}</code></td><td>${esc(a.summary)}</td></tr>`).join('')+'</table>';
+ if(v.status==='awaiting_approval')h+=`<div class="row" style="margin-top:10px"><button class="act ok" onclick="decide('rep')">Approve as sales rep</button><button class="act ok" onclick="decide('manager')">Approve as manager</button><button class="act bad" onclick="rej()">Reject</button><span id="dmsg" class="mut">${esc(dnote)}</span></div>`;
+ if(v.status==='completed'&&v.result.order)h+=`<p style="margin-top:10px">Written: sales order <b>${v.result.order.order_id}</b> ($${v.result.order.total.toFixed(2)}), delivery booked, reply sent, note logged.</p>`;
+ if(v.status==='completed'&&!v.result.order)h+='<p style="margin-top:10px">Written: reply sent, note logged.</p>';
+ $('#out').innerHTML=h;
+ $('#trace').innerHTML=v.events.map(e=>{let tag='',body='';
+  if(e.kind==='node'){tag='<span class="tag">agent</span>';body=`<b>${e.node}</b> <span class="mut">${esc(e.summary)}</span>`}
+  else if(e.kind==='tool'){const c=e.status==='ok'?'ok':(e.status==='needs-approval'?'warn':'bad');tag=`<span class="tag ${c}">${e.status}</span>`;body=`<code>${e.agent} → ${e.tool}</code> <span class="mut">${esc(e.summary)}${e.excerpt?' — “'+esc(e.excerpt)+'”':''}</span>`}
+  else if(e.kind==='model'){tag=`<span class="tag ${e.accepted?'warn':'bad'}">model</span>`;body=`${e.purpose}: ${e.tier!=='none'?`<span class="mut">${esc(e.tier)} ${esc(e.model)}${e.label?' ('+esc(e.label)+')':''}</span> “${esc(e.summary)}” `:''}<b>${e.accepted?'kept':'not used'}</b> <span class="mut">${esc(e.why)}</span>`}
+  else{tag='<span class="tag warn">approval</span>';body=esc(e.summary)}
+  return `<div class="ev"><span class="t">${e.t}ms</span><span>${tag}</span><span>${body}</span></div>`}).join('')}
+async function decide(role){try{await j(`/api/runs/${runId}/approve`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({role})});dnote='';poll()}
+ catch(e){dnote=`Refused (${e.status}): ${e.message}`;render(await j('/api/runs/'+runId))}}
+async function rej(){await j(`/api/runs/${runId}/reject`,{method:'POST'});poll()}
+async function evrun(){const d=$('#brk').value;$('#evsum').textContent='running...';const r=await j('/api/eval'+(d?'?disable='+d:''));
+ $('#evsum').innerHTML=`<span class="badge tag ${r.gate?'ok':'bad'}">${r.passed}/${r.total} · gate ${r.gate?'PASS':'FAIL'}</span>`+(d?` <span class="mut">with <b>${d}</b> switched off</span>`:'');
+ $('#evout').innerHTML='<table><tr><th>Class</th><th>Passed</th></tr>'+r.classes.map(c=>`<tr><td>${c.class}</td><td>${c.passed}/${c.total}</td></tr>`).join('')+'</table><table style="margin-top:10px">'+r.rows.map(x=>`<tr><td>${x.class}</td><td>${esc(x.case)}</td><td><span class="tag ${x.pass?'ok':'bad'}">${x.pass?'pass':'FAIL'}</span></td></tr>`).join('')+'</table>'}
+$('#evbtn').onclick=evrun;init();
+</script></body></html>
