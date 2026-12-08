@@ -1158,5 +1158,10 @@
     "name": "gateway-account-rollout-desk",
     "tag": "Account desk for an AI gateway proxy: churn-risk score from named signals, config audit into a rollout checklist, tickets tied to the failing check, quote-checked model ticket reading and a number-grounded customer update",
     "url": "https://gateway-account-rollout-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "durable-runtime-fleet-lab",
+    "tag": "Journaled tenant-onboarding workflows in Go: kill a pod at the worst moment and watch replay and idempotency keys finish with no duplicates, versus naive retry that leaks, with an SLO and burn-rate panel and a model on-call copilot whose numbers and runbook choices are checked by code.",
+    "url": "https://durable-runtime-fleet-lab.demo.tanglement.ai"
   }
 ]
