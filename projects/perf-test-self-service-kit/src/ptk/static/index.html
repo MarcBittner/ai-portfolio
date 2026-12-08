@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>perf-test-self-service-kit</title>
+<style>
+:root{--bg:#0e1318;--card:#18202a;--line:#2a3643;--ink:#e8eef4;--dim:#8fa0b0;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;overflow-x:hidden;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 16px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim);font-size:13px}
+main{max-width:980px;margin:0 auto;padding:10px 12px 48px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:10px 0 4px;font-size:13px;color:var(--dim);font-weight:600}
+button{background:#238636;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;min-height:40px}
+button.sec{background:#2a3643}button.try{background:#1f6feb}button:disabled{opacity:.5}
+textarea,input[type=text]{background:#0e1318;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:14px system-ui,sans-serif;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dim{color:var(--dim)}.pass{color:var(--ok)}.fail{color:var(--bad)}.warn,.inconclusive{color:var(--warn)}
+.verdict{font-size:22px;font-weight:700;text-transform:uppercase}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;word-break:break-word}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0e1318;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:340px;overflow:auto}
+.tabs{display:flex;gap:6px;margin:10px 0 0}.tabs button{background:#2a3643;border-radius:8px 8px 0 0}.tabs button.on{background:#1f6feb}.hide{display:none}
+.src{font-size:12px;color:var(--dim);margin-top:6px}svg{width:100%;height:120px;display:block}
+@media(max-width:600px){button{flex:1 1 100%}.tabs button{flex:1}}
+</style></head><body>
+<header><h1>perf-test-self-service-kit</h1>
+<p>Performance testing a service team can run on its own: describe a service, get a k6 test and CI job; compare each run with its baseline and get a reviewable evidence note. Synthetic, fictional services.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2><div class="row">
+<button class="try" data-go="1">1. Analyze a routine change</button>
+<button class="try" data-go="2">2. A regression the threshold misses</button>
+<button class="try" data-go="3">3. Noisy baseline: should it fail?</button>
+<button class="try" data-go="4">4. Generate a k6 test from plain English</button>
+<button class="try" data-go="5">5. Show the eval</button></div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm"> let a free hosted model word the notes and read the description (checked by code; the page names the model)</label></p></div>
+<div class="tabs"><button class="on" data-tab="run">Analyze a run</button><button data-tab="gen">Generate a test</button><button data-tab="ask">Ask the paved road</button><button data-tab="eval">Eval</button></div>
+
+<section id="tab-run"><div class="card"><h2>Run</h2><div class="row" id="scn"></div>
+<div id="res" class="hide">
+<div class="verdict" id="verdict"></div><div id="reasons"></div>
+<p id="tonly" class="dim"></p>
+<h3>p95 over the last 12 baseline runs and this run (ms)</h3><svg id="chart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg>
+<h3>Checks</h3><table id="checks"></table>
+<h3>Load ramp (where latency leaves the flat part)</h3><table id="ramp"></table>
+<h3>Evidence note for the merge request</h3><pre id="note"></pre><div class="src" id="nsrc"></div></div></div></section>
+
+<section id="tab-gen" class="hide"><div class="card"><h2>Describe the service</h2>
+<textarea id="desc" rows="3"></textarea>
+<div class="row" style="margin-top:8px"><button id="b-gen">Generate</button><button class="sec" id="b-bad">Try an incomplete description</button></div>
+<div id="genout" style="margin-top:10px"></div></div></section>
+
+<section id="tab-ask" class="hide"><div class="card"><h2>Ask the paved road</h2>
+<div class="row" style="margin-bottom:8px"><button class="sec" data-q="when should I use constant arrival rate instead of fixed virtual users">Load model</button>
+<button class="sec" data-q="what do I do when my results are noisy">Noisy results</button>
+<button class="sec" data-q="how much headroom should the target load leave below saturation">Headroom</button></div>
+<input type="text" id="q" value="when should I use constant arrival rate instead of fixed virtual users"><div class="row" style="margin-top:8px"><button id="b-ask">Ask</button></div>
+<div id="askout" style="margin-top:10px"></div></div></section>
+
+<section id="tab-eval" class="hide"><div class="card"><h2>Eval (offline, generated runs)</h2><div id="evalout" class="dim">Loading...</div></div></section>
+<p class="dim">Technical details: see the project README.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=(u,b)=>fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const llm=()=>$('#llm').checked;
+function tab(t){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',s.id!=='tab-'+t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(b.dataset.tab==='eval')loadEval()});
+let SC=[];
+async function init(){SC=await j('/api/scenarios');$('#scn').innerHTML=SC.map(s=>`<button class="sec" data-sc="${s.id}">${esc(s.title)}</button>`).join('');
+ document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>analyze(b.dataset.sc));$('#desc').value=(await j('/api/sample')).text}
+async function analyze(id){const r=await j('/api/analyze',{scenario:id,seed:0,use_llm:llm()});const a=r.analysis,run=r.run;
+ $('#res').classList.remove('hide');$('#verdict').className='verdict '+a.verdict;$('#verdict').textContent=a.verdict+' - '+run.service+' '+run.endpoint;
+ $('#reasons').innerHTML=a.reasons.map(x=>`<div>${esc(x)}</div>`).join('');
+ $('#tonly').textContent='A threshold-only check says: '+a.threshold_only_verdict.toUpperCase()+(a.threshold_only_verdict!==a.verdict?'  (differs from the baseline-aware verdict)':'');
+ const v=run.baseline.map(b=>b.p95_ms).concat([run.candidate.p95_ms]),lo=Math.min(...v,run.thresholds.p95_ms)*.9,hi=Math.max(...v,run.thresholds.p95_ms)*1.05,x=i=>10+i*280/12,y=p=>115-(p-lo)/(hi-lo)*105;
+ $('#chart').innerHTML=`<polyline fill="none" stroke="#58a6ff" stroke-width="1.5" points="${v.slice(0,12).map((p,i)=>x(i)+','+y(p)).join(' ')}"/>`+
+  `<line x1="0" x2="300" y1="${y(run.thresholds.p95_ms)}" y2="${y(run.thresholds.p95_ms)}" stroke="#d29922" stroke-dasharray="4 3"/>`+
+  `<circle cx="${x(12)}" cy="${y(v[12])}" r="4" fill="${a.verdict==='pass'?'#3fb950':a.verdict==='fail'?'#f85149':'#d29922'}"/>`;
+ $('#checks').innerHTML='<tr><th>check</th><th>observed</th><th>limit</th><th></th></tr>'+a.checks.map(c=>`<tr><td>${c.name}</td><td>${c.observed}</td><td>${c.limit}</td><td class="${c.ok?'pass':'fail'}">${c.ok?'ok':'breach'}</td></tr>`).join('')+
+  `<tr><td>baseline median p95</td><td>${a.baseline_median_p95_ms} ms (spread ${a.baseline_spread_pct}%)</td><td>change ${a.delta_pct}%</td><td>robust z ${a.robust_z}</td></tr>`;
+ $('#ramp').innerHTML='<tr><th>VUs</th><th>rps</th><th>p95 ms</th></tr>'+run.ramp.map(s=>`<tr><td>${s.vus}</td><td>${s.rps}</td><td>${s.p95_ms}</td></tr>`).join('')+
+  `<tr><td colspan="3">${a.knee?`last good step ${a.knee.rps} rps; target ${run.target_rps} rps; headroom ${a.headroom}x`:'no saturation inside the tested range'}</td></tr>`;
+ $('#note').textContent=r.note;$('#nsrc').textContent='Note wording: '+r.source}
+async function gen(text){const r=await j('/api/generate',{text,use_llm:llm()});let h='';
+ if(r.errors.length){h=`<div class="fail"><b>Not generated.</b> The description is missing or inconsistent:<ul>${r.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`}
+ else{h=`<h3>Profile read from the description</h3><pre>${esc(JSON.stringify(r.profile,null,1))}</pre><h3>Lint of the generated test</h3><table>${r.lint.map(l=>`<tr><td>${l.rule}</td><td class="${l.ok?'pass':'fail'}">${l.ok?'ok':'missing'}</td></tr>`).join('')}</table>
+ <h3>k6 script</h3><pre>${esc(r.script)}</pre><h3>CI job</h3><pre>${esc(r.ci)}</pre>`}
+ $('#genout').innerHTML=h+`<div class="src">Description read by: ${esc(r.source)}</div>`}
+$('#b-gen').onclick=()=>gen($('#desc').value);
+$('#b-bad').onclick=()=>{$('#desc').value='Our billing service is slow and we want to test it before launch.';gen($('#desc').value)};
+async function ask(q){const r=await j('/api/ask',{question:q,use_llm:llm()});$('#askout').innerHTML=`<div>${esc(r.answer)}</div><div class="src">${esc(r.source)}</div>`+r.sections.map(s=>`<h3>${s.id} ${esc(s.title)}</h3><div class="dim">${esc(s.text)}</div>`).join('')}
+$('#b-ask').onclick=()=>ask($('#q').value);document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;ask(b.dataset.q)});
+async function loadEval(){const e=await j('/api/eval');$('#evalout').innerHTML=`<table><tr><th>scenario</th><th>expected</th><th>correct</th><th>threshold-only</th></tr>`+e.classes.map(c=>`<tr><td>${c.scenario}</td><td>${c.expected}</td><td>${c.correct}/${c.n}</td><td>${Math.round(c.threshold_only_accuracy*100)}%</td></tr>`).join('')+`</table>
+ <p>Generator: ${e.generator.filter(g=>!g.errors.length&&g.lint_pass===g.lint_total).length}/${e.generator.length} descriptions give a script that passes all lint rules. Guidance search: ${e.ask.correct}/${e.ask.n}.</p>
+ <p class="${e.gate.passed?'pass':'fail'}">Gate (every class at least ${Math.round(e.gate.threshold*100)}%): ${e.gate.passed?'passed':'FAILED'}</p>`+(e.wrong.length?`<h3>Misses</h3><pre>${esc(JSON.stringify(e.wrong))}</pre>`:'')}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=async()=>{const n=b.dataset.go;
+ if(n==='1'){tab('run');await analyze('clean')}else if(n==='2'){tab('run');await analyze('quiet-regression')}else if(n==='3'){tab('run');await analyze('noisy-runner')}
+ else if(n==='4'){tab('gen');await gen($('#desc').value)}else{tab('eval');await loadEval()}$('#tryit')&&0});
+init();
+</script></body></html>
