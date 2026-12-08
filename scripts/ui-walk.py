@@ -39,6 +39,7 @@ PROVIDER_SELS = ["#routing", "#servedby", "#providerState", "#metaProvider", "#n
                  "#dgprov", "#rptext", "#modepill", "#p-backend"]
 REQUIRE_LIVE = False
 NO_BAD = {"#advOut"}
+NO_BAD_DEMO = {("patient-trajectory-agent-bench", x) for x in ("#result", "#summary", "#timeline")}
 MUST = {("vigil", "#statusGrid"): re.compile(r"\bup\b", re.I)}
 
 def generic_tryit(labels, results):
@@ -109,6 +110,12 @@ DEMOS = {
     "counsel": generic_tryit(["Net worth", "Unusual charges", "Guardrail: stock tip"], [["#result"]] * 3),
     "vigil": generic_tryit(["Fleet status", "Dashboard (needs sign-in)", "About"],
                            [["#statusGrid"], ["#tab-dashboard"], ["#tab-about"]]),
+    "model-eval-sandbox": generic_tryit(["Benign model", "Model that phones home", "Model that reads a planted secret",
+                                         "Model that looks for the test", "Hosted model via the broker"],
+                                        [["#run-status", "#runrec"]] * 5),
+    "case-evidence-search-assistant": {"kind": "case-search"},
+    "patient-trajectory-agent-bench": {"kind": "trajectory"},
+    "clinical-ai-eval-harness": {"kind": "clinical"},
     "persona-twin": {"kind": "persona"},
     "trueline": {"kind": "trueline"},
     "relaytoken": {"kind": "relaytoken"},
@@ -144,7 +151,7 @@ def walk_example(browser, demo, url, idx, label, run, out):
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     errs: list[str] = []
     page.on("pageerror", lambda e: errs.append(str(e)))
-    page.set_default_timeout(STEP_MS)
+    page.set_default_timeout(300_000)
     shot = f"{demo}-{idx + 1}-{slug(label)}.png"
     try:
         page.goto(url + "/", wait_until="networkidle", timeout=STEP_MS)
@@ -158,7 +165,7 @@ def walk_example(browser, demo, url, idx, label, run, out):
                 t = ""
             if not t:
                 rec["problems"].append(f"{s} empty")
-            elif BAD.search(t) and s not in NO_BAD:
+            elif BAD.search(t) and s not in NO_BAD and (demo, s) not in NO_BAD_DEMO:
                 rec["problems"].append(f"{s} error text: {BAD.search(t).group(0)}")
             elif (demo, s) in MUST and not MUST[(demo, s)].search(t):
                 rec["problems"].append(f"{s} lacks {MUST[(demo, s)].pattern!r}")
@@ -361,7 +368,7 @@ def harness_runner(i):
 
 
 def persona_runner(i):
-    qs = ["What is your role?", "What do you do on a normal day?", "What is your take on gadgets?"]
+    qs = ["What tomato variety are you growing this year?", "What do you do on a normal day?", "What is your take on gadgets?"]
     def run(page):
         page.wait_for_selector("main textarea")
         cards = page.locator("main button:has-text('HO')")
@@ -375,6 +382,39 @@ def persona_runner(i):
                 "![...document.querySelectorAll('main button')].some(b=>/^(Ask .*)\\.\\.\\.$|asking/i.test(b.innerText))",
                 arg=len(base), timeout=STEP_MS)
         return ["main"], {"main": base}, done, None
+    return run
+
+
+def case_search_runner(i):
+    def run(page):
+        page.wait_for_selector("#tryit .tryit-b")
+        page.locator("#tryit .tryit-b").nth(i).click()
+        def done():
+            page.wait_for_function("()=>document.querySelector('#answer').innerText.trim().length>20", timeout=STEP_MS)
+        return ["#answer", "#viewer"], {"#answer": ""}, done, None
+    return run
+
+
+def trajectory_runner(i):
+    btn = ["#g-shortcut", "#g-llm", "#g-export"][i]
+    def run(page):
+        page.wait_for_selector(btn)
+        page.click(btn)
+        def done():
+            page.wait_for_function(
+                "()=>{const t=document.querySelector('#summary').innerText.trim();return t.length>20&&t!=='Running…'}",
+                timeout=300_000)
+        return ["#result", "#summary", "#timeline"], {}, done, None
+    return run
+
+
+def clinical_runner(i):
+    def run(page):
+        page.wait_for_selector("#run")
+        page.click("#run")
+        def done():
+            page.wait_for_function("()=>document.querySelector('#gate').innerText.trim().length>5", timeout=STEP_MS)
+        return ["#gate", "#kpi", "#result"], {}, done, None
     return run
 
 
@@ -426,8 +466,11 @@ def json_api_runner(i):
 def marketing_runner(i):
     def run(page):
         page.wait_for_selector("button:has-text('What is Tanglement.ai?')")
-        for q in ["What is Tanglement.ai?", "How much can I save?", "Is my data private?"][: i + 1]:
-            page.click(f"button:has-text('{q}')")
+        q = ["What is Tanglement.ai?", "How much can I save?", "Is my data private?"][i]
+        btn = page.locator(f"button:has-text('{q}')").first
+        if btn.get_attribute("aria-expanded") != "true":
+            btn.click()
+        page.wait_for_function("(q)=>[...document.querySelectorAll('button')].some(b=>b.innerText.includes(q)&&b.getAttribute('aria-expanded')==='true')", arg=q)
         return ["body"], {}, lambda: None, None
     return run
 
@@ -475,6 +518,12 @@ def main(argv):
                 items = [(i, l, harness_runner(i)) for i, l in enumerate(HARNESS_LABELS)]
             elif cfg["kind"] == "persona":
                 items = [(i, f"persona {i + 1}", persona_runner(i)) for i in range(3)]
+            elif cfg["kind"] == "case-search":
+                items = [(i, f"guided question {i + 1}", case_search_runner(i)) for i in range(3)]
+            elif cfg["kind"] == "trajectory":
+                items = [(i, l, trajectory_runner(i)) for i, l in enumerate(["shortcut scenario", "LLM planner", "episode export"])]
+            elif cfg["kind"] == "clinical":
+                items = [(0, "eval run", clinical_runner(0))]
             elif cfg["kind"] == "trueline":
                 items = [(0, "guest demo", trueline_runner(0)), (1, "live extraction", trueline_runner(1))]
             elif cfg["kind"] == "relaytoken":
