@@ -34,7 +34,10 @@ type job struct{ session, refresh int }
 // Run issues sessions*refreshes playlist builds. Each session's refreshes must keep media sequence and discontinuity sequence non-decreasing; a violation counts as an error.
 func Run(mode string, cache *hls.Cache, sessions, refreshes, workers int) Result {
 	sessions, refreshes, workers = clamp(sessions, 1, MaxSessions), clamp(refreshes, 1, MaxRefreshes), clamp(workers, 1, MaxWorkers)
-	jobs := make(chan job, workers*2)
+	chans := make([]chan job, workers)
+	for i := range chans {
+		chans[i] = make(chan job, 2)
+	}
 	var (
 		mu     sync.Mutex
 		lats   []float64
@@ -45,6 +48,7 @@ func Run(mode string, cache *hls.Cache, sessions, refreshes, workers int) Result
 	start := time.Now()
 	for w := 0; w < workers; w++ {
 		wg.Add(1)
+		jobs := chans[w]
 		go func() {
 			defer wg.Done()
 			var mine []float64
@@ -71,13 +75,15 @@ func Run(mode string, cache *hls.Cache, sessions, refreshes, workers int) Result
 			mu.Unlock()
 		}()
 	}
-	// Refreshes of one session are sent in order by a single producer pass per refresh round; a round finishes enqueueing before the next starts.
+	// A session is pinned to one worker (session % workers) so its refreshes run in order.
 	for r := 0; r < refreshes; r++ {
 		for s := 0; s < sessions; s++ {
-			jobs <- job{s, r}
+			chans[s%workers] <- job{s, r}
 		}
 	}
-	close(jobs)
+	for _, c := range chans {
+		close(c)
+	}
 	wg.Wait()
 	el := time.Since(start).Seconds()
 	sort.Float64s(lats)
