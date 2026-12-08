@@ -133,7 +133,7 @@ function render(){
  const gw=tiers.find(e=>e.tier&&e.tier!=="free");const fb=tiers.find(e=>e.source==="offline fallback");
  let b="";
  if(events.length&&events[0].provider==="gateway"){
-  b+=`<div class="banner">Live-model run. ${gw?`Answered by: <b>${esc(gw.label||gw.tier)}</b> (tier ${esc(gw.tier)}).`:"Waiting for the model."} ${fb?"Some steps fell back to the offline policy because the model reply was rejected; each is marked on its card.":""}</div>`;
+  b+=`<div class="banner">Live-model run. ${gw?`Answered by: <b>${esc(gw.label||gw.tier)}</b> (tier ${esc(gw.tier)}).`:"Waiting for the model."} ${fb?"Steps marked offline fallback ran on the offline policy (model reply not usable, or the per-run model budget was used); the reason is on each card.":""}</div>`;
  } else if(events.length){b+=`<div class="banner info">Offline policy: a deterministic stand-in for a model. No model was called.</div>`}
  $("#banner").innerHTML=b;
  for(const k of Object.keys(steps).map(Number).sort((a,b)=>a-b)){
