@@ -51,5 +51,5 @@ deploy/argocd · deploy/k8s · deploy/github-actions (smoke-gated rollback) · d
 ## Conventions
 
 Proprietary, offline-first, no secrets, synthetic traffic only — conforms to the
-portfolio's CONV-1…5. Company-neutral: the target stack is described generically and
+portfolio's CONV-1…5. Company-neutral: the stack is described generically and
 the company is never named.

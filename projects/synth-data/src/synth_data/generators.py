@@ -12,7 +12,7 @@ import random
 
 FIRST_NAMES = [
     "Ada", "Bo", "Cleo", "Dev", "Esme", "Finn", "Gus", "Hana", "Ivo", "Jo",
-    "Kai", "Lux", "Mara", "Nico", "Opal", "Pax", "Quin", "Remy", "Sage", "Tao",
+    "Kai", "Lux", "Mara", "Nico", "Opal", "Pax", "Quill", "Remy", "Sage", "Tao",
 ]
 LAST_NAMES = [
     "Quill", "Ramirez", "Okafor", "Tanaka", "Vance", "Holt", "Mercer", "Asher",
