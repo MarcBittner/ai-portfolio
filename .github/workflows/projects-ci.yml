@@ -28,6 +28,7 @@ jobs:
           - reconcile
           - llm-gateway
           - diligence-memo-agent
+          - video-story-architecture-review
           - workflow-automation-finder
           - ai-transformation-scoping-agent
           - slo-kit
