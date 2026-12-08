@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API to MCP workflow builder</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--acc:#0b5fff;--bad:#b42318;--ok:#067647;--warn:#b54708}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:1060px;margin:0 auto;padding:16px 24px 48px}h3{margin:14px 0 6px;font-size:15px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.on,button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}code,pre,textarea{font:12.5px ui-monospace,monospace}
+pre{background:#f0f3f6;padding:10px;border-radius:6px;overflow:auto;max-height:280px;margin:6px 0}
+textarea{width:100%;height:70px;font-size:14px;font-family:inherit}.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;border:1px solid var(--line)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+</style></head><body>
+<header><h1>API to MCP workflow builder</h1>
+<p>A customer's REST API becomes MCP tools. One plain-English prompt becomes a workflow that is validated, dry-run against a signed webhook, access-tested with a second account, and packaged as a reusable kit. All data is fictional.</p></header>
+<main>
+<nav id="tabs"></nav>
+<div id="view"></div>
+<p class="mut" style="margin-top:32px">Model: <span id="llmstate">checking</span>. Code validates every plan and runs every tool call through a real MCP client; a model may only propose a plan, and it is used only if it validates. See the README, "Technical details".</p>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const get=u=>fetch(u).then(r=>r.json());
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
+const S={spec:null,plan:null,prompt:'',event:'order.delayed',gaps:[]};
+const TABS=['1 Tools from the API','2 Prompt to workflow','3 Signed webhook + dry run','4 Second-account test','5 App kit + gaps','6 Eval'];
+let tab=0;
+function tabs(){$('#tabs').innerHTML=TABS.map((t,i)=>`<button class="${i==tab?'on':''}" data-t="${i}">${t}</button>`).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;show()})}
+async function show(){tabs();[k1,k2,k3,k4,k5,k6][tab]()}
+const needPlan=()=>S.plan&&S.plan.workflow?null:'<div class="card warn">Build a workflow on tab 2 first (press "Build the workflow").</div>';
+function k1(){const s=S.spec;$('#view').innerHTML=`<div class="card"><b>${esc(s.title)}</b> <span class="mut">(fictional customer API, OpenAPI spec read by code)</span>
+<p class="mut">Each operation became an MCP tool with a JSON schema, a read/write mark and the scope an app user needs. Writes are the ones that need care.</p>
+<table><tr><th>Tool</th><th>Calls</th><th>Kind</th><th>Scope</th><th>Arguments</th></tr>${s.tools.map(t=>`<tr><td><code>${t.name}</code></td><td>${t.method} ${esc(t.path)}</td><td>${t.write?'<span class="tag warn">write</span>':'<span class="tag ok">read</span>'}</td><td>${t.scope}</td><td>${Object.keys(t.inputSchema.properties).map(k=>(t.inputSchema.required.includes(k)?'<b>'+k+'</b>':k)).join(', ')}</td></tr>`).join('')}</table>
+<h3>Webhook events the API can send</h3><p>${Object.entries(s.events).map(([e,p])=>`<code>${e}</code> {${Object.entries(p).map(([k,v])=>k+': '+v).join(', ')}}`).join(' &nbsp; ')}</p></div>
+<div class="card"><b>What the spec itself is missing</b> <span class="mut">(found by code, sent back to the API team on tab 5)</span><table>${s.spec_gaps.map(g=>`<tr><td><code>${esc(g.where)}</code></td><td>${esc(g.gap)}</td><td class="mut">${esc(g.ask)}</td></tr>`).join('')}</table></div>`}
+function k2(){const p=S.spec.prompts;$('#view').innerHTML=`<div class="card"><div>${p.map(x=>`<button class="ex" data-i="${p.indexOf(x)}">${esc(x.label)}</button>`).join(' ')}</div>
+<p><textarea id="prompt">${esc(S.prompt||p[0].text)}</textarea></p>
+<button class="go" id="go">Build the workflow</button> <label><input type="checkbox" id="llm"> also ask the shared free model (slower; used only if it validates)</label><div id="out"></div></div>`;
+ document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{$('#prompt').value=p[+b.dataset.i].text;$('#go').click()});
+ $('#go').onclick=async()=>{S.prompt=$('#prompt').value;$('#out').innerHTML='<p class="mut">working...</p>';
+  const r=await post('/api/plan',{prompt:S.prompt,use_llm:$('#llm').checked});S.plan=r;S.gaps=r.gap?[r.gap]:[];
+  if(r.workflow)S.event=r.workflow.trigger.event;
+  let h='';
+  if(r.abstain)h+=`<h3 class="warn">No workflow built</h3><p>${esc(r.reason)}</p>${r.gap?`<p class="mut">Logged as a product gap: ${esc(r.gap.gap)}</p>`:''}`;
+  else{h+=`<h3>Workflow: ${esc(r.workflow.name)}</h3><p>Trigger <code>${r.workflow.trigger.event}</code>${r.workflow.when?` only when <code>${r.workflow.when.ref} ${r.workflow.when.op} ${r.workflow.when.value}</code>`:''}. Planned by: <b>${esc(r.source)}</b>. ${r.errors&&r.errors.length?'<span class="bad">Validation: '+esc(r.errors.join('; '))+'</span>':'<span class="ok">Validation passed: every tool, argument and reference checked against the MCP schemas.</span>'}</p>
+  <table><tr><th>Step</th><th>Tool</th><th>Arguments</th></tr>${r.workflow.steps.map(s=>`<tr><td>${s.id}${s.when?`<br><span class="mut">if ${s.when.ref} ${s.when.op} ${s.when.value}</span>`:''}</td><td><code>${s.tool}</code></td><td><code>${esc(JSON.stringify(s.args))}</code></td></tr>`).join('')}</table>`}
+  if(r.model_note)h+=`<p class="${r.model_rejected?'warn':'mut'}">${esc(r.model_note)}</p>`;
+  $('#out').innerHTML=h};
+ if(!S.plan)$('#go').click();else $('#go').click()}
+async function k3(){const n=needPlan();if(n){$('#view').innerHTML=n;return}
+ $('#view').innerHTML=`<div class="card"><p>The customer's system calls our webhook with <code>${S.event}</code>. The signature is checked before anything runs. Writes are simulated unless you approve them.</p>
+ <button class="go" data-sig="valid">Send a valid event</button> <button data-sig="tampered">Send a tampered event</button> <button data-sig="stale">Replay an hour later</button>
+ <label><input type="checkbox" id="appr"> approve writes (runs against a throwaway copy of the data)</label><div id="out"></div></div>`;
+ document.querySelectorAll('[data-sig]').forEach(b=>b.onclick=async()=>{
+  const r=await post('/api/run',{workflow:S.plan.workflow,event:S.event,signature:b.dataset.sig,approve_writes:$('#appr').checked});
+  let h=`<h3>Signature check</h3><p class="${r.verify.accepted?'ok':'bad'}">${r.verify.accepted?'Accepted':'Rejected'}: ${esc(r.verify.reason)} (${r.verify.mode})</p>`;
+  if(r.run){h+=`<h3>Run (${r.run.dry_run?'dry run: writes simulated':'approved: writes applied to the throwaway data'}) through an MCP client</h3>
+  <table><tr><th>Step</th><th>Tool</th><th>Status</th><th>Arguments sent</th><th>Result</th></tr>${r.run.trace.map(t=>`<tr><td>${t.step}</td><td><code>${t.tool}</code></td><td class="${t.status=='error'?'bad':t.status=='simulated'?'warn':t.status=='skipped'?'mut':'ok'}">${t.status}</td><td><code>${esc(JSON.stringify(t.args||''))}</code></td><td><code>${esc(JSON.stringify(t.result||t.detail||''))}</code></td></tr>`).join('')}</table>`;
+   if(!r.run.fired)h+=`<p class="mut">${esc(r.run.reason)}</p>`}
+  else h+='<p class="mut">Nothing ran: the event was not trusted.</p>';
+  $('#out').innerHTML=h})}
+async function k4(){const n=needPlan();if(n){$('#view').innerHTML=n;return}
+ $('#view').innerHTML=`<div class="card"><p>Before launch the same workflow is run as three app users. The customer's own user must pass. A different tenant must be refused. A read-only user must be refused when a step writes.</p><button class="go" id="go">Run the access test</button><div id="out"></div></div>`;
+ $('#go').onclick=async()=>{const r=await post('/api/access',{workflow:S.plan.workflow,event:S.event});
+  $('#out').innerHTML=`<table><tr><th>App user</th><th>Why</th><th>Expected</th><th>Got</th><th>Detail</th></tr>${r.checks.map(c=>`<tr><td>${esc(c.name)}</td><td class="mut">${esc(c.why)}</td><td>${c.expected}</td><td class="${c.ok?'ok':'bad'}">${c.got} ${c.ok?'(as expected)':'(WRONG)'}</td><td><code>${esc(c.detail)}</code></td></tr>`).join('')}</table>
+  <p class="${r.launch_ready?'ok':'bad'}"><b>${r.launch_ready?'Ready to launch':'Not ready to launch'}</b></p>`}}
+async function k5(){const n=needPlan();if(n){$('#view').innerHTML=n;return}
+ const k=await post('/api/kit',{workflow:S.plan.workflow,event:S.event,gaps:S.gaps});
+ $('#view').innerHTML=`<div class="card"><b>App kit: ${esc(k.kit.name)}</b> <span class="tag ${k.launch_ready?'ok':'bad'}">${k.launch_ready?'launch ready':'not launch ready'}</span>
+ <p class="mut">The pattern, packaged so the next customer clones it instead of rebuilding it: workflow, the tools and scopes it needs, a sample event, the access-test result and the launch checklist.</p>
+ <h3>Launch checklist</h3><ul>${k.launch_checklist.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h3>Product gaps for engineering</h3>${k.gaps.length?`<table>${k.gaps.map(g=>`<tr><td><code>${esc(g.where)}</code></td><td>${esc(g.gap)}</td><td class="mut">${esc(g.ask)}</td></tr>`).join('')}</table>`:'<p class="mut">None for this workflow.</p>'}
+ <h3>Kit file</h3><pre>${esc(JSON.stringify(k,null,1))}</pre></div>`}
+async function k6(){$('#view').innerHTML='<div class="card mut">running the eval...</div>';const e=await get('/api/eval');
+ $('#view').innerHTML=`<div class="card"><b>Regression gate: <span class="${e.gate_passed?'ok':'bad'}">${e.gate_passed?'PASS':'FAIL'}</span></b>
+ <h3>Planner (offline rules), per class</h3><table><tr><th>Class</th><th>Pass</th></tr>${Object.entries(e.planner.per_class).map(([k,c])=>`<tr><td>${k}</td><td>${c.pass}/${c.total} (${c.pct}%)</td></tr>`).join('')}</table>
+ <p class="mut">Paraphrases are the planner's known weak spot: the template planner misses reworded requests. That is why a model option exists, and why its output must validate.</p>
+ <table><tr><th>Missed</th><th>Prompt</th></tr>${e.planner.known_misses.map(r=>`<tr><td>${r.class}</td><td>${esc(r.prompt)}</td></tr>`).join('')}</table>
+ <h3>Validator on deliberately broken plans</h3><p>Caught ${e.validator.caught}/${e.validator.total}; good plans wrongly flagged ${e.validator.clean_plans_flagged}/${e.validator.clean_plans}</p>
+ <table>${e.validator.rows.map(r=>`<tr><td>${r.case}</td><td class="${r.caught?'ok':'bad'}">${r.caught?'caught':'MISSED'}</td><td class="mut">${esc(r.errors[0]||'')}</td></tr>`).join('')}</table>
+ <h3>Webhook signatures</h3><table>${e.webhook.rows.map(r=>`<tr><td>${r.case}</td><td class="${r.ok?'ok':'bad'}">${r.accepted?'accepted':'rejected'}</td><td class="mut">${esc(r.reason)}</td></tr>`).join('')}</table>
+ <h3>Access</h3><table>${e.access.checks.map(c=>`<tr><td>${esc(c.name)}</td><td class="${c.ok?'ok':'bad'}">${c.got}</td><td class="mut">${esc(c.detail)}</td></tr>`).join('')}</table></div>`}
+(async()=>{S.spec=await get('/api/spec');const h=await get('/health');$('#llmstate').textContent=h.llm_gateway?'shared free model available (opt-in)':'offline rules only';show()})();
+</script></body></html>
