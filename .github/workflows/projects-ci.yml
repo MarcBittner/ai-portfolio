@@ -189,6 +189,7 @@ jobs:
           - secure-delivery-policy-desk
           - pod-health-review-desk
           - managed-cluster-lifecycle-controller
+          - gateway-account-rollout-desk
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
