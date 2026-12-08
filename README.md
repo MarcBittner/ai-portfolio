@@ -6,7 +6,6 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Deploy: Argo GitOps](https://img.shields.io/badge/deploy-Argo%20GitOps-success)](ROADMAP.md)
 [![Live demos: Render](https://img.shields.io/badge/live%20demos-Render-46E3B7?logo=render&logoColor=white)](#live-demos)
 [![Projects: 29](https://img.shields.io/badge/projects-29-blueviolet)](#live-demos)
 
@@ -15,17 +14,45 @@ source-available (proprietary), and runnable with **zero paid accounts** — off
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
 environment variables. All 29 services run as free
-**[live demos on Render](#live-demos)**; the core nine also deploy to Kubernetes
-via Argo CD. Every web demo shares the same UX spine — a system-aware **dark/light
+**[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
+Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
 (`paid → local Ollama → free → deterministic offline`) whose **local tier runs in
 your browser** against your own `localhost` Ollama, so the hosted demos use your
 local model without the server ever reaching it.
 
+## Start here
+
+Eight demos that show the core AI-engineering skills. Free host, first load can take ~15 s.
+
+- **[persona-twin](https://persona-twin-dm2g.onrender.com)** — RAG pipeline with a layered eval harness: retrieval, grounding and answer quality scored separately.
+- **[arbiter](https://arbiter-splt.onrender.com)** — LLM cost/quality routing driven by measured, shadow-judged quality, with caching and savings analytics.
+- **[counsel](https://counsel-7saj.onrender.com)** — Trust-gated LLM agent: code decides every number, citations are validated, actions need human approval.
+- **[evalkit](https://evalkit-1rhn.onrender.com)** — LLM evaluation toolkit with an LLM judge and a CI regression gate.
+- **[agent-factory](https://agent-factory-zar2.onrender.com)** — Declarative tool-using agent builder with guardrails and a swappable planner.
+- **[quorum](https://quorum-nomy.onrender.com)** — Multi-agent workflow DAG with parallel fan-out, PII redaction and tamper-evident audit.
+- **[llm-gateway](https://llm-gateway-s19b.onrender.com)** — LLM gateway with firewall, PII/secret redaction, routing and a tamper-evident audit log.
+- **[slo-kit](https://slo-kit-qx19.onrender.com)** — SRE for AI services: RED metrics, SLOs, error budgets and traces.
+
+## More demos
+
+- [attack-surface](https://attack-surface-6pma.onrender.com) — CT-log enumeration to a control-mapped exposure report.
+- [rtc-guard](https://rtc-guard-cb5n.onrender.com) — Scoped WebRTC access tokens with an adversarial test suite.
+- [relaytoken](https://relaytoken-ys1f.onrender.com) — Go service for scoped WebRTC room tokens with a breaker suite.
+- [cycleledger](https://cycleledger-jxmr.onrender.com) — Rails and Postgres contributions layer with NL-to-SQL behind a read-only guard.
+- [txn-ledger](https://txn-ledger-ad4r.onrender.com) — High-volume ledger: partitioning, query-plan tuning, load test.
+- [forecast](https://forecast-4m5u.onrender.com) — Classic-ML forecasting and anomaly detection, no LLM.
+- [synth-data](https://synth-data-w82w.onrender.com) — Deterministic PII-free synthetic data generation.
+- [multimodal-ocr](https://multimodal-ocr-3pfq.onrender.com) — OCR to PII detection to box-level redaction.
+
+All 29 projects are listed in the [table below](#live-demos).
+
 ![ai-portfolio UIs](docs/screenshots/hero.png)
 
 ## Contents
 
+- [Start here](#start-here)
+- [More demos](#more-demos)
 - [Live demos](#live-demos)
 - [Projects](#projects)
 - [Roadmap](#roadmap)
@@ -40,12 +67,12 @@ to **live free models** (OpenRouter free tier) by default, and each lets you swi
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
 local model (run Ollama with `OLLAMA_ORIGINS` set to the demo origin). The
 deterministic SRE/security/data demos have no model by design. In-memory stores, no accounts, no cost. Free instances
-sleep after ~15 min idle, so the **first request cold-starts in ~30–60s** (a heavier
-app like persona-twin toward the upper end, and a free model can add a few seconds);
+sleep after ~15 min idle, so the **first request cold-starts in about 15 s** (a free model
+can add a few seconds);
 just reload if it stalls. Each **Live** link opens the app's UI — #2
 (tanglement-showcase) is a Next.js marketing teaser, #20 (trueline) is a full
-Next.js + Convex + Clerk app (sign in to try), and **#21–29 are net-new demos each
-built on a specific target stack** — Go (relaytoken), Ruby on Rails (cycleledger),
+Next.js + Convex + Clerk app (sign in to try), and **#21–29 are net-new demos
+spanning several stacks** — Go (relaytoken), Ruby on Rails (cycleledger),
 Flask (burnrate), and Python (postureline, quorum, baseplate, arbiter, vigil,
 counsel). The rest are the offline-first FastAPI services.
 
@@ -460,8 +487,8 @@ cd projects/trueline    # see README — needs Convex + Clerk env (Next.js app)
 
 ---
 
-**Stack-matched builds (#21–26)** — each net-new, built on a specific
-target stack to show "I can build your product on your stack."
+**Multi-stack builds (#21–26)** — each net-new, covering Go, Ruby on Rails,
+Flask, Next.js and Python services to show breadth across stacks.
 
 ### [postureline](projects/postureline/) — v0.1.0
 
