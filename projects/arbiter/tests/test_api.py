@@ -163,3 +163,45 @@ def test_simulate_strict_floor_routes_less(client, monkeypatch):
     client.put("/config", json={"mode": "route", "floor": 0.99})
     client.post("/simulate", json={"n": 60, "seed": 1})
     assert client.get("/rules").json()["rules"] == []
+
+
+def test_second_simulate_reuses_measurements_without_new_calls(client, monkeypatch):
+    import arbiter.providers as providers
+    from arbiter.providers import Completion
+
+    monkeypatch.setattr(providers, "available", lambda p: p == "openrouter")
+    calls = []
+
+    def fake_call(model, messages, **kw):
+        calls.append(model.id)
+        sys = " ".join(m.get("content") or "" for m in messages
+                       if m.get("role") == "system")
+        if "evaluation judge" in sys:
+            return Completion('{"score": 0.97, "reason": "ok"}', model.id,
+                              model.provider, 50, 20, 5.0)
+        return Completion('{"a": 1}', model.id, model.provider, 120, 30, 9.0)
+
+    monkeypatch.setattr(providers, "call", fake_call)
+    client.put("/config", json={"mode": "route", "floor": 0.92})
+    client.post("/simulate", json={"n": 60, "seed": 1})
+    first = len(calls)
+    client.post("/reset")
+    r = client.post("/simulate", json={"n": 200, "seed": 1}).json()
+    assert len(calls) == first
+    assert r["live"] == 0
+    assert r["summary"]["saved"] > 0
+
+
+def test_simulate_says_so_when_no_live_model_answers(client, monkeypatch):
+    import arbiter.providers as providers
+
+    monkeypatch.setattr(providers, "available", lambda p: p == "openrouter")
+
+    def dead(model, messages, **kw):
+        raise providers.ProviderError("429")
+
+    monkeypatch.setattr(providers, "call", dead)
+    client.put("/config", json={"mode": "route"})
+    r = client.post("/simulate", json={"n": 30, "seed": 1}).json()
+    assert "No live model answered" in r["note"]
+    assert r["summary"]["saved"] == 0

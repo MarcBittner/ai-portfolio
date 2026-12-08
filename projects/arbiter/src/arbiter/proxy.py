@@ -47,6 +47,7 @@ class Proxy:
         self.default_model = default_model
         self.response_cache = cache.ResponseCache()
         self.recorded: dict[tuple[str, str], tuple[str, int, int]] = {}
+        self.measured: dict[str, list[dict]] = {}
 
     # deterministic sampling so behaviour is reproducible (no Math.random)
     @staticmethod
@@ -221,13 +222,15 @@ class Proxy:
             if q is None:
                 continue
             cand_cost = cost_usd(self.reg, cand.id, cc.in_tokens, cc.out_tokens)
-            self.store.log_quality(
-                ts=time.time(), task_class=f.task_class,
+            sample = dict(
+                task_class=f.task_class,
                 baseline_model=baseline.id, candidate_model=cand.id,
                 retained=q.retained, method=q.method, confidence=q.confidence,
                 judge_score=q.judge_score, baseline_cost=base_cost,
                 candidate_cost=cand_cost, saved=round(base_cost - cand_cost, 6),
                 in_tokens=cc.in_tokens, out_tokens=cc.out_tokens)
+            self.store.log_quality(ts=time.time(), **sample)
+            self.measured.setdefault(f.task_class, []).append(sample)
             out.append({"candidate": cand.id, "retained": q.retained,
                         "method": q.method, "saved_per_req": round(
                             base_cost - cand_cost, 6)})
