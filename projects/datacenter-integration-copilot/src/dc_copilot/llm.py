@@ -52,5 +52,5 @@ def source_label(reply: Reply | None, used_fallback: bool = False) -> str:
     if reply is None:
         return "offline rules (no model answered)" if not used_fallback else "offline rules (model output rejected by validator)"
     if reply.tier in ("fallback", "offline"):
-        return f"small fallback model ({reply.label or reply.tier})"
-    return f"free hosted model ({reply.label or reply.tier})"
+        return reply.label or "small fallback model"
+    return reply.label or "free hosted model"
