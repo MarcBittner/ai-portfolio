@@ -928,5 +928,10 @@
     "name": "perf-test-self-service-kit",
     "tag": "Self-service performance testing: a k6 test and CI job from a plain-English description, and run analysis that compares each run with its own history.",
     "url": "https://perf-test-self-service-kit.demo.tanglement.ai"
+  },
+  {
+    "name": "security-issues-triage-desk",
+    "tag": "A security issues board run like a program: rubric triage with a due date, an analysis gate before handoff, escalation triggers, duplicate and missing-owner checks, cloud guardrail candidates and a monthly rollup.",
+    "url": "https://security-issues-triage-desk.demo.tanglement.ai"
   }
 ]
