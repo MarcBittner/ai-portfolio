@@ -41,6 +41,7 @@ type step struct {
 	N        int
 	Call     tools.Call
 	Source   string
+	Note     string
 	Declares bool
 	Valid    bool
 	Errors   []string
@@ -84,7 +85,7 @@ func replay(events []Event) *view {
 			if e.Declares != nil {
 				d = *e.Declares
 			}
-			v.steps = append(v.steps, &step{N: e.Step, Call: tools.Call{Tool: e.Tool, Args: e.Args}, Source: e.Source, Declares: d})
+			v.steps = append(v.steps, &step{N: e.Step, Call: tools.Call{Tool: e.Tool, Args: e.Args}, Source: e.Source, Note: e.Note, Declares: d})
 		case "validation":
 			s := byN(e.Step)
 			s.Valid = len(e.Errors) == 0
