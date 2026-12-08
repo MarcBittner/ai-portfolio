@@ -9,12 +9,16 @@ export async function chat(system: string, prompt: string, visitor: string, maxT
   if (!base) throw new LLMUnavailable("LLM_GATEWAY_URL is not set");
   let res: Response;
   try {
+    for (let attempt = 0; ; attempt++) {
     res = await fetch(base + "/v1/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", "x-visitor-id": visitor.slice(0, 80) },
       body: JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content: prompt }], max_tokens: maxTokens, temperature: 0 }),
       signal: AbortSignal.timeout(Number(process.env.LLM_TIMEOUT ?? 60) * 1000),
     });
+    if (res.status === 429 && attempt < 2 && (await res.clone().text()).includes('"busy"')) { await new Promise((r) => setTimeout(r, 6000)); continue; }
+    break;
+    }
   } catch (e) {
     throw new LLMUnavailable(e instanceof Error && e.name === "TimeoutError" ? "the model did not answer in time" : "gateway unreachable");
   }
