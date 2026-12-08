@@ -115,3 +115,9 @@ async def test_ask_abstains_without_calling_tools():
 def test_tone_filter():
     res = tools.search_posts(STATE.store, brand="Quark Sneakers", days=14, tone="negative")
     assert res.total_matches > 0 and all(p.sentiment < 0 for p in res.posts)
+
+
+def test_validator_accepts_reformatted_dates_but_not_new_numbers():
+    lines = ["Quark: spike days: 2026-12-06 (40 posts, z 22.6)."]
+    assert agent.validate("On December 6, 2026 there were 40 posts.", lines, set()) is None
+    assert agent.validate("On December 7 there were 40 posts.", lines, set())

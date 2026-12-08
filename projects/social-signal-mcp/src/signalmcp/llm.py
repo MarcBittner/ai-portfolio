@@ -35,7 +35,7 @@ def _why(e: urllib.error.HTTPError) -> str:
     return "model is busy, try again shortly" if limit == "busy" else "visitor limit reached"
 
 
-def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 120) -> Reply:
+def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 90) -> Reply:
     base = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
     if not base:
         raise GatewayUnavailable("LLM_GATEWAY_URL is not set")
