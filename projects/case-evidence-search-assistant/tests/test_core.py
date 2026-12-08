@@ -52,6 +52,8 @@ def test_amendment_is_flagged_and_ranked_last(idx):
     assert r["claims"][0]["doc"] == "RPT-1S" and "21:47" in r["claims"][0]["text"]
     old = [c for c in r["claims"] if c["doc"] == "RPT-1"]
     assert old and old[0]["superseded_by"] == "RPT-1S"
+    other = answer(idx, "When was the victim pronounced deceased?")
+    assert all(c["superseded_by"] is None for c in other["claims"])
 
 
 def test_scan_claims_are_marked(idx):
@@ -70,7 +72,8 @@ def test_timeline_sorted_and_cited(idx):
     for e in ev:
         assert idx.page_text(e["doc"], e["page"])[e["start"]:e["end"]] == e["time"]
     assert not any(e["doc"] == "RPT-1S" and e["time"] == "21:40" for e in ev)
-    assert any(e["doc"] == "RPT-1" and e["superseded_by"] for e in ev)
+    assert any(e["doc"] == "RPT-1" and e["time"] == "21:40" and e["superseded_by"] for e in ev)
+    assert not any(e["doc"] == "RPT-1" and e["time"] == "22:36" and e["superseded_by"] for e in ev)
 
 
 def test_eval_reproduces_exactly_and_gate_passes(idx):

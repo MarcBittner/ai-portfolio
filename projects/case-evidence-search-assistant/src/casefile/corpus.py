@@ -11,6 +11,7 @@ class Doc:
     date: str
     pages: tuple[str, ...]
     amended_by: str | None = None
+    superseded_phrases: tuple[str, ...] = ()
     ocr: dict = field(default_factory=dict)
 
 
@@ -34,6 +35,7 @@ DOCS: tuple[Doc, ...] = (
             "(item 3). Items 1 through 3 were logged by Officer Whitlock at 23:20.",
         ),
         amended_by="RPT-1S",
+        superseded_phrases=("first trigger at 21:40",),
     ),
     Doc(
         "RPT-1S", "Supplemental report 24-0117-S1 (amends RPT-1)", "amendment", "2024-03-19",

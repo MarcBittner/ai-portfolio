@@ -96,8 +96,11 @@ class CaseIndex:
                 fused[i] += 1.0 / (RRF_K + rank + 1)
         return sorted(enumerate(fused), key=lambda p: (-p[1], p[0]))
 
-    def superseded_by(self, doc: str) -> str | None:
-        return DOC_BY_ID[doc].amended_by
+    def superseded_by(self, chunk: Chunk) -> str | None:
+        d = DOC_BY_ID[chunk.doc]
+        if d.amended_by and any(p in chunk.text for p in d.superseded_phrases):
+            return d.amended_by
+        return None
 
 
 def _embed(text: str) -> list[float]:
