@@ -1,4 +1,4 @@
-"""Postmortem paragraph. Code owns the numbers; a model reply is kept only if every figure in it is in the facts."""
+"""Postmortem paragraph. Code writes every fact and number; the model adds one closing sentence, kept only if it has no digits."""
 
 from __future__ import annotations
 
@@ -6,27 +6,23 @@ import re
 
 from . import llm
 
-SYSTEM = ("You write at most 2 short sentences for a postmortem: what the monitoring missed and what changes. "
-          "Use only the facts given and copy every number exactly. Add no new numbers, services or claims.")
-_NUM = re.compile(r"\d[\d,]*\.?\d*")
+SYSTEM = ("Write one sentence of at most 25 words saying what to change in monitoring so a failure like this is caught "
+          "before customers notice. Do not use any digits.")
 
 
-def numbers(text: str) -> set[str]:
-    return {m.rstrip(".,").replace(",", "") for m in _NUM.findall(text)}
-
-
-def valid(text: str, facts: str) -> bool:
-    return bool(text.strip()) and {n for n in numbers(text) if len(n.replace(".", "")) >= 2} <= numbers(facts)
+def valid(text: str) -> bool:
+    t = text.strip()
+    return bool(t) and not re.search(r"\d", t) and len(t.split()) <= 40
 
 
 def write(facts: str, use_llm: bool, visitor: str = "") -> dict[str, str]:
-    fb = "What monitoring missed. " + facts
+    base = "What monitoring missed. " + facts
     if not use_llm or not llm.enabled():
-        return {"text": fb, "source": llm.source_label(None)}
+        return {"text": base, "source": llm.source_label(None)}
     try:
-        reply = llm.chat(SYSTEM, facts, visitor, 60)
+        reply = llm.chat(SYSTEM, facts, visitor, 50)
     except llm.LimitReached:
-        return {"text": fb, "source": "offline rules (free model limit reached)"}
-    if reply and valid(reply.text, facts):
-        return {"text": reply.text, "source": llm.source_label(reply)}
-    return {"text": fb, "source": llm.source_label(reply, used_fallback=reply is not None)}
+        return {"text": base, "source": "offline rules (free model limit reached)"}
+    if reply and valid(reply.text):
+        return {"text": base + " What to change: " + reply.text.strip(), "source": "facts by code; closing sentence by " + llm.source_label(reply)}
+    return {"text": base, "source": llm.source_label(reply, used_fallback=reply is not None)}
