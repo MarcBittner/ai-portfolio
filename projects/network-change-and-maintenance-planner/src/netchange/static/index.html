@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network change and maintenance planner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.s.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.high,.fail,.bad{color:var(--bad);border-color:var(--bad)}.medium{color:var(--warn);border-color:var(--warn)}.info{color:var(--acc);border-color:var(--acc)}
+.pass,.good{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:360px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}
+textarea{width:100%;height:150px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+input,select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.err{color:var(--bad)}.hidden{display:none}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.big{font-size:15px;font-weight:700;padding:3px 12px}
+.bar2{height:8px;background:#0b0f14;border:1px solid var(--line);border-radius:4px;width:120px;display:inline-block;vertical-align:middle;position:relative}
+.bar2 i{display:block;height:100%;border-radius:3px}
+.chip{display:inline-block;margin:1px 3px 1px 0;padding:0 7px;border:1px solid var(--line);border-radius:10px;font-size:11px;cursor:pointer;color:var(--acc);background:none}
+.big{font-size:15px;font-weight:700;padding:3px 12px}.APPROVE{color:var(--ok);border-color:var(--ok)}.COND{color:var(--warn);border-color:var(--warn)}.REJECT{color:var(--bad);border-color:var(--bad)}
+li{margin:2px 0}</style>
+</head>
+<body>
+<header>
+<h1>Network change and maintenance planner</h1>
+<p>A change request for an Ethernet GPU fabric gets a blast radius, a verdict, a Git-backed plan and a proven rollback. An on-call agent triages link faults from logs and optics. Code decides; the model explains. Synthetic fabric. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/network-change-and-maintenance-planner#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="chg" class="on">1. Change request</button>
+<button data-t="plan">2. Plan and rollback</button>
+<button data-t="tri">3. On-call triage</button>
+<button data-t="aud">Approvals</button>
+<button data-t="eval">Eval</button>
+<button data-t="fab">Fabric</button>
+</nav>
+<main>
+<section id="t-chg">
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>CR-102</i> is loaded: an afternoon spine upgrade, press <b>Assess</b> and read why it is rejected; 2) press <i>Use suggested window</i>: the verdict changes; 3) load <i>CR-104</i> (two spines at once): rejected, with a rolling alternative; 4) <b>Plan &rarr;</b>; 5) open <b>On-call triage</b>.</div>
+<div class="bar"><label>Seeded change <select id="seed"></select></label>
+<label>Kind <select id="kind"></select></label>
+<label>Targets <input id="targets" size="18" aria-label="targets"></label>
+<label>Start (UTC) <input id="start" size="5" aria-label="start"></label>
+<button class="p" id="assess">Assess</button><button class="s" id="toplan">Plan &rarr;</button><span id="msg" class="err"></span></div>
+<p id="title" class="dim"></p>
+<div id="result"></div>
+</section>
+
+<section id="t-plan" class="hidden">
+<p id="plan-empty" class="dim">Press <i>Plan &rarr;</i> on the first tab.</p>
+<div id="plan-body" class="hidden"></div>
+</section>
+
+<section id="t-tri" class="hidden">
+<div class="guide"><b>Try this:</b> 1) open the first guided case (optic) and press <b>Investigate</b>: the agent parses the mixed-vendor logs, reads optics and counters, tests six hypotheses; 2) click any evidence chip; 3) <b>Propose action</b>, then approve it; 4) open the guided <i>expected_maintenance</i> case: no action; 5) press <b>Model second opinion</b>.</div>
+<div class="bar" id="casebar"></div>
+<div id="tri-out"></div>
+</section>
+
+<section id="t-aud" class="hidden"><div id="aud-out"></div></section>
+<section id="t-eval" class="hidden"><div class="bar"><button class="p" id="runeval">Run eval (offline)</button></div><div id="eval-out"></div></section>
+<section id="t-fab" class="hidden"><div id="fab-out"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async(p,b,m)=>{const r=await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:(m?{method:m}:undefined));const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.detail||r.status);return j};
+const cls=v=>v==="APPROVE"?"APPROVE":v==="REJECT"?"REJECT":"COND";
+const pct=u=>u==null?"down":Math.round(u*100)+"%";
+const bar=u=>{const w=Math.min(100,(u||1)*100),c=u==null||u>1?"var(--bad)":u>.75?"var(--warn)":"var(--ok)";return `<span class="bar2"><i style="width:${w}%;background:${c}"></i></span>`};
+let tenants={},seeded=[],kinds={},cur=null,fabric=null;
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="t-"+t));if(t==="aud")audit();if(t==="fab")fab()}
+function change(){return {id:$("#seed").value||"CR-custom",kind:$("#kind").value,targets:$("#targets").value.split(",").map(s=>s.trim()).filter(Boolean),start:$("#start").value.trim(),title:(seeded.find(s=>s.id===$("#seed").value)||{}).title}}
+function load(c){$("#seed").value=seeded.some(s=>s.id===c.id)?c.id:"";$("#kind").value=c.kind;$("#targets").value=c.targets.join(", ");$("#start").value=c.start;$("#title").textContent=c.title||""}
+$("#seed").onchange=()=>{const c=seeded.find(s=>s.id===$("#seed").value);if(c){load(c);doAssess()}};
+async function doAssess(){$("#msg").textContent="";try{const a=await api("/api/assess",change());cur=a;render(a)}catch(e){$("#msg").textContent=e.message;$("#result").innerHTML=""}}
+function render(a){
+ const tn=Object.entries(a.tenants).map(([t,v])=>{const q=tenants[t];return `<tr><td>${esc(q.name)}</td><td><span class="badge ${v.impact==="none"?"pass":v.impact==="tight"?"medium":"fail"}">${v.impact}</span></td><td>${v.impact==="none"?"":pct(v.util)}</td><td class="dim">quiet ${q.quiet[0]}-${q.quiet[1]} UTC (${esc(q.why)})</td></tr>`}).join("");
+ const lv=Object.entries(a.leaves).map(([l,v])=>`<tr><td>${l}</td><td>${v.live_links} of 4 uplinks</td><td>${bar(v.util)} ${pct(v.util)}</td><td class="dim">was ${pct(fabric.baseline_util[l])}</td></tr>`).join("");
+ const alt=a.alternative?`<h2>Rolling alternative: one device at a time</h2><div class="card"><table><tr><th>Step</th><th>Window (UTC)</th><th>Verdict</th></tr>${a.alternative.steps.map(s=>`<tr><td>${esc(s.target)}</td><td>${s.start}-${s.end}</td><td><span class="badge ${cls(s.verdict)}">${s.verdict}</span> ${esc([...s.reasons,...s.conditions].join("; "))}</td></tr>`).join("")}</table><p class="dim">${a.alternative.ok?"Each step passes on its own: "+a.alternative.total_minutes+" minutes in total.":"Even one at a time this does not pass."}</p></div>`:"";
+ $("#result").innerHTML=`<div class="bar"><span class="badge big ${cls(a.verdict)}" id="verdict">${a.verdict}</span><span class="dim">${esc(a.change.title)} &middot; ${a.start}-${a.end} UTC &middot; ${a.lost_links.length} link(s) out of service</span></div>
+ ${a.reasons.length?`<div class="card"><b>Why not:</b><ul>${a.reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`:""}
+ ${a.conditions.length?`<div class="card"><b>Conditions:</b><ul>${a.conditions.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`:""}
+ ${a.suggested_window?`<div class="bar"><button class="s" id="usewin">Use suggested window ${a.suggested_window.start}-${a.suggested_window.end}</button></div>`:""}
+ <div class="bar"><button class="s" id="brief">Explain the blast radius (model)</button><span id="brief-out" class="dim"></span></div>
+ <div class="grid"><div><h2>Leaf uplink utilisation after the change</h2><div class="card"><table><tr><th>Leaf</th><th>Uplinks</th><th>Load</th><th></th></tr>${lv}</table></div></div>
+ <div><h2>Tenants</h2><div class="card"><table><tr><th>Tenant</th><th>Impact</th><th>Load</th><th>Window</th></tr>${tn}</table></div></div></div>${alt}
+ <p class="dim">Lost links: ${a.lost_links.map(esc).join(", ")||"none"}</p>`;
+ const u=$("#usewin");if(u)u.onclick=()=>{$("#start").value=a.suggested_window.start;doAssess()};
+ $("#brief").onclick=async()=>{$("#brief-out").textContent="asking the model...";try{const b=await api("/api/brief",change());$("#brief-out").innerHTML=`${esc(b.text)} <span class="badge ${b.tier==="offline"?"":"info"}">${esc(b.tier)}: ${esc(b.label)}</span>`}catch(e){$("#brief-out").textContent=e.message}};
+}
+$("#assess").onclick=doAssess;
+$("#toplan").onclick=async()=>{$("#msg").textContent="";try{const p=await api("/api/plan",change());cur=p.assessment;renderPlan(p);show("plan")}catch(e){$("#msg").textContent=e.message}};
+function renderPlan(p){
+ $("#plan-empty").classList.add("hidden");$("#plan-body").classList.remove("hidden");
+ const cli=Object.entries(p.cli).map(([d,t])=>`<div class="card"><b>${d}</b> <span class="badge">${esc(fabric.devices.find(x=>x.name===d)?.nos||"new leaf, SONiC")}</span>${t.map(x=>`<div class="dim">${esc(x.op)}</div><pre>${esc(x.lines.join("\n"))}</pre>`).join("")}</div>`).join("");
+ const rb=Object.entries(p.rollback_cli).map(([d,t])=>`<div class="card"><b>${d}</b>${t.map(x=>`<div class="dim">${esc(x.op)}</div><pre>${esc(x.lines.join("\n"))}</pre>`).join("")}</div>`).join("");
+ $("#plan-body").innerHTML=`<div class="bar"><span class="badge big ${cls(p.assessment.verdict)}">${p.assessment.verdict}</span><span class="badge big ${p.merge_allowed?"APPROVE":"REJECT"}" id="merge">${p.merge_allowed?"MERGE ALLOWED":"MERGE BLOCKED"}</span></div>
+ <div class="grid"><div><h2>Git change set</h2><div class="card"><div>branch <code>${esc(p.git.branch)}</code></div><div>commit <code>${esc(p.git.commit)}</code></div>${p.git.files.map(f=>`<div class="dim">${esc(f.path)} (+${f.added} lines)</div>`).join("")}<div>${esc(p.git.review)}</div></div>
+ <h2>Gates (run by this app)</h2><div class="card"><table>${p.gates.map(g=>`<tr><td><span class="badge ${g.ok?"pass":"fail"}">${g.ok?"pass":"fail"}</span></td><td>${esc(g.name)}</td><td class="dim">${esc(g.detail)}</td></tr>`).join("")}</table></div>
+ <h2>Commands per device (vendor syntax)</h2>${cli}</div>
+ <div><h2>Ansible playbook (plan.yml)</h2><pre>${esc(p.playbook)}</pre><h2>Rollback commands</h2>${rb}<h2>Rollback playbook (rollback.yml)</h2><pre>${esc(p.rollback_playbook)}</pre></div></div>`;
+}
+async function loadCases(){const j=await api("/api/cases");$("#casebar").innerHTML=j.cases.map(c=>`<button class="s" data-c="${c.id}">${c.guided?"&#9733; ":""}${c.id}</button>`).join("");document.querySelectorAll("#casebar button").forEach(b=>b.onclick=()=>openCase(b.dataset.c))}
+let caseId=null,proposal=null;
+function openCase(id){caseId=id;proposal=null;document.querySelectorAll("#casebar button").forEach(b=>b.classList.toggle("on",b.dataset.c===id));api("/api/case/"+id).then(j=>{$("#tri-out").innerHTML=`<div class="card"><b>Alert:</b> ${esc(j.case.alert)} <span class="dim">(link ${esc(j.case.link)}, now ${j.case.now} UTC)</span></div><div class="grid"><div><h2>Raw logs (the parser reads four vendor formats)</h2><pre>${j.case.logs.map((l,i)=>`${i}  ${esc(l)}`).join("\n")}</pre><h2>Change calendar</h2><div class="card">${j.case.calendar.map(c=>`<div>${c.id} ${c.device} ${c.start}-${c.end} <span class="dim">${esc(c.what)}</span></div>`).join("")}</div></div><div><div class="bar"><button class="p" id="inv">Investigate</button></div><div id="inv-out"></div></div></div>`;$("#inv").onclick=()=>investigate(j.investigation)})}
+function chips(ev){return (ev||[]).map(e=>`<button class="chip" data-ref="${esc(e)}">${esc(e)}</button>`).join("")}
+function investigate(r){
+ $("#inv-out").innerHTML=`<h2>Agent steps</h2><div class="card">${r.steps.map(s=>`<div><b>${s.tool}</b>(${esc(s.args)}) <span class="dim">${esc(s.result)}</span> ${chips(s.evidence)}</div>`).join("")}</div>
+ <h2>Hypotheses tested</h2><div class="card">${r.hypotheses.map(h=>`<div><span class="badge ${h.verdict==="supported"?"pass":""}">${h.verdict}</span> <b>${esc(h.title)}</b><div class="dim">${esc(h.why)}</div>${chips(h.evidence)}</div>`).join("<hr style='border-color:var(--line)'>")}</div>
+ <div class="card"><b>Conclusion:</b> <span id="cause" class="badge big ${r.action?"fail":"pass"}">${esc(r.cause)}</span> ${esc(r.cause_title)}<div>${chips(r.evidence)}</div><div id="ref-out" class="dim"></div></div>
+ <div class="bar">${r.action?`<button class="p" id="prop">Propose action: ${esc(r.action.label)}</button>`:`<span class="badge pass" id="noact">no action</span>`}${r.draft_change?`<button class="s" id="drafttoplan">Plan this change &rarr;</button>`:""}<button class="s" id="opin">Model second opinion</button><button class="s" id="cbrief">Model brief</button></div><div id="prop-out"></div><div id="ai-out" class="dim"></div>`;
+ document.querySelectorAll("#inv-out .chip").forEach(c=>c.onclick=async()=>{try{const x=await api(`/api/case/${caseId}/ref?ref=${encodeURIComponent(c.dataset.ref)}`);$("#ref-out").innerHTML=`<pre>${esc(JSON.stringify(x,null,1))}</pre>`}catch(e){$("#ref-out").textContent=e.message}});
+ const pr=$("#prop");if(pr)pr.onclick=async()=>{proposal=await api(`/api/actions/${caseId}/propose`,{});proposalCard()};
+ const d=$("#drafttoplan");if(d)d.onclick=()=>{const c=r.draft_change;c.id="CR-from-"+caseId;seeded.push(c);$("#seed").innerHTML=seedOptions();load(c);show("chg");doAssess()};
+ $("#opin").onclick=async()=>{$("#ai-out").textContent="asking the model...";const o=await api(`/api/case/${caseId}/opinion`);$("#ai-out").innerHTML=o.status==="offline"?esc(o.label):`Model says <b>${esc(o.cause||"?")}</b>: <span class="badge ${o.status==="agrees"?"pass":"fail"}">${o.status}</span> ${esc(o.reason||"")} <span class="badge info">${esc(o.tier)}: ${esc(o.label)}</span>`};
+ $("#cbrief").onclick=async()=>{$("#ai-out").textContent="asking the model...";const b=await api(`/api/case/${caseId}/brief`);$("#ai-out").innerHTML=`${esc(b.text)} <span class="badge ${b.tier==="offline"?"":"info"}">${esc(b.tier)}: ${esc(b.label)}</span>`};
+}
+function proposalCard(){const p=proposal;$("#prop-out").innerHTML=`<div class="card"><b>${p.id}</b> ${esc(p.label)} <span class="badge ${p.status==="approved"?"pass":p.status==="rejected"?"fail":"medium"}" id="pstatus">${p.status}</span> ${p.result?`<div class="dim">${esc(p.result)}</div>`:""}${p.status==="proposed"?`<div class="bar"><button class="p" id="appr">Approve</button><button class="s" id="rej">Reject</button><span class="dim">Nothing runs until a person approves. Simulated: no real device is touched.</span></div>`:""}<div id="perr" class="err"></div></div>`;
+ const f=async d=>{try{proposal=await api(`/api/actions/${p.id}/decide`,{decision:d,by:"on-call"});proposalCard()}catch(e){$("#perr").textContent=e.message}};
+ const a=$("#appr");if(a){a.onclick=()=>f("approve");$("#rej").onclick=()=>f("reject")}}
+async function audit(){const j=await api("/api/audit");$("#aud-out").innerHTML=`<h2>Audit log</h2><div class="card"><table><tr><th>When</th><th>Proposal</th><th>Event</th><th>By</th><th>Detail</th></tr>${j.log.map(l=>`<tr><td>${l.at}</td><td>${l.proposal}</td><td>${l.event}</td><td>${esc(l.by)}</td><td>${esc(l.detail)}</td></tr>`).join("")||"<tr><td colspan=5 class=dim>nothing proposed yet</td></tr>"}</table></div><p class="dim">Kept in memory; cleared when the service restarts.</p>`}
+$("#runeval").onclick=async()=>{const r=await api("/api/eval");
+ $("#eval-out").innerHTML=`<div class="bar"><span class="badge big ${r.gate==="PASS"?"APPROVE":"REJECT"}" id="gate">Regression gate: ${r.gate}</span><span class="dim">offline, no model called; incident cases ${r.triage.accuracy}</span></div>
+ <h2>Incident triage by cause</h2><div class="card"><table><tr><th>Cause</th><th>Cases</th><th>Correct</th><th>No-action rule</th><th>Evidence resolves</th></tr>${Object.entries(r.triage.classes).map(([k,v])=>`<tr><td>${k}</td><td>${v.cases}</td><td>${v.correct}</td><td>${v.action_ok}</td><td>${v.evidence_ok}</td></tr>`).join("")}</table></div>
+ <h2>Labelled change requests</h2><div class="card"><table><tr><th>Id</th><th>Change</th><th>Expected</th><th>Got</th><th>Rollback</th></tr>${r.changes.map(c=>`<tr><td>${c.id}</td><td>${esc(c.title)}</td><td>${c.expected}</td><td><span class="badge ${c.ok?"pass":"fail"}">${c.got}</span></td><td>${c.rollback_ok?"restores":"FAIL"}</td></tr>`).join("")}</table></div>
+ ${r.checks.map(e=>`<div><span class="badge ${e.ok?"pass":"fail"}">${e.ok?"pass":"fail"}</span> ${esc(e.name)}</div>`).join("")}`};
+function fab(){$("#fab-out").innerHTML=`<h2>Devices</h2><div class="card"><table><tr><th>Device</th><th>Role</th><th>Vendor</th><th>NOS</th><th>Free spine ports</th></tr>${fabric.devices.map(d=>`<tr><td>${d.name}</td><td>${d.role}</td><td>${d.vendor}</td><td>${esc(d.nos)}</td><td>${d.ports_free??""}</td></tr>`).join("")}</table></div><p class="dim">Every leaf has one ${fabric.link_gbps}G link to each of the 4 spines. Invented data.</p>`}
+function seedOptions(){return `<option value="">custom</option>`+seeded.map(s=>`<option value="${esc(s.id)}">${esc(s.id)}: ${esc(s.title)}</option>`).join("")}
+(async()=>{fabric=await api("/api/fabric");fabric.tenants.forEach(t=>tenants[t.id]=t);const c=await api("/api/changes");seeded=c.seeded;kinds=c.kinds;
+ $("#kind").innerHTML=Object.entries(kinds).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");$("#seed").innerHTML=seedOptions();
+ load(seeded.find(s=>s.id==="CR-102"));await doAssess();await loadCases()})();
+</script>
+</body>
+</html>
