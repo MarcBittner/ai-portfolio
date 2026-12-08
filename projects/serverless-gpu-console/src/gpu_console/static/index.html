@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serverless GPU console</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#28313c;--tx:#e6ebf1;--mut:#8b97a6;--acc:#6aa9ff;--good:#4cc38a;--bad:#ff6b6b;--cold:#ff9f43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:20px}h2{font-size:16px;margin:8px 0}.small{color:var(--mut);font-size:12px;margin:2px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+button{background:var(--acc);color:#06101c;border:0;border-radius:6px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+select{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px}
+.cols{display:grid;grid-template-columns:260px 1fr;gap:16px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.epcard{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:var(--panel);color:var(--tx);border:1px solid var(--line);font-weight:400;margin-bottom:8px}
+.epcard.on{border-color:var(--acc)}.deploy{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.badge{align-self:flex-start;border-radius:10px;padding:1px 8px;font-size:12px}.badge.good{background:#173b2b;color:var(--good)}.badge.bad{background:#472126;color:var(--bad)}
+.metrics{display:flex;gap:10px;flex-wrap:wrap}.metric{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.metric b{display:block;font-size:18px}.metric span{color:var(--mut);font-size:12px}.metric.bad b{color:var(--bad)}
+.timeline{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.dot{fill:var(--acc)}.dot.cold{fill:var(--cold)}.slo{stroke:var(--bad);stroke-dasharray:4 4;stroke-width:1}.timeline .small{fill:var(--mut);font-size:9px}
+table{width:100%;border-collapse:collapse;margin:8px 0}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+tr.picked{background:#1c2a3d}.badtxt{color:var(--bad)}
+.tag{border-radius:10px;padding:1px 8px;font-size:12px;border:1px solid var(--line)}.tag.model{color:var(--acc)}.tag.cold{color:var(--cold)}.tag.warm{color:var(--good)}
+.warn{color:var(--cold);margin:4px 0}.msg{padding:8px 12px;border-radius:6px;margin:8px 0}.msg.ok{background:#173b2b}.msg.err{background:#472126}
+.tabs{display:flex;gap:6px;margin-top:14px}.tabs button{background:transparent;color:var(--mut);border:1px solid var(--line)}.tabs button.on{color:var(--tx);border-color:var(--acc)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto}code{background:#0b0f14;padding:0 4px;border-radius:3px}
+.guide ol{margin:6px 0 0 18px;padding:0}a{color:var(--acc)}footer{margin-top:20px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
