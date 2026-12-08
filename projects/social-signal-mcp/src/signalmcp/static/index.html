@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>social-signal-mcp</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 18px}section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+button{background:#21303f;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer;margin:0 6px 6px 0}
+button:hover{border-color:var(--acc)}button.primary{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+input[type=text]{width:100%;background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+.row{display:flex;gap:8px}.row input{flex:1}.step{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px}
+.step b{color:var(--acc)}code,pre{font:12.5px ui-monospace,monospace}pre{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;margin:6px 0}
+.badge{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;border:1px solid var(--line);margin-right:6px}
+.model{color:var(--ok)}.template{color:var(--warn)}.abstain{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.mute{color:var(--mute);font-size:13px}#answer{font-size:16px;margin:10px 0 4px}
+details summary{cursor:pointer;color:var(--mute)}
+</style></head><body><main>
+<h1>social-signal-mcp</h1>
+<p class="lead">Social posts from three platforms are ingested, normalised and de-duplicated, then served to an agent through an MCP endpoint. Everything below is synthetic and about three fictional brands.</p>
+
+<section id="ask"><h2>1. Ask the agent</h2>
+<div id="examples"></div>
+<div class="row"><input id="q" type="text" maxlength="500" placeholder="Ask about a brand, a comparison, example posts or pipeline status"><button class="primary" id="go">Ask</button></div>
+<div id="out"></div></section>
+
+<section id="burst"><h2>2. Replay a live feed burst</h2>
+<p class="mute">Sends 30 records: 24 new posts, 2 replays of stored posts, and 4 broken records (missing field, bad timestamp, future date, unknown platform). Ask the Lumen Bikes question again afterwards. Click it twice to see idempotency.</p>
+<button id="goburst">Replay burst</button><button id="reset">Reset data</button>
+<div id="burstout"></div><div id="stats" class="mute"></div></section>
+
+<section><h2>3. Eval (offline, deterministic)</h2><div id="eval" class="mute">loading</div></section>
+
+<section><h2>4. Connect your own agent</h2>
+<pre id="snippet"></pre>
+<p class="mute">Tools: search_posts, topic_trend, compare_brands, get_post, ingest_status. Read-only, capped at 10 posts per call, every result carries <code>as_of</code>. Ingestion API: <code>POST /ingest</code> with <code>{"platform": "microblog|video|forum", "records": [...]}</code>. More in the README.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+$('#snippet').textContent='claude mcp add --transport http social-signal '+location.origin+'/mcp\n\ncurl -s '+location.origin+'/ingest/stats';
+async function j(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
+async function ask(question){
+  const out=$('#out');out.replaceChildren(el('p','mute','Calling tools through the MCP client…'));$('#go').disabled=true;
+  try{
+    const d=await j('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question})});
+    out.replaceChildren();
+    d.steps.forEach((s,i)=>{const b=el('div','step');const h=el('div');h.append(el('b','',(i+1)+'. '+s.tool),el('span','mute','  '+JSON.stringify(s.args)+'  ~'+s.tokens+' tokens, '+(s.ok?'ok':'error')));
+      const det=el('details');det.append(el('summary','','result'),el('pre','',JSON.stringify(s.result,null,1)));b.append(h,det);out.append(b)});
+    if(!d.steps.length)out.append(el('div','step','No tool was called.'));
+    const a=el('div');a.id='answer';a.textContent=d.answer;out.append(a);
+    const m=el('div','mute');m.append(el('span','badge '+d.source,d.source==='model'?'model answer':d.source==='template'?'template answer':'abstained'));
+    m.append(document.createTextNode((d.tier?'tier: '+d.tier+'. ':'')+d.label+' '+d.ms+' ms'));out.append(m);
+    if(d.evidence.length)out.append(el('div','mute','Evidence ids: '+d.evidence.join(', ')));
+  }catch(e){out.replaceChildren(el('p','fail','Request failed: '+e.message))}
+  $('#go').disabled=false;
+}
+async function loadExamples(){const d=await j('/examples');d.examples.forEach(x=>{const b=el('button','',x.label);b.onclick=()=>{$('#q').value=x.question;ask(x.question)};$('#examples').append(b)})}
+$('#go').onclick=()=>$('#q').value.trim()&&ask($('#q').value.trim());
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+async function stats(){const s=await j('/ingest/stats');
+  $('#stats').textContent='Stored '+s.posts+' posts ('+Object.entries(s.by_platform).map(([k,v])=>k+' '+v).join(', ')+'). Since start: accepted '+s.totals.accepted+', duplicate '+s.totals.duplicate+', rejected '+s.totals.rejected+'. Newest post '+s.as_of+'.'}
+$('#goburst').onclick=async()=>{const d=await j('/ingest/burst',{method:'POST'});const o=$('#burstout');o.replaceChildren();
+  const t=el('table');t.innerHTML='<tr><th>sent</th><th>accepted</th><th>duplicate</th><th>rejected</th></tr>';
+  const r=t.insertRow();[d.sent,d.accepted,d.duplicate,d.rejected].forEach(v=>r.insertCell().textContent=v);o.append(t);
+  Object.entries(d.reasons).forEach(([k,v])=>o.append(el('div','mute','rejected: '+k+' ×'+v)));stats()};
+$('#reset').onclick=async()=>{await j('/reset',{method:'POST'});$('#burstout').replaceChildren();stats()};
+async function evalTable(){const r=await j('/eval');const t=el('table');t.innerHTML='<tr><th>gate</th><th>result</th></tr>';
+  Object.entries(r.gates).forEach(([k,v])=>{const row=t.insertRow();row.insertCell().textContent=k;const c=row.insertCell();c.textContent=v?'pass':'FAIL';c.className=v?'pass':'fail'});
+  const p=r.planner,s=r.spikes;const box=$('#eval');box.replaceChildren(t,el('p','mute',
+   'Planner on '+p.cases+' questions: tool selection '+p.tool_selection.toFixed(2)+', arguments '+p.argument_extraction.toFixed(2)+', abstention '+p.abstention.toFixed(2)+
+   '. Spikes: precision '+s.precision.toFixed(2)+', recall '+s.recall.toFixed(2)+'. Validator: '+r.validator.cases+' answers, accuracy '+r.validator.accuracy.toFixed(2)+'.'))}
+loadExamples();stats();evalTable();
+</script></body></html>
