@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Supplier feed onboarding</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <header>
+      <h1>Supplier feed onboarding</h1>
+      <nav>
+        <%= link_to "Import", root_path %>
+        <%= link_to "Ops monitor", ops_path %>
+        <%= link_to "Mapping eval", eval_path %>
+      </nav>
+    </header>
+    <main><%= yield %></main>
+  </body>
+</html>

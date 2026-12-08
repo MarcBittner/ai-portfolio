@@ -1,0 +1,63 @@
+<turbo-frame id="workspace">
+  <% tier = @import.model_tier %>
+  <section>
+    <h2>2. Proposed mapping — <%= @sample.label %></h2>
+    <p class="tier tier-<%= tier == 'rules' ? 'rules' : 'model' %>">
+      <%= tier == "rules" ? "No model answered" : "Model tier: #{tier}" %>
+      <% if @import.model_label.present? %> · <%= @import.model_label %><% end %>
+    </p>
+    <% if @import.model_note.present? %><p class="warn"><%= @import.model_note %></p><% end %>
+    <% if flash[:alert] %><p class="warn"><%= flash[:alert] %></p><% end %>
+
+    <%= form_with url: imports_path, data: { turbo_frame: "workspace" } do |f| %>
+      <%= hidden_field_tag :import_id, @import.id %>
+      <table>
+        <tr><th>Agency field</th><th>Feed column</th><th>Chosen by</th></tr>
+        <% Canonical::FIELDS.each do |field| %>
+          <tr>
+            <td><%= Canonical::LABELS[field] %><%= " *" if Canonical::REQUIRED.include?(field) %></td>
+            <td><%= select_tag "mapping[#{field}]", options_for_select([["— none —", ""]] + @columns.map { |c| [c, c] }, @import.mapping[field]), disabled: @import.imported? %></td>
+            <td><span class="src src-<%= @import.mapping_sources[field] %>"><%= @import.mapping_sources[field] %></span></td>
+          </tr>
+        <% end %>
+      </table>
+      <% unless @import.imported? %>
+        <button type="submit">Run import</button>
+      <% end %>
+    <% end %>
+    <p class="muted">"model" = the model's pick survived validation · "rules" = header rules filled a gap or replaced a rejected pick · "you" = edited here.</p>
+  </section>
+
+  <% if @import.imported? %>
+    <section>
+      <h2>3. Result</h2>
+      <p>
+        <b><%= @import.rows_ok %></b> new bookings ·
+        <b><%= @import.rows_skipped %></b> already imported ·
+        <b><%= @import.rows_rejected %></b> rejected of <%= @import.rows_total %> lines
+      </p>
+      <table>
+        <tr><td>Supplier statement total</td><td class="num"><%= Normalizer.format_cents(@import.control_total_cents, @import.currency) %></td></tr>
+        <tr><td>Accepted into the ledger</td><td class="num"><%= Normalizer.format_cents(@import.accepted_total_cents, @import.currency) %></td></tr>
+        <tr><td>Commission on rejected lines</td><td class="num"><%= Normalizer.format_cents(@import.rejected_total_cents, @import.currency) %></td></tr>
+        <tr class="<%= @import.balanced? ? 'ok' : 'bad' %>"><td>Unexplained difference</td>
+          <td class="num"><%= Normalizer.format_cents(@import.unexplained_cents, @import.currency) %> — <%= @import.balanced? ? "reconciled" : "HOLD: do not post" %></td></tr>
+      </table>
+
+      <% if @import.import_rejects.any? %>
+        <h3>Rejected lines</h3>
+        <table>
+          <tr><th>Line</th><th>Reason</th><th>Raw</th></tr>
+          <% @import.import_rejects.order(:row_number).each do |r| %>
+            <tr><td><%= r.row_number %></td><td><%= r.reason %></td><td class="raw-cell"><%= r.raw %></td></tr>
+          <% end %>
+        </table>
+      <% end %>
+
+      <h3>Note for finance</h3>
+      <p><%= @import.finance_note %></p>
+      <p class="muted">Source: <%= @import.finance_note_source %></p>
+      <p class="muted">Run the same feed again from the top: the second import adds nothing (unique supplier + reference). See the counts on the <%= link_to "ops monitor", ops_path, data: { turbo_frame: "_top" } %>.</p>
+    </section>
+  <% end %>
+</turbo-frame>
