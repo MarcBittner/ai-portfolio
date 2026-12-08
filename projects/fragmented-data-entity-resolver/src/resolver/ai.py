@@ -19,7 +19,7 @@ EXACT = ("email", "phone", "dob")
 SYSTEM = (
     "Are two masked person records the same person? JSON only: "
     '{"verdict":"merge|no_merge|unsure","fields":["supporting fields"],"reason":"max 12 words"}. '
-    "Fields: " + ", ".join(FIELDS) + ". Say unsure if evidence is thin."
+    "Fields: " + ", ".join(FIELDS) + ". Use unsure only if the card is truly ambiguous."
 )
 
 
