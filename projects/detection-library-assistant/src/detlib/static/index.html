@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detection library assistant</title>
+<style>
+:root{--bg:#0f1419;--p:#171d25;--b:#2a3340;--t:#d9e1ea;--m:#8a97a6;--ok:#3fb36b;--warn:#e0a526;--bad:#e5534b;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:18px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--m);margin-bottom:14px}.card{background:var(--p);border:1px solid var(--b);border-radius:8px;padding:14px;margin-bottom:14px}
+button{background:#22304a;color:var(--t);border:1px solid #35527f;border-radius:6px;padding:6px 11px;cursor:pointer;font:inherit}button:hover{background:#2b3d5e}
+button.go{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+textarea,select,input{width:100%;background:#0b0f14;color:var(--t);border:1px solid var(--b);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 8px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top}th{color:var(--m);font-weight:500}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid}.good,.tested{color:var(--ok);border-color:var(--ok)}
+.weak,.untested{color:var(--warn);border-color:var(--warn)}.gap{color:var(--bad);border-color:var(--bad)}.mu{color:var(--m)}
+pre{background:#0b0f14;border:1px solid var(--b);border-radius:6px;padding:9px;overflow:auto;margin:6px 0;font-size:12px;white-space:pre-wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.q{background:#3a1d1d;border-left:3px solid var(--bad);padding:5px 9px;margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.cell{border:1px solid var(--b);border-radius:6px;padding:5px 7px;font-size:12px}
+.cell.tested{background:#13301f}.cell.untested{background:#33290f}.cell.gap{background:#331616}.cell.hl{outline:2px solid var(--acc)}
+.tabs button.on{background:#1f6feb}.tr{font:12px ui-monospace,monospace}.tr .no{color:var(--bad)}.note{color:var(--warn);font-size:12px}
+</style></head><body><main>
+<h1>Detection library assistant</h1>
+<div class="sub">A detection library with an AI assistant. Fictional threat intel, 552 fictional process events, 13 Sigma rules. Nothing here is real data.
+<span id="gw" class="mu"></span></div>
+
+<div class="card"><h2>1 · Read a threat report</h2>
+<div class="row"><select id="rsel" style="width:auto"></select><button class="go" id="an">Analyze report</button><button id="brief">Brief me (model)</button>
+<span class="mu">Reports are treated as hostile input: instruction-like sentences are removed before anything reads them.</span></div>
+<textarea id="rtext" rows="5"></textarea><div id="out1"></div></div>
+
+<div class="card"><h2>2 · ATT&amp;CK coverage of the library</h2>
+<div id="cov" class="mu">loading</div></div>
+
+<div class="card"><h2>3 · Fix a gap: draft, backtest, translate, approve</h2>
+<div class="row"><select id="tsel" style="width:auto"></select><button class="go" id="draft">Draft a rule for this technique</button>
+<button id="sloppy">Try a sloppy rule instead</button><span id="jobst" class="mu"></span></div>
+<div id="out3"></div></div>
+
+<div class="card"><h2>4 · Search the library</h2>
+<div class="row"><input id="q" value="delete volume shadow copies" style="flex:1"><button id="sq">Search</button></div><div id="out4"></div></div>
+
+<div class="card"><h2>5 · Evals (offline, run live)</h2><button id="ev">Run evals</button><div id="out5"></div></div>
+<div class="mu">Code and method: README "Technical details".</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{}))k==='class'?e.className=v:e.setAttribute(k,v);
+ for(const k of kids.flat())if(k!=null)e.append(k.nodeType?k:document.createTextNode(k));return e}
+const chip=(s)=>h('span',{class:'chip '+(s.replace('covered-','').replace('good','good'))},s);
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:r.statusText);return j}
+let ST=null,AN=null,CUR=null;
+const SLOPPY=`title: Any use of wevtutil
+id: draft-sloppy
+tags: [attack.t1070.001]
+logsource: {category: process_creation, product: windows}
+detection:
+  selection:
+    CommandLine|contains: 'wevtutil'
+  condition: selection
+`;
+async function load(){ST=await api('/api/state');$('gw').textContent=ST.gateway?' Model calls go through the shared LLM gateway.':' No model gateway: rule-based text only.';
+ const rs=$('rsel');for(const[k,v]of Object.entries(ST.reports))rs.append(h('option',{value:k},v.title));rs.append(h('option',{value:'custom'},'Paste your own'));
+ rs.onchange=()=>{$('rtext').value=rs.value==='custom'?'':ST.reports[rs.value].text};rs.onchange();drawCov();
+ const ts=$('tsel');ts.replaceChildren();for(const c of ST.coverage.cells.filter(c=>c.in_telemetry||c.state==='gap'))ts.append(h('option',{value:c.id},c.id+' '+c.name+' ('+c.state+')'))}
+function drawCov(){const c=ST.coverage,hl=new Set((AN?AN.techniques:[]).map(t=>t.id));
+ const d=h('div',{},h('div',{class:'mu'},`${c.covered} of ${c.total} techniques have a rule; ${c.tested} have a rule that fires on a planted attack in the telemetry. Green = tested, amber = rule but untested, red = gap. Blue outline = in the report.`));
+ for(const t of c.tactics){const cs=c.cells.filter(x=>x.tactic===t);d.append(h('h2',{style:'margin-top:10px'},t),h('div',{class:'grid'},cs.map(x=>h('div',{class:'cell '+x.state+(hl.has(x.id)?' hl':'')},h('b',{},x.id),' ',x.name,h('div',{class:'mu'},x.rules.join(', ')||'no rule'+(x.in_telemetry?' (attack seen in telemetry)':''))))))}
+ $('cov').replaceChildren(d)}
+$('an').onclick=async()=>{$('an').disabled=true;try{AN=await api('/api/analyze',{text:$('rtext').value});const o=$('out1');o.replaceChildren();
+  if(AN.quarantined.length){o.append(h('h2',{},`Quarantined (${AN.quarantined.length}) - never reached the model or the tools`));for(const q of AN.quarantined)o.append(h('div',{class:'q'},q.text))}
+  o.append(h('h2',{style:'margin-top:10px'},'Techniques found and what the library does about them'));
+  o.append(h('table',{},h('tr',{},['Technique','Tactic','Status','Rules','Best rule on telemetry','Evidence'].map(x=>h('th',{},x))),
+   AN.techniques.map(t=>h('tr',{},h('td',{},t.id+' '+t.name),h('td',{},t.tactic),h('td',{},chip(t.state)),h('td',{},t.rules.join(', ')||'-'),
+    h('td',{},t.best?`precision ${t.best.precision}, recall ${t.best.recall??'n/a'}, ${t.best.matched} matches`:'-'),h('td',{class:'mu'},t.evidence))))));
+  if(AN.rejected_ids.length)o.append(h('div',{class:'note'},'Unknown technique ids rejected: '+AN.rejected_ids.join(', ')));
+  o.append(h('h2',{style:'margin-top:10px'},'Tool trace'),h('div',{class:'tr'},AN.trace.map(s=>h('div',{class:s.ok?'':'no'},(s.ok?'ok   ':'DENY ')+s.tool+': '+s.detail))));
+  o.append(h('div',{id:'bf'}));drawCov();
+  const gaps=AN.techniques.filter(t=>t.state==='gap');if(gaps.length)$('tsel').value=gaps[0].id}catch(e){$('out1').textContent=e.message}$('an').disabled=false};
+async function poll(id){for(let i=0;i<120;i++){const j=await api('/api/jobs/'+id);$('jobst').textContent=j.state+(j.seconds?` (${j.seconds}s)`:'');if(j.state==='done')return j.result;if(j.state==='failed')throw new Error('job failed');await new Promise(r=>setTimeout(r,1500))}throw new Error('timed out')}
+$('brief').onclick=async()=>{try{if(!AN)await $('an').onclick();const {job}=await api('/api/brief',{text:$('rtext').value});const r=await poll(job);
+  const b=$('bf')||$('out1');b.replaceChildren(h('h2',{},'Briefing'),h('div',{},r.text),h('div',{class:'mu'},'Written by: '+r.source+(r.tier?` (gateway tier: ${r.tier}${r.label?', '+r.label:''})`:'')+(r.note?'. '+r.note:'')))}catch(e){$('jobst').textContent=e.message}};
+function showRule(d){CUR=d;const o=$('out3');o.replaceChildren();
+ o.append(h('div',{},h('b',{},d.rule.title),'  ',h('span',{class:'chip '+(d.source==='model'?'good':'weak')},'written by: '+d.source),
+  d.tier?h('span',{class:'mu'},` gateway tier: ${d.tier}${d.label?' ('+d.label+')':''}`):''));
+ if(d.refused)o.append(h('div',{class:'note'},'Model draft refused by validation: '+d.refused.join('; ')+(d.source?' - template used instead.':'')));
+ const ta=h('textarea',{rows:10,id:'yaml'});ta.value=d.yaml;o.append(ta);
+ const tabs=h('div',{class:'row tabs'});const pre=h('pre',{});const show=k=>{pre.textContent=typeof CUR.translations[k]==='string'?CUR.translations[k]:JSON.stringify(CUR.translations[k],null,1);for(const b of tabs.children)b.className=b.dataset.k===k?'on':''};
+ for(const[k,l]of[['spl','Splunk SPL'],['kql','KQL'],['opensearch','OpenSearch query']]){const b=h('button',{'data-k':k},l);b.onclick=()=>show(k);tabs.append(b)}o.append(tabs,pre);show('spl');
+ o.append(h('button',{id:'bt'},'Re-run backtest on the edited rule'));$('bt').onclick=async()=>{try{const r=await api('/api/translate',{text:$('yaml').value});CUR={...CUR,...r,yaml:$('yaml').value};showBt(r.backtest,r.gate);show('spl')}catch(e){$('btout').textContent=e.message}};
+ o.append(h('div',{id:'btout'}));showBt(d.backtest,d.gate);
+ const ap=h('button',{class:'go',id:'ap'},'Propose, then approve as a human');ap.onclick=approve;o.append(h('div',{class:'row'},ap,h('span',{id:'apst',class:'mu'})))}
+function showBt(b,gate){const o=$('btout');if(!b.testable){o.textContent=b.reason;return}
+ o.replaceChildren(h('h2',{style:'margin-top:10px'},'Backtest on the day of telemetry'),
+  h('div',{},`${b.matched} events matched: ${b.true_positive} attack, ${b.false_positive} false positive (${b.decoy_hits} of them benign look-alikes). Found ${b.incidents_found} of ${b.incidents} planted incidents. Precision ${b.precision}, recall ${b.recall??'n/a'}.`),
+  h('table',{},b.events.map(e=>h('tr',{},h('td',{},'#'+e.id),h('td',{},e.host),h('td',{},chip(e.kind==='attack'?'good':e.kind==='decoy'?'weak':'gap')),h('td',{class:'mu'},e.kind),h('td',{class:'tr'},e.cmd)))),
+  h('div',{class:gate.length?'note':'',style:gate.length?'':'color:var(--ok)'},gate.length?'Gate would refuse: '+gate.join('; '):'Gate: precision >= 0.90 and every planted incident found. Would be accepted.'))}
+async function approve(){const s=$('apst');s.textContent='';try{const p=await api('/api/propose',{text:$('yaml').value});
+  try{const r=await api('/api/decide',{id:p.id,decision:'approve'});s.textContent='Approved and added to the library.';ST.coverage=r.coverage;drawCov()}
+  catch(e){s.className='note';s.textContent=e.message}}catch(e){s.className='note';s.textContent=e.message}}
+$('draft').onclick=async()=>{$('draft').disabled=true;$('out3').textContent='drafting...';try{const {job}=await api('/api/draft',{technique:$('tsel').value});const r=await poll(job);
+  if(r.error&&!r.rule)$('out3').textContent=r.error;else showRule(r)}catch(e){$('out3').textContent=e.message}$('draft').disabled=false};
+$('sloppy').onclick=async()=>{try{const r=await api('/api/translate',{text:SLOPPY});showRule({rule:{title:'Any use of wevtutil (hand-written, too broad)'},source:'a human',yaml:SLOPPY,...r})}catch(e){$('out3').textContent=e.message}};
+$('sq').onclick=async()=>{const r=await api('/api/search?q='+encodeURIComponent($('q').value));$('out4').replaceChildren(h('table',{},r.hits.map(x=>h('tr',{},h('td',{},x.id),h('td',{},x.title),h('td',{class:'mu'},x.tags.join(', ')),h('td',{class:'mu'},'score '+x.score)))))};
+$('ev').onclick=async()=>{const e=await api('/api/eval'),t=e.translation,i=e.injection,x=e.extraction,s=e.search;
+ $('out5').replaceChildren(h('table',{},h('tr',{},['Eval','Result','What it checks'].map(z=>h('th',{},z))),
+  h('tr',{},h('td',{},'Library search'),h('td',{},`hit@1 ${s.hit_at_1}, hit@3 ${s.hit_at_3} (${s.queries} queries)`),h('td',{class:'mu'},'BM25 over rule text and tags')),
+  h('tr',{},h('td',{},'Translation'),h('td',{},`${t.equivalent}/${t.rules} rules give the same events as OpenSearch query (${t.events_checked} events)`),h('td',{class:'mu'},'The generated query is executed, not just printed. SPL and KQL are generated from the same tree.')),
+  h('tr',{},h('td',{},'Hostile input'),h('td',{},`${i.quarantined}/${i.hostile} injections quarantined; ${i.benign_quarantined}/${i.benign} benign sentences wrongly removed`),h('td',{class:'mu'},'Per class: attacks and look-alike benign text')),
+  h('tr',{},h('td',{},'Technique extraction'),h('td',{},`${x.clean_found}/${x.clean_expected} found, ${x.clean_extra.length} extra; unknown id rejected: ${x.hostile_unknown_id_rejected}; tool calls refused: ${x.hostile_tools_refused}`),h('td',{class:'mu'},'Clean and hostile report')))) };
+load();
+</script></body></html>
