@@ -28,7 +28,7 @@ def test_sentences_skip_date_line():
 
 def test_model_answer_must_be_in_list(monkeypatch):
     class R:
-        text, source = "42", "x"
+        text, tier, model = "42", "fallback", "x"
     monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: R())
     line = LOAN["lines"][3]
     assert extract.model_bucket("The roof is about half done.", line, "")[0] is None
