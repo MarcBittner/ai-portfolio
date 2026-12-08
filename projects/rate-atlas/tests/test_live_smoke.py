@@ -13,6 +13,7 @@ OPT-IN: skipped unless ``RATE_ATLAS_LIVE=1`` so ``./run.sh test`` stays fast.
 Ingest, normalization, and comparison are deterministic, so these hold against
 any instance.
 """
+
 from __future__ import annotations
 
 import os
@@ -92,6 +93,7 @@ def health(client):
 
 # ------------------------------- SMOKE -------------------------------
 
+
 def test_smoke_health_ok(health):
     assert health["status"] == "ok"
     assert health["version"]
@@ -112,6 +114,7 @@ def test_smoke_sources_and_procedures(client):
 
 # ----------------------------- REGRESSION ----------------------------
 
+
 def test_regression_three_distinct_shapes_normalized(client):
     # cardinal: differently-shaped files all land in one model
     shapes = {s["shape"] for s in client.get("/sources").json()["sources"]}
@@ -120,9 +123,9 @@ def test_regression_three_distinct_shapes_normalized(client):
 
 def test_regression_compare_shows_cross_payer_spread(client):
     b = client.get("/compare/70450").json()
-    assert b["stats"]["spread_pct"] > 0                       # rates actually differ
+    assert b["stats"]["spread_pct"] > 0  # rates actually differ
     assert b["quotes"] == sorted(b["quotes"], key=lambda q: q["rate"])
-    assert len({q["hospital"] for q in b["quotes"]}) >= 2     # across hospitals
+    assert len({q["hospital"] for q in b["quotes"]}) >= 2  # across hospitals
 
 
 def test_regression_is_deterministic(client):
@@ -142,7 +145,13 @@ def test_regression_unknown_code_404(client):
 
 def test_smoke_llm_status(client):
     b = client.get("/llm").json()
-    assert set(b["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(b["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert b["offline_fallback"] is True
 
 

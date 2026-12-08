@@ -21,8 +21,9 @@ def test_remediation_covers_criticals_and_highs():
     report = scan_fixture()
     out = narrative.generate(report, mode="offline")
     covered = {r["rule_id"] for r in out["remediations"]}
-    must = {f["rule_id"] for f in report["findings"]
-            if f["severity"] in ("critical", "high")}
+    must = {
+        f["rule_id"] for f in report["findings"] if f["severity"] in ("critical", "high")
+    }
     assert must <= covered
 
 
@@ -46,8 +47,9 @@ def test_parse_falls_back_when_model_returns_garbage():
 def test_remediation_diff_raises_posture_and_flips_controls():
     d = remediation_diff()
     assert d["before"]["posture"]["score"] < d["after"]["posture"]["score"]
-    assert d["score_delta"] == (d["after"]["posture"]["score"]
-                                - d["before"]["posture"]["score"])
+    assert d["score_delta"] == (
+        d["after"]["posture"]["score"] - d["before"]["posture"]["score"]
+    )
     # the two criticals are the fixed findings
     assert set(d["fixed_findings"]) == {"ADMIN_NO_AUTH", "DB_EXPOSED"}
     # controls they uniquely hit flip fail → pass (ADMIN's ISO:A.5.15, DB's ISO:A.8.20)

@@ -25,7 +25,7 @@ def test_expired_tls_and_dangling():
 
 
 def test_clean_host_has_no_findings():
-    assert derive(_BY["www"], DOMAIN) == []   # hsts on, auth n/a, not dangling
+    assert derive(_BY["www"], DOMAIN) == []  # hsts on, auth n/a, not dangling
 
 
 def test_every_finding_has_severity_and_controls():

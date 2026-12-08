@@ -12,8 +12,10 @@ def test_health_and_templates():
 
 
 def test_mint_returns_scoped_grant():
-    r = client.post("/v1/token", json={"identity": "alice", "room": "room-a",
-                                       "template": "publisher", "ttl": 300})
+    r = client.post(
+        "/v1/token",
+        json={"identity": "alice", "room": "room-a", "template": "publisher", "ttl": 300},
+    )
     assert r.status_code == 200
     b = r.json()
     assert b["token"].count(".") == 2
@@ -48,10 +50,19 @@ def test_voice_agent_sample_served():
 
 
 def test_grant_audit_flags_over_permissioned():
-    r = client.post("/grant/audit", json={
-        "identity": "eve", "room": "", "role": "viewer", "ttl": 86_400,
-        "roomJoin": True, "canSubscribe": True, "canPublish": True,
-        "canPublishData": True})
+    r = client.post(
+        "/grant/audit",
+        json={
+            "identity": "eve",
+            "room": "",
+            "role": "viewer",
+            "ttl": 86_400,
+            "roomJoin": True,
+            "canSubscribe": True,
+            "canPublish": True,
+            "canPublishData": True,
+        },
+    )
     assert r.status_code == 200
     b = r.json()
     assert b["least_privilege"] is False
@@ -60,9 +71,17 @@ def test_grant_audit_flags_over_permissioned():
 
 
 def test_grant_audit_clean_viewer_is_least_privilege():
-    r = client.post("/grant/audit", json={
-        "identity": "alice", "room": "room-a", "role": "viewer", "ttl": 300,
-        "roomJoin": True, "canSubscribe": True})
+    r = client.post(
+        "/grant/audit",
+        json={
+            "identity": "alice",
+            "room": "room-a",
+            "role": "viewer",
+            "ttl": 300,
+            "roomJoin": True,
+            "canSubscribe": True,
+        },
+    )
     assert r.json()["least_privilege"] is True
 
 
@@ -73,5 +92,11 @@ def test_evals_endpoint():
 
 def test_llm_status_endpoint():
     b = client.get("/llm").json()
-    assert set(b["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(b["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert b["offline_fallback"] is True

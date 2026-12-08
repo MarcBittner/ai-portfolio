@@ -2,8 +2,13 @@ from slo_kit.slo import AVAILABILITY_SLO, compute
 
 
 def _snap(total, error_rate, fast_ratio=1.0, p95=40.0):
-    return {"total": total, "error_rate": error_rate, "fast_ratio": fast_ratio,
-            "p95_ms": p95, "latency_target_ms": 250.0}
+    return {
+        "total": total,
+        "error_rate": error_rate,
+        "fast_ratio": fast_ratio,
+        "p95_ms": p95,
+        "latency_target_ms": 250.0,
+    }
 
 
 def test_healthy_full_budget():
