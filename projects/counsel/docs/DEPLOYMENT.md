@@ -54,7 +54,7 @@ retry (`./run.sh smoke` with `SMOKE_URL=https://<host>`).
 | `PORT` | listen port | `8080` (container), `8025` (run.sh) |
 | `LLM_MODE` | routing mode `auto\|paid\|local\|free\|offline` | `auto` |
 | `OPENROUTER_API_KEY` | free hosted tier | unset → tier skipped |
-| `OPENROUTER_MODEL` | free model id | `google/gemma-4-31b-it:free` |
+| `OPENROUTER_MODEL` | free model id | `nvidia/nemotron-3.5-lightning:free` |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | paid tier | unset → tier skipped |
 | `OLLAMA_BASE_URL` | local Ollama probe | `http://localhost:11434` |
 

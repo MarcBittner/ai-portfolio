@@ -58,7 +58,7 @@ there. **LLM keys go on Convex.**
 | `CLERK_SECRET_KEY` | ✅ | — | (source) | Clerk secret key (Next server / middleware) |
 | `CLERK_JWT_ISSUER_DOMAIN` | — | ✅ | (source) | your Clerk Frontend API URL, e.g. `https://<slug>.clerk.accounts.dev`; Convex validates JWTs against it |
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | — | ✅ | — | paid extraction path (optional) |
-| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | — | ✅ | — | free extraction path — **the public demo's default** (`google/gemma-4-31b-it:free`) |
+| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | — | ✅ | — | free extraction path — **the public demo's default** (`nvidia/nemotron-3.5-lightning:free`) |
 | `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | — | ✅ (opt) | — | local model, autodetected; only relevant for a self-/co-hosted Convex |
 
 With **no** LLM key set anywhere, extraction falls back to the deterministic mock — the app still runs end to end, zero cost. The public demo sets `OPENROUTER_API_KEY` on Convex so it extracts with a real free model.
@@ -79,7 +79,7 @@ npx convex deploy            # creates/links the deployment; writes CONVEX_DEPLO
 # set the server-side env on the Convex deployment:
 npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-slug>.clerk.accounts.dev
 npx convex env set OPENROUTER_API_KEY sk-or-v1-...      # free demo path
-npx convex env set OPENROUTER_MODEL google/gemma-4-31b-it:free
+npx convex env set OPENROUTER_MODEL nvidia/nemotron-3.5-lightning:free
 # optional paid path:
 # npx convex env set ANTHROPIC_API_KEY sk-ant-...
 ```

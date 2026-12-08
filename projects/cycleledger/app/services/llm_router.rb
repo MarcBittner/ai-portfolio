@@ -51,11 +51,16 @@ module LlmRouter
     (ENV["OLLAMA_BASE_URL"] || "http://localhost:11434").sub(%r{/+\z}, "")
   end
 
+  # OpenRouter caps `models` at 3; tried in order on 404/429.
+  def free_fallbacks
+    ENV.fetch("OPENROUTER_FREE_FALLBACKS", "nvidia/nemotron-3.5-lightning:free,nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-26b-a4b-it:free").split(",").map(&:strip).reject(&:empty?).first(3)
+  end
+
   def default_model(provider)
     case provider
     when "anthropic"  then ENV.fetch("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001")
     when "openai"     then ENV.fetch("OPENAI_MODEL", "gpt-4o-mini")
-    when "openrouter" then ENV.fetch("OPENROUTER_MODEL", "google/gemma-4-31b-it:free")
+    when "openrouter" then ENV.fetch("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
     when "ollama"     then ENV.fetch("OLLAMA_MODEL", "llama3.1:8b")
     end
   end
@@ -175,10 +180,11 @@ module LlmRouter
                messages: [{ role: "system", content: system },
                           { role: "user", content: user }] }
       body[:response_format] = { type: "json_object" } if json_mode
+      body[:models] = free_fallbacks if provider == "openrouter" && model.end_with?(":free")
       out = post("#{base}/chat/completions", body, { "authorization" => "Bearer #{key}" }, 60)
       text = out.dig("choices", 0, "message", "content")
       u = out["usage"] || {}
-      [text, model, u["prompt_tokens"].to_i, u["completion_tokens"].to_i]
+      [text, out["model"] || model, u["prompt_tokens"].to_i, u["completion_tokens"].to_i]
 
     when "ollama"
       body = { model: model, stream: false,

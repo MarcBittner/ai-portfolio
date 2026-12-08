@@ -1114,7 +1114,7 @@ function modelFor(provider: string, override?: string | null): string {
     ollama: env("OLLAMA_MODEL", "llama3.1:8b"),
     anthropic: env("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"),
     openai: env("OPENAI_MODEL", "gpt-4o-mini"),
-    openrouter: env("OPENROUTER_MODEL", "google/gemma-4-31b-it:free"),
+    openrouter: env("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"),
   } as Record<string, string>)[provider] ?? "mock";
 }
 

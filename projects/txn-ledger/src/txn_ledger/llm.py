@@ -47,10 +47,20 @@ _PRICE: dict[str, tuple[float, float]] = {
     "ollama": (0.0, 0.0),
 }
 
+# OpenRouter caps the `models` fallback array at 3; tried in order on 404/429.
+_FREE_FALLBACKS = [
+    m.strip() for m in os.environ.get(
+        "OPENROUTER_FREE_FALLBACKS",
+        "nvidia/nemotron-3.5-lightning:free,"
+        "nvidia/nemotron-3-ultra-550b-a55b:free,"
+        "google/gemma-4-26b-a4b-it:free",
+    ).split(",") if m.strip()
+][:3]
+
 _DEFAULT_MODEL = {
     "anthropic": os.environ.get("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"),
     "openai": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
-    "openrouter": os.environ.get("OPENROUTER_MODEL", "google/gemma-4-31b-it:free"),
+    "openrouter": os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"),
     "ollama": os.environ.get("OLLAMA_MODEL", "llama3.1:8b"),
 }
 
@@ -164,11 +174,13 @@ def _call(provider: str, system: str, user: str, *, json_mode: bool,
         }
         if json_mode:
             body["response_format"] = {"type": "json_object"}
+        if provider == "openrouter" and model.endswith(":free"):
+            body["models"] = _FREE_FALLBACKS
         out = _post(f"{base}/chat/completions", body,
                     {"authorization": f"Bearer {key}"}, timeout=60)
         text = out["choices"][0]["message"]["content"]
         u = out.get("usage", {})
-        return (text, model, u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
+        return (text, out.get("model") or model, u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
 
     if provider == "ollama":
         body = {

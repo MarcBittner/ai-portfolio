@@ -34,15 +34,15 @@ OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 # Default to a *free* model. Verified reliable on the free tier (Jun 2026).
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "google/gemma-4-31b-it:free")
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
 # Tried in order when the primary free model is rate-limited (OpenRouter `models`).
 # OpenRouter caps the `models` fallback array at 3 entries.
 OPENROUTER_FREE_FALLBACKS = [
     m.strip() for m in os.environ.get(
         "OPENROUTER_FREE_FALLBACKS",
-        "google/gemma-4-31b-it:free,"
-        "nvidia/nemotron-3-super-120b-a12b:free,"
-        "nvidia/nemotron-3-nano-30b-a3b:free",
+        "nvidia/nemotron-3.5-lightning:free,"
+        "nvidia/nemotron-3-ultra-550b-a55b:free,"
+        "google/gemma-4-26b-a4b-it:free",
     ).split(",") if m.strip()
 ][:3]
 LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "45"))

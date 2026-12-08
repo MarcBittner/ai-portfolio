@@ -84,11 +84,23 @@ func defaultModel(provider string) string {
 	case "openai":
 		return env("OPENAI_MODEL", "gpt-4o-mini")
 	case "openrouter":
-		return env("OPENROUTER_MODEL", "google/gemma-4-31b-it:free")
+		return env("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
 	case "ollama":
 		return env("OLLAMA_MODEL", "llama3.1:8b")
 	}
 	return ""
+}
+
+// OpenRouter caps `models` at 3; tried in order on 404/429.
+func freeFallbacks() []string {
+	var out []string
+	for _, m := range strings.Split(env("OPENROUTER_FREE_FALLBACKS",
+		"nvidia/nemotron-3.5-lightning:free,nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-26b-a4b-it:free"), ",") {
+		if m = strings.TrimSpace(m); m != "" && len(out) < 3 {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 func ollamaURL() string {
@@ -265,6 +277,9 @@ func call(ctx context.Context, provider, system, user string, jsonMode bool, max
 		}
 		if jsonMode {
 			payload["response_format"] = map[string]string{"type": "json_object"}
+		}
+		if provider == "openrouter" && strings.HasSuffix(model, ":free") {
+			payload["models"] = freeFallbacks()
 		}
 		out, err := post(ctx, base+"/chat/completions", payload, map[string]string{
 			"authorization": "Bearer " + os.Getenv(keyVar),

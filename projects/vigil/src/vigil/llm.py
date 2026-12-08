@@ -50,7 +50,7 @@ _PRICE: dict[str, tuple[float, float]] = {
 _DEFAULT_MODEL = {
     "anthropic": os.environ.get("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"),
     "openai": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
-    "openrouter": os.environ.get("OPENROUTER_MODEL", "google/gemma-4-31b-it:free"),
+    "openrouter": os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"),
     "ollama": os.environ.get("OLLAMA_MODEL", "llama3.1:8b"),
 }
 
@@ -59,19 +59,15 @@ _DEFAULT_MODEL = {
 # LIST of free models and falls through to the next on ANY failure (404, 429, or
 # transport error), only giving up to the offline fallback when none respond. The
 # configured OPENROUTER_MODEL is tried first; OPENROUTER_MODEL may be a comma-list.
-# Spread across DISTINCT upstream providers (Google, OpenAI, NVIDIA, Meta, Qwen):
+# Spread across DISTINCT upstream providers (NVIDIA, Google):
 # each provider's free pool is throttled independently, so when one 429s the next
 # usually isn't. Ordered by observed reliability. (The :free pool is shared across
 # all OpenRouter users, so a 429 reflects global load, not this account's usage.)
 _FREE_FALLBACKS = [
-    "google/gemma-4-31b-it:free",
-    "openai/gpt-oss-120b:free",
-    "openai/gpt-oss-20b:free",
-    "nvidia/nemotron-nano-9b-v2:free",
-    "nvidia/nemotron-3-nano-30b-a3b:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
     "google/gemma-4-26b-a4b-it:free",
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "qwen/qwen3-next-80b-a3b-instruct:free",
+    "google/gemma-4-31b-it:free",
 ]
 
 
