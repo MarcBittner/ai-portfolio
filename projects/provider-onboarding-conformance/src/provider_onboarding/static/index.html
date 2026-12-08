@@ -115,7 +115,8 @@ function decisionHtml(d){const p=d.policy;
  const att=d.attempts.map(a=>`${a.endpoint}: ${a.status===200?"<span class='pass'>200</span>":"<b class='fail'>"+a.status+"</b> "+esc(a.error||"")}`).join(" &rarr; ");
  return `<div class="note"><span class="big ${p.allowed?"pass":"fail"}">${p.allowed?(d.served_by?"Served by "+d.served_by:"No endpoint answered"):"Blocked before any provider call"}</span>
  ${p.allowed?"":`<br>rule <b class="mono">${esc(p.rule)}</b>: ${esc(p.detail)}`}
- ${d.served_by?`<br>${d.attempts.length>1?"<b class='warn'>Fallback engaged.</b> ":""}attempts: ${att}<br>cost ${usd(d.cost)} (most expensive eligible endpoint would have been ${usd(d.baseline_cost)}) · ${Math.round(d.latency_ms)} ms · <span class="tag">${esc(d.label)}</span>
+ ${d.attempts.length?`<br>${d.attempts.length>1&&d.served_by?"<b class='warn'>Fallback engaged.</b> ":""}attempts: ${att}`:""}
+ ${d.served_by?`<br>cost ${usd(d.cost)} (most expensive eligible endpoint would have been ${usd(d.baseline_cost)}) · ${Math.round(d.latency_ms)} ms · <span class="tag">${esc(d.label)}</span>
  <pre>${esc(d.tool_calls?JSON.stringify(d.tool_calls[0].function):d.text)}</pre>`:""}
  ${d.candidates.length?`<table><tr><th>candidate</th><th>why</th><th>est. cost</th><th>latency</th><th>quality</th></tr>${cands}</table>`:""}</div>`}
 $("send").onclick=async()=>{$("send").disabled=true;$("result").innerHTML='<span class="sub">routing…</span>';
