@@ -93,7 +93,7 @@ def model_spec(question: str, visitor: str) -> tuple[query.Spec | None, dict]:
     info["tier"], info["label"] = tier, label
     obj = llm.parse_object(text)
     try:
-        spec = query.validate(obj)
+        spec = nl.constrain(query.validate(obj), question)
     except query.SpecError as e:
         info["note"] = f"model reply rejected ({e}); the keyword parser answered"
         return None, info
