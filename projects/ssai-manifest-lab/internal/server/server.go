@@ -208,7 +208,7 @@ func (s *Server) ask(ctx context.Context, v, key, system, prompt, facts string, 
 		return a
 	}
 	s.mu.Unlock()
-	if !s.allow(v) {
+	if v != "prewarm" && !s.allow(v) {
 		return llm.Answer{Text: fallback, Source: "template", Tier: "offline", Label: "deterministic template (hourly model allowance used)"}
 	}
 	ctx, cancel := context.WithTimeout(ctx, 100*time.Second)
@@ -292,18 +292,27 @@ func (s *Server) diagnose(ctx context.Context, v, id string) (triage.Diagnosis, 
 		ids = append(ids, e.ID)
 	}
 	fb := fmt.Sprintf("Likely cause: %s. %sNext: %s", d.Label, tmpl.String(), d.Next)
-	return d, s.ask(ctx, v, "t:"+in.ID, sysTriage, facts.String()+"Next step by code: "+d.Next, facts.String()+d.Next, ids, fb, 120), true
+	return d, s.ask(ctx, v, "t:"+in.ID, sysTriage, facts.String()+"Next step by code: "+d.Next, facts.String()+d.Next, ids, fb, 90), true
 }
 
-// Prewarm asks for the guided answers once so the first visitor gets them from cache.
+// Prewarm asks for the guided answers so the first visitor gets them from cache; a busy model is retried a few times.
 func (s *Server) Prewarm() {
 	if s.llm == nil {
 		return
 	}
 	ctx := context.Background()
-	s.explainNote(ctx, "prewarm", buildReq{Inject: "codec-mismatch"})
-	for _, in := range triage.Samples() {
-		s.diagnose(ctx, "prewarm", in.ID)
+	for attempt := 0; attempt < 6; attempt++ {
+		done := true
+		_, a := s.explainNote(ctx, "prewarm", buildReq{Inject: "codec-mismatch"})
+		done = done && a.Source != "template"
+		for _, in := range triage.Samples() {
+			_, a, _ := s.diagnose(ctx, "prewarm", in.ID)
+			done = done && a.Source != "template"
+		}
+		if done {
+			return
+		}
+		time.Sleep(30 * time.Second)
 	}
 }
 
