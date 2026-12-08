@@ -90,6 +90,7 @@ function showTier(r){
   if(r.tier==="error")return `The model could not be reached (${esc(r.model_error)}); this is the rule-based template.`;
   if(r.tier==="unconfigured")return "No model is configured on this server; this is the rule-based template.";
   if(r.tier==="none")return "Rule-based template. No model was used.";
+  if(r.tier==="offline")return "The gateway answered from its offline tier, which is not a language model; this is the rule-based template.";
   const why=r.rejected&&r.rejected.length?` Code refused its rule: ${esc(r.rejected.join("; "))}.`:"";
   return `A model answered (${esc(r.model||"")}, tier "${esc(r.tier)}") but its rule was not usable.${why} This is the rule-based template. <details><summary>Model reply</summary><pre>${esc(r.model_text||"")}</pre></details>`;
 }
