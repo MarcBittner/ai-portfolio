@@ -92,6 +92,9 @@ def test_summary_figures_are_checked(monkeypatch):
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply("Pay $123,456.78 now.", "free", "m", ""))
     s = narrate.summarize(res)
     assert s["by"] == "template" and "123,456.78" in s["note"]
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply("The ERP shows 77,777 billed.", "free", "m", ""))
+    assert narrate.summarize(res)["by"] == "template"
+    assert narrate.check_text("Line 4 on 2026-10-31 is over.", narrate.allowed_figures(res))[0]
 
 
 def test_eval_gate_passes_and_fails_when_a_check_is_off():

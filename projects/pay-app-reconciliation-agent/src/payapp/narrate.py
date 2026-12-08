@@ -5,15 +5,23 @@ import re
 from . import llm
 from .data import usd
 
-MONEY = re.compile(r"\$\s?([\d,]+(?:\.\d{1,2})?)")
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+NUM = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?|\$?\d+\.\d{2}\b|\$\d+|\b\d{4,}\b")
 
 
-def allowed_figures(result: dict) -> set[str]:
-    nums = {usd(v) for v in result["figures"].values()}
+def _cents(tok: str) -> int:
+    return round(float(tok.replace("$", "").replace(",", "")) * 100)
+
+
+def numbers(text: str) -> set[int]:
+    return {_cents(t) for t in NUM.findall(DATE.sub("", text))}
+
+
+def allowed_figures(result: dict) -> set[int]:
+    nums = set(result["figures"].values())
     for f in result["findings"]:
-        for v in f["evidence"].values():
-            if isinstance(v, int):
-                nums.add(usd(v))
+        nums |= numbers(f["message"])
+        nums |= {v for v in f["evidence"].values() if isinstance(v, int)}
     return nums
 
 
@@ -27,8 +35,8 @@ def template(result: dict) -> str:
             f"${usd(fig['payment_due'])}; the application claims ${usd(fig['claimed_due'])}.")
 
 
-def check_text(text: str, allowed: set[str]) -> tuple[bool, list[str]]:
-    bad = [m for m in MONEY.findall(text) if m not in allowed and f"{m}.00" not in allowed]
+def check_text(text: str, allowed: set[int]) -> tuple[bool, list[str]]:
+    bad = [usd(c) for c in sorted(numbers(text) - allowed)]
     return (not bad, bad)
 
 
@@ -37,7 +45,7 @@ def summarize(result: dict, visitor: str = "") -> dict:
     fig = result["figures"]
     prompt = (f"Decision: {result['decision']}. Computed payment due: ${usd(fig['payment_due'])}. "
               f"Findings: {facts}\nWrite two plain sentences for the project accountant. "
-              "Use only the dollar amounts given.")
+              "Start with the decision. Do not say who approved. Use only the amounts given.")
     try:
         rep = llm.chat("You summarise pay-application reviews for a construction accountant.",
                        prompt, max_tokens=60, visitor=visitor)
