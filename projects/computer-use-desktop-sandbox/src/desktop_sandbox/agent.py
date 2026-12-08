@@ -6,6 +6,7 @@ steps. Code verifies every step against its `expect`; the LLM only proposes the 
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
 import uuid
@@ -135,13 +136,17 @@ def plan_with_llm(goal: str, visitor: str) -> tuple[list[dict], dict]:
     return validate_plan(json.loads(m.group(0))), {"by": "llm", "tier": tier, "label": label}
 
 
-def make_plan(goal: str, use_llm: bool, visitor: str = "") -> tuple[list[dict], dict, int]:
-    """Returns (steps, source, llm_calls)."""
-    note = ""
+def make_plan(goal: str, use_llm: bool, visitor: str = "", variant: str = "base") -> tuple[list[dict], dict, int]:
+    """Returns (steps, source, llm_calls). An LLM plan is used only if it passes a dry run."""
+    note, calls = "", 0
     if use_llm and llm.configured():
         try:
             steps, src = plan_with_llm(goal, visitor)
-            return steps, src, 1
+            calls = 1
+            bad = dry_run(steps, variant, goal)
+            if bad is None:
+                return steps, src, calls
+            note = f"LLM plan ({src['tier']}) failed a dry run on a scratch screen ({bad}); rule planner used"
         except (llm.GatewayError, ValueError, json.JSONDecodeError) as e:
             note = f"LLM plan unavailable ({e}); rule planner used"
     elif use_llm:
@@ -150,7 +155,17 @@ def make_plan(goal: str, use_llm: bool, visitor: str = "") -> tuple[list[dict], 
     if gid is None:
         raise ValueError("the rule planner knows three goals (download, file, count); pick one or enable the LLM planner")
     steps = [dict(s) for s in GOALS[gid]["steps"]]
-    return steps, {"by": "rules", "tier": "offline", "label": "deterministic rule planner", "note": note}, 0
+    return steps, {"by": "rules", "tier": "offline", "label": "deterministic rule planner", "note": note}, calls
+
+
+def dry_run(steps: list[dict], variant: str, goal: str) -> str | None:
+    """Replays a proposed plan on a scratch screen; returns the failure reason, or None if it works."""
+    scratch = Screen("scratch", "scratch", "disposable", variant, world.new_state())
+    run = new_run(scratch, goal, copy.deepcopy(steps), {"by": "llm"})
+    run_to_end(run)
+    if run.status != "done":
+        return run.events[-1]["title"]
+    return None
 
 
 def check_expect(state: dict, expect: dict | None, out: str = "") -> bool:

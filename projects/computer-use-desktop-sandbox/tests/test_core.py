@@ -1,4 +1,5 @@
 import copy
+import json
 
 import pytest
 
@@ -155,11 +156,19 @@ def test_llm_plan_falls_back_to_rules_and_says_so(monkeypatch):
 
 
 def test_llm_plan_accepted_when_valid(monkeypatch):
-    reply = '[{"intent":"click","target":"Export report","role":"button","expect":{"file":"%s"}}]' % agent.DL
+    reply = json.dumps(agent.GOALS["download_report"]["steps"])
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
     monkeypatch.setattr(agent.llm, "chat", lambda *a, **k: ("sure: " + reply, "fallback", "small local model"))
     steps, src, calls = agent.make_plan("anything at all", True)
-    assert src["by"] == "llm" and src["tier"] == "fallback" and calls == 1 and len(steps) == 1
+    assert src["by"] == "llm" and src["tier"] == "fallback" and calls == 1 and len(steps) == 6
+
+
+def test_llm_plan_that_fails_dry_run_is_replaced_and_labelled(monkeypatch):
+    junk = '[{"intent":"type","text":"hello","expect":{"file":"/nope"}}]'
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(agent.llm, "chat", lambda *a, **k: (junk, "fallback", "small model"))
+    steps, src, calls = agent.make_plan(goal("download_report"), True)
+    assert src["by"] == "rules" and "dry run" in src["note"] and calls == 1 and len(steps) == 6
 
 
 def test_free_text_without_llm_is_rejected_honestly():

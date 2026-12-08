@@ -131,7 +131,7 @@ class Service:
                 run = agent.new_run(s, goal, steps, src, gid=entry["gid"], heal=heal, replay=True)
                 entry["hits"] += 1
             else:
-                steps, src, calls = agent.make_plan(goal, use_llm, visitor)
+                steps, src, calls = agent.make_plan(goal, use_llm, visitor, s.variant)
                 exact = goal.strip().lower() in {g["text"].lower() for g in agent.GOALS.values()}
                 gid = agent.classify(goal) if src["by"] == "rules" or exact else None
                 run = agent.new_run(s, goal, steps, src, gid=gid, heal=heal, llm_calls=calls)

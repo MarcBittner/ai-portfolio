@@ -33,5 +33,6 @@
  "agent-evals": "https://agent-evals.onrender.com",
  "llm-trace": "https://llm-trace.onrender.com",
  "struct-ft": "https://struct-ft.onrender.com",
- "bom-carbon-footprint-agent": "https://bom-carbon-footprint-agent.demo.tanglement.ai"
+ "bom-carbon-footprint-agent": "https://bom-carbon-footprint-agent.demo.tanglement.ai",
+ "computer-use-desktop-sandbox": "https://computer-use-desktop-sandbox.demo.tanglement.ai"
 }
