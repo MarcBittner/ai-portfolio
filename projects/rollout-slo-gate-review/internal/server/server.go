@@ -192,11 +192,21 @@ func (s *Server) review(w http.ResponseWriter, r *http.Request) {
 }
 
 // Prewarm fills the review cache for the guided scenarios so a visitor does not wait on the CPU model.
+// A busy gateway is retried every minute, up to 20 rounds.
 func (s *Server) Prewarm() {
-	for _, id := range s.order {
-		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Second)
-		s.doReview(ctx, sim.Build(s.specs[id]), "prewarm")
-		cancel()
+	for round := 0; round < 20; round++ {
+		left := 0
+		for _, id := range s.order {
+			ctx, cancel := context.WithTimeout(context.Background(), 100*time.Second)
+			if a := s.doReview(ctx, sim.Build(s.specs[id]), "prewarm"); a.Source != "model" {
+				left++
+			}
+			cancel()
+		}
+		if left == 0 {
+			return
+		}
+		time.Sleep(time.Minute)
 	}
 }
 

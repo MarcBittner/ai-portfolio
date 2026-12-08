@@ -5,8 +5,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"regexp"
 	"strings"
@@ -80,7 +82,8 @@ func (c *Client) Ask(ctx context.Context, system, prompt, facts, fallback, visit
 		req.Header.Set("x-visitor-id", visitor)
 		resp, err := c.HTTP.Do(req)
 		if err != nil {
-			if ctx.Err() != nil {
+			var ne net.Error
+			if ctx.Err() != nil || (errors.As(err, &ne) && ne.Timeout()) {
 				return template(fallback, "shared model is busy, timed out")
 			}
 			return template(fallback, "gateway unreachable")

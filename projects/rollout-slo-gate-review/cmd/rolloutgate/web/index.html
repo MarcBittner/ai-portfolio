@@ -104,7 +104,7 @@ function render(a){
 
 async function load(id,btn){
  cur=id;document.querySelectorAll('.tryit button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');
- render(await j('/api/analysis/'+id));
+ render(await j('/api/analysis/'+id));$('look').textContent='Loaded: '+data.title+'. Read the burn table for the alert, then the change table for the blame.';
 }
 async function approve(){
  const r=await j('/api/approve/'+cur,{method:'POST'});
@@ -135,7 +135,6 @@ $('b2').onclick=async()=>{if(cur!=='canary-bad-image')await load('canary-bad-ima
 $('b5').onclick=review;$('b-rev').onclick=review;
 $('tab-a').onclick=()=>{$('desk').classList.remove('hide');$('evalsec').classList.add('hide');$('tab-a').classList.add('on');$('tab-e').classList.remove('on')};
 $('tab-e').onclick=()=>{$('desk').classList.add('hide');$('evalsec').classList.remove('hide');$('tab-e').classList.add('on');$('tab-a').classList.remove('on');loadEval()};
-j('/api/scenarios').then(l=>{$('scen').innerHTML=l.map(s=>`<b>${esc(s.Title)}</b>: ${esc(s.Blurb)}`).join('<br>')});
 load('canary-bad-image',$('b1'));
 </script>
 </body>
