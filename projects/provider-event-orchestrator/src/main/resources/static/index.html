@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provider event orchestrator</title>
+<style>
+:root{--ink:#16202a;--mut:#5b6773;--line:#d9dfe5;--ok:#0a7a45;--bad:#b3261e;--warn:#8a5a00;--bg:#f6f8fa;--acc:#1f4fd8}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);margin:0}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 16px}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}
+textarea,select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:#eef1f4}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.tag.ok{background:#e3f4ea}.tag.bad{background:#fbe6e4}.tag.warn{background:#fdf1d8}.mut{color:var(--mut)}.mono{font-family:ui-monospace,monospace;font-size:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}.hide{display:none}.gate{color:var(--warn)}
+</style></head><body><main>
+<h1>Provider event orchestrator</h1>
+<p class="lead">A people-and-payments platform that leans on outside providers (payroll, benefits, bank payouts). This page shows the layer between them: planning a hire, absorbing messy provider events, finding mismatches against our own ledger, and a model that proposes fixes which code checks before a person approves. All data is made up.</p>
+
+<section id="s1"><h2>1. Plan a hire</h2>
+<textarea id="req" rows="2">Hire a full-time engineer in Germany starting 2027-02-01 at 6,500 EUR a month</textarea>
+<div class="row"><button id="plan">Plan it</button>
+<button class="alt" data-ex="Onboard a contractor in Germany from March 1 at 8k EUR monthly">Contractor in Germany</button>
+<button class="alt" data-ex="Hire an employee in Tokyo starting 2027-02-01 at 500,000 JPY a month">City we do not cover</button>
+<label class="mut"><input type="checkbox" id="usemodel" checked> ask the model (otherwise fixed rules)</label></div>
+<div id="planout"></div></section>
+
+<section id="s2"><h2>2. Replay a day of provider traffic</h2>
+<p class="mut">Seventeen webhook events and four outbound calls, scripted: one duplicate delivery, one event that arrives before its predecessor, a bank outage that trips a circuit breaker, and a memo that tries to give the system orders.</p>
+<div class="row"><button id="replay">Replay and reconcile</button></div><div id="replayout"></div></section>
+
+<section id="s3" class="hide"><h2>3. Mismatches against the ledger</h2><div id="discout"></div></section>
+
+<section id="s4" class="hide"><h2>4. Audit trail</h2><div id="auditout" class="mono"></div></section>
+
+<section id="s5"><h2>5. Checks that run without a model</h2><div class="row"><button class="alt" id="evalbtn">Show eval table</button></div><div id="evalout"></div></section>
+<p class="mut">Source and write-up: see the project README, section "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=m=>m==null?"-":(m/100).toLocaleString("en",{minimumFractionDigits:2});
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error((await r.text()).slice(0,200));return r.json();}
+function tier(t,l){const honest=t==="offline"||t==="scripted"?"":" (small CPU model)"; const c=t==="fallback"?"warn":(t==="offline"||t==="scripted"?"":"ok");
+ return `<span class="tag ${c}">${esc(t)}${t==="fallback"?honest:""}</span> <span class="mut">${esc(l||"")}</span>`;}
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{$("req").value=b.dataset.ex;$("plan").click();});
+$("plan").onclick=async()=>{const b=$("plan");b.disabled=true;$("planout").innerHTML='<p class="mut">Planning (the small model can take up to 90 s)...</p>';
+ try{const p=await api("/api/plan",{text:$("req").value,model:$("usemodel").checked});
+  let h=`<p>Read by: <b>${esc(p.source)}</b> ${tier(p.tier,p.label)}</p>`;
+  (p.problems||[]).forEach(x=>h+=`<p class="warn">Check: ${esc(x)}</p>`);
+  if(!p.ok)h+=`<div class="card"><b class="bad">Declined:</b> ${esc(p.abstained)}. No steps were created.</div>`;
+  else{h+=`<p>${esc(p.workerType)} in <b>${esc(p.country)}</b>, start ${esc(p.startDate)}, ${p.monthly.toLocaleString()} ${esc(p.currency)} a month</p><table><tr><th>#</th><th>Provider</th><th>Step</th><th>Gate</th></tr>`;
+   p.steps.forEach(s=>h+=`<tr><td>${s.order}</td><td>${esc(s.provider)}</td><td>${esc(s.action)}</td><td class="gate">${esc(s.gate||"")}</td></tr>`);h+="</table>";}
+  $("planout").innerHTML=h;}catch(e){$("planout").innerHTML=`<p class="bad">${esc(e.message)}</p>`;}b.disabled=false;};
+let discs=[];
+$("replay").onclick=async()=>{const b=$("replay");b.disabled=true;
+ try{const r=await api("/api/replay",{});const rp=r.replay;discs=r.discrepancies;
+  let h=`<p>`+Object.entries(rp.counts).map(([k,v])=>`<span class="tag">${esc(k)} ${v}</span>`).join(" ")+`</p><p>Circuit breakers: `+Object.entries(rp.breaker).map(([k,v])=>`<span class="tag ${v==="open"?"bad":"ok"}">${esc(k)} ${v}</span>`).join(" ")+`</p>`;
+  h+=`<table><tr><th>#</th><th>What happened</th><th>Ref</th><th>Detail</th></tr>`+rp.log.map(l=>`<tr><td>${l.step}</td><td><span class="tag ${/dead|breaker|memo/.test(l.kind)?"bad":/duplicate|held|retry|short/.test(l.kind)?"warn":"ok"}">${esc(l.kind)}</span></td><td class="mono">${esc(l.ref)}</td><td>${esc(l.detail)}</td></tr>`).join("")+"</table>";
+  $("replayout").innerHTML=h;renderDiscs();$("s3").classList.remove("hide");refreshAudit();}catch(e){$("replayout").innerHTML=`<p class="bad">${esc(e.message)}</p>`;}b.disabled=false;};
+function renderDiscs(){$("discout").innerHTML=`<p class="mut">Three lines matched and are not listed. For each mismatch, ask for a proposed fix. "Wrong draft" feeds the checker a bad answer on purpose.</p>`+discs.map(d=>`<div class="card" id="d-${d.id}"><b>${d.id} ${esc(d.kind)}</b> <span class="mono">${esc(d.entity)}</span> via ${esc(d.provider)}<br>
+ <span class="mut">expected ${money(d.expected)} ${esc(d.expectedCurrency||"")} / got ${money(d.actual)} ${esc(d.currency)} - ${esc(d.note)}</span>
+ <div class="row"><button data-m="model" data-d="${d.id}">Ask the model</button><button class="alt" data-m="offline" data-d="${d.id}">Fixed rules</button><button class="alt" data-m="bad" data-d="${d.id}">Wrong draft</button></div><div class="pout"></div></div>`).join("");
+ document.querySelectorAll("#discout button").forEach(b=>b.onclick=()=>propose(b));}
+function propBlock(p,eff){return `<p><b>${esc(eff.action)}</b>${eff.amount!=null?" "+money(eff.amount):""} <span class="mut">- ${esc(eff.reason)}</span><br>from ${esc(eff.source)} ${tier(eff.tier,eff.label)}</p>`;}
+async function propose(btn){const card=btn.closest(".card"),out=card.querySelector(".pout");btn.disabled=true;out.innerHTML='<p class="mut">Working (the small model can take up to 90 s)...</p>';
+ try{const p=await api("/api/propose",{discrepancyId:btn.dataset.d,mode:btn.dataset.m});let h=propBlock(p,p);
+  if(p.verdict==="accepted")h+=`<p class="ok">Checks passed.</p>`;
+  else{h+=`<p class="bad">Rejected by the checks:</p><ul>`+p.problems.map(x=>`<li>${esc(x)}</li>`).join("")+`</ul><p class="mut">Replacement:</p>`+propBlock(p.replacedBy,p.replacedBy);}
+  h+=`<div class="row"><button data-p="${p.id}" data-a="1">Approve</button><button class="alt" data-p="${p.id}" data-a="0">Decline</button></div>`;out.innerHTML=h;
+  out.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{try{const r=await api("/api/decide",{proposalId:b.dataset.p,approve:b.dataset.a==="1"});out.insertAdjacentHTML("beforeend",`<p class="ok">${esc(r.status)}; audit #${r.audit.n} ${esc(r.audit.hash)}</p>`);out.querySelectorAll("[data-p]").forEach(x=>x.disabled=true);refreshAudit();}catch(e){out.insertAdjacentHTML("beforeend",`<p class="bad">${esc(e.message)}</p>`);}});
+ }catch(e){out.innerHTML=`<p class="bad">${esc(e.message)}</p>`;}btn.disabled=false;}
+async function refreshAudit(){const a=await api("/api/audit");$("s4").classList.remove("hide");
+ $("auditout").innerHTML=a.entries.length?a.entries.map(e=>`#${e.n} ${esc(e.hash)} <- ${esc(e.prev)} ${esc(e.what)}`).join("<br>")+`<br>chain ${a.intact?'<span class="ok">intact</span>':'<span class="bad">BROKEN</span>'}`:"No decisions yet.";}
+$("evalbtn").onclick=async()=>{const rows=await api("/api/eval");
+ $("evalout").innerHTML="<table><tr><th>Suite</th><th>Cases</th><th>Passed</th><th>Failures</th></tr>"+rows.map(r=>`<tr><td>${esc(r.suite)}</td><td>${r.cases}</td><td class="${r.passed===r.cases?"ok":"bad"}">${r.passed}</td><td>${esc(r.failures.join("; "))}</td></tr>`).join("")+`</table><p class="mut">Runs on the fixed-rules path, no model. Cases are labelled by hand from the scripted day above; they guard against regressions, they do not measure the model.</p>`;};
+</script></body></html>
