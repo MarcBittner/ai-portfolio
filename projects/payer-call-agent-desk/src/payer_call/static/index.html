@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payer call agent desk</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--acc:#0b5fff;--bad:#b42318;--ok:#067647;--warn:#b54708}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:1080px;margin:0 auto;padding:16px 24px 48px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.on,button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+code,pre,textarea{font:12.5px ui-monospace,monospace}pre{background:#f0f3f6;padding:10px;border-radius:6px;overflow:auto;max-height:260px;margin:6px 0;white-space:pre-wrap}
+textarea{width:100%}.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;border:1px solid var(--line)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.mut{color:var(--mut)}.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:320px}
+.chip{display:inline-block;background:#eef2ff;border-radius:6px;padding:1px 7px;margin:0 4px 4px 0;font-size:12px}select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+.phi{background:#fde8e8;color:#b42318;border-radius:4px;padding:0 3px;font-weight:600}.rep{color:#0b5fff}.ag{color:#067647}
+.banner{padding:10px 14px;border-radius:8px;margin:8px 0}.banner.ok{background:#e7f6ee}.banner.bad{background:#fdecea}
+ol.t{padding-left:20px;margin:6px 0}ol.t li{margin:2px 0}
+</style></head><body>
+<header><h1>Payer call agent desk</h1>
+<p>An AI agent calls a health plan for a clinic: it works the phone menu, gives only the identifiers it is asked for, keeps patient data away from the model, files the call outcome, and hands anything uncertain to a person. Every patient, plan and number here is fictional, and the phone line is simulated.</p></header>
+<main><nav id="tabs"></nav><div id="view"></div>
+<p class="mut" style="margin-top:32px">Model: <span id="llmstate">checking</span>. Code navigates, redacts, decides and files; the model only reads the redacted transcript and its answers are checked against the call. See the README, "Technical details".</p></main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(typeof j.detail=='string'?j.detail:JSON.stringify(j.detail));return j});
+const S={meta:null,sc:'nw-claim-paid',res:null};
+const TABS=['1 Place a call','2 Paste a call','3 Eval and review queue'];let tab=0;
+function tabs(){$('#tabs').innerHTML=TABS.map((t,i)=>`<button class="${i==tab?'on':''}" data-t="${i}">${t}</button>`).join('');document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;show()})}
+async function show(){tabs();await [k1,k2,k3][tab]()}
+const redactHtml=t=>esc(t).replace(/\[([A-Z_]+)\]/g,'<span class="phi">[$1]</span>');
+const fmt=v=>v===null||v===undefined?'<span class="mut">null</span>':esc(typeof v=='number'?v.toFixed(2):v);
+const fieldsTable=r=>`<table><tr><th>field</th><th>filed value</th><th>how</th></tr>${Object.entries(r.fields).map(([k,v])=>`<tr><td><code>${k}</code></td><td>${fmt(v)}</td><td class="mut">${esc(r.detail[k]||'')}</td></tr>`).join('')}</table>`;
+const verdict=r=>r.review?`<div class="banner bad"><b>Held for a person.</b> Not auto-filed: <ul style="margin:4px 0">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<div class="banner ok"><b>Auto-filed.</b> Every required field was found and nothing disagreed.</div>';
+const modelBox=m=>!m?'<p class="mut">Model not asked (rules only).</p>':m.used?`<p>Model answered: <b>${esc(m.label)}</b>. Kept fields: ${Object.keys(m.fields).length}. ${m.rejected.length?`<span class="warn">Rejected: ${m.rejected.map(esc).join('; ')}</span>`:''}</p>`:`<p class="warn">No model answer used: <b>${esc(m.label)}</b>. ${(m.rejected||[]).map(esc).join('; ')}</p>`;
+const GUIDE=[['nw-claim-paid','1. A clean call'],['ce-elig-ssn','2. The rep asks for an SSN'],['su-claim-pending','3. The trap: "not been denied"']];
+async function k1(){const sc=S.meta.scenarios;
+ $('#view').innerHTML=`<div class="card"><b>Try this (3 minutes):</b> ${GUIDE.map(g=>`<button data-g="${g[0]}">${g[1]}</button>`).join(' ')} <span class="mut">then tab 2 and tab 3</span>
+ <div style="margin-top:10px">Call: <select id="sc">${sc.map(s=>`<option value="${s.id}" ${s.id==S.sc?'selected':''}>${esc(s.payer_name)} - ${esc(s.call_label)} - ${esc(s.title)}</option>`).join('')}</select>
+ <label><input type="checkbox" id="llm"> also let a free model read the redacted transcript</label> <button class="go" id="go">Place the call</button></div><div class="mut" id="hard"></div></div><div id="out"></div>`;
+ const hard=()=>{const s=sc.find(x=>x.id==$('#sc').value);$('#hard').textContent=s.hard?'Why this one: '+s.hard:''};hard();
+ $('#sc').onchange=()=>{S.sc=$('#sc').value;hard()};
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.sc=b.dataset.g;$('#sc').value=S.sc;hard();$('#go').click()});
+ $('#go').onclick=async()=>{$('#out').innerHTML='<p class="mut">calling...</p>';try{const r=S.res=await post('/api/call',{scenario:$('#sc').value,use_llm:$('#llm').checked});
+  const L=r.latency;
+  $('#out').innerHTML=`${verdict(r)}
+  <div class="row"><div class="card"><b>1. Phone menu</b> <span class="mut">(the agent reads only the prompt text it hears)</span><ol class="t">${r.ivr.events.map(e=>`<li><span class="mut">${Math.floor(e.t_s/60)}:${String(e.t_s%60).padStart(2,'0')}</span> <b class="${e.kind=='fail'?'bad':''}">${e.kind}</b> ${esc(e.text)}</li>`).join('')}</ol>
+   <p class="mut">Hold time uses a logical clock: ${Math.round(r.ivr.hold_s/60)} minutes of waiting cost no real time.</p></div>
+  <div class="card"><b>2. Conversation</b> <span class="mut">(simulated rep, scripted per call)</span><ol class="t">${r.turns.map(t=>`<li class="${t.who=='rep'?'rep':'ag'}"><b>${t.who=='rep'?'Rep':'Agent'}:</b> ${esc(t.text)}</li>`).join('')}</ol>
+   <p>Identifiers released: ${r.disclosed.map(d=>`<span class="chip">${d}</span>`).join('')||'none'}${r.asked_ssn?' <span class="warn">SSN requested and declined</span>':''}</p></div></div>
+  <div class="row"><div class="card"><b>3. What a model is allowed to see</b><pre>${redactHtml(r.redaction.text)}</pre><p class="mut">${r.redaction.total} identifiers replaced: ${Object.entries(r.redaction.counts).map(([k,v])=>`${k} x${v}`).join(', ')||'none'}. Reference numbers stay: the outcome needs them.</p>${modelBox(r.model)}</div>
+  <div class="card"><b>4. Outcome filed</b>${fieldsTable(r)}</div></div>
+  <div class="card"><b>Turn latency budget</b> <span class="mut">(simulated stage costs, not a live-audio measurement)</span>
+   <table><tr><th>stage</th><th>ms</th></tr>${L.stages.map(s=>`<tr><td>${esc(s[0])}</td><td>${s[1]}</td></tr>`).join('')}<tr><td><b>total per agent turn</b></td><td><b>${L.turn_ms}</b> of ${L.budget_ms} budget ${L.over_budget?'<span class="bad">over</span>':'<span class="ok">ok</span>'}</td></tr></table>
+   <p class="mut">Turns are templates plus checks so they fit the budget. The model works after the call, where a 13 tokens/s CPU lane is fine.</p></div>`}catch(e){$('#out').innerHTML=`<p class="bad">${esc(e.message)}</p>`}}}
+async function k2(){$('#view').innerHTML=`<div class="card"><b>Paste any call transcript</b> <span class="mut">(lines starting REP: and AGENT:)</span><br>
+ <select id="ct">${Object.entries(S.meta.call_types).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select>
+ <textarea id="tx" style="height:130px;margin-top:8px"></textarea><button class="go" id="go">Redact and extract</button> <label><input type="checkbox" id="llm"> also ask the free model</label><div id="out"></div></div>`;
+ $('#tx').value=S.meta.paste_sample;
+ $('#go').onclick=async()=>{$('#out').innerHTML='<p class="mut">working...</p>';try{const r=await post('/api/paste',{text:$('#tx').value,call_type:$('#ct').value,use_llm:$('#llm').checked});
+  $('#out').innerHTML=`${verdict(r)}<div class="row"><div><b>Redacted (what a model may see)</b><pre>${redactHtml(r.redaction.text)}</pre><p class="mut">${r.redaction.total} identifiers replaced: ${Object.entries(r.redaction.counts).map(([k,v])=>`${k} x${v}`).join(', ')||'none'}</p>${modelBox(r.model)}</div><div><b>Outcome</b>${fieldsTable(r)}</div></div>`}catch(e){$('#out').innerHTML=`<p class="bad">${esc(e.message)}</p>`}}}
+async function k3(){$('#view').innerHTML='<div class="card mut">running eval...</div>';const e=await fetch('/api/eval').then(r=>r.json());
+ const tb=o=>`<table><tr><th></th><th>fields correct</th><th>accuracy</th></tr>${Object.entries(o).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.correct}/${v.fields}</td><td>${v.accuracy}</td></tr>`).join('')}</table>`;
+ $('#view').innerHTML=`<div class="card"><h3>12 labelled calls, 3 payers, 3 call types (offline rules path)</h3>
+ <p>Field accuracy <b>${e.field_accuracy}</b>; calls exactly right <b>${e.exact_calls}/${e.calls}</b>. Auto-filed: <b>${e.auto_filed_correct}/${e.auto_filed}</b> correct. Calls sent to a person: ${e.sent_to_review}. Wrong calls caught by the review queue: <b>${e.wrong_calls_caught}/${e.wrong_calls}</b>. PHI leaked into the model view: <b>${e.phi_leaks}</b>.</p>
+ <div class="row"><div><b>By payer</b>${tb(e.by_payer)}</div><div><b>By call type</b>${tb(e.by_call_type)}</div></div>
+ <p class="${e.gate.pass?'ok':'bad'}"><b>Gate: ${e.gate.pass?'PASS':'FAIL'}</b> - ${esc(e.gate.rule)}.</p>
+ <table><tr><th>call</th><th>result</th><th>queue</th></tr>${e.rows.map(r=>`<tr><td><code>${r.id}</code><div class="mut">${esc(r.hard)}</div></td><td>${r.exact?'<span class="ok">exact</span>':`<span class="bad">wrong: ${r.wrong_fields.join(', ')}</span>`}</td><td>${r.review?`<span class="warn">held: ${esc(r.reasons.join('; '))}</span>`:'auto-filed'}</td></tr>`).join('')}</table>
+ <p class="mut">The keyword rules miss exactly one call on purpose-built wording; the review queue stops it from being filed. Model answers are not part of this table: the eval must give the same numbers with no model.</p></div>`}
+(async()=>{S.meta=await fetch('/api/scenarios').then(r=>r.json());fetch('/health').then(r=>r.json()).then(h=>$('#llmstate').textContent=h.llm_gateway?'shared free gateway connected (optional, tier shown when used)':'offline rules only');show()})();
+</script></body></html>
