@@ -4,10 +4,12 @@ A health scoreboard for an object-storage fleet that keeps each file as 20 shard
 
 Live: https://storage-vault-health-desk.demo.tanglement.ai. All data is synthetic.
 
+![Vault scoreboard and alerts](docs/screenshot.png)
+
 ## Try it (about 3 minutes)
 
 1. **Rack loses power.** One vault goes red: it had been expanded with too many shards in one rack.
-2. **Draft the incident brief.** A model writes impact, likely cause and next actions, citing alert ids. A corrective-action table for the review sits under it.
+2. **Draft the incident brief.** Code states the impact; a model writes the likely cause and next actions, citing alert ids. A corrective-action table for the review sits under it.
 3. **Patch everything now.** Refused, with the vaults that would be left with no spare shard.
 4. **Patch one safe wave.** Approve, apply, and see it in the audit log.
 5. **Quiet week.** A few drives have failed, nothing pages, and no incident is declared.
@@ -15,8 +17,8 @@ Live: https://storage-vault-health-desk.demo.tanglement.ai. All data is syntheti
 
 ## Why it is built this way
 
-- **Code decides, the model writes.** Spare shards, alerts and the reboot gate are plain tested code. The model only words the brief.
-- **The model is checked.** A draft that cites an alert that does not exist, or states a number that is not in the evidence, is discarded and the page says so.
+- **Code decides, the model writes.** Spare shards, alerts and the reboot gate are plain tested code. The model only words the cause and next actions.
+- **The model is checked.** A draft that cites an alert that does not exist, states a number that is not in the evidence, or blames something the rules did not find, is discarded and the page says so. This check does not prove the wording is right, so a person reads it before it goes out.
 - **Alerts name the shared cause.** Twenty down machines in one rack is one power event, not twenty tickets.
 - **Maintenance cannot make things worse.** No reboot is approved if it would leave a vault without a spare shard.
 
