@@ -1,0 +1,8 @@
+{
+ "design_precision": 1.0,
+ "design_recall": 1.0,
+ "class_accuracy": 1.0,
+ "severity_accuracy": 1.0,
+ "status_accuracy": 1.0,
+ "duplicate_recall": 1.0
+}

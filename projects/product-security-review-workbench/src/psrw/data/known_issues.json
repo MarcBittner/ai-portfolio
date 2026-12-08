@@ -1,0 +1,17 @@
+[
+ {
+  "id": "K-101",
+  "cls": "bola",
+  "endpoint": "/api/v1/shipments/{id}"
+ },
+ {
+  "id": "K-102",
+  "cls": "xss",
+  "endpoint": "/portal/notes"
+ },
+ {
+  "id": "K-103",
+  "cls": "enumeration",
+  "endpoint": "/track/{id}"
+ }
+]

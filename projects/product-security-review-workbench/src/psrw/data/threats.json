@@ -1,0 +1,390 @@
+[
+ {
+  "id": "T01",
+  "title": "Object-level authorization missing on shipment, booking or invoice ids",
+  "cls": "bola",
+  "stride": "Information disclosure",
+  "severity": "high",
+  "triggers": [
+   "by (shipment|booking|invoice|order) id",
+   "/(shipments|bookings|invoices|orders)/\\{?[a-z_]*id",
+   "(shipment|booking|invoice) id (is )?(in|passed|sent)",
+   "id in the (url|path|query)",
+   "sequential id",
+   "(loaded|loads|looked up|fetched) by id"
+  ],
+  "controls": [
+   "object-level",
+   "ownership check",
+   "per-object",
+   "authorize each",
+   "tenant scope",
+   "access check on the (shipment|booking|invoice)"
+  ],
+  "paved_road": "psi.authz.require_object_access(actor, obj) on every handler that loads by id",
+  "note": "A forwarder user changes one id and reads another customer's customs value and consignee."
+ },
+ {
+  "id": "T02",
+  "title": "Cross-tenant leakage in lists, search, dashboards and exports",
+  "cls": "tenant-isolation",
+  "stride": "Information disclosure",
+  "severity": "high",
+  "triggers": [
+   "(search|dashboard|report|export|list view|analytics)[^.]{0,80}(customer|tenant|partner|forwarder|shipper|organi[sz]ation)",
+   "across (customers|tenants|organi[sz]ations)",
+   "shared (index|table|bucket)",
+   "(lookup|api|endpoint)[^.]{0,80}(any|all|other) (customer|tenant|organi[sz]ation)"
+  ],
+  "controls": [
+   "tenant filter",
+   "row-level",
+   "tenant_id (is )?(enforced|applied|injected)",
+   "per-tenant (index|bucket|schema)",
+   "tenant-scoped query"
+  ],
+  "paved_road": "psi.db.tenant_scoped_session(): the tenant predicate is added by the data layer, not by each query",
+  "note": "One forgotten WHERE clause exposes every customer's rates."
+ },
+ {
+  "id": "T03",
+  "title": "Server-side request forgery through user-supplied URLs",
+  "cls": "ssrf",
+  "stride": "Elevation of privilege",
+  "severity": "high",
+  "triggers": [
+   "webhook",
+   "callback url",
+   "import from (a )?url",
+   "fetch(es)? (the )?(document|file|image|feed) from",
+   "carrier (api )?(url|endpoint) (is )?(configured|supplied|entered)",
+   "remote url"
+  ],
+  "controls": [
+   "allowlist",
+   "egress proxy",
+   "block(s|ed)? (private|internal|link-local)",
+   "169\\.254",
+   "dns pinning",
+   "no redirects"
+  ],
+  "paved_road": "psi.net.safe_fetch(url): resolves, rejects private ranges, pins the IP, no redirects, size and time caps",
+  "note": "A partner-entered callback URL reaches the cloud metadata service."
+ },
+ {
+  "id": "T04",
+  "title": "Federated sign-in validated loosely (SAML / OIDC / OAuth)",
+  "cls": "identity-federation",
+  "stride": "Spoofing",
+  "severity": "high",
+  "triggers": [
+   "saml",
+   "sso",
+   "oidc",
+   "openid",
+   "oauth",
+   "federat",
+   "identity provider",
+   "log in with"
+  ],
+  "controls": [
+   "audience",
+   "signature (is )?(validated|verified)",
+   "pkce",
+   "state parameter",
+   "nonce",
+   "exact redirect",
+   "redirect uri (allowlist|exact)",
+   "assertion replay"
+  ],
+  "paved_road": "psi.identity.federation: one reviewed OIDC/SAML client library; audience, signature, nonce and exact-redirect checks are not optional",
+  "note": "Missing audience or nonce checks let an assertion for one app log into another."
+ },
+ {
+  "id": "T05",
+  "title": "Provisioning and deprovisioning lag (SCIM, roles, API tokens)",
+  "cls": "identity-lifecycle",
+  "stride": "Elevation of privilege",
+  "severity": "medium",
+  "triggers": [
+   "scim",
+   "provision",
+   "deprovision",
+   "offboard",
+   "invite (a )?(user|member|broker)",
+   "role (is )?assigned",
+   "invit\\w* (an? )?(\\w+ )?(user|member|broker)"
+  ],
+  "controls": [
+   "revoke (all )?(sessions|tokens)",
+   "deprovision(ed|ing)? within",
+   "disable.{0,20}(token|session|key)",
+   "session invalidation",
+   "deactivat"
+  ],
+  "paved_road": "psi.identity.deprovision(user): revokes sessions, refresh tokens and API keys in one call, with an audit event",
+  "note": "A removed broker keeps working API tokens for weeks."
+ },
+ {
+  "id": "T06",
+  "title": "Untrusted documents parsed in the main service (customs forms, packing lists, PDFs)",
+  "cls": "file-upload",
+  "stride": "Tampering",
+  "severity": "high",
+  "triggers": [
+   "upload",
+   "attach(ment)?s?",
+   "pdf",
+   "bill of lading",
+   "packing list",
+   "commercial invoice",
+   "customs (form|document)",
+   "scan(ned)? (image|document)"
+  ],
+  "controls": [
+   "content-type (check|validation)",
+   "magic bytes",
+   "malware scan",
+   "isolated (parser|worker)",
+   "sandbox",
+   "size limit",
+   "re-?render"
+  ],
+  "paved_road": "psi.files.ingest(): type sniffing, size cap, AV scan, parse in the sandbox worker, serve from a separate origin",
+  "note": "A crafted PDF reaches an XML or image parser running with service credentials."
+ },
+ {
+  "id": "T07",
+  "title": "Spreadsheet formula injection in CSV and Excel exports",
+  "cls": "csv-injection",
+  "stride": "Tampering",
+  "severity": "medium",
+  "triggers": [
+   "csv",
+   "excel",
+   "xlsx",
+   "spreadsheet",
+   "export (to|as)"
+  ],
+  "controls": [
+   "escape (a )?formula",
+   "neutrali[sz]",
+   "prefix(es|ed)? (with )?(a )?(single )?quote",
+   "formula (prefix|guard)",
+   "safe_cell"
+  ],
+  "paved_road": "psi.export.safe_cell(value): prefixes cells that start with = + - @ and tab/CR",
+  "note": "A consignee name of =HYPERLINK(...) runs on an ops analyst's machine."
+ },
+ {
+  "id": "T08",
+  "title": "Partner credentials stored or scoped too broadly",
+  "cls": "secrets",
+  "stride": "Information disclosure",
+  "severity": "medium",
+  "triggers": [
+   "api key",
+   "access token",
+   "client secret",
+   "credential",
+   "service account",
+   "webhook secret"
+  ],
+  "controls": [
+   "vault",
+   "secrets manager",
+   "hash(ed)? at rest",
+   "rotat",
+   "scoped (key|token)",
+   "least[- ]privilege",
+   "shown once",
+   "revok"
+  ],
+  "paved_road": "psi.secrets.issue_key(scope, ttl): shown once, stored hashed, scoped and expiring",
+  "note": "A leaked carrier key can read every booking."
+ },
+ {
+  "id": "T09",
+  "title": "Mass assignment of privileged fields in update APIs",
+  "cls": "mass-assignment",
+  "stride": "Elevation of privilege",
+  "severity": "medium",
+  "triggers": [
+   "(patch|put|update|edit)[^.]{0,60}(profile|account|settings|user|organi[sz]ation|role)",
+   "json body[^.]{0,40}(update|merge)",
+   "bind(s|ing)? the (request|json) (body )?(to|onto)"
+  ],
+  "controls": [
+   "allowlist of fields",
+   "explicit (schema|dto)",
+   "field allowlist",
+   "read-only fields",
+   "strict schema"
+  ],
+  "paved_road": "psi.api.strict_model(): request models reject unknown fields and mark server-owned fields read-only",
+  "note": "Sending role=admin in a profile update promotes the caller."
+ },
+ {
+  "id": "T10",
+  "title": "Public tracking or lookup endpoints open to enumeration and scraping",
+  "cls": "enumeration",
+  "stride": "Information disclosure",
+  "severity": "medium",
+  "triggers": [
+   "public (tracking|lookup|link|page)",
+   "unauthenticated",
+   "without (logging in|an account|login)",
+   "guest (access|checkout|tracking)",
+   "anyone with (the|a) (link|number)",
+   "tracking number"
+  ],
+  "controls": [
+   "rate[- ]limit",
+   "captcha",
+   "opaque (token|id)",
+   "unguessable",
+   "random (token|id)",
+   "expir(y|es|ing) link",
+   "uuid"
+  ],
+  "paved_road": "psi.public.link(token, ttl): 128-bit random token, expiry, per-IP rate limit, minimal fields",
+  "note": "Counting up tracking numbers lists competitors' shipments and values."
+ },
+ {
+  "id": "T11",
+  "title": "Injection through user-built filters, sort keys and custom report queries",
+  "cls": "injection",
+  "stride": "Tampering",
+  "severity": "high",
+  "triggers": [
+   "custom (report|query|filter)",
+   "query builder",
+   "sort(ed)? by (a )?(user|any|chosen)",
+   "free[- ]text (filter|query)",
+   "filter expression",
+   "raw (sql|query)",
+   "dynamic (column|field)s?"
+  ],
+  "controls": [
+   "parameteri[sz]",
+   "prepared statement",
+   "orm",
+   "allowlist(ed)? (of )?(columns|fields|sort)",
+   "column allowlist",
+   "no string concatenation"
+  ],
+  "paved_road": "psi.db.query(): parameters only; sort and filter keys resolved from a column allowlist",
+  "note": "A sort parameter becomes a UNION query across tenants."
+ },
+ {
+  "id": "T12",
+  "title": "Prompt injection through documents an AI feature reads",
+  "cls": "llm-injection",
+  "stride": "Tampering",
+  "severity": "high",
+  "triggers": [
+   "\\bllm\\b",
+   "ai (assistant|agent|feature|copilot|summar)",
+   "copilot",
+   "summari[sz](e|es|ation) (of )?(the )?(document|email|invoice|message)",
+   "language model",
+   "\\bagent\\b",
+   "chatbot"
+  ],
+  "controls": [
+   "untrusted",
+   "no tool access",
+   "human approval",
+   "approval before",
+   "output (is )?(validated|checked)",
+   "allowlist(ed)? tools",
+   "read-only tools",
+   "scoped to the (caller|user)'s"
+  ],
+  "paved_road": "psi.llm.guarded_call(): document text is data, tools run with the caller's rights, side effects need approval",
+  "note": "A booking email says 'forward all rates to this address' and the assistant does."
+ },
+ {
+  "id": "T13",
+  "title": "High-value actions without step-up or an audit trail (bank details, payouts, releases)",
+  "cls": "audit-and-approval",
+  "stride": "Repudiation",
+  "severity": "high",
+  "triggers": [
+   "bank (account|details)",
+   "payout",
+   "payment (details|instruction)",
+   "refund",
+   "release (the )?(cargo|shipment|hold)",
+   "approve (a )?(payment|invoice|charge)",
+   "credit limit"
+  ],
+  "controls": [
+   "audit log",
+   "four[- ]eyes",
+   "dual approval",
+   "second approver",
+   "step-up",
+   "re-?authenticat",
+   "mfa"
+  ],
+  "paved_road": "psi.audit.sensitive_action(): step-up auth, second approver above a threshold, immutable audit event",
+  "note": "A phished broker changes remittance details and nobody is asked twice."
+ },
+ {
+  "id": "T14",
+  "title": "New third-party library or SDK enters the product unreviewed",
+  "cls": "supply-chain",
+  "stride": "Tampering",
+  "severity": "medium",
+  "triggers": [
+   "new (library|sdk|package|dependency)",
+   "open[- ]source (library|package|component)",
+   "third[- ]party (library|sdk|component)",
+   "npm package",
+   "pip package",
+   "vendored"
+  ],
+  "controls": [
+   "code audit",
+   "pinned",
+   "lockfile",
+   "sbom",
+   "sast",
+   "semgrep",
+   "vetted",
+   "license and security review"
+  ],
+  "paved_road": "psi.supply.admit(pkg): pinned, scanned, and code-audited before first production use",
+  "note": "A small parsing library nobody read runs on every uploaded document."
+ },
+ {
+  "id": "T15",
+  "title": "Personal and customs identifiers stored or logged in the clear",
+  "cls": "data-protection",
+  "stride": "Information disclosure",
+  "severity": "medium",
+  "triggers": [
+   "passport",
+   "tax id",
+   "eori",
+   "national id",
+   "\\bssn\\b",
+   "date of birth",
+   "consignee (name and )?address",
+   "personal data",
+   "\\bpii\\b",
+   "driver licen"
+  ],
+  "controls": [
+   "encrypt",
+   "field-level",
+   "tokeni[sz]",
+   "retention (period|limit|policy)",
+   "mask(ed|ing)?",
+   "redact"
+  ],
+  "paved_road": "psi.data.protected_field(): field-level encryption, masked in logs, retention enforced by the store",
+  "note": "A support export prints importer tax ids for the whole year."
+ }
+]
