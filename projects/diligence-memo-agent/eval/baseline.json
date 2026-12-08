@@ -1,0 +1,88 @@
+{
+ "rows": [
+  {
+   "type": "ground_lease",
+   "terms": 3,
+   "expected": 2,
+   "tp": 2,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 1,
+   "retrieval_hit": 2,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "interconnection",
+   "terms": 4,
+   "expected": 3,
+   "tp": 3,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 1,
+   "retrieval_hit": 3,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "lease_amendment",
+   "terms": 3,
+   "expected": 3,
+   "tp": 2,
+   "routed": 1,
+   "fp": 0,
+   "correct_abstain": 0,
+   "retrieval_hit": 3,
+   "recall": 0.667,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "permit",
+   "terms": 2,
+   "expected": 1,
+   "tp": 1,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 1,
+   "retrieval_hit": 1,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "ppa",
+   "terms": 3,
+   "expected": 2,
+   "tp": 2,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 1,
+   "retrieval_hit": 2,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "title",
+   "terms": 2,
+   "expected": 2,
+   "tp": 2,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 0,
+   "retrieval_hit": 2,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  }
+ ],
+ "slices": {
+  "clean": {
+   "found": 10,
+   "expected": 10,
+   "recall": 1.0
+  },
+  "scanned": {
+   "found": 2,
+   "expected": 3,
+   "recall": 0.667
+  }
+ }
+}
