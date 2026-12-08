@@ -1188,5 +1188,10 @@
     "name": "key-service-design-review",
     "tag": "A design-review gate for a key-management or signing service RFC: 18 weighted checks, a ship or hold verdict, required sign-offs, questions for the author, and the RFC claims its own design contradicts.",
     "url": "https://key-service-design-review.demo.tanglement.ai"
+  },
+  {
+    "name": "prediction-market-feed-lab",
+    "tag": "Normalizes three prediction-market venue feeds (cents, decimal strings, American odds) into one book, monitors for faults, backtests a cross-venue trade guarded vs unguarded, and has a model triage alerts under a code-owned policy floor and human approval (Java 21).",
+    "url": "https://prediction-market-feed-lab.demo.tanglement.ai"
   }
 ]
