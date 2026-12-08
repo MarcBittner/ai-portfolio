@@ -1,3 +1,5 @@
+import io
+
 import pytest
 
 from driftdesk import fix, program, redact, rules, samples, units
@@ -60,3 +62,15 @@ def test_memo_rejects_invented_numbers(monkeypatch):
     monkeypatch.setattr(program.gateway, "chat", lambda *a, **k: ("This saves 999 hours.", "fallback", "small"))
     out = program.memo(True)
     assert out["by"] == "template" and "999" in out["model"]["rejected"]
+
+
+def test_offline_placeholder_is_not_a_model_answer(monkeypatch):
+    class Reply(io.BytesIO):
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
+    body = b'{"x_tier": "offline", "choices": [{"message": {"content": "open=15"}}]}'
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: Reply(body))
+    out = program.memo(True)
+    assert out["by"] == "template" and not out["model"]["used"]
