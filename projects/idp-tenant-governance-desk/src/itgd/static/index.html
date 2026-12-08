@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identity tenant governance desk</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--abs:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.q{cursor:pointer}tr.q:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.answered{background:var(--ok)}.needs_review{background:var(--rev)}.abstain{background:var(--abs)}
+.mut{color:var(--mut)}.small{font-size:12px}
+mark{background:#ffe58a;padding:0 1px}
+.src{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;background:#fafbfc}
+.stale{color:var(--rev);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.ask{display:flex;gap:8px;margin-bottom:10px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+pre{white-space:pre-wrap;margin:0;font-size:12px}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--abs);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--mut)}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+
+.sev-high,.sev-critical,.gap{background:var(--abs)}.sev-medium{background:var(--rev)}.sev-low,.informational{background:#6b7785}.addressed,.queue{background:var(--ok)}
+.fix_now{background:var(--abs)}.needs_info{background:var(--rev)}.duplicate{background:#6b7785}
+.tier{font-weight:700}textarea{min-height:130px}
+.sev-critical{background:var(--abs)}code{font-size:12px;background:#f1f3f5;padding:0 3px}
+</style>
+</head><body>
+<header><h1>Identity tenant governance desk</h1>
+<p>A workforce identity owner's desk for a synthetic tenant: configuration drift against a baseline kept as code, joiner/mover/leaver reconciliation into SCIM operations, a blast-radius gate for policy changes, and a SAML/OIDC token debugger. Code decides; the model only phrases a ticket, and code checks it.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li><b>Drift</b>: press <button class="pri" id="first" data-testid="load-first">Check the tenant against the baseline</button>. Eight findings across policies, apps, tokens and an AI agent; the apps that look different but are exempt are not flagged.</li>
+<li>Press <b>Write ticket</b> on the agent finding: the model drafts it, code verifies every number and name against the facts.</li>
+<li><b>Lifecycle</b>: press reconcile. A leaver nine days late, a mover who kept old access, a joiner, an account with no HR record; each becomes a SCIM operation.</li>
+<li><b>Change gate</b>: simulate "WebAuthn only" (stage it), then "push only" (blocked: it locks out break-glass).</li>
+<li><b>Token debugger</b>: pick "issuer with a trailing slash" or "'invalid audience' after an app clone"; the failing check and the fix are named. <b>Eval</b> shows the numbers.</li>
+</ol></div>
+<nav id="tabs"><button data-t="drift" class="on" data-testid="tab-drift">Drift</button><button data-t="life" data-testid="tab-life">Lifecycle</button><button data-t="gate" data-testid="tab-gate">Change gate</button><button data-t="tok" data-testid="tab-tok">Token debugger</button><button data-t="eval" data-testid="tab-eval">Eval</button></nav>
+
+<section id="t-drift"><div class="row"><button class="pri" id="rundrift" data-testid="drift-btn">Check the tenant against the baseline</button><span class="mut small" id="dsum" data-testid="dsum"></span></div><div id="dres" style="margin-top:10px"></div></section>
+<section id="t-life" hidden><div class="row"><button class="pri" id="runlife" data-testid="life-btn">Reconcile HRIS against the IdP</button><span class="mut small" id="lsum" data-testid="lsum"></span></div><div id="lres" style="margin-top:10px"></div></section>
+<section id="t-gate" hidden><div class="row" id="gbtns"></div><div class="card" id="gres" data-testid="gres" style="margin-top:10px"><span class="mut">Pick a proposed change.</span></div></section>
+<section id="t-tok" hidden><div class="cols"><div class="card"><div class="row"><select id="sample" data-testid="sample"></select><button class="pri" id="runtok" data-testid="tok-btn">Diagnose</button></div>
+<textarea id="doc" data-testid="doc" maxlength="8000" style="margin-top:8px;min-height:240px;font-family:monospace;font-size:12px"></textarea>
+<p class="small mut">Edit or paste your own assertion or compact JWT. Signatures are checked for presence, algorithm and key id only; the demo holds no real keys.</p></div>
+<div class="card" id="tres" data-testid="tres"><span class="mut">Pick a sample and press Diagnose.</span></div></div></section>
+<section id="t-eval" hidden></section>
+<footer>Synthetic tenant, users and tokens. Shared demo state, resets on restart. Design notes: README, "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok){let m=p+' '+r.status;try{m=(await r.json()).detail||m}catch(_){}throw new Error(m)}return r.json()};
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});
+const chip=(cls,t)=>el('span',{class:'chip '+cls},t);
+const pc=v=>v==null?'-':(v*100).toFixed(1)+'%';
+let state=null;
+const TABS=['drift','life','gate','tok','eval'];
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ for(const s of TABS)$('#t-'+s).hidden=s!==t;if(t==='eval')loadEval()}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+async function modelBox(parent,job){
+ const box=el('div',{class:'model','data-testid':'model-box'},'Waiting for the shared model...');parent.append(box);
+ for(let i=0;i<120;i++){await new Promise(x=>setTimeout(x,2000));const j=await api('/api/job/'+job);if(j.state!=='done')continue;
+  box.replaceChildren();
+  if(j.tier)box.append(el('b',{},'Model tier: '+j.tier),j.label?' ('+j.label+')':'',' · '+(j.model||'')+' · '+j.ms+' ms');
+  if(j.text)box.append(el('div',{'data-testid':'model-text'},j.text),el('div',{class:j.used?'pass':'fail','data-testid':'model-check'},j.used?'Check passed: '+j.check:'Rejected: '+j.check+'. The code-written text stands.'));
+  if(j.note)box.append(el('div',{},j.note));return}
+ box.textContent='The model did not answer in time; the code-written text stands.'}
+async function ticket(parent,kind,ref,btn){btn.disabled=true;try{const {job}=await post('/api/narrate',{kind,ref});await modelBox(parent,job)}catch(e){parent.append(el('div',{class:'note'},e.message))}finally{btn.disabled=false}}
+
+async function runDrift(){$('#rundrift').disabled=true;
+ try{const r=await api('/api/drift');const d=$('#dres');d.replaceChildren();
+  $('#dsum').textContent=`${r.findings.length} findings across ${r.checked.policies} policies, ${r.checked.apps} apps, ${r.checked.non_human} non-human identities`;
+  r.findings.forEach(f=>{const box=el('div',{class:'src','data-testid':'finding-'+f.fid});const b=el('button',{class:'sec','data-testid':'ticket-'+f.fid},'Write ticket');
+   box.append(el('div',{class:'row'},chip('sev-'+f.severity,f.severity),el('b',{},`${f.fid} ${f.title}`),el('code',{},f.subject),b),
+    el('div',{class:'small'},f.evidence),el('div',{class:'small'},el('b',{},'Fix: '),f.fix));
+   b.onclick=()=>ticket(box,'finding',f.fid,b);d.append(box)});
+  d.append(el('div',{class:'note small','data-testid':'lookalikes'},'Not flagged on purpose: the wiki and the admin console have no SCIM (baseline exempts them), a token expiring in 41 days is inside the limit, and a read-only agent is inside the allowlist.'))}
+ catch(e){alert(e.message)}finally{$('#rundrift').disabled=false}}
+$('#rundrift').onclick=runDrift;
+$('#first').onclick=()=>{tab('drift');runDrift()};
+
+$('#runlife').onclick=async()=>{$('#runlife').disabled=true;
+ try{const r=await api('/api/lifecycle');const d=$('#lres');d.replaceChildren();
+  $('#lsum').textContent=Object.entries(r.summary).filter(([,v])=>v).map(([k,v])=>`${v} ${k}`).join(', ')+' as of '+r.as_of;
+  const t=el('table',{'data-testid':'events'},el('tr',{},['Event','User','What happened','SCIM operation'].map(h=>el('th',{},h))));
+  r.events.forEach((e,i)=>{const op=r.scim_ops.find(o=>o.user===e.user);
+   t.append(el('tr',{'data-testid':'event-'+e.kind},el('td',{},chip('sev-'+e.severity,e.kind),e.sla_breach?' SLA breach':''),el('td',{},e.name+' ('+e.user+')'),el('td',{},e.detail),el('td',{},el('code',{},JSON.stringify(op)))))});
+  d.append(el('div',{class:'card'},t))}
+ catch(e){alert(e.message)}finally{$('#runlife').disabled=false}};
+
+async function gate(id){document.querySelectorAll('#gbtns button').forEach(b=>b.classList.toggle('pri',b.dataset.id===id));
+ try{const r=await post('/api/blast/'+id);const d=$('#gres');d.replaceChildren();
+  d.append(el('div',{class:'row'},el('b',{},r.title)),el('div',{class:'row',style:'margin:6px 0'},chip(r.verdict==='allow'?'addressed':r.verdict==='stage'?'sev-medium':'sev-critical',r.verdict),el('span',{'data-testid':'verdict'},r.verdict.toUpperCase()),el('span',{class:'mut small'},r.why)));
+  if(r.locked_out.length){const t=el('table',{'data-testid':'locked'},el('tr',{},el('th',{},'Locked out'),el('th',{},'Why')));r.locked_out.forEach(x=>t.append(el('tr',{},el('td',{},x.user),el('td',{},x.why))));d.append(t)}
+  if(r.plan.length)d.append(el('ol',{'data-testid':'plan'},r.plan.map(p=>el('li',{},p))));
+  const b=el('button',{class:'sec','data-testid':'ticket-gate'},'Write change ticket');b.onclick=()=>ticket(d,'blast',id,b);d.append(b)}
+ catch(e){alert(e.message)}}
+
+$('#sample').onchange=()=>{const s=state.samples.find(x=>x.id===$('#sample').value);$('#doc').value=s?s.raw:''};
+$('#runtok').onclick=async()=>{$('#runtok').disabled=true;
+ try{const s=state.samples.find(x=>x.id===$('#sample').value);const txt=$('#doc').value.trim();
+  const r=await post('/api/token',s&&txt===s.raw.trim()?{sample:s.id}:{kind:txt.startsWith('<')?'saml':'oidc',raw:txt});
+  const d=$('#tres');d.replaceChildren();
+  d.append(el('div',{class:'row'},el('b',{},r.kind.toUpperCase()+': '),r.cause?el('span',{class:'fail','data-testid':'cause'},r.cause_title):el('span',{class:'pass','data-testid':'cause'},'all checks pass')));
+  if(r.fix)d.append(el('p',{'data-testid':'fix'},r.fix));
+  const t=el('table',{'data-testid':'checks'},el('tr',{},['Check','Result','Detail'].map(h=>el('th',{},h))));
+  r.checks.forEach(c=>t.append(el('tr',{},el('td',{},c.name),el('td',{class:c.ok?'pass':'fail'},c.ok?'pass':'FAIL'),el('td',{class:'small'},c.detail))));d.append(t);
+  if(r.sample&&r.cause){const b=el('button',{class:'sec','data-testid':'ticket-tok'},'Write ticket');b.onclick=()=>ticket(d,'token',r.sample,b);d.append(b)}}
+ catch(e){alert(e.message)}finally{$('#runtok').disabled=false}};
+
+async function loadEval(){const e=await api('/api/eval');const s=$('#t-eval');s.replaceChildren();
+ const g=e.gate,d=e.drift,t=e.tokens;
+ s.append(el('div',{class:'card'},el('div',{class:'row'},el('b',{},'Regression gate: '),el('span',{class:g.pass?'pass':'fail','data-testid':'gate'},g.pass?'PASS':'FAIL'),
+  el('span',{class:'mut small'},`${d.n} drift snapshots, ${t.n} token samples, offline (python -m itgd.evaluation)`)),
+  el('table',{'data-testid':'metrics'},el('tr',{},el('th',{},'Metric'),el('th',{},'Now'),el('th',{},'Gate')),Object.entries(e.metrics).map(([k,v])=>el('tr',{},el('td',{},k),el('td',{class:'n'},pc(v)),el('td',{class:'n'},'>= '+pc(e.baseline[k])))))));
+ const tb=el('table',{'data-testid':'eval-classes'},el('tr',{},['Drift class','Precision','Recall','TP','FP','FN'].map(h=>el('th',{},h))));
+ for(const[k,o]of Object.entries(d.by_class))tb.append(el('tr',{},el('td',{},`${k} ${o.title}`),el('td',{class:'n'},pc(o.precision)),el('td',{class:'n'},pc(o.recall)),el('td',{class:'n'},o.tp),el('td',{class:'n'},o.fp),el('td',{class:'n'},o.fn)));
+ s.append(el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Drift by class'),tb,
+  el('p',{class:'small mut','data-testid':'baseline-note'},`A plain field-by-field diff against the baseline on the same snapshots: precision ${pc(d.naive.precision)}, recall ${pc(d.naive.recall)} (it flags exemptions, stricter settings and renamed owners). Token cause accuracy: ${pc(t.accuracy)} here, ${pc(t.naive_accuracy)} when only the expiry is checked. Cases were written alongside the rules; see README for what that means.`)))}
+(async()=>{state=await api('/api/state');
+ state.samples.forEach(s=>$('#sample').append(el('option',{value:s.id},s.title)));$('#sample').value='oidc-iss';$('#sample').onchange();
+ state.changes.forEach(c=>{const b=el('button',{class:'sec','data-id':c.id,'data-testid':'gate-'+c.id},c.title);b.onclick=()=>gate(c.id);$('#gbtns').append(b)})})();
+</script></body></html>
