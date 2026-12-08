@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GraphQL + Kafka load review</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:17px;margin:0 0 8px}section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:14px 0}
+button,select,input{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #b9c0c9;background:#fff}button{cursor:pointer}button.go{background:#1f5eff;border-color:#1f5eff;color:#fff}
+button:disabled{opacity:.5;cursor:wait}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e6e9ee;padding:4px 8px;text-align:left}
+.pass{color:#0a7a38;font-weight:600}.fail{color:#c0261c;font-weight:600}.muted{color:#5b6470}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+svg{width:100%;height:150px;background:#fbfcfd;border:1px solid #e6e9ee;border-radius:6px}.bars{display:flex;gap:3px;align-items:flex-end;height:60px}.bars div{flex:1;background:#6c8cff;min-height:1px}
+pre{background:#10141a;color:#dfe6ee;padding:10px;border-radius:6px;overflow:auto;font-size:13px}.tag{display:inline-block;padding:1px 8px;border-radius:10px;background:#eef1f5;font-size:13px}[hidden]{display:none}
+</style></head><body><main>
+<h1>GraphQL + Kafka load review</h1>
+<div class="muted">A loan-offer GraphQL gateway publishes one event per request; a consumer group emails the applicant. Load-test it, ask for a change, and let the same load test judge the answer. The load is simulated in virtual time: no real broker runs here.</div>
+<section><h2>1. Run the load test</h2>
+<select id="sc"></select> <button class="go" id="run">Run load test</button>
+<div class="muted" id="story"></div></section>
+<section id="base" hidden></section>
+<section id="ask" hidden><h2>2. Propose a change</h2>
+<button class="go" data-src="model">Ask the model</button> <button data-src="rules">Use rules advisor</button> <button data-src="consumers">Just add consumers</button>
+<div class="muted" id="wait"></div></section>
+<section id="after" hidden></section>
+<section id="gate" hidden><h2>4. Change control</h2>
+<div>Proposed by <input id="proposer" value="oncall-engineer" size="18"> approved by <input id="approver" value="platform-director" size="18">
+<label id="ackwrap" hidden><input type="checkbox" id="ack"> I accept a one-way change</label> <button class="go" id="approve">Approve change</button></div>
+<div id="verdict"></div></section>
+<section><h2>Eval: does the gate tell good fixes from bad ones?</h2><div id="eval"></div></section>
+<section class="muted">Model output is a proposal only: names and values are checked against a fixed list, the load test is re-run, and approval re-runs it again on the server. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/graphql-kafka-load-review#technical-details">Technical details</a></section>
+</main><script>
+const $=id=>document.getElementById(id);let scenarios=[],current=null,proposal=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d}
+function chart(title,ticks,key,limit){const v=ticks.map(t=>t[key]),max=Math.max(limit*1.2,...v)||1,x=i=>i/(v.length-1)*300,y=n=>140-n/max*125;
+return `<div><div>${title} <span class="muted">peak ${Math.round(Math.max(...v))}, limit ${limit}</span></div><svg viewBox="0 0 300 145" preserveAspectRatio="none"><line x1="0" x2="300" y1="${y(limit)}" y2="${y(limit)}" stroke="#c0261c" stroke-dasharray="4 3"/><polyline fill="none" stroke="#1f5eff" stroke-width="2" points="${v.map((n,i)=>x(i)+","+y(n)).join(" ")}"/></svg></div>`}
+function report(title,r){const max=Math.max(...r.partition_peak_lag,1);
+return `<h2>${title} <span class="${r.pass?"pass":"fail"}">${r.pass?"SLOs met":"SLOs failing"}</span></h2>
+<table><tr><th>Check</th><th>Measured</th><th>Limit</th><th></th></tr>${r.checks.map(c=>`<tr><td>${c.name}</td><td>${c.got}</td><td>${c.limit}</td><td class="${c.pass?"pass":"fail"}">${c.pass?"pass":"fail"}</td></tr>`).join("")}</table>
+<div class="charts">${chart("Gateway p95 ms",r.ticks,"p95_ms",400)}${chart("Consumer lag (records)",r.ticks,"lag",2000)}${chart("Request errors %",r.ticks,"error_pct",1)}</div>
+<div>Peak lag per partition <span class="muted">(${r.backend_calls_per_request} backend calls per request)</span></div><div class="bars">${r.partition_peak_lag.map((n,i)=>`<div title="partition ${i}: ${n}" style="height:${n/max*100}%"></div>`).join("")}</div>`}
+function reset(){proposal=null;["base","ask","after","gate"].forEach(i=>$(i).hidden=true);$("verdict").innerHTML="";$("wait").textContent="";$("story").textContent=scenarios.find(s=>s.id===$("sc").value).story}
+$("sc").onchange=reset;
+$("run").onclick=async()=>{reset();current=$("sc").value;$("base").innerHTML=report("As deployed:",await api("/api/run",{scenario:current}));$("base").hidden=$("ask").hidden=false};
+document.querySelectorAll("[data-src]").forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll("[data-src],#run,#sc");all.forEach(e=>e.disabled=true);$("after").hidden=$("gate").hidden=true;$("verdict").innerHTML="";
+$("wait").textContent=b.dataset.src==="model"?"Asking the model. A small shared CPU model can take up to a minute.":"";
+try{const d=await api("/api/propose",{scenario:current,source:b.dataset.src});const p=d.proposal;proposal=p.changes;
+$("after").innerHTML=`<h2>3. The proposal</h2><div><span class="tag">${esc(p.label)}</span></div><p>${esc(p.reason||"")}</p>
+<table><tr><th>Change</th><th>Why it helps</th><th>What it costs</th><th>Rollback</th></tr>${d.record.map(l=>`<tr><td><code>${esc(l.change)}</code></td><td>${esc(l.gain)}</td><td>${esc(l.cost)}</td><td>${esc(l.rollback)}</td></tr>`).join("")}</table>`+report("Same load, with the change:",d.result);
+$("after").hidden=$("gate").hidden=false;$("ackwrap").hidden=!d.record.some(l=>l.one_way);$("ack").checked=false;$("wait").textContent=""}
+catch(e){$("wait").textContent=e.message}finally{all.forEach(x=>x.disabled=false)}});
+$("approve").onclick=async()=>{try{const d=await api("/api/approve",{scenario:current,changes:proposal,proposer:$("proposer").value,approver:$("approver").value,ack_one_way:$("ack").checked});
+const a=await api("/api/audit");$("verdict").innerHTML=`<p class="pass">Approved. Audit entry #${d.entry.seq}, hash ${d.entry.hash.slice(0,16)}, chain ${a.chain_ok?"verified":"BROKEN"}.</p><div>Helm values for the change ticket:</div><pre>${esc(d.helm_values)}</pre>`}
+catch(e){$("verdict").innerHTML=`<p class="fail">Refused: ${esc(e.message)}</p>`}};
+(async()=>{scenarios=await api("/api/scenarios");$("sc").innerHTML=scenarios.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join("");reset();
+const e=await api("/api/eval");$("eval").innerHTML=`<table><tr><th>Scenario</th><th>Case</th><th>Expected</th><th>Got</th></tr>${e.rows.map(r=>`<tr><td>${r.scenario}</td><td>${r.case}</td><td>${r.want_pass?"pass":"fail"}</td><td class="${r.ok?"pass":"fail"}">${r.got_pass?"pass":"fail"}</td></tr>`).join("")}</table><p class="${e.pass?"pass":"fail"}">Regression gate: ${e.pass?"green":"RED"}</p>`})();
+</script></body></html>

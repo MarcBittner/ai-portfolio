@@ -616,3 +616,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.10.2" }
       - run: gradle --no-daemon test
+
+  graphql-kafka-load-review:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/graphql-kafka-load-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/graphql-kafka-load-review/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/loadreview eval
