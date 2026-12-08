@@ -1,0 +1,890 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.9.8",
+ "resource_changes": [
+  {
+   "address": "module.app.kubernetes_deployment.api",
+   "module_address": "module.app",
+   "mode": "managed",
+   "type": "kubernetes_deployment",
+   "name": "api",
+   "provider_name": "registry.terraform.io/hashicorp/kubernetes",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "orchestrator/api",
+     "metadata": [
+      {
+       "annotations": {},
+       "generate_name": "",
+       "generation": 3,
+       "labels": {},
+       "name": "api",
+       "namespace": "orchestrator",
+       "resource_version": "297",
+       "uid": "72c31694-3018-40bd-a5fb-97278394142e"
+      }
+     ],
+     "spec": [
+      {
+       "min_ready_seconds": 0,
+       "paused": false,
+       "progress_deadline_seconds": 600,
+       "replicas": "1",
+       "revision_history_limit": 10,
+       "selector": [
+        {
+         "match_expressions": [],
+         "match_labels": {
+          "app": "api"
+         }
+        }
+       ],
+       "strategy": [
+        {
+         "rolling_update": [
+          {
+           "max_surge": "25%",
+           "max_unavailable": "25%"
+          }
+         ],
+         "type": "RollingUpdate"
+        }
+       ],
+       "template": [
+        {
+         "metadata": [
+          {
+           "annotations": {},
+           "generate_name": "",
+           "generation": 0,
+           "labels": {
+            "app": "api"
+           },
+           "name": "",
+           "namespace": "",
+           "resource_version": "",
+           "uid": ""
+          }
+         ],
+         "spec": [
+          {
+           "active_deadline_seconds": 0,
+           "affinity": [],
+           "automount_service_account_token": false,
+           "container": [
+            {
+             "args": [],
+             "command": [],
+             "env": [],
+             "env_from": [],
+             "image": "registry.internal/orchestrator-api:1.8.2",
+             "image_pull_policy": "IfNotPresent",
+             "lifecycle": [],
+             "liveness_probe": [],
+             "name": "api",
+             "port": [],
+             "readiness_probe": [
+              {
+               "exec": [],
+               "failure_threshold": 3,
+               "grpc": [],
+               "http_get": [
+                {
+                 "host": "",
+                 "http_header": [],
+                 "path": "/health",
+                 "port": "8080",
+                 "scheme": "HTTP"
+                }
+               ],
+               "initial_delay_seconds": 0,
+               "period_seconds": 10,
+               "success_threshold": 1,
+               "tcp_socket": [],
+               "timeout_seconds": 1
+              }
+             ],
+             "resources": [
+              {
+               "limits": {
+                "memory": "300Mi"
+               },
+               "requests": {
+                "cpu": "100m",
+                "memory": "256Mi"
+               }
+              }
+             ],
+             "security_context": [
+              {
+               "allow_privilege_escalation": false,
+               "capabilities": [
+                {
+                 "add": [],
+                 "drop": [
+                  "ALL"
+                 ]
+                }
+               ],
+               "privileged": false,
+               "read_only_root_filesystem": true,
+               "run_as_group": "",
+               "run_as_non_root": false,
+               "run_as_user": "",
+               "se_linux_options": [],
+               "seccomp_profile": []
+              }
+             ],
+             "startup_probe": [],
+             "stdin": false,
+             "stdin_once": false,
+             "termination_message_path": "/dev/termination-log",
+             "termination_message_policy": "File",
+             "tty": false,
+             "volume_device": [],
+             "volume_mount": [],
+             "working_dir": ""
+            }
+           ],
+           "dns_config": [],
+           "dns_policy": "ClusterFirst",
+           "enable_service_links": true,
+           "host_aliases": [],
+           "host_ipc": false,
+           "host_network": false,
+           "host_pid": false,
+           "hostname": "",
+           "image_pull_secrets": [],
+           "init_container": [],
+           "node_name": "",
+           "node_selector": {},
+           "os": [],
+           "priority_class_name": "",
+           "readiness_gate": [],
+           "restart_policy": "Always",
+           "runtime_class_name": "",
+           "scheduler_name": "default-scheduler",
+           "security_context": [
+            {
+             "fs_group": "",
+             "fs_group_change_policy": "",
+             "run_as_group": "",
+             "run_as_non_root": true,
+             "run_as_user": "10001",
+             "se_linux_options": [],
+             "seccomp_profile": [
+              {
+               "localhost_profile": "",
+               "type": "RuntimeDefault"
+              }
+             ],
+             "supplemental_groups": [],
+             "sysctl": [],
+             "windows_options": []
+            }
+           ],
+           "service_account_name": "",
+           "share_process_namespace": false,
+           "subdomain": "",
+           "termination_grace_period_seconds": 30,
+           "toleration": [],
+           "topology_spread_constraint": [],
+           "volume": []
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "timeouts": null,
+     "wait_for_rollout": false
+    },
+    "after": {
+     "id": "orchestrator/api",
+     "metadata": [
+      {
+       "annotations": {},
+       "generate_name": "",
+       "generation": 3,
+       "labels": {},
+       "name": "api",
+       "namespace": "orchestrator",
+       "resource_version": "297",
+       "uid": "72c31694-3018-40bd-a5fb-97278394142e"
+      }
+     ],
+     "spec": [
+      {
+       "min_ready_seconds": 0,
+       "paused": false,
+       "progress_deadline_seconds": 600,
+       "replicas": "3",
+       "revision_history_limit": 10,
+       "selector": [
+        {
+         "match_expressions": [],
+         "match_labels": {
+          "app": "api"
+         }
+        }
+       ],
+       "strategy": [
+        {
+         "rolling_update": [
+          {
+           "max_surge": "25%",
+           "max_unavailable": "25%"
+          }
+         ],
+         "type": "RollingUpdate"
+        }
+       ],
+       "template": [
+        {
+         "metadata": [
+          {
+           "annotations": {},
+           "generate_name": "",
+           "generation": 0,
+           "labels": {
+            "app": "api"
+           },
+           "name": "",
+           "namespace": "",
+           "resource_version": "",
+           "uid": ""
+          }
+         ],
+         "spec": [
+          {
+           "active_deadline_seconds": 0,
+           "affinity": [],
+           "automount_service_account_token": false,
+           "container": [
+            {
+             "args": [],
+             "command": [],
+             "env": [],
+             "env_from": [],
+             "image": "registry.internal/orchestrator-api:1.8.2",
+             "image_pull_policy": "IfNotPresent",
+             "lifecycle": [],
+             "liveness_probe": [],
+             "name": "api",
+             "port": [],
+             "readiness_probe": [
+              {
+               "exec": [],
+               "failure_threshold": 3,
+               "grpc": [],
+               "http_get": [
+                {
+                 "host": "",
+                 "http_header": [],
+                 "path": "/health",
+                 "port": "8080",
+                 "scheme": "HTTP"
+                }
+               ],
+               "initial_delay_seconds": 0,
+               "period_seconds": 10,
+               "success_threshold": 1,
+               "tcp_socket": [],
+               "timeout_seconds": 1
+              }
+             ],
+             "resources": [
+              {
+               "limits": {
+                "memory": "512Mi"
+               },
+               "requests": {
+                "cpu": "100m",
+                "memory": "256Mi"
+               }
+              }
+             ],
+             "security_context": [
+              {
+               "allow_privilege_escalation": false,
+               "capabilities": [
+                {
+                 "add": [],
+                 "drop": [
+                  "ALL"
+                 ]
+                }
+               ],
+               "privileged": false,
+               "read_only_root_filesystem": true,
+               "run_as_group": "",
+               "run_as_non_root": false,
+               "run_as_user": "",
+               "se_linux_options": [],
+               "seccomp_profile": []
+              }
+             ],
+             "startup_probe": [],
+             "stdin": false,
+             "stdin_once": false,
+             "termination_message_path": "/dev/termination-log",
+             "termination_message_policy": "File",
+             "tty": false,
+             "volume_device": [],
+             "volume_mount": [],
+             "working_dir": ""
+            }
+           ],
+           "dns_config": [],
+           "dns_policy": "ClusterFirst",
+           "enable_service_links": true,
+           "host_aliases": [],
+           "host_ipc": false,
+           "host_network": false,
+           "host_pid": false,
+           "hostname": "",
+           "image_pull_secrets": [],
+           "init_container": [],
+           "node_name": "",
+           "node_selector": {},
+           "os": [],
+           "priority_class_name": "",
+           "readiness_gate": [],
+           "restart_policy": "Always",
+           "runtime_class_name": "",
+           "scheduler_name": "default-scheduler",
+           "security_context": [
+            {
+             "fs_group": "",
+             "fs_group_change_policy": "",
+             "run_as_group": "",
+             "run_as_non_root": true,
+             "run_as_user": "10001",
+             "se_linux_options": [],
+             "seccomp_profile": [
+              {
+               "localhost_profile": "",
+               "type": "RuntimeDefault"
+              }
+             ],
+             "supplemental_groups": [],
+             "sysctl": [],
+             "windows_options": []
+            }
+           ],
+           "service_account_name": "",
+           "share_process_namespace": false,
+           "subdomain": "",
+           "termination_grace_period_seconds": 30,
+           "toleration": [],
+           "topology_spread_constraint": [],
+           "volume": []
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "timeouts": null,
+     "wait_for_rollout": false
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "metadata": [
+      {
+       "annotations": {},
+       "labels": {}
+      }
+     ],
+     "spec": [
+      {
+       "selector": [
+        {
+         "match_expressions": [],
+         "match_labels": {}
+        }
+       ],
+       "strategy": [
+        {
+         "rolling_update": [
+          {}
+         ]
+        }
+       ],
+       "template": [
+        {
+         "metadata": [
+          {
+           "annotations": {},
+           "labels": {}
+          }
+         ],
+         "spec": [
+          {
+           "affinity": [],
+           "container": [
+            {
+             "args": [],
+             "command": [],
+             "env": [],
+             "env_from": [],
+             "lifecycle": [],
+             "liveness_probe": [],
+             "port": [],
+             "readiness_probe": [
+              {
+               "exec": [],
+               "grpc": [],
+               "http_get": [
+                {
+                 "http_header": []
+                }
+               ],
+               "tcp_socket": []
+              }
+             ],
+             "resources": [
+              {
+               "limits": {},
+               "requests": {}
+              }
+             ],
+             "security_context": [
+              {
+               "capabilities": [
+                {
+                 "add": [],
+                 "drop": [
+                  false
+                 ]
+                }
+               ],
+               "se_linux_options": [],
+               "seccomp_profile": []
+              }
+             ],
+             "startup_probe": [],
+             "volume_device": [],
+             "volume_mount": []
+            }
+           ],
+           "dns_config": [],
+           "host_aliases": [],
+           "image_pull_secrets": [],
+           "init_container": [],
+           "node_selector": {},
+           "os": [],
+           "readiness_gate": [],
+           "security_context": [
+            {
+             "se_linux_options": [],
+             "seccomp_profile": [
+              {}
+             ],
+             "supplemental_groups": [],
+             "sysctl": [],
+             "windows_options": []
+            }
+           ],
+           "toleration": [],
+           "topology_spread_constraint": [],
+           "volume": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "after_sensitive": {
+     "metadata": [
+      {
+       "annotations": {},
+       "labels": {}
+      }
+     ],
+     "spec": [
+      {
+       "selector": [
+        {
+         "match_expressions": [],
+         "match_labels": {}
+        }
+       ],
+       "strategy": [
+        {
+         "rolling_update": [
+          {}
+         ]
+        }
+       ],
+       "template": [
+        {
+         "metadata": [
+          {
+           "annotations": {},
+           "labels": {}
+          }
+         ],
+         "spec": [
+          {
+           "affinity": [],
+           "container": [
+            {
+             "args": [],
+             "command": [],
+             "env": [],
+             "env_from": [],
+             "lifecycle": [],
+             "liveness_probe": [],
+             "port": [],
+             "readiness_probe": [
+              {
+               "exec": [],
+               "grpc": [],
+               "http_get": [
+                {
+                 "http_header": []
+                }
+               ],
+               "tcp_socket": []
+              }
+             ],
+             "resources": [
+              {
+               "limits": {},
+               "requests": {}
+              }
+             ],
+             "security_context": [
+              {
+               "capabilities": [
+                {
+                 "add": [],
+                 "drop": [
+                  false
+                 ]
+                }
+               ],
+               "se_linux_options": [],
+               "seccomp_profile": []
+              }
+             ],
+             "startup_probe": [],
+             "volume_device": [],
+             "volume_mount": []
+            }
+           ],
+           "dns_config": [],
+           "host_aliases": [],
+           "image_pull_secrets": [],
+           "init_container": [],
+           "node_selector": {},
+           "os": [],
+           "readiness_gate": [],
+           "security_context": [
+            {
+             "se_linux_options": [],
+             "seccomp_profile": [
+              {}
+             ],
+             "supplemental_groups": [],
+             "sysctl": [],
+             "windows_options": []
+            }
+           ],
+           "toleration": [],
+           "topology_spread_constraint": [],
+           "volume": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "address": "module.app.kubernetes_namespace.app",
+   "module_address": "module.app",
+   "mode": "managed",
+   "type": "kubernetes_namespace",
+   "name": "app",
+   "provider_name": "registry.terraform.io/hashicorp/kubernetes",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "id": "orchestrator",
+     "metadata": [
+      {
+       "annotations": {},
+       "generate_name": "",
+       "generation": 0,
+       "labels": {
+        "environment": "onprem",
+        "pod-security.kubernetes.io/enforce": "restricted"
+       },
+       "name": "orchestrator",
+       "resource_version": "291",
+       "uid": "2c5443ba-0aad-4c95-b08d-88995387cd69"
+      }
+     ],
+     "timeouts": null,
+     "wait_for_default_service_account": false
+    },
+    "after": {
+     "id": "orchestrator",
+     "metadata": [
+      {
+       "annotations": {},
+       "generate_name": "",
+       "generation": 0,
+       "labels": {
+        "environment": "onprem",
+        "pod-security.kubernetes.io/enforce": "restricted"
+       },
+       "name": "orchestrator",
+       "resource_version": "291",
+       "uid": "2c5443ba-0aad-4c95-b08d-88995387cd69"
+      }
+     ],
+     "timeouts": null,
+     "wait_for_default_service_account": false
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "metadata": [
+      {
+       "annotations": {},
+       "labels": {}
+      }
+     ]
+    },
+    "after_sensitive": {
+     "metadata": [
+      {
+       "annotations": {},
+       "labels": {}
+      }
+     ]
+    }
+   }
+  },
+  {
+   "address": "module.app.kubernetes_service.api",
+   "module_address": "module.app",
+   "mode": "managed",
+   "type": "kubernetes_service",
+   "name": "api",
+   "provider_name": "registry.terraform.io/hashicorp/kubernetes",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "id": "orchestrator/api",
+     "metadata": [
+      {
+       "annotations": {},
+       "generate_name": "",
+       "generation": 0,
+       "labels": {},
+       "name": "api",
+       "namespace": "orchestrator",
+       "resource_version": "302",
+       "uid": "0f41a593-e163-458e-a27a-632ee59331d3"
+      }
+     ],
+     "spec": [
+      {
+       "allocate_load_balancer_node_ports": true,
+       "cluster_ip": "10.43.111.29",
+       "cluster_ips": [
+        "10.43.111.29"
+       ],
+       "external_ips": [],
+       "external_name": "",
+       "external_traffic_policy": "Cluster",
+       "health_check_node_port": 0,
+       "internal_traffic_policy": "Cluster",
+       "ip_families": [
+        "IPv4"
+       ],
+       "ip_family_policy": "SingleStack",
+       "load_balancer_class": "",
+       "load_balancer_ip": "",
+       "load_balancer_source_ranges": [],
+       "port": [
+        {
+         "app_protocol": "",
+         "name": "",
+         "node_port": 32695,
+         "port": 80,
+         "protocol": "TCP",
+         "target_port": "8080"
+        }
+       ],
+       "publish_not_ready_addresses": false,
+       "selector": {
+        "app": "api"
+       },
+       "session_affinity": "None",
+       "session_affinity_config": [],
+       "type": "NodePort"
+      }
+     ],
+     "status": [
+      {
+       "load_balancer": [
+        {
+         "ingress": []
+        }
+       ]
+      }
+     ],
+     "timeouts": null,
+     "wait_for_load_balancer": true
+    },
+    "after": {
+     "id": "orchestrator/api",
+     "metadata": [
+      {
+       "annotations": {},
+       "generate_name": "",
+       "generation": 0,
+       "labels": {},
+       "name": "api",
+       "namespace": "orchestrator",
+       "resource_version": "302",
+       "uid": "0f41a593-e163-458e-a27a-632ee59331d3"
+      }
+     ],
+     "spec": [
+      {
+       "allocate_load_balancer_node_ports": true,
+       "cluster_ip": "10.43.111.29",
+       "cluster_ips": [
+        "10.43.111.29"
+       ],
+       "external_ips": [],
+       "external_name": "",
+       "external_traffic_policy": "Cluster",
+       "health_check_node_port": 0,
+       "internal_traffic_policy": "Cluster",
+       "ip_families": [
+        "IPv4"
+       ],
+       "ip_family_policy": "SingleStack",
+       "load_balancer_class": "",
+       "load_balancer_ip": "",
+       "load_balancer_source_ranges": [],
+       "port": [
+        {
+         "app_protocol": "",
+         "name": "",
+         "node_port": 32695,
+         "port": 80,
+         "protocol": "TCP",
+         "target_port": "8080"
+        }
+       ],
+       "publish_not_ready_addresses": false,
+       "selector": {
+        "app": "api"
+       },
+       "session_affinity": "None",
+       "session_affinity_config": [],
+       "type": "ClusterIP"
+      }
+     ],
+     "status": [
+      {
+       "load_balancer": [
+        {
+         "ingress": []
+        }
+       ]
+      }
+     ],
+     "timeouts": null,
+     "wait_for_load_balancer": true
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "metadata": [
+      {
+       "annotations": {},
+       "labels": {}
+      }
+     ],
+     "spec": [
+      {
+       "cluster_ips": [
+        false
+       ],
+       "external_ips": [],
+       "ip_families": [
+        false
+       ],
+       "load_balancer_source_ranges": [],
+       "port": [
+        {}
+       ],
+       "selector": {},
+       "session_affinity_config": []
+      }
+     ],
+     "status": [
+      {
+       "load_balancer": [
+        {
+         "ingress": []
+        }
+       ]
+      }
+     ]
+    },
+    "after_sensitive": {
+     "metadata": [
+      {
+       "annotations": {},
+       "labels": {}
+      }
+     ],
+     "spec": [
+      {
+       "cluster_ips": [
+        false
+       ],
+       "external_ips": [],
+       "ip_families": [
+        false
+       ],
+       "load_balancer_source_ranges": [],
+       "port": [
+        {}
+       ],
+       "selector": {},
+       "session_affinity_config": []
+      }
+     ],
+     "status": [
+      {
+       "load_balancer": [
+        {
+         "ingress": []
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
