@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code evaluation dataset builder</title>
+<style>
+:root{--bg:#0f1218;--card:#171c26;--line:#2a3243;--fg:#e6e9ef;--mute:#98a2b3;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#f5b84b;--acc:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 14px}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+button{background:#232b3b;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}button.go{background:#27406d;border-color:var(--acc)}
+select,input,textarea{background:#0d1017;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+textarea{width:100%;font:13px/1.4 ui-monospace,monospace}pre{background:#0d1017;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font:12.5px/1.45 ui-monospace,monospace;margin:6px 0;max-height:300px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.mute{color:var(--mute)}.badge{display:inline-block;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:600}
+.pass{background:#12382a;color:var(--ok)}.fail{background:#41191d;color:var(--bad)}.warn{background:#3f3213;color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}th{color:var(--mute);font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.grid>div{min-width:0}.steps button{margin-right:6px}.tier{font-size:13px;color:var(--mute)}
+</style></head><body><main>
+<h1>Code evaluation dataset builder</h1>
+<p class="lead">Write a task, a reference solution and tests; have a model attempt it; grade the attempt in a sandbox; keep the failure with a verified correction as a dataset record. A sample is already loaded below.</p>
+
+<section class="steps"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button id="s1" class="go">1 · Grade a flawed attempt</button>
+<button id="s2" class="go">2 · Catch the shortcut</button>
+<button id="s3" class="go">3 · Ask the live model</button>
+<button id="s4" class="go">4 · Open the benchmark</button>
+<button id="s5" class="go">5 · Export failures</button></div></section>
+
+<section><h2>Task</h2>
+<div class="row"><select id="task"></select><span class="mute" id="fam"></span></div>
+<div id="prompt"></div><div class="grid"><div><b>Visible examples</b> <span class="mute">(what a naive grader checks)</span><pre id="vis"></pre></div>
+<div><b>Reference solution</b><pre id="ref"></pre></div></div></section>
+
+<section><h2>Attempt and verdict</h2>
+<div class="row"><button id="a-model-a">model-a</button><button id="a-model-b">model-b</button><button id="a-model-c">model-c (shortcut)</button>
+<button id="a-llm">Ask the live model</button><span class="mute">model-a/b/c are scripted profiles; the live model is a real call through the shared gateway.</span></div>
+<div id="result" class="mute">Running the sample…</div></section>
+
+<section><h2>Benchmark and dataset quality</h2>
+<div class="row">Seed <input id="seed" type="number" min="0" max="999" value="7" style="width:80px"><button id="rerun">Run benchmark</button><span id="digest" class="mute"></span></div>
+<div id="bench" class="mute">Loading…</div></section>
+
+<section><h2>Export</h2>
+<div class="row"><button id="exp">Export failures as JSONL</button><a id="dl" href="/api/export.jsonl?scope=failures" download>download file</a><a href="/api/schema" target="_blank">record schema</a></div>
+<div id="exp-out" class="mute">Nothing exported yet.</div></section>
+
+<section><h2>Author your own task</h2>
+<p class="mute" style="margin-top:0">Python function, reference solution and test cases as JSON <code>[{"args":[...],"expected":...}]</code>. Check shows whether the tests catch small breakages of the reference.</p>
+<div class="row"><input id="au-fn" value="clamp" style="width:160px"><button id="au-check">Check task</button><button id="au-grade">Grade attempt</button></div>
+<div class="grid"><div><b>Reference</b><textarea id="au-ref" rows="6">def clamp(x, lo, hi):
+    return max(lo, min(x, hi))</textarea></div>
+<div><b>Test cases</b><textarea id="au-cases" rows="6">[{"args":[5,0,3],"expected":3},{"args":[-1,0,3],"expected":0},{"args":[2,0,3],"expected":2}]</textarea></div></div>
+<b>Attempt to grade</b><textarea id="au-att" rows="4">def clamp(x, lo, hi):
+    return x if lo <= x <= hi else lo</textarea>
+<div id="au-out" class="mute"></div></section>
+
+<p class="mute">Details, limits and how the grader decides: see the README, section “Technical details”.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(v,n=200)=>{const s=JSON.stringify(v);return esc(s&&s.length>n?s.slice(0,n)+'…':s)};
+let TASKS=[],CUR=null;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+ if(!r.ok)throw new Error(path+' '+r.status+' '+(await r.text()).slice(0,200));return r.json()}
+const busy=on=>document.querySelectorAll('button').forEach(b=>b.disabled=on);
+function pick(id){CUR=TASKS.find(t=>t.id===id);$('task').value=id;$('fam').textContent=CUR.family;
+ $('prompt').textContent=CUR.prompt;$('vis').textContent=CUR.visible.map(c=>JSON.stringify(c.args)+'  ->  '+JSON.stringify(c.expected)).join('\n');$('ref').textContent=CUR.reference}
+const PAT={pass:'pass',hardcoded_outputs:'fail',edge_case_miss:'fail',wrong_answer:'fail',runtime_error:'fail',timeout:'fail',syntax_error:'fail',forbidden_construct:'warn',load_error:'fail'};
+function show(res,note){
+ if(!res.available){$('result').innerHTML=`<span class="badge warn">no live model</span> ${esc(res.reason)}`;return}
+ const r=res.record,v=r.verdict,fc=v.failing_case;
+ $('result').innerHTML=`<div class="tier">${esc(res.tier_label)}${note?' · '+esc(note):''}</div>
+ <div class="row"><span class="badge ${PAT[v.pattern]}" id="pat">${esc(v.pattern)}</span>
+  <span>naive grader (visible examples only): <span class="badge ${v.naive_pass?'pass':'fail'}" id="naive">${v.naive_pass?'PASS':'FAIL'}</span></span>
+  <span>hardened grader: <span class="badge ${v.hardened_pass?'pass':'fail'}" id="hard">${v.hardened_pass?'PASS':'FAIL'}</span></span>
+  <span class="mute">visible ${v.visible.passed}/${v.visible.total} · hidden ${v.hidden.passed}/${v.hidden.total}</span></div>
+ <p id="detail">${esc(v.detail)}</p>${v.flags.length?`<p>⚑ ${v.flags.map(esc).join('; ')}</p>`:''}
+ ${fc?`<div class="mute">failing case</div><pre>args: ${j(fc.args)}\nexpected: ${j(fc.expected)}\ngot: ${j(fc.got)}${fc.error?'\nerror: '+esc(fc.error):''}</pre>`:''}
+ <div><b>Rationale</b> <span class="mute">(${r.rationale.source==='llm'?'written by the model, facts from the verifier':'template filled from the verifier output'})</span><br>${esc(r.rationale.text)}</div>
+ <div class="grid"><div><b>Attempt</b><pre>${esc(r.attempt)}</pre></div>
+ <div><b>Correction</b> <span class="badge ${r.correction.verified?'pass':'fail'}">${r.correction.verified?'verified by the same grader':'NOT verified'}</span><pre>${esc(r.correction.diff||r.correction.code)}</pre></div></div>`;
+ window.LAST=r}
+async function attempt(profile,llm,note){busy(true);$('result').textContent=llm?'Waiting for the model (a small CPU model can take 10–60 s)…':'Grading in the sandbox…';
+ try{show(await api('/api/attempt',{task_id:CUR.id,profile,llm,seed:+$('seed').value}),note)}catch(e){$('result').textContent=String(e)}finally{busy(false)}}
+function table(rows,cols){return `<table><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')}</table>`}
+const pct=x=>Math.round(x*100)+'%';
+async function bench(){busy(true);$('bench').textContent='Grading 27 attempts and mutating 9 reference solutions…';
+ try{const b=await api('/api/benchmark?seed='+(+$('seed').value));const q=b.quality,o=q.overall;
+ $('digest').textContent='result digest '+b.digest+' (same seed, same digest, offline)';
+ const prof=Object.entries(q.by_profile).map(([k,v])=>({k,...v}));
+ const fam=Object.entries(q.by_family).map(([k,v])=>({k,...v}));
+ const tk=Object.entries(q.by_task).map(([k,v])=>({k,...v}));
+ $('bench').innerHTML=`<p id="headline"><b>Naive grader ${pct(o.naive)} pass, hardened grader ${pct(o.hardened)} pass</b>: ${pct(o.inflation)} of the apparent success is inflation from weak checks. ${o.discriminating_tasks}/${o.tasks} tasks separate the attempts.</p>
+ <div class="grid"><div><b>By attempt profile</b>${table(prof,[['profile',r=>esc(r.k)],['naive',r=>pct(r.naive)],['hardened',r=>pct(r.hardened)]])}</div>
+ <div><b>By task family</b>${table(fam,[['family',r=>esc(r.k)],['naive',r=>pct(r.naive)],['hardened',r=>pct(r.hardened)]])}</div></div>
+ <p><b>Failure patterns</b> ${Object.entries(q.patterns).map(([k,v])=>`<span class="badge ${PAT[k]}">${esc(k)} ${v}</span>`).join(' ')}</p>
+ <p><b>Test strength</b>: of ${q.test_strength.mutants} small breakages of the reference solutions, the visible examples catch ${q.test_strength.visible_only}; with the hidden checks ${q.test_strength.with_hidden}. Surviving breakages are either equivalent code or a hole in the tests.</p>
+ <details><summary>Per task</summary>${table(tk,[['task',r=>esc(r.k)],['naive',r=>pct(r.naive)],['hardened',r=>pct(r.hardened)],['separates',r=>r.discriminates?'yes':'no'],['patterns seen',r=>esc(r.patterns.join(', '))],['breakages caught (visible → all)',r=>r.test_strength.killed_by_visible+' → '+r.test_strength.killed_by_all+' of '+r.test_strength.mutants]])}</details>`}
+ catch(e){$('bench').textContent=String(e)}finally{busy(false)}}
+async function exp(){busy(true);try{const t=await (await fetch('/api/export.jsonl?scope=failures&seed='+(+$('seed').value))).text();
+ const lines=t.trim().split('\n');const first=JSON.parse(lines[0]);const v=await api('/api/validate',first);
+ let bad=0;for(const l of lines){const x=await api('/api/validate',JSON.parse(l));if(!x.valid)bad++}
+ $('exp-out').innerHTML=`<p id="exp-sum"><b>${lines.length} failure records</b>, ${bad===0?'all valid against the schema':bad+' invalid'}. First record (corrected solution verified: ${first.correction.verified}):</p><pre>${esc(JSON.stringify(first,null,1).slice(0,1800))}</pre>`;
+ $('dl').href='/api/export.jsonl?scope=failures&seed='+(+$('seed').value)}catch(e){$('exp-out').textContent=String(e)}finally{busy(false)}}
+function authorBody(att){return {fn:$('au-fn').value,reference:$('au-ref').value,cases:JSON.parse($('au-cases').value),attempt:att}}
+async function auCheck(){busy(true);try{const r=await api('/api/author/check',authorBody(null));
+ $('au-out').innerHTML=r.ok?`<span class="badge pass">reference passes its tests</span> tests catch ${r.strength.killed_by_visible} of ${r.strength.mutants} small breakages of the reference${r.strength.killed_by_visible<r.strength.mutants?' — add cases for the survivors':''}.`:`<span class="badge fail">not usable</span> ${esc(r.problem)} ${r.failing_cases?esc(JSON.stringify(r.failing_cases)):''}`}
+ catch(e){$('au-out').textContent=String(e)}finally{busy(false)}}
+async function auGrade(){busy(true);try{const r=await api('/api/author/grade',authorBody($('au-att').value));const v=r.record.verdict;
+ $('au-out').innerHTML=`<span class="badge ${PAT[v.pattern]}">${esc(v.pattern)}</span> ${esc(v.detail)}<br><span class="mute">${esc(r.record.rationale.text)}</span>`}
+ catch(e){$('au-out').textContent=String(e)}finally{busy(false)}}
+$('task').onchange=()=>{pick($('task').value);attempt('model-b',false)};
+for(const p of ['model-a','model-b','model-c'])$('a-'+p).onclick=()=>attempt(p,false);
+$('a-llm').onclick=()=>attempt(null,true);$('rerun').onclick=bench;$('exp').onclick=exp;$('au-check').onclick=auCheck;$('au-grade').onclick=auGrade;
+$('s1').onclick=async()=>{pick('merge-intervals');await attempt('model-b',false,'step 1')};
+$('s2').onclick=async()=>{pick('latest-per-key');await attempt('model-c',false,'step 2')};
+$('s3').onclick=async()=>{pick('merge-intervals');await attempt(null,true,'step 3')};
+$('s4').onclick=async()=>{await bench();$('bench').scrollIntoView()};
+$('s5').onclick=async()=>{await exp();$('exp-out').scrollIntoView()};
+(async()=>{const t=await api('/api/tasks');TASKS=t.tasks;
+ $('task').innerHTML=t.families.map(f=>`<optgroup label="${f}">${TASKS.filter(x=>x.family===f).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}</optgroup>`).join('');
+ pick('merge-intervals');await attempt('model-b',false,'sample');bench()})();
+</script></body></html>
