@@ -100,6 +100,7 @@
  "event-pipeline-reliability-agent": "https://event-pipeline-reliability-agent.demo.tanglement.ai",
  "fintech-security-baseline-agent": "https://fintech-security-baseline-agent.demo.tanglement.ai",
  "fleet-bringup-console": "https://fleet-bringup-console.demo.tanglement.ai",
+ "azure-bicep-walkthrough-kit": "https://azure-bicep-walkthrough-kit.demo.tanglement.ai",
  "gcp-foundation-review": "https://gcp-foundation-review.demo.tanglement.ai",
  "gpu-cluster-incident-assistant": "https://gpu-cluster-incident-assistant.demo.tanglement.ai",
  "helm-deployment-debug-agent": "https://helm-deployment-debug-agent.demo.tanglement.ai",
