@@ -1228,5 +1228,10 @@
     "name": "order-agent-harness",
     "tag": "Multi-agent order intake over MCP tool servers: scoped tools, schema and injection checks, manager-only approvals, audit trace and a 20-case eval gate.",
     "url": "https://order-agent-harness.demo.tanglement.ai"
+  },
+  {
+    "name": "canary-release-judge",
+    "tag": "Release gate for an LLM-backed service: canary against baseline, statistical promote/hold/rollback verdict that does not blame the canary for a traffic surge, rollback runbook, model-written change record, human approval and audit.",
+    "url": "https://canary-release-judge.demo.tanglement.ai"
   }
 ]
