@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import jail
 
-WALL_SECONDS = 6
+WALL_SECONDS = 20
 OUTPUT_CAP = 4000
 JAIL = str(Path(jail.__file__))
 
