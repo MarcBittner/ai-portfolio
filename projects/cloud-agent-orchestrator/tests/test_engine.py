@@ -1,6 +1,6 @@
 import pytest
 
-from orchestrator.engine import AlreadyDecided, Engine, parse_triage
+from orchestrator.engine import AlreadyDecided, Engine, parse_area
 
 
 def awaiting(eng, run_id):
@@ -118,8 +118,8 @@ def test_resume_of_a_healthy_run_is_refused():
         eng.resume(run.id)
 
 
-def test_parse_triage_accepts_only_known_values():
-    assert parse_triage('noise {"area":"docs","risk":"low"} tail') == ("docs", "low")
-    assert parse_triage('{"area":"rm -rf","risk":"low"}') is None
-    assert parse_triage("no json") is None
-    assert parse_triage('{"area":"cli","risk":"extreme"}') is None
+def test_parse_area_accepts_only_known_words():
+    assert parse_area("Docs.") == "docs"
+    assert parse_area("I think it is backend") == "backend"
+    assert parse_area("rm -rf") is None
+    assert parse_area("") is None
