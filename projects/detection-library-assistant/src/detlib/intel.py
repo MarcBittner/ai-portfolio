@@ -56,6 +56,8 @@ def extract(clean: str) -> dict:
 
 def _ctx(text: str, i: int) -> str:
     a = max(0, i - 50)
+    if a:
+        a = text.find(" ", a) + 1 or a
     return re.sub(r"\s+", " ", text[a:i + 70]).strip()
 
 

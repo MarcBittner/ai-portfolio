@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -16,8 +17,15 @@ def chat(system: str, prompt: str, max_tokens: int = 150) -> dict:
         headers={"content-type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "75"))) as r:
-            d = json.loads(r.read())
+        for attempt in (0, 1):
+            try:
+                with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "75"))) as r:
+                    d = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt:
+                    raise
+                time.sleep(min(int(e.headers.get("Retry-After", "10")), 15))
         return {"text": d["choices"][0]["message"]["content"], "tier": d.get("x_tier", "?"), "label": d.get("x_label", "")}
     except urllib.error.HTTPError as e:
         return {"error": "gateway limit reached, try later" if e.code == 429 else f"gateway HTTP {e.code}"}
