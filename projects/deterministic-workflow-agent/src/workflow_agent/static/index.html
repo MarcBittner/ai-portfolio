@@ -113,7 +113,7 @@ function stream(){
 $("run").onclick=async()=>{
  $("trace").textContent="";last=0;
  const r=await J("/api/runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scenario,chooser:$("chooser").value})});
- runId=r.id;$("actions").classList.add("hide");$("banner").className="banner running";$("banner").textContent="Starting";stream();
+ runId=r.id;drawPipe([]);$("ledger").textContent="";$("ledgerNote").textContent="no writes yet";$("actions").classList.add("hide");$("banner").className="banner running";$("banner").textContent="Starting";stream();
 };
 $("evrun").onclick=async()=>{
  const d=$("brk").value,r=await J("/api/eval"+(d?"?disable="+d:""));
