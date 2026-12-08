@@ -908,5 +908,10 @@
     "name": "process-to-bpmn-improvement-loop",
     "tag": "Plain-English process to checked BPMN 2.0, mined from a production log, changes approved by a person, gains measured by replay",
     "url": "https://process-to-bpmn-improvement-loop.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-change-landing-gate",
+    "tag": "Landing gate for agent-written changes to a Go monorepo: affected targets, builds checked in two environments, SBOM and signed attestation, risk lanes, a checked model review note, and a pipeline-health view.",
+    "url": "https://agent-change-landing-gate.demo.tanglement.ai"
   }
 ]
