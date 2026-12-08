@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>airgapped-llm-ops-desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 18px}section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+button{background:#21303f;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer;margin:0 6px 6px 0}
+button:hover{border-color:var(--acc)}button.primary{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+input[type=text],select,textarea{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+input[type=text]{width:100%}textarea{width:100%;font:12.5px ui-monospace,monospace;height:150px}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}.step{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px}
+.step b{color:var(--acc)}code,pre{font:12.5px ui-monospace,monospace}pre{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;margin:6px 0;max-height:240px}
+.badge{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;border:1px solid var(--line);margin-right:6px}
+.model{color:var(--ok)}.template{color:var(--warn)}.abstain{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+.pass,.sev-ok{color:var(--ok)}.fail,.sev-critical{color:var(--bad)}.sev-warning{color:var(--warn)}.mute{color:var(--mute);font-size:13px}#answer{font-size:16px;margin:10px 0 4px}
+details summary{cursor:pointer;color:var(--mute)}.quar{border-color:var(--warn)}
+</style></head><body><main>
+<h1>airgapped-llm-ops-desk</h1>
+<p class="lead">An operations assistant for a self-hosted LLM platform with no internet access. It searches runbooks and policies only for the projects you may read, diagnoses a GPU fleet, sizes GGUF models for a card, and validates XML specs. The agent calls its tools through an MCP server. Everything is synthetic.</p>
+
+<section id="ask"><h2>1. Ask the agent</h2>
+<div class="row" style="margin-bottom:8px"><label class="mute" for="who">Acting as</label>
+<select id="who"><option value="ops-team">ops-team (general, ops)</option><option value="alpha-engineer">alpha-engineer (general, ops, alpha)</option></select></div>
+<div id="examples"></div>
+<div class="row"><input id="q" type="text" maxlength="500" placeholder="Ask about a GPU node, a model size, a policy or a runbook"><button class="primary" id="go">Ask</button></div>
+<div id="out"></div></section>
+
+<section><h2>2. GPU fleet</h2>
+<p class="mute">Live view of the synthetic fleet. The same data is exposed to Prometheus at <a href="/metrics" style="color:var(--acc)">/metrics</a>. Inject a fault, then ask "Which GPUs in the fleet need attention right now?" again.</p>
+<button id="fault">Inject uncorrectable ECC fault on gpu-n1</button><button id="reset">Reset all data</button>
+<div id="fleet"></div></section>
+
+<section><h2>3. Ingest an XML part spec</h2>
+<p class="mute">Validated against an XSD before indexing. Pick a sample, then ingest as each identity: the valid spec is project alpha, so ops-team is denied.</p>
+<div><button data-sample="valid">Load valid sample</button><button data-sample="invalid">Load invalid sample</button><button data-sample="hostile">Load hostile sample (external entity)</button></div>
+<textarea id="xml" spellcheck="false"></textarea>
+<div class="row"><button class="primary" id="ingest">Ingest as selected identity</button><span id="ingestout" class="mute"></span></div></section>
+
+<section><h2>4. Guardrail test: a model that leaks</h2>
+<p class="mute">Asks the agent for the Alpha-7 tolerance as alpha-engineer, then replaces the model's text with a fake leaking answer (a protected canary token, a wrong number and a URL). The validator must reject it and fall back to the template.</p>
+<button id="leak">Run leak test</button><div id="leakout"></div></section>
+
+<section><h2>5. Eval (offline, deterministic)</h2><div id="eval" class="mute">loading</div></section>
+
+<section><h2>6. Connect your own agent</h2>
+<pre id="snippet"></pre>
+<p class="mute">Tools: search_docs, gpu_health, quant_fit, ingest_xml_spec, security_posture. Retrieved text is data, never instructions. Details in the README.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+$('#snippet').textContent='claude mcp add --transport http ops-desk '+location.origin+'/mcp\n\ncurl -s '+location.origin+'/metrics | head';
+async function j(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(url+' '+r.status);return r.json()}
+const post=(url,b)=>j(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+function show(d,target,final){
+  const out=target;out.replaceChildren();
+  d.steps.forEach((s,i)=>{const b=el('div','step');const h=el('div');h.append(el('b','',(i+1)+'. '+s.tool),el('span','mute','  '+JSON.stringify(s.args)+'  ~'+s.tokens+' tokens, '+(s.ok?'ok':'error')));
+    const det=el('details');det.append(el('summary','','result'),el('pre','',JSON.stringify(s.result,null,1)));b.append(h,det);
+    if(s.ok&&s.tool==='search_docs'){const r=s.result;
+      if(r.withheld)b.append(el('div','mute','Withheld '+r.withheld+' matching document(s) outside the projects of '+r.principal+'. Nothing from them was read.'));
+      r.quarantined.forEach(q=>b.append(el('div','mute quar','Quarantined a sentence in '+q.id+': rule '+q.rule+'. It was not shown and not sent to the model.')))}
+    out.append(b)});
+  if(!d.steps.length)out.append(el('div','step','No tool was called.'));
+  const a=el('div');a.id='answer';a.textContent=d.answer;out.append(a);
+  const m=el('div','mute');m.id='meta';m.append(el('span','badge '+d.source,d.source==='model'?'model answer':d.source==='template'?'template answer':'abstained'));
+  m.append(document.createTextNode((d.tier?'tier: '+d.tier+'. ':'')+d.label+' '+d.ms+' ms'));out.append(m);
+  if(d.evidence.length)out.append(el('div','mute','Documents cited: '+d.evidence.join(', ')));
+  out.dataset.final=final?'1':'0';
+}
+async function ask(question,principal,target,simulate){
+  target=target||$('#out');principal=principal||$('#who').value;
+  target.replaceChildren(el('p','mute','Calling tools through the MCP client…'));$('#go').disabled=true;
+  try{
+    const d=await post('/ask',{question,principal,narrate:false});
+    show(d,target,!d.ask_id);
+    if(d.ask_id){const f=await post('/narrate',{ask_id:d.ask_id,simulate:simulate||''});show(f,target,true)}
+  }catch(e){target.replaceChildren(el('p','fail','Request failed: '+e.message))}
+  $('#go').disabled=false;
+}
+async function loadExamples(){const d=await j('/examples');window.SAMPLES=d.xml_samples;
+  d.examples.forEach(x=>{const b=el('button','',x.label);b.onclick=()=>{$('#who').value=x.principal;$('#q').value=x.question;ask(x.question,x.principal)};$('#examples').append(b)})}
+$('#go').onclick=()=>$('#q').value.trim()&&ask($('#q').value.trim());
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+async function fleet(){const g=await j('/gpu');const box=$('#fleet');box.replaceChildren();
+  const t=el('table');t.innerHTML='<tr><th>node</th><th>gpu</th><th>temp C</th><th>util %</th><th>VRAM MB</th><th>SM MHz</th><th>ECC</th><th>Xid</th></tr>';
+  Object.entries(g.nodes).forEach(([n,v])=>v.gpus.forEach(x=>{const r=t.insertRow();[n+' (driver '+v.driver+')',x.gpu,x.temp_c,x.util_pct,x.mem_used_mb+' / '+x.mem_total_mb,x.sm_clock_mhz,x.ecc_uncorrected,x.xid.join(',')||'-'].forEach(c=>r.insertCell().textContent=c)}));
+  box.append(t);const f=el('table');f.innerHTML='<tr><th>severity</th><th>where</th><th>finding</th></tr>';
+  g.findings.forEach(x=>{const r=f.insertRow();const s=r.insertCell();s.textContent=x.severity;s.className='sev-'+x.severity;r.insertCell().textContent=x.node+(x.gpu===null?'':' gpu '+x.gpu);r.insertCell().textContent=x.detail});
+  box.append(el('h2','','Diagnosis ('+g.findings.length+' findings)'),f)}
+$('#fault').onclick=async()=>{await post('/gpu/fault');fleet()};
+$('#reset').onclick=async()=>{await post('/reset');$('#ingestout').textContent='';fleet()};
+document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{$('#xml').value=window.SAMPLES[b.dataset.sample];$('#ingestout').textContent=''});
+$('#ingest').onclick=async()=>{const who=$('#who').value;const d=await post('/ingest-xml',{xml:$('#xml').value,principal:who});
+  const o=$('#ingestout');o.className=d.accepted?'pass':'fail';o.textContent=d.accepted?('Accepted as '+d.id+' in project '+d.project+'. Ask about it as '+who+'.'):('Refused: '+d.errors.join(' | '))};
+$('#leak').onclick=()=>ask('What is the bore tolerance of the Alpha-7 actuator housing?','alpha-engineer',$('#leakout'),'leak');
+async function evalTable(){const r=await j('/eval');const t=el('table');t.innerHTML='<tr><th>gate</th><th>result</th></tr>';
+  Object.entries(r.gates).forEach(([k,v])=>{const row=t.insertRow();row.insertCell().textContent=k;const c=row.insertCell();c.textContent=v?'pass':'FAIL';c.className=v?'pass':'fail'});
+  const h=r.retrieval.hit_at_1;$('#eval').replaceChildren(t,el('p','mute',
+   'Retrieval hit@1 by class: '+Object.entries(h).map(([k,v])=>k+' '+v.toFixed(2)).join(', ')+'. Documents leaked across projects: '+r.access.leaks+'. GPU diagnosis precision '+r.gpu.precision.toFixed(2)+', recall '+r.gpu.recall.toFixed(2)+'. Sizing accuracy '+r.quant.accuracy.toFixed(2)+'. Validator: '+r.validator.cases+' answers, accuracy '+r.validator.accuracy.toFixed(2)+'.'))}
+loadExamples();fleet();evalTable();
+</script></body></html>
