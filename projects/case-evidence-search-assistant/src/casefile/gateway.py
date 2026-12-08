@@ -28,7 +28,7 @@ def chat(system: str, prompt: str, visitor: str = "", timeout: float = 30.0) -> 
                              "max_tokens": 500}).encode(),
             headers={"content-type": "application/json", "x-visitor-id": visitor},
         )
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - fixed host
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             d = json.loads(r.read())
         return {"text": d["choices"][0]["message"]["content"],
                 "tier": d.get("x_tier", "unknown"), "label": d.get("x_label", "")}

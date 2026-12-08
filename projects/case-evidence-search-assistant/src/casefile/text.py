@@ -1,11 +1,14 @@
 import re
 
 _TOKEN = re.compile(r"[a-z0-9]+")
-STOP = frozenset(
-    "a an and are as at be been by can did do does for from had has have how i in is it its of on "
-    "or that the their they this to was were what when where which who why will with you your if "
-    "so than then there these those not no per time say said tell any about over into after".split()
-)
+STOP = frozenset({
+    "a", "about", "after", "an", "and", "any", "are", "as", "at", "be", "been", "by", "can",
+    "did", "do", "does", "for", "from", "had", "has", "have", "how", "i", "if", "in", "into",
+    "is", "it", "its", "no", "not", "of", "on", "or", "over", "per", "said", "say", "so",
+    "tell", "than", "that", "the", "their", "then", "there", "these", "they", "this", "those",
+    "time", "to", "was", "were", "what", "when", "where", "which", "who", "why", "will", "with",
+    "you", "your",
+})
 
 
 def stem(t: str) -> str:
