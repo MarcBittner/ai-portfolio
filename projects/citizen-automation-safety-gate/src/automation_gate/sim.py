@@ -29,9 +29,9 @@ def world(seed: int = 7) -> dict:
     leads = []
     for i in range(4200):
         if leads and r.random() < 0.06:
-            leads.append({**r.choice(leads), "id": f"L{i}"})
+            leads.append({**leads[int(r.random() * len(leads))], "id": f"L{i}"})
             continue
-        leads.append({"id": f"L{i}", "phone": f"+1555{i:07d}", "tz": r.choice([0, 0, 1, 2, 2, 3]),
+        leads.append({"id": f"L{i}", "phone": f"+1555{i:07d}", "tz": (0, 0, 1, 2, 2, 3)[int(r.random() * 6)],
                       "opted_out": r.random() < 0.07, "email": f"lead{i}@example.test"})
     deals = [{"id": f"D{i}", "agent_id": f"A{i % 6}", "buyer": f"Buyer {i}", "email": f"b{i}@example.test",
               "ssn_last4": f"{r.randrange(10000):04d}", "price": 300000 + 7500 * i,
