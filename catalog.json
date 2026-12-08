@@ -205,6 +205,11 @@
     "url": "https://clinical-ai-eval-harness.demo.tanglement.ai"
   },
   {
+    "name": "multi-tenant-platform-security-review",
+    "tag": "A security agent reviews a simulated multi-tenant platform: tenant boundary probes, secrets, images, CI, host and detection checks, a generated threat model, a scope guard and a kill switch, scored against seeded ground truth.",
+    "url": "https://multi-tenant-platform-security-review.demo.tanglement.ai"
+  },
+  {
     "name": "pentest-agent-orchestrator",
     "tag": "Planner, specialist workers and a verifier probe a bundled vulnerable shop: evidence, severity reasoning and patch proposals per finding, a scope guard, a kill switch and an eval against seeded ground truth.",
     "url": "https://pentest-agent-orchestrator.demo.tanglement.ai"
