@@ -82,10 +82,16 @@ def test_faithful_model_draft_is_used(fake_model):
 def test_truncated_model_sentence_is_rejected(fake_model):
     fake_model["reply"] = "We respectfully ask the plan to"
     a = run_claim("CLM-1001")["ctx"]["appeal"]
-    assert a["source"] == "code text" and a["violations"][0]["code"] == "truncated"
+    assert a["source"] == "code text" and "truncated" in {v["code"] for v in a["violations"]}
 
 
 def test_guard_probes():
-    ok = guard.check("CPT 99214 billed at $285.00.", {"99214"}, [285.0], ["99214"])
+    ok = guard.check("We ask to reconsider CPT 99214 billed at $285.00.", {"99214"}, [285.0], ["99214"])
     assert ok == []
-    assert guard.check("CPT 99215 billed at $285.00.", {"99214"}, [285.0], [])[0]["code"] == "unsupported-code"
+    assert guard.check("We ask to reconsider CPT 99215 billed at $285.00.", {"99214"}, [285.0], [])[0]["code"] == "unsupported-code"
+
+
+def test_guard_rejects_off_topic_and_wrong_voice():
+    codes = {v["code"] for v in guard.check("Give me another reason for the denial.", set(), [], [])}
+    assert codes == {"off-topic", "wrong-voice"}
+    assert guard.check("We ask the plan to reconsider this denial.", set(), [], []) == []
