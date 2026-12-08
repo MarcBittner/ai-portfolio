@@ -403,5 +403,10 @@
     "name": "mesh-vpn-connectivity-debugger",
     "tag": "Mesh VPN escalation workbench: netcheck and client logs to cause, a validated fix or engineering handoff bundle (policy simulator, goroutine-leak evidence, version matrix)",
     "url": "https://mesh-vpn-connectivity-debugger.demo.tanglement.ai"
+  },
+  {
+    "name": "identity-flow-poc-builder",
+    "tag": "Identity POC builder: call notes and recorded pilot samples to a generated sign-in flow, mock login replay, agent token-exchange policy and a validated integration checklist, scored by a seeded eval.",
+    "url": "https://identity-flow-poc-builder.demo.tanglement.ai"
   }
 ]
