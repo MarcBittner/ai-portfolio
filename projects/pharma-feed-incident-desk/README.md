@@ -1,6 +1,6 @@
 # pharma-feed-incident-desk
 
-A support desk for the data files that specialty pharmacies, hubs and payers send to a patient-access analytics platform. A file arrives, the desk checks it, decides how serious the problem is, who owns it and how fast the customer must hear back, and a model drafts the customer update and a short root-cause note. A second panel shows the 30-day view a support lead runs the team from: SLA attainment, time to resolve, weekly volume and the causes that keep coming back, each with a proposed permanent fix.
+A support desk for the data files that specialty pharmacies, hubs and payers send to a patient-access analytics platform. A file arrives, the desk checks it, decides how serious the problem is, who owns it and how fast the customer must hear back, and a model drafts the customer update, and a short root-cause note is built from the findings. A second panel shows the 30-day view a support lead runs the team from: SLA attainment, time to resolve, weekly volume and the causes that keep coming back, each with a proposed permanent fix.
 
 Everything is synthetic: patient ids look like `patient-0042`, NDCs are made up, nothing is stored or sent.
 
@@ -34,6 +34,6 @@ Set `LLM_GATEWAY_URL` for model-written text; without it the same places use tem
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Modules: `spec.py` (feed contracts, severity and SLA tables), `validate.py` (schema drift with rename hints, volume against baseline, NDC and date checks, duplicate keys, status domain, PHI patterns, instruction detection), `triage.py`, `history.py` (metrics, recurring causes), `ai.py` and `llm.py` (shared gateway client, number guard, labelled fallback), `evaluate.py`.
+- Python 3.11, FastAPI, one static page, no database. Modules: `spec.py` (feed contracts, severity and SLA tables), `validate.py` (schema drift with rename hints, volume against baseline, NDC and date checks, duplicate keys, status domain, PHI patterns, instruction detection), `triage.py`, `history.py` (metrics, recurring causes), `ai.py` and `llm.py` (shared gateway client, number guard, labelled fallback; one model call per file, because the free gateway allows each visitor 10 uncached calls an hour), `evaluate.py`.
 - The eval cases are written to the rules: they guard against regressions in routing and do not measure a model. PHI detection is pattern based (SSN, phone, email, date of birth after a label) and will miss names.
 - Container: non-root, `$PORT`, `GET /health`, 256 MB.

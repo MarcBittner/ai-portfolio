@@ -24,7 +24,6 @@ def _warm() -> None:
     for i, smp in enumerate(SAMPLES):
         t = triage(smp["feed"], smp["tier"], smp["text"])
         ai.customer_update(t, f"warmup-{i}")
-        ai.rca_note(t, f"warmup-{i}")
 
 
 @app.on_event("startup")
@@ -77,7 +76,7 @@ def narrate(req: FeedReq, request: Request):
         return JSONResponse({"detail": "unknown feed or tier"}, status_code=422)
     t = triage(req.feed, req.tier, req.text)
     v = _visitor(request)
-    return {"customer_update": ai.customer_update(t, v), "rca": ai.rca_note(t, v)}
+    return {"customer_update": ai.customer_update(t, v), "rca": ai.rca_note(t)}
 
 
 @app.get("/api/metrics")
