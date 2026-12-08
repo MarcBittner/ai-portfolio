@@ -145,3 +145,19 @@ def test_eval_gate_holds():
 def test_scenarios_are_consistent():
     assert len({s["id"] for s in SCENARIOS}) == 12 and set(BY_ID) == {s["id"] for s in SCENARIOS}
     assert {s["payer"] for s in SCENARIOS} == set(PAYERS)
+
+
+def test_busy_model_degrades_to_rules(monkeypatch):
+    def busy(*a, **k):
+        raise llm.LimitReached("busy")
+    monkeypatch.setattr(llm, "chat", busy)
+    r = run_call("nw-claim-paid", use_model=True)
+    assert not r["model"]["used"] and "busy" in r["model"]["label"] and not r["review"]
+
+
+def test_allowance_limit_still_raises(monkeypatch):
+    def hourly(*a, **k):
+        raise llm.LimitReached("hourly")
+    monkeypatch.setattr(llm, "chat", hourly)
+    with pytest.raises(llm.LimitReached):
+        run_call("nw-claim-paid", use_model=True)
