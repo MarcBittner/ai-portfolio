@@ -27,6 +27,9 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 300) -> 
     try:
         with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "100"))) as r:  # noqa: S310
             d = json.loads(r.read())
+        # The offline tier echoes the prompt, which would pass the citation check as if a model wrote it.
+        if d.get("x_tier") == "offline":
+            raise GatewayError("the gateway has no model reachable right now")
         return d["choices"][0]["message"]["content"], d.get("x_tier", "unknown"), d.get("x_label", "")
     except urllib.error.HTTPError as e:
         raise GatewayError("rate-limited or busy (shared free gateway, 10 calls per visitor per hour)" if e.code == 429 else f"HTTP {e.code}") from e
