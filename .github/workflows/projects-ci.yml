@@ -28,6 +28,7 @@ jobs:
           - llm-gateway
           - diligence-memo-agent
           - workflow-automation-finder
+          - ai-transformation-scoping-agent
           - slo-kit
           - field-vault
           - rtc-guard
