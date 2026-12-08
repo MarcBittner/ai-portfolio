@@ -179,7 +179,10 @@ class Engine:
         tokens = ans.tokens_in + ans.tokens_out
         if area is None:
             return f"{rule} (model output rejected)", tokens, tier
-        return f"area={area} risk={task['risk']} (area from the model, validated; risk from rules)", tokens, tier
+        if area != task["area"]:
+            return (f"area={task['area']} risk={task['risk']} (model said {area}; the rules disagree and win)",
+                    tokens, tier)
+        return f"area={area} risk={task['risk']} (model agrees with the rules)", tokens, tier
 
     def _call(self, run: Run, task_id: str, stage: str, seq: int, tool: str, args: dict
               ) -> tuple[str, str, str]:

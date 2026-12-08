@@ -31,15 +31,15 @@ def test_triage_uses_model_and_labels_the_tier(monkeypatch):
     run = eng.start(use_llm=True, tasks=["T1"], wait=True)
     triage = eng.snapshot(run.id)["tasks"][0]["stages"]["triage"]
     assert triage["tier"] == "fallback: Qwen 3B"
-    assert triage["detail"].startswith("area=backend risk=low")
+    assert triage["detail"].startswith("area=backend risk=low (model agrees")
 
 
-def test_model_cannot_change_risk(monkeypatch):
+def test_rules_win_when_the_model_disagrees(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
     monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: gateway("free", "docs"))
     eng = Engine()
     run = eng.start(use_llm=True, tasks=["T3"], wait=True)
-    assert "area=docs risk=high" in eng.snapshot(run.id)["tasks"][0]["stages"]["triage"]["detail"]
+    assert "area=release risk=high (model said docs; the rules disagree and win)" in eng.snapshot(run.id)["tasks"][0]["stages"]["triage"]["detail"]
 
 
 def test_garbage_model_output_falls_back_to_rules(monkeypatch):
