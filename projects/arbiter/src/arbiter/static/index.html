@@ -374,6 +374,17 @@
   .switch.on{background:var(--grad);border-color:transparent} .switch.on::after{left:19px;background:#fff}
   input[type=range]{accent-color:var(--accent)}
 </style>
+<style>
+  .tryit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px;padding:12px 16px;
+    background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r,12px)}
+  .tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}
+  .tryit-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .tryit-b{font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink);background:var(--surface-2);
+    border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+  .tryit-b:hover{border-color:var(--accent)}
+  .tryit-b:disabled{opacity:.55;cursor:progress}
+  .tryit-look{flex:1 1 100%;margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-dim)}
+</style>
 </head>
 <body>
 <div id="boot" style="display:grid"><div class="boot-card">
@@ -401,6 +412,11 @@
 </header>
 
 <main>
+  <div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+    <span class="tryit-k">Try this</span>
+    <div class="tryit-btns"><button type="button" class="tryit-b" data-i="0">Observe: 60 requests</button><button type="button" class="tryit-b" data-i="1">Route: 200 requests, floor 0.92</button><button type="button" class="tryit-b" data-i="2">Route: strict floor 0.99</button></div>
+    <p class="tryit-look" id="tryit-look">One click resets the demo traffic, sets the routing mode and quality floor, and simulates requests on the built-in traffic generator.</p>
+  </div>
   <!-- mode + controls bar -->
   <div class="panel reveal">
     <h2>Routing mode <span class="hint">off = pass through · observe = analyze + shadow-judge · route = transparently reroute, gated by the floor</span></h2>
@@ -1164,5 +1180,19 @@ boot();
 </script>
 <script>/* POLISH KIT: wrap wordmark text in an inline span so the gradient sheen renders (background-clip:text is unreliable on the flex .brand) */
 (function(){try{document.querySelectorAll('.brand').forEach(function(b){Array.prototype.slice.call(b.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){var s=document.createElement('span');s.className='brandword';s.textContent=n.textContent.trim();b.replaceChild(s,n);}});});}catch(e){}})();</script>
+<script>
+(()=>{const $=s=>document.querySelector(s);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(f,ms=8000)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await sleep(80);};
+const go=async(mode,floor,n)=>{await $("#resetbtn").onclick();await putConfig({mode,floor});$("#simN").value=n;await $("#simbtn").onclick();$("#rlmodeseg").scrollIntoView({block:"nearest"});};
+const R=[()=>go("observe",0.92,60),()=>go("route",0.92,200),()=>go("route",0.99,200)];
+const EX=[{"look": "Look at Measured opportunities: in observe mode nothing is rerouted, and repeated requests and shared prompt prefixes show up as response-cache and prompt-cache opportunities straight from the traffic."}, {"look": "Look at the savings and quality cards: arbiter reroutes to a cheaper model only where shadow-judged quality clears the floor, and passes requests through when it has no measurement (use Measure on my Ollama to add one)."}, {"look": "Compare with the 0.92 run once quality is measured: a stricter floor keeps more traffic on the strong model, so routed savings shrink."}];
+EX.forEach((x,i)=>x.run=R[i]);
+const strip=$("#tryit"),look=$("#tryit-look"),btns=[...strip.querySelectorAll(".tryit-b")];
+btns.forEach((b,i)=>b.onclick=async()=>{
+  const x=EX[i];look.textContent=x.look;btns.forEach(o=>o.disabled=true);
+  try{await x.run();}catch(e){look.textContent="That example could not run — try the main controls below.";}
+  btns.forEach(o=>o.disabled=false);
+});})();
+</script>
 </body>
 </html>

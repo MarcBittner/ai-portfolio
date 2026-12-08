@@ -310,6 +310,17 @@
   mark{ transition:filter .2s var(--ease); } mark:hover{ filter:brightness(1.12); }
   @media (prefers-reduced-motion:reduce){ #topbar.on{animation:none} .fx-in{animation:none} }
 </style>
+<style>
+  .tryit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px;padding:12px 16px;
+    background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r,12px)}
+  .tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}
+  .tryit-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .tryit-b{font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink);background:var(--surface-2);
+    border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+  .tryit-b:hover{border-color:var(--accent)}
+  .tryit-b:disabled{opacity:.55;cursor:progress}
+  .tryit-look{flex:1 1 100%;margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-dim)}
+</style>
 </head>
 <body>
 <div id="boot"><div class="boot-card">
@@ -336,6 +347,11 @@
 </header>
 
 <main>
+  <div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+    <span class="tryit-k">Try this</span>
+    <div class="tryit-btns"><button type="button" class="tryit-b" data-i="0">Score the sample answers</button><button type="button" class="tryit-b" data-i="1">Fail the quality gate</button><button type="button" class="tryit-b" data-i="2">Check refusals</button></div>
+    <p class="tryit-look" id="tryit-look">One click fills Items with sample prediction ||| reference pairs, sets the gate thresholds and evaluates them.</p>
+  </div>
   <div class="panel full reveal">
     <h2>Items <span class="muted" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400">one per line: <code>prediction ||| reference</code></span></h2>
     <div class="body">
@@ -866,5 +882,22 @@ boot();
 </script>
 <script>/* POLISH KIT: wrap wordmark text in an inline span so the gradient sheen renders (background-clip:text is unreliable on the flex .brand) */
 (function(){try{document.querySelectorAll('.brand').forEach(function(b){Array.prototype.slice.call(b.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){var s=document.createElement('span');s.className='brandword';s.textContent=n.textContent.trim();b.replaceChild(s,n);}});});}catch(e){}})();</script>
+<script>
+(()=>{const $=s=>document.querySelector(s);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(f,ms=8000)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await sleep(80);};
+const go=async(txt,th)=>{$("#items").value=txt;document.querySelectorAll("input[data-th]").forEach(i=>i.value="");
+ for(const k in th){const i=document.querySelector('input[data-th="'+k+'"]');if(i)i.value=th[k];}
+ await $("#run").onclick();$("#results").scrollIntoView({block:"nearest"});};
+const REF=["I don't have information on that. ||| Not covered in the notes.","Paris is the capital of France. ||| I don't know.","The Eiffel Tower is in Paris. ||| The Eiffel Tower is in Paris."].join("\n");
+const R=[()=>go(SAMPLE,{}),()=>go(SAMPLE,{contains:0.75}),()=>go(REF,{})];
+const EX=[{"look": "Look at the per-item table: the refusal row scores 1 on refusal_match, and the wrong-year answer on the last row still scores high on token_f1 — overlap metrics alone can miss a wrong fact."}, {"look": "Look at the gate badge beside Results: contains must average 0.75, but only two of the four answers contain their reference, so the gate reports FAIL."}, {"look": "Look at refusal_match: it scores 1 when prediction and reference both refuse (or both answer) and 0 when they disagree."}];
+EX.forEach((x,i)=>x.run=R[i]);
+const strip=$("#tryit"),look=$("#tryit-look"),btns=[...strip.querySelectorAll(".tryit-b")];
+btns.forEach((b,i)=>b.onclick=async()=>{
+  const x=EX[i];look.textContent=x.look;btns.forEach(o=>o.disabled=true);
+  try{await x.run();}catch(e){look.textContent="That example could not run — try the main controls below.";}
+  btns.forEach(o=>o.disabled=false);
+});})();
+</script>
 </body>
 </html>
