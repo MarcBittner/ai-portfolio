@@ -968,5 +968,10 @@
     "name": "chaos-experiment-postmortem-lab",
     "tag": "Chaos-engineering lab for a hybrid cloud and on-prem service: fault simulator, SLO burn-rate abort guard, GitOps experiment manifests, fix what-if re-runs and blameless postmortems with grounded model notes",
     "url": "https://chaos-experiment-postmortem-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "saas-endpoint-lifecycle-automation",
+    "tag": "IT lifecycle automation: an HR request becomes a joiner, mover or leaver plan across identity, SaaS and device managers, with approval holds for privileged access, a retry-safe apply, drift scan and a hash-chained audit log",
+    "url": "https://saas-endpoint-lifecycle-automation.demo.tanglement.ai"
   }
 ]
