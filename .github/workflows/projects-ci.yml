@@ -59,6 +59,7 @@ jobs:
           - msp-ai-agent-platform
           - lab-agent-eval-bench
           - pentest-agent-orchestrator
+          - pentest-scoping-field-toolkit
           - gateway-appsec-review-agent
           - multi-tenant-platform-security-review
           - marketing-data-agent
