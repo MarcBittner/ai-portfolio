@@ -47,7 +47,7 @@ function render(r){
   const how=m.used?`model: ${esc(m.tier)} tier ${esc(m.label||'')} · agreed with the rules on ${m.agreed}, added ${m.added}${m.rejected.length?' · rejected by code: '+esc(m.rejected.join('; ')):''}`
     :m.error?`no model answer (${esc(m.error)}); the built-in rules read the request`:'rules only';
   $('out').innerHTML=`<h2>${r.id}: <span id="verdict" class="${tone[r.verdict]}">${r.verdict}</span></h2>
-  <div class="card"><b>What was asked</b><table id="ops"></table>${r.read.unhandled.length?`<div class="warn">Not understood, so a person handles it: ${r.read.unhandled.map(esc).join(' / ')}</div>`:''}<div class="dim" id="how">${how}</div></div>
+  <div class="card"><b>What was asked</b><table id="ops"></table>${r.read.unhandled.length&&r.verdict!=='blocked'?`<div class="warn">Not understood, so a person handles it: ${r.read.unhandled.map(esc).join(' / ')}</div>`:''}<div class="dim" id="how">${how}</div></div>
   ${r.blocks.length?`<div class="card" id="blocks"><b class="bad">Blocked</b>${r.blocks.map(b=>`<div>${esc(b.rule)}: ${esc(b.why)}</div>`).join('')}</div>`:''}
   <div class="card"><b>Change to the tenant model</b><table id="diff"></table><div class="dim">${esc(r.cell)} · ring ${r.ring} · maintenance window ${esc(r.window)}</div></div>
   <div class="card"><b>Status</b> <span id="status">${esc(r.status)}</span><div id="approve"></div><table id="steps"></table></div>
