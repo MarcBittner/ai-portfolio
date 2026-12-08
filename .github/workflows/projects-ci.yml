@@ -267,6 +267,7 @@ jobs:
           - windows-patch-rollout-guardian
           - workforce-access-lifecycle-desk
           - bank-release-safety-desk
+          - embedded-analytics-sdk
           - causal-model-release-pipeline
     defaults:
       run:
