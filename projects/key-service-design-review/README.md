@@ -14,7 +14,7 @@ A design-review gate for a key-management or signing service. Give it an RFC (th
 
 ## Why it is built this way
 
-- **The code decides; the model phrases.** Findings, score and verdict come from a tested rubric. The model only writes the short note, and the note is kept only if it opens with the computed verdict and states the computed score.
+- **The code decides; the model phrases.** Findings, score and verdict come from a tested rubric. The model only writes the short note, and the note is kept only if it opens with the computed verdict and states the computed score (the small CPU model often drops one, in which case the rule-based note stays and the page says so).
 - **Paranoia is a checklist, not a mood.** Every check names the design fact it read and the question it puts to the author.
 - **Prose is not evidence.** A claim in the RFC counts for nothing until the facts agree; where they do not, the page shows both side by side.
 - **A bar with a rule you can read.** Any critical finding holds the change; so do three high findings together. The rule is one function and is restated in the eval, so changing it shows up.
