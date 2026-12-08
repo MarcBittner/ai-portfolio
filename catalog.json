@@ -860,6 +860,11 @@
     "url": "https://facility-telemetry-copilot.demo.tanglement.ai"
   },
   {
+    "name": "site-alarm-ticket-triage",
+    "tag": "Five data centers raise alarms at once: the queue is de-duplicated, alarms are grouped into root causes, SLA-tracked tickets are opened, and a model adds one checked sentence to each ticket.",
+    "url": "https://site-alarm-ticket-triage.demo.tanglement.ai"
+  },
+  {
     "name": "process-to-bpmn-deployment-desk",
     "tag": "Describe a business process in plain words, get executable BPMN, run it against a simulated legacy system, and watch a broken connector get diagnosed and fixed behind a human approval.",
     "url": "https://process-to-bpmn-deployment-desk.demo.tanglement.ai"
