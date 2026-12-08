@@ -102,6 +102,7 @@ jobs:
           - aws-connection-triage
           - build-fleet-ops-assistant
           - test-farm-orchestrator
+          - database-reliability-advisor
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
