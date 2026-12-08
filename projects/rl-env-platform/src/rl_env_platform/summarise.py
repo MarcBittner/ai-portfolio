@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -13,6 +14,7 @@ SYSTEM = (
     "Write 2 or 3 short sentences. Name the slice that changed most and say which config or "
     "version difference is the likely cause. Do not invent numbers."
 )
+RETRY_BUSY_SECONDS = 6
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
 
 
@@ -99,17 +101,31 @@ def gateway_chat(system: str, prompt: str, visitor: str = "") -> tuple[str, str,
     return d["choices"][0]["message"]["content"].strip(), d.get("x_tier", "unknown"), d.get("x_label", "")
 
 
+def _limit_label(e: urllib.error.HTTPError) -> str:
+    try:
+        err = json.loads(e.read())["error"]
+        return f"gateway: {err.get('message') or err.get('limit')}; code-written summary"
+    except Exception:
+        return f"gateway HTTP {e.code}; code-written summary"
+
+
 def summarise(cmp: dict, visitor: str = "", chat=gateway_chat) -> dict:
     base = template(cmp)
     prompt = "Facts:\n" + "\n".join(facts_lines(cmp))
-    try:
-        text, tier, label = chat(SYSTEM, prompt, visitor)
-    except urllib.error.HTTPError as e:
-        why = "visitor limit reached, come back later" if e.code == 429 else f"gateway HTTP {e.code}"
-        return {"text": base, "source": "template", "tier": None, "label": why, "rejected": []}
-    except Exception as e:
-        return {"text": base, "source": "template", "tier": None,
-                "label": f"gateway unreachable ({type(e).__name__}); code-written summary", "rejected": []}
+    for attempt in (1, 2):
+        try:
+            text, tier, label = chat(SYSTEM, prompt, visitor)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt == 1:
+                time.sleep(RETRY_BUSY_SECONDS)
+                continue
+            return {"text": base, "source": "template", "tier": None, "label": _limit_label(e),
+                    "rejected": []}
+        except Exception as e:
+            return {"text": base, "source": "template", "tier": None,
+                    "label": f"gateway unreachable ({type(e).__name__}); code-written summary",
+                    "rejected": []}
     bad = unsupported_numbers(text, cmp)
     if bad or not text:
         return {"text": base, "source": "template", "tier": tier,
