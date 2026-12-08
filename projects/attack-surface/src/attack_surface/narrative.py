@@ -203,9 +203,13 @@ def generate(report: dict, *, mode: str | None = None,
 
 
 SUMMARY_SYSTEM = (
-    "You write a 2-3 sentence risk summary for a board from the scan facts. "
-    "Name the score and grade, then the most urgent exposure. "
-    "Use only the facts given; do not write any other number."
+    "You write a two-sentence risk summary for a board from the scan facts. "
+    "Reply in exactly this form: "
+    "The attack surface of <domain> scores <score>/100 (grade <grade>). "
+    "The most urgent exposure is <the first critical exposure>. "
+    "Use only the facts given; do not write any other number. "
+    "Example: The attack surface of acme.test scores 40/100 (grade F). "
+    "The most urgent exposure is Open SSH (ssh.acme.test:22)."
 )
 
 
