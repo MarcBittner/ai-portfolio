@@ -74,7 +74,7 @@ def _summary(res: dict, visitor: str) -> dict[str, str]:
     c, rec = res["conclusion"], res["recommendation"]
     base = c["text"]
     if not llm.enabled():
-        return {"text": base, "source": llm.source_label(None)}
+        return {"text": base, "source": llm.source_label(None, asked=False)}
     facts = f"{c['text']} Action needed: {'no' if rec['no_action'] else 'yes, ask for approval'}."
     try:
         reply = llm.chat("You brief a network on-call engineer in two short sentences. Use only the facts given, "
@@ -90,7 +90,7 @@ def _summary(res: dict, visitor: str) -> dict[str, str]:
 def run_investigation(req: InvestigateReq, request: Request) -> dict[str, Any]:
     res = investigate(_inc(req.incident, req.seed))
     res["summary"] = _summary(res, _visitor(request)) if req.use_llm else \
-        {"text": res["conclusion"]["text"], "source": llm.source_label(None)}
+        {"text": res["conclusion"]["text"], "source": llm.source_label(None, asked=False)}
     return res
 
 
@@ -148,11 +148,11 @@ def ask(req: AskReq, request: Request) -> dict[str, Any]:
     hits = search(req.question, 3)
     out: dict[str, Any] = {"sections": [{k: h[k] for k in ("id", "title", "text", "score")} for h in hits]}
     if not hits:
-        return {**out, "answer": "No runbook section matches.", "source": llm.source_label(None)}
+        return {**out, "answer": "No runbook section matches.", "source": llm.source_label(None, asked=False)}
     top = hits[0]
     offline = f"Best match {top['id']} ({top['title']}): {top['text']}"
     if not (req.use_llm and llm.enabled()):
-        return {**out, "answer": offline, "source": llm.source_label(None)}
+        return {**out, "answer": offline, "source": llm.source_label(None, asked=False)}
     ctx = "\n".join(f"[{h['id']}] {h['text'][:230]}" for h in hits[:2])
     try:
         reply = llm.chat("Answer the engineer's question in two sentences from the runbook sections only and cite "
