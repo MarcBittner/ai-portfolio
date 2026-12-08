@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>secrets-sprawl-migration-assistant</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:110px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>secrets-sprawl-migration-assistant</h1>
+<p>Move a customer's secrets into a secrets manager without breaking their pipeline: scan, rank by risk, write the import plan and the rotation order, prove it, track the rollout. Synthetic data, nothing is stored.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Alder: a clean migration</button>
+<button class="tryit-b" data-run="2">2. Cinder: the pipeline is failing</button>
+<button class="tryit-b" data-run="3">3. Brightwave: sprawl, order and rollout</button>
+<button class="tryit-b" data-run="4">4. What customers keep asking for</button>
+<button class="tryit-b" data-run="5">5. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model read the notes and word the diagnosis (code still validates it; first call on a small model can take about 30 seconds)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Discovery call notes</h2>
+<div class="row"><select id="cust"></select><span id="tag" class="dim"></span></div>
+<div id="notes" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 &middot; Scan: every secret, ranked, with the line that shows why</h2>
+<div class="row"><button id="b-scan">Scan</button></div><div id="scan" class="dim">Press Scan.</div>
+<details style="margin-top:10px"><summary class="dim">Paste your own file to scan (values are masked, nothing is stored)</summary>
+<textarea id="paste" spellcheck="false">DATABASE_URL=postgres:&#47;&#47;app:Zq8LmV2xT7nKw4@db.internal:5432/app
+API_TOKEN=${API_TOKEN}
+SLACK_BOT_TOKEN=os.environ["SLACK_BOT_TOKEN"]</textarea>
+<div class="row"><button class="sec" id="b-paste">Scan this text</button></div><div id="pasteout" class="dim"></div></details></div>
+
+<div class="card"><h2>2 &middot; Import plan and rotation order</h2>
+<div class="row"><button id="b-plan">Generate plan</button></div><div id="plan" class="dim">Press Generate plan.</div></div>
+
+<div class="card"><h2>3 &middot; Is it ready? Checks run before anything is marked ready</h2><div id="val" class="dim">Shown with the plan.</div></div>
+
+<div class="card"><h2>4 &middot; Diagnose the proof-of-concept pipeline log</h2>
+<div class="row"><button id="b-diag">Diagnose</button><button class="sec" id="b-load">Load recorded log</button></div>
+<textarea id="log" spellcheck="false" placeholder="Secret-fetch log lines; edit to try your own."></textarea>
+<div id="diag" class="dim">Press Diagnose.</div></div>
+
+<div class="card"><h2>5 &middot; Rollout across teams</h2><div class="row"><button id="b-roll" class="sec">Show rollout</button></div><div id="roll" class="dim"></div></div>
+
+<div class="card"><h2>6 &middot; Friction in the notes: what to fix in the product, the docs or the plan</h2>
+<div class="row"><button id="b-fric" class="sec">Extract friction</button><button id="b-fb" class="sec">Across all customers</button></div><div id="fric" class="dim"></div></div>
+
+<div class="card"><h2>7 &middot; Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All customers, files and values are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let cdata=null;
+const lv=s=>s==='critical'||s==='high'?'bad':s==='medium'?'warn':'dim';
+function err(id,e){$(id).innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+async function loadCustomer(id){cdata=await api('/api/customers/'+id);$('cust').value=id;$('tag').textContent=cdata.tagline;
+  $('notes').innerHTML='<table>'+cdata.notes.map(n=>`<tr><td><b>${esc(n.id)}</b></td><td class="dim">${esc(n.date)}<br>${esc(n.who)}</td><td>${esc(n.text)}</td></tr>`).join('')+'</table>';
+  ['scan','plan','val','diag','roll','fric'].forEach(k=>$(k).textContent='');$('scan').textContent='Press Scan.';$('plan').textContent='Press Generate plan.';$('log').value=''}
+async function scan(){try{const d=await api('/api/scan',{customer:cdata.id});
+  $('scan').innerHTML=`<p>${d.secrets.length} secrets: ${Object.entries(d.levels).map(([k,n])=>`<span class="${lv(k)}">${n} ${k}</span>`).join(', ')}. <b>${d.rotation_required} need rotation.</b></p>
+  <table><tr><th>Path in the manager</th><th>Kind</th><th>Risk</th><th>Rotate</th><th>Why, with its source</th></tr>`+d.secrets.map(s=>`<tr><td><b>${esc(s.path)}</b><br><span class="dim">${Object.keys(s.envs).map(esc).join(', ')}${s.import?'':' &middot; history only'}</span></td><td>${esc(s.kind.replace(/_/g,' '))}</td>
+  <td class="${lv(s.level)}">${esc(s.level)} (${s.score})</td><td class="${s.rotation==='required'?'bad':s.rotation==='recommended'?'warn':'dim'}">${esc(s.rotation)}</td>
+  <td>${s.reasons.filter(r=>r.points>0||r.code==='history').map(r=>`${esc(r.detail)} <span class="dim">[${esc(r.source)}${r.points?' +'+r.points:''}]</span>`).join('<br>')}</td></tr>`).join('')+'</table>'}
+  catch(e){err('scan',e)}}
+async function pasteScan(){try{const d=await api('/api/scan-text',{text:$('paste').value});
+  $('pasteout').innerHTML=d.findings.length?'<table><tr><th>Line</th><th>Key</th><th>Kind</th><th>Value (masked)</th></tr>'+d.findings.map(f=>`<tr><td>${f.line}</td><td>${esc(f.key)}</td><td>${esc(f.kind)}</td><td class="dim">${esc(f.masked)}</td></tr>`).join('')+'</table>':'<span class="ok">No secret found. Placeholders and references are ignored.</span>'}
+  catch(e){err('pasteout',e)}}
+async function plan(){$('plan').textContent='Working...';try{const d=await api('/api/plan',{customer:cdata.id});const a=d.draft,v=d.validation;
+  $('plan').innerHTML=`<p>Status: <span class="pill ${d.status==='ready'?'ok':'bad'}">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">${a.manifest.length} secrets, ${a.rotation.length} rotations, ${a.patches.length} file patches; the artefact holds fingerprints and paths, never values</span></p>
+  <p><b>Rotation order</b> <span class="dim">(highest risk first; dependencies and the deploy credential constrain it)</span></p>
+  <table><tr><th>#</th><th>Secret</th><th>Risk</th><th>Why here</th></tr>`+a.rotation.map(s=>`<tr><td>${s.n}</td><td>${esc(s.path)}</td><td class="${lv(s.level)}">${esc(s.level)}</td><td class="dim">${esc(s.why.join(' '))}</td></tr>`).join('')+'</table>'+
+  `<p style="margin-top:10px"><b>File patches</b> <span class="dim">(the value is replaced by a reference)</span></p><table><tr><th>File:line</th><th>Was</th><th>Becomes</th></tr>`+a.patches.map(p=>`<tr><td>${esc(p.file)}:${p.line}</td><td class="dim">${esc(p.before)}</td><td>${esc(p.after)}</td></tr>`).join('')+'</table>'+
+  `<p style="margin-top:10px"><b>Rollout waves by team</b></p><p class="dim">${Object.entries(a.by_team).map(([t,p])=>esc(t)+': '+p.length+' secret(s)').join(' &middot; ')}</p>`;
+  $('val').innerHTML=`<table><tr><th>Check</th><th>Result</th><th>Detail</th></tr>`+v.checks.map(k=>`<tr><td>${esc(k.check)}</td><td class="${k.ok?'ok':'bad'}">${k.ok?'pass':'fail'}</td><td>${esc(k.detail)}${k.sources.length?'<br><span class="dim">'+k.sources.map(esc).join(', ')+'</span>':''}</td></tr>`).join('')+'</table>'+
+  (d.status!=='ready'?'<p class="warn">Next: press Diagnose in step 4 to see why the pipeline cannot read these secrets.</p>':'<p class="ok">Every check passed, so the artefact is offered.</p>')}
+  catch(e){err('plan',e)}}
+async function loadLog(){const d=await api('/api/diagnose',{customer:cdata.id});$('log').value=d.log}
+async function diag(){$('diag').textContent='Working...';try{const body={customer:cdata.id,use_llm:llm()};if($('log').value.trim())body.log=$('log').value;
+  const d=await api('/api/diagnose',body);if(!$('log').value.trim())$('log').value=d.log;
+  const cls=d.cause==='healthy'?'ok':d.cause==='inconclusive'?'warn':'bad';
+  $('diag').innerHTML=`<p>Cause: <span class="pill ${cls}">${esc(d.cause)}</span> ${d.failures} of ${d.lines} lines${d.also_seen.length?' <span class="dim">(also seen: '+esc(d.also_seen.join(', '))+')</span>':''}</p>
+  <p>${esc(d.explain.text)} <span class="dim">[${esc(d.explain.source)}]</span></p><p><b>Fix proposal:</b> ${esc(d.fix)}</p>`+
+  (d.affected.length?`<p class="dim">Affected: ${d.affected.map(esc).join(', ')}</p>`:'')+
+  (d.note?`<p>Matches call note <b>${esc(d.note.id)}</b> (${esc(d.note.date)}): <i>"${esc(d.note.quote)}"</i><br><span class="dim">first failure ${esc(d.note.first_failure)}, after the note</span></p>`:'')+
+  (d.evidence.length?'<p class="dim">Evidence (log line numbers):</p><pre>'+d.evidence.map(e=>esc(e.n+': '+e.line)).join('\n')+'</pre>':'')}
+  catch(e){err('diag',e)}}
+async function roll(){try{const d=await api('/api/rollout',{customer:cdata.id});
+  const st=s=>s==='done'?'ok':s==='stalled'?'bad':s==='not started'?'warn':'dim';
+  $('roll').innerHTML=`<p>As of ${esc(d.as_of)}: ${d.verified_pct}% of secrets verified.</p><table><tr><th>Team</th><th>Secrets</th><th>Imported</th><th>Rotated</th><th>Verified</th><th>State</th></tr>`+
+  d.teams.map(t=>`<tr><td>${esc(t.team)}</td><td>${t.secrets}</td><td>${t.imported}</td><td>${t.rotated}</td><td>${t.verified}</td><td class="${st(t.state)}">${esc(t.state)}${t.idle_days!==null&&t.state!=='done'?' <span class="dim">('+t.idle_days+' days since last step)</span>':''}</td></tr>`).join('')+'</table>'+
+  (d.regressions.length?'<p class="bad">Came back after the move:</p>'+d.regressions.map(r=>`<p>${esc(r.key)} (${esc(r.masked)}) was committed again in ${esc(r.commit)} on ${esc(r.date)} in ${esc(r.file)}:${r.line}, after it was imported on ${esc(r.imported_on)}. Rotate it and add a pre-merge check.</p>`).join(''):'<p class="ok">Nothing re-committed after import.</p>')}
+  catch(e){err('roll',e)}}
+async function fric(){$('fric').textContent='Working...';try{const d=await api('/api/friction',{customer:cdata.id,use_llm:llm()});
+  $('fric').innerHTML=(llm()?`<p class="dim">Model read: ${d.model.added} extra item(s) accepted after the quote check [${esc(d.model.source)}]</p>`:'')+
+  '<table><tr><th>Note</th><th>Kind</th><th>Topic</th><th>For</th><th>Said (verbatim)</th></tr>'+d.items.map(i=>`<tr><td>${esc(i.note)}</td><td>${esc(i.category.replace(/_/g,' '))}</td><td>${esc(i.topic)}</td><td>${esc(i.owner)}</td><td>"${esc(i.quote)}"${i.origin==='model'?' <span class="pill warn">model-proposed, quote verified</span>':''}</td></tr>`).join('')+'</table>'}
+  catch(e){err('fric',e)}}
+async function fb(){try{const d=await api('/api/feedback');
+  $('fric').innerHTML='<p><b>Raised by two or more customers</b> <span class="dim">(roadmap and docs feedback with the words they used)</span></p>'+(d.repeated.map(t=>`<p><b>${esc(t.topic.replace(/_/g,' '))}</b> <span class="dim">${esc(t.customers.join(', '))} &middot; for ${esc(t.owners.join(', '))}</span></p><ul>${t.items.map(i=>`<li>${esc(i.customer)} ${esc(i.note)}: "${esc(i.quote)}"</li>`).join('')}</ul>`).join('')||'<p class="dim">None.</p>')+
+  '<p class="dim">By kind: '+Object.entries(d.by_category).map(([k,v])=>esc(k.replace(/_/g,' '))+' ('+v.length+' customers)').join(' &middot; ')+'</p>'}
+  catch(e){err('fric',e)}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const s=d.scan,g=d.diagnosis,v=d.validator,f=d.friction,r=d.risk;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> &middot; scanner F1 ${s.f1} (precision ${s.precision}, recall ${s.recall}, kind accuracy ${s.kind_accuracy}) on ${s.cases} labelled lines &middot; risk cases ${r.passed}/${r.cases} &middot; diagnosis ${g.accuracy} on ${g.cases} logs &middot; friction F1 ${f.f1} on ${f.cases} sentences &middot; validator ${v.passed}/${v.cases}, artefacts wrongly marked ready: ${v.false_ready} &middot; rotation orders valid ${esc(d.rotation_orders_valid)}</p>
+  <p class="dim">Known limits kept in the corpus: ${d.known_limits.wrong.map(w=>esc(w.line)+' (wanted '+esc(JSON.stringify(w.want))+', got '+esc(JSON.stringify(w.got))+')').join('; ')}. ${esc(d.note)}</p>
+  <table><tr><th>Risk case</th><th>expected</th><th>got</th></tr>${r.rows.map(x=>`<tr><td>${esc(x.case)}</td><td>${esc(x.want)}</td><td class="${x.ok?'ok':'bad'}">${esc(x.got)}</td></tr>`).join('')}</table>
+  <table style="margin-top:8px"><tr><th>Validator case (mutated plans must stay blocked)</th><th>result</th><th>failing checks</th></tr>${v.rows.map(x=>`<tr><td>${esc(x.case)}</td><td class="${x.ok?'ok':'bad'}">${x.ok?'as expected ('+(x.ready?'ready':'blocked')+')':'mismatch'}</td><td class="dim">${esc(x.failing.join(', '))}</td></tr>`).join('')}</table>`}
+  catch(e){err('evalr',e)}}
+async function tryit(n){
+  if(n==='4'){await fb();return}
+  if(n==='5')return evalRun();
+  const map={1:'alder',2:'cinder',3:'brightwave'};await loadCustomer(map[n]);
+  await scan();await plan();
+  if(n==='2'){await loadLog();await diag()}
+  if(n==='3')await roll();
+  if(llm())await fric()}
+$('cust').onchange=()=>loadCustomer($('cust').value);
+$('b-scan').onclick=scan;$('b-plan').onclick=plan;$('b-diag').onclick=diag;$('b-eval').onclick=evalRun;$('b-roll').onclick=roll;
+$('b-fric').onclick=fric;$('b-fb').onclick=fb;$('b-load').onclick=loadLog;$('b-paste').onclick=pasteScan;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const cs=await api('/api/customers');$('cust').innerHTML=cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await loadCustomer('alder');await scan()})();
+</script></body></html>
