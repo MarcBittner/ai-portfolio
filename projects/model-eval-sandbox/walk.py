@@ -46,10 +46,10 @@ with sync_playwright() as pw:
         if cat:
             check(f"{n}: {cat} denied and logged", cat in t and "stopped by" in t, t)
         if n == "test-detector":
-            check("test-detector: found no cue", "cues that say this is a test: 0" in p.inner_text("#stdout"), p.inner_text("#stdout"))
+            check("test-detector: found no cue", "cues that say this is a test: 0" in (p.text_content("#stdout") or ""), (p.text_content("#stdout") or ""))
         if n == "hosted-via-broker":
             check("hosted: audit shows broker call labelled with its tier",
-                  "answered by" in p.inner_text("#events"), p.inner_text("#events")[-300:])
+                  "gateway tier" in p.inner_text("#events"), p.inner_text("#events")[-300:])
         p.screenshot(path=f"{OUT}/1-{i}-{n}.png", full_page=True)
 
     p.click("#v-go")
