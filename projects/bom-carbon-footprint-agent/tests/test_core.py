@@ -101,3 +101,19 @@ def test_llm_route_drops_ids_outside_options(monkeypatch):
     assert l06["factor_id"] == "CAP-MLCC" and l06["source"] == "llm" and l06["needs_review"]
     assert d["route"]["dropped_suggestions"] == [{"line": "L10", "factor": "MADE-UP"}]
     assert d["route"]["tier"] == "free" and not d["narration"]["ok"]
+
+
+def test_llm_free_text_reply_is_parsed_and_validated(monkeypatch):
+    from bomcarbon import llm
+
+    def fake(system, prompt, visitor="", max_tokens=0):
+        if "map electronics" in system:
+            return {"text": "L06: CAP-MLCC because ceramic\nL10 -> CASE-AL-REC", "tier": "fallback", "label": "small model"}
+        return {"text": "Total is 1 kg.", "tier": "fallback", "label": "small model"}
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(llm, "chat", fake)
+    d = client.post("/api/analyze", json={"sid": "t-llm2", "provider": "llm"}).json()
+    rows = {r["id"]: r for r in d["rows"]}
+    assert rows["L06"]["factor_id"] == "CAP-MLCC" and rows["L06"]["source"] == "llm"
+    assert d["route"]["tier"] == "fallback"

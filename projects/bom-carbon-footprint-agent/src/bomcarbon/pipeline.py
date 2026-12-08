@@ -56,6 +56,25 @@ def build_rows(sid: str, provider: str, visitor: str) -> tuple[list[dict], dict]
     return rows, route
 
 
+def _parse_mapping(text: str, todo: list[dict], maps: dict) -> list | None:
+    m = re.search(r"\[.*\]", text, re.DOTALL)
+    if m:
+        try:
+            arr = json.loads(m.group(0))
+            if isinstance(arr, list):
+                return arr
+        except ValueError:
+            pass
+    out = []
+    for r in todo:
+        ids = [o["id"] for o in _options(maps[r["id"]])]
+        hit = re.search(rf"\b{r['id']}\b[^\n]*", text)
+        found = [i for i in ids if hit and re.search(rf"(?<![A-Z-]){re.escape(i)}(?![A-Z-])", hit.group(0))]
+        if found:
+            out.append({"line": r["id"], "factor": found[0], "why": "model, free-text reply"})
+    return out or None
+
+
 def _llm_map(rows, maps, route, visitor):
     todo = [r for r in rows if r["needs_review"]]
     if not todo:
@@ -63,15 +82,14 @@ def _llm_map(rows, maps, route, visitor):
         return
     prompt = "\n".join(f'{r["id"]}: "{r["text"]}" options={json.dumps(_options(maps[r["id"]]))}' for r in todo)
     try:
-        res = llm.chat(MAP_SYSTEM, prompt, visitor, 600)
+        res = llm.chat(MAP_SYSTEM, prompt, visitor, 300)
     except llm.LLMUnavailable as e:
         route["note"] = f"model unavailable ({e}); rules answered"
         return
     route["tier"], route["label"] = res["tier"], res["label"] or res["tier"]
-    try:
-        arr = json.loads(re.search(r"\[.*\]", res["text"], re.DOTALL).group(0))
-    except (AttributeError, ValueError):
-        route["note"] = "model reply was not valid JSON; rules answered"
+    arr = _parse_mapping(res["text"], todo, maps)
+    if arr is None:
+        route["note"] = "model reply could not be read; rules answered"
         return
     by_id = {r["id"]: r for r in rows}
     for item in arr if isinstance(arr, list) else []:
@@ -127,7 +145,7 @@ def narrate(rows, t, provider, visitor, inject_fault=False) -> dict:
                                sorted((r for r in rows if r["kg_co2e"] is not None),
                                       key=lambda r: -r["kg_co2e"])[:3]]}
         try:
-            res = llm.chat(NARR_SYSTEM, "FACTS: " + json.dumps(facts), visitor, 220)
+            res = llm.chat(NARR_SYSTEM, "FACTS: " + json.dumps(facts), visitor, 160)
             text, tier, label = res["text"].strip(), res["tier"], res["label"] or res["tier"]
         except llm.LLMUnavailable as e:
             text, label = offline_narration(rows, t), f"template (model unavailable: {e})"
