@@ -1653,5 +1653,10 @@
     "name": "sprinkler-hydraulic-design-checker",
     "tag": "Sprinkler piping layout checker: a plain-English description becomes a plan-view layout, code runs the hydraulic calculation (pressure, flow, velocity, supply margin), a fix search resizes pipes, DXF round trip, and a model words the review with every number checked against the computed ones.",
     "url": "https://sprinkler-hydraulic-design-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "claim-denial-agent-core",
+    "tag": "Denied insurance claims handled by a tool-based agent: three customers' one-off workflows generalized into one core with per-customer settings (round trip proves the same outcomes), approval gate, idempotent submit, guard on the model's appeal sentence, audit chain and offline eval.",
+    "url": "https://claim-denial-agent-core.demo.tanglement.ai"
   }
 ]
