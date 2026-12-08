@@ -206,7 +206,7 @@ host. All bodies are JSON.
 ### `GET /threat-model`
 → `{ "threat_model": [{ "id", "threat", "vector", "mitigation", "control" }] }`
 
-### `GET /healthz` · `GET /llm`
+### `GET /healthz` (alias `GET /health`) · `GET /llm`
 `/healthz` → `{ status, service, token_core, roles }`. `/llm` → provider/router
 status. **Status codes:** `200` ok · `400` invalid body · `401` token invalid ·
 `405` wrong method.

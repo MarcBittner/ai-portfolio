@@ -38,6 +38,7 @@ def create_app() -> Flask:
         return send_from_directory(STATIC_DIR, "index.html")
 
     # ---- health --------------------------------------------------------------
+    @app.get("/health")
     @app.get("/healthz")
     def healthz():
         s = service.snapshot()

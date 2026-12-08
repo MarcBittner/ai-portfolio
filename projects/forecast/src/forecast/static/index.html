@@ -298,6 +298,17 @@
   mark{ transition:filter .2s var(--ease); } mark:hover{ filter:brightness(1.12); }
   @media (prefers-reduced-motion:reduce){ #topbar.on{animation:none} .fx-in{animation:none} }
 </style>
+<style>
+  .tryit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px;padding:12px 16px;
+    background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r,12px)}
+  .tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}
+  .tryit-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .tryit-b{font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink);background:var(--surface-2);
+    border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+  .tryit-b:hover{border-color:var(--accent)}
+  .tryit-b:disabled{opacity:.55;cursor:progress}
+  .tryit-look{flex:1 1 100%;margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-dim)}
+</style>
 </head>
 <body>
 <div id="boot"><div class="boot-card">
@@ -324,6 +335,11 @@
 </header>
 
 <main>
+  <div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+    <span class="tryit-k">Try this</span>
+    <div class="tryit-btns"><button type="button" class="tryit-b" data-i="0">Steady trend</button><button type="button" class="tryit-b" data-i="1">Seasonal pattern</button><button type="button" class="tryit-b" data-i="2">Spike anomaly</button></div>
+    <p class="tryit-look" id="tryit-look">One click loads a bundled series, picks the method automatically and forecasts the next periods with a 95% band.</p>
+  </div>
   <div class="panel full reveal">
     <h2>Forecast console <span class="muted" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400">paste a series, pick a method</span></h2>
     <div class="body">
@@ -895,5 +911,21 @@ setInterval(async()=>{
 </script>
 <script>/* POLISH KIT: wrap wordmark text in an inline span so the gradient sheen renders (background-clip:text is unreliable on the flex .brand) */
 (function(){try{document.querySelectorAll('.brand').forEach(function(b){Array.prototype.slice.call(b.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){var s=document.createElement('span');s.className='brandword';s.textContent=n.textContent.trim();b.replaceChild(s,n);}});});}catch(e){}})();</script>
+<script>
+(()=>{const $=s=>document.querySelector(s);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(f,ms=8000)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await sleep(80);};
+const set=(s,v)=>{const e=$(s);e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));};
+const clk=async s=>{const e=$(s);if(e.onclick)await e.onclick.call(e,new Event("click"));else e.click();};
+const fc=async(v,h)=>{set("#series",v);set("#horizon",h);set("#method","auto");await clk("#run");$("#series").scrollIntoView({block:"nearest"});};
+const R=[()=>fc("10,12,13,15,16,18,19,21,22,24,25,27,28,30",6),()=>fc("8,12,20,10,9,13,21,11,10,14,22,12,11,15",8),()=>fc("20,21,19,22,20,21,55,20,19,21,20,22,21,20",6)];
+const EX=[{"look": "Look at the forecast line and band: a steady climb is extended with a narrow prediction band, and the method chosen by backtest is shown."}, {"look": "Look at the chosen method: the repeating peaks every four points are picked up, so the forecast repeats the pattern instead of a straight line."}, {"look": "Look at the flagged point: the single jump to 55 is marked as an anomaly against the otherwise flat series."}];
+EX.forEach((x,i)=>x.run=R[i]);
+const strip=$("#tryit"),look=$("#tryit-look"),btns=[...strip.querySelectorAll(".tryit-b")];
+btns.forEach((b,i)=>b.onclick=async()=>{
+  const x=EX[i];look.textContent=x.look;btns.forEach(o=>o.disabled=true);
+  try{await x.run();}catch(e){look.textContent="That example could not run — try the main controls below.";}
+  btns.forEach(o=>o.disabled=false);
+});})();
+</script>
 </body>
 </html>
