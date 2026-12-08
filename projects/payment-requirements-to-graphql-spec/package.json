@@ -1,0 +1,28 @@
+{
+  "name": "payment-requirements-to-graphql-spec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Legal-payments requirement text -> checked rules -> generated GraphQL schema -> end-to-end attack scenarios. Next.js + TypeScript.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval": "tsx scripts/eval.ts"
+  },
+  "dependencies": {
+    "graphql": "^16.9.0",
+    "next": "^16.0.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.8"
+  }
+}
