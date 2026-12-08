@@ -1438,5 +1438,10 @@
     "name": "device-fleet-capacity-lab",
     "tag": "Device cloud capacity lab: load-tests a fleet of iOS simulators, Android emulators and Mac build runners against a partner-launch spike, models months-to-breach and host order dates, and grades a model-proposed plan in the simulator.",
     "url": "https://device-fleet-capacity-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "aba-session-note-claim-desk",
+    "tag": "Therapy session note to claim: a model codes messy timed note lines, code counts 15-minute units and checks who may bill what and the authorization left, staff confirm, idempotent submit; labelled eval gate.",
+    "url": "https://aba-session-note-claim-desk.demo.tanglement.ai"
   }
 ]
