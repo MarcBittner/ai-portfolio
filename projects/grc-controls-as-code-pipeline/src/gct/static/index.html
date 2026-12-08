@@ -128,11 +128,11 @@ async function ask(){
   const o=$('#qout');o.innerHTML='<div class="card"><span class="mut">Looking up test results...</span></div>';
   try{const d=await post(`/api/run/${run.id}/ask`,{question:q});const p=d.plan;
     let h=`<div class="card"><div class="small mut">Question</div><div>${esc(q)}</div><div class="small mut" style="margin-top:8px">From the test results (no model)</div>`+
-      `<div data-testid="plain">${p.kind==='evidence'?p.facts.map(x=>'<div>'+esc(x)+'</div>').join(''):esc(p.answer)}</div>`+
+      `<div data-testid="plain">${p.kind==='evidence'?'<div>Verdict computed by code: <b>'+esc(p.verdict)+'</b></div>'+p.facts.map(x=>'<div>'+esc(x)+'</div>').join(''):esc(p.answer)}</div>`+
       (p.kind==='authorization'?'<div class="note">Authorization and certification questions are never answered by the model.</div>':'')+
       `<div id="qm" data-testid="qmodel"></div></div>`;
     o.innerHTML=h;
-    if(d.job){const dd=await waitJob(d.job,$('#qm'));$('#qm').innerHTML=`<div class="small mut" style="margin-top:8px">Model wording</div>`+modelBox(dd)}
+    if(d.job){const dd=await waitJob(d.job,$('#qm'));$('#qm').innerHTML=`<div class="small mut" style="margin-top:8px">Model wording</div>`+modelBox(dd)+(dd.ok?`<div class="small mut">Sources: ${p.tests.join(', ')}</div>`:'')}
   }catch(e){o.innerHTML=`<div class="card note">${esc(e.message)}</div>`}
 }
 async function showFw(){
