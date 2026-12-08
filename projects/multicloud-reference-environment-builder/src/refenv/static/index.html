@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multicloud reference environment builder</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.high,.bad{color:var(--bad);border-color:var(--bad)}.medium,.warn{color:var(--warn);border-color:var(--warn)}.ok{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:460px}
+.dim{color:var(--dim)}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+.err{color:var(--bad)}.hidden{display:none}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.big{font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<h1>Multicloud reference environment builder</h1>
+<p>A client brief goes in. Out comes the same service on EKS, GKE and AKS: Terraform, one Helm chart with per-cloud values and an Argo CD ApplicationSet, checked, priced and tested against the uptime promise. Code decides; the model reads the brief and writes the handoff note. Nothing touches a cloud account. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/multicloud-reference-environment-builder#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="brief" class="on">1. Brief and spec</button>
+<button data-t="find">2. Findings</button>
+<button data-t="files">3. Generated repo</button>
+<button data-t="cost">4. Cost and uptime</button>
+<button data-t="hand">5. Handoff note</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>Online store API</i> is loaded with a client brief: press <b>Read the brief</b> (rules read it; the model may fill gaps, labelled), then <b>Build</b>. 2) <b>Findings</b>: three problems with computed evidence, and the proposed fix. 3) <b>Generated repo</b>: Terraform for each cloud, the same Helm values with only the cloud-specific lines differing, the Argo CD file. 4) <b>Cost and uptime</b>: the three-cloud bill is over the $600 budget; the fix is the cheapest pair of clouds that still meets 99.95%. 5) <b>Handoff note</b>: the model phrases it, code checks every number. 6) Try <i>Inherited service</i> (seven problems) and <i>Order worker</i> (none), then open Eval.</div>
+<div class="bar" id="cbar"></div>
+<section id="t-brief">
+<div class="grid"><div><h2>Client brief</h2><textarea id="brief" style="height:150px" spellcheck="false"></textarea>
+<div class="bar"><button class="s" id="b-read">Read the brief</button><span id="intake-msg" class="dim"></span></div>
+<div id="fields"></div></div>
+<div><h2>Service spec (editable)</h2><textarea id="spec" style="height:290px" spellcheck="false"></textarea>
+<div class="bar"><button class="p" id="b-build">Build</button><span id="status" class="dim"></span><span id="err" class="err"></span></div></div></div>
+</section>
+<section id="t-find" class="hidden"><div id="find"><p class="dim">Press Build.</p></div></section>
+<section id="t-files" class="hidden"><div id="files"><p class="dim">Press Build.</p></div></section>
+<section id="t-cost" class="hidden"><div id="cost"><p class="dim">Press Build.</p></div></section>
+<section id="t-hand" class="hidden"><div class="bar"><button class="p" id="b-hand">Write the handoff note</button><span id="hand-label" class="dim"></span></div><div id="hand"></div></section>
+<section id="t-eval" class="hidden"><div class="bar"><button class="p" id="b-eval">Run eval</button></div><div id="eval"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let scen=[],cur="storefront-api",rev=null,fileView="proposed",fileCloud=null;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const api=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["brief","find","files","cost","hand","eval"].forEach(k=>$("t-"+k).classList.toggle("hidden",k!==t))}
+async function load(id){cur=id;const s=await api("/api/scenario/"+id);$("spec").value=s.text;$("brief").value=s.brief||"";$("fields").replaceChildren();$("intake-msg").textContent="";$("b-read").disabled=!s.brief;rev=null;document.querySelectorAll("#cbar button").forEach(b=>b.classList.toggle("sel",b.dataset.id===id));["find","files","cost","hand"].forEach(k=>$(k).replaceChildren(el("p","dim","Press Build.")));show("brief")}
+async function init(){scen=(await api("/api/scenarios")).scenarios;const bar=$("cbar");scen.forEach(s=>{const b=el("button","s",s.title);b.dataset.id=s.id;b.title=s.blurb;b.onclick=()=>load(s.id);bar.append(b)});await load(cur)}
+$("b-read").onclick=async()=>{$("intake-msg").textContent="Reading…";try{const r=await api("/api/intake",{brief:$("brief").value});$("spec").value=r.spec_yaml;$("intake-msg").textContent="Answered by: "+r.label;const t=el("table");t.append(Object.assign(el("tr"),{innerHTML:"<th>field</th><th>value</th><th>source</th>"}));r.fields.forEach(f=>{const tr=el("tr");[f.field,JSON.stringify(f.value),f.source].forEach(x=>tr.append(el("td","",x)));t.append(tr)});$("fields").replaceChildren(t)}catch(e){$("intake-msg").textContent=e.message}};
+$("b-build").onclick=async()=>{$("err").textContent="";$("status").textContent="Building…";try{rev=await api("/api/review",{text:$("spec").value});$("status").textContent="Built: "+rev.requested.findings.length+" finding(s)";fileCloud=null;renderAll();show("find")}catch(e){$("status").textContent="";$("err").textContent=e.message}};
+function fcard(f){const c=el("div","card");const h=el("h3");h.append(el("span","badge "+f.severity,f.severity),document.createTextNode(f.title+" "),el("span","dim","["+f.id+"]"));c.append(h,el("div","",f.evidence));if(f.fix)c.append(el("div","dim","Fix: "+f.fix));return c}
+function renderAll(){
+ const f=$("find");f.replaceChildren();const r=rev.requested,p=rev.proposed;
+ f.append(el("div","big",r.findings.length?r.findings.length+" problem(s) in the spec as written":"No problems in the spec as written"));
+ r.findings.forEach(x=>f.append(fcard(x)));
+ if(rev.applied.length){f.append(el("h2","","Proposed fix (re-checked)"));const ul=el("ul");rev.applied.forEach(a=>ul.append(el("li","",a.summary+"  ["+a.id+"]")));f.append(ul);
+  f.append(el("div","",rev.left_ids.length?"Still needs a human: "+rev.left_ids.join(", ")+".":"Nothing left after the fix."))}
+ f.append(el("h2","","Generated-file checks"));const af=r.artifact_findings.concat(p.artifact_findings.filter(x=>!r.artifact_findings.some(y=>y.title===x.title)));
+ if(!af.length)f.append(el("div","badge ok","HCL parses, providers pinned, API server not open, values match across clouds, Argo CD pinned and self-healing"));af.forEach(x=>f.append(fcard(x)));
+ renderFiles();renderCost()}
+function renderFiles(){const box=$("files");box.replaceChildren();const v=rev[fileView];const bar=el("div","bar");
+ ["proposed","requested"].forEach(k=>{const b=el("button","s"+(k===fileView?" sel":""),k==="proposed"?"After fix":"As requested");b.onclick=()=>{fileView=k;renderFiles()};bar.append(b)});box.append(bar);
+ const par=v.parity;box.append(el("div","card","Same service on "+par.clouds.join(", ")+": values files have "+(par.same_keys?"the same keys":"DIFFERENT keys")+"; lines that differ: "+par.differing.join(", ")+(par.unexpected.length?"; UNEXPECTED: "+par.unexpected.join(", "):". All are cloud-specific.")));
+ const paths=Object.keys(v.files);const cb=el("div","bar");const sel=el("select");paths.forEach(p=>{const o=el("option","",p);o.value=p;sel.append(o)});if(fileCloud&&paths.includes(fileCloud))sel.value=fileCloud;
+ const pre=el("pre");const draw=()=>{fileCloud=sel.value;pre.textContent=v.files[sel.value]};sel.onchange=draw;cb.append(el("span","dim","File: "),sel);box.append(cb,pre);draw()}
+function renderCost(){const box=$("cost");box.replaceChildren();[["As requested",rev.requested],["After fix",rev.proposed]].forEach(([n,v])=>{const c=v.cost;const card=el("div","card");
+ card.append(el("h3","",n+": "+c.clouds.map(x=>x.toUpperCase()).join(" + ")));
+ const ok=c.availability>=c.slo,inb=c.monthly<=c.budget;
+ card.append(el("div","big","$"+c.monthly.toFixed(2)+" / month  ·  "+c.availability+"% modelled uptime"));
+ card.append(el("div","",""),Object.assign(el("div","badge "+(inb?"ok":"bad"),(inb?"within":"over")+" budget $"+c.budget)),Object.assign(el("div","badge "+(ok?"ok":"bad"),(ok?"meets":"misses")+" SLO "+c.slo+"% ("+c.downtime_min_30d+" min down per 30 days vs "+c.allowed_min_30d+" allowed)")));
+ const t=el("table");t.append(Object.assign(el("tr"),{innerHTML:"<th>cloud</th><th>line</th><th>$ / month</th>"}));
+ c.per_cloud.forEach(p=>{Object.entries(p.lines).forEach(([k,x],i)=>{const tr=el("tr");[i?"":p.cloud.toUpperCase()+" ("+p.service+")",k,x.toFixed(2)].forEach(y=>tr.append(el("td","",y)));t.append(tr)});const tr=el("tr");[ "","subtotal",p.monthly.toFixed(2)].forEach(y=>tr.append(el("td","",y)));t.append(tr)});
+ card.append(t,el("div","dim","Per-cluster availability: "+Object.entries(c.per_cloud_availability).map(([k,x])=>k+" "+x+"%").join(", ")));box.append(card)});
+ const n=el("ul","dim");rev.requested.cost.notes.forEach(x=>n.append(el("li","",x)));box.append(n)}
+$("b-hand").onclick=async()=>{if(!rev){$("hand").replaceChildren(el("p","err","Press Build first."));return}$("hand-label").textContent="Writing…";try{const r=await api("/api/handoff",{text:$("spec").value});$("hand-label").textContent="Answered by: "+r.label+(r.grounded?"":" (not grounded)");const c=el("div","card");c.append(el("div","",r.text));$("hand").replaceChildren(c,runbook())}catch(e){$("hand-label").textContent=e.message}};
+function runbook(){const p=rev.proposed,c=el("div","card");c.append(el("h3","","Runbook (generated by code)"));const ol=el("ol");
+ ["terraform init && terraform apply in terraform/<cloud> with admin_cidr set to the office range","Install Argo CD in one management cluster, register the "+p.clouds.length+" cluster(s), apply gitops/applicationset.yaml","Set image.tag in helm/values-<cloud>.yaml to a released version; Argo CD syncs it and reverts manual changes","Point health-checked DNS at the "+p.clouds.length+" ingress address(es); remove one to test failover","Roll back by reverting the Git commit; nothing is changed by hand in a cluster"].forEach(x=>ol.append(el("li","",x)));c.append(ol);return c}
+$("b-eval").onclick=async()=>{const r=await api("/api/eval");const b=$("eval");b.replaceChildren();const t=el("table");t.append(Object.assign(el("tr"),{innerHTML:"<th>metric</th><th>value</th><th>floor</th>"}));Object.entries(r.metrics).forEach(([k,v])=>{const tr=el("tr");[k,v,r.floors[k]??"-"].forEach(x=>tr.append(el("td","",x)));t.append(tr)});b.append(el("div","big",r.pass?"Gate passes":"Gate FAILS"),t);
+ const t2=el("table");t2.append(Object.assign(el("tr"),{innerHTML:"<th>scenario</th><th>expected</th><th>got</th><th>ok</th>"}));r.scenarios.forEach(s=>{const tr=el("tr");[s.id,s.expected.join(", ")||"none",s.got.join(", ")||"none",s.ok?"yes":"NO"].forEach(x=>tr.append(el("td","",x)));t2.append(tr)});b.append(el("h2","","Scenarios"),t2)};
+init();
+</script>
+</body>
+</html>
