@@ -57,10 +57,10 @@ def test_eval_endpoint():
 def test_explanation_rejects_invented_numbers(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply("It affects 9999 records.", "free", "m"))
-    r = explain.explain_diagnosis([{"cause": "x", "count": 2, "note": "", "fix": "y"}], True)
+    r = explain.explain_diagnosis([{"cause": "x", "count": 2, "note": "", "plain": "y"}], True)
     assert r["source"].startswith("offline rules (model output rejected")
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply("Two findings, fix first.", "free", "m"))
-    assert explain.explain_diagnosis([{"cause": "x", "count": 2, "note": "", "fix": "y"}], True)["source"] == "m"
+    assert explain.explain_diagnosis([{"cause": "x", "count": 2, "note": "", "plain": "y"}], True)["source"] == "m"
 
 
 def test_limit_reached_falls_back(monkeypatch):
