@@ -17,7 +17,7 @@ Apply all five fixes (the oversized one in three dev, staging, prod slices) and 
 
 ## Why it is built this way
 
-- **The code decides; the model phrases.** Findings, numbers, patches, blast radius and the approval state come from deterministic code. A model only words the one-line summary and the pull-request text, and the text is thrown away unless it states the computed score or blast radius.
+- **The code decides; the model phrases.** Findings, numbers, patches, blast radius and the approval state come from deterministic code. A model also words the one-line summary and the pull-request text. That wording is shown beside the computed sentence, labelled with the model that wrote it, and only if it states the computed score or blast radius and the check id; otherwise the page says it was rejected.
 - **Nothing is applied without a person.** Propose, approve, apply are three server-side states. A blocked proposal cannot be approved; a proposal made against an older version of the repository cannot be applied.
 - **A fix is proven by re-checking the patched files**, not by trusting the patch. The eval applies every proposed patch and requires the finding to disappear without a new one appearing.
 - **Every finding points at a file and line**, and a few checks look across files (the model named in the agent manifest must be the model the production role is allowed to call).

@@ -63,6 +63,7 @@ async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET'
 const repo=()=>$('repo').value, llm=()=>$('llm').checked;
 const sev=s=>s==='high'?'bad':s==='medium'?'warn':'dim';
 let A=null,P=null;
+const modelLine=s=>s.model?`<div class="dim">Model wording, checked against the computed facts: ${esc(s.model.text)} [${esc(s.model.source)}]</div>`:`<span class="dim">[${esc(s.source)}]</span>`;
 
 async function init(){const rs=await api('/api/repos');$('repo').innerHTML=rs.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
   $('rsum').textContent=rs[0].summary;$('repo').onchange=()=>{$('rsum').textContent=rs.find(r=>r.id===repo()).summary;clearAll()};
@@ -74,7 +75,7 @@ async function analyze(){A=await api('/api/analyze',{repo:repo(),use_llm:llm()})
 function renderA(){
   $('pipe').innerHTML='<div class="pipe">'+A.gates.map(g=>`<div class="stage ${g.failed?'fail':'pass'}"><b>${esc(g.name)}</b><span class="${g.failed?'bad':'ok'}">${g.failed?g.failed+' of '+g.total+' failing':'all '+g.total+' pass'}</span></div>`).join('')+
    `<div class="stage ${A.deploy_ready?'pass':'wait'}"><b>Deploy</b><span class="${A.deploy_ready?'ok':'dim'}">${A.deploy_ready?'ready for approval':'waiting on gates'}</span></div></div>`;
-  $('sum').innerHTML=`<span class="big ${A.score>=80?'ok':A.score>=50?'warn':'bad'}">${A.score}</span> / 100 &nbsp; ${esc(A.summary.text)} <span class="dim">[${esc(A.summary.source)}]</span>`;
+  $('sum').innerHTML=`<span class="big ${A.score>=80?'ok':A.score>=50?'warn':'bad'}">${A.score}</span> / 100 &nbsp; ${esc(A.summary.text)} ${modelLine(A.summary)}`;
   $('find').innerHTML=A.ranked.length?`<table><tr><th>Check</th><th>Sev.</th><th>What is wrong</th><th>Where</th><th>Blast</th><th></th></tr>`+A.ranked.map(r=>
    `<tr><td>${esc(r.check)}</td><td class="${sev(r.severity)}">${r.severity}</td><td>${esc(r.cause)}</td><td class="dim">${(r.evidence||[]).map(esc).join('<br>')}</td>
     <td class="${r.blocked?'bad':''}">${r.blocked?'blocked ':''}${r.blast}/${A.limit}</td><td><button data-c="${r.check}" class="sec pbtn">Propose fix</button></td></tr>`).join('')+'</table>':'<span class="ok">Every check passes. The deploy stage is ready for approval.</span>';
@@ -88,7 +89,7 @@ async function propose(check,scope){
   try{P=await api('/api/propose',{repo:repo(),check,scope:scope||null,use_llm:llm()})}catch(e){$('prop').innerHTML=`<span class="bad">${esc(e.message)}</span>`;return}
   const b=P.blast,pct=Math.min(100,100*b.instances/(b.limit*2));
   $('prop').innerHTML=`<div><b>${P.id}: ${esc(P.title)}</b> <span class="pill ${P.state==='blocked'?'bad':'ok'}">${P.state==='blocked'?'BLOCKED by blast-radius limit':'proposed'}</span></div>
-   <p style="margin:6px 0">${esc(P.text.text)} <span class="dim">[${esc(P.text.source)}]</span></p>
+   <p style="margin:6px 0">${esc(P.text.text)} ${modelLine(P.text)}</p>
    <div>Blast radius: <b class="${b.blocked?'bad':'ok'}">${b.instances}</b> resource instances, limit ${b.limit}. ${esc(b.plan_line)} <span class="dim">Score after: ${P.score_after}</span></div>
    <div class="bar"><i class="${b.blocked?'over':''}" style="width:${pct}%"></i><u style="left:50%"></u></div>
    <div class="dim">${b.detail.map(esc).join('; ')||'No infrastructure resources touched (workflow, auth or manifest file).'}</div>

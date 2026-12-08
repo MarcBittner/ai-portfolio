@@ -51,18 +51,23 @@ class Token(BaseModel):
     sample: str
 
 
-def _phrase(system: str, prompt: str, must: list[str], base: str, visitor: str, use_llm: bool) -> dict[str, str]:
+def _phrase(system: str, prompt: str, must: list[str], base: str, visitor: str, use_llm: bool) -> dict[str, Any]:
+    """The computed sentence is always the text; model wording is shown beside it, only if it states the computed facts."""
+    out: dict[str, Any] = {"text": base, "model": None, "source": "offline rules (model off)"}
     if not use_llm:
-        return {"text": base, "source": "offline rules (model off)"}
+        return out
     if not llm.enabled():
-        return {"text": base, "source": "offline rules (no model gateway)"}
+        return {**out, "source": "offline rules (no model gateway)"}
     try:
         reply = llm.chat(system, prompt, visitor, 60)
     except llm.LimitReached:
-        return {"text": base, "source": "offline rules (free model limit reached)"}
-    if reply and all(re.search(rf"(?<![\w-]){re.escape(m)}(?![\w-])", reply.text) for m in must):
-        return {"text": reply.text, "source": llm.source_label(reply)}
-    return {"text": base, "source": llm.source_label(reply, used_fallback=reply is not None)}
+        return {**out, "source": "offline rules (free model limit reached)"}
+    if reply is None:
+        return {**out, "source": llm.source_label(None)}
+    ok = all(re.search(rf"(?<![\w-]){re.escape(m)}(?![\w-])", reply.text) for m in must)
+    if ok:
+        return {**out, "source": "computed", "model": {"text": reply.text, "source": llm.source_label(reply)}}
+    return {**out, "source": llm.source_label(reply, used_fallback=True)}
 
 
 def summary_text(a: dict[str, Any], ranked: list[dict[str, Any]]) -> str:
