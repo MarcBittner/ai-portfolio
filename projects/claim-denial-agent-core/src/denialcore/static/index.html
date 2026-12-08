@@ -146,7 +146,7 @@ function render(r){
   const a=r.appeal;
   if(!a){$('appeal').innerHTML=r.outcome==='stopped'?'<span class="dim">The workflow stopped before an appeal was needed.</span>':'';return}
   const m=a.model||{};
-  const src=a.source==='model'?`<span class="tag ok" id="src">closing sentence by ${esc(m.label||m.tier)}</span>`:`<span class="tag warn" id="src">code wording${m.tier&&m.tier!=='offline'?' (model draft rejected)':' ('+esc(m.label||'no model answered')+')'}</span>`;
+  const src=a.source==='model'?`<span class="tag ok" id="src">closing sentence by ${esc(m.label||m.tier)}</span>`:`<span class="tag warn" id="src">code wording${m.answered?' (model sentence rejected by the guard)':' ('+esc(m.label||'no model answered')+')'}</span>`;
   let h=`<div class="appeal" id="appeal-text">${esc(a.text)}</div>${src}`;
   if(r.attachment)h+=` <span class="tag acc">chart note attached</span>`;
   if(a.violations.length)h+=`<div class="viol" id="viol"><b>Guard blocked the model's sentence</b> (${a.violations.map(v=>esc(v.code)).join(', ')})<br><s>${esc(a.rejected_draft)}</s><br>${a.violations.map(v=>esc(v.detail)).join('; ')}. The code's own sentence was used.</div>`;
