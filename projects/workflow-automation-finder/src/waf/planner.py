@@ -15,7 +15,7 @@ _STAGES = [
     ("find_automation_candidates", r"analy[sz]e|candidate|find|what.*automat"),
     ("list_risks", r"analy[sz]e|risk|plan"),
     ("build_integration", r"generate|build|integration|webhook"),
-    ("validate_integration", r"generate|build|integration|validat|webhook"),
+    ("validate_integration", r"generate|validat|diagnos|\bfix\b|\bwhy\b|fail"),
     ("diagnose_failure", r"diagnos|\bfix\b|\bwhy\b|fail"),
     ("measure_payoff", r"pay.?off|measure|before|after"),
 ]
@@ -82,9 +82,9 @@ def _next_name(task: str, results) -> str | None:
             validation = _last(results, "validate_integration")
             if validation and validation.get("passed") and not explicit_diagnose:
                 continue
-        if name in ("validate_integration", "diagnose_failure") and not _config(results):
-            if "build_integration" not in done:
-                return "build_integration"
+        needs_config = name in ("validate_integration", "diagnose_failure")
+        if needs_config and not _config(results) and "build_integration" not in done:
+            return "build_integration"
         return name
     return None
 
