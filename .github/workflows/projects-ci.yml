@@ -617,3 +617,33 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - run: go run ./cmd/fleetplane eval
+
+  agent-runtime-isolation-planner:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/agent-runtime-isolation-planner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/agent-runtime-isolation-planner/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run . eval
+
+  inbox-action-agent:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/inbox-action-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/inbox-action-agent/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/inboxagent eval
