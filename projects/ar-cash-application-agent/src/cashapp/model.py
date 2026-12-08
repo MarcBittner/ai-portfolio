@@ -10,7 +10,7 @@ PICK_SYSTEM = (
     "best match and nothing else."
 )
 NOTE_SYSTEM = (
-    "You write a two-sentence note from a supplier's accounts-receivable team to a contractor about a payment. "
+    "You write a short note (two sentences at most) from a supplier's accounts-receivable team to a contractor about a payment. "
     "Plain, polite, no greeting. Use only the dollar figures you are given."
 )
 MONEY_RE = re.compile(r"\$[\d,]+(?:\.\d{2})?")
@@ -52,7 +52,7 @@ def draft_note(p: dict, visitor: str) -> dict:
     facts = "; ".join(f["message"] for f in p["flags"]) or "payment needs confirmation"
     prompt = f"Customer: {p['customer_name']}\nApplied: {cents(p['applied'])}\nIssue: {facts}\nNote:"
     try:
-        reply = llm.chat(NOTE_SYSTEM, prompt, max_tokens=70, visitor=visitor)
+        reply = llm.chat(NOTE_SYSTEM, prompt, max_tokens=60, visitor=visitor)
     except llm.Unavailable as e:
         return {"text": template_note(p), "by": f"template (model unavailable: {e})"}
     text = reply.text.strip()
