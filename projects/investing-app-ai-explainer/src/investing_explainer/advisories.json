@@ -1,0 +1,7 @@
+[
+  {"package": "fastapi", "fixed_in": "0.109.1", "advisory": "SAMPLE-0001", "summary": "Sample: multipart parsing denial of service"},
+  {"package": "starlette", "fixed_in": "0.40.0", "advisory": "SAMPLE-0002", "summary": "Sample: unbounded form field memory"},
+  {"package": "uvicorn", "fixed_in": "0.30.0", "advisory": "SAMPLE-0003", "summary": "Sample: request smuggling edge case"},
+  {"package": "pydantic", "fixed_in": "2.7.0", "advisory": "SAMPLE-0004", "summary": "Sample: regex backtracking"},
+  {"package": "legacy-bank-sdk", "fixed_in": "4.2.0", "advisory": "SAMPLE-0005", "summary": "Sample: token written to debug log (package not installed here)"}
+]

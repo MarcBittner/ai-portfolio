@@ -75,6 +75,7 @@ jobs:
           - deterministic-workflow-agent
           - provider-onboarding-conformance
           - agent-trace-eval-demo
+          - investing-app-ai-explainer
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}

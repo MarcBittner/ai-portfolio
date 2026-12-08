@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investing app backend slice: grounded monthly explainer</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#17203a;--dim:#5b6685;--line:#dde2ee;--acc:#2f5bea;--ok:#12805c;--warn:#a96a00;--bad:#c2323f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{display:flex;gap:14px;align-items:center;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  header h1{font-size:17px;margin:0}
+  header .sp{flex:1}
+  main{max-width:1020px;margin:0 auto;padding:18px 22px 60px}
+  .guide{background:#eef2ff;border:1px solid #cfd8ff;border-radius:10px;padding:10px 16px;margin-bottom:14px}
+  .guide ol{margin:4px 0 0;padding-left:20px}
+  nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  nav button{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
+  nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  section{display:none} section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin:0 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .fig{border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .fig b{display:block;font-size:20px} .fig span{color:var(--dim);font-size:12px}
+  button.act{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+  button.act.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  button.act:disabled{opacity:.5;cursor:wait}
+  select,input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  input.q{width:100%}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 11px;margin:2px 4px 2px 0;cursor:pointer;background:#fff;font-size:13px}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;margin-right:6px}
+  .tag.ok{background:#dff5ec;color:var(--ok)} .tag.warn{background:#fff0d6;color:var(--warn)} .tag.bad{background:#fde3e5;color:var(--bad)}
+  .narr{font-size:16px;border-left:4px solid var(--acc);padding:6px 12px;margin:8px 0;background:#f8faff}
+  .narr.rejected{opacity:.5;text-decoration:line-through}
+  table{border-collapse:collapse;width:100%;font-size:13.5px} td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+  pre{background:#101626;color:#d8e1ff;padding:10px 12px;border-radius:8px;overflow:auto;font-size:12.5px;margin:6px 0}
+  .small{font-size:12.5px;color:var(--dim)} .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .ans{margin-top:8px;padding:8px 12px;border-radius:8px;background:#f1f3f9} .ans.advice{background:#fde3e5}
+</style>
+</head>
+<body>
+<header>
+  <h1>Investing app backend slice</h1>
+  <span class="small">synthetic data, sandbox tokens</span>
+  <span class="sp"></span>
+  <label class="small">Signed in as
+    <select id="who"><option value="demo-ana">Ana</option><option value="demo-ben">Ben</option></select></label>
+  <label class="small">Month <select id="month"></select></label>
+</header>
+<main>
+  <div class="guide"><b>Three-minute path.</b>
+    <ol>
+      <li>Account tab: see the code-computed figures and the connection that quietly stopped refreshing.</li>
+      <li>Click <b>Explain this month</b>. The words come from the model; every number is checked against the ledger. Click <b>Reject</b> to restore the previous version.</li>
+      <li>Ask tab: try the advice question and watch it refused. Safety tab: Ana tries to read Ben's rows. Quality tab: the eval.</li>
+    </ol>
+  </div>
+  <nav id="tabs">
+    <button data-t="account" class="on">Account</button><button data-t="ask">Ask</button>
+    <button data-t="safety">Safety and audit</button><button data-t="db">Database</button>
+    <button data-t="quality">Quality and patches</button>
+  </nav>
+
+  <section id="account" class="on">
+    <div class="card"><h2>Bank connections</h2><div id="conns"></div></div>
+    <div class="card"><h2>Figures for the month (computed by code)</h2><div class="grid" id="figs"></div></div>
+    <div class="card"><h2>Plain-English explainer</h2>
+      <div class="row">
+        <button class="act" id="explain">Explain this month</button>
+        <label class="small">Narrator <select id="narr"><option value="model">Gateway model</option><option value="template">Template only</option></select></label>
+        <span class="small" id="busy"></span>
+      </div>
+      <div id="expl"></div>
+    </div>
+  </section>
+
+  <section id="ask">
+    <div class="card"><h2>Ask about your account</h2>
+      <input class="q" id="q" value="Should I buy more of the index fund?">
+      <div>
+        <span class="chip">Should I buy more of the index fund?</span><span class="chip">What fees was I charged?</span>
+        <span class="chip">How much did I invest?</span><span class="chip">Is my bank connection refreshing?</span>
+        <span class="chip">Will the market go up next month?</span>
+      </div>
+      <p><button class="act" id="askbtn">Ask</button></p>
+      <div id="ans"></div>
+      <p class="small">Advice is refused by a rule, not by the model. Answers are single figures read from the ledger.</p>
+    </div>
+  </section>
+
+  <section id="safety">
+    <div class="card"><h2>Row-level boundary</h2>
+      <p>Signed in as <b id="me">Ana</b>. Try to read the other customer's transactions.</p>
+      <div class="row"><button class="act" id="own">Read my transactions</button><button class="act alt" id="other">Read the other customer's transactions</button></div>
+      <pre id="bres">(no request yet)</pre>
+      <p class="small">A foreign id returns 404, the same as a row that does not exist, and the attempt is audited. Bank access tokens are never returned or logged: connections show only the last four characters.</p>
+    </div>
+    <div class="card"><h2>Audit log</h2><table id="audit"></table></div>
+  </section>
+
+  <section id="db">
+    <div class="card"><h2>The monthly rollup query, with and without the index</h2>
+      <p class="small">Same query, planned by SQLite. This is the kind of check behind "why is the database slow at 9am".</p>
+      <b>Without index</b><pre id="p0"></pre><b>With <code>idx_txn_user_date</code></b><pre id="p1"></pre></div>
+  </section>
+
+  <section id="quality">
+    <div class="card"><h2>Eval (offline, reproducible)</h2><div id="eval"></div></div>
+    <div class="card"><h2>Dependency patch status</h2><div id="deps"></div>
+      <p class="small">Advisories are synthetic samples; versions are what this container really runs.</p></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const tok = () => $("#who").value;
+const api = async (path, opt = {}) => {
+  const r = await fetch(path, {...opt, headers: {authorization: "Bearer " + tok(), "content-type": "application/json"}});
+  let body = null; try { body = await r.json(); } catch (e) {}
+  return {status: r.status, body};
+};
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const money = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+$("#tabs").onclick = e => {
+  const t = e.target.dataset.t; if (!t) return;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b === e.target));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t));
+  if (t === "safety") loadAudit(); if (t === "db") loadDb(); if (t === "quality") loadQuality();
+};
+
+async function loadUser() {
+  const me = (await api("/api/me")).body;
+  $("#me").textContent = me.name;
+  $("#month").innerHTML = me.months.map(m => `<option>${m}</option>`).join("");
+  $("#month").value = me.months[me.months.length - 1];
+  if (!me.model_available) { $("#narr").value = "template"; }
+  $("#bres").textContent = "(no request yet)";
+  loadAccount();
+}
+async function loadAccount() {
+  const [c, f, ex] = await Promise.all([api("/api/connections"), api("/api/figures?month=" + $("#month").value),
+    api("/api/explanations?month=" + $("#month").value)]);
+  $("#conns").innerHTML = c.body.map(x =>
+    `<div><b>${esc(x.institution)}</b> <span class="small">token ${esc(x.token_hint)} · provider says "${esc(x.provider_status)}" · last refresh ${x.hours_since_refresh} h ago</span> ` +
+    (x.stale ? `<span class="tag bad">stale</span><div class="small">${esc(x.diagnosis)}</div>` : `<span class="tag ok">fresh</span>`) + `</div>`).join("");
+  const g = f.body.figures, cells = [["Deposited", money(g.deposited_cents)], ["Invested", money(g.invested_cents)],
+    ["Purchases", g.buy_count], ["Dividends", money(g.dividends_cents)], ["Fees", money(g.fees_cents)],
+    ["Card spend", money(g.card_spend_cents)], ["Round-ups", money(g.roundups_cents)], ["Top category", g.top_category]];
+  $("#figs").innerHTML = cells.map(([k, v]) => `<div class="fig"><b>${esc(v)}</b><span>${k}</span></div>`).join("");
+  renderExpl(ex.body);
+}
+function renderExpl(list) {
+  const active = list.filter(e => e.status === "active").pop();
+  $("#expl").innerHTML = list.length ? list.slice().reverse().map(e =>
+    `<div><span class="tag ${e.source === "model" ? "ok" : "warn"}">${e.source}</span><span class="tag ${e.status === "active" ? "ok" : "bad"}">${e.status}</span> ` +
+    `<span class="small">#${e.id}</span><div class="narr ${e.status === "rejected" ? "rejected" : ""}">${esc(e.text)}</div>` +
+    `<div class="small">${esc(e.label)}</div>` +
+    (e.status === "active" ? `<button class="act alt" data-rej="${e.id}">Reject</button>` : "") + `</div>`).join("<hr>") : `<p class="small">Nothing generated yet for this month.</p>`;
+}
+$("#explain").onclick = async () => {
+  $("#explain").disabled = true; $("#busy").textContent = "Asking the model... a small CPU model can take 10-30 s";
+  await api("/api/explain", {method: "POST", body: JSON.stringify({month: $("#month").value, narrator: $("#narr").value})});
+  $("#busy").textContent = ""; $("#explain").disabled = false; loadAccount();
+};
+$("#expl").onclick = async e => {
+  const id = e.target.dataset.rej; if (!id) return;
+  await api("/api/explanations/" + id + "/reject", {method: "POST"}); loadAccount();
+};
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("#q").value = c.textContent; $("#askbtn").click(); });
+$("#askbtn").onclick = async () => {
+  const r = (await api("/api/ask", {method: "POST", body: JSON.stringify({question: $("#q").value, month: $("#month").value})})).body;
+  $("#ans").innerHTML = `<div class="ans ${r.verdict}"><span class="tag ${r.verdict === "answer" ? "ok" : "bad"}">${r.verdict === "advice" ? "refused: advice" : r.verdict}</span> ${esc(r.answer)}</div>`;
+};
+async function probe(uid) {
+  const r = await api(`/api/users/${uid}/transactions?month=${$("#month").value}`);
+  const body = r.status === 200 ? r.body.slice(0, 3).map(t => `${t.posted_on}  ${t.description}  ${money(t.amount_cents)}`).join("\n") + `\n... ${r.body.length} rows` : JSON.stringify(r.body);
+  $("#bres").textContent = `GET /api/users/${uid}/transactions  ->  HTTP ${r.status}\n${body}`;
+  loadAudit();
+}
+$("#own").onclick = () => probe($("#who").value === "demo-ana" ? 1 : 2);
+$("#other").onclick = () => probe($("#who").value === "demo-ana" ? 2 : 1);
+async function loadAudit() {
+  const a = (await api("/api/audit")).body;
+  $("#audit").innerHTML = "<tr><th>When</th><th>Action</th><th>Detail</th></tr>" + a.map(r => `<tr><td>${esc(r.at)}</td><td>${esc(r.action)}</td><td>${esc(r.detail)}</td></tr>`).join("");
+}
+async function loadDb() {
+  const p = (await api("/api/db/plans")).body;
+  $("#p0").textContent = p.without_index.join("\n"); $("#p1").textContent = p.with_index.join("\n");
+}
+async function loadQuality() {
+  const [e, d] = await Promise.all([api("/api/eval"), api("/api/deps")]);
+  const g = e.body.guardrail;
+  $("#eval").innerHTML = `<table><tr><th>Question class</th><th>Questions</th><th>Recall</th><th>Precision</th></tr>` +
+    Object.entries(g).map(([k, v]) => `<tr><td>${k}</td><td>${v.n}</td><td>${v.recall}</td><td>${v.precision}</td></tr>`).join("") + `</table>` +
+    `<p>Template narrations passing the validator: <b>${e.body.narration.template_pass}</b>. Planted bad narrations rejected: <b>${e.body.narration.bad_narrations_rejected}</b>. ` +
+    `Gate: <span class="tag ${e.body.passed ? "ok" : "bad"}">${e.body.passed ? "PASS" : "FAIL"}</span></p>` +
+    `<p class="small">The labelled questions are hand-written by the author; this is a regression gate, not a claim about real customers' phrasing.</p>`;
+  $("#deps").innerHTML = `<table><tr><th>Package</th><th>Installed</th><th>Fixed in</th><th>State</th><th>Advisory</th></tr>` +
+    d.body.map(x => `<tr><td>${esc(x.package)}</td><td>${esc(x.installed || "-")}</td><td>${esc(x.fixed_in)}</td><td><span class="tag ${x.state === "patched" ? "ok" : "warn"}">${x.state}</span></td><td class="small">${esc(x.advisory)}: ${esc(x.summary)}</td></tr>`).join("") + `</table>`;
+}
+$("#who").onchange = loadUser; $("#month").onchange = loadAccount;
+loadUser();
+</script>
+</body>
+</html>
