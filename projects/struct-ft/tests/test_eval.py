@@ -24,7 +24,7 @@ def test_repair_beats_no_repair(eval_docs):
     assert base["schema_valid_final"] == base["schema_valid_first_try"] < 1.0
     assert fixed["field_exact_match"] > base["field_exact_match"]
     assert fixed["mean_repair_rounds"] > 0 == base["mean_repair_rounds"]
-    assert fixed["doc_exact_match"] < 1.0  # silent wrong values survive validation
+    assert fixed["doc_exact_match"] < 1.0  # repair capacity leaves two documents wrong
 
 
 def test_recorded_results_reproduce(eval_docs):
