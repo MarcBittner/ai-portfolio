@@ -62,7 +62,11 @@ jobs:
       matrix:
         project: ${{ fromJSON(needs.detect.outputs.projects) }}
     defaults:
-      run: { working-directory: projects/${{ matrix.project }} }
+      run:
+        working-directory: projects/${{ matrix.project }}
+    env:
+      VIGIL_URL: ${{ secrets.VIGIL_URL }}
+      VIGIL_INGEST_TOKEN: ${{ secrets.VIGIL_INGEST_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -117,8 +121,6 @@ jobs:
       - name: Report to vigil
         if: ${{ env.VIGIL_URL != '' }}
         env:
-          VIGIL_URL: ${{ secrets.VIGIL_URL }}
-          VIGIL_INGEST_TOKEN: ${{ secrets.VIGIL_INGEST_TOKEN }}
           SLUG: ${{ matrix.project }}
           SHA: ${{ github.sha }}
           LINT: ${{ steps.lint.outputs.lint_errors }}
