@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ai-deployment-platform-slo-desk</title>
+<style>
+:root{--bg:#0e1318;--card:#18202a;--line:#2a3643;--ink:#e8eef4;--dim:#8fa0b0;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;overflow-x:hidden;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 16px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim);font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:10px 12px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:10px 0 4px;font-size:13px;color:var(--dim);font-weight:600}
+button{background:#238636;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;min-height:40px}
+button.sec{background:#2a3643}button.try{background:#1f6feb}button.bad{background:#b62324}button:disabled{opacity:.5;cursor:default}
+select,textarea,input[type=text]{background:#0e1318;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:14px system-ui,sans-serif;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.alarm{border-left:4px solid var(--bad);padding:8px 10px;background:#2a1a1c;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tag{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.tag b{font-size:12px}.tag.al{border-color:var(--bad)}
+svg{width:100%;height:70px;display:block}
+.step{border-left:3px solid var(--acc);padding:4px 10px;margin:8px 0}.step .t{font-weight:600;font-size:13px}.step .t code{color:var(--acc)}
+.chip{max-width:100%;word-break:break-all;display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:12px;border:1px solid var(--acc);color:var(--acc);font-size:12px;cursor:pointer;text-decoration:none}
+.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:12px;border:1px solid currentColor}
+td,th{word-break:break-word}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.hyp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.hyp.sup{border-color:var(--ok)}
+.crit{font-size:13px;margin:2px 0}
+.concl{border:1px solid var(--ok);border-radius:8px;padding:10px 12px;background:#12261a}.concl.none{border-color:var(--warn);background:#2a2412}
+.tabs{display:flex;gap:6px;margin:10px 0 0}.tabs button{background:#2a3643;border-radius:8px 8px 0 0}.tabs button.on{background:#1f6feb}
+</style></head><body>
+<header><h1>ai-deployment-platform-slo-desk</h1>
+<p>An SRE desk for a platform that runs AI apps on GPUs. An agent investigates an incident from metrics, deploy events and runbooks, cites every claim, proposes fixes that wait for approval and drafts the blameless postmortem. Synthetic, fictional data.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" id="g1">1. Investigate a bad release</button>
+<button class="try" id="g2">2. Propose the rollback (waits for approval)</button>
+<button class="try" id="g3">3. A page that needs no action</button>
+<button class="try" id="g4">4. Draft the postmortem</button>
+<button class="try" id="g5">5. Show the eval</button></div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm"> let a free hosted model word the summary (checked by code; the page names the model)</label></p></div>
+
+<div class="tabs"><button class="on" data-tab="inc">Incident desk</button><button data-tab="slo">SLO kit</button><button data-tab="oncall">On-call load</button><button data-tab="ask">Ask the runbooks</button><button data-tab="eval">Eval</button></div>
+
+<section id="tab-inc">
+<div class="card"><h2>Incident</h2><select id="sel"></select>
+<div id="alarm" class="alarm" style="margin-top:8px"></div>
+<h3>Telemetry (alarm series outlined; dashed lines are alert limits)</h3><div id="tags" class="grid"></div>
+<div class="row" style="margin-top:10px"><button id="b-inv">Investigate</button><span id="inv-note" class="dim"></span></div></div>
+<div class="card hide" id="c-steps"><h2>What the agent did</h2><div id="steps"></div></div>
+<div class="card hide" id="c-ev"><h2>Evidence</h2><div id="evbox" class="dim">Click any evidence chip.</div></div>
+<div class="card hide" id="c-hyp"><h2>Hypotheses tested</h2><div id="hyps"></div></div>
+<div class="card hide" id="c-rec"><h2>Conclusion and next steps</h2><div id="concl"></div><div id="src" class="dim" style="margin-top:6px"></div>
+<div id="acts" style="margin-top:8px"></div><h3>Audit log (hash-chained)</h3><div id="audit" class="dim">empty</div></div>
+<div class="card hide" id="c-pm"><h2>Postmortem draft</h2><div id="pm"></div></div>
+<div class="row"><button class="sec hide" id="b-pm">Draft the postmortem</button></div>
+</section>
+
+<section id="tab-slo" class="hide"><div class="card"><h2>SLO kit</h2>
+<p class="dim">The starting set a team without SLOs would adopt: tiers, 30-day error budgets, a freeze policy per tier and one burn-rate alert pair.</p>
+<div id="slo"></div></div>
+<div class="card"><h2>Alert rules for a service</h2><select id="rsvc"></select><pre id="rules" style="margin-top:8px"></pre></div></section>
+
+<section id="tab-oncall" class="hide"><div class="card"><h2>On-call load, 14 days</h2>
+<p class="dim">Synthetic page log. Each page was triaged by the same agent; "no action" pages are the ones it would close with evidence attached.</p><div id="oncall"></div></div></section>
+
+<section id="tab-ask" class="hide"><div class="card"><h2>Ask the runbooks</h2>
+<input type="text" id="q" value="page fired on a short spike that already cleared"><div class="row" style="margin-top:8px"><button id="b-ask">Ask</button></div>
+<div id="ans" style="margin-top:8px"></div></div></section>
+
+<section id="tab-eval" class="hide"><div class="card"><h2>Eval</h2>
+<p class="dim">6 incident types x 8 seeds through the real agent, offline. This is a regression gate on synthetic data, not a benchmark.</p><div id="eval">loading…</div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SID=Math.random().toString(36).slice(2);
+const J=async(u,b)=>{const r=await fetch(u,b===undefined?{headers:{'x-session':SID}}:{method:'POST',headers:{'content-type':'application/json','x-session':SID},body:JSON.stringify(b)});
+ if(!r.ok){const e=new Error((await r.json().catch(()=>({}))).detail||r.status);e.status=r.status;throw e}return r.json()};
+let cur=null,seed=0,res=null,cat=[];
+function tab(n){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',s.id!=='tab-'+n));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
+ if(n==='slo')loadSlo();if(n==='oncall')loadOncall();if(n==='eval')loadEval()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function spark(t,hi,lo,alarm){const v=t.series,mn=Math.min(...v,lo??1e9,hi??1e9),mx=Math.max(...v,hi??-1e9,lo??-1e9),sp=(mx-mn)||1,W=300,H=60;
+ const y=x=>(H-4-(x-mn)/sp*(H-8)).toFixed(1),p=v.map((x,i)=>(i/(v.length-1)*W).toFixed(1)+','+y(x)).join(' ');
+ const line=l=>l==null?'':`<line x1="0" x2="${W}" y1="${y(l)}" y2="${y(l)}" stroke="#f85149" stroke-dasharray="3 3"/>`;
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line(hi)}${line(lo)}<line x1="${alarm/(v.length-1)*W}" x2="${alarm/(v.length-1)*W}" y1="0" y2="${H}" stroke="#d29922"/><polyline fill="none" stroke="#58a6ff" stroke-width="1.5" points="${p}"/></svg>`}
+async function loadInc(id,sd=0){seed=sd;cur=await J(`/api/incidents/${id}?seed=${sd}`);res=null;
+ ['c-steps','c-ev','c-hyp','c-rec','c-pm'].forEach(i=>$('#'+i).classList.add('hide'));$('#b-pm').classList.add('hide');
+ $('#alarm').innerHTML=`<b>${esc(cur.alarm.text)}</b> <span class="dim">at ${cur.alarm.time}</span>`;
+ const al=cur.alarm.tag,keys=Object.keys(cur.tags).sort((a,b)=>(b===al)-(a===al));
+ $('#tags').innerHTML=keys.map(k=>{const t=cur.tags[k];return `<div class="tag ${k===al?'al':''}"><b>${esc(k)}</b> <span class="dim">${esc(t.desc)} (${esc(t.unit)})</span>${spark(t,t.hi,t.lo,cur.alarm.t)}</div>`}).join('');
+ $('#inv-note').textContent=''}
+function chips(ids){return (ids||[]).map(e=>`<a class="chip" data-ev="${esc(e)}">${esc(e)}</a>`).join('')}
+document.addEventListener('click',async ev=>{const a=ev.target.closest('[data-ev]');if(!a)return;
+ try{const d=await J(`/api/evidence?incident=${cur.id}&seed=${seed}&id=${encodeURIComponent(a.dataset.ev)}`);$('#c-ev').classList.remove('hide');
+ const b=d.type==='metric'?`<b>${esc(d.tag)}</b> ${d.from} to ${d.to} (${esc(d.unit)}): <code>${d.values.join(', ')}</code>`:
+ d.type==='event'?`<b>${d.time} ${esc(d.svc)} ${esc(d.kind)}</b>: ${esc(d.text)}`:`<b>${esc(d.title)}</b>: ${esc(d.text)}`;
+ $('#evbox').innerHTML=`<span class="pill ok">resolves</span> ${esc(d.id)}<br>${b}`}catch(e){$('#evbox').innerHTML=`<span class="bad">does not resolve: ${esc(a.dataset.ev)}</span>`}});
+async function investigate(){$('#inv-note').textContent='investigating…';$('#b-inv').disabled=true;
+ try{res=await J('/api/investigate',{incident:cur.id,seed,use_llm:$('#llm').checked})}finally{$('#b-inv').disabled=false}
+ $('#inv-note').textContent='';$('#c-steps').classList.remove('hide');
+ $('#steps').innerHTML=res.steps.map(s=>`<div class="step"><div class="t">${s.n}. <code>${esc(s.tool)}</code></div><div>${esc(s.summary)}</div><div>${chips(s.evidence.slice(0,6))}</div></div>`).join('');
+ $('#c-hyp').classList.remove('hide');
+ $('#hyps').innerHTML=res.hypotheses.map(h=>`<div class="hyp ${h.supported?'sup':''}"><b>${esc(h.name)}</b> <span class="pill ${h.supported?'ok':'dim'}">${h.supported?'supported':'rejected'}</span>`+
+  h.criteria.map(c=>`<div class="crit"><span class="${c.ok?'ok':'bad'}">${c.ok?'✓':'✗'}</span> ${esc(c.text)}${c.required?'':' <span class="dim">(optional)</span>'} ${chips(c.evidence.slice(0,3))}</div>`).join('')+`</div>`).join('');
+ const c=res.conclusion,r=res.recommendation;$('#c-rec').classList.remove('hide');
+ $('#concl').innerHTML=`<div class="concl ${c.cause==='inconclusive'?'none':''}"><b>${esc(c.label)}</b> <span class="pill">confidence: ${c.confidence}</span><div id="stext" style="margin:6px 0">${esc(res.summary.text)}</div><div>${chips(c.evidence)}</div></div>`;
+ $('#src').textContent='Wording by: '+res.summary.source;
+ $('#acts').innerHTML=r.no_action?`<div class="concl">${esc(r.text)}</div>`:
+  `<div class="dim" style="margin-bottom:6px">${esc(r.text)}</div>`+r.actions.map(a=>`<div class="hyp" id="act-${a.id.replace(/\W/g,'_')}"><b>${esc(a.title)}</b> <span class="pill ${a.mutating?'warn':'ok'}">${a.mutating?'changes production':'read-only'}</span><div class="dim">${esc(a.detail)}</div>`+
+  (a.mutating?`<div class="row" style="margin-top:6px"><button class="sec" data-prop="${esc(a.id)}">Propose</button></div><div class="st dim"></div>`:`<div class="st ok">runs freely, no approval needed</div>`)+`</div>`).join('');
+ $('#b-pm').classList.remove('hide');await audit()}
+async function audit(){const s=await J('/api/actions/state');
+ $('#audit').innerHTML=s.audit.length?`<span class="pill ${s.chain_ok?'ok':'bad'}">chain ${s.chain_ok?'verified':'BROKEN'}</span><table>`+s.audit.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.action)}</td><td>${esc(e.event)}</td><td>${esc(e.by)}</td><td class="dim">${e.hash.slice(0,10)}</td></tr>`).join('')+'</table>':'empty'}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-prop],[data-ok],[data-no],[data-run]');if(!b)return;
+ const box=b.closest('.hyp'),st=box&&box.querySelector('.st');
+ if(b.dataset.prop){const a=await J('/api/actions/propose',{incident:cur.id,seed,action:b.dataset.prop});
+  st.innerHTML=`<span class="pill warn">${esc(a.status)}</span> waiting for a human `+
+  `<div class="row" style="margin-top:6px"><button class="bad" data-run="${esc(a.id)}">Try to run without approval</button><button data-ok="${esc(a.id)}">Approve</button><button class="sec" data-no="${esc(a.id)}">Reject</button></div><div class="msg"></div>`;await audit()}
+ else if(b.dataset.run&&b.dataset.run.includes(':')){try{await J('/api/actions/execute',{action:b.dataset.run,approve:false})}catch(e){box.querySelector('.msg').innerHTML=`<span class="bad">${e.status} ${esc(e.message)}</span>`}await audit()}
+ else if(b.dataset.ok||b.dataset.no){const a=await J('/api/actions/decide',{action:b.dataset.ok||b.dataset.no,approve:!!b.dataset.ok});
+  st.innerHTML=`<span class="pill ${a.status.startsWith('exec')?'ok':'dim'}">${esc(a.status)}</span> ${esc(a.result||'')}`;await audit()}});
+$('#b-inv').onclick=investigate;
+$('#b-pm').onclick=async()=>{const p=await J('/api/postmortem',{incident:cur.id,seed,use_llm:$('#llm').checked});$('#c-pm').classList.remove('hide');
+ const i=p.impact;$('#pm').innerHTML=`<h3>${esc(p.title)}</h3><div class="dim">${esc(p.status)}</div><p>${esc(p.summary)} <span class="dim">(wording: ${esc(p.summary_source)})</span></p>`+
+ `<h3>Impact</h3><p>${esc(i.service)} (tier ${i.tier}, ${i.slo}% objective): peak error rate ${i.peak_error_pct}%, <b>${i.budget_spent_pct}%</b> of the ${i.budget_minutes_30d}-minute monthly budget spent. Postmortem required: <b>${i.needs_postmortem?'yes':'no'}</b>.</p>`+
+ `<h3>Timeline</h3><table>`+p.timeline.map(t=>`<tr><td>${t.time}</td><td>${esc(t.text)}</td></tr>`).join('')+`</table>`+
+ `<h3>Actions taken</h3><ul>${p.actions_taken.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`+
+ (p.what_went_wrong.length?`<h3>What went wrong</h3><ul>${p.what_went_wrong.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'')+
+ `<h3>Action items</h3><table>`+p.action_items.map(a=>`<tr><td><span class="pill">${a.class}</span></td><td>${esc(a.item)}</td><td class="dim">${a.owner}, ${a.due}</td></tr>`).join('')+`</table><div>${chips(p.evidence)}</div>`;
+ $('#c-pm').scrollIntoView()};
+$('#sel').onchange=()=>loadInc($('#sel').value);
+async function loadSlo(){const k=await J('/api/slo');$('#slo').innerHTML='<table><tr><th>Tier</th><th>Objective (30 days)</th><th>Error budget</th><th>Latency</th><th>Policy</th></tr>'+
+ k.tiers.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.slo}%</td><td>${t.budget_minutes_30d} min</td><td>${t.latency_ms} ms</td><td>${esc(t.policy)}</td></tr>`).join('')+'</table>'+
+ '<h3>Services</h3><table>'+k.services.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.label)}</td><td>tier ${s.tier}</td><td>${s.slo}%</td></tr>`).join('')+'</table>'+
+ `<h3>Alerting</h3><p>${esc(k.alerting.rule)} Thresholds: ${k.alerting.fast_burn}x over ${k.alerting.short_window_min} min and ${k.alerting.slow_burn}x over ${k.alerting.long_window_min} min.</p>`;
+ if(!$('#rsvc').options.length){$('#rsvc').innerHTML=k.services.map(s=>`<option>${s.id}</option>`).join('');$('#rsvc').onchange=loadRules}loadRules()}
+async function loadRules(){$('#rules').textContent=(await J('/api/slo/rules?service='+$('#rsvc').value)).rules}
+async function loadOncall(){const o=await J('/api/oncall');$('#oncall').innerHTML=
+ `<div class="row"><span class="pill">${o.pages} pages in ${o.days} days</span><span class="pill">${o.pages_per_day} per day</span><span class="pill">${o.night_pages} at night (22:00 to 07:00)</span>`+
+ `<span class="pill ok">${o.no_action_pages} (${o.no_action_pct}%) closed with no action</span><span class="pill">triage agrees with ground truth on ${o.triage_correct_pct}%</span></div>`+
+ `<h3>By alert rule</h3><table><tr><th>Rule</th><th>Pages</th><th>No action</th><th>Verdict</th></tr>`+o.by_rule.map(r=>`<tr><td>${esc(r.rule)}</td><td>${r.pages}</td><td>${r.no_action}</td><td>${r.automate?'<span class="warn">third time: make it a platform feature (auto-triage or retire)</span>':'keep paging'}</td></tr>`).join('')+'</table>'}
+$('#b-ask').onclick=async()=>{const a=await J('/api/ask',{question:$('#q').value,use_llm:$('#llm').checked});
+ $('#ans').innerHTML=`<div class="concl"><div>${esc(a.answer)}</div><div class="dim">Wording by: ${esc(a.source)}</div></div>`+a.sections.map(s=>`<div class="hyp"><b>${esc(s.id)}</b> ${esc(s.title)} <span class="dim">score ${s.score}</span><div>${esc(s.text)}</div></div>`).join('')};
+async function loadEval(){const e=await J('/api/eval');$('#eval').innerHTML=`<p><b>${e.cases}</b> incidents, <b>${e.retrieval_questions}</b> runbook questions: <span class="pill ${e.pass?'ok':'bad'}">${e.pass?'gate passes':'gate fails'}</span></p>`+
+ '<table><tr><th>Cause</th><th>Correct</th></tr>'+Object.entries(e.per_cause).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.ok}/${v.n}</td></tr>`).join('')+'</table>'+
+ '<h3>Gates</h3><table>'+Object.entries(e.gate).map(([k,g])=>`<tr><td>${esc(k)}</td><td>${g.value}</td><td>min ${g.min}</td><td class="${g.pass?'ok':'bad'}">${g.pass?'PASS':'FAIL'}</td></tr>`).join('')+'</table>'+
+ (e.misses.length?'<h3>Misses</h3><pre>'+esc(JSON.stringify(e.misses,null,1))+'</pre>':'<p class="dim">No misses.</p>')}
+async function pick(id,run){tab('inc');$('#sel').value=id;await loadInc(id);if(run)await investigate()}
+$('#g1').onclick=()=>pick('bad-deploy',true);
+$('#g2').onclick=async()=>{if(!res||cur.id!=='bad-deploy')await pick('bad-deploy',true);const b=document.querySelector('[data-prop$=":rollback"]');b.click();b.scrollIntoView()};
+$('#g3').onclick=()=>pick('noisy-alert',true);
+$('#g4').onclick=async()=>{if(!res)await pick(cur&&cur.id||'bad-deploy',true);$('#b-pm').click()};
+$('#g5').onclick=()=>tab('eval');
+(async()=>{cat=await J('/api/incidents');$('#sel').innerHTML=cat.map(c=>`<option value="${c.id}">${esc(c.title)}${c.guided?' (guided)':''}</option>`).join('');
+ $('#sel').value='bad-deploy';await loadInc('bad-deploy')})();
+</script></body></html>
