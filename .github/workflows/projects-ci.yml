@@ -72,6 +72,7 @@ jobs:
           - llm-inference-router
           - deterministic-workflow-agent
           - provider-onboarding-conformance
+          - agent-trace-eval-demo
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
