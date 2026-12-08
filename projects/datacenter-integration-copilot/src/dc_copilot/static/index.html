@@ -102,7 +102,8 @@ async function tryit(n){
 $('cust').onchange=()=>loadCustomer($('cust').value);
 $('b-analyze').onclick=analyze;$('b-gen').onclick=generate;$('b-diag').onclick=diag;$('b-eval').onclick=evalRun;
 $('b-load').onclick=loadLog;$('dev').onchange=()=>{$('log').value=''};
-document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=()=>tryit(b.dataset.run));
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
 (async()=>{customers=await api('/api/customers');$('cust').innerHTML=customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
   if(!h.llm_gateway)$('llm').disabled=true;
