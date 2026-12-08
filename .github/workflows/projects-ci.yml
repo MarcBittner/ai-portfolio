@@ -55,6 +55,7 @@ jobs:
           - fragmented-data-entity-resolver
           - design-to-code-agent
           - institutional-knowledge-eval-builder
+          - fastener-catalog-matcher
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
