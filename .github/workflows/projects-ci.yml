@@ -53,6 +53,7 @@ jobs:
           - agent-deployment-architecture-review
           - facility-telemetry-copilot
           - fde-deployment-tracker
+          - agent-deploy-delivery-console
           - agentic-dev-adoption-planner
           - msp-ai-agent-platform
           - lab-agent-eval-bench
