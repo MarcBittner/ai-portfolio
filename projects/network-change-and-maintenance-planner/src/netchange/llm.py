@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -34,6 +35,29 @@ def grounded(reply: str, facts: str) -> bool:
 
 
 def _gateway(system: str, prompt: str, visitor: str, max_tokens: int) -> tuple[str, str, str]:
+    try:
+        return _call(system, prompt, visitor, max_tokens)
+    except urllib.error.HTTPError as exc:
+        info = _error_info(exc)
+        if exc.code == 429 and info.get("limit") == "busy" and info.get("retryable"):
+            time.sleep(min(float(info.get("retry_after", 5)), 10))
+            try:
+                return _call(system, prompt, visitor, max_tokens)
+            except urllib.error.HTTPError as again:
+                again.limit = _error_info(again).get("limit", "")  # type: ignore[attr-defined]
+                raise
+        exc.limit = info.get("limit", "")  # type: ignore[attr-defined]
+        raise
+
+
+def _error_info(exc: urllib.error.HTTPError) -> dict:
+    try:
+        return json.loads(exc.read()).get("error", {})
+    except (ValueError, AttributeError, OSError):
+        return {}
+
+
+def _call(system: str, prompt: str, visitor: str, max_tokens: int) -> tuple[str, str, str]:
     url = os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions"
     req = urllib.request.Request(
         url, data=json.dumps({"messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
@@ -46,7 +70,7 @@ def _gateway(system: str, prompt: str, visitor: str, max_tokens: int) -> tuple[s
 
 def _failure(exc: Exception) -> str:
     if isinstance(exc, urllib.error.HTTPError) and exc.code == 429:
-        return "gateway visitor limit reached for now"
+        return "model busy right now" if getattr(exc, "limit", "") == "busy" else "gateway visitor limit reached for now"
     return "gateway unreachable"
 
 
