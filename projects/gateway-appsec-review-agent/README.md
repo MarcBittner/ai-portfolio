@@ -4,6 +4,8 @@ A security review agent for a Python LLM-gateway codebase. It reads the source, 
 
 The target is a small gateway bundled in this repo (`sample_gw/`) with 12 seeded issues and 3 decoys that look vulnerable but are not. It runs in process: nothing real is scanned.
 
+![The review finished: 12 findings ranked by CVSS, one opened](docs/screenshot.png)
+
 **Live:** https://gateway-appsec-review-agent.demo.tanglement.ai (synthetic data only; model-written text uses the shared free gateway and is labelled with the tier that answered).
 
 ## Try this (about three minutes)

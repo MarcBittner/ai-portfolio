@@ -215,6 +215,11 @@
     "url": "https://pentest-agent-orchestrator.demo.tanglement.ai"
   },
   {
+    "name": "gateway-appsec-review-agent",
+    "tag": "AppSec review of a Python LLM gateway: static rules, generated authorization tests, a fuzzer and prompt-injection probes, a verifier with controls, CVSS-ranked report with proof-of-concept requests, scope guard, kill switch and an eval against seeded ground truth.",
+    "url": "https://gateway-appsec-review-agent.demo.tanglement.ai"
+  },
+  {
     "name": "plain-english-ui-checker",
     "tag": "Write a goal in plain English; an agent drives a headless browser through a bundled shop, caches the plan, and repairs it when the page changes (renamed labels, moved controls). Eval of 3 goals x 4 page versions with a regression gate.",
     "url": "https://plain-english-ui-checker.demo.tanglement.ai"
