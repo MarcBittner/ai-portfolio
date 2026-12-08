@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>usage-invoice-reconciliation-desk: metering, invoices, entitlements and pricing changes for a multi-tenant platform</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:16px}header span{display:block;color:var(--dim);font-size:13px}
+main{max-width:1150px;margin:0 auto;padding:18px 24px 60px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:2px 4px 2px 0}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.b{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#2a3350}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+select,textarea,input{font:inherit;font-size:13px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+textarea{width:100%;min-height:70px}
+.note{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--s2)}
+.label{font-size:12px;color:var(--warn)}.hint{color:var(--dim);font-size:13px;margin:0 0 8px}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;max-height:240px}
+</style>
+</head>
+<body>
+<header><b>usage-invoice-reconciliation-desk</b><span>Six fictional tenants on a multi-tenant control-plane platform, October 2026 usage, as of <span id="asof" style="display:inline"></span>. Code meters, prices and decides; the model only explains and proposes. Synthetic data.</span></header>
+<main>
+<div class="card" id="s1"><h2>1. Which invoices are wrong, and why?</h2>
+<p class="hint">Every invoice is recomputed from the usage events. Three differ from the issued amount. The scanner raises seven candidates with loose rules; a second pass checks each against the evidence.</p>
+<div id="inv"></div>
+<button id="scan1">Scan without second pass</button><button id="scan2">Scan with second pass</button>
+<div id="scanout"></div></div>
+
+<div class="card" id="s2"><h2>2. Explain one tenant's invoice</h2>
+<p class="hint">The model writes two sentences. Code rejects it if it cites an id outside this tenant's findings, states a number that was not computed, or names another tenant.</p>
+<select id="who"></select> <button id="explain">Explain this invoice</button>
+<div id="expout"></div></div>
+
+<div class="card" id="s3"><h2>3. An autonomous agent calls the platform</h2>
+<p class="hint">The agent asks in plain language. The model turns it into a structured call; code validates the call and decides against the tenant's plan. Nothing the model says can grant access.</p>
+<div id="reqs"></div><textarea id="reqtext" placeholder="your own request"></textarea>
+<select id="reqwho"></select> <button id="reqgo">Send the request</button>
+<div id="reqout"></div></div>
+
+<div class="card" id="s4"><h2>4. Pricing change: who pays more, in words everyone can read</h2>
+<p class="hint">Code computes each tenant's change on October usage. The model writes the opening; code rejects a wrong name, amount or missing date. Only finance can send.</p>
+<div id="pc" class="dim"></div>
+<button id="nd">Draft the brief</button> <button id="send" disabled>Approve and send as finance</button> <button id="sendbad" disabled>Try sending as an engineer</button>
+<div id="nout"></div></div>
+
+<div class="card" id="s5"><h2>5. Eval and audit</h2>
+<button id="eval">Run the offline eval</button> <button id="audit">Show the audit chain</button>
+<div id="evalout"></div></div>
+</main>
+<script>
+const SID=Math.random().toString(36).slice(2,12);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};}
+function lab(o){return o.tier==='offline'||o.tier==='fallback'?`<div class="label">${esc(o.label)} (tier: ${esc(o.tier)})</div>`:`<div class="dim">tier: ${esc(o.tier)} ${esc(o.label)}</div>`;}
+let ST;
+async function init(){ST=(await api('/api/state')).j;$('asof').textContent=ST.as_of;
+  const opts=Object.entries(ST.tenants).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('who').innerHTML=opts;$('who').value='birchwood';$('reqwho').innerHTML=opts;
+  $('inv').innerHTML='<table><tr><th>Tenant</th><th>Invoiced</th><th>Recomputed</th><th>Gap</th></tr>'+ST.invoices.map(r=>`<tr><td>${esc(r.name)}</td><td>${usd(r.invoiced)}</td><td>${usd(r.expected)}</td><td class="${r.gap?'bad':'ok'}">${r.gap?usd(r.gap):'matches'}</td></tr>`).join('')+'</table>';
+  $('reqs').innerHTML=ST.requests.map(q=>`<button class="rq" data-t="${q.tenant}" data-x="${esc(q.text)}">${esc(ST.tenants[q.tenant])}: ${esc(q.text)}</button>`).join('<br>');
+  document.querySelectorAll('.rq').forEach(b=>b.onclick=()=>{$('reqwho').value=b.dataset.t;$('reqtext').value=b.dataset.x;$('reqgo').click();});
+  $('pc').innerHTML='Effective 2026-12-01: '+ST.price_changes.map(esc).join('; ');}
+$('scan1').onclick=()=>scan(false);$('scan2').onclick=()=>scan(true);
+async function scan(v){const r=(await api('/api/scan',{verifier:v})).j;
+  $('scanout').innerHTML=`<p>${v?`${r.findings.length} real problems (from ${r.raw} raised)`:`${r.raw} raised, ${r.verified} real: the rest are look-alikes`}.</p><table><tr><th>Tenant</th><th>Kind</th><th>What</th><th>Invoice effect</th>${v?'':'<th>Second pass</th>'}</tr>`
+   +r.findings.map(f=>`<tr><td>${esc(ST.tenants[f.tenant])}</td><td><span class="b">${f.kind}</span></td><td>${esc(f.detail)}</td><td>${f.cents==null?'':usd(f.cents)}</td>${v?'':`<td class="${f.verdict==='verified'?'bad':'ok'}">${f.verdict==='verified'?'real':'dropped: '+esc(f.why)}</td>`}</tr>`).join('')+'</table>';}
+$('explain').onclick=async()=>{$('explain').disabled=true;$('expout').innerHTML='<p class="dim">asking the model…</p>';
+  const r=(await api('/api/explain',{tenant:$('who').value})).j;
+  $('expout').innerHTML=`<div class="note" id="exptext">${esc(r.summary.text)}${lab(r.summary)}</div><div class="dim">invoiced ${usd(r.facts.invoiced)}, recomputed ${usd(r.facts.expected)}, findings explain ${usd(r.facts.explained)} of the ${usd(r.facts.gap)} gap</div>`;$('explain').disabled=false;};
+$('reqgo').onclick=async()=>{$('reqgo').disabled=true;$('reqout').innerHTML='<p class="dim">asking the model to propose the call…</p>';
+  const r=await api('/api/agent',{tenant:$('reqwho').value,text:$('reqtext').value});$('reqgo').disabled=false;
+  if(!r.ok){$('reqout').innerHTML=`<p class="bad">${esc(r.j.detail)}</p>`;return;}
+  const j=r.j,c=j.decision==='allow'?'ok':j.decision==='deny'?'bad':'warn';
+  $('reqout').innerHTML=`<div class="note" id="reqres"><pre>proposed call: ${esc(JSON.stringify({action:j.intent.action,count:j.intent.count}))}</pre>${lab({tier:j.intent.tier,label:j.intent.label})}<p class="${c}"><b>${esc(j.decision)}</b>: ${esc(j.reason)}</p></div>`;};
+$('nd').onclick=async()=>{$('nd').disabled=true;$('nout').innerHTML='<p class="dim">drafting…</p>';
+  const b=(await api('/api/notice/draft',{})).j;
+  $('nout').innerHTML=`<div class="note" id="ntext"><b>Summary</b><br>${esc(b.summary.text)}${lab(b.summary)}</div><table><tr><th>Tenant</th><th>Plan</th><th>Change on October usage</th></tr>`
+   +b.affected.map(a=>`<tr><td>${esc(a.name)}</td><td>${a.plan}</td><td class="bad">+${usd(a.delta)} a month</td></tr>`).join('')+`</table><p class="dim">No change: ${b.unaffected.map(esc).join(', ')}</p><div id="sendout"></div>`;
+  $('send').disabled=false;$('sendbad').disabled=false;$('nd').disabled=false;};
+$('send').onclick=async()=>{const r=await api('/api/notice/send',{approver:'finance',note:'reviewed'});$('sendout').innerHTML=r.ok?`<p class="ok">Sent: ${r.j.tenants.length} tenants, effective ${esc(r.j.effective)}, approved by finance.</p>`:`<p class="bad">${esc(r.j.detail)}</p>`;};
+$('sendbad').onclick=async()=>{const r=await api('/api/notice/send',{approver:'engineer',note:''});$('sendout').innerHTML=`<p class="bad">Refused (${r.status}): ${esc(r.j.detail)}</p>`;};
+$('eval').onclick=async()=>{const r=(await api('/api/eval')).j;$('evalout').innerHTML=`<pre id="evaljson">${esc(JSON.stringify(r,null,1))}</pre>`;};
+$('audit').onclick=async()=>{const r=(await api('/api/audit')).j;$('evalout').innerHTML=`<p class="${r.chain_ok?'ok':'bad'}">chain ${r.chain_ok?'verifies':'BROKEN'}, ${r.entries.length} entries</p><pre>${esc(r.entries.map(e=>`${e.n} ${e.actor} ${e.action} ${e.detail} ${e.hash.slice(0,12)}`).join('\n'))}</pre>`;};
+init();
+</script>
+</body>
+</html>
