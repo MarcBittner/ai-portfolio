@@ -62,8 +62,24 @@ def template(fs: list[dict]) -> str:
             f"({top['detail']}). Each has an owner, a deadline and a recommended next step below.")
 
 
+WORDS = {w: i for i, w in enumerate(
+    ("three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+     "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"), 3)}
+
+
+UNITS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}
+
+
 def numbers_in(text: str) -> set[int]:
-    return {int(x) for x in re.findall(r"\d+", text)}
+    nums = {int(x) for x in re.findall(r"\d+", text)}
+    low = text.lower()
+    for m in re.finditer(r"\btwenty[- ](one|two|three|four|five|six|seven|eight|nine)\b", low):
+        nums.add(20 + UNITS[m.group(1)])
+    low = re.sub(r"\btwenty[- ](one|two|three|four|five|six|seven|eight|nine)\b", " ", low)
+    for w, n in WORDS.items():
+        if re.search(rf"\b{w}\b", low):
+            nums.add(n)
+    return nums
 
 
 def validate(text: str, fs: list[dict]) -> list[str]:
