@@ -1,0 +1,15 @@
+{{template "head" .}}
+<h1>Eval against the answer key</h1>
+<p>A fresh ledger is analysed and the findings are scored against a hand-written key: 5 real problems and 5 look-alike members that must not be flagged (a reversed order, two real orders of the same size, points expiring tomorrow, a large legitimate burn, a refunded burn). The data and the key are written in this repo, so this is a regression gate on the rules, not an accuracy claim on a real ledger.</p>
+<table id="evaltable"><tr><th>Class</th><th>Found</th><th>False alarms</th><th>Missed</th><th>Exact fix</th></tr>
+{{range .R.Classes}}<tr><td>{{.Class}}</td><td>{{.TP}}</td><td>{{.FP}}</td><td>{{.FN}}</td><td>{{.Exact}} of {{.TP}}</td></tr>{{end}}</table>
+<ul>
+<li>Look-alike members flagged: <strong>{{.R.DecoysFlagged}} of {{.R.DecoysTotal}}</strong></li>
+<li>Apply before approval is refused: <strong>{{.R.ApprovalGate}}</strong></li>
+<li>The 12-member change cannot be approved: <strong>{{.R.BlastGate}}</strong></li>
+<li>After every fix is approved and applied the ledger is clean: <strong>{{.R.Closure}}</strong></li>
+<li>Model-answer checker (6 canned answers, 3 carry a number that is not in the facts): <strong>{{.R.NarrationOK}} of {{.R.NarrationTotal}}</strong></li>
+</ul>
+<p id="gate" class="{{if .R.Pass}}ok{{else}}bad{{end}}">Gate: {{if .R.Pass}}PASS{{else}}FAIL{{end}}</p>
+<p class="muted">Run it offline: <code>go run ./cmd/ledgerd eval</code></p>
+{{template "foot" .}}

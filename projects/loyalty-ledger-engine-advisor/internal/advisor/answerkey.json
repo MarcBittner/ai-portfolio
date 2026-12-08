@@ -1,0 +1,10 @@
+{
+  "problems": [
+    {"class": "balance_drift", "members": [2104], "entry_kinds": [], "points_moved": 300, "blocked": false},
+    {"class": "duplicate_earn", "members": [2211], "entry_kinds": ["reverse"], "points_moved": 800, "blocked": false},
+    {"class": "orphan_reversal", "members": [2318], "entry_kinds": ["void"], "points_moved": 0, "blocked": false},
+    {"class": "missed_expiry", "members": [2425], "entry_kinds": ["expire"], "points_moved": 600, "blocked": false},
+    {"class": "tier_mismatch", "members": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012], "entry_kinds": [], "points_moved": 0, "blocked": true}
+  ],
+  "decoys": [3101, 3102, 3103, 3104, 3105]
+}
