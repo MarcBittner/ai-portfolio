@@ -140,3 +140,37 @@ def test_replay_makes_no_provider_call(monkeypatch):
                        standin=stand, replay=True)
     assert len(calls) == n
     assert out["arbiter"]["real_model"] is True
+
+
+def test_gateway_provider_availability_and_call(monkeypatch):
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("content-length", 0)))
+            body = json.dumps({"choices": [{"message": {"content": "hi"}}],
+                               "model": "qwen2.5-3b-instruct", "x_tier": "fallback",
+                               "x_label": "small CPU model",
+                               "usage": {"prompt_tokens": 3, "completion_tokens": 1}}
+                              ).encode()
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        assert not providers.available("gateway")
+        monkeypatch.setattr(providers, "_GATEWAY_URL", f"http://127.0.0.1:{srv.server_port}")
+        assert providers.available("gateway")
+        c = providers.call(Registry().get("gateway-free"), [{"role": "user", "content": "x"}])
+        assert c.text == "hi" and (c.in_tokens, c.out_tokens) == (3, 1)
+        assert providers.last_gateway_tier == "fallback: qwen2.5-3b-instruct (small CPU model)"
+    finally:
+        srv.shutdown()

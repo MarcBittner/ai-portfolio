@@ -206,13 +206,21 @@ def simulate(req: SimulateRequest):
            "summary": store.summary()}
     if standin is not None:
         out["projected"] = True
+        via = (f" via the shared gateway (tier {providers.last_gateway_tier})"
+               if standin.provider == "gateway" and providers.last_gateway_tier
+               else "")
         out["note"] = (f"{baseline} is priced at list price as a projection; no "
                        f"{baseline} call was made. {len(live)} requests ran live on "
-                       f"{standin.id}, the rest replay recorded live responses "
+                       f"{standin.id}{via}, the rest replay recorded live responses "
                        f"(quality samples already measured are re-applied, not "
                        f"re-called). "
                        "Quality retention is measured against the stand-in's output.")
-        if not proxy.measured:
+        if not proxy.measured and standin.provider == "gateway":
+            out["note"] += (" Only the shared gateway is reachable, so there is no "
+                            "second model to compare against: answers are live, "
+                            "but no quality was measured and nothing was rerouted. "
+                            "Set a provider key or Ollama to measure routing.")
+        elif not proxy.measured:
             out["note"] += (" No live model answered (provider limit or outage), so "
                             "no quality was measured, nothing was rerouted, and "
                             "no dollars are shown.")

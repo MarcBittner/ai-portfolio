@@ -145,6 +145,31 @@ async function callAnthropic(model: string, userMsg: string): Promise<ExtractedL
   return coerceLines(parseJsonLoose(data?.content?.[0]?.text ?? ""));
 }
 
+export const GATEWAY_URL = (process.env.LLM_GATEWAY_URL ?? "").replace(/\/$/, "");
+
+// The shared free-LLM gateway answers from cache, free models, then a small CPU
+// model; the tier that answered is reported as the model so the UI labels it.
+async function callGateway(userMsg: string): Promise<{ lines: ExtractedLine[]; model: string }> {
+  const data = await post(
+    `${GATEWAY_URL}/v1/chat/completions`,
+    {
+      max_tokens: 2048,
+      messages: [
+        { role: "system", content: SYSTEM },
+        { role: "user", content: userMsg },
+      ],
+    },
+    { "x-visitor-id": process.env.LLM_VISITOR_ID ?? "" },
+  );
+  const tier: string = data?.x_tier ?? "unknown";
+  if (tier === "offline") throw new Error("gateway answered from its offline tier");
+  const label = tier === "fallback" && data?.x_label ? ` (${data.x_label})` : "";
+  return {
+    lines: coerceLines(parseJsonLoose(data?.choices?.[0]?.message?.content ?? "")),
+    model: `${tier}: ${data?.model ?? ""}${label}`,
+  };
+}
+
 async function callOpenRouter(model: string, userMsg: string): Promise<ExtractedLine[]> {
   const data = await post(
     "https://openrouter.ai/api/v1/chat/completions",
@@ -175,7 +200,7 @@ export async function extractLineItems(
 
   // provider attempt order, defined explicitly by mode. auto prefers detected
   // local Ollama → paid → free → offline.
-  const order: ("ollama" | "anthropic" | "openrouter")[] =
+  const order: ("ollama" | "anthropic" | "openrouter" | "gateway")[] =
     mode === "offline"
       ? []
       : mode === "local"
@@ -183,12 +208,12 @@ export async function extractLineItems(
           ? ["ollama"]
           : []
         : mode === "free"
-          ? ["openrouter"]
+          ? ["openrouter", "gateway"]
           : mode === "paid"
             ? ["anthropic"]
             : localUp
-              ? ["ollama", "anthropic", "openrouter"]
-              : ["anthropic", "openrouter"]; // auto
+              ? ["ollama", "anthropic", "openrouter", "gateway"]
+              : ["anthropic", "openrouter", "gateway"]; // auto
 
   for (const provider of order) {
     try {
@@ -205,6 +230,10 @@ export async function extractLineItems(
       if (provider === "openrouter" && free) {
         const model = routing.model || DEFAULT_FREE_MODEL;
         const lines = await callOpenRouter(model, userMsg);
+        if (lines.length) return { lines, provider, model };
+      }
+      if (provider === "gateway" && GATEWAY_URL) {
+        const { lines, model } = await callGateway(userMsg);
         if (lines.length) return { lines, provider, model };
       }
     } catch {
