@@ -109,7 +109,7 @@ const show=v=>Array.isArray(v)?v.join(', '):v;
 function renderCase(){
   const c=kase,f=c.fields,g=c.gate;
   const reading=$('#reading')?$('#reading').innerHTML:'';
-  $('#case').innerHTML=`<div class="card"><div class="${g.release?'model':'note'}" data-testid="gate"><b>${g.release?'RELEASED':'HELD'}</b> ${esc(g.why)}</div>
+  $('#case').innerHTML=`<div class="card"><div class="${g.release?'model':'note'}" data-testid="gate"><b>${g.release?'RELEASED':'HELD'}</b> ${esc(g.why.replace(/^(Held|Released)[^:]*: /,"")) }</div>
   <div class="cols"><div><b>Rule reading</b><table data-testid="fields"><tbody>${['type','reference','accounts','data','deadline','sender'].map(k=>`<tr><th>${k}</th><td>${esc(show(f[k])||'-')}</td></tr>`).join('')}</tbody></table></div>
   <div><b>Model reading</b><div id="reading" data-testid="reading">${reading}</div></div></div>
   <b>Warnings</b><div data-testid="flags">${c.flags.length?c.flags.map(x=>`<div style="margin:4px 0">${chip(x.level==='stop'?'high':'med',x.level)} ${esc(x.why)}<div class="small mut">Playbook: ${esc(x.step)}</div></div>`).join(''):'<div class="mut">None.</div>'}</div>
