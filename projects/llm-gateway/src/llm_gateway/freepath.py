@@ -2,8 +2,10 @@
 
 Chain: cache -> free OpenRouter models (one or more keys) -> small CPU model
 (llama.cpp / Ollama, OpenAI-compatible) -> deterministic offline text. Per-visitor
-and per-day limits keep one visitor from draining the upstream free quota
-(OpenRouter: 50 free-model requests/day on a key with < ~9 credits purchased).
+and per-day limits apply ONLY to the OpenRouter tier, to keep one visitor from draining
+its metered free quota (50 free-model requests/day on a key with < ~9 credits purchased);
+an over-limit visitor falls through to the CPU tier. The CPU tier is limited by a
+concurrency cap with a short queue, never by visitor quota.
 Every reply says which tier answered, so a UI can label the small fallback model.
 """
 
@@ -25,6 +27,9 @@ FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "qwen2.5-1.5b-instruct")
 UPSTREAM_DAILY = int(os.environ.get("UPSTREAM_DAILY_BUDGET", "40"))
 VISITOR_HOURLY = int(os.environ.get("VISITOR_HOURLY", "10"))
 VISITOR_DAILY = int(os.environ.get("VISITOR_DAILY", "30"))
+FALLBACK_CONCURRENCY = int(os.environ.get("FALLBACK_CONCURRENCY", "2"))
+FALLBACK_QUEUE = int(os.environ.get("FALLBACK_QUEUE", "20"))
+FALLBACK_WAIT = float(os.environ.get("FALLBACK_WAIT", "60"))
 CACHE_MAX = int(os.environ.get("CACHE_MAX", "2000"))
 TIMEOUT = float(os.environ.get("FREEPATH_TIMEOUT", "40"))
 MAX_PROMPT_CHARS = int(os.environ.get("FREEPATH_MAX_CHARS", "8000"))
@@ -75,7 +80,35 @@ class Limiter:
         with self._lock:
             used = self._upstream if self._day == self._today() else 0
         return {"upstream_used_today": used, "upstream_daily_budget": UPSTREAM_DAILY,
-                "visitor_hourly": VISITOR_HOURLY, "visitor_daily": VISITOR_DAILY}
+                "visitor_hourly": VISITOR_HOURLY, "visitor_daily": VISITOR_DAILY,
+                "fallback_concurrency": FALLBACK_CONCURRENCY, "fallback_queue": FALLBACK_QUEUE}
+
+
+class Gate:
+    """At most ``slots`` calls in flight, ``queue`` more waiting up to ``wait`` seconds."""
+
+    def __init__(self, slots: int, queue: int, wait: float):
+        self._sem = threading.Semaphore(max(1, slots))
+        self._lock = threading.Lock()
+        self._queue = queue
+        self._wait = wait
+        self._waiting = 0
+
+    def acquire(self) -> bool:
+        if self._sem.acquire(blocking=False):
+            return True
+        with self._lock:
+            if self._waiting >= self._queue:
+                return False
+            self._waiting += 1
+        try:
+            return self._sem.acquire(timeout=self._wait)
+        finally:
+            with self._lock:
+                self._waiting -= 1
+
+    def release(self) -> None:
+        self._sem.release()
 
 
 class Cache:
@@ -113,6 +146,7 @@ class Cache:
 
 
 limiter = Limiter()
+fallback_gate = Gate(FALLBACK_CONCURRENCY, FALLBACK_QUEUE, FALLBACK_WAIT)
 cache = Cache()
 
 
@@ -132,7 +166,15 @@ def _text(data: dict) -> str:
     return t
 
 
-def _free(messages: list[dict], max_tokens: int | None) -> tuple[str, str]:
+class Busy(Exception):
+    pass
+
+
+def _free(messages: list[dict], max_tokens: int | None, visitor: str) -> tuple[str, str]:
+    if not KEYS:
+        raise RuntimeError("no OpenRouter key configured")
+    if limiter.allow_visitor(visitor):
+        raise RuntimeError("visitor over OpenRouter allowance")
     last: Exception = RuntimeError("no OpenRouter key configured")
     for key in KEYS:
         if not limiter.take_upstream():
@@ -156,9 +198,14 @@ def _free(messages: list[dict], max_tokens: int | None) -> tuple[str, str]:
 def _fallback(messages: list[dict], max_tokens: int | None) -> tuple[str, str]:
     if not FALLBACK_URL:
         raise RuntimeError("no fallback model configured")
-    payload = {"model": FALLBACK_MODEL, "messages": messages, "max_tokens": max_tokens or 256}
-    data = _post(f"{FALLBACK_URL}/v1/chat/completions", payload)
-    return _text(data), FALLBACK_MODEL
+    if not fallback_gate.acquire():
+        raise Busy()
+    try:
+        payload = {"model": FALLBACK_MODEL, "messages": messages, "max_tokens": max_tokens or 256}
+        data = _post(f"{FALLBACK_URL}/v1/chat/completions", payload)
+        return _text(data), FALLBACK_MODEL
+    finally:
+        fallback_gate.release()
 
 
 def _offline(messages: list[dict]) -> str:
@@ -169,22 +216,22 @@ def _offline(messages: list[dict]) -> str:
 
 def complete(messages: list[dict], visitor: str, model: str | None = None,
              max_tokens: int | None = None) -> dict:
-    """Returns {text, tier, model, label, cached, limit}. ``limit`` is set (and text empty)
-    when the visitor is over their allowance; cache hits never count against it."""
+    """Returns {text, tier, model, label, cached, limit}. ``limit`` is "busy" (text empty)
+    only when the CPU tier's queue is full or times out; visitor quota never blocks a reply."""
     if sum(len(str(m.get("content", ""))) for m in messages) > MAX_PROMPT_CHARS:
         raise ValueError(f"prompt over {MAX_PROMPT_CHARS} characters")
     ck = cache.key(messages, model, max_tokens)
     hit = cache.get(ck)
     if hit:
         return {**hit, "cached": True, "limit": None}
-    over = limiter.allow_visitor(visitor)
-    if over:
-        return {"text": "", "tier": "limited", "model": None, "cached": False, "limit": over,
-                "label": f"{over} visitor limit reached"}
-    for tier, fn in (("free", lambda: _free(messages, max_tokens)),
+    busy = False
+    for tier, fn in (("free", lambda: _free(messages, max_tokens, visitor)),
                      ("fallback", lambda: _fallback(messages, max_tokens))):
         try:
             text, used = fn()
+        except Busy:
+            busy = True
+            continue
         except (urllib.error.URLError, OSError, KeyError, ValueError, TimeoutError, RuntimeError):
             continue
         label = (FALLBACK_LABEL.format(m=used) if tier == "fallback"
@@ -193,6 +240,9 @@ def complete(messages: list[dict], visitor: str, model: str | None = None,
         if tier == "free":
             cache.put(ck, out)
         return {**out, "cached": False, "limit": None}
+    if busy:
+        return {"text": "", "tier": "limited", "model": None, "cached": False, "limit": "busy",
+                "label": "small fallback model is busy, try again shortly"}
     return {"text": _offline(messages), "tier": "offline", "model": "offline",
             "label": "offline text (no model reachable)", "cached": False, "limit": None}
 

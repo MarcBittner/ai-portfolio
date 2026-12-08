@@ -151,7 +151,7 @@ def chat_completions(req: ChatRequest, request: Request) -> Response:
         raise HTTPException(413, str(e)) from e
     if r["limit"]:
         return Response(json.dumps({"error": {"message": r["label"], "limit": r["limit"]}}),
-                        429, media_type="application/json", headers={"Retry-After": "3600"})
+                        429, media_type="application/json", headers={"Retry-After": "10"})
     body = {"object": "chat.completion", "model": r["model"],
             "choices": [{"index": 0, "finish_reason": "stop",
                          "message": {"role": "assistant", "content": r["text"]}}],
