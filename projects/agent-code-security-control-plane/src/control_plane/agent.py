@@ -33,7 +33,7 @@ def extract_code(text: str) -> str | None:
 
 def write_code(task: int, visitor: str) -> dict:
     t = TASKS[task]
-    out = llm.chat(SYSTEM, t["prompt"], t["fallback"], visitor, max_tokens=260)
+    out = llm.chat(SYSTEM, t["prompt"], t["fallback"], visitor, max_tokens=200, timeout=40)
     code = extract_code(out["text"])
     if out["tier"] == "offline" or code is None:
         why = out["label"] if out["tier"] == "offline" else "the model reply was not valid Python"
