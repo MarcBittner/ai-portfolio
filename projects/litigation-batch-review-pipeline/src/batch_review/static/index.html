@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Litigation batch review pipeline</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--acc:#1f5fbf;--ok:#1b7f3b;--warn:#a85d00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1060px;margin:0 auto;padding:18px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button{font:inherit;padding:6px 12px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:6px;cursor:pointer}
+button.p{background:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:wait}select{font:inherit;padding:5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.stat{border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.stat b{display:block;font-size:20px}.stat span{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}tr.r{cursor:pointer}tr.r:hover{background:#eef3fb}
+.chip{padding:1px 7px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.accepted{color:var(--ok);border-color:var(--ok)}.needs_review{color:var(--warn);border-color:var(--warn)}.dead_letter{color:var(--bad);border-color:var(--bad)}.pending{color:var(--mut)}
+pre{white-space:pre-wrap;background:#f1f3f6;padding:8px;border-radius:6px;font-size:12.5px;margin:6px 0}#msg{color:var(--mut);margin-top:6px;min-height:1.4em}
+small{color:var(--mut)}
+</style></head><body><main>
+<h1>Litigation batch review pipeline</h1>
+<p class="sub">First-pass review of a synthetic discovery set (hot / privileged / responsive / not responsive) as a batch job that survives crashes, flaky models and bad output. Every document is fictional.</p>
+<div class="card"><div class="row">
+<label>Provider health <select id="chaos"><option value="calm">calm</option><option value="flaky" selected>flaky (35% faulty)</option><option value="outage">outage (primary down)</option></select></label>
+<label><input type="checkbox" id="guard" checked> guardrails on</label>
+<button class="p" id="b-run">1. Run the batch</button>
+<button id="b-crash">2. Crash after 20</button>
+<button id="b-resume">3. Resume</button>
+<button id="b-again">4. Run again (idempotent)</button>
+<button id="b-dead">5. Retry dead letters</button>
+<button id="b-live">6. Live model, 5 docs</button>
+<button id="b-eval">7. Eval</button>
+<button id="b-reset">Reset</button></div>
+<div id="msg">Start with step 1. Providers "model-a" and "model-b" are simulated with seeded faults; "live model" calls a real small model through the shared gateway.</div></div>
+<div class="card"><div class="stats" id="stats"></div></div>
+<div class="card"><table><thead><tr><th>Doc</th><th>Subject</th><th>Label</th><th>Status</th><th>Answered by</th><th>Attorney label</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="detail"></div></div>
+<div class="card" id="evalbox" hidden></div>
+<p><small>Technical details: README in the repository, project <code>litigation-batch-review-pipeline</code>.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let docs=[],truth={},items={},mode="sim";
+const api=(u,b)=>fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function stats(s){const o=[["state",s.state],["committed",s.committed+"/"+s.total],["dead letters",s.dead],["needs review",s.needs_review],["skipped (done)",s.skipped_as_done],["provider calls",s.provider_calls],["cache hits",s.cache_hits],["retries",s.retries],["failovers",s.failovers],["bad outputs rejected",s.rejected_outputs],["cost units",s.cost_units],["p50 / p95 ms (live measured, others simulated)",s.latency_ms_p50+" / "+s.latency_ms_p95]];
+$("stats").innerHTML=o.map(([k,v])=>`<div class="stat"><b>${esc(v)}</b><span>${k}</span></div>`).join("")}
+function draw(){$("rows").innerHTML=docs.filter(d=>mode!=="live"||items[d.id]).map(d=>{const r=items[d.id]||{status:"pending"};const st=r.status||"pending";
+return `<tr class="r" data-id="${d.id}"><td>${d.id}</td><td>${esc(d.subject)}${d.chars>600?" <small>(long)</small>":""}</td><td>${esc(r.label||(r.reason||""))}</td><td><span class="chip ${st}">${st.replace("_"," ")}</span></td><td>${esc(r.source||"")}</td><td><small>${esc(d.truth)}</small></td></tr>`}).join("")}
+async function show(id){const r=items[id]||{};const t=await api("/api/doc/"+id);
+$("detail").innerHTML=`<h4>${id}</h4><pre>${esc(t.text.slice(0,900))}${t.text.length>900?"…":""}</pre><b>Trace</b><pre>${esc((r.events||["not processed yet"]).join("\n"))}</pre>${r.quote?`<b>Evidence quote (verified against the source)</b><pre>${esc(r.quote)}</pre>`:""}`}
+async function go(body,label){document.querySelectorAll("button").forEach(b=>b.disabled=true);$("msg").textContent=label+"…";
+try{mode=body.mode||"sim";const r=await api("/api/run",{job:"demo",chaos:$("chaos").value,guardrails:$("guard").checked,...body});
+items={};r.items.forEach(i=>items[i.doc_id]=i);stats(r.summary);draw();const s=r.summary;
+$("msg").textContent=`${label}: ${s.processed_this_run} processed, ${s.skipped_as_done} skipped as already done, ${s.committed} committed, ${s.dead} dead letters.`+(body.mode==="live"?" Live rows show which model tier answered.":"");
+}catch(e){$("msg").textContent="Error: "+e.message}finally{document.querySelectorAll("button").forEach(b=>b.disabled=false)}}
+$("b-run").onclick=()=>go({},"Batch");
+$("b-crash").onclick=()=>go({stop_after:20},"Batch (crashed after 20)");
+$("b-resume").onclick=()=>go({},"Resume");
+$("b-again").onclick=()=>go({},"Repeat run");
+$("b-dead").onclick=()=>go({dead_only:true},"Retry dead letters");
+$("b-live").onclick=()=>go({mode:"live",chaos:"calm"},"Live model");
+$("b-reset").onclick=async()=>{await api("/api/reset",{job:"demo"});items={};mode="sim";stats({state:"new",committed:0,total:docs.length,dead:0,needs_review:0,skipped_as_done:0,provider_calls:0,cache_hits:0,retries:0,failovers:0,rejected_outputs:0,cost_units:0,latency_ms_p50:0,latency_ms_p95:0});draw();$("msg").textContent="Job cleared."};
+$("b-eval").onclick=async()=>{$("msg").textContent="Running eval…";const e=await api("/api/eval");const f=x=>x==null?"–":x;
+$("evalbox").hidden=false;$("evalbox").innerHTML=`<b>Eval against the labelled set</b> <small>(${esc(e.note)})</small><table><thead><tr><th>Provider health</th><th>Guardrails</th><th>Accuracy</th><th>Hot recall</th><th>Privileged recall</th><th>Ungrounded quotes accepted</th><th>Dead letters</th><th>Cost units</th></tr></thead><tbody>${e.rows.map(r=>`<tr><td>${r.chaos}</td><td>${r.guardrails?"on":"off"}</td><td>${r.accuracy}</td><td>${f(r.per_class.hot.recall)}</td><td>${f(r.per_class.privileged.recall)}</td><td>${r.ungrounded_accepted}</td><td>${r.dead_letters}</td><td>${r.cost_units}</td></tr>`).join("")}</tbody></table><p>Regression gate (flaky, guardrails on): ${Object.entries(e.checks).map(([k,v])=>k+" "+(v?"pass":"FAIL")).join(", ")} → <b>${e.passed?"PASS":"FAIL"}</b></p>`;$("msg").textContent="Eval done."};
+$("rows").onclick=e=>{const tr=e.target.closest("tr.r");if(tr)show(tr.dataset.id)};
+(async()=>{const d=await api("/api/docs");docs=d.docs;draw();$("b-reset").click()})();
+</script></body></html>
