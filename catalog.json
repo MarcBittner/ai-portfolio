@@ -1258,5 +1258,10 @@
     "name": "multicloud-reference-environment-builder",
     "tag": "Turns a plain-language client brief into the same service on Amazon EKS, Google GKE and Azure AKS: generated Terraform, one Helm chart with per-cloud values and an Argo CD file, checked, priced and tested against the uptime promise, with a model-written handoff note.",
     "url": "https://multicloud-reference-environment-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "supervised-security-agent-console",
+    "tag": "A supervised security agent over a simulated web, cloud and AI target: scope guard, human approval for active probes, re-test of every candidate, reach-and-impact triage, eval against hand labels.",
+    "url": "https://supervised-security-agent-console.demo.tanglement.ai"
   }
 ]
