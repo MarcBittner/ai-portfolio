@@ -44,3 +44,14 @@ func TestAskAcceptsAndRejects(t *testing.T) {
 		t.Fatal("nil client must give the template")
 	}
 }
+
+func TestGatewayOfflineEchoIsNotAModelAnswer(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"choices":[{"message":{"content":"[offline] Your input was: blamed change [E1]"}}],"x_tier":"offline","x_label":"offline text"}`))
+	}))
+	defer srv.Close()
+	a := New(srv.URL).Ask(context.Background(), "s", "p", facts, "tmpl", "v", 50)
+	if a.Source != "template" {
+		t.Fatalf("%+v", a)
+	}
+}
