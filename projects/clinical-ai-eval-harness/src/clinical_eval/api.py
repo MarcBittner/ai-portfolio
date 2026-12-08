@@ -62,18 +62,35 @@ def create_app(db_path: str | None = None) -> FastAPI:
             s = slices.setdefault(c.slice, {"n": 0, "contested": 0})
             s["n"] += 1
             s["contested"] += c.contested
-        return {"n": len(cases), "labels": LABELS, "slices": slices,
-                "candidates": [{"name": c.name, "description": c.description, "baseline": c.name == BASELINE}
-                               for c in CANDIDATES.values()],
-                "judges": JUDGES, "leak_audit": leak_audit(cases), "gateway_configured": bool(llm.gateway_url())}
+        return {
+            "n": len(cases),
+            "labels": LABELS,
+            "slices": slices,
+            "candidates": [
+                {"name": c.name, "description": c.description, "baseline": c.name == BASELINE}
+                for c in CANDIDATES.values()
+            ],
+            "judges": JUDGES,
+            "leak_audit": leak_audit(cases),
+            "gateway_configured": bool(llm.gateway_url()),
+        }
 
     @app.get("/api/cases/{case_id}")
     def case(case_id: str):
         c = next((c for c in reg.cases() if c.id == case_id), None)
         if not c:
             raise HTTPException(404, "no such case")
-        return {"id": c.id, "slice": c.slice, "note": c.note, "scan": c.scan, "audio": c.audio,
-                "gold": c.gold, "panel": c.panel, "contested": c.contested, "traits": c.traits}
+        return {
+            "id": c.id,
+            "slice": c.slice,
+            "note": c.note,
+            "scan": c.scan,
+            "audio": c.audio,
+            "gold": c.gold,
+            "panel": c.panel,
+            "contested": c.contested,
+            "traits": c.traits,
+        }
 
     @app.get("/api/audit")
     def audit(judge: str = "rubric-judge"):
@@ -90,8 +107,14 @@ def create_app(db_path: str | None = None) -> FastAPI:
         try:
             return reg.record(req.candidate, req.judge, req.decue)
         except GraderNotCalibrated as e:
-            raise HTTPException(409, detail={"error": "grader_not_calibrated", "message": str(e),
-                                             "audit": {k: v for k, v in e.audit.items() if k != "disagreements"}}) from e
+            raise HTTPException(
+                409,
+                detail={
+                    "error": "grader_not_calibrated",
+                    "message": str(e),
+                    "audit": {k: v for k, v in e.audit.items() if k != "disagreements"},
+                },
+            ) from e
 
     @app.get("/api/runs")
     def runs():
@@ -132,9 +155,13 @@ def create_app(db_path: str | None = None) -> FastAPI:
         label, evidence = predict(req.candidate, parts)
         offline, why = rubric_judge(record, label, evidence)
         visitor = request.headers.get("x-forwarded-for", request.client.host if request.client else "")
-        return {"case_id": c.id, "label": label, "evidence": evidence,
-                "rubric": {"supported": offline, "reason": why},
-                "model": llm.live_judge(record, label, evidence, visitor.split(",")[0].strip())}
+        return {
+            "case_id": c.id,
+            "label": label,
+            "evidence": evidence,
+            "rubric": {"supported": offline, "reason": why},
+            "model": llm.live_judge(record, label, evidence, visitor.split(",")[0].strip()),
+        }
 
     return app
 

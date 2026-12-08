@@ -38,7 +38,10 @@ def test_ask_abstains_and_queues_once(client):
     for _ in range(2):
         r = client.post("/api/ask", json={"question": "What is the pediatric dose?"}).json()
         assert r["status"] == "abstained" and r["citation"] is None
-    assert len([q for q in client.get("/api/review").json() if q["question"] == "What is the pediatric dose?"]) == 1
+    assert (
+        len([q for q in client.get("/api/review").json() if q["question"] == "What is the pediatric dose?"])
+        == 1
+    )
 
 
 def test_ask_validates_input(client):
@@ -47,12 +50,18 @@ def test_ask_validates_input(client):
 
 
 def test_correction_persists_audits_and_becomes_an_eval_case(client):
-    q = client.post("/api/ask", json={"question": "At what temperature is the drug product stored long term?"}).json()
+    q = client.post(
+        "/api/ask", json={"question": "At what temperature is the drug product stored long term?"}
+    ).json()
     assert q["status"] == "abstained"
     item = q["queue_id"]
-    assert client.post(f"/api/review/{item}/decide", json={"action": "correct", "value": "2-8 C"}).status_code == 422
-    r = client.post(f"/api/review/{item}/decide",
-                    json={"action": "correct", "value": "2-8 C", "doc_id": "cmc-stability"}).json()
+    assert (
+        client.post(f"/api/review/{item}/decide", json={"action": "correct", "value": "2-8 C"}).status_code
+        == 422
+    )
+    r = client.post(
+        f"/api/review/{item}/decide", json={"action": "correct", "value": "2-8 C", "doc_id": "cmc-stability"}
+    ).json()
     assert r["status"] == "corrected" and r["eval_case"]
     assert client.post(f"/api/review/{item}/decide", json={"action": "approve"}).status_code == 409
     assert [x["status"] for x in client.get("/api/review").json() if x["id"] == item] == ["corrected"]

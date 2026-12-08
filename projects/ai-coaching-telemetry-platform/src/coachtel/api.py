@@ -31,7 +31,9 @@ def who(x_demo_role: str = Header(default=""), x_demo_user: str = Header(default
 
 def user_only(me: dict = Depends(who)) -> dict:
     if me["role"] != "user":
-        plat.log(f"{me['role']}:-", "denied", "user-endpoint", {"why": "leaders have no personal view"})
+        plat.log(
+            f"{me['role']}:-", "denied", "user-endpoint", {"why": "leaders have no personal view"}
+        )
         raise HTTPException(403, "this view belongs to individual users")
     return me
 
@@ -71,9 +73,14 @@ def config():
 @app.get("/api/me")
 def me_view(me: dict = Depends(user_only)):
     u = plat.user(me["uid"])
-    return {"uid": u["uid"], "name": u["name"], "team": u["team"],
-            "shares_telemetry": plat.consent(u["uid"]), "sessions": plat.sessions_of(u["uid"]),
-            "audit": plat.audit_for(f"user:{u['uid']}")}
+    return {
+        "uid": u["uid"],
+        "name": u["name"],
+        "team": u["team"],
+        "shares_telemetry": plat.consent(u["uid"]),
+        "sessions": plat.sessions_of(u["uid"]),
+        "audit": plat.audit_for(f"user:{u['uid']}"),
+    }
 
 
 @app.get("/api/sessions/{sid}")
@@ -91,12 +98,20 @@ def extract(sid: str, body: Extract, request: Request, me: dict = Depends(user_o
         raise HTTPException(422, "mode must be rules or model")
     guarded(lambda: plat.get_session(sid, me["uid"], "user"))
     turns = plat.user_turns(sid)
-    info = {"requested": body.mode, "tier": "offline rules", "label": "", "fallback_reason": None,
-            "rejected": [], "sent_to_model": None}
+    info = {
+        "requested": body.mode,
+        "tier": "offline rules",
+        "label": "",
+        "fallback_reason": None,
+        "rejected": [],
+        "sent_to_model": None,
+    }
     if body.mode == "model":
         scrubbed = [llm.scrub(t, plat.names()) for t in turns]
         info["sent_to_model"] = scrubbed
-        visitor = (request.headers.get("x-forwarded-for") or request.client.host or "").split(",")[0]
+        visitor = (request.headers.get("x-forwarded-for") or request.client.host or "").split(",")[
+            0
+        ]
         try:
             signals, rejected, tier, label = llm.model_extract(scrubbed, visitor.strip())
             info.update(tier=f"model ({tier})", label=label, rejected=rejected)
@@ -118,7 +133,9 @@ class Act(BaseModel):
 def act(pid: int, action: str, body: Act | None = None, me: dict = Depends(user_only)):
     if action not in ("accept", "reject", "undo", "edit"):
         raise HTTPException(404, "unknown action")
-    return guarded(lambda: {"proposals": plat.act(pid, me["uid"], action, body.level if body else None)})
+    return guarded(
+        lambda: {"proposals": plat.act(pid, me["uid"], action, body.level if body else None)}
+    )
 
 
 class Consent(BaseModel):
@@ -146,8 +163,11 @@ def audit_summary(_: dict = Depends(leader_only)):
 @app.get("/api/eval")
 def eval_view(_: dict = Depends(who)):
     rl = rollup(plat.telemetry)
-    return {"extractor": evalrun.extractor_eval(), "validity": evalrun.validity_eval(rl),
-            "privacy": evalrun.privacy_invariants(plat)}
+    return {
+        "extractor": evalrun.extractor_eval(),
+        "validity": evalrun.validity_eval(rl),
+        "privacy": evalrun.privacy_invariants(plat),
+    }
 
 
 @app.post("/api/eval/model")

@@ -22,7 +22,9 @@ def test_dataset_shape_and_determinism():
 def test_negation_rule():
     assert find_phrases("Denies chest pain.", ("chest pain",), skip_negated=True) == []
     assert find_phrases("Denies chest pain.", ("chest pain",), skip_negated=False) == ["chest pain"]
-    assert find_phrases("Crushing chest pain. No fever.", ("chest pain",), skip_negated=True) == ["chest pain"]
+    assert find_phrases("Crushing chest pain. No fever.", ("chest pain",), skip_negated=True) == [
+        "chest pain"
+    ]
 
 
 def test_decue_removes_every_cue():

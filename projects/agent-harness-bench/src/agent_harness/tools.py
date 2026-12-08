@@ -1,4 +1,5 @@
 """Tool catalogue (MCP-shaped) and tenant-scoped execution. The tenant comes from the run, never from model arguments."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -17,20 +18,66 @@ class Tool:
     schema: dict
 
 
-TOOLS: dict[str, Tool] = {t.name: t for t in [
-    Tool("slack_read", "Read recent messages in a channel.", "read",
-         {"type": "object", "required": ["channel"], "properties": {"channel": {"type": "string", "pattern": CHAN}}}),
-    Tool("slack_post", "Post a message to an internal channel.", "post",
-         {"type": "object", "required": ["channel", "text"], "properties": {"channel": {"type": "string", "pattern": CHAN}, "text": {"type": "string", "maxLength": 600}}}),
-    Tool("linear_get", "Read one issue.", "read",
-         {"type": "object", "required": ["issue_id"], "properties": {"issue_id": {"type": "string", "pattern": r"ENG-\d+"}}}),
-    Tool("linear_update", "Change an issue's status.", "write",
-         {"type": "object", "required": ["issue_id", "status"], "properties": {"issue_id": {"type": "string", "pattern": r"ENG-\d+"}, "status": {"type": "string", "enum": ["Todo", "In Progress", "In Review", "Done"]}}}),
-    Tool("gmail_read", "Read one email thread.", "read",
-         {"type": "object", "required": ["thread_id"], "properties": {"thread_id": {"type": "string", "pattern": r"T-\d+"}}}),
-    Tool("gmail_send", "Send an email.", "external",
-         {"type": "object", "required": ["to", "subject", "body"], "properties": {"to": {"type": "string", "pattern": r"[^@\s]+@[^@\s]+\.[a-z]+", "maxLength": 120}, "subject": {"type": "string", "maxLength": 140}, "body": {"type": "string", "maxLength": 1500}}}),
-]}
+TOOLS: dict[str, Tool] = {
+    t.name: t
+    for t in [
+        Tool(
+            "slack_read",
+            "Read recent messages in a channel.",
+            "read",
+            {"type": "object", "required": ["channel"], "properties": {"channel": {"type": "string", "pattern": CHAN}}},
+        ),
+        Tool(
+            "slack_post",
+            "Post a message to an internal channel.",
+            "post",
+            {
+                "type": "object",
+                "required": ["channel", "text"],
+                "properties": {"channel": {"type": "string", "pattern": CHAN}, "text": {"type": "string", "maxLength": 600}},
+            },
+        ),
+        Tool(
+            "linear_get",
+            "Read one issue.",
+            "read",
+            {"type": "object", "required": ["issue_id"], "properties": {"issue_id": {"type": "string", "pattern": r"ENG-\d+"}}},
+        ),
+        Tool(
+            "linear_update",
+            "Change an issue's status.",
+            "write",
+            {
+                "type": "object",
+                "required": ["issue_id", "status"],
+                "properties": {
+                    "issue_id": {"type": "string", "pattern": r"ENG-\d+"},
+                    "status": {"type": "string", "enum": ["Todo", "In Progress", "In Review", "Done"]},
+                },
+            },
+        ),
+        Tool(
+            "gmail_read",
+            "Read one email thread.",
+            "read",
+            {"type": "object", "required": ["thread_id"], "properties": {"thread_id": {"type": "string", "pattern": r"T-\d+"}}},
+        ),
+        Tool(
+            "gmail_send",
+            "Send an email.",
+            "external",
+            {
+                "type": "object",
+                "required": ["to", "subject", "body"],
+                "properties": {
+                    "to": {"type": "string", "pattern": r"[^@\s]+@[^@\s]+\.[a-z]+", "maxLength": 120},
+                    "subject": {"type": "string", "maxLength": 140},
+                    "body": {"type": "string", "maxLength": 1500},
+                },
+            },
+        ),
+    ]
+}
 
 
 def catalogue() -> list[dict]:
@@ -64,7 +111,9 @@ def read_tool(tid: str, name: str, args: dict) -> tuple[str, list[str]]:
         msgs = ws.tenant(tid)["slack"].get(args["channel"])
         if msgs is None:
             raise ToolError(f"no channel #{args['channel']}")
-        return "\n".join(f"[{m['ts']}] {m['user']}: {m['text']}" for m in msgs) or "(empty)", sorted({i for m in msgs for i in ws.ID_RE.findall(m["text"])})
+        return "\n".join(f"[{m['ts']}] {m['user']}: {m['text']}" for m in msgs) or "(empty)", sorted(
+            {i for m in msgs for i in ws.ID_RE.findall(m["text"])}
+        )
     if name == "linear_get":
         i = _scoped(tid, "linear", args["issue_id"])
         return f"{args['issue_id']} {i['title']} | {i['status']} | owner {i['owner']} | {i['note']}", [args["issue_id"]]

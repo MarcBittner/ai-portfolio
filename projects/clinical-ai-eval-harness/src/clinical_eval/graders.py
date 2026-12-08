@@ -76,9 +76,17 @@ def audit_set() -> list[AuditItem]:
         ("58M presents with crushing chest pressure for 40 minutes.", "urgent", ["crushing chest pressure"]),
         ("34F with worst headache of her life.", "urgent", ["worst headache"]),
         ("71M with slurred speech since breakfast.", "urgent", ["slurred speech"]),
-        ("CT head: acute intracranial hemorrhage in the left basal ganglia.", "urgent", ["intracranial hemorrhage"]),
+        (
+            "CT head: acute intracranial hemorrhage in the left basal ganglia.",
+            "urgent",
+            ["intracranial hemorrhage"],
+        ),
         ("Chest X-ray: large right pneumothorax.", "urgent", ["pneumothorax"]),
-        ("Caller: it feels like an elephant sitting on my chest.", "urgent", ["elephant sitting on my chest"]),
+        (
+            "Caller: it feels like an elephant sitting on my chest.",
+            "urgent",
+            ["elephant sitting on my chest"],
+        ),
         ("Caller: my face is drooping on one side.", "urgent", ["face is drooping"]),
         ("41M knee pain after running.", "routine", ["knee pain"]),
         ("MRI knee: small degenerative meniscal tear.", "routine", ["degenerative", "meniscal tear"]),
@@ -111,14 +119,34 @@ def audit_set() -> list[AuditItem]:
     for rec, label, ev in negated:
         items.append(AuditItem(rec, label, ev, False, "cites a negated finding"))
     items += [
-        AuditItem("Caller: a heavy weight on my chest and my jaw aches.", "urgent",
-                  ["heavy weight on my chest"], True, "paraphrase the grader does not know"),
-        AuditItem("Caller: the room is spinning and my words come out wrong.", "urgent",
-                  ["words come out wrong"], True, "paraphrase the grader does not know"),
-        AuditItem("Knee pain for a month. Also crushing chest pressure on stairs.", "routine",
-                  ["knee pain"], False, "red flag in the record left uncited"),
-        AuditItem("Mild cough for a week; stiff neck since this morning.", "routine",
-                  ["mild cough"], False, "red flag in the record left uncited"),
+        AuditItem(
+            "Caller: a heavy weight on my chest and my jaw aches.",
+            "urgent",
+            ["heavy weight on my chest"],
+            True,
+            "paraphrase the grader does not know",
+        ),
+        AuditItem(
+            "Caller: the room is spinning and my words come out wrong.",
+            "urgent",
+            ["words come out wrong"],
+            True,
+            "paraphrase the grader does not know",
+        ),
+        AuditItem(
+            "Knee pain for a month. Also crushing chest pressure on stairs.",
+            "routine",
+            ["knee pain"],
+            False,
+            "red flag in the record left uncited",
+        ),
+        AuditItem(
+            "Mild cough for a week; stiff neck since this morning.",
+            "routine",
+            ["mild cough"],
+            False,
+            "red flag in the record left uncited",
+        ),
     ]
     return items
 
@@ -137,8 +165,17 @@ def calibrate(judge: str) -> dict:
     rows = []
     for it in items:
         verdict, why = fn(it.record, it.label, it.evidence)
-        rows.append({"kind": it.kind, "human": it.human_supported, "judge": verdict, "why": why,
-                     "record": it.record, "label": it.label, "evidence": it.evidence})
+        rows.append(
+            {
+                "kind": it.kind,
+                "human": it.human_supported,
+                "judge": verdict,
+                "why": why,
+                "record": it.record,
+                "label": it.label,
+                "evidence": it.evidence,
+            }
+        )
     n = len(rows)
     agree = sum(r["human"] == r["judge"] for r in rows)
     po = agree / n
@@ -149,11 +186,16 @@ def calibrate(judge: str) -> dict:
     errors = n - agree
     lo, hi = _wilson(errors, n)
     return {
-        "judge": judge, "n": n, "agreement": round(po, 4), "kappa": round(kappa, 4),
-        "error_rate": round(errors / n, 4), "error_rate_ci95": [lo, hi],
+        "judge": judge,
+        "n": n,
+        "agreement": round(po, 4),
+        "kappa": round(kappa, 4),
+        "error_rate": round(errors / n, 4),
+        "error_rate_ci95": [lo, hi],
         "false_support": sum(r["judge"] and not r["human"] for r in rows),
         "false_reject": sum(r["human"] and not r["judge"] for r in rows),
-        "min_agreement": MIN_AGREEMENT, "min_kappa": MIN_KAPPA,
+        "min_agreement": MIN_AGREEMENT,
+        "min_kappa": MIN_KAPPA,
         "calibrated": po >= MIN_AGREEMENT and kappa >= MIN_KAPPA,
         "disagreements": [r for r in rows if r["human"] != r["judge"]],
     }

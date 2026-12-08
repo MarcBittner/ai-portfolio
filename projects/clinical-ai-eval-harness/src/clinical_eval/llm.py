@@ -24,8 +24,12 @@ def live_judge(record: str, label: str, evidence: list[str], visitor: str = "") 
     prompt = f"Record:\n{record}\n\nLabel chosen: {label}\nEvidence cited: {', '.join(evidence) or 'none'}"
     req = urllib.request.Request(
         url + "/v1/chat/completions",
-        data=json.dumps({"messages": [{"role": "system", "content": SYSTEM},
-                                      {"role": "user", "content": prompt}], "max_tokens": 120}).encode(),
+        data=json.dumps(
+            {
+                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
+                "max_tokens": 120,
+            }
+        ).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
@@ -33,11 +37,16 @@ def live_judge(record: str, label: str, evidence: list[str], visitor: str = "") 
             d = json.loads(r.read())
     except urllib.error.HTTPError as e:
         if e.code == 429:
-            return {"tier": "rate_limited", "label": "Gateway allowance used up; try again later.", "text": ""}
+            return {
+                "tier": "rate_limited",
+                "label": "Gateway allowance used up; try again later.",
+                "text": "",
+            }
         return {"tier": "error", "label": f"Gateway returned HTTP {e.code}.", "text": ""}
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
         return {"tier": "error", "label": "Gateway unreachable.", "text": ""}
     return {
-        "tier": d.get("x_tier", "unknown"), "label": d.get("x_label", ""),
+        "tier": d.get("x_tier", "unknown"),
+        "label": d.get("x_label", ""),
         "text": d["choices"][0]["message"]["content"].strip(),
     }

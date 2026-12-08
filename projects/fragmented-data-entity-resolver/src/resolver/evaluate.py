@@ -3,6 +3,7 @@
 Offline and exact: the proposer used here is the rule-based one, never a live model.
 `python -m resolver.evaluate` prints the table and exits 1 if a gate floor is broken.
 """
+
 from __future__ import annotations
 
 import json
@@ -20,9 +21,14 @@ def _prf(pred: set, truth: set) -> dict:
     tp = len(pred & truth)
     p = tp / len(pred) if pred else 1.0
     r = tp / len(truth) if truth else 1.0
-    return {"precision": round(p, 4), "recall": round(r, 4),
-            "f1": round(2 * p * r / (p + r), 4) if p + r else 0.0,
-            "tp": tp, "fp": len(pred - truth), "fn": len(truth - pred)}
+    return {
+        "precision": round(p, 4),
+        "recall": round(r, 4),
+        "f1": round(2 * p * r / (p + r), 4) if p + r else 0.0,
+        "tp": tp,
+        "fp": len(pred - truth),
+        "fn": len(truth - pred),
+    }
 
 
 def _klass(e: Engine, pair: tuple[str, str]) -> str:
@@ -47,8 +53,9 @@ def run_eval(e: Engine | None = None) -> dict:
         pred = _predict(e, mode)
         row = {"overall": _prf(pred, e.truth), "classes": {}}
         for k in sorted({_klass(e, p) for p in e.truth | pred}):
-            row["classes"][k] = _prf({p for p in pred if _klass(e, p) == k},
-                                     {p for p in e.truth if _klass(e, p) == k})
+            row["classes"][k] = _prf(
+                {p for p in pred if _klass(e, p) == k}, {p for p in e.truth if _klass(e, p) == k}
+            )
         row["false_positives_by_trap"] = {}
         for a, b in pred - e.truth:
             t = e.ds.trap_of[a] or e.ds.trap_of[b] or "none"
@@ -58,15 +65,22 @@ def run_eval(e: Engine | None = None) -> dict:
     props = [(p, ai.heuristic(p).verdict) for p in grey]
     committed = [(p, v) for p, v in props if v != "unsure"]
     out["grey_zone"] = {
-        "pairs": len(grey), "proposer_committed": len(committed),
+        "pairs": len(grey),
+        "proposer_committed": len(committed),
         "proposer_correct": sum(1 for p, v in committed if (v == "merge") == ((p.a, p.b) in e.truth)),
-        "left_for_human": len(grey) - len(committed)}
+        "left_for_human": len(grey) - len(committed),
+    }
     out["gate_failures"] = [
         f"{m}: {k} {out['modes'][m]['overall'][k]} < {floor}"
-        for m, floors in GATE["modes"].items() for k, floor in floors.items()
-        if out["modes"][m]["overall"][k] < floor]
+        for m, floors in GATE["modes"].items()
+        for k, floor in floors.items()
+        if out["modes"][m]["overall"][k] < floor
+    ]
     gz = out["grey_zone"]
-    if gz["proposer_committed"] and gz["proposer_correct"] / gz["proposer_committed"] < GATE["proposer_accuracy"]:
+    if (
+        gz["proposer_committed"]
+        and gz["proposer_correct"] / gz["proposer_committed"] < GATE["proposer_accuracy"]
+    ):
         out["gate_failures"].append(f"proposer accuracy {gz['proposer_correct']}/{gz['proposer_committed']}")
     return out
 
@@ -77,7 +91,9 @@ def main() -> int:
         o = row["overall"]
         print(f"{m:30s} P={o['precision']:.3f} R={o['recall']:.3f} F1={o['f1']:.3f}")
         for k, c in row["classes"].items():
-            print(f"   {k:20s} P={c['precision']:.3f} R={c['recall']:.3f} tp={c['tp']} fp={c['fp']} fn={c['fn']}")
+            print(
+                f"   {k:20s} P={c['precision']:.3f} R={c['recall']:.3f} tp={c['tp']} fp={c['fp']} fn={c['fn']}"
+            )
     print("grey zone", r["grey_zone"])
     for f in r["gate_failures"]:
         print("GATE FAIL", f)

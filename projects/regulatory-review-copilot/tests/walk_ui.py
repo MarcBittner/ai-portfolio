@@ -1,4 +1,5 @@
 """Browser walk of the guided path. Usage: python tests/walk_ui.py <base-url> <out-dir>"""
+
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -45,7 +46,9 @@ with sync_playwright() as p:
     pg.click("#tab-review")
     pg.wait_for_selector("#queue .doc")
     pg.locator("#queue .doc").first.locator("button.approve").click()
-    pg.wait_for_function("document.querySelector('#audit').textContent.includes('eval-case-added')", timeout=15_000)
+    pg.wait_for_function(
+        "document.querySelector('#audit').textContent.includes('eval-case-added')", timeout=15_000
+    )
     pg.screenshot(path=f"{out}/4-review.png", full_page=True)
     print("audit:", pg.inner_text("#audit")[:200])
 

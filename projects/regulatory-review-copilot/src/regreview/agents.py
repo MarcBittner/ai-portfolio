@@ -3,6 +3,7 @@
 Code owns every decision that matters: which evidence, which version wins, whether a citation
 is real and whether to abstain. The model (optional) only proposes an answer and a quote.
 """
+
 import json
 import re
 import time
@@ -86,13 +87,19 @@ class Pipeline:
         self.index = index
         self.cfg = cfg or Config()
         self.nodes = {
-            "classify": self._classify, "retrieve": self._retrieve,
-            "resolve_version": self._resolve_version, "extract": self._extract,
-            "verify": self._verify, "decide": self._decide,
+            "classify": self._classify,
+            "retrieve": self._retrieve,
+            "resolve_version": self._resolve_version,
+            "extract": self._extract,
+            "verify": self._verify,
+            "decide": self._decide,
         }
         self.edges = {
-            "classify": "retrieve", "retrieve": "resolve_version",
-            "resolve_version": "extract", "extract": "verify", "verify": "decide",
+            "classify": "retrieve",
+            "retrieve": "resolve_version",
+            "resolve_version": "extract",
+            "extract": "verify",
+            "verify": "decide",
         }
 
     def run(self, question: str, engine: str = "offline", visitor: str = "") -> State:
@@ -121,9 +128,11 @@ class Pipeline:
                 break
         st.coverage = round(self.index.coverage(qt, st.best.id), 3)
         d = DOC_BY_ID[st.best.doc_id]
-        return (f"{len(st.hits)} candidates ({self.cfg.search.retrieval}"
-                f"{'+rerank' if self.cfg.search.rerank else ''}); best {d.id} p{st.best.page}, "
-                f"coverage {st.coverage}")
+        return (
+            f"{len(st.hits)} candidates ({self.cfg.search.retrieval}"
+            f"{'+rerank' if self.cfg.search.rerank else ''}); best {d.id} p{st.best.page}, "
+            f"coverage {st.coverage}"
+        )
 
     @staticmethod
     def _qterms(st: State) -> list[str]:
@@ -138,14 +147,20 @@ class Pipeline:
             return "skipped"
         fam = DOC_BY_ID[st.best.doc_id].family
         qt = self._qterms(st)
-        rivals = [u for u, _ in st.hits
-                  if DOC_BY_ID[u.doc_id].family == fam and self._fits(u, st.intent)
-                  and self.index.coverage(qt, u.id) >= self.cfg.min_coverage]
+        rivals = [
+            u
+            for u, _ in st.hits
+            if DOC_BY_ID[u.doc_id].family == fam
+            and self._fits(u, st.intent)
+            and self.index.coverage(qt, u.id) >= self.cfg.min_coverage
+        ]
         if len(rivals) < 2:
             return "single version"
         rivals.sort(key=lambda u: -DOC_BY_ID[u.doc_id].version)
         latest = rivals[0]
-        st.superseded = [u for u in rivals[1:] if DOC_BY_ID[u.doc_id].version < DOC_BY_ID[latest.doc_id].version]
+        st.superseded = [
+            u for u in rivals[1:] if DOC_BY_ID[u.doc_id].version < DOC_BY_ID[latest.doc_id].version
+        ]
         if latest.id != st.best.id:
             st.best = latest
             st.coverage = round(self.index.coverage(qt, latest.id), 3)
@@ -153,8 +168,11 @@ class Pipeline:
 
     def _extract(self, st: State) -> str:
         if st.coverage < self.cfg.min_coverage:
-            return self._abstain(st, f"best evidence covers {st.coverage:.1%} of the question terms "
-                                     f"(needs {self.cfg.min_coverage:.1%})")
+            return self._abstain(
+                st,
+                f"best evidence covers {st.coverage:.1%} of the question terms "
+                f"(needs {self.cfg.min_coverage:.1%})",
+            )
         if st.engine == "llm":
             note = self._extract_llm(st)
             if st.status == "abstained" or st.answer:
@@ -172,13 +190,16 @@ class Pipeline:
             units.remove(st.best)
         units.insert(0, st.best)
         ctx = "\n".join(f"[{i}] ({u.doc_id} p{u.page}) {u.text}" for i, u in enumerate(units))
-        system = ("You answer regulatory-review questions only from the numbered evidence. "
-                  'Reply with JSON only: {"unit": <number>, "answer": "<short answer>", '
-                  '"quote": "<exact words copied from that unit>"}, or {"answer": null} if the '
-                  "evidence does not contain the answer.")
+        system = (
+            "You answer regulatory-review questions only from the numbered evidence. "
+            'Reply with JSON only: {"unit": <number>, "answer": "<short answer>", '
+            '"quote": "<exact words copied from that unit>"}, or {"answer": null} if the '
+            "evidence does not contain the answer."
+        )
         try:
-            raw, tier, label = gateway.chat(system, f"Evidence:\n{ctx}\n\nQuestion: {st.question}",
-                                            st.visitor)
+            raw, tier, label = gateway.chat(
+                system, f"Evidence:\n{ctx}\n\nQuestion: {st.question}", st.visitor
+            )
         except gateway.GatewayError as e:
             st.label = f"offline deterministic extractor (LLM gateway unavailable: {e})"
             return f"gateway unavailable: {e}"
@@ -188,7 +209,7 @@ class Pipeline:
         else:
             st.label = "free hosted model via the shared gateway"
         try:
-            obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+            obj = json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
         except ValueError:
             st.label = "offline deterministic extractor (model reply was not valid JSON)"
             return f"{tier_note}; unparseable reply, using offline extractor"
@@ -205,7 +226,9 @@ class Pipeline:
             return f"{tier_note}; bad unit reference, using offline extractor"
         i = _find(unit.text, quote)
         if i is None or _find(quote, answer) is None:
-            st.label = "offline deterministic extractor (the model's quote was not found in the cited page text)"
+            st.label = (
+                "offline deterministic extractor (the model's quote was not found in the cited page text)"
+            )
             return f"{tier_note}; REJECTED: quote/answer not in {unit.doc_id} p{unit.page}"
         st.best, st.answer, st.engine_used = unit, answer, "llm"
         st.span = (unit.start + i[0], unit.start + i[1])
@@ -240,22 +263,40 @@ def _find(haystack: str, needle: str) -> tuple[int, int] | None:
 def to_result(pipe: Pipeline, st: State) -> dict:
     corpus = pipe.index.corpus
     out = {
-        "question": st.question, "intent": st.intent, "status": st.status, "answer": st.answer,
-        "coverage": st.coverage, "reason": st.reason, "trace": st.trace,
+        "question": st.question,
+        "intent": st.intent,
+        "status": st.status,
+        "answer": st.answer,
+        "coverage": st.coverage,
+        "reason": st.reason,
+        "trace": st.trace,
         "engine": {"requested": st.engine, "used": st.engine_used, "label": st.label},
-        "citation": None, "superseded": [],
+        "citation": None,
+        "superseded": [],
     }
     if st.status == "answered":
         d = DOC_BY_ID[st.best.doc_id]
         page = corpus.pages[(d.id, st.best.page)]
         out["citation"] = {
-            "doc_id": d.id, "title": d.title, "version": d.version, "effective": d.effective,
-            "page": st.best.page, "start": st.span[0], "end": st.span[1],
-            "quote": page.text[st.span[0]:st.span[1]], "sha": page.sha, "verified": True,
+            "doc_id": d.id,
+            "title": d.title,
+            "version": d.version,
+            "effective": d.effective,
+            "page": st.best.page,
+            "start": st.span[0],
+            "end": st.span[1],
+            "quote": page.text[st.span[0] : st.span[1]],
+            "sha": page.sha,
+            "verified": True,
         }
         out["superseded"] = [
-            {"doc_id": u.doc_id, "title": DOC_BY_ID[u.doc_id].title, "version": DOC_BY_ID[u.doc_id].version,
-             "page": u.page, "quote": u.text}
+            {
+                "doc_id": u.doc_id,
+                "title": DOC_BY_ID[u.doc_id].title,
+                "version": DOC_BY_ID[u.doc_id].version,
+                "page": u.page,
+                "quote": u.text,
+            }
             for u in st.superseded
         ]
     return out
