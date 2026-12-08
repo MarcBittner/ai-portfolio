@@ -130,6 +130,8 @@ PLAN_FACTS = (
 
 def plan_with_llm(goal: str, visitor: str) -> tuple[list[dict], dict]:
     text, tier, label = llm.chat(PLAN_SYSTEM, f"{PLAN_FACTS}\nGoal: {goal}\nJSON array:", visitor)
+    if tier == "offline":
+        raise llm.GatewayError("the gateway answered with its offline text; no model was reachable")
     m = re.search(r"\[.*\]", text, re.S)
     if not m:
         raise ValueError("no JSON array in reply")
@@ -147,8 +149,8 @@ def make_plan(goal: str, use_llm: bool, visitor: str = "", variant: str = "base"
             if bad is None:
                 return steps, src, calls
             note = f"LLM plan ({src['tier']}) failed a dry run on a scratch screen ({bad}); rule planner used"
-        except (llm.GatewayError, ValueError, json.JSONDecodeError) as e:
-            note = f"LLM plan unavailable ({e}); rule planner used"
+        except Exception as e:  # noqa: BLE001 - model output must never break the run
+            note = f"LLM plan unusable ({type(e).__name__}: {e}); rule planner used"
     elif use_llm:
         note = "no LLM gateway configured; rule planner used"
     gid = classify(goal)
