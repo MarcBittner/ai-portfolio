@@ -64,6 +64,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [mcp-forge](https://mcp-forge.demo.tanglement.ai) — MCP server plus a tool-using agent over four deterministic JSON-schema tools.
 - [agent-evals](https://agent-evals.demo.tanglement.ai) — Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.
 - [llm-trace](https://llm-trace.demo.tanglement.ai) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
+- [llm-trace-eval-poc-kit](https://llm-trace-eval-poc-kit.demo.tanglement.ai) — Pre-sales POC kit for agent traces: calibrated hallucination judge, tool-use and latency evals, failure clusters, a regression gate that names the slice, and a success-criteria sheet.
 - [struct-ft](https://struct-ft.demo.tanglement.ai) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
 - [synthetic-market-research-agents](https://synthetic-market-research-agents.demo.tanglement.ai) — Agents run a small market-research study end to end: panel, interviews, coded answers, market simulation and a report whose figures and citations are verified.
 - [case-evidence-search-assistant](https://case-evidence-search-assistant.demo.tanglement.ai) — Cited evidence search over a synthetic case file: every answer quotes its source, missing answers go to a review queue, PII is redacted first, actions land in a hash-chained audit log.
