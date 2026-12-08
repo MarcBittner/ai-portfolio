@@ -1443,5 +1443,10 @@
     "name": "aba-session-note-claim-desk",
     "tag": "Therapy session note to claim: a model codes messy timed note lines, code counts 15-minute units and checks who may bill what and the authorization left, staff confirm, idempotent submit; labelled eval gate.",
     "url": "https://aba-session-note-claim-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "legacy-cfml-strangler-planner",
+    "tag": "Scans ColdFusion and SQL Server modules for card and health data, ports one slice to Node/TypeScript on Postgres with the card columns replaced by a processor token, and schedules cutovers around the Open Enrollment freeze; a model writes the query statement and a readiness note, and code rejects unsafe SQL, sensitive fields, invented ids or numbers",
+    "url": "https://legacy-cfml-strangler-planner.demo.tanglement.ai"
   }
 ]
