@@ -44,7 +44,7 @@ const tag=s=>`<span class="tag ${s.split(' ')[0]}">${esc(s)}</span>`;
 let samples={},rows=[];
 api('/api/samples').then(s=>{samples=s;$('sample').innerHTML=Object.entries(s).map(([k,v])=>`<option value="${k}">${esc(v.title)}</option>`).join('');$('doc').value=s.bakery.text});
 $('sample').onchange=e=>{$('doc').value=samples[e.target.value].text;$('fields').innerHTML='';$('status').textContent=''};
-$('run').onclick=async()=>{$('run').disabled=true;$('fields').innerHTML='';$('status').textContent='Reading… a CPU model can take up to 40 seconds.';
+$('run').onclick=async()=>{$('run').disabled=true;$('fields').innerHTML='';$('status').textContent='Reading… a shared CPU model can take a minute.';
  try{const d=await api('/api/extract',{text:$('doc').value,use_model:$('usemodel').checked});rows=d.fields;
  $('status').innerHTML=`Answered by: <span class="model">${esc(d.model)}</span>`;
  $('fields').innerHTML='<table><tr><th>Field</th><th>Status</th><th>Value and evidence</th><th>Your decision</th></tr>'+rows.map(r=>`<tr><td>${esc(r.label)}${r.required?' *':''}</td><td>${tag(r.status)}<br><small>${esc(r.why)}</small></td><td>${r.candidates.map(c=>`<div><b>${fmt(r.field,c.value)}</b> <small>${esc(c.by)}: “${esc(c.quote)}”</small></div>`).join('')}</td><td>${r.status==='accepted'?'':`<input data-f="${r.field}" size="12" aria-label="${esc(r.label)}">`+(r.status!=='missing'?r.candidates.filter((c,i,a)=>a.findIndex(x=>x.value===c.value)===i).map(c=>` <button class="alt pick" data-f="${r.field}" data-v="${esc(c.value)}">use ${fmt(r.field,c.value)}</button>`).join(''):'')}</td></tr>`).join('')+'</table>'+
