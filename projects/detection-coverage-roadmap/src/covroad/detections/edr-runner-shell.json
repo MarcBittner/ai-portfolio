@@ -1,0 +1,28 @@
+{
+  "id": "edr-runner-shell",
+  "title": "Shell started on a build runner",
+  "technique": "T1059.004",
+  "source": "edr",
+  "severity": "medium",
+  "owner": "endpoint-detection",
+  "schedule_min": 5,
+  "where": [
+    {
+      "field": "action",
+      "op": "eq",
+      "value": "process.start"
+    },
+    {
+      "field": "resource",
+      "op": "eq",
+      "value": "ci-runner"
+    }
+  ],
+  "group_by": "actor",
+  "count_gte": 1,
+  "window_min": 10,
+  "runbook": [
+    "Isolate the runner",
+    "Review the pipeline run"
+  ]
+}

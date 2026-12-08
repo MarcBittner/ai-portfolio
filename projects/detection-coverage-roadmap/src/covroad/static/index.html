@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detection coverage roadmap</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:19px}h2{font-size:16px;margin:0 0 8px}header p{margin:2px 0 0;color:var(--dim)}
+main{margin:14px 22px;display:grid;gap:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto}
+button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:5px 12px;font:inherit;cursor:pointer}
+button.go{border-color:var(--acc);background:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:default}
+select,input,textarea{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}
+textarea{width:100%;min-height:230px;font:13px/1.4 ui-monospace,monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim{color:var(--dim);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+.badge{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.validated,.ready,.ok{color:var(--ok)}.noisy,.raw{color:var(--warn)}.broken,.gap,.blind,.missing,.bad{color:var(--bad)}
+pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Detection coverage roadmap</h1>
+<p>A detection program for a fictional multicloud company. Coverage counts only when a replayed attack actually raises an alert. A model drafts new detections; a quality gate and a named human decide what ships.</p></header>
+<main>
+<section>
+<p class="dim"><b>Try this (3 minutes):</b> 1. Note that rules "claimed" is higher than "proven". 2. Press <b>Draft with AI</b> for the preselected gap, read the gate, then <b>Approve and merge</b>. 3. Load a flawed draft and see it refused. 4. Pick the signing-service technique: it cannot be detected until the source is onboarded. 5. Press <b>Write leadership brief</b>.</p>
+<div class="kpis" id="kpis"></div>
+</section>
+<section><h2>Purple-team coverage</h2><table id="cov"></table></section>
+<section id="work"><h2>Draft a detection</h2>
+<div class="row"><select id="tech" aria-label="technique"></select><button class="go" id="draft">Draft with AI</button><button id="tmpl">Use template (no model)</button><span class="dim" id="dstat"></span></div>
+<p class="dim" id="story"></p>
+<div class="row"><span class="dim">Load a flawed draft:</span><button data-flaw="actor">pinned to one actor</button><button data-flaw="field">invented field</button><button data-flaw="broad">far too broad</button></div>
+<div id="origin" class="dim"></div>
+<div class="grid"><div><textarea id="rule" spellcheck="false" aria-label="rule JSON"></textarea>
+<div class="row"><button id="gate">Run quality gate</button><input id="approver" placeholder="approver name" value="on-call lead" aria-label="approver"><button class="go" id="merge">Approve and merge</button></div>
+<div id="mstat"></div></div>
+<div><table id="checks"></table><pre id="sql">The compiled SQL appears here.</pre></div></div>
+</section>
+<section><h2>Roadmap: risk removed per engineer day</h2><table id="road"></table>
+<div class="row"><button class="go" id="brief">Write leadership brief</button><span class="dim" id="bstat"></span></div><div id="briefout"></div></section>
+<section><h2>Security data catalog</h2><table id="cat"></table></section>
+<section><h2>Does the gate work?</h2><div class="row"><button id="eval">Run gate eval</button><span class="dim">Known good and known bad rules for every technique.</span></div><table id="evalt"></table><div class="dim" id="evaln"></div></section>
+<section><h2>Audit log</h2><div class="row"><button id="reset">Reset demo</button></div><table id="audit"></table></section>
+<p class="dim">All names, systems and events are synthetic. Time to detect is modelled from source delay and rule schedule. How it works: README, "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const badge=s=>`<span class="badge ${esc(s)}">${esc(s)}</span>`;
+const table=(head,rows)=>`<tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>`+rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+let S;
+async function call(path,body){
+  const r=await fetch(path,body===undefined?undefined:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json(); if(!r.ok) throw new Error(typeof d.detail==="string"?d.detail:"request failed"); return d;
+}
+function render(s){
+  S=s; const m=s.summary;
+  $("kpis").innerHTML=[["Rules claimed",`${m.claimed} / ${m.techniques}`],["Proven by replay",`${m.validated} / ${m.techniques}`],["Risk-weighted coverage",`${m.weighted_pct}%`],["Median time to detect",m.median_mttd_min===null?"n/a":`${m.median_mttd_min} min`],["Noise alerts per day",m.noise_per_day]]
+    .map(([k,v])=>`<div class="kpi">${k}<b>${v}</b></div>`).join("");
+  $("cov").innerHTML=table(["Technique","Domain","Risk","State","Time to detect","Rule"],s.coverage.map(r=>[`${r.technique} ${esc(r.name)}`,r.domain,r.weight,badge(r.state),r.mttd_min===null?"":r.mttd_min+" min",esc(r.rule||"")]));
+  $("road").innerHTML=table(["Technique","Why","Days","Score","When"],s.roadmap.map(i=>[`${i.technique} ${esc(i.name)}`,i.why,i.days,i.score,i.when]));
+  $("cat").innerHTML=table(["Source","Domain","Status","GB/day","USD/month","Delay","Proven / mapped",""],s.catalog.map(c=>[esc(c.title),c.domain,badge(c.status),c.gb_day,c.usd_month.toLocaleString(),c.lag_min+" min",c.techniques?`${c.validated} / ${c.techniques}`:'<span class="noisy">paid for, no detection</span>',c.status==="ready"?"":`<button data-onboard="${c.id}">Onboard (${c.onboard_days} days, simulated)</button>`]));
+  $("audit").innerHTML=table(["Time (UTC)","Who","What"],s.audit.map(a=>[a.at,esc(a.who),esc(a.what)]));
+  if(!$("tech").options.length){$("tech").innerHTML=s.coverage.map(r=>`<option value="${r.technique}">${r.technique} ${esc(r.name)}</option>`).join("");}
+  story();
+}
+function story(){const r=S.coverage.find(x=>x.technique===$("tech").value); $("story").textContent=`Source: ${r.source}. Current state: ${r.state}.`;}
+function showGate(g){$("checks").innerHTML=table(["Check","Result","Detail"],g.checks.map(c=>[c.name,c.ok?'<b class="ok">pass</b>':'<b class="bad">FAIL</b>',esc(c.detail)]));$("sql").textContent=g.sql||"No SQL: the rule was stopped before it could run.";}
+function readRule(){try{return JSON.parse($("rule").value);}catch(e){$("mstat").innerHTML='<span class="bad">The rule is not valid JSON.</span>';return null;}}
+async function doDraft(useModel){
+  $("draft").disabled=$("tmpl").disabled=true; $("mstat").textContent=""; $("origin").textContent="";
+  $("dstat").textContent=useModel?"model is writing the rule (a small CPU model can take 30 s)...":"";
+  try{
+    const d=await call("/api/draft",{technique:$("tech").value,use_model:useModel});
+    $("rule").value=JSON.stringify(d.rule,null,2); showGate(d.gate);
+    const tries=d.attempts.map(a=>`attempt ${a.round}${a.model?` (${a.model}${a.label?", "+a.label:""}, tier ${a.tier})`:""}: ${a.passed?"passed":a.error||"failed "+a.failed.join("; ")}`);
+    $("origin").innerHTML=`<p><b>${d.origin==="model"?"Written by the model and passed the gate.":"Rule-based template (not written by a model)."}</b> ${tries.map(esc).join("<br>")}</p>`;
+  }catch(e){$("mstat").innerHTML=`<span class="bad">${esc(e.message)}</span>`;}
+  $("dstat").textContent=""; $("draft").disabled=$("tmpl").disabled=false;
+}
+async function flaw(kind){
+  const d=await call("/api/draft",{technique:$("tech").value,use_model:false}); const r=d.rule;
+  if(kind==="actor") r.where.push({field:"actor",op:"eq",value:"svc-report"});
+  if(kind==="field") r.where.push({field:"risk_score",op:"gte",value:80});
+  if(kind==="broad"){r.where=[{field:"actor",op:"neq",value:"nobody"}];r.count_gte=1;r.window_min=1;}
+  $("rule").value=JSON.stringify(r,null,2); $("origin").textContent="Deliberately flawed draft loaded."; $("mstat").textContent=""; showGate(await call("/api/gate",{rule:r}));
+}
+$("tech").onchange=()=>{story();$("rule").value="";$("checks").innerHTML="";$("sql").textContent="The compiled SQL appears here.";$("origin").textContent="";$("mstat").textContent="";};
+$("draft").onclick=()=>doDraft(true); $("tmpl").onclick=()=>doDraft(false);
+document.querySelectorAll("[data-flaw]").forEach(b=>b.onclick=()=>flaw(b.dataset.flaw));
+$("gate").onclick=async()=>{const r=readRule(); if(r) showGate(await call("/api/gate",{rule:r}));};
+$("merge").onclick=async()=>{const r=readRule(); if(!r) return;
+  try{render(await call("/api/merge",{rule:r,approver:$("approver").value}));$("mstat").innerHTML='<b class="ok">Merged. Coverage and roadmap recalculated.</b>';}
+  catch(e){$("mstat").innerHTML=`<b class="bad">${esc(e.message)}</b>`;render(await call("/api/state"));}};
+$("cat").onclick=async e=>{if(e.target.dataset.onboard) render(await call("/api/onboard",{source:e.target.dataset.onboard}));};
+$("brief").onclick=async()=>{$("brief").disabled=true;$("bstat").textContent="writing...";
+  try{const b=await call("/api/brief",{});
+    $("briefout").innerHTML=`<pre>${esc(b.text)}</pre><div class="dim">${b.origin==="model"?`Written by ${esc(b.model)} (tier ${esc(b.tier)}${b.label?", "+esc(b.label):""}); every figure checked against the facts.`:`Template text. ${esc(b.rejected)}${b.model?` [${esc(b.model)}, tier ${esc(b.tier)}]`:""}`}<br>Facts: ${esc(b.facts)}</div>`;
+  }catch(e){$("briefout").textContent=e.message;}
+  $("brief").disabled=false;$("bstat").textContent="";};
+$("eval").onclick=async()=>{const r=await call("/api/eval");
+  $("evalt").innerHTML=table(["Class","Gate should","Correct"],r.classes.map(c=>[c.class,c.expected,`${c.correct} / ${c.total}`]));
+  $("evaln").textContent=`Merged rules failing today's gate: ${r.failing_rules.join(", ")||"none"}.`;};
+$("reset").onclick=async()=>{render(await call("/api/reset",{}));$("tech").dispatchEvent(new Event("change"));};
+call("/api/state").then(s=>{render(s);$("tech").value="T1562.008";story();});
+</script>
+</body>
+</html>

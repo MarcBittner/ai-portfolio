@@ -1,0 +1,28 @@
+{
+  "id": "aws-key-for-other-user",
+  "title": "Access key created for another user",
+  "technique": "T1098.001",
+  "source": "aws_audit",
+  "severity": "high",
+  "owner": "cloud-detection",
+  "schedule_min": 5,
+  "where": [
+    {
+      "field": "action",
+      "op": "eq",
+      "value": "iam.CreateAccessKey"
+    },
+    {
+      "field": "resource",
+      "op": "eq",
+      "value": "other-user"
+    }
+  ],
+  "group_by": "actor",
+  "count_gte": 1,
+  "window_min": 10,
+  "runbook": [
+    "Disable the new key",
+    "Review the creator's activity"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "k8s-privileged-pod",
+  "title": "Privileged pod created",
+  "technique": "T1611",
+  "source": "k8s_audit",
+  "severity": "high",
+  "owner": "platform-detection",
+  "schedule_min": 5,
+  "where": [
+    {
+      "field": "action",
+      "op": "eq",
+      "value": "create"
+    },
+    {
+      "field": "target",
+      "op": "eq",
+      "value": "pods"
+    },
+    {
+      "field": "resource",
+      "op": "eq",
+      "value": "privileged"
+    }
+  ],
+  "group_by": "actor",
+  "count_gte": 1,
+  "window_min": 10,
+  "runbook": [
+    "Delete the pod",
+    "Check the node for changes"
+  ]
+}

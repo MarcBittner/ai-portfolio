@@ -1,0 +1,28 @@
+{
+  "id": "idp-mfa-push-bombing",
+  "title": "Many denied MFA prompts for one user",
+  "technique": "T1621",
+  "source": "idp",
+  "severity": "high",
+  "owner": "identity-detection",
+  "schedule_min": 5,
+  "where": [
+    {
+      "field": "action",
+      "op": "eq",
+      "value": "mfa.push"
+    },
+    {
+      "field": "outcome",
+      "op": "eq",
+      "value": "denied"
+    }
+  ],
+  "group_by": "actor",
+  "count_gte": 5,
+  "window_min": 10,
+  "runbook": [
+    "Call the user on a known number",
+    "Revoke sessions and reset the factor"
+  ]
+}

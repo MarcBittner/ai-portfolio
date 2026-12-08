@@ -1,0 +1,32 @@
+{
+  "id": "idp-unstaffed-country",
+  "title": "Sign-in from a country with no staff",
+  "technique": "T1078.004",
+  "source": "idp",
+  "severity": "high",
+  "owner": "identity-detection",
+  "schedule_min": 5,
+  "where": [
+    {
+      "field": "action",
+      "op": "eq",
+      "value": "session.start"
+    },
+    {
+      "field": "country",
+      "op": "not_in",
+      "value": [
+        "US",
+        "GB",
+        "IN"
+      ]
+    }
+  ],
+  "group_by": "actor",
+  "count_gte": 1,
+  "window_min": 10,
+  "runbook": [
+    "Confirm travel with the user",
+    "Revoke the session"
+  ]
+}
