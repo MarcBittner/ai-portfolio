@@ -25,7 +25,11 @@ app = FastAPI(
 async def add_security_headers(request: Request, call_next) -> Response:
     """Add HTTP security headers to every response."""
     response = await call_next(request)
-    response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self' http://localhost:11434 http://localhost:11435 "
+        "https://cdn.jsdelivr.net"
+    )
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
