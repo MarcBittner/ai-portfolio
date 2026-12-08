@@ -301,6 +301,11 @@ def test_health_and_page():
     assert engine.fleet().seed == 7
 
 
+def test_monthly_prompt_defines_the_acronym():
+    from rollout import model
+    assert "plan of action and milestones" in model.build_prompt("x", "monthly")
+
+
 def test_truncated_model_reply_keeps_whole_sentences():
     assert engine._whole_sentences("One done. Two cut of") == "One done."
     assert engine._whole_sentences("Only one fragment") == "Only one fragment"
