@@ -23,6 +23,8 @@ from dataclasses import dataclass, field
 from .registry import Model
 
 _OLLAMA_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+_GATEWAY_URL = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
+last_gateway_tier = ""
 
 
 class ProviderError(RuntimeError):
@@ -68,18 +70,22 @@ def available(provider: str) -> bool:
         return bool(os.environ.get("OPENROUTER_API_KEY"))
     if provider == "ollama":
         return _ollama_reachable()
+    if provider == "gateway":
+        return bool(_GATEWAY_URL)
     return False
 
 
 def status() -> dict:
     return {
         "providers": {
-            p: available(p) for p in ("anthropic", "openai", "openrouter", "ollama")
+            p: available(p) for p in ("anthropic", "openai", "openrouter", "ollama", "gateway")
         },
         "ollama_url": _OLLAMA_URL,
         "any": any(
-            available(p) for p in ("anthropic", "openai", "openrouter", "ollama")
+            available(p)
+            for p in ("anthropic", "openai", "openrouter", "ollama", "gateway")
         ),
+        "gateway_tier": last_gateway_tier,
     }
 
 
@@ -179,6 +185,25 @@ def call(
         text = out.get("message", {}).get("content", "")
         return Completion(text, model.id, model.provider,
                           out.get("prompt_eval_count", 0), out.get("eval_count", 0),
+                          round((time.monotonic() - t0) * 1000, 1), raw=out)
+
+    if model.provider == "gateway":
+        global last_gateway_tier
+        msgs = ([{"role": "system", "content": sys_text}] if sys_text else []) + convo
+        out = _post(f"{_GATEWAY_URL}/v1/chat/completions",
+                    {"messages": msgs, "max_tokens": max_tokens}, {
+                        "x-visitor-id": os.environ.get("LLM_VISITOR_ID", "")},
+                    timeout=float(os.environ.get("LLM_TIMEOUT", "90")))
+        tier = out.get("x_tier", "unknown")
+        if tier == "offline":
+            raise ProviderError("gateway answered from its offline tier")
+        label = (f" ({out['x_label']})"
+                 if tier == "fallback" and out.get("x_label") else "")
+        last_gateway_tier = f"{tier}: {out.get('model', '')}{label}"
+        u = out.get("usage", {})
+        return Completion(out["choices"][0]["message"]["content"], model.id,
+                          model.provider, u.get("prompt_tokens", 0),
+                          u.get("completion_tokens", 0),
                           round((time.monotonic() - t0) * 1000, 1), raw=out)
 
     raise ProviderError(f"unknown provider {model.provider}")
