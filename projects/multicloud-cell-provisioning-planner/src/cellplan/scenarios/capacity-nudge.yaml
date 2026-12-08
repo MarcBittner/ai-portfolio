@@ -1,0 +1,16 @@
+title: Small capacity nudge (control)
+blurb: 'Three small changes, sequenced and inside every limit: expect no action.'
+guided: true
+changes:
+  aws-use1-stg:
+    pools.general.count: 6
+    k8s_version: '1.30'
+  azure-neu-a:
+    pools.general.count: 12
+  gcp-euw4-a:
+    pools.general.count: 24
+rollout:
+  waves:
+  - - aws-use1-stg
+  - - azure-neu-a
+    - gcp-euw4-a

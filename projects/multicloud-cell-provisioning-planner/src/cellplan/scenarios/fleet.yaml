@@ -1,0 +1,156 @@
+# Synthetic fleet: live state of seven cells on three clouds. Scenarios apply changes to it.
+aws-use1-stg:
+  cloud: aws
+  region: us-east-1
+  tier: staging
+  traffic: 0
+  dr_pair: null
+  quota_vcpu: 100
+  manual_overrides: []
+  live:
+    k8s_version: '1.29'
+    autoscaler: karpenter
+    storage_class: gp3
+    pools:
+      general:
+        instance: m5.large
+        count: 4
+    components:
+      ingress: 1.9.0
+      cert-manager: 1.14.4
+    replicas:
+      ingress: 2
+    backup: true
+aws-use1-a:
+  cloud: aws
+  region: us-east-1
+  tier: prod
+  traffic: 30
+  dr_pair: aws-usw2-a
+  quota_vcpu: 800
+  manual_overrides:
+  - replicas.ingress
+  live:
+    k8s_version: '1.29'
+    autoscaler: karpenter
+    storage_class: gp3
+    pools:
+      general:
+        instance: m5.2xlarge
+        count: 60
+    components:
+      ingress: 1.9.0
+      cert-manager: 1.14.4
+    replicas:
+      ingress: 8
+    backup: true
+aws-usw2-a:
+  cloud: aws
+  region: us-west-2
+  tier: prod
+  traffic: 10
+  dr_pair: aws-use1-a
+  quota_vcpu: 400
+  manual_overrides: []
+  live:
+    k8s_version: '1.29'
+    autoscaler: karpenter
+    storage_class: gp3
+    pools:
+      general:
+        instance: m5.2xlarge
+        count: 40
+    components:
+      ingress: 1.9.0
+      cert-manager: 1.14.4
+    replicas:
+      ingress: 4
+    backup: true
+gcp-euw1-a:
+  cloud: gcp
+  region: europe-west1
+  tier: prod
+  traffic: 25
+  dr_pair: gcp-euw4-a
+  quota_vcpu: 512
+  manual_overrides: []
+  live:
+    k8s_version: '1.29'
+    autoscaler: node-auto-provisioning
+    storage_class: pd-ssd
+    pools:
+      general:
+        instance: n2-standard-8
+        count: 40
+    components:
+      ingress: 1.9.0
+      cert-manager: 1.14.4
+    replicas:
+      ingress: 6
+    backup: true
+gcp-euw4-a:
+  cloud: gcp
+  region: europe-west4
+  tier: prod
+  traffic: 5
+  dr_pair: gcp-euw1-a
+  quota_vcpu: 512
+  manual_overrides: []
+  live:
+    k8s_version: '1.29'
+    autoscaler: node-auto-provisioning
+    storage_class: pd-ssd
+    pools:
+      general:
+        instance: n2-standard-8
+        count: 20
+    components:
+      ingress: 1.9.0
+      cert-manager: 1.14.4
+    replicas:
+      ingress: 3
+    backup: true
+azure-weu-a:
+  cloud: azure
+  region: westeurope
+  tier: prod
+  traffic: 20
+  dr_pair: azure-neu-a
+  quota_vcpu: 300
+  manual_overrides: []
+  live:
+    k8s_version: '1.29'
+    autoscaler: cluster-autoscaler
+    storage_class: managed-premium
+    pools:
+      general:
+        instance: Standard_D8s_v5
+        count: 24
+    components:
+      ingress: 1.9.0
+      cert-manager: 1.14.4
+    replicas:
+      ingress: 5
+    backup: true
+azure-neu-a:
+  cloud: azure
+  region: northeurope
+  tier: prod
+  traffic: 10
+  dr_pair: azure-weu-a
+  quota_vcpu: 200
+  manual_overrides: []
+  live:
+    k8s_version: '1.27'
+    autoscaler: cluster-autoscaler
+    storage_class: managed-premium
+    pools:
+      general:
+        instance: Standard_D8s_v5
+        count: 10
+    components:
+      ingress: 1.9.0
+      cert-manager: 1.14.4
+    replicas:
+      ingress: 3
+    backup: true

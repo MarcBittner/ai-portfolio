@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multicloud cell provisioning planner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.high,.fail,.bad{color:var(--bad);border-color:var(--bad)}.medium,.warn{color:var(--warn);border-color:var(--warn)}.ok,.pass{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:420px}
+.add{color:var(--ok)}.del{color:var(--bad)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+textarea{width:100%;height:260px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+.err{color:var(--bad)}.hidden{display:none}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.bar2{height:10px;border-radius:5px;background:#0b0f14;border:1px solid var(--line);overflow:hidden;min-width:140px}.bar2 i{display:block;height:100%;background:var(--acc)}.bar2.over i{background:var(--bad)}
+input[type=text]{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px;width:200px}
+.status{font-size:16px;font-weight:700;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Multicloud cell provisioning planner</h1>
+<p>A declared change to Kubernetes cells on AWS, GCP and Azure goes in. Code computes the diff, quota, provider differences, DR pairs and blast radius; the model only explains. Nothing is applied without a named approver. Synthetic fleet. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/multicloud-cell-provisioning-planner#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="plan" class="on">1. Change preview</button>
+<button data-t="find">2. Findings</button>
+<button data-t="apply">3. Approve and apply</button>
+<button data-t="own">Bring your change</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>December release train</i> is loaded: press <b>Analyze</b> for what changes, per cell, and how much traffic each wave touches, 2) open <b>Findings</b>: five problems, each with computed evidence and a re-checked fix (press <b>Explain with model</b> on any), 3) open <b>Approve and apply</b>: try the plan as requested (it is blocked), then name an approver and apply the proposed plan, 4) press <i>Ingress bump, everywhere at once</i>: the blast-radius check blocks it, 5) press <i>Small capacity nudge</i>: nothing to flag, 6) open Eval.</div>
+<div class="bar" id="cbar"></div>
+<div class="bar"><button class="p" id="b-an">Analyze</button><span class="dim" id="status">Loading…</span></div>
+<section id="t-plan"><div id="plan"><p class="dim">Press Analyze.</p></div></section>
+<section id="t-find" class="hidden"><div id="find"><p class="dim">Press Analyze.</p></div></section>
+<section id="t-apply" class="hidden"><div id="apply"><p class="dim">Press Analyze.</p></div></section>
+<section id="t-own" class="hidden">
+<p>Paste a change document in the same YAML shape: <code>policy</code>, <code>cells</code> (each with <code>live</code> state), <code>changes</code> (dotted path per cell) and <code>rollout</code> (<code>all-at-once</code> or <code>waves</code>). Max 200 KB.</p>
+<div class="bar"><button class="s" id="load-own">Start from the current scenario</button></div>
+<textarea id="ownbox" spellcheck="false" style="height:340px"></textarea>
+<div class="bar"><button class="p" id="analyze-own">Review this change</button><span id="own-msg" class="err"></span></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let list=[],cur=null,rev=null,docText='',own=false;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(j.error||(typeof j.detail==='string'?j.detail:'invalid input')||('HTTP '+r.status));e.status=r.status;e.body=j;throw e}return j}
+const TABS=['plan','find','apply','own','eval'];
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ TABS.forEach(x=>$('t-'+x).classList.toggle('hidden',x!==t));if(t==='eval')loadEval()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+const body=()=>own?{text:docText}:{scenario:cur};
+function table(head,rows){const t=el('table');const h=el('tr');head.forEach(x=>h.append(el('th','',x)));t.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(v=>{if(v instanceof Node){const td=el('td');td.append(v);tr.append(td)}else tr.append(el('td','',String(v)))});t.append(tr)});return t}
+function meter(pct,cap){const b=el('div','bar2'+(pct>cap?' over':''));const i=el('i');i.style.width=Math.min(100,pct)+'%';b.append(i);return b}
+function diffPre(lines){const pre=el('pre');lines.forEach(ln=>pre.append(el('div',ln[0]==='+'?'add':ln[0]==='-'?'del':'dim',ln)));return pre}
+async function init(){
+ list=(await api('/api/scenarios')).scenarios;const bar=$('cbar');
+ list.filter(c=>c.guided).forEach((c,i)=>{const b=el('button','s',(i+1)+'. '+c.title);b.dataset.c=c.id;b.title=c.blurb;b.onclick=()=>load(c.id);bar.append(b)});
+ await load(list[0].id);analyze()}
+async function load(id){
+ cur=id;own=false;rev=null;$('status').textContent='Loading…';
+ document.querySelectorAll('#cbar button').forEach(b=>b.classList.toggle('sel',b.dataset.c===id));
+ ['plan','find','apply'].forEach(k=>{$(k).textContent='';$(k).append(el('p','dim','Press Analyze.'))});
+ try{docText=(await api('/api/scenario/'+id)).text;rev=await api('/api/review',{scenario:id});
+  $('status').textContent=list.find(x=>x.id===id).blurb}
+ catch(e){$('status').textContent='Error: '+e.message}}
+$('b-an').onclick=analyze;
+function wavesView(parent,waves,cap,label){
+ parent.append(el('h2','',label));
+ parent.append(table(['wave','cells','traffic changed','vs cap '+cap+'%'],waves.map(w=>[w.n,w.cells.join(', '),w.traffic+'%',(()=>{const d=el('div');d.style.display='flex';d.style.gap='8px';d.append(meter(w.traffic,cap),el('span',w.over_cap?'bad':'ok',w.over_cap?'OVER':'ok'));return d})()])))}
+async function analyze(){
+ if(!rev)return;tab('plan');const box=$('plan');box.textContent='';
+ const c=el('div','card');c.append(el('h3','',rev.title+' · '+rev.cells.length+' of '+rev.fleet_cells+' cells change · '+rev.cells.reduce((a,x)=>a+x.ops.length,0)+' operations'));
+ const ex=el('div');ex.id='plan-exp';ex.style.margin='6px 0';ex.textContent='Model is drafting the change summary…';c.append(ex);box.append(c);
+ box.append(el('h2','','What changes, per cell (live to desired)'));
+ box.append(table(['cell','cloud','service','tier','traffic','vCPU used / quota','operations'],rev.cells.map(x=>[x.id,x.cloud,x.service,x.tier,x.traffic+'%',x.vcpu.live+' → '+x.vcpu.desired+' / '+x.vcpu.quota,x.ops.map(o=>o.path+': '+o.from+' → '+o.to).join('; ')])));
+ wavesView(box,rev.requested.waves,rev.policy.max_wave_traffic,'Requested rollout ('+rev.requested.rollout+'): blast radius per wave');
+ renderFindings();renderApply();
+ try{const x=await api('/api/explain',{...body(),kind:'plan'});ex.textContent='';ex.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}
+ catch(e){ex.textContent='Summary unavailable: '+e.message}}
+function renderFindings(){
+ const box=$('find');box.textContent='';
+ if(!rev.findings.length){box.append(el('div','status pass','No action: no safety finding. The requested change is inside quota, provider limits, version policy, DR pairing and the blast-radius cap.'));return}
+ box.append(el('div','status fail',rev.findings.length+' finding(s) block the change as requested'));
+ rev.findings.forEach(f=>{const c=el('div','card');c.dataset.code=f.code;c.append(el('h3','',f.title),el('span','badge high',f.code),el('span','badge',f.cells.join(' + ')));
+  c.append(el('div','dim',f.impact));
+  const ex=el('div');ex.style.margin='6px 0';const eb=el('button','s','Explain with model');eb.onclick=()=>{eb.disabled=true;ex.textContent='Model is explaining…';explainFinding(f.id,ex)};ex.append(eb);c.append(ex);
+  c.append(el('div','dim','Evidence (computed):'));const ul=el('ul');f.evidence.forEach(e=>ul.append(el('li','',e.text)));c.append(ul);
+  c.append(el('div','',(f.fix.verified?'Fix verified: ':'Fix not verified: ')+f.fix.summary));c.append(diffPre(f.fix.diff));box.append(c);
+  })}
+const explained={};
+async function explainFinding(id,box){
+ const key=(own?'own:':cur+':')+id;
+ const show=x=>{box.textContent='';box.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))};
+ if(explained[key])return show(explained[key]);
+ try{const x=await api('/api/explain',{...body(),kind:'finding',id});explained[key]=x;show(x)}catch(e){box.textContent='Explanation unavailable: '+e.message}}
+function renderApply(){
+ const box=$('apply');box.textContent='';const p=rev.proposed;
+ const g=el('div','grid'),l=el('div'),r=el('div');g.append(l,r);box.append(g);
+ l.append(el('h2','','Plan as requested'));
+ l.append(el('div','status '+(rev.findings.length?'fail':'pass'),rev.findings.length?rev.findings.length+' unresolved finding(s)':'No findings'));
+ const rb=el('button','s','Apply as requested');rb.id='b-req';const rm=el('div');rm.id='req-msg';
+ rb.onclick=async()=>{rm.textContent='';
+  try{const x=await api('/api/apply',{...body(),target:'requested',approver:$('who').value,plan_hash:p.hash});rm.append(el('div','status pass','Applied (simulated): '+x.audit.length+' audit entries'));showAudit(x.audit)}
+  catch(e){rm.append(el('div','status fail',(e.status===409?'BLOCKED: ':'')+e.message));if(e.body&&e.body.findings)e.body.findings.forEach(f=>rm.append(el('div','dim',f)))}};
+ l.append(rb,rm);
+ r.append(el('h2','','Proposed plan (re-checked)'));
+ r.append(el('div','status '+(p.ready?'pass':'fail'),p.ready?'0 findings after the proposed fixes · plan '+p.hash:'proposed plan still has findings: '+p.findings_left.join(', ')));
+ wavesView(r,p.waves,rev.policy.max_wave_traffic,'Proposed rollout: blast radius per wave');
+ if(p.diff.length){r.append(el('h2','','Change from the requested to the proposed plan'));r.append(diffPre(p.diff))}
+ const f=el('div','bar');f.style.marginTop='10px';const who=el('input');who.type='text';who.id='who';who.placeholder='approver name';
+ const ok=el('input');ok.type='checkbox';ok.id='ack';const lab=el('label','', ' I reviewed the findings, the diff and the waves');lab.prepend(ok);
+ const ab=el('button','p','Approve and apply proposed plan');ab.id='b-apply';ab.disabled=true;
+ const upd=()=>{ab.disabled=!(p.ready&&who.value.trim()&&ok.checked)};who.oninput=upd;ok.onchange=upd;
+ const out=el('div');out.id='apply-out';
+ ab.onclick=async()=>{out.textContent='';
+  try{const x=await api('/api/apply',{...body(),target:'proposed',approver:who.value,plan_hash:p.hash});out.append(el('div','status pass','Applied (simulated) by '+who.value.trim()+': '+x.audit.length+' audit entries, hash-chained'));out.append(auditTable(x.audit))}
+  catch(e){out.append(el('div','status fail',e.message))}};
+ f.append(who,lab,ab);r.append(f,out)}
+function auditTable(a){return table(['#','actor','action','target','outcome','hash'],a.map(e=>[e.seq,e.actor,e.action,e.target,e.outcome,e.hash.slice(0,10)+'… (prev '+e.prev.slice(0,6)+'…)']))}
+function showAudit(a){$('req-msg').append(auditTable(a))}
+$('load-own').onclick=()=>{$('ownbox').value=docText};
+$('analyze-own').onclick=async()=>{
+ $('own-msg').textContent='';
+ try{const text=$('ownbox').value;rev=await api('/api/review',{text});docText=text;own=true;cur=null;
+  document.querySelectorAll('#cbar button').forEach(b=>b.classList.remove('sel'));$('status').textContent='Your change.';analyze()}
+ catch(e){$('own-msg').textContent=e.message}};
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim','Offline and deterministic: '+Object.keys(j.scenarios).length+' change scenarios scored against stored answer keys (the finding ids that must be raised); one is a control with nothing wrong. The model is not in this loop; its replies are checked separately by the grounding rule.'));
+ b.append(table(['scenario','expected findings','found','match'],Object.entries(j.scenarios).map(([k,s])=>[k,s.expected.length,s.found.length,s.match?'yes':'NO'])));
+ const t=table(['finding','tp','fp','fn','precision','recall','f1'],Object.entries(j.per_code).map(([k,m])=>[k,m.tp,m.fp,m.fn,m.precision,m.recall,m.f1]));t.style.marginTop='12px';b.append(t);
+ const t2=table(['metric','value','floor'],Object.entries(j.metrics).map(([k,v])=>[k,v,j.floors[k]]));t2.style.marginTop='12px';b.append(t2);
+ b.append(el('p',j.passed?'add':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+init();
+</script>
+</body>
+</html>
