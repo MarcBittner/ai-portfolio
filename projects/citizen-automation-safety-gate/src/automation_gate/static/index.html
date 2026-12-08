@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>citizen-automation-safety-gate</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:950px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px}
+nav{display:flex;gap:8px;margin-bottom:12px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.5;cursor:wait}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+textarea{width:100%;height:290px;font:13px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+.banner{padding:10px 14px;border-radius:8px;font-weight:700;margin-bottom:12px}
+.SHIP{background:#d9f2e4;color:var(--ok)}.ENGINEER_REVIEW{background:#fdebd0;color:var(--warn)}.BLOCK{background:#fadad7;color:var(--bad)}
+.f{border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}.f:last-child{border:0}
+.sev{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;margin-right:6px}
+.sev.block{background:#fadad7;color:var(--bad)}.sev.review{background:#fdebd0;color:var(--warn)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.mute{color:var(--mute)}.note{font-size:13px;color:var(--mute);margin-top:6px}.err{color:var(--bad)}.ok{color:var(--ok);font-weight:600}
+pre{background:#fafbfd;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12.5px;overflow:auto;margin:6px 0}
+.lab{font-weight:600;font-size:12px;text-transform:uppercase;color:var(--mute)}
+</style></head><body>
+<header><h1>citizen-automation-safety-gate</h1>
+<p>People outside engineering now get working automation scripts from an AI assistant. This gate reads each script before it touches the CRM, texts, email or payments: rules decide ship, engineer review or block; a rehearsal shows what one run would really do; a model explains it in plain words and proposes a fix that is accepted only if the gate agrees. Made-up brokerage data throughout.</p></header>
+<main>
+<nav><button id="t-gate" class="on">1. Review a script</button><button id="t-eval">2. Eval</button></nav>
+<section id="v-gate"><div id="samples" class="card"></div>
+<div class="grid"><div><div class="card"><div class="lab">What the colleague asked the AI for</div><div id="req" class="mute">Pick a script above.</div>
+<div class="lab" style="margin-top:8px">The script it wrote (editable)</div><textarea id="code" spellcheck="false"></textarea>
+<div style="margin-top:8px"><button id="go">Review this script</button> <span class="note">Edited code is analysed only; the rehearsal runs only the built-in scripts.</span></div></div></div>
+<div id="out"></div></div></section>
+<section id="v-eval" hidden></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const vid=localStorage.getItem('vid')||(()=>{const v=Math.random().toString(36).slice(2);localStorage.setItem('vid',v);return v})();
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json','x-visitor-id':vid},body:JSON.stringify(b)});
+let S=[],cur="";
+function tab(v){for(const k of['gate','eval']){$('#v-'+k).hidden=k!==v;$('#t-'+k).classList.toggle('on',k===v)}if(v==='eval')ev()}
+$('#t-gate').onclick=()=>tab('gate');$('#t-eval').onclick=()=>tab('eval');
+async function init(){S=await j('/api/samples');
+ $('#samples').innerHTML='<div class="lab">Scripts waiting for review</div>'+S.map((s,i)=>`<button data-i="${i}" class="smp">${i+1}. ${esc(s.title)}</button>`).join(' ');
+ document.querySelectorAll('.smp').forEach(b=>b.onclick=()=>pick(+b.dataset.i));pick(1)}
+function pick(i){cur=S[i].id;document.querySelectorAll('.smp').forEach((b,k)=>b.classList.toggle('on',k===i));
+ $('#req').textContent='“'+S[i].request+'”';$('#code').value=S[i].code;review()}
+const body=()=>({sample_id:cur,code:$('#code').value});
+$('#go').onclick=review;
+$('#code').oninput=()=>{};
+function sevtag(f){return `<span class="sev ${f.severity}">${f.severity}</span>`}
+async function review(){
+ $('#out').innerHTML='<div class="card mute">Reviewing…</div>';
+ const d=await post('/api/check',body());
+ const f=d.findings.map(x=>`<div class="f">${sevtag(x)}${x.line?`<b>line ${x.line}</b> `:'<b>rehearsal</b> '}${esc(x.message)}${x.evidence?` <span class="mute">(${esc(x.evidence)})</span>`:''}</div>`).join('')||'<div class="f ok">No rule objects.</div>';
+ let rh=`<div class="note">${esc(d.rehearsal)}</div>`;
+ if(d.observed){const s=d.observed.sms,p=d.observed.payments;
+  rh=`<table><tr><th colspan="2">If this ran for real (rehearsal at ${d.observed.clock})</th></tr>
+  ${s.messages?`<tr><td>Texts sent</td><td>${s.messages} (about $${s.cost_usd.toFixed(2)})</td></tr><tr><td>Same number texted again</td><td>${s.duplicates}</td></tr><tr><td>Sent to someone who opted out</td><td>${s.to_opted_out}</td></tr><tr><td>Landing 9 pm–8 am local</td><td>${s.in_quiet_hours}</td></tr>`:''}
+  ${p.calls?`<tr><td>Payment requests (first one times out)</td><td>${p.calls}, recorded ${p.records}</td></tr><tr><td>Paid twice</td><td>${p.double_paid_payees} payee(s), $${(p.extra_cents/100).toLocaleString()} too much</td></tr>`:''}
+  ${d.observed.internal_emails?`<tr><td>Internal emails</td><td>${d.observed.internal_emails}</td></tr>`:''}
+  ${d.observed.exports.map(e=>`<tr><td>Export “${esc(e.name)}”</td><td>${e.rows} rows; fields ${esc(e.fields.join(', '))}</td></tr>`).join('')}</table>`}
+ const sample=S.find(s=>s.id===cur);
+ $('#out').innerHTML=`<div class="banner ${d.verdict}" id="verdict">${d.verdict.replace('_',' ')}</div>
+ <div class="card"><div class="lab">Findings</div>${f}</div><div class="card">${rh}</div>
+ <div class="card"><div class="lab">Plain-language explanation</div><div id="exp" class="mute">Not written yet.</div>
+ <div style="margin-top:8px"><button id="e0">Explain (written by code)</button> <button id="e1">Explain with the model</button></div></div>
+ ${d.verdict==='SHIP'?'':`<div class="card"><div class="lab">Fix</div><div id="fix" class="mute">Nothing applied.</div>
+ <div style="margin-top:8px"><button id="f0">Apply the reviewed fix</button> <button id="f1">Ask the model to fix it</button></div></div>`}`;
+ $('#e0').onclick=()=>explain(false);$('#e1').onclick=()=>explain(true);
+ if($('#f0')){$('#f0').onclick=()=>fix(false);$('#f1').onclick=()=>fix(true)}
+}
+async function explain(m){const b=$('#e0'),c=$('#e1');b.disabled=c.disabled=true;$('#exp').textContent=m?'Asking the model (a CPU model can take up to a minute)…':'…';
+ try{const d=await post('/api/explain',{...body(),model:m});
+  $('#exp').innerHTML=`<div><b>${d.source==='model'?'Model wording':'Code wording'}</b>${d.tier?` · tier ${esc(d.tier)} (${esc(d.label)})`:''}</div><p>${esc(d.summary)} ${esc(d.next_step)}</p>
+  <div class="note">${esc(d.note)}${d.rejected?'<br><span class="err">Rejected: '+esc(d.rejected.join('; '))+'</span>':''}</div>`}
+ catch(e){$('#exp').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=c.disabled=false}
+async function fix(m){const b=$('#f0'),c=$('#f1');b.disabled=c.disabled=true;$('#fix').textContent=m?'Asking the model (a CPU model can take up to a minute)…':'…';
+ try{const d=await post('/api/fix',{...body(),model:m});
+  if(d.source==='none'){$('#fix').innerHTML='<span class="err">'+esc(d.note)+'</span>'}
+  else{const a=d.after;$('#fix').innerHTML=`<div><b>${esc(d.desc)}</b>${d.tier?` · tier ${esc(d.tier)} (${esc(d.label)})`:''}</div>
+   <div class="note">${d.model_fix_rejected?'The model\'s fix was rejected ('+esc((d.rejected||[]).join('; ')||d.note)+'); showing the reviewed fix instead.':esc(d.note||'')}</div>
+   <div class="banner ${a.verdict}" id="after" style="margin-top:8px">after the fix: ${a.verdict.replace('_',' ')}</div><pre>${esc(d.code)}</pre>
+   ${a.observed&&a.observed.sms.messages?`<div class="note">Rehearsal after the fix: ${a.observed.sms.messages} texts, ${a.observed.sms.duplicates} repeats, ${a.observed.sms.in_quiet_hours} at night.</div>`:''}
+   ${a.observed&&a.observed.payments.calls?`<div class="note">Rehearsal after the fix: ${a.observed.payments.double_paid_payees} payee(s) paid twice.</div>`:''}`}}
+ catch(e){$('#fix').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=c.disabled=false}
+async function ev(){const d=await j('/api/eval'),g=d.gate;
+ $('#v-eval').innerHTML=`<div class="card"><b>Regression gate: ${d.pass?'<span class="ok">pass</span>':'<span class="err">FAIL</span>'}</b> · gate verdicts right on ${g.correct} of ${g.n} labelled scripts. Known gap, reported not hidden: ${g.known_gaps.map(esc).join('; ')||'none'}.</div>
+ <div class="card"><div class="lab">Labelled scripts</div><table><tr><th>Script</th><th>Expected</th><th>Got</th><th>Rules fired</th></tr>${g.cases.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.expected}</td><td class="${c.ok?'ok':c.known_gap?'mute':'err'}">${c.got}${c.known_gap?' (known gap)':''}</td><td>${esc(c.rules_got.join(', '))}</td></tr>`).join('')}</table></div>
+ <div class="card"><div class="lab">Hostile model replies, checked offline</div><table><tr><th>Kind</th><th>Case</th><th>Accepted</th><th>Why rejected</th></tr>${d.model_checks.map(m=>`<tr><td>${m.kind}</td><td>${esc(m.name)}</td><td class="${m.ok?'ok':'err'}">${m.accepted?'yes':'no'}</td><td>${esc(m.why.join('; '))}</td></tr>`).join('')}</table></div>`}
+init();
+</script></body></html>
