@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>storage-vault-health-desk</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(20,1fr);gap:2px}.grid i{height:14px;border-radius:2px;background:#238636;display:block}.grid i.u{background:#9e6a03}.grid i.f{background:#8957e5}.grid i.d{background:var(--bad)}.vl{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin:3px 0}
+</style></head><body>
+</head><body>
+<header><h1>storage-vault-health-desk</h1>
+<p>A synthetic object-storage fleet: 8 vaults of 20 pods, 17 data + 3 parity shards. Code computes how many spare shards each vault has left, groups failures by shared cause, and gates patch reboots. A model drafts the incident brief; code rejects anything it cannot trace to an alert. All names and numbers are fictional.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Rack loses power</button>
+<button class="try" data-run="2">2. Draft the incident brief</button>
+<button class="try" data-run="3">3. Patch everything now (refused)</button>
+<button class="try" data-run="4">4. Patch one safe wave</button>
+<button class="try" data-run="5">5. Quiet week (no incident)</button>
+<button class="try" data-run="6">6. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Scenario <select id="sc"></select> &nbsp;<label><input type="checkbox" id="llm" checked> let a model write the brief</label> &nbsp;<button class="sec" id="b-reset">Reset</button></p></div>
+
+<div class="card" id="c-board"><h2>1 · Vault health scoreboard</h2><div id="board" class="dim">Loading</div>
+<h2 style="margin-top:12px">Pods</h2><div id="map"></div>
+<p class="dim">One square per pod: green healthy, purple failed drive, amber waiting for a patch, red down.</p></div>
+<div class="card" id="c-alerts"><h2>2 · Alerts, grouped by failure domain</h2><div id="alerts"></div>
+<p class="dim">Same signals for a monitoring stack: <a style="color:var(--acc)" href="metrics" target="_blank">/metrics</a> and <a style="color:var(--acc)" href="alert-rules.yml" target="_blank">alert rules (PromQL)</a>.</p></div>
+<div class="card" id="c-inc"><h2>3 · Incident brief and review draft</h2><div class="row"><button id="b-inc">Draft brief</button></div><div id="inc" class="dim"></div></div>
+<div class="card" id="c-patch"><h2>4 · Patch waves</h2><div class="row"><button id="b-wave">Plan next safe wave</button><button class="sec" id="b-all">Plan: reboot everything pending</button></div>
+<div id="plan" class="dim"></div><div id="audit" style="margin-top:8px"></div></div>
+<div class="card" id="c-eval"><h2>5 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Nothing here touches real hardware.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(sessionStorage.sid=sessionStorage.sid||Math.random().toString(36).slice(2,12));
+let mode='wave';
+const body=()=>({scenario:$('sc').value,session:sid,mode,use_llm:$('llm').checked});
+async function api(path,b){const r=await fetch(path,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+function show(d){
+  const cls={critical:'bad','at-risk':'warn',ok:'ok'};
+  $('board').innerHTML='<table><tr><th>Vault</th><th>Spare shards</th><th>Pods down</th><th>Failed drives</th><th>Most shards in one rack</th><th>Unpatched</th><th>Read SLO '+d.slo.target+'%: budget left</th></tr>'+
+    d.vaults.map(v=>`<tr><td>${esc(v.vault)}</td><td class="${cls[v.status]}"><b>${Math.max(v.margin,0)}</b> ${v.status}${v.margin<0?' (unreadable)':''}</td><td>${v.pods_down}</td><td>${v.failed_drives}</td><td class="${v.max_shards_per_rack>3?'bad':''}">${v.max_shards_per_rack}</td><td>${v.unpatched}</td><td class="${v.slo_budget_left_min<0?'bad':''}">${v.slo_budget_left_min} of ${d.slo.budget_min} min</td></tr>`).join('')+'</table>';
+  const by={};d.pods.forEach(p=>(by[p.vault]=by[p.vault]||[]).push(p));
+  $('map').innerHTML=Object.entries(by).sort().map(([v,ps])=>`<div class="vl"><span class="dim">${esc(v)}</span><div class="grid">${ps.map(p=>`<i class="${!p.up?'d':!p.patched?'u':p.failed?'f':''}" title="${esc(p.id)} ${esc(p.rack)}${p.up?'':' DOWN'}"></i>`).join('')}</div></div>`).join('');
+  $('alerts').innerHTML=d.alerts.length?'<table><tr><th>Id</th><th>Severity</th><th>What</th><th>Playbook step</th></tr>'+d.alerts.map(a=>`<tr><td>${a.id}</td><td class="${a.severity==='page'?'bad':'warn'}">${a.severity}</td><td>${esc(a.summary)}</td><td class="dim">${esc(a.action)}</td></tr>`).join('')+'</table>':'<span class="ok">No alerts. Routine drive failures are inside parity and rebuild on their own.</span>';
+  $('audit').innerHTML=d.audit.length?'<table><tr><th>#</th><th>Audit</th><th>Detail</th></tr>'+d.audit.map(e=>`<tr><td>${e.n}</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td><td class="dim">${esc(e.detail)}</td></tr>`).join('')+'</table>':''}
+async function load(){show(await api('/api/board',body()))}
+function clear(){$('inc').textContent='';$('plan').textContent=''}
+async function incident(){$('inc').textContent=$('llm').checked?'Drafting; the small free model can take 30 seconds...':'Drafting...';
+  const d=await api('/api/incident',body());
+  let h=`<p><span class="pill ${d.declared?'bad':'ok'}">${d.declared?'INCIDENT DECLARED':'no incident'}</span> <span class="pill dim">source: ${esc(d.source)}</span></p><pre>${esc(d.text)}</pre>`;
+  if(d.rejected.length)h+=`<p class="warn">The model draft was rejected: ${esc(d.rejected.join('; '))}. Showing the rules brief instead.</p><details><summary class="dim">rejected draft</summary><pre class="dim">${esc(d.model_text)}</pre></details>`;
+  if(d.review)h+='<h2 style="margin-top:12px">Post-incident review draft (computed)</h2><table><tr><th>Corrective action</th><th>Evidence</th><th>Owner</th><th>Due</th></tr>'+d.review.corrective_actions.map(a=>`<tr><td>${esc(a.action)}</td><td>${a.evidence}</td><td>${a.owner}</td><td>${a.due}</td></tr>`).join('')+'</table>';
+  $('inc').innerHTML=h}
+async function planShow(m){mode=m;const p=await api('/api/plan',body());
+  if(!p.ids.length){$('plan').innerHTML=p.backlog?`<p class="warn">${p.backlog} pods wait for a patch, but none can reboot until repairs land.</p>`:'<p class="ok">Nothing is waiting for a patch.</p>';return}
+  $('plan').innerHTML=`<p><b>${m==='all'?'Reboot all':'Next wave'}: ${p.pods} of ${p.backlog} pending pods</b> <span class="pill ${p.blocked?'bad':'ok'}">${p.blocked?'BLOCKED':'safe'}</span> <span class="dim">${p.waves} safe wave(s) clear the backlog${p.held?`; ${p.held} pod(s) in ${esc(p.held_vaults.join(', '))} are held until repairs land`:''}</span></p>
+   <table><tr><th>Vault</th><th>Rebooting</th><th>Spare now</th><th>Spare during reboot</th></tr>${p.checks.map(c=>`<tr><td>${c.vault}</td><td>${c.rebooting}</td><td>${Math.max(c.spare_now,0)}</td><td class="${c.ok?'ok':'bad'}">${c.spare_during<0?'unreadable':c.spare_during}</td></tr>`).join('')}</table>
+   <div class="row" style="margin-top:8px"><button id="b-appr">Approve</button><button id="b-apply" class="sec">Apply (simulated)</button><span id="note" class="dim">Apply is refused without approval.</span></div>`;
+  const act=(path,msg)=>async()=>{try{show(await api(path,body()));$('note').innerHTML=`<span class="ok">${msg}</span>`}catch(e){$('note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;await load()}};
+  $('b-appr').onclick=act('/api/approve','Approved.');$('b-apply').onclick=act('/api/apply','Applied in the simulation. Plan again for the next wave.')}
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${d.cases} generated fleets with injected faults and near misses. Gate: ${esc(d.gate)}. <span class="pill ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span></p>
+   <table><tr><th>Alert class</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>${Object.entries(d.per_class).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.tp}</td><td>${v.fp}</td><td>${v.fn}</td><td>${v.precision}</td><td>${v.recall}</td></tr>`).join('')}</table>
+   <p>Unsafe waves: ${d.unsafe_waves} of ${d.waves_checked}. Bad model briefs rejected: ${Object.entries(d.bad_briefs_rejected).map(([k,v])=>esc(k)+' '+(v?'yes':'NO')).join(', ')}.</p><p class="dim">${esc(d.note)}</p>`}
+const guard=fn=>async()=>{try{await fn()}catch(e){alert(e.message)}};
+const go=id=>$(id).scrollIntoView({block:'start'});
+async function use(name){$('sc').value=name;clear();show(await api('/api/reset',body()))}
+$('b-inc').onclick=guard(incident);$('b-wave').onclick=guard(()=>planShow('wave'));$('b-all').onclick=guard(()=>planShow('all'));$('b-eval').onclick=guard(evalRun);
+$('b-reset').onclick=guard(()=>use($('sc').value));$('sc').onchange=guard(async()=>{clear();await load()});
+const steps={1:async()=>{await use('rack-power');go('c-board')},2:async()=>{go('c-inc');await incident()},
+  3:async()=>{await planShow('all');go('c-patch');if($('b-appr'))await $('b-appr').onclick()},
+  4:async()=>{await planShow('wave');go('c-patch');if($('b-appr')){await $('b-appr').onclick();await $('b-apply').onclick()}},
+  5:async()=>{await use('quiet-week');await incident();go('c-alerts')},6:async()=>{go('c-eval');await evalRun()}};
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(steps[+b.dataset.run]));
+guard(async()=>{const s=await api('/api/scenarios');$('sc').innerHTML=Object.entries(s).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');await load();
+  const h=await (await fetch('/health')).json();if(!h.llm_gateway)$('llm').checked=false})();
+</script></body></html>
