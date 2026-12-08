@@ -58,6 +58,12 @@ def test_model_summary_with_wrong_scale_is_rejected(monkeypatch):
     assert enrich.unit_mismatches("A 50 billion yuan fund", doc["body"]) == []
 
 
+def test_unformatted_reply_is_used_as_summary_but_still_checked():
+    reply = "English output (TOPIC then SUMMARY):\n\nA fund backs chip tools."
+    assert enrich.parse_reply(reply) == ("A fund backs chip tools.", "")
+    assert enrich.parse_reply("TOPIC: energy\nSUMMARY: x y z") == ("x y z", "energy")
+
+
 def test_model_topic_disagreeing_with_rule_loses(monkeypatch):
     srv = make_gateway("SUMMARY: A fund supports chip tool research.\nTOPIC: energy")
     monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{srv.server_port}")

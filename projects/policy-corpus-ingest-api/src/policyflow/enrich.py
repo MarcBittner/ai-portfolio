@@ -65,6 +65,7 @@ def rule_summary(doc: dict, facts: dict, topic: str) -> str:
 
 def parse_reply(text: str) -> tuple[str, str]:
     summary = topic = ""
+    loose = []
     for line in text.splitlines():
         k, _, v = line.partition(":")
         k = k.strip().upper()
@@ -72,7 +73,9 @@ def parse_reply(text: str) -> tuple[str, str]:
             summary = v.strip()
         elif k == "TOPIC":
             topic = v.strip().lower()
-    return summary, topic
+        elif line.strip() and not line.startswith("English output"):
+            loose.append(line.strip())
+    return summary or " ".join(loose), topic
 
 
 _CN_UNIT = {"万亿": 1e12, "亿": 1e8, "万": 1e4}
