@@ -2,6 +2,8 @@ import { chat, configured, LLMUnavailable } from "./llm";
 import { compute, facts, Result, Spec } from "./measures";
 import { extractJson, guard, PARSE_SYSTEM, ruleParse, validate } from "./query";
 
+export const SUMMARY_SYSTEM = "You are a data analyst at a community health center. Write at most two plain sentences using only the numbers given. Do not add numbers.";
+
 export interface Answer {
   status: "ok" | "refused" | "abstained";
   question: string;
@@ -69,7 +71,7 @@ export async function ask(question: string, opts: { useModel: boolean; visitor: 
   const ans: Answer = { status: "ok", question: q, spec, parsedBy, agreesWithRules: agrees, modelNote, tier, tierLabel, result, summary: templateSummary(result), summaryBy: "template" };
   if (opts.useModel && configured() && !result.overall.suppressed) {
     try {
-      const reply = await chat("You are a data analyst at a community health center. Write at most two plain sentences using only the numbers given. Do not add numbers.", facts(result).join("\n"), opts.visitor, 90);
+      const reply = await chat(SUMMARY_SYSTEM, facts(result).join("\n"), opts.visitor, 90);
       const bad = numbersGrounded(reply.text, result);
       if (bad) ans.summaryNote = `model summary rejected: ${bad}`;
       else { ans.summary = reply.text.trim(); ans.summaryBy = "model"; ans.tier = ans.tier ?? reply.tier; ans.tierLabel = ans.tierLabel ?? reply.label; }
