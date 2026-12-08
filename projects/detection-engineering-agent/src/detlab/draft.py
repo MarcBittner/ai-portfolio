@@ -24,18 +24,33 @@ TEMPLATES = {
 }
 
 SYSTEM = "You write one detection rule as one flat JSON object for a SQL event store. Reply with the JSON object only."
-EXAMPLE = ('{"source":"api_gw","filters":["role=anon","action=rest_delete"],"group_by":"ip","window_s":300,'
-           '"min_count":20,"min_distinct":"tenant:2"}')
+EXAMPLES = {
+    "pg_audit": ("a role reading a very large table repeatedly",
+                 '{"source":"pg_audit","filters":["action=select","bytes>=50000"],"group_by":"actor","window_s":900,"min_count":10}'),
+    "auth": ("one address trying one account's password many times",
+             '{"source":"auth","filters":["outcome=failure"],"group_by":"actor","window_s":600,"min_count":15}'),
+}
 FILTER = re.compile(r"^\s*(\w+)\s*(!=|>=|<=|=)\s*(.+?)\s*$")
 
 
-def prompt_for(text: str) -> str:
-    return ("Fields: actor, ip, asn, tenant, action, outcome, bytes, role, target. A filter is field=value, field!=value, "
-            "field>=number, or field=a|b for any of several. Values: outcome success|failure; asn residential|hosting|vpn|tor|corp; "
-            "actions login, signup, rest_select, AttachUserPolicy, CreateAccessKey, PutUserPolicy, exec, secrets/get, "
-            "copy_to_program, copy_to_stdout. Sources: auth, api_gw, cloudtrail, k8s_audit, pg_audit. "
-            "min_distinct is optional, as field:number.\n"
-            f"Example, threat 'an anonymous client deleting many rows': {EXAMPLE}\n"
+def vocab(source: str) -> str:
+    from detlab.telemetry import replay
+
+    con = replay(1).con
+    parts = []
+    for col in ("action", "outcome", "role", "asn"):
+        vals = [r[0] for r in con.execute(f"SELECT DISTINCT {col} FROM events WHERE source=? AND {col}!='' ORDER BY 1", (source,))]
+        if vals:
+            parts.append(f"{col}: {'|'.join(vals)}")
+    return "; ".join(parts)
+
+
+def prompt_for(text: str, source: str = "auth") -> str:
+    ex_src = "pg_audit" if source != "pg_audit" else "auth"
+    ex_threat, ex = EXAMPLES[ex_src]
+    return (f"Source: {source}. Fields and values: {vocab(source)}; also actor, ip, tenant, target, bytes. "
+            "A filter is field=value, field!=value, field>=number, or field=a|b. min_distinct is optional, as field:number.\n"
+            f"Example, threat '{ex_threat}': {ex}\n"
             f"Threat: {text}\nJSON:")
 
 
@@ -87,7 +102,7 @@ def draft(threat_id: str | None, text: str, use_model: bool, visitor: str = "") 
     text = text.strip() or THREATS[tid]["text"]
     out = {"threat": tid, "threat_text": text, "answer_source": "rules", "tier": "none", "rejected": []}
     if use_model:
-        res = model.chat(SYSTEM, prompt_for(text), 150, visitor)
+        res = model.chat(SYSTEM, prompt_for(text, THREATS[tid]["source"]), 100, visitor)
         if res is None:
             out["tier"] = "unconfigured"
         elif res.get("tier") == "error":
