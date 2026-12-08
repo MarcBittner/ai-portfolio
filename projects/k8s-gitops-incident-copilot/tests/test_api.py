@@ -60,3 +60,9 @@ def test_approve_gate_and_audit(cmd, status):
 def test_eval_endpoint():
     d = c.get("/api/eval").json()
     assert d["overall"]["cause_accuracy"] >= d["baseline"]["cause_accuracy"]
+
+
+def test_model_command_for_wrong_namespace_is_not_proposed(monkeypatch):
+    monkeypatch.setattr(gateway, "chat", lambda *a, **k: ("ROOT CAUSE: limit [e5]\nCMD: kubectl -n web rollout undo deploy/x", "fallback", "s"))
+    d = c.post("/api/analyze", json={"incident_id": "oom-1", "engine": "llm"}).json()
+    assert all(p["source"] != "model" for p in d["proposals"])
