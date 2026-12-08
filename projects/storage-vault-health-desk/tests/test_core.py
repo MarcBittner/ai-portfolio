@@ -33,6 +33,18 @@ def test_bad_briefs_are_rejected_and_rules_brief_passes():
     assert brief.validate(brief.rules_brief(alerts), alerts) == []
 
 
+def test_line_of_bare_ids_is_rejected():
+    alerts = detect.alerts(fleet.scenario("rack-power"))
+    text = ("Likely cause: E1, E2.\n"
+            "Next actions: restore the rack before anything else [E1]")
+    assert "'Likely cause' line has no sentence" in brief.validate(text, alerts)
+
+
+def test_tidy_cleans_small_model_output():
+    raw = "Likely cause: E2 (ticket) batch fails 3. 6x [E2]\n\nNext actions: replace it [E2]"
+    assert brief.tidy(raw) == "Likely cause: batch fails 3.6x [E2]\nNext actions: replace it [E2]"
+
+
 def test_ungrounded_model_reply_falls_back(monkeypatch):
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply("All 999 fine [E1]", "free", "m"))
     out = brief.incident(detect.alerts(fleet.scenario("rack-power")), True, "")

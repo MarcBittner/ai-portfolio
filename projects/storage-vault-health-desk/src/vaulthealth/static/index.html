@@ -24,7 +24,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,m
 </style></head><body>
 </head><body>
 <header><h1>storage-vault-health-desk</h1>
-<p>A synthetic object-storage fleet: 8 vaults of 20 pods, 17 data + 3 parity shards. Code computes how many spare shards each vault has left, groups failures by shared cause, and gates patch reboots. A model drafts the incident brief; code rejects anything it cannot trace to an alert. All names and numbers are fictional.</p></header>
+<p>A synthetic object-storage fleet: 8 vaults of 20 pods, 17 data + 3 parity shards. Code computes how many spare shards each vault has left, groups failures by shared cause, and gates patch reboots. A model drafts the cause and next actions of the incident brief; code rejects lines it cannot trace to an alert. All names and numbers are fictional.</p></header>
 <main>
 <div class="card"><h2>Try this (about 3 minutes)</h2>
 <div class="row">
@@ -69,6 +69,7 @@ function clear(){$('inc').textContent='';$('plan').textContent=''}
 async function incident(){$('inc').textContent=$('llm').checked?'Drafting; the small free model can take 30 seconds...':'Drafting...';
   const d=await api('/api/incident',body());
   let h=`<p><span class="pill ${d.declared?'bad':'ok'}">${d.declared?'INCIDENT DECLARED':'no incident'}</span> <span class="pill dim">source: ${esc(d.source)}</span></p><pre>${esc(d.text)}</pre>`;
+  if(d.declared)h+='<p class="dim">The Impact line is written by code. The other two lines are accepted only if each is a sentence citing real alerts with no new numbers, and the cause names what the rules found; the wording is not otherwise checked, so a person reads it before it is sent.</p>';
   if(d.rejected.length)h+=`<p class="warn">The model draft was rejected: ${esc(d.rejected.join('; '))}. Showing the rules brief instead.</p><details><summary class="dim">rejected draft</summary><pre class="dim">${esc(d.model_text)}</pre></details>`;
   if(d.review)h+='<h2 style="margin-top:12px">Post-incident review draft (computed)</h2><table><tr><th>Corrective action</th><th>Evidence</th><th>Owner</th><th>Due</th></tr>'+d.review.corrective_actions.map(a=>`<tr><td>${esc(a.action)}</td><td>${a.evidence}</td><td>${a.owner}</td><td>${a.due}</td></tr>`).join('')+'</table>';
   $('inc').innerHTML=h}
