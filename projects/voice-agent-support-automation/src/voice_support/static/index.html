@@ -71,7 +71,7 @@ async function open(id){
   <div><b>Before:</b> ${esc(rep.original.message)}</div><div><b>Fix:</b> <code>${esc(kv(rep.patch))}</code></div>
   <div><b>After:</b> ${rep.verified?'<span class="auto">passes</span>':'<span class="human">fails</span>'}: ${esc(rep.after.message)}</div>
   ${rep.also_found.length?`<div class="note">Also found while fixing: ${rep.also_found.join(', ')}</div>`:''}</div>`:''}
-  <div class="panel"><h2>Reply draft</h2>${rep.cause?`<button class="act" id="dr">Draft reply</button> <span class="note" id="drs">Template text is shown until you ask the model.</span><pre id="drt"></pre><div class="note" id="drl"></div>`:'<div class="note">No draft: nothing to reproduce. A person writes this one.</div>'}</div>`;
+  <div class="panel"><h2>Reply draft${a.route=='human'?' (not sent: a person reviews it)':''}</h2>${rep.cause?`<button class="act" id="dr">Draft reply</button> <span class="note" id="drs">Template text is shown until you ask the model.</span><pre id="drt"></pre><div class="note" id="drl"></div>`:'<div class="note">No draft: nothing to reproduce. A person writes this one.</div>'}</div>`;
   if(rep.cause){const t=await j(`/api/tickets/${id}/draft`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({use_model:false})});$('#drt').textContent=t.text;$('#drl').textContent=t.label;
     $('#dr').onclick=async()=>{$('#dr').disabled=true;$('#drs').textContent='Asking the shared model, this can take up to a minute on the small CPU model...';
       const d=await j(`/api/tickets/${id}/draft`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({use_model:true})});
