@@ -17,6 +17,7 @@ jobs:
         project:
           - governed-agent-launch-desk
           - supply-chain-policy-rollout-kit
+          - policy-corpus-ingest-api
           - pii-redactor
           - api-to-mcp-workflow-builder
           - outage-replay-pilot-workbench

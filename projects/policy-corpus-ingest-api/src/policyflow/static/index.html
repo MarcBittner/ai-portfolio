@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy corpus ingest API</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px;max-width:820px}
+main{max-width:1100px;margin:0 auto;padding:16px 20px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:14px;margin:0 0 6px}h2 span{color:var(--accent)}
+button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;margin:2px 4px 2px 0}
+button.primary{background:var(--accent);color:#1a1300;border:0;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+input{background:#0c1015;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:7px 10px;width:340px}
+pre{white-space:pre-wrap;margin:4px 0;font:12px ui-monospace,monospace;color:#cfd6df;background:#0c1015;border:1px solid var(--line);border-radius:6px;padding:8px;max-height:220px;overflow:auto}
+.dim{color:var(--dim);font-size:12px}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;background:#131a22}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12px;color:var(--dim);margin-right:4px}
+.zh{font-size:15px}
+</style>
+</head>
+<body>
+<header><h1>Policy corpus ingest API</h1>
+<div class="sub">Three feed layouts of Chinese-language policy notices (synthetic) are parsed into one record shape, de-duplicated, enriched in English by a model whose output code checks, then searched in both languages and queried with cited answers. The AWS layout is a Terraform reference, not applied.</div></header>
+<main>
+<section id="s1"><h2><span>1</span> Collect and parse</h2>
+<div class="dim">Each source has a different layout. Ingest all three; the same notice appears in two of them.</div>
+<div id="src-btns"></div><button class="primary" id="ingest-all">Ingest all three</button>
+<div id="ingest-out"></div></section>
+
+<section id="s2"><h2><span>2</span> Enrich</h2>
+<div class="dim">Code extracts issuer, number, amounts and dates. The model writes an English summary and picks a topic; four checks decide whether to keep it.</div>
+<button class="primary" id="enrich-all" disabled>Enrich all notices</button> <span class="dim" id="enrich-status"></span>
+<div id="enrich-out"></div></section>
+
+<section id="s3"><h2><span>3</span> Search (English and Chinese)</h2>
+<div class="dim">Try:</div>
+<button class="chip" data-q="semiconductor subsidy">semiconductor subsidy</button>
+<button class="chip" data-q="稀土">稀土</button>
+<button class="chip" data-q="data export">data export</button>
+<div><input id="q" placeholder="query in English or Chinese"> <button id="search" class="primary">Search</button></div>
+<div id="search-out"></div></section>
+
+<section id="s4"><h2><span>4</span> Ask, with citations</h2>
+<button class="chip2" data-q="What are the new rules for exporting electric vehicles?">EV export rules?</button>
+<button class="chip2" data-q="Which notice sets up a fund for chip equipment?">Chip equipment fund?</button>
+<div><input id="ask" placeholder="a question"> <button id="ask-btn" class="primary">Ask</button></div>
+<div id="ask-out"></div></section>
+
+<section id="s5"><h2><span>5</span> AWS layout (Terraform reference)</h2>
+<button id="infra-btn">Show main.tf</button><pre id="infra-out" style="display:none"></pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,opts){const r=await fetch(path,opts);return r.json()}
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+let SOURCES=[],IDS=[];
+async function init(){
+  await post('/api/reset');
+  SOURCES=(await api('/api/sources')).sources;
+  SOURCES.forEach(s=>{const b=el('button','',s.label);b.onclick=()=>ingest(s.id);b.dataset.src=s.id;$('src-btns').appendChild(b)});
+}
+async function ingest(id){
+  const r=await post('/api/ingest',{source:id});
+  const raw=SOURCES.find(s=>s.id===id);
+  const c=el('div','card');
+  c.appendChild(el('div','',raw.label+' ('+r.format+'): parsed '+r.parsed+', new '+r.new_ids.length+', duplicates '+r.duplicates.length));
+  r.duplicates.forEach(d=>c.appendChild(el('div','warn','Duplicate skipped: '+d.title.trim()+' (already stored as #'+d.duplicate_of+' from '+d.first_seen_in+')')));
+  const pre=el('pre','',raw.raw.slice(0,420)+(raw.raw.length>420?'\n…':''));c.appendChild(pre);
+  $('ingest-out').appendChild(c);IDS.push(...r.new_ids);
+  $('enrich-all').disabled=false;
+}
+$('ingest-all').onclick=async()=>{$('ingest-all').disabled=true;for(const s of SOURCES)await ingest(s.id)};
+function renderDoc(d){
+  const e=d.enrichment,c=el('div','card');
+  const h=el('div','zh',d.title);c.appendChild(h);
+  c.appendChild(el('div','dim',d.issuer+' · '+d.number+' · '+d.published+' · seen in: '+d.seen_in.join(', ')));
+  c.appendChild(el('div','', 'Summary ('+e.summary_by+'): '+e.summary));
+  const t=el('div','','Topic ('+e.topic_by+'): '+e.topic);c.appendChild(t);
+  const f=e.facts;c.appendChild(el('div','dim','Extracted by code — '+(f.issuer_en||'issuer not in lexicon')+'; amounts: '+(f.amounts.join(', ')||'none')+'; dates: '+(f.dates.join(', ')||'none')));
+  if(e.model){
+    c.appendChild(el('div','dim','Model: '+e.model.tier+' / '+e.model.name+(e.model.label?' ('+e.model.label+')':'')));
+    e.checks.forEach(k=>c.appendChild(el('div',k.ok?'ok':'bad',(k.ok?'✔ ':'✘ ')+k.name+' — '+k.detail)));
+  }
+  if(e.note)c.appendChild(el('div','warn',e.note));
+  return c;
+}
+$('enrich-all').onclick=async()=>{
+  $('enrich-all').disabled=true;let n=0;
+  const slots=IDS.map(()=>{const s=el('div');$('enrich-out').appendChild(s);return s});
+  let next=0;
+  const worker=async()=>{while(next<IDS.length){const i=next++;
+    const d=await post('/api/enrich/'+IDS[i]);slots[i].appendChild(renderDoc(d));n++;
+    $('enrich-status').textContent='enriched '+n+' of '+IDS.length+'…'}};
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  $('enrich-status').textContent='done: '+IDS.length+' notices';
+};
+async function doSearch(q){
+  $('q').value=q;const r=await api('/api/search?q='+encodeURIComponent(q));
+  const o=$('search-out');o.textContent='';
+  if(r.expansions.length)o.appendChild(el('div','dim','Glossary expansion: '+r.expansions.join('; ')));
+  if(!r.hits.length)o.appendChild(el('div','warn','No matches. Ingest and enrich first.'));
+  r.hits.forEach(h=>{const c=el('div','card');c.appendChild(el('div','zh',h.title));
+    c.appendChild(el('div','',h.summary));c.appendChild(el('div','dim',h.issuer+' · '+h.published+' · topic '+h.topic+' · score '+h.score));o.appendChild(c)});
+}
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>doSearch(b.dataset.q));
+$('search').onclick=()=>doSearch($('q').value);
+async function doAsk(q){
+  $('ask').value=q;$('ask-out').textContent='asking…';
+  const r=await post('/api/ask',{question:q});const o=$('ask-out');o.textContent='';
+  const c=el('div','card');
+  c.appendChild(el('div','','Answer ('+r.answer_by+'): '+(r.answer||'—')));
+  if(r.model)c.appendChild(el('div','dim','Model: '+r.model.tier+' / '+r.model.name+(r.model.label?' ('+r.model.label+')':'')));
+  if(r.note)c.appendChild(el('div','warn',r.note));
+  r.sources.forEach((s,i)=>c.appendChild(el('div','dim','['+(i+1)+'] '+s.title+' — '+s.issuer+', '+s.published)));
+  o.appendChild(c);
+}
+document.querySelectorAll('.chip2').forEach(b=>b.onclick=()=>doAsk(b.dataset.q));
+$('ask-btn').onclick=()=>doAsk($('ask').value);
+$('infra-btn').onclick=async()=>{const t=await (await fetch('/api/infra')).text();const p=$('infra-out');p.textContent=t;p.style.display='block'};
+init();
+</script>
+</body></html>
