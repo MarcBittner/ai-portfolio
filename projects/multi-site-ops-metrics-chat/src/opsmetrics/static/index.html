@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-site ops metrics chat</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5d6b7c;--line:#dde2e9;--ok:#1b7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#2456c8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.sub{color:var(--mute);margin:0 0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=text]{flex:1;min-width:260px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;border:1px solid var(--line);background:#fff}
+.bad{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}.model{color:var(--acc);border-color:var(--acc)}.ok{color:var(--ok);border-color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}.mute{color:var(--mute)}
+code{display:block;white-space:pre-wrap;background:#f0f2f6;border-radius:6px;padding:8px;font-size:12.5px}.bar{height:8px;background:var(--acc);border-radius:4px}
+</style></head><body><main>
+<h1>Multi-site ops metrics chat</h1>
+<p class="sub">Ask an operations question about 65 invented practices in 8 states. A model only picks the metric; code checks it against a curated metric list, builds the query and runs it. Questions about individual patients are refused before any model sees them.</p>
+<div class="card"><h2>1. Try a question</h2><div class="row" id="picks"></div>
+<div class="row" style="margin-top:10px"><input type="text" id="q" aria-label="question" maxlength="300">
+<button class="go" id="run">Ask</button><label><input type="checkbox" id="usemodel" checked> let a model choose the metric</label></div></div>
+<div id="out" hidden><div class="card"><h2 id="head"></h2><p id="note" class="mute"></p><div id="table"></div></div>
+<div class="card"><h2>How it was answered</h2><p id="how"></p><code id="sql"></code><p class="mute" id="def"></p></div></div>
+<div class="card"><h2>2. Evaluation (rules only, no model)</h2><button id="evalbtn">Show evaluation</button><div id="eval"></div></div>
+<p class="mute">All practices and numbers are synthetic. There are no patient rows in this database.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p,b){const r=await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function init(){const s=await api("/api/samples");s.guided.forEach(g=>{const b=document.createElement("button");b.textContent=g.title;b.onclick=()=>{$("q").value=g.question;run()};$("picks").appendChild(b)});$("q").value=s.guided[0].question}
+async function run(){$("run").disabled=true;$("run").textContent="Working...";
+ try{render(await api("/api/ask",{question:$("q").value,use_model:$("usemodel").checked}))}catch(e){alert("Could not run: "+e.message)}finally{$("run").disabled=false;$("run").textContent="Ask"}}
+function render(r){$("out").hidden=false;const m=r.model;
+ if(r.status==="answered"){const max=Math.max(...r.rows.map(x=>x.value),1e-9);
+  $("head").innerHTML=`${esc(r.plan.metric.replace(/_/g," "))} <span class="pill ok">answered</span>`;$("note").textContent="";
+  $("table").innerHTML=`<table>${r.rows.map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.text)}</td><td style="width:35%"><div class="bar" style="width:${Math.max(2,100*x.value/max)}%"></div></td></tr>`).join("")}</table>`;
+  $("sql").textContent=r.sql+"\n-- params: "+JSON.stringify(r.params);$("def").textContent=r.definition;
+  $("how").innerHTML=`Plan chosen by <b>${r.plan_source==="model"?"the model":"the rules"}</b>: <span class="mute">${esc(JSON.stringify(r.plan))}</span>`+
+   (m.ran?` <span class="pill model">model: ${esc(m.tier)}</span> ${m.agrees===null?"":m.agrees?"<span class='pill ok'>agrees with rules</span>":"<span class='pill warn'>differs from rules</span>"}`:` <span class="pill">model not used</span>`)+`<br><span class="mute">${esc(m.label)}</span>`}
+ else{const refused=r.status==="refused";
+  $("head").innerHTML=`${refused?"Refused":"Not answered"} <span class="pill ${refused?"bad":"warn"}">${r.status}</span>`;$("note").textContent="";
+  $("table").innerHTML=`<p>${esc(r.reason)}.</p>`+(r.available?`<p class="mute">Metrics available: ${r.available.map(esc).join(", ")}</p>`:"");
+  $("sql").textContent="(no query was run)";$("def").textContent="";$("how").innerHTML=`<span class="mute">${esc(m.label||"")}</span>`}}
+$("run").onclick=run;$("q").addEventListener("keydown",e=>{if(e.key==="Enter")run()});
+$("evalbtn").onclick=async()=>{const e=await api("/api/eval");
+ $("eval").innerHTML=`<table><tr><th>Class</th><th>Passed</th><th>Rate</th></tr>${Object.entries(e.classes).map(([k,c])=>`<tr><td>${{answer:"answerable questions",refuse:"patient or write asks (must refuse)",abstain:"out of scope (must abstain)"}[k]||k}</td><td>${c.passed}/${c.total}</td><td>${(c.rate*100).toFixed(0)}%</td></tr>`).join("")}</table>
+ <p>Regression gate (every class at ${(e.gate*100).toFixed(0)}%): <span class="pill ${e.gate_ok?"ok":"bad"}">${e.gate_ok?"pass":"fail"}</span></p>`};
+init();
+</script></body></html>
