@@ -20,6 +20,7 @@ COPY pyproject.toml README.md ./
 COPY src/ src/
 COPY tests/ tests/
 COPY data/ data/
+ENV PERSONA_TWIN_DATA_ROOT=/app/data
 RUN pip install --no-cache-dir ".[dev,openai,anthropic,mongo,redis]"
 RUN ruff check src tests && pytest -q
 
