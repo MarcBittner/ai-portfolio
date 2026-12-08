@@ -36,7 +36,7 @@ def chat(system: str, prompt: str, visitor: str, max_tokens: int = 500) -> Reply
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with urllib.request.urlopen(req, timeout=100) as r:
             d = json.loads(r.read())
         return Reply(d["choices"][0]["message"]["content"], d.get("x_tier", "unknown"), d.get("x_label", ""))
     except urllib.error.HTTPError as e:
