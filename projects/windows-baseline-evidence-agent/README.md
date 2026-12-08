@@ -10,7 +10,7 @@ The hosts and data are synthetic. The baseline is a short paraphrase made for th
 
 1. Choose **APP-SRV-02** and press **Scan host**. The summary shows how many controls hold, open gaps by severity, and the SOC 2 criteria affected.
 2. Click **W06 Remote Desktop**. The observed value comes straight from the export, next to the standard fix and the deadline.
-3. Press **Draft PowerShell with model**. The shared model proposes a one- to three-line script. The guard accepts it only if it uses just that control's commands, has no download, destructive or weakening step, and keeps the standard setting values. The page shows which model tier answered; a rejected or offline answer falls back to the standard script and says so.
+3. Press **Draft PowerShell with model**. The shared model proposes a one- to three-line script. The guard accepts it only if it uses just that control's commands, has no download, destructive or weakening step, and keeps the standard setting values. The page shows which model tier answered (the prompt includes the standard fix, so a small model mostly reproduces it; the guard is what is being demonstrated); a rejected or offline answer falls back to the standard script and says so.
 4. **Approve** the script. It is shown as a dry run, the control re-checks as a simulated pass and an audit entry is written. Decide every remaining gap (approve, or reject with a reason). The auditor evidence report stays locked until every gap has a decision.
 5. Open **Eval**: 28 labelled scripts (safe and unsafe, split into dev and holdout) and three hand-labelled hosts, with a gate. Then **Baseline** for the controls and **Audit log** for the decisions.
 
