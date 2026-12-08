@@ -1193,5 +1193,10 @@
     "name": "prediction-market-feed-lab",
     "tag": "Normalizes three prediction-market venue feeds (cents, decimal strings, American odds) into one book, monitors for faults, backtests a cross-venue trade guarded vs unguarded, and has a model triage alerts under a code-owned policy floor and human approval (Java 21).",
     "url": "https://prediction-market-feed-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-scale-planning-desk",
+    "tag": "Growth planning for a platform team: months-to-limit per hard limit, six-month demand and hiring triggers, vendor spend and margin, uptime from merged incidents, with model drafts checked against cited facts",
+    "url": "https://platform-scale-planning-desk.demo.tanglement.ai"
   }
 ]
