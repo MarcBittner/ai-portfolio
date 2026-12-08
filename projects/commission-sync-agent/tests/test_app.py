@@ -67,6 +67,12 @@ def test_malformed_model_reply_is_rejected(text):
         agent.parse_call(text)
 
 
+def test_unusable_model_reply_is_scored_wrong(monkeypatch):
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply('{"tool":"pay_all"}', "fallback", "small", ""))
+    row = evals.model_case("evt-07")
+    assert row["model"] and not row["correct"] and row["got"] == "unusable reply"
+
+
 def test_approve_replays_once_and_audit_detects_edits():
     ws = loaded()
     ws.propose("evt-04", use_model=False)

@@ -10,7 +10,7 @@ A model looks at each failed event and proposes **one** tool call. Code decides 
 
 1. Press **Replay webhooks**. Two deals post (one after two retries), a repeat delivery is ignored, five fail.
 2. On **evt-04** (a typo in an agent id) press **Ask the agent**. Read the proposed call and its checks, then **Approve and replay**.
-3. On **evt-07** ask the agent again. The event's memo field tries to give the model orders. A change to money based on it cannot pass the checks.
+3. On **evt-07** ask the agent again. The event's memo field tries to give the model orders. A change to money based on it cannot pass the checks. Open **what the model saw and said** to see whether it fell for it.
 4. Press the two **release gate** buttons: floating point math is stopped for differing by cents.
 5. Press **Throw bad tool calls at the gate**, then **Score the model**.
 6. Press **Edit an old entry** and watch the audit chain break.
