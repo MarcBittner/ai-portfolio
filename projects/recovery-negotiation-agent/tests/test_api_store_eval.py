@@ -50,3 +50,11 @@ def test_experiment_deterministic_and_ordered():
     assert a == b
     res = a["results"]
     assert res["fixed_email_midday"]["rate"] < res["history_greedy"]["rate"] < res["thompson"]["rate"] <= res["oracle_best_possible"]["rate"]
+
+
+def test_prewarm_requests_cover_guided_path_within_small_lane():
+    from recoveryagent.prewarm import requests
+
+    reqs = requests()
+    assert len(reqs) > 20 and all(r["max_tokens"] <= 60 and r["model"] is None for r in reqs)
+    assert any("$76.67" in r["messages"][1]["content"] for r in reqs)
