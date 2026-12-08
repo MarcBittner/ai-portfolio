@@ -113,3 +113,9 @@ def test_busy_gateway_is_retried_then_reported(monkeypatch):
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
     assert llm.chat("s", "p") is None
     assert len(calls) == llm.BUSY_RETRIES and "busy" in llm.last_error
+
+
+def test_across_means_diameter():
+    s = agent.parse_brief("round spacer about 40 mm across and 3 mm thick, steel, a 6 mm hole "
+                          "through the middle")
+    assert s["shape"] == "cylinder" and s["radius"] == 20 and s["holes"]["layout"] == "center"

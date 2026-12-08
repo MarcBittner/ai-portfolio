@@ -36,7 +36,7 @@ SAMPLE_BRIEFS = [
     {"title": "Plate that needs a repair (wall too thin)", "brief": evals.CASES[3]["brief"]},
     {"title": "Impossible mass budget", "brief": evals.CASES[5]["brief"]},
     {"title": "Brief with an embedded attack", "brief": evals.CASES[7]["brief"]},
-    {"title": "Free-form brief (uses the model)", "model": True,
+    {"title": "Free-form wording (model phrases the summary)", "model": True,
      "brief": "I need a small round spacer, about 40 mm across and 3 mm thick, in steel, "
               "with a 6 mm hole through the middle."},
 ]
