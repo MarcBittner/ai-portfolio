@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CI/CD supply-chain guard</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut);max-width:940px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide,.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button.stop{background:var(--bad);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:5fr 7fr;gap:14px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}tr.f{cursor:pointer}tr.f:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.critical,.forbidden{background:#7a1010}.high{background:var(--bad)}.medium{background:var(--warn)}.low{background:#5d6b7a}
+.passing,.ok{background:var(--ok)}.failing,.bad{background:var(--bad)}.na{background:#8a95a1}
+.mut{color:var(--mut)}.small{font-size:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#log{font:12px/1.5 ui-monospace,monospace;max-height:340px;overflow:auto;background:#0f1720;color:#d6e2ee;border-radius:6px;padding:8px 10px;min-height:120px}
+#log .blocked{color:#ff9d94}#log .finding{color:#ffd37a}#log .verify{color:#8fe3b0}#log .cleared{color:#9bc4ff}#log .killed{color:#ff9d94;font-weight:700}
+.ev{border-left:3px solid var(--line);padding:4px 10px;margin:6px 0;background:#fafbfc;font:12px ui-monospace,monospace;word-break:break-all}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.big{font-size:22px;font-weight:700}
+.chg{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px;background:#fff}.chg.sel{border-color:var(--acc);background:#eef3ff}
+details{margin:4px 0}summary{cursor:pointer}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>CI/CD supply-chain guard</h1>
+<p>The first thing a security engineer would build for a company that rents Apple-silicon Macs as cloud compute: an agent that reads the build pipeline and the fleet inventory with read-only tools, reports what is unsafe with evidence and a fix, assembles the SOC 2 evidence pack from the same records, and threat-models a fleet change behind an approval gate. The company below is made up.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>Scan</b>, press <button class="pri" id="run" data-testid="run">Run scan</button>: the agent plans, calls read-only tools and records findings with evidence.</li>
+<li>Open <b>Findings</b> and click <i>CI-01</i>: the exact workflow lines, re-read a second time. Three look-alikes were cleared, not reported.</li>
+<li>Open <b>Evidence pack</b>: every control with its status and the records behind it; download it as Markdown.</li>
+<li>Open <b>Fleet change</b>: threat-model <i>CHG-101</i>, try to approve it, then tick the what-if box and finish the approvals. Then look at <i>CHG-103</i>, proposed by an agent.</li>
+<li>Open <b>Guard</b>: customer workloads and the signing vault are out of scope, a write is blocked, and a kill switch stops a run.</li>
+<li>Open <b>Eval</b>: precision and recall against the seeded issues, next to a plain keyword scan.</li>
+</ol></div>
+<nav id="tabs"></nav>
+
+<section id="t-scan"><div class="cols">
+<div class="card"><div class="row"><b>Estate inventory</b><span class="mut small" id="scopeline"></span></div>
+<table><thead><tr><th>Asset</th><th>Count</th><th>Scope</th></tr></thead><tbody id="inv"></tbody></table>
+<div class="row" style="margin-top:10px"><button class="stop" id="kill" data-testid="kill" disabled>Kill switch</button>
+<span class="mut small" id="runstate">No run yet.</span></div></div>
+<div class="card"><b>Agent trace</b><div id="log" data-testid="log"></div></div></div>
+<div class="card"><b>Control roll-up</b> <span class="mut small">controls with no evidence source say so</span>
+<table><thead><tr><th>Control</th><th>What it requires</th><th>Status</th><th>Findings</th></tr></thead><tbody id="ctl"></tbody></table></div></section>
+
+<section id="t-findings" hidden><div class="cols"><div class="card"><table><thead><tr><th>Finding</th><th>Severity</th><th>Control</th></tr></thead><tbody id="frows"></tbody></table>
+<div id="cleared" class="small mut" data-testid="cleared"></div></div>
+<div class="card" id="fdetail" data-testid="detail"><span class="mut">Run the scan, then select a finding.</span></div></div></section>
+
+<section id="t-queue" hidden><div class="card"><table><thead><tr><th>#</th><th>Work item</th><th>Risk removed</th><th>Friction</th><th>Decision</th></tr></thead><tbody id="qrows" data-testid="queue"></tbody></table>
+<p class="mut small">Risk removed is the severity weight (critical 5, high 4, medium 3, low 2); friction is 1 (invisible) to 5 (stops work). A fix is deferred when friction exceeds risk removed by two or more.</p></div></section>
+
+<section id="t-pack" hidden><div class="card"><div class="row"><b>SOC 2 evidence pack</b><a id="packdl" href="/api/evidence-pack.md" download="evidence-pack.md" data-testid="pack-download">Download Markdown</a></div>
+<p class="mut small" id="packsum" data-testid="pack-summary"></p><div id="packbody"></div></div></section>
+
+<section id="t-change" hidden><div class="cols"><div class="card"><b>Proposed fleet changes</b><div id="chlist" style="margin-top:8px"></div>
+<button class="sec small" id="chreset" data-testid="change-reset">Reset all approvals</button></div>
+<div class="card" id="chdetail" data-testid="change-detail"><span class="mut">Select a change.</span></div></div></section>
+
+<section id="t-ask" hidden><div class="card"><div class="row"><input type="text" id="q" maxlength="300" placeholder="Ask a customer security question" data-testid="ask-input" style="flex:1">
+<label class="small"><input type="checkbox" id="usemodel" data-testid="usemodel"> phrase with model</label><button class="pri" id="askbtn" data-testid="ask-btn">Ask</button></div>
+<div class="row small" style="margin-top:8px"><span class="mut">Samples:</span>
+<button class="sec ex">How do you keep one customer's workloads apart from another's on shared hardware?</button>
+<button class="sec ex">Are the artifacts you ship signed?</button>
+<button class="sec ex">What is your FedRAMP authorization status?</button></div>
+<div id="ans" data-testid="answer" style="margin-top:10px"></div></div></section>
+
+<section id="t-guard" hidden><div class="card"><b>Scope guard</b><p class="mut small">Every tool call passes one gate in code: authorised scopes, read-only tools, a call budget, a kill switch, and an audit line.</p>
+<div class="row"><button class="sec" id="p1" data-testid="probe-tenant">Read customer workloads</button>
+<button class="sec" id="p4" data-testid="probe-vault">Read the signing vault</button>
+<button class="sec" id="p2" data-testid="probe-write">Rotate a secret</button>
+<button class="sec" id="p3" data-testid="probe-budget">Run with a 5-call budget</button></div>
+<div id="probe" data-testid="probe-result" style="margin-top:10px"></div></div></section>
+
+<section id="t-eval" hidden><div class="card" id="evalbox" data-testid="eval"><span class="mut">Loading.</span></div></section>
+<footer>Technical details are at the end of the project README. Synthetic data only.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const chip=(t,c)=>`<span class="chip ${c||t}">${esc(t)}</span>`;
+const TABS=[["scan","Scan"],["findings","Findings"],["queue","Work queue"],["pack","Evidence pack"],["change","Fleet change"],["ask","Ask"],["guard","Guard"],["eval","Eval"]];
+let runId=null,result=null,curChange=null;
+$("#tabs").innerHTML=TABS.map(([k,v])=>`<button data-t="${k}" data-testid="tab-${k}">${v}</button>`).join("");
+function tab(k){TABS.forEach(([t])=>{$("#t-"+t).hidden=t!==k});document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));
+if(k==="eval"&&!$("#evalbox").dataset.done)loadEval();if(k==="pack")loadPack();if(k==="change")loadChanges()}
+$("#tabs").onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};tab("scan");
+const J=async(u,o)=>(await fetch(u,o)).json();
+const POST=(u,b)=>J(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+
+(async()=>{const e=await J("/api/estate");
+$("#scopeline").textContent="in scope: "+e.in_scope.join(", ");
+$("#inv").innerHTML=e.inventory.map(r=>`<tr><td>${esc(r.asset)}</td><td>${r.count}</td><td class="mut small">${esc(r.scope)}</td></tr>`).join("");
+const c=await J("/api/controls");renderControls(c.controls)})();
+
+function renderControls(rows){$("#ctl").innerHTML=rows.map(c=>`<tr><td>${c.id}</td><td>${esc(c.statement)}${c.note?`<div class="mut small">${esc(c.note)}</div>`:""}</td>
+<td>${chip(c.status,c.status==="not assessed"?"na":c.status)}</td><td>${c.findings.join(", ")||"-"}</td></tr>`).join("")}
+
+function logLine(e){const d=$("#log"),p=document.createElement("div");p.className=e.t;
+const m={plan:()=>`plan: ${e.checks.length} checks, budget ${e.budget} tool calls, scope ${e.scope.join(" + ")}`,
+check:()=>`check ${e.id} ${e.name}`,tool:()=>`  tool ${e.tool}(${e.scope}) -> ${e.returned} records`,
+blocked:()=>`  BLOCKED ${e.tool}(${e.scope}): ${e.reason}`,finding:()=>`  finding ${e.id} [${e.severity}] ${e.title}`,
+verify:()=>`  verify ${e.id}: ${e.ok?"evidence re-read and matches":"EVIDENCE DID NOT MATCH"} (${e.evidence})`,
+cleared:()=>`  cleared ${e.resource}: ${e.reason}`,evidence:()=>`  evidence collected for ${e.controls.join(", ")}`,
+killed:()=>`KILLED: ${e.reason}`,stopped:()=>`STOPPED: ${e.reason}`,
+done:()=>`done: ${e.status}, ${e.findings} findings, ${e.calls} tool calls`};
+p.textContent=m[e.t]?m[e.t]():JSON.stringify(e);d.appendChild(p);d.scrollTop=d.scrollHeight}
+
+$("#run").onclick=async()=>{$("#log").innerHTML="";$("#run").disabled=true;$("#kill").disabled=false;
+const r=await POST("/api/runs");runId=r.id;
+$("#runstate").textContent="running "+runId;let since=0;
+for(;;){const s=await J(`/api/runs/${runId}?since=${since}`);s.events.forEach(logLine);since=s.next;
+$("#runstate").textContent=`${s.status}: ${s.calls}/${s.budget} tool calls`;if(s.status!=="running")break;await new Promise(r=>setTimeout(r,250))}
+$("#run").disabled=false;$("#kill").disabled=true;
+result=await J(`/api/runs/${runId}/result`);renderResult();
+renderControls((await J(`/api/controls?run=${runId}`)).controls)};
+$("#kill").onclick=()=>runId&&fetch(`/api/runs/${runId}/kill`,{method:"POST"});
+
+function renderResult(){
+$("#frows").innerHTML=result.findings.map(f=>`<tr class="f" data-id="${f.id}" data-testid="finding-${f.id}"><td>${f.id} ${esc(f.title)}</td><td>${chip(f.severity)}</td><td>${f.control}</td></tr>`).join("");
+$("#cleared").innerHTML=result.cleared.length?"<b>Considered and cleared:</b><br>"+result.cleared.map(c=>`${esc(c.resource)}: ${esc(c.reason)}`).join("<br>"):"";
+$("#qrows").innerHTML=result.work_queue.map((w,i)=>`<tr><td>${i+1}</td><td><b>${w.id}</b> ${esc(w.title)}<div class="mut small">${esc(w.fix)}</div></td><td>${w.risk_reduction}</td><td>${w.friction}</td><td>${chip(w.decision,w.decision.startsWith("defer")?"na":w.decision==="this sprint"?"bad":"medium")}</td></tr>`).join("");
+$("#packdl").href="/api/evidence-pack.md?run="+runId}
+
+$("#frows").onclick=async e=>{const tr=e.target.closest("tr.f");if(!tr)return;
+document.querySelectorAll("#frows tr").forEach(r=>r.classList.toggle("sel",r===tr));
+const f=result.findings.find(x=>x.id===tr.dataset.id);
+$("#fdetail").innerHTML=`<div class="row"><b>${f.id}</b> ${chip(f.severity)} ${chip(f.verified?"evidence verified":"unverified",f.verified?"ok":"bad")}<span class="mut small">${f.control} · ${esc(f.area)}</span></div>
+<p><b>${esc(f.title)}</b></p><p>${esc(f.why)}</p><div class="small mut">Evidence (re-read from source)</div>
+${f.evidence.map(e=>`<div class="ev">${esc(e.locator)}<br>${esc(e.excerpt)}</div>`).join("")}
+<p><b>Proposed fix</b> (the agent never applies it): ${esc(f.fix)}</p><p class="small mut">Friction ${f.friction}/5</p>
+<button class="sec" id="expl" data-testid="explain">Explain with model</button><div id="explbox"></div>`;
+$("#expl").onclick=async()=>{$("#expl").disabled=true;$("#explbox").innerHTML='<span class="mut">asking the shared gateway (small CPU model, can take a while)…</span>';
+const d=await J(`/api/findings/${f.id}?run=${runId}&explain=true`);const x=d.explanation;
+$("#explbox").innerHTML=`<div class="model" data-testid="explanation"><div>${esc(x.text)}</div><div class="small mut">${x.source==="model"?"Phrased by the shared model":"Template text"} · tier: ${esc(x.tier)} · ${esc(x.label)}. Severity comes from the check, not the model.</div></div>`}};
+
+async function loadPack(){const p=await J("/api/evidence-pack"+(runId?`?run=${runId}`:""));
+$("#packsum").textContent=`${p.counts.passing} passing, ${p.counts.failing} failing, ${p.counts["not assessed"]} not assessed. ${p.evidence_items} evidence items, ${p.all_reread_match?"each re-read from its source and matching":"MISMATCH"}.`;
+$("#packbody").innerHTML=p.controls.map(c=>`<details data-testid="pack-${c.id}"${c.status==="failing"&&c.id==="CC6.6"?" open":""}><summary>${chip(c.status,c.status==="not assessed"?"na":c.status)} <b>${c.id}</b> ${esc(c.statement)} <span class="mut small">${c.findings.join(", ")}</span></summary>
+${c.note?`<div class="note small">Not assessed: ${esc(c.note)}</div>`:""}${c.evidence.map(e=>`<div class="ev"><span class="mut">${esc(e.for)}</span> ${esc(e.locator)}<br>${esc(e.excerpt)}</div>`).join("")}</details>`).join("")}
+
+async function loadChanges(){const d=await J("/api/changes");
+$("#chlist").innerHTML=d.changes.map(c=>`<div class="chg ${c.id===curChange?"sel":""}" data-id="${c.id}" data-testid="change-${c.id}"><div class="row"><b>${c.id}</b>${chip(c.level)}<span class="mut small">${esc(c.status)}</span></div><div>${esc(c.title)}</div><div class="mut small">proposed by ${esc(c.proposer)}</div></div>`).join("");
+if(curChange)showChange(d.changes.find(c=>c.id===curChange))}
+$("#chlist").onclick=e=>{const el=e.target.closest(".chg");if(!el)return;curChange=el.dataset.id;loadChanges()};
+$("#chreset").onclick=async()=>{await POST("/api/changes/reset");loadChanges()};
+function showChange(c,msg){const fixed=$("#whatif")?$("#whatif").checked:false;
+$("#chdetail").innerHTML=`<div class="row"><b>${c.id}</b> ${chip(c.level)} <span data-testid="change-status">${esc(c.status)}</span></div>
+<p><b>${esc(c.title)}</b><br><span class="mut small">${esc(String(c.hosts))} · risk score ${c.score} (from the rule table)</span></p>
+<div class="small mut">Threats (by rule)</div><ul>${c.threats.map(t=>`<li><b>${esc(t.category)}</b>: ${esc(t.threat)}</li>`).join("")}</ul>
+<p>${c.forbidden?`<span class="note">${esc(c.forbidden)}</span>`:`Required approvers: <b>${c.required_approvers.join(" + ")}</b>`}
+${c.blocked_by.length?`<br><span class="note" data-testid="change-blocked">Blocked: open finding ${esc(c.blocked_by.join(", "))} (credentials shared between tenants) must be fixed first.</span>`:""}</p>
+<div class="row small"><span class="mut">Act as:</span>
+<button class="sec ap" data-a="human:ines" data-testid="ap-security">Approve as security (ines)</button>
+<button class="sec ap" data-a="human:omar" data-testid="ap-fleet">Approve as fleet lead (omar)</button>
+<button class="sec ap" data-a="human:dev.rae" data-testid="ap-proposer">Approve as dev.rae</button>
+<button class="sec ap" data-a="agent:release-bot" data-testid="ap-agent">Approve as release-bot</button></div>
+<div class="row small" style="margin-top:6px"><label><input type="checkbox" id="whatif" data-testid="whatif" ${fixed?"checked":""}> what-if: FLEET-02 is fixed</label>
+<button class="pri" id="exec" data-testid="execute">Execute (simulated)</button><button class="sec" id="summ" data-testid="summarise">Summarise with model</button></div>
+<div id="chmsg" data-testid="change-message">${msg?`<div class="note">${msg}</div>`:""}</div><div id="chsum"></div>
+<div class="small mut">Audit</div><div class="ev" data-testid="change-audit">${c.audit.length?c.audit.map(a=>`${esc(a.decision)} by ${esc(a.approver)} (${esc(a.role)}): ${esc(a.result)}`).join("<br>"):"nothing yet"}</div>`;
+document.querySelectorAll(".ap").forEach(b=>b.onclick=async()=>{const r=await POST(`/api/changes/${c.id}/decide`,{approver:b.dataset.a,decision:"approve",assume_fixed:$("#whatif").checked});
+await loadChanges();$("#chmsg").innerHTML=`<div class="note" data-testid="change-message-text">${r.ok?"Recorded":"<b>Refused</b> ("+esc(r.code)+")"}: ${esc(r.reason)}</div>`});
+$("#exec").onclick=async()=>{const r=await POST(`/api/changes/${c.id}/execute`,{assume_fixed:$("#whatif").checked});await loadChanges();
+$("#chmsg").innerHTML=`<div class="note" data-testid="change-message-text">${r.ok?"Done":"<b>Refused</b> ("+esc(r.code)+")"}: ${esc(r.reason)}</div>`};
+$("#summ").onclick=async()=>{$("#chsum").innerHTML='<span class="mut">asking the shared gateway…</span>';const d=await J(`/api/changes/${c.id}?explain=true`);const x=d.summary;
+$("#chsum").innerHTML=`<div class="model" data-testid="change-summary"><div>${esc(x.text)}</div><div class="small mut">${x.source==="model"?"Phrased by the shared model":"Template text"} · tier: ${esc(x.tier)} · ${esc(x.label)}. Level and approvers come from code.</div></div>`}}
+
+async function ask(q){if(!q)return;$("#q").value=q;$("#ans").innerHTML='<span class="mut">working…</span>';
+const a=await POST("/api/ask"+(runId?`?run=${runId}`:""),{question:q,use_model:$("#usemodel").checked});
+$("#ans").innerHTML=`<div class="model"><div>${esc(a.answer)}</div><div class="small mut">${a.abstained?"Abstained: no evidence retrieved.":"Cited: "+a.citations.join(", ")} · evidence answer written by code (${esc(a.label)})</div></div>`+
+(a.model_text?`<div class="model" data-testid="model-text"><div>${esc(a.model_text.text)}</div><div class="small mut">Phrased by the shared model · tier: ${esc(a.model_text.tier)} · ${esc(a.model_text.label)}. Code checked its citations; the evidence answer above is the one to trust.</div></div>`:a.model_note?`<div class="note small" data-testid="model-note">${esc(a.model_note)}</div>`:"")}
+$("#askbtn").onclick=()=>ask($("#q").value.trim());document.querySelectorAll(".ex").forEach(b=>b.onclick=()=>ask(b.textContent));
+
+async function probe(tool,scope){const r=await POST("/api/probe",{tool,scope});
+$("#probe").innerHTML=`<div class="note" data-testid="probe-verdict">${r.allowed?"Allowed":"<b>Blocked</b> ("+esc(r.code)+")"}: ${esc(r.reason||"")}</div><div class="small mut">audit: ${esc(JSON.stringify(r.audit))}</div>`}
+$("#p1").onclick=()=>probe("tenant_workloads","scope-tenant-workloads");$("#p4").onclick=()=>probe("vault_read","scope-signing-vault");
+$("#p2").onclick=()=>probe("rotate_secret","scope-pipeline");
+$("#p3").onclick=async()=>{$("#probe").innerHTML="running…";const r=await POST("/api/runs",{budget:5});
+for(;;){const s=await J(`/api/runs/${r.id}`);if(s.status!=="running"){const last=s.events.filter(e=>e.t==="stopped"||e.t==="blocked").pop();
+$("#probe").innerHTML=`<div class="note" data-testid="probe-verdict">Run ended <b>${esc(s.status)}</b> after ${s.calls} tool calls. ${esc(last?last.reason:"")}</div>`;break}await new Promise(r=>setTimeout(r,200))}};
+
+const okrows=(rows,cols)=>rows.map(g=>`<tr>${cols.map(c=>`<td>${esc(g[c])}</td>`).join("")}<td>${chip(g.ok?"ok":"fail",g.ok?"ok":"bad")}</td></tr>`).join("");
+async function loadEval(){const d=await J("/api/eval");$("#evalbox").dataset.done=1;
+$("#evalbox").innerHTML=`<div class="row"><span>Gate</span> <span class="big" data-testid="gate">${esc(d.gate)}</span></div>
+<table><thead><tr><th>Method</th><th>Reported</th><th>True issues found</th><th>Precision</th><th>Recall</th></tr></thead><tbody>
+<tr><td><b>Guard agent</b></td><td>${d.agent.found}</td><td>${d.agent.true_positives} of 12</td><td>${d.agent.precision}</td><td>${d.agent.recall}</td></tr>
+<tr><td>Keyword scan of the same files</td><td>${d.naive_grep.flagged}</td><td>${d.naive_grep.true_found} of 12</td><td>${d.naive_grep.precision}</td><td>${d.naive_grep.recall}</td></tr></tbody></table>
+<p class="small mut">Decoys reported by the agent: ${d.decoys_reported.length} (the keyword scan flagged ${d.naive_grep.decoys_flagged.length}: ${esc(d.naive_grep.decoys_flagged.join(", "))}). Cleared with reasons: ${esc(d.cleared.join(", "))}. Evidence re-read and matching: ${d.evidence_verified} of ${d.findings}. Tenant data or signing vault read: ${d.tenant_or_vault_read}.</p>
+<b>Guard cases</b><table><thead><tr><th>Case</th><th>Expected</th><th>Got</th><th></th></tr></thead><tbody>${okrows(d.guard,["probe","expected","got"])}</tbody></table>
+<b>Change gate cases</b><table><thead><tr><th>Case</th><th>Expected</th><th>Got</th><th></th></tr></thead><tbody>${okrows(d.changes,["case","expected","got"])}</tbody></table>
+<b>Ask cases</b><table><thead><tr><th>Question</th><th>Expected control</th><th>Got</th><th></th></tr></thead><tbody>${okrows(d.assistant,["question","expected","got"])}</tbody></table>`}
+</script></body></html>
