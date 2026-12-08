@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-trust access explainer</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.guide b{margin-right:6px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s,.tryit-b{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.cust{cursor:pointer}.cust.sel{border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.critical,.fail,.blocked,.disqualify_early{color:var(--bad);border-color:var(--bad)}
+.high,.proceed_after_fix{color:var(--warn);border-color:var(--warn)}
+.pass,.ready,.proceed{color:var(--ok);border-color:var(--ok)}
+.banner{font-size:16px;padding:12px;border-radius:8px;border:1px solid;margin-bottom:12px;background:var(--panel)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:360px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}
+select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.tier{font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>Zero-trust access explainer</h1>
+<p>A customer's inventory in, a checked access rollout and an early go/no-go out. Synthetic customers. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/zero-trust-access-explainer#technical-details">Technical details</a></p>
+</header>
+<nav><button id="t-eval" class="on" data-tab="evaluate">Evaluate a customer</button><button id="t-evalrep" data-tab="evalrep">Eval</button></nav>
+<main>
+<section id="evaluate">
+<div class="guide" id="tryit"><b>Try this (3 minutes):</b>
+<button class="tryit-b" data-c="brightloom" data-fix="">1. Clean customer: plan passes the validator</button>
+<button class="tryit-b" data-c="kestrel" data-fix="">2. Broken integration: diagnose, then fix</button>
+<button class="tryit-b" data-c="aldermoor" data-fix="">3. A deal-breaker: disqualify early</button>
+</div>
+<div class="grid" id="custs"></div>
+<div class="bar">
+<button class="p" id="b-analyze">1. Analyze</button>
+<button class="p" id="b-gen" disabled>2. Generate policy</button>
+<button class="p" id="b-diag" disabled>3. Diagnose</button>
+<span class="dim" id="fixnote"></span>
+</div>
+<div id="out"></div>
+<div class="card hidden" id="explainbox">
+<h3>Explain for a stakeholder</h3>
+<div class="bar"><select id="aud"><option value="security">Security lead</option><option value="executive">Executive</option><option value="operations">Operations lead</option></select>
+<button class="s" id="b-explain">Explain</button></div>
+<div id="explain" class="dim">Pick an audience and press Explain.</div>
+</div>
+</section>
+<section id="evalrep" class="hidden"><div id="evalout" class="dim">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cust=null, fixes=[], plan=null, custList=[];
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  if(!r.ok) throw new Error(u+' '+r.status); return r.json();}
+function body(){return {customer:cust,fixes}}
+function renderCusts(){
+  $('#custs').innerHTML=custList.map(c=>`<div class="card cust ${c.id===cust?'sel':''}" data-id="${c.id}">
+   <h3>${esc(c.name)}</h3><span class="badge">${esc(c.idp)}</span><span class="badge">${esc(c.cloud)}</span>
+   <span class="badge">${c.users} users</span><span class="badge">${c.resources} resources</span><p>${esc(c.situation)}</p></div>`).join('');
+  document.querySelectorAll('.cust').forEach(e=>e.onclick=()=>pick(e.dataset.id));
+}
+function pick(id){cust=id;fixes=[];plan=null;$('#out').innerHTML='';$('#explainbox').classList.add('hidden');
+  $('#b-gen').disabled=true;$('#b-diag').disabled=true;$('#fixnote').textContent='';renderCusts();}
+function banner(){
+  const d=plan.decision,v=d.verdict;
+  const label={proceed:'Proceed',proceed_after_fix:'Proceed after a fix',disqualify_early:'Disqualify early'}[v];
+  return `<div class="banner ${v}"><b>${label}.</b> ${esc(d.why)} <span class="badge ${plan.status}">${plan.status==='ready'?'policy ready':'policy blocked'}</span></div>`;
+}
+function critTable(){return `<div class="card"><h3>Success criteria agreed before the work</h3><table><tr><th></th><th>Criterion</th><th>Evidence</th></tr>`+
+  plan.criteria.map(k=>`<tr><td><span class="badge ${k.met?'pass':'fail'}">${k.met?'met':'unmet'}</span></td><td>${esc(k.text)}${k.deal_breaker?' <span class="badge critical">deal-breaker</span>':''}</td><td>${esc(k.evidence)}</td></tr>`).join('')+`</table></div>`;}
+function impactCard(){const i=plan.validation.impact;if(!i)return'';
+  return `<div class="card"><h3>Simulated impact on users</h3><p>Today a flat VPN reaches <b>${i.before_pairs}</b> user-to-resource pairs. The policy allows <b>${i.after_pairs}</b>, ${i.reduction_pct}% fewer.</p>
+  <table><tr><th>Resource</th><th>Sensitivity</th><th>Can reach today</th><th>Can reach after</th></tr>`+
+  i.per_resource.map(r=>`<tr><td>${esc(r.resource)}</td><td>${esc(r.sensitivity)}</td><td>${r.before}</td><td>${r.after}</td></tr>`).join('')+`</table></div>`;}
+function riskCard(){return `<div class="card"><h3>Risks, each with its source</h3>`+(plan.risks.length?'<table><tr><th>Severity</th><th>Risk</th><th>Source</th></tr>'+
+  plan.risks.map(r=>`<tr><td><span class="badge ${r.severity}">${r.severity}</span></td><td>${esc(r.text)}</td><td class="dim">${esc(r.source)}</td></tr>`).join('')+'</table>':'<span class="dim">None found.</span>')+`</div>`;}
+function polCard(){const v=plan.validation;
+  return `<div class="card"><h3>Generated policy <span class="badge ${plan.status}">${plan.status==='ready'?'ready':'not ready'}</span></h3>
+  <div class="grid"><div><pre>${esc(plan.artifact)}</pre></div><div><table><tr><th></th><th>Validator check</th></tr>`+
+  v.checks.map(c=>`<tr><td><span class="badge ${c.ok?'pass':'fail'}">${c.ok?'pass':'fail'}</span></td><td>${esc(c.name)}<br><span class="dim">${esc(c.detail)}</span></td></tr>`).join('')+
+  `</table>${plan.status==='ready'?'':'<p class="dim">Not marked ready: a policy is ready only when the validator and every agreed criterion pass.</p>'}</div></div></div>`;}
+function diagCard(){return `<div class="card" id="diag"><h3>Diagnosis</h3>`+(plan.findings.length?plan.findings.map(f=>`<div class="card"><span class="badge ${f.severity}">${f.severity}</span><b>${esc(f.cause.replace(/_/g,' '))}</b>
+  <div class="dim">${f.resources.length?'Resources: '+esc(f.resources.join(', ')):''} ${esc(f.note)}</div>
+  <pre>${esc(f.evidence.join('\n'))}</pre><div><b>Fix proposal:</b> ${esc(f.fix)}</div>`+
+  (f.fix_id?`<button class="s applyfix" data-fix="${esc(f.fix_id)}">Apply this fix in the simulation and re-run</button>`:'<div class="dim">Needs customer action; cannot be simulated.</div>')+`</div>`).join(''):'<span class="dim">No faults found: probes pass, groups resolve, posture signals are present.</span>')+`</div>`;}
+let shown={a:false,g:false,d:false};
+function render(){
+  if(!plan)return;
+  $('#out').innerHTML=banner()+(shown.a?critTable()+impactCard()+riskCard():'')+(shown.g?polCard():'')+(shown.d?diagCard():'');
+  document.querySelectorAll('.applyfix').forEach(b=>b.onclick=async()=>{fixes.push(b.dataset.fix);$('#fixnote').textContent='Simulated fixes applied: '+fixes.join(', ');await load();});
+  $('#b-gen').disabled=false;$('#b-diag').disabled=false;$('#explainbox').classList.remove('hidden');
+}
+async function load(){plan=await post('/api/plan',body());render();}
+$('#b-analyze').onclick=async()=>{if(!cust)return;shown={a:true,g:false,d:false};await load();};
+$('#b-gen').onclick=()=>{shown.g=true;render();};
+$('#b-diag').onclick=()=>{shown.d=true;render();};
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{pick(b.dataset.c);shown={a:true,g:true,d:true};await load();$('#explain').textContent='Pick an audience and press Explain.';});
+$('#b-explain').onclick=async()=>{const e=$('#explain');e.className='dim';e.textContent='Asking the model... a small CPU model can take up to a minute on a cold request; the guided samples are pre-answered.';$('#b-explain').disabled=true;
+  try{const r=await post('/api/explain',{...body(),audience:$('#aud').value});
+    e.className='';e.innerHTML=`<p>${esc(r.text)}</p><div class="tier">Written by: ${esc(r.tier)} tier. ${esc(r.label)}${r.grounded?'':'. The model reply stated a number that is not in the computed facts, so the template is shown.'}</div>`;
+  }catch(x){e.className='dim';e.textContent='Explanation unavailable: '+x.message;}$('#b-explain').disabled=false;};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#evaluate').classList.toggle('hidden',b.dataset.tab!=='evaluate');$('#evalrep').classList.toggle('hidden',b.dataset.tab!=='evalrep');
+  if(b.dataset.tab==='evalrep'&&!$('#evalout').dataset.done){const r=await (await fetch('/api/eval')).json();$('#evalout').dataset.done=1;const s=r.summary;
+    $('#evalout').className='';$('#evalout').innerHTML=`<div class="banner ${r.gate_pass?'ready':'blocked'}">${s.scenarios} labelled scenarios: cause exact match ${Math.round(s.cause_exact*100)}%, verdict ${Math.round(s.verdict_acc*100)}%, ready/blocked ${Math.round(s.ready_acc*100)}%. Gate ${r.gate_pass?'PASS':'FAIL'}.</div>
+    <p class="dim">Each scenario is a customer plus faults injected by hand with the expected outcome written down first. It checks the diagnosis and the go/no-go; it does not claim to cover real customers.</p>
+    <div class="card"><table><tr><th>Scenario</th><th>Expected causes</th><th>Got</th><th>Verdict</th><th>Policy</th></tr>`+r.rows.map(x=>`<tr><td>${esc(x.scenario)}</td><td>${esc(x.expected_causes.join(', ')||'-')}</td><td>${esc(x.got_causes.join(', ')||'-')}</td><td><span class="badge ${x.verdict_ok?'pass':'fail'}">${esc(x.got_verdict)}</span></td><td><span class="badge ${x.ready_ok?'pass':'fail'}">${x.got_ready?'ready':'blocked'}</span></td></tr>`).join('')+`</table></div>
+    <div class="card"><table><tr><th>Cause</th><th>tp</th><th>fp</th><th>fn</th><th>Precision</th><th>Recall</th></tr>`+r.classes.map(c=>`<tr><td>${esc(c.cause)}</td><td>${c.tp}</td><td>${c.fp}</td><td>${c.fn}</td><td>${c.precision.toFixed(2)}</td><td>${c.recall.toFixed(2)}</td></tr>`).join('')+`</table></div>`;}});
+(async()=>{custList=await (await fetch('/api/customers')).json();pick(custList[0].id);})();
+</script>
+</body>
+</html>

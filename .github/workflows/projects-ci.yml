@@ -92,6 +92,7 @@ jobs:
           - gpu-cluster-incident-assistant
           - terraform-policy-review-agent
           - network-config-review-agent
+          - zero-trust-access-explainer
           - library-assistant-rag
           - fleet-bringup-console
           - board-governance-rls-demo
