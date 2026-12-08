@@ -150,17 +150,62 @@ def report(scenario: str = "sonnet-to-haiku"):
     }
 
 
+LIVE_CAP = 6
+REFERENCE_BASELINE = "claude-sonnet-4-6"
+
+
 @app.post("/simulate")
 def simulate(req: SimulateRequest):
+    from concurrent.futures import ThreadPoolExecutor
+
     from .traffic import generate
     baseline = _strongest_available()
+    bm = REGISTRY.get(baseline)
+    standin = None
+    if bm is not None and bm.in_price == 0 and bm.out_price == 0:
+        standin, baseline = bm, REFERENCE_BASELINE
     reqs = generate(req.n, req.seed, baseline_id=baseline)
+
+    def run(r, **kw):
+        return proxy.handle(r["model"], r["messages"],
+                            max_tokens=r.get("max_tokens", 400),
+                            temperature=r.get("temperature", 0.0),
+                            json_mode=bool(r.get("response_format")),
+                            standin=standin, **kw)
+
+    live: list[dict] = []
+    seen: set[str] = set()
+    rest: list[dict] = []
     for r in reqs:
-        proxy.handle(r["model"], r["messages"], max_tokens=r.get("max_tokens", 400),
-                     temperature=r.get("temperature", 0.0),
-                     json_mode=bool(r.get("response_format")))
-    return {"ran": len(reqs), "baseline": baseline, "mode": cfg.mode,
-            "summary": store.summary()}
+        tc = _classify.classify(r["messages"], max_tokens=r.get("max_tokens", 400),
+                                wants_json=bool(r.get("response_format"))).task_class
+        if standin is not None and tc not in seen and len(live) < LIVE_CAP:
+            seen.add(tc)
+            live.append(r)
+        else:
+            rest.append(r)
+    if not live:
+        rest = reqs
+
+    with ThreadPoolExecutor(max_workers=LIVE_CAP) as pool:
+        list(pool.map(lambda r: run(r, measure=True), live))
+    if cfg.mode == "route" and live:
+        measured = RouteConfig(**{**cfg.to_dict(), "min_samples": 1})
+        ruleset.replace(generate_rules(store.quality_stats(), REGISTRY, measured))
+        _persist_rules()
+    for r in rest:
+        run(r, replay=standin is not None)
+
+    out = {"ran": len(reqs), "baseline": baseline, "mode": cfg.mode,
+           "live": len(live), "replayed": len(rest) if standin else 0,
+           "summary": store.summary()}
+    if standin is not None:
+        out["projected"] = True
+        out["note"] = (f"{baseline} is priced at list price as a projection; no "
+                       f"{baseline} call was made. {len(live)} requests ran live on "
+                       f"{standin.id}, the rest replay recorded live responses. "
+                       "Quality retention is measured against the stand-in's output.")
+    return out
 
 
 @app.get("/traffic")

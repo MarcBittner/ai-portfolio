@@ -86,3 +86,57 @@ def test_offline_when_no_provider(monkeypatch):
     assert out["arbiter"]["served_model"] == "offline"
     assert out["arbiter"]["saved"] == 0.0
     assert store.quality_stats() == []
+
+
+def _standin_env(monkeypatch, calls):
+    monkeypatch.setattr(providers, "available", lambda p: p == "openrouter")
+
+    def fake_call(model, messages, *, max_tokens=1024, temperature=0.0,
+                  json_mode=False, cache_prefix=False):
+        calls.append(model.id)
+        sys = " ".join(m.get("content") or "" for m in messages
+                       if m.get("role") == "system")
+        if "evaluation judge" in sys:
+            return Completion('{"score": 0.97, "reason": "equivalent"}', model.id,
+                              model.provider, 50, 20, 5.0)
+        return Completion("The answer is 42.", model.id, model.provider, 120, 30, 9.0)
+
+    monkeypatch.setattr(providers, "call", fake_call)
+
+
+def test_standin_prices_at_list_and_never_saves_on_passthrough(monkeypatch):
+    calls: list[str] = []
+    _standin_env(monkeypatch, calls)
+    proxy, store, cfg = _proxy("observe")
+    stand = proxy.reg.get("gemma-free")
+    out = proxy.handle("claude-sonnet-4-6", _msg("hello"), standin=stand)
+    a = out["arbiter"]
+    assert a["served_model"] == "claude-sonnet-4-6"
+    assert a["baseline_cost"] > 0 and a["served_cost"] == a["baseline_cost"]
+    assert a["saved"] == 0
+    assert "claude-sonnet-4-6" not in calls
+
+
+def test_standin_candidate_is_never_the_standin(monkeypatch):
+    calls: list[str] = []
+    _standin_env(monkeypatch, calls)
+    proxy, store, cfg = _proxy("observe")
+    stand = proxy.reg.get("gemma-free")
+    proxy.handle("claude-sonnet-4-6", _msg("classify this ticket as bug"),
+                 standin=stand, measure=True)
+    cands = {s["candidate_model"] for s in store.quality_stats()}
+    assert cands == {"gemma-4-free"}
+
+
+def test_replay_makes_no_provider_call(monkeypatch):
+    calls: list[str] = []
+    _standin_env(monkeypatch, calls)
+    proxy, store, cfg = _proxy("observe")
+    stand = proxy.reg.get("gemma-free")
+    proxy.handle("claude-sonnet-4-6", _msg("classify this ticket as bug"),
+                 standin=stand, measure=True)
+    n = len(calls)
+    out = proxy.handle("claude-sonnet-4-6", _msg("classify this other ticket as bug"),
+                       standin=stand, replay=True)
+    assert len(calls) == n
+    assert out["arbiter"]["real_model"] is True

@@ -115,3 +115,51 @@ def test_simulate_survives_upstream_http_error(client, monkeypatch):
     r = client.post("/simulate", json={"n": 5})
     assert r.status_code == 200
     assert r.json()["ran"] > 0
+
+
+def test_simulate_projects_baseline_and_caps_live_calls(client, monkeypatch):
+    import arbiter.providers as providers
+    from arbiter.providers import Completion
+
+    monkeypatch.setattr(providers, "available", lambda p: p == "openrouter")
+    calls = []
+
+    def fake_call(model, messages, **kw):
+        calls.append(model.id)
+        sys = " ".join(m.get("content") or "" for m in messages
+                       if m.get("role") == "system")
+        if "evaluation judge" in sys:
+            return Completion('{"score": 0.97, "reason": "ok"}', model.id,
+                              model.provider, 50, 20, 5.0)
+        return Completion('{"a": 1}', model.id, model.provider, 120, 30, 9.0)
+
+    monkeypatch.setattr(providers, "call", fake_call)
+    client.put("/config", json={"mode": "route", "floor": 0.92})
+    r = client.post("/simulate", json={"n": 200, "seed": 1}).json()
+    assert r["projected"] is True and r["baseline"] == "claude-sonnet-4-6"
+    assert "projection" in r["note"] and "list price" in r["note"]
+    assert r["live"] <= 8
+    assert len(calls) <= 3 * r["live"]
+    assert r["summary"]["baseline_cost"] > 0
+    assert r["summary"]["saved"] > 0
+    assert r["live"] + r["replayed"] == r["ran"]
+
+
+def test_simulate_strict_floor_routes_less(client, monkeypatch):
+    import arbiter.providers as providers
+    from arbiter.providers import Completion
+
+    monkeypatch.setattr(providers, "available", lambda p: p == "openrouter")
+
+    def fake_call(model, messages, **kw):
+        sys = " ".join(m.get("content") or "" for m in messages
+                       if m.get("role") == "system")
+        if "evaluation judge" in sys:
+            return Completion('{"score": 0.5, "reason": "weak"}', model.id,
+                              model.provider, 50, 20, 5.0)
+        return Completion("short", model.id, model.provider, 120, 30, 9.0)
+
+    monkeypatch.setattr(providers, "call", fake_call)
+    client.put("/config", json={"mode": "route", "floor": 0.99})
+    client.post("/simulate", json={"n": 60, "seed": 1})
+    assert client.get("/rules").json()["rules"] == []
