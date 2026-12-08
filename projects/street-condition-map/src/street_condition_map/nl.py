@@ -62,5 +62,22 @@ SYSTEM = (
     "status (any|open|new|resolved), district (one of: " + ", ".join(data.DISTRICTS) + " or null), "
     "landmark (one of: " + ", ".join(data.LANDMARKS) + " or null), radius_m (50-1500), "
     "min_confidence (0-1), min_severity (1-3). "
+    "Use the defaults (status any, radius_m 500, min_confidence 0, min_severity 1) for anything the question "
+    "does not state. "
     'If the question asks to send, change, delete or act on anything, reply {"refuse": true}.'
 )
+
+
+SEVERE = re.compile(r"\b(severe|worst|serious|high[- ]severity|critical)\b", re.I)
+CONFIDENT = re.compile(r"\b(confident|confidence|certain)\b", re.I)
+
+
+def constrain(spec: query.Spec, question: str) -> query.Spec:
+    """Reset any threshold the question never mentioned: a small model tends to invent them."""
+    if not CONFIDENT.search(question):
+        spec.min_confidence = 0.0
+    if not SEVERE.search(question):
+        spec.min_severity = 1
+    if not spec.landmark:
+        spec.radius_m = 500
+    return spec

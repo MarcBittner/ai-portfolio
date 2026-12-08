@@ -87,3 +87,11 @@ def test_narration_rejects_invented_numbers_and_links():
 def test_eval_passes():
     r = evalrun.score()
     assert r["passed"], r["failures"]
+
+
+def test_constrain_drops_invented_thresholds():
+    spec = query.Spec(["pothole"], "resolved", "Old Mill", None, 900, 1.0, 3)
+    got = nl.constrain(spec, "Potholes in Old Mill that were fixed")
+    assert (got.min_confidence, got.min_severity, got.radius_m) == (0.0, 1, 500)
+    keep = nl.constrain(query.Spec(min_confidence=0.9, min_severity=3), "severe and confident ones")
+    assert (keep.min_confidence, keep.min_severity) == (0.9, 3)
