@@ -157,6 +157,7 @@ jobs:
           - enterprise-network-design-sizer
           - agent-code-security-control-plane
           - infra-strategy-advisor
+          - agent-access-broker
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
