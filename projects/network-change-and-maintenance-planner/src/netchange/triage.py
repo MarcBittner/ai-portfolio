@@ -222,7 +222,7 @@ def findings(case: dict) -> list[str]:
 
 def facts(case: dict, res: dict) -> str:
     m = case["metrics"]
-    return (f"alert on {case['link']}; tested cause: {res['cause_title']}; evidence items {len(res['evidence'])}; "
+    return (f"alert on {case['link']}; tested cause: {res['cause_title']}; "
             f"CRC errors {m['crc_per_min'][-1]} per minute; utilisation {m['util_pct'][-1]} percent")
 
 
