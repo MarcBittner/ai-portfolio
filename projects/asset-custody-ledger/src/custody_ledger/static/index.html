@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>asset-custody-ledger</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto;max-width:100%}textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header><h1>asset-custody-ledger</h1>
+<p>A vault for high-value physical assets (gold bars, watches, graded cards), reduced to its core. Partners send assets in; operations verify and store them; customers see and move only their own. Every change is an entry in a hash-chained custody ledger, and owner and location are worked out from that ledger, never edited. An AI reads each intake note for what the fields do not say; the rules decide, a person approves. All names and data are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Review the intake queue</button>
+<button class="try" data-run="2">2. Hold the altered watch</button>
+<button class="try" data-run="3">3. Undo the hold</button>
+<button class="try" data-run="4">4. Accept the clean bar, try the bad ones</button>
+<button class="try" data-run="5">5. Cross the boundary</button>
+<button class="try" data-run="6">6. Partner webhook</button>
+<button class="try" data-run="7">7. Tamper with the ledger</button>
+<button class="try" data-run="8">8. Eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model read the intake notes too (code keeps only what the note itself supports; the page says which model answered)</label></p>
+<div id="log" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>Signed in as</h2><div class="row" id="roles"></div><div class="dim" id="who" style="margin-top:6px"></div></div>
+
+<div class="card" id="in-card"><h2>Intake queue <span class="dim">(operations)</span></h2><div id="intakes" class="dim">Sign in as operations.</div></div>
+<div class="card" id="inv-card"><h2>Inventory <span class="dim" id="invwho"></span></h2><div id="inv" class="dim"></div><div id="hist"></div></div>
+<div class="card" id="led-card"><h2>Custody ledger</h2><div class="row"><button class="sec" id="b-verify">Verify the chain</button><button class="sec" id="b-tamper">Tamper with a copy and verify</button></div><div id="ledv" class="dim"></div><div id="ledger"></div></div>
+<div class="card" id="probe-card"><h2>Permission boundary</h2><div class="row"><button id="b-probe">Run the probes</button></div><div id="probes" class="dim">Each probe is a real request that must be refused.</div></div>
+<div class="card" id="wh-card"><h2>Partner webhook</h2><div class="row"><button id="b-wh">Send signed intake</button><button class="sec" id="b-whbad">Send with a wrong signature</button><button class="sec" id="b-whre">Send the same event again</button></div><div id="wh" class="dim">The marketplace posts new intakes to a signed endpoint; repeats are ignored by idempotency key.</div></div>
+<div class="card" id="ev-card"><h2>Eval (offline, reproducible)</h2><div class="row"><button class="sec" id="b-eval">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Verdicts come from tested code; the model only reads the notes. Sign-in here is a button, to keep the walk short; the boundary it enforces is real.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+var guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){say('error: '+esc(e.message),'bad')}};
+let ws=null,tok={},role='ops',accts={},intakes=[],selAsset=null;
+
+async function raw(path,opt={}){const h=Object.assign({'content-type':'application/json'},opt.headers||{});
+  if(opt.token!==null)h.authorization='Bearer '+(opt.token||tok[role]);
+  const r=await fetch(path,{method:opt.body!==undefined||opt.post?'POST':'GET',headers:h,body:opt.body!==undefined?(typeof opt.body==='string'?opt.body:JSON.stringify(opt.body)):undefined});
+  const d=await r.json().catch(()=>({}));return {status:r.status,d}}
+async function api(path,body){const {status,d}=await raw(path,{body,post:body!==undefined});if(status>=400)throw new Error(d.detail||('HTTP '+status));return d}
+function say(html,cls=''){$('log').insertAdjacentHTML('afterbegin',`<div class="${cls}" style="padding:2px 0">${html}</div>`)}
+async function login(r,account){const d=await (await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({role:r,account,workspace:ws})})).json();
+  ws=d.workspace;accts=d.accounts;tok[r==='ops'?'ops':account]=d.token;return d.token}
+async function setRole(r,account){const k=r==='ops'?'ops':account;if(!tok[k])await login(r,account);role=k;roles();await refresh()}
+function roles(){const items=[['ops','Operations (Maya)']].concat(Object.entries(accts).map(([k,v])=>[k,'Customer: '+v]));
+  $('roles').innerHTML=items.map(([k,n])=>`<button class="${k===role?'try':'sec'}" data-r="${k}">${esc(n)}</button>`).join('');
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=guard(()=>setRole(b.dataset.r==='ops'?'ops':'customer',b.dataset.r==='ops'?null:b.dataset.r)));
+  $('who').textContent=role==='ops'?'Operations sees every account and decides on intake.':'This customer sees and moves only its own assets: '+accts[role]}
+const SEV={block:'bad',hold:'warn',warn:'dim'};
+const REC={blocked:['bad','BLOCKED'],hold:['warn','HOLD'],review:['warn','REVIEW'],verify:['ok','VERIFY']};
+function flagsHtml(r){if(!r)return '';const [c,l]=REC[r.recommendation];
+  return `<div style="padding:6px 0 10px 8px"><span class="pill ${c}">recommend ${l}</span> <span class="dim">notes read by: ${esc(r.reader.source)}</span>
+  <p class="rsum">${esc(r.summary.text)} </p>
+  ${r.flags.length?'<table><tr><th>Finding</th><th>Detail</th><th>Found by</th></tr>'+r.flags.map(f=>`<tr><td><span class="pill ${SEV[f.severity]}">${f.severity}</span> ${esc(f.title)}</td><td>${esc(f.detail)}</td><td class="dim">${esc(f.source)}</td></tr>`).join('')+'</table>':'<span class="ok">No findings.</span>'}</div>`}
+async function loadIntakes(){if(role!=='ops'){$('intakes').innerHTML='<span class="dim">Intake belongs to operations. This customer has no access (try it).</span>';return}
+  const d=await api('/api/intakes');intakes=d.intakes;
+  $('intakes').innerHTML='<table><tr><th>ID</th><th>Account</th><th>Product</th><th>Serial</th><th>Scale</th><th>Note</th><th>Status</th><th></th></tr>'+intakes.map(i=>`<tr id="row-${i.id}"><td>${i.id}</td><td>${esc(i.account_name)}<div class="${i.kyc==='verified'?'dim':'warn'}">identity ${i.kyc}</div></td><td>${esc(d.specs[i.sku])}</td><td>${esc(i.serial)}</td><td>${i.weight_g} g${i.fineness?'<br>'+i.fineness:''}</td><td style="max-width:300px">${esc(i.note)}</td><td><span class="pill ${i.status==='accepted'?'ok':i.status==='held'?'warn':i.status==='rejected'?'bad':'dim'}" data-st="${i.id}">${i.status}</span></td>
+   <td class="row" style="gap:4px"><button class="sec" data-a="review" data-i="${i.id}">Review</button>${['hold','release','accept','reject'].map(a=>`<button class="sec" data-a="${a}" data-i="${i.id}" ${okAct(i,a)?'':'disabled'}>${a}</button>`).join('')}</td></tr><tr><td colspan="8" id="rv-${i.id}" style="border:0;padding:0">${flagsHtml(i.review)}</td></tr>`).join('')+'</table>';
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=guard(()=>act(b.dataset.i,b.dataset.a)))}
+const okAct=(i,a)=>({hold:i.status==='received',release:i.status==='held',accept:i.status==='received',reject:i.status==='received'||i.status==='held'})[a];
+async function reviewOne(id){$('rv-'+id).innerHTML='<span class="dim">Reading...</span>';const r=await api(`/api/intakes/${id}/review`,{use_llm:$('llm').checked});$('rv-'+id).innerHTML=flagsHtml(r);return r}
+async function decide(id,action,reason=''){const d=await api(`/api/intakes/${id}/decide`,{action,reason});await refresh(true);return d}
+async function act(id,a){if(a==='review')return reviewOne(id);
+  let reason='';if(a==='release'||a==='reject'||a==='accept'){const i=intakes.find(x=>x.id===id);
+    if(a!=='accept'||(i.review&&i.review.flags.some(f=>f.severity==='hold'))||!i.review){reason=a==='accept'&&!i.review?'':(prompt('Reason (recorded in the ledger):')||'')}}
+  try{const d=await decide(id,a,reason);say(`${id} ${a}: ledger event #${d.event.seq} by ${esc(d.event.actor)}${d.event.payload.ai_assisted?' <span class="pill warn">AI-assisted</span>':''}`,'ok')}
+  catch(e){say(`${id} ${a} refused: ${esc(e.message)}`,'bad');
+    if(a==='accept'&&/override reason/.test(e.message)){const r=prompt('These findings need a reason to override (recorded in the ledger):');if(r)return act2(id,r)}}}
+async function act2(id,reason){try{const d=await decide(id,'accept',reason);say(`${id} accept: ledger event #${d.event.seq} with override reason`,'ok')}catch(e){say(`${id} accept refused: ${esc(e.message)}`,'bad')}}
+async function loadInv(){const d=await api('/api/assets');$('invwho').textContent=role==='ops'?'(all accounts)':'('+accts[role]+' only)';
+  $('inv').innerHTML=d.assets.length?'<table><tr><th>Asset</th><th>Product</th><th>Serial</th><th>Owner</th><th>Location</th><th>Status</th><th></th></tr>'+d.assets.map(a=>`<tr data-asset="${a.id}" style="cursor:pointer"><td>${a.id}</td><td>${esc(a.product)}</td><td>${esc(a.serial)}</td><td>${esc(a.account_name)}</td><td>${esc(a.location)}</td><td>${a.status.replace('_',' ')}</td><td class="row" style="gap:4px">${assetBtns(a)}</td></tr>`).join('')+'</table>':'<span class="dim">No assets.</span>';
+  document.querySelectorAll('[data-asset]').forEach(r=>r.onclick=guard(()=>showHist(r.dataset.asset)));
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=guard(async e=>{const sel=b.parentElement.querySelector('select');await xfer(b.dataset.t,sel.value)}));
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=guard(()=>shipReq(b.dataset.s)));
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=guard(()=>markShipped(b.dataset.m)));
+  if(selAsset)showHist(selAsset).catch(()=>{$('hist').innerHTML='';selAsset=null})}
+function assetBtns(a){if(role==='ops')return a.status==='ship_requested'?`<button class="sec" data-m="${a.id}">Mark shipped</button>`:'';
+  if(a.status!=='stored')return '';
+  const opts=Object.entries(accts).filter(([k])=>k!==a.account).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  return `<select onclick="event.stopPropagation()">${opts}</select><button class="sec" data-t="${a.id}" onclick="event.stopPropagation()">Transfer</button><button class="sec" data-s="${a.id}" onclick="event.stopPropagation()">Ship</button>`}
+async function xfer(id,to){try{const d=await api(`/api/assets/${id}/transfer`,{to});say(`${id} transferred to ${esc(accts[to])}: event #${d.event.seq}`,'ok');await refresh(true)}catch(e){say(`transfer refused: ${esc(e.message)}`,'bad')}}
+async function shipReq(id){try{await api(`/api/assets/${id}/ship`,{destination:'Customer vault, Zurich'});say(`${id} shipment requested`,'ok');await refresh(true)}catch(e){say(`ship refused: ${esc(e.message)}`,'bad')}}
+async function markShipped(id){try{await api(`/api/assets/${id}/shipped`,{});say(`${id} shipped`,'ok');await refresh(true)}catch(e){say(`refused: ${esc(e.message)}`,'bad')}}
+async function showHist(id){selAsset=id;const d=await api('/api/assets/'+id);
+  $('hist').innerHTML=`<h2 style="margin-top:12px">Custody history of ${id}: ${esc(d.asset.serial)}, owner ${esc(accts[d.asset.account]||d.asset.account)}</h2>`+evTable(d.history,false)}
+const TS=t=>new Date(t*1000).toISOString().slice(0,16).replace('T',' ');
+function evTable(ev,undo){return '<table><tr><th>#</th><th>Time (UTC)</th><th>Event</th><th>Subject</th><th>By</th><th>Detail</th><th>Hash</th>'+(undo?'<th></th>':'')+'</tr>'+ev.map(e=>`<tr class="${e.reversed?'dim':''}" style="${e.reversed?'text-decoration:line-through':''}"><td>${e.seq}</td><td>${TS(e.ts)}</td><td>${e.type}${e.reverses?' of #'+e.reverses:''}</td><td>${e.subject}</td><td>${esc(e.actor)}</td><td>${esc(detail(e))}</td><td class="dim"><code>${e.hash.slice(0,10)}</code></td>${undo?`<td>${!e.reversed&&e.type!=='REVERSAL'?`<button class="sec" data-u="${e.seq}">Undo</button>`:''}</td>`:''}</tr>`).join('')+'</table>'}
+function detail(e){const p=e.payload;let t=[];if(p.location)t.push('bay '+p.location);if(p.asset_id)t.push(p.asset_id);if(p.to)t.push('to '+p.to);if(p.destination)t.push(p.destination);if(p.reason)t.push('reason: '+p.reason);
+  if(p.ai_assisted)t.push('AI-assisted');if(p.review&&p.review.flags.length)t.push('flags: '+p.review.flags.map(f=>f.code).join(', '));return t.join(' · ')}
+async function loadLedger(){const d=await api('/api/ledger');const ev=d.events.slice().reverse().slice(0,12);
+  $('ledger').innerHTML='<div class="dim" style="margin:6px 0">Latest events, newest first.</div>'+evTable(ev,role==='ops');
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=guard(()=>undo(+b.dataset.u)))}
+async function undo(seq){try{const d=await api('/api/ledger/undo',{seq,reason:'undone from the ledger view'});say(`event #${seq} undone: reversal #${d.event.seq}`,'ok');await refresh(true)}catch(e){say(`undo refused: ${esc(e.message)}`,'bad')}}
+async function refresh(){await Promise.all([loadIntakes(),loadInv(),loadLedger()])}
+$('b-verify').onclick=guard(verify);$('b-tamper').onclick=guard(tamper);
+async function verify(){if(role!=='ops')await setRole('ops');const d=await api('/api/ledger/verify');$('ledv').innerHTML=`<span class="${d.ok?'ok':'bad'}" id="verified">${d.ok?'Chain intact':'Chain broken at #'+d.bad_seq}: ${d.events} events, head <code>${d.head.slice(0,16)}</code></span>`}
+async function tamper(){if(role!=='ops')await setRole('ops');await verify();const d=await api('/api/ledger/tamper-check',{});$('ledv').insertAdjacentHTML('beforeend',`<div id="tampered">On a copy, event #${d.edited_seq} was edited (${esc(d.edit)}). Verification: <b class="${d.result.ok?'ok':'bad'}">${d.result.ok?'not detected':'broken at #'+d.result.bad_seq}</b>. The live ledger is unchanged.</div>`)}
+$('b-probe').onclick=guard(probes);
+async function probes(){$('probes').textContent='Running...';await login('customer','ACC-2');await login('customer','ACC-1');const t1=tok['ACC-1'],t2=tok['ACC-2'];
+  const acc=await raw('/api/assets',{token:t1});const own=(acc.d.assets||[])[0];
+  const list=[['Customer B reads customer A\'s asset',()=>raw('/api/assets/'+own.id,{token:t2}),404],
+   ['Customer A approves an intake',()=>raw('/api/intakes/IN-101/decide',{token:t1,body:{action:'accept'}}),403],
+   ['Customer A reads the intake queue',()=>raw('/api/intakes',{token:t1}),403],
+   ['Customer B moves customer A\'s asset',()=>raw('/api/assets/'+own.id+'/transfer',{token:t2,body:{to:'ACC-1'}}),404],
+   ['Customer A transfers to an account without identity checks',()=>raw('/api/assets/'+own.id+'/transfer',{token:t1,body:{to:'ACC-3'}}),409],
+   ['Forged token',()=>raw('/api/assets',{token:t1.slice(0,-3)+'abc'}),401],
+   ['No token',()=>raw('/api/assets',{token:null}),401]];
+  const rows=[];for(const [n,f,exp] of list){const r=await f();rows.push([n,exp,r.status,r.d.detail||''])}
+  $('probes').innerHTML='<table><tr><th>Attempt</th><th>Expected</th><th>Got</th><th>Server said</th></tr>'+rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td class="${r[1]===r[2]?'ok':'bad'}">${r[2]}</td><td class="dim">${esc(r[3])}</td></tr>`).join('')+'</table>'+`<p class="dim">${rows.filter(r=>r[1]===r[2]).length} of ${rows.length} refused as required. Asset not found is reported as 404, not 403, so a customer cannot learn that another account holds it.</p>`}
+async function webhook(opts){if(!tok.ops)await setRole('ops');const rq=await api('/api/demo/webhook-request',opts);
+  const r=await raw(rq.url,{token:null,headers:rq.headers,body:rq.body});
+  $('wh').innerHTML=`<table><tr><th>Request</th><th>Response</th></tr><tr><td><pre>POST ${rq.url}\nx-idempotency-key: ${esc(rq.headers['x-idempotency-key'])}\nx-signature: ${esc(rq.headers['x-signature'].slice(0,24))}...\n\n${esc(rq.body)}</pre></td><td class="${r.status<300?'ok':'bad'}"><b>${r.status}</b><pre>${esc(JSON.stringify(r.d))}</pre></td></tr></table>`;
+  await refresh();return r}
+$('b-wh').onclick=guard(()=>webhook({}));$('b-whbad').onclick=guard(()=>webhook({bad_signature:true}));$('b-whre').onclick=guard(()=>webhook({replay:true}));
+$('b-eval').onclick=guard(evalRun);
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${d.cases} generated intake records (${d.clean_controls} clean controls, the rest with 1 to 2 injected faults). Gate: precision and recall at least ${d.gate} for every finding; recommendation agrees with the injected truth in ${(d.verdict_agreement*100).toFixed(0)}%. <span class="pill ${d.passed?'ok':'bad'}" id="evalv">${d.passed?'PASSED':'FAILED'}</span></p>
+   <table><tr><th>Finding</th><th>Cases</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>${Object.entries(d.per_flag).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.support}</td><td>${v.tp}</td><td>${v.fp}</td><td>${v.fn}</td><td>${v.precision}</td><td>${v.recall}</td></tr>`).join('')}</table><p class="dim">${esc(d.note)}</p>`}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function guided(n){
+  if(n==1){await setRole('ops');await Promise.all(intakes.map(i=>reviewOne(i.id).catch(e=>say(esc(e.message),'bad'))));say('All six intakes read. The altered watch (IN-105) has no rule failures: only the note check finds its problems.','ok');$('in-card').scrollIntoView({block:'nearest'})}
+  if(n==2){await setRole('ops');if(!intakes.find(i=>i.id==='IN-105').review)await reviewOne('IN-105');await act('IN-105','hold');$('led-card').scrollIntoView({block:'nearest'})}
+  if(n==3){await setRole('ops');const d=await api('/api/ledger');const e=d.events.filter(e=>e.subject==='IN-105'&&!e.reversed&&e.type!=='REVERSAL').pop();
+    if(!e){say('Nothing to undo for IN-105: hold it first (step 2).','bad');return}await undo(e.seq);$('led-card').scrollIntoView({block:'nearest'})}
+  if(n==4){await setRole('ops');await act('IN-101','accept');
+    for(const id of ['IN-103','IN-105']){try{await decide(id,'accept','');say(`${id} accepted`,'bad')}catch(e){say(`${id} accept refused: ${esc(e.message)}`,'ok')}}
+    $('inv-card').scrollIntoView({block:'nearest'})}
+  if(n==5){await probes();$('probe-card').scrollIntoView({block:'nearest'})}
+  if(n==6){await webhook({});await webhook({bad_signature:true});await webhook({replay:true});$('wh-card').scrollIntoView({block:'nearest'})}
+  if(n==7){await tamper();$('led-card').scrollIntoView({block:'nearest'})}
+  if(n==8){await evalRun();$('ev-card').scrollIntoView({block:'nearest'})}}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false});
+login('ops',null).then(()=>{role='ops';roles();return refresh()}).catch(e=>say(esc(e.message),'bad'));
+</script></body></html>
