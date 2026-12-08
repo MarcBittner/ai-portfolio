@@ -497,7 +497,7 @@ def main(argv):
         browser = pw.chromium.launch(args=["--no-sandbox"])
         for demo in names:
             cfg = DEMOS[demo]
-            url = os.environ.get("UI_WALK_URL") if len(names) == 1 and os.environ.get("UI_WALK_URL") else URLS[demo]
+            url = (os.environ.get("UI_WALK_URL_INPUT") or os.environ.get("UI_WALK_URL")) if len(names) == 1 and (os.environ.get("UI_WALK_URL_INPUT") or os.environ.get("UI_WALK_URL")) else URLS[demo]
             t0 = time.time()
             if not warm(url):
                 report.append({"demo": demo, "example": "(warmup)", "ok": False,
