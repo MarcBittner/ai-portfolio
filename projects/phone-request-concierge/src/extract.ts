@@ -69,7 +69,7 @@ export async function extract(text: string, ai?: Ask): Promise<{ extraction: Ext
   if (!ai || extraction.emergency || missing(extraction).length === 0) return { extraction };
   const note: ModelNote = { accepted: [], rejected: [] };
   try {
-    const out = await ai(EXTRACT_SYSTEM, text.slice(0, 700), 90);
+    const out = await ai(EXTRACT_SYSTEM, text.slice(0, 700), 60);
     note.tier = out.tier; note.label = out.label;
     const json = out.text.match(/\{[\s\S]*?\}/)?.[0];
     const proposal = json ? (JSON.parse(json) as Record<string, unknown>) : {};
