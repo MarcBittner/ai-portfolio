@@ -171,3 +171,47 @@ def test_dataset_view_redacts_pii_and_finds_gaps():
     assert d["steps"]["pii_redacted"] > 0 and d["kb_gaps"]
     assert d["sample"]
     assert all(not re.search(r"@example\.org|\d{10}", x["after"]) for x in d["sample"])
+
+
+def test_bare_citation_id_counts_and_is_normalised():
+    v = verify.check("Renew 2 times (d03).", ["d03"], doc_by_id("d03").text, "renew")
+    assert v["cited"] == ["d03"] and v["passed"]
+
+
+def test_retryable_429_is_retried_once(monkeypatch):
+    import io
+    import urllib.error
+
+    from libassist import model
+
+    calls = []
+
+    class _Ok:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"choices": [{"message": {"content": "ok [d03]"}}],
+                               "x_tier": "fallback", "model": "m"}).encode()
+
+    def fake(req, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError("u", 429, "busy", {"Retry-After": "0"},
+                                         io.BytesIO(b'{"error":{"retryable":true}}'))
+        return _Ok()
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(model.urllib.request, "urlopen", fake)
+    assert model.narrate("p")["text"] == "ok [d03]" and len(calls) == 2
+
+
+def test_uncited_but_correct_text_gets_a_code_attached_citation():
+    v = verify.check("You can renew twice, 2 times.", ["d03", "d01"], doc_by_id("d03").text,
+                     "renew")
+    assert v["passed"] and v["cites_added_by_code"] == ["d03"] and v["text"].endswith("[d03]")
+    v2 = verify.check("Renew [03].", ["d03"], doc_by_id("d03").text, "renew")
+    assert v2["cited"] == ["d03"] and not v2["cites_added_by_code"]
