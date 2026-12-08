@@ -73,6 +73,7 @@ jobs:
           - llm-eval-architecture
           - bom-carbon-footprint-agent
           - fragmented-data-entity-resolver
+          - clinical-note-coding-evals
           - design-to-code-agent
           - institutional-knowledge-eval-builder
           - agent-payment-policy-gate
