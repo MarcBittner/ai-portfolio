@@ -39,6 +39,7 @@ jobs:
           - ai-transformation-scoping-agent
           - slo-kit
           - operational-readiness-review-agent
+          - auth-platform-failure-mode-explorer
           - serverless-gpu-console
           - field-vault
           - rtc-guard
