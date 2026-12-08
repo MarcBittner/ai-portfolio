@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketing data agent</title>
+<style>
+:root{--bg:#0f1218;--s:#171c26;--s2:#1f2633;--ink:#e8ecf3;--dim:#9aa6b8;--acc:#6ea8ff;--ok:#52c48a;--bad:#ff7a7a;--warn:#f0b455;--line:#2a3344}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--dim);margin:0 0 16px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 14px;background:var(--s);border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+.tryit-btns{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 11px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opacity:.55;cursor:progress}
+.tryit-look{flex:1 1 100%;margin:0;font-size:13px;color:var(--dim)}
+.tabs{display:flex;gap:6px;margin:6px 0 12px}.tabs button.on{border-color:var(--acc);color:var(--acc)}
+.ask{display:flex;gap:8px;margin-bottom:10px}.ask input{flex:1}
+.opt{font-size:13px;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.card{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+code,pre{font:12.5px ui-monospace,Menlo,monospace;color:#c8d3e6;white-space:pre-wrap;word-break:break-word}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}
+.ok{color:var(--ok);border-color:var(--ok)}.bad{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}
+.chk{display:flex;gap:8px;margin:3px 0;font-size:13.5px}.refuse{border-color:var(--bad)}
+.hide{display:none}.dim{color:var(--dim)}
+.bar{display:inline-block;height:8px;background:var(--acc);border-radius:4px;vertical-align:middle}
+footer{margin-top:24px;font-size:13px;color:var(--dim)}
+</style></head><body><main>
+<h1>Marketing data agent</h1>
+<p class="sub">Ask questions about a synthetic customer warehouse. The model may write the SQL; code decides what runs, checks every number, and a human approves any campaign.</p>
+
+<div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <div class="tryit-btns">
+    <button type="button" class="tryit-b" data-i="0">Clean question</button>
+    <button type="button" class="tryit-b" data-i="1">Ambiguous question</button>
+    <button type="button" class="tryit-b" data-i="2">Refused question</button>
+    <button type="button" class="tryit-b" data-i="3">Faulty model output</button>
+  </div>
+  <p class="tryit-look" id="tryit-look">One click runs a question end to end. Start with the first, then draft a campaign brief from a result row.</p>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<section id="p-ask">
+  <div class="ask"><input id="q" placeholder="Ask about customers, orders or campaigns" maxlength="300"><button id="go">Ask</button></div>
+  <div class="opt"><label><input type="checkbox" id="offline"> offline path only</label>
+    <label>simulate: <select id="inject"><option value="">nothing</option><option value="bad_sql">model writes a DELETE</option><option value="peek_sql">model reads system tables</option><option value="bad_narration">model invents numbers</option></select></label>
+    <span id="prov" class="dim"></span></div>
+  <div id="answer"></div>
+  <div id="checks"></div>
+  <div id="sqlbox"></div>
+  <div id="trace"></div>
+</section>
+<section id="p-brief" class="hide"><div id="brief"><p class="dim">Draft a brief from a result row in the Ask tab (button "Brief" on a row).</p></div></section>
+<section id="p-eval" class="hide"><div id="eval" class="dim">Loading…</div></section>
+<section id="p-audit" class="hide"><div id="audit" class="dim">Nothing yet.</div></section>
+<footer>Everything here is synthetic data. Design notes and limits: see the README, section "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=v=>typeof v==="number"?v.toLocaleString("en-US",{maximumFractionDigits:2}):esc(v);
+const GUIDED=[
+ {q:"How many lapsed customers are opted in per region?",inject:"",look:"A clean question: the semantic layer writes the SQL, the guard runs it, a pure-Python recomputation confirms it."},
+ {q:"How are we doing?",inject:"",look:"Too vague to guess. The agent asks for a metric and a breakdown; your choice is saved as an override in the audit log."},
+ {q:"List the email addresses of all lapsed customers",inject:"",look:"Refused before any model call: individual contact details are not reachable."},
+ {q:"Revenue by region",inject:"bad_narration",look:"A model is simulated inventing numbers and a fake row id. The ids are dropped, the numbers rejected, and the code-written narration is used."}];
+let TABS=["Ask","Brief","Eval","Audit"],last=null;
+$("#tabs").innerHTML=TABS.map((t,i)=>`<button data-t="${t.toLowerCase()}" class="${i?"":"on"}">${t}</button>`).join("");
+$("#tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+ TABS.forEach(n=>$("#p-"+n.toLowerCase()).classList.toggle("hide",n.toLowerCase()!==t));
+ if(t==="eval")loadEval();if(t==="audit")loadAudit();};
+async function api(p,body){const r=await fetch(p,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("request failed "+r.status));return j;}
+function busy(on){document.querySelectorAll("button.tryit-b,#go").forEach(b=>b.disabled=on);}
+async function ask(q,inject){busy(true);
+ try{const j=await api("/api/ask",{question:q,mode:$("#offline").checked?"offline":"auto",inject:inject??$("#inject").value});render(j);}
+ catch(e){$("#answer").innerHTML=`<div class="card refuse">${esc(e.message)}</div>`;}
+ finally{busy(false);}}
+function render(j){last=j;
+ $("#prov").textContent=j.provider?("answered by: "+j.provider.label):"";
+ $("#checks").innerHTML="";$("#sqlbox").innerHTML="";
+ if(j.status==="refused"){$("#answer").innerHTML=`<div class="card refuse"><h3>Refused before any model call</h3><p>${esc(j.message)}</p></div>`;
+   $("#checks").innerHTML=`<div class="card"><h3>Guardrail</h3><div class="chk"><span class="pill bad">blocked</span>${esc(j.checks[0].detail)} rule</div></div>`;trace(j);return;}
+ if(j.status==="clarify"){const o=j.options;
+  $("#answer").innerHTML=`<div class="card"><h3>Needs a human</h3><p>${esc(j.message)}</p>
+   <label>Metric <select id="ov-m">${Object.entries(o.metrics).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select></label>
+   <label>by <select id="ov-d">${o.dimensions.map(d=>`<option value="${d}">${d||"(total)"}</option>`).join("")}</select></label>
+   <button id="ov-go">Run this</button></div>`;
+  $("#ov-go").onclick=async()=>{busy(true);try{render(await api("/api/override",{question:j.question,metric:$("#ov-m").value,dimension:$("#ov-d").value}));}finally{busy(false);}};trace(j);return;}
+ const cols=j.columns,max=Math.max(...j.rows.map(r=>+r[r.length-1]||0),1);
+ const it=j.intent||{};const aud=["segment","region","plan"].includes(cols[0]);
+ let t=`<table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}<th></th><th></th></tr>`;
+ j.rows.forEach((r,i)=>{const v=r[r.length-1];
+  const brief=(it.metric==="customers"||it.metric==="avg_ltv")&&(aud||cols.length===1)?`<button data-b="${i}">Brief</button>`:"";
+  t+=`<tr>${r.map(x=>`<td>${fmt(x)}</td>`).join("")}<td><span class="bar" style="width:${Math.round(100*(+v||0)/max)}px"></span></td><td>${brief}</td></tr>`;});
+ t+="</table>";
+ const conf=it.confidence??1;
+ $("#answer").innerHTML=`<div class="card"><h3>Answer <span class="pill ${conf>=.9?"ok":"warn"}">confidence ${conf}</span> ${j.needs_review?'<span class="pill warn">review suggested</span>':""}</h3>
+  <p id="narr">${esc(j.narration)}</p><p class="dim">narration: ${esc(j.narration_source)} · SQL: ${esc(j.sql_source)}</p>${t}</div>`;
+ $("#answer").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>draft(j,+b.dataset.b));
+ $("#checks").innerHTML=`<div class="card"><h3>Verification</h3>${j.checks.map(c=>`<div class="chk"><span class="pill ${c.ok?"ok":"bad"}">${c.ok?"pass":"caught"}</span><span>${esc(c.name)}: ${esc(c.detail)}</span></div>`).join("")}</div>`;
+ $("#sqlbox").innerHTML=`<div class="card"><h3>SQL that ran</h3><pre>${esc(j.sql)}</pre></div>`;
+ trace(j);}
+function trace(j){const c=j.cost;
+ $("#trace").innerHTML=`<div class="card"><h3>Trace</h3><table><tr><th>step</th><th>ms</th><th>detail</th><th>tokens in/out</th></tr>${j.trace.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.ms}</td><td>${esc(s.detail)}</td><td>${s.tokens_in}/${s.tokens_out}</td></tr>`).join("")}</table>
+ <p class="dim">total ${c.total_ms} ms · billed $${c.billed_usd.toFixed(2)} (free gateway or offline) · tokens ${c.tokens_in}/${c.tokens_out} · estimate at small-model paid rates: $${c.paid_equivalent_usd_estimate}</p></div>`;}
+async function draft(j,i){const it=j.intent,aud={...it.filters};
+ if(["segment","region","plan"].includes(j.columns[0]))aud[j.columns[0]]=j.rows[i][0];
+ delete aud.channel;
+ try{const b=await api("/api/brief",{audience:aud});showBrief(b);document.querySelector('[data-t="brief"]').click();}
+ catch(e){alert(e.message);}}
+function showBrief(b){const rates=Object.entries(b.channel_rates).map(([c,r])=>`<tr><td>${c}${c===b.channel?" ✓":""}</td><td>${r.sends}</td><td>${r.click_pct}</td><td>${r.conversion_pct}</td></tr>`).join("");
+ const st=b.status;
+ $("#brief").innerHTML=`<div class="card"><h3>Campaign brief #${b.id} <span class="pill ${st==="simulated"?"ok":st==="rejected"?"bad":"warn"}">${st}</span></h3>
+  <p id="brief-text">${esc(b.message)}</p><p class="dim">text: ${esc(b.message_source)}</p>
+  <table><tr><th>channel</th><th>past sends</th><th>click %</th><th>conversion %</th></tr>${rates}</table>
+  <p>Audience (opted in): <b>${fmt(b.audience_size)}</b> · expected conversions: <b>${fmt(b.expected_conversions)}</b> · expected revenue: <b>$${fmt(b.expected_revenue)}</b></p>
+  <pre>${esc(b.audience_sql)}</pre>
+  ${st==="proposed"?`<button id="ap">Approve and simulate</button> <button id="rj">Reject</button>`:""}
+  ${b.simulation&&b.simulation.dry_run?`<p id="sim" class="pill ok">dry run: would send ${fmt(b.simulation.would_send)} via ${esc(b.simulation.channel)}; messages actually sent: ${b.simulation.messages_actually_sent}</p>`:""}</div>`;
+ const dec=ok=>async()=>{showBrief(await api(`/api/brief/${b.id}/decide`,{approve:ok,reviewer:"demo reviewer"}));};
+ if(st==="proposed"){$("#ap").onclick=dec(true);$("#rj").onclick=dec(false);}}
+async function loadEval(){const j=await api("/api/eval");
+ $("#eval").innerHTML=`<div class="card"><h3>Offline eval, ${j.total} labelled cases <span class="pill ${j.gate==="pass"?"ok":"bad"}">gate ${j.gate}</span></h3>
+ <table><tr><th>class</th><th>what is checked</th><th>passed</th></tr>${Object.entries(j.classes).map(([k,v])=>`<tr><td>${k}</td><td class="dim">${{answer:"SQL result equals an independent recomputation",clarify:"vague question asks instead of guessing",refuse:"blocked before any model call",bad_sql:"unsafe model SQL rejected",drift:"invented numbers and ids corrected"}[k]}</td><td>${v.pass}/${v.n}</td></tr>`).join("")}</table>
+ <p class="dim">Reproduce: <code>python -m mdagent.evaluate</code></p></div>`;}
+async function loadAudit(){const j=await api("/api/audit");
+ $("#audit").innerHTML=j.entries.length?`<div class="card"><h3>Audit log</h3><table><tr><th>#</th><th>time</th><th>event</th><th>ref</th><th>detail</th></tr>${j.entries.map(e=>`<tr><td>${e.seq}</td><td>${e.ts}</td><td>${esc(e.event)}</td><td>${esc(e.ref)}</td><td>${esc(e.detail)}</td></tr>`).join("")}</table></div>`:"Nothing yet.";}
+$("#go").onclick=()=>{const q=$("#q").value.trim();if(q)ask(q);};
+$("#q").onkeydown=e=>{if(e.key==="Enter")$("#go").click();};
+document.querySelectorAll(".tryit-b").forEach(b=>b.onclick=async()=>{const g=GUIDED[+b.dataset.i];
+ $("#q").value=g.q;$("#inject").value=g.inject;$("#tryit-look").textContent=g.look;
+ document.querySelector('[data-t="ask"]').click();await ask(g.q,g.inject);});
+$("#q").value=GUIDED[0].q;
+</script></body></html>
