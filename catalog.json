@@ -1233,5 +1233,10 @@
     "name": "canary-release-judge",
     "tag": "Release gate for an LLM-backed service: canary against baseline, statistical promote/hold/rollback verdict that does not blame the canary for a traffic surge, rollback runbook, model-written change record, human approval and audit.",
     "url": "https://canary-release-judge.demo.tanglement.ai"
+  },
+  {
+    "name": "time-entry-pipeline",
+    "tag": "A lawyer's day of raw activity becomes reviewable six-minute time entries: code attributes matters and rounds, a model words each entry and is checked, ambiguous events go to review, labelled eval with a regression gate.",
+    "url": "https://time-entry-pipeline.demo.tanglement.ai"
   }
 ]
