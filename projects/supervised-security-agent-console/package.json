@@ -1,0 +1,17 @@
+{
+  "name": "supervised-security-agent-console",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A supervised security-testing agent over a simulated web, cloud and AI application: it proposes steps, code guards scope, a human approves active probes, a verifier and triage run in code.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/",
+    "eval": "npm run build && node dist/src/eval-cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.7.0"
+  }
+}
