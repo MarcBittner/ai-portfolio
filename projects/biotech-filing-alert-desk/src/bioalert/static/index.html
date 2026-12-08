@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>biotech-filing-alert-desk</title>
+<style>
+:root{--bg:#f4f5f7;--ink:#17202a;--mut:#667085;--line:#d8dce3;--acc:#1f4fd8;--card:#fff;--crit:#b42318;--high:#c4600a;--med:#8a6d00;--low:#667085}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--mut)}
+main{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:14px 20px;max-width:1400px;margin:auto}@media(max-width:950px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+ol.steps{margin:0;padding-left:18px}ol.steps li{margin:3px 0}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 11px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.5;cursor:wait}
+select,input[type=text],textarea{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}textarea{width:100%;height:90px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{cursor:pointer;color:var(--mut);white-space:nowrap}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#eef2fd}
+.sev{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;color:#fff}.sev.critical{background:var(--crit)}.sev.high{background:var(--high)}
+.sev.medium{background:var(--med)}.sev.low{background:var(--low)}
+.fl{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:11px;margin:1px;background:#fff7e6}
+#feed{max-height:190px;overflow:auto;font-size:13px}#feed div{padding:3px 6px;border-bottom:1px dashed var(--line)}#feed div.new{background:#fff3c4}
+#doc{white-space:pre-wrap;background:#f7f8fa;border-radius:6px;padding:10px;font-size:13.5px;line-height:1.7}
+mark{border-radius:3px;padding:0 2px;position:relative}mark.entity{background:#cfe3ff}mark.phase,mark.n,mark.p_value,mark.drug{background:#d7f3dc}
+mark.indication{background:#fde9c8}mark.outcome{background:#f9d4d0}mark sup{font-size:9px;color:var(--mut);margin-left:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols.dv{grid-template-columns:1.35fr 1fr}@media(max-width:950px){.cols{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 8px}.kv .k{color:var(--mut)}pre{white-space:pre-wrap;background:#f7f8fa;padding:8px;border-radius:6px;font-size:12px;margin:6px 0;overflow:auto;max-height:220px}
+.bar{display:flex;align-items:flex-end;gap:2px;height:80px}.bar div{flex:1;display:flex;flex-direction:column-reverse;min-width:4px}.bar i{display:block}
+.ok{color:#067647}.bad{color:var(--crit)}
+</style></head><body>
+<header><h1>biotech-filing-alert-desk</h1>
+<p>Raw therapeutics news (press releases, filings, regulator pages, call transcripts) in; resolved, verified, ranked alerts out. Synthetic companies and data.</p></header>
+<main>
+<div>
+<div class="card"><h2>Try it (3 minutes)</h2><ol class="steps">
+<li>Press <b>Start live stream</b>: items arrive in time order and the table fills.</li>
+<li>Click the <b>Phase 3</b> alert. Every highlighted field is a span checked against the text.</li>
+<li>Note the second copy of that news (the filing) is <b>folded</b> into the press release.</li>
+<li>Click <b>Calder announced...</b>: the system <b>abstains</b> (two companies share the name).</li>
+<li>Click the <b>clinical hold lifted</b> page: the old name is flagged <b>stale_alias</b> but resolved to the renamed company.</li>
+<li>Press <b>Write analyst note</b>: the tier that answered is shown.</li>
+<li>Open <b>Eval</b> and <b>MCP</b> below.</li></ol></div>
+<div class="card"><h2>Controls</h2>
+<button id="start">Start live stream</button><button class="alt" id="stop" disabled>Stop</button>
+<div style="margin-top:6px"><label>min severity <select id="fsev"><option>low</option><option>medium</option><option>high</option><option>critical</option></select></label></div>
+<div style="margin-top:6px"><label>ticker <input type="text" id="ftick" size="6" placeholder="e.g. MRBL"></label></div>
+<div style="margin-top:6px"><label><input type="checkbox" id="usemodel" checked> use the language model for notes</label></div></div>
+<div class="card"><h2>Paste your own item</h2><textarea id="paste">Sundial Neuro (SNDL) announced topline results from the Phase 3 LUNA trial of SND-902 in major depressive disorder. The trial did not meet its primary endpoint (n=520, p=0.31).</textarea>
+<button class="alt" id="ingest">Process it</button></div>
+</div>
+<div>
+<div class="cols"><div class="card"><h2>Live alert stream <span id="live" style="color:var(--mut)"></span></h2><div id="feed">Not started.</div></div>
+<div class="card"><h2>Alerts by week and severity</h2><div class="bar" id="chart"></div><div style="color:var(--mut);font-size:12px">height = alerts that week (week starting mm-dd); folded duplicates not counted</div></div></div>
+<div class="card"><h2>Alerts <span id="count"></span></h2><table><thead><tr><th data-k="published">time (UTC)</th><th data-k="ticker">ticker</th><th data-k="event">event</th><th data-k="severity">severity</th><th data-k="title">headline</th><th data-k="kind">source</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="card" id="detail"><h2>Document viewer</h2><div id="dv">Click an alert.</div></div>
+<div class="card"><h2>Eval (labelled set, runs offline)</h2><button class="alt" id="evalbtn">Run eval</button><div id="eval"></div></div>
+<div class="card"><h2>MCP: the same alerts for an AI client</h2><div style="color:var(--mut)">POST JSON-RPC to <code>/mcp</code>. Tools: search_alerts, get_item, resolve_entity.</div>
+<button class="alt" id="mcpbtn">Call search_alerts (high and above)</button><pre id="mcp">curl -s -X POST $URL/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_alerts","arguments":{"min_severity":"high","limit":3}}}'</pre></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEV=['low','medium','high','critical'];
+let rows=[],sel=null,sortK='published',sortDir=-1,es=null;
+const sev=s=>`<span class="sev ${s}">${s}</span>`;
+const flags=f=>(f||[]).map(x=>`<span class="fl">${esc(x)}</span>`).join('');
+function visible(){const fs=SEV.indexOf($('fsev').value),t=$('ftick').value.trim().toUpperCase();
+ return rows.filter(r=>!r.duplicate_of&&SEV.indexOf(r.severity)>=fs&&(!t||r.ticker===t))}
+function render(){const v=visible().sort((a,b)=>{const x=sortK==='severity'?SEV.indexOf(a.severity):a[sortK],y=sortK==='severity'?SEV.indexOf(b.severity):b[sortK];return(x>y?1:x<y?-1:0)*sortDir});
+ $('count').textContent=`(${v.length} shown, ${rows.filter(r=>r.duplicate_of).length} duplicates folded)`;
+ $('rows').innerHTML=v.map(r=>`<tr data-id="${esc(r.id)}" class="${r.id===sel?'sel':''}"><td>${esc(r.published.slice(0,16).replace('T',' '))}</td><td>${esc(r.ticker||'?')}</td><td>${esc(r.event)}</td><td>${sev(r.severity)}</td><td>${esc(r.title)} ${flags(r.flags)}${r.n_duplicates?`<span class="fl">+${r.n_duplicates} duplicate</span>`:''}</td><td>${esc(r.kind)}</td></tr>`).join('');
+ document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=()=>show(tr.dataset.id));chart(v)}
+function chart(v){const by={};v.forEach(r=>{const dt=new Date(r.published.slice(0,10)+'T00:00Z');dt.setUTCDate(dt.getUTCDate()-dt.getUTCDay());const d=dt.toISOString().slice(5,10);(by[d]=by[d]||{low:0,medium:0,high:0,critical:0})[r.severity]++});
+ const days=Object.keys(by).sort(),max=Math.max(1,...days.map(d=>SEV.reduce((a,s)=>a+by[d][s],0)));
+ const col={low:'#98a2b3',medium:'#d4a72c',high:'#e8832a',critical:'#b42318'};
+ $('chart').innerHTML=days.map(d=>`<div title="${d}">${SEV.map(s=>`<i style="height:${by[d][s]/max*76}px;background:${col[s]}" title="${d} ${s}: ${by[d][s]}"></i>`).join('')}</div>`).join('')}
+async function load(){const r=await fetch('/api/alerts?limit=100&min_severity=low');const j=await r.json();rows=[...rows.filter(x=>x.duplicate_of),...j.alerts];render()}
+function mergeRow(r){const i=rows.findIndex(x=>x.id===r.id);if(i>=0)rows[i]=r;else rows.push(r)}
+async function show(id){sel=id;render();const r=await fetch('/api/items/'+encodeURIComponent(id));if(!r.ok)return;view(await r.json(),id)}
+function view(d,id){
+ let html='',pos=0;const lab={entity:'company'};
+ for(const s of d.spans){if(s.start<pos)continue;html+=esc(d.text.slice(pos,s.start))+`<mark class="${esc(s.label)}">${esc(d.text.slice(s.start,s.end))}<sup>${esc(lab[s.label]||s.label)}</sup></mark>`;pos=s.end}
+ html+=esc(d.text.slice(pos));
+ const ex=d.extractions.map(f=>`<tr><td>${esc(f.field)}</td><td>${esc(f.value)}${f.code?` <span class="fl">code ${esc(f.code)}</span>`:''}</td><td>chars ${f.start}-${f.end}</td></tr>`).join('')||'<tr><td colspan=3>none</td></tr>';
+ const q=d.quotes.length?'<h2 style="margin-top:10px">Quotable turns</h2>'+d.quotes.map(x=>`<div>[${esc(x.time)}] <b>${esc(x.speaker)}</b> (${esc(x.role)}): "${esc(x.text)}"</div>`).join(''):'';
+ const dup=d.duplicate_of?`<div class="fl">duplicate of ${esc(d.duplicate_of)}</div>`:d.duplicates.length?`<div class="fl">folded duplicates: ${esc(d.duplicates.join(', '))}</div>`:'';
+ $('dv').innerHTML=`<div class="cols dv"><div><div id="doc">${html}</div>${q}</div><div>
+ <div class="kv"><span class="k">company</span><span>${esc(d.company||'(abstained)')} ${esc(d.ticker)} <span class="fl">${esc(d.entity_status)}</span>${flags(d.flags)}</span>
+ <span class="k">event</span><span>${esc(d.event)} (rules; scores ${esc(JSON.stringify(d.scores))})</span><span class="k">severity</span><span>${sev(d.severity)}</span>
+ <span class="k">published</span><span>${esc(d.published)} via ${esc(d.source)}</span></div>${dup}
+ <h2 style="margin-top:10px">Entity resolution trace</h2><pre>${esc(d.trace.join('\n')||'-')}${d.candidates.length>1?'\ncandidates: '+esc(d.candidates.join(' | ')):''}</pre>
+ <h2>Extractions (each span read back from the text)</h2><table>${ex}</table>
+ <div style="margin-top:8px"><button id="notebtn" ${d.id==='pasted'?'disabled':''}>Write analyst note</button> <span id="busy" style="color:var(--mut)"></span></div><div id="note"></div></div></div>`;
+ $('notebtn').onclick=async()=>{$('notebtn').disabled=true;$('busy').textContent='asking the model (a small CPU model may take 10-40 s)...';
+  const r=await fetch('/api/items/'+encodeURIComponent(id)+'/note',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({use_model:$('usemodel').checked})});const n=await r.json();
+  const tier=n.tier==='template'?'template (no model answered)':n.tier==='fallback'?'small fallback model':n.tier==='offline'?'offline text':n.tier;
+  $('note').innerHTML=`<pre>${esc(n.note)}</pre><div>answered by: <b>${esc(tier)}</b> ${n.label?`<span class="fl">${esc(n.label)}</span>`:''}</div>${n.suggested_type?`<div>model suggests event type <b>${esc(n.suggested_type)}</b>: needs review, not applied</div>`:''}${n.rejected.map(x=>`<div class="bad">${esc(x)}</div>`).join('')}`;
+  $('busy').textContent='';$('notebtn').disabled=false}}
+function startStream(){if(es)return;rows=[];$('feed').innerHTML='';render();$('start').disabled=true;$('stop').disabled=false;$('live').textContent='(streaming)';
+ es=new EventSource('/api/stream?delay=0.7');
+ es.onmessage=e=>{const r=JSON.parse(e.data);mergeRow(r);render();const d=document.createElement('div');d.className='new';
+  d.innerHTML=`${sev(r.severity)} <b>${esc(r.ticker||'?')}</b> ${esc(r.event)}: ${esc(r.title.slice(0,70))}${r.duplicate_of?' <span class="fl">folded: duplicate</span>':''}`;
+  $('feed').prepend(d);setTimeout(()=>d.classList.remove('new'),1200)};
+ es.addEventListener('end',stopStream);es.onerror=stopStream}
+function stopStream(){if(es){es.close();es=null}$('start').disabled=false;$('stop').disabled=true;$('live').textContent='(done)'}
+$('start').onclick=startStream;$('stop').onclick=stopStream;$('fsev').onchange=$('ftick').oninput=render;
+document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=k===sortK?-sortDir:-1;sortK=k;render()});
+$('ingest').onclick=async()=>{const r=await fetch('/api/ingest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('paste').value,kind:'press_release',published:'2026-06-20T12:00Z'})});
+ const j=await r.json();if(!r.ok){$('dv').innerHTML=`<span class="bad">${esc(j.detail)}</span>`;return}j.id='pasted';view(j,'pasted');$('detail').scrollIntoView()};
+$('evalbtn').onclick=async()=>{const j=await(await fetch('/api/eval')).json();
+ const m=Object.entries(j.metrics).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td><td>&ge; ${j.gates[k]}</td><td class="${v>=j.gates[k]?'ok':'bad'}">${v>=j.gates[k]?'pass':'FAIL'}</td></tr>`).join('');
+ const c=Object.entries(j.classes).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.recall??'-'}</td><td>${v.precision??'-'}</td></tr>`).join('');
+ $('eval').innerHTML=`<p>Gate: <b class="${j.gate?'ok':'bad'}">${j.gate?'PASS':'FAIL'}</b> on ${j.sizes.items} labelled items (hand-written, small: a regression gate, not an accuracy claim).</p><table><tr><th>metric</th><th>value</th><th>gate</th><th></th></tr>${m}</table><h2 style="margin-top:10px">Per event class</h2><table><tr><th>class</th><th>n</th><th>recall</th><th>precision</th></tr>${c}</table>`};
+$('mcpbtn').onclick=async()=>{const body={jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'search_alerts',arguments:{min_severity:'high',limit:3}}};
+ const j=await(await fetch('/mcp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+ $('mcp').textContent=JSON.stringify(JSON.parse(j.result.content[0].text),null,1)};
+load();
+</script></body></html>
