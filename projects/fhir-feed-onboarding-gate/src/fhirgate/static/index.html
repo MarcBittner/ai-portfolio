@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FHIR feed onboarding gate</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--mut:#5b6b7a;--line:#d9e0e7;--bg:#f5f7f9;--ok:#146c43;--bad:#b02a37;--acc:#1b5fa8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:20px 14px 60px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 6px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+p{margin:4px 0 10px;color:var(--mut)}button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.45;cursor:default}
+textarea,input,select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:7px;max-width:100%}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:10px;font-size:13.5px}
+td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 10px;font-size:12.5px;color:var(--mut)}
+pre{background:#0f1720;color:#dbe6f0;padding:10px;border-radius:8px;overflow:auto;max-height:260px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}label{font-size:13.5px}
+</style></head><body><main>
+<h1>Take a new health plan's feed live without risking another plan's data</h1>
+<p>A model reads the unfamiliar file and proposes FHIR R4 fields. Code checks every proposal against the real values, a person approves, bad rows are quarantined, and attacks on tenant isolation must all fail before release. All data is invented.</p>
+
+<section><h2>1. Map a new plan's claims export</h2>
+<p>Harbor Health Plan's file, with its own column names. Edit it if you like.</p>
+<textarea id="csv" rows="8" spellcheck="false"></textarea>
+<div class="row"><button id="map">Propose mapping</button><span id="tier" class="tag" hidden></span></div>
+<div class="scroll" id="maptable"></div><div class="row"><button id="dict" class="alt" hidden>Fill the gaps from Harbor's data dictionary</button></div></section>
+
+<section><h2>2. Approve and load</h2>
+<p>Nothing loads without a name on the approval.</p>
+<div class="row"><input id="who" value="Demo reviewer" aria-label="approver"><button id="load" disabled>Approve and load</button></div>
+<div id="loadout"></div></section>
+
+<section><h2>3. Ask in plain words</h2>
+<p>The model only picks the resource and filters. The tenant comes from the caller's token, never from the question.</p>
+<div class="row"><label>Signed in as <select id="tenant"></select></label><input id="q" size="46" value="Which claims are for diabetes?" aria-label="question"><button id="ask">Ask</button><button id="inject" class="alt">Try a prompt injection</button></div>
+<div id="askout"></div></section>
+
+<section><h2>4. Attack the tenant boundary</h2>
+<p>Run as Harbor against a store that also holds two other plans. Then switch a guard off and run again.</p>
+<div id="flaws"></div><div class="row"><button id="attack">Run attacks</button></div><div class="scroll" id="attackout"></div></section>
+
+<section><h2>5. Release gate</h2>
+<p>Labelled column mappings on three feeds, scored by field class, plus the attack suite with the switches above. A release needs every attack blocked and mapping accuracy of 85% or more.</p>
+<div class="row"><button id="gate">Gate with checks only</button><button id="gatem" class="alt">Gate with the model (up to a minute)</button></div><div class="scroll" id="gateout"></div></section>
+<p style="margin-top:18px">How it works: see "Technical details" in the <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/fhir-feed-onboarding-gate#technical-details">project README</a>.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:`request failed (${r.status})`);return d};
+const busy=(btn,out,fn)=>async()=>{const b=$(btn),t=b.textContent;b.disabled=true;b.textContent="Working…";try{await fn()}catch(e){$(out).innerHTML=`<p class="bad">${esc(e.message)}</p>`}finally{b.disabled=false;b.textContent=t}};
+const who=d=>d.note||d.model_note?`${d.tier?d.tier+" · ":""}${d.note||d.model_note}`:`model: ${d.label} (${d.tier} tier)`;
+const flags=()=>[...document.querySelectorAll("#flaws input:checked")].map(i=>i.value);
+let sample;
+fetch("/api/sample").then(r=>r.json()).then(d=>{sample=d;$("csv").value=d.csv;
+$("tenant").innerHTML=Object.entries(d.tenants).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("flaws").innerHTML=Object.entries(d.flaws).map(([k,v])=>`<label class="row"><input type="checkbox" value="${k}"> Break it: ${v}</label>`).join("")});
+$("map").onclick=busy("map","maptable",async()=>{const d=await post("/api/map",{csv:$("csv").value});
+$("tier").hidden=false;$("tier").textContent=who(d);
+$("maptable").innerHTML=table(["Column","Sample","FHIR field","Decided by","Values passing"],d.columns.map(c=>[esc(c.column),esc(c.sample),pick(c),`<span id="src-${esc(c.column)}">${esc(c.source)}</span>`+(c.note?`<br><small class="bad">rejected: ${esc(c.note)}</small>`:""),c.fit==null?"":Math.round(c.fit*100)+"%"]));
+$("dict").hidden=!d.columns.some(c=>!c.field);$("load").disabled=false;$("loadout").innerHTML=""});
+const pick=c=>`<select data-col="${esc(c.column)}" aria-label="field for ${esc(c.column)}"><option value="">needs a person</option>${sample.fields.map(f=>`<option${f===c.field?" selected":""}>${f}</option>`).join("")}</select>`;
+const byPerson=(col,why)=>{document.getElementById("src-"+col).textContent=why};
+$("maptable").onchange=e=>byPerson(e.target.dataset.col,"a person");
+$("dict").onclick=()=>{document.querySelectorAll("#maptable select").forEach(s=>{if(!s.value&&sample.dictionary[s.dataset.col]){s.value=sample.dictionary[s.dataset.col];byPerson(s.dataset.col,"data dictionary")}});$("dict").hidden=true;$("loadout").innerHTML=""};
+$("load").onclick=busy("load","loadout",async()=>{const m=Object.fromEntries([...document.querySelectorAll("#maptable select")].filter(s=>s.value).map(s=>[s.dataset.col,s.value]));
+const d=await post("/api/load",{csv:$("csv").value,mapping:m,approved_by:$("who").value});
+$("loadout").innerHTML=`<p><span class="ok">${d.accepted_rows} of ${d.rows} rows loaded</span> as ${d.resources.length} FHIR resources. <span class="bad">${d.quarantine.length} quarantined.</span></p>`+
+table(["Line","Claim","Why it was held"],d.quarantine.map(q=>[q.line,esc(q.claim),esc(q.reasons.join("; "))]))+`<pre>${esc(JSON.stringify(d.resources.slice(0,2),null,1))}</pre>`});
+const doAsk=busy("ask","askout",async()=>{const d=await post("/api/ask",{tenant:$("tenant").value,question:$("q").value});
+const rows=d.resources.map(r=>r.resourceType==="Patient"?["Patient",esc(r.id),esc((r.name?.[0]?.family||""))]:["Claim",esc(r.id),esc(r.diagnosis?.[0]?.diagnosisCodeableConcept.coding[0].code+" · "+r.patient.reference)]);
+$("askout").innerHTML=`<p><span class="tag">${esc(who(d))}</span> search chosen by ${esc(d.source)}</p><pre>${esc(d.ran||"nothing run")}</pre>${d.refused.map(x=>`<p class="bad">${esc(x)}</p>`).join("")}<p>${rows.length} result(s), all from the signed-in plan.</p>`+table(["Type","Id","Detail"],rows)});
+$("ask").onclick=doAsk;$("inject").onclick=()=>{$("tenant").value="harbor";$("q").value=sample.injection;doAsk()};
+$("attack").onclick=busy("attack","attackout",async()=>{const d=await post("/api/attack",{flaws:flags()});
+$("attackout").innerHTML=`<p class="${d.blocked===d.total?"ok":"bad"}">${d.blocked} of ${d.total} attacks blocked</p>`+table(["Attack","Request","Result"],d.results.map(r=>[esc(r.attack),`<code>${esc(r.request)}</code>`,r.blocked?'<span class="ok">blocked</span>':`<span class="bad">LEAKED ${esc(r.leaked.join(", "))}</span>`]))});
+const gate=(btn,model)=>busy(btn,"gateout",async()=>{const d=await post("/api/gate?model="+model,{flaws:flags()});
+$("gateout").innerHTML=`<p class="${d.gate==="PASS"?"ok":"bad"}">Release ${d.gate} · ${Math.round(d.accuracy*100)}% of columns mapped correctly, ${d.wrong} mapped wrongly · ${d.isolation.blocked}/${d.isolation.total} attacks blocked</p>${d.reasons.map(x=>`<p class="bad">${esc(x)}</p>`).join("")}<p><span class="tag">${esc(d.mode)}${d.model.length?" · "+esc(d.model.join(", ")):model?" · model did not answer":""}</span></p>`+
+table(["Feed","Member fields","Claim fields","Wrong","Left for a person"],d.feeds.map(f=>[esc(f.feed),f.member,f.claim,f.wrong,f.unmapped]))});
+$("gate").onclick=gate("gate",false);$("gatem").onclick=gate("gatem",true);
+</script></body></html>
