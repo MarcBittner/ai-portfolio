@@ -53,8 +53,8 @@ def facts(growth_pct: float) -> list[dict]:
     first = rows[0]
     late = [r["name"] for r in rows if r["status"] == "late"]
     v = vd.project(growth_pct)
-    out = [f"At {growth_pct} percent monthly growth the first limit reached is {first['name']} in {first['months']} months",
-           f"{len(late)} limits are reached before their fix can ship" + (": " + "; ".join(late) if late else ""),
+    out = [f"At {growth_pct:g} percent monthly growth the first limit reached is {first['name']} in {first['months']} months",
+           (f"Limits reached before their fix can ship ({len(late)}): " + "; ".join(late)) if late else "No limit is reached before its fix can ship",
            f"Six-month demand is {p['demand']} engineer-weeks against a capacity of {p['capacity']}, which is {p['load_pct']} percent",
            "Hiring triggers: " + ("; ".join(f"{h['count']} {h['role']} ({h['why']})" for h in p["hires"]) or "none"),
            f"Gross margin moves from {v['gm_now']} to {v['gm_later']} percent without vendor action and {v['gm_after_levers']} with the levers"]
