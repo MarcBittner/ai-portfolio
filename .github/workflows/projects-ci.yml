@@ -141,6 +141,7 @@ jobs:
           - gpu-cluster-incident-assistant
           - terraform-policy-review-agent
           - paved-road-service-scaffolder
+          - canary-release-judge
           - network-config-review-agent
           - zero-trust-access-explainer
           - helm-deployment-debug-agent
