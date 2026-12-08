@@ -32,7 +32,6 @@ class RunReq(BaseModel):
 
 class DescribeReq(BaseModel):
     text: str = Field(min_length=10, max_length=600)
-    use_llm: bool = False
 
 
 class AskReq(BaseModel):
@@ -79,20 +78,8 @@ def analyze_run(req: RunReq, request: Request) -> dict[str, Any]:
 
 
 @app.post("/api/generate")
-def generate(req: DescribeReq, request: Request) -> dict[str, Any]:
-    profile, source = scriptgen.parse(req.text), llm.source_label(None)
-    if req.use_llm and llm.enabled():
-        try:
-            reply = llm.chat('JSON only: {"endpoints":[{"method":"GET","path":"/x","weight":100}],"rps":1,"duration_min":1,"p95_ms":1,"err_pct":1}'
-                             " with the values from the text; weights add to 100.", req.text, _visitor(request), 130)
-        except llm.LimitReached:
-            reply, source = None, LIMIT_LABEL
-        if reply:
-            model_profile = scriptgen.from_model_json(reply.text, req.text)
-            if model_profile:
-                profile, source = model_profile, llm.source_label(reply) + " (profile accepted: it passed the same validator)"
-            else:
-                source = llm.source_label(reply, rejected=True)
+def generate(req: DescribeReq) -> dict[str, Any]:
+    profile, source = scriptgen.parse(req.text), "offline rules (the parser is deterministic; a 3B CPU model took over a minute to extract the same profile)"
     errs = scriptgen.validate(profile, req.text)
     if errs:
         return {"profile": profile, "errors": errs, "source": source}
