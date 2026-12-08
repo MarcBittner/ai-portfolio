@@ -49,3 +49,12 @@ Contract every demo follows:
 
 `scripts/oracle-llm.sh` recreates two llama.cpp servers on the `demos` network: `llm-fallback` (Qwen2.5-3B, 4 slots) and `llm-fallback-small` (Qwen2.5-1.5B, 4 slots). The gateway sends requests with `max_tokens <= 60` to the small lane and the rest to the 3B lane, caches every answer (persisted in the `demo-llm-gateway-data` volume), and replies HTTP 429 `Retry-After: 10` with `retryable: true` when a lane's queue is full. Model files live in `/opt/demos/models` (not in the repo).
 
+
+### Gateway cache pre-warm
+
+Every demo's guided "try this" requests are fixed, so their answers can be computed once and served from the
+gateway cache (about 0.6 s instead of 10-60 s on the CPU lanes).
+
+- `projects/llm-gateway/prewarm.jsonl` holds the recorded requests (messages, model, max_tokens).
+- `scripts/prewarm.sh` replays them inside the gateway container; `scripts/deploy-oracle.sh` runs it after every deploy's health check. A cached request returns at once, so re-running is cheap.
+- To refresh the file after a demo changes its prompts: recreate `demo-llm-gateway` with `-e RECORD_FILE=/data/requests.jsonl`, walk the demos (`scripts/ui-walk.py`, `scripts/prewarm-walk.py <url>`), copy `/data/requests.jsonl` over `prewarm.jsonl`, then drop the `RECORD_FILE` env again (it is opt-in and unbounded).
