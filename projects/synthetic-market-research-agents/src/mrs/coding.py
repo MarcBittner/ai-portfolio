@@ -1,5 +1,7 @@
 """Theme coding: keyword codebook in code, optional model help for answers the codebook cannot place."""
 
+import re
+
 from .data import CODEBOOK, THEMES
 
 
@@ -18,15 +20,14 @@ def code_answer(text: str) -> dict:
     }
 
 
+_LINE = re.compile(r"\b(R\d{2,3})\b[\s:\-=>*`\]]+(?:theme[\s:\-=*`]+)?([a-z]+)", re.IGNORECASE)
+
+
 def parse_model_codes(text: str, allowed_ids: set[str]) -> dict[str, str]:
-    """Accept only `ID: theme` lines whose id was asked about and whose theme is in the codebook."""
+    """Accept only ids that were asked about with a theme that is in the codebook; first mention wins."""
     out: dict[str, str] = {}
-    for line in text.splitlines():
-        if ":" not in line:
-            continue
-        rid, theme = (p.strip(" -*[]`").lower() for p in line.split(":", 1))
-        rid = rid.upper()
-        theme = theme.split()[0].strip(".,") if theme else ""
-        if rid in allowed_ids and theme in THEMES:
+    for rid, theme in _LINE.findall(text):
+        rid, theme = rid.upper(), theme.lower()
+        if rid in allowed_ids and theme in THEMES and rid not in out:
             out[rid] = theme
     return out
