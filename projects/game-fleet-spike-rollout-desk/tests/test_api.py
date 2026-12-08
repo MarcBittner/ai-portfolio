@@ -64,3 +64,15 @@ def test_incident_endpoint_hides_labels():
     j = c.get("/api/incident/pg-slots").json()
     assert all(set(e) == {"id", "src", "text"} for e in j["evidence"])
     assert c.get("/api/incident/zz").status_code == 404
+
+
+def test_prewarm_requests_match_what_the_app_sends(monkeypatch):
+    from gamefleet import prewarm
+    seen = []
+    monkeypatch.setattr(gateway, "chat", lambda s, p, v, max_tokens=300: (seen.append((s, p, max_tokens)), ("{}", "t", ""))[1])
+    for sc in ("steady", "viral", "evening"):
+        c.post("/api/propose", json={"scenario": sc, "engine": "llm"})
+    for i in ("pg-slots", "bot-flood", "nats-slow"):
+        c.post("/api/triage", json={"incident": i, "engine": "llm"})
+    want = {(m["messages"][0]["content"], m["messages"][1]["content"], m["max_tokens"]) for m in prewarm.lines()}
+    assert want == set(seen)

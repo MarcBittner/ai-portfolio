@@ -18,10 +18,19 @@ TRIAGE_SYSTEM = (
 )
 
 
-def propose(goal: str, scenario: str, baseline: dict, visitor: str) -> dict:
+def propose_prompt(goal: str, scenario: str, baseline: dict) -> str:
     m = baseline["metrics"]
-    prompt = (f"Goal: {goal[:200]}\nScenario: {scenario}. Peak live games {m['peak_live_games']}, 50 games per pod, pod start takes 3 minutes. "
-              f"Current default policy: {baseline['fails'] or 'passes'}.")
+    return (f"Goal: {goal[:200]}\nScenario: {scenario}. Peak live games {m['peak_live_games']}, 50 games per pod, pod start takes 3 minutes. "
+            f"Current default policy: {baseline['fails'] or 'passes'}.")
+
+
+def triage_prompt(inc: dict) -> str:
+    ev = "\n".join(f"[{e['id']}] {e['src']}: {e['text'][:160]}" for e in inc["evidence"])
+    return f"{inc['title']}\n{ev}"
+
+
+def propose(goal: str, scenario: str, baseline: dict, visitor: str) -> dict:
+    prompt = propose_prompt(goal, scenario, baseline)
     try:
         text, tier, label = gateway.chat(PROPOSE_SYSTEM, prompt, visitor, max_tokens=100)
     except gateway.GatewayError as e:
@@ -38,9 +47,8 @@ def propose(goal: str, scenario: str, baseline: dict, visitor: str) -> dict:
 
 
 def triage(inc: dict, visitor: str) -> dict:
-    ev = "\n".join(f"[{e['id']}] {e['src']}: {e['text'][:160]}" for e in inc["evidence"])
     try:
-        text, tier, label = gateway.chat(TRIAGE_SYSTEM, f"{inc['title']}\n{ev}", visitor, max_tokens=90)
+        text, tier, label = gateway.chat(TRIAGE_SYSTEM, triage_prompt(inc), visitor, max_tokens=90)
     except gateway.GatewayError as e:
         return {"ok": False, "error": str(e)}
     return {"ok": True, "text": text, "tier": tier, "label": label, **verify(inc, text)}
