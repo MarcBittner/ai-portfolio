@@ -363,5 +363,10 @@
     "name": "network-change-and-maintenance-planner",
     "tag": "Change planner for a multi-vendor GPU Ethernet fabric: blast radius, tenant windows, vendor CLI + Ansible plan with proven rollback, on-call triage agent behind an approval gate",
     "url": "https://network-change-and-maintenance-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "auth-platform-failure-mode-explorer",
+    "tag": "Failure-mode explorer for an auth and identity platform: inject an IdP outage, key rotation, rate-limit storm or failover, see simulated blast radius and error-budget burn, a diagnosis agent with linked evidence, approval-gated mitigations, and what an AI agent identity may do while the platform is degraded",
+    "url": "https://auth-platform-failure-mode-explorer.demo.tanglement.ai"
   }
 ]
