@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-healing scraper agent</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--acc:#0b5fff;--bad:#b42318;--ok:#067647;--warn:#b54708;--bg:#f6f8fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0 0 2px;font-size:20px}header p{margin:0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:16px 20px}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px}
+.guide h2{margin:0 0 8px;font-size:15px}.guide .row{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:4px;margin-bottom:10px}.tabs button.on{background:var(--ink);color:#fff}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.steps{max-height:430px;overflow:auto}.step{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:0 0 6px}
+.step.warn{border-color:var(--warn)}.step.repair{border-color:var(--ok)}.step.fail{border-color:var(--bad)}
+.badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:#eef2f8;color:var(--mut);margin-right:6px;text-transform:uppercase}
+.ms{float:right;color:var(--mut);font-size:12px}pre{margin:4px 0 0;background:#0f172a;color:#e2e8f0;padding:8px;border-radius:6px;overflow:auto;font-size:12px;max-height:220px}
+.add{color:#86efac}.del{color:#fca5a5}.chip{font-size:12px;background:#fff7e6;color:var(--warn);border:1px solid #f6d49b;border-radius:9px;padding:0 7px;margin-left:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.metrics{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0;font-size:13px}.metrics b{font-size:17px;display:block}
+iframe{width:100%;height:260px;border:1px solid var(--line);border-radius:6px;background:#fff}
+textarea{width:100%;height:170px;font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:6px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.hide{display:none}.mut{color:var(--mut)}
+</style></head><body>
+<header><h1>Self-healing scraper agent</h1>
+<p>A scraping agent for finance pages: it writes an extractor, checks the output against a schema and last week's data, and repairs itself when the page changes. It only ever fetches the three pages bundled in this app. <span id="gw" class="chip"></span></p></header>
+<main>
+<div class="guide"><h2>Try this in three minutes</h2><div class="row" id="guide">
+<button data-g="filings:base" id="g1">1. First run: teach it a protected page</button>
+<button data-g="filings:locale" id="g2">2. Numbers silently change format</button>
+<button data-g="filings:renamed" id="g3">3. The site is redesigned</button>
+<button data-g="filings:renamed" id="g4">4. Run it again (cached)</button>
+<button id="g5">5. Open the eval</button></div>
+<p class="mut" id="gtip" style="margin:8px 0 0">Press 1, then 2, 3, 4 in order. Each runs the agent against the bundled page and shows every step.</p></div>
+<div class="tabs"><button class="on" data-t="run">Run</button><button data-t="mem">Memory and repair log</button><button data-t="eval">Eval</button></div>
+
+<section id="t-run"><div class="cols"><div>
+<div class="card"><h3>Agent</h3>
+<div class="ctl"><select id="goal"></select><select id="variant"></select>
+<button class="primary" id="run">Run</button><button id="pause" disabled>Take over</button>
+<button id="step" disabled>Step</button><button id="resume" disabled>Resume</button><button id="reset">Reset memory</button></div>
+<div class="mut" id="goaltxt"></div><div class="metrics" id="metrics"></div>
+<div id="pending" class="mut hide">The agent is working. A model call can take up to 20 s on the free CPU model.</div><div class="steps" id="steps"><span class="mut">No run yet. Press Run, or a numbered button above.</span></div></div></div>
+<div><div class="card"><h3>Extracted data</h3><div id="data" class="mut">Nothing yet.</div></div>
+<div class="card"><h3>Extractor (you can edit it)</h3><textarea id="spec" spellcheck="false" placeholder="The extractor appears here after the agent writes one."></textarea>
+<div class="ctl" style="margin-top:6px"><button id="apply">Apply my edit and run again</button><span class="mut" id="applymsg"></span></div></div>
+<div class="card"><h3>The page being scraped</h3><iframe id="frame" title="target page"></iframe></div></div></div></section>
+
+<section id="t-mem" class="hide"><div class="card"><h3>Plan cache</h3><div id="cache" class="mut">Empty.</div></div>
+<div class="card"><h3>Repair log</h3><div id="repairs" class="mut">No repairs yet.</div></div></section>
+<section id="t-eval" class="hide"><div class="card"><h3>Eval: 3 goals x 4 layouts, offline, no model</h3><div id="eval" class="mut">Loading.</div></div></section>
+<p class="mut">Details, design and how to run it locally: see the project README, section "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=localStorage.getItem('sh-sid')||('s'+Math.random().toString(36).slice(2,12));localStorage.setItem('sh-sid',sid);
+let META=null,RID=null,auto=false,busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(path,method='GET',body){const r=await fetch(path,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+async function init(){META=await api('/api/meta');
+ $('gw').textContent=META.gateway?'model: shared gateway':'no model gateway: deterministic path only';
+ $('goal').innerHTML=Object.entries(META.goals).map(([k,v])=>`<option value="${k}">${esc(v.title)}</option>`).join('');
+ $('variant').innerHTML=Object.entries(META.variants).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+ $('goal').value='filings';sel();$('goal').onchange=sel;$('variant').onchange=sel;await showEval();await showMem()}
+function sel(){const g=META.goals[$('goal').value];$('goaltxt').textContent=g.goal+(g.protected?' (this page serves a challenge to plain clients)':'');
+ $('frame').src=`/target/${$('goal').value}/${$('variant').value}`}
+function render(ev){const k=ev.kind;let d=ev.detail||'';
+ if(ev.diff_view)d=d.split('\n').map(l=>l[0]=='+'&&l[1]!='+'?`<span class="add">${esc(l)}</span>`:l[0]=='-'&&l[1]!='-'?`<span class="del">${esc(l)}</span>`:esc(l)).join('\n');else d=esc(d);
+ const llm=ev.llm&&ev.llm.tier?`<span class="chip">${esc(ev.llm.tier)}: ${esc(ev.llm.label||'')} ${ev.llm.ms||0} ms${ev.llm.tier==='fallback'?' (small CPU model)':ev.llm.tier==='offline'?' (no model answered)':''}</span>`:'';
+ const el=document.createElement('div');el.className='step '+(ev.warn?'warn ':'')+(k=='repair'?'repair ':'')+(k=='fail'?'fail':'');
+ el.innerHTML=`<span class="ms">${ev.ms} ms</span><span class="badge">${k}</span>${esc(ev.title)}${llm}${d?`<pre>${d}</pre>`:''}`;
+ $('steps').appendChild(el);$('steps').scrollTop=1e9;
+ if(['cache','write','human'].includes(k)&&ev.detail&&ev.detail[0]=='{')$('spec').value=ev.detail}
+function result(r){const m=r.metrics;
+ $('metrics').innerHTML=`<div><b>${m.steps}</b>steps</div><div><b>${m.llm_calls}</b>model calls</div><div><b>${(m.llm_ms/1000).toFixed(1)} s</b>model time</div><div><b>${(m.total_ms/1000).toFixed(1)} s</b>total</div><div><b class="${r.ok?'ok':'bad'}">${r.ok?(r.repaired?'healed':'ok'):'needs a human'}</b>outcome</div>`+(r.ok?`<div><b class="${r.matches_truth?'ok':'bad'}">${r.matches_truth?'match':'differs'}</b>vs ground truth</div>`:'');
+ const cols=r.rows[0]?Object.keys(r.rows[0]):[];
+ $('data').innerHTML=r.rows.length?`<table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${r.rows.map(x=>`<tr>${cols.map(c=>`<td>${esc(x[c]??'')}</td>`).join('')}</tr>`).join('')}</table>`:'No rows extracted.';
+ if(r.spec)$('spec').value=JSON.stringify(r.spec,null,2)}
+function ctl(on){$('pause').disabled=!on;$('run').disabled=on;}
+async function run(goal,variant){if(busy)return;busy=true;auto=true;$('goal').value=goal;$('variant').value=variant;sel();
+ $('steps').innerHTML='';$('metrics').innerHTML='';ctl(true);$('step').disabled=true;$('resume').disabled=true;
+ RID=(await api('/api/runs','POST',{session:sid,goal,variant})).id;
+ while(true){$('pending').classList.remove('hide');const r=await api(`/api/runs/${RID}/step`,'POST');$('pending').classList.add('hide');
+  if(r.paused){await sleep(250);continue}
+  if(r.done)break;const ev=r.event;if(ev.kind==='result'){result(ev);break}
+  render(ev);await sleep(auto?320:0)}
+ ctl(false);$('step').disabled=true;$('resume').disabled=true;busy=false;await showMem()}
+$('run').onclick=()=>run($('goal').value,$('variant').value);
+document.querySelectorAll('#guide button[data-g]').forEach(b=>b.onclick=()=>{const[g,v]=b.dataset.g.split(':');
+ document.querySelectorAll('.tabs button')[0].click();run(g,v)});
+$('g5').onclick=()=>document.querySelectorAll('.tabs button')[2].click();
+$('pause').onclick=async()=>{await api(`/api/runs/${RID}/pause`,'POST');$('pause').disabled=true;$('step').disabled=false;$('resume').disabled=false;
+ $('gtip').textContent='You have taken over: the agent is paused. Step one action at a time, edit the extractor, or Resume.'};
+$('step').onclick=async()=>{const r=await api(`/api/runs/${RID}/step?force=true`,'POST');if(r.event){if(r.event.kind==='result')result(r.event);else render(r.event)}};
+$('resume').onclick=async()=>{await api(`/api/runs/${RID}/resume`,'POST');$('step').disabled=true;$('resume').disabled=true;$('pause').disabled=false};
+$('reset').onclick=async()=>{await api(`/api/reset?session=${sid}`,'POST');$('steps').innerHTML='<span class="mut">Memory cleared: the next run starts cold.</span>';$('metrics').innerHTML='';$('data').textContent='Nothing yet.';await showMem()};
+$('apply').onclick=async()=>{let spec;try{spec=JSON.parse($('spec').value)}catch(e){$('applymsg').textContent='Not valid JSON.';return}
+ const g=$('goal').value,v=$('variant').value;const id=(await api('/api/runs','POST',{session:sid,goal:g,variant:v})).id;
+ await api(`/api/runs/${id}/override`,'POST',{spec});$('applymsg').textContent='Edit queued.';await run(g,v)};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ for(const t of['run','mem','eval'])$('t-'+t).classList.toggle('hide',t!==b.dataset.t);if(b.dataset.t==='mem')showMem()});
+async function showMem(){const m=await api('/api/memory?session='+sid);
+ $('cache').innerHTML=Object.keys(m.cache).length?Object.entries(m.cache).map(([g,c])=>`<p><b>${esc(g)}</b> v${c.version}, client profile "${esc(c.profile)}"</p><pre>${esc(c.spec)}</pre>`).join(''):'Empty.';
+ $('repairs').innerHTML=m.repairs.length?m.repairs.map(r=>`<p><b>${esc(r.goal)}</b> on layout "${esc(r.variant)}": ${esc(r.issues.join(', '))}</p><pre>${esc(r.diff)}</pre>`).join(''):'No repairs yet.'}
+async function showEval(){const e=await api('/api/eval');const s=e.summary;
+ $('eval').innerHTML=`<div class="metrics"><div><b>${(s.detection_recall*100).toFixed(0)}%</b>breaks detected</div><div><b>${s.false_alarms}</b>false alarms</div><div><b>${(s.healed_exact*100).toFixed(0)}%</b>healed exactly</div><div><b>${s.warm_fewer_steps?'yes':'no'}</b>cached run fewer steps</div><div><b class="${s.gate?'ok':'bad'}">${s.gate?'PASS':'FAIL'}</b>regression gate</div></div>
+ <table><tr><th>goal</th><th>layout</th><th>old extractor flagged</th><th>healed output exact</th><th>steps</th></tr>${e.cases.map(c=>`<tr><td>${c.goal}</td><td>${c.variant}</td><td>${c.variant==='base'?'no (correct)':(c.stale_detected?'yes':'<span class="bad">missed</span>')}</td><td>${c.healed_exact?'yes':'<span class="bad">no</span>'}</td><td>${c.steps}</td></tr>`).join('')}</table>
+ <p class="mut">Same table from the command line: <code>python -m scraper_agent.eval</code>. This eval uses the deterministic writer only, so it reproduces to the digit.</p>`}
+init();
+</script></body></html>
