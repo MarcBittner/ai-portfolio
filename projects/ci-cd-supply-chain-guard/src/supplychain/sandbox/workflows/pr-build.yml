@@ -1,0 +1,17 @@
+name: pr-build
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+jobs:
+  build:
+    runs-on: [self-hosted, macos, arm64, shared]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Announce
+        run: echo "Building ${{ github.event.pull_request.title }}"
+      - name: Build agent
+        run: make build
+        env:
+          RELEASE_BUCKET_TOKEN: ${{ secrets.RELEASE_BUCKET_TOKEN }}
