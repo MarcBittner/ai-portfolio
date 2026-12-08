@@ -113,6 +113,21 @@ jobs:
       - run: bundle exec rails db:prepare
       - run: bundle exec rails test
 
+  coding-agent-workspace-harness:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/coding-agent-workspace-harness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/coding-agent-workspace-harness/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/harness eval
+
   relaytoken:
     runs-on: ubuntu-latest
     defaults:

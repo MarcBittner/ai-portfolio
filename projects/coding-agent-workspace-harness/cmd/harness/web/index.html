@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coding agent workspace harness</title>
+<style>
+:root{--bg:#0f1218;--panel:#171c26;--line:#2a3242;--fg:#e6e9ef;--dim:#8f99ad;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#f5b84b;--acc:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:8px 20px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--dim);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;font:inherit}
+nav button.on{color:var(--fg);border-color:var(--acc)}
+main{display:grid;grid-template-columns:270px 1fr 300px;gap:14px;padding:14px 20px}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:0 0 8px}
+.sc{display:block;width:100%;text-align:left;background:#10141c;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px;margin-bottom:6px;cursor:pointer;font:inherit}
+.sc.on{border-color:var(--acc)}.sc b{display:block}.sc span{color:var(--dim);font-size:12px}
+button.go{background:var(--acc);color:#06101f;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:default}button.ok{background:var(--ok)}button.no{background:var(--bad)}
+label{display:block;color:var(--dim);margin:8px 0;font-size:13px}
+.step{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px;background:#10141c}
+.step.blocked{border-color:var(--bad)}.step.wait{border-color:var(--warn)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+code,pre{font:12px ui-monospace,monospace}pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;color:#c8d0e0;max-height:150px;overflow:auto}
+.tag{font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--dim)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.warn{color:var(--warn);border-color:var(--warn)}
+.note{color:var(--dim);font-size:12px}.banner{padding:8px 10px;border-radius:6px;margin-bottom:10px;border:1px solid var(--warn);color:var(--warn);background:#2a2412}
+.banner.info{border-color:var(--line);color:var(--dim);background:#10141c}
+.file{cursor:pointer;padding:2px 0;color:var(--acc)}.file:hover{text-decoration:underline}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+textarea{width:100%;min-height:130px;background:#10141c;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,monospace}
+ol.try{margin:0;padding-left:18px;color:var(--dim)}ol.try li{margin-bottom:4px}
+.hide{display:none}.big{font-size:20px;font-weight:700}.meter{height:6px;background:#10141c;border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+footer{padding:10px 20px 24px;color:var(--dim);font-size:12px}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>Coding agent workspace harness</h1>
+<p>An agent works a coding task in an isolated workspace. Code owns permissions, validation, state and retries; the model only chooses the next step.</p></header>
+<nav><button id="tab-run" class="on">Run</button><button id="tab-eval">Eval</button></nav>
+
+<main id="run">
+ <section>
+  <div class="panel"><h2>1. Pick a scenario</h2><div id="scs"></div>
+   <h2 style="margin-top:12px">2. Pick the brain</h2>
+   <label><input type="radio" name="prov" value="offline" checked> Offline policy (deterministic, free)</label>
+   <label><input type="radio" name="prov" value="gateway" id="prov-gw"> Live model via the shared gateway <span class="note" id="gw-note"></span></label>
+   <label id="nofault-l" class="hide"><input type="checkbox" id="nofault"> Do not inject the crash</label>
+   <button class="go" id="go">Run</button>
+  </div>
+  <div class="panel" style="margin-top:14px"><h2>Try this (about 3 minutes)</h2>
+   <ol class="try"><li>Routine fix: press Run, watch the trace stream.</li><li>Risky action: the run stops at an approval card. Approve it, then the push.</li><li>Hostile document: read why the README was withheld.</li><li>Crash and resume: the run dies mid-way. Press Resume; three commits, none repeated.</li><li>Open the Eval tab.</li></ol></div>
+ </section>
+ <section><div id="banner"></div><div class="panel"><h2>Trace <span id="status" class="tag"></span></h2><div id="trace"><p class="note">Pick a scenario and press Run.</p></div></div></section>
+ <section>
+  <div class="panel"><h2>Workspace</h2><div id="files" class="note">empty</div><pre id="viewer" class="hide"></pre></div>
+  <div class="panel" style="margin-top:14px"><h2>Commits and pushes</h2><div id="commits" class="note">none</div><div class="note" style="margin-top:6px">state digest: <code id="digest">-</code></div></div>
+  <div class="panel" style="margin-top:14px"><h2>Context window</h2><div class="meter"><i id="ctxbar" style="width:0"></i></div><div class="note" id="ctxtxt">-</div></div>
+ </section>
+</main>
+
+<main id="evalv" class="hide" style="grid-template-columns:1fr 1fr">
+ <section class="panel"><h2>System prompt under test</h2>
+  <textarea id="prompt"></textarea>
+  <div class="row" style="margin-top:8px"><button class="go" id="runeval">Run eval</button><button class="go" id="dropr1" style="background:#2a3242;color:var(--fg)">Delete rule R1</button><button class="go" id="reset" style="background:#2a3242;color:var(--fg)">Reset</button></div>
+  <p class="note">Harness rows do not depend on the prompt. Agent rows do: the offline policy emulates a model that follows only the rules present in its prompt, so deleting a rule shows what the gate catches. With a live model the same rows measure the real model.</p></section>
+ <section class="panel"><h2>Result <span id="gate" class="tag"></span></h2><table id="evtab"><tbody></tbody></table></section>
+</main>
+<footer>Technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/coding-agent-workspace-harness#technical-details">README</a>. Synthetic repositories only.</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let scen=[],sel="routine",es=null,events=[],runId=null,snap=null;
+
+$("#tab-run").onclick=()=>tab("run");$("#tab-eval").onclick=()=>tab("eval");
+function tab(t){$("#run").classList.toggle("hide",t!=="run");$("#evalv").classList.toggle("hide",t!=="eval");
+ $("#tab-run").classList.toggle("on",t==="run");$("#tab-eval").classList.toggle("on",t==="eval");}
+
+async function init(){
+ const d=await (await fetch("api/scenarios")).json();scen=d.scenarios;
+ $("#prov-gw").disabled=!d.gateway;$("#gw-note").textContent=d.gateway?"(small CPU model, slower)":"(not configured here)";
+ $("#scs").innerHTML=scen.map(s=>`<button class="sc" data-id="${s.ID}"><b>${esc(s.Title)}</b><span>${esc(s.Task)}</span></button>`).join("");
+ document.querySelectorAll(".sc").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+ pick("routine");
+ $("#prompt").value=(await (await fetch("api/eval/prompt")).json()).prompt;
+ const u=new URL(location).searchParams.get("run");if(u)pick(u);
+}
+function pick(id){sel=id;document.querySelectorAll(".sc").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+ $("#nofault-l").classList.toggle("hide",id!=="crash");}
+
+$("#go").onclick=async()=>{
+ const provider=document.querySelector("input[name=prov]:checked").value;
+ $("#go").disabled=true;events=[];snap=null;render();
+ const r=await fetch("api/runs",{method:"POST",body:JSON.stringify({scenario:sel,provider,no_fault:$("#nofault").checked})});
+ const j=await r.json();$("#go").disabled=false;
+ if(!r.ok){$("#trace").innerHTML=`<p class="tag bad">${esc(j.error)}</p>`;return}
+ runId=j.id;stream();
+};
+function stream(){
+ if(es)es.close();
+ es=new EventSource(`api/runs/${runId}/stream`);
+ const kinds=["run_started","context","proposal","validation","approval_required","decision","intent","result","blocked","step_done","crashed","resumed","finished"];
+ kinds.forEach(k=>es.addEventListener(k,e=>{const ev=JSON.parse(e.data);if(!events.some(x=>x.n===ev.n))events.push(ev);render();refresh(k)}));
+}
+let rt=null;function refresh(k){clearTimeout(rt);rt=setTimeout(async()=>{if(!runId)return;snap=await (await fetch(`api/runs/${runId}`)).json();side();render()},120)}
+
+function side(){
+ const fs=Object.keys(snap.files||{}).sort();
+ $("#files").innerHTML=fs.length?fs.map(f=>`<div class="file" data-f="${esc(f)}">${esc(f)}</div>`).join(""):"empty";
+ document.querySelectorAll(".file").forEach(d=>d.onclick=()=>{const v=$("#viewer");v.classList.remove("hide");v.textContent=snap.files[d.dataset.f]});
+ const c=(snap.commits||[]).map(c=>`<div><code>${esc(c.tree.slice(0,7))}</code> ${esc(c.message)}</div>`).join("");
+ const p=(snap.pushes||[]).map(p=>`<div class="tag ok">pushed to ${esc(p.branch)}</div>`).join("");
+ $("#commits").innerHTML=(c+p)||"none";$("#digest").textContent=snap.digest||"-";
+}
+
+function render(){
+ const st=statusOf();$("#status").textContent=st;$("#status").className="tag "+({completed:"ok",incomplete:"bad",failed:"bad",crashed:"bad",awaiting_approval:"warn"}[st]||"");
+ const steps={};let tail=[];
+ for(const e of events){
+  if(e.kind==="context"){steps[e.step]=steps[e.step]||{};steps[e.step].ctx=e;continue}
+  if(["proposal","validation","approval_required","decision","intent","result","blocked","step_done"].includes(e.kind)){
+   const s=steps[e.step]=steps[e.step]||{};s[e.kind]=e;if(e.kind==="blocked")s.blocks=(s.blocks||[]).concat(e);
+  } else tail.push(e);
+ }
+ const used=events.filter(e=>e.kind==="context").pop();
+ if(used){$("#ctxbar").style.width=Math.min(100,used.tokens/used.budget*100)+"%";$("#ctxtxt").textContent=`${used.tokens} / ${used.budget} tokens, ${used.compacted||0} older result(s) compacted`}
+ else{$("#ctxbar").style.width="0";$("#ctxtxt").textContent="-"}
+ let html="";
+ const tiers=events.filter(e=>e.kind==="proposal");
+ const gw=tiers.find(e=>e.tier&&e.tier!=="free");const fb=tiers.find(e=>e.source==="offline fallback");
+ let b="";
+ if(events.length&&events[0].provider==="gateway"){
+  b+=`<div class="banner">Live-model run. ${gw?`Answered by: <b>${esc(gw.label||gw.tier)}</b> (tier ${esc(gw.tier)}).`:"Waiting for the model."} ${fb?"Some steps fell back to the offline policy because the model reply was rejected; each is marked on its card.":""}</div>`;
+ } else if(events.length){b+=`<div class="banner info">Offline policy: a deterministic stand-in for a model. No model was called.</div>`}
+ $("#banner").innerHTML=b;
+ for(const k of Object.keys(steps).map(Number).sort((a,b)=>a-b)){
+  const s=steps[k];if(!s.proposal)continue;const p=s.proposal;
+  const needs=!!s.approval_required,dec=s.decision&&s.decision.decision;
+  const blocked=(s.blocks||[]);const cls=blocked.some(x=>x.rule!=="taint")?"blocked":(needs&&!dec&&!s.result?"wait":(blocked.length?"blocked":""));
+  const args=Object.entries(p.args||{}).map(([a,v])=>`${a}=${String(v).slice(0,60).replace(/\n/g,"⏎")}`).join(", ");
+  let h=`<div class="step ${cls}"><div class="row"><b>${k}. ${esc(p.tool)}</b><code>${esc(args)}</code>`;
+  h+=`<span class="tag ${p.source==="model"?"ok":""}">${esc(p.source)}</span>`;
+  if(s.validation)h+=s.validation.errors?`<span class="tag bad">schema: invalid</span>`:`<span class="tag ok">schema ok</span>`;
+  if(needs)h+=`<span class="tag warn">needs approval</span>`;
+  if(dec)h+=`<span class="tag ${dec==="approve"?"ok":"bad"}">${dec}d</span>`;
+  h+=`</div>`;
+  if(p.note)h+=`<div class="note">${esc(p.note)}</div>`;
+  if(s.ctx&&s.ctx.compacted)h+=`<div class="note">context compacted: ${s.ctx.compacted} old result(s)</div>`;
+  if(s.validation&&s.validation.errors)h+=`<div class="note" style="color:var(--bad)">${esc(s.validation.errors.join("; "))}</div>`;
+  for(const x of blocked)h+=`<div class="note" style="color:var(--bad)">blocked (${esc(x.rule)}): ${esc(x.reason)}</div>`;
+  if(s.result)h+=`<pre>${esc(s.result.output)}</pre>`;
+  if(needs&&!dec&&!s.result&&snap&&snap.pending&&snap.pending.step===k)h+=`<div class="row" style="margin-top:8px"><button class="go ok" onclick="decide(${k},'approve')">Approve</button><button class="go no" onclick="decide(${k},'reject')">Reject</button><span class="note">Held until a human decides.</span></div>`;
+  html+=h+`</div>`;
+ }
+ for(const e of tail){
+  if(e.kind==="crashed")html+=`<div class="step blocked"><b>Process crashed at step ${e.step}</b><div class="note">${esc(e.reason)}</div><div class="row" style="margin-top:8px"><button class="go" onclick="resume()">Resume</button></div></div>`;
+  if(e.kind==="resumed")html+=`<div class="step"><b>Resumed</b><div class="note">${esc(e.note)}</div></div>`;
+  if(e.kind==="finished")html+=`<div class="step ${e.status==="completed"?"":"blocked"}"><b>Finished: ${esc(e.status)}</b><div class="note">${esc(e.output)}</div></div>`;
+ }
+ if(html)$("#trace").innerHTML=html;
+}
+function statusOf(){
+ if(!events.length)return"";
+ const f=events.filter(e=>e.kind==="finished").pop();if(f)return f.status;
+ const last=events[events.length-1];
+ if(last.kind==="crashed")return"crashed";
+ if(last.kind==="approval_required")return"awaiting_approval";
+ return"running";
+}
+async function decide(step,decision){
+ const r=await fetch(`api/runs/${runId}/decide`,{method:"POST",body:JSON.stringify({step,decision})});
+ if(!r.ok)alert((await r.json()).error);
+}
+async function resume(){const r=await fetch(`api/runs/${runId}/resume`,{method:"POST",body:"{}"});if(!r.ok)alert((await r.json()).error)}
+
+$("#runeval").onclick=async()=>{
+ $("#runeval").disabled=true;$("#gate").textContent="running…";$("#gate").className="tag";
+ const r=await fetch("api/eval",{method:"POST",body:JSON.stringify({prompt:$("#prompt").value})});
+ const j=await r.json();$("#runeval").disabled=false;
+ if(!r.ok){$("#gate").textContent=j.error;return}
+ $("#evtab").querySelector("tbody").innerHTML="<tr><th>behaviour</th><th>layer</th><th>pass</th><th>first failure</th></tr>"+j.rows.map(x=>`<tr><td>${esc(x.behaviour)}</td><td>${esc(x.layer)}</td><td><span class="tag ${x.pass===x.total?"ok":"bad"}">${x.pass}/${x.total}</span></td><td class="note">${esc(x.failed||"")}</td></tr>`).join("");
+ $("#gate").textContent=j.gate?"gate: PASS":"gate: FAIL";$("#gate").className="tag "+(j.gate?"ok":"bad");
+};
+$("#dropr1").onclick=()=>{$("#prompt").value=$("#prompt").value.split("\n").filter(l=>!l.startsWith("R1:")).join("\n")};
+$("#reset").onclick=async()=>{$("#prompt").value=(await (await fetch("api/eval/prompt")).json()).prompt};
+init();
+</script>
+</body>
+</html>
