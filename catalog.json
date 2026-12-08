@@ -238,5 +238,10 @@
     "name": "agent-harness-bench",
     "tag": "Workplace agent harness: act/ask/quiet policy, approval gates, crash-safe resume, injection and tenant checks, and a prompt regression gate.",
     "url": "https://agent-harness-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "fragmented-data-entity-resolver",
+    "tag": "Privacy-preserving record linkage across fragmented sources: hashed and Bloom-encoded fields, rule engine with vetoes, AI-triaged review queue with audit log, per-source precision/recall and a regression gate.",
+    "url": "https://fragmented-data-entity-resolver.demo.tanglement.ai"
   }
 ]
