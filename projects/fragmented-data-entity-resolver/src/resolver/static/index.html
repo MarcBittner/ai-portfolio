@@ -57,7 +57,7 @@ async function entity(){
 function feats(f){return Object.entries(f).map(([k,v])=>`<span class="pill">${k} ${v===null?"–":v===0||v===1?(v?"✓":"✗"):v}</span>`).join(" ")}
 async function queue(){
  const q=await j("/api/queue");const open=q.filter(x=>!x.decision);
- $("#main").innerHTML=`<p class="dim">${open.length} open of ${q.length}. The proposer suggests; only you decide. <button class="ghost" id="all">Ask AI for all open</button></p><div id="items"></div>`;
+ $("#main").innerHTML=`<p class="dim">${open.length} open of ${q.length}. The proposer suggests; only you decide. <button class="ghost" id="all">Ask AI for all open</button> <span class="dim">(the small CPU model can take up to a minute per pair)</span></p><div id="items"></div>`;
  const draw=x=>`<div class="card" id="p-${x.a}-${x.b}"><div class="cols">
  <div><b>${x.a}</b> <span class="dim">${x.src[0]}</span><br>${esc(x.mask.a.name)}<br>${esc(x.mask.a.email)} · ${esc(x.mask.a.phone)}<br>${esc(x.mask.a.dob)} · ${esc(x.mask.a.address)}</div>
  <div><b>${x.b}</b> <span class="dim">${x.src[1]}</span><br>${esc(x.mask.b.name)}<br>${esc(x.mask.b.email)} · ${esc(x.mask.b.phone)}<br>${esc(x.mask.b.dob)} · ${esc(x.mask.b.address)}</div></div>
