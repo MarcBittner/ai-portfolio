@@ -878,5 +878,10 @@
     "name": "agent-integration-sandbox",
     "tag": "An agent that calls a mock multi-tenant REST and SOAP dealer backend through typed tools, with approval-gated writes, rollback, per-call traces and cost, and an eval gate.",
     "url": "https://agent-integration-sandbox.demo.tanglement.ai"
+  },
+  {
+    "name": "infra-strategy-advisor",
+    "tag": "Platform strategy workbench for a multi-cluster Kubernetes fleet: error budgets, dollar cost levers, gated upgrade waves and identity findings feed a weight-ranked roadmap; the model drafts the design-doc recommendation and code rejects any number or citation not in the facts; incident diagnosis agent with approver-gated simulated fixes",
+    "url": "https://infra-strategy-advisor.demo.tanglement.ai"
   }
 ]
