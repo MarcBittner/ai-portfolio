@@ -40,13 +40,22 @@ def test_rule_enrichment_without_model():
 
 
 def test_model_summary_with_invented_number_is_rejected(monkeypatch):
-    srv = make_gateway("SUMMARY: The state sets up a 900 billion yuan fund for chip tools.\n"
+    srv = make_gateway("SUMMARY: The state funds 900 chip tool projects.\n"
                        "TOPIC: tech-industry")
     monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{srv.server_port}")
     doc = PARSERS["html"](SOURCES["gazette-html"]["body"])[0]
     e = enrich.enrich(doc)
     assert e["summary_by"] == "rules" and e["topic_by"] == "model"
     assert not [c for c in e["checks"] if "number" in c["name"]][0]["ok"]
+
+
+def test_model_summary_with_wrong_scale_is_rejected(monkeypatch):
+    srv = make_gateway("TOPIC: tech-industry\nSUMMARY: A $500 billion fund backs chip tools.")
+    monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{srv.server_port}")
+    doc = PARSERS["html"](SOURCES["gazette-html"]["body"])[0]
+    e = enrich.enrich(doc)
+    assert e["summary_by"] == "rules"
+    assert enrich.unit_mismatches("A 50 billion yuan fund", doc["body"]) == []
 
 
 def test_model_topic_disagreeing_with_rule_loses(monkeypatch):
@@ -59,7 +68,7 @@ def test_model_topic_disagreeing_with_rule_loses(monkeypatch):
 
 
 def test_good_model_answer_is_kept(monkeypatch):
-    srv = make_gateway("SUMMARY: A fund of 500 yuan billion backs chip tools.\n"
+    srv = make_gateway("SUMMARY: A fund of 50 billion yuan backs chip tools.\n"
                        "TOPIC: tech-industry")
     monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{srv.server_port}")
     doc = PARSERS["html"](SOURCES["gazette-html"]["body"])[0]
