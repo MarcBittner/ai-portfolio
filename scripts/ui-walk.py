@@ -47,6 +47,10 @@ DEMOS = {
                 "results": [["#m-total", "#a-status"], ["#m-total", "#a-status"], ["#m-total", "#summres"]]},
     "pentest-agent-orchestrator": {"kind": "tryit", "labels": ["Scan the shop", "Try an out-of-scope request", "Press the kill switch mid-scan"],
                                    "results": [["#trace", "#findings", "#summary"], ["#guardres"], ["#trace"]]},
+    "datacenter-integration-copilot": {
+        "kind": "tryit",
+        "labels": ["Build the integration (clean site)", "Diagnose silent PDUs", "Unknown device model", "Show the eval"],
+        "results": [["#plan", "#art"], ["#art", "#diag"], ["#art"], ["#evalr"]]},
     "mcp-forge": {"kind": "mcp-forge"},
     "rag-lab": {"kind": "rag-lab"},
     "agent-evals": {"kind": "agent-evals"},
