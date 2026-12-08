@@ -7,8 +7,14 @@ the demo and the eval reproduce with zero keys.
 
 from rtc_guard import grant_audit as ga
 
-CLEAN_VIEWER = {"identity": "alice", "room": "room-a", "role": "viewer",
-                "ttl": 300, "roomJoin": True, "canSubscribe": True}
+CLEAN_VIEWER = {
+    "identity": "alice",
+    "room": "room-a",
+    "role": "viewer",
+    "ttl": 300,
+    "roomJoin": True,
+    "canSubscribe": True,
+}
 
 
 def _issues(out):
@@ -25,15 +31,24 @@ def test_clean_viewer_is_least_privilege():
 
 def test_over_permissioned_viewer_is_flagged():
     # a viewer asking for publish + data + no room + day-long TTL
-    out = ga.audit({"identity": "eve", "room": "", "role": "viewer", "ttl": 86_400,
-                    "roomJoin": True, "canSubscribe": True, "canPublish": True,
-                    "canPublishData": True})
+    out = ga.audit(
+        {
+            "identity": "eve",
+            "room": "",
+            "role": "viewer",
+            "ttl": 86_400,
+            "roomJoin": True,
+            "canSubscribe": True,
+            "canPublish": True,
+            "canPublishData": True,
+        }
+    )
     assert out["least_privilege"] is False
     assert out["by_severity"]["high"] >= 1
     issues = _issues(out)
-    assert "canpublish" in issues       # capability over-grant
-    assert "room" in issues             # missing room scope
-    assert "ttl" in issues              # over-long TTL
+    assert "canpublish" in issues  # capability over-grant
+    assert "room" in issues  # missing room scope
+    assert "ttl" in issues  # over-long TTL
 
 
 def test_clean_grant_has_no_high_severity_findings():
@@ -43,8 +58,17 @@ def test_clean_grant_has_no_high_severity_findings():
 
 def test_consumer_data_channel_flagged_high():
     # a pure consumer (no role) with an inbound data channel = injection vector
-    out = ga.audit({"identity": "x", "room": "room-a", "role": "", "ttl": 300,
-                    "roomJoin": True, "canSubscribe": True, "canPublishData": True})
+    out = ga.audit(
+        {
+            "identity": "x",
+            "room": "room-a",
+            "role": "",
+            "ttl": 300,
+            "roomJoin": True,
+            "canSubscribe": True,
+            "canPublishData": True,
+        }
+    )
     assert out["by_severity"]["high"] >= 1
     assert "data-channel" in _issues(out)
 
@@ -57,8 +81,15 @@ def test_explanation_describes_capabilities():
 
 def test_output_shape_matches_llm_contract():
     out = ga.audit(CLEAN_VIEWER)
-    assert set(out) >= {"explanation", "findings", "finding_count", "by_severity",
-                        "least_privilege", "provider", "mode"}
+    assert set(out) >= {
+        "explanation",
+        "findings",
+        "finding_count",
+        "by_severity",
+        "least_privilege",
+        "provider",
+        "mode",
+    }
     for f in out["findings"]:
         assert set(f) == {"severity", "issue", "recommendation"}
         assert f["severity"] in ga.SEVERITIES

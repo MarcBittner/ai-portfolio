@@ -4,8 +4,16 @@ from field_vault.audit import AuditLog
 def _log(n):
     log = AuditLog()
     for i in range(n):
-        log.append({"event": "access", "role": "analyst", "record_id": f"rec-{i}",
-                    "field": "dx_code", "action": "read_deid", "allowed": True})
+        log.append(
+            {
+                "event": "access",
+                "role": "analyst",
+                "record_id": f"rec-{i}",
+                "field": "dx_code",
+                "action": "read_deid",
+                "allowed": True,
+            }
+        )
     return log
 
 

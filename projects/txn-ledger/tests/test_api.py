@@ -43,8 +43,9 @@ def test_loadtest():
 
 
 def test_ask_nl2sql_offline():
-    r = client.post("/ask", json={"question": "total raised in the 2024 cycle",
-                                  "mode": "offline"}).json()
+    r = client.post(
+        "/ask", json={"question": "total raised in the 2024 cycle", "mode": "offline"}
+    ).json()
     assert r["safe"] is True
     assert "cycle = 2024" in r["sql"]
     assert r["rows"][0]["total_raised"] > 0
@@ -67,5 +68,11 @@ def test_evals_endpoint():
 
 def test_llm_status_endpoint():
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert s["offline_fallback"] is True

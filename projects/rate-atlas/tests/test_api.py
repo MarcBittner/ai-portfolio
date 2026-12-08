@@ -40,7 +40,13 @@ def test_search():
 
 def test_llm_status():
     b = client.get("/llm").json()
-    assert set(b["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(b["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert b["offline_fallback"] is True
 
 
