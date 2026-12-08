@@ -82,3 +82,14 @@ def test_narration_ignores_the_gateway_offline_tier(monkeypatch):
     monkeypatch.setattr(narrate.broker, "chat", lambda *a, **k: {"text": "[offline] echo 50", "tier": "offline", "label": ""})
     out = narrate.narrate(rec)
     assert out["source"] == "template" and "offline" in out["note"]
+
+
+def test_gateway_wait_is_not_charged_to_the_model(svc, monkeypatch):
+    import time
+
+    from model_eval_sandbox import sandbox
+    from model_eval_sandbox.sandbox import Policy
+
+    monkeypatch.setattr(sandbox.broker, "chat", lambda *a, **k: (time.sleep(2.5), {"text": "", "tier": "fallback", "label": ""})[1])
+    rec = svc.run("slow_gateway", "api", svc.models["gateway_triage"]["source"], policy=Policy(wall_s=1.5, broker=True))
+    assert rec["status"] == "scored" and rec["wall_ms"] < 1500
