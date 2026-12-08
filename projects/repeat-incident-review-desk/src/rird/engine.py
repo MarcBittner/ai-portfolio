@@ -70,7 +70,7 @@ def soc2(inc: dict, today: date = AS_OF) -> list[dict]:
     else:
         late = today > due
         items.append({"control": "CC7.5", "item": "Postmortem within 5 business days", "ok": not late,
-                      "detail": f"not held, due {due.isoformat()}" + (f", {(today - due).days} days late" if late else "")})
+                      "detail": f"not held, due {due.isoformat()}" + (f", {(today - due).days} day{'s' if (today - due).days != 1 else ''} late" if late else "")})
     mine = [a for a in ACTIONS if a["incident"] == inc["id"]]
     items.append({"control": "CC7.5", "item": "Action items have owner and due date", "ok": all(a["team"] and a["due"] for a in mine),
                   "detail": f"{len(mine)} recorded" if mine else "none recorded yet"})
