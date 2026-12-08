@@ -1,0 +1,13 @@
+{{template "head" .}}
+<h1>A points ledger, checked by code, explained by a model</h1>
+<p>Below the page is an append-only loyalty ledger: <strong>{{.Stats.Entries}}</strong> entries for <strong>{{.Stats.Members}}</strong> members, as of <strong>{{.Stats.AsOf}}</strong>. Points are earned, burned, expire after 365 days and can be reversed. The balances and tiers shown to members are a stored projection of that log.</p>
+<p>Five things are wrong with the projection or the log. Code finds them by replaying the log, proposes the corrective entry as a diff and checks how much it would touch. A model then explains each one in plain words, and its numbers are checked against the computed ones. Nothing is applied until someone approves it.</p>
+<h2>Try this (about three minutes)</h2>
+<ol>
+<li><a class="btn" href="/analysis">Analyze the ledger</a> and read the five findings.</li>
+<li>Open <em>The same order was credited twice</em>. Read the diff, press <em>Ask the model to explain</em>, then Approve and Apply.</li>
+<li>Open <em>Stored tiers are out of date</em>. It touches 12 members and is blocked; press Split and apply the two smaller change sets.</li>
+<li>Try Apply on another finding before approving it: it is refused.</li>
+<li>Open <a href="/capacity">Storage</a> for the key-value layout numbers and <a href="/eval">Eval</a> for the score against the answer key.</li>
+</ol>
+{{template "foot" .}}

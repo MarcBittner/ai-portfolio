@@ -1,0 +1,31 @@
+{{template "head" .}}
+<p><a href="/analysis">&larr; all findings</a></p>
+<h1>{{.F.Title}}</h1>
+<p class="muted">{{.F.Class}} &middot; status: <strong id="status">{{.F.Status}}</strong>{{if .F.Approver}} &middot; approved by {{.F.Approver}}{{end}}</p>
+{{if .Flash}}<p class="flash" id="flash">{{.Flash}}</p>{{end}}
+<h2>What the code found</h2>
+<p id="facts">{{.F.Facts}}</p>
+<h2>Proposed change</h2>
+<pre class="diff" id="diff">{{range .F.Entries}}<span class="add">+ append  {{.Kind}}  member {{.Member}}  points {{signed .Points}}{{if .Ref}}  ref entry {{.Ref}}{{end}}  on {{date .Day}}</span>
+{{end}}{{range .F.Patches}}<span class="del">- {{.Field}} of member {{.Member}}: {{.From}}</span>
+<span class="add">+ {{.Field}} of member {{.Member}}: {{.To}}</span>
+{{end}}{{if and (not .F.Entries) (not .F.Patches)}}(no change){{end}}</pre>
+<h2>Blast radius</h2>
+<table class="small"><tr><th>Members touched</th><th>Points moved</th><th>Entries appended</th><th>Limits</th><th>Result</th></tr>
+<tr><td>{{.F.Blast.Members}}</td><td>{{.F.Blast.PointsMoved}}</td><td>{{.F.Blast.Entries}}</td><td>10 members, 5000 points</td>
+<td id="blast">{{if .F.Blast.Blocked}}<span class="bad">BLOCKED: {{range .F.Blast.Reasons}}{{.}}. {{end}}</span>{{else}}<span class="ok">within limits</span>{{end}}</td></tr></table>
+<h2>Explanation</h2>
+<p><button id="explain" data-finding="{{.F.ID}}">Ask the model to explain</button></p>
+<div id="narration" class="narr" hidden><p id="narr-text"></p><p class="muted" id="narr-label"></p></div>
+<h2>Decision</h2>
+<div class="row">
+{{if eq .F.Status "open"}}
+<form method="post" action="/finding/{{.F.ID}}/approve"><button id="approve" {{if .F.Blast.Blocked}}disabled{{end}}>Approve</button></form>
+{{if and .F.Blast.Blocked (eq .F.Class "tier_mismatch")}}<form method="post" action="/finding/{{.F.ID}}/split"><button id="split">Split into smaller change sets</button></form>{{end}}
+<form method="post" action="/finding/{{.F.ID}}/apply"><button id="apply" class="secondary">Apply (simulated)</button></form>
+{{else if eq .F.Status "approved"}}
+<form method="post" action="/finding/{{.F.ID}}/apply"><button id="apply">Apply (simulated)</button></form>
+{{else}}<p>Applied. See the <a href="/audit">audit list</a>.</p>{{end}}
+</div>
+<p class="muted">Apply is always refused before an approval is on record, whatever the page shows.</p>
+{{template "foot" .}}

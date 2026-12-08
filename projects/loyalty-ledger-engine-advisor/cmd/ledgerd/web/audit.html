@@ -1,0 +1,6 @@
+{{template "head" .}}
+<h1>Audit list</h1>
+<table id="audit"><tr><th>#</th><th>Action</th><th>Finding</th><th>By</th><th>Detail</th></tr>
+{{range .Audit}}<tr><td>{{.Seq}}</td><td>{{.Action}}</td><td><a href="/finding/{{.Finding}}">{{.Finding}}</a></td><td>{{.Who}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="5">Nothing yet. Approve and apply a finding.</td></tr>{{end}}</table>
+{{template "foot" .}}

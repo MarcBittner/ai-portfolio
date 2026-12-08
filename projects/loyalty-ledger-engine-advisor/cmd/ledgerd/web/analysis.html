@@ -1,0 +1,14 @@
+{{template "head" .}}
+<h1>Analysis</h1>
+<p class="muted">Replayed {{.Stats.Entries}} entries ({{.Stats.LogBytes}} bytes, read from mapped pages) for {{.Stats.Members}} members in {{ms .Stats.ReplayTime}}. Open findings: <strong>{{.Open}}</strong>.</p>
+<table id="findings">
+<tr><th>Finding</th><th>Members</th><th>Points moved</th><th>Blast radius</th><th>Status</th></tr>
+{{range .Findings}}<tr>
+<td><a href="/finding/{{.ID}}">{{.Title}}</a><br><span class="muted">{{.Class}}</span></td>
+<td>{{if gt (len .Members) 1}}{{len .Members}} members{{else}}{{index .Members 0}}{{end}}</td>
+<td>{{.Points}}</td>
+<td>{{if .Blast.Blocked}}<span class="bad">BLOCKED</span>{{else}}<span class="ok">within limits</span>{{end}}</td>
+<td>{{.Status}}</td></tr>
+{{else}}<tr><td colspan="5">No findings: the stored projection matches the ledger.</td></tr>{{end}}
+</table>
+{{template "foot" .}}
