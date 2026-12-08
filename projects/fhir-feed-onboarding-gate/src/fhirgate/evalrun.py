@@ -15,8 +15,8 @@ def evaluate(visitor: str = "eval", use_model: bool = False, flaws: frozenset[st
     for name, text, truth in EVAL_FEEDS:
         cols, _ = parse_csv(text)
         got = propose(text, visitor, use_model)
-        if got["tier"]:
-            tiers.add(f"{got['tier']}: {got['label']}")
+        if got["label"] and not got["model_note"]:
+            tiers.add(": ".join(x for x in (got["tier"], got["label"]) if x))
         pred = {c["column"]: c["field"] for c in got["columns"]}
         row = {"feed": name}
         for cls, prefix in CLASSES.items():

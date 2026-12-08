@@ -17,7 +17,8 @@ def chat(system: str, prompt: str, visitor: str, max_tokens: int) -> dict:
             url.rstrip("/") + "/v1/chat/completions", method="POST",
             data=json.dumps({"messages": [{"role": "system", "content": system},
                                           {"role": "user", "content": prompt}],
-                             "max_tokens": max_tokens, "temperature": 0}).encode(),
+                             "max_tokens": max_tokens, "temperature": 0,
+                             **({"model": m} if (m := os.environ.get("LLM_MODEL")) else {})}).encode(),
             headers={"content-type": "application/json", "x-visitor-id": visitor[:80]})
         with urllib.request.urlopen(req, timeout=90) as r:
             d = json.loads(r.read())

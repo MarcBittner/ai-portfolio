@@ -24,8 +24,7 @@ SYNONYMS = {
     "Claim.payment.amount": ["paid", "paid_amount"],
 }
 THRESHOLD = 0.6
-SYSTEM = ("You map health plan claim file columns to FHIR fields. Answer with one line per column, "
-          "'column=field', using only fields from the list. No other words.")
+SYSTEM = "You label the columns of a health insurance claims file."
 
 
 def parse_csv(text: str) -> tuple[list[str], list[dict]]:
@@ -40,19 +39,24 @@ def rules(cols: list[str]) -> dict[str, str]:
 
 
 def prompt_for(cols: list[str], rows: list[dict]) -> str:
-    fields = "\n".join(f"{f} ({d})" for f, (d, _) in FIELDS.items())
-    lines = "\n".join(f"{c}: {rows[0].get(c, '')}, {rows[min(1, len(rows) - 1)].get(c, '')}" for c in cols)
-    return f"Fields:\n{fields}\n\nColumns with sample values:\n{lines}"
+    labels = ", ".join(d for d, _ in FIELDS.values())
+    lines = "\n".join(f"{c}: {rows[0].get(c, '')}" for c in cols)
+    return (f"Allowed labels: {labels}.\n\nColumns and an example value:\n{lines}\n\n"
+            "Repeat every column name followed by ' = ' and its label.")
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
 def parse_answer(text: str, cols: list[str]) -> dict[str, str]:
     known = {c.lower(): c for c in cols}
-    names = {f.lower(): f for f in FIELDS}
+    names = {_norm(n): f for f, (d, _) in FIELDS.items() for n in (f, d)}
     out: dict[str, str] = {}
     for line in text.splitlines():
-        m = re.match(r"\W*([A-Za-z0-9_]+)\W*(?:=|->|:)\W*([A-Za-z.]+)", line)
-        if m and m[1].lower() in known and m[2].lower().rstrip(".") in names:
-            out[known[m[1].lower()]] = names[m[2].lower().rstrip(".")]
+        m = re.match(r"\W*([A-Za-z0-9_]+)\W*(?:=|->|:)(.+)", line)
+        if m and m[1].lower() in known and _norm(m[2]) in names:
+            out[known[m[1].lower()]] = names[_norm(m[2])]
     return out
 
 
