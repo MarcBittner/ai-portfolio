@@ -63,3 +63,9 @@ def test_mutations_do_not_alias_across_copies():
     a, b = clean_repo(), clean_repo()
     BY_ID["MOD-KMS"].mutate(a)
     assert ids(b) == [] and copy.deepcopy(a) != b
+
+
+def test_evidence_is_deduplicated():
+    f = get_repo("reference-agent-service")
+    iam = next(x for x in assess(f)["findings"] if x["check"] == "MOD-IAM")
+    assert len(iam["evidence"]) == len(set(iam["evidence"])) == 1

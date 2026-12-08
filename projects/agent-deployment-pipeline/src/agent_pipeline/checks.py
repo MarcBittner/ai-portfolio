@@ -714,7 +714,7 @@ def assess(f: Files) -> dict[str, Any]:
         ok, cause, ev = c.rule(f)
         (passed if ok else findings).append(
             {"check": c.id, "gate": c.gate, "severity": c.severity, "title": c.title,
-             **({} if ok else {"cause": cause, "evidence": ev[:4]})})
+             **({} if ok else {"cause": cause, "evidence": list(dict.fromkeys(ev))[:4]})})
     score = max(0, 100 - sum(WEIGHT[x["severity"]] for x in findings))
     gates = []
     for gid, gname in GATES:
