@@ -16,6 +16,7 @@ jobs:
       matrix:
         project:
           - pii-redactor
+          - api-to-mcp-workflow-builder
           - wealth-advisor-planning-agent
           - ai-coaching-telemetry-platform
           - evalkit
