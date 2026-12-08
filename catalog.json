@@ -225,6 +225,11 @@
     "url": "https://datacenter-physical-cyber-security-ops.demo.tanglement.ai"
   },
   {
+    "name": "flow-abuse-detection-platform",
+    "tag": "Network abuse detection from sampled flow records: scans, botnet C2, spam, proxy farms and DDoS found per class, a policy ladder with approval-gated Flowspec, scrubbing and null-route responses, appeals, and an eval of false positives against false negatives and of what sampling costs.",
+    "url": "https://flow-abuse-detection-platform.demo.tanglement.ai"
+  },
+  {
     "name": "gpu-fabric-network-monitor",
     "tag": "Network monitor for a GPU training fabric: link telemetry turned into lost GPU-hours and an error-budget burn, NetBox-style reconciliation of cabling and firmware, change verification, a cited root cause and approval-gated fixes, with a seeded eval.",
     "url": "https://gpu-fabric-network-monitor.demo.tanglement.ai"
