@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateway account rollout desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s,.tryit-b{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.fail,.at_risk,.blocker{color:var(--bad);border-color:var(--bad)}
+.hold,.model,.watch,.warn{color:var(--warn);border-color:var(--warn)}
+.pass,.healthy{color:var(--ok);border-color:var(--ok)}
+.banner{font-size:15px;padding:12px;border-radius:8px;border:1px solid var(--line);margin-bottom:12px;background:var(--panel)}
+textarea{width:100%;min-height:96px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}.tier{font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>Gateway account rollout desk</h1>
+<p>One customer engineer's view of thirty accounts on an AI gateway proxy: who is at risk, why, and the config change that fixes the cause. Invented accounts. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/gateway-account-rollout-desk#technical-details">Technical details</a></p>
+</header>
+<nav><button class="on" data-tab="port">1. Accounts</button><button data-tab="acct">2. Account review</button><button data-tab="road">3. Roadmap gaps</button><button data-tab="evalrep">4. Eval</button></nav>
+<main>
+<section id="port">
+<div class="guide"><b>Try this (3 minutes):</b> the six accounts are ranked by churn risk. Open <b>Summit Health</b> (top), read its checklist, press <b>Draft customer update</b>. Then open <b>Ridge Logistics</b>: a ticket the keyword rules miss is still tied to its budget. Last, open <b>3. Roadmap gaps</b>.</div>
+<div id="portout" class="dim">Loading...</div>
+</section>
+<section id="acct" class="hidden">
+<div class="grid">
+<div><div class="card"><h3 id="aname">Pick an account</h3><div class="dim" id="ablurb"></div>
+<label class="dim">Gateway config and team snapshot (edit it, then press Re-check)</label>
+<textarea id="cfg" style="min-height:300px;font:12px monospace" maxlength="6000"></textarea>
+<div class="bar"><button class="p" id="b-rev">Re-check</button></div></div></div>
+<div id="aout" class="dim">Open an account from 1. Accounts.</div>
+</div>
+</section>
+<section id="road" class="hidden"><div id="roadout" class="dim">Loading...</div></section>
+<section id="evalrep" class="hidden"><div id="evalout" class="dim">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nice=s=>String(s).replace(/_/g,' ');
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  if(!r.ok){let m='';try{m=(await r.json()).detail}catch(e){} throw new Error(m||u+' '+r.status)} return r.json();}
+let P=null,cur=null,res=null;
+function show(tab){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
+ ['port','acct','road','evalrep'].forEach(t=>$('#'+t).classList.toggle('hidden',t!==tab));
+ if(tab==='road')roadTab();if(tab==='evalrep')evalTab()}
+async function portTab(){P=await (await fetch('/api/portfolio')).json();
+ $('#portout').innerHTML='<div class="card"><table><tr><th>Account</th><th>Risk</th><th>Score</th><th>Renewal</th><th>Biggest signal</th><th>Blocking config</th><th></th></tr>'+
+ P.accounts.map(a=>`<tr><td><b>${esc(a.name)}</b><br><span class="dim">${esc(a.blurb)}</span></td><td><span class="badge ${a.tier}">${nice(a.tier)}</span></td><td>${a.score}</td><td>${a.renewal_days} days</td><td>${nice(a.top_signal)}</td><td>${a.blockers.map(nice).join(', ')||'none'}</td><td><button class="tryit-b" data-id="${a.id}">Open ${esc(a.name)}</button></td></tr>`).join('')+'</table></div>';
+ $('#portout').querySelectorAll('button').forEach(b=>b.onclick=()=>openAcct(b.dataset.id))}
+async function openAcct(id){cur=id;show('acct');$('#cfg').value=P.configs[id];await review(false)}
+async function review(edited,model){if(!cur)return;$('#aout').innerHTML='<span class="dim">Reviewing...</span>';
+ try{res=await post('/api/account',{account_id:cur,config:edited?$('#cfg').value:null,use_model:!!model})}catch(e){$('#aout').innerHTML=`<div class="card"><span class="badge fail">config problem</span> ${esc(e.message)}</div>`;return}
+ const r=res,u=r.usage;$('#aname').textContent=r.account.name;$('#ablurb').textContent=r.account.blurb;
+ const sig=r.signals.map(s=>`<tr><td>${nice(s.name)}</td><td>+${s.weight}</td><td class="dim">${esc(s.evidence)}</td></tr>`).join('')||'<tr><td colspan=3 class="dim">No risk signals.</td></tr>';
+ const ck=r.checklist.map(c=>`<tr><td>${c.step}</td><td><span class="badge ${c.severity}">${c.severity}</span></td><td>${esc(c.title)}<br><span class="dim">${esc(c.evidence)}</span><pre>${esc(c.snippet)}</pre></td></tr>`).join('')||'<tr><td colspan=3 class="dim">Every check passes. Rollout checklist complete.</td></tr>';
+ const tk=r.tickets.map(t=>`<tr><td>${t.id}</td><td>${esc(t.text)}</td><td><span class="badge ${t.source==='model'?'model':''}">${nice(t.category)}</span>${t.source==='model'?`<br><span class="dim">model, quote "${esc(t.quote)}"</span>`:''}</td></tr>`).join('')||'<tr><td colspan=3 class="dim">No open tickets.</td></tr>';
+ const rc=r.root_causes.map(c=>`<li><b>${nice(c.theme)}</b> (${c.tickets.join(', ')}): ${esc(c.note)}</li>`).join('');
+ const notes=r.model_notes.map(n=>`<div class="tier">${n.ticket}: ${esc(n.label)}${n.tier&&n.tier!=='offline'?' · tier: '+esc(n.tier):''}</div>`).join('');
+ $('#aout').innerHTML=`<div><div class="banner"><span class="badge ${r.tier}">${nice(r.tier).toUpperCase()}</span> score ${r.score} (watch at ${r.thresholds.watch}, at risk at ${r.thresholds.at_risk}) · renewal in ${r.account.renewal_days} days · last week ${u.last_requests} requests (${u.change_pct>0?'+':''}${u.change_pct}%), ${u.error_rate_pct}% errors, $${u.spend_usd}</div>
+ <div class="card"><h3>Why this score</h3><table><tr><th>Signal</th><th>Weight</th><th>Evidence</th></tr>${sig}</table></div>
+ <div class="card"><h3>Rollout checklist (${r.config.passed} of ${r.config.total} checks pass)</h3><table><tr><th>#</th><th></th><th>Fix</th></tr>${ck}</table></div>
+ <div class="card"><h3>Tickets and root cause</h3><table><tr><th>Ticket</th><th>Text</th><th>Theme</th></tr>${tk}</table>${notes}<ul>${rc}</ul>${r.tickets.some(t=>t.category==='other')?`<div class="bar"><button class="s" id="b-model">Let a model read the unplaced tickets</button><span class="dim">it may only pick a theme the account's telemetry supports (${r.model_options.map(nice).join(', ')}), and must quote the ticket</span></div>`:''}</div>
+ <div class="bar"><button class="s" id="b-upd">Draft customer update</button></div><div id="updout"></div></div>`;
+ $('#b-upd').onclick=update;if($('#b-model'))$('#b-model').onclick=()=>review(true,true)}
+async function update(){$('#updout').innerHTML='<span class="dim">Writing...</span>';const s=await post('/api/update',{result:res});
+ $('#updout').innerHTML=`<div class="card"><h3>Slack message to the customer team</h3>${esc(s.text)}<br><span class="tier">${s.grounded&&s.tier!=='offline'?'written by tier: '+esc(s.tier)+' · '+esc(s.label):'template text · '+esc(s.label)}</span></div>`}
+async function roadTab(){const r=await (await fetch('/api/roadmap')).json();
+ $('#roadout').innerHTML='<div class="grid"><div class="card"><h3>Config gaps seen across accounts</h3><table><tr><th>Check</th><th>Accounts</th><th>Product idea</th></tr>'+
+ r.recurring.map(g=>`<tr><td>${esc(g.title)}</td><td>${g.count} of ${g.of}: ${g.accounts.map(esc).join(', ')}</td><td>${esc(g.proposal)||'<span class="dim">one account: customer fix</span>'}</td></tr>`).join('')+
+ `</table></div><div class="card"><h3>Feature asks from tickets</h3><table><tr><th>Account</th><th>Ask</th></tr>${r.feature_asks.map(a=>`<tr><td>${esc(a.account)}</td><td>${esc(a.text)}</td></tr>`).join('')}</table></div></div>`}
+async function evalTab(){const e=await (await fetch('/api/eval')).json();
+ const pc=Object.entries(e.per_theme).map(([k,v])=>`<tr><td>${nice(k)}</td><td>${v.n}</td><td>${v.precision??'-'}</td><td>${v.recall??'-'}</td></tr>`).join('');
+ $('#evalout').innerHTML=`<div class="banner">${e.tiers_correct} of ${e.tiers_total} account risk tiers and ${e.tickets_correct} of ${e.tickets_total} ticket themes match the seeded labels, using the rules alone (no model).</div>
+ <div class="grid"><div class="card"><h3>Ticket themes, rules only</h3><table><tr><th>Theme</th><th>n</th><th>Precision</th><th>Recall</th></tr>${pc}</table>
+ <p><b>Missed by the rules:</b> ${e.missed.map(esc).join(', ')||'none'} <span class="dim">(paraphrased tickets: the model path in Account review places them, with a quote)</span></p></div>
+ <div class="card"><h3>Account tiers</h3><table><tr><th>Account</th><th>Expected</th><th>Got</th><th>Score</th></tr>${e.tiers.map(r=>`<tr><td>${r.case}</td><td>${nice(r.expected)}</td><td><span class="badge ${r.ok?'pass':'fail'}">${nice(r.got)}</span></td><td>${r.score}</td></tr>`).join('')}</table></div></div>`}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$('#b-rev').onclick=()=>review(true,false);portTab();
+</script>
+</body>
+</html>
