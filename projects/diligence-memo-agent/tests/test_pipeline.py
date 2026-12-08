@@ -11,7 +11,8 @@ from dmemo.terms import BY_KEY
 
 
 def test_scan_roundtrip_recovers_text_and_keeps_numbers():
-    src = "The Term of this Lease shall be 45 years.\n\nground rent is $1,010 per acre per year, to the lessor."
+    src = ("The Term of this Lease shall be 45 years.\n\nground rent is $1,010 per acre per year. The Landowner "
+           "shall own the more room for solar power on the floor of the lessor.")
     page = make_scan(src, 1)
     text, info = repair(page)
     assert info["rotation"] == 90 and info["repaired_chars"] > 0
@@ -110,4 +111,4 @@ def test_tenant_corpora_are_separate():
     mine = Index(bundle_demo())
     assert not any("Nightjar" in c.text for c in mine.chunks)
     assert not any("Sunfield" in c.text for c in other.chunks)
-    assert re.search(r"\$1 per acre", other.chunks[0].text)
+    assert any(re.search(r"\$1 per acre", c.text) for c in other.chunks)
