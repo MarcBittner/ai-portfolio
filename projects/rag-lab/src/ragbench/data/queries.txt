@@ -1,0 +1,43 @@
+# id|query|gold doc ids (comma)|gold answer
+q01|How much does an adult single ticket on the Harrow Island boat cost?|d01|Tidewater Ferry charges 14 credits for an adult single crossing.
+q02|What do I get back if I cancel my ferry ticket a day before sailing?|d02|Cancellations inside 48 hours receive a 50 percent credit voucher valid for ninety days.
+q03|Can I bring my bike on the Tidewater Ferry and what does it cost?|d03|Bicycles travel on the lower deck for a flat fee of 3 credits.
+q04|When does the last ferry come back from the mainland?|d04|The last Tidewater Ferry returns from the mainland at 22:15.
+q05|Is there step-free access for wheelchairs on the ferry vessels?|d05|Every Tidewater Ferry vessel has a step-free ramp and four wheelchair bays.
+q06|How long is the warranty on a Quillon home storage unit?|d06|Quillon covers its home storage units for ten years or 6000 charge cycles.
+q07|Why does my Quillon unit charge slowly in freezing weather?|d07|Below freezing the controller limits intake to a quarter of rated power.
+q08|Where can I drop off worn out Quillon cells?|d08|Worn Quillon cells can be returned free of charge to any collection point.
+q09|How long does delivery take for a battery unit within the country?|d09|Delivery takes nine working days inside the country.
+q10|What happens if a Quillon firmware update fails?|d10|A failed update rolls back automatically to the previous version.
+q11|How much is a Brindle Library card for a visitor?|d11|A Brindle Library card costs 20 credits per year for visitors.
+q12|What is the maximum fine for an overdue book at the library?|d12|Overdue fees are 0.25 credits per day, capped at 10 credits per item.
+q13|How many hours can I reserve a study room for?|d13|Study rooms can be booked for up to three hours per day.
+q14|Which old newspaper does the local archive keep a full set of?|d14|The archive holds the complete run of the Harrow Gazette.
+q15|When is the children's story hour held?|d15|Children's story hour is every Thursday at four in the afternoon.
+q16|How often are the tomato plants watered in the Solvane glasshouse?|d16|Solvane waters tomatoes every second morning with 1.5 liters per plant.
+q17|At what interior temperature do the greenhouse roof vents open?|d17|Roof vents open automatically when the interior passes 28 degrees.
+q18|How does Solvane deal with whitefly?|d18|Solvane controls whitefly with released parasitic wasps.
+q19|How many days after transplanting are tomatoes ready to pick?|d19|Tomatoes are harvested usually after 70 days from transplanting.
+q20|At what temperature are heirloom seeds stored?|d20|Heirloom varieties are stored at 5 degrees Celsius in sealed foil packs.
+q21|How long is a telescope booking slot at Kestrel?|d21|Members book the main telescope for 90 minute blocks.
+q22|What colour torches should visitors use at night at the observatory?|d22|Visitors are asked to use red torches after sunset.
+q23|How much is a public stargazing tour ticket?|d23|Tickets cost 9 credits.
+q24|How long is the embargo before survey images become public?|d24|Images are released publicly after a six month embargo.
+q25|What must be fitted before anyone looks at the sun through the telescope?|d25|Nobody may look at the sun without the certified solar filter.
+q26|How far ahead can I schedule a routine doctor visit at Ombra?|d26|Ombra Clinic books routine appointments up to six weeks ahead.
+q27|Who gets a free flu jab at the clinic?|d27|Seasonal flu vaccines are free for people over sixty-five.
+q28|What is the penalty for not showing up at the clinic without notice?|d28|Missed appointments without a day of notice incur a 15 credit charge.
+q29|In what format can I download my medical records?|d29|Records can be downloaded from the portal as a signed PDF.
+q30|How quickly does the clinic pharmacy fill a repeat prescription?|d30|Repeat prescriptions are filled within two hours if ordered before noon.
+q31|What interest rate do Hollin savings accounts pay?|d31|Savings accounts pay 3.1 percent annual interest on balances above 500 credits.
+q32|How long can a personal loan from the credit union run?|d32|Personal loans run up to five years.
+q33|What should I do first when my credit union card goes missing?|d33|Members should freeze the card in the app and then call the fraud desk.
+q34|Can I pause my gym membership while travelling?|d60|Members can freeze their membership for up to three months per year for medical reasons or travel.
+q35|What order size gets free bicycle delivery from the bakery?|d55|Orders over 40 credits are delivered free of charge.
+q36|How much of the fare do I get back if my train is 45 minutes late?|d38|Passengers can claim a quarter of the fare back after a delay of more than 30 minutes.
+q37|Can my large dog ride the train and what must it wear?|d39|Larger dogs need a 4 credit ticket and must wear a muzzle in the quiet carriage.
+q38|Which brewery beer rests in oak casks for twelve weeks?|d43|The dark stout rests for twelve weeks in oak casks before bottling.
+q39|What service credits do I get if cloud availability drops below the promise?|d46|If availability falls below that level customers receive service credits on the next invoice.
+q40|How many requests per minute does the cloud API permit?|d48|The API allows 600 requests per minute per project.
+q41|Where do I find the money-back rules for cancelled ferry sailings and late trains?|d02,d38|Ferry tickets are refunded in full if cancelled 48 hours ahead, and trains more than 30 minutes late earn a quarter of the fare back.
+q42|What do I pay to bring a bicycle on the ferry versus a large dog on the train?|d03,d39|Bicycles pay a flat 3 credits on the ferry and larger dogs need a 4 credit train ticket.
