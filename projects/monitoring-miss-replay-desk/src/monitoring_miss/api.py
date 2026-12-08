@@ -84,7 +84,8 @@ def grade(req: RuleReq) -> dict[str, Any]:
 @app.post("/api/postmortem")
 def postmortem(req: ScnReq, request: Request) -> dict[str, Any]:
     s = _scn(req.scenario)
-    return narrative.write(engine.facts(s, engine.analyze(s)), req.use_llm, _visitor(request))
+    a = engine.analyze(s)
+    return narrative.write(engine.facts(s, a), req.use_llm, _visitor(request), narrative.brief(s, a))
 
 
 @app.get("/api/eval")

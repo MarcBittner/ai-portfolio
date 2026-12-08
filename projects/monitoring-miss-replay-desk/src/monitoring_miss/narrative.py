@@ -15,12 +15,20 @@ def valid(text: str) -> bool:
     return bool(t) and not re.search(r"\d", t) and len(t.split()) <= 40
 
 
-def write(facts: str, use_llm: bool, visitor: str = "") -> dict[str, str]:
+def brief(scn: dict, a: dict) -> str:
+    gap = next((i for i in a["signals"] if i["metric"] == a["earliest_gap"]), None)
+    if gap is None:
+        return ""
+    return (f"Incident: {scn['title']}. The earliest warning was {gap['label']}, which had "
+            f"{'no alarm' if gap['status'] == 'blind' else 'an alarm set too loose'}. Alarms in place: gateway errors, database CPU, replica lag.")
+
+
+def write(facts: str, use_llm: bool, visitor: str = "", words: str = "") -> dict[str, str]:
     base = "What monitoring missed. " + facts
     if not use_llm or not llm.enabled():
         return {"text": base, "source": llm.source_label(None)}
     try:
-        reply = llm.chat(SYSTEM, facts, visitor, 50)
+        reply = llm.chat(SYSTEM, words or facts, visitor, 50)
     except llm.LimitReached:
         return {"text": base, "source": "offline rules (free model limit reached)"}
     if reply and valid(reply.text):

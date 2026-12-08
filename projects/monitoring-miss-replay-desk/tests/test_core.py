@@ -104,6 +104,12 @@ def test_narrative_drops_closing_sentence_with_digits(monkeypatch):
     assert out["source"].startswith("facts by code")
 
 
+def test_narrative_brief_has_no_digits_to_copy():
+    s = sc.build("lambda-throttle")
+    b = narrative.brief(s, engine.analyze(s))
+    assert "Lambda throttles" in b and "no alarm" in b and not any(ch.isdigit() for ch in b)
+
+
 def test_terraform_is_balanced():
     h = terraform.alarm_hcl({"id": "proposed-aurora_connections", "metric": "aurora_connections", "threshold": 161.0, "for_min": 3})
     assert h.count("{") == h.count("}") and "DatabaseConnections" in h and "threshold           = 161.0" in h
