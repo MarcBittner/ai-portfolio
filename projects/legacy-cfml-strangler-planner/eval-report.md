@@ -12,5 +12,5 @@ Regenerate with `./run.sh eval`.
 | data class:PHI | 4 | 0 | 0 | 1.00 | 1.00 |
 | data class:PII | 2 | 0 | 0 | 1.00 | 1.00 |
 
-Model-draft check: 8 of 8 fixed drafts handled correctly (good ones kept, unsafe ones rejected for the stated reason).
+Model-draft check: 9 of 9 fixed drafts handled correctly (good ones kept, unsafe ones rejected for the stated reason).
 Result: PASS over 13 labelled snippets.
