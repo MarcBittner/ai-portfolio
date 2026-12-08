@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import threading
 import time
 import uuid
@@ -13,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from orchestrator import guard, llm
 from orchestrator.store import Store, dumps
-from orchestrator.tasks import AREAS, BY_ID, RISKS, STAGES, TASKS
+from orchestrator.tasks import AREAS, BY_ID, STAGES, TASKS
 from orchestrator.tools import TOOLS, SchemaError, execute, validate_args
 
 LLM_TASKS_PER_RUN = 3
@@ -167,20 +168,18 @@ class Engine:
                 run.llm_used += 1
         if not take:
             return rule + " (model budget for this run used)", 30, "rules"
-        system = ('Triage a ticket. Reply with JSON only: {"area":"backend|deps|release|docs|cli|other",'
-                  '"risk":"low|medium|high"}')
+        system = ("Which area does this ticket belong to? Answer with exactly one word from: "
+                  "backend, deps, release, docs, cli, other.")
         try:
-            ans = llm.chat(system, f"{task['title']}. {task['ticket']}", run.visitor, max_tokens=24)
+            ans = llm.chat(system, f"{task['title']}. {task['ticket']}", run.visitor, max_tokens=6)
         except llm.LLMUnavailable as exc:
             return f"{rule} (model unavailable: {exc})", 30, "rules"
-        parsed = parse_triage(ans.text)
+        area = parse_area(ans.text)
         tier = f"{ans.tier}: {ans.label}"
         tokens = ans.tokens_in + ans.tokens_out
-        if parsed is None:
+        if area is None:
             return f"{rule} (model output rejected)", tokens, tier
-        area, risk = parsed
-        risk = max(risk, task["risk"], key=RISKS.index)
-        return f"area={area} risk={risk} (model, validated; risk can only be raised)", tokens, tier
+        return f"area={area} risk={task['risk']} (area from the model, validated; risk from rules)", tokens, tier
 
     def _call(self, run: Run, task_id: str, stage: str, seq: int, tool: str, args: dict
               ) -> tuple[str, str, str]:
@@ -324,15 +323,8 @@ def _ms(t0: float) -> int:
     return int((time.monotonic() - t0) * 1000)
 
 
-def parse_triage(text: str) -> tuple[str, str] | None:
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end <= start:
-        return None
-    try:
-        data = json.loads(text[start:end + 1])
-    except ValueError:
-        return None
-    area, risk = data.get("area"), data.get("risk")
-    if area not in AREAS or risk not in RISKS:
-        return None
-    return area, risk
+def parse_area(text: str) -> str | None:
+    for word in re.findall(r"[a-z]+", text.lower()):
+        if word in AREAS:
+            return word
+    return None
