@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOC 2 evidence collector</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button.sec.on{border-color:var(--acc);background:#eef3ff}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,6fr) 6fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.f{cursor:pointer}tr.f:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.passing,.ok{background:var(--ok)}.waived,.med{background:var(--rev)}.failing,.high{background:var(--bad)}.manual,.low{background:#6b7785}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+textarea,input[type=text],input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.log{background:#101820;color:#d8e2ea;border-radius:8px;padding:10px 12px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+.log .bl{color:#ff8a80}.log .gr{color:#7ee0a1}
+.fw{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:1px 2px 1px 0;font-size:12px;background:#fff}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5e9ee;min-width:120px}
+.bar i{display:block}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>SOC 2 evidence collector</h1>
+<p>Identity, mail, code, cloud and laptop settings are turned into a pass/fail control matrix an auditor can take away. Legal data requests are logged, checked and held until they are safe to answer. Code decides; the model drafts and reads, and code checks what it says.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>Press <b>Collect evidence</b>. A sample company's settings become 13 checks across 9 SOC 2 criteria.</li>
+<li>Open the failing check <b>IAM-2</b> (a leaver who can still sign in). Press <b>Draft ticket</b>, then <b>Approve fix</b>: the change is simulated, evidence is collected again and the difference is shown.</li>
+<li>Open <b>Data requests</b>, pick <b>Urgent 'emergency' from webmail</b> and press <b>Log request</b>. It is held, with the reasons. Then try <b>Routine subpoena</b> and tick its checklist to release it.</li>
+<li>Open <b>Eval</b> (the regression gate) and <b>Audit log</b> (hash-chained).</li>
+</ol></div>
+<nav id="tabs"><button data-t="m" class="on">Control matrix</button><button data-t="r" data-testid="tab-r">Data requests</button><button data-t="e" data-testid="tab-e">Eval</button><button data-t="a" data-testid="tab-a">Audit log</button></nav>
+<section id="t-m">
+<div class="card"><div class="row"><button class="pri" data-testid="collect" id="go">Collect evidence</button><a id="dl" data-testid="download" hidden>Download evidence pack (JSON)</a><span class="mut small" id="meta" data-testid="meta"></span></div>
+<details style="margin-top:8px"><summary class="small">Settings being collected (edit and collect again)</summary><textarea id="snap" data-testid="snapshot" spellcheck="false" style="width:100%;height:220px;font:12px ui-monospace,monospace"></textarea><button class="sec" id="mine" data-testid="collect-edited">Collect from this text</button></details></div>
+<div id="drift" data-testid="drift"></div>
+<div id="out" hidden style="margin-top:12px"><div class="cols"><div class="card"><table><thead><tr><th>Check</th><th>SOC 2</th><th>Result</th></tr></thead><tbody id="rows" data-testid="rows"></tbody></table></div>
+<div class="card" id="detail" data-testid="detail"><span class="mut">Select a check.</span></div></div>
+<div class="card" style="margin-top:12px"><b>By SOC 2 criterion</b><table><thead><tr><th>Criterion</th><th>Checks</th><th>Status</th></tr></thead><tbody id="crit" data-testid="criteria"></tbody></table></div></div>
+</section>
+<section id="t-r" hidden><div class="card"><div class="row" id="samples"></div>
+<div class="row" style="margin-top:8px"><label class="small mut">From</label><input type="text" id="from" data-testid="from" style="flex:1;min-width:240px"></div>
+<textarea id="text" data-testid="text" maxlength="1500" style="width:100%;height:90px;margin-top:6px"></textarea>
+<button class="pri" id="log" data-testid="log">Log request</button></div><div id="case" data-testid="case" style="margin-top:12px"></div></section>
+<section id="t-e" hidden></section><section id="t-a" hidden></section>
+<footer>All people, accounts, devices, agencies and requests are synthetic. The criterion names are short paraphrases. Nothing here is a certification or legal advice.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok){let m=r.status;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.headers.get('content-type').includes('json')?r.json():r.text()};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+let S=null,run=null,sel=null,kase=null;
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+const chip=(c,t)=>`<span class="chip ${c}">${esc(t||c)}</span>`;
+async function waitJob(id,into){
+  into.innerHTML='<span class="mut">Asking the shared model (a CPU model can take up to a minute)...</span>';
+  for(let i=0;i<150;i++){const d=await j('/api/job/'+id);if(d.state!=='pending')return d;await pause(1500)}
+  return {ok:false,note:'The model did not answer in time.'};
+}
+const tier=d=>d.model?`<div class="small mut" data-testid="tier">Answered by tier <b>${esc(d.model.tier)}</b> (${esc(d.model.label||d.model.model)}) in ${d.model.ms} ms</div>`:'';
+function renderRun(){
+  $('#out').hidden=false;$('#snap').value=JSON.stringify(run.snapshot,null,1);
+  $('#meta').textContent=`${run.passing} passing, ${run.failing} failing, as of ${run.as_of}`;
+  $('#dl').hidden=false;$('#dl').href=`/api/run/${run.id}/evidence`;
+  const d=run.drift;$('#drift').innerHTML=(d.fixed.length?`<div class="model">Since the last collection, fixed: ${esc(d.fixed.join('; '))}</div>`:'')+(d.new.length?`<div class="note">Newly failing: ${esc(d.new.join('; '))}</div>`:'');
+  $('#rows').innerHTML=run.matrix.slice().sort((a,b)=>a.ok-b.ok).map(m=>`<tr class="f ${sel===m.id?'sel':''}" data-id="${m.id}" data-testid="row-${m.id}"><td><b>${m.id}</b> ${esc(m.title)}</td><td>${m.criterion}</td><td>${m.ok?chip('ok','pass'):chip(m.sev==='high'?'high':'med','fail')}</td></tr>`).join('');
+  document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=()=>{sel=tr.dataset.id;renderRun()});
+  $('#crit').innerHTML=run.criteria.map(c=>`<tr><td>${c.id} ${esc(c.name)}</td><td>${c.checks.join(', ')}</td><td>${c.ok?chip('ok','met'):chip('high','gap: '+c.failing.join(', '))}</td></tr>`).join('');
+  detail();
+}
+function detail(){
+  const m=run.matrix.find(x=>x.id===sel);if(!m)return;
+  $('#detail').innerHTML=`<b>${m.id}: ${esc(m.title)}</b><div class="small mut">Source ${esc(m.source)}, owner ${esc(m.owner)}. Required: ${esc(m.required)}.</div>
+  <table style="margin-top:6px"><tbody>${m.results.map((r,i)=>`<tr><td>${esc(r.resource)}<div class="small mut">${esc(r.observed)}</div></td><td>${r.ok?chip('ok','pass'):chip('high','fail')}</td><td>${r.ok?'':`<button class="sec" data-d="${i}" data-testid="draft">Draft ticket</button> <button class="sec" data-a="${i}" data-testid="approve">Approve fix</button>`}</td></tr>`).join('')}</tbody></table>
+  <div id="dout" data-testid="dout"></div><div class="small mut" style="word-break:break-all;margin-top:6px">Source hash ${m.source_sha256}</div>`;
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const o=$('#dout');b.disabled=true;
+    try{const x=await post(`/api/run/${run.id}/draft`,{check:m.id,resource:m.results[b.dataset.d].resource});
+      o.innerHTML=`<div class="small mut" style="margin-top:8px">Ticket from the facts (no model)</div><div data-testid="template">${esc(x.template)}</div><div id="mw" data-testid="model-draft"></div>`;
+      const d=await waitJob(x.job,$('#mw'));$('#mw').innerHTML='<div class="small mut" style="margin-top:8px">Model wording</div>'+tier(d)+(d.ok?`<div class="model">${esc(d.text)}<div class="small mut">Checked: ${esc(d.check)}. The check covers names and figures, not meaning: read it before sending.</div></div>`:`<div class="note">${esc(d.note)} The ticket above stands.</div>`);
+    }catch(e){o.innerHTML=`<div class="note">${esc(e.message)}</div>`}b.disabled=false});
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+    try{run=await post(`/api/run/${run.id}/approve-fix`,{check:m.id,resource:m.results[b.dataset.a].resource,approver:'Security engineer'});renderRun()}
+    catch(e){$('#dout').innerHTML=`<div class="note">${esc(e.message)}</div>`}});
+}
+async function collect(text){
+  const body={run:run&&run.id};if(text!==undefined)body.snapshot=text;
+  try{run=await post('/api/collect',body);if(!sel)sel=(run.matrix.find(m=>!m.ok)||run.matrix[0]).id;renderRun()}
+  catch(e){$('#meta').textContent=e.message}
+}
+const show=v=>Array.isArray(v)?v.join(', '):v;
+function renderCase(){
+  const c=kase,f=c.fields,g=c.gate;
+  const reading=$('#reading')?$('#reading').innerHTML:'';
+  $('#case').innerHTML=`<div class="card"><div class="${g.release?'model':'note'}" data-testid="gate"><b>${g.release?'RELEASED':'HELD'}</b> ${esc(g.why)}</div>
+  <div class="cols"><div><b>Rule reading</b><table data-testid="fields"><tbody>${['type','reference','accounts','data','deadline','sender'].map(k=>`<tr><th>${k}</th><td>${esc(show(f[k])||'-')}</td></tr>`).join('')}</tbody></table></div>
+  <div><b>Model reading</b><div id="reading" data-testid="reading">${reading}</div></div></div>
+  <b>Warnings</b><div data-testid="flags">${c.flags.length?c.flags.map(x=>`<div style="margin:4px 0">${chip(x.level==='stop'?'high':'med',x.level)} ${esc(x.why)}<div class="small mut">Playbook: ${esc(x.step)}</div></div>`).join(''):'<div class="mut">None.</div>'}</div>
+  <b>Checklist</b>${c.checklist.map(i=>`<label style="display:block"><input type="checkbox" value="${i.id}" data-testid="tick-${i.id}" ${c.done.includes(i.id)?'checked':''}> ${esc(i.label)}</label>`).join('')}</div>`;
+  document.querySelectorAll('#case input').forEach(b=>b.onchange=async()=>{const done=[...document.querySelectorAll('#case input:checked')].map(x=>x.value);
+    try{kase=await post(`/api/intake/${kase.id}/check`,{done});renderCase()}catch(e){alert(e.message)}});
+}
+async function logRequest(){
+  $('#log').disabled=true;$('#case').innerHTML='';
+  try{kase=await post('/api/intake',{sender:$('#from').value,text:$('#text').value});renderCase();const mine=kase.id;
+    const d=await waitJob(kase.job,$('#reading'));if(kase.id===mine)$('#reading').innerHTML=tier(d)+(d.ok?`<table><tbody>${Object.entries(d.kept).map(([k,v])=>`<tr><th>${k}</th><td>${esc(show(v))} ${d.differs.includes(k)?chip('med','differs from rules'):chip('ok','matches')}</td></tr>`).join('')}</tbody></table>`:'')+(d.rejected&&d.rejected.length?`<div class="note">Rejected by the check: ${esc(d.rejected.join('; '))}</div>`:'')+(d.note?`<div class="note">${esc(d.note)} The rule reading stands.</div>`:'')+'<div class="small mut">The model never changes the gate.</div>';
+  }catch(e){$('#case').innerHTML=`<div class="note">${esc(e.message)}</div>`}
+  $('#log').disabled=false;
+}
+async function showEval(){
+  const d=await j('/api/eval');const row=r=>`<tr><td>${esc(r.case)}</td><td class="small">${r.want?esc(r.want.join(', ')||'no warning'):''}</td><td>${r.ok?chip('ok','pass'):chip('high','fail')}</td></tr>`;
+  $('#t-e').innerHTML=`<div class="card" data-testid="eval"><b>${d.ok?'Gate passes':'Gate FAILS'}</b><div class="small mut">Hand-labelled cases written by the author of the rules: this catches regressions, it is not an accuracy claim. Same run as <code>python -m sec.evals</code>.</div>
+  <h4>Request warnings (${d.intake.filter(r=>r.ok).length}/${d.intake.length})</h4><table><tbody>${d.intake.map(row).join('')}</tbody></table>
+  <h4>Collector (${d.collector.filter(r=>r.ok).length}/${d.collector.length})</h4><table><tbody>${d.collector.map(row).join('')}</tbody></table></div>`;
+}
+async function showAudit(){
+  const a=await j('/api/audit');
+  $('#t-a').innerHTML=`<div class="card"><b>Audit log</b><table data-testid="audit"><tbody>${a.map(r=>`<tr><td class="small mut">${new Date(r.ts*1000).toLocaleTimeString()}</td><td>${esc(r.what)}</td><td class="small mut">${r.hash.slice(0,12)} after ${r.prev.slice(0,12)||'start'}</td></tr>`).join('')||'<tr><td class="mut">Nothing yet.</td></tr>'}</tbody></table></div>`;
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['m','r','e','a'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);
+  if(b.dataset.t==='e')showEval();if(b.dataset.t==='a')showAudit();
+});
+$('#go').onclick=()=>collect();$('#mine').onclick=()=>collect($('#snap').value);$('#log').onclick=logRequest;
+j('/api/state').then(s=>{S=s;$('#snap').value=JSON.stringify(s.snapshot,null,1);
+  $('#samples').innerHTML=s.samples.map(x=>`<button class="sec" data-s="${x.id}" data-testid="s-${x.id}">${esc(x.title)}</button>`).join('');
+  const pick=id=>{const x=s.samples.find(y=>y.id===id);$('#from').value=x.from;$('#text').value=x.text;$('#case').innerHTML='';
+    document.querySelectorAll('#samples button').forEach(b=>b.classList.toggle('on',b.dataset.s===id))};
+  document.querySelectorAll('#samples button').forEach(b=>b.onclick=()=>pick(b.dataset.s));pick('subpoena')});
+</script></body></html>
