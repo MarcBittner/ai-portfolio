@@ -91,11 +91,19 @@ def validate(answer: str, fact_lines: list[str], ids: set[str]) -> str | None:
     return None
 
 
+def model_prompt(fact_lines: list[str], ids: set[str]) -> str:
+    """Summary lines only: raw post text would make the prompt several times longer."""
+    head = [ln for ln in fact_lines if not ln.startswith("[")]
+    tail = [f"Evidence posts: {', '.join(f'[{i}]' for i in sorted(ids))}"] if ids else []
+    return "\n".join(head + tail)
+
+
 def template(fact_lines: list[str]) -> str:
     return " ".join(fact_lines[:4])
 
 
-async def ask(question: str, visitor: str = "", mcp_url: str | None = None) -> dict:
+async def run_tools(question: str, mcp_url: str | None = None) -> dict:
+    """Plan and call the tools; the answer is the template until `narrate` upgrades it."""
     started = time.monotonic()
     plan = planner.plan(question)
     base = {"question": question, "plan_days": plan.days, "steps": []}
@@ -120,23 +128,35 @@ async def ask(question: str, visitor: str = "", mcp_url: str | None = None) -> d
             if nxt and len(steps) < 4:
                 queue.append(nxt)
     lines, ids = facts(steps)
-    answer, source, tier, label, rejected = template(lines), "template", None, "", None
-    if not llm.configured():
-        label = "Template answer: no model gateway configured."
-    else:
-        try:
-            async with _llm_slots:
-                reply = await asyncio.to_thread(
-                    llm.chat, _SYSTEM, "\n".join(lines), visitor)
-            rejected = validate(reply.text, lines, ids)
-            tier, label = reply.tier, reply.label
-            if rejected is None:
-                answer, source = reply.text, "model"
-            else:
-                label = (f"Model answer rejected ({rejected}); showing the template. "
-                         f"{reply.label}").strip()
-        except llm.GatewayUnavailable as exc:
-            label = f"Template answer: {exc}."
-    return {**base, "steps": steps, "answer": answer, "source": source, "tier": tier,
-            "label": label, "rejected": rejected, "evidence": sorted(ids),
+    label = ("Template answer: no model gateway configured." if not llm.configured()
+             else "Template answer shown while the model is asked.")
+    return {**base, "steps": steps, "answer": template(lines), "source": "template",
+            "tier": None, "label": label, "rejected": None, "evidence": sorted(ids),
             "ms": int((time.monotonic() - started) * 1000)}
+
+
+async def narrate(result: dict, visitor: str = "") -> dict:
+    """Ask the gateway model to phrase the facts; keep its text only if it validates."""
+    if result["source"] == "abstain" or not llm.configured():
+        return result
+    lines, ids = facts(result["steps"])
+    started = time.monotonic()
+    out = dict(result)
+    try:
+        async with _llm_slots:
+            reply = await asyncio.to_thread(llm.chat, _SYSTEM, model_prompt(lines, ids), visitor)
+        rejected = validate(reply.text, lines, ids)
+        out.update(tier=reply.tier, rejected=rejected)
+        if rejected is None:
+            out.update(answer=reply.text, source="model", label=reply.label)
+        else:
+            out["label"] = (f"Model answer rejected ({rejected}); showing the template. "
+                            f"{reply.label}").strip()
+    except llm.GatewayUnavailable as exc:
+        out["label"] = f"Template answer: {exc}."
+    out["ms"] = result["ms"] + int((time.monotonic() - started) * 1000)
+    return out
+
+
+async def ask(question: str, visitor: str = "", mcp_url: str | None = None) -> dict:
+    return await narrate(await run_tools(question, mcp_url), visitor)
