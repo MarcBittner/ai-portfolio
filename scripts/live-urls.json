@@ -132,5 +132,6 @@
  "voice-agent-rl-environment": "https://voice-agent-rl-environment.demo.tanglement.ai",
  "voice-assistant-tool-agent": "https://voice-assistant-tool-agent.demo.tanglement.ai",
  "wealth-advisor-planning-agent": "https://wealth-advisor-planning-agent.demo.tanglement.ai",
- "zero-trust-access-explainer": "https://zero-trust-access-explainer.demo.tanglement.ai"
+ "zero-trust-access-explainer": "https://zero-trust-access-explainer.demo.tanglement.ai",
+ "enterprise-network-design-sizer": "https://enterprise-network-design-sizer.demo.tanglement.ai"
 }
