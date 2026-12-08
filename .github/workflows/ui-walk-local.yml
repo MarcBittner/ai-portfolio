@@ -19,7 +19,7 @@ jobs:
         working-directory: projects/${{ github.event.inputs.project }}
         run: |
           pip install -e .
-          nohup uvicorn "$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['name'])" >/dev/null; ls src | head -1).api:app" --port 8030 >/tmp/serve.log 2>&1 &
+          nohup uvicorn "$(ls src | head -1).api:app" --port 8030 >/tmp/serve.log 2>&1 &
           for i in $(seq 1 30); do curl -sf localhost:8030/health && break; sleep 1; done
       - name: walk every guided example
         env:
