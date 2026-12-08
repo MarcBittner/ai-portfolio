@@ -1528,5 +1528,10 @@
     "name": "payroll-change-agent-loop",
     "tag": "Agent loop for payroll rule changes: spec, plan, execute, verify; model patches checked by code, failed checks fed back, human approval",
     "url": "https://payroll-change-agent-loop.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-human-work-allocator",
+    "tag": "Allocates a sprint's work between engineers and coding agents under review-hour limits and data-class controls (PHI, NPI): blocks unsafe agent assignments, reports saving net of review and rework, model sorts requests and drafts a board note that code checks",
+    "url": "https://agent-human-work-allocator.demo.tanglement.ai"
   }
 ]
