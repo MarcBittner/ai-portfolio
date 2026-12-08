@@ -136,5 +136,12 @@
  "enterprise-network-design-sizer": "https://enterprise-network-design-sizer.demo.tanglement.ai",
  "secrets-sprawl-migration-assistant": "https://secrets-sprawl-migration-assistant.demo.tanglement.ai",
  "access-governance-agent": "https://access-governance-agent.demo.tanglement.ai",
- "voice-agent-support-automation": "https://voice-agent-support-automation.demo.tanglement.ai"
+ "voice-agent-support-automation": "https://voice-agent-support-automation.demo.tanglement.ai",
+ "observability-investigation-agent": "https://observability-investigation-agent.demo.tanglement.ai",
+ "board-governance-rls-demo": "https://board-governance-rls-demo.demo.tanglement.ai",
+ "gpu-node-qualifier": "https://gpu-node-qualifier.demo.tanglement.ai",
+ "network-rollout-planner": "https://network-rollout-planner.demo.tanglement.ai",
+ "infrastructure-identity-rollout-assistant": "https://infrastructure-identity-rollout-assistant.demo.tanglement.ai",
+ "ci-workload-engagement-kit": "https://ci-workload-engagement-kit.demo.tanglement.ai",
+ "permission-service-reliability": "https://permission-service-reliability.demo.tanglement.ai"
 }
