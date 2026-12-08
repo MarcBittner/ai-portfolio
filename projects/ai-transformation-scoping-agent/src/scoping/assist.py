@@ -18,7 +18,8 @@ def numbers_ok(text: str, facts: str) -> bool:
 def brief(facts: str, visitor: str, base: str, must: list[str]) -> dict[str, str]:
     if not llm.enabled():
         return {"text": base, "source": llm.source_label(None)}
-    reply = llm.chat("Write one sentence of the form: Start with NAME, about HOURS expected hours a week. Copy NAME and HOURS exactly from the facts.",
+    reply = llm.chat("Reply with one sentence and nothing else, in exactly this form: Start with <NAME>, about <HOURS> expected hours a week.\n"
+                     "Example: for NAME: onboarding forms. HOURS: 40. reply: Start with onboarding forms, about 40 expected hours a week.",
                      facts, visitor, 60)
     if reply and numbers_ok(reply.text, facts) and all(m in reply.text.lower() for m in must):
         return {"text": reply.text, "source": llm.source_label(reply)}

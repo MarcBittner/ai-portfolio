@@ -1005,6 +1005,7 @@ function routeLabel(provider){
     case "anthropic":
     case "openai":     return "paid model";
     case "openrouter": return "free model (OpenRouter)";
+    case "gateway":    return "shared free-model gateway";
     default:           return "no model (word-matching fallback)";
   }
 }

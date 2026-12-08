@@ -19,7 +19,8 @@ def test_forced_offline_mode_skips_providers():
 
 def test_status_shape():
     s = llm.status()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic", "openai", "ollama", "openrouter", "gateway"}
     assert s["offline_fallback"] is True
     assert "ollama_url" in s
 
