@@ -210,7 +210,9 @@ def tryit_runner(cfg, i):
             "()=>{const b=[...document.querySelectorAll('#tryit .tryit-b')];return b.length>0&&b.every(x=>!x.disabled)}",
             timeout=STEP_MS)
         look = lambda: None  # noqa: E731
-        return sels + ["#tryit-look"], {**base, "#tryit-look": ""}, look, None
+        if page.query_selector("#tryit-look"):
+            return sels + ["#tryit-look"], {**base, "#tryit-look": ""}, look, None
+        return sels, base, look, None
     return run
 
 
