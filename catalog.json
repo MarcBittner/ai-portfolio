@@ -1473,5 +1473,10 @@
     "name": "payment-requirements-to-graphql-spec",
     "tag": "Legal-payments requirement text to checked trust-accounting rules, a generated GraphQL schema and end-to-end attack scenarios that expose what the requirement leaves open (Next.js/TypeScript).",
     "url": "https://payment-requirements-to-graphql-spec.demo.tanglement.ai"
+  },
+  {
+    "name": "maintenance-manual-qa-engine",
+    "tag": "Maintenance-manual Q&A: layout-aware ingest keeps procedures and warnings whole, hybrid retrieval, fault-code and torque lookup tools, cited answers that refuse when the manuals do not say, optional model phrasing checked by code, and an eval comparing chunking and retrieval setups.",
+    "url": "https://maintenance-manual-qa-engine.demo.tanglement.ai"
   }
 ]
