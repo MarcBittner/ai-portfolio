@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buildGuestDemo } from "@/convex/lib/guestDemo";
+import LiveExtract from "./LiveExtract";
 import { buttonCls, FlagBadge, usd } from "@/app/components/ui";
 
 export const metadata = { title: "trueline — demo (no sign-in)" };
@@ -71,6 +72,8 @@ export default function GuestDemo() {
           </section>
         ))}
       </div>
+
+      <LiveExtract />
     </main>
   );
 }

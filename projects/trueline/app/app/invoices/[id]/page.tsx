@@ -290,6 +290,7 @@ function providerLabel(provider?: string, model?: string): string {
   if (provider === "ollama") return `extracted by local Ollama (${short})`;
   if (provider === "openrouter") return `extracted by free model (${short})`;
   if (provider === "anthropic") return `extracted by Claude (${short})`;
+  if (provider === "gateway") return `extracted via shared free-LLM gateway (${model})`;
   if (provider === "openai") return `extracted by OpenAI (${short})`;
   if (provider === "mock" || provider === "seed")
     return "extracted in offline mode (deterministic — free LLM quota reached for today)";

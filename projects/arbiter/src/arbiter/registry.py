@@ -52,6 +52,9 @@ _SEED: list[Model] = [
           0.0, 0.0, 2, 4, "free OpenRouter tier"),
     Model("gemma-4-free", "openrouter", "google/gemma-4-26b-a4b-it:free",
           0.0, 0.0, 2, 3, "second free OpenRouter model; the measured routing candidate"),
+    # ---- shared free-LLM gateway (active only when LLM_GATEWAY_URL is set) ----
+    Model("gateway-free", "gateway", "free-gateway", 0.0, 0.0, 1, 3,
+          "shared free-LLM gateway: cache, free models, then a small CPU model"),
     # ---- local (Ollama) — priced at 0, the ultimate target ----
     Model("local-large", "ollama", os.environ.get("OLLAMA_LARGE", "qwen2.5:14b"),
           0.0, 0.0, 3, 3, "local large model (your hardware)"),
