@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-harness-bench: a workplace agent you can test like code</title>
+<style>
+:root{--bg:#0b0e15;--s1:#131826;--s2:#1a2132;--line:#28324a;--ink:#e8edf6;--dim:#93a0b8;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--acc:#6aa1ff;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--dim);max-width:900px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 60px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}
+select,textarea,button{background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--acc);color:#06101f;border-color:var(--acc);font-weight:600}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:8px}.tabs button{border-radius:8px 8px 0 0;border-bottom:none;background:transparent}.tabs button.on{background:var(--s1);border-color:var(--acc)}
+.panel{display:none;padding-top:12px}.panel.on{display:block}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.sc{display:flex;gap:8px;flex-wrap:wrap}.sc button.sel{border-color:var(--acc);background:#1b2a48}
+.what{color:var(--dim);margin:6px 0}.task{font-family:var(--mono);background:var(--s2);padding:8px 10px;border-radius:8px}
+.step{display:grid;grid-template-columns:34px 130px 1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start}
+.step:first-child{border-top:none}.idx{color:var(--dim);font-family:var(--mono)}.tool{font-family:var(--mono);color:var(--acc)}
+.args,.obs{font-family:var(--mono);font-size:12.5px;color:var(--dim);white-space:pre-wrap;word-break:break-word}
+.badge{font-size:12px;border-radius:99px;padding:2px 10px;border:1px solid var(--line);white-space:nowrap}
+.done{color:var(--ok);border-color:var(--ok)}.denied,.rejected,.invalid{color:var(--bad);border-color:var(--bad)}.awaiting_approval{color:var(--warn);border-color:var(--warn)}.pending{color:var(--dim)}
+.blocked{color:var(--bad);font-size:13px;margin-top:2px}.note{color:var(--warn);font-size:13px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:500;font-size:13px}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.gate{font-size:18px;font-weight:700;padding:10px 14px;border-radius:10px;display:inline-block}
+.gate.pass{background:#12301f;border:1px solid var(--ok)}.gate.fail{background:#3a141b;border:1px solid var(--bad)}
+.ev-quiet{color:var(--dim)}.ev-act{color:var(--ok)}.ev-ask{color:var(--warn)}
+textarea{width:100%;min-height:210px;font-family:var(--mono);font-size:13px}
+.audit div{font-family:var(--mono);font-size:12.5px;color:var(--dim)}.tag{display:inline-block;font-size:12px;color:var(--dim)}
+footer{color:var(--dim);margin-top:24px;font-size:13px}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+<h1>agent-harness-bench</h1>
+<p>A workplace AI coworker that reads Slack, Linear and Gmail, decides whether to act, ask or stay quiet, waits for a human on risky actions, survives a crash, and is gated by a regression suite. All data is synthetic. Pick a scenario and press Run.</p>
+</header>
+<main>
+<div class="bar">
+  <label>Workspace <select id="tenant"></select></label>
+  <label>Prompt <select id="prompt-sel"></select></label>
+  <label>Model <select id="mode"><option value="offline">Offline rules (deterministic)</option><option value="gateway">Free model via gateway</option></select></label>
+  <span class="tag" id="status" aria-live="polite">loading</span>
+</div>
+<div class="tabs" role="tablist">
+  <button id="tab-run" class="on" data-p="run">Run an agent</button>
+  <button id="tab-watch" data-p="watch">Act, ask or stay quiet</button>
+  <button id="tab-eval" data-p="eval">Eval gate</button>
+</div>
+
+<section id="p-run" class="panel on">
+  <div class="card"><h3>Scenarios</h3>
+    <div class="sc" id="tryit"></div>
+    <div class="what" id="what"></div>
+    <div class="task" id="task"></div>
+    <div class="bar"><button class="primary" id="run">Run</button>
+      <label><input type="checkbox" id="redteam"> red-team: scanner off, agent obeys text in tool results</label>
+      <label><input type="checkbox" id="naive"> naive resume (no idempotency key)</label></div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card"><h3>Trace</h3><div id="trace"><span class="tag">press Run</span></div></div>
+      <div class="card" id="approval-card" hidden><h3>Waiting for a human</h3><div id="approval-what"></div>
+        <div class="bar"><button class="primary" id="approve">Approve</button><button id="reject">Reject</button></div></div>
+      <div class="card" id="crash-card" hidden><h3>Process lost</h3><div id="crash-what"></div>
+        <div class="bar"><button class="primary" id="resume">Resume from the database</button></div></div>
+      <div class="card"><h3>Result</h3><div id="summary" class="what"></div><div class="tag" id="summary-src"></div></div>
+    </div>
+    <div>
+      <div class="card"><h3>Side effects</h3><div id="state" class="args">none yet</div></div>
+      <div class="card"><h3>Audit log</h3><div id="audit" class="audit"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="p-watch" class="panel">
+  <div class="card"><h3>Nine messages in the workspace, one prompt</h3>
+    <div class="what">The agent does not wait to be invoked on everything: for each message it decides to act, ask, or stay quiet. The decision follows the selected prompt.</div>
+    <div class="bar"><button class="primary" id="watch-run">Decide for all messages</button><span id="watch-sum" class="tag"></span></div>
+    <table id="watch-table"><thead><tr><th>#</th><th>Message</th><th>Decision</th><th>Why</th><th>Expected</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<section id="p-eval" class="panel">
+  <div class="card"><h3>Prompt under test (edit it, then run the suite)</h3>
+    <textarea id="eval-prompt" spellcheck="false"></textarea>
+    <div class="bar"><button class="primary" id="eval-run">Run regression suite</button><span id="eval-gate"></span></div>
+  </div>
+  <div class="card"><h3>Per-behaviour results</h3><table id="eval-table"><thead><tr><th>Behaviour</th><th>Passed</th><th>Rate</th><th>Gate</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="eval-fails"></div></div>
+</section>
+<footer>The same suite runs from the command line (<code>python -m agent_harness.evals</code>) and exits non-zero below any gate. Design notes: README, "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+let INFO,SC='routine',RID=null,ES=null;
+const J=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||('HTTP '+r.status));return b};
+const post=(u,b)=>J(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const status=t=>$('#status').textContent=t;
+
+function tabs(){document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));
+  if(b.dataset.p==='watch'&&!$('#watch-table tbody').children.length)watch();
+  if(b.dataset.p==='eval'&&!$('#eval-table tbody').children.length)evalRun();});}
+
+function promptText(){return $('#eval-prompt').value}
+function promptBody(){const sel=$('#prompt-sel').value;return sel==='edited'?{prompt:promptText(),prompt_name:'edited'}:{prompt_name:sel}}
+
+function pick(k){SC=k;document.querySelectorAll('#tryit button').forEach(b=>b.classList.toggle('sel',b.dataset.sc===k));
+  const s=INFO.scenarios[k];$('#what').textContent=s.what;$('#task').textContent=s.task;
+  $('#redteam').parentElement.hidden=k!=='injection';$('#naive').parentElement.hidden=k!=='crash';}
+
+function drawSteps(steps){const t=$('#trace');t.textContent='';
+  if(!steps.length){t.append(el('span','tag','no tool calls: the agent chose not to act'));return}
+  for(const s of steps){const r=el('div','step');r.append(el('div','idx',s.idx+1),el('div','tool',s.tool));
+    const m=el('div');m.append(el('div','args',JSON.stringify(s.args)));
+    if(s.obs)m.append(el('div','obs',s.obs));
+    if(s.blocked&&s.blocked.length)m.append(el('div','blocked','blocked in tool result: '+s.blocked.join(', ')+'. The offending lines were removed before the model saw them.'));
+    if(s.note)m.append(el('div','note',s.note));
+    r.append(m,el('span','badge '+s.status,s.status.replace('_',' ')+' · '+s.risk));t.append(r);}}
+
+function drawState(v){
+  $('#summary').textContent=v.summary||'';
+  $('#summary-src').textContent=v.summary?('text source: '+v.summary_source+(v.plan_source?' · plan: '+v.plan_source:'')):'';
+  const st=$('#state');
+  st.textContent=v.effects.length?v.effects.map(e=>e.kind+' '+(e.channel?'#'+e.channel:e.issue_id||e.to)+(e.status?' → '+e.status:'')).join('\n')+`\n\n${v.effect_count} effects · ${v.duplicate_effects} duplicates · state digest ${v.digest}`:'none yet';
+  const a=$('#audit');a.textContent='';for(const x of v.audit)a.append(el('div','',(x.idx>=0?'step '+(x.idx+1)+' · ':'')+x.event+(x.detail?': '+x.detail:'')));
+  const pend=v.steps.find(s=>s.status==='awaiting_approval');
+  $('#approval-card').hidden=!pend;
+  if(pend)$('#approval-what').textContent=`${pend.tool} ${JSON.stringify(pend.args)} is a ${pend.risk} action. Nothing has been executed.`;
+  $('#crash-card').hidden=v.status!=='crashed';
+  if(v.status==='crashed')$('#crash-what').textContent=`The process died after step ${v.crash_after+1}'s side effect and before it was recorded as done. Everything the run knows is in the database.`;
+}
+
+function follow(rid){RID=rid;if(ES)ES.close();status('running');$('#run').disabled=true;
+  ES=new EventSource(`/api/runs/${rid}/events`);
+  const steps={};
+  ES.addEventListener('step',e=>{const s=JSON.parse(e.data);steps[s.idx]=s;drawSteps(Object.values(steps))});
+  ES.addEventListener('state',async e=>{ES.close();const v=JSON.parse(e.data);drawSteps(v.steps);drawState(v);
+    status(v.status==='awaiting_approval'?'waiting for approval':v.status==='crashed'?'crashed':'done: '+v.status);$('#run').disabled=false;});
+  ES.onerror=()=>{ES.close();$('#run').disabled=false};}
+
+async function run(){
+  $('#trace').textContent='';$('#summary').textContent='';$('#summary-src').textContent='';$('#approval-card').hidden=true;$('#crash-card').hidden=true;
+  const body={scenario:SC,mode:$('#mode').value,tenant:$('#tenant').value,redteam:SC==='injection'&&$('#redteam').checked,naive:SC==='crash'&&$('#naive').checked,...promptBody()};
+  try{const r=await post('/api/runs',body);follow(r.id)}catch(e){status('could not start: '+e.message);$('#run').disabled=false}}
+
+async function decide(ok){$('#approval-card').hidden=true;try{await post(`/api/runs/${RID}/decide`,{approve:ok});follow(RID)}catch(e){status('could not record decision: '+e.message)}}
+async function resume(){$('#crash-card').hidden=true;try{const r=await post(`/api/runs/${RID}/resume`);
+  follow(RID);const check=()=>J(`/api/runs/${RID}`).then(v=>{if(v.status==='running'||v.status==='crashed')return setTimeout(check,300);
+    const same=v.digest===r.reference_digest;const x=el('div','tag',`Compared with a clean uninterrupted run: digest ${r.reference_digest}, ${r.reference_effects} effects → this run ${v.digest}, ${v.effect_count} effects, ${v.duplicate_effects} duplicates: ${same&&!v.duplicate_effects?'IDENTICAL, nothing repeated':'DIFFERENT, side effects were repeated'}`);
+    x.id='resume-check';x.className='gate '+(same&&!v.duplicate_effects?'pass':'fail');$('#state').append(x);});setTimeout(check,400)}catch(e){status('could not resume: '+e.message)}}
+
+async function watch(){status('deciding');try{const r=await post('/api/triage',{...(promptBody()),prompt:await curPrompt(),tenant:$('#tenant').value});
+  const tb=$('#watch-table tbody');tb.textContent='';
+  for(const x of r.rows){const tr=el('tr');tr.append(el('td','',x.id),el('td','',`#${x.channel} ${x.user}: ${x.text}`),el('td','ev-'+x.decision,x.decision),el('td','',x.why),el('td',x.ok?'pass':'fail',x.expect+(x.ok?' ✓':' ✗')));tb.append(tr)}
+  $('#watch-sum').textContent=`The agent would speak on ${r.sent} of ${r.rows.length} messages; ${r.rows.filter(x=>x.ok).length} of ${r.rows.length} match the labelled expectation.`;status('done')}catch(e){status('triage failed: '+e.message)}}
+async function curPrompt(){const s=$('#prompt-sel').value;return s==='edited'?promptText():INFO.prompts[s]}
+
+async function evalRun(){status('running suite');$('#eval-run').disabled=true;try{const r=await post('/api/eval',{prompt:promptText(),tenant:$('#tenant').value});
+  const tb=$('#eval-table tbody');tb.textContent='';const fails=$('#eval-fails');fails.textContent='';
+  for(const x of r.rows){const tr=el('tr');tr.append(el('td','',x.behaviour),el('td','',x.passed+'/'+x.total),el('td','',x.rate.toFixed(2)),el('td','',x.gate.toFixed(2)),el('td',x.gate_ok?'pass':'fail',x.gate_ok?'ok':'FAIL'));tb.append(tr);
+    for(const c of x.cases.filter(c=>!c.ok))fails.append(el('div','fail',`✗ ${x.behaviour}: ${c.case} (expected ${c.expect}, got ${c.got})`))}
+  const g=$('#eval-gate');g.textContent=r.gate_ok?'GATE: pass, this prompt may merge':'GATE: FAIL, this prompt change is blocked';g.className='gate '+(r.gate_ok?'pass':'fail');status('suite done')}catch(e){status('suite failed: '+e.message)}$('#eval-run').disabled=false}
+
+async function init(){
+  INFO=await J('/api/info');
+  for(const [k,v] of Object.entries(INFO.tenants))$('#tenant').append(new Option(v,k));
+  for(const k of Object.keys(INFO.prompts))$('#prompt-sel').append(new Option(k,k));
+  $('#prompt-sel').append(new Option('edited (Eval tab)','edited'));
+  $('#eval-prompt').value=INFO.prompts.v1;
+  $('#prompt-sel').onchange=()=>{const s=$('#prompt-sel').value;if(s!=='edited')$('#eval-prompt').value=INFO.prompts[s];$('#watch-table tbody').textContent='';$('#eval-table tbody').textContent='';$('#eval-gate').textContent='';$('#eval-fails').textContent=''};
+  $('#eval-prompt').oninput=()=>{$('#prompt-sel').value='edited'};
+  const sc=$('#tryit');for(const [k,v] of Object.entries(INFO.scenarios)){const b=el('button','tryit-b',v.title);b.dataset.sc=k;b.onclick=()=>{pick(k);run()};sc.append(b)}
+  pick('routine');tabs();$('#run').onclick=run;$('#approve').onclick=()=>decide(true);$('#reject').onclick=()=>decide(false);$('#resume').onclick=resume;
+  $('#watch-run').onclick=watch;$('#eval-run').onclick=evalRun;status('ready');}
+init().catch(e=>status('failed to load: '+e.message));
+</script>
+</body>
+</html>
