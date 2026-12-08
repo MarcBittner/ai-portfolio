@@ -9,7 +9,7 @@
 
 Scoped, least-privilege access tokens for real-time WebRTC rooms, with an adversarial breaker suite that proves the token model holds, a grant-risk linter and a threat model.
 
-**Live:** https://relaytoken-ys1f.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://relaytoken.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

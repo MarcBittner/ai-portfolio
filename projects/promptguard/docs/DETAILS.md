@@ -11,7 +11,7 @@
 
 ![promptguard UI](screenshot.png)
 
-**[▶ Live demo](https://promptguard-26l9.onrender.com)**
+**[▶ Live demo](https://promptguard.demo.tanglement.ai)**
 
 A deterministic **LLM-firewall** — a guardrail you put on both sides of a model.
 It scans **prompts** (input) for injection / jailbreak / exfiltration and

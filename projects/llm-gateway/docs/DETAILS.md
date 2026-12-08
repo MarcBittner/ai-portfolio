@@ -10,7 +10,7 @@
 
 ![llm-gateway console](screenshot.png)
 
-**[▶ Live demo](https://llm-gateway-s19b.onrender.com)**
+**[▶ Live demo](https://llm-gateway.demo.tanglement.ai)**
 
 A **provider-agnostic LLM gateway** that puts governance *on the request path* —
 not in a wrapper a caller can forget. Every completion runs the same pipeline:

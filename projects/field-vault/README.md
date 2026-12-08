@@ -9,7 +9,7 @@
 
 Field-level de-identification, least-privilege access and a tamper-evident audit trail for regulated records, with a measured re-identification risk view.
 
-**Live:** https://field-vault-ae0k.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://field-vault.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

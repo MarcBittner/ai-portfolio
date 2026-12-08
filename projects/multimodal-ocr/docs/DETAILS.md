@@ -10,7 +10,7 @@
 
 ![multimodal-ocr UI](screenshot.png)
 
-**[▶ Live demo](https://multimodal-ocr-3pfq.onrender.com)**
+**[▶ Live demo](https://multimodal-ocr.demo.tanglement.ai)**
 
 An **OCR → PII-detection → box-level redaction** pipeline that blacks out
 sensitive text *on the page*, not just in a string. The core idea is a

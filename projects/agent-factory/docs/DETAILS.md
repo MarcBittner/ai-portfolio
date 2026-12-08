@@ -10,7 +10,7 @@
 
 ![agent-factory screenshot](screenshot.png)
 
-**[▶ Live demo](https://agent-factory-zar2.onrender.com)**
+**[▶ Live demo](https://agent-factory.demo.tanglement.ai)**
 
 **Build a configurable tool-using agent from a declarative spec — then run it.**
 Simple by default (pick a template, ask a question); deep when you want it (edit the

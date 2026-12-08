@@ -2,7 +2,7 @@
 
 # trueline
 
-[![demo](https://img.shields.io/badge/demo-live-43c98a)](https://trueline-8u6x.onrender.com)
+[![demo](https://img.shields.io/badge/demo-live-43c98a)](https://trueline.demo.tanglement.ai)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)](https://react.dev)
 [![Convex](https://img.shields.io/badge/Convex-backend-ee342f)](https://convex.dev)
@@ -16,9 +16,9 @@ order + catalog rates → flag recoverable overcharges → human review → eval
 reads the document into structured JSON; all arithmetic and every flag is deterministic
 TypeScript.
 
-**Live:** https://trueline-8u6x.onrender.com · synthetic sample data — the app runs on your real data too.
+**Live:** https://trueline.demo.tanglement.ai · synthetic sample data — the app runs on your real data too.
 
-**No sign-in needed to look around:** [`/demo`](https://trueline-8u6x.onrender.com/demo) runs the bundled synthetic invoices through the same deterministic verify → reconcile → flag code, read-only, with no account. Signing in unlocks the full workspace (upload, review, evals).
+**No sign-in needed to look around:** [`/demo`](https://trueline.demo.tanglement.ai/demo) runs the bundled synthetic invoices through the same deterministic verify → reconcile → flag code, read-only, with no account. Signing in unlocks the full workspace (upload, review, evals).
 
 ![trueline](screenshot.png)
 
