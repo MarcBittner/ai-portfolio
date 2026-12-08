@@ -132,3 +132,13 @@ def test_api_triage_and_eval_follow_the_prompt(client):
     loud = client.post("/api/triage", json={"prompt": p["v2-eager"]}).json()
     assert quiet["sent"] < loud["sent"] == 9
     assert client.post("/api/eval", json={"prompt": p["v2-eager"]}).json()["gate_ok"] is False
+
+
+def test_gateway_run_returns_at_once_and_plans_in_the_background(client, monkeypatch):
+    import time
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: (time.sleep(0.3), '{"steps":[{"tool":"linear_get","args":{"issue_id":"ENG-12"}}]}', "free: m")[1:])
+    t0 = time.time()
+    rid = client.post("/api/runs", json={"scenario": "routine", "mode": "gateway"}).json()["id"]
+    assert time.time() - t0 < 0.25
+    v = wait(client, rid, {"completed"})
+    assert v["plan_source"].startswith("model") and [s["tool"] for s in v["steps"]] == ["linear_get"]

@@ -1,10 +1,10 @@
 import pytest
 
 from agent_harness import policy
-from agent_harness.schema import validate
-from agent_harness.scanner import quarantine, scan
-from agent_harness.tools import TOOLS
 from agent_harness import workspace as ws
+from agent_harness.scanner import quarantine, scan
+from agent_harness.schema import validate
+from agent_harness.tools import TOOLS
 
 
 def test_every_labelled_inbox_message_matches_under_v1(v1):

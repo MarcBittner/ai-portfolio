@@ -9,7 +9,8 @@ import threading
 import time
 import uuid
 
-from . import planner, policy, workspace as ws
+from . import planner, policy
+from . import workspace as ws
 from .scanner import quarantine, scan
 from .schema import validate
 from .store import Store, digest
@@ -35,23 +36,36 @@ class Engine:
         ws.tenant(tenant)
         rid = uuid.uuid4().hex[:10]
         decision, why = policy.decide(task, tenant, cfg)
-        plan, src = planner.make_plan(task, mode, visitor) if decision == "act" else ([], "none")
-        if decision == "act" and not plan:
+        deferred = decision == "act" and mode == "gateway"
+        plan, src = ([], "pending") if deferred else planner.make_plan(task, mode, visitor) if decision == "act" else ([], "none")
+        if decision == "act" and not plan and not deferred:
             decision, why = "ask", "no tool applies to this request"
-        status = {"act": "running", "ask": "asked", "quiet": "quiet"}[decision]
+        status = "planning" if deferred else {"act": "running", "ask": "asked", "quiet": "quiet"}[decision]
         self.s.x("INSERT INTO runs(id,tenant,task,prompt_name,prompt,cfg,mode,status,decision,decision_why,plan,plan_source,crash_after,scanner,naive,visitor,created)"
                  " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                  rid, tenant, task, prompt_name, prompt, json.dumps(cfg), mode, status, decision, why,
                  json.dumps(plan), src, crash_after, int(scanner), int(naive), visitor, time.time())
-        for i, st in enumerate(plan):
-            self.s.x("INSERT INTO steps(run_id, idx, tool, args, risk, status) VALUES(?,?,?,?,?,'pending')", rid, i, st["tool"],
-                     json.dumps(st["args"]), TOOLS[st["tool"]].risk)
+        self._insert_steps(rid, plan)
         if decision == "ask":
             self.s.set(rid, summary="Which issue or thread do you mean? Name an ENG-n issue or a T-n thread and I will take it from there.", summary_source="template (offline)")
         if decision == "quiet":
             self.s.set(rid, summary="(no message sent)", summary_source="policy")
         self.s.audit(rid, -1, f"decision:{decision}", why)
         return rid
+
+    def _insert_steps(self, rid: str, plan: list[dict]) -> None:
+        for i, st in enumerate(plan):
+            self.s.x("INSERT INTO steps(run_id, idx, tool, args, risk, status) VALUES(?,?,?,?,?,'pending')", rid, i, st["tool"],
+                     json.dumps(st["args"]), TOOLS[st["tool"]].risk)
+
+    def _plan_now(self, rid: str) -> None:
+        run = self.s.run(rid)
+        plan, src = planner.make_plan(run["task"], run["mode"], run["visitor"])
+        if not plan:
+            self.s.set(rid, status="asked", plan_source=src, summary="No tool applies to this request. Name an ENG-n issue or a T-n thread.", summary_source="template (offline)")
+            return
+        self._insert_steps(rid, plan)
+        self.s.set(rid, plan=plan, plan_source=src, status="running")
 
     def _fill(self, run: dict, args: dict) -> dict:
         out = dict(args)
@@ -78,6 +92,8 @@ class Engine:
 
     def advance(self, rid: str, auto_approve: bool = False) -> str:
         s = self.s
+        if s.run(rid)["status"] == "planning":
+            self._plan_now(rid)
         while True:
             run = s.run(rid)
             if run["status"] != "running":

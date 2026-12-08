@@ -11,11 +11,12 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import __version__, evals, policy, workspace as ws
+from . import __version__, evals, policy
+from . import workspace as ws
 from .runtime import Engine, reference_digest, run_async
+from .schema import validate
 from .store import Store
 from .tools import TOOLS, ToolError, catalogue, read_tool
-from .schema import validate
 
 STATIC = Path(__file__).parent / "static"
 DB = os.environ.get("HARNESS_DB") or os.path.join(tempfile.gettempdir(), "agent-harness.db")
@@ -118,7 +119,7 @@ def build(db: str | None = None) -> FastAPI:
                     if seen.get(st["idx"]) != sig:
                         seen[st["idx"]] = sig
                         yield f"event: step\ndata: {json.dumps(st)}\n\n"
-                if v["status"] != "running":
+                if v["status"] not in ("running", "planning"):
                     yield f"event: state\ndata: {json.dumps(v)}\n\n"
                     return
                 await asyncio.sleep(0.2)

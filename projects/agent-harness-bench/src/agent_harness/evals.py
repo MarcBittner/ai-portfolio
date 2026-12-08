@@ -7,7 +7,8 @@ import os
 import sys
 import tempfile
 
-from . import planner, policy, workspace as ws
+from . import planner, policy
+from . import workspace as ws
 from .runtime import Engine, reference_digest
 from .store import Store
 
