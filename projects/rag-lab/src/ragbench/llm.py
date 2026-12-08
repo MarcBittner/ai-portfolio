@@ -266,7 +266,7 @@ def providers_status() -> dict:
     return {
         "mode": LLM_MODE,
         "active_mode": active_mode(),
-        "default_order": _resolve_order("auto"),
+        "default_order": _with_gateway(_resolve_order("auto"), "auto"),
         "available": {
             "free": bool(OPENROUTER_API_KEY),
             "paid": bool(ANTHROPIC_API_KEY or OPENAI_API_KEY),
