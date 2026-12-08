@@ -185,11 +185,9 @@ class Pipeline:
         return f"offline extractor -> {st.answer!r}" + (f" [{note}]" if st.engine == "llm" else "")
 
     def _extract_llm(self, st: State) -> str:
-        units = [u for u, _ in st.hits[:5]]
-        if st.best in units:
-            units.remove(st.best)
-        units.insert(0, st.best)
-        ctx = "\n".join(f"[{i}] ({u.doc_id} p{u.page}) {u.text}" for i, u in enumerate(units))
+        old = {u.id for u in st.superseded}
+        units = [st.best] + [u for u, _ in st.hits if u.id != st.best.id and u.id not in old][:3]
+        ctx = "\n".join(f"[{i}] {u.text}" for i, u in enumerate(units))
         system = (
             "You answer regulatory-review questions only from the numbered evidence. "
             'Reply with JSON only: {"unit": <number>, "answer": "<short answer>", '
