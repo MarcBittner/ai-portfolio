@@ -5,7 +5,7 @@ worth automating, builds the automation as a signed webhook handler plus an MCP 
 checks it against the sender's recorded deliveries, and measures from the log whether the
 fix paid off.
 
-Live demo: DEPLOY-PENDING (see [Technical details](#technical-details) to run it).
+Live demo: https://workflow-automation-finder.demo.tanglement.ai
 Everything in it is synthetic: three made-up customers with generated logs and deliveries.
 
 ## What it shows
