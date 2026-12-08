@@ -1,5 +1,7 @@
 """Cited answer over the kept pages. Code checks every quote against the page text."""
 
+import json
+
 from noisecut import gateway
 from noisecut.corpus import BY_ID
 
@@ -8,6 +10,20 @@ TOP = 3
 SYSTEM = ('Answer the question using ONLY the numbered passages. JSON only: {"claims":[{"passage":'
           '<number>,"quote":"<text copied exactly from that passage>","answer":"<one short '
           'sentence>"}]}. If the passages do not answer it, reply {"claims":[]}.')
+
+
+def complete_claims(text: str) -> list[dict]:
+    """Claim objects that parsed completely; a reply cut off by the token cap keeps its whole claims."""
+    dec, out, i = json.JSONDecoder(), [], text.find('{"passage"')
+    while i >= 0:
+        try:
+            obj, end = dec.raw_decode(text, i)
+        except ValueError:
+            break
+        if isinstance(obj, dict):
+            out.append(obj)
+        i = text.find('{"passage"', end)
+    return out
 
 
 def _claim(n: int, r: dict, quote: str, text: str) -> dict | None:
@@ -49,9 +65,8 @@ def answer(query: str, results: list[dict], provider: str, visitor: str = "") ->
             prov = {"tier": "offline", "label": (r or {}).get("label") or
                     "Gateway unreachable; extractive answer used."}
         else:
-            obj = gateway.parse_json(r["text"])
             good = []
-            for c in (obj or {}).get("claims", []) if isinstance(obj, dict) else []:
+            for c in complete_claims(r["text"]):
                 try:
                     res = next(x for x in top if x["n"] == int(c["passage"]))
                     cl = _claim(res["n"], res, str(c["quote"]), str(c["answer"])[:300])
