@@ -79,6 +79,7 @@ jobs:
           - agent-trace-eval-demo
           - investing-app-ai-explainer
           - debt-lawsuit-response-assistant
+          - agent-sandbox-lifecycle
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
