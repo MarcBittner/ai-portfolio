@@ -1028,5 +1028,10 @@
     "name": "bot-traffic-campaign-detector",
     "tag": "Bot and abuse detection on platform traffic: SQL features, graph clustering of coordinated accounts, exemptions for CI and verified crawlers, an adapted-attacker campaign, a checked model-written analyst note, gated enforcement",
     "url": "https://bot-traffic-campaign-detector.demo.tanglement.ai"
+  },
+  {
+    "name": "legacy-estate-aws-cutover-planner",
+    "tag": "Legacy estate to AWS: model-assisted target mapping with keyword cross-check, dependency waves, Terraform, CloudFormation, Jenkinsfile and Consul checks, plus an IaC lint.",
+    "url": "https://legacy-estate-aws-cutover-planner.demo.tanglement.ai"
   }
 ]
