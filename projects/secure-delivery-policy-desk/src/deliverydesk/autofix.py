@@ -76,5 +76,5 @@ def check_text(text: str, p: dict[str, Any]) -> bool:
 
 def template_text(p: dict[str, Any], r: dict[str, Any]) -> str:
     return (f"Bump {r['package']} {p['from']} -> {p['to']} ({p['advisory']}): {r['summary']}. "
-            f"{'The vulnerable function is called in this repo. ' if r['reachable'] else ''}Adds a regression test, leaves the required checks untouched, "
+            f"{'The vulnerable function is called in this repo. ' if r['reachable'] else ''}Adds a regression test, leaves the required checks untouched. "
             f"{'Needs a human review before merge. ' if p['needs_human'] else ''}Rollback: revert this commit.")
