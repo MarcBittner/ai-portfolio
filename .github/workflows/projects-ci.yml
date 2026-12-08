@@ -346,6 +346,21 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/harness eval
 
+  legacy-money-path-strangler:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/legacy-money-path-strangler
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/legacy-money-path-strangler/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/strangler eval
+
   ssai-manifest-lab:
     runs-on: ubuntu-latest
     defaults:
