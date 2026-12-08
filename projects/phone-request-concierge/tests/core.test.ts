@@ -89,6 +89,7 @@ test("eval gates pass", () => assert.equal(runEval().pass, true));
 test("incident note rejects invented numbers", async () => {
   const v = verdict(simulate("single"), simulate("failover"));
   assert.deepEqual(unknownNumbers("We served 400 requests", v.numbers), []);
+  assert.deepEqual(unknownNumbers("Failover reached 100% against 99%", v.numbers), []);
   const liar = async () => ({ text: "Reliability was 99.9 percent and 87 calls failed.", tier: "fallback", label: "x" });
   const n = await incidentNote(v, liar);
   assert.equal(n.source, "code");
