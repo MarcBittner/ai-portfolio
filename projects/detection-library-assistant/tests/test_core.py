@@ -171,3 +171,13 @@ def test_api_draft_job_and_errors(monkeypatch):
 def test_telemetry_is_deterministic_and_labelled():
     assert len(EVENTS) == 552
     assert sum(1 for e in EVENTS if e["_incident"]) == 16 and sum(1 for e in EVENTS if e["_decoy"]) == 16
+
+
+def test_failing_model_draft_offers_the_template(monkeypatch):
+    from detlib import api
+
+    useless = '{"selection": {"Image|startswith": ["lsass"], "CommandLine|contains": ["credential"]}}'
+    monkeypatch.setattr(assistant.llm, "chat", lambda *a, **k: {"text": useless, "tier": "fallback", "label": "x"})
+    d = api._draft_job("T1003.001")
+    assert d["source"] == "model" and d["gate"]
+    assert d["alternative"]["gate"] == [] and d["alternative"]["source"] == "rule-based template"
