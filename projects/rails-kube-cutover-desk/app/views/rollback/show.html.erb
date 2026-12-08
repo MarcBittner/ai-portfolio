@@ -1,0 +1,35 @@
+<section>
+  <h2>Roll back on the numbers</h2>
+  <p>
+    <% RollbackJudge::SCENARIOS.each do |key, (title, _)| %>
+      <%= link_to title, rollback_path(scenario: key), class: ("chip#{' on' if key == @key}") %>
+    <% end %>
+  </p>
+  <table><tr><th>Minute</th><th>Canary requests</th><th>Errors</th><th>Error rate</th><th>Limit</th><th></th></tr>
+    <% @result[:minutes].each do |m| %>
+      <tr class="<%= 'bad' if m.state == 'breach' %>"><td><%= m.n %></td><td><%= m.requests %></td><td><%= m.errors %></td><td><%= m.rate %>%</td><td><%= m.threshold %>%</td><td><%= m.state %></td></tr>
+    <% end %>
+  </table>
+  <h3>Decision by rule: <%= @result[:decision].upcase %></h3>
+  <p class="muted">Rollback needs <%= RollbackJudge::STREAK %> breaching minutes in a row, each with at least <%= RollbackJudge::MIN_REQUESTS %> requests. Too little traffic means hold, not promote.</p>
+  <%= form_with url: rollback_note_path, data: { turbo: false, controller: "busy", action: "submit->busy#start" } do %>
+    <%= hidden_field_tag :scenario, @key %>
+    <button data-busy-target="button">Draft the on-call note with the model</button>
+    <span class="muted" data-busy-target="note" hidden>Asking the model…</span>
+  <% end %>
+</section>
+<% if request.post? %>
+  <section id="note">
+    <h2>On-call note</h2>
+    <%= render "layouts/tier", reply: @reply %>
+    <% if @reply && @bad_numbers.empty? %>
+      <p><%= @reply.text %></p><p class="muted">Every number in the note matches a computed one. The wording is the model's and is not checked.</p>
+    <% elsif @reply %>
+      <p class="warn">Note withheld: it states <%= @bad_numbers.join(", ") %>, which the data does not contain. Computed facts are shown instead.</p>
+      <p><%= RollbackJudge.facts(@result) %></p>
+    <% else %>
+      <p><%= RollbackJudge.facts(@result) %></p>
+    <% end %>
+    <p><%= link_to "Next: how good is the scanner?", eval_path %></p>
+  </section>
+<% end %>

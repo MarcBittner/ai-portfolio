@@ -1,0 +1,44 @@
+<section>
+  <h2><%= @workload.title %></h2>
+  <p class="muted">Runs today as: <%= @workload.runs_today %></p>
+  <%= form_with url: workload_review_path(@workload.key), data: { turbo: false, controller: "busy", action: "submit->busy#start" } do %>
+    <% if @workload.key == "custom" %>
+      <textarea name="source" rows="10" required placeholder="Paste a daemon, job or initializer (3,000 characters max)"><%= @source %></textarea>
+    <% else %>
+      <pre class="raw src-list"><% @source.lines.each_with_index do |line, i| %><span class="<%= 'hit' if @hazards.any? { |h| h.line == i + 1 } %>"><%= format("%2d", i + 1) %>  <%= line.chomp %></span>
+<% end %></pre>
+    <% end %>
+    <button data-busy-target="button">Review with the model</button>
+    <span class="muted" data-busy-target="note" hidden>Asking the model. A cold answer on the free CPU model can take up to a minute.</span>
+  <% end %>
+</section>
+<% if @review %>
+  <section id="review">
+    <h2>Model proposal</h2>
+    <%= render "layouts/tier", reply: @review.reply %>
+    <% if @review.rejected %><p class="warn"><%= @review.rejected %></p><% end %>
+    <% if @review.kind.present? %><p>Proposed kind: <strong><%= @review.kind %></strong></p><% end %>
+    <% if @review.refactor.present? %><p><%= @review.refactor %></p><% end %>
+    <% if @review.risks.any? %>
+      <table><tr><th>Line</th><th>Model's concern</th><th>Checked</th></tr>
+        <% @review.risks.each do |r| %><tr><td><%= r[:line] %></td><td><%= r[:why] %></td><td><%= r[:status] %></td></tr><% end %>
+      </table>
+    <% end %>
+  </section>
+<% end %>
+<% if @source.present? %>
+  <section>
+    <h2>Scanner findings (<%= @hazards.size %>)</h2>
+    <% if @hazards.empty? %><p>Nothing found. The scanner matches lines, so this is not proof the code is safe.</p><% else %>
+      <table><tr><th>Line</th><th>Hazard</th><th>Why it breaks in a pod</th></tr>
+        <% @hazards.sort_by(&:line).each do |h| %><tr><td><%= h.line %></td><td><code><%= h.code %></code></td><td><%= h.why %></td></tr><% end %>
+      </table>
+    <% end %>
+  </section>
+  <section>
+    <h2>Manifest written by rules</h2>
+    <% if @hazards.any? { |h| h.code == "unkeyed_money_move" } %><p class="warn">Retries are set to zero for batch jobs until the bank call carries an idempotency key. Do not cut over before that fix.</p><% end %>
+    <pre class="raw"><%= @manifest %></pre>
+    <p><%= link_to "Next: pick a safe release minute", release_path %></p>
+  </section>
+<% end %>
