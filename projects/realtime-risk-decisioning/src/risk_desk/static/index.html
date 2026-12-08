@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real-time risk decisioning</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#dde3ea;--bg:#f5f7f9;--ok:#136f43;--warn:#9a6100;--bad:#a8261b;--acc:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:920px;margin:0 auto;padding:20px 16px 60px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 6px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px;overflow-x:auto}
+p{margin:4px 0 10px}.mut{color:var(--mut);font-size:13px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 12px;margin:0 6px 6px 0;cursor:pointer}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:7px;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+code{font-size:12px;word-break:break-word}.tag{display:inline-block;border-radius:5px;padding:1px 8px;font-weight:600;color:#fff;text-transform:uppercase;font-size:12px}
+.approve,.PASS{background:var(--ok)}.review{background:var(--warn)}.decline,.FAIL{background:var(--bad)}
+.out:not(:empty){border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+.note{border-left:3px solid var(--acc);padding:6px 10px;background:#f2f5ff}
+a{color:var(--acc)}
+</style></head><body><main>
+<h1>Real-time risk decisioning</h1>
+<p>Payments are approved, held or declined by tested rules. AI explains each decision and drafts new rules; code checks what it says and a person approves what goes live. All data is invented.</p>
+
+<section><h2>1. Decide a payment</h2><p class="mut">Start with the account takeover, then try the memo that talks to the AI.</p>
+<div id="samples"></div><div class="out" id="decision"></div></section>
+
+<section><h2>2. Close the gap with a drafted rule</h2>
+<p class="mut">Describe the rule in plain words. It is replayed over <span id="n"></span> labelled payments before anyone can approve it.</p>
+<textarea id="req" aria-label="Rule request"></textarea>
+<button class="go" id="draft">Draft and backtest</button> <button id="broad">Try a careless rule</button>
+<div class="out" id="drafted"></div><table id="rules"></table></section>
+
+<section><h2>3. Break a dependency</h2><p class="mut">Replays 1,000 payments. Engine time is measured; the network wait for lookups is simulated.</p>
+<div id="drills"></div><div class="out" id="drill"></div></section>
+
+<section><h2>4. Audit trail</h2><button id="audit">Show and verify</button><button id="tamper">Edit an old entry</button>
+<div class="out" id="log"></div></section>
+
+<section><h2>5. Eval and release gate</h2><button id="eval">Run the eval</button><div class="out" id="report"></div></section>
+<p class="mut"><button id="reset">Reset my session</button> <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/realtime-risk-decisioning#technical-details">Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sid;try{sid=sessionStorage.s||(sessionStorage.s=Math.random().toString(36).slice(2))}catch{sid=Math.random().toString(36).slice(2)}
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json','x-session':sid},body:body===undefined?undefined:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request failed');return d;
+}
+async function run(btn,out,fn){
+  btn.disabled=true;out.innerHTML='<span class="mut">Working… a model answer can take up to a minute on the free tier.</span>';
+  try{out.innerHTML=await fn()}catch(e){out.innerHTML='<span class="tag FAIL">error</span> '+esc(e.message)}
+  btn.disabled=false;
+}
+const tag=v=>`<span class="tag ${v}">${v}</span>`;
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const showRules=rs=>$('rules').innerHTML='<tr><th>Live rule</th><th>Name</th><th>When</th><th>Action</th></tr>'+rs.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td><code>${esc(r.text)}</code></td><td>${r.action}</td></tr>`).join('');
+
+let latest=0;
+function decideSample(btn,key,hint){const mine=++latest;run(btn,$('decision'),async()=>{
+  const d=await api('/api/decide',{sample:key}),t=d.txn;
+  const facts=Object.entries(t).filter(([k])=>!['id','memo'].includes(k)).map(([k,v])=>`${k}=${v}`).join(' · ');
+  api('/api/explain',{sample:key}).then(x=>{if(mine!==latest)return;
+    $('ai').innerHTML=`<p class="note">${esc(x.note)}</p><p class="mut">Note written by: ${esc(x.source)}</p>
+    ${x.problems.length?`<p class="mut">The model's note was rejected (${esc(x.problems.join('; '))}): <code>${esc(x.rejected)}</code></p>`:''}`;
+  }).catch(e=>{if(mine===latest)$('ai').textContent='Note unavailable: '+e.message});
+  return `<p class="mut">${esc(hint)}</p><p>${tag(d.verdict)} rules fired: ${d.fired.join(', ')||'none'}</p>
+  <p><code>${facts}</code></p>${t.memo?`<p>Memo: <code>${esc(t.memo)}</code></p>`:''}
+  <div id="ai"><p class="note">${esc(d.template_note)}</p><p class="mut">Verdict is final. Asking the model for an analyst note…</p></div>`;
+})}
+
+function draft(btn,text){run(btn,$('drafted'),async()=>{
+  const d=await api('/api/rules/draft',{request:text});
+  let h=`<p class="mut">Drafted by: ${esc(d.source)}${d.model_problems.length?` (model draft rejected: ${esc(d.model_problems.join('; '))})`:''}</p>`;
+  if(!d.rule)return h+`<p>${tag('FAIL')} No valid rule: ${esc(d.errors.join('; '))}</p>`;
+  const b=d.backtest;
+  h+=`<p><b>${esc(d.rule.id)}</b> <code>${esc(d.rule.text)}</code> → ${d.rule.action}</p>`;
+  h+=table(['Release check','Result',''],b.checks.map(c=>[c.name,c.value,tag(c.ok?'PASS':'FAIL')]));
+  h+=table(['Fraud pattern','Caught today','Caught with rule'],Object.entries(b.before.recall).map(([k,v])=>[k,`${v.caught}/${v.total}`,`${b.after.recall[k].caught}/${v.total}`]));
+  h+=b.passed?'<p><button class="go" id="approve">Approve as risk lead</button></p>':'<p>Blocked by the release gate. It cannot be approved.</p>';
+  setTimeout(()=>{const a=$('approve');if(a)a.onclick=async()=>{a.disabled=true;try{showRules((await api('/api/rules/approve',{approver:'risk-lead'})).rules);a.outerHTML='<b>Live. Run the account takeover again in step 1.</b>'}catch(e){a.outerHTML=esc(e.message)}}});
+  return h;
+})}
+
+(async()=>{
+  const s=await api('/api/state');$('n').textContent=s.history.toLocaleString();$('req').value=s.guided_request;showRules(s.rules);
+  for(const[k,v]of Object.entries(s.samples)){const b=document.createElement('button');b.textContent=v.title;b.onclick=()=>decideSample(b,k,v.hint);$('samples').append(b)}
+  for(const[k,v]of Object.entries(s.scenarios)){const b=document.createElement('button');b.textContent=v;b.onclick=()=>run(b,$('drill'),async()=>{
+    const d=await api('/api/drill',{scenario:k});
+    return `<p>${tag(d.slo_met?'PASS':'FAIL')} p99 ${d.p99_ms} ms against a ${d.slo_p99_ms} ms target</p>`+table(['Decisions','p50 ms','p95 ms','Dependency errors','Held by fail-safe','Failed decisions','Review share'],[[d.decisions,d.p50_ms,d.p95_ms,d.dependency_errors,d.held_by_failsafe,d.failed_decisions,(d.review_share*100).toFixed(1)+'%']])+`<ul>${d.alerts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`});$('drills').append(b)}
+})();
+$('draft').onclick=()=>draft($('draft'),$('req').value);
+$('broad').onclick=()=>{$('req').value='Decline any payment over 100';draft($('broad'),$('req').value)};
+$('audit').onclick=()=>run($('audit'),$('log'),async()=>{const d=await api('/api/audit');
+  return `<p>${tag(d.chain.ok?'PASS':'FAIL')} chain of ${d.chain.entries} entries verified</p>`+table(['#','Who','What','Detail','Hash'],d.entries.map(e=>[e.seq,esc(e.actor),esc(e.event),`<code>${esc(JSON.stringify(e.detail))}</code>`,e.hash.slice(0,10)]))});
+$('tamper').onclick=()=>run($('tamper'),$('log'),async()=>{const c=(await api('/api/audit/tamper',{})).chain;
+  return `<p>${tag(c.ok?'PASS':'FAIL')} verification of the edited copy ${c.ok?'passed':'fails at entry '+c.broken_at}. The real log is untouched.</p>`});
+$('eval').onclick=()=>run($('eval'),$('report'),async()=>{const d=await api('/api/eval');
+  return table(['Gate','Result'],Object.entries(d.gate).map(([k,v])=>[k,tag(v?'PASS':'FAIL')]))+table(['Pattern','Live rules','With drafted rule'],d.recall.map(r=>[r.pattern,`${r.live_rules}/${r.total}`,`${r.with_new_rule}/${r.total}`]))+table(['Note validator case','Expected','Got'],d.notes.map(n=>[n.case,n.expected,n.got]))+`<p class="mut">False positive rate ${(d.false_positive_rate.live_rules*100).toFixed(2)}% → ${(d.false_positive_rate.with_new_rule*100).toFixed(2)}% on ${d.history} payments. The eval runs offline.</p>`});
+$('reset').onclick=async()=>{await api('/api/reset',{});location.reload()};
+</script></body></html>
