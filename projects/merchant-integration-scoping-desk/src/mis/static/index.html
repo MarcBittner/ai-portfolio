@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merchant integration scoping desk</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5d6b7c;--line:#dde2e9;--ok:#1b7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#2456c8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.sub{color:var(--mute);margin:0 0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;border:1px solid var(--line);background:#fff}
+.error{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}.model{color:var(--acc);border-color:var(--acc)}.rules{color:var(--ok);border-color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}.mute{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.cell{border:1px solid var(--line);border-radius:6px;padding:8px}.cell b{display:block;font-size:12px;color:var(--mute);font-weight:500}
+</style></head><body><main>
+<h1>Merchant integration scoping desk</h1>
+<p class="sub">A merchant emails about HSA/FSA checkout. Read the email, replay their payment webhooks against an order state machine, and get an integration plan for the call. All merchants are invented.</p>
+
+<div class="card"><h2>1. Pick a merchant</h2><div class="row" id="picks"></div></div>
+<div class="card"><h2>2. The email and the webhook log</h2>
+<textarea id="notes" rows="4" aria-label="merchant email"></textarea>
+<p class="mute" style="margin:8px 0 4px">Webhook events as delivered (id, order, type, amount in cents, hours since order):</p>
+<textarea id="events" rows="6" aria-label="webhook events"></textarea>
+<div class="row" style="margin-top:8px"><button class="go" id="run">Scope this merchant</button>
+<label><input type="checkbox" id="usemodel" checked> let a model read what the rules cannot</label></div></div>
+
+<div id="out" hidden>
+<div class="card"><h2>What we understood <span id="modelpill" class="pill"></span></h2><div class="grid" id="profile"></div><p class="mute" id="modellabel"></p></div>
+<div class="card"><h2>Webhook replay</h2><div id="findings"></div></div>
+<div class="card"><h2>Integration plan</h2><div id="plan"></div>
+<div class="row" style="margin-top:8px"><button id="briefbtn">Write the call brief</button></div>
+<p id="brief"></p><p class="mute" id="brieflabel"></p></div>
+</div>
+
+<div class="card"><h2>Evaluation (rules only, no model)</h2><button id="evalbtn">Show evaluation</button><div id="eval"></div></div>
+<p class="mute">Plan days are planning defaults for the demo, and authorization windows are illustrative, not any provider's terms.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let samples=[],last=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p,b){const r=await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||("HTTP "+r.status));return r.json()}
+function pick(i){const m=samples[i];$("notes").value=m.notes;$("events").value=JSON.stringify(m.events);$("events").dataset.totals=JSON.stringify(m.order_totals);
+ [...$("picks").children].forEach((b,j)=>b.classList.toggle("on",i===j));$("out").hidden=true}
+async function init(){samples=(await api("/api/samples")).merchants;samples.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m.title;b.onclick=()=>pick(i);$("picks").appendChild(b)});pick(0)}
+$("run").onclick=async()=>{
+ let ev;try{ev=JSON.parse($("events").value||"[]")}catch(e){alert("Webhook events are not valid JSON");return}
+ $("run").disabled=true;$("run").textContent="Working...";
+ try{last=await api("/api/analyze",{notes:$("notes").value,events:ev,order_totals:JSON.parse($("events").dataset.totals||"{}"),use_model:$("usemodel").checked});render(last)}
+ catch(e){alert("Could not run: "+e.message)}finally{$("run").disabled=false;$("run").textContent="Scope this merchant"}};
+function render(r){$("out").hidden=false;$("brief").textContent="";$("brieflabel").textContent="";
+ const names={platform:"Platform",gateway:"Gateway",capture:"When the card is charged",recurring:"Subscriptions",split_tender:"Split payment"};
+ $("profile").innerHTML=Object.keys(names).map(k=>{const f=r.profile[k],v=f.value===true?"yes":f.value===false?"no":f.value;
+  return `<div class="cell"><b>${names[k]}</b>${esc(v)} ${f.source?`<span class="pill ${f.source}">${f.source==="model"?"read by model":"rules"}</span>`:""}<div class="mute">${f.evidence?"“"+esc(f.evidence)+"”":""}</div></div>`}).join("");
+ $("modelpill").textContent=r.model.ran?"model: "+r.model.tier:"model: not used";$("modelpill").className="pill "+(r.model.ran?"model":"");
+ $("modellabel").textContent=r.model.label;
+ $("findings").innerHTML=r.findings.length?`<table><tr><th>Finding</th><th>Order</th><th>What happened</th></tr>${r.findings.map(f=>`<tr><td><span class="pill ${f.severity}">${f.severity==="error"?"blocking":"warning"}</span> ${esc(f.code.replace(/_/g," "))}</td><td>${esc(f.order)}</td><td>${esc(f.detail)}</td></tr>`).join("")}</table>`:"<p>No findings: every order replays cleanly.</p>";
+ const p=r.plan;$("plan").innerHTML=`<p><b>${p.days} working days</b> of work${p.calendar_days?`, about ${p.calendar_days} calendar days`:""}. ${p.ready?"":"<span class='pill warn'>not ready to quote</span>"}</p>`+
+  `<table>${p.steps.map(s=>`<tr><td>${esc(s.step)}</td><td>${s.days} d</td></tr>`).join("")}</table>`+
+  (p.questions.length?`<p><b>Ask the merchant:</b></p><ul>${p.questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`:"")}
+$("briefbtn").onclick=async()=>{$("briefbtn").disabled=true;try{const b=await api("/api/brief",{result:last});$("brief").textContent=b.text;$("brieflabel").textContent=(b.tier==="offline"?"Template text (no model answered). ":"")+b.label}catch(e){alert("Could not run: "+e.message)}finally{$("briefbtn").disabled=false}};
+$("evalbtn").onclick=async()=>{const e=await api("/api/eval"),x=e.extraction,r=e.replay;
+ $("eval").innerHTML=`<table><tr><th>Email field</th><th>Right</th><th>Abstained</th><th>Wrong</th></tr>`+Object.entries(x).map(([k,v])=>`<tr><td>${k} (${v.n} emails)</td><td>${v.right}</td><td>${v.abstained}</td><td>${v.wrong}</td></tr>`).join("")+`</table>`+
+ `<p>Abstained = paraphrases the rules do not read (for example “we built our own storefront”). That is where the model helps, and its quote must appear in the email.</p>`+
+ `<p>Replay: ${r.exact_logs} of ${r.n} labelled logs match exactly; ${r.true_positive} true findings, ${r.false_positive} false, ${r.missed} missed.</p>`+
+ `<table><tr><th>Gateway</th><th>Expected</th><th>Found</th></tr>${r.logs.map(l=>`<tr><td>${l.gateway}</td><td>${l.expected.join(", ")||"none"}</td><td>${l.found.join(", ")||"none"}</td></tr>`).join("")}</table>`};
+init();
+</script></body></html>
