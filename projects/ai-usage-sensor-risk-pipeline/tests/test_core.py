@@ -102,6 +102,7 @@ def test_coach_validator_and_fallback(monkeypatch):
     d = {"coach": "Remove the credential.", "decision": "block", "reason": "secret"}
     assert coach.validate("Please remove that key and use the vault instead, thanks.", "X", [])
     assert not coach.validate("ok", "X", [])
+    assert not coach.validate("Hi [Employee's Name], please remove the key. Best regards, [Your Name]", "X", [])
     assert not coach.validate("Your key AKIA was seen in the message you sent today", "X", [])
     assert not coach.validate("We saw secretvalue123 in your message and wanted to say hi", "X", ["secretvalue123"])
     monkeypatch.setattr(llm, "chat", lambda *a, **k: None)
