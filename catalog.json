@@ -1408,5 +1408,10 @@
     "name": "llm-red-team-arena",
     "tag": "Red-team console for a tool-using AI support agent: SvelteKit UI, FastAPI, MongoDB run log; layered defences toggled one at a time, deterministic breach judge, adaptive attacker, per-class eval with regression gate and named open findings",
     "url": "https://llm-red-team-arena.demo.tanglement.ai"
+  },
+  {
+    "name": "litigation-batch-review-pipeline",
+    "tag": "Resumable batch document review in Python: idempotent per-document keys, crash and resume, content-hash cache, provider failover, schema and quote-grounding checks, dead letters, a second opinion on positive labels, and a per-class eval with guardrails on and off.",
+    "url": "https://litigation-batch-review-pipeline.demo.tanglement.ai"
   }
 ]
