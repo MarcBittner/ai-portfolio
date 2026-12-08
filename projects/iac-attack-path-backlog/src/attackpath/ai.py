@@ -88,13 +88,14 @@ def narrative_template(path: dict) -> str:
 
 def narrate(path: dict, visitor: str = "", call: Gateway | None = None) -> dict:
     fallback = narrative_template(path)
-    system = ("You are a red team lead. Retell the attack steps as 2 short sentences for engineers. "
-              "Use only the steps given. No numbers, no new systems, no advice.")
-    facts = "\n".join(f"{i}. {s['how']} -> {_short(s['to'])}" for i, s in enumerate(path["steps"], 1))
-    text, tier, label = _ask(system, f"Data at the end: {path['data'].upper()}\n{facts}", 110, visitor, call)
+    system = ("You are a red team lead. Tell what happens in at most 2 short sentences of plain prose, each "
+              "starting with 'The attacker'. Use only the steps given and keep the system names. No lists, no advice.")
+    facts = "\n".join(f"Step: {s['how']}. This gives access to {_short(s['to'])}." for s in path["steps"])
+    text, tier, label = _ask(system, f"{facts}\nThe last system holds {path['data'].upper()} data.", 160, visitor, call)
     if not text:
         return _result(fallback, tier, label, "template")
-    problem = _ungrounded(text, f"{facts} {path['data']} 1 2", [_short(s["to"]) for s in path["steps"]])
+    text = " ".join(re.sub(r"^\s*(\d+[.)]|[-*])\s+", "", line).strip() for line in text.splitlines() if line.strip())
+    problem = _ungrounded(text, f"{facts} {path['data']}", [_short(s["to"]) for s in path["steps"]])
     if problem:
         return _result(fallback, tier, label, "template", f"model reply rejected: {problem}")
     return _result(text, tier, label, "model")
@@ -163,10 +164,10 @@ def triage(report_text: str, report: dict, visitor: str = "", call: Gateway | No
         match, status = model, "confirmed: model and code agree"
     elif hits >= 2:
         match, status = keyword, "needs review: matched on report wording, model disagreed or was unavailable"
-    elif model and model != "NONE":
-        match, status = model, "needs review: model suggestion with little supporting wording"
     elif keyword:
         match, status = keyword, "needs review: weak wording match"
+    elif model and model != "NONE":
+        match, status = "", f"no match: the model suggested {model}, but nothing in the report supports it; send to an analyst"
     else:
         match, status = "", "no match: not explained by this repo, send to an analyst"
 

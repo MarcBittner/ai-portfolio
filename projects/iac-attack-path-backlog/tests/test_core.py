@@ -74,6 +74,17 @@ def test_model_cannot_invent_an_id():
     assert result["match"] == "" and result["model_pick"] == "-"
 
 
+def test_model_guess_without_support_is_not_a_match():
+    result = ai.triage("The page can be framed by another site.", analyze(EXPOSED), call=say("B1"))
+    assert result["match"] == "" and "B1" in result["status"]
+
+
+def test_list_markers_are_stripped_from_the_story():
+    path = analyze(EXPOSED)["paths"][0]
+    story = ai.narrate(path, call=say("1. List the intake uploads bucket.\n2. Download it."))
+    assert story["text"] == "List the intake uploads bucket. Download it."
+
+
 def test_brief_rejects_changed_numbers():
     result = ai.brief(analyze(EXPOSED), call=say("There are 999 routes."))
     assert result["source"] == "template" and "rejected" in result["note"]
