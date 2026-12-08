@@ -69,15 +69,16 @@ def _summary(plan: dict[str, Any], c: dict[str, Any], visitor: str) -> dict[str,
     )
     if not llm.enabled():
         return {"text": base, "source": llm.source_label(None)}
-    allowed = {str(len(plan["tasks"])), str(len(plan["risks"])), str(len(high))}
-    allowed |= {str(x["pct"]) for x in plan["coverage"]}
-    allowed |= {str(x["total"]) for x in plan["coverage"]} | {str(x["automated"]) for x in plan["coverage"]}
-    reply = llm.chat(
-        "You brief an account executive in two sentences. Use only the facts and numbers given.",
+    prompt = (
         f"Prospect: {c['profile']}\nSteps: {len(plan['tasks'])}\nRisks: {len(plan['risks'])} ({len(high)} high)\n"
         + "\n".join(f"Coverage {x['name']}: {x['pct']}%" for x in plan["coverage"])
         + "\n"
-        + "\n".join(f"- {r['severity']}: {r['text']}" for r in plan["risks"][:4]),
+        + "\n".join(f"- {r['severity']}: {r['text']}" for r in plan["risks"][:4])
+    )
+    allowed = set(re.findall(r"\d+", prompt))
+    reply = llm.chat(
+        "You brief an account executive in two sentences. Use only the facts and numbers given.",
+        prompt,
         visitor,
         160,
     )

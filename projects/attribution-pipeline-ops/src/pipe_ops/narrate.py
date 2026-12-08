@@ -10,9 +10,13 @@ import re
 from pipe_ops import llm
 from pipe_ops.query import COLUMNS, QueryError, validate
 
-SYSTEM = ("You are an on-call data-platform assistant. Write exactly two short sentences "
-          "about the cause. End each sentence with one evidence id copied from the facts, "
-          "in square brackets, for example [c4]. Use only numbers that appear in the facts.")
+SYSTEM = (
+    "You are an on-call data-platform assistant. Write exactly two short sentences "
+    "about the cause. "
+    "End each sentence with one evidence id from the allowed list, in square brackets. "
+    "Copy numbers exactly from the facts; do not write any other number. "
+    'Example: "The error rate is 9.12x baseline [c1]. One build explains 100% of bad events [c5]."'
+)
 _NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 
 
@@ -48,7 +52,9 @@ def check(text: str, inv: dict) -> str | None:
 def narrate(inv: dict, visitor: str = "") -> dict:
     base = {"deterministic": deterministic(inv)}
     try:
-        r = llm.chat(SYSTEM, facts(inv), visitor=visitor, max_tokens=140)
+        allowed_ids = ", ".join(f"[{cell['id']}]" for cell in inv["cells"])
+        prompt = f"{facts(inv)}\nAllowed evidence ids: {allowed_ids}"
+        r = llm.chat(SYSTEM, prompt, visitor=visitor, max_tokens=140)
     except llm.GatewayUnavailable as exc:
         return {**base, "text": base["deterministic"], "source": "deterministic",
                 "label": f"Deterministic summary: no model answered ({exc}).", "detail": str(exc)}
