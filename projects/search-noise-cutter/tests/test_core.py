@@ -59,8 +59,13 @@ def test_planner_rules_and_model_validation(monkeypatch):
         "text": '{"queries":["airline rules for power banks","x"]}', "tier": "fallback", "label": "L"})
     m = plan("can I fly with a lithium power bank", "gateway")
     assert m["source"] == "model" and "airline rules for power banks" in m["queries"]
-    monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "garbage", "tier": "fallback", "label": "L"})
+    monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "x", "tier": "fallback", "label": "L"})
     assert plan("can I fly with a lithium power bank", "gateway")["source"] == "rules"
+    monkeypatch.setattr(gateway, "chat", lambda *a, **k: {
+        "text": "Can I travel with a lithium battery in my bag? Fly with power bank?",
+        "tier": "fallback", "label": "L"})
+    p = plan("can I fly with a lithium power bank", "gateway")
+    assert p["source"] == "model" and "Fly with power bank" in p["queries"]
     monkeypatch.setattr(gateway, "chat", lambda *a, **k: None)
     assert "unreachable" in plan("can I fly with a lithium power bank", "gateway")["provider"]["label"]
 
@@ -98,3 +103,18 @@ def test_eval_gate_passes_and_is_deterministic(eng):
 
 def test_corpus_shape():
     assert len(PAGES) == 42 and len({p.id for p in PAGES}) == 42
+
+
+def test_gateway_retries_when_busy_then_labels_it(monkeypatch):
+    import io
+    import urllib.error
+
+    calls = []
+
+    def busy(req, timeout=0):
+        calls.append(1)
+        raise urllib.error.HTTPError("u", 429, "busy", {}, io.BytesIO(
+            b'{"error":{"limit":"busy","retryable":true,"retry_after":0}}'))
+    monkeypatch.setattr(gateway.urllib.request, "urlopen", busy)
+    r = gateway.chat("s", "p", 10)
+    assert len(calls) == 3 and r["tier"] == "busy" and "busy" in r["label"]
