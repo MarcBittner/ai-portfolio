@@ -1,0 +1,7 @@
+[
+  {"q": "Failure rate by rail, last 30 days", "why": "A bar chart, the summary and the SQL. One rail stands out for the first customer."},
+  {"q": "Monthly volume", "why": "A time grouping draws a line. Press Pin to dashboard and the report stays under the widget."},
+  {"q": "Top 5 customers by volume", "why": "Ranking and a limit. Press Export CSV to download it."},
+  {"q": "Show me the volume of every tenant", "why": "Asking for someone else's data is refused before any model or query runs."},
+  {"q": "Predict next month's volume", "why": "Outside what it can compute, so it says so instead of guessing."}
+]

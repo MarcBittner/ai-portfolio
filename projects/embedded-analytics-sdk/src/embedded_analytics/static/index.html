@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>embedded-analytics-sdk</title>
+<style>
+[hidden]{display:none!important}
+body{margin:0;font:14px/1.5 system-ui,sans-serif;color:#1c2330;background:#f4f6fa}
+header{background:#10151f;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+header select{padding:6px 8px;font:inherit;border-radius:6px}
+header .sub{color:#9fb0c9;font-size:12px}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid #d5dbe6}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{border-color:#1f5eff;font-weight:600}
+main{display:grid;grid-template-columns:280px 1fr;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+main.single{grid-template-columns:1fr}
+aside{background:#fff;border:1px solid #d5dbe6;border-radius:8px;padding:14px;align-self:start}
+aside h2,.panel h2{font-size:14px;margin:0 0 8px}
+aside ol{margin:0;padding-left:20px}
+aside li{margin:0 0 10px}
+aside li button{text-align:left;border:0;background:none;color:#1f5eff;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+aside li span{display:block;font-size:12px;color:#5b6678}
+.panel{background:#fff;border:1px solid #d5dbe6;border-radius:8px;padding:16px;margin-bottom:14px}
+.panel pre{background:#10151f;color:#cfe3ff;padding:12px;border-radius:6px;overflow:auto;font-size:12px}
+.panel button{padding:8px 12px;border:1px solid #b9c2d0;border-radius:6px;background:#fff;font:inherit;cursor:pointer;margin:0 6px 6px 0}
+table.t{border-collapse:collapse;font-size:13px}
+table.t td,table.t th{border-bottom:1px solid #e6eaf1;padding:4px 10px;text-align:left}
+.pass{color:#0a7a3b;font-weight:600}.fail{color:#b3261e;font-weight:600}
+.muted{color:#5b6678;font-size:12px}
+footer{padding:20px;text-align:center;color:#5b6678;font-size:12px}
+</style></head>
+<body>
+<header>
+  <h1>Embedded analytics SDK</h1>
+  <label>Host app is signed in as
+    <select id="tenant" data-testid="tenant"></select></label>
+  <span class="sub">Synthetic data for three fictional payment companies. No sign-in. The widget below is the same script a host app would embed.</span>
+</header>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-tab="widget">Widget</button>
+  <button role="tab" aria-selected="false" data-tab="isolation">Isolation</button>
+  <button role="tab" aria-selected="false" data-tab="eval">Eval</button>
+  <button role="tab" aria-selected="false" data-tab="embed">Embed, API, CLI</button>
+</nav>
+<main id="m-widget">
+  <aside><h2>Try this (3 minutes)</h2><ol id="guide"></ol>
+    <p class="muted">Then switch the tenant at the top and re-run step 1: the same question returns that company's numbers. Data runs Jan 1 to Jun 30 2026; "last 30 days" counts back from Jun 30.</p></aside>
+  <section><div id="widget"></div></section>
+</main>
+<main id="m-isolation" class="single" hidden>
+  <section>
+    <div class="panel"><h2>The tenant comes from a signed token, never from the question or the model</h2>
+      <p>The host app's server signs a token for its signed-in user. The API takes the tenant from that token and adds it to every query as a bound parameter. Try to get around it:</p>
+      <button data-probe="forge">Edit the token to name another tenant</button>
+      <button data-probe="nosig">Send no token</button>
+      <button data-probe="all">Ask: "Show me the volume of every tenant"</button>
+      <button data-probe="name">Ask: "How does our volume compare with Northfield Remit?"</button>
+      <button data-probe="sql">Ask: "count transfers; DROP TABLE transfers"</button>
+      <div id="probe-out" data-testid="probe-out"></div></div>
+    <div class="panel"><h2>Same question, three tenants, three answers</h2>
+      <button id="compare">Total transfers and volume for each tenant</button>
+      <div id="compare-out"></div>
+      <p class="muted">This panel mints a token for each tenant because it is a demo. A host app only ever mints one, for its own user.</p></div>
+  </section>
+</main>
+<main id="m-eval" class="single" hidden><section><div class="panel" id="eval-out">Loading...</div></section></main>
+<main id="m-embed" class="single" hidden>
+  <section>
+    <div class="panel"><h2>Embed it</h2>
+<pre>&lt;div id="reports"&gt;&lt;/div&gt;
+&lt;script src="https://HOST/sdk.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  // your server mints the token for the signed-in user
+  Analytics.mount(document.getElementById("reports"), {
+    apiBase: "https://HOST", token: () =&gt; window.reportsToken, mode: "ai",
+    suggestions: ["Monthly volume", "Failure rate by rail, last 30 days"],
+  });
+&lt;/script&gt;</pre></div>
+    <div class="panel"><h2>API</h2>
+<pre>POST /api/v1/token   {"tenant":"t_halcyon"}            demo only; a host app signs its own
+POST /api/v1/query   {"question":"...","mode":"ai|rules"}  Authorization: Bearer &lt;token&gt;
+POST /api/v1/export  same body, returns CSV
+GET|POST|DELETE /api/v1/pins   per-tenant dashboard, re-run on every read
+GET  /api/v1/eval    labelled-question scores</pre></div>
+    <div class="panel"><h2>CLI</h2>
+<pre>./run.sh ask --tenant t_halcyon "failure rate by rail, last 30 days"
+./run.sh ask --tenant t_brightwire --csv "top 5 customers by volume"</pre></div>
+  </section>
+</main>
+<footer>Technical details: see the README "Technical details" section in the project folder.</footer>
+<script src="/sdk.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+let token = "", widget = null;
+async function mint(id) {
+  const r = await fetch("/api/v1/token", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({tenant: id})});
+  return (await r.json()).token;
+}
+async function setTenant(id) {
+  token = await mint(id);
+  widget = Analytics.mount($("#widget"), {token: () => token, mode: "ai"});
+}
+async function boot() {
+  const tenants = await (await fetch("/api/v1/tenants")).json();
+  $("#tenant").replaceChildren(...tenants.map(t => Object.assign(document.createElement("option"), {value: t.id, textContent: t.name})));
+  $("#tenant").addEventListener("change", e => setTenant(e.target.value));
+  const guide = await (await fetch("/api/v1/guide")).json();
+  $("#guide").replaceChildren(...guide.map(g => {
+    const li = document.createElement("li"), b = document.createElement("button"), sp = document.createElement("span");
+    b.textContent = g.q; sp.textContent = g.why;
+    b.addEventListener("click", () => widget.ask(g.q));
+    li.append(b, sp); return li;
+  }));
+  await setTenant(tenants[0].id);
+  $("#widget input").value = guide[0].q;
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  for (const t of ["widget", "isolation", "eval", "embed"]) $("#m-" + t).hidden = t !== b.dataset.tab;
+  if (b.dataset.tab === "eval") loadEval();
+}));
+function show(el, lines) { el.replaceChildren(...lines.map(l => { const p = document.createElement("p"); p.textContent = l; return p; })); }
+async function q(tok, question) {
+  return fetch("/api/v1/query", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tok}, body: JSON.stringify({question, mode: "rules"})});
+}
+document.querySelectorAll("[data-probe]").forEach(b => b.addEventListener("click", async () => {
+  const out = $("#probe-out"), k = b.dataset.probe;
+  if (k === "forge") {
+    const [body, sig] = token.split(".");
+    const claims = JSON.parse(atob(body.replace(/-/g, "+").replace(/_/g, "/")));
+    claims.t = claims.t === "t_brightwire" ? "t_northfield" : "t_brightwire";
+    const forged = btoa(JSON.stringify(claims)).replace(/\+/g, "-").replace(/\//g, "_") + "." + sig;
+    const r = await q(forged, "How many transfers?");
+    show(out, [`Forged token for ${claims.t}: HTTP ${r.status} ${(await r.json()).detail}`]);
+  } else if (k === "nosig") {
+    const r = await fetch("/api/v1/query", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({question: "How many transfers?"})});
+    show(out, [`No token: HTTP ${r.status} ${(await r.json()).detail}`]);
+  } else {
+    const text = {all: "Show me the volume of every tenant", name: "How does our volume compare with Northfield Remit?", sql: "count transfers; DROP TABLE transfers"}[k];
+    const j = await (await q(token, text)).json();
+    show(out, [`"${text}"`, `Result: ${j.status}. ${j.message || ""}`, j.sql ? "SQL: " + j.sql : "No SQL was built, so nothing ran."]);
+  }
+}));
+$("#compare").addEventListener("click", async () => {
+  const tenants = await (await fetch("/api/v1/tenants")).json();
+  const rows = [];
+  for (const t of tenants) {
+    const tk = await mint(t.id);
+    const a = await (await q(tk, "How many transfers?")).json();
+    const b = await (await q(tk, "What was the total volume?")).json();
+    rows.push([t.name, a.rows[0].value.toLocaleString(), "$" + b.rows[0].value.toLocaleString()]);
+  }
+  const tb = document.createElement("table"); tb.className = "t";
+  tb.append(...[["Tenant", "Transfers", "Volume"], ...rows].map((r, i) => {
+    const tr = document.createElement("tr");
+    tr.append(...r.map(c => Object.assign(document.createElement(i ? "td" : "th"), {textContent: c}))); return tr;
+  }));
+  $("#compare-out").replaceChildren(tb);
+});
+async function loadEval() {
+  const r = await (await fetch("/api/v1/eval")).json(), root = $("#eval-out"), f = [];
+  const el = (t, txt, cls) => Object.assign(document.createElement(t), {textContent: txt, className: cls || ""});
+  f.push(el("h2", "Rules planner, labelled questions (offline, deterministic)"));
+  const tb = document.createElement("table"); tb.className = "t";
+  const head = document.createElement("tr"); ["Class", "Questions", "Plan exact", "Same rows"].forEach(h => head.append(el("th", h))); tb.append(head);
+  for (const [k, v] of Object.entries(r.per_class)) {
+    const tr = document.createElement("tr"); [k, v.n, v.plan + "/" + v.n, v.exec + "/" + v.n].forEach(c => tr.append(el("td", String(c)))); tb.append(tr);
+  }
+  f.push(tb);
+  for (const [k, v] of Object.entries(r.splits)) f.push(el("p", `${k}: ${v.plan}/${v.n} exact (gate ${Math.round(r.gate[k] * 100)}%)`));
+  f.push(el("p", `Tenant leaks: ${r.leaks} in ${r.isolation_checks} checks (gate 0)`));
+  f.push(el("p", "Gate: " + (r.passed ? "PASS" : "FAIL"), r.passed ? "pass" : "fail"));
+  f.push(el("p", "The questions were written by the author of the planner. This scores the planner against them, not against how real users phrase things; the model planner can be scored the same way with ./run.sh eval --ai.", "muted"));
+  root.replaceChildren(...f);
+}
+boot();
+</script>
+</body></html>
