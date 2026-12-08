@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pod-health-review-desk: delivery risk, escalation and fair reviews for one engineering pod</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:16px}header span{display:block;color:var(--dim);font-size:13px}
+main{max-width:1150px;margin:0 auto;padding:18px 24px 60px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:2px 4px 2px 0}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.b{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#2a3350}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+select,textarea,input{font:inherit;font-size:13px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+textarea{width:100%;min-height:70px}
+.note{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--s2)}
+.label{font-size:12px;color:var(--warn)}.hint{color:var(--dim);font-size:13px;margin:0 0 8px}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;max-height:240px}
+</style>
+</head>
+<body>
+<header><b>pod-health-review-desk</b><span>A fictional seven-person pod building mortgage-origination software, as of <span id="asof" style="display:inline"></span>. Code finds the risks and checks the words; the model only phrases. Synthetic data.</span></header>
+<main>
+<div class="card" id="s1"><h2>1. Find what is stalled, blocked or unowned</h2>
+<p class="hint">Nine candidates are raised by plain thresholds. A second pass checks leave, planned unblock dates and recorded deferrals.</p>
+<button id="scan1">Scan without second pass</button><button id="scan2">Scan with second pass</button>
+<div id="scanout"></div></div>
+
+<div class="card" id="s2"><h2>2. Draft the weekly escalation to the Head of Engineering</h2>
+<p class="hint">The summary is model-written and checked: every work-item id must be a verified finding and every number must be computed. Options and the recommendation come from code.</p>
+<button id="memo">Draft the update</button> <button id="send" disabled>Approve and send as manager</button> <button id="sendbad" disabled>Try sending as a pod member</button>
+<div id="memoout"></div></div>
+
+<div class="card" id="s3"><h2>3. Write a fair review: every claim cites evidence</h2>
+<p class="hint">Pick an engineer, draft from the evidence, or paste your own paragraph. A sentence with no citation, someone else's evidence or a character judgement is rejected.</p>
+<select id="who"></select> <button id="rdraft">Draft from evidence</button> <button id="rbad">Check an unfair draft</button>
+<textarea id="rtext" placeholder="paragraph to check"></textarea><button id="rcheck">Check this paragraph</button>
+<div id="revout"></div></div>
+
+<div class="card" id="s4"><h2>4. Ship the model change? A gate for a non-deterministic feature</h2>
+<p class="hint">Three prompt versions, five runs each over 40 labelled loan documents. Pass rate with a 95% interval and the spread between runs decide; the model explains the decision to the product manager.</p>
+<div id="gate"></div><div id="gateout"></div></div>
+
+<div class="card" id="s5"><h2>5. Eval and audit</h2>
+<button id="eval">Run the offline eval</button> <button id="audit">Show the audit chain</button>
+<div id="evalout"></div></div>
+</main>
+<script>
+const SID=Math.random().toString(36).slice(2,12);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};}
+function lab(o){return o.tier==='offline'||o.tier==='fallback'?`<div class="label">${esc(o.label)} (tier: ${esc(o.tier)})</div>`:`<div class="dim">tier: ${esc(o.tier)} ${esc(o.label)}</div>`;}
+let ST;
+async function init(){ST=(await api('/api/state')).j;$('asof').textContent=ST.as_of;
+  $('who').innerHTML=ST.reviewable.map(k=>`<option value="${k}">${esc(ST.people[k].name)}</option>`).join('');
+  $('gate').innerHTML='<table><tr><th>Candidate</th><th>Average</th><th>95% lower bound</th><th>Run spread</th><th>Decision</th><th></th></tr>'
+   +`<tr><td>${esc(ST.gate.baseline.name)}</td><td>${(ST.gate.baseline.rate*100).toFixed(1)}%</td><td>${(ST.gate.baseline.low*100).toFixed(1)}%</td><td>${(ST.gate.baseline.spread*100).toFixed(1)} pts</td><td class="dim">current</td><td></td></tr>`
+   +ST.gate.candidates.map(c=>`<tr><td>${esc(c.name)}</td><td>${(c.rate*100).toFixed(1)}%</td><td>${(c.low*100).toFixed(1)}%</td><td>${(c.spread*100).toFixed(1)} pts</td><td><span class="b">${esc(c.decision)}</span></td><td><button data-n="${esc(c.name)}" class="ex">Explain</button></td></tr>`).join('')+'</table>';
+  document.querySelectorAll('.ex').forEach(b=>b.onclick=async()=>{b.disabled=true;$('gateout').innerHTML='<p class="dim">asking the model…</p>';
+    const r=(await api('/api/gate/explain',{name:b.dataset.n})).j;$('gateout').innerHTML=`<div class="note" id="gatetext"><b>${esc(r.row.name)}: ${esc(r.row.decision)}.</b> ${esc(r.text)}${lab(r)}<div class="dim">${esc(r.row.why)}</div></div>`;b.disabled=false;});}
+$('scan1').onclick=()=>scan(false);$('scan2').onclick=()=>scan(true);
+async function scan(v){const r=(await api('/api/scan',{verifier:v})).j;
+  $('scanout').innerHTML=`<p>${v?`${r.findings.length} real problems (from ${r.raw} raised)`:`${r.raw} raised, ${r.verified} real: the rest are look-alikes`}.</p><table><tr><th>Item</th><th>Kind</th><th>Owner</th><th>What</th>${v?'':'<th>Second pass</th>'}</tr>`
+   +r.findings.map(f=>`<tr><td>${f.item} ${esc(f.title)}</td><td><span class="b">${f.kind}</span></td><td>${esc(f.owner?ST.people[f.owner].name:'nobody')}</td><td>${esc(f.detail)}</td>${v?'':`<td class="${f.verdict==='verified'?'bad':'ok'}">${f.verdict==='verified'?'real':'dropped: '+esc(f.why)}</td>`}</tr>`).join('')+'</table>';}
+$('memo').onclick=async()=>{$('memo').disabled=true;$('memoout').innerHTML='<p class="dim">drafting…</p>';
+  const m=(await api('/api/memo/draft',{})).j;
+  $('memoout').innerHTML=`<div class="note" id="memotext"><b>Summary</b><br>${esc(m.summary.text)}${lab(m.summary)}</div><table><tr><th>Item</th><th>Risk</th><th>Recommended</th><th>Alternative</th></tr>`
+   +m.findings.map(f=>`<tr><td>${f.item} ${esc(f.title)}</td><td>${esc(f.detail)}</td><td>${esc(f.recommend)}</td><td class="dim">${esc(f.option_b)}</td></tr>`).join('')+'</table><div id="sendout"></div>';
+  $('send').disabled=false;$('sendbad').disabled=false;$('memo').disabled=false;};
+$('send').onclick=async()=>{const r=await api('/api/memo/send',{approver:'manager',note:'reviewed'});$('sendout').innerHTML=r.ok?`<p class="ok">Sent to the Head of Engineering: ${r.j.findings.length} items, approved by the manager.</p>`:`<p class="bad">${esc(r.j.detail)}</p>`;};
+$('sendbad').onclick=async()=>{const r=await api('/api/memo/send',{approver:'elena',note:''});$('sendout').innerHTML=`<p class="bad">Refused (${r.status}): ${esc(r.j.detail)}</p>`;};
+function showrev(who,check,draft){const ev=draft?`<div class="note"><b>Draft</b><br>${esc(draft.text)}${lab(draft)}</div>`:'';
+  $('revout').innerHTML=ev+'<table><tr><th>Sentence</th><th>Result</th></tr>'+check.sentences.map(s=>`<tr><td>${esc(s.sentence)}</td><td class="${s.ok?'ok':'bad'}">${s.ok?'supported by '+s.cited.join(', '):esc(s.flags.join('; '))}</td></tr>`).join('')+`</table><p class="${check.ok?'ok':'bad'}">${check.ok?'Every sentence is evidence-backed.':'Rejected: fix the flagged sentences before it goes in a review.'}</p>`;}
+$('rdraft').onclick=async()=>{$('rdraft').disabled=true;const who=$('who').value;const r=(await api('/api/review/draft',{name:who})).j;$('rtext').value=r.draft.text;showrev(who,r.check,r.draft);$('rdraft').disabled=false;};
+$('rbad').onclick=()=>{$('who').value='tomas';$('rtext').value=ST.unfair_sample;$('rcheck').click();};
+$('rcheck').onclick=async()=>{const who=$('who').value;const r=(await api('/api/review/check',{who,text:$('rtext').value})).j;showrev(who,r,null);};
+$('eval').onclick=async()=>{const r=(await api('/api/eval')).j;$('evalout').innerHTML=`<pre id="evaljson">${esc(JSON.stringify(r,null,1))}</pre>`;};
+$('audit').onclick=async()=>{const r=(await api('/api/audit')).j;$('evalout').innerHTML=`<p class="${r.chain_ok?'ok':'bad'}">chain ${r.chain_ok?'verifies':'BROKEN'}, ${r.entries.length} entries</p><pre>${esc(r.entries.map(e=>`${e.n} ${e.actor} ${e.action} ${e.detail} ${e.hash.slice(0,12)}`).join('\n'))}</pre>`;};
+init();
+</script>
+</body>
+</html>
