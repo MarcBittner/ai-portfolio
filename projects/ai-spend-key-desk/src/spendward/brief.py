@@ -18,6 +18,9 @@ def negotiation(case: dict, visitor: str = "") -> dict:
     fallback = (f"We run about ${steady:,} a month and it is steady once one-off spikes are removed. "
                 f"We can commit to ${commit:,} a month for 12 months at {disc} percent off. "
                 "We would like unused commit to roll over one quarter and the rate to apply to new models.")
+    if not commit:
+        return {"text": f"We run about ${steady:,} a month. Demand is too uncertain to commit; we would like a volume discount review in 90 days.",
+                "tier": "offline", "label": "template (no commit recommended, so nothing to draft)"}
     r = chat("You write short vendor emails. Use only the figures given. No greeting, no signature.",
              f"Write three sentences to a model provider proposing a committed-spend deal. Facts: {facts}",
              fallback, visitor, max_tokens=130)

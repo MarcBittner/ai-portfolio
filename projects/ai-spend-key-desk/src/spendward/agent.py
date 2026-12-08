@@ -45,7 +45,7 @@ def _valid(field: str, value) -> bool:
 def read_request(text: str, visitor: str = "") -> dict:
     clean, removed = sanitize(text)
     rules = parse_rules(clean)
-    r = chat(SYS, clean, "", visitor, max_tokens=80)
+    r = chat(SYS, clean, "", visitor, max_tokens=60)
     model_fields, label = {}, r["label"]
     if r["tier"] != "offline":
         m = re.search(r"\{.*\}", r["text"], re.S)
@@ -82,7 +82,7 @@ def decide(person: str, fields: dict, injected: bool = False) -> dict:
     if model == "frontier-large":
         reasons.append("frontier model")
     if p["type"] != "employee":
-        reasons.append(f"requester is a {p['type']}")
+        reasons.append(f"requester type is {p['type']}, not employee")
     if injected:
         reasons.append("the message tried to instruct the agent")
     grant = {"owner": person, "project": project, "models": [model], "monthly_limit": amount, "days": days}
