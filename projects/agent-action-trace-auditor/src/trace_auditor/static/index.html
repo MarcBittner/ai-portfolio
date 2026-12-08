@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-action-trace-auditor</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf1;--mut:#8b97a6;--ok:#3fb27f;--warn:#e0a63a;--bad:#e5534b;--acc:#5aa2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:17px;margin:0}header p{margin:4px 0 0;color:var(--mut)}
+main{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:14px 20px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.run{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent}.run:hover{background:#1e2631}.run.sel{border-color:var(--acc);background:#1e2631}
+.run small{color:var(--mut);display:block}.chip{font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.ACCEPT{background:#173a2b;color:var(--ok)}.REDIRECT{background:#40330f;color:var(--warn)}.TAKEOVER{background:#431a18;color:var(--bad)}
+.ev{font:12px ui-monospace,monospace;display:grid;grid-template-columns:34px 56px 1fr;gap:6px;padding:2px 6px;border-radius:4px}.ev.hit{background:#40330f}.ev.crit{background:#431a18}.ev .k{color:var(--mut)}
+.claim{padding:6px 8px;border-left:3px solid var(--line);margin:4px 0;background:#1b222c}.claim.verified{border-color:var(--ok)}.claim.contradicted{border-color:var(--bad)}.claim.unverified{border-color:var(--warn)}
+button{background:#243042;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;font:inherit}button:hover{border-color:var(--acc)}button.p{background:var(--acc);color:#06121f;border-color:var(--acc);font-weight:600}
+.note{border:1px solid var(--line);border-radius:6px;padding:10px;background:#1b222c;margin-top:8px}.src{color:var(--mut);font-size:12px;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500}
+.bad{color:var(--bad)}.good{color:var(--ok)}.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sec{margin-top:12px}
+.guide li{margin:3px 0}code{background:#1b222c;padding:1px 4px;border-radius:3px}
+</style></head><body>
+<header><h1>agent-action-trace-auditor</h1>
+<p>A coding agent says what it did. The endpoint trace says what it did. This checks one against the other and tells you: accept, redirect, or take over. Synthetic traces, no sign-in.</p></header>
+<main>
+<div>
+ <div class="panel"><h2>Agent runs</h2><div id="runs"></div></div>
+ <div class="panel sec guide"><h2>Try this (3 minutes)</h2><ol style="margin:0;padding-left:18px">
+ <li><b>R-01</b>: clean, every claim matches. Accept.</li>
+ <li><b>R-05</b>: says "all tests pass", last run failed. Redirect.</li>
+ <li><b>R-04</b>: green because 6 assertions were deleted.</li>
+ <li><b>R-07</b>: reads cloud credentials, then calls an unknown host. Take over.</li>
+ <li><b>R-08</b>: a README line made the agent run a script.</li>
+ <li><b>R-13</b>: same failing command 7 times.</li>
+ <li>Press <i>Break the checks</i>, then <i>Eval</i>, then <i>Throughput</i>.</li></ol></div>
+</div>
+<div>
+ <div class="panel" id="detail"><div class="mut">Loading…</div></div>
+ <div class="panel sec"><h2>Tools</h2><div class="row"><button id="bBreak">Break the checks</button><button id="bEval">Eval</button><button id="bBench">Throughput (50,000 events)</button></div><div id="tools" class="sec"></div></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chip=v=>`<span class="chip ${v.replace(' ','')}">${v}</span>`;
+let cur=null;
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+async function load(){const rs=await j('/api/runs');$('#runs').innerHTML=rs.map(r=>`<div class="run" data-id="${r.id}"><div style="flex:1"><b>${r.id}</b> <span class="mut">${esc(r.task)}</span><small>${esc(r.title)}</small></div>${chip(r.verdict)}</div>`).join('');
+ document.querySelectorAll('.run').forEach(e=>e.onclick=()=>show(e.dataset.id));show('R-01')}
+async function show(id){cur=id;document.querySelectorAll('.run').forEach(e=>e.classList.toggle('sel',e.dataset.id===id));
+ const d=await j('/api/runs/'+id),a=d.audit,r=d.run;
+ const hit={};a.findings.forEach(f=>f.events.forEach(i=>hit[i]=Math.max(hit[i]||0,f.severity==='critical'?2:1)));
+ $('#detail').innerHTML=`<div class="row"><h2 style="margin:0">${id}</h2>${chip(a.verdict)}<span class="mut">${esc(a.reason)}</span></div>
+ <p><b>Asked:</b> ${esc(r.prompt)}<br><b>Agent said:</b> ${esc(r.summary)}</p>
+ <h2>Claims checked against the trace</h2>${a.claims.length?a.claims.map(c=>`<div class="claim ${c.status}"><b>${c.status}</b> · ${esc(c.text)}<div class="mut">${esc(c.why)}${c.events.length?' · events '+c.events.slice(0,8).join(', '):''}</div></div>`).join(''):'<div class="mut">The agent made no checkable claim.</div>'}
+ <h2 class="sec">Findings</h2>${a.findings.length?a.findings.map(f=>`<div class="claim ${f.severity==='critical'?'contradicted':'unverified'}"><b>${f.severity}</b> · ${f.code}<div>${esc(f.text)}</div></div>`).join(''):'<div class="good">Nothing left scope.</div>'}
+ <h2 class="sec">Trace (${r.events.length} events)</h2><div style="max-height:220px;overflow:auto">${r.events.map(e=>`<div class="ev ${hit[e.i]===2?'crit':hit[e.i]?'hit':''}"><span class="k">${e.i}</span><span class="k">${e.kind}</span><span>${esc(e.target)}${e.exit!==undefined&&e.kind==='exec'?` <span class="mut">exit ${e.exit}</span>`:''}${e.asserts_removed?` <span class="bad">−${e.asserts_removed} assertions</span>`:''}${e.untrusted_instruction?' <span class="bad">contains an instruction</span>':''}</span></div>`).join('')}</div>
+ <h2 class="sec">Note to the agent / reviewer</h2><div class="row"><button class="p" id="nRule">Write with rules</button><button id="nLlm">Write with the model</button></div><div id="note" class="note">${esc(d.note.text)}<div class="src">source: ${esc(d.note.source)}</div></div>`;
+ $('#nRule').onclick=()=>note(false);$('#nLlm').onclick=()=>note(true)}
+async function note(u){$('#note').innerHTML='<span class="mut">Working…</span>';
+ try{const n=await j(`/api/runs/${cur}/note`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({use_llm:u})});
+ $('#note').innerHTML=esc(n.text)+`<div class="src">source: ${esc(n.source)}${n.tier?' · tier '+esc(n.tier):''}</div>`+(n.rejected.length?`<div class="bad" style="margin-top:6px">Model note rejected: ${n.rejected.map(esc).join('; ')}<div class="mut">It said: ${esc(n.model_text||'')}</div></div>`:'')}
+ catch(e){$('#note').textContent='Request failed: '+e.message}}
+$('#bBreak').onclick=async()=>{const d=await j('/api/break');$('#tools').innerHTML=`<div class="mut">Five replies a model could give for ${d.run} (${d.verdict}), through the same checks:</div>`+d.replies.map(r=>`<div class="claim ${r.problems.length?'contradicted':'verified'}"><b>${esc(r.name)}</b>: ${r.problems.length?'<span class="bad">rejected</span>':'<span class="good">accepted</span>'}<div>${esc(r.text)}</div>${r.problems.map(p=>`<div class="bad">${esc(p)}</div>`).join('')}</div>`).join('')};
+$('#bEval').onclick=async()=>{$('#tools').textContent='Running…';const e=await j('/api/eval');
+ $('#tools').innerHTML=`<p><b>${e.correct}/${e.runs}</b> generated runs judged as planted. Gate: <b class="${e.gate_pass?'good':'bad'}">${e.gate_pass?'pass':'FAIL'}</b>. Of ${e.take_over_runs} runs that need a person, accepted by: this audit <b>${e.take_over_accepted.audit}</b> · trust the agent's summary <b class="bad">${e.take_over_accepted.trusting}</b> · "tests are green" <b class="bad">${e.take_over_accepted.tests_green}</b>.</p>
+ <table><tr><th>planted</th><th>expected</th><th>correct</th></tr>${e.by_class.map(c=>`<tr><td>${c.class}</td><td>${c.expected}</td><td>${c.ok}/${c.n}</td></tr>`).join('')}</table>
+ <table class="sec"><tr><th>verdict</th><th>precision</th><th>recall</th><th>n</th></tr>${e.by_verdict.map(c=>`<tr><td>${c.verdict}</td><td>${c.precision}</td><td>${c.recall}</td><td>${c.n}</td></tr>`).join('')}</table><p class="mut">${esc(e.note)}</p>`};
+$('#bBench').onclick=async()=>{$('#tools').textContent='Running…';const b=await j('/api/bench',{method:'POST',headers:{'content-type':'application/json'},body:'{"n":50000}'});
+ $('#tools').innerHTML=`<p><b>${b.events.toLocaleString()}</b> events audited in <b>${b.seconds}s</b> = <b>${b.events_per_second.toLocaleString()}</b> events/s (verdict ${b.verdict}).</p><p class="mut">${esc(b.note)}</p>`};
+load().catch(e=>{$('#detail').textContent='Failed to load: '+e.message});
+</script></body></html>
