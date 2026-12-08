@@ -35,20 +35,17 @@ def gateway(monkeypatch):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_port}"
     for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY"):
-        monkeypatch.delenv(k, raising=False)
-    monkeypatch.setenv("LLM_MODE", "auto")
-    monkeypatch.setenv("LLM_GATEWAY_URL", url)
-    monkeypatch.setattr(llm, "ollama_reachable", lambda: False)
+        monkeypatch.setattr(llm, k, "")
+    monkeypatch.setattr(llm, "LLM_MODE", "auto")
+    monkeypatch.setattr(llm, "LLM_GATEWAY_URL", url)
+    monkeypatch.setattr(llm, "reachable", lambda: False)
     _Gateway.tier = "fallback"
     yield _Gateway
     srv.shutdown()
 
 
 def test_gateway_answers_ahead_of_offline_and_names_its_tier(gateway):
-    req = llm.Request(
-        system="sys", messages=[{"role": "user", "content": "hi"}], kind="x", text="hi"
-    )
-    r = llm.complete(req)
+    r = llm.complete("hi", system="sys")
     assert r.provider == "gateway" and r.text == "gateway says hi"
     assert (
         r.model.startswith("fallback: qwen2.5-3b-instruct")
@@ -58,7 +55,4 @@ def test_gateway_answers_ahead_of_offline_and_names_its_tier(gateway):
 
 def test_gateway_offline_tier_falls_through(gateway):
     gateway.tier = "offline"
-    req = llm.Request(
-        system="sys", messages=[{"role": "user", "content": "hi"}], kind="x", text="hi"
-    )
-    assert llm.complete(req).provider == "offline"
+    assert llm.complete("hi", system="sys").provider == "mock"
