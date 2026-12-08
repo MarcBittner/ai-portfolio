@@ -78,6 +78,7 @@ jobs:
           - computer-use-desktop-sandbox
           - patient-trajectory-agent-bench
           - regulatory-review-copilot
+          - agent-integration-sandbox
           - synthetic-market-research-agents
           - case-evidence-search-assistant
           - model-eval-sandbox
