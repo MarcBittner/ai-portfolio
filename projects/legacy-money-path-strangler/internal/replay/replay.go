@@ -127,7 +127,7 @@ func one(c Case) Result {
 		t, _, mdErr = modern.Total(c.Order)
 		mdRes = modern.PayResult{TotalMinor: t, Currency: c.Order.Currency}
 	}
-	r.Legacy = strconv.FormatFloat(lgAmt, 'f', exp, 64)
+	r.Legacy = model.FormatMinor(minorOf(lgAmt, exp), exp)
 	if mdErr != nil {
 		worse(&r, Stricter, "new service rejects: "+mdErr.Error()+"; legacy accepted and would have charged "+r.Legacy)
 		return r
