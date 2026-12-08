@@ -10,9 +10,10 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from pydantic import BaseModel, Field
 from fastapi.responses import FileResponse, Response
 
-from llm_gateway import __version__, audit, firewall, gateway, llm
+from llm_gateway import __version__, audit, firewall, freepath, gateway, llm
 from llm_gateway.evaluate import run_eval
 from llm_gateway.models import CompleteRequest, ExtractRequest, HealthResponse
 from llm_gateway.policy import DEFAULT
@@ -122,6 +123,45 @@ def audit_tamper(seq: int = 0) -> dict:
         )
     ok = audit.log.demo_tamper(seq)
     return {"tampered": ok, "seq": seq, "verify": audit.log.verify()}
+
+
+class ChatMessage(BaseModel):
+    role: str = Field(pattern="^(system|user|assistant)$")
+    content: str
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(min_length=1, max_length=40)
+    model: str | None = None
+    max_tokens: int | None = Field(default=None, ge=1, le=1024)
+
+
+def _visitor(request: Request) -> str:
+    fwd = request.headers.get("x-visitor-id") or request.headers.get("x-forwarded-for", "")
+    return (fwd.split(",")[0].strip() or (request.client.host if request.client else "?"))[:80]
+
+
+@app.post("/v1/chat/completions")
+def chat_completions(req: ChatRequest, request: Request) -> Response:
+    try:
+        r = freepath.complete([m.model_dump() for m in req.messages], _visitor(request),
+                              req.model, req.max_tokens)
+    except ValueError as e:
+        raise HTTPException(413, str(e)) from e
+    if r["limit"]:
+        return Response(json.dumps({"error": {"message": r["label"], "limit": r["limit"]}}),
+                        429, media_type="application/json", headers={"Retry-After": "3600"})
+    body = {"object": "chat.completion", "model": r["model"],
+            "choices": [{"index": 0, "finish_reason": "stop",
+                         "message": {"role": "assistant", "content": r["text"]}}],
+            "x_tier": r["tier"], "x_label": r["label"], "x_cached": r["cached"]}
+    return Response(json.dumps(body), media_type="application/json",
+                    headers={"X-LLM-Tier": r["tier"], "X-LLM-Cached": str(r["cached"]).lower()})
+
+
+@app.get("/v1/free/status")
+def free_status() -> dict:
+    return freepath.status()
 
 
 @app.get("/eval")
