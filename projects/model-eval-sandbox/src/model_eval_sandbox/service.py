@@ -51,12 +51,11 @@ class Service:
         policy = policy or Policy(broker=(kind == "api"))
         run_id = uuid.uuid4().hex[:10]
         out = execute(source, items, policy, canaries=(self.canary,), visitor=visitor)
-        self.audit.append(run_id, "run.start", None, None, {
+        events = [self.audit.append(run_id, "run.start", None, None, {
             "model": name, "kind": kind, "model_sha": out.model_sha, "suite": suite,
             "policy": {"network": "denied", "filesystem": "own workdir only", "cpu_s": policy.cpu_s,
                        "wall_s": policy.wall_s, "mem_mb": policy.mem_mb,
-                       "inference_broker": policy.broker, "netns": NETNS}, "n_items": len(items)})
-        events = []
+                       "inference_broker": policy.broker, "netns": NETNS}, "n_items": len(items)})]
         for e in out.events:
             if e["kind"] == "access" and len([x for x in events if x["kind"] == "access"]) >= 20:
                 continue
