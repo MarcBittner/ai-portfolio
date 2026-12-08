@@ -38,6 +38,7 @@ jobs:
           - marketing-data-agent
           - agent-harness-bench
           - computer-use-desktop-sandbox
+          - patient-trajectory-agent-bench
           - regulatory-review-copilot
           - synthetic-market-research-agents
           - case-evidence-search-assistant

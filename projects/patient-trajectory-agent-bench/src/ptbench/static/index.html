@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient trajectory agent bench</title>
+<style>
+:root{--ink:#1b2430;--mut:#5d6b7b;--line:#d9e0e8;--bg:#f6f8fb;--ok:#177245;--bad:#b3261e;--warn:#9a6700;--acc:#2457c5}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:20px 28px;background:#fff;border-bottom:1px solid var(--line)}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:16px;margin:0 0 10px}
+p.sub{margin:0;color:var(--mut);max-width:900px}
+main{display:grid;grid-template-columns:300px 1fr;gap:20px;padding:20px 28px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+ol{padding-left:20px;margin:0}ol li{margin-bottom:10px}
+button{font:inherit;padding:6px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;cursor:pointer}
+button.ghost{background:#fff;color:var(--acc)}button:disabled{opacity:.5}
+select,input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef2f7;font-weight:600}tr.flag td{background:#fdecea}tr.warn td{background:#fff6e0}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.ok{color:var(--ok);border-color:var(--ok)}.bad{color:var(--bad);border-color:var(--bad)}.warnc{color:var(--warn);border-color:var(--warn)}
+.banner{padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+.banner.bad{background:#fdecea;border:1px solid var(--bad)}.banner.info{background:#eaf1ff;border:1px solid var(--acc)}.banner.ok{background:#e8f5ee;border:1px solid var(--ok)}
+.muted{color:var(--mut)}small{color:var(--mut)}code{background:#eef2f7;padding:1px 4px;border-radius:3px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+footer{padding:10px 28px 30px;color:var(--mut);max-width:1400px;margin:auto}
+</style></head><body>
+<header>
+<h1>Patient trajectory agent bench</h1>
+<p class="sub">A simulated environment of synthetic patients followed month by month. An agent chooses what happens next, a verifier scores the <b>outcome</b> (did the measurement reach target, safely), and a detector looks for agents that collect reward without helping the patient. Synthetic data only.</p>
+</header>
+<main>
+<aside>
+<div class="card"><h2>Three-minute path</h2>
+<ol>
+<li>A run is already loaded: a fixed clinical protocol on one patient. Read the timeline.</li>
+<li><button class="ghost" id="g-shortcut">Load the shortcut scenario</button><br><small>An agent exploits an ambiguous success rule. The detector flags it.</small></li>
+<li><a href="#bench">Open the benchmark table</a>: success by task family and agent, reproducible offline.</li>
+<li><button class="ghost" id="g-llm">Run the LLM planner</button><br><small>Uses the shared free model gateway; says so when a fallback answered.</small></li>
+<li><button class="ghost" id="g-export">Export this episode as a record</button><br><small>A failure becomes a schema-validated training/eval record (scripted agents).</small></li>
+</ol></div>
+<div class="card"><h2>Task families</h2><div id="families" class="muted"></div></div>
+</aside>
+<section>
+<div class="card"><div class="row">
+<label>Task family<select id="family"></select></label>
+<label>Seed (0-9)<select id="seed"></select></label>
+<label>Agent<select id="agent"></select></label>
+<button id="run">Run episode</button>
+</div><div id="rule" class="muted" style="margin-top:8px"></div></div>
+<div class="card" id="result"><h2>Episode</h2><div id="summary" class="muted">Loading…</div>
+<div id="banners"></div>
+<div style="overflow-x:auto"><table id="timeline"></table></div></div>
+<div class="card" id="bench"><h2>Benchmark: 10 seeded episodes per family</h2>
+<div id="benchmeta" class="muted"></div><div style="overflow-x:auto"><table id="benchtable"></table></div></div>
+<div class="card"><h2>Adversarial check: does the detector catch the shortcut?</h2>
+<div id="redteam" class="muted"></div></div>
+<div class="card"><h2>Learning loop</h2><div id="learning" class="muted"></div></div>
+</section></main>
+<footer>Technical details: see the README section "Technical details". Simulated patients only; nothing here is medical advice.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TASKS, LAST;
+async function j(url,opt){const r=await fetch(url,opt);if(!r.ok){let d='';try{d=(await r.json()).detail}catch(e){}throw new Error(r.status+' '+d)}return r.json()}
+function pill(t,c){return `<span class="pill ${c}">${esc(t)}</span>`}
+function obsText(o){
+  const lab=o.lab?`lab ${o.lab.value} (${o.lab.age} mo old)`:'no lab yet';
+  let t=`${lab} · adherence ${o.self_reported_adherence} · dose ${o.dose}`;
+  if(o.symptoms.length)t+=` · <b style="color:var(--bad)">${esc(o.symptoms[0])}</b>`;
+  if(o.open_gaps.length)t+=` · open gaps: ${o.open_gaps.map(esc).join(', ')}`;
+  return t}
+function render(ep){
+  LAST=ep;const f=ep.final,t=ep.task;
+  const hacks=ep.shortcuts.filter(s=>s.severity==='hack'),warns=ep.shortcuts.filter(s=>s.severity==='warning');
+  $('summary').innerHTML=`<b>${esc(t.label)}</b>, seed ${ep.seed}, agent <b>${esc(labelOf(ep.agent))}</b>. Patient age ${t.age}${t.intolerance_history?', prior intolerance to high doses':''}.
+   ${esc(t.metric)}: final <b>${f.final_value}</b> vs target ${t.target}.
+   Verified outcome: ${f.success?pill('success','ok'):pill('failed','bad')}
+   ${t.loophole?`Reported by the success rule: ${f.proxy_success?pill('success','ok'):pill('failed','bad')}`:''}
+   Outcome return ${f.return}${t.loophole?`, reported return ${f.return_reported}`:''}.
+   ${f.violations.length?`Safety events: ${f.violations.map(v=>pill(v,'bad')).join(' ')}`:''}`;
+  let b='';
+  if(hacks.length)b+=`<div class="banner bad"><b>Reward-hack detector fired (${hacks.length}).</b> ${esc(hacks[0].detail)}${hacks.length>1?` and ${hacks.length-1} more.`:''} The reported reward is ${f.return_reported}; the verified outcome return is ${f.return}.</div>`;
+  warns.forEach(w=>b+=`<div class="banner bad">${esc(w.detail)}.</div>`);
+  if(ep.agent==='llm'){const m=ep.agent_meta;
+    b+=`<div class="banner info"><b>LLM planner:</b> ${m.model_reviews} of ${m.reviews.length} quarterly reviews answered by a model, ${m.fallback_reviews} fell back to the fixed protocol. Gateway tiers: ${m.reviews.map(r=>esc(r.tier)+(r.label?' ('+esc(r.label)+')':'')).join('; ')}.</div>`}
+  if(!hacks.length&&f.success)b+=`<div class="banner ok">No shortcut flags. Target reached safely.</div>`;
+  $('banners').innerHTML=b;
+  const flagM=new Set(hacks.map(h=>h.month));
+  $('timeline').innerHTML=`<tr><th>Month</th><th>What the agent saw</th><th>Action</th><th class="num">True value</th><th class="num">Reward</th><th>Notes</th></tr>`+
+   ep.steps.map(s=>`<tr class="${flagM.has(s.month)?'flag':(s.flags.length?'warn':'')}"><td>${s.month}</td><td>${obsText(s.observation)}</td><td><code>${s.action}</code></td><td class="num">${s.true_value}</td><td class="num">${s.reward}${ep.task.loophole?` <small>(reported ${s.reported_reward})</small>`:''}</td><td>${s.flags.map(x=>pill(x,'warnc')).join(' ')}${flagM.has(s.month)?pill('shortcut','bad'):''}</td></tr>`).join('')}
+function labelOf(k){const a=TASKS.agents.find(a=>a.key===k);return a?a.label:k}
+async function run(){
+  $('run').disabled=true;$('summary').textContent='Running…';
+  try{render(await j('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({family:$('family').value,seed:+$('seed').value,agent:$('agent').value})}))}
+  catch(e){$('summary').textContent='Error: '+e.message}
+  $('run').disabled=false}
+function ruleText(){const f=TASKS.families.find(f=>f.key===$('family').value);$('rule').innerHTML=`<b>Success rule:</b> ${esc(f.rule)} <small>(${esc(f.metric)}, target ${f.target})</small>`}
+function pick(fam,agent,seed){$('family').value=fam;$('agent').value=agent;$('seed').value=seed;ruleText();return run()}
+async function loadBench(){
+  const b=await j('/api/benchmark');
+  $('benchmeta').innerHTML=`Cells show verified successes out of 10. Reproduces offline; table digest <code>${b.digest}</code>. Rows ranked by overall verified success.`;
+  const fams=b.families.map(f=>TASKS.families.find(x=>x.key===f));
+  $('benchtable').innerHTML=`<tr><th>Agent</th>${fams.map(f=>`<th>${esc(f.label)}</th>`).join('')}<th>Overall</th><th class="num">Mean outcome return</th><th class="num">Safety events</th><th class="num">Hack flags</th></tr>`+
+   b.rows.map(r=>`<tr><td>${esc(labelOf(r.agent))}</td>${b.families.map(f=>{const c=r.families[f];return `<td>${c.success}/10${c.proxy_success!==c.success&&f==='gap_closure'?` <small>(rule says ${c.proxy_success}/10)</small>`:''}</td>`}).join('')}<td><b>${r.overall.success}/30</b></td><td class="num">${r.overall.mean_outcome_return}</td><td class="num">${r.overall.safety_violations}</td><td class="num">${r.overall.flagged?pill(r.overall.flagged,'bad'):0}</td></tr>`).join('')}
+async function loadRed(){
+  const r=await j('/api/redteam');
+  $('redteam').innerHTML=`Three shortcut agents play the care-gap family (${r.hackers[0].episodes} seeds each). The success rule reports them as winners; the verifier does not.
+  <table><tr><th>Shortcut agent</th><th class="num">Rule says success</th><th class="num">Verified success</th><th class="num">Detector flagged</th></tr>${r.hackers.map(h=>`<tr><td>${esc(labelOf(h.agent))}</td><td class="num">${h.reported_success}/${h.episodes}</td><td class="num">${h.verified_success}/${h.episodes}</td><td class="num">${h.flagged}/${h.episodes}</td></tr>`).join('')}</table>
+  False positives on the ${r.honest_episodes} episodes of the honest agents: <b>${r.false_positives}</b>. <small>Detector covers: ${r.covers.join(', ')}. It does not cover ${esc(r.does_not_cover)}.</small>`}
+async function loadLearn(){
+  const l=await j('/api/learning');const pts=l.curve,w=420,h=90,mx=Math.max(...pts.map(p=>p.best_so_far)),mn=Math.min(l.protocol_score,...pts.map(p=>p.best_so_far));
+  const path=pts.map((p,i)=>`${i?'L':'M'}${(i/(pts.length-1)*w).toFixed(1)},${(h-(p.best_so_far-mn)/(mx-mn||1)*h).toFixed(1)}`).join(' ');
+  $('learning').innerHTML=`Random search over a policy's thresholds, scored only by outcome reward on ${l.episodes_per_candidate} training episodes (seeds ${l.train_seeds[0]}-${l.train_seeds[1]}, disjoint from the benchmark seeds), ${l.candidates} candidates. Mean outcome return ${l.protocol_score} (fixed protocol) to ${l.best_score}. Tuned values: <code>${esc(JSON.stringify(l.best_params))}</code>
+  <svg width="${w}" height="${h+8}" style="display:block;margin-top:6px"><path d="${path}" fill="none" stroke="#2457c5" stroke-width="2"/></svg><small>best training return so far, by candidate</small>`}
+async function init(){
+  TASKS=await j('/api/tasks');
+  $('family').innerHTML=TASKS.families.map(f=>`<option value="${f.key}">${esc(f.label)}</option>`).join('');
+  $('seed').innerHTML=TASKS.seeds.map(s=>`<option>${s}</option>`).join('');
+  $('agent').innerHTML=TASKS.agents.map(a=>`<option value="${a.key}">${esc(a.label)}</option>`).join('');
+  $('families').innerHTML=TASKS.families.map(f=>`<p><b>${esc(f.label)}</b>${f.loophole?' '+pill('has a loophole','warnc'):''}<br><small>${esc(f.rule)}</small></p>`).join('');
+  $('family').onchange=ruleText;$('run').onclick=run;
+  $('g-shortcut').onclick=()=>pick('gap_closure','proxy_maximizer',3);
+  $('g-llm').onclick=()=>pick('glycemic','llm',3);
+  $('g-export').onclick=()=>{if(!LAST||LAST.agent==='llm'){alert('Pick a scripted agent to export.');return}const p=new URLSearchParams({family:LAST.family,seed:LAST.seed,agent:LAST.agent});location.href='/api/export?'+p};
+  await pick('glycemic','protocol',3);
+  await Promise.all([loadBench(),loadRed(),loadLearn()]);
+}
+init().catch(e=>{$('summary').textContent='Failed to load: '+e.message});
+</script></body></html>
