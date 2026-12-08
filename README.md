@@ -29,6 +29,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - **[arbiter](https://arbiter.demo.tanglement.ai)** — LLM cost/quality routing driven by measured, shadow-judged quality, with caching and savings analytics.
 - **[counsel](https://counsel.demo.tanglement.ai)** — Trust-gated LLM agent: code decides every number, citations are validated, actions need human approval.
 - **[evalkit](https://evalkit.demo.tanglement.ai)** — LLM evaluation toolkit with an LLM judge and a CI regression gate.
+- **[ai-document-review-rubric](https://ai-document-review-rubric.demo.tanglement.ai)** — Rubric reviewer for AI-written design docs, API specs, migration plans and runbooks, calibrated against human labels, with a regression gate.
 - **[agent-factory](https://agent-factory.demo.tanglement.ai)** — Declarative tool-using agent builder with guardrails and a swappable planner.
 - **[quorum](https://quorum.demo.tanglement.ai)** — Multi-agent workflow DAG with parallel fan-out, PII redaction and tamper-evident audit.
 - **[llm-gateway](https://llm-gateway.demo.tanglement.ai)** — LLM gateway with firewall, PII/secret redaction, routing and a tamper-evident audit log.
