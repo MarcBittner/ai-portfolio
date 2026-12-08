@@ -56,8 +56,8 @@ if(t.role){show('role '+t.role,a.roles[t.role])}
 if(t.bucket){show('bucket '+t.bucket,a.buckets[t.bucket]);}
 Object.entries(a.endpoints).forEach(([k,v])=>show('endpoint '+k,v));
 $('acct').innerHTML='<table>'+rows.join('')+'</table>'}
-$('run').onclick=async()=>{$('run').disabled=true;$('state').textContent='checking...';$('state').className='tag';
-const r=await j('/api/scenarios/'+cur+'/diagnose',{method:'POST'});
+$('run').onclick=async()=>{const id=cur;$('run').disabled=true;$('state').textContent='checking...';$('state').className='tag';
+const r=await j('/api/scenarios/'+id+'/diagnose',{method:'POST'});if(id!==cur){$('run').disabled=false;return}
 const ck=r.checks.map(c=>`<div class="chk ${c.ok?'ok':'no'}"><span class="mk">${c.ok?'✓':'✗'}</span><div>${esc(c.title)}<small>${esc(c.detail)}${c.ok?'':' — cause: <b>'+esc(c.cause)+'</b>'}</small></div></div>`).join('');
 const steps=r.steps.map(s=>`<div class="step"><span class="n">${s.n}</span><div><div class="crumb">${s.path.map(esc).join('<i>›</i>')}</div>${esc(s.action)}${s.field?`<br><small>${esc(s.field)}: <code>${esc(s.value)}</code></small>`:''}</div></div>`).join('');
 const prog=r.progress.map(p=>`<li>${esc(p.after)} → failing checks: <b>${p.failing}</b></li>`).join('');
@@ -68,8 +68,8 @@ ${r.steps.length?`<div class="card"><h2>Console walkthrough</h2>${steps}<h3>Prov
 <h3>CLI</h3><pre>${esc(r.cli)}</pre><h3>Terraform</h3><pre>${esc(r.terraform)}</pre></div>`:`<div class="card"><h2>Healthy control</h2><p>Every check passes, so no steps are written. A diagnoser that invents a fault here would fail the eval.</p></div>`}
 <div class="card"><h2>Trainer note <span id="tier" class="tag">writing...</span></h2><p id="note"></p></div>`;
 $('state').textContent='done';$('state').className='tag good';$('run').disabled=false;
-const n=await j('/api/scenarios/'+cur+'/note',{method:'POST',headers:{'x-visitor':(localStorage.v||(localStorage.v=Math.random().toString(36).slice(2)))}});
-$('note').textContent=n.text;$('tier').textContent=(n.tier==='offline'?'computed text: ':'model '+n.model+' ('+n.tier+'): ')+n.label;$('tier').className='tag '+(n.tier==='offline'?'warn':'good')};
+const n=await j('/api/scenarios/'+id+'/note',{method:'POST',headers:{'x-visitor':(localStorage.v||(localStorage.v=Math.random().toString(36).slice(2)))}});
+if(id!==cur||!$('note'))return;$('note').textContent=n.text;$('tier').textContent=(n.tier==='offline'?'computed text: ':'model '+n.model+' ('+n.tier+'): ')+n.label;$('tier').className='tag '+(n.tier==='offline'?'warn':'good')};
 $('evb').onclick=async()=>{const e=await j('/api/eval');
 $('evp').innerHTML=`<div class="card" id="evcard"><h2>Eval <span class="tag ${e.passed?'good':'warn'}">${e.passed?'gate passed':'gate FAILED'}</span></h2><p>Injected-fault answer key, different ids per seed. Gate: ${esc(e.gate)}.</p>
 <table><tr><th>scenario</th><th>cases</th><th>root cause</th><th>fix verified</th><th>record valid</th><th>false alarms</th></tr>${e.rows.map(r=>`<tr><td>${r.kind}</td><td>${r.cases}</td><td>${(r.root_cause_correct*100).toFixed(0)}%</td><td>${(r.fix_verified*100).toFixed(0)}%</td><td>${(r.record_valid*100).toFixed(0)}%</td><td>${r.false_alarms}/${r.healthy_cases}</td></tr>`).join('')}</table></div>`;$('evcard').scrollIntoView()};
