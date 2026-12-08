@@ -57,7 +57,7 @@ def _evidence_for(sec: Section, start: int, end: int) -> Evidence:
                     sec.reviewed.isoformat(), sec.stale)
 
 
-def _best_sentences(index: Index, sec: Section, q: set[str], limit: int = 2) -> list[tuple[int, int]]:
+def _best_sentences(index: Index, sec: Section, q: list[str], limit: int = 2) -> list[tuple[int, int]]:
     spans = sentence_spans(sec.text)
     scored = []
     for s, e in spans:
@@ -104,15 +104,15 @@ def answer_question(index: Index, question: str, *, method: str = "hybrid", gate
     ranking = [{"id": index.sections[i].id, "score": round(s, 4)} for i, s in hits]
     mark("retrieve", f"{method}: " + ", ".join(r["id"] for r in ranking[:3]))
     top = index.sections[hits[0][0]]
-    q = set(content_stems(question))
+    q = sorted(set(content_stems(question)))
     ev_terms = index.sets[hits[0][0]]
     max_idf = index.idf("")
     weight = {t: index.idf(t) if index.df.get(t) else 0.5 * max_idf for t in q}
     total = sum(weight.values()) or 1.0
     cov = sum(w for t, w in weight.items() if t in ev_terms) / total
-    missing = sorted((t for t in q if t not in ev_terms), key=lambda t: -weight[t])
+    missing = sorted((t for t in q if t not in ev_terms), key=lambda t: (-weight[t], t))
     known = [t for t in q if index.df.get(t)]
-    anchor = max(known, key=index.idf) if known else None
+    anchor = max(known, key=lambda t: (index.idf(t), t)) if known else None
     anchor_missing = anchor is not None and anchor not in ev_terms
     unknown_name = next((n for n in _NAMES.findall(question)
                          if index.df.get(stem(n.lower()), 0) == 0), None)

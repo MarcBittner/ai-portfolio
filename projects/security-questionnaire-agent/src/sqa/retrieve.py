@@ -39,7 +39,7 @@ class Index:
 
     def _bm25(self, q: list[str], k1: float = 1.5, b: float = 0.75) -> list[float]:
         out = [0.0] * self.n
-        for t in set(q):
+        for t in sorted(set(q)):
             if not self.df.get(t):
                 continue
             idf = self.idf(t)
