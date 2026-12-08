@@ -1,0 +1,17 @@
+title: Inherited service with five problems
+blurb: One replica, root, a password in the env, no limits, no health path, on a 99.9% promise.
+guided: true
+spec:
+  name: legacy-portal
+  image: registry.acme-demo.com/legacy/portal
+  tag: latest
+  replicas: 1
+  cpu_request: 0.5
+  mem_request_mb: 1024
+  env:
+    DB_PASSWORD: hunter2
+    LOG_LEVEL: info
+  run_as_root: true
+  slo: 99.9
+  budget_usd: 400
+  clouds: [gcp]

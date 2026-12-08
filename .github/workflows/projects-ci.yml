@@ -162,6 +162,7 @@ jobs:
           - code-evaluation-dataset-builder
           - cad-agent-mcp-service
           - multicloud-cell-provisioning-planner
+          - multicloud-reference-environment-builder
           - asset-custody-ledger
           - datacenter-physical-cyber-security-ops
           - exchange-delivery-and-slo-console
