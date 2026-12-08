@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-![A node lost to an Xid 79 and the ranked fixes](docs/screenshot.png)
+![A context-length overflow and its ranked, validated fixes](docs/screenshot.png)
 
 Running a vLLM fleet means answering the same questions again and again. Will this model fit on that GPU, and how many tokens of KV cache are left? Which node can host a tensor-parallel group? Is the tenant over its GPU quota? A node just fell off the bus: what is still serving? This app is the control loop that answers them. You describe a service in plain English. It drafts an `InferenceService` spec, sizes it, schedules it onto a synthetic 52-GPU cluster, and says why when it cannot. Break the cluster on purpose and it diagnoses the failure and ranks validated fixes.
 

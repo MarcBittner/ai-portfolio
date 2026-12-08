@@ -104,3 +104,7 @@ def test_narration_rejects_invented_numbers(monkeypatch):
 
 def test_eval_gate_passes():
     assert evaluate.run()["passed"]
+
+
+def test_tidy_drops_markup_and_cut_sentence():
+    assert narrate.tidy("### Note: it broke. The fix is to") == "Note: it broke."

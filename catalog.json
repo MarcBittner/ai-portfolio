@@ -1178,5 +1178,10 @@
     "name": "pay-app-reconciliation-agent",
     "tag": "Checks a construction subcontractor's pay application against the budget, approved change orders, the ERP ledger and the lien waiver. Code does every calculation; the model maps vague line names among code-supplied candidates and writes a summary whose figures are checked; releasing over a finding needs a written reason and is audited.",
     "url": "https://pay-app-reconciliation-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "inference-operator-reconciler",
+    "tag": "vLLM serving control loop on a synthetic GPU fleet: KV-cache sizing, gang scheduling, tenant quotas, node-loss recovery, ranked validated fixes, model-drafted specs checked by code",
+    "url": "https://inference-operator-reconciler.demo.tanglement.ai"
   }
 ]
