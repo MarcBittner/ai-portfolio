@@ -42,5 +42,6 @@
  "fde-deployment-tracker": "https://deployment-tracker.demo.tanglement.ai",
  "clinical-ai-eval-harness": "https://clinical-ai-eval-harness.demo.tanglement.ai",
  "pentest-agent-orchestrator": "https://pentest-agent-orchestrator.demo.tanglement.ai",
- "plain-english-ui-checker": "https://plain-english-ui-checker.demo.tanglement.ai"
+ "plain-english-ui-checker": "https://plain-english-ui-checker.demo.tanglement.ai",
+ "model-eval-sandbox": "https://model-eval-sandbox.demo.tanglement.ai"
 }
