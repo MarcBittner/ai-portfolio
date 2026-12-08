@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>azure-customer-stamp-auditor</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=text]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:120px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.bar{height:10px;background:#0f1419;border-radius:5px;overflow:hidden;position:relative;margin:2px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.bar.over i{background:var(--bad)}
+</style></head><body>
+<header><h1>azure-customer-stamp-auditor</h1>
+<p>A fleet of per-customer Azure environments ("stamps"), each meant to be fully isolated. Code audits isolation, identity, pipeline, resilience and logging; stamps a new customer with its own subscription, network block and key; and drills a regional failover against the recovery targets. An AI writes the evidence text for a security reviewer, and code checks every number in it. Customers, ids and figures are fictional.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" id="r1">1. Audit the five-customer fleet</button>
+<button class="try" id="r2">2. Explain the shared-key finding</button>
+<button class="try" id="r3">3. Stamp a new customer</button>
+<button class="try" id="r4">4. Drill a failover</button>
+<button class="try" id="r5">5. Eval</button></div>
+<p class="dim" style="margin:8px 0 0">Write for: <select id="aud"><option value="security">a security reviewer</option><option value="architect">a client architect</option><option value="lead">the on-call team</option></select>
+ <label><input type="checkbox" id="llm" checked> let a free hosted model write it (code validates every number)</label></p></div>
+
+<div class="card"><h2>Fleet (editable JSON)</h2><textarea id="fleet" rows="9" spellcheck="false"></textarea>
+<div class="row" style="margin-top:6px"><button class="sec" id="b-audit">Audit this text</button><span id="ferr" class="bad"></span></div></div>
+
+<div class="card"><h2>1 · Audit</h2><div class="kpi" id="kpi"></div><div id="cust" style="margin-top:8px"></div><div id="finds" class="dim" style="margin-top:8px">Press Audit.</div><div id="expl" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>3 · Stamp a new customer</h2><div class="row"><input type="text" id="cn" value="Fir Clinics"><select id="rg"></select><button class="sec" id="b-on">Stamp</button></div><div id="on" class="dim" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>4 · Failover drill</h2><div class="row"><select id="dc"></select><button class="sec" id="b-dr">Run drill</button></div><div id="dr" class="dim" style="margin-top:8px"></div><div id="drx" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>5 · Eval (offline, reproducible)</h2><div class="row"><button class="sec" id="b-ev">Run eval</button></div><div id="ev" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Facts come from tested code; the model only words them.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sevc={high:'bad',medium:'warn',low:'dim'};
+let FINDS=[];
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+function fleet(){try{const f=JSON.parse($('fleet').value);$('ferr').textContent='';return f}catch(e){$('ferr').textContent='not valid JSON: '+e.message;throw e}}
+function setFleet(f){$('fleet').value=JSON.stringify(f,null,1);fillDrill(f)}
+function fillDrill(f){const cur=$('dc').value;$('dc').innerHTML=f.stamps.map(s=>`<option>${esc(s.customer)}</option>`).join('');if(cur&&[...$('dc').options].some(o=>o.value===cur))$('dc').value=cur}
+async function audit(){
+  const f=fleet();let d;try{d=await post('/api/audit',{fleet:f})}catch(e){$('ferr').textContent=e.message;return}
+  FINDS=d.findings;const s=d.summary;
+  $('kpi').innerHTML=`<div><b>${s.stamps}</b>stamps</div><div><b>${s.findings}</b>findings</div><div><b class="bad">${s.high}</b>high</div><div><b class="ok">${s.clean.length}</b>clean: ${esc(s.clean.join(', ')||'none')}</div>`;
+  $('cust').innerHTML='<table><tr><th>customer</th><th>high</th><th>all</th></tr>'+Object.entries(s.per_customer).map(([c,v])=>`<tr><td>${esc(c)}</td><td class="${v.high?'bad':'ok'}">${v.high}</td><td>${v.total}</td></tr>`).join('')+'</table>';
+  $('finds').innerHTML=d.findings.map(x=>`<div class="find" data-id="${esc(x.id)}"><span class="pill ${sevc[x.severity]}">${x.severity}</span> <b>${esc(x.customer)}</b> · ${esc(x.title)} <span class="dim">[${x.rule}]</span><div class="dim">${esc(x.why)}</div><div class="dim">Fix: ${esc(x.fix)} · Control: ${esc(x.control)}</div></div>`).join('')||'No findings.';
+  document.querySelectorAll('.find').forEach(e=>e.onclick=()=>explain(e.dataset.id,e));
+}
+async function explain(item,el){
+  document.querySelectorAll('.find').forEach(e=>e.classList.remove('sel'));if(el)el.classList.add('sel');
+  $('expl').innerHTML='<span class="dim">writing…</span>';
+  try{const d=await post('/api/explain',{fleet:fleet(),item,audience:$('aud').value,use_llm:$('llm').checked});
+  $('expl').innerHTML=`<div class="card" style="margin:0"><div>${esc(d.text)}</div><div class="dim" style="margin-top:4px">Written by: ${esc(d.source)}</div></div>`}catch(e){$('expl').textContent=e.message}
+}
+async function onboard(){
+  try{const d=await post('/api/onboard',{fleet:fleet(),customer:$('cn').value,region:$('rg').value});
+  $('on').innerHTML=`<div>${d.isolated?'<span class="pill ok">isolated</span>':'<span class="pill bad">findings</span>'} subscription <b>${esc(d.stamp.subscription)}</b>, network <b>${esc(d.stamp.vnet_cidr)}</b> (next free block), key vault <b>${esc(d.stamp.key_vault)}</b>, data store <b>${esc(d.stamp.data_store)}</b>, recovery region ${esc(d.stamp.dr_region)}. Re-audited with the new stamp: ${d.findings.length} findings for this customer.</div><pre style="margin-top:6px">${esc(d.terraform)}</pre><div class="row"><button class="sec" id="b-add">Add to the fleet above</button></div>`;
+  $('b-add').onclick=async()=>{setFleet(d.fleet);await audit()}}catch(e){$('on').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}
+}
+async function drill(){
+  const d=await post('/api/drill',{fleet:fleet(),customer:$('dc').value});
+  const w=Math.max(d.rto_min,d.rto_target_min)||1;
+  let h=`<div><span class="pill ${d.verdict==='pass'?'ok':'bad'}">${d.verdict}</span> ${esc(d.from)} → ${esc(d.to)} · last tested ${d.tested_days_ago} days ago</div>`;
+  h+=`<div>Recovery time: <b class="${d.rto_ok?'ok':'bad'}">${d.rto_min} min</b> against ${d.rto_target_min} min</div><div class="bar ${d.rto_ok?'':'over'}"><i style="width:${100*d.rto_min/w}%"></i></div>`;
+  h+=`<div>Data-loss window: <b class="${d.rpo_ok?'ok':'bad'}">${d.rpo_min} min</b> against ${d.rpo_target_min} min</div>`;
+  h+='<table style="margin-top:6px"><tr><th>step</th><th>min</th><th>elapsed</th></tr>'+d.steps.map(s=>`<tr><td>${esc(s.step)}${s.automated?' <span class="dim">(automated)</span>':''}</td><td>${s.minutes}</td><td>${s.elapsed_min}</td></tr>`).join('')+'</table>';
+  if(d.automation){const a=d.automation;h+=`<div style="margin-top:6px">Automate: ${a.steps.map(x=>esc(x.step)+' (−'+x.saves_min+' min)').join('; ')||'nothing to automate'} → ${a.plan_min_after} min, <b class="${a.fits?'ok':'bad'}">${a.fits?'fits the target':'still over the target'}</b>.</div>`}
+  $('dr').innerHTML=h;
+  $('drx').innerHTML=`<button class="sec" id="b-dx">Write the drill evidence</button>`;
+  $('b-dx').onclick=()=>explain('drill:'+d.customer,null);
+}
+async function ev(){const d=await (await fetch('/api/eval')).json();
+  $('ev').innerHTML=`<div>${d.cases} cases · recall <b>${d.recall}</b> · false hits on clean stamps ${d.clean_false_positives} · on near-misses ${d.near_miss_false_positives} · other rules fired ${d.extra_rule_hits} · gate <b class="${d.gate?'ok':'bad'}">${d.gate?'pass':'fail'}</b></div><table><tr><th>rule</th><th>found</th><th>missed</th></tr>`+Object.entries(d.per_rule).map(([r,v])=>`<tr><td>${r}</td><td>${v.tp}</td><td>${v.fn}</td></tr>`).join('')+'</table>'}
+$('b-audit').onclick=audit;$('b-on').onclick=onboard;$('b-dr').onclick=drill;$('b-ev').onclick=ev;
+$('r1').onclick=audit;
+$('r2').onclick=async()=>{if(!FINDS.length)await audit();const f=FINDS.find(x=>x.rule==='I3');if(f)explain(f.id,document.querySelector(`.find[data-id="${CSS.escape(f.id)}"]`))};
+$('r3').onclick=onboard;
+$('r4').onclick=async()=>{$('dc').value='Dune Hospitals';await drill()};
+$('r5').onclick=ev;
+fetch('/api/sample').then(r=>r.json()).then(d=>{$('rg').innerHTML=d.regions.map(r=>`<option>${r}</option>`).join('');$('rg').value='eastus2';setFleet(d.fleet)});
+</script></body></html>
