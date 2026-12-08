@@ -13,7 +13,7 @@ SYSTEM = ("You write one short note for a cloud trainer who is recording a conso
 
 def facts(rec: dict) -> str:
     bad = [c for c in rec["checks"] if not c["ok"]]
-    return f"Problem: {rec['title']}. Failed: " + "; ".join(f"{c['title']} ({c['detail']})" for c in bad) + f". Fix: {'; '.join(rec['ops'])}. TEACHING POINT: {rec["lesson"]}"
+    return f"Problem: {rec['title']}. Failed: " + "; ".join(f"{c['title']} ({c['detail']})" for c in bad) + f". Fix: {'; '.join(rec['ops'])}. TEACHING POINT: {rec['lesson']}"
 
 
 def offline(rec: dict) -> str:
