@@ -39,5 +39,5 @@ Without `LLM_GATEWAY_URL` everything works with the scripted proposer.
 - `engine.py`: rules (brackets, capped employee and employer contributions, extra monthly pays), the calculator (annual figures, `math.fsum`), the three patch operations.
 - `verify.py`: schema (closed vocabulary, at most three operations, unknown fields rejected), country, ranges, scope (components changed must be a subset of the ticket's scope and non-empty), bracket order, invariants over seven salary points, and the ticket's examples (field values or marginal rates).
 - `agent.py`: spec gate (no examples means refuse), plan, proposer, retry loop with failed checks in the next prompt. Ticket text matching skip-the-checks phrasing is flagged; it has no effect on control flow.
-- `llm.py`: shared gateway at `LLM_GATEWAY_URL` (a busy answer is retried, the offline tier counts as unavailable so canned text is never labelled as a model). Prompts for the built-in tickets are fixed, so the gateway cache serves them.
+- `llm.py`: shared gateway at `LLM_GATEWAY_URL` (a busy answer is retried once, the offline tier counts as unavailable so canned text is never labelled as a model). Prompts for the built-in tickets are fixed, so the gateway cache serves them.
 - `evalrun.py`: no model involved; tickets, wrong-draft repair, 15 hostile patches, one known gap.
