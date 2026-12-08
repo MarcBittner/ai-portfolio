@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startup infra audit</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1300px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card.sel{border-color:var(--acc)}.card h3{margin:0 0 4px;font-size:14px}.card{cursor:default}.card.f{cursor:pointer}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.critical{color:var(--bad);border-color:var(--bad)}.high{color:var(--warn);border-color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}@media(max-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.tile b{display:block;font-size:22px}.tile span{color:var(--dim);font-size:12px}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:260px}
+.add{color:var(--ok)}.del{color:var(--bad)}.dim{color:var(--dim)}.err{color:var(--bad)}.hidden{display:none}
+textarea{width:100%;height:170px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:280px}
+h2{font-size:15px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Startup infra audit</h1>
+<p>A small three-cloud repo goes in. Rules find the problems and write tested fixes; a model puts each one in words. Synthetic data. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/startup-infra-audit#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav><button data-t="audit" class="on">1. Audit</button><button data-t="own">Bring your files</button></nav>
+<main>
+<section id="t-audit">
+<div class="bar">
+<button class="p" id="run">Audit the sample repo</button>
+<span class="dim" id="status">Press Audit: 7 files across AWS, GCP and Azure Terraform, two CI workflows, a Dockerfile and a Kubernetes manifest are checked against 22 rules.</span>
+</div>
+<div class="tiles" id="tiles"></div>
+<div class="grid">
+<div>
+<h2>Fix order (severity divided by effort)</h2>
+<div id="findings"><p class="dim">No audit yet.</p></div>
+</div>
+<div>
+<h2>This week</h2>
+<div class="card"><button class="s" id="brief" disabled>Write the CEO brief</button> <span id="brief-out" class="dim"></span></div>
+<h2>Finding</h2>
+<div id="detail"><p class="dim">Open a finding to see the code, the model's explanation and the fix.</p></div>
+<h2>Fixes so far</h2>
+<div class="card" id="saved"><span class="dim">Nothing applied yet.</span></div>
+<div class="bar"><button class="s" id="patch" disabled>Show the patch</button></div>
+<pre id="patchbox" class="hidden"></pre>
+</div>
+</div>
+</section>
+<section id="t-own" class="hidden">
+<p>Paste one file. Terraform (<code>.tf</code>), a workflow under <code>.github/workflows/</code>, a <code>Dockerfile</code> or a Kubernetes <code>Deployment</code> yaml are checked. 200 KB max; nothing is stored beyond this session.</p>
+<div class="bar"><input id="own-name" value="Dockerfile" aria-label="file name"> <button class="s" id="own-sample">Fill with a small example</button></div>
+<textarea id="own-text" spellcheck="false"></textarea>
+<div class="bar"><button class="p" id="own-run">Audit this file</button><span id="own-msg" class="err"></span></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2))+'';
+let state=null,sel=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})}:undefined);
+  const j=await r.json().catch(()=>({error:'bad response'}));
+  if(!r.ok) throw new Error(j.error||j.detail||('HTTP '+r.status));
+  return j;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $('t-audit').classList.toggle('hidden',b.dataset.t!=='audit');$('t-own').classList.toggle('hidden',b.dataset.t!=='own');
+});
+const PIL=['security','reliability','cost','delivery','observability'];
+function render(){
+  const s=state;
+  $('tiles').innerHTML=['overall',...PIL].map(k=>`<div class="tile"><b>${s.scores[k]}</b><span>${k}${s.baseline[k]!==s.scores[k]?' (was '+s.baseline[k]+')':''}</span></div>`).join('');
+  $('findings').innerHTML=s.findings.length?s.findings.map(f=>`<div class="card f ${sel===f.id?'sel':''}" data-id="${esc(f.id)}"><h3>${esc(f.title)}</h3>
+   <span class="badge ${f.severity}">${f.severity}</span><span class="badge">${f.pillar}</span><span class="badge">priority ${f.priority}</span>
+   <div class="dim">${esc(f.file)}:${f.line}${f.fixable?'':' · no automatic fix'}</div></div>`).join(''):'<p class="dim">No findings left.</p>';
+  document.querySelectorAll('.card.f').forEach(c=>c.onclick=()=>open(c.dataset.id));
+  const usd=s.saved_usd_month, mins=s.saved_minutes_week;
+  $('saved').innerHTML=s.applied.length?`${s.applied.length} fix(es) applied. Monthly cloud bill: <b>$${Math.abs(usd)} ${usd>=0?'lower':'higher'}</b> · CI time saved: <b>${mins} min/week</b> (prices and run counts are bundled estimates).`
+   :`Nothing applied yet. Open fixes would change cost by $${s.open_usd_month}/month saved and ${s.open_minutes_week} CI min/week.`;
+  $('brief').disabled=!s.findings.length;$('patch').disabled=!s.applied.length;
+  $('status').textContent=`${s.findings.length} finding(s) open in ${s.files.length} file(s) (${s.source}). Overall readiness ${s.scores.overall}/100.`;
+}
+function wording(el,w){
+  el.innerHTML=`${esc(w.text)} <span class="badge">${esc(w.tier)}: ${esc(w.label)}</span>`;
+}
+async function open(id){
+  sel=id;render();
+  const f=state.findings.find(x=>x.id===id);if(!f)return;
+  const file=await api('/api/file?session='+encodeURIComponent(sid)+'&path='+encodeURIComponent(f.file));
+  const lines=file.text.split('\n');const a=Math.max(0,f.line-3),b=Math.min(lines.length,f.line+2);
+  const code=lines.slice(a,b).map((l,i)=>(a+i+1===f.line?'> ':'  ')+String(a+i+1).padStart(3)+'  '+l).join('\n');
+  $('detail').innerHTML=`<div class="card"><h3>${esc(f.title)}</h3><span class="badge ${f.severity}">${f.severity}</span><span class="badge">${f.pillar}</span>
+   <p class="dim">${esc(f.meaning)}</p><pre>${esc(code)}</pre><pre>${esc(JSON.stringify(f.facts))}</pre>
+   <div class="bar"><button class="s" id="explain">Explain for a security questionnaire</button><button class="p" id="fix" ${f.fixable?'':'disabled'}>Apply the fix</button></div>
+   <div id="wording" class="dim"></div><div id="fixmsg" class="err"></div></div>`;
+  $('explain').onclick=async()=>{$('wording').textContent='asking the model (the free CPU model can take up to a minute)…';try{wording($('wording'),await api('/api/explain',{id}))}catch(e){$('wording').textContent=e.message}};
+  $('fix').onclick=async()=>{try{const r=await api('/api/fix',{id});state=r;sel=null;render();
+     $('detail').innerHTML=`<div class="card"><h3>Fixed and re-scanned</h3><p>${esc(r.applied.rule)} in ${esc(r.applied.file)} cleared; the re-scan found no new problem. Overall readiness is now ${r.scores.overall}/100.</p></div>`;
+  }catch(e){$('fixmsg').textContent=e.message}};
+}
+async function load(body){
+  $('status').textContent='scanning…';
+  state=await api('/api/scan',body);sel=null;render();$('patchbox').classList.add('hidden');$('brief-out').textContent='';
+  $('detail').innerHTML='<p class="dim">Open a finding to see the code, the model\'s explanation and the fix.</p>';
+}
+$('run').onclick=()=>load({sample:'startup'}).catch(e=>$('status').textContent=e.message);
+$('brief').onclick=async()=>{$('brief-out').textContent='asking the model (the free CPU model can take up to a minute)…';try{wording($('brief-out'),await api('/api/brief',{}))}catch(e){$('brief-out').textContent=e.message}};
+$('patch').onclick=async()=>{const t=await (await fetch('/api/patch?session='+encodeURIComponent(sid))).text();
+  $('patchbox').innerHTML=t.split('\n').map(l=>`<span class="${l.startsWith('+')&&!l.startsWith('+++')?'add':l.startsWith('-')&&!l.startsWith('---')?'del':''}">${esc(l)}</span>`).join('\n');$('patchbox').classList.remove('hidden');};
+$('own-sample').onclick=()=>{$('own-name').value='Dockerfile';$('own-text').value='FROM node:latest\nARG API_TOKEN\nRUN curl -fsSL https://example.dev/i.sh | sh\nCMD ["node","server.js"]\n'};
+$('own-run').onclick=async()=>{$('own-msg').textContent='';try{await load({files:{[$('own-name').value]:$('own-text').value}});
+  document.querySelector('nav button[data-t=audit]').click()}catch(e){$('own-msg').textContent=e.message}};
+</script>
+</body>
+</html>
