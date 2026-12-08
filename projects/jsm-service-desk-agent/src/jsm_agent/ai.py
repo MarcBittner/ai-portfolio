@@ -27,7 +27,7 @@ def reply(detail: dict, visitor: str) -> dict:
         fallback = (f"Thanks, we have logged {detail['id']} as {tr['type'].replace('_', ' ')} ({tr['priority']}). "
                     f"{tr['queue']} will respond within {tr['sla']['first_response_min']} minutes.")
         sysm = "You write short, friendly IT support replies. Max 2 sentences. Use only the facts given."
-        prompt = (f"Employee message: {detail['summary']}\nFacts: ticket {detail['id']}, {tr['type']}, priority {tr['priority']}, "
+        prompt = (f"Employee message: {detail['summary']}\nFacts: {tr['type']}, priority {tr['priority']}, "
                   f"queue {tr['queue']}, first response within {tr['sla']['first_response_min']} minutes.")
     out = llm.chat(sysm, prompt, fallback, visitor, max_tokens=110)
     if art and art["id"] not in out["text"]:
