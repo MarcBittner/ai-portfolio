@@ -1,0 +1,950 @@
+[
+ {
+  "id": "L01",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF ERIE\nCase No. 26CV48931\n\nPlaintiff: Summit Card Services\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nTotal amount claimed: $6,146.98\nDate served: 2026-12-04. The papers were sent by certified mail.\nLast payment on the account: 2025-02-27.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "6146.98",
+   "served_date": "2026-12-04",
+   "service_method": "mail",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2027-01-08",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SERVICE"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L02",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF QUEENS\nCase No. CC26-52993\n\nRedwood Portfolio Funding LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, NY 10001\n\nTotal amount claimed: $758.38\nDate served: December 1, 2026. The papers were sent by certified mail.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "758.38",
+   "served_date": "2026-12-01",
+   "service_method": "mail",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-28",
+   "defences": [
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L03",
+  "as_of": "2026-12-07",
+  "text": "JUSTICE COURT PCT 2, HARRIS COUNTY, TX\nCase No. JC-26-90181\n\nPlaintiff: Harbor Receivables Group LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nTotal amount claimed: $2,183.05\nDate served: December 4, 2026. The papers were handed to the defendant personally.\nLast payment on the account: January 20, 2019.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\nDefendant previously filed a Chapter 7 bankruptcy petition.\n",
+  "truth": {
+   "state": "TX",
+   "amount": "2183.05",
+   "served_date": "2026-12-04",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-28",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION",
+    "D-VENUE"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L04",
+  "as_of": "2026-12-07",
+  "text": "COUNTY COURT IN AND FOR ORANGE COUNTY, FLORIDA\nCase No. 26CV65089\n\nPlaintiff: Harbor Receivables Group LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, FL 10001\n\nThe sum of $4,776.20 is demanded. Filing fee $225.00. Attorney fees $900.00.\nDate served: December 4, 2026. The papers were sent by certified mail.\nLast payment on the account: July 6, 2018.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "FL",
+   "amount": "4776.20",
+   "served_date": "2026-12-04",
+   "service_method": "mail",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-29",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L05",
+  "as_of": "2026-12-07",
+  "text": "CIRCUIT COURT OF LAKE COUNTY, ILLINOIS\nCase No. CC26-76752\n\nPlaintiff: Harbor Receivables Group LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, IL 10001\n\nThe sum of $12,870.40 is demanded. Filing fee $85.00. Attorney fees $340.00.\nDate served: 12/04/2026. The papers were handed to the defendant personally.\nLast payment on the account: 2024-12-23.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "IL",
+   "amount": "12870.40",
+   "served_date": "2026-12-04",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-GENERAL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L06",
+  "as_of": "2026-12-07",
+  "text": "MUNICIPAL COURT, LUCAS COUNTY, OH\nCase No. 26CV22805\n\nHarbor Receivables Group LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nPlaintiff seeks judgment of $22,463.88 plus costs.\nDate served: 11/19/2026. The papers were handed to the defendant personally.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "OH",
+   "amount": "22463.88",
+   "served_date": "2026-11-19",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-17",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L07",
+  "as_of": "2026-12-07",
+  "text": "STATE COURT OF HALL COUNTY, GEORGIA\nCase No. 26CV35438\n\nPlaintiff: Cobalt Asset Acceptance Inc\nDefendant: Sam Example, 55 Maple Dr, Springfield, GA 10001\n\nTotal amount claimed: $9,345.91\nDate served: 12/05/2026. The papers were sent by certified mail.\nLast payment on the account: 2023-08-27.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "GA",
+   "amount": "9345.91",
+   "served_date": "2026-12-05",
+   "service_method": "mail",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-11",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L08",
+  "as_of": "2026-12-07",
+  "text": "DISTRICT COURT, KING COUNTY, WA\nCase No. 26CV58753\n\nPlaintiff: Atlas Recovery Holdings LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, WA 10001\n\nTotal amount claimed: $1,756.18\nDate served: 12/03/2026. The papers were handed to the defendant personally.\nLast payment on the account: 2018-01-07.\nAttached: complaint. Assignment of account attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "WA",
+   "amount": "1756.18",
+   "served_date": "2026-12-03",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-23",
+   "defences": [
+    "D-GENERAL",
+    "D-SOL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L09",
+  "as_of": "2026-12-07",
+  "text": "JUSTICE COURT, NYE COUNTY, NV\nCase No. JC-26-41875\n\nRedwood Portfolio Funding LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, NV 10001\n\nTotal amount claimed: $17,750.43\nDate served: 2026-12-04. The papers were handed to the defendant personally.\nLast payment on the account: 2024-08-15.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "NV",
+   "amount": "17750.43",
+   "served_date": "2026-12-04",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": null,
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L10",
+  "as_of": "2026-12-07",
+  "text": "CIRCUIT COURT OF THE STATE OF OREGON, COUNTY OF LANE\nCase No. CC26-35224\n\nCobalt Asset Acceptance Inc, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, TX 10001\n\nThe sum of $20,103.32 is demanded. Filing fee $225.00. Attorney fees $900.00.\nDate served: November 29, 2026. The papers were sent by certified mail.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "OR",
+   "amount": "20103.32",
+   "served_date": "2026-11-29",
+   "service_method": "mail",
+   "plaintiff_type": "debt_buyer",
+   "deadline": null,
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-STANDING",
+    "D-VALIDATION",
+    "D-VENUE"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L11",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF FRESNO\nCase No. 26CV37623\n\nPlaintiff: Lakeside Credit Union\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nThe sum of $18,426.39 is demanded. Filing fee $120.00. Attorney fees $480.00.\nDate served: 2026-12-01. The papers were handed to the defendant personally.\nLast payment on the account: 2020-06-24.\nAttached: complaint. Assignment of account attached.\nNo itemized statement attached.\nDefendant is a servicemember on active duty.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "18426.39",
+   "served_date": "2026-12-01",
+   "service_method": "personal",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2026-12-31",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L12",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF ERIE\nCase No. CC26-12112\n\nPlaintiff: Summit Card Services\nDefendant: Sam Example, 55 Maple Dr, Springfield, NY 10001\n\nTotal amount claimed: $11,823.03\nDate served: December 2, 2026. The papers were handed to the defendant personally.\nLast payment on the account: November 12, 2020.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "11823.03",
+   "served_date": "2026-12-02",
+   "service_method": "personal",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2026-12-22",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L13",
+  "as_of": "2026-12-07",
+  "text": "JUSTICE COURT PCT 2, HARRIS COUNTY, TX\nCase No. CC26-61994\n\nSummit Card Services, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, TX 10001\n\nTotal amount claimed: $9,958.70\nDate served: 12/01/2026. The papers were handed to the defendant personally.\nLast payment on the account: 2024-03-01.\nAttached: complaint. Assignment of account attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "TX",
+   "amount": "9958.70",
+   "served_date": "2026-12-01",
+   "service_method": "personal",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2026-12-22",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L14",
+  "as_of": "2026-12-07",
+  "text": "COUNTY COURT IN AND FOR ORANGE COUNTY, FLORIDA\nCase No. 26CV39399\n\nSummit Card Services, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, FL 10001\n\nTotal amount claimed: $3,196.51\nDate served: December 2, 2026. The papers were left with a member of the household.\nLast payment on the account: April 1, 2023.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "FL",
+   "amount": "3196.51",
+   "served_date": "2026-12-02",
+   "service_method": "substitute",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L15",
+  "as_of": "2026-12-07",
+  "text": "CIRCUIT COURT OF COOK COUNTY, ILLINOIS\nCase No. 26CV23589\n\nAtlas Recovery Holdings LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, IL 10001\n\nBalance at charge-off $11,217.44, interest since $4,807.48.\nDate served: 12/02/2026. The papers were handed to the defendant personally.\nLast payment on the account: 2019-03-20.\nAttached: complaint. Assignment of account attached.\nAttached: itemized statement.\nDefendant previously filed a Chapter 7 bankruptcy petition.\n",
+  "truth": {
+   "state": "IL",
+   "amount": "16024.92",
+   "served_date": "2026-12-02",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-GENERAL",
+    "D-SOL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L16",
+  "as_of": "2026-12-07",
+  "text": "MUNICIPAL COURT, FRANKLIN COUNTY, OH\nCase No. JC-26-43678\n\nPlaintiff: Atlas Recovery Holdings LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nPlaintiff seeks judgment of $2,137.98 plus costs.\nDate served: December 2, 2026. The papers were left with a member of the household.\nAttached: complaint. Assignment of account attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "OH",
+   "amount": "2137.98",
+   "served_date": "2026-12-02",
+   "service_method": "substitute",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-11",
+   "defences": [
+    "D-GENERAL",
+    "D-VALIDATION"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L17",
+  "as_of": "2026-12-07",
+  "text": "STATE COURT OF FULTON COUNTY, GEORGIA\nCase No. CC26-85339\n\nCobalt Asset Acceptance Inc, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, GA 10001\n\nTotal amount claimed: $19,475.75\nDate served: 12/01/2026. The papers were handed to the defendant personally.\nLast payment on the account: 2019-02-25.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "GA",
+   "amount": "19475.75",
+   "served_date": "2026-12-01",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-31",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L18",
+  "as_of": "2026-12-07",
+  "text": "DISTRICT COURT, CLARK COUNTY, WA\nCase No. JC-26-3553\n\nCobalt Asset Acceptance Inc, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, TX 10001\n\nPlaintiff seeks judgment of $18,317.73 plus costs.\nDate served: 2026-12-02. The papers were handed to the defendant personally.\nLast payment on the account: 2019-06-03.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "WA",
+   "amount": "18317.73",
+   "served_date": "2026-12-02",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-22",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION",
+    "D-VENUE"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L19",
+  "as_of": "2026-12-07",
+  "text": "JUSTICE COURT, CLARK COUNTY, NV\nCase No. JC-26-17981\n\nPlaintiff: Harbor Receivables Group LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nThe sum of $9,365.99 is demanded. Filing fee $85.00. Attorney fees $340.00.\nDate served: December 4, 2026. The papers were handed to the defendant personally.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "NV",
+   "amount": "9365.99",
+   "served_date": "2026-12-04",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": null,
+   "defences": [
+    "D-GENERAL",
+    "D-STANDING",
+    "D-VALIDATION",
+    "D-VENUE"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L20",
+  "as_of": "2026-12-07",
+  "text": "CIRCUIT COURT OF THE STATE OF OREGON, COUNTY OF LINN\nCase No. 26CV60477\n\nPlaintiff: Redwood Portfolio Funding LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, OR 10001\n\nTotal amount claimed: $23,281.13\nDate served: 12/01/2026. The papers were posted on the door of the residence.\nLast payment on the account: 2018-04-03.\nAttached: complaint. Assignment of account attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "OR",
+   "amount": "23281.13",
+   "served_date": "2026-12-01",
+   "service_method": "posting",
+   "plaintiff_type": "debt_buyer",
+   "deadline": null,
+   "defences": [
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L21",
+  "as_of": "2026-12-07",
+  "text": "JUSTICE COURT PCT 2, BEXAR COUNTY, TX\nCase No. CC26-89100\n\nPlaintiff: First Meridian Bank\nDefendant: Sam Example, 55 Maple Dr, Springfield, TX 10001\n\nTotal amount claimed: $1,779.80\nDate served: 12/05/2026. The papers were sent by certified mail.\nLast payment on the account: 2019-04-10.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\nDefendant previously filed a Chapter 7 bankruptcy petition.\n",
+  "truth": {
+   "state": "TX",
+   "amount": "1779.80",
+   "served_date": "2026-12-05",
+   "service_method": "mail",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2026-12-31",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-SOL"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L22",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF ERIE\nCase No. CC26-41341\n\nAtlas Recovery Holdings LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, NY 10001\n\nTotal amount claimed: $21,507.17\nDate served: November 19, 2026. The papers were handed to the defendant personally.\nLast payment on the account: September 27, 2018.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "21507.17",
+   "served_date": "2026-11-19",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-09",
+   "defences": [
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L23",
+  "as_of": "2026-12-07",
+  "text": "STATE COURT OF COBB COUNTY, GEORGIA\nCase No. CC26-32747\n\nPlaintiff: Cobalt Asset Acceptance Inc\nDefendant: Sam Example, 55 Maple Dr, Springfield, GA 10001\n\nThe sum of $5,575.33 is demanded. Filing fee $120.00. Attorney fees $480.00.\nDate served: 12/05/2026. The papers were handed to the defendant personally.\nLast payment on the account: 2018-09-22.\nAttached: complaint. Assignment of account attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "GA",
+   "amount": "5575.33",
+   "served_date": "2026-12-05",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L24",
+  "as_of": "2026-12-07",
+  "text": "JUSTICE COURT PCT 2, HARRIS COUNTY, TX\nCase No. 26CV67156\n\nPlaintiff: Redwood Portfolio Funding LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, TX 10001\n\nThe sum of $1,498.17 is demanded. Filing fee $85.00. Attorney fees $340.00.\nDate served: December 6, 2026. The papers were handed to the defendant personally.\nLast payment on the account: September 21, 2021.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "TX",
+   "amount": "1498.17",
+   "served_date": "2026-12-06",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-28",
+   "defences": [
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L25",
+  "as_of": "2026-12-07",
+  "text": "MUNICIPAL COURT, FRANKLIN COUNTY, OH\nCase No. CC26-68237\n\nSummit Card Services, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nTotal amount claimed: $16,684.11\nDate served: 12/01/2026. The papers were posted on the door of the residence.\nLast payment on the account: 2017-11-05.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "OH",
+   "amount": "16684.11",
+   "served_date": "2026-12-01",
+   "service_method": "posting",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2027-01-08",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-SOL"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L26",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF KINGS\nCase No. JC-26-74207\n\nPlaintiff: Redwood Portfolio Funding LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nBalance at charge-off $1,910.42, interest since $818.75.\nDate served: 12/05/2026. The papers were sent by certified mail.\nAttached: complaint. Assignment of account attached.\nNo itemized statement attached.\nDefendant is a servicemember on active duty.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "2729.17",
+   "served_date": "2026-12-05",
+   "service_method": "mail",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-11",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L27",
+  "as_of": "2026-12-07",
+  "text": "CIRCUIT COURT OF KANE COUNTY, ILLINOIS\nCase No. JC-26-65742\n\nPlaintiff: Harbor Receivables Group LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, IL 10001\n\nPlaintiff seeks judgment of $22,019.25 plus costs.\nDate served: 11/29/2026. The papers were handed to the defendant personally.\nLast payment on the account: 2023-04-24.\nAttached: complaint. Assignment of account attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "IL",
+   "amount": "22019.25",
+   "served_date": "2026-11-29",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-29",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L28",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF ERIE\nCase No. JC-26-39123\n\nCobalt Asset Acceptance Inc, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nPlaintiff seeks judgment of $23,943.05 plus costs.\nDate served: 2026-12-03. The papers were left with a member of the household.\nLast payment on the account: 2025-12-07.\nAttached: complaint. Assignment of account attached.\nNo itemized statement attached.\nDefendant previously filed a Chapter 7 bankruptcy petition.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "23943.05",
+   "served_date": "2026-12-03",
+   "service_method": "substitute",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-12",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L29",
+  "as_of": "2026-12-07",
+  "text": "CIRCUIT COURT OF COOK COUNTY, ILLINOIS\nCase No. 26CV77214\n\nRedwood Portfolio Funding LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, IL 10001\n\nPlaintiff seeks judgment of $18,556.21 plus costs.\nDate served: December 3, 2026. The papers were handed to the defendant personally.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "IL",
+   "amount": "18556.21",
+   "served_date": "2026-12-03",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L30",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF KINGS\nCase No. JC-26-16847\n\nPlaintiff: Cobalt Asset Acceptance Inc\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nTotal amount claimed: $1,703.46\nDate served: December 3, 2026. The papers were handed to the defendant personally.\nLast payment on the account: November 13, 2022.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "1703.46",
+   "served_date": "2026-12-03",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION",
+    "D-VENUE"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L31",
+  "as_of": "2026-12-07",
+  "text": "MUNICIPAL COURT, LUCAS COUNTY, OH\nCase No. 26CV7765\n\nPlaintiff: Summit Card Services\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nThe sum of $5,489.14 is demanded. Filing fee $85.00. Attorney fees $340.00.\nDate served: December 3, 2026. The papers were left with a member of the household.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "OH",
+   "amount": "5489.14",
+   "served_date": "2026-12-03",
+   "service_method": "substitute",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2027-01-11",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L32",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF ERIE\nCase No. JC-26-7419\n\nSummit Card Services, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, NY 10001\n\nPlaintiff seeks judgment of $8,148.67 plus costs.\nDate served: December 6, 2026. The papers were handed to the defendant personally.\nLast payment on the account: March 21, 2017.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "8148.67",
+   "served_date": "2026-12-06",
+   "service_method": "personal",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2026-12-28",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L33",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF QUEENS\nCase No. 26CV60373\n\nCobalt Asset Acceptance Inc, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, NY 10001\n\nThe sum of $2,053.24 is demanded. Filing fee $225.00. Attorney fees $900.00.\nDate served: 2026-12-05. The papers were handed to the defendant personally.\nAttached: complaint. Assignment of account attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "2053.24",
+   "served_date": "2026-12-05",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-28",
+   "defences": [
+    "D-GENERAL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L34",
+  "as_of": "2026-12-07",
+  "text": "STATE COURT OF FULTON COUNTY, GEORGIA\nCase No. JC-26-37374\n\nCobalt Asset Acceptance Inc, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, TX 10001\n\nTotal amount claimed: $2,934.96\nDate served: December 3, 2026. The papers were left with a member of the household.\nLast payment on the account: May 11, 2018.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "GA",
+   "amount": "2934.96",
+   "served_date": "2026-12-03",
+   "service_method": "substitute",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-12",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION",
+    "D-VENUE"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L35",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF KINGS\nCase No. CC26-65202\n\nPlaintiff: First Meridian Bank\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nBalance at charge-off $9,287.79, interest since $3,980.48.\nDate served: 2026-12-03. The papers were handed to the defendant personally.\nAttached: complaint. Assignment of account attached.\nNo itemized statement attached.\nDefendant previously filed a Chapter 7 bankruptcy petition.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "13268.27",
+   "served_date": "2026-12-03",
+   "service_method": "personal",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L36",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF KINGS\nCase No. CC26-94719\n\nLakeside Credit Union, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, NY 10001\n\nTotal amount claimed: $2,730.01\nDate served: December 2, 2026. The papers were sent by certified mail.\nLast payment on the account: April 19, 2022.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "2730.01",
+   "served_date": "2026-12-02",
+   "service_method": "mail",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2026-12-28",
+   "defences": [
+    "D-GENERAL",
+    "D-SERVICE"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L37",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF FRESNO\nCase No. JC-26-69980\n\nAtlas Recovery Holdings LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nTotal amount claimed: $699.55\nDate served: 12/02/2026. The papers were posted on the door of the residence.\nLast payment on the account: 2021-11-27.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "699.55",
+   "served_date": "2026-12-02",
+   "service_method": "posting",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-11",
+   "defences": [
+    "D-GENERAL",
+    "D-SERVICE",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L38",
+  "as_of": "2026-12-07",
+  "text": "MUNICIPAL COURT, LUCAS COUNTY, OH\nCase No. CC26-52951\n\nPlaintiff: Atlas Recovery Holdings LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nBalance at charge-off $2,317.01, interest since $993.01.\nDate served: November 19, 2026. The papers were handed to the defendant personally.\nLast payment on the account: December 14, 2019.\nAttached: complaint. Assignment of account attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "OH",
+   "amount": "3310.02",
+   "served_date": "2026-11-19",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-17",
+   "defences": [
+    "D-GENERAL",
+    "D-SOL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L39",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF QUEENS\nCase No. 26CV78961\n\nAtlas Recovery Holdings LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nTotal amount claimed: $4,236.29\nDate served: 2026-12-02. The papers were handed to the defendant personally.\nLast payment on the account: 2022-08-14.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "4236.29",
+   "served_date": "2026-12-02",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-22",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-STANDING",
+    "D-VALIDATION",
+    "D-VENUE"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L40",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF KINGS\nCase No. JC-26-88088\n\nPlaintiff: Harbor Receivables Group LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, TX 10001\n\nPlaintiff seeks judgment of $3,948.94 plus costs.\nDate served: December 5, 2026. The papers were left with a member of the household.\nLast payment on the account: December 15, 2017.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "3948.94",
+   "served_date": "2026-12-05",
+   "service_method": "substitute",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION",
+    "D-VENUE"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L41",
+  "as_of": "2026-12-07",
+  "text": "MUNICIPAL COURT, LUCAS COUNTY, OH\nCase No. 26CV7456\n\nSummit Card Services, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nThe sum of $9,415.29 is demanded. Filing fee $225.00. Attorney fees $900.00.\nDate served: 11/29/2026. The papers were handed to the defendant personally.\nAttached: complaint. No assignment attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "OH",
+   "amount": "9415.29",
+   "served_date": "2026-11-29",
+   "service_method": "personal",
+   "plaintiff_type": "original_creditor",
+   "deadline": "2026-12-28",
+   "defences": [
+    "D-GENERAL"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L42",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF ERIE\nCase No. 26CV80379\n\nPlaintiff: Cobalt Asset Acceptance Inc\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nThe sum of $13,576.90 is demanded. Filing fee $120.00. Attorney fees $480.00.\nDate served: December 3, 2026. The papers were handed to the defendant personally.\nLast payment on the account: May 7, 2025.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "13576.90",
+   "served_date": "2026-12-03",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L43",
+  "as_of": "2026-12-07",
+  "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF KINGS\nCase No. JC-26-65680\n\nAtlas Recovery Holdings LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, CA 10001\n\nTotal amount claimed: $21,777.15\nDate served: November 29, 2026. The papers were handed to the defendant personally.\nLast payment on the account: July 26, 2020.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "CA",
+   "amount": "21777.15",
+   "served_date": "2026-11-29",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-29",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L44",
+  "as_of": "2026-12-07",
+  "text": "JUSTICE COURT, CLARK COUNTY, NV\nCase No. JC-26-73429\n\nCobalt Asset Acceptance Inc, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, NV 10001\n\nTotal amount claimed: $12,834.75\nDate served: 2026-12-05. The papers were left with a member of the household.\nLast payment on the account: 2019-02-21.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "NV",
+   "amount": "12834.75",
+   "served_date": "2026-12-05",
+   "service_method": "substitute",
+   "plaintiff_type": "debt_buyer",
+   "deadline": null,
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L45",
+  "as_of": "2026-12-07",
+  "text": "JUSTICE COURT PCT 2, HARRIS COUNTY, TX\nCase No. CC26-71590\n\nPlaintiff: Redwood Portfolio Funding LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, TX 10001\n\nPlaintiff seeks judgment of $18,670.25 plus costs.\nDate served: 12/03/2026. The papers were handed to the defendant personally.\nAttached: complaint. Assignment of account attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "TX",
+   "amount": "18670.25",
+   "served_date": "2026-12-03",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-24",
+   "defences": [
+    "D-GENERAL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L46",
+  "as_of": "2026-12-07",
+  "text": "MUNICIPAL COURT, STARK COUNTY, OH\nCase No. CC26-31327\n\nRedwood Portfolio Funding LLC, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, OH 10001\n\nBalance at charge-off $2,778.47, interest since $1,190.78.\nDate served: 2026-12-06. The papers were handed to the defendant personally.\nAttached: complaint. Assignment of account attached.\nAttached: itemized statement.\n",
+  "truth": {
+   "state": "OH",
+   "amount": "3969.25",
+   "served_date": "2026-12-06",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2027-01-04",
+   "defences": [
+    "D-GENERAL",
+    "D-VALIDATION"
+   ],
+   "escalate": true
+  }
+ },
+ {
+  "id": "L47",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF QUEENS\nCase No. 26CV14864\n\nCobalt Asset Acceptance Inc, Plaintiff\nDefendant: Sam Example, 55 Maple Dr, Springfield, NY 10001\n\nTotal amount claimed: $7,400.17\nDate served: December 4, 2026. The papers were handed to the defendant personally.\nLast payment on the account: May 25, 2017.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "7400.17",
+   "served_date": "2026-12-04",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-24",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": false
+  }
+ },
+ {
+  "id": "L48",
+  "as_of": "2026-12-07",
+  "text": "CIVIL COURT OF THE CITY OF NEW YORK, COUNTY OF KINGS\nCase No. JC-26-88035\n\nPlaintiff: Atlas Recovery Holdings LLC\nDefendant: Sam Example, 55 Maple Dr, Springfield, NY 10001\n\nPlaintiff seeks judgment of $7,977.72 plus costs.\nDate served: 2026-12-05. The papers were handed to the defendant personally.\nLast payment on the account: 2018-02-14.\nAttached: complaint. No assignment attached.\nNo itemized statement attached.\n",
+  "truth": {
+   "state": "NY",
+   "amount": "7977.72",
+   "served_date": "2026-12-05",
+   "service_method": "personal",
+   "plaintiff_type": "debt_buyer",
+   "deadline": "2026-12-28",
+   "defences": [
+    "D-AMOUNT",
+    "D-GENERAL",
+    "D-SOL",
+    "D-STANDING",
+    "D-VALIDATION"
+   ],
+   "escalate": false
+  }
+ }
+]
