@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>datacenter-buildout-tracker</title>
+<style>
+:root{--bg:#0b0f17;--s:#141b29;--s2:#1b2438;--line:#27324a;--ink:#e8edf6;--dim:#93a0b8;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:var(--dim);max-width:900px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 60px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.steps span{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--dim)}.steps b{color:var(--acc)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.m{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.m small{color:var(--dim);display:block}.m big{font-size:20px;font-weight:600}.m.bad big{color:var(--bad)}.m.ok big{color:var(--ok)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:14px}nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:9px 14px;font:inherit;cursor:pointer}nav button.on{color:var(--ink);border-color:var(--acc)}
+section{display:none;padding-top:14px}section.on{display:block}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500}
+tr.row{cursor:pointer}tr.row:hover{background:var(--s)}td.n{font-family:var(--mono)}
+.btn{background:var(--acc);color:#06101f;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}.btn.alt{background:var(--s2);color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}.card h3{margin:0 0 4px;font-size:15px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;border:1px solid var(--line);margin-right:6px}.tag.critical,.tag.high,.tag.blocked{color:var(--bad);border-color:var(--bad)}.tag.medium{color:var(--warn);border-color:var(--warn)}.tag.applied,.tag.approved,.tag.pass{color:var(--ok);border-color:var(--ok)}
+pre{background:#0a0d14;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12px/1.5 var(--mono);overflow:auto;margin:8px 0}
+.add{color:var(--ok)}.del{color:var(--bad)}.dim{color:var(--dim)}.err{color:var(--bad);margin:8px 0;min-height:1.4em}
+.opts td,.opts th{font-size:13px}.src{border-left:3px solid var(--warn);padding:4px 10px;margin:8px 0;color:var(--dim)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>datacenter-buildout-tracker</h1>
+<p>A build-out tracker for three synthetic data-centre sites. Code computes schedule slack, power headroom, oversubscription and burn-in health. A model reads the status feed and drafts the weekly note. Nothing is applied without approval.</p>
+</header>
+<main>
+<div class="steps"><span><b>1</b> Read the status feed</span><span><b>2</b> Press Analyze</span><span><b>3</b> Open a change: diff and blast radius</span><span><b>4</b> Approve, then Apply</span><span><b>5</b> Try the oversized change</span><span><b>6</b> Draft the brief, check the Eval tab</span></div>
+<div class="metrics" id="metrics"></div>
+<div class="row2"><button class="btn" id="analyze">Analyze</button><button class="btn alt" id="oversize">Try an oversized change (re-source every open purchase order)</button><button class="btn alt" id="reset">Reset</button></div>
+<div class="err" id="err" role="alert"></div>
+<nav id="tabs"><button data-t="sites" class="on">Sites</button><button data-t="feed">Status feed</button><button data-t="changes">Findings and changes</button><button data-t="brief">Weekly brief</button><button data-t="eval">Eval</button><button data-t="audit">Audit log</button></nav>
+<section id="sites" class="on"><p class="dim" id="today"></p><div id="sitelist"></div></section>
+<section id="feed"><div class="row2"><button class="btn" id="readfeed">Read the status feed</button><span class="dim" id="feedwait"></span></div><div id="feedout"></div></section>
+<section id="changes"><div id="findings"></div><div id="chlist"></div></section>
+<section id="brief"><div class="row2"><button class="btn" id="draft">Draft the weekly brief</button><span class="dim" id="adrwait"></span></div><div id="adrout"></div></section>
+<section id="eval"><div id="evalout" class="dim">Loading</div></section>
+<section id="audit"><pre id="auditout">No actions yet.</pre></section>
+</main>
+<script>
+const sid = localStorage.sid || (localStorage.sid = Math.random().toString(36).slice(2));
+let S = null;
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else e.setAttribute(k,v)}for(const k of kids.flat())e.append(k instanceof Node?k:String(k));return e}
+async function api(path, method='POST', body){
+  $('err').textContent='';
+  const r = await fetch(path,{method,headers:{'x-session':sid,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok){$('err').textContent=(d.detail||('request failed '+r.status));return null}
+  return d;
+}
+function show(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));if(t==='eval')loadEval()}
+$('tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+function metric(label,val,sub,bad){return h('div',{class:'m '+(bad?'bad':'ok')},h('small',{},label),h('big',{},val),h('small',{},sub))}
+function srcLine(s){return h('div',{class:'src'},'Source: '+s.kind+(s.tier?' / '+s.tier:'')+' / '+s.label+(s.model?' ('+s.model+')':''))}
+function render(){
+  const late=S.sites.filter(s=>s.slack_days<0), over=S.sites.filter(s=>s.power.util>1);
+  $('metrics').replaceChildren(
+    metric('Sites late',late.length+' of '+S.sites.length,late.map(s=>s.id+': '+(-s.slack_days)+' days late').join(', ')||'all rack-ready in time',late.length>0),
+    metric('Power N+1',over.length+' site(s) over',over.map(s=>s.id+' '+Math.round(s.power.util*100)+'% of limit').join(', ')||'every site survives a feed loss',over.length>0),
+    metric('Findings',S.findings.length,S.findings.map(f=>f.id).join(', ')||'none',S.findings.length>0),
+    metric('Changes',S.changes.length,S.changes.filter(c=>c.status==='applied').length+' applied',false));
+  $('today').textContent='Status date '+S.today+' (fixed so the numbers reproduce). Rack-ready = last purchase order arrives + 12 days (receive 3, rack 4, burn-in 5).';
+  const L=$('sitelist');L.replaceChildren();
+  for(const s of S.sites){
+    const racks=s.racks.map(r=>h('tr',{},h('td',{class:'n'},r.id),h('td',{},r.role),h('td',{},r.hosts),h('td',{},r.cores),h('td',{},r.kw+' kW'),h('td',{},'phase '+r.phase),h('td',{},r.oversub+':1 ('+r.uplinks+' uplinks)')));
+    const pos=s.pos.map(p=>h('tr',{},h('td',{class:'n'},p.id),h('td',{},p.part+' x'+p.qty),h('td',{},p.vendor),h('td',{},p.arrival+(p.delivered?' (delivered)':'')),h('td',{},p.slip_days?'+'+p.slip_days+' days from feed':'')));
+    L.append(h('div',{class:'card','data-site':s.id},
+      h('h3',{},h('span',{class:'tag '+(s.slack_days<0?'high':'pass')},s.slack_days<0?'late':'on time'),s.id+' '+s.city),
+      h('div',{class:'dim'},'Rack-ready '+s.ready+', needed '+s.need_by+': slack '+s.slack_days+' days (critical order '+s.critical_po+'). Power '+s.power.load_kw+' kW of '+s.power.limit_kw+' kW limit ('+Math.round(s.power.util*100)+'%). Carriers '+s.carriers+'. Free spine ports '+s.spine_free+'.'),
+      h('table',{},h('thead',{},h('tr',{},h('th',{},'Rack'),h('th',{},'Role'),h('th',{},'Hosts'),h('th',{},'Cores'),h('th',{},'Power'),h('th',{},'Phase'),h('th',{},'Oversubscription'))),h('tbody',{},racks)),
+      h('table',{},h('thead',{},h('tr',{},h('th',{},'Order'),h('th',{},'Part'),h('th',{},'Vendor'),h('th',{},'Arrival'),h('th',{},'Feed'))),h('tbody',{},pos))));
+  }
+  const f=$('findings');f.replaceChildren();
+  if(!S.findings.length)f.append(h('p',{class:'dim'},S.changes.length?'No findings left.':'Press Analyze.'));
+  for(const x of S.findings)f.append(h('div',{class:'card'},h('h3',{},h('span',{class:'tag '+x.severity},x.severity),x.title),h('div',{class:'dim'},x.evidence)));
+  const c=$('chlist');c.replaceChildren();
+  for(const ch of S.changes){
+    const b=ch.blast;
+    const diff=h('pre',{},...ch.diff.map(l=>h('div',{class:l[0]==='+'?'add':l[0]==='-'?'del':''},l)));
+    const blocked=ch.status==='proposed'&&!b.ok;
+    const card=h('div',{class:'card','data-change':ch.id},
+      h('h3',{},h('span',{class:'tag '+(blocked?'blocked':ch.status)},blocked?'blocked':ch.status),ch.id+': '+ch.title),
+      h('div',{class:'dim'},(ch.resolves.length?'Resolves: '+ch.resolves.join(', ')+'. ':'Manual proposal. ')+'Blast radius: '+b.racks+' rack(s), '+b.hosts+' hosts, '+b.cores+' cores ('+b.cores_pct+'% of fleet), $'+b.capex_usd.toLocaleString()+' of orders re-sourced ('+b.capex_pct+'% of open orders). Gate: '+(b.ok?'pass':'BLOCK, '+b.reasons.join('; '))),
+      diff);
+    const ap=h('button',{class:'btn alt'},'Approve'),ex=h('button',{class:'btn'},'Apply (simulated)');
+    ap.onclick=async()=>{const d=await api('/api/changes/'+ch.id+'/approve');if(d){S=d;render()}};
+    ex.onclick=async()=>{const d=await api('/api/changes/'+ch.id+'/apply');if(d){S=d;render()}};
+    card.append(h('div',{class:'row2'},ap,ex));c.append(card);
+  }
+  $('auditout').textContent=S.audit.length?S.audit.map(a=>a.seq+'  '+a.ts+'  '+a.action+'  '+a.change+'  '+a.detail).join('\n'):'No actions yet.';
+}
+async function load(){S=await api('/api/state','GET');if(S)render()}
+$('analyze').onclick=async()=>{const d=await api('/api/analyze');if(d){S=d;render();show('changes')}};
+$('reset').onclick=async()=>{const d=await api('/api/reset');if(d){S=d;$('adrout').replaceChildren();$('feedout').replaceChildren();render();show('sites')}};
+$('oversize').onclick=async()=>{const ids=S.sites.flatMap(s=>s.pos.filter(p=>!p.delivered).map(p=>p.id));const d=await api('/api/propose','POST',{pos:ids});if(d){S=d;render();show('changes')}};
+$('readfeed').onclick=async()=>{
+  $('feedwait').textContent='Asking the shared gateway (a small CPU model can take up to a minute)...';$('readfeed').disabled=true;
+  const d=await api('/api/feed');$('feedwait').textContent='';$('readfeed').disabled=false;if(!d)return;
+  $('feedout').replaceChildren(srcLine(d.source),
+    h('table',{},h('thead',{},h('tr',{},h('th',{},'#'),h('th',{},'Message'),h('th',{},'Label'),h('th',{},'Rules say'),h('th',{},'Applied by code'))),
+      h('tbody',{},d.messages.map(m=>h('tr',{'data-msg':m.id},h('td',{},m.id),h('td',{},m.text),h('td',{},h('span',{class:'tag '+(m.label==='delay'||m.label==='damage'?'high':'pass')},m.label)),h('td',{},m.rules===m.label?'same':m.rules),h('td',{},m.note||(m.slip_days?m.po+' +'+m.slip_days+' days (already in the Sites tab)':''))))) ),
+    h('p',{class:'dim'},'The model only picks a label. PO ids, dates and day counts are parsed by code, and the Sites tab already shows their effect.'));
+};
+$('draft').onclick=async()=>{
+  $('adrwait').textContent='Asking the shared gateway (a small CPU model can take up to a minute)...';$('draft').disabled=true;
+  const d=await api('/api/brief');$('adrwait').textContent='';$('draft').disabled=false;if(!d)return;
+  const row=r=>h('tr',{},h('td',{class:'n'},r.site),h('td',{},r.ready),h('td',{},r.need_by),h('td',{},r.slack_days),h('td',{},Math.round(r.power_util*100)+'%'));
+  const tbl=(rows)=>h('table',{},h('thead',{},h('tr',{},h('th',{},'Site'),h('th',{},'Rack-ready'),h('th',{},'Needed'),h('th',{},'Slack (days)'),h('th',{},'Power vs limit'))),h('tbody',{},rows.map(row)));
+  $('adrout').replaceChildren(srcLine(d.source),h('p',{class:'dim'},'Now (computed):'),tbl(d.sites),h('p',{class:'dim'},'After every proposed change (computed):'),tbl(d.after),h('pre',{style:'white-space:pre-wrap'},d.prose));
+};
+async function loadEval(){
+  const d=await api('/api/eval','GET');if(!d)return;
+  const r=d.result,pc=x=>(x*100).toFixed(x===1?0:1)+'%',rows=[['Problems found vs answer key (recall)',pc(r.finding_recall),'100%'],['Problems found vs answer key (precision)',pc(r.finding_precision),'100%'],['Proposed fix matches the key',pc(r.fix_match),'100%'],['Feed messages labelled like the key (rules)',pc(r.feed_label_accuracy),'85%'],['Findings left after applying the plan',r.residual_findings,'0'],['Oversized change blocked by the gate',r.oversized_change_blocked,'true'],['Apply refused without approval',r.apply_requires_approval,'true'],['Ungrounded model text rejected',r.ungrounded_text_rejected,'true']];
+  const miss=Object.entries(r.feed_misses).map(([n,[a,b]])=>'message '+n+': rules say '+a+', key says '+b).join('; ');
+  $('evalout').replaceChildren(h('table',{},h('thead',{},h('tr',{},h('th',{},'Check'),h('th',{},'Result'),h('th',{},'Floor'))),h('tbody',{},rows.map(x=>h('tr',{},h('td',{},x[0]),h('td',{},String(x[1])),h('td',{},x[2]))))),h('p',{class:d.problems.length?'err':'dim'},d.problems.length?'Gate failed: '+d.problems.join('; '):'Gate: pass. Runs offline, no model involved.'),h('p',{class:'dim'},'Known disagreement with the key: '+(miss||'none')+'.'));
+}
+load();
+</script>
+</body>
+</html>
