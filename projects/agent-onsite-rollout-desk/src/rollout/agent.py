@@ -13,8 +13,9 @@ TOOLS = {
 }
 
 SYSTEM = (
-    "You are a support agent. Reply with ONLY the name of the next tool to call: "
-    "crm_lookup, warehouse_status, open_ticket, or done."
+    "You are a support agent following a fixed procedure: first crm_lookup, then "
+    "warehouse_status, then open_ticket, then done. Reply with ONLY the first item of the "
+    "procedure that is not already done."
 )
 
 
@@ -37,8 +38,8 @@ def _plan(facts: dict) -> str:
 def _propose(facts: dict, visitor: str) -> tuple[str | None, str]:
     done = [name for key, name in (("account", "crm_lookup"), ("order", "warehouse_status"),
                                    ("ticket", "open_ticket")) if key in facts]
-    prompt = f"Task: {sites.TASK}\nAlready done: {', '.join(done) or 'nothing'}\nNext tool:"
-    reply = llm.chat(SYSTEM, prompt, max_tokens=12, visitor=visitor)
+    prompt = f"Already done: {', '.join(done) or 'nothing'}\nNext:"
+    reply = llm.chat(SYSTEM, prompt, max_tokens=64, visitor=visitor)
     if reply is None:
         return None, ""
     found = re.search(r"crm_lookup|warehouse_status|open_ticket|done", reply.text)
@@ -68,6 +69,7 @@ def run(cfg: dict, use_model: bool = True, visitor: str = "") -> dict:
     facts: dict = {}
     labels: set[str] = set()
     agreed = asked = 0
+    unavailable = False
 
     def span(layer, name, ok, detail, code=""):
         spans.append({"id": f"s{len(spans) + 1}", "layer": layer, "name": name, "ok": ok,
@@ -92,8 +94,9 @@ def run(cfg: dict, use_model: bool = True, visitor: str = "") -> dict:
 
         for step in range(cfg["max_steps"] + 1):
             tool = _plan(facts)
-            if use_model:
+            if use_model and not unavailable:
                 guess, label = _propose(facts, visitor)
+                unavailable = guess is None
                 if guess is not None:
                     asked += 1
                     agreed += guess == tool
@@ -130,4 +133,5 @@ def run(cfg: dict, use_model: bool = True, visitor: str = "") -> dict:
         failure = {"layer": s.layer, "code": s.code, "detail": s.detail}
         span(s.layer, "failed", False, s.detail, s.code)
     return {"ok": failure is None, "answer": answer, "failure": failure, "spans": spans,
-            "model": {"asked": asked, "agreed": agreed, "labels": sorted(labels)}}
+            "model": {"asked": asked, "agreed": agreed, "labels": sorted(labels),
+                      "unavailable": unavailable}}

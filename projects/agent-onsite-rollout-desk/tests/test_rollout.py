@@ -57,3 +57,11 @@ def test_api_break_fix_rerun():
     assert client.post("/run", json=body | {"fixed": ["egress_block"]}).json()["ok"]
     assert client.post("/run", json={"site": "nope"}).status_code == 422
     assert client.get("/health").status_code == 200
+
+
+def test_customer_update_is_checked():
+    source = "Error: timed out after 3000 ms"
+    assert doctor.check_update("The lookup took over 3000 ms. We will adjust it.", source) == ""
+    assert "numbers" in doctor.check_update("It failed 17 times.", source)
+    assert "solved" in doctor.check_update("This is now fixed.", source)
+    assert "cut off" in doctor.check_update("We are going to", source)
