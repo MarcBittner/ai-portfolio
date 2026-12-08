@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eligibility classifier lab</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#2a3644;--tx:#e6edf3;--mut:#8b9bb0;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}button.primary{background:#1f6feb;border-color:#1f6feb}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],select{background:#0d1117;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit}
+.steps{display:flex;gap:8px;flex-wrap:wrap}.step{font-size:13px;border:1px solid var(--line);border-radius:14px;padding:3px 10px;color:var(--mut)}
+.step.on{color:var(--tx);border-color:var(--acc)}.step.done{color:var(--ok);border-color:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.stat{background:#10171f;border:1px solid var(--line);border-radius:6px;padding:10px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:#243142;position:relative;min-width:80px}.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.verdict{border-radius:8px;padding:12px 14px;margin:10px 0;font-weight:600}
+.verdict.pass{background:#12261a;border:1px solid var(--ok)}.verdict.fail{background:#2b1517;border:1px solid var(--bad)}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin:2px 3px 2px 0;cursor:pointer}
+.chip:hover{border-color:var(--acc)}.tag{font-size:11px;border-radius:4px;padding:1px 6px;background:#243142}
+.lab-E{color:var(--ok)}.lab-L{color:var(--warn)}.lab-N{color:var(--bad)}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:720px){.detail{grid-template-columns:1fr}}
+.box{background:#10171f;border:1px solid var(--line);border-radius:6px;padding:10px}
+label.k{display:inline-flex;gap:5px;align-items:center;margin-right:12px;font-size:14px}
+.cm td,.cm th{text-align:center}
+small{color:var(--mut)}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Eligibility classifier lab</h1>
+<p class="sub">An experiment bench for a regulated classification task: decide whether a product qualifies for pretax health spending. Form a hypothesis, run it against a labelled set, read the errors, and let a gate decide what ships. Synthetic standard and products, not tax advice.</p>
+
+<div class="card" id="guide">
+  <h2>Three-minute path</h2>
+  <div class="steps" id="steps"></div>
+</div>
+
+<div class="card" id="exp">
+  <h2>1 · Run an experiment</h2>
+  <div class="row" id="cands"></div>
+  <div class="row" style="margin-top:8px" id="knobs"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="primary" id="runbtn">Run eval</button>
+    <span id="runmsg" class="mut"></span>
+  </div>
+  <p class="mut" style="margin:8px 0 0" id="lq"></p>
+</div>
+
+<div id="result" hidden>
+  <div class="card"><h2>Scores</h2><div class="cards" id="stats"></div>
+    <div id="verdict"></div><div id="checks"></div></div>
+  <div class="card"><h2>Per slice <small>(vs production)</small></h2><div id="slices"></div></div>
+  <div class="card"><h2>Confusion matrix <small>(rows: human label, columns: candidate)</small></h2><div id="cm"></div></div>
+  <div class="card" id="failcard"><h2>2 · Failed cases <small>(click one)</small></h2><div id="fails"></div><div id="detail"></div></div>
+  <div class="card" id="clcard"><h2>3 · Failure clusters</h2><div id="clusters"></div></div>
+</div>
+
+<div class="card" id="llmcard">
+  <h2>4 · Can a language model label this set? <small>(live, through the shared gateway)</small></h2>
+  <p class="mut" style="margin:0 0 8px">Retrieval offers three rules, a model picks one, code turns it into a label, for 8 products. Its agreement with the human labels is measured, and it may only act as a judge or labeller above the threshold. The tier that answered is shown, never hidden.</p>
+  <div class="row"><button id="calbtn">Calibrate the LLM labeller</button><span id="calmsg" class="mut"></span></div>
+  <div id="calres"></div>
+</div>
+
+<div class="card">
+  <h2>5 · Try your own product</h2>
+  <div class="row"><input type="text" id="t" size="34" maxlength="120" value="Heated eye mask with timer">
+  <input type="text" id="d" size="34" maxlength="300" value="Warms the eyes to help you fall asleep"></div>
+  <div class="row" style="margin-top:8px"><button id="tryd">Classify (selected candidate)</button><button id="tryl">Ask the LLM</button></div>
+  <div id="tryres" style="margin-top:8px"></div>
+</div>
+
+<details class="card"><summary>Rulebook (12 synthetic rules)</summary><div id="rules"></div></details>
+<p class="mut">How it is built and why: <a href="https://github.com/MarcBittner/ai-portfolio/blob/main/projects/eligibility-classifier-lab/README.md#technical-details">README, Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}
+ for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+async function api(p,o){const r=await fetch(p,o&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
+ if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()}
+const short={ELIGIBLE:'E',LMN:'L',INELIGIBLE:'N'};
+const lab=l=>h('span',{class:'lab-'+short[l]},l);
+const pct=x=>(x*100).toFixed(1)+'%';
+let META,CUR,CAND='retrieval-v2',STEPS=['Run production','Run the candidate','Open a failed case','Pin a cluster','Run the regressed one'],done=new Set();
+function steps(on){const s=$('steps');s.replaceChildren(...STEPS.map((t,i)=>h('span',{class:'step'+(done.has(i)?' done':'')+(i===on?' on':'')},(i+1)+'. '+t)))}
+function mark(i){done.add(i);steps(i+1)}
+
+function drawCands(){
+ const box=$('cands');box.replaceChildren(...META.candidates.map(c=>h('label',{class:'box',style:'flex:1;min-width:240px;cursor:pointer'},
+  h('input',{type:'radio',name:'cand',value:c.name,...(c.name===CAND?{checked:''}:{}),onchange:()=>{CAND=c.name;drawKnobs()}}),' ',h('b',{},c.name),c.production?h('span',{class:'tag'},' production'):null,h('br'),h('small',{},c.about))));
+ drawKnobs()}
+function drawKnobs(){
+ const c=META.candidates.find(x=>x.name===CAND);const k=$('knobs');
+ k.replaceChildren(h('small',{},'Switches (edit to run your own variant): '),...['cues','exclusions','neutralize','first_match'].map(n=>
+  h('label',{class:'k'},h('input',{type:'checkbox','data-k':n,...(c.params[n]?{checked:''}:{})}),n)));}
+function overrides(){const o={};document.querySelectorAll('[data-k]').forEach(e=>o[e.dataset.k]=e.checked);return o}
+
+async function runEval(){
+ $('runbtn').disabled=true;$('runmsg').textContent='running…';
+ try{
+  const base=META.candidates.find(x=>x.name===CAND).params,ov=overrides();
+  const changed=Object.keys(ov).some(k=>ov[k]!==base[k]);
+  CUR=await api('/api/run',{candidate:CAND,overrides:changed?ov:null});
+  $('runmsg').textContent='run #'+CUR.run_id+' · '+CUR.report.n+' cases · '+CUR.report.cost.llm_calls+' LLM calls · '+CUR.report.cost.ms_per_case+' ms/case';
+  render();
+  if(CAND==='retrieval-v1')mark(0);else if(CAND==='retrieval-v2')mark(1);else if(CAND==='retrieval-v2-wide')mark(4);
+ }catch(e){$('runmsg').textContent='error: '+e.message}
+ $('runbtn').disabled=false}
+
+function render(){
+ const r=CUR.report,p=CUR.production,g=CUR.gate;$('result').hidden=false;
+ const d=(a,b)=>{const x=(a-b)*100;return (x>=0?'+':'')+x.toFixed(1)+' pts vs production'};
+ $('stats').replaceChildren(
+  h('div',{class:'stat'},h('b',{},pct(r.accuracy)),h('span',{},'accuracy · '+d(r.accuracy,p.accuracy))),
+  h('div',{class:'stat'},h('b',{},r.macro_f1.toFixed(3)),h('span',{},'macro-F1 (production '+p.macro_f1.toFixed(3)+')')),
+  h('div',{class:'stat'},h('b',{class:r.false_eligible.count?'fail':'pass'},r.false_eligible.count+' / '+r.false_eligible.of),h('span',{},'ineligible products approved (production '+p.false_eligible.count+')')),
+  h('div',{class:'stat'},h('b',{},pct(r.rule_accuracy)),h('span',{},'cited the right rule')),
+  h('div',{class:'stat'},h('b',{},r.cost.llm_calls+' calls'),h('span',{},r.cost.ms_per_case+' ms/case measured · 0 tokens')));
+ $('verdict').replaceChildren(h('div',{class:'verdict '+(g.passed?'pass':'fail')},
+  g.passed?'Gate PASSED: safe to ship '+r.candidate:'Gate BLOCKED'+(g.failing_slices.length?': failing slice'+(g.failing_slices.length>1?'s ':' ')+g.failing_slices.join(', '):'')));
+ $('checks').replaceChildren(h('table',{},...g.checks.map(c=>h('tr',{},h('td',{class:c.passed?'pass':'fail'},c.passed?'PASS':'FAIL'),h('td',{},c.name),h('td',{class:'mut'},c.detail)))));
+ const rows=Object.entries(r.slices).map(([s,v])=>{const pv=p.slices[s];return h('tr',{},h('td',{},s),h('td',{class:'num'},v.correct+'/'+v.n),
+  h('td',{},h('div',{class:'bar'},h('i',{style:'width:'+v.accuracy*100+'%'}))),h('td',{class:'num'},pct(v.accuracy)),
+  h('td',{class:'num mut'},pv?pct(pv.accuracy):'—'),h('td',{class:'num '+(v.false_eligible>1?'fail':'')},v.false_eligible))});
+ $('slices').replaceChildren(h('table',{},h('tr',{},...['slice','correct','','accuracy','production','ineligible approved'].map(t=>h('th',{},t))),...rows));
+ const L=r.labels;$('cm').replaceChildren(h('table',{class:'cm'},h('tr',{},h('th',{}),...L.map(l=>h('th',{},l))),
+  ...L.map(g2=>h('tr',{},h('th',{},g2),...L.map(p2=>h('td',{class:r.confusion[g2][p2]&&g2!==p2?'fail':''},r.confusion[g2][p2]))))));
+ const bad=r.cases.filter(c=>!c.ok);
+ $('fails').replaceChildren(bad.length?h('div',{},...bad.map(c=>h('span',{class:'chip',onclick:()=>openCase(c.id)},c.id+' · '+short[c.gold]+'→'+short[c.pred]))):h('p',{class:'pass'},'No failures on this set.'));
+ $('detail').replaceChildren();
+ $('clusters').replaceChildren(...(CUR.clusters.length?CUR.clusters.map(clusterEl):[h('p',{class:'pass'},'No clusters: no failures.')]));
+}
+function clusterEl(c){
+ return h('div',{class:'box',style:'margin:8px 0'},h('b',{},c.trait),' ',h('span',{class:'tag'},c.gold+' → '+c.pred),' · '+c.case_ids.length+' case(s) ',
+  c.case_ids.map(i=>h('span',{class:'chip',onclick:()=>openCase(i)},i)),h('p',{class:'mut',style:'margin:6px 0'},c.next_experiment),
+  h('button',{onclick:async e=>{e.target.disabled=true;let n=0;for(const i of c.case_ids){const x=await api('/api/regression',{run_id:CUR.run_id,case_id:i,cluster:c.id});if(x.created)n++}
+   e.target.textContent=n?'Pinned '+n+' regression case(s): they join the next run':'Already pinned';mark(3);META=await api('/api/meta');$('lq').textContent=lq()}},'Turn into regression cases'))}
+async function openCase(id){
+ const x=await api('/api/runs/'+CUR.run_id+'/case/'+id);const c=x.case,r=x.row,j=x.judge;
+ const box=h('div',{class:'detail',style:'margin-top:10px'},
+  h('div',{class:'box'},h('b',{},c.title),h('br'),c.description,h('br'),h('small',{},'slice: '+c.slice+' · '+c.id)),
+  h('div',{class:'box'},h('div',{},'Human label: ',lab(c.gold),' ',h('small',{},'('+c.gold_rule+')')),h('div',{},'Candidate: ',lab(r.pred),' ',h('small',{},'('+(r.rule||'no rule')+')')),
+   h('div',{class:j.verdict==='correct'?'pass':'fail'},j.verdict+' · '+j.severity)),
+  h('div',{class:'box'},h('b',{},'Judge rationale'),h('p',{style:'margin:4px 0'},j.rationale)),
+  h('div',{class:'box'},h('b',{},'Nearest rules'),...x.retrieved.map(t=>h('div',{class:'mut'},t.rule+' · cosine '+t.cosine)),
+   h('div',{class:'row',style:'margin-top:8px'},h('button',{onclick:async e=>{e.target.disabled=true;const o=h('div',{});e.target.parentNode.after(o);o.append(llmLine(await api('/api/llm/classify',{title:c.title,description:c.description}).catch(er=>({tier:'error',note:er.message,label:null}))))}},'Ask the LLM'),
+   h('button',{onclick:async e=>{const s=await api('/api/regression',{run_id:CUR.run_id,case_id:c.id,cluster:'manual'});e.target.textContent=s.created?'Pinned as '+s.case_id:'Already pinned as '+s.case_id;mark(3);META=await api('/api/meta');$('lq').textContent=lq()}},'Pin as regression case'))));
+ $('detail').replaceChildren(box);mark(2)}
+function llmLine(o){
+ const tier=o.tier==='fallback'?(o.tier_label||'small fallback model'):o.tier==='free'?'free hosted model':o.tier==='offline'?'offline text: no model answered':o.tier;
+ return h('p',{style:'margin:6px 0'},o.label?['LLM says ',lab(o.label)]:'LLM gave no label',h('br'),h('small',{},'tier: '+tier+(o.model?' · '+o.model:'')+(o.ms?' · '+o.ms+' ms':'')+(o.trusted===false?' · not yet calibrated: advisory only':'')+(o.note?' · '+o.note:'')))}
+async function calibrate(){
+ $('calbtn').disabled=true;let s=await api('/api/llm/calibrate',{});
+ while(s.status==='running'){$('calmsg').textContent='labelling '+s.done+' / '+s.total+'…';await new Promise(r=>setTimeout(r,2500));s=await api('/api/llm/calibrate')}
+ $('calbtn').disabled=false;$('calmsg').textContent='';
+ const t=h('table',{},h('tr',{},...['id','product','human','LLM','tier'].map(x=>h('th',{},x))),...s.results.map(r=>h('tr',{},h('td',{},r.id),h('td',{},r.title),h('td',{},lab(r.gold)),h('td',{class:r.agree?'pass':'fail'},r.label||'—'),h('td',{class:'mut'},r.tier))));
+ $('calres').replaceChildren(s.status==='done'?h('div',{class:'verdict '+(s.passed?'pass':'fail')},'Agreement with human labels: '+pct(s.agreement)+' (threshold '+pct(s.threshold)+'): '+(s.passed?'may assist labelling':'not trusted as a judge')+' · tiers: '+s.tiers.join(', ')):h('div',{class:'verdict fail'},'LLM labeller unavailable: '+(s.note||'')),t)}
+const lq=()=>'Ground truth: '+META.n_cases+' cases ('+META.n_regression+' pinned regression). Two annotators, adjudicated; Cohen kappa '+META.label_quality.kappa.toFixed(2)+' (gate needs '+META.policy.min_kappa.toFixed(2)+'); disagreements: '+META.label_quality.disagreements.join(', ')+'.';
+
+async function boot(){
+ META=await api('/api/meta');steps(0);drawCands();$('lq').textContent=lq();
+ $('rules').replaceChildren(h('table',{},...META.rules.map(r=>h('tr',{},h('td',{},r.id),h('td',{},r.name),h('td',{},lab(r.label)),h('td',{class:'mut'},r.text)))));
+ $('runbtn').onclick=runEval;$('calbtn').onclick=calibrate;
+ $('tryd').onclick=async()=>{try{const x=await api('/api/classify',{title:$('t').value,description:$('d').value,candidate:CAND});
+  $('tryres').replaceChildren(h('p',{},x.candidate+': ',lab(x.label),' ',h('small',{},(x.rule||'no rule')+' · '+x.trace)))}catch(e){$('tryres').textContent=e.message}};
+ $('tryl').onclick=async()=>{$('tryres').textContent='asking…';try{$('tryres').replaceChildren(llmLine(await api('/api/llm/classify',{title:$('t').value,description:$('d').value})))}catch(e){$('tryres').textContent=e.message}};
+ CAND='retrieval-v1';drawCands();await runEval();CAND='retrieval-v2';drawCands();
+ $('runmsg').textContent+=' · production loaded. Next: pick retrieval-v2 and press Run eval.';
+}
+boot();
+</script>
+</body>
+</html>
