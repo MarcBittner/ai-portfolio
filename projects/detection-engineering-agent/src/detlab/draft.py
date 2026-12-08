@@ -23,17 +23,47 @@ TEMPLATES = {
                       "group_by": "actor", "window_s": 3600, "min_count": 1},
 }
 
-SYSTEM = "You write one detection rule as compact JSON for a SQL event store. Reply with the JSON object only."
-EXAMPLE = ('{"source":"api_gw","where":[{"field":"role","op":"eq","value":"anon"},'
-           '{"field":"action","op":"eq","value":"rest_delete"}],"group_by":"ip","window_s":300,"min_count":20}')
+SYSTEM = "You write one detection rule as one flat JSON object for a SQL event store. Reply with the JSON object only."
+EXAMPLE = ('{"source":"api_gw","filters":["role=anon","action=rest_delete"],"group_by":"ip","window_s":300,'
+           '"min_count":20,"min_distinct":"tenant:2"}')
+FILTER = re.compile(r"^\s*(\w+)\s*(!=|>=|<=|=)\s*(.+?)\s*$")
 
 
 def prompt_for(text: str) -> str:
-    return ("Sources: auth, api_gw, cloudtrail, k8s_audit, pg_audit. Fields: actor, ip, asn, tenant, action, outcome, "
-            "bytes, role, target. Operators: eq, ne, in, not_in, gte, lte. Actions: login, signup, rest_select, "
-            "AttachUserPolicy, CreateAccessKey, PutUserPolicy, exec, secrets/get, copy_to_program, copy_to_stdout.\n"
+    return ("Fields: actor, ip, asn, tenant, action, outcome, bytes, role, target. A filter is field=value, field!=value, "
+            "field>=number, or field=a|b for any of several. Values: outcome success|failure; asn residential|hosting|vpn|tor|corp; "
+            "actions login, signup, rest_select, AttachUserPolicy, CreateAccessKey, PutUserPolicy, exec, secrets/get, "
+            "copy_to_program, copy_to_stdout. Sources: auth, api_gw, cloudtrail, k8s_audit, pg_audit. "
+            "min_distinct is optional, as field:number.\n"
             f"Example, threat 'an anonymous client deleting many rows': {EXAMPLE}\n"
-            f"Threat: {text}\nRule:")
+            f"Threat: {text}\nJSON:")
+
+
+def expand(cand: dict) -> dict:
+    """Turn the flat filter strings a small model can write into rule clauses; nested clauses pass through."""
+    out = {k: v for k, v in cand.items() if k != "filters"}
+    where = list(out.get("where") or []) if isinstance(out.get("where"), list) else []
+    for f in cand.get("filters") or []:
+        m = FILTER.match(f) if isinstance(f, str) else None
+        if not m:
+            where.append({"field": str(f), "op": "?", "value": ""})
+            continue
+        field_, sym, val = m.groups()
+        many = "|" in val
+        vals = [int(x) if x.isdigit() else x for x in val.split("|")]
+        if sym == "=":
+            where.append({"field": field_, "op": "in" if many else "eq", "value": vals if many else vals[0]})
+        elif sym == "!=":
+            where.append({"field": field_, "op": "not_in" if many else "ne", "value": vals if many else vals[0]})
+        else:
+            where.append({"field": field_, "op": "gte" if sym == ">=" else "lte", "value": vals[0]})
+    out["where"] = where
+    for k in ("min_distinct", "min_sum"):
+        v = out.get(k)
+        if isinstance(v, str) and ":" in v:
+            fld, _, n = v.partition(":")
+            out[k] = {"field": fld.strip(), "n": int(n) if n.strip().isdigit() else n}
+    return out
 
 
 def match_threat(text: str) -> str | None:
@@ -70,6 +100,7 @@ def draft(threat_id: str | None, text: str, use_model: bool, visitor: str = "") 
                 out["violations"] = []
                 return out
             cand = rules.parse(res["text"])
+            cand = expand(cand) if cand is not None else None
             problems = rules.validate(cand) if cand is not None else ["the reply contained no JSON object"]
             if cand is not None and not problems and cand["source"] != THREATS[tid]["source"]:
                 problems = [f"source {cand['source']!r} does not carry the telemetry for this threat "

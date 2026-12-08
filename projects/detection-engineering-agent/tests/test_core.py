@@ -195,8 +195,7 @@ def gateway(monkeypatch):
     srv.shutdown()
 
 
-GOOD = ('Here: {"source":"auth","where":[{"field":"outcome","op":"eq","value":"failure"}],"group_by":"ip",'
-        '"window_s":300,"min_count":8,"min_distinct":{"field":"actor","n":5}}')
+GOOD = ('Here: {"source":"auth","filters":["outcome=failure"],"group_by":"ip","window_s":300,"min_count":8,"min_distinct":"actor:5"}')
 
 
 def test_a_valid_model_rule_is_used_and_labelled(gateway):
@@ -244,3 +243,13 @@ def test_offline_gateway_tier_is_not_parsed_as_a_model_rule(gateway):
     gateway.reply, gateway.tier = GOOD, "offline"
     d = draft.draft("credential_stuffing", "", True)
     assert d["answer_source"] == "rules" and d["tier"] == "offline" and not d["rejected"]
+
+
+def test_flat_filters_expand_into_clauses():
+    r = draft.expand({"source": "api_gw", "filters": ["role=service_role", "asn!=corp|education", "bytes>=1000"],
+                      "group_by": "ip", "window_s": 600, "min_count": 5, "min_distinct": "tenant:2"})
+    assert r["where"] == [{"field": "role", "op": "eq", "value": "service_role"},
+                          {"field": "asn", "op": "not_in", "value": ["corp", "education"]},
+                          {"field": "bytes", "op": "gte", "value": 1000}]
+    assert r["min_distinct"] == {"field": "tenant", "n": 2} and rules.validate(rules.normalise(r)) == []
+    assert rules.validate(rules.normalise(draft.expand({**r, "filters": ["nonsense"]})))
