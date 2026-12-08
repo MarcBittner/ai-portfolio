@@ -10,8 +10,9 @@ from pilotdesk import llm
 
 _NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 _ID = re.compile(r"\[([A-Z]\d+(?:\s*,\s*[A-Z]\d+)*)\]")
-ANSWER_SYSTEM = ("You answer a utility engineer's security question in two short sentences, using only the "
-                 "facts given. Cite each fact you use by its id in its own square brackets, like [F4].")
+ANSWER_SYSTEM = ("You answer a utility engineer's security question. Restate the fact given in one or two short "
+                 "sentences, in your own words, and end with its id in square brackets exactly as shown, like [F4]. "
+                 "Add nothing else.")
 MEMO_SYSTEM = ("You write a short scoping note for a sales call. In two short sentences state the effort and "
                 "timeline, then the main gap, using only the facts given. Cite each item id in its own square "
                 "brackets, like [S1].")
