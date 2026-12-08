@@ -9,7 +9,7 @@ Everything is synthetic: the resources, the results and the controls. The contro
 ## Try it (about 3 minutes)
 
 1. Pick **Payments API release 4.18** and press **Run the pipeline gate**. The black panel is what a CI step would print, ending with exit code 1.
-2. Click a failing check, for example **T05** (SSH open to the internet). You see the frameworks that one fix helps, the owner and the due date. Press **Draft fix note with model**. The note is accepted only if it cites the same test, names the resource and uses no figure that is not in the finding.
+2. Click a failing check, for example **T05** (SSH open to the internet). You see the frameworks that one fix helps, the owner and the due date. Press **Draft fix note with model**. The note is accepted only if it names the resource, mentions no other test and uses no figure that is not in the finding.
 3. Press **Waive for 30 days** on one failure. The gate re-runs: that item shows as waived with an expiry, the others still block. **Audit log** keeps the waiver.
 4. Open **Customer questionnaire** and choose **Do you encrypt customer data at rest?**. The answer is built from the live test results, failures included, then the model rewords it. Try **Are you FedRAMP authorized?**: the demo declines to claim an authorization and says who must answer.
 5. Open **Frameworks** for coverage per framework and per NIST family, including the requirements no test can cover. Open **Test the tests** to see each control test proven on a compliant and a non-compliant fixture. Switch to **Federal enclave candidate** to see the federal profile add FIPS-validated cryptography.
@@ -17,7 +17,7 @@ Everything is synthetic: the resources, the results and the controls. The contro
 ## Why it is built this way
 
 - Compliance evidence that is collected by hand goes stale. Tests that run on every release produce evidence that is current by construction.
-- The model never decides a result. Code runs the tests and the gate. The model only phrases a fix note or a questionnaire answer, and code rejects the draft if it cites an unknown test, invents a number, drops a failure or says "all" or "every" when something fails. Whichever tier answered is shown; when no model answered, the plain text from the results stands.
+- The model never decides a result. Code runs the tests and the gate. The model only phrases a fix note or a questionnaire answer, and code rejects the draft if it names an unknown test, invents a number, drops a failure, contradicts the verdict code computed, or says "all" or "every" when something fails. Whichever tier answered is shown; when no model answered, the plain text from the results stands.
 - Honest boundaries: requirements with no automated test are listed as "manual only", authorization questions are never answered by the model, and waivers expire.
 
 ## Technical details

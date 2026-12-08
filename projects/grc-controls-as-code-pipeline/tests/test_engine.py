@@ -58,12 +58,15 @@ def test_retrieval_and_question_plans():
 def test_verifiers_reject_invented_and_overstated_text():
     run = engine.evaluate("release")
     f = next(x for x in engine.failing_findings(run) if x["test"] == "T05")
-    assert draft.verify_fix("SSH is open to the world on sg-bastion [T05]. Platform should close it within 30 days.", f)[0]
+    assert draft.verify_fix("sg-bastion failed test T05 because SSH is open to the internet. Platform should fix it within 30 days.", f)[0]
     assert not draft.verify_fix("SSH is open on sg-bastion [T05]. Platform should close it within 45 days.", f)[0]
     assert not draft.verify_fix("SSH is open on sg-bastion [T06]. Platform should close it.", f)[0]
     assert not draft.verify_fix("SSH is open on some host [T05]. Platform should close it.", f)[0]
     plan = draft.question_plan(run, "Do you encrypt customer data at rest?")
-    assert draft.verify_answer("One bucket fails encryption and 1 of 2 pass [T01]. Orders-db passes [T07].", plan)[0]
+    assert draft.verify_answer("Partly: the database is encrypted. One of 2 buckets fails.", plan)[0]
+    assert plan["verdict"] == "Partly"
+    assert not draft.verify_answer("Yes: the database is encrypted. One bucket is not.", plan)[0]
+    assert not draft.verify_answer("No: the database is encrypted. One bucket is not.", plan)[0]
     assert not draft.verify_answer("All data is encrypted [T01] [T07].", plan)[0]
-    assert not draft.verify_answer("Data is encrypted [T01] [T07].", plan)[0]
+    assert not draft.verify_answer("Partly: data is encrypted in the database.", plan)[0]
     assert not draft.verify_answer("Encryption fails in places [T99].", plan)[0]
