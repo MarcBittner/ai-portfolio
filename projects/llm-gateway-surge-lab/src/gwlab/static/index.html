@@ -17,7 +17,8 @@ button{cursor:pointer}button.primary{background:#2563eb;border-color:#2563eb}but
 .stat b{display:block;font-size:19px}svg{width:100%;height:90px;background:#121620;border-radius:6px}
 pre{background:#121620;padding:10px;border-radius:6px;overflow:auto;max-height:220px;font-size:12px;white-space:pre-wrap}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:1px 10px;font-size:12px}
-a{color:var(--acc)}
+a{color:var(--acc)}code{overflow-wrap:anywhere}label{max-width:100%}
+section{min-width:0}@media(max-width:600px){main{padding:12px}td,th{padding:4px}}
 </style>
 </head>
 <body>
@@ -126,8 +127,9 @@ function showProposal(p) {
   $('proposal').innerHTML =
     `<p><span class="tag">proposed by: ${esc(p.source)} · ${esc(p.label)}</span> ${p.tier === 'fallback' ? '<span class="tag warn">small fallback model</span>' : ''}</p>` +
     (p.note ? `<p class="warn">${esc(p.note)}</p>` : '') +
-    `<p>Change: <code>${esc(JSON.stringify(p.changes))}</code></p><p class="dim">${esc(p.reason)}</p>` +
-    `<p class="${ok ? 'ok' : 'bad'}"><b>Simulator verdict: ${p.verdict.toUpperCase()}</b></p>` +
+    ((p.attempts || []).length > 1 ? p.attempts.slice(0, -1).map((a, i) => `<p class="dim">Attempt ${i+1}: <code>${esc(JSON.stringify(a.changes))}</code> was rejected (${esc(a.blocks.join('; '))}). The reasons were sent back to the model.</p>`).join('') : '') +
+    `<p>Change: <code>${esc(JSON.stringify(p.changes))}</code></p><p class="dim">${p.source === 'model' ? 'Model\'s own explanation, not checked: ' : ''}${esc(p.reason)}</p>` +
+    `<p class="${ok ? 'ok' : 'bad'}"><b>Simulator verdict: ${p.verdict.toUpperCase()}${ok && p.after.breaches.length ? ` (safe and better, ${p.after.breaches.length} breaches remain)` : ''}</b></p>` +
     p.blocks.map(b => `<p class="bad">• ${esc(b)}</p>`).join('') +
     `<p>SLO breaches ${p.before.breaches.length} → ${p.after.breaches.length} · rejected ${p.before.shed_pct}% → ${p.after.shed_pct}% · spend $${(p.before.cost_usd+p.before.reserved_usd).toLocaleString()} → $${(p.after.cost_usd+p.after.reserved_usd).toLocaleString()}</p>` +
     classTable(p.after) +

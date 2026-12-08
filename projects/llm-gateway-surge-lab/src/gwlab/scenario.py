@@ -8,9 +8,11 @@ from .catalog import VENDORS
 from .sim import Scenario
 
 SYSTEM = (
-    "Extract a load test from the text. Reply with JSON only: "
-    '{"surge": number, "agent_share": 0-1, "outage_vendor": one of '
-    + "|".join(VENDORS) + ' or "", "outage_minute": number, "outage_minutes": number}'
+    "Turn the text into a load test. Reply with one JSON object and nothing else. Keys, each only "
+    "if the text states it: surge (traffic multiple), agent_share (fraction 0 to 1), outage_vendor "
+    "(one of " + ", ".join(VENDORS) + "), outage_minute (when it starts), outage_minutes (how "
+    'long). Example text: "4x and elm fails at minute 5 for 8 minutes". Example reply: '
+    '{"surge": 4, "outage_vendor": "elm", "outage_minute": 5, "outage_minutes": 8}'
 )
 
 
@@ -60,15 +62,18 @@ def parse(text: str, use_model: bool, visitor: str = "") -> dict:
             except ValueError:
                 data = None
             if isinstance(data, dict):
+                if "agent" not in text.lower():
+                    data.pop("agent_share", None)
                 scenario = clamp(data)
                 ruled = rules_parse(text)
                 # a vendor the text never names is an invention
                 if scenario.outage_vendor and scenario.outage_vendor not in text.lower():
+                    note = f"Dropped {scenario.outage_vendor}: the text does not name that vendor. "
                     scenario = clamp({**data, "outage_vendor": ""})
                 differs = [k for k in ("surge", "outage_vendor")
                            if getattr(scenario, k) != getattr(ruled, k)]
                 if differs:
-                    note = ("Check these fields, the keyword parser read them differently: "
+                    note += ("Check these fields, the keyword parser read them differently: "
                             + ", ".join(differs))
                 return {"scenario": scenario, "source": "model", "tier": reply.tier,
                         "label": reply.label, "note": note}

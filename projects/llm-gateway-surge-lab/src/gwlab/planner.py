@@ -16,13 +16,16 @@ ALLOWED = {
 }
 MAX_RESERVED = 6.0
 MAX_COST_GROWTH = 1.6
+MAX_ATTEMPTS = 3
 
 SYSTEM = (
     "You tune an LLM gateway. Reply with one JSON object only: "
-    '{"changes": {...}, "reason": "one short sentence"}. Keys you may change: '
-    "routing (cheapest|fastest|headroom), fallback (true|false), cache (off|exact|prefix), "
-    "priority_queue (true|false), reserved_capacity (1.0 to 6.0), downshift_agent (true|false). "
-    "Fix the SLO breaches at the lowest cost. downshift_agent lowers answer quality."
+    '{"changes": {...}, "reason": "one short sentence"}. Settings: '
+    "cache (off|exact|prefix; prefix cuts the most load for free), "
+    "reserved_capacity (1.0 to 6.0; buys more vendor rate limit, raise it when the queue is "
+    "large, about half the surge multiple), priority_queue (true|false), "
+    "routing (cheapest|fastest|headroom). Keep fallback true and downshift_agent false. "
+    "Fix every SLO breach at the lowest cost."
 )
 
 
@@ -105,21 +108,31 @@ def rules_plan(sc: Scenario, current: Policy) -> tuple[dict, str]:
 
 
 def propose(sc: Scenario, current: Policy, use_model: bool, visitor: str = "") -> dict:
-    note = ""
+    note, attempts = "", []
     if use_model:
-        reply = llm.chat(SYSTEM, prompt_for(simulate(sc, current)), max_tokens=140,
-                         visitor=visitor)
-        if reply is None:
-            note = "The model gateway did not answer; the rule planner was used."
-        else:
+        prompt = prompt_for(simulate(sc, current))
+        for _ in range(MAX_ATTEMPTS):
+            reply = llm.chat(SYSTEM, prompt, max_tokens=140, visitor=visitor)
+            if reply is None:
+                note = "The model gateway did not answer"
+                break
             try:
                 changes, reason = parse_reply(reply.text)
             except ValueError as exc:
-                note = f"The model reply was unusable ({exc}); the rule planner was used."
-            else:
-                return {**judge(sc, current, changes), "reason": reason, "source": "model",
-                        "tier": reply.tier, "label": reply.label, "note": "",
-                        "raw": reply.text[:600]}
+                note = f"The model reply was unusable ({exc})"
+                break
+            result = {**judge(sc, current, changes), "reason": reason, "source": "model",
+                      "tier": reply.tier, "label": reply.label, "raw": reply.text[:600]}
+            attempts.append({"changes": changes, "verdict": result["verdict"],
+                             "blocks": result["blocks"]})
+            if result["verdict"] == "passed":
+                break
+            prompt = (f"{prompt_for(result['before'])} Your change {json.dumps(changes)} was "
+                      f"rejected: {'; '.join(result['blocks'])}. Propose a different one.")
+        if attempts:
+            return {**result, "attempts": attempts, "note": ""}
+        note += "; the rule planner was used."
     changes, reason = rules_plan(sc, current)
     return {**judge(sc, current, changes), "reason": reason, "source": "rules", "tier": "offline",
-            "label": "deterministic rule planner (no model)", "note": note, "raw": ""}
+            "label": "deterministic rule planner (no model)", "note": note, "raw": "",
+            "attempts": []}

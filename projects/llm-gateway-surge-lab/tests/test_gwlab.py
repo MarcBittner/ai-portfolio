@@ -56,6 +56,21 @@ def test_model_reply_is_judged_by_the_simulator(monkeypatch):
     assert result["source"] == "model" and result["verdict"] == "blocked"
 
 
+def test_rejection_reasons_are_sent_back_to_the_model(monkeypatch):
+    replies = ['{"changes": {"fallback": false}}',
+               '{"changes": {"cache": "prefix", "reserved_capacity": 4}}']
+    prompts = []
+
+    def chat(system, prompt, **kwargs):
+        prompts.append(prompt)
+        return llm.Reply(replies[len(prompts) - 1], "fallback", "small", 1, 1)
+
+    monkeypatch.setattr(llm, "chat", chat)
+    result = planner.propose(SURGE, Policy(), use_model=True)
+    assert result["verdict"] == "passed" and len(result["attempts"]) == 2
+    assert "turns off vendor fallback" in prompts[1]
+
+
 def test_unusable_reply_falls_back_with_a_note(monkeypatch):
     _fake(monkeypatch, "I cannot help")
     result = planner.propose(SURGE, Policy(), use_model=True)
