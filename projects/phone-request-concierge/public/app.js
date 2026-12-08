@@ -57,7 +57,9 @@ $("sim").onclick = async () => {
   const n = r.note;
   $("simout").innerHTML = `<table><tr><th>Policy</th><th>Booked</th><th>Reliability</th><th>To a person</th><th>p95 time to book</th><th>Worst hour</th></tr>${row("One attempt, one provider", r.single)}${row("Retry + failover + breaker", r.failover)}</table>` +
     `<div class="${r.meets ? "good" : "flag"}">Goal ${pct(r.slo)}: ${r.meets ? "met" : "not met"} with failover.</div>` +
-    `<p>${esc(n.text)}</p><p>${n.source === "model" ? tierTag(n.tier, n.label) : '<span class="tag">written by code</span>'}${n.rejected ? ` <span class="bad">Model text rejected: it used numbers the code did not compute (${esc(n.rejected.join(", "))}).</span>` : ""}${n.note ? ` <span class="mut">${esc(n.note)}</span>` : ""}</p>`;
+    `<p><b>Facts (written by code):</b> ${esc(n.facts || n.text)}</p>` +
+    (n.source === "model" ? `<p><b>Model's phrasing:</b> ${esc(n.text)}</p><p>${tierTag(n.tier, n.label)} <span class="mut">Its numbers were checked against the computed ones; its wording was not, so read the facts above first.</span></p>` :
+      `<p><span class="tag">no model text shown</span>${n.rejected ? ` <span class="bad">Model text rejected: it used numbers the code did not compute (${esc(n.rejected.join(", "))}).</span>` : ""}${n.note ? ` <span class="mut">${esc(n.note)}</span>` : ""}</p>`);
 };
 
 $("gqrun").onclick = async () => { $("gqout").textContent = JSON.stringify(await post("/graphql", { query: $("gq").value, useModel: false }), null, 2); };
