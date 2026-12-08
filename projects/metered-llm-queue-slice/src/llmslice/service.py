@@ -115,7 +115,7 @@ class Slice:
                     out = self.call(route, router.SYSTEM, prompt, job["visitor"])
                 except router.ProviderError as e:
                     job["trace"].append({"step": "model", "result": f"{route.name} attempt {attempt} failed", "detail": str(e)})
-                    if "rate limit" in str(e):
+                    if str(e) in ("rate limit reached", "model busy"):
                         break
                     continue
                 in_t = out.get("in_tokens") or router.estimate_tokens(router.SYSTEM + prompt)
