@@ -24,6 +24,7 @@ jobs:
           - promptguard
           - synth-data
           - forecast
+          - attribution-pipeline-ops
           - multimodal-ocr
           - reconcile
           - llm-gateway
