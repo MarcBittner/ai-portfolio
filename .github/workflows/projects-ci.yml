@@ -145,6 +145,7 @@ jobs:
           - exchange-delivery-and-slo-console
           - gpu-cloud-security-iac-baseline
           - network-change-and-maintenance-planner
+          - agent-code-security-control-plane
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
