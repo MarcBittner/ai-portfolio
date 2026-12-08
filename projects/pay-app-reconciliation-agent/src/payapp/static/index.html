@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay application reconciliation agent</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px}
+.sub{color:#556;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{border:1px solid #2a4d8f;background:#fff;color:#2a4d8f;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+button.on,button.primary{background:#2a4d8f;color:#fff}button:disabled{opacity:.5}
+textarea{width:100%;height:230px;font:12px/1.4 ui-monospace,monospace;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #dde;border-radius:8px;padding:10px 12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{border-bottom:1px solid #eee;padding:3px 5px;text-align:left}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.hold{background:#fde2e2;color:#9b1c1c}.review{background:#fff1cc;color:#7a5200}.approve{background:#d9f3df;color:#17632a}
+.block{color:#9b1c1c;font-weight:600}.rev{color:#7a5200;font-weight:600}
+.src{font-size:12px;color:#556}.err{color:#9b1c1c}
+</style></head><body><main>
+<h1>Pay application reconciliation agent</h1>
+<div class="sub">A subcontractor's pay application is read and checked against the budget, change orders, ERP ledger and lien waiver. Code owns every number; the model maps vague line names and explains, and its figures are checked.</div>
+<div class="row" id="scen"></div>
+<div class="grid">
+ <div class="card"><b>Pay application (editable text)</b>
+  <textarea id="doc" spellcheck="false"></textarea>
+  <div class="row"><button class="primary" id="run">Run reconciliation</button>
+   <label><input type="checkbox" id="usemodel" checked> use the model for vague lines and the summary</label></div>
+  <div id="err" class="err"></div></div>
+ <div class="card" id="out"><i>Pick a scenario and press Run.</i></div>
+</div>
+<h2>Eval and gate</h2>
+<div class="card"><div class="row"><button id="ev">Run eval</button>
+ <label>Switch off a check: <select id="dis"><option value="">(none)</option></select></label></div><div id="evout"></div></div>
+<h2>Which parts are code and which are the model</h2>
+<div class="card"><table>
+<tr><th>Step</th><th>Done by</th><th>Why</th></tr>
+<tr><td>Read the document</td><td>code</td><td>fixed format; anything unreadable is an error, not a guess</td></tr>
+<tr><td>Line name to budget code</td><td>rules, model only for ties</td><td>model sees only the candidates the rules supply; any other answer is discarded</td></tr>
+<tr><td>Arithmetic, retainage, totals</td><td>code (integer cents)</td><td>the model is never asked for a number</td></tr>
+<tr><td>Change orders, ERP, lien waiver</td><td>code</td><td>checked against registers, not recalled</td></tr>
+<tr><td>Summary sentence</td><td>model, then checked</td><td>every dollar figure must be one code computed, else replaced</td></tr>
+<tr><td>Release payment</td><td>code gate + person</td><td>blocked findings need a written reason; every action is audited</td></tr></table></div>
+<script>
+const $=s=>document.querySelector(s);let S=[],last=null;
+const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){const d=await (await fetch('api/scenarios')).json();S=d.scenarios;
+ $('#scen').innerHTML=S.map((s,i)=>`<button data-i="${i}" title="${esc(s.blurb)}">${esc(s.title)}</button>`).join('');
+ $('#dis').innerHTML+=d.checks.map(c=>`<option>${c}</option>`).join('');
+ document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));pick(0)}
+function pick(i){document.querySelectorAll('#scen button').forEach((b,j)=>b.classList.toggle('on',i===j));
+ $('#doc').value=S[i].text;$('#out').innerHTML='<i>'+esc(S[i].blurb)+' Press Run.</i>';$('#err').textContent=''}
+$('#run').onclick=async()=>{$('#err').textContent='';$('#run').disabled=true;$('#out').innerHTML='<i>Working... (a small CPU model may take 10 to 30 seconds)</i>';
+ try{const r=await fetch('api/reconcile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('#doc').value,use_model:$('#usemodel').checked})});
+ const d=await r.json();if(!r.ok){$('#err').textContent=d.detail;$('#out').innerHTML='';return}last=d;show(d)}
+ catch(e){$('#err').textContent=String(e)}finally{$('#run').disabled=false}};
+function show(d){const f=d.figures;
+ $('#out').innerHTML=`<span class="badge ${d.decision}" id="decision">${d.decision.toUpperCase()}</span>
+ <b> computed payment due ${usd(f.payment_due)}</b> (application claims ${usd(f.claimed_due)}) <span class="src">${d.seconds}s</span>
+ <p id="summary">${esc(d.summary.text)}<br><span class="src" id="sumsrc">written by: ${d.summary.by} (${esc(d.summary.note)})</span></p>
+ <b>Findings (${d.findings.length})</b><table>${d.findings.map(x=>`<tr><td class="${x.severity=='block'?'block':'rev'}">${x.check}</td><td>${esc(x.where)}</td><td>${esc(x.message)}${x.uncertain?' <i>(line mapping unconfirmed)</i>':''}</td></tr>`).join('')||'<tr><td>none</td></tr>'}</table>
+ <b>Line mapping</b><table>${d.mapped.map(m=>`<tr><td>${m.no}</td><td>${esc(m.desc)}</td><td>${m.code||'?'} ${esc(m.budget||'')}</td><td class="src">${m.by}${m.flag?' (flagged)':''}: ${esc(m.note)}</td></tr>`).join('')}</table>
+ <div class="row"><input id="why" placeholder="reason (needed to release over blockers)" size="34">
+ <button id="rel">Release payment</button><button id="hld">Hold</button></div><div id="aud" class="src"></div>`;
+ $('#rel').onclick=()=>decide('release');$('#hld').onclick=()=>decide('hold')}
+async function decide(a){const r=await fetch('api/decide',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:last.id,action:a,reason:$('#why').value})});
+ const d=await r.json();$('#aud').innerHTML=r.ok?`audit: ${esc(JSON.stringify(d.entry))}`:`<span class="err">refused: ${esc(d.detail)}</span>`}
+$('#ev').onclick=async()=>{const d=await (await fetch('api/eval?disable='+$('#dis').value)).json();
+ $('#evout').innerHTML=`<p><span class="badge ${d.passed?'approve':'hold'}" id="gate">${d.passed?'GATE PASSED':'GATE FAILED: '+d.failed.join(', ')}</span></p>
+ <table><tr><th>metric</th><th>value</th><th>gate</th></tr>${Object.entries(d.metrics).map(([k,v])=>`<tr><td>${k}</td><td>${v.toFixed(3)}</td><td>${d.gate[k]}</td></tr>`).join('')}</table>
+ <table><tr><th>seeded defect</th><th>expected</th><th>found</th></tr>${d.detection.cases.map(c=>`<tr><td>${c.case}</td><td>${c.expected.join(', ')||'-'}</td><td class="${c.ok?'':'err'}">${c.found.join(', ')||'-'}</td></tr>`).join('')}</table>`};
+load();
+</script></main></body></html>
