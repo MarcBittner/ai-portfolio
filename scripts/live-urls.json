@@ -45,6 +45,7 @@
  "ai-soc-platform-ops": "https://ai-soc-platform-ops.demo.tanglement.ai",
  "pentest-agent-orchestrator": "https://pentest-agent-orchestrator.demo.tanglement.ai",
  "datacenter-physical-cyber-security-ops": "https://datacenter-physical-cyber-security-ops.demo.tanglement.ai",
+ "gpu-fabric-network-monitor": "https://gpu-fabric-network-monitor.demo.tanglement.ai",
  "gateway-appsec-review-agent": "https://gateway-appsec-review-agent.demo.tanglement.ai",
  "pentest-scoping-field-toolkit": "https://pentest-scoping-field-toolkit.demo.tanglement.ai",
  "plain-english-ui-checker": "https://plain-english-ui-checker.demo.tanglement.ai",
