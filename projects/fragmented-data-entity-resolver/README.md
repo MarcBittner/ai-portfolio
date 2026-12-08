@@ -39,7 +39,7 @@ Set `LLM_GATEWAY_URL` to use a model for proposals; without it the rule-based pr
 - `data.py`: 40 people plus 9 trap entities (4 household members, 2 twins, 3 namesakes), spread over three sources with typos, nickname forms, day/month swaps, alternate email forms and phone formats. Fixed seed, 134 records, 124 true pairs.
 - `tokens.py`: HMAC-SHA256 tokens (`LINK_SALT`, a public demo default), 512-bit Bloom filters over character bigrams with 4 hashes, Dice similarity. Email normalisation strips `+tags` and Gmail dots. Date-of-birth tokens include the day/month swap.
 - `rules.py`: blocking on shared email, phone, birth-date or surname-fragment tokens, then ordered rules R1 to R4, vetoes V1/V2 and a weighted score for the grey zone.
-- `ai.py`: masked match card, JSON verdict `merge | no_merge | unsure`, cited fields validated against computed agreement, 90-token cap. Calls `POST $LLM_GATEWAY_URL/v1/chat/completions` and reports `x_tier`.
+- `ai.py`: masked match card, JSON verdict `merge | no_merge | unsure`, cited fields validated against computed agreement, 70-token cap. Calls `POST $LLM_GATEWAY_URL/v1/chat/completions` and reports `x_tier`.
 - `engine.py`: union-find clusters, per-field provenance with source priority CRM, billing, support, audit log.
 - `evaluate.py`: pairwise precision, recall and F1 after transitive closure, per source pair, plus false positives by trap type. The "reviewer" row uses the answer key as a simulated reviewer and is an upper bound. The live-model score is shown separately on the Eval tab from the proposals you asked for.
 - Limits: the salt is public and the data synthetic, so this demonstrates the shape of privacy-preserving linkage rather than a security guarantee. All visitors share one in-memory session.
