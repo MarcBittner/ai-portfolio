@@ -49,7 +49,7 @@ def extract(kind: str, text: str, provider: str | None = "auto",
             obj = parse_json(comp.text)
             if not isinstance(obj, dict):
                 raise ValueError("top-level value is not an object")
-            errors = validate(kind, obj)
+            errors = validate(kind, obj, text)
         except ValueError as exc:
             obj, errors = None, [{"path": "", "keyword": "json",
                                   "message": f"not valid JSON: {str(exc)[:80]}"}]

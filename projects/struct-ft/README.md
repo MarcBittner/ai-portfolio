@@ -30,14 +30,15 @@ them on every run).
 
 | Configuration | Field exact | Doc exact | Valid, 1st try | Valid, final | Mean repair rounds | Tokens | Cost |
 |---|---|---|---|---|---|---|---|
-| offline, validate only (no repair) | 88.5% | 39.6% | 50.9% | 50.9% | 0.00 | 16,362 | $0 |
-| offline, repair loop (max 3) | 98.5% | 84.9% | 50.9% | 100.0% | 0.60 | 30,174 | $0 |
+| offline, validate only (no repair) | 88.5% | 39.6% | 39.6% | 39.6% | 0.00 | 16,362 | $0 |
+| offline, repair loop (max 3) | 99.6% | 96.2% | 39.6% | 100.0% | 0.72 | 32,758 | $0 |
 | LoRA adapter | not measured | not measured | not measured | not measured | not measured | n/a | n/a |
 
-Reading it: repair lifts the schema-valid rate from 50.9% to 100% and field accuracy by 10
-points for roughly 1.8x the tokens. It does **not** reach 100% document accuracy: about 10% of
-documents carry a schema-valid but wrong value (a plausible enum swapped) that no validator
-can see. That ceiling is why a fine-tune eval measures field accuracy, not just validity.
+Reading it: repair lifts the schema-valid rate from 39.6% to 100% and field accuracy by 11
+points for roughly 2x the tokens. Validation includes a grounding check: a categorical value
+(currency, ticket category, employment type) must appear in the source document, so a
+schema-valid but wrong value is flagged and repaired instead of passing as valid. Document
+accuracy stops at 96.2% because the simulated repair fixes at most two named fields per round.
 
 Dataset (seed 7): 240 generated, 14 exact duplicates dropped, 226 kept, 173 train / 53 eval,
 leakage check clean (0 exact, 0 shared-key, 0 near-duplicate).

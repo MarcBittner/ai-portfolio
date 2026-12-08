@@ -9,8 +9,8 @@
    "docs": 53,
    "field_exact_match": 0.8851,
    "doc_exact_match": 0.3962,
-   "schema_valid_first_try": 0.5094,
-   "schema_valid_final": 0.5094,
+   "schema_valid_first_try": 0.3962,
+   "schema_valid_final": 0.3962,
    "mean_repair_rounds": 0.0,
    "tokens_in": 13037,
    "tokens_out": 3325,
@@ -27,18 +27,18 @@
    "provider": "offline",
    "max_rounds": 3,
    "docs": 53,
-   "field_exact_match": 0.9849,
-   "doc_exact_match": 0.8491,
-   "schema_valid_first_try": 0.5094,
+   "field_exact_match": 0.9962,
+   "doc_exact_match": 0.9623,
+   "schema_valid_first_try": 0.3962,
    "schema_valid_final": 1.0,
-   "mean_repair_rounds": 0.604,
-   "tokens_in": 24910,
-   "tokens_out": 5264,
+   "mean_repair_rounds": 0.717,
+   "tokens_in": 27069,
+   "tokens_out": 5689,
    "cost_usd": 0.0,
    "field_exact_by_kind": {
-    "invoice": 0.9831,
+    "invoice": 0.9958,
     "job": 0.9944,
-    "ticket": 0.9737
+    "ticket": 1.0
    },
    "measured": true
   }
