@@ -78,6 +78,7 @@ jobs:
           - email-platform-incident-agent
           - observability-investigation-agent
           - edge-router-config-agent
+          - vector-search-support-agent
           - security-questionnaire-agent
           - eligibility-classifier-lab
           - voice-agent-rl-environment

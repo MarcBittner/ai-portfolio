@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector search support agent</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px;max-width:760px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{display:grid;grid-template-columns:280px 1fr;gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.ch{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.ch.on{border-color:var(--accent);background:#1f2630}.ch small{color:var(--dim);display:block}
+.star{color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+button.sec{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+.msg{border-left:4px solid var(--blue);padding:8px 12px;background:#18222e;border-radius:4px;margin-bottom:12px}
+.who{font-size:12px;color:var(--dim)}
+h3{font-size:13px;margin:0 0 6px}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+pre{white-space:pre-wrap;margin:0;font:12px ui-monospace,monospace;color:#cfd6df;background:#0c1015;border:1px solid var(--line);border-radius:6px;padding:8px}
+.eid{font-family:ui-monospace,monospace;color:var(--accent)}
+.ok{color:var(--ok)}.no{color:var(--bad)}.dim,.tag{color:var(--dim);font-size:12px}
+.badge{font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line)}
+.ready{color:var(--ok);border-color:var(--ok)}.notready{color:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+textarea{width:100%;min-height:120px;background:#0c1015;color:#cfd6df;border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace;padding:6px}
+.chip{font-size:11px;padding:2px 8px;border-radius:10px;background:#222a35;color:var(--dim);font-family:ui-monospace,monospace}
+.concl{border-color:var(--accent)}
+.hidden{display:none}
+@media(max-width:860px){main{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Vector search support agent</h1>
+  <div class="sub">A customer reports a slow or wrong search query. The agent reproduces it on a synthetic index, names the cause from measurements, builds a fix and a docs example, and only calls it ready when a validator passes.</div></div>
+  <nav><button id="tab-thread" class="on">Support channel</button><button id="tab-eval">Eval</button></nav>
+</header>
+
+<main id="view-thread">
+  <aside><div class="panel">
+    <div class="tag" style="margin-bottom:8px">Customer channels (all synthetic). <span class="star">★</span> marks the guided path: the clean one first, then a broken one.</div>
+    <div id="channels"></div>
+  </div></aside>
+  <section>
+    <div id="thread">
+      <div class="who" id="chan"></div>
+      <div class="msg" id="msg"></div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="primary" id="analyze">Reproduce and diagnose</button>
+        <span class="tag" id="status">The search runs against a synthetic index; latencies come from a declared cost model.</span>
+      </div>
+    </div>
+    <div id="out"></div>
+    <div class="panel" id="console">
+      <h3>Run a query against this customer's index</h3>
+      <div class="tag" style="margin-bottom:6px">Edit the JSON and run it. Fields: mode (vector or fts), text, top_k, filters, nprobe, filter_mode (pre or post), include_attributes.</div>
+      <textarea id="q"></textarea>
+      <div class="row" style="margin:6px 0"><button class="sec" id="runq">Run query</button><span class="tag" id="qstat"></span></div>
+      <div id="qout"></div>
+    </div>
+  </section>
+</main>
+
+<main id="view-eval" class="hidden" style="display:none">
+  <section style="grid-column:1/-1"><div class="panel">
+    <h3>Offline eval</h3>
+    <div class="tag" style="margin-bottom:8px">5 customer kinds x 6 corpus seeds, all synthetic. Scores the diagnosed cause, whether the fix passed the validator, that nothing is marked ready without a validator pass, and that a naive fix is rejected. It measures the agent on generated cases, not on real customers.</div>
+    <div id="eval">loading…</div>
+  </div></section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,b)=>fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+let customers=[],cur=null,run=0;
+const GUIDED=['docs-search','tenant-filter'];
+
+async function init(){
+  customers=await j('/api/customers');
+  $('channels').innerHTML=customers.map(c=>`<button class="ch" data-id="${c.id}" id="ch-${c.id}"><b>${GUIDED.includes(c.id)?'<span class="star">★</span> ':''}${esc(c.channel)}</b><small>${esc(c.title)}</small></button>`).join('');
+  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  pick(customers[0].id);
+}
+async function pick(id){
+  cur=id;run++;
+  document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const c=customers.find(x=>x.id===id);
+  $('chan').textContent=c.channel;$('msg').textContent=c.message;$('out').innerHTML='';
+  const d=await j('/api/customers/'+id);
+  $('q').value=JSON.stringify(d.query,null,2);$('qout').innerHTML='';$('qstat').textContent='';
+}
+function ev(p){
+  const r=p.result;let cells;
+  if('overlap_with_cosine' in r)cells=`${r.overlap_with_cosine} of the top results agree with an exact cosine ranking; longest stored vector is ${r.norm_spread}x the shortest`;
+  else if('docs' in r)cells=`${r.docs} documents in ${r.clusters} clusters; the filter matches ${(r.filter_selectivity*100).toFixed(0)}%`;
+  else cells=`${r.n} rows`+('recall' in r?`, recall ${r.recall}`:'')+(r.missing&&r.missing.length?`, <span class="no">missing ${r.missing.join(', ')}</span>`:'')+`, ${r.warm_ms} ms warm, ${r.cold_ms} ms cold`;
+  return `<tr id="ev-${p.id}"><td class="eid">${p.id}</td><td>${esc(p.name)}<div class="dim">${esc(p.what)}</div></td><td>${cells}</td></tr>`;
+}
+function checks(v){
+  return `<table><tr><th></th><th>Check</th><th>Got</th><th>Wanted</th></tr>${v.checks.map(c=>`<tr><td class="${c.ok?'ok':'no'}">${c.ok?'✓':'✗'}</td><td>${esc(c.name)}</td><td>${esc(JSON.stringify(c.got))}</td><td>${esc(c.want)}</td></tr>`).join('')}</table>`;
+}
+async function analyze(){
+  const me=++run, id=cur;
+  $('analyze').disabled=true;$('status').textContent='Reproducing…';
+  const a=await j(`/api/customers/${id}/analyze`,{});
+  if(me!==run)return;
+  $('analyze').disabled=false;$('status').textContent='Done. Scroll down for the diagnosis, the verified fix and the draft reply.';
+  const d=a.diagnosis,f=a.fix,bad=d.cause!=='healthy';
+  const healthy=d.cause==='healthy';
+  $('out').innerHTML=`
+  <div class="panel"><h3>1 · Reproduce and probe</h3>
+    <table><tr><th></th><th>Probe</th><th>Result</th></tr>${a.probes.map(ev).join('')}</table>
+    <div class="tag" style="margin-top:6px">Latencies are modelled (declared constants), not measured. Recall is against an exact scan of the same synthetic index.</div></div>
+  <div class="panel concl" id="diag"><h3>2 · Diagnosis <span class="badge ${healthy?'ready':'notready'}">${esc(d.label)}</span></h3>
+    <div>${esc(d.headline)}</div>
+    <div class="tag" style="margin-top:4px">Evidence: ${d.evidence.map(e=>`<span class="chip">${e}</span>`).join(' ')} · decided by code from the probes above</div>
+    <div class="row" style="margin-top:6px" id="triage"><span class="tag">The model's first read of the message is loading…</span></div></div>
+  <div class="panel"><h3>3 · Fix and validator <span class="badge ${f.ready?'ready':'notready'}" id="ready">${f.ready?'ready':'not ready'}</span></h3>
+    ${healthy?'<div class="dim">Nothing to change. The docs example below uses the query as sent.</div>':`
+    <ul style="margin:0 0 8px 18px;padding:0">${f.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+    <div class="cols"><div><div class="tag">Query as sent</div><pre>${esc(JSON.stringify(a.query,null,2))}</pre></div>
+    <div><div class="tag" id="aftercap">Query after the fix</div><pre id="afterq">${esc(JSON.stringify(f.query,null,2))}</pre></div></div>`}
+    <div id="vbox" style="margin-top:8px">${checks(f.validator)}</div>
+    ${healthy?'':`<div class="row" style="margin-top:8px"><button class="sec" id="naive">Try the obvious fix instead</button><span class="tag" id="naivenote">A quick change that does not address the cause: the validator should refuse it.</span></div>`}
+  </div>
+  <div class="panel"><h3>4 · Docs example</h3>${f.docs_example?`<pre id="docs">${esc(f.docs_example)}</pre>`:'<div class="no" id="docs">Not ready: the validator failed, so no example is published.</div>'}</div>
+  <div class="panel"><h3>5 · Risks <span class="tag">each one cites the input it came from</span></h3>
+    ${a.risks.length?`<table>${a.risks.map(r=>`<tr><td>${esc(r.text)}</td><td><span class="chip">${esc(r.source)} = ${esc(JSON.stringify(r.value))}</span></td></tr>`).join('')}</table>`:'<div class="dim">No risks found in this customer\'s setup.</div>'}</div>
+  <div class="panel"><h3>6 · Plan</h3><table>${a.plan.map(p=>`<tr><td>${esc(p.step)}</td><td>${esc(p.owner)}</td><td class="${p.status==='done'?'ok':p.status==='failed'||p.status==='blocked'?'no':'dim'}">${p.status}</td></tr>`).join('')}</table></div>
+  <div class="panel"><h3>7 · Draft reply to the customer</h3><div id="reply" class="dim">The model is writing…</div><div class="tag" id="replylabel"></div></div>`;
+  const nv=$('naive');
+  if(nv)nv.onclick=async()=>{
+    const v=await j(`/api/customers/${id}/validate`,{preset:'naive'});
+    $('vbox').innerHTML=checks(v);$('aftercap').textContent='Query tried (the obvious fix)';$('afterq').textContent=JSON.stringify(v.query,null,2);$('ready').className='badge '+(v.ready?'ready':'notready');$('ready').textContent=v.ready?'ready':'not ready';
+    $('naivenote').innerHTML=`Tried: <code>${esc(JSON.stringify(v.query))}</code> `+(v.ready?'':'<span class="no">rejected: not ready, no example published.</span>');
+    $('docs').outerHTML=v.ready?'<pre id="docs">(passed)</pre>':'<div class="no" id="docs">Not ready: the validator failed, so no example is published.</div>';
+  };
+  j(`/api/customers/${id}/triage`,{}).then(t=>{if(me!==run)return;const ok=t.guess===d.cause;
+    $('triage').innerHTML=`<span class="tag">Model's first read of the message: <b>${esc(t.guess)}</b> · measured verdict: <b>${esc(d.cause)}</b> · <span class="${ok?'ok':'no'}">${ok?'agree':'differ'}</span> · ${esc(t.label)}</span>`}).catch(e=>{if(me===run)$('triage').textContent='first read unavailable: '+e.message});
+  j(`/api/customers/${id}/reply`,{}).then(r=>{if(me!==run)return;$('reply').className='';$('reply').textContent=r.text;$('replylabel').textContent=r.label+(r.source==='rejected'?' Rejected draft: '+r.draft:'')}).catch(e=>{if(me===run)$('reply').textContent='reply unavailable: '+e.message});
+}
+$('analyze').onclick=analyze;
+$('runq').onclick=async()=>{
+  let q;try{q=JSON.parse($('q').value)}catch(e){$('qstat').textContent='not valid JSON';return}
+  try{const r=await j(`/api/customers/${cur}/search`,{query:q});
+    $('qstat').textContent=`${r.n} rows · ${r.warm_ms} ms warm · ${r.cold_ms} ms cold (modelled) · ${r.clusters_probed} clusters probed`;
+    $('qout').innerHTML=`<table><tr><th>id</th><th>title</th><th>attributes</th></tr>${r.rows.slice(0,15).map(x=>`<tr><td>${x.id}</td><td>${esc(x.title)}</td><td class="dim">${esc(JSON.stringify(x.attrs))}</td></tr>`).join('')}</table>`;
+  }catch(e){$('qstat').textContent=e.message}
+};
+function tab(t){['thread','eval'].forEach(x=>{$('tab-'+x).classList.toggle('on',x===t);const v=$('view-'+x);v.classList.toggle('hidden',x!==t);v.style.display=x===t?'':'none'});if(t==='eval')loadEval()}
+$('tab-thread').onclick=()=>tab('thread');$('tab-eval').onclick=()=>tab('eval');
+async function loadEval(){
+  const e=await j('/api/eval'),t=e.total;
+  $('eval').innerHTML=`<table><tr><th>Customer kind</th><th>Cases</th><th>Diagnosis</th><th>Fix verified</th><th>Naive fix rejected</th></tr>
+  ${Object.entries(e.per_kind).map(([k,v])=>`<tr><td>${k}</td><td>${v.cases}</td><td>${v.diagnosis.toFixed(2)}</td><td>${v.fix_verified.toFixed(2)}</td><td>${v.naive_rejected.toFixed(2)}</td></tr>`).join('')}
+  <tr><td><b>all</b></td><td>${e.cases}</td><td>${t.diagnosis.toFixed(2)}</td><td>${t.fix_verified.toFixed(2)}</td><td>${t.naive_rejected.toFixed(2)}</td></tr></table>
+  <p>Marked ready only if the validator passed: <b>${t.ready_only_if_valid.toFixed(2)}</b>. Gate ${e.gate}: <b class="${e.passed?'ok':'no'}">${e.passed?'PASS':'FAIL'}</b>.</p>
+  <p class="tag">Misses: ${e.misses.length?e.misses.map(m=>`${m.kind} seed ${m.seed} diagnosed as ${m.diagnosed}`).join('; '):'none'}. The README "Technical details" explains how each cause is decided.</p>`;
+}
+init();
+</script>
+</body>
+</html>
