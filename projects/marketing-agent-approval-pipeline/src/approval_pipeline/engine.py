@@ -38,7 +38,7 @@ def normalize(proposed: list[str], task: str) -> tuple[list[str], list[str]]:
     return ordered, changes
 
 
-def propose_plan(task: str, live: bool, visitor: str) -> tuple[list[str], str, dict | None]:
+def propose_plan(task: str, live: bool, visitor: str) -> tuple[list[str], str, dict | None, str | None]:
     if live:
         system = ("You plan tool calls for a marketing agent. Tools: " + ", ".join(CANON) +
                   ". Reply with tool names only, comma separated, in order.")
@@ -48,10 +48,12 @@ def propose_plan(task: str, live: bool, visitor: str) -> tuple[list[str], str, d
             if names:
                 plan, changes = normalize(names, task)
                 src = "model plan" + (f", code changed it: {'; '.join(changes)}" if changes else ", accepted as is")
-                return plan, src, tier
-        except llm.GatewayUnavailable:
-            pass
-    return rule_plan(task), "rule planner (no usable model answer)" if live else "rule planner (offline)", None
+                return plan, src, tier, None
+            err = "model answer named no known tool"
+        except llm.GatewayUnavailable as exc:
+            err = str(exc)
+        return rule_plan(task), f"rule planner (model unusable: {err})", None, err
+    return rule_plan(task), "rule planner (offline mode)", None, None
 
 
 def create_run(tenant: str, scenario: str | None, task: str, topic: str, *, live: bool,
@@ -141,11 +143,11 @@ def drive(run_id: int) -> None:
     if not run:
         return
     if run["plan"] is None:
-        plan, source, tier = propose_plan(run["task"], bool(run["live"]), run["tenant"])
+        plan, source, tier, down = propose_plan(run["task"], bool(run["live"]), run["tenant"])
         for i, tool in enumerate(plan):
             store.run_sql("INSERT INTO steps (run_id, idx, tool, status) VALUES (?,?,?,'pending')",
                           run_id, i, tool)
-        state = {"plan_tier": tier}
+        state = {"plan_tier": tier, "gateway_down": down}
         _save_state(run_id, state, plan=store.dumps(plan), plan_source=source, status="running")
     else:
         _set(run_id, status="running", note=None)
@@ -193,8 +195,8 @@ def _run_step(run: dict, step: dict, tool, args: dict) -> None:
     run_id, idx = run["id"], step["idx"]
     _write_step(run_id, idx, status="started", args=store.dumps(args))
     started = time.monotonic()
-    ctx = {"tenant": run["tenant"], "run_id": run_id, "live": bool(run["live"]),
-           "idem": f"{run['tenant']}:{run_id}:{idx}", "visitor": run["tenant"]}
+    ctx = {"tenant": run["tenant"], "run_id": run_id, "live": bool(run["live"]) and not run["state"].get("gateway_down"),
+           "gateway_note": run["state"].get("gateway_down"), "idem": f"{run['tenant']}:{run_id}:{idx}", "visitor": run["tenant"]}
     result = tool.fn(ctx, args)
     note = None
     if tool.name == "research_topic":
