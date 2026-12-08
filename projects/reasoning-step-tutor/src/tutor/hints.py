@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -48,18 +49,24 @@ def gateway_hint(prompt: str, visitor: str) -> tuple[str, str, str] | None:
         return None
     body = json.dumps({"messages": [{"role": "system", "content": SYSTEM},
                                     {"role": "user", "content": prompt}],
-                       "max_tokens": 70}).encode()
+                       "max_tokens": 60}).encode()
     req = urllib.request.Request(base + "/v1/chat/completions", data=body,
                                  headers={"content-type": "application/json", "x-visitor-id": visitor})
-    try:
-        with urllib.request.urlopen(req, timeout=40) as r:
-            d = json.loads(r.read())
-        tier = d.get("x_tier", "unknown")
-        if tier == "offline":
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                d = json.loads(r.read())
+            tier = d.get("x_tier", "unknown")
+            if tier == "offline":
+                return None
+            return d["choices"][0]["message"]["content"].strip(), tier, d.get("x_label", "")
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 2:
+                return None
+            time.sleep(8)
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError, KeyError, IndexError):
             return None
-        return d["choices"][0]["message"]["content"].strip(), tier, d.get("x_label", "")
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError, KeyError, IndexError):
-        return None
+    return None
 
 
 def make_hint(problem: str, prev: str, line: str, misconception: str, desc: str,
