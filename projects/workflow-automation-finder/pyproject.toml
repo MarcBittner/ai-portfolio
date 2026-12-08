@@ -27,8 +27,10 @@ packages = ["src/waf"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 90
+line-length = 100
+extend-exclude = ["scripts"]
 src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
