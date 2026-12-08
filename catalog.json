@@ -1318,5 +1318,10 @@
     "name": "gpu-npi-fleet-health",
     "tag": "Qualifies new GPUs against a baseline learned from known-good units, watches the production fleet for drift, and turns failures into triage tickets.",
     "url": "https://gpu-npi-fleet-health.demo.tanglement.ai"
+  },
+  {
+    "name": "spec-sheet-extraction-eval-lab",
+    "tag": "Spec sheets to structured fields: rules first, model only for leftovers, quote-checked; golden-set eval with a PR gate. TypeScript.",
+    "url": "https://spec-sheet-extraction-eval-lab.demo.tanglement.ai"
   }
 ]
