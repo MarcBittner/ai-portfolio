@@ -36,3 +36,19 @@ def test_per_type_rows_and_both_splits_present():
     shipped = evaluate()["configs"]["hybrid+gate"]
     assert {"enc", "iam", "ir", "ret", "vend", "bcp", "sdlc", "hr", "priv", "none"} <= set(shipped["by_type"])
     assert set(shipped["by_split"]) == {"dev", "holdout"}
+
+
+def test_eval_output_is_identical_across_hash_seeds():
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    src = str(Path(__file__).parent.parent / "src")
+    outs = set()
+    for seed in ("0", "1", "42"):
+        env = os.environ | {"PYTHONHASHSEED": seed, "PYTHONPATH": src}
+        r = subprocess.run([sys.executable, "-m", "sqa.evaluation"], env=env, capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        outs.add(r.stdout)
+    assert len(outs) == 1
