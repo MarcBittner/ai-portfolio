@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Therapy session note to claim</title><link rel="stylesheet" href="/style.css"></head><body><main>
+<h1>Therapy session note to claim</h1>
+<p class="sub">A therapist writes a rough, timed note after a session. A model helps decide what kind of time each line is; code counts the billable units, checks who may bill what and how much is authorized; staff confirm before anything is submitted. Children, providers and limits are invented.</p>
+<div class="card"><h2>Try this (about 3 minutes)</h2><ol>
+<li>Pick <b>Technician day, messy notes, near the limit</b> and press <b>Build claim</b>. Rules code three lines; two are held for staff.</li>
+<li>Press <b>Ask the model to code the held lines</b>. It may only answer with a code, and the page says which tier answered. A small model can be wrong, so change any code you disagree with.</li>
+<li>Read the units table: the technician cannot bill the caregiver line, and only 12 direct units are left in the authorization. Press <b>Confirm and submit</b>, then press it again: the second one is recognised as already submitted.</li>
+<li>Pick <b>Two lines claim the same hour</b>: code refuses to submit. Change a time in the note box (for example 09:45 to 10:00) and build again.</li>
+<li>In the evaluation table press <b>Check gate</b> on v2: it is blocked because it bills a cancelled session as parent guidance.</li></ol></div>
+<div class="card"><h2>1. Session note</h2>
+<div class="row"><select id="sc" class="grow"></select></div>
+<p class="small mut" id="story"></p><div id="client" class="small"></div>
+<textarea id="note" rows="7" spellcheck="false"></textarea>
+<div class="row"><button id="run">Build claim</button><button id="live" class="sec" disabled>Ask the model to code the held lines</button><button id="reset" class="sec">Reset ledger</button><span id="status" class="mut small"></span></div></div>
+<div class="card" id="result" hidden><h2>2. Claim</h2>
+<table id="lines"><thead><tr><th>Note line</th><th>Min</th><th>Code</th><th>Why</th></tr></thead><tbody></tbody></table>
+<h2 class="gap">Units by code</h2>
+<table id="units"><thead><tr><th>Code</th><th class="n">Min</th><th class="n">Units</th><th class="n">Authorized</th><th class="n">Denied</th><th class="n">Amount</th><th>Why</th></tr></thead><tbody></tbody></table>
+<p id="totals"></p><p class="small mut" id="note2"></p>
+<div class="row"><button id="post">Confirm and submit</button><span class="small mut" id="postnote"></span></div></div>
+<div class="card"><h2>Authorization left per child</h2><div id="auth" class="small"></div></div>
+<div class="card"><h2>Evaluation: ways to code note lines, scored on 33 labelled lines</h2>
+<p class="small mut">Production is v1. A version ships only if no line is coded wrong, under 30% of lines go to staff, and it codes at least as many lines correctly as production.</p>
+<table id="evt"><thead><tr><th>Version</th><th>Correct</th><th>Held for staff</th><th>Wrong</th><th>Minutes billed in error</th><th></th></tr></thead><tbody></tbody></table>
+<p id="gateout" class="small"></p><p class="small mut" id="digest"></p></div>
+<p class="small mut">Design notes, tests and the stack: see the README, "Technical details".</p>
+</main><script src="/app.js"></script></body></html>
