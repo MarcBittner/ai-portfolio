@@ -1,0 +1,82 @@
+{
+  "top3": [
+    {
+      "key": "fixed-32/0|hash|bm25|none|k3",
+      "hit_at_1": 0.9524,
+      "hit_at_3": 0.9762,
+      "hit_at_5": 1.0,
+      "mrr": 0.969,
+      "ndcg_at_10": 0.9674,
+      "context_precision": 0.3412,
+      "answer_f1": 0.4506
+    },
+    {
+      "key": "recursive-32/0|hash|bm25|none|k3",
+      "hit_at_1": 0.9524,
+      "hit_at_3": 0.9762,
+      "hit_at_5": 1.0,
+      "mrr": 0.9651,
+      "ndcg_at_10": 0.9643,
+      "context_precision": 0.3651,
+      "answer_f1": 0.4809
+    },
+    {
+      "key": "fixed-32/0|hash|bm25|lexical|k3",
+      "hit_at_1": 0.9286,
+      "hit_at_3": 0.9762,
+      "hit_at_5": 1.0,
+      "mrr": 0.9571,
+      "ndcg_at_10": 0.9586,
+      "context_precision": 0.3412,
+      "answer_f1": 0.4506
+    }
+  ],
+  "n_configs": 24,
+  "findings": [
+    {
+      "title": "BM25 beats hashed dense retrieval; hybrid lands in between",
+      "rows": [
+        {
+          "key": "recursive-32/0|hash|dense|none|k3",
+          "hit_at_1": 0.5714,
+          "mrr": 0.6901,
+          "ndcg_at_10": 0.7359,
+          "context_precision": 0.2539
+        },
+        {
+          "key": "recursive-32/0|hash|hybrid|none|k3",
+          "hit_at_1": 0.7619,
+          "mrr": 0.8513,
+          "ndcg_at_10": 0.874,
+          "context_precision": 0.3254
+        },
+        {
+          "key": "recursive-32/0|hash|bm25|none|k3",
+          "hit_at_1": 0.9524,
+          "mrr": 0.9651,
+          "ndcg_at_10": 0.9643,
+          "context_precision": 0.3651
+        }
+      ]
+    },
+    {
+      "title": "A cheap lexical rerank recovers most of the dense-retrieval gap",
+      "rows": [
+        {
+          "key": "recursive-32/0|hash|dense|none|k3",
+          "hit_at_1": 0.5714,
+          "mrr": 0.6901,
+          "ndcg_at_10": 0.7359,
+          "context_precision": 0.2539
+        },
+        {
+          "key": "recursive-32/0|hash|dense|lexical|k3",
+          "hit_at_1": 0.881,
+          "mrr": 0.9042,
+          "ndcg_at_10": 0.8987,
+          "context_precision": 0.3174
+        }
+      ]
+    }
+  ]
+}
