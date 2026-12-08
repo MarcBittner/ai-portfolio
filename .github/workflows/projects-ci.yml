@@ -84,6 +84,7 @@ jobs:
           - multi-tenant-ai-platform-ops
           - terraform-policy-review-agent
           - library-assistant-rag
+          - board-governance-rls-demo
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
