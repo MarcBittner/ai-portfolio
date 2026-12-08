@@ -87,7 +87,7 @@ def rollout(release: dict) -> dict:
             why += " A short spike lit the 5-minute window only, so nothing was rolled back."
     else:
         decision = "hold-for-customer" if release["target"] == "customer-managed" else "rollback"
-        why = (f"{trip['label']} burned its error budget {trip['long']}x over {LONG} minutes and {trip['short']}x over {SHORT} minutes "
+        why = (f"The error budget for \"{trip['label'].lower()}\" burned {trip['long']}x over {LONG} minutes and {trip['short']}x over {SHORT} minutes "
                f"at minute {trip['minute']} with {trip['weight']}% of traffic on the new version.")
         if decision == "hold-for-customer":
             why += " The cluster is the customer's, so nothing syncs until their change window is recorded."
