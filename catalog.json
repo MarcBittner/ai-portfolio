@@ -1253,5 +1253,10 @@
     "name": "causal-model-release-pipeline",
     "tag": "Release path for a causal graph, a state space forecast and a latent predictor: data contract, gate against the serving champion, drift check, retrain and rollback, with a model reviewer that the gate overrules when they disagree.",
     "url": "https://causal-model-release-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "multicloud-reference-environment-builder",
+    "tag": "Turns a plain-language client brief into the same service on Amazon EKS, Google GKE and Azure AKS: generated Terraform, one Helm chart with per-cloud values and an Argo CD file, checked, priced and tested against the uptime promise, with a model-written handoff note.",
+    "url": "https://multicloud-reference-environment-builder.demo.tanglement.ai"
   }
 ]
