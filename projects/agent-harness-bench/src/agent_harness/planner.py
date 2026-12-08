@@ -6,7 +6,7 @@ import re
 
 from . import llm, workspace as ws
 from .schema import validate
-from .tools import TOOLS, catalogue
+from .tools import TOOLS
 
 CH_RE = re.compile(r"#([a-z]{2,12})")
 
@@ -46,10 +46,10 @@ def validate_plan(steps: object) -> str | None:
 
 
 def llm_plan(task: str, visitor: str) -> tuple[list[dict], str]:
-    system = ("You plan tool calls for a workplace agent. Reply with JSON only: "
-              '{"steps":[{"tool":"name","args":{...}}]}. Use only these tools: ' + json.dumps(catalogue()) +
-              ". For email replies use args to=\"$from\", subject=\"$subject\", body=\"$draft\"; for posts use text=\"$draft\".")
-    text, label = llm.chat(system, task, visitor, 500)
+    sig = "; ".join(f"{t.name}({','.join(t.schema['properties'])})" for t in TOOLS.values())
+    system = ('Reply with JSON only: {"steps":[{"tool":"name","args":{}}]}. Tools: ' + sig +
+              '. Channels are written without #. For email replies use to="$from", subject="$subject", body="$draft"; for posts text="$draft".')
+    text, label = llm.chat(system, task, visitor, 150)
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise llm.GatewayError("model reply held no JSON")
@@ -80,7 +80,7 @@ def narrate(task: str, facts: list[str], ids: set[str], mode: str, visitor: str 
         return template, "template (offline)"
     try:
         text, label = llm.chat("Write a 2 sentence plain status update for a team. Use only the facts given. No greetings.",
-                               "Facts:\n" + "\n".join(facts), visitor, 160)
+                               "Facts:\n" + "\n".join(facts), visitor, 80)
     except llm.GatewayError as e:
         return template, f"template (model not used: {e})"
     cited = set(ws.ID_RE.findall(text))
