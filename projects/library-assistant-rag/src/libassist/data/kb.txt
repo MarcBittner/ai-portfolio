@@ -1,0 +1,39 @@
+# id|category|title|text   (fictional library, authored for this repo)
+d01|borrowing|Loan periods|Books circulate for 21 days. DVDs and audiobooks circulate for 7 days. Magazines circulate for 14 days. Laptops circulate for 3 days and cannot be renewed.
+d02|borrowing|Borrowing limits|A standard card holder may have 25 items checked out at once, of which no more than 5 may be DVDs. Teen cards are limited to 10 items. Laptops count as one item.
+d03|borrowing|Renewals|Books and magazines may be renewed 2 times for another full loan period, provided no other patron has placed a hold. DVDs may be renewed once. Renew online, by phone, or at any desk.
+d04|fines|Overdue fines|Overdue books and magazines cost 0.25 per day, capped at 10.00 per item. Overdue DVDs cost 1.00 per day, capped at 15.00. Overdue laptops cost 5.00 per day, capped at 50.00. Children's materials never accrue fines.
+d05|fines|Blocked cards|A card is blocked from borrowing when fines reach 20.00. Paying the balance below 20.00 removes the block the same day. Online resources stay available while a card is blocked.
+d06|fines|Lost and damaged items|A lost item is billed at its replacement price plus a 5.00 processing fee. The bill is removed in full if the item is returned within 60 days of the charge. Water damage is treated as lost.
+d07|fines|Paying fines|Fines can be paid online by card, or at any desk in cash or card. Payments below 1.00 are not accepted online. Receipts are emailed on request.
+d08|holds|Placing holds|Any catalog item can be placed on hold online or at a desk. Each card may have 15 holds at a time. Holds are free for local items.
+d09|holds|Hold pickup|Held items wait at the pickup shelf for 7 days after the notice. After 7 days the item goes to the next patron, or back to the shelf.
+d10|holds|Hold queue length|The catalog shows your queue position. Popular new titles often have 40 or more holds. Staff cannot move a patron ahead in the queue.
+d11|cards|Getting a card|Residents of the county get a free card with a photo ID and proof of address dated in the last 60 days. Cards are issued on the spot. Children under 13 need a parent or guardian to sign.
+d12|cards|Non-resident cards|Non-residents may buy an annual card for 45.00. Students enrolled at a county school get a free card regardless of residence.
+d13|cards|Lost card|A lost card can be replaced at any desk for 2.00. Report a lost card promptly: staff can block it at once so no one else can borrow on your account.
+d14|cards|Card PIN reset|Staff can reset your account PIN at a desk with photo ID. Staff never ask for your PIN by phone or email and cannot read it.
+d15|ill|Interlibrary loan|Books not owned by the library can be requested through interlibrary loan. Requests are free for the first 10 per year, then 3.00 each. Delivery takes 7 to 14 days.
+d16|ill|Article requests|Journal articles are scanned and emailed within 3 business days. There is no charge for articles up to 30 pages.
+d17|digital|E-books and audiobooks|E-books and digital audiobooks borrow for 14 days with a limit of 8 digital items at a time. Digital loans return themselves, so there are no digital fines.
+d18|digital|Streaming video|Streaming video is limited to 6 titles per month per card. Each title plays for 72 hours after it is started.
+d19|digital|Remote database access|Research databases work from home with your card number and PIN. Sign in through the library website proxy page. If the page loops back to the login, clear cookies for the library site and try again.
+d20|digital|Wi-Fi and devices|Free Wi-Fi is available in all branches without a login. Printing from your own device costs 0.10 per black and white page and 0.50 per color page.
+d21|rooms|Study room booking|Study rooms seat up to 6 and are booked online up to 14 days ahead. A booking lasts at most 2 hours, and a patron may hold 1 booking per day.
+d22|rooms|Meeting rooms|Meeting rooms seat up to 40 and are free for nonprofit groups. Other groups pay 25.00 per hour. Requests need 5 business days of notice.
+d23|rooms|Room no-shows|A room booking is released if nobody checks in within 15 minutes of the start. Three no-shows in 30 days suspend room booking for 14 days.
+d24|hours|Branch hours|The main branch is open 9 to 20 Monday to Thursday, 9 to 17 on Friday and Saturday, and 13 to 17 on Sunday. Branches close on public holidays.
+d25|hours|Holiday closures|All branches close on 25 December, 1 January and the last Monday in May. The book drop stays open and returns are dated the next open day.
+d26|hours|Book drop returns|Items placed in the book drop are checked in the next open day. Fines stop on the day the item is placed in the drop if the drop is emptied before 10:00.
+d27|access|Accessibility services|Large print books, audiobooks and screen reader stations are available at every branch. Homebound patrons can request delivery of up to 10 items per month.
+d28|access|Assistive technology|Screen magnifiers and text-to-speech software are installed on 4 public computers at the main branch. Staff can book a 1 hour orientation session.
+d29|access|Language services|Library cards and the catalog can be used in English and Spanish. Phone interpretation is available in over 40 languages at the main desk.
+d30|services|Printing and copying|Black and white copies cost 0.10 per page and color copies cost 0.50 per page. Faxing costs 1.00 per page. Scanning to email is free.
+d31|services|Notary and exam proctoring|A notary is available by appointment on Tuesdays and Thursdays for 5.00 per signature. Exam proctoring costs 15.00 for the first hour.
+d32|services|Programs for children|Story time runs Tuesday and Saturday at 10:30 for children aged 2 to 5. The summer reading program runs 10 weeks starting in June and rewards each 10 books read.
+d33|guides|Research guide: finding sources|Start with the subject database, then search the catalog. Use quotation marks for phrases and AND, OR, NOT to combine terms. Peer reviewed filters limit results to scholarly journals.
+d34|guides|Research guide: citing sources|Cite every quotation and paraphrase. The citation tool in each database exports in APA, MLA and Chicago styles. Check the export against the style manual, because tools make small mistakes.
+d35|guides|Research guide: evaluating websites|Check the author, the date, the sources cited and whether the site sells something. Prefer sites ending in .gov or .edu for statistics. Cross check any surprising claim with a second source.
+d36|policy|Privacy of borrowing records|Borrowing history is private. Staff release it only to the cardholder with photo ID, or under a court order. History is deleted 30 days after an item is returned unless the patron opts in to keep it.
+d37|policy|Behavior and conduct|Harassment, threats and damage to property lead to a suspension of 1 to 90 days. Patrons may appeal a suspension in writing to the library director within 14 days.
+d38|policy|Donations|The library accepts book donations at the main desk on weekdays before 16:00. Donated books may be sold to fund programs. Receipts for tax purposes are given on request, but staff cannot assign a value.
