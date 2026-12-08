@@ -98,6 +98,7 @@ jobs:
           - datacenter-buildout-tracker
           - aws-connection-triage
           - build-fleet-ops-assistant
+          - test-farm-orchestrator
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
