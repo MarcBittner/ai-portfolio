@@ -1393,5 +1393,10 @@
     "name": "detection-library-assistant",
     "tag": "Detection library with an AI assistant: Sigma rules, ATT&CK coverage gaps from threat reports (hostile text quarantined), model-drafted rules backtested on telemetry, SPL/KQL/OpenSearch translation checked by execution, approval gate (FastAPI).",
     "url": "https://detection-library-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "wellness-plan-claims-desk",
+    "tag": "Veterinary wellness-plan claims desk: a model maps messy invoice lines to plan benefits, integer-cents code adjudicates (allowance, yearly limit, discount, payment grace), staff approve, idempotent ledger; eval gate counts coverage granted in error (TypeScript, Node).",
+    "url": "https://wellness-plan-claims-desk.demo.tanglement.ai"
   }
 ]
