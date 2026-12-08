@@ -71,6 +71,8 @@ def _draft(ctx: dict, args: dict) -> dict:
         except llm.GatewayUnavailable as exc:
             by = {"tier": "offline", "model": "", "label": f"offline drafter ({exc})"}
     if not intro:
+        if ctx.get("gateway_note"):
+            by = {"tier": "offline", "model": "", "label": f"offline drafter (gateway unavailable: {ctx['gateway_note']})"}
         intro = _offline_intro(title, facts, args["prompt"])
     bullets = "\n".join(f"- {f.rstrip('.')}. [{i + 1}]" for i, f in enumerate(facts))
     body = (f"{intro}\n\nWhat we found\n{bullets}\n\nTry this\nChange one thing this week "
