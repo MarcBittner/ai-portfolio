@@ -79,3 +79,11 @@ def test_send_needs_manager_and_a_draft():
 def test_eval_gate_passes_offline():
     r = evaluate()
     assert r["pass"] and r["scanner_only"]["precision"] < 0.6
+
+
+def test_eval_never_calls_the_model(monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("eval must be offline")
+
+    monkeypatch.setattr("pod_health.llm.chat", boom)
+    assert evaluate()["pass"]

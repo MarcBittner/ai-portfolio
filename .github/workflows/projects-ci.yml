@@ -185,6 +185,7 @@ jobs:
           - airgapped-llm-ops-desk
           - platform-scale-planning-desk
           - secure-delivery-policy-desk
+          - pod-health-review-desk
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
