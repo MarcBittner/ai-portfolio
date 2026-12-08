@@ -1,0 +1,100 @@
+{
+ "rows": [
+  {
+   "type": "agency_proposal",
+   "terms": 11,
+   "expected": 10,
+   "tp": 10,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 1,
+   "retrieval_hit": 10,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "change_order",
+   "terms": 2,
+   "expected": 2,
+   "tp": 1,
+   "routed": 1,
+   "fp": 0,
+   "correct_abstain": 0,
+   "retrieval_hit": 2,
+   "recall": 0.5,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "clip_test",
+   "terms": 1,
+   "expected": 1,
+   "tp": 1,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 0,
+   "retrieval_hit": 1,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "edge_spec",
+   "terms": 4,
+   "expected": 3,
+   "tp": 3,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 1,
+   "retrieval_hit": 3,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "privacy_notes",
+   "terms": 9,
+   "expected": 6,
+   "tp": 6,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 3,
+   "retrieval_hit": 6,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "roadmap",
+   "terms": 9,
+   "expected": 9,
+   "tp": 9,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 0,
+   "retrieval_hit": 9,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  },
+  {
+   "type": "vendor_pricing",
+   "terms": 7,
+   "expected": 6,
+   "tp": 6,
+   "routed": 0,
+   "fp": 0,
+   "correct_abstain": 1,
+   "retrieval_hit": 6,
+   "recall": 1.0,
+   "fp_rate": 0.0
+  }
+ ],
+ "slices": {
+  "clean": {
+   "found": 34,
+   "expected": 34,
+   "recall": 1.0
+  },
+  "scanned": {
+   "found": 2,
+   "expected": 3,
+   "recall": 0.667
+  }
+ }
+}
