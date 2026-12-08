@@ -71,28 +71,28 @@ def render(shot: dict, provider: str, degraded: bool, seed: str) -> str:
     shot text hash; framing from the shot size; motion shots get a camera-path arrow."""
     n = h("art", seed, shot["description"])
     a, b, c = PALETTES[n % len(PALETTES)]
-    horizon = 40 + n // 7 % 30
-    size = {"wide": 14, "medium": 26, "close": 46, "insert": 34}.get(shot["size"], 26)
-    x = 25 + n // 11 % 50
+    horizon = 38 + n // 7 % 24
+    size = {"wide": 16, "medium": 28, "close": 48, "insert": 36}.get(shot["size"], 28)
+    x = 40 + n // 11 % 80
     motion = ""
     if shot["kind"] == "motion":
         motion = (
-            f'<path d="M 12 92 Q 50 {70 - n % 10} 88 92" stroke="{c}" stroke-width="1.2" '
-            f'fill="none" stroke-dasharray="3 2"/><circle cx="88" cy="92" r="1.6" fill="{c}"/>'
+            f'<path d="M 18 76 Q 80 {58 - n % 10} 142 76" stroke="{c}" stroke-width="1.6" '
+            f'fill="none" stroke-dasharray="4 3"/><circle cx="142" cy="76" r="2.2" fill="{c}"/>'
         )
     tag = f"{provider}{' · degraded' if degraded else ''}"
+    top = f"{shot['size']} · {shot['camera']} · {shot['seconds']}s"
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">'
         f'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{a}"/>'
         f'<stop offset="1" stop-color="{b}"/></linearGradient></defs>'
-        f'<rect width="100" height="100" fill="url(#g)"/>'
-        f'<rect y="{horizon}" width="100" height="{100 - horizon}" fill="#000" opacity=".35"/>'
+        '<rect width="160" height="90" fill="url(#g)"/>'
+        f'<rect y="{horizon}" width="160" height="{90 - horizon}" fill="#000" opacity=".35"/>'
         f'<circle cx="{x}" cy="{horizon - size * 0.45:.1f}" r="{size * 0.5:.1f}" fill="{c}" opacity=".9"/>'
         f'<rect x="{x - size * 0.3:.1f}" y="{horizon - size * 0.1:.1f}" width="{size * 0.6:.1f}" '
         f'height="{size * 0.9:.1f}" fill="{c}" opacity=".55"/>{motion}'
-        f'<text x="3" y="8" font-size="4.5" fill="#fff" opacity=".8" font-family="monospace">'
-        f"{shot['size']} · {shot['camera']} · {shot['seconds']}s</text>"
-        f'<text x="3" y="97" font-size="4" fill="#fff" opacity=".7" font-family="monospace">{tag}</text>'
+        f'<text x="5" y="10" font-size="6" fill="#fff" opacity=".85" font-family="monospace">{top}</text>'
+        f'<text x="5" y="85" font-size="5.5" fill="#fff" opacity=".8" font-family="monospace">{tag}</text>'
         "</svg>"
     )
 

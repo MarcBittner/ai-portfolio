@@ -15,7 +15,7 @@ Offline, deterministic. Regenerate: `./run.sh eval`.
 
 | scenario | jobs | succeeded | failed | degraded | retries | spent (c) | billing delta | double charged |
 |---|---|---|---|---|---|---|---|---|
-| baseline (provider faults 0-40%) | 63 | 63 | 0 | 11 | 18 | 560 | 0 | 0 |
+| baseline (provider faults 0-40%) | 63 | 63 | 0 | 4 | 21 | 700 | 0 | 0 |
 | video provider down | 63 | 63 | 0 | 27 | 8 | 252 | 0 | 0 |
 | all providers down | 63 | 0 | 63 | 0 | 6 | 0 | 0 | 0 |
 

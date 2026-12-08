@@ -178,6 +178,8 @@ class Service:
         if not shots:
             raise Denied(422, "; ".join(notes) or "invalid shot")
         new = shots[0]
+        if all(new[k] == sh[k] for k in ("size", "camera", "seconds", "description")):
+            return sh
         self.s.x(
             "INSERT INTO shot_revs(shot_id, body) VALUES(?,?)",
             (shot_id, self.s.dumps({k: sh[k] for k in ("size", "camera", "seconds", "description", "kind")})),

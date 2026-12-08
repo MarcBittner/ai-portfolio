@@ -5,7 +5,7 @@ import os
 import urllib.error
 import urllib.request
 
-TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "40"))
+TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "30"))
 
 
 class GatewayUnavailable(Exception):
@@ -33,7 +33,7 @@ def chat(
         with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - operator-set URL
             data = json.loads(resp.read().decode())
     except urllib.error.HTTPError as exc:
-        raise GatewayUnavailable(f"gateway HTTP {exc.code}") from exc
+        raise GatewayUnavailable("model busy (HTTP 429)" if exc.code == 429 else f"gateway HTTP {exc.code}") from exc
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
         raise GatewayUnavailable(str(exc)) from exc
     tier = data.get("x_tier", "unknown")

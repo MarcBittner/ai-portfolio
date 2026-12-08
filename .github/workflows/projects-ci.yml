@@ -39,6 +39,7 @@ jobs:
           - txn-ledger
           - agent-factory
           - marketing-agent-approval-pipeline
+          - ai-media-generation-pipeline
           - llm-trace
           - agent-evals
           - struct-ft
