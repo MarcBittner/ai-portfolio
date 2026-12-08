@@ -33,7 +33,7 @@ def valid(text: str, allowed: set[str]) -> bool:
 def diagnosis_facts(causes: list[dict[str, Any]]) -> str:
     if not causes:
         return "No failing checks: the issuance flow passed every rule."
-    lines = [f"{i}. {c['cause']} ({c['count']} finding(s)). {c['note']} Fix: {c['fix']}".strip()
+    lines = [f"{i}. {c['cause']} ({c['count']} finding(s)). {c['note']} Fix: {c['plain']}".strip()
              for i, c in enumerate(causes, 1)]
     return "\n".join(lines)
 
@@ -41,8 +41,10 @@ def diagnosis_facts(causes: list[dict[str, Any]]) -> str:
 def plan_facts(p: dict[str, Any]) -> str:
     ws = ", ".join(f"{w['workstream']} {w['weeks']} weeks" for w in p["workstreams"])
     top = p["risks"][0]["risk"] if p["risks"] else "none found"
-    return (f"The plan takes {p['total_weeks']} weeks in {len(p['workstreams'])} workstreams: {ws}. "
-            f"Biggest risk: {top}.")
+    longest = max(p["workstreams"], key=lambda w: w["weeks"], default=None)
+    lg = f" Longest workstream: {longest['workstream']} ({longest['weeks']} weeks)." if longest else ""
+    return (f"The plan takes {p['total_weeks']} weeks in {len(p['workstreams'])} workstreams: {ws}."
+            f"{lg} Biggest risk: {top}.")
 
 
 def _ask(system: str, facts: str, use_llm: bool, visitor: str) -> dict[str, str]:
