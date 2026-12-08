@@ -139,6 +139,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [sharded-postgres-query-router](https://sharded-postgres-query-router.demo.tanglement.ai) — Sharding router for Postgres-shaped SQL: plans one-shard, scatter-gather and refused statements, checks every result against an unsharded copy, accepts a model's rewrite only if it returns the same rows, rehearses a 2-to-4 reshard that blocks cutover on a lost write, eval.
 - [product-feed-channel-pipeline](https://product-feed-channel-pipeline.demo.tanglement.ai) — a shopping-feed ETL: a messy product CSV is checked against three channel rule sets, code fixes what it can prove, a model proposes the rest and a trust gate validates every proposal, held items say why.
 - [grounded-application-writer](https://grounded-application-writer.demo.tanglement.ai) — Tailored application drafts where every sentence cites one background fact: requirements mapped to proof or left as gaps, a claim checker that rejects invented numbers and claims, a per-visitor credit meter and a gated eval (FastAPI).
+- [llm-red-team-arena](https://llm-red-team-arena.demo.tanglement.ai) — Red-team console for a tool-using AI support agent (SvelteKit, FastAPI, MongoDB): switch four defence layers on one at a time, watch a deterministic judge score attacks, run an adaptive attacker, and read a per-class eval with two named open findings.
 
 ## Live demos
 
