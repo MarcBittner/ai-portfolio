@@ -104,6 +104,7 @@ jobs:
           - library-assistant-rag
           - fleet-bringup-console
           - detection-engineering-agent
+          - llm-detection-response-pipeline
           - board-governance-rls-demo
           - agent-deployment-pipeline
           - ci-cluster-first-responder

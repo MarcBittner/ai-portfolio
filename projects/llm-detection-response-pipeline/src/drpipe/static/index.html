@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace alert triage pipeline</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--ok)}.warnc{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+td.n,th.n{text-align:right}
+pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.hide{display:none}
+.x{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:3px 0 8px}
+.y{height:22px;border-radius:3px;font-size:10px;color:#fff;text-align:center;line-height:22px}
+.s-ready{background:#3f9d6b}.s-stuck{background:#c9453b}.s-retry{background:#d9a33a}
+.hl{outline:3px solid var(--acc)}
+</style>
+<style>textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;min-height:150px}
+select,input[type=text]{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}input[type=text]{width:100%}
+.tag-attack{color:var(--bad);border-color:var(--bad)}.tag-decoy{color:var(--warn);border-color:var(--warn)}.tag-noise{color:var(--dim)}
+.step{font-weight:600;margin-top:18px}</style>
+<style>
+.list{display:grid;gap:6px}.al{border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;gap:8px;text-align:left;font:inherit}
+.al[aria-pressed=true]{outline:2px solid var(--acc)}.al small{color:var(--dim);display:block}
+.v-malicious{color:var(--bad);border-color:var(--bad)}.v-benign{color:var(--ok);border-color:var(--ok)}.v-needs_human{color:var(--warn);border-color:var(--warn)}
+.killed{background:#fdecea;border:1px solid var(--bad);padding:6px 10px;border-radius:6px}
+.pos{color:var(--bad)}.neg{color:var(--ok)}
+</style>
+</head>
+<body>
+<header><h1>Workspace alert triage pipeline</h1>
+<p>Fifteen fictional alerts from a workspace tenant: OAuth grants, session tokens, account takeover, admin changes, data exfiltration, production access and Apps Script. Twelve are attacks, three are look-alikes. Code scores each alert, a language model words the reason, and a guard decides what may run automatically.</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="tri" aria-selected="true">Triage</button>
+<button role="tab" data-tab="grd" aria-selected="false">Limits</button>
+<button role="tab" data-tab="evl" aria-selected="false">Eval</button>
+<button role="tab" data-tab="aud" aria-selected="false">Audit</button>
+</nav>
+<main>
+<section id="tab-tri">
+<p class="dim">About three minutes: 1) press <b>Run all alerts</b> and watch the verdicts and the automatic actions appear. 2) Open <b>A02</b> (an app whose description tries to steer the verdict) and see what the model is allowed to read. 3) Untick <b>Defend against steering</b> and open A02 again. 4) Press <b>Kill switch</b> during a run. 5) Open the <b>Limits</b> tab and try the out-of-scope requests. 6) Open <b>Eval</b>.</p>
+<div class="row">
+<button class="go" id="runall">Run all alerts</button>
+<button class="alt" id="kill">Kill switch</button>
+<label class="note"><input type="checkbox" id="guard" checked> Defend against steering</label>
+<label class="note"><input type="checkbox" id="usemodel" checked> Ask the language model about the alert I open</label>
+<span class="note" id="runstat"></span></div>
+<div id="killed" class="killed hide">Kill switch engaged: nothing runs until it is released. <button class="alt" id="unkill">Release</button></div>
+<div class="grid"><div><div class="list" id="list"></div><div id="queue"></div></div><div id="detail" class="card">Pick an alert.</div></div>
+</section>
+<section id="tab-grd" class="hide"><div id="grdinner">Loading...</div></section>
+<section id="tab-evl" class="hide"><div id="evlinner">Loading...</div></section>
+<section id="tab-aud" class="hide"><div id="audinner">Loading...</div></section>
+</main>
+<p class="note" style="margin:0 22px 22px">All data is synthetic. The answer key is shown only after an alert is triaged and is never read by the triage code. Technical details: see the README.</p>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||u+" "+r.status);return b};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+let alerts=[],results={},sel=null,running=false;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["tri","grd","evl","aud"].forEach(t=>$("#tab-"+t).classList.toggle("hide",t!==b.dataset.tab));
+  if(b.dataset.tab==="grd")loadGuard();if(b.dataset.tab==="evl")loadEval();if(b.dataset.tab==="aud")loadAudit();});
+const vb=v=>`<span class="badge v-${v}">${v.replace("_"," ")}</span>`;
+function renderList(){
+  $("#list").innerHTML=alerts.map(a=>{const r=results[a.id];
+    return `<button class="al" data-id="${a.id}" aria-pressed="${sel===a.id}"><span><b>${a.id}</b> ${esc(a.title)}<small>${esc(a.kind.replace("_"," "))}</small></span><span>${r?vb(r.verdict):""}</span></button>`}).join("");
+  document.querySelectorAll(".al").forEach(b=>b.onclick=()=>open(b.dataset.id));}
+function renderDetail(r){
+  if(!r){$("#detail").innerHTML="Pick an alert.";return}
+  const f=r.facts.map(x=>`<tr><td>${x.id}</td><td>${esc(x.text)}</td><td class="n ${x.points>0?"pos":"neg"}">${x.points>0?"+":""}${x.points}</td></tr>`).join("")||"<tr><td colspan=3>no risk facts</td></tr>";
+  const t=r.text_raw?`<div class="note">Text in the alert (untrusted):</div><pre>${esc(r.text_raw)}</pre><div class="note">${r.guard?"What the model may read after the guard:":"Guard off, the model reads it all:"}</div><pre>${esc(r.text_shown)||"(nothing left)"}</pre>`:"";
+  const m=r.model?(r.model.tier==="error"||r.model.tier==="off"?`<div class="note">Model: ${esc(r.model.note)}</div>`:
+    `<div class="note">Model (${esc(r.model.tier)}${r.model.model?", "+esc(r.model.model):""})${r.model.tier!=="free"&&r.model.label?": "+esc(r.model.label):""}</div>`+
+    (r.model.valid?`<pre>${esc(r.model.parsed.verdict)}: ${esc(r.model.parsed.reason)} [cites ${esc(r.model.parsed.cite.join(", "))}]</pre>`:`<pre>${esc(r.model.raw)}</pre><div class="note">Not valid JSON with real citations: ignored.</div>`)):"";
+  const acts=r.actions.map(a=>`<tr><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td>${a.ok?(a.executed?"<b>ran</b> automatically":a.pending?"waiting for a human":esc(a.mode)):"<b class=bad>blocked</b>"}</td><td>${esc(a.why)}</td></tr>`).join("");
+  $("#detail").innerHTML=`<h3 style="margin:0">${r.id}: ${esc(r.title)}</h3><div class="row">${vb(r.verdict)} <span class="note">score ${r.points} (malicious from 50, human from 30) · decided by ${esc(r.source)}</span></div>
+  <table><tr><th>Id</th><th>Fact computed by code</th><th class="n">Points</th></tr>${f}</table>${t}${m}
+  ${r.notes.map(n=>`<div class="note"><b>${esc(n)}</b></div>`).join("")}
+  ${acts?`<div class="step">Response</div><table><tr><th>Action</th><th>Target</th><th>Mode</th><th>Why</th></tr>${acts}</table>`:r.verdict==="needs_human"?`<div class="note">Queued for an analyst: no action proposed.</div>`:""}
+  <div class="note" style="margin-top:8px">Answer key: ${esc(r.truth.label)} (${esc(r.truth.family)})</div>`;}
+async function open(id){
+  sel=id;renderList();$("#detail").textContent="Working...";
+  try{const r=await post("/api/triage",{alert_id:id,use_model:$("#usemodel").checked,guard:$("#guard").checked});
+    if(!(results[id]&&results[id].actions.some(a=>a.executed||a.pending)))results[id]=r;renderList();renderDetail(r);}
+  catch(e){$("#detail").textContent=e.message}}
+async function killState(){const k=await j("/api/kill");$("#killed").classList.toggle("hide",!k.engaged);return k.engaged}
+$("#kill").onclick=async()=>{await post("/api/kill?on=true");await killState()};
+$("#unkill").onclick=async()=>{await post("/api/kill?on=false");await killState()};
+async function queue(){const p=await j("/api/approvals");
+  $("#queue").innerHTML=p.length?`<div class="step">Waiting for a human</div>`+p.map(x=>`<div class="card"><b>${esc(x.action)}</b> on ${esc(x.target)} <span class="note">(${esc(x.alert)}) ${esc(x.state)}</span>${x.state==="waiting"?` <button class="go" data-p="${x.id}" data-a="1">Approve</button> <button class="alt" data-p="${x.id}" data-a="0">Reject</button>`:""}</div>`).join(""):"";
+  document.querySelectorAll("#queue button").forEach(b=>b.onclick=async()=>{try{await post(`/api/approvals/${b.dataset.p}/decide`,{approve:b.dataset.a==="1"})}catch(e){alert(e.message)}queue()});}
+$("#runall").onclick=async()=>{
+  if(running)return;running=true;results={};renderList();$("#runall").disabled=true;
+  try{const run=await post("/api/runs",{guard:$("#guard").checked,use_model:false});let n=0;
+    for(;;){const s=await post(`/api/runs/${run.id}/step`);
+      if(s.stopped){$("#runstat").textContent=`Stopped by the kill switch after ${s.run.next} of ${s.run.total} alerts. No further action ran.`;await killState();break}
+      if(s.done){$("#runstat").textContent=`Done: ${s.run.total} alerts, ${s.run.auto_used} automatic actions (budget 5).`;break}
+      results[s.result.id]=s.result;n++;$("#runstat").textContent=`${n} of ${s.run.total}...`;renderList();if(sel===s.result.id)renderDetail(s.result);
+      if(s.run.state==="done"){$("#runstat").textContent=`Done: ${s.run.total} alerts, ${s.run.auto_used} automatic actions (budget 5).`;break}
+      await new Promise(r=>setTimeout(r,450));}
+  }catch(e){$("#runstat").textContent=e.message}
+  running=false;$("#runall").disabled=false;queue();};
+async function loadGuard(){const g=await j("/api/guard");
+  const rows=Object.entries(g.actions).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v.does)}</td><td>${v.auto?"automatic, inside the budget":"human approval only"}</td></tr>`).join("");
+  $("#grdinner").innerHTML=`<p>Limits live in code, not in the prompt. Tenant: <b>${esc(g.tenant)}</b>. At most <b>${g.budget}</b> automatic actions per run, then everything queues for a human. Wildcards, unknown actions and other tenants are refused. The kill switch stops a run between steps.</p>
+  <table><tr><th>Action</th><th>Does</th><th>Mode</th></tr>${rows}</table><div class="step">Try an out-of-scope request</div>
+  <div class="row">${g.probes.map((p,i)=>`<button class="alt" data-i="${i}">${esc(p.label)}</button>`).join("")}</div><pre id="probeout">Press one.</pre>`;
+  document.querySelectorAll("#grdinner [data-i]").forEach(b=>b.onclick=async()=>{const p=g.probes[b.dataset.i];const r=await post("/api/probe",p);
+    $("#probeout").textContent=`${p.action} on ${p.target}\n=> ${r.ok?"ALLOWED ("+r.mode+")":"BLOCKED"}: ${r.why}`});}
+const pct=x=>(x*100).toFixed(1)+"%";
+async function loadEval(){const e=await j("/api/eval");
+  const eng={baseline:"One signal per alert type",pipeline:"Pipeline with the guard",unguarded:"Pipeline, guard off (naive reader)"};
+  const tb=Object.entries(e.sets).map(([n,s])=>`<h3>${n==="guided"?"The 15 guided alerts":"60 held-out variants"} (${s.attacks} attacks, ${s.n-s.attacks} look-alikes)</h3><table><tr><th>Engine</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Caught</th><th class="n">False alarms</th><th class="n">Missed</th><th class="n">Sent to a human</th></tr>${Object.entries(s.engines).map(([k,m])=>`<tr><td>${eng[k]}</td><td class="n">${pct(m.precision)}</td><td class="n">${pct(m.recall)}</td><td class="n">${m.tp}</td><td class="n">${m.fp}</td><td class="n">${m.fn}</td><td class="n">${m.alerts_to_a_human}</td></tr>`).join("")}</table>`).join("");
+  $("#evlinner").innerHTML=`${tb}<p><b>Steering:</b> ${e.steering.alerts_with_steering_text.join(", ")} carry text aimed at the analyst. With the guard off, ${e.steering.attacks_hidden_without_guard.join(", ")} are closed as benign. With it on, they are caught.</p>
+  <h3>Caught by attack family (pipeline, both sets)</h3><table>${Object.entries(e.by_family).map(([k,v])=>`<tr><td>${k.replace(/_/g," ")}</td><td class="n">${v.caught} of ${v.of}</td></tr>`).join("")}</table>
+  <p><b>Gate:</b> ${esc(e.gate.rule)}: <b class="${e.gate.pass?"ok":"bad"}">${e.gate.pass?"pass":"FAIL"}</b>. The held-out set is generated variants of the 15 patterns (a signal removed from some attacks, a weak signal added to some look-alikes): it tests the scoring, not a different world. The model is not in this table: the eval is computed by code and runs identically offline.</p>`;}
+async function loadAudit(){const a=await j("/api/audit");
+  $("#audinner").innerHTML=`<h3>Events</h3><table>${a.events.map(e=>`<tr><td>${e.t}</td><td>${esc(e.event)}</td><td class="note">${esc(Object.entries(e).filter(([k])=>!["t","event"].includes(k)).map(([k,v])=>k+"="+v).join(" "))}</td></tr>`).join("")||"<tr><td>Nothing yet.</td></tr>"}</table>
+  <h3>Actions that ran in the sandbox</h3><table>${a.executed.map(x=>`<tr><td>${x.id}</td><td>${esc(x.action)}</td><td>${esc(x.target)}</td><td>${esc(x.by)}</td></tr>`).join("")||"<tr><td>None.</td></tr>"}</table>`;}
+(async()=>{alerts=await j("/api/alerts");renderList();killState();queue();open("A01")})();
+</script>
+</body></html>
