@@ -64,5 +64,6 @@
  "search-api-eval-for-agents": "https://search-eval.demo.tanglement.ai",
  "vector-search-poc-benchmarker": "https://vector-search-poc-benchmarker.demo.tanglement.ai",
  "cad-agent-mcp-service": "https://cad-agent-mcp-service.demo.tanglement.ai",
- "mesh-vpn-connectivity-debugger": "https://mesh-vpn-connectivity-debugger.demo.tanglement.ai"
+ "mesh-vpn-connectivity-debugger": "https://mesh-vpn-connectivity-debugger.demo.tanglement.ai",
+ "compliance-integration-poc-assistant": "https://compliance-poc.demo.tanglement.ai"
 }
