@@ -30,3 +30,14 @@ def test_diagnostics_reports_routing_and_self_eval():
 def test_diagnostics_can_skip_self_eval():
     r = client.get("/diagnostics?selftest=false")
     assert r.status_code == 200 and "self_eval" not in r.json()
+
+
+def test_agent_path_null_before_any_run_then_reports_actual(monkeypatch):
+    from agent_factory import agent as agent_mod
+    from agent_factory.spec import TEMPLATES, template
+
+    monkeypatch.setattr(agent_mod, "_last_path", None)
+    assert client.get("/diagnostics").json()["agent_path"]["active"] is None
+    spec = template(next(iter(TEMPLATES))).model_copy(update={"planner": "rule"})
+    agent_mod.run("hello", spec)
+    assert client.get("/diagnostics").json()["agent_path"]["active"] == "offline"

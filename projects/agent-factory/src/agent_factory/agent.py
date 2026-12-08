@@ -105,6 +105,20 @@ def blocked_run(spec: AgentSpec, task: str, findings: list[guardrails.Finding],
     )
 
 
+_last_path: str | None = None
+
+
+def last_path() -> str | None:
+    """Path the most recent completed run took, or None before any run."""
+    return _last_path
+
+
+def _record(run: AgentRun) -> AgentRun:
+    global _last_path
+    _last_path = run.path
+    return run
+
+
 def execute(task: str, spec: AgentSpec, steps: list[Step], planner_used: str,
             routing: Routing | None,
             input_findings: list[guardrails.Finding] | None = None,
@@ -156,7 +170,7 @@ def execute(task: str, spec: AgentSpec, steps: list[Step], planner_used: str,
 
     est = (len(spec.system_prompt) + len(task)
            + sum(len(o) for o in observations) + len(answer)) // 4
-    return AgentRun(
+    return _record(AgentRun(
         agent=spec.name, task=task, answer=answer, planner=planner_used,
         status="complete", steps=trace, routing=routing,
         input_findings=guardrails.findings_as_dicts(input_findings),
@@ -164,7 +178,7 @@ def execute(task: str, spec: AgentSpec, steps: list[Step], planner_used: str,
         tokens_estimated=est,
         elapsed_ms=round((time.monotonic() - started) * 1000, 1),
         path=path or ("json-planner" if planner_used == "llm" else "offline"),
-    )
+    ))
 
 
 def _finish(task: str, spec: AgentSpec, trace: list[TraceStep], answer: str,
@@ -175,14 +189,14 @@ def _finish(task: str, spec: AgentSpec, trace: list[TraceStep], answer: str,
         answer, output_findings = guardrails.scan_and_redact_output(answer)
     est = (len(spec.system_prompt) + len(task)
            + sum(len(s.observation) for s in trace) + len(answer)) // 4
-    return AgentRun(
+    return _record(AgentRun(
         agent=spec.name, task=task, answer=answer, planner=planner_used,
         status="complete", steps=trace, routing=routing,
         input_findings=guardrails.findings_as_dicts(input_findings),
         output_findings=guardrails.findings_as_dicts(output_findings),
         tokens_estimated=est,
         elapsed_ms=round((time.monotonic() - started) * 1000, 1), path=path,
-    )
+    ))
 
 
 def run(task: str, spec: AgentSpec) -> AgentRun:
