@@ -19,6 +19,7 @@ jobs:
           - prototype-ab-significance-lab
           - merchant-integration-scoping-desk
           - time-entry-pipeline
+          - biotech-filing-alert-desk
           - supply-chain-policy-rollout-kit
           - policy-corpus-ingest-api
           - pii-redactor
