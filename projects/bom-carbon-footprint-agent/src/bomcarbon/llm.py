@@ -27,7 +27,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 500) -> 
         headers={"content-type": "application/json", "x-visitor-id": visitor[:80]},
     )
     try:
-        with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "45"))) as r:
+        with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "90"))) as r:
             d = json.loads(r.read())
         return {"text": d["choices"][0]["message"]["content"],
                 "tier": d.get("x_tier", "unknown"), "label": d.get("x_label", "")}
