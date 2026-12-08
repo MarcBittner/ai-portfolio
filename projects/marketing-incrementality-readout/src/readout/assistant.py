@@ -124,11 +124,24 @@ def template_mmm(r: dict) -> str:
             f"(range {money(r['gain_ci'][0])} to {money(r['gain_ci'][1])}).")
 
 
-def readout(facts: str, fallback: str, visitor: str = "") -> dict:
+def wrong_direction(text: str, best: str, worst: str) -> bool:
+    """True when a reallocation sentence takes money from the best channel or gives it to the worst."""
+    t = text.lower()
+    b, w = re.escape(best.lower()), re.escape(worst.lower())
+    if re.search(rf"\b(from|cut|reduce|decrease|less)\s+(\w+\s+){{0,2}}{b}", t):
+        return True
+    return bool(re.search(rf"\b(to|into|toward|increase|more)\s+(\w+\s+){{0,2}}{w}", t))
+
+
+def readout(facts: str, fallback: str, visitor: str = "", direction: tuple[str, str] | None = None) -> dict:
     ans = chat(READOUT_SYSTEM, facts, 110, visitor)
     if not ans["ok"]:
         return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"], "note": ans["why"]}
     bad = unsupported(ans["text"], facts)
+    if not bad and direction and wrong_direction(ans["text"], *direction):
+        return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"],
+                "note": "model draft rejected: it moved money the wrong way",
+                "rejected_draft": ans["text"], "rejected_numbers": []}
     if bad:
         return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"],
                 "note": "model draft rejected: it cited numbers not in the analysis",

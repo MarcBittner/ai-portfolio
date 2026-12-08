@@ -93,7 +93,9 @@ def mix(seed: int = 1):
 @app.post("/api/mmm/readout")
 def mix_readout(request: Request, seed: int = 1):
     res = mmm.analyze(mmm.make_series(seed % 10_000))
-    return assistant.readout(assistant.mmm_facts(res), assistant.template_mmm(res), _budget(request))
+    best = max(res["channels"], key=lambda c: c["mroas"])["label"]
+    worst = min(res["channels"], key=lambda c: c["mroas"])["label"]
+    return assistant.readout(assistant.mmm_facts(res), assistant.template_mmm(res), _budget(request), (best, worst))
 
 
 class DesignIn(BaseModel):

@@ -84,3 +84,9 @@ def test_chat_retries_when_gateway_busy(monkeypatch):
     monkeypatch.setattr(assistant.time, "sleep", lambda s: None)
     out = assistant.chat("s", "u", 5)
     assert out["ok"] and out["text"] == "mmm" and len(calls) == 2
+
+
+def test_direction_guard():
+    assert assistant.wrong_direction("Move budget from Streaming video to Paid search.", "Streaming video", "Paid search")
+    assert assistant.wrong_direction("Increase Paid search spend.", "Streaming video", "Paid search")
+    assert not assistant.wrong_direction("Shift spend from Paid search to Streaming video.", "Streaming video", "Paid search")

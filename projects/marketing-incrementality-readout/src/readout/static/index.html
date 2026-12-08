@@ -50,7 +50,7 @@ async function jpost(u,b){const r=await fetch(u,{method:'POST',headers:{'content
 function tierLabel(r){if(r.source==='template'||r.source==='rules')return `<span class="tag">written by code (${esc(r.note||'template')})</span>`;
  return `<span class="tag">written by a model; code checked its numbers, not its wording${r.tier&&r.tier!=='primary'?` · tier: ${esc(r.tier)}${r.label?' ('+esc(r.label)+')':''} - a small model answered`:` · ${esc(r.label||r.tier)}`}</span>`}
 function readoutHtml(r){return `<div class="readout ${r.source==='model'?'':'template'}" data-source="${esc(r.source)}">${esc(r.text)}</div><div class="note">${tierLabel(r)}</div>`+
- (r.rejected_draft?`<details class="note"><summary>Model draft that was rejected (numbers not in the analysis: ${r.rejected_numbers.join(', ')})</summary>${esc(r.rejected_draft)}</details>`:'')}
+ (r.rejected_draft?`<details class="note"><summary>Model draft that was rejected (${r.rejected_numbers.length?'numbers not in the analysis: '+r.rejected_numbers.join(', '):'wrong direction'})</summary>${esc(r.rejected_draft)}</details>`:'')}
 function lineChart(t,c,pre){const W=640,H=200,P=36,all=t.concat(c),mn=Math.min(...all)*.97,mx=Math.max(...all)*1.03,n=t.length;
  const X=i=>P+i*(W-P-8)/(n-1),Y=v=>H-24-(v-mn)/(mx-mn)*(H-40),path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="weekly revenue per region, test vs held out"><rect x="${X(pre-.5)}" y="8" width="${X(n-1)-X(pre-.5)}" height="${H-32}" fill="#fff4e5"/>
