@@ -27,6 +27,16 @@ def test_cross_geography_target_is_refused():
     verdict = gate.review(sig, ["shift_traffic"])
     assert verdict["decision"] == "degrade"
     assert "residency" in verdict["verdicts"][0]["why"]
+    assert "residency" in gate.review(sig, [])["blockers"][0]
+
+
+def test_model_plan_is_used_and_gated(monkeypatch):
+    reply = {"text": 'Sure: {"steps": ["delete_old_primary", "shift_traffic"], "reason": "r"}', "tier": "free", "label": "m"}
+    monkeypatch.setattr(llm, "ask", lambda *a: reply)
+    drill = client.post("/api/drills", json={"scenario": "stale-replica"}).json()
+    assert drill["proposal"]["source"] == "model"
+    assert [v["allowed"] for v in drill["gate"]["verdicts"]] == [False, False]
+    assert "token_only_mode" in drill["gate"]["added"]
 
 
 def test_budget_arithmetic():

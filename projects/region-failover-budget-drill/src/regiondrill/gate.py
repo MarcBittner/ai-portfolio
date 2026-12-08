@@ -46,6 +46,20 @@ def decide(sig: dict) -> str:
     return "failover"
 
 
+def blockers(sig: dict) -> list[str]:
+    """Why traffic is not moving."""
+    if not region_down(sig):
+        return [_refusal(sig, "shift_traffic")]
+    out = []
+    if not residency_ok(sig):
+        out.append(f"{sig['target']} breaks data residency for {sig['region']} tenants")
+    if sig["aurora_replica_lag_s"] > sig["rpo_limit_s"]:
+        out.append(f"replica is {sig['aurora_replica_lag_s']}s behind, limit {sig['rpo_limit_s']}s")
+    if headroom(sig, True) < 0:
+        out.append("target cannot carry the load even when scaled")
+    return out
+
+
 def required_steps(sig: dict) -> list[str]:
     decision = decide(sig)
     steps = ["page_commander", "freeze_deploys"]
@@ -93,6 +107,7 @@ def review(sig: dict, proposed: list[str]) -> dict:
     final = [s for s in ORDER if s in required]
     return {
         "decision": decide(sig),
+        "blockers": blockers(sig),
         "verdicts": verdicts,
         "added": [s for s in final if s not in allowed],
         "final": final,
