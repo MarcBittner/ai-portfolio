@@ -2,6 +2,8 @@
 
 import json
 import os
+import uuid
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -32,6 +34,14 @@ EXAMPLES = [
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=500)
+    narrate: bool = True
+
+
+class NarrateRequest(BaseModel):
+    ask_id: str = Field(max_length=32)
+
+
+_PENDING: OrderedDict[str, dict] = OrderedDict()
 
 
 class IngestRequest(BaseModel):
@@ -119,8 +129,21 @@ def create_app() -> _BodyLimit:
 
     @app.post("/ask")
     async def ask(req: AskRequest, request: Request) -> dict:
-        return await agent.ask(req.question, visitor=_visitor(request),
-                               mcp_url=os.environ.get("SIGNALMCP_URL"))
+        result = await agent.run_tools(req.question, os.environ.get("SIGNALMCP_URL"))
+        if req.narrate:
+            return await agent.narrate(result, _visitor(request))
+        ask_id = uuid.uuid4().hex[:16]
+        _PENDING[ask_id] = result
+        while len(_PENDING) > 50:
+            _PENDING.popitem(last=False)
+        return {**result, "ask_id": ask_id}
+
+    @app.post("/narrate")
+    async def narrate(req: NarrateRequest, request: Request) -> dict:
+        result = _PENDING.pop(req.ask_id, None)
+        if result is None:
+            raise HTTPException(404, "unknown or expired ask_id")
+        return await agent.narrate(result, _visitor(request))
 
     @app.get("/eval")
     def eval_report() -> dict:
