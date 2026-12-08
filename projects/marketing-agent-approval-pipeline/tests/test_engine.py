@@ -101,6 +101,7 @@ def test_schedule_tick_advances_to_next_uncovered_topic():
     engine.drive(nxt)
     assert engine.get_run(nxt)["topic"] == "pour-over-temp"
     assert count("draft") == 2
+    assert store.one("SELECT COUNT(*) n FROM schedules")["n"] == 1
 
 
 def test_schema_rejects_bad_arguments():

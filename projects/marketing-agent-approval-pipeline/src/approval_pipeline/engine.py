@@ -267,7 +267,7 @@ def tick_schedule(schedule_id: int, tenant: str) -> int | None:
             store.run_sql("UPDATE schedules SET week=week+1 WHERE id=?", schedule_id)
             week = sched["week"] + 1
             return create_run(tenant, "weekly",
-                              f"Weekly run {week}: write the next post and save it as a draft.",
+                              f"Scheduled run {week}: write the next post and save it as a draft.",
                               key, live=bool(sched["live"]), schedule_id=schedule_id)
     return None
 
