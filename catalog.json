@@ -1168,5 +1168,10 @@
     "name": "secure-delivery-policy-desk",
     "tag": "Delivery-security checks run as a product: coverage map, report-only to block rollout simulated on recorded builds, push protection, time-boxed exceptions with audit trail, dependency fix PRs that cannot weaken the pipeline, and delivery metrics; a model words messages and code validates every id and version",
     "url": "https://secure-delivery-policy-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "robot-recording-ingest-desk",
+    "tag": "Messy robot sensor exports (CSV, JSONL, JSON) profiled for timestamp unit, rate, gaps, duplicates and ordering, planned onto one timeline with entity paths and a generated SDK script, dry-run, with model-drafted customer questions that code validates",
+    "url": "https://robot-recording-ingest-desk.demo.tanglement.ai"
   }
 ]
