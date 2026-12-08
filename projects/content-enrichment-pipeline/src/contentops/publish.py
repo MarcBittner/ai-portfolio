@@ -38,6 +38,10 @@ def gate(entry: Entry, approved_by: str) -> list[str]:
     d = entry.draft
     reasons = [f"schema: {e}" for e in schema.validate(d)]
     reasons += [f"{f}: still empty (needs the pipeline or an editor)" for f in schema.missing_for_publish(d)]
+    if d.get("tags") and entry.provenance.get("tags", {}).get("source") == "model":
+        reasons.append(
+            "tags: suggested by the model, an editor must confirm them (a vocabulary check cannot tell right from wrong)"
+        )
     for f in ("title", "summary", "body"):
         reasons += [f"claims: {f} has a {c}" for c in claim_findings(str(d.get(f, "")))]
     if not approved_by.strip():

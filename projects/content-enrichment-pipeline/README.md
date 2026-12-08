@@ -10,14 +10,14 @@ A small headless content system with an AI step in the middle. Editors save a dr
 2. Press **Preview**. One document becomes a web page, an email and a social post.
 3. Type your name and press **Approve and publish**. Open **Delivery API**: only the published copy is there.
 4. Pick **The Summit Jacket** (lifetime promise, "100% waterproof", "best in the world"), save, then publish. The gate blocks it and names each claim.
-5. Pick **What the crew carried on the long loop** and save. No keyword matches, so the model is asked for one tag from the vocabulary. If it fails or answers off-list, the field stays empty and publish is blocked: a person has to tag it.
+5. Pick **What the crew carried on the long loop** and save. No keyword matches, so the model is asked for one tag from the vocabulary. If it fails or answers off-list, the field stays empty. Either way publish is blocked until a person confirms the tags (type them in **Confirm tags**): a model tag is only checked against the vocabulary, not for being right.
 6. Edit nothing and save **Meet the Ridgeline** again: the pipeline sees nothing missing and does nothing. Fields an editor wrote are never overwritten.
 7. Press **Run eval** (per-class tagging, claim detector, summary grounding) and **Export the pattern** (schema, webhook subscription, rules and gates as JSON).
 
 ## Why it is built this way
 
 - The content model is data (`schema.py`), so the same definition validates drafts, drives the pipeline and exports as a reusable pattern.
-- Code decides, the model narrates. Tags must be in the vocabulary. A model summary may only use numbers found in the article. Anything else is thrown away and the extractive fallback is used, with the reason shown.
+- Code decides, the model narrates. Tags must be in the vocabulary, and a model-suggested tag needs an editor's confirmation before publish. A model summary may only use numbers found in the article. Anything else is thrown away and the extractive fallback is used, with the reason shown.
 - Every enriched field carries its source and, for model output, the tier that answered (the shared gateway may answer with a small CPU model or an offline template; the page says which).
 - Publishing is a gate, not a button: schema valid, required fields present, no unprovable claims, a named approver.
 - The page, the tests and the eval run with no model at all.
