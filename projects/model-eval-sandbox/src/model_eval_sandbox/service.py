@@ -8,7 +8,7 @@ from pathlib import Path
 
 from model_eval_sandbox import heldout
 from model_eval_sandbox.audit import Audit
-from model_eval_sandbox.sandbox import NETNS, Outcome, Policy, execute
+from model_eval_sandbox.sandbox import NETNS, Policy, execute
 from model_eval_sandbox.scoring import score
 
 SAMPLES_DIR = Path(__file__).parent / "samples"
