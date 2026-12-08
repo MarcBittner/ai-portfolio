@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wellness plan claims desk</title><link rel="stylesheet" href="/style.css"></head><body><main>
+<h1>Wellness plan claims desk</h1>
+<p class="sub">A vet clinic sends an invoice after a visit. A model helps map messy line items to plan benefits; code decides every dollar; staff approve before anything posts. Pets, plans and prices are invented.</p>
+<div class="card"><h2>Try this (about 3 minutes)</h2><ol>
+<li>Pick <b>Cat annual with messy invoice text</b> and press <b>Run claim</b>. Rules map four lines; two are held for staff and billed at list price meanwhile.</li>
+<li>Press <b>Ask the model to map the held lines</b>. It can only answer with a catalog code, and its answer is labelled with the tier that gave it.</li>
+<li>Check each proposal; a small model can be wrong, so staff change any code they disagree with. Then press <b>Approve and post</b>. Press it again: the ledger recognises the claim and does not spend the benefits twice.</li>
+<li>Run <b>Plan paused for non-payment</b>: code removes all coverage. Run <b>Payment late, limit already used</b> to see grace and a used-up limit.</li>
+<li>In the evaluation table press <b>Check gate</b> on v2: it is blocked because it grants coverage to a rabies titer.</li></ol></div>
+<div class="card"><h2>1. Visit invoice</h2>
+<div class="row"><select id="sc" class="grow"></select></div>
+<p class="small mut" id="story"></p><div id="member" class="small"></div>
+<div class="row"><button id="run">Run claim</button><button id="live" class="sec" disabled>Ask the model to map the held lines</button><button id="reset" class="sec">Reset ledger</button><span id="status" class="mut small"></span></div></div>
+<div class="card" id="result" hidden><h2>2. Adjudication</h2>
+<table id="lines"><thead><tr><th>Invoice line</th><th>Mapped to</th><th>Plan pays</th><th>Discount</th><th>Owner pays</th><th>Why</th></tr></thead><tbody></tbody></table>
+<p id="totals"></p><p class="small mut" id="note"></p>
+<div class="row"><button id="post">Approve and post</button><span class="small mut" id="postnote"></span></div></div>
+<div class="card"><h2>Plan benefits in the ledger</h2><div id="benefits" class="small"></div></div>
+<div class="card"><h2>Evaluation: ways to map invoice lines, scored on 34 labelled lines</h2>
+<p class="small mut">Production is v1. A version ships only if it grants coverage in error on no line, sends under 30% of lines to staff, and maps at least as many lines correctly as production.</p>
+<table id="evt"><thead><tr><th>Version</th><th>Correct</th><th>Held for staff</th><th>Wrong</th><th>Coverage granted in error</th><th></th></tr></thead><tbody></tbody></table>
+<p id="gateout" class="small"></p><p class="small mut" id="digest"></p></div>
+<p class="small mut">Design notes, tests and the stack: see the README, "Technical details".</p>
+</main><script src="/app.js"></script></body></html>
