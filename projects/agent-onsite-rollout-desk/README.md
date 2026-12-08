@@ -4,6 +4,8 @@
 
 Live: https://agent-onsite-rollout-desk.demo.tanglement.ai
 
+![A failed run, its diagnosis and the customer update](docs/screenshot.png)
+
 Getting an agent working on a laptop is the easy part. At a customer it has to accept their sign-in
 tokens, stay inside their network rules, and talk to their CRM, warehouse and ticket system. This demo
 is that last mile, small enough to see all of it. Customers and data are fictional.
