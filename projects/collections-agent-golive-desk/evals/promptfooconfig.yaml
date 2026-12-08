@@ -1,0 +1,6 @@
+# Same golden transcripts, driven by promptfoo: `npm run eval:promptfoo`.
+description: collections agent golden transcripts
+prompts: ["{{id}}"]
+providers:
+  - id: file://provider.js
+tests: file://tests.js

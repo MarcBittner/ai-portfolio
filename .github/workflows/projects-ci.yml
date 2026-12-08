@@ -631,3 +631,17 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - run: go run ./cmd/loadreview eval
+
+  collections-agent-golive-desk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/collections-agent-golive-desk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval
