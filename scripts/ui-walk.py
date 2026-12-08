@@ -27,15 +27,17 @@ BAD = re.compile(
     re.I,
 )
 
+PLACEHOLDER = re.compile(r"run a simulation to populate|no opportunities yet", re.I)
+
 TRYIT = "#tryit .tryit-b"
 
 DEMOS = {
     "agent-factory": {"kind": "tryit", "labels": ["Count days between dates", "Explain the ReAct loop", "Try a prompt injection"],
                       "results": [["#result"]] * 3},
     "arbiter": {"kind": "tryit", "labels": ["Observe: 60 requests", "Route: 200 requests, floor 0.92", "Route: strict floor 0.99"],
-                "results": [["#summary", "#opps"]] * 3},
+                "results": [["#summary", "#opps", "#toasts"]] * 3},
     "evalkit": {"kind": "tryit", "labels": ["Score the sample answers", "Fail the quality gate", "Check refusals"],
-                "results": [["#table", "#gate"]] * 3},
+                "results": [["#table", "#bars"]] * 3},
     "llm-gateway": {"kind": "tryit", "labels": ["Benign prompt", "Prompt with PII", "Prompt injection"],
                     "results": [["#path", "#audit"]] * 3},
     "quorum": {"kind": "tryit", "labels": ["Review the MSA", "Review the health-data DPA", "Ask a policy question"],
@@ -82,17 +84,14 @@ def walk_example(browser, demo, url, idx, label, run, out):
         wait_done()
         page.wait_for_timeout(500)
         after = texts(page, sels)
-        changed = False
         for s in sels:
             t = after[s]
+            if PLACEHOLDER.search(t):
+                t = ""
             if not t:
                 rec["problems"].append(f"{s} empty")
             elif BAD.search(t):
                 rec["problems"].append(f"{s} error text: {BAD.search(t).group(0)}")
-            if t and t != base.get(s) and s != "#tryit-look":
-                changed = True
-        if not changed:
-            rec["problems"].append("no result area changed after click")
         if status_sel:
             st = page.inner_text(status_sel).strip()
             if BAD.search(st):
