@@ -230,6 +230,11 @@
     "url": "https://gateway-appsec-review-agent.demo.tanglement.ai"
   },
   {
+    "name": "agent-code-security-control-plane",
+    "tag": "Control plane for coding agents: a hook and an MCP door check every action outside the model, report only vulnerable dependencies the code reaches, replay proofs for insecure code, rewrite it before it lands, keep a hash-chained trail and show the insecure-line rate with and without the controls.",
+    "url": "https://agent-code-security-control-plane.demo.tanglement.ai"
+  },
+  {
     "name": "pentest-scoping-field-toolkit",
     "tag": "Pre-engagement scoping for automated pentests: paste a customer's environment description, get the scope, expectation gaps, a readiness checklist with live probes and a customer note, then a bounded test run inside that scope with a scope guard, kill switch and two evals.",
     "url": "https://pentest-scoping-field-toolkit.demo.tanglement.ai"
