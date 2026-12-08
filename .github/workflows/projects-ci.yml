@@ -97,6 +97,7 @@ jobs:
           - network-config-review-agent
           - zero-trust-access-explainer
           - helm-deployment-debug-agent
+          - network-rollout-planner
           - library-assistant-rag
           - fleet-bringup-console
           - detection-engineering-agent
