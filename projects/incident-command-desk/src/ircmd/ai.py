@@ -8,8 +8,9 @@ from ircmd.data import SCENARIOS, TOOLS
 PICK_SYSTEM = ("You are assisting a security incident investigation. Pick the single most useful log source to check next. "
                "Reply with the source name only.")
 SUMMARY_SYSTEM = ("You write the executive summary of a security incident for leadership. Use only the facts given. "
-                  "Exactly three short plain sentences: what happened, what data or money was affected, what is done next. "
-                  "Cite evidence ids in square brackets. Never blame a person. Add no numbers that are not in the facts.")
+                  "Exactly three short plain sentences: what happened, what was affected, what is done next. "
+                  "End each of the first two sentences with the evidence id it rests on, copied from the facts, such as [E1]. "
+                  "Never blame a person. Add nothing that is not in the facts.")
 BOARD_SYSTEM = ("You write two short sentences for a board risk report. Use only the facts given, add no numbers, "
                 "name the region and the cause that need action.")
 BLAME = ("careless", "negligen", "fault of", "should have known", "failed to follow", "human error")
@@ -44,11 +45,11 @@ def next_tool(case: dict, visitor: str, use_model: bool = True) -> dict:
 
 def facts(case: dict) -> str:
     a = engine.assess(case)
-    lines = [f"[{e['id']}] {e['time']} {e['text']}" for e in case["evidence"] if not e["injection"]]
+    lines = [f"{e['text'].rstrip('.')} [{e['id']}]." for e in case["evidence"] if not e["injection"]]
     done = [k.replace("_", " ") for k, v in case["actions"].items() if v.startswith("approved")]
     return (f"{SCENARIOS[case['scenario']]['title']}. Severity {a['severity']}: {a['severity_reason']}. "
             f"Likely cause ({a['confidence']} confidence): {a['root_cause_text']}.\n" + "\n".join(lines)
-            + f"\nContainment approved: {', '.join(done) or 'none yet'}.")
+            + (f"\nContainment approved: {', '.join(done)}." if done else ""))
 
 
 def template_summary(case: dict) -> str:
@@ -69,6 +70,8 @@ def check(text: str, case: dict) -> str:
     low = text.lower()
     ids = {e["id"] for e in case["evidence"] if not e["injection"]}
     cited = re.findall(r"\bE\d+\b", text)
+    if any(not re.fullmatch(r"E\d+(, ?E\d+)*", b) for b in re.findall(r"\[([^\]]*)\]", text)):
+        return "has a bracketed reference that is not an evidence id"
     if not cited:
         return "cites no evidence"
     if stray := [c for c in cited if c not in ids]:
@@ -81,6 +84,10 @@ def check(text: str, case: dict) -> str:
         return f"blames a person ('{w}')"
     if w := next((w for w in OVERCLAIM if w in low), None):
         return f"claims more than the evidence shows ('{w}')"
+    if re.search(r"\b(money|funds|stolen|exfiltrat)", low) and not re.search(r"money|funds|stolen|exfiltrat", source.lower()):
+        return "claims a loss the evidence does not show"
+    if engine.assess(case)["severity"] == "SEV4" and re.search(r"\b(contain|isolat|revok|disabl|block|stop)", low):
+        return "asks for containment although this is an approved change"
     if engine.assess(case)["severity"] == "SEV1" and not re.search(r"data|customer|record|object", low):
         return "leaves out the data exposure"
     return ""
@@ -89,16 +96,17 @@ def check(text: str, case: dict) -> str:
 def summary(case: dict, visitor: str) -> dict:
     out = {"summary": template_summary(case), "source": "code template", "draft": None, "rejected": None, "tier": None}
     try:
-        r = gateway.chat(SUMMARY_SYSTEM, facts(case), visitor, max_tokens=140, timeout=75)
+        r = gateway.chat(SUMMARY_SYSTEM, facts(case) + "\nThree sentences with ids in square brackets:", visitor, max_tokens=140, timeout=75)
     except RuntimeError as e:
         return out | {"rejected": f"model unavailable ({e})"}
     out["tier"] = r["tier"]
     if r["tier"] == "offline":
         return out | {"rejected": "no model answered (offline tier)"}
-    why = check(r["text"], case)
+    text = re.sub(r"(?m)^\s*\[?\d[\]).]\s*", "", r["text"]).strip()
+    why = check(text, case)
     if why:
         return out | {"draft": r["text"], "rejected": why}
-    return out | {"summary": r["text"], "source": f"drafted by {label(r)}, passed the checks"}
+    return out | {"summary": text, "source": f"drafted by {label(r)}, passed the checks"}
 
 
 def check_board(text: str, b: dict) -> str:
