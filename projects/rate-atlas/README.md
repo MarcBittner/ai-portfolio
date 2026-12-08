@@ -333,7 +333,7 @@ SQLite + the synonym matcher); the LLM chain and Postgres activate wherever keys
 
 ### Platform wrapper (illustrative — "what I'd build")
 
-The role here is Platform Ops, so `deploy/` and `docs/` sketch the production envelope the
+Because this is a platform-operations project, `deploy/` and `docs/` sketch the production envelope the
 free-tier demo doesn't run — **clearly illustrative, not live**:
 
 - **`deploy/terraform/`** — AWS skeleton: VPC, **EKS** (stateless API), **RDS Postgres**

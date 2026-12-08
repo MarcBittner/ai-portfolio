@@ -1,6 +1,6 @@
 # Observability — SLIs / SLOs (illustrative)
 
-> This is the platform wrapper a Platform Ops role would own around rate-atlas —
+> This is the platform wrapper platform operations would own around rate-atlas —
 > **what I'd build**, not what the free-tier live demo runs today. The demo
 > exposes `/health` and is deterministic; the SLIs/SLOs/alerts below describe the
 > production envelope.

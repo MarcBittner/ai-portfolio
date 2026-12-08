@@ -2,7 +2,7 @@
 # rate-atlas — ILLUSTRATIVE Terraform skeleton ("what I'd build").
 #
 # NOT applied anywhere: the live demo runs on Render's free tier. This sketches
-# the AWS platform a Platform Ops role would own to run the same container at
+# the AWS platform platform operations would own to run the same container at
 # scale — a VPC, an EKS cluster for the stateless API, and an RDS Postgres for
 # the canonical rate store (the SQLite stand-in becomes managed Postgres with
 # the schema/index/queries unchanged). Module bodies are intentionally elided;
