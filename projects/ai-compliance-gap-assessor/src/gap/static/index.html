@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI compliance gap assessor</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.f{cursor:pointer}tr.f:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.covered{background:var(--ok)}.partial,.stale{background:var(--rev)}.exception,.missing{background:var(--bad)}
+.P1{background:var(--bad)}.P2{background:var(--rev)}.P3{background:#6b7785}
+.mut{color:var(--mut)}.small{font-size:12px}.n{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+textarea,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.src{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;background:#fafbfc}
+.done{border-left-color:var(--ok)}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.fw{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:1px 2px 1px 0;font-size:12px;background:#fff}
+pre{white-space:pre-wrap;margin:0;font-size:12px}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>AI compliance gap assessor</h1>
+<p>Turns a proposed product change, including an AI feature, into a preliminary gap assessment against SOC 2, ISO 27001, ISO 42001, HIPAA, PCI DSS and AIUC-1 domains. Code does the assessing; a named reviewer signs off every conclusion.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>Pick <b>AI summaries for shared folders</b> and press <b>Assess this change</b>.</li>
+<li>Click the top finding. See the control, the evidence on file (design vs operating, age, exceptions), the frameworks one fix would satisfy, and the remediation owner and due date.</li>
+<li>Press <b>Draft wording with model</b>. The shared model phrases the remediation; code rejects it if it cites a control or evidence item that is not attached or states a figure that is not in the finding. The tier that answered is shown.</li>
+<li>Record a reviewer decision on each gap (accept, edit or reject). The memo stays locked until every gap has a decision.</li>
+<li>Open <b>Frameworks</b> (what each framework now needs), <b>Eval</b> (does the change-to-control mapping hold up on held-out changes?) and <b>Audit log</b>.</li>
+</ol></div>
+<nav id="tabs"><button data-t="a" class="on">Assess a change</button><button data-t="fw" data-testid="tab-fw">Frameworks</button><button data-t="ev" data-testid="tab-ev">Evidence register</button><button data-t="eval" data-testid="tab-eval">Eval</button><button data-t="audit" data-testid="tab-audit">Audit log</button></nav>
+<section id="t-a">
+<div class="card"><div class="row" id="samples" data-testid="samples"></div>
+<textarea id="text" rows="3" maxlength="700" style="margin-top:8px" data-testid="change-text" placeholder="Describe a product change in a few sentences"></textarea>
+<div class="row" style="margin-top:8px"><button class="pri" id="go" data-testid="assess">Assess this change</button><span class="mut small" id="meta"></span></div></div>
+<div id="out" hidden style="margin-top:12px"><div class="card" id="sum" data-testid="summary"></div>
+<div class="cols" style="margin-top:12px"><div class="card"><table><thead><tr><th>Control</th><th>Status</th><th>Pri.</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="card" id="detail" data-testid="detail"><span class="mut">Select a finding.</span></div></div>
+<div class="card" id="memo" style="margin-top:12px" data-testid="memo-card"></div></div>
+</section>
+<section id="t-fw" hidden></section><section id="t-ev" hidden></section><section id="t-eval" hidden></section><section id="t-audit" hidden></section>
+<footer>Synthetic company, controls and evidence. The control library is a short paraphrase for demonstration, not the text of any standard; framework references are indicative and must be checked against the current standard. Dates are relative to a fixed as-of date. Shared demo state, resets on restart.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok){let m=p+' '+r.status;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r};
+const jget=async p=>(await api(p)).json();
+const post=async(p,b)=>(await api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})).json();
+const LAB={covered:'covered',partial:'design only',stale:'out of date',exception:'exception',missing:'no evidence'};
+const chip=s=>el('span',{class:'chip '+s},LAB[s]||s);
+let A=null,sel=null,state=null;
+
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ for(const s of['a','fw','ev','eval','audit'])$('#t-'+s).hidden=s!==t;
+ ({fw:loadFw,ev:loadEv,eval:loadEval,audit:loadAudit})[t]?.()}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+function renderSummary(){const s=A.summary,c=s.counts;const sm=$('#sum');sm.replaceChildren();
+ sm.append(el('div',{class:'row'},el('b',{},`${s.controls} controls apply to this change.`),
+  ...Object.keys(c).filter(k=>c[k]).map(k=>el('span',{},chip(k),` ${c[k]}`)),
+  el('span',{class:'mut'},`Gaps by priority: P1 ${s.by_priority.P1} (30 days), P2 ${s.by_priority.P2} (60), P3 ${s.by_priority.P3} (90)`)));
+ const fw=el('div',{style:'margin-top:6px'});
+ for(const[k,v]of Object.entries(s.by_framework))fw.append(el('span',{class:'fw'},`${k}: ${v.gaps} gap${v.gaps===1?'':'s'} of ${v.applicable}`));
+ sm.append(fw)}
+
+function renderRows(){const tb=$('#rows');tb.replaceChildren();
+ A.findings.forEach((f,i)=>{const d=A.decisions[f.control];
+  tb.append(el('tr',{class:'f'+(i===sel?' sel':''),'data-testid':'row-'+f.control,onclick:()=>{sel=i;renderRows();renderDetail()}},
+   el('td',{},el('b',{},f.control+' '),f.title,d?el('div',{class:'small pass'},`decided: ${d.action}`):''),el('td',{},chip(f.status)),el('td',{},f.priority?el('span',{class:'chip '+f.priority},f.priority):'–')))})}
+
+function renderDetail(){const d=$('#detail');d.replaceChildren();const f=A.findings[sel];if(!f)return;
+ d.append(el('div',{class:'row'},chip(f.status),el('b',{},`${f.control} ${f.title}`)),
+  el('p',{},f.requirement),el('div',{class:'small mut'},`Triggered by: ${f.matched.join(', ')}`));
+ d.append(el('p',{'data-testid':'reason'},el('b',{},f.status_label+'. '),f.reason));
+ d.append(el('div',{},...Object.entries(f.frameworks).map(([k,v])=>el('span',{class:'fw'},`${k} ${v.join(', ')}`))));
+ f.evidence.forEach(e=>d.append(el('div',{class:'src'},el('b',{},`${e.id} ${e.title}`),el('div',{class:'small mut'},`${e.kind==='design'?'design (policy or procedure)':'operating (shows it running)'} · ${e.date} · ${e.result}${e.note?' · '+e.note:''}`))));
+ if(!f.evidence.length)d.append(el('div',{class:'src mut'},'No evidence on file.'));
+ if(!f.priority)return;
+ d.append(el('p',{},el('b',{},'Remediation: '),f.remediation,el('span',{class:'mut'},` Owner: ${f.owner}. Due in ${f.due_days} days (${f.priority}).`)));
+ const dr=A.drafts[f.control];const box=el('div',{id:'draftbox','data-testid':'draft-box'});
+ if(dr)box.append(draftView(dr));
+ const b=el('button',{class:'sec','data-testid':'draft-model',onclick:async()=>{b.disabled=true;box.replaceChildren(el('span',{class:'mut small'},'Waiting for the shared model; on the CPU tier this can take a minute...'));
+   try{const {job}=await post(`/api/assess/${A.id}/draft/${f.control}`,{});let j;for(let i=0;i<100;i++){await new Promise(x=>setTimeout(x,2000));j=await jget('/api/job/'+job);if(j.state==='done')break}
+    if(j.ok)A.drafts[f.control]=j;box.replaceChildren(draftView(j))}catch(e){box.replaceChildren(el('div',{class:'note'},e.message))}b.disabled=false}},'Draft wording with model');
+ d.append(b,box);
+ const dec=A.decisions[f.control];
+ if(dec){d.append(el('div',{class:'src done','data-testid':'decision'},el('b',{},`Decision: ${dec.action} by ${dec.reviewer}`),el('div',{},dec.text),el('div',{class:'small mut'},dec.source)));return}
+ const who=el('input',{type:'text',value:'Reviewer',maxlength:'40','data-testid':'reviewer',style:'max-width:180px'});
+ const ta=el('textarea',{rows:'2',maxlength:'500',placeholder:'Edit the remediation, or give a reason to reject','data-testid':'decision-text'});
+ const act=(a,ud)=>async()=>{try{A=await post(`/api/assess/${A.id}/decide`,{control:f.control,action:a,text:ta.value,reviewer:who.value,use_draft:!!ud});renderAll(false)}catch(e){alert(e.message)}};
+ d.append(el('div',{style:'margin-top:10px'},el('div',{class:'small mut'},'Reviewer decision (you stay accountable for the conclusion):'),ta,
+  el('div',{class:'row',style:'margin-top:6px'},who,el('button',{class:'pri','data-testid':'accept',onclick:act('accept',false)},'Accept standard text'),
+   dr?el('button',{class:'sec','data-testid':'accept-draft',onclick:act('accept',true)},'Accept model draft'):'',
+   el('button',{class:'sec','data-testid':'edit',onclick:act('edit')},'Save my edit'),el('button',{class:'sec','data-testid':'reject',onclick:act('reject')},'Reject finding'))))}
+
+function draftView(j){const m=j.model;return el('div',{class:'model','data-testid':'model-box'},
+ m?el('div',{},el('b',{},`Model tier: ${m.tier}`),m.label?` (${m.label})`:'',` · ${m.model||''} · ${m.ms} ms`):'',
+ j.text?el('div',{'data-testid':'draft-text'},j.text):'',
+ j.text?el('div',{class:j.ok?'pass':'fail'},j.ok?'Check passed: '+j.check:'Rejected: '+j.check):'',
+ j.note?el('div',{class:'note'},j.note):'')}
+
+function renderMemo(){const m=$('#memo');m.replaceChildren();const n=A.undecided.length;
+ m.append(el('b',{},'Assessment memo'),el('p',{class:'mut small','data-testid':'memo-state'},n?`Locked: ${n} gap${n===1?'':'s'} still need a reviewer decision (${A.undecided.join(', ')}).`:'Every gap has a reviewer decision.'));
+ const b=el('button',{class:'pri','data-testid':'memo-btn',disabled:n?'':null,onclick:async()=>{const t=await (await api(`/api/assess/${A.id}/memo`)).text();pre.textContent=t;pre.hidden=false}},'Show memo');
+ const pre=el('pre',{hidden:'','data-testid':'memo-text',style:'margin-top:8px;background:#fafbfc;padding:8px;border:1px solid var(--line)'});m.append(b,pre)}
+
+function renderAll(keep=true){renderSummary();renderRows();renderDetail();renderMemo();$('#out').hidden=false}
+$('#go').onclick=async()=>{const t=$('#text').value.trim();if(t.length<15)return alert('Describe the change in a sentence or two.');$('#go').disabled=true;
+ try{A=await post('/api/assess',{text:t});sel=A.findings.findIndex(f=>f.priority);if(sel<0)sel=0;renderAll()}catch(e){alert(e.message)}finally{$('#go').disabled=false}};
+
+async function loadFw(){const s=$('#t-fw');s.replaceChildren();
+ if(!A){s.append(el('div',{class:'card mut'},'Assess a change first.'));return}
+ const t=el('table',{'data-testid':'fw-table'},el('tr',{},['Framework','Controls that apply','Gaps','References that need work'].map(h=>el('th',{},h))));
+ for(const[k,v]of Object.entries(A.summary.by_framework))t.append(el('tr',{},el('td',{},k),el('td',{class:'n'},v.applicable),el('td',{class:'n'},v.gaps),el('td',{},v.refs.join(', ')||'none')));
+ s.append(el('div',{class:'card'},el('p',{class:'mut'},'One remediation can close requirements in several frameworks at once. This is the cross-framework view of the current assessment; references are indicative.'),t))}
+
+async function loadEv(){const e=await jget('/api/evidence');const s=$('#t-ev');s.replaceChildren();
+ const t=el('table',{'data-testid':'ev-table'},el('tr',{},['ID','Evidence','Kind','Controls','Date','Age (days)','Result'].map(h=>el('th',{},h))));
+ e.forEach(x=>t.append(el('tr',{},el('td',{},x.id),el('td',{},x.title,x.note?el('div',{class:'small mut'},x.note):''),el('td',{},x.kind),el('td',{},x.controls.join(', ')),el('td',{},x.date),el('td',{class:'n'},x.age_days+(x.stale?' (stale)':'')),el('td',{class:x.result==='pass'?'pass':'fail'},x.result))));
+ s.append(el('div',{class:'card'},el('p',{class:'mut'},`${e.length} evidence items. A policy alone ("design") never counts as the control operating; operating evidence older than ${state.stale_days} days is stale.`),t))}
+
+const pc=v=>v==null?'–':(v*100).toFixed(1)+'%';
+async function loadEval(){const e=await jget('/api/eval');const s=$('#t-eval');s.replaceChildren();
+ s.append(el('div',{class:'card'},el('div',{class:'row'},el('b',{},'Regression gate: '),el('span',{class:e.gate.pass?'pass':'fail','data-testid':'gate'},e.gate.pass?'PASS':'FAIL'),
+  el('span',{class:'mut small'},`${e.n} labelled change descriptions, offline, reproduces exactly (python -m gap.evaluation)`)),
+  el('ul',{},e.gate.checks.map(c=>el('li',{},c.name+': ',el('span',{class:c.pass?'pass':'fail'},c.pass?'ok':'FAIL')))),
+  el('p',{class:'mut small'},'Does the change-to-control mapping find the controls a person would pick? Keyword triggers were tuned on the dev split only; the holdout split was never tuned on and is the honest number.')));
+ const t=el('table',{'data-testid':'eval-splits'},el('tr',{},['Split','Changes','Recall','Precision','Unrelated changes left clean'].map(h=>el('th',{},h))));
+ for(const k of['dev','holdout']){const o=e.by_split[k];t.append(el('tr',{},el('td',{},k),el('td',{class:'n'},o.n),el('td',{class:'n'},pc(o.recall)),el('td',{class:'n'},pc(o.precision)),el('td',{class:'n'},`${o.unrelated_clean} of ${o.unrelated_changes}`)))}
+ const r=el('table',{},el('tr',{},['Id','Split','Change','Missed','Extra'].map(h=>el('th',{},h))));
+ e.rows.forEach(x=>r.append(el('tr',{},el('td',{},x.id),el('td',{},x.split),el('td',{class:'small'},x.text),el('td',{class:'small'},x.missed.join(', ')||'-'),el('td',{class:'small'},x.extra.join(', ')||'-'))));
+ s.append(el('div',{class:'card',style:'margin-top:12px'},t),el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Every case, with misses and extras'),r))}
+
+async function loadAudit(){const a=await jget('/api/audit');const s=$('#t-audit');s.replaceChildren();
+ const c=el('div',{class:'card'},el('b',{},'Reviewer decisions'));
+ if(!a.length)c.append(el('p',{class:'mut'},'No decisions yet.'));
+ else{const t=el('table',{'data-testid':'audit'},el('tr',{},['When (UTC)','Control','Action','Reviewer','Text source'].map(h=>el('th',{},h))));
+  a.forEach(x=>t.append(el('tr',{},el('td',{class:'small'},new Date(x.ts*1000).toISOString().slice(11,19)),el('td',{},x.control),el('td',{},x.action),el('td',{},x.reviewer),el('td',{class:'small'},x.source))));c.append(t)}
+ s.append(c)}
+
+(async()=>{state=await jget('/api/state');$('#meta').textContent=`${state.controls} controls · ${state.evidence} evidence items · as of ${state.as_of}`;
+ state.scenarios.forEach((sc,i)=>{$('#samples').append(el('button',{class:'sec','data-testid':'sample-'+sc.id,onclick:()=>{$('#text').value=sc.text}},sc.title));if(i===0)$('#text').value=sc.text})})();
+</script></body></html>
