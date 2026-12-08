@@ -18,7 +18,7 @@ def configured() -> bool:
     return bool(url())
 
 
-def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 350) -> dict:
+def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 350, timeout: float | None = None) -> dict:
     if not configured():
         raise GatewayError("no gateway configured (offline mode)")
     body = json.dumps({"messages": [{"role": "system", "content": system},
@@ -27,7 +27,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 350) -> 
     req = urllib.request.Request(url() + "/v1/chat/completions", data=body,
                                  headers={"content-type": "application/json", "x-visitor-id": visitor})
     try:
-        with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "60"))) as r:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=timeout or float(os.environ.get("LLM_TIMEOUT", "60"))) as r:  # noqa: S310
             d = json.loads(r.read())
         tier = d.get("x_tier", "?")
         if tier == "offline":

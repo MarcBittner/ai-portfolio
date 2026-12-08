@@ -32,7 +32,7 @@ def test_question_pii_is_redacted(index):
 
 
 def _fake(reply):
-    def chat(system, prompt, visitor="", max_tokens=350):
+    def chat(system, prompt, visitor="", max_tokens=350, timeout=None):
         return {"text": reply, "tier": "free", "label": "free model"}
     return chat
 

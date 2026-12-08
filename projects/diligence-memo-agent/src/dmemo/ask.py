@@ -53,10 +53,10 @@ def _free_text(index: Index, question: str) -> dict:
 
 
 def _model_check(index: Index, question: str, term, rules: dict, visitor: str) -> dict:
-    hits = index.search(question + (" " + term.query if term else ""), term.dtypes if term else None, k=5)
-    passages = "\n\n".join(f"[{h['chunk'].doc} p.{h['chunk'].page}] {h['chunk'].text}" for h in hits)
+    hits = index.search(question + (" " + term.query if term else ""), term.dtypes if term else None, k=3)
+    passages = "\n\n".join(f"[{h['chunk'].doc} p.{h['chunk'].page}] {h['chunk'].text[:450]}" for h in hits)
     try:
-        r = gateway.chat(SYSTEM, f"Passages:\n{passages}\n\nQuestion: {question}", visitor)
+        r = gateway.chat(SYSTEM, f"Passages:\n{passages}\n\nQuestion: {question}", visitor, 120, timeout=50)
     except gateway.GatewayError as e:
         return {"used": False, "why": str(e)}
     meta = {"tier": r["tier"], "label": r["label"]}
