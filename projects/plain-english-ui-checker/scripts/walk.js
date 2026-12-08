@@ -7,8 +7,10 @@ fs.mkdirSync(OUT, { recursive: true });
 const problems = [];
 const check = (c, m) => { if (!c) { problems.push(m); console.log('FAIL', m); } else console.log('ok  ', m); };
 
+let lastRun = '';
 async function finish(page, label) {
-  await page.waitForFunction(() => /passed|failed|stopped/.test(document.querySelector('#status').textContent), null, { timeout: 60000 });
+  await page.waitForFunction((prev) => document.querySelector('#status').dataset.run && document.querySelector('#status').dataset.run !== prev && /passed|failed|stopped/.test(document.querySelector('#status').textContent), lastRun, { timeout: 60000 });
+  lastRun = await page.getAttribute('#status', 'data-run');
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/${label}.png`, fullPage: true });
   return page.textContent('#status');
@@ -43,8 +45,8 @@ async function finish(page, label) {
   check((await finish(page, '4-menu-replan')) === 'passed', 'menu page passes after replan');
   check(/replanned/.test(await page.textContent('#repairs')), 'repair logged (replanned)');
 
-  await btn(0).click();
-  await page.waitForFunction(() => /running|queued/.test(document.querySelector('#status').textContent));
+  await btn(1).click();
+  await page.waitForFunction((prev) => document.querySelector('#status').dataset.run !== prev && /running|queued/.test(document.querySelector('#status').textContent), lastRun);
   await page.click('#pausebtn');
   await page.waitForFunction(() => document.querySelector('#status').textContent === 'paused', null, { timeout: 15000 });
   const n1 = await page.locator('#steps li').count();

@@ -49,8 +49,10 @@ async function ground(run: Run, deps: Deps, a: Action, els: El[]): Promise<Groun
   return groundRules(a.want, a.intent, a.context, els);
 }
 
-const locatorOf = (el: El): Locator => ({ role: el.role, name: el.name, context: el.context, css: stableCss(el) });
-const locText = (l: Locator | null) => (l ? `${l.role} "${l.name}"${l.css ? ` [${l.css}]` : ''}` : '-');
+const locatorOf = (el: El): Locator => ({ role: el.role, name: el.name, context: el.context, css: stableCss(el), submit: el.submit });
+const norm = (s: string) => tokens(s).join(' ');
+const sameControl = (e: El, l: Locator) => e.role === l.role && norm(e.name) === norm(l.name) && e.context === l.context && e.submit === l.submit;
+const locText = (l: Locator | null) => (l ? `${l.role} "${l.name}"${l.css ? ` (${l.css})` : ''}` : '-');
 
 async function act(page: Page, a: Action, css: string): Promise<void> {
   const loc = page.locator(css);
@@ -105,7 +107,7 @@ async function planFrom(run: Run, deps: Deps, page: Page, actions: Action[], fro
     if (g.kind === 'disclosure') {
       await act(page, { ...a, kind: 'click', clause: a.clause }, refCss(g.el.ref));
       await record(run, page, { clause: a.clause, what: `open "${g.el.name}" (target not visible)`, source, ok: true, note: 'collapsed menu toggled to reveal the control', ms: Date.now() - t0 });
-      out.push({ action: { ...a, kind: 'click', intent: g.el.name, context: '', want: 'button', clause: a.clause, value: '' }, locator: locatorOf(g.el) });
+      out.push({ action: { ...a, kind: 'click', intent: g.el.name, context: '', want: 'button', clause: a.clause, value: '' }, locator: locatorOf(g.el), opener: true });
       els = await snapshot(page);
       run.metrics.perceptions++;
       g = await ground(run, deps, a, els);
@@ -134,7 +136,7 @@ async function probe(page: Page, css: string): Promise<{ name: string } | null> 
 }
 
 async function replay(run: Run, deps: Deps, page: Page, entry: { steps: CachedStep[] }, newSteps: CachedStep[]): Promise<boolean> {
-  const actions = entry.steps.map((s) => s.action);
+  const actions = entry.steps.filter((s) => !s.opener).map((s) => s.action);
   for (let i = 0; i < entry.steps.length; i++) {
     await gate(run);
     const { action: a, locator: loc } = entry.steps[i];
@@ -150,7 +152,11 @@ async function replay(run: Run, deps: Deps, page: Page, entry: { steps: CachedSt
     let note = '';
     let nowLoc: Locator | null = loc;
     const p = loc?.css ? await probe(page, loc.css) : null;
-    if (p && loc && (nameScore(loc.name, p.name) >= 0.5 || tokens(loc.name).length === 0 || p.name === loc.name)) {
+    const byName = loc && !loc.css ? (await snapshot(page)).filter((e) => !e.collapsed && sameControl(e, loc)) : [];
+    if (byName.length) run.metrics.perceptions++;
+    if (byName.length === 1) {
+      css = refCss(byName[0].ref);
+    } else if (p && loc && (nameScore(loc.name, p.name) >= 0.5 || tokens(loc.name).length === 0 || p.name === loc.name)) {
       css = loc.css;
     } else {
       if (p && loc) note = `cached selector now points at "${p.name}", not "${loc.name}"`;
@@ -161,7 +167,7 @@ async function replay(run: Run, deps: Deps, page: Page, entry: { steps: CachedSt
       const els = await snapshot(page);
       run.metrics.perceptions++;
       let tier: Tier | null = null;
-      const same = els.find((e) => !e.collapsed && loc && e.role === loc.role && e.name === loc.name && e.context === loc.context);
+      const same = els.find((e) => !e.collapsed && loc && sameControl(e, loc));
       let el: El | undefined;
       if (same) {
         el = same;
@@ -184,7 +190,8 @@ async function replay(run: Run, deps: Deps, page: Page, entry: { steps: CachedSt
         const r: Repair = { step: i, tier: 'replanned', variant: run.variant, was: locText(loc), now: 'plan rebuilt from this step' };
         run.repairs.push(r);
         const tail: CachedStep[] = [];
-        const ok = await planFrom(run, deps, page, actions, i, tail, 'healed');
+        const from = entry.steps.slice(0, i).filter((s) => !s.opener).length;
+        const ok = await planFrom(run, deps, page, actions, from, tail, 'healed');
         newSteps.push(...tail);
         r.now = `plan rebuilt from step ${i + 1}: ${tail.filter((t) => t.action.kind !== 'assert').length} control steps`;
         return ok;
@@ -196,7 +203,7 @@ async function replay(run: Run, deps: Deps, page: Page, entry: { steps: CachedSt
       await record(run, page, { clause: a.clause, what: describe(a), source, ok: false, note: `action failed: ${String(e).split('\n')[0]}`, ms: Date.now() - t0 });
       return false;
     }
-    newSteps.push({ action: a, locator: nowLoc });
+    newSteps.push({ action: a, locator: nowLoc, opener: entry.steps[i].opener });
     await record(run, page, { clause: a.clause, what: `${describe(a)} -> ${locText(nowLoc)}`, source, ok: true, note, ms: Date.now() - t0 });
   }
   return true;
