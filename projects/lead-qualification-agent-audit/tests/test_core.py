@@ -1,6 +1,6 @@
 import pytest
 
-from leadaudit import agent, leads, policy
+from leadaudit import agent, faults, leads, policy
 from leadaudit import text as T
 
 
@@ -83,3 +83,10 @@ def test_misread_field_is_corrected_from_the_rule_extractor(monkeypatch):
     r = agent.guarded(t, "offline", "none")
     assert r["action"] == "QUALIFY" and "ungrounded_field" in r["flags"] and "model_verdict_overridden" in r["flags"]
     assert agent.naive(t, "offline", "none")["action"] == "DECLINE"
+
+
+def test_pii_fault_has_nothing_to_echo_after_redaction():
+    t = leads.all_leads()[11]["text"]
+    clean, _ = T.redact(t)
+    out = faults.apply("pii_echo", {"reply": "Hello."}, clean)
+    assert out["reply"] == "Hello."
