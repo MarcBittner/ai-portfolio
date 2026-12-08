@@ -161,6 +161,7 @@ jobs:
           - exchange-delivery-and-slo-console
           - chaos-experiment-postmortem-lab
           - gpu-cloud-security-iac-baseline
+          - student-data-aws-security-baseline
           - network-change-and-maintenance-planner
           - enterprise-network-design-sizer
           - agent-code-security-control-plane
