@@ -78,6 +78,7 @@ jobs:
           - fastener-catalog-matcher
           - voice-assistant-tool-agent
           - cloud-agent-orchestrator
+          - ai-engineering-task-factory
           - reliability-triage-agent
           - email-platform-incident-agent
           - observability-investigation-agent
