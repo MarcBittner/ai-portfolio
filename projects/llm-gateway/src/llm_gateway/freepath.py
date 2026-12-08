@@ -41,6 +41,7 @@ FALLBACK_WAIT = float(os.environ.get("FALLBACK_WAIT", "35"))
 SMALL_URL = os.environ.get("FALLBACK_SMALL_URL", "").rstrip("/")
 SMALL_MODEL = os.environ.get("FALLBACK_SMALL_MODEL", "qwen2.5-1.5b-instruct")
 SMALL_MAX_TOKENS = int(os.environ.get("FALLBACK_SMALL_MAX_TOKENS", "60"))
+LANE_TIMEOUT = float(os.environ.get("FALLBACK_LANE_TIMEOUT", "90"))
 CACHE_FILE = os.environ.get("CACHE_FILE", "")
 CACHE_MAX = int(os.environ.get("CACHE_MAX", "2000"))
 TIMEOUT = float(os.environ.get("FREEPATH_TIMEOUT", "40"))
@@ -199,7 +200,7 @@ def _post(url: str, payload: dict, key: str | None = None) -> dict:
     if key:
         headers["authorization"] = f"Bearer {key}"
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310 - fixed hosts
+    with urllib.request.urlopen(req, timeout=TIMEOUT if key else LANE_TIMEOUT) as r:  # noqa: S310 - fixed hosts
         return json.loads(r.read().decode())
 
 
@@ -246,6 +247,8 @@ def _lane(url: str, model: str, gate: Gate, messages: list[dict], max_tokens: in
         data = _post(f"{url}/v1/chat/completions",
                      {"model": model, "messages": messages, "max_tokens": max_tokens})
         return _text(data), model
+    except TimeoutError as e:
+        raise Busy() from e
     finally:
         gate.release()
 
@@ -258,7 +261,7 @@ def _fallback(messages: list[dict], max_tokens: int | None) -> tuple[str, str]:
             return _lane(SMALL_URL, SMALL_MODEL, small_gate, messages, max_tokens)
         except Busy:
             raise
-        except (urllib.error.URLError, OSError, KeyError, ValueError, TimeoutError):
+        except (urllib.error.URLError, OSError, KeyError, ValueError):
             pass
     if not FALLBACK_URL:
         raise RuntimeError("no fallback model configured")

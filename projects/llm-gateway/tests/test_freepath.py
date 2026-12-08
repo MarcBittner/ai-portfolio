@@ -180,3 +180,12 @@ def test_busy_body_is_retryable(monkeypatch):
     fp.fallback_gate.acquire()
     r = TestClient(app).post("/v1/chat/completions", json={"messages": MSG})
     assert r.headers["retry-after"] == "10" and r.json()["error"]["retryable"] is True
+
+
+def test_lane_timeout_is_busy_not_offline(monkeypatch):
+    def post(u, p, key=None):
+        raise TimeoutError("slow")
+    monkeypatch.setattr(fp, "_post", post)
+    monkeypatch.setattr(fp, "FALLBACK_URL", "http://big")
+    r = fp.complete(MSG, "v")
+    assert r["limit"] == "busy" and r["tier"] == "limited"
