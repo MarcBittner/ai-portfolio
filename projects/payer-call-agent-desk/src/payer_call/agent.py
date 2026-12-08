@@ -47,6 +47,12 @@ def identity_turn(rep_line: str, patient: dict[str, str]) -> tuple[str, list[str
     return " ".join(parts), given
 
 
+def rep_only(redacted: str) -> str:
+    """The representative's redacted lines: all the outcome needs, and a shorter prompt for a CPU model."""
+    lines = [ln for ln in redacted.splitlines() if ln.startswith("REP:")]
+    return "\n".join(lines) if lines else redacted
+
+
 def transcript_text(turns: list[dict[str, Any]]) -> str:
     return "\n".join(f"{'REP' if t['who'] == 'rep' else 'AGENT'}: {t['text']}" for t in turns)
 
@@ -103,7 +109,7 @@ def run_call(scenario_id: str, use_model: bool = False, visitor: str = "") -> di
     rules = ex.rules_extract(sc["call_type"], rep_text)
     full = transcript_text(turns)
     red = redact(full, patient, claim, CLINIC["npi"])
-    mdl = ex.model_extract(sc["call_type"], red["text"], visitor) if use_model else None
+    mdl = ex.model_extract(sc["call_type"], rep_only(red["text"]), visitor) if use_model else None
     verdict = ex.decide(sc["call_type"], rules, mdl["fields"] if mdl and mdl["used"] else None)
     slow = [x for x in turns if x["who"] == "agent" and x["turn_ms"] > BUDGET_MS]
     out.update(turns=turns, redaction={"text": red["text"], "counts": red["counts"], "total": red["total"]},
@@ -117,7 +123,7 @@ def extract_pasted(text: str, call_type: str, use_model: bool, visitor: str = ""
     red = redact(text)
     rep_text = " ".join(re.sub(r"^\s*REP:\s*", "", ln) for ln in text.splitlines() if ln.strip().upper().startswith("REP:")) or text
     rules = ex.rules_extract(call_type, rep_text)
-    mdl = ex.model_extract(call_type, red["text"], visitor) if use_model else None
+    mdl = ex.model_extract(call_type, rep_only(red["text"]), visitor) if use_model else None
     verdict = ex.decide(call_type, rules, mdl["fields"] if mdl and mdl["used"] else None)
     return {"redaction": {"text": red["text"], "counts": red["counts"], "total": red["total"]}, "model": mdl, "rules": rules["fields"], "fields": verdict["fields"],
             "detail": verdict["detail"], "review": verdict["review"], "reasons": verdict["reasons"]}
