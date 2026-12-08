@@ -39,6 +39,7 @@ jobs:
           - agent-evals
           - struct-ft
           - datacenter-integration-copilot
+          - facility-telemetry-copilot
           - fde-deployment-tracker
           - lab-agent-eval-bench
           - pentest-agent-orchestrator
