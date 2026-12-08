@@ -855,6 +855,11 @@
     "url": "https://agent-access-broker.demo.tanglement.ai"
   },
   {
+    "name": "jenkins-pipeline-migration-assistant",
+    "tag": "Converts a Jenkinsfile to pipeline YAML, then reads the YAML back and lists every behaviour as kept, changed, left for a person or lost; flags security gaps and plans migration waves for a fleet of jobs. Code converts and checks, the model ranks what to fix first.",
+    "url": "https://jenkins-pipeline-migration-assistant.demo.tanglement.ai"
+  },
+  {
     "name": "sre-pairing-copilot",
     "tag": "A reliability desk for a multi-tenant platform: an incident becomes a timeline, burn rate, release decision and postmortem draft; JVM GC logs and thread dumps are triaged; Terraform diffs are reviewed for IAM, alarms and cost. Code computes, the model words, and its output is checked.",
     "url": "https://sre-pairing-copilot.demo.tanglement.ai"
