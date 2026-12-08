@@ -86,7 +86,7 @@ def run_eval(cases: list[Case], candidate: str, judge: str = "rubric-judge", dec
     for r in results:
         confusion[r["gold"]][r["pred"]] += 1
     failures = []
-    for r in results:
+    for r in sorted(results, key=lambda r: (r["contested"], r["id"])):
         if not r["correct"]:
             c = by_id[r["id"]]
             failures.append({**r, "mode": failure_mode(c, r["pred"], candidate)})

@@ -37,8 +37,8 @@ footer{padding:8px 24px 28px;color:var(--mut);max-width:1100px;margin:0 auto}
 <li><b>Run eval</b> on the baseline (already selected) and read the per-slice scores and the grader error rate.</li>
 <li>Pick <b>v3-audio-light</b>, <b>Run eval</b>: the gate blocks it and names the slices.</li>
 <li>Click a failed case: input, doctor panel, candidate output and the grader's reason sit side by side.</li>
-<li>Open <b>Failure clusters</b>, press <b>Add as test case</b>: the cases persist and join the next run.</li>
-<li>Pick <b>v4-key-reader</b>, untick <b>De-cue records</b>, run: it looks as good as the baseline. Tick it again: it falls apart.</li>
+<li>Pick <b>v4-key-reader</b>, untick <b>De-cue records</b>, run: it looks as good as the baseline and passes. Tick it again: it is blocked. Its score came from a leaked answer key, and its grounded-rationale rate shows it.</li>
+<li>Open <b>Failure clusters</b>, press <b>Add as test case</b>: the cases persist as a <b>regression</b> slice, stripped of cues, and join every later run.</li>
 </ol>
 </section>
 
