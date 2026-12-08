@@ -30,6 +30,7 @@ jobs:
           - inference-operator-reconciler
           - wealth-advisor-planning-agent
           - game-fleet-spike-rollout-desk
+          - device-fleet-capacity-lab
           - ai-coaching-telemetry-platform
           - team-agent-leverage-review
           - evalkit
