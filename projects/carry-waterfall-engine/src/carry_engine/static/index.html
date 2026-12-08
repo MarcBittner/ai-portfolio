@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carry waterfall engine</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2330}main{max-width:900px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 8px}section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px;margin:14px 0;overflow-x:auto}
+button{font:inherit;padding:6px 14px;border:1px solid #1f4fd1;background:#1f4fd1;color:#fff;border-radius:6px;cursor:pointer;margin:4px 4px 4px 0}
+button.alt{background:#fff;color:#1f4fd1}button:disabled{opacity:.5;cursor:wait}textarea{width:100%;height:170px;font:13px/1.45 ui-monospace,monospace;box-sizing:border-box}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e9ef;padding:5px 8px;text-align:left;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+.bad{background:#fdecec;border-left:4px solid #c62828;padding:8px 10px;margin:8px 0}.good{background:#eaf6ec;border-left:4px solid #2e7d32;padding:8px 10px;margin:8px 0}
+.tag{display:inline-block;background:#eef1f6;border-radius:4px;padding:1px 7px;font-size:12px}small{color:#5b6475}
+</style></head><body><main>
+<h1>Carry waterfall engine</h1>
+<p>AI reads the plan memo. A second person approves the terms. Tested code computes the money to the cent. Every step is logged. <small>Fictional fund and team.</small></p>
+
+<section><h2>1. Read a plan memo</h2>
+<div id="picks"></div><textarea id="memo" aria-label="Plan memo"></textarea>
+<button id="read">Read terms with AI</button><div id="terms"></div></section>
+
+<section><h2>2. Approve (four eyes)</h2>
+<button id="selfapprove" class="alt">Approve as analyst (the proposer)</button><button id="approve">Approve as controller</button><div id="approval"></div></section>
+
+<section><h2>3. Run the waterfall</h2><div id="fund"></div><button id="run">Run waterfall</button><div id="result"></div></section>
+
+<section><h2>4. "Why is my carry this amount?"</h2><select id="member" aria-label="Team member"></select> <button id="explain">Explain with AI</button><div id="why"></div></section>
+
+<section><h2>5. Audit log</h2><button id="audit" class="alt">Show log</button><button id="tamper" class="alt">Tamper with a copy</button><div id="log"></div><div id="tampered"></div></section>
+
+<section><h2>6. Eval</h2><button id="eval" class="alt">Run eval</button><div id="evalout"></div></section>
+<p><small><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/carry-waterfall-engine#technical-details">Technical details</a></small></p>
+</main><script>
+const $=id=>document.getElementById(id), ws=Math.random().toString(36).slice(2);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd=c=>"$"+(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const table=(head,rows,num=[])=>`<table><tr>${head.map((h,i)=>`<th class="${num.includes(i)?'n':''}">${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${num.includes(i)?'n':''}">${c}</td>`).join("")}</tr>`).join("")}</table>`;
+let proposal=null;
+async function call(path,body,method="POST"){
+  const r=await fetch(path,{method,headers:{"content-type":"application/json","x-workspace":ws},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(typeof d.detail==="string"?d.detail:"Request failed ("+r.status+")"); return d;}
+function on(id,out,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;$(out).innerHTML="<p><small>Working…</small></p>";
+  try{await fn()}catch(e){$(out).innerHTML=`<div class="bad">${esc(e.message)}</div>`}b.disabled=false}}
+(async()=>{const s=await call("/api/sample",null,"GET");
+  Object.entries(s.memos).forEach(([k,m])=>{const b=document.createElement("button");b.className="alt";b.textContent=m.title;b.id="memo-"+k;b.onclick=()=>$("memo").value=m.text;$("picks").appendChild(b)});
+  $("memo").value=s.memos.clean.text;
+  $("fund").innerHTML=table(["Date","Cash flow","Deal","Amount"],s.flows.map(f=>[f.on,f.kind==="call"?"Capital call":"Distribution",esc(f.deal),usd(f.cents)]),[3]);
+  $("member").innerHTML=s.team.map(m=>`<option>${esc(m.name)}</option>`).join("")})();
+on("read","terms",async()=>{proposal=await call("/api/read",{text:$("memo").value,user:"analyst"});$("approval").innerHTML="";
+  $("terms").innerHTML=`<p>Read by: <span class="tag">${esc(proposal.source)}</span></p>`+
+  table(["Term","Value","Quoted from the memo","Found by"],proposal.fields.map(f=>[f.label,esc(f.value??"—"),esc(f.quote??""),f.read_by.join(" + ")||"—"]))+
+  (proposal.rejected.length?`<p><small>Model answers dropped by the checker: ${esc(proposal.rejected.join("; "))}</small></p>`:"")+
+  (proposal.problems.length?`<div class="bad"><b>Cannot be approved:</b><br>${proposal.problems.map(esc).join("<br>")}</div>`:`<div class="good">Every term has a quote. Waiting for a second person.</div>`)});
+const approveAs=user=>async()=>{if(!proposal)throw new Error("Read a memo first.");const a=await call("/api/approve",{proposal_id:proposal.id,user});
+  $("approval").innerHTML=`<div class="good">Terms version ${a.version} approved by the ${esc(a.approved_by)}.</div>`};
+on("selfapprove","approval",approveAs("analyst"));on("approve","approval",approveAs("controller"));
+on("run","result",async()=>{const r=await call("/api/run");
+  const names={return_of_capital_lp:"Capital back",preferred_return_lp:"Preferred",catch_up_gp:"Catch-up GP",catch_up_lp:"Catch-up LP",split_lp:"Split LP",split_gp:"Split GP"};
+  $("result").innerHTML=`<p>Terms v${r.version}: ${esc(r.terms.carry_pct)}% carry, ${esc(r.terms.hurdle_pct)}% preferred, ${esc(r.terms.catchup_pct)}% catch-up, ${esc(r.terms.structure)}. Investors ${usd(r.lp_total)}, GP carry <b>${usd(r.gp_total)}</b>.</p>`+
+  table(["Distribution",...Object.values(names)],r.distributions.map(d=>[`${d.on}<br><small>${esc(d.deal)} ${usd(d.cents)}</small>`,...Object.keys(names).map(k=>usd(d.tiers[k]))]),[1,2,3,4,5,6])+
+  `<div class="${r.clawback?'bad':'good'}">Same cash flows: whole-fund carry ${usd(r.compare["whole-fund"])}, deal-by-deal carry ${usd(r.compare["deal-by-deal"])}.${r.clawback?` Clawback owed by the GP: <b>${usd(r.clawback)}</b>.`:""}</div>`+
+  table(["Team member","Awarded","Vested","Unvested"],Object.entries(r.members).map(([n,m])=>[esc(n),usd(m.awarded),usd(m.vested),usd(m.unvested)]),[1,2,3])+
+  `<details><summary>Journal entries (${r.journal.length}), each balances to zero</summary>${r.journal.map(j=>`<p><b>${j.on} ${esc(j.deal)}</b> · balance ${usd(j.balance)}</p>`+table(["Account","Debit","Credit"],j.lines.map(([a,v])=>[esc(a),v>0?usd(v):"",v<0?usd(-v):""]),[1,2])).join("")}</details>`});
+on("explain","why",async()=>{const e=await call("/api/explain",{member:$("member").value});
+  $("why").innerHTML=`<p>${esc(e.text)}</p><p>Written by: <span class="tag">${esc(e.source)}</span></p>`+
+  (e.invented.length?`<div class="bad">The model used figures the engine never computed (${esc(e.invented.join(", "))}), so its answer was thrown away.</div>`:`<div class="good">Every figure above comes from the engine.</div>`)+
+  `<details><summary>Facts given to the model</summary>${e.facts.map(esc).join("<br>")}</details>`});
+on("audit","log",async()=>{const a=await call("/api/audit",null,"GET");
+  $("log").innerHTML=`<div class="${a.chain.ok?'good':'bad'}">Hash chain ${a.chain.ok?"intact":"broken"}: ${a.chain.entries} entries.</div>`+
+  table(["#","Who","What","Detail","Hash"],a.entries.map(e=>[e.seq,esc(e.actor),esc(e.action),`<small>${esc(e.payload.reason||JSON.stringify(e.payload)).slice(0,140)}</small>`,e.hash.slice(0,10)]))});
+on("tamper","tampered",async()=>{const t=await call("/api/tamper");
+  $("tampered").innerHTML=`<div class="bad">Edited copy: chain breaks at entry ${t.copy.bad_seq}.</div><div class="good">Live log: ${t.live.ok?"still intact":"broken"}.</div>`});
+on("eval","evalout",async()=>{const r=await call("/api/eval",null,"GET");
+  $("evalout").innerHTML=`<div class="${r.gate?'good':'bad'}">Gate ${r.gate?"passed":"failed"}.</div>`+
+  table(["Reading "+r.memos+" memos","Precision","Recall"],r.reading.map(x=>[x.check,x.precision.toFixed(3),x.recall.toFixed(3)]),[1,2])+
+  table(["Money invariant on random funds","Passed"],r.money.map(x=>[x.check,`${x.passed} / ${x.cases}`]),[1])+`<p><small>${esc(r.note)}</small></p>`});
+</script></body></html>
