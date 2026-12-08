@@ -75,7 +75,7 @@ async function loadQueue(){
  if(cur&&!Q.cases.find(c=>c.host===cur)){cur=null;$('#c-case').classList.add('hide')}
 }
 function key(c){const f=c.features;return f.syn_only_probes_per_min_est?`${f.syn_only_probes_per_min_est.toLocaleString()} SYN-only probes/min`:f.period_s_est!==undefined?(f.threat_feed_hit?'beacon to a feed-listed address':`beacon every ~${f.period_s_est}s, destination ${f.destination}`):f.smtp_sessions_per_min_est?`${f.smtp_sessions_per_min_est}/min SMTP, ${Math.round(f.distinct_mx_ratio*100)}% distinct MX`:f.relay_port?`${f.inbound_clients_non_std_port} clients in on :${f.relay_port}, ${f.outbound_targets_initiated} targets out`:f.peak_gbps_est?`${f.peak_gbps_est} Gbps from port ${f.source_port}`:f.peak_kpps_est?`${f.peak_kpps_est} kpps SYN-only`:''}
-function spark(a,b){const m=Math.max(1,...a,...b),w=600,h=70,p=x=>x.map((v,i)=>`${(i/59*w).toFixed(1)},${(h-3-v/m*(h-8)).toFixed(1)}`).join(' ');
+function spark(a,b){if(Math.max(...a,...b)<1)return '<div class="dim">Under 1 Mbps either way: the finding is the rhythm, not the volume.</div>';const m=Math.max(1,...a,...b),w=600,h=70,p=x=>x.map((v,i)=>`${(i/59*w).toFixed(1)},${(h-3-v/m*(h-8)).toFixed(1)}`).join(' ');
  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="#f85149" stroke-width="2" points="${p(a)}"/><polyline fill="none" stroke="#58a6ff" stroke-width="2" points="${p(b)}"/></svg><div class="dim" style="font-size:12px">Estimated Mbps per minute: <span class="bad">inbound</span> (peak ${Math.max(...a).toFixed(0)}), <span style="color:#58a6ff">outbound</span> (peak ${Math.max(...b).toFixed(0)})</div>`}
 async function openCase(h){
  cur=h;const c=await G(`/api/case/${h}?sampling=${samp()}&registry=${reg()}`);window._c=c;
@@ -92,7 +92,7 @@ async function openCase(h){
  wire(c);document.querySelectorAll('#queue tr').forEach(r=>r.classList.toggle('sel',r.dataset.h===h));
  doBrief();
 }
-async function doBrief(){const c=window._c;const r=await P('/api/brief',{host:c.host,sampling:samp(),use_llm:llm()});const j=await r.json();$('#brief').innerHTML=r.ok?`${E(j.text)}<div class="dim" style="font-size:12px">source: ${E(j.source)}</div>`:E(j.detail)}
+async function doBrief(){const c=window._c;const r=await P('/api/brief',{host:c.host,sampling:samp(),registry:reg(),use_llm:llm()});const j=await r.json();$('#brief').innerHTML=r.ok?`${E(j.text)}<div class="dim" style="font-size:12px">source: ${E(j.source)}</div>`:E(j.detail)}
 function wire(c){
  document.querySelectorAll('[data-e]').forEach(a=>a.onclick=async()=>{const e=await G(`/api/evidence?id=${a.dataset.e}&sampling=${samp()}`);$('#evbox').innerHTML=`<pre>${E(JSON.stringify(e))}</pre>`});
  document.querySelectorAll('[data-t]').forEach(a=>a.onclick=()=>$('#evbox').textContent=a.dataset.t);
@@ -105,7 +105,7 @@ function wire(c){
 }
 const aid=(c,k)=>`${c.host}:${k}`,st=(k,t,cls='')=>{const e=document.querySelector(`[data-st="${k}"]`);if(e){e.className='dim '+cls;e.textContent=t}};
 const show=(k,sel,on)=>{const e=document.querySelector(`[${sel}="${k}"]`);if(e)e.classList.toggle('hide',!on)};
-async function propose(c,k){const r=await P('/api/actions/propose',{host:c.host,sampling:samp(),action:aid(c,k)});const j=await r.json();
+async function propose(c,k){const r=await P('/api/actions/propose',{host:c.host,sampling:samp(),registry:reg(),action:aid(c,k)});const j=await r.json();
  if(r.status===409){st(k,j.detail,'bad');document.getElementById('a-'+k).classList.add('refused')}
  else if(j.status&&j.status.startsWith('executed')){st(k,'Ran on policy: '+j.result,'ok');document.getElementById('a-'+k).classList.add('done')}
  else{st(k,'Proposed. Waiting for a person.','warn');show(k,'data-x',1);show(k,'data-ok',1);show(k,'data-no',1)}
@@ -113,7 +113,7 @@ async function propose(c,k){const r=await P('/api/actions/propose',{host:c.host,
 async function exec(c,k){const r=await P('/api/actions/execute',{action:aid(c,k)});const j=await r.json();st(k,r.ok?j.result:j.detail,r.ok?'ok':'bad');audit()}
 async function decide(c,k,ok){const r=await P('/api/actions/decide',{action:aid(c,k),approve:ok});const j=await r.json();st(k,ok?j.result:'Rejected.',ok?'ok':'warn');if(ok)document.getElementById('a-'+k).classList.add('done');['data-x','data-ok','data-no'].forEach(s=>show(k,s,0));audit()}
 async function audit(){const s=await G('/api/actions/state');const el=$('#audit');if(el)el.innerHTML=s.audit.length?`<table>`+s.audit.map(a=>`<tr><td>${a.seq}</td><td>${E(a.action)}</td><td>${E(a.event)}</td><td>${E(a.by)}</td></tr>`).join('')+`</table><div class="${s.chain_ok?'ok':'bad'}" style="font-size:12px">hash chain ${s.chain_ok?'verified':'BROKEN'}</div>`:'Nothing yet.'}
-async function appeal(){const c=window._c;const r=await P('/api/appeal',{host:c.host,sampling:samp(),use_llm:llm()});const j=await r.json();
+async function appeal(){const c=window._c;const r=await P('/api/appeal',{host:c.host,sampling:samp(),registry:reg(),use_llm:llm()});const j=await r.json();
  $('#appeal').innerHTML=`<div class="${j.decision==='restore'?'concl':'alarm'}"><b>Appeal: ${E(j.decision)}</b> ${j.score_before!==undefined?`(score ${j.score_before} before, ${j.score_after_registry} with registry facts)`:''}<br>${(j.reasons||[]).map(E).join('; ')}
  ${(j.would_change_decision||[]).length?'<br>What would change it: '+j.would_change_decision.map(E).join('; '):''}${j.reply?`<br><i>${E(j.reply.text)}</i> <span class="dim" style="font-size:12px">source: ${E(j.reply.source)}</span>`:''}
  ${j.delisting_packet?`<br><span class="dim">Delisting packet ready for ${j.delisting_packet.to.map(E).join(' and ')}: ${E(j.delisting_packet.statement)}</span>`:''}</div>`}

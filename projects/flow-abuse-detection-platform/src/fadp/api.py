@@ -34,6 +34,7 @@ class CaseReq(BaseModel):
     host: str
     seed: int = 0
     sampling: int = 100
+    registry: bool = True
     use_llm: bool = False
 
 
@@ -41,6 +42,7 @@ class ActionReq(BaseModel):
     host: str
     seed: int = 0
     sampling: int = 100
+    registry: bool = True
     action: str
 
 
@@ -84,7 +86,7 @@ def evidence(id: str, seed: int = 0, sampling: int = 100) -> dict[str, Any]:
 
 @app.post("/api/brief")
 def brief(req: CaseReq, request: Request) -> dict[str, Any]:
-    c = _case(req.host, req.seed, req.sampling)
+    c = _case(req.host, req.seed, req.sampling, req.registry)
     if not c["detections"] or c["recommendation"]["no_action"]:
         raise HTTPException(409, "no flagged case for this host")
     return cases.brief(c, _visitor(request), req.use_llm)
@@ -104,7 +106,7 @@ def _sid(x_session: str | None) -> str:
 
 @app.post("/api/actions/propose")
 def propose(req: ActionReq, x_session: str | None = Header(None)) -> dict[str, Any]:
-    rec = _case(req.host, req.seed, req.sampling)["recommendation"]
+    rec = _case(req.host, req.seed, req.sampling, req.registry)["recommendation"]
     try:
         return actions.propose(_sid(x_session), rec, req.action)
     except actions.UnknownAction as e:
