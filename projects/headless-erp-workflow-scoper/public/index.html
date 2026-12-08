@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer ask to ERP workflow</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Customer ask to ERP workflow</h1>
+  <p>A customer describes a workflow in plain words. A model proposes rules, code checks every rule against the ask, and the rules run through a GraphQL API on eight synthetic orders.</p>
+  <nav>
+    <button class="tab on" data-tab="flow">Walkthrough</button>
+    <button class="tab" data-tab="eval">Eval</button>
+  </nav>
+</header>
+<main id="flow">
+  <section>
+    <h2>1. Pick a customer ask</h2>
+    <div id="samples"></div>
+    <textarea id="ask" rows="3" maxlength="1200"></textarea>
+    <label class="check"><input type="checkbox" id="useModel" checked> Let the model propose rules too (shared free model, tier shown below; the code parser always runs)</label>
+    <button id="scope" class="primary">Scope it</button>
+  </section>
+  <section id="scoped" hidden>
+    <h2>2. Rules, with their evidence</h2>
+    <div id="tier"></div>
+    <table id="rules"></table>
+    <div id="rejected"></div>
+    <div id="questions"></div>
+  </section>
+  <section id="applied" hidden>
+    <h2>3. What the rules do to the seed orders</h2>
+    <table id="outcomes"></table>
+  </section>
+  <section id="gql" hidden>
+    <h2>4. Same data through GraphQL</h2>
+    <p class="hint">Edit the query or approve a held order, then run it.</p>
+    <textarea id="query" rows="7"></textarea>
+    <button id="runq" class="primary">Run query</button>
+    <button id="approve" class="ghost">Approve first held order</button>
+    <pre id="gqlout"></pre>
+  </section>
+  <section id="prod" hidden>
+    <h2>5. Productize: which rules are reusable modules?</h2>
+    <table id="fit"></table>
+  </section>
+</main>
+<main id="eval" hidden>
+  <section>
+    <h2>Rule extraction and model-output guard</h2>
+    <p class="hint">Offline and deterministic: eight asks with known answers (one deliberately vague), plus five scripted model replies, some of them wrong.</p>
+    <table id="evalClasses"></table>
+    <p id="evalF1"></p>
+    <table id="evalModel"></table>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
