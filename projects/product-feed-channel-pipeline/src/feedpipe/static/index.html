@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product feed pipeline</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--bg:#f6f7fa;--ok:#1d7a46;--fix:#8a5a00;--bad:#b3261e;--acc:#2a4fd6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px}
+p.lead{color:var(--mut);margin:0 0 14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+select,textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px}
+textarea{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.asset{border-left:4px solid var(--ok)}.asset b{display:block}.asset small{color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef0f5;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr.item{cursor:pointer}tr.item:hover{background:#f1f4fe}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;margin-right:4px}
+.pass{background:#dff3e6;color:var(--ok)}.fixed{background:#fff0cf;color:var(--fix)}.held{background:#fbe0de;color:var(--bad)}
+.detail{background:#fafbfe;font-size:13px}.detail ul{margin:4px 0 8px 18px;padding:0}.mut{color:var(--mut)}
+.note{border-left:4px solid var(--acc);padding:6px 12px;background:#eef2ff;margin:10px 0;border-radius:4px}
+.warn{border-left-color:#c77700;background:#fff6e5}pre{background:#fff;border:1px solid var(--line);padding:8px;border-radius:6px;overflow:auto;font-size:12px}
+.num{font-size:24px;font-weight:700}a{color:var(--acc)}
+</style></head><body><main>
+<h1>Product feed pipeline</h1>
+<p class="lead">A merchant's messy product feed goes through a five-step pipeline and out to three shopping channels, each with its own rules. Code validates and fixes what it can prove. A model proposes the rest, and code checks every proposal before it is used. Synthetic data only.</p>
+
+<div class="card">
+  <div class="row"><label>Feed <select id="sample"></select></label>
+    <button id="run0">1. Run the pipeline (no AI)</button>
+    <button id="run1" class="alt">2. Run with AI repair</button>
+    <button id="evalbtn" class="alt">3. Run the eval</button>
+    <span id="modelbadge" class="mut"></span></div>
+  <details style="margin-top:8px"><summary class="mut">Edit the feed (CSV)</summary><textarea id="csv" spellcheck="false"></textarea></details>
+</div>
+
+<div id="status" class="note" style="display:none"></div>
+<h2>Pipeline steps</h2><div id="assets" class="grid"></div>
+<h2>Outcome per channel</h2><div id="channels" class="grid"></div>
+<div id="aibox"></div>
+<h2>Items <span class="mut" style="font-weight:400;font-size:13px">(click a row for the evidence)</span></h2>
+<table><thead><tr><th>Item</th><th>Title</th><th>Channel A</th><th>Channel B</th><th>Channel C</th></tr></thead><tbody id="items"></tbody></table>
+<h2>What was sent</h2><div class="row" id="tabs"></div><pre id="feed" class="mut">Run the pipeline to see the outgoing feed.</pre>
+<h2>Eval (runs with no model)</h2><div id="evalout" class="mut">Press "Run the eval".</div>
+<p class="mut" style="margin-top:30px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/product-feed-channel-pipeline#technical-details">README: Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CH={google:"Channel A",meta:"Channel B",tiktok:"Channel C"};let samples=[],last=null,tab="google";
+async function init(){const r=await (await fetch("api/samples")).json();samples=r.samples;
+ $("sample").innerHTML=samples.map(s=>`<option value="${s.key}">${esc(s.label)}</option>`).join("");
+ $("modelbadge").textContent=r.model?"Model: shared gateway connected":"Model: not connected, rules only";
+ pick();$("sample").onchange=pick;$("run0").onclick=()=>go(false);$("run1").onclick=()=>go(true);$("evalbtn").onclick=ev}
+function pick(){$("csv").value=samples.find(s=>s.key==$("sample").value).csv}
+function busy(b,msg){for(const i of ["run0","run1","evalbtn"])$(i).disabled=b;const s=$("status");s.style.display=msg?"block":"none";s.textContent=msg||""}
+async function go(ai){busy(true,ai?"Running with AI repair. A small CPU model may take 10 to 40 seconds.":"Running...");
+ try{const r=await fetch("api/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({csv:$("csv").value,ai})});
+  if(!r.ok){busy(false,"Rejected: "+await r.text());return}last=await r.json();render(last,ai);busy(false,"")}catch(e){busy(false,"Failed: "+e)}}
+function render(d,ai){
+ $("assets").innerHTML=d.assets.map(a=>`<div class="card asset"><b>${esc(a.asset)}</b><span class="num">${a.rows_out}</span> <small>from ${a.rows_in} · ${a.ms} ms</small><br><small>${esc(a.note)}</small></div>`).join("");
+ $("channels").innerHTML=Object.entries(d.summary).map(([k,v])=>`<div class="card"><b>${CH[k]}</b><br><span class="chip pass">${v.pass} clean</span><span class="chip fixed">${v.fixed} fixed</span><span class="chip held">${v.held} held</span></div>`).join("");
+ const a=d.ai;let h="";
+ if(!a.enabled)h=`<div class="note warn">AI repair is off. ${a.jobs} problems need a proposed value (a long title, a missing description, a missing category). They stay held. Press "2. Run with AI repair".</div>`;
+ else{h=`<div class="note ${a.gateway?"":"warn"}"><b>AI repair:</b> ${a.model_proposals} accepted from the model, ${a.rules_proposals} from the rules fallback, ${a.rejected} proposals rejected by the gate. `+
+  (a.gateway?(a.tiers.length?`Answered by: ${esc(a.tiers.join("; "))}.`:"The gateway did not answer; rules filled in."):"No model is connected; the rules fallback answered.")+(a.capped?` ${a.capped} more were not attempted (cap).`:"")+`</div>`}
+ $("aibox").innerHTML=h;
+ $("items").innerHTML=d.items.map((it,i)=>`<tr class="item" data-i="${i}"><td>${esc(it.id)}</td><td>${esc(it.title.slice(0,70))}${it.title.length>70?"...":""}</td>`+
+  Object.keys(CH).map(k=>`<td><span class="chip ${it.channels[k].status}">${it.channels[k].status}</span></td>`).join("")+`</tr><tr class="detail" id="d${i}" style="display:none"><td colspan="5">${detail(it)}</td></tr>`).join("");
+ document.querySelectorAll("tr.item").forEach(r=>r.onclick=()=>{const e=$("d"+r.dataset.i);e.style.display=e.style.display=="none"?"":"none"});
+ $("tabs").innerHTML=Object.keys(CH).map(k=>`<button class="alt" data-k="${k}">${CH[k]} (${d.delivered[k].length})</button>`).join("");
+ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.k;feed()});feed()}
+function feed(){$("feed").textContent=last?"id\ttitle\tprice\tavailability\tcategory\n"+last.delivered[tab].join("\n"):""}
+function detail(it){let h="";
+ for(const [k,c] of Object.entries(it.channels)){if(!c.initial.length)continue;
+  h+=`<b>${CH[k]}</b>: ${c.initial.map(i=>`<code>${esc(i.rule)}</code> ${esc(i.detail)}`).join("; ")}`;
+  if(c.fixes.length)h+=`<ul>${c.fixes.map(f=>`<li>code fixed <code>${esc(f.field)}</code>: "${esc(f.before)}" to "${esc(f.after)}"</li>`).join("")}</ul>`;
+  if(c.remaining.length)h+=`<ul>${c.remaining.map(i=>`<li class="mut">still held: <code>${esc(i.rule)}</code> ${esc(i.detail)}</li>`).join("")}</ul>`;else h+="<br>"}
+ for(const r of it.ai){h+=`<b>Proposal for ${esc(r.field)}${r.field=="title"?" ("+CH[r.channel]+")":""}</b><ul>`+r.attempts.map(a=>`<li>${esc(a.source)}: "${esc(a.value)}" -> <span class="chip ${a.ok?"pass":"held"}">${a.ok?"accepted":"rejected"}</span> ${esc(a.reason)}</li>`).join("")+(r.tier?`<li class="mut">tier: ${esc(r.tier)} ${esc(r.label)}</li>`:"")+"</ul>"}
+ return h||'<span class="mut">No problems on any channel.</span>'}
+async function ev(){busy(true,"Running the eval...");const d=await (await fetch("api/eval")).json();busy(false,"");
+ const t=(rows,cols)=>`<table><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ $("evalout").innerHTML=`<p><b>Trust gate: ${d.gate.passed}/${d.gate.total}</b> hostile or sloppy proposals the gate must reject (and good ones it must accept).</p>`+
+  t(d.gate.rows,[r=>esc(r.case),r=>`expected ${r.expected}, got ${r.got}`,r=>`<span class="chip ${r.pass?"pass":"held"}">${r.pass?"ok":"FAIL"}</span>`,r=>esc(r.reason)])+
+  `<p><b>Rules category proposer: ${d.category.passed}/${d.category.total}</b> labelled items.</p>`+
+  `<p><b>Whole pipeline, no model:</b> held items ${esc(d.pipeline.held.join(", "))}; expected ${esc(d.pipeline.expected_held.join(", "))}: <span class="chip ${d.pipeline.pass?"pass":"held"}">${d.pipeline.pass?"ok":"FAIL"}</span></p>`}
+init();
+</script></body></html>
