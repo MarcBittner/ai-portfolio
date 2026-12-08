@@ -1503,5 +1503,10 @@
     "name": "permit-plan-review-agents",
     "tag": "Permit plan review as a durable multi-agent workflow: three specialist agents check a synthetic building against a sample code in parallel with retries, replay and resume; a dead agent leaves the review INCOMPLETE, never clean; every finding points at its plan element; revisions are compared; a model words comments and is rejected on a wrong number; offline eval (TypeScript).",
     "url": "https://permit-plan-review-agents.demo.tanglement.ai"
+  },
+  {
+    "name": "citizen-automation-safety-gate",
+    "tag": "Safety gate for automations non-engineers get from an AI assistant: rules and a simulated dry run decide ship, engineer review or block; model explanations and fixes are accepted only if code agrees.",
+    "url": "https://citizen-automation-safety-gate.demo.tanglement.ai"
   }
 ]
