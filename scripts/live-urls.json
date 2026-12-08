@@ -161,5 +161,6 @@
  "process-to-bpmn-improvement-loop": "https://process-to-bpmn-improvement-loop.demo.tanglement.ai",
  "agent-change-landing-gate": "https://agent-change-landing-gate.demo.tanglement.ai",
  "windows-patch-rollout-guardian": "https://windows-patch-rollout-guardian.demo.tanglement.ai",
- "object-storage-workload-validator": "https://object-storage-workload-validator.demo.tanglement.ai"
+ "object-storage-workload-validator": "https://object-storage-workload-validator.demo.tanglement.ai",
+ "grc-controls-as-code-pipeline": "https://grc-controls-as-code-pipeline.demo.tanglement.ai"
 }
