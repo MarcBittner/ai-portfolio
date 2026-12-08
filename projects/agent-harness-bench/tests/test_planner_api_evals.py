@@ -6,6 +6,7 @@ from agent_harness import evals, llm, planner, policy
 def test_rules_plan_orders_reads_before_actions():
     p = planner.rules_plan("@coworker reply to Globex on T-3 with the status of ENG-14, then mark ENG-14 as done")
     assert [s["tool"] for s in p] == ["linear_get", "gmail_read", "gmail_send", "linear_update"]
+    assert len(planner.rules_plan("@coworker summarize ENG-12 and then ENG-12 again")) == 1
 
 
 def test_plan_validator_rejects_unknown_tools_and_bad_args():

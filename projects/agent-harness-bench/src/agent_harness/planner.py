@@ -12,7 +12,7 @@ CH_RE = re.compile(r"#([a-z]{2,12})")
 
 
 def rules_plan(task: str) -> list[dict]:
-    refs = ws.ID_RE.findall(task)
+    refs = list(dict.fromkeys(ws.ID_RE.findall(task)))
     issues = [r for r in refs if r.startswith("ENG")]
     threads = [r for r in refs if r.startswith("T-")]
     low = task.lower()
