@@ -19,7 +19,8 @@ TIMEOUT_S = float(os.environ.get("LLM_TIMEOUT", "45"))
 # 40 s budget, so the prompt is compacted to fit it.
 MAX_TOKENS = int(os.environ.get("GATEWAY_MAX_TOKENS", "90"))
 SYSTEM_CHARS = int(os.environ.get("GATEWAY_SYSTEM_CHARS", "350"))
-CONTEXT_CHARS = int(os.environ.get("GATEWAY_CONTEXT_CHARS", "600"))
+CONTEXT_CHARS = int(os.environ.get("GATEWAY_CONTEXT_CHARS", "800"))
+LINE_CHARS = 400
 _CHUNK = re.compile(r"^\[([^\]\s]+)\] ", re.M)
 _REFUSAL = ("don't cover", "do not cover", "not cover", "no notes")
 
@@ -38,8 +39,8 @@ def _compact(request: LLMRequest) -> tuple[str, str, list[str]]:
         if used >= CONTEXT_CHARS:
             break
         room = CONTEXT_CHARS - used
-        lines.append(line[:room])
-        used += len(line)
+        lines.append(line[: min(room, LINE_CHARS)])
+        used += min(len(line), LINE_CHARS)
         m = _CHUNK.match(line)
         if m:
             ids.append(m.group(1))
@@ -67,6 +68,7 @@ def _wrap_structured(text: str, ids: list[str], user: str) -> str:
 
 class GatewayProvider:
     name = "gateway"
+    last_model = ""
 
     def __init__(self, base_url: str) -> None:
         self._url = base_url.rstrip("/") + "/v1/chat/completions"
@@ -103,6 +105,7 @@ class GatewayProvider:
         if tier == "offline":
             raise RuntimeError("gateway answered from its offline tier")
         label = f" ({data['x_label']})" if tier == "fallback" and data.get("x_label") else ""
+        self.last_model = f"{tier}: {data.get('model', '')}{label}"
         usage = data.get("usage") or {}
         text = data["choices"][0]["message"]["content"] or ""
         props = (request.json_schema or {}).get("properties", {})
