@@ -56,6 +56,7 @@ jobs:
           - msp-ai-agent-platform
           - lab-agent-eval-bench
           - pentest-agent-orchestrator
+          - multi-tenant-platform-security-review
           - marketing-data-agent
           - agent-harness-bench
           - computer-use-desktop-sandbox
