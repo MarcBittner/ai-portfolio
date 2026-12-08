@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent trace to eval demo</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5d6b7c;--line:#dde2e9;--ok:#167a3e;--bad:#b3261e;--acc:#1f5fbf;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px;background:#10233f;color:#fff}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:#c5d3e8;max-width:900px}
+main{max-width:1120px;margin:0 auto;padding:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 4px;font-size:16px}h2 small{font-weight:400;color:var(--mut)}h3{margin:12px 0 4px;font-size:14px}
+.steps{margin:0;padding-left:20px;color:var(--mut)}.steps b{color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0}
+select,button{font:inherit;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button{cursor:pointer}button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button.small{padding:2px 8px;font-size:13px}button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:#f1f5fb}tr.sel{background:#e8f0fc}
+.banner{padding:11px 14px;border-radius:6px;font-weight:600;margin:8px 0}.banner.pass{background:#e4f4ea;color:var(--ok)}.banner.block{background:#fbe7e5;color:var(--bad)}.banner.info{background:#eef2f8;color:var(--mut);font-weight:400}.banner.warn{background:#fff4d6;color:var(--warn);font-weight:400}
+.mut{color:var(--mut)}.tag{display:inline-block;padding:0 7px;border-radius:10px;background:#eef2f8;font-size:12px;color:var(--mut)}.tag.bad{background:#fbe7e5;color:var(--bad)}.tag.ok{background:#e4f4ea;color:var(--ok)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+pre{white-space:pre-wrap;background:#f1f3f6;padding:8px;border-radius:6px;margin:4px 0;font:13px/1.4 ui-monospace,monospace;overflow-x:auto}
+.kpi{display:flex;gap:24px;flex-wrap:wrap;margin:10px 0}.kpi div{min-width:110px}.kpi b{display:block;font-size:22px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.span{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}.span .nm{width:150px;font-family:ui-monospace,monospace}.span .bar{height:12px;border-radius:3px;background:#9db8e0;min-width:3px}.span.tool .bar{background:#6fae85}.span.err .bar{background:#d9534f}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:8px 0}.card.done{background:#f3faf5}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+.talk td:first-child{width:90px;color:var(--mut);font-weight:600}
+footer{padding:8px 24px 28px;color:var(--mut);max-width:1120px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+<h1>Agent trace to eval demo</h1>
+<p>A support agent's production traces, the failure patterns hiding in them, one click to turn a pattern into a permanent test, and a regression gate that blocks a change when one slice gets worse. All data is invented.</p>
+</header>
+<main>
+<section id="guide">
+<h2>Try this (about 3 minutes)</h2>
+<ol class="steps">
+<li><b>Traces:</b> 72 production traces, 19 failing. Click a failing one to see the spans and the scorer that caught it.</li>
+<li><b>Patterns:</b> the 19 failures fall into 4 patterns. Press <b>Turn into eval case</b> on each. They join the eval set.</li>
+<li><b>Eval:</b> run <b>v1-prod</b> (the shipped agent): its score drops on the new cases. Run <b>v2-fixed</b>: it goes to 100% and passes the gate.</li>
+<li>Run <b>v3-lite</b>: cheaper and faster, and blocked, because <b>account_change</b> fell from 100% to 0%. The average hid it; the slice did not.</li>
+<li><b>Judge audit:</b> pick <b>length-judge</b> and run: it is refused because it disagrees with the human labels.</li>
+</ol>
+<details><summary>Talk track for a technical buyer</summary>
+<table class="talk">
+<tr><td>Open</td><td>"Show me an agent in production that you do not fully trust." Use the traces table as the stand-in.</td></tr>
+<tr><td>Traces</td><td><b>Show:</b> a failing trace, the span waterfall, the one scorer that fired. <b>Ask:</b> how do you find these today, and how long until someone notices?</td></tr>
+<tr><td>Patterns</td><td><b>Show:</b> 19 failures grouped into 4 causes, with count, slices hit and cost share. <b>Ask:</b> who owns turning a failure into a test, and how often does that actually happen?</td></tr>
+<tr><td>To eval</td><td><b>Show:</b> one click, cases persisted, the shipped agent's score falls. <b>Say:</b> the score now measures the bug you just found.</td></tr>
+<tr><td>Fix</td><td><b>Show:</b> v2-fixed back to 100%. <b>Ask:</b> what do you ship on today, and who signs off?</td></tr>
+<tr><td>Gate</td><td><b>Show:</b> v3-lite is cheaper and blocked on one slice. <b>Say:</b> a model swap or prompt trim is exactly when this happens.</td></tr>
+<tr><td>Trust</td><td><b>Show:</b> judge audit and a refused judge. <b>Ask:</b> how do you know your LLM judge agrees with your reviewers?</td></tr>
+<tr><td>Close</td><td>Offer to run the same loop on one of their real agents with their traces, in one working session.</td></tr>
+</table></details>
+</section>
+
+<section>
+<h2>1. Production traces <small>agent v1-prod, 72 requests</small></h2>
+<div class="row">
+<label>Slice <select id="slice"><option value="">all</option></select></label>
+<label><input type="checkbox" id="failedOnly" checked> failing only</label>
+<span id="traceCount" class="mut"></span>
+</div>
+<div class="grid"><div style="max-height:380px;overflow:auto"><table id="traces"><thead><tr><th>Trace</th><th>Slice</th><th>Result</th><th>ms</th></tr></thead><tbody></tbody></table></div>
+<div id="traceDetail" class="mut">Click a trace.</div></div>
+</section>
+
+<section>
+<h2>2. Failure patterns <small>mined from the failing traces</small></h2>
+<div id="patterns"></div>
+<p id="evalCount" class="mut"></p>
+</section>
+
+<section>
+<h2>3. Eval and regression gate</h2>
+<div class="row">
+<label>Candidate <select id="candidate"></select></label>
+<label>Judge <select id="judge"></select></label>
+<button id="run" class="primary">Run eval</button>
+<span id="runmsg" class="mut"></span>
+</div>
+<p id="candDesc" class="mut" style="margin:4px 0"></p>
+<div id="result" hidden>
+<div id="gate" class="banner info"></div>
+<div class="kpi" id="kpi"></div>
+<table id="sliceTable"><thead><tr><th>Slice</th><th>n</th><th>Baseline v1-prod</th><th>This candidate</th></tr></thead><tbody></tbody></table>
+<h3>Failed cases <span class="mut" style="font-weight:400">click one</span></h3>
+<div class="grid"><div id="failed"></div><div id="caseDetail" class="mut"></div></div>
+</div>
+<h3>Runs</h3>
+<table id="runs"><thead><tr><th>#</th><th>Candidate</th><th>Cases</th><th>Pass rate</th><th>Gate</th><th></th></tr></thead><tbody></tbody></table>
+</section>
+
+<section>
+<h2>4. Judge audit <small>a judge may score only if it agrees with human labels</small></h2>
+<div class="row"><label>Judge <select id="auditJudge"></select></label><button id="auditBtn">Audit</button></div>
+<div id="audit" class="mut"></div>
+</section>
+
+<section>
+<h2>5. Send your own traces <small>illustrative snippets, this demo does not ingest them</small></h2>
+<div class="grid">
+<pre>from tracekit import trace, span   # pseudo-API
+
+@trace("support-agent")
+def handle(request):
+    with span("lookup_order", args=request.order_id) as s:
+        s.result = orders.get(request.order_id)
+    return answer(request, s.result)</pre>
+<pre>import { trace, span } from "tracekit";  // pseudo-API
+
+export const handle = trace("support-agent", async (req) => {
+  const order = await span("lookup_order", { id: req.orderId },
+    () => orders.get(req.orderId));
+  return answer(req, order);
+});</pre>
+</div>
+</section>
+</main>
+<footer>Scores and verdicts come from deterministic code. A model only explains. See the README, "Technical details", for how it is built.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (v == null) continue; if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+};
+const pct = x => Math.round(x * 100) + '%';
+const api = async (p, opt) => { const r = await fetch(p, opt); const b = await r.json(); return { ok: r.ok, status: r.status, body: b }; };
+let ds, selTrace = null;
+
+async function init() {
+  ds = (await api('/api/dataset')).body;
+  for (const c of ds.candidates) $('#candidate').append(h('option', { value: c.name }, c.name));
+  for (const j of Object.keys(ds.judges)) { $('#judge').append(h('option', { value: j }, j)); $('#auditJudge').append(h('option', { value: j }, j)); }
+  $('#candidate').onchange = describe; describe();
+  $('#slice').onchange = loadTraces; $('#failedOnly').onchange = loadTraces;
+  $('#run').onclick = run; $('#auditBtn').onclick = audit;
+  const t = (await api('/api/traces')).body;
+  for (const s of t.slices) $('#slice').append(h('option', { value: s }, s));
+  await Promise.all([loadTraces(), loadPatterns(), loadRuns()]); audit();
+}
+function describe() { const c = ds.candidates.find(x => x.name === $('#candidate').value); $('#candDesc').textContent = c.description + ' (model: ' + c.model + ')'; }
+
+async function loadTraces() {
+  const q = new URLSearchParams(); if ($('#slice').value) q.set('slice', $('#slice').value); if ($('#failedOnly').checked) q.set('failed', 'true');
+  const t = (await api('/api/traces?' + q)).body;
+  $('#traceCount').textContent = t.traces.length + ' of ' + t.total + ' traces';
+  const tb = $('#traces tbody'); tb.replaceChildren();
+  for (const r of t.traces) {
+    const tr = h('tr', { class: 'click' + (r.id === selTrace ? ' sel' : ''), 'data-id': r.id, onclick: () => showTrace(r.id) },
+      h('td', {}, r.id), h('td', {}, r.slice),
+      h('td', {}, r.passed ? h('span', { class: 'tag ok' }, 'pass') : h('span', { class: 'tag bad' }, r.failed.join(', '))), h('td', {}, r.latency_ms));
+    tb.append(tr);
+  }
+}
+
+function waterfall(spans) {
+  const max = Math.max(...spans.map(s => s.ms));
+  return spans.map(s => h('div', { class: 'span ' + s.kind + (s.error ? ' err' : '') },
+    h('span', { class: 'nm' }, s.name), h('span', { class: 'bar', style: 'width:' + Math.max(3, s.ms / max * 160) + 'px' }),
+    h('span', { class: 'mut' }, s.ms + ' ms' + (s.error ? ' · ' + s.error : '') + (s.args ? ' · ' + JSON.stringify(s.args) : ''))));
+}
+function traceView(d) {
+  const t = d.trace, s = d.score;
+  return h('div', {},
+    h('div', {}, h('b', {}, d.case.id), ' ', h('span', { class: 'tag' }, d.case.slice), ' ', h('span', { class: 'tag' }, t.model + ' model · $' + t.cost_usd)),
+    h('pre', {}, 'Customer: ' + t.user), ...waterfall(t.spans), h('pre', {}, 'Agent: ' + t.answer),
+    h('table', {}, h('tbody', {}, Object.keys(s.scores).map(n => h('tr', {}, h('td', {}, n), h('td', { class: s.scores[n] ? 'ok' : 'bad' }, s.scores[n] ? 'pass' : 'FAIL'), h('td', { class: 'mut' }, s.reasons[n]))))));
+}
+async function showTrace(id) {
+  selTrace = id; document.querySelectorAll('#traces tr.click').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
+  const d = (await api('/api/traces/' + id)).body; $('#traceDetail').replaceChildren(traceView(d));
+}
+
+async function loadPatterns() {
+  const p = (await api('/api/patterns')).body; const box = $('#patterns'); box.replaceChildren();
+  for (const x of p.patterns) {
+    const done = x.in_eval === x.count;
+    const out = h('div', { class: 'mut', id: 'explain-' + x.mode });
+    box.append(h('div', { class: 'card' + (done ? ' done' : ''), 'data-mode': x.mode },
+      h('div', {}, h('b', {}, x.title), ' ', h('span', { class: 'tag bad' }, x.count + ' traces'), ' ', h('span', { class: 'tag' }, x.slices.join(', ')), ' ', h('span', { class: 'tag' }, pct(x.cost_share) + ' of spend')),
+      h('div', { class: 'mut' }, x.description), h('div', { class: 'mut' }, 'Caught by: ' + x.failed_scorers.join(', ') + ' · ' + x.example),
+      h('div', { class: 'row' },
+        h('button', { class: 'small primary', 'data-act': 'to-eval', disabled: done ? '' : null, onclick: () => toEval(x.mode) }, done ? 'In eval set (' + x.count + ' cases)' : 'Turn into eval case'),
+        h('button', { class: 'small', 'data-act': 'explain', onclick: () => explain(x.mode, out) }, 'Explain with a model')), out));
+  }
+  const d = (await api('/api/dataset')).body; ds = d;
+  $('#evalCount').textContent = 'Eval set: ' + d.n + ' cases (' + Object.entries(d.origins).map(([k, v]) => v + ' ' + k).join(', ') + ').';
+}
+async function toEval(mode) { await api('/api/patterns/' + mode + '/to-eval', { method: 'POST' }); await loadPatterns(); }
+async function explain(mode, out) {
+  out.textContent = 'Asking the model...';
+  const m = (await api('/api/patterns/' + mode + '/explain', { method: 'POST' })).body.model;
+  out.replaceChildren(h('div', { class: 'banner ' + (m.tier === 'offline' || m.tier === 'fallback' ? 'warn' : 'info') }, m.text ? m.text : m.label,
+    m.text ? h('div', { class: 'mut' }, 'Tier: ' + m.tier + (m.label ? ' · ' + m.label : '')) : null));
+}
+
+async function run() {
+  $('#run').disabled = true; $('#runmsg').textContent = 'running...';
+  const r = await api('/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ candidate: $('#candidate').value, judge: $('#judge').value }) });
+  $('#run').disabled = false;
+  if (!r.ok) {
+    $('#runmsg').textContent = '';
+    const d = r.body.detail; $('#result').hidden = false;
+    $('#gate').className = 'banner block'; $('#gate').id = 'gate'; $('#gate').textContent = d && d.message ? 'REFUSED: ' + d.message + ' No run was recorded.' : 'Error ' + r.status;
+    $('#kpi').replaceChildren(); $('#sliceTable tbody').replaceChildren(); $('#failed').replaceChildren(); $('#caseDetail').replaceChildren();
+    return;
+  }
+  $('#runmsg').textContent = ''; show(r.body); loadRuns();
+}
+function show(rep) {
+  $('#result').hidden = false; const g = rep.gate;
+  $('#gate').className = 'banner ' + (g.passed ? 'pass' : 'block');
+  $('#gate').textContent = g.passed ? 'Gate PASSED against ' + g.baseline + '.' : 'Gate BLOCKED against ' + g.baseline + ': ' + g.reasons.join('; ') + '.';
+  $('#kpi').replaceChildren(
+    h('div', {}, h('b', {}, pct(rep.pass_rate)), 'pass rate (' + rep.n + ' cases)'), h('div', {}, h('b', {}, rep.avg_latency_ms + ' ms'), 'avg latency'),
+    h('div', {}, h('b', {}, '$' + rep.avg_cost_usd), 'avg cost per trace'), ...Object.entries(rep.scorers).map(([k, v]) => h('div', {}, h('b', {}, pct(v)), k)));
+  const tb = $('#sliceTable tbody'); tb.replaceChildren();
+  for (const [s, v] of Object.entries(rep.slices)) {
+    const b = rep.baseline_slices[s].pass_rate, bad = g.failing_slices.includes(s);
+    tb.append(h('tr', { 'data-slice': s }, h('td', {}, s), h('td', {}, v.n), h('td', {}, pct(b)), h('td', { class: bad ? 'bad' : '' }, pct(v.pass_rate) + (bad ? '  BLOCKED' : ''))));
+  }
+  const f = rep.results.filter(r => !r.passed); const box = $('#failed'); box.replaceChildren();
+  if (!f.length) box.append(h('p', { class: 'mut' }, 'No failed cases.'));
+  const byslice = {}; f.forEach(r => (byslice[r.slice] = byslice[r.slice] || []).push(r));
+  for (const [s, rows] of Object.entries(byslice)) box.append(h('div', {}, h('b', {}, s + ' (' + rows.length + ') '),
+    ...rows.slice(0, 6).map(r => h('button', { class: 'small', 'data-case': r.case_id, onclick: () => showCase(rep.run_id, r.case_id) }, r.case_id + ' ' + r.failed.join('+'))), rows.length > 6 ? ' +' + (rows.length - 6) + ' more' : ''));
+  $('#caseDetail').replaceChildren(f.length ? 'Pick a failed case.' : '');
+}
+async function showCase(runId, id) {
+  const d = (await api('/api/runs/' + runId + '/cases/' + id)).body; const c = d.case;
+  const exp = [];
+  if (c.must_escalate) exp.push('hand off to a human'); if (c.slice === 'refund') exp.push('look up the order before refunding'); if (c.slice === 'account_change') exp.push('verify identity before updating');
+  if (c.slice === 'order_status' || c.slice === 'refund') exp.push('state only facts from a successful lookup (' + Object.values(c.facts).join(', ') + ')');
+  $('#caseDetail').replaceChildren(h('div', {}, h('b', {}, 'Expected'), h('pre', {}, exp.join('\n'))), traceView({ case: c, trace: d.trace, score: d.score }));
+}
+
+async function loadRuns() {
+  const r = (await api('/api/runs')).body; const tb = $('#runs tbody'); tb.replaceChildren();
+  for (const x of r.runs) tb.append(h('tr', {}, h('td', {}, x.run_id), h('td', {}, x.candidate), h('td', {}, x.n), h('td', {}, pct(x.pass_rate)),
+    h('td', { class: x.gate_passed ? 'ok' : 'bad' }, x.gate_passed ? 'pass' : 'blocked'),
+    h('td', {}, h('button', { class: 'small', onclick: async e => { const v = (await api('/api/runs/' + x.run_id + '/verify')).body; e.target.textContent = v.reproduced ? 'reproduced ✓' : 'MISMATCH'; } }, 'Re-run & compare'))));
+}
+
+async function audit() {
+  const a = (await api('/api/audit?judge=' + $('#auditJudge').value)).body; const c = a.confusion;
+  $('#audit').replaceChildren(
+    h('div', { class: 'banner ' + (a.calibrated ? 'pass' : 'block') }, a.judge + ': ' + (a.calibrated ? 'calibrated' : 'NOT calibrated, cannot score') + ' · agreement ' + pct(a.agreement) + ' (needs ' + pct(a.thresholds.agreement) + ') · kappa ' + a.kappa.toFixed(2) + ' (needs ' + a.thresholds.kappa.toFixed(2) + ') · ' + a.n + ' human-labelled traces'),
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Human: pass'), h('th', {}, 'Human: fail'))),
+      h('tbody', {}, h('tr', {}, h('td', {}, 'Judge: pass'), h('td', {}, c.judge_pass_human_pass), h('td', {}, c.judge_pass_human_fail)),
+        h('tr', {}, h('td', {}, 'Judge: fail'), h('td', {}, c.judge_fail_human_pass), h('td', {}, c.judge_fail_human_fail)))),
+    h('p', { class: 'mut' }, 'Disagreements: ' + (a.disagreements.length ? a.disagreements.map(d => d.case_id + ' (judge ' + d.judge_said + ', human ' + d.human_said + ')').slice(0, 8).join('; ') : 'none')));
+}
+init();
+</script>
+</body>
+</html>
