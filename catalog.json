@@ -763,5 +763,10 @@
     "name": "zero-trust-access-explainer",
     "tag": "A design assistant for replacing a flat VPN with per-resource, identity- and device-checked access. Give it a customer's users, devices, applications and a month of observed VPN sessions.",
     "url": "https://zero-trust-access-explainer.demo.tanglement.ai"
+  },
+  {
+    "name": "enterprise-network-design-sizer",
+    "tag": "Discovery notes and floor plans to a validated AP/switch BOM, EVPN-VXLAN sketch and quote summary; validators block an overlapping-subnet design until the fix is applied",
+    "url": "https://enterprise-network-design-sizer.demo.tanglement.ai"
   }
 ]

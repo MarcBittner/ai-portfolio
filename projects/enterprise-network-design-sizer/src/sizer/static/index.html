@@ -98,7 +98,7 @@ async function gen(){
   b.querySelectorAll('[data-fix]').forEach(x=>x.onclick=()=>{renumber=d.fixes[x.dataset.fix].apply.renumber;gen()});
   try{const r=await j(`/api/customer/${cust.id}/brief`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({renumber})});
     $('#brief').textContent=r.text;$('#brief').classList.remove('dim');
-    $('#brief-meta').textContent=r.tier==='offline'?'Written by a deterministic template: '+(r.label||'no model answered'):'Written by the model, tier "'+r.tier+'"'+(r.label?': '+r.label:'')+(r.grounded?'; every number checked against the design.':'; reply rejected, template shown.');
+    $('#brief-meta').textContent=r.tier==='offline'?'Written by a deterministic template: '+(r.label||'no model answered'):'Written by the model, tier "'+r.tier+'"'+(r.label?': '+r.label:'')+(r.grounded?'; every number checked against the design.':'');
   }catch(e){$('#brief').textContent='Summary unavailable: '+e.message}
 }
 $('#runeval').onclick=async()=>{
