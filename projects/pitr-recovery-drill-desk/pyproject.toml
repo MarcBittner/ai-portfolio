@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pitr-recovery-drill-desk"
+version = "0.1.0"
+description = "PostgreSQL point-in-time-recovery drill desk: plans a restore from a backup and WAL-archive catalog, proves the WAL chain, and checks recovery objectives with model-proposed settings validated by code"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pitrdesk"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/pitrdesk/static" = "pitrdesk/static"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
