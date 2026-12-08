@@ -46,7 +46,7 @@ pytest
 ## Technical details
 
 - Python 3.11, FastAPI, pure-Python scoring, SQLite for the run registry (in memory by default, a file under `DATA_DIR` when set), one static page. One container, `$PORT`, `GET /health`.
-- `data.py`: 80 records, 20 per slice (`note`, `scan`, `audio`, `multimodal`), three-doctor panels, 15 contested. Three in four records start with an answer-key header.
+- `data.py`: 80 records, 20 per slice (`note`, `scan`, `audio`, `multimodal`), three-doctor panels, 8 contested. Three in four records start with an answer-key header.
 - `candidates.py`: `v1-keyword`, `v2-negation-aware` (baseline), `v3-audio-light` (drops one modality), `v4-key-reader` (reads the leaked key). Rule-based, so latency is measured and token cost is zero.
 - `graders.py`: `rubric-judge` accepts a rationale when every cited phrase is present, un-negated and implies the label. It misses paraphrases and does not notice red flags a rationale leaves out; the audit set contains four such cases (2 false supports, 2 false rejects), which is why its measured error rate is 13%, not 0. `naive-judge` accepts everything and fails calibration.
 - `evaluate.py`: panel credit per case, per-slice mean, confusion matrix, failure modes (`negation_missed`, `ignored_modality`, `vocabulary_gap`, `false_alarm`, `contested`, `other`). Gate: a core slice under 0.70, or any slice more than 0.05 below the baseline run, blocks. The `regression` slice is compared with the baseline only.
