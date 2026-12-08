@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paved path drift desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+button,textarea{font:inherit;padding:6px 10px;margin:0 6px 6px 0;border:1px solid #bbb;border-radius:6px;background:#fff}
+button{cursor:pointer}button.on{background:#1b1f24;color:#fff}button.go{background:#0a66c2;color:#fff;border-color:#0a66c2}
+textarea,pre{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace}textarea{height:210px}
+pre{background:#f6f8fa;padding:8px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e3e3;padding:5px 6px;text-align:left;vertical-align:top}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px 14px;margin:8px 0}.dim{color:#666;font-size:13px}
+.critical,.bad{color:#b42318}.high,.warn{color:#b54708}.medium{color:#6941c6}.good{color:#067647}
+</style>
+<h1>Paved path drift desk</h1>
+<div>Finds risky access and secrets in Terraform, Kubernetes and CI files, including what changed in the cloud but not in code. A model proposes the fix; the scanner decides whether to accept it. Synthetic files; nothing real is touched.</div>
+<h2>1. Pick a file, then scan</h2><div id="samples"></div>
+<div class="two"><div><div class="dim">in code</div><textarea id="text" maxlength="8000" spellcheck="false"></textarea></div>
+<div><div class="dim">exported from the live account (optional)</div><textarea id="live" maxlength="8000" spellcheck="false"></textarea></div></div>
+<button class="go" id="run">Scan</button> <label><input type="checkbox" id="model" checked> ask a live model for fixes (can take a minute)</label>
+<div id="out"></div><div id="fix"></div>
+<h2>2. Program view: five services, five teams</h2><div id="totals"></div><table id="teams"></table>
+<div class="dim">Paved paths ranked by risk removed per week of work. Week estimates are planning assumptions.</div><table id="roadmap"></table>
+<button id="memobtn">Draft the roadmap note</button><div id="memo"></div>
+<h2>3. Replay eval</h2><div id="gate"></div><table id="classes"></table><table id="badfixes"></table>
+<p class="dim">How it works and what it does not do: the project README, "Technical details".</p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(el,head,rows)=>el.innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request refused');return d};
+let samples=[];
+function pick(s){$('text').value=s.text;$('live').value=s.live;$('out').innerHTML='';$('fix').innerHTML='';document.querySelectorAll('[data-id]').forEach(b=>b.className=b.dataset.id===s.id?'on':'')}
+async function scan(){
+  $('fix').innerHTML='';
+  try{
+    const r=await post('/api/scan',{text:$('text').value,live:$('live').value});
+    $('out').innerHTML=`<div class="card"><b id="count">${r.findings.length} findings</b> · risk score ${r.risk} · ${r.secrets_masked} secret value(s), never sent to a model
+    ${r.drift.length?`<div id="drift" class="warn">Drift: ${r.drift.map(d=>esc(d.resource)+' '+d.kind).join('; ')}</div>`:''}<table id="findings"></table></div>`;
+    table($('findings'),['severity','resource','problem','seen in',''],r.findings.map((f,i)=>[`<span class="${f.severity}">${f.severity}</span>`,esc(f.resource),`${esc(f.why)}<div class="dim">${f.rule} · paved path: ${f.paved_path}</div>`,f.source,f.source==='code'?`<button data-fix="${i}">Propose fix</button>`:'<span class="dim">import or revert</span>']));
+    document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>propose(r.findings[+b.dataset.fix],b));
+  }catch(e){$('out').innerHTML=`<div class="card bad">${esc(e.message)}</div>`}
+}
+async function propose(f,btn){
+  btn.disabled=true;$('fix').innerHTML='<div class="card dim">asking for a fix…</div>';
+  const text=$('text').value;
+  try{
+    const r=await post('/api/fix',{text,finding_id:f.id,use_model:$('model').checked}),m=r.model;
+    const who=m.used?`Model answered (${esc(m.tier)} tier ${esc(m.label||'')}).`:m.error?`No model answer: ${esc(m.error)}.`:'Model not asked.';
+    const verdict=m.gate?(m.gate.accepted?'<b class="good">Scanner accepted the model fix.</b>':`<b class="bad">Scanner rejected the model fix:</b> ${esc(m.gate.reasons.join('; '))}`):'';
+    $('fix').innerHTML=`<div class="card" id="result"><b>${esc(f.rule)} on ${esc(f.resource)}</b><div id="who">${who} ${verdict}</div>
+    ${m.proposal&&r.chosen!=='model'?`<details><summary class="dim">what the model proposed</summary><pre>${esc(m.proposal)}</pre></details>`:''}
+    ${r.chosen==='template'?'<div class="good">Built-in paved-path edit passes the same checks:</div>':''}
+    ${r.chosen==='none'?'<div class="warn">No change is offered. This one goes to the owning team.</div>':`<pre id="diff">${esc(r.result.diff)}</pre><button class="go" id="apply">Approve and apply to the file</button>`}
+    <details><summary class="dim">exactly what the model is sent (${m.secrets_hidden} secret(s) masked)</summary><pre>${esc(m.sent)}</pre></details></div>`;
+    if(r.chosen!=='none') $('apply').onclick=async()=>{if($('text').value!==text){$('fix').innerHTML='<div class="card warn">The file changed since this fix was proposed. Scan again.</div>';return}$('text').value=r.result.patched;await scan();$('fix').innerHTML=`<div class="card good" id="applied">Applied. The file was rescanned.</div>`};
+  }catch(e){$('fix').innerHTML=`<div class="card bad">${esc(e.message)}</div>`}
+  btn.disabled=false;
+}
+async function boot(){
+  samples=(await (await fetch('/api/samples')).json()).samples;
+  $('samples').innerHTML=samples.map(x=>`<button data-id="${x.id}">${x.label}</button>`).join('');
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pick(samples.find(x=>x.id===b.dataset.id)));pick(samples[0]);
+  $('run').onclick=scan;
+  const p=await (await fetch('/api/program')).json();
+  $('totals').innerHTML=`<b>${p.open}</b> open findings · <b class="bad">${p.critical}</b> critical · <b class="warn">${p.overdue}</b> past deadline (critical ${p.sla_days.critical} days, high ${p.sla_days.high}, medium ${p.sla_days.medium})`;
+  table($('teams'),['team','open','critical','past deadline','risk'],p.teams.map(t=>[t.team,t.open,t.critical,t.overdue,t.risk]));
+  table($('roadmap'),['paved path','findings','teams','risk removed','weeks','per week'],p.roadmap.map(x=>[x.title,x.findings,x.teams,x.risk,x.effort_weeks,x.risk_per_week]));
+  $('memobtn').onclick=async()=>{
+    $('memo').innerHTML='<div class="dim">drafting…</div>';
+    const r=await post('/api/memo',{use_model:$('model').checked}),m=r.model;
+    const how=r.by==='model'?`written by the model (${esc(m.tier)} tier ${esc(m.label||'')}); every number matches the table`:m.rejected?`model draft rejected (${esc(m.rejected)}); this is the built-in template`:m.error?`no model answer (${esc(m.error)}); this is the built-in template`:'built-in template';
+    $('memo').innerHTML=`<div class="card"><div id="memotext">${esc(r.text)}</div><div class="dim" id="memoby">${how}</div></div>`;
+  };
+  const e=await (await fetch('/api/eval')).json();
+  $('gate').innerHTML=`<b class="${e.gate==='pass'?'good':'bad'}">gate ${e.gate}</b>`;
+  table($('classes'),['class of labelled snippet','correct'],Object.entries(e.classes).map(([k,c])=>[k,`${c.correct}/${c.cases}`]));
+  table($('badfixes'),['bad fix','rejected'],e.bad_fixes.map(g=>[g.fix,g.rejected?'yes':'<span class="bad">NO</span>']));
+}
+boot();
+</script>
