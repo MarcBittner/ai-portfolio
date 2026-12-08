@@ -22,7 +22,7 @@ def _draft(requests: list[tuple[dict, str]], provider: str, visitor: str) -> tup
     system = ("Write one polite, specific 2-sentence supplier email per input line asking for the unit mass in "
               "grams. Output one line per input as `<id>: <email>`; start each email with the line id in brackets.")
     try:
-        res = llm.chat(system, prompt, visitor, 500)
+        res = llm.chat(system, prompt, visitor, 300)
     except llm.LLMUnavailable as e:
         return drafts, "offline", f"template (model unavailable: {e})"
     for raw in res["text"].splitlines():
