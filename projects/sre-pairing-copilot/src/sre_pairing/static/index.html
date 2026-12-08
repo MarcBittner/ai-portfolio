@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRE pairing desk</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{outline:2px solid var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.high,.bad{color:var(--bad);border-color:var(--bad)}.medium,.warnc{color:var(--warn);border-color:var(--warn)}.low,.ok{color:var(--ok);border-color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+pre,textarea{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font:12.5px/1.45 ui-monospace,monospace;margin:6px 0;border:1px solid var(--line)}
+textarea{width:100%;height:170px;white-space:pre}
+.step{font-weight:600;margin-top:14px}
+.hide{display:none}
+.verdict{font-size:17px;font-weight:600;margin:8px 0}
+</style>
+</head>
+<body>
+<header><h1>SRE pairing desk</h1>
+<p>A multi-tenant platform with thousands of dealer tenants. Code works out the facts; a model helps word and rank them; nothing the model says is shown unchecked.</p></header>
+<nav role="tablist">
+<button data-tab="inc" aria-selected="true">1. Incident to postmortem</button>
+<button data-tab="jvm" aria-selected="false">2. JVM triage</button>
+<button data-tab="iac" aria-selected="false">3. Infrastructure PR review</button>
+<button data-tab="eval" aria-selected="false">4. Eval</button>
+</nav>
+<main>
+<div class="row"><label><input type="checkbox" id="usemodel" checked> Use the language model (shared free gateway; slower, labelled with the model that answered)</label></div>
+
+<section id="t-inc">
+<div class="step">Pick an incident. Start with the first one.</div>
+<div class="row" id="scn"></div>
+<div id="inc-out"></div>
+</section>
+
+<section id="t-jvm" class="hide">
+<div class="step">Pick a sample or paste a G1 GC log (<code>-Xlog:gc</code>) or a <code>jstack</code> dump.</div>
+<div class="row" id="jvm-s"></div>
+<textarea id="jvm-t" placeholder="paste here"></textarea>
+<div class="row"><button class="go" id="jvm-go">Analyse</button></div>
+<div id="jvm-out"></div>
+</section>
+
+<section id="t-iac" class="hide">
+<div class="step">Pick a sample or paste a Terraform diff (new lines start with +).</div>
+<div class="row" id="iac-s"></div>
+<textarea id="iac-t" placeholder="paste here"></textarea>
+<div class="row"><button class="go" id="iac-go">Review</button></div>
+<div id="iac-out"></div>
+</section>
+
+<section id="t-eval" class="hide"><div id="eval-out" class="note">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const api=async(p,b)=>{const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()};
+const um=()=>$('#usemodel').checked;
+function tab(n){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));
+ for(const k of['inc','jvm','iac','eval'])$('#t-'+k).classList.toggle('hide',k!==n);if(n==='eval')loadEval()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function modelNote(m){if(!m)return null;const d=E('div','note');
+ d.textContent=m.tier==='fallback'||m.tier==='offline'?`Answered by a small model (${m.label||m.model||m.tier}), not a frontier model. `:`Model tier: ${m.tier}. `;
+ return d}
+function table(head,rows){const t=E('table');const h=E('tr');head.forEach(x=>h.append(E('th','',x)));t.append(h);
+ rows.forEach(r=>{const tr=E('tr');r.forEach(c=>{const td=E('td');if(c instanceof Node)td.append(c);else td.textContent=c;tr.append(td)});t.append(tr)});return t}
+const badge=s=>E('span','badge '+s,s);
+
+async function runIncident(id,btn){
+ document.querySelectorAll('#scn button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+ const o=$('#inc-out');o.replaceChildren(E('p','note','Analysing...'));
+ const r=await api('/api/incident',{scenario:id,use_model:um()});o.replaceChildren();
+ o.append(E('div','verdict '+(r.incident?'bad':'ok'),r.verdict));
+ const s=E('div','card');s.append(E('b','','Summary ('+r.summary.source+')'),E('div','',r.summary.text));
+ if(r.summary.note)s.append(E('div','note',r.summary.note));const mn=modelNote(r.model);if(mn)s.append(mn);o.append(s);
+ o.append(E('div','step','Facts computed by code'));o.append(table(['id','fact'],r.facts.map(f=>[f.id,f.text])));
+ o.append(E('div','step','Timeline'));o.append(table(['time','kind','event'],r.timeline.map(t=>[t.t,t.kind,t.text])));
+ if(r.budget){const b=r.budget;o.append(E('div','step','Error budget and release decision'));
+  const c=E('div','card');c.append(E('div',b.freeze?'bad':'ok',b.decision),E('div','note',`SLO ${(b.slo*100).toFixed(2)}%, burn ${b.burn_5m}x (5 min) and ${b.burn_60m}x (60 min); would page: ${b.would_page?'yes':'no'}. Prior spend is an assumed synthetic figure.`));o.append(c)}
+ if(r.postmortem){const p=r.postmortem;o.append(E('div','step',p.title));const c=E('div','card');
+  c.append(E('div','','Impact: '+p.impact),E('div','',p.root_cause),E('div','note',p.blameless));
+  const ul=E('ul');p.actions.forEach(a=>ul.append(E('li','',a)));c.append(E('b','','Proposed actions'),ul);o.append(c)}
+}
+async function init(){
+ const ov=await api('/api/overview');
+ ov.scenarios.forEach((s,i)=>{const b=E('button','alt',s.title);b.onclick=()=>runIncident(s.id,b);$('#scn').append(b);if(i===0)b.click()});
+ const sample=(kind,list,box,ta)=>list.forEach(s=>{const b=E('button','alt',s.title);b.onclick=async()=>{box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ta.value=(await api(`/api/samples/${kind}/${s.id}`)).text};box.append(b)});
+ sample('jvm',ov.jvm_samples,$('#jvm-s'),$('#jvm-t'));sample('iac',ov.iac_samples,$('#iac-s'),$('#iac-t'));
+ $('#jvm-t').value=(await api('/api/samples/jvm/gc-leak')).text;$('#iac-t').value=(await api('/api/samples/iac/risky-service')).text;
+}
+function findings(o,r){o.replaceChildren();
+ if(!r.ok){o.append(E('div','bad',r.error));return}
+ if(r.verdict)o.append(E('div','verdict '+(r.verdict==='approve'?'ok':r.verdict.startsWith('request')?'bad':'warnc'),'Verdict: '+r.verdict));
+ if(!r.findings.length)o.append(E('div','verdict ok','No findings: nothing here needs a human to look first.'));
+ if(r.first_look){const c=E('div','card');c.append(E('b','','Look first ('+r.first_look.source+')'),E('div','',r.first_look.first?r.first_look.first+(r.first_look.why?': '+r.first_look.why:''):''));
+  if(r.first_look.note)c.append(E('div','note',r.first_look.note));const mn=modelNote(r.first_look.tier?r.first_look:null);if(mn)c.append(mn);o.append(c)}
+ if(r.findings.length)o.append(table(['severity','id','where / what'],r.findings.map(f=>[badge(f.severity),f.id,(f.resource?f.resource+' (line '+f.line+'): ':'')+f.text])));
+ o.append(E('div','note','Stats: '+JSON.stringify(r.stats)))}
+$('#jvm-go').onclick=async()=>{const o=$('#jvm-out');o.replaceChildren(E('p','note','Analysing...'));try{findings(o,await api('/api/jvm',{text:$('#jvm-t').value,use_model:um()}))}catch(e){o.replaceChildren(E('div','bad',String(e.message)))}};
+$('#iac-go').onclick=async()=>{const o=$('#iac-out');o.replaceChildren(E('p','note','Reviewing...'));try{findings(o,await api('/api/iac',{text:$('#iac-t').value,use_model:um()}))}catch(e){o.replaceChildren(E('div','bad',String(e.message)))}};
+async function loadEval(){const o=$('#eval-out');if(o.dataset.done)return;const r=await api('/api/eval');o.dataset.done=1;o.replaceChildren();
+ o.append(E('div','verdict '+(r.passed?'ok':'bad'),'Regression gate: '+(r.passed?'pass':'FAIL')+' '+Object.entries(r.summary).map(([k,v])=>k.replace('_',' ')+' '+v).join(', ')));
+ o.append(E('div','step','Incident cases'));o.append(table(['case','expected','got','ok'],r.incidents.map(x=>[x.case,x.expected,x.got,x.ok?'yes':'NO'])));
+ o.append(E('div','step','Per finding class'));o.append(table(['class','tp','fp','fn','precision','recall'],Object.entries(r.findings_by_class).map(([k,v])=>[k,v.tp,v.fp,v.fn,v.precision,v.recall])));
+ o.append(E('div','note',r.note))}
+init();
+</script>
+</body>
+</html>
