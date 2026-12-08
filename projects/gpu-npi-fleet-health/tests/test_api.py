@@ -30,9 +30,9 @@ def _reply(text):
 
 
 def test_model_summary_kept_when_ids_and_numbers_match(monkeypatch):
-    monkeypatch.setattr(llm, "chat", _reply("g15 shows correctable ECC at 140/h; return it to the vendor."))
+    monkeypatch.setattr(llm, "chat", _reply("g15 has a memory fault, ECC at 140/h; return it to the vendor."))
     t = c.post("/api/ticket", json={"source": "lot-a", "id": "g15", "use_llm": True}).json()
-    assert t["summary"]["text"].startswith("g15 shows") and t["summary"]["source"] == "small model"
+    assert t["summary"]["text"].startswith("g15 has a memory") and t["summary"]["source"] == "small model"
 
 
 def test_model_summary_rejected_for_invented_number(monkeypatch):
@@ -60,3 +60,15 @@ def test_rate_limit_falls_back_to_offline(monkeypatch):
     monkeypatch.setattr(llm, "chat", boom)
     t = c.post("/api/ticket", json={"source": "lot-a", "id": "g15", "use_llm": True}).json()
     assert "busy" in t["summary"]["source"] and "140" in t["summary"]["text"]
+
+
+def test_truncated_model_summary_is_trimmed_to_complete_sentence(monkeypatch):
+    monkeypatch.setattr(llm, "chat", _reply("g15 has a memory fault at 140/h. It then went on and"))
+    t = c.post("/api/ticket", json={"source": "lot-a", "id": "g15", "use_llm": True}).json()
+    assert t["summary"]["text"] == "g15 has a memory fault at 140/h."
+
+
+def test_model_summary_without_class_word_rejected(monkeypatch):
+    monkeypatch.setattr(llm, "chat", _reply("g15 is fine at 140/h."))
+    t = c.post("/api/ticket", json={"source": "lot-a", "id": "g15", "use_llm": True}).json()
+    assert "rejected" in t["summary"]["source"]
