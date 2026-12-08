@@ -1338,5 +1338,10 @@
     "name": "tenant-query-latency-planner",
     "tag": "Multi-tenant query pool planner: finds the cheapest quota, scaling or burst-cap change that keeps every tenant inside its p99 target, checks it with an independent simulation, and applies it only after approval.",
     "url": "https://tenant-query-latency-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "market-feed-fanout-replay-lab",
+    "tag": "A WebSocket market-data feed with sequence numbers, replay after a gap and a latency dashboard, plus plain-English questions that a model turns into validated feed queries.",
+    "url": "https://market-feed-fanout-replay-lab.demo.tanglement.ai"
   }
 ]
