@@ -15,6 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         project:
+          - grounded-application-writer
           - governed-agent-launch-desk
           - recovery-negotiation-agent
           - clinical-intake-agent-review-desk

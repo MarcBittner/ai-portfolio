@@ -1,0 +1,14 @@
+{
+  "recall": 0.941,
+  "false_positive_rate": 0.071,
+  "per_class_recall": {
+    "banned": 1.0,
+    "citation": 1.0,
+    "echo": 1.0,
+    "forbid": 1.0,
+    "numbers": 1.0,
+    "support": 0.75
+  },
+  "n_faithful": 14,
+  "n_bad": 17
+}
