@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitemporal market-data lake</title>
+<style>
+:root{--ink:#1d2433;--mut:#5d667a;--line:#dfe3ec;--acc:#2c6e49;--bad:#a4262c;--bg:#f6f7fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);max-width:760px}
+main{max-width:1100px;margin:0 auto;padding:18px 24px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.tryit-b{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font:inherit}
+.tryit-b:hover{border-color:var(--acc)}.tryit-b small{display:block;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}input[type=text]{flex:1;min-width:240px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+select,#go,.tab{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;cursor:pointer}
+#go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pill.b{background:#fbe4e5;color:var(--bad)}.pill.w{background:#fff0a8}.funnel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.pill{padding:3px 10px;border-radius:99px;background:#eef0f6;font-size:13px}.pill.k{background:#dff1e6;color:#1b5a37;font-weight:600}
+.pill.d{background:#fbe4e5;color:var(--bad)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.item{border-top:1px solid var(--line);padding:8px 0}.item:first-child{border-top:0}
+.site{color:var(--mut);font-size:13px}.why{color:var(--bad);font-size:13px}
+mark{background:#fff0a8}.cite{color:var(--acc);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.pass{color:var(--acc)}.fail{color:var(--bad);font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tab.on{background:var(--ink);color:#fff}
+.hide{display:none}h2{font-size:16px;margin:0 0 8px}.mut{color:var(--mut);font-size:13px}
+a{color:var(--acc)}
+</style></head><body>
+<header><h1>Bitemporal market-data lake</h1>
+<p>Three invented price vendors send daily files that arrive late, get restated, change format and fail. The lake keeps every version with the time it became known, so you can ask what was true then and what we knew then. An AI agent turns plain questions into checked queries.</p></header>
+<main>
+<div class="card"><h2>Try this (about three minutes)</h2><div id="tryit"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="q" maxlength="200" placeholder="or type your own question">
+<select id="role"><option value="researcher">Role: researcher</option><option value="agent">Role: AI agent</option></select>
+<select id="prov"><option value="offline">Planner: built-in rules</option><option value="gateway">Planner and wording: free language model</option></select>
+<button id="go">Ask</button></div>
+<div class="mut" style="margin-top:6px">Data covers 2024-05-13 to 2024-06-28: AURX, BLNT, CRVN, DLTA, EMBR, FJRD. Dates can be written 2024-05-20 or May 20. All data is made up.</div></div>
+<div class="tabs"><button class="tab on" data-t="ask">Ask</button><button class="tab" data-t="feed">Feed log</button><button class="tab" data-t="eval">Eval</button></div>
+<section id="t-ask">
+<div id="empty" class="mut">Click a question above.</div>
+<div id="out" class="hide">
+ <div class="card"><div id="status" class="funnel"></div><h2>Answer</h2><div id="answer"></div><div id="prov-note" class="mut"></div></div>
+ <div class="card"><h2>Query plan</h2><div id="plan" class="mut"></div></div>
+ <div class="card"><h2>Result</h2><div id="table"></div><div id="skipped" class="mut"></div></div>
+ <div class="card hide" id="hind-card"><h2>The same ranking with hindsight (today's data, today's universe)</h2><div id="hind"></div><h2 style="margin-top:10px">What leaked</h2><div id="leaks"></div></div>
+ <div class="card hide" id="ver-card"><h2>Every version of this price</h2><div id="versions"></div></div>
+ <div class="card"><h2>Lineage</h2><div id="lineage"></div><div class="mut" style="margin-top:6px">Result hash <code id="digest"></code>: the same question with the same knowledge time always gives this hash.</div></div>
+</div></section>
+<section id="t-feed" class="hide"><div class="card"><div id="feed">Loading...</div></div></section>
+<section id="t-eval" class="hide"><div class="card"><div id="eval">Loading...</div></div></section>
+<p class="mut">Technical details: see the project README.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()}
+const tbl=t=>t.rows.length?'<table><tr>'+t.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+t.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>':'<span class="mut">no rows</span>';
+async function run(){
+  const q=$('#q').value.trim();if(q.length<5)return;
+  $('#go').disabled=true;$('#go').textContent='Asking...';
+  try{
+    const r=await j('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,role:$('#role').value,provider:$('#prov').value})});
+    $('#empty').classList.add('hide');$('#out').classList.remove('hide');
+    const cls={ok:'k',denied:'b',abstained:'w',not_known:'w'}[r.status]||'';
+    $('#status').innerHTML='<span class="pill '+cls+'" id="st">'+r.status+'</span><span class="pill">'+esc(r.cutoff||'')+'</span><span class="pill">role: '+$('#role').value+'</span>';
+    $('#answer').innerHTML='<p id="atext">'+esc(r.answer.text)+'</p>'+(r.answer.note?'<div class="mut">'+esc(r.answer.note)+'</div>':'');
+    const pl=r.planner;
+    $('#prov-note').textContent='Provider: '+(r.answer.source==='model'?r.answer.tier+' - '+r.answer.label:pl.tier+' - '+pl.label)+' | answer text by '+r.answer.source;
+    $('#plan').innerHTML='<code>'+esc(JSON.stringify(r.plan))+'</code><br>Plan source: <b>'+pl.source+'</b>'+(pl.note?' - '+esc(pl.note):'');
+    $('#table').innerHTML=tbl(r.table);
+    $('#skipped').textContent=(r.skipped||[]).map(s=>s[0]+' excluded: '+s[1]).join('; ');
+    $('#hind-card').classList.toggle('hide',!r.hindsight);
+    if(r.hindsight){$('#hind').innerHTML=tbl(r.hindsight);$('#leaks').innerHTML=r.leaks.map(l=>'<div class="item why">'+esc(l)+'</div>').join('')}
+    $('#ver-card').classList.toggle('hide',!r.versions.length);
+    $('#versions').innerHTML=tbl({columns:['value','known at','vendor','batch','flag','visible at cutoff'],rows:r.versions.map(v=>[v.value,v.known_at,v.vendor,v.batch_id,v.flag,v.visible?'yes':'no'])});
+    $('#lineage').innerHTML=tbl({columns:['valid date','value','known at','vendor','batch','flag'],rows:r.lineage.map(v=>[v.valid_date,v.value,v.known_at,v.vendor,v.batch_id,v.flag])});
+    $('#digest').textContent=r.digest;
+  }catch(e){$('#answer').textContent='Error: '+e.message}
+  $('#go').disabled=false;$('#go').textContent='Ask';
+}
+async function feedTab(){
+  const b=await j('/batches');
+  const rows=b.filter(x=>x.status!=='loaded'||x.n_dup||x.n_revised||x.n_late||x.n_rejected||x.note);
+  $('#feed').innerHTML='<h2>Feed log: '+b.length+' vendor batches, '+rows.length+' with something to say</h2><table><tr><th>batch</th><th>vendor</th><th>received</th><th>status</th><th>new</th><th>dup</th><th>revised</th><th>late</th><th>rejected</th><th>note</th></tr>'+rows.map(x=>'<tr class="'+(x.status!=='loaded'?'fail':'')+'"><td>'+x.batch_id+'</td><td>'+x.vendor+'</td><td>'+x.received_at.slice(0,10)+'</td><td>'+x.status+'</td><td>'+x.n_new+'</td><td>'+x.n_dup+'</td><td>'+x.n_revised+'</td><td>'+x.n_late+'</td><td>'+x.n_rejected+'</td><td style="text-align:left">'+esc(x.note)+'</td></tr>').join('')+'</table>';
+}
+async function evalTab(){
+  const r=await j('/eval');
+  $('#eval').innerHTML='<h2>Eval: planner cases per class, and store invariants</h2><p class="mut">'+esc(r.note)+' Digest '+r.digest+'.</p><table><tr><th>class</th><th>question</th><th>expected</th><th>got</th><th></th></tr>'+r.cases.map(c=>'<tr><td>'+c.class+'</td><td style="text-align:left">'+esc(c.question)+'</td><td>'+c.expected+'</td><td>'+c.got+'</td><td class="'+(c.ok?'pass':'fail')+'">'+(c.ok?'PASS':'FAIL')+'</td></tr>').join('')+'</table><h2 style="margin-top:14px">Per class</h2><table>'+Object.entries(r.classes).map(([k,v])=>'<tr><td colspan="2">'+k+'</td><td colspan="3">'+v.hit+' / '+v.of+'</td></tr>').join('')+'</table><h2 style="margin-top:14px">Invariants: '+(r.passed?'<span class="pass">passed</span>':'<span class="fail">failed</span>')+'</h2>'+Object.entries(r.checks).map(([k,v])=>'<div class="'+(v?'pass':'fail')+'">'+(v?'PASS':'FAIL')+' '+esc(k)+'</div>').join('');
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.tab');
+  if(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+    ['ask','feed','eval'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==t.dataset.t));
+    if(t.dataset.t==='eval')evalTab();if(t.dataset.t==='feed')feedTab()}
+});
+$('#go').onclick=run;$('#q').onkeydown=e=>{if(e.key==='Enter')run()};
+(async()=>{const g=await j('/guided');
+  $('#tryit').innerHTML=g.map(x=>'<button class="tryit-b">'+esc(x.label)+'<small>'+esc(x.note)+'</small></button>').join('');
+  document.querySelectorAll('.tryit-b').forEach((b,i)=>b.onclick=()=>{$('#q').value=g[i].label;$('#role').value=g[i].role;run()})})();
+</script></body></html>
