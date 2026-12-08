@@ -9,7 +9,7 @@ import time
 import urllib.error
 import urllib.request
 
-RETRIES = 2
+RETRIES = 1
 
 
 class GatewayUnavailable(Exception):
@@ -28,7 +28,7 @@ def configured() -> bool:
 
 
 def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 200,
-         timeout: float = 60.0) -> dict:
+         timeout: float = 45.0) -> dict:
     if not configured():
         raise GatewayUnavailable("LLM_GATEWAY_URL not set")
     req = urllib.request.Request(
