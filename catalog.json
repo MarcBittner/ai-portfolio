@@ -1598,5 +1598,10 @@
     "name": "playback-incident-triage",
     "tag": "Video-playback incident triage: an idempotent event ingest drops duplicate deliveries and keeps late events; code searches slices (platform, SDK version, edge, rendition, codec, customer) for what explains slow first frames, rebuffering and decoder errors, ties each to the release that lines up, and picks focused vs durable fix; a model drafts the customer note, labelled by tier (Python/FastAPI).",
     "url": "https://playback-incident-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "street-condition-map",
+    "tag": "Map explorer for street-condition detections from a vehicle survey: ask in plain English, a model proposes a validated spatial query, code runs it and shows the PostGIS equivalent, hex-binned tiles open into single detections across three survey passes; action requests are refused (Python/FastAPI).",
+    "url": "https://street-condition-map.demo.tanglement.ai"
   }
 ]
