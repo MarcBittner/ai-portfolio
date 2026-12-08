@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit evidence drift monitor</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button.sec.on{border-color:var(--acc);background:#eef3ff}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,6fr) 6fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.f{cursor:pointer}tr.f:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.passing,.ok,.recovered{background:var(--ok)}.waived,.med,.expiring{background:var(--rev)}.failing,.high,.regressed{background:var(--bad)}.manual,.low{background:#6b7785}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+textarea,input[type=text],input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.log{background:#101820;color:#d8e2ea;border-radius:8px;padding:10px 12px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+.log .bl{color:#ff8a80}.log .gr{color:#7ee0a1}
+.fw{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:1px 2px 1px 0;font-size:12px;background:#fff}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5e9ee;min-width:120px}
+.bar i{display:block}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style>
+</head><body>
+<header><h1>Audit evidence drift monitor</h1>
+<p>Weekly evidence from a cloud account, tested against SOC 2, ISO 27001, FedRAMP and privacy controls. It shows what drifted since last week and why, what is about to expire, and answers auditor requests from the evidence. The model only drafts wording, and code checks every draft.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>Weekly drift</b>, pick <b>Nov 23</b>. Four failures sit under one cause: a storage rollout. Press <b>Draft owner note with model</b>; code rejects a note that names the wrong cause or invents a figure.</li>
+<li>Pick <b>Dec 7</b> (the latest week). See what regressed since Nov 30, and the access review that expires in 9 days while it still passes.</li>
+<li>Open <b>Auditor request</b> and choose <b>Show evidence that customer data in S3 is encrypted at rest</b>. The answer comes from the evidence, failures included. Try the FedRAMP question and the penetration test request: it declines to claim an authorization and says when no evidence exists.</li>
+<li>Open <b>Program health</b> for the weekly trend and framework coverage, and <b>Check the checks</b> for the control self-test and the labelled request set.</li>
+</ol></div>
+<nav id="tabs"><button data-t="drift" class="on">Weekly drift</button><button data-t="req" data-testid="tab-req">Auditor request</button><button data-t="health" data-testid="tab-health">Program health</button><button data-t="chk" data-testid="tab-chk">Check the checks</button></nav>
+<section id="t-drift">
+<div class="card"><div class="row" id="weeks" data-testid="weeks"></div><div class="mut small" id="meta" style="margin-top:6px"></div></div>
+<div class="cols" style="margin-top:12px"><div class="card"><div id="driftbox" data-testid="driftbox"></div>
+<table style="margin-top:8px"><thead><tr><th>Control</th><th>Status</th><th>Owner</th></tr></thead><tbody id="rows" data-testid="rows"></tbody></table></div>
+<div><div class="card"><b>Causes</b><div class="small mut">Failures that share one change are one cause.</div><div id="clusters" data-testid="clusters"></div></div>
+<div class="card" id="detail" data-testid="detail" style="margin-top:12px"><span class="mut">Select a cause or a control.</span></div></div></div>
+</section>
+<section id="t-req" hidden><div class="card"><div class="row" id="qsamples" data-testid="qsamples"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="qtext" data-testid="question" maxlength="200" style="flex:1;min-width:260px" placeholder="An auditor evidence request"><button class="pri" id="ask" data-testid="ask">Answer from evidence</button></div>
+<div class="mut small" style="margin-top:6px" id="qrun"></div></div><div id="qout" style="margin-top:12px" data-testid="qout"></div></section>
+<section id="t-health" hidden></section><section id="t-chk" hidden></section>
+<footer>All accounts, resources, changes and results are synthetic. The control mapping is a short paraphrase made for the demo, not an official crosswalk. Nothing here is a certification.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok){let m=r.status;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const chip=(c,t)=>`<span class="chip ${c}">${esc(t||c)}</span>`;
+let S=null,W=3,V=null,selC=null;
+const label=d=>new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function modelBox(d){
+  if(!d)return '';let h='';
+  if(d.model)h+=`<div class="small mut" data-testid="tier">Answered by tier <b>${esc(d.model.tier)}</b> (${esc(d.model.label||d.model.model)}) in ${d.model.ms} ms</div>`;
+  if(d.ok)h+=`<div class="model" data-testid="draft">${esc(d.text)}<div class="small mut">Checked: ${esc(d.check)}</div></div>`;
+  if(d.note)h+=`<div class="note" data-testid="draft-note">${esc(d.note)}</div>`;
+  return h;
+}
+async function waitJob(id,into){
+  into.innerHTML='<span class="mut">Asking the shared model (a CPU model can take up to a minute)...</span>';
+  for(let i=0;i<150;i++){const d=await j('/api/job/'+id);if(d.state!=='pending')return d;await new Promise(r=>setTimeout(r,1500))}
+  return {ok:false,note:'The model did not answer in time. The plain text stands.'};
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['drift','req','health','chk'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);
+  if(b.dataset.t==='health')showHealth();if(b.dataset.t==='chk')showChk();if(b.dataset.t==='req')$('#qrun').textContent='Answers use the evidence collected on '+label(S.weeks[W]);
+});
+function pickWeeks(){
+  $('#weeks').innerHTML=S.weeks.map((d,i)=>`<button class="sec ${i===W?'on':''}" data-w="${i}" data-testid="week-${i}">${label(d)}${i===S.weeks.length-1?' (latest)':''}</button>`).join('');
+  document.querySelectorAll('#weeks button').forEach(b=>b.onclick=()=>{W=+b.dataset.w;selC=null;load()});
+}
+async function load(){
+  pickWeeks();V=await j('/api/week/'+W);
+  const nf=V.controls.filter(c=>c.status==='failing').length,ne=V.controls.filter(c=>c.status==='expiring').length;
+  $('#meta').textContent=`Evidence collected ${label(V.as_of)}: ${V.controls.length} controls, ${nf} failing, ${ne} expiring soon`;
+  const d=V.drift;
+  $('#driftbox').innerHTML=d.since?`<b>Since ${label(d.since)}</b> `+(d.changes.length?d.changes.map(c=>`<div class="small" data-testid="chg-${c.control}">${chip(c.kind,c.kind)} ${c.control} ${esc(c.title)}: ${c.from} to ${c.to}</div>`).join(''):'<span class="mut">no control changed status</span>'):'<span class="mut">First collection: nothing to compare with.</span>';
+  $('#rows').innerHTML=V.controls.map(c=>`<tr class="f ${selC===c.id?'sel':''}" data-c="${c.id}" data-testid="row-${c.id}"><td>${c.id} ${esc(c.title)}</td><td>${chip(c.status)}</td><td>${esc(c.owner)}</td></tr>`).join('');
+  document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=()=>{selC=tr.dataset.c;showControl()});
+  $('#clusters').innerHTML=V.clusters.length?V.clusters.map(c=>`<div class="note" style="background:#fff;border-color:var(--line);cursor:pointer" data-k="${esc(c.key)}" data-testid="cluster-${esc(c.key)}"><b>${esc(c.change||'No linked change')}</b> ${esc(c.cause)}<div class="small mut">${c.findings.length} finding${c.findings.length>1?'s':''} (${c.controls.join(', ')}), team ${esc(c.team)}, open ${c.open_days} days</div></div>`).join(''):'<div class="mut" style="margin-top:6px">No failures this week.</div>';
+  document.querySelectorAll('#clusters [data-k]').forEach(el=>el.onclick=()=>showCluster(el.dataset.k));
+  $('#detail').innerHTML='<span class="mut">Select a cause or a control.</span>';
+  if(V.clusters.length)showCluster(V.clusters[0].key);
+}
+function showControl(){
+  const c=V.controls.find(x=>x.id===selC);
+  document.querySelectorAll('#rows tr').forEach(tr=>tr.classList.toggle('sel',tr.dataset.c===selC));
+  let h=`<b>${c.id}: ${esc(c.title)}</b><div class="small mut">Owner ${esc(c.owner)}; evidence ${esc(c.evidence)} (${esc(c.source)})</div><div style="margin:6px 0">`+
+    Object.entries(c.maps).map(([fw,rs])=>`<span class="fw">${fw}: ${rs.join(', ')}</span>`).join('')+'</div>';
+  if(c.failing.length)h+=`<div class="small">Failing: ${c.failing.map(esc).join(', ')}</div>`;
+  if(c.expiring.length)h+=`<div class="small" data-testid="expiring">Still passing, but ${esc(c.expiring[0].resource)} fails in ${c.expiring[0].days_left} days unless refreshed</div>`;
+  if(!c.failing.length&&!c.expiring.length)h+=`<div class="small">${c.resources} of ${c.resources} resources pass</div>`;
+  $('#detail').innerHTML=h;
+}
+function showCluster(k){
+  const c=V.clusters.find(x=>x.key===k);
+  let h=`<b>${esc(c.change||'No linked change')}: ${esc(c.cause)}</b><div class="small mut">${c.merged?'Merged '+label(c.merged)+'; ':''}team ${esc(c.team)}; open ${c.open_days} days</div>`+
+   `<table style="margin-top:6px"><thead><tr><th>Control</th><th>Resource</th><th>Required / observed</th></tr></thead><tbody data-testid="findings">`+
+   c.findings.map(f=>`<tr><td>${f.control}</td><td>${esc(f.resource)}</td><td class="small">${esc(f.required)} / <b>${esc(f.observed)}</b></td></tr>`).join('')+`</tbody></table>`+
+   `<div class="row" style="margin-top:8px"><button class="sec" id="dn" data-testid="draft-note-btn">Draft owner note with model</button></div><div id="dout" data-testid="dout"></div>`;
+  $('#detail').innerHTML=h;
+  $('#dn').onclick=async()=>{$('#dn').disabled=true;const o=$('#dout');
+    try{const {job}=await post(`/api/week/${W}/note/${encodeURIComponent(k)}`);o.innerHTML=modelBox(await waitJob(job,o))}catch(e){o.innerHTML=`<div class="note">${esc(e.message)}</div>`}$('#dn').disabled=false};
+}
+async function ask(){
+  const q=$('#qtext').value.trim();if(q.length<8)return;
+  const o=$('#qout');o.innerHTML='<div class="card"><span class="mut">Looking up evidence...</span></div>';
+  try{const d=await post(`/api/week/${W}/ask`,{question:q});const p=d.plan;
+    let h=`<div class="card"><div class="small mut">Request</div><div>${esc(q)}</div><div class="small mut" style="margin-top:8px">From the evidence (no model)</div>`+
+      `<div data-testid="plain">${p.kind==='evidence'?p.facts.map(x=>'<div>'+esc(x)+'</div>').join(''):esc(p.answer)}</div>`+
+      (p.kind==='authorization'?'<div class="note" data-testid="refuse">Authorization and certification questions are never answered from test evidence or by the model.</div>':'')+
+      (p.kind==='no-evidence'?'<div class="note" data-testid="gap">Evidence gap: no collector covers this request.</div>':'')+
+      (p.kind==='evidence'?'<table style="margin-top:8px"><thead><tr><th>Evidence</th><th>Control</th><th>Maps to</th><th>Status</th></tr></thead><tbody data-testid="evidence">'+p.evidence.map(e=>`<tr><td>${esc(e.evidence)}</td><td>${e.control}</td><td class="small">${Object.entries(e.maps).map(([fw,rs])=>fw+': '+rs.join(', ')).join('; ')}</td><td>${chip(e.status)}</td></tr>`).join('')+'</tbody></table>':'')+
+      `<div id="qm" data-testid="qmodel"></div></div>`;
+    o.innerHTML=h;
+    if(d.job){const dd=await waitJob(d.job,$('#qm'));$('#qm').innerHTML=`<div class="small mut" style="margin-top:8px">Model wording</div>`+modelBox(dd)}
+  }catch(e){o.innerHTML=`<div class="card note">${esc(e.message)}</div>`}
+}
+async function showHealth(){
+  const t=await j('/api/trend'),cv=V.coverage;
+  $('#t-health').innerHTML=`<div class="card"><b>Weekly trend</b><table style="margin-top:8px" data-testid="trend"><thead><tr><th>Collected</th><th>Passing</th><th>Failing</th><th>Expiring soon</th><th>Open findings</th><th>Mean days open</th></tr></thead><tbody>`+
+   t.map(r=>`<tr><td>${label(r.as_of)}</td><td>${r.passing} of ${r.controls}</td><td>${r.failing}</td><td>${r.expiring}</td><td>${r.open_findings}</td><td>${r.mean_open_days}</td></tr>`).join('')+`</tbody></table></div>`+
+   `<div class="card" style="margin-top:12px"><b>Framework coverage on ${label(V.as_of)}</b><table style="margin-top:8px" data-testid="coverage"><thead><tr><th>Framework</th><th>Controls tested</th><th>Requirement refs</th><th>Passing</th><th>Expiring</th><th>Failing</th></tr></thead><tbody>`+
+   Object.entries(cv.frameworks).map(([fw,c])=>`<tr><td>${fw}</td><td>${c.controls}</td><td>${c.refs}</td><td>${c.passing}</td><td>${c.expiring}</td><td>${c.failing}</td></tr>`).join('')+
+   `</tbody></table><div class="small mut" style="margin-top:6px">${cv.automated} controls are collected automatically. ${cv.manual.join(', ')} depend on a manually uploaded record, so they age until someone refreshes them.</div></div>`;
+}
+async function showChk(){
+  const d=await j('/api/check'),m=x=>x?'yes':'NO',pc=d.eval.per_class;
+  $('#t-chk').innerHTML=`<div class="card"><b>${d.selftest_ok?'All '+d.selftest.length+' control checks behave':'Some control checks are wrong'}</b><div class="small mut">Each check runs on a compliant resource (must pass), a non-compliant one (must fail) and a resource missing the field (must fail, not skip).</div>`+
+   `<table style="margin-top:8px" data-testid="selftest"><thead><tr><th>Control</th><th>Passes good</th><th>Fails bad</th><th>Fails when missing</th></tr></thead><tbody>`+
+   d.selftest.map(r=>`<tr><td>${r.control} ${esc(r.title)}</td><td>${m(r.passes_good)}</td><td>${m(r.fails_bad)}</td><td>${m(r.fails_missing)}</td></tr>`).join('')+`</tbody></table></div>`+
+   `<div class="card" style="margin-top:12px"><b>Request routing: ${d.eval.rows.filter(r=>r.ok).length} of ${d.eval.rows.length} labelled requests routed correctly</b><div class="small mut">Each request is labelled with what it should return: evidence for named controls, a refusal to claim authorization, or an evidence gap.</div>`+
+   `<table style="margin-top:8px" data-testid="eval"><thead><tr><th>Class</th><th>Requests</th><th>Correct</th></tr></thead><tbody>`+Object.entries(pc).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.ok}</td></tr>`).join('')+`</tbody></table></div>`;
+}
+(async()=>{
+  S=await j('/api/state');W=S.weeks.length-1;await load();
+  $('#qsamples').innerHTML=S.requests.map((q,i)=>`<button class="sec" data-testid="q-${i}">${esc(q)}</button>`).join('');
+  document.querySelectorAll('#qsamples button').forEach(b=>b.onclick=()=>{$('#qtext').value=b.textContent;ask()});
+  $('#ask').onclick=ask;
+})();
+</script></body></html>
