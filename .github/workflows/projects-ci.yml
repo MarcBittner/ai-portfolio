@@ -118,6 +118,7 @@ jobs:
           - infrastructure-identity-rollout-assistant
           - authorization-policy-reviewer
           - fintech-security-baseline-agent
+          - credential-issuance-review
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
