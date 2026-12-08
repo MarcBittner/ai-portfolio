@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform strategy advisor</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.s.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.high,.fail,.bad,.frozen,.hold{color:var(--bad);border-color:var(--bad)}.medium,.watch{color:var(--warn);border-color:var(--warn)}
+.pass,.good,.ok,.go,.approved{color:var(--ok);border-color:var(--ok)}.no_slo{color:var(--acc);border-color:var(--acc)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:300px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}
+input,select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=range]{padding:0;width:140px}
+.hidden{display:none}.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.chip{display:inline-block;margin:1px 3px 1px 0;padding:0 7px;border:1px solid var(--line);border-radius:10px;font-size:11px;cursor:pointer;color:var(--acc);background:none}
+.num{text-align:right;font-variant-numeric:tabular-nums}.err{color:var(--bad)}
+.doc{background:#0f1923;border:1px solid #1f4b6e;border-radius:8px;padding:12px 16px}
+</style>
+</head>
+<body>
+<header>
+<h1>Platform strategy advisor</h1>
+<p>One synthetic fleet of Kubernetes clusters and tenant teams. Code computes error budgets, dollar savings, upgrade waves and identity risk, and ranks the roadmap. The model drafts the reasoning and diagnoses incidents; code checks every number it uses. All data is invented. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/infra-strategy-advisor#technical-details">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="fleet" class="on">1. Fleet</button>
+<button data-t="road">2. Roadmap and design doc</button>
+<button data-t="diag">3. Incident diagnosis</button>
+<button data-t="aud">Approvals</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<section id="fleet">
+<div class="guide"><b>Start here.</b> Two tenants (<b>edge-gateway</b>, <b>search-index</b>) have spent more than their 30-day error budget, so the clusters they run on are frozen for upgrades. Two clusters are within 60 days of end of support. The cost table shows what each lever is worth in dollars per month. Then open <b>Roadmap</b>.</div>
+<div class="grid"><div><h2>Error budgets (30 days)</h2><div id="bud"></div><h2>Upgrade waves</h2><div id="waves"></div></div>
+<div><h2>Cost levers (USD per month)</h2><div id="cost"></div><h2>Identity findings</h2><div id="ident"></div></div></div>
+</section>
+<section id="road" class="hidden">
+<div class="guide"><b>Try this.</b> Press <b>Finance-led</b>: right-sizing moves to the top. Press <b>Security-led</b>: workload identity does. Notice the commitment top-up never goes ahead of sizing, whatever the weights. Then press <b>Draft the design doc</b>: the model writes the recommendation, and the page shows whether its numbers and citations passed the check, or the template was used instead.</div>
+<div class="bar">
+<button class="s on" data-p="balanced">Balanced</button><button class="s" data-p="finance">Finance-led</button><button class="s" data-p="reliability">Reliability-led</button><button class="s" data-p="security">Security-led</button>
+<span class="dim">cost</span><input type="range" id="wc" min="0" max="10" value="1"><span class="dim">reliability</span><input type="range" id="wr" min="0" max="10" value="1"><span class="dim">security</span><input type="range" id="ws" min="0" max="10" value="1">
+<button class="p" id="draft">Draft the design doc</button></div>
+<div id="rm"></div>
+</section>
+<section id="diag" class="hidden">
+<div class="guide"><b>Try this.</b> Pick a starred incident and press <b>Investigate</b>. Seven hypotheses are tested against the raw signals; exactly one must hold. Click an evidence chip to see the signal or log line behind it. <b>Propose</b>, then approve with the right on-call: the identity change refuses the platform rota. <b>Model second opinion</b> shows whether the model agrees with the tested cause.</div>
+<div class="bar"><select id="cs"></select><button class="p" id="inv">Investigate</button></div>
+<div id="dg"></div>
+</section>
+<section id="aud" class="hidden"><div id="ad"></div></section>
+<section id="eval" class="hidden"><div class="bar"><button class="p" id="ev">Run eval</button></div><div id="ed" class="dim">Offline and deterministic: no model is called.</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>'$'+Number(n).toLocaleString('en-US');
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.error||b.detail||r.status);return b};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const tbl=(h,rows)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</table>';
+const bd=(t,c)=>`<span class="badge ${esc(c||t)}">${esc(t)}</span>`;
+let P={balanced:[1,1,1],finance:[4,1,1],reliability:[1,4,1],security:[1,1,4]};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.t));if(b.dataset.t==='aud')audit()});
+
+async function fleet(){const f=await j('/api/fleet'),c=f.cost;
+ $('#bud').innerHTML=tbl(['tenant','cluster','tier','SLO','budget left','status'],f.budgets.map(b=>[esc(b.tenant),esc(b.cluster),b.tier,b.slo??'none',b.remaining_pct==null?'':b.remaining_pct+'%',bd(b.status)]));
+ $('#waves').innerHTML=`<p class="dim">Target version ${esc(f.latest)}. One minor version per step; a cluster with an exhausted budget is held.</p>`+tbl(['wave','cluster','from','steps','gate','why'],f.upgrades.waves.map(w=>[w.wave,esc(w.cluster),esc(w.from),w.steps,bd(w.gate),esc(w.reason)]));
+ $('#cost').innerHTML=tbl(['lever','USD / month'],[['Right-size requests',usd(c.rightsize_usd)],['Spot for tier 2-3 stateless',usd(c.spot_usd)],['Commitment top-up (buy '+usd(c.commit_add_usd)+')',usd(c.commit_usd)],['Fleet compute today',usd(c.total_usd)]])+
+  tbl(['tenant','requested','p95 used','util','right-size','spot'],c.tenants.map(t=>[esc(t.tenant),t.cpu_requested,t.cpu_p95,t.utilisation_pct+'%',usd(t.rightsize_usd),usd(t.spot_usd)]));
+ $('#ident').innerHTML=tbl(['tenant','severity','finding'],f.identity.map(i=>[esc(i.tenant),bd(i.severity),esc(i.finding)]));}
+
+function weights(){return{cost:+$('#wc').value,reliability:+$('#wr').value,security:+$('#ws').value}}
+function setW(p){const w=P[p];$('#wc').value=w[0];$('#wr').value=w[1];$('#ws').value=w[2];document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p))}
+function renderDoc(d,extra){return `<div class="doc"><h2>${esc(d.title)}</h2><p class="dim">${esc(d.context)}</p>
+ ${tbl(['#','initiative','USD / month','reliability','security','weeks','score'],d.options.map(o=>[o.rank,esc(o.title)+(o.moved?`<div class="dim">${esc(o.moved)}</div>`:''),o.usd?usd(o.usd):'',o.reliability||'',o.security||'',o.weeks,o.score]))}
+ <h2>Recommendation</h2><p>${esc(d.rationale)}</p>${extra||''}
+ <h2>Facts the recommendation may cite</h2>${tbl(['id','fact'],d.facts.map(f=>[f.id,esc(f.text)]))}
+ <h2>Risks</h2><ul>${d.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><h2>Rollout</h2><ul>${d.rollout.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`}
+async function road(){$('#rm').innerHTML=renderDoc(await post('/api/roadmap',weights()))}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{setW(b.dataset.p);road()});
+['#wc','#wr','#ws'].forEach(s=>$(s).onchange=()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('on'));road()});
+$('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Drafting...';
+ try{const d=await post('/api/roadmap/draft',weights());
+  const ok=d.grounded?bd('citations and numbers checked','ok'):bd('model reply rejected, template shown','high');
+  $('#rm').innerHTML=renderDoc(d,`<p>${ok} ${bd('tier: '+d.tier,'no_slo')} <span class="dim">${esc(d.label)}</span></p>`)}
+ catch(e){$('#rm').innerHTML=`<p class="err">${esc(e.message)}</p>`}b.disabled=false;b.textContent='Draft the design doc'};
+
+let cases=[];
+async function loadCases(){cases=(await j('/api/cases')).cases;$('#cs').innerHTML=cases.map(c=>`<option value="${esc(c.id)}">${c.guided?'★ ':''}${esc(c.id)} · ${esc(c.cluster)} · ${esc(c.alert)}</option>`).join('')}
+const chips=(id,refs)=>refs.map(r=>`<button class="chip" data-r="${esc(r)}" data-c="${esc(id)}">${esc(r)}</button>`).join('');
+$('#inv').onclick=async()=>{const id=$('#cs').value,r=await j('/api/case/'+id),inv=r.investigation,c=r.case;
+ $('#dg').innerHTML=`<div class="card"><b>${esc(c.alert)}</b> <span class="dim">${esc(c.cluster)}</span><pre>${esc(c.events.join('\n'))}</pre></div>
+ <div class="card"><b>Cause: ${esc(inv.cause_title)}</b><div>${chips(id,inv.evidence)}</div><div id="ev2" class="dim"></div>
+ <div class="bar" style="margin-top:8px"><button class="s" id="brief">Model brief</button><button class="s" id="op">Model second opinion</button>${inv.action?`<button class="p" id="pr">Propose: ${esc(inv.action.label)}</button>`:'<span class="dim">No action: nothing is wrong.</span>'}</div><div id="ex"></div></div>
+ <div class="card"><b>Hypotheses tested</b>${tbl(['cause','holds','evidence'],inv.hypotheses.map(h=>[esc(h.cause),bd(h.supported?'yes':'no',h.supported?'ok':'no_slo'),chips(id,h.evidence)]))}</div>`;
+ document.querySelectorAll('#dg .chip').forEach(b=>b.onclick=async()=>{try{const v=await j(`/api/case/${b.dataset.c}/ref?ref=${encodeURIComponent(b.dataset.r)}`);$('#ev2').textContent=v.ref+' = '+JSON.stringify(v.value)}catch(e){$('#ev2').textContent=e.message}});
+ const ex=h=>$('#ex').innerHTML=h;
+ $('#brief').onclick=async()=>{ex('<span class="dim">asking the model...</span>');const b=await j(`/api/case/${id}/brief`);ex(`<p>${esc(b.text)}</p><p>${bd('tier: '+b.tier,'no_slo')} ${bd(b.grounded?'numbers checked':'rejected, template shown',b.grounded?'ok':'high')} <span class="dim">${esc(b.label)}</span></p>`)};
+ $('#op').onclick=async()=>{ex('<span class="dim">asking the model...</span>');const o=await j(`/api/case/${id}/opinion`);ex(`<p>${bd(o.status,o.status==='agrees'?'ok':o.status==='offline'?'no_slo':'medium')} ${o.cause?'model picked <b>'+esc(o.cause)+'</b>; ':''}tested cause <b>${esc(o.code_cause)}</b> ${esc(o.reason||'')}</p><p>${bd('tier: '+o.tier,'no_slo')} <span class="dim">${esc(o.label)}</span></p>`)};
+ if($('#pr'))$('#pr').onclick=async()=>{try{const p=await post(`/api/actions/${id}/propose`);ex(`<p>${bd(p.id)} needs <b>${esc(p.approver)}</b>: ${esc(p.label)}</p><div class="bar"><select id="by"><option>platform-oncall</option><option>security-oncall</option></select><button class="p" id="ap">Approve</button><button class="s" id="rj">Reject</button></div><div id="dr"></div>`);
+  const d=async dec=>{try{const r=await post(`/api/actions/${p.id}/decide`,{decision:dec,by:$('#by').value});$('#dr').innerHTML=`<p>${bd(r.status)} ${esc(r.result)}</p>`}catch(e){$('#dr').innerHTML=`<p class="err">${esc(e.message)}</p>`}};
+  $('#ap').onclick=()=>d('approve');$('#rj').onclick=()=>d('reject')}catch(e){ex(`<p class="err">${esc(e.message)}</p>`)}}};
+async function audit(){const a=await j('/api/audit');$('#ad').innerHTML='<h2>Proposals</h2>'+(a.proposals.length?tbl(['id','case','action','approver','status','by'],a.proposals.map(p=>[p.id,esc(p.case),esc(p.label),esc(p.approver),bd(p.status),esc(p.decided_by||'')])):'<p class="dim">None yet.</p>')+'<h2>Audit log</h2>'+(a.log.length?tbl(['at','proposal','event','by','detail'],a.log.map(l=>[esc(l.at),l.proposal,esc(l.event),esc(l.by),esc(l.detail)])):'<p class="dim">Empty.</p>')}
+$('#ev').onclick=async()=>{const r=await j('/api/eval'),cl=Object.entries(r.triage.classes);
+ $('#ed').innerHTML=`<p>Gate: ${bd(r.gate,r.gate==='PASS'?'pass':'fail')} diagnosis ${esc(r.triage.accuracy)}</p>`+tbl(['cause','cases','correct','action rule','evidence resolves'],cl.map(([k,v])=>[esc(k),v.cases,v.correct,v.action_ok,v.evidence_ok]))+
+ '<h2>Roadmap invariants</h2><ul>'+r.invariants.map(i=>`<li>${bd(i.ok?'ok':'FAIL',i.ok?'pass':'fail')} ${esc(i.name)}</li>`).join('')+'</ul><h2>Citation checker on corrupted drafts</h2><ul>'+r.checker.map(i=>`<li>${bd(i.rejected?'ok':'FAIL',i.rejected?'pass':'fail')} ${esc(i.name)}</li>`).join('')+'</ul>'};
+fleet();road();loadCases();
+</script>
+</body>
+</html>
