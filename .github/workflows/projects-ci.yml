@@ -21,6 +21,7 @@ jobs:
           - prototype-ab-significance-lab
           - detection-library-assistant
           - merchant-integration-scoping-desk
+          - multi-site-ops-metrics-chat
           - time-entry-pipeline
           - biotech-filing-alert-desk
           - grid-inspection-pilot-desk
