@@ -4,6 +4,8 @@ A training environment for phone-support agents, built from synthetic recorded c
 
 **Live:** https://voice-agent-rl-environment.demo.tanglement.ai (all data synthetic)
 
+![The shortcut agent scored a success and flagged by the hack detector](docs/screenshot.png)
+
 ## Try this (about three minutes)
 
 The page opens with a refund call already played.
