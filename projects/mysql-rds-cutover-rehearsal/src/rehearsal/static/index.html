@@ -58,7 +58,11 @@ async function rehearse(fault){
   <table><tr><th>step</th><th></th><th>what the servers showed</th></tr>${r.steps.map(s=>`<tr><td>${esc(s.title)}<br><code>${esc(s.command)}</code></td><td class="${s.ok?"ok":"bad"}"><b>${s.ok?"pass":"FAIL"}</b></td><td>${esc(s.evidence)}</td></tr>`).join("")}</table>`;
   $("aicard").hidden=false;$("diag").textContent="Model reading the log…";$("notice").textContent="";
   book=await api(`/api/runs/${current}/runbook`);$("bookcard").hidden=false;$("book").textContent=book.markdown;
-  const id=current,d=await api(`/api/runs/${id}/diagnosis`);if(id!==current)return;
+  modelRead(current).catch(e=>{$("diag").textContent=e.message});
+}
+// Not awaited: a slow model must not hold up the next rehearsal.
+async function modelRead(id){
+  const d=await api(`/api/runs/${id}/diagnosis`);if(id!==current)return;
   $("diag").innerHTML=`<p>${who(d)} ${d.model_cause?`model says <b>${esc(d.model_cause)}</b> · servers measured <b>${esc(d.measured_cause)}</b> · <span class="${d.agrees?"ok":"bad"}">${d.agrees?"agrees":"disagrees: trust the measurement"}</span>`:`no diagnosis from a model · servers measured <b>${esc(d.measured_cause)}</b>`}</p>`;
   $("notice").textContent="Drafting the client note…";
   const n=await api(`/api/runs/${id}/notice`);if(id!==current)return;
