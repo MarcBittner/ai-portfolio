@@ -65,6 +65,7 @@ jobs:
           - fastener-catalog-matcher
           - voice-assistant-tool-agent
           - cloud-agent-orchestrator
+          - reliability-triage-agent
           - security-questionnaire-agent
           - eligibility-classifier-lab
           - voice-agent-rl-environment
