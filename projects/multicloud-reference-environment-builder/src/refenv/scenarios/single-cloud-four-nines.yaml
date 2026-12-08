@@ -1,0 +1,16 @@
+title: Four nines on one cloud
+blurb: A 99.99% promise on a single cloud cannot hold; the fix is a second cloud, and the cost is shown.
+guided: false
+spec:
+  name: payments-edge
+  image: ghcr.io/acme-shop/payments-edge
+  tag: 3.1.0
+  replicas: 3
+  cpu_request: 0.5
+  cpu_limit: 1.0
+  mem_request_mb: 512
+  mem_limit_mb: 1024
+  health_path: /health
+  slo: 99.99
+  budget_usd: 700
+  clouds: [aws]
