@@ -42,6 +42,8 @@ def test_pinned_regression_case_persists_and_is_idempotent(client):
     x = client.post("/api/run", json={"candidate": "retrieval-v2"}).json()
     assert x["report"]["n"] == 81 and x["report"]["slices"]["regression"]["n"] == 1
     assert x["gate"]["passed"], "a pinned failure sits outside the slice checks"
+    again = client.post("/api/regression", json={"run_id": rid, "case_id": a["case_id"], "cluster": "c"})
+    assert again.status_code == 200 and not again.json()["created"] and again.json()["case_id"] == a["case_id"]
 
 
 def test_classify_one(client):
