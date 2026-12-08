@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fan drop launch gate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Fan drop launch gate</h1>
+  <p>Before an artist drop goes live, two things must hold: fan data stays private, and the page survives the first five minutes. A pull request changes the security rules; a spike of fans is coming. Code tests both, a model proposes the fixes, and the gate says go or no-go.</p>
+  <nav>
+    <button class="tab on" data-tab="gate">Launch gate</button>
+    <button class="tab" data-tab="eval">Eval</button>
+  </nav>
+</header>
+
+<main id="gate">
+  <section>
+    <h2>1. Pick a pull request <small>its rules run against 20 access tests, 10 of which must be denied</small></h2>
+    <div class="pick" id="scenarios"></div>
+    <p class="hint" id="story"></p>
+    <div id="tests"></div>
+  </section>
+
+  <section id="fixSection" hidden>
+    <h2>2. Ask the model to repair the rules</h2>
+    <p class="hint">The model picks fixes from a catalog by id. Code applies them and re-runs all 20 tests, including the ones that must still be allowed.</p>
+    <button class="primary" id="propose">Propose fixes (model)</button>
+    <div id="proposal"></div>
+  </section>
+
+  <section>
+    <h2>3. Pick the drop <small>how many fans arrive, and how fast</small></h2>
+    <div class="pick" id="spikes"></div>
+    <p class="hint" id="spikeStory"></p>
+    <button class="primary" id="plan">Ask the model for a launch plan</button>
+    <div id="capacity"></div>
+  </section>
+
+  <section>
+    <h2>4. Launch gate</h2>
+    <div id="verdict"><p class="hint">Run steps 2 and 3. The gate uses the repaired rules and the launch plan above.</p></div>
+  </section>
+</main>
+
+<main id="eval" hidden>
+  <section>
+    <h2>Eval <small>runs on code alone, no model, same result every time</small></h2>
+    <div id="evalOut"></div>
+  </section>
+</main>
+
+<footer>Synthetic data only. The model never decides what is safe: tests and a simulator do. Details: <b>Technical details</b> in the project README.</footer>
+<script src="app.js"></script>
+</body>
+</html>

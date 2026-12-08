@@ -496,6 +496,11 @@ jobs:
     defaults:
       run:
         working-directory: projects/supervised-security-agent-console
+  fan-drop-launch-gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/fan-drop-launch-gate
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
