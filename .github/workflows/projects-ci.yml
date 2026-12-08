@@ -16,6 +16,7 @@ jobs:
       matrix:
         project:
           - governed-agent-launch-desk
+          - recovery-negotiation-agent
           - clinical-intake-agent-review-desk
           - prototype-ab-significance-lab
           - detection-library-assistant
