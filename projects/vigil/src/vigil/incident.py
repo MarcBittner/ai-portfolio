@@ -188,7 +188,10 @@ def _prompt(state: dict, classification: dict) -> str:
     keep = ("slug", "status", "availability", "p95_ms", "error_rate")
     impacted = [{k: a.get(k) for k in keep if k in a} for a in state["apps"]
                 if a["status"] in ("down", "degraded")][:8]
-    body = {"rollup": state["rollup"], "impacted_apps": impacted,
+    rollup = dict(state["rollup"])
+    if isinstance(rollup.get("fleet_availability"), float):
+        rollup["fleet_availability"] = round(rollup["fleet_availability"], 2)
+    body = {"rollup": rollup, "impacted_apps": impacted,
             "classification": classification}
     return json.dumps(body, separators=(",", ":"))
 
