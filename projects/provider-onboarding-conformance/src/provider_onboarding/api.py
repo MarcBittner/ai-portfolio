@@ -67,7 +67,7 @@ SAMPLES = [
      "prompt": "Classify this message as billing, bug or feature: 'Please add SSO.'"},
     {"label": "4. Zero-data-retention only", "model": CHAT_MODEL, "sort": "quality", "zdr": True,
      "prompt": "Draft a two-line status update about the incident for the customer."},
-    {"label": "5. Real model (shared gateway)", "model": REAL_MODEL, "sort": "price",
+    {"label": "5. Real model via shared gateway (about 30 s)", "model": REAL_MODEL, "sort": "price",
      "prompt": "In one sentence, why do routers fall back to a second provider?"},
     {"label": "Policy: secret in prompt", "model": CHAT_MODEL, "sort": "balanced",
      "prompt": "Debug this call, my key is sk-live-abcdef0123456789abcd and it returns 401."},

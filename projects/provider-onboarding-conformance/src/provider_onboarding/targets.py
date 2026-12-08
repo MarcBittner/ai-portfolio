@@ -39,7 +39,7 @@ class SimTarget:
 class HttpTarget:
     live = True
 
-    def __init__(self, name: str, base_url: str, timeout: float = 45.0):
+    def __init__(self, name: str, base_url: str, timeout: float = 60.0):
         self.name = name
         self.base = base_url.rstrip("/")
         self.timeout = timeout
