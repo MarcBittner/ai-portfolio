@@ -38,6 +38,7 @@ jobs:
           - marketing-data-agent
           - agent-harness-bench
           - computer-use-desktop-sandbox
+          - regulatory-review-copilot
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
