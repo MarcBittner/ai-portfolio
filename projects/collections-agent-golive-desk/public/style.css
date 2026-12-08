@@ -1,0 +1,26 @@
+:root { --ink:#16212b; --mute:#5d6b78; --line:#d9e0e6; --accent:#0b5d8a; --bad:#a3241f; --good:#1d6b3a; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:#f6f8fa; }
+header, main { max-width:1000px; margin:0 auto; padding:16px; }
+h1 { margin:8px 0; font-size:24px; } h2 { font-size:18px; margin:0 0 10px; } h3 { font-size:14px; margin:12px 0 4px; }
+small { color:var(--mute); font-weight:400; }
+section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:14px; }
+button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; text-align:left; }
+button:hover { border-color:var(--accent); } button.primary, button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+button:disabled { opacity:.5; cursor:wait; }
+.row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+input#say { flex:1; min-width:180px; font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:6px; }
+.cols { display:grid; grid-template-columns:1.2fr 1fr; gap:20px; }
+@media (max-width:760px) { .cols { grid-template-columns:1fr; } }
+.msg { padding:8px 12px; border-radius:10px; margin:6px 0; max-width:92%; background:#eef3f7; }
+.msg.member { margin-left:auto; background:#dcefe3; }
+.msg em { display:block; font-size:12px; color:var(--mute); font-style:normal; }
+ul, ol { padding-left:18px; margin:4px 0; font-size:13px; }
+li.gate { color:var(--accent); font-weight:600; } li.guard { color:var(--bad); }
+pre { background:#f1f4f7; padding:8px; border-radius:6px; overflow-x:auto; white-space:pre-wrap; word-break:break-all; font-size:12px; }
+.hint, .check { color:var(--mute); font-size:13px; }
+.tablewrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:13px; }
+td, th { border-bottom:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+.pass { color:var(--good); } .fail { color:var(--bad); }
+#verdict { font-weight:700; margin:8px 0; }
+[hidden] { display:none !important; }
