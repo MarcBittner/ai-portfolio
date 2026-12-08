@@ -1,5 +1,6 @@
 import threading
 import time
+import uuid
 from functools import lru_cache
 from pathlib import Path
 
@@ -30,6 +31,7 @@ QUESTIONNAIRE = load_json("questionnaire.json")
 COUNTERS = {"asked": 0, "answered": 0, "needs_review": 0, "abstain": 0, "model_calls": 0,
             "drafts_rejected": 0, "citation_failures": 0}
 _clock = threading.Lock()
+JOBS: dict[str, dict] = {}
 
 store.init(reset=True)
 app = FastAPI(title="security-questionnaire-agent", version=__version__)
@@ -81,21 +83,37 @@ def _model_draft(res: Result, visitor: str) -> None:
             res.status, res.reason = "needs_review", "The model could not confirm the answer from the evidence."
 
 
-def _run(question: str, use_model: bool, visitor: str) -> dict:
-    res = answer_question(INDEX, question, library=_library())
-    if use_model and res.status != "abstain" and res.evidence:
-        _model_draft(res, visitor)
+def _finish(res: Result) -> dict:
     if not verify_citations(res, INDEX):
         COUNTERS["citation_failures"] += 1
         res.status, res.reason = "needs_review", "Citation check failed."
+    if res.status != "answered":
+        source = res.evidence[0].section_id if res.evidence else None
+        store.enqueue(res.question, res.status, res.reason, res.answer, source)
+        if "Added to the review queue." not in res.notes:
+            res.notes.append("Added to the review queue.")
+    return res.public()
+
+
+def _run(question: str, use_model: bool, visitor: str) -> dict:
+    res = answer_question(INDEX, question, library=_library())
     with _clock:
         COUNTERS["asked"] += 1
         COUNTERS[res.status] += 1
-    if res.status != "answered":
-        res.notes.append("Added to the review queue.")
-        source = res.evidence[0].section_id if res.evidence else None
-        store.enqueue(question, res.status, res.reason, res.answer, source)
-    return res.public()
+    out = _finish(res)
+    if use_model and res.status != "abstain" and res.evidence:
+        job = uuid.uuid4().hex[:12]
+        JOBS[job] = {"state": "pending"}
+        while len(JOBS) > 50:
+            JOBS.pop(next(iter(JOBS)))
+
+        def work():
+            _model_draft(res, visitor)
+            JOBS[job] = {"state": "done", "result": _finish(res)}
+
+        threading.Thread(target=work, daemon=True).start()
+        out["job"] = job
+    return out
 
 
 @app.get("/health")
@@ -125,6 +143,13 @@ def ask(body: Ask, request: Request) -> dict:
 @app.post("/api/run-sample")
 def run_sample() -> list[dict]:
     return [{"id": q["id"]} | _run(q["text"], False, "") for q in QUESTIONNAIRE["questions"]]
+
+
+@app.get("/api/draft/{job}")
+def draft(job: str) -> dict:
+    if job not in JOBS:
+        raise HTTPException(404, "unknown job")
+    return JOBS[job]
 
 
 @app.get("/api/queue")

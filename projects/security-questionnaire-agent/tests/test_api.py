@@ -1,3 +1,5 @@
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -9,6 +11,18 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "PATH", str(tmp_path / "t.sqlite"))
     store.init(reset=True)
     return TestClient(api.app)
+
+
+def _ask_model(client, question):
+    first = client.post("/api/ask", json={"question": question, "use_model": True}).json()
+    if "job" not in first:
+        return first
+    for _ in range(300):
+        out = client.get(f"/api/draft/{first['job']}").json()
+        if out["state"] == "done":
+            return out["result"]
+        time.sleep(0.01)
+    raise AssertionError("model job did not finish")
 
 
 def test_health_and_page(client):
@@ -55,12 +69,12 @@ def test_model_draft_is_checked_and_labelled(client, monkeypatch):
                 "label": "small CPU model", "model": "qwen", "ms": 5}
     monkeypatch.setattr(gateway, "chat", fake)
     q = "How soon after confirming a security incident do you notify affected customers?"
-    r = client.post("/api/ask", json={"question": q, "use_model": True}).json()
+    r = _ask_model(client, q)
     assert r["drafted_by"] == "model (fallback)" and r["model"]["verified"] is True
 
     monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "Within 12 hours [E1].", "tier": "live",
                                                           "label": "", "model": "m", "ms": 1})
-    r = client.post("/api/ask", json={"question": q, "use_model": True}).json()
+    r = _ask_model(client, q)
     assert r["drafted_by"] == "extractive (offline)" and r["model"]["verified"] is False
     assert "72 hours" in r["answer"]
 
@@ -77,7 +91,7 @@ def test_gateway_offline_tier_is_labelled(client, monkeypatch):
     monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "[offline]", "tier": "offline", "label": "",
                                                           "model": "", "ms": 1})
     q = "How soon after confirming a security incident do you notify affected customers?"
-    r = client.post("/api/ask", json={"question": q, "use_model": True}).json()
+    r = _ask_model(client, q)
     assert r["model"]["tier"] == "offline" and r["drafted_by"] == "extractive (offline)"
     assert any("offline tier" in n for n in r["notes"])
 
@@ -86,8 +100,8 @@ def test_gateway_failure_keeps_extractive_answer(client, monkeypatch):
     def fail(*a, **k):
         raise RuntimeError("gateway unreachable (URLError)")
     monkeypatch.setattr(gateway, "chat", fail)
-    r = client.post("/api/ask", json={"question": "Is customer data encrypted at rest?", "use_model": True}).json()
-    assert r["status"] == "answered" and "AES-256" in r["answer"]
+    r = _ask_model(client, "How soon after confirming a security incident do you notify affected customers?")
+    assert r["status"] == "answered" and "72 hours" in r["answer"]
     assert any("Model not used" in n for n in r["notes"])
 
 
