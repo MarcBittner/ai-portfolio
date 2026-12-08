@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows fleet rehydrate desk</title>
+<style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--acc:#0b6b5c;--bad:#b3261e;--warn:#8a5a00;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.sub{color:var(--mut);margin:0 0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8f1ef;color:var(--acc)}
+.tag.model{background:#e9e6fb;color:#4a3aa7}.tag.model\+keywords{background:#e9e6fb;color:#4a3aa7}.tag.keywords{background:#fdf0d5;color:var(--warn)}.tag.none{background:#fbe4e2;color:var(--bad)}
+pre{background:#14181f;color:#dbe3ee;padding:12px;border-radius:6px;overflow:auto;max-height:340px;font-size:12.5px;margin:8px 0 0}
+.tabs button{margin-right:6px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut)}
+.ok{color:var(--acc)}.bad{color:var(--bad)}.steps li{margin:3px 0}textarea{width:100%;height:80px;font:12.5px monospace}input,select{font:inherit}
+#status{min-height:20px}
+</style></head><body><main>
+<h1>Windows fleet rehydrate desk</h1>
+<p class="sub">Run a moved Windows platform on EC2: describe the workload, get CloudFormation that rebuilds it from a golden image, rehearse the rebuild, and troubleshoot what runs slow afterwards. The model reads your words; code builds, checks and decides.</p>
+
+<div class="card"><h2>1. Describe the workload (AI reads it)</h2>
+<textarea id="desc">Our overnight backtest platform: 3 to 6 servers on Windows Server 2022, each with 1 TB of market data, listening on port 8443. Patch on Saturday. Call it quant-batch.</textarea>
+<div class="row"><button id="read">Read and build</button><label><input type="checkbox" id="m1" checked> use the model</label><span id="s1" class="mut"></span></div>
+<div id="spec"></div></div>
+
+<div class="card" id="artcard" hidden><h2>2. Generated infrastructure <span id="badge"></span></h2>
+<div class="tabs"><button class="alt" data-t="cloudformation">CloudFormation</button><button class="alt" data-t="jenkinsfile">Jenkins rehydrate job</button><button class="alt" data-t="scp">Guardrail SCP</button></div>
+<pre id="art"></pre></div>
+
+<div class="card"><h2>3. Guardrail check on a hand-built template</h2>
+<div class="row"><button class="alt" id="loadbad">Load the hand-built sample</button><button id="check">Check</button></div>
+<textarea id="tpl" placeholder="paste CloudFormation JSON"></textarea><div id="gout"></div></div>
+
+<div class="card"><h2>4. Rehearse a rehydration</h2>
+<div class="row"><select id="cand"><option value="good">patched golden image</option><option value="sysprep">image captured without sysprep (fails)</option><option value="slowdisk">uninitialised snapshot, slow disk (fails)</option></select>
+<button id="canary">Run canary</button><button id="approve" disabled>Approve and rehydrate</button></div><div id="roll"></div></div>
+
+<div class="card"><h2>5. Troubleshoot after the move (AI when rules cannot tell)</h2>
+<div class="row"><select id="tk"></select><button id="diag">Diagnose</button><label><input type="checkbox" id="m2" checked> use the model</label><span id="s2" class="mut"></span></div>
+<textarea id="ticket" style="height:48px"></textarea><textarea id="lines" placeholder="one metric or log line per row"></textarea><div id="dout"></div></div>
+
+<div class="card"><h2>6. Eval (offline, per case)</h2><button class="alt" id="evalgo">Run eval</button><div id="eval"></div></div>
+<p class="mut">Synthetic data. Nothing here touches an AWS account: the rebuild is a rehearsal. Technical details are in the project README.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let spec={},arts=null,tickets={};
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+ const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:j.error||'HTTP '+r.status);return j}
+const tier=r=>r.tier?'<span class="tag '+(r.tier==='offline'?'keywords':'model')+'">'+esc(r.tier)+': '+esc(r.label)+'</span>':'';
+const findings=f=>f.length?'<table><tr><th>Rule</th><th>Resource</th><th>Problem</th><th>Fix</th></tr>'+f.map(x=>'<tr><td><b>'+x.rule+'</b></td><td>'+esc(x.resource)+'</td><td>'+esc(x.problem)+'</td><td>'+esc(x.fix)+'</td></tr>').join('')+'</table>':'<p class="ok">PASS: no guardrail findings.</p>';
+function show(t){$('art').textContent=arts[t];document.querySelectorAll('.tabs button').forEach(b=>b.style.fontWeight=b.dataset.t===t?'700':'400')}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('read').onclick=async()=>{$('read').disabled=true;$('s1').textContent=$('m1').checked?'the model is reading (up to a minute)...':'reading...';$('spec').innerHTML='';
+ try{const r=await post('/api/intake',{text:$('desc').value,use_model:$('m1').checked});spec=r.spec;
+  $('spec').innerHTML='<p>'+tier(r)+' <span class="mut">'+esc(r.model_note)+'</span></p><table id="spectable"><tr><th>Setting</th><th>Value</th><th>From</th></tr>'+Object.entries(spec).map(([k,v])=>'<tr><td>'+k+'</td><td><b>'+esc(v)+'</b></td><td>'+(r.sources[k]?'<span class="tag '+r.sources[k]+'">'+r.sources[k]+'</span>':'<span class="mut">default</span>')+'</td></tr>').join('')+'</table>'+r.notes.map(n=>'<p class="mut">'+esc(n)+'</p>').join('');
+  const b=await post('/api/build',{spec});arts=b.artifacts;$('artcard').hidden=false;
+  $('badge').innerHTML='<span class="'+(b.findings.length?'bad':'ok')+'">'+b.resources+' resources, '+b.findings.length+' guardrail findings</span>';show('cloudformation');$('s1').textContent=''}
+ catch(e){$('s1').textContent=e.message}$('read').disabled=false};
+$('loadbad').onclick=async()=>{$('tpl').value=(await (await fetch('/api/hand-built')).json()).text;$('gout').innerHTML=''};
+$('check').onclick=async()=>{try{$('gout').innerHTML=findings((await post('/api/guard',{text:$('tpl').value})).findings)}catch(e){$('gout').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}};
+async function roll(approved){const r=await post('/api/rehydrate',{spec,candidate:$('cand').value,approved});
+ $('roll').innerHTML='<p>'+esc(r.note)+': <b class="'+(r.state==='blocked'?'bad':'ok')+'" id="state">'+r.state+'</b></p><table>'+r.checks.map(c=>'<tr><td class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'pass':'FAIL')+'</td><td>'+esc(c.check)+'</td><td>'+esc(c.observed)+'</td></tr>').join('')+'</table><ol class="steps">'+r.timeline.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>';
+ $('approve').disabled=r.state!=='waiting-approval'}
+$('canary').onclick=()=>roll(false);$('approve').onclick=()=>roll(true);$('cand').onchange=()=>{$('approve').disabled=true;$('roll').innerHTML=''};
+function pick(){const t=tickets[$('tk').value];$('ticket').value=t.ticket;$('lines').value=t.lines.join('\n');$('dout').innerHTML=''}
+fetch('/api/tickets').then(r=>r.json()).then(j=>{tickets=j;$('tk').innerHTML=Object.entries(j).map(([k,v])=>'<option value="'+k+'">'+esc(v.title)+'</option>').join('');pick()});
+$('tk').onchange=pick;
+$('diag').onclick=async()=>{$('diag').disabled=true;$('s2').textContent='working...';$('dout').innerHTML='';
+ try{const r=await post('/api/diagnose',{ticket:$('ticket').value,lines:$('lines').value.split('\n'),use_model:$('m2').checked});
+  $('dout').innerHTML='<p><b class="'+(r.status==='abstain'?'bad':'ok')+'" id="dstatus">'+({confirmed:'Confirmed by rules',hypothesis:'Model hypothesis, verify before acting',abstain:'Abstained'})[r.status]+'</b>: '+esc(r.title)+' '+tier(r)+'</p><p>'+esc(r.fix)+'</p><table>'+Object.entries(r.evidence).map(([k,v])=>'<tr><td>'+k+'</td><td>'+(r.cites.includes(k)?'<b>'+esc(v)+'</b> &larr; cited':esc(v))+'</td></tr>').join('')+'</table><p class="mut">'+esc(r.model_note)+'</p>';$('s2').textContent=''}
+ catch(e){$('s2').textContent=e.message}$('diag').disabled=false};
+$('evalgo').onclick=async()=>{const r=await (await fetch('/api/eval')).json();
+ $('eval').innerHTML='<p>Diagnosis <b>'+r.correct+'/'+r.total+'</b>; guardrail rules caught <b>'+r.rules_caught+'/'+r.rules_total+'</b>; findings on the generated template <b>'+r.generated_findings+'</b>; gate <b class="'+(r.gate?'ok':'bad')+'" id="gate">'+(r.gate?'PASS':'FAIL')+'</b></p><table><tr><th>Case</th><th>Expected</th><th>Got (rules only)</th></tr>'+r.diagnosis.map(x=>'<tr><td>'+x.case+'</td><td>'+x.expected+'</td><td class="'+(x.ok?'ok':'bad')+'">'+x.got+'</td></tr>').join('')+'</table>'};
+</script></body></html>
