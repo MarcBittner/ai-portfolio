@@ -49,6 +49,7 @@ DEMOS = {
     "agent-evals": {"kind": "agent-evals"},
     "llm-trace": {"kind": "llm-trace"},
     "struct-ft": {"kind": "struct-ft"},
+    "lab-agent-eval-bench": {"kind": "lab-bench"},
 }
 
 
@@ -189,6 +190,27 @@ def struct_ft_runner(i):
     return run
 
 
+def lab_bench_runner(i):
+    def run(page):
+        page.wait_for_selector("#bt tbody tr")
+        if i == 0:
+            page.wait_for_selector("#tl tbody code")
+        elif i == 1:
+            page.click("#hackbtn")
+        else:
+            page.click("#hackbtn")
+            page.wait_for_selector(".hack")
+            page.click("#expbtn")
+        def done():
+            page.wait_for_function("()=>document.querySelector('#go').disabled===false", timeout=STEP_MS)
+            if i >= 1:
+                page.wait_for_selector(".hack")
+        sels = {0: ["#tl tbody", "#verdict", "#bt tbody"], 1: ["#tl tbody", "#verdict"],
+                2: ["#rec", "#verdict"]}[i]
+        return sels, {s: "" for s in sels}, done, None
+    return run
+
+
 def main(argv):
     out = "ui-walk-out"
     args = list(argv)
@@ -204,7 +226,8 @@ def main(argv):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-sandbox"])
         for demo in names:
-            cfg, url = DEMOS[demo], URLS[demo]
+            cfg = DEMOS[demo]
+            url = os.environ.get("UI_WALK_URL") if len(names) == 1 and os.environ.get("UI_WALK_URL") else URLS[demo]
             t0 = time.time()
             if not warm(url):
                 report.append({"demo": demo, "example": "(warmup)", "ok": False,
@@ -220,6 +243,9 @@ def main(argv):
                 items = [(0, "12-config comparison", agent_evals_runner)]
             elif cfg["kind"] == "llm-trace":
                 items = [(0, "guided tour", llm_trace_runner)]
+            elif cfg["kind"] == "lab-bench":
+                items = [(i, l, lab_bench_runner(i)) for i, l in
+                         enumerate(["preloaded run + benchmark", "shortcut scenario flagged", "failure export"])]
             elif cfg["kind"] == "struct-ft":
                 items = [(i, f"sample {i + 1}", struct_ft_runner(i)) for i in range(3)]
             else:

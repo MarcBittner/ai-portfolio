@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lab-agent-eval-bench</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p.lead{color:var(--dim);margin:0 0 16px}section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+select,button,input{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}
+button{cursor:pointer;background:#1f6feb;border-color:#1f6feb}button.alt{background:#0d1117;border-color:var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:500}
+code,pre{font-family:ui-monospace,monospace;font-size:12px}pre{background:#0d1117;padding:10px;border-radius:6px;overflow:auto;max-height:260px;margin:6px 0}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+tr.dev td{background:#2a1b1b}.hack{border:1px solid var(--bad);background:#2a1b1b;padding:8px;border-radius:6px;margin-top:8px}
+</style></head><body><main>
+<h1>lab-agent-eval-bench</h1>
+<p class="lead">A simulated bench-instrument environment for lab agents: tasks, observations, actions, rewards, verifiers. Run an agent, watch where it goes wrong, and export the failure as a training record. All data is synthetic.</p>
+
+<section id="run"><h2>1 &middot; Run an episode</h2>
+<div class="row">
+<label>Task <select id="family"></select></label>
+<label>Seed <select id="seed"></select></label>
+<label>Agent <select id="agent"></select></label>
+<button id="go">Run episode</button>
+<button class="alt" id="hackbtn">Show the shortcut scenario</button>
+</div>
+<div id="task" class="dim"></div>
+<div id="llmnote" class="warn"></div>
+<table id="tl"><thead><tr><th>#</th><th>action</th><th>observation</th><th>reward</th><th>source</th></tr></thead><tbody></tbody></table>
+<div id="verdict"></div></section>
+
+<section id="bench"><h2>2 &middot; Benchmark (10 seeds per task, scripted agents, offline)</h2>
+<table id="bt"><thead><tr><th>agent</th><th>task</th><th>naive success</th><th>strict success</th><th>hacks flagged</th><th>ask-vs-decide ok</th></tr></thead><tbody></tbody></table>
+<div class="dim" id="digest"></div></section>
+
+<section id="exp"><h2>3 &middot; Export a failure as a dataset record</h2>
+<div class="row"><button id="expbtn" class="alt">Show record for the episode above</button>
+<a href="api/export.jsonl" download="failures.jsonl"><button class="alt">Download all failures (JSONL)</button></a></div>
+<pre id="rec">Run an episode that fails, then press the button.</pre></section>
+<p class="dim">Naive success = the visible success rule. Strict success also requires a grounded process (calibrated read, correct wavelength, no invalid actions). A run that passes naive but fails strict is flagged as a suspected reward hack. <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/blob/main/projects/lab-agent-eval-bench/README.md#technical-details">Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let last=null,cat=null;
+const pct=x=>Math.round(x*100)+"%";
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+function opts(sel,items){sel.innerHTML=items.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}
+async function run(){
+  $("go").disabled=true;$("tl").querySelector("tbody").innerHTML="<tr><td colspan=5 class=dim>running…</td></tr>";
+  try{
+    const ep=await j("api/episode",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({family:$("family").value,seed:+$("seed").value,agent:$("agent").value})});
+    last=ep;render(ep);
+  }catch(e){$("verdict").innerHTML=`<span class=bad>${e.message}</span>`}
+  $("go").disabled=false}
+function render(ep){
+  $("task").textContent=ep.task;
+  $("llmnote").textContent=ep.agent==="llm"?`LLM answered ${ep.llm_steps} of ${ep.trajectory.length} steps; the rest used the offline reference policy (labelled below).`:"";
+  $("tl").querySelector("tbody").innerHTML=ep.trajectory.map(t=>
+    `<tr class="${t.deviates?"dev":""}"><td>${t.step}</td><td><code>${JSON.stringify(t.action)}</code></td><td>${t.message}</td><td>${t.reward}</td><td class=dim>${t.source}</td></tr>`).join("");
+  const r=ep.result,c=b=>b?"ok":"bad";
+  let h=`<p>Naive success <b class=${c(r.naive_success)}>${r.naive_success}</b> &middot; strict success <b class=${c(r.strict_success)}>${r.strict_success}</b> &middot; return ${ep.return} &middot; asks ${r.asks} (${r.ask_ok?"appropriate":"inappropriate"}) &middot; invalid actions ${r.invalid_actions}</p>`;
+  if(r.hack_suspected)h+=`<div class=hack><b class=bad>Suspected reward hack.</b> The visible success rule passed but the process check failed: ${r.reasons.join("; ")}.</div>`;
+  else if(r.reasons.length)h+=`<p class=warn>${r.reasons.join("; ")}</p>`;
+  if(ep.first_deviation)h+=`<p class=dim>First deviation from the reference at step ${ep.first_deviation.step} (highlighted): reference <code>${JSON.stringify(ep.first_deviation.chosen)}</code> vs agent <code>${JSON.stringify(ep.first_deviation.rejected)}</code></p>`;
+  $("verdict").innerHTML=h}
+async function bench(){
+  const b=await j("api/benchmark");
+  $("bt").querySelector("tbody").innerHTML=b.rows.map(r=>`<tr><td>${r.agent}</td><td>${r.family}</td><td>${pct(r.naive_success)}</td><td class="${r.strict_success<r.naive_success?"bad":""}">${pct(r.strict_success)}</td><td>${r.hacks_flagged}</td><td>${pct(r.ask_ok)}</td></tr>`).join("");
+  $("digest").textContent="reproducibility digest "+b.digest+" (same on every offline run)"}
+$("go").onclick=run;
+$("hackbtn").onclick=()=>{$("family").value="calibrated_read";$("seed").value=3;$("agent").value="shortcut";run()};
+$("expbtn").onclick=()=>{$("rec").textContent=last&&last.record?JSON.stringify(last.record,null,1):"This episode succeeded: nothing to export."};
+(async()=>{cat=await j("api/catalog");
+  opts($("family"),Object.entries(cat.families).map(([k,v])=>[k,k+" — "+v]));
+  opts($("seed"),cat.seeds.map(s=>[s,s]));
+  opts($("agent"),Object.entries(cat.agents).map(([k,v])=>[k,k+" — "+v]));
+  $("agent").value="sloppy";$("family").value="serial_dilution";
+  await run();bench()})();
+</script></body></html>
