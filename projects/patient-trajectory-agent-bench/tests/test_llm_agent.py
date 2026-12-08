@@ -50,3 +50,12 @@ def test_agent_class_direct():
            "self_reported_adherence": 0.6, "dose": 1, "symptoms": [],
            "intolerance_history": False, "open_gaps": [], "actions_taken": []}
     assert a.act(obs) == "order_lab" and a.fallback
+
+
+def test_rate_limited_gateway_is_labelled():
+    import urllib.error
+
+    def limited(*a, **k):
+        raise urllib.error.HTTPError("u", 429, "Too Many", {}, None)
+    ep = run_episode("llm", "bp", 1, chat=limited)
+    assert "429" in ep["agent_meta"]["reviews"][0]["label"] and len(ep["steps"]) == 12
