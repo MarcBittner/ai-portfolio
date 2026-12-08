@@ -95,7 +95,9 @@ test("incident note rejects invented numbers", async () => {
   assert.equal(n.source, "code");
   assert.ok(n.rejected && n.rejected.length > 0);
   const honest = async () => ({ text: `Failover held ${v.numbers[2]} percent.`, tier: "fallback", label: "x" });
-  assert.equal((await incidentNote(v, honest)).source, "model");
+  const hn = await incidentNote(v, honest);
+  assert.equal(hn.source, "model");
+  assert.equal((hn as { facts?: string }).facts, v.code);
 });
 
 test("submitCall is idempotent and respects the board", async () => {
