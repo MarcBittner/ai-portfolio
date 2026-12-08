@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU cluster incident assistant</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a3340;--tx:#e6edf3;--dim:#8b98a8;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}h2{font-size:14px;margin:0 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--dim);flex:1;min-width:260px}
+main{display:grid;grid-template-columns:270px 1fr;gap:16px;padding:16px 22px;max-width:1300px;margin:auto}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.inc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.inc small{display:block;color:var(--dim)}.inc.on{border-color:var(--acc);background:#1b2636}
+button{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer}
+button.ghost{background:none;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.chip{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700}
+.provider{background:#5b2a28;color:#ffb3ad}.ours{background:#5a4513;color:#f4d27a}.customer{background:#173f5c;color:#9fd0f5}.none{background:#1d4a2a;color:#8fe0a1}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;white-space:pre-wrap;margin:6px 0;font:12px/1.45 ui-monospace,monospace}
+.ev{color:#c9d7e6}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dim{color:var(--dim)}
+.bar{height:8px;border-radius:4px;background:#243040;overflow:hidden;width:140px}.bar i{display:block;height:100%;background:var(--ok)}.bar.blocked i{background:var(--bad)}
+.act{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px}.act.blocked{border-color:var(--bad)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{background:none;color:var(--dim);border:1px solid var(--line)}.tabs button.on{color:var(--tx);border-color:var(--acc)}
+.tier{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--dim)}
+.good{color:var(--ok)}.badtx{color:var(--bad)}details summary{cursor:pointer;color:var(--acc)}
+input{background:#0b0f14;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>GPU cluster incident assistant</h1>
+  <div class="sub">A 16-node, 128-GPU reserved cluster, one 4-node training job, synthetic logs. It finds the fault, says who owns it, and drafts the customer update and the provider ticket. Code computes every number; a model only phrases the customer update.</div>
+  <span class="tier" id="gw">model: checking</span>
+</header>
+<main>
+  <aside>
+    <div class="panel"><h2>1 · Pick an incident</h2><div id="list"></div></div>
+    <div class="panel"><h2>Try this (3 minutes)</h2>
+      <ol class="dim" style="padding-left:18px;margin:0">
+        <li>The first incident is preloaded: read the verdict.</li>
+        <li>Open the <b>blocked</b> action and see why it is refused.</li>
+        <li>Approve the first action, then apply it (simulated).</li>
+        <li>Check the audit trail, then the <b>Eval</b> tab.</li>
+        <li>Pick <i>healthy</i>: the assistant should say no fault.</li>
+      </ol></div>
+  </aside>
+  <section>
+    <div class="tabs"><button id="t-inc" class="on">Incident</button><button id="t-eval">Eval</button><button id="t-audit">Audit</button></div>
+    <div id="v-inc"></div><div id="v-eval" hidden></div><div id="v-audit" hidden></div>
+  </section>
+</main>
+<script>
+const sid = sessionStorage.sid || (sessionStorage.sid = Math.random().toString(36).slice(2));
+const H = {"x-session": sid, "content-type": "application/json"};
+const $ = s => document.querySelector(s);
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt !== undefined) e.textContent = txt; return e; };
+let current = null, seq = 0;
+async function j(url, opt) { const r = await fetch(url, Object.assign({headers: H}, opt)); const b = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(b.detail || r.status), {status: r.status}); return b; }
+
+function tab(name) { for (const n of ["inc","eval","audit"]) { $("#v-"+n).hidden = n !== name; $("#t-"+n).classList.toggle("on", n === name); }
+  if (name === "eval") loadEval(); if (name === "audit") loadAudit(); }
+for (const n of ["inc","eval","audit"]) $("#t-"+n).onclick = () => tab(n);
+
+async function init() {
+  const h = await j("/health"); $("#gw").textContent = h.llm_gateway ? "model: shared gateway (tier shown per answer)" : "model: not configured, deterministic text only";
+  const list = await j("/api/incidents"); const box = $("#list");
+  for (const i of list) { const b = el("button", "inc"); b.dataset.id = i.id; b.append(i.kind, el("small", "", i.title)); b.onclick = () => open(i.id); box.append(b); }
+  open(list[0].id);
+}
+
+async function open(id) {
+  current = id; const my = ++seq;
+  document.querySelectorAll(".inc").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+  tab("inc"); const v = $("#v-inc"); v.replaceChildren(el("div", "dim", "Analysing…"));
+  const [ev, a] = await Promise.all([j(`/api/incidents/${id}/evidence`), j(`/api/incidents/${id}/analyze`, {method: "POST"})]);
+  if (my !== seq) return;
+  render(v, ev, a);
+}
+
+function render(v, ev, a) {
+  v.replaceChildren();
+  const f = a.findings[0], p = el("div", "panel");
+  p.append(el("h2", "", `2 · Verdict · ${a.title}`));
+  const top = el("div", "row");
+  top.append(el("span", "chip " + a.verdict.attribution, a.verdict.fault_found ? "owner: " + a.verdict.attribution : "no fault found"));
+  top.append(el("b", "", f ? f.title : "No fault in kernel logs, GPU health, fabric counters or NCCL transport. Do not escalate."));
+  p.append(top);
+  const bw = a.busbw, t = el("table");
+  const rows = [["bus bandwidth", `${bw.measured_gbps} GB/s of ${bw.expected_gbps} expected (${bw.deficit_pct}% below)`]];
+  if (f) { rows.push(["node / component", `${f.node || "job-wide"} / ${f.component || "n/a"}`], ["confidence", f.confidence]); for (const [k, x] of Object.entries(f.numbers)) rows.push([k.replaceAll("_", " "), String(x)]); }
+  for (const [k, x] of rows) { const r = t.insertRow(); r.insertCell().textContent = k; r.insertCell().textContent = x; }
+  p.append(t);
+  if (f) { p.append(el("h2", "", "Evidence the verdict rests on")); const pre = el("pre", "ev", f.evidence.join("\n")); p.append(pre); }
+  const raw = el("details"); raw.append(el("summary", "", "All raw logs collected (7 sources)"));
+  for (const [k, x] of Object.entries(ev.evidence)) { raw.append(el("div", "dim", k)); raw.append(el("pre", "", x)); }
+  p.append(raw); v.append(p);
+
+  const ap = el("div", "panel"); ap.append(el("h2", "", "3 · Proposed changes (nothing applies without approval)"));
+  if (!a.actions.length) ap.append(el("div", "dim", "No change proposed."));
+  for (const x of a.actions) ap.append(actionCard(x));
+  v.append(ap);
+
+  const mp = el("div", "panel"); mp.append(el("h2", "", "4 · Messages"));
+  const row = el("div", "row"); row.append(el("b", "", "Customer update"), el("span", "tier", "deterministic draft"));
+  const msg = el("pre", "", a.customer_message), meta = el("div", "dim", ""); const btn = el("button", "ghost", "Rewrite with the model");
+  btn.onclick = async () => { btn.disabled = true; meta.textContent = "asking the shared gateway (first ask can take up to a minute on the shared CPU model, repeats are instant)…";
+    try { const r = await j(`/api/incidents/${a.incident}/narrate`, {method: "POST"});
+      msg.textContent = r.text; row.querySelector(".tier").textContent = r.source === "model" ? `model · tier ${r.tier}` : `deterministic · gateway tier ${r.tier}`;
+      meta.textContent = `${r.label ? r.label + " · " : ""}${r.model} ${r.latency_ms} ms · check: ${r.validation}`;
+    } catch (e) { meta.textContent = "failed: " + e.message; } btn.disabled = false; };
+  row.append(btn); mp.append(row, msg, meta);
+  if (a.vendor_ticket) { mp.append(el("b", "", "Provider ticket (evidence bundle)")); mp.append(el("pre", "", a.vendor_ticket)); }
+  else if (f) mp.append(el("div", "dim", "No provider ticket: the fault is not in provider hardware."));
+  if (f) { const d = el("details"); d.append(el("summary", "", "Runbook for the L1 tier and proposed Prometheus alert"));
+    d.append(el("pre", "", a.runbook.map((s, i) => `${i + 1}. ${s}`).join("\n")), el("pre", "", a.alert_rule)); mp.append(d); }
+  v.append(mp);
+}
+
+function actionCard(x) {
+  const c = el("div", "act" + (x.radius.blocked ? " blocked" : "")), r = x.radius;
+  c.append(el("b", "", x.title), el("div", "dim", x.why), el("pre", "", x.command));
+  const row = el("div", "row"), bar = el("div", "bar" + (r.blocked ? " blocked" : "")), i = el("i"); i.style.width = Math.min(100, r.capacity_pct * 2) + "%"; bar.append(i);
+  row.append(bar, el("span", "", `blast radius: ${r.nodes} node(s), ${r.gpus} GPUs, ${r.capacity_pct}% of cluster`));
+  c.append(row);
+  if (r.blocked) { c.append(el("div", "badtx", "BLOCKED: " + r.reason)); }
+  const who = el("input"); who.placeholder = "approver name"; who.value = "oncall"; who.size = 10;
+  const ap = el("button", "ghost", "Approve"), run = el("button", "", "Apply (simulated)"), st = el("span", "dim", "state: " + x.state);
+  run.disabled = x.state !== "approved"; ap.disabled = r.blocked || x.state !== "proposed";
+  ap.onclick = async () => { try { const n = await j(`/api/actions/${x.id}/approve`, {method: "POST", body: JSON.stringify({approver: who.value})}); st.textContent = "state: " + n.state; ap.disabled = true; run.disabled = false; } catch (e) { st.textContent = e.message; } };
+  run.onclick = async () => { try { const n = await j(`/api/actions/${x.id}/apply`, {method: "POST"}); st.textContent = "state: " + n.state; run.disabled = true; } catch (e) { st.textContent = e.message; } };
+  const row2 = el("div", "row"); row2.style.marginTop = "6px"; row2.append(who, ap, run, st);
+  if (x.recommended === false) row2.append(el("span", "dim", "(not recommended)"));
+  c.append(row2); return c;
+}
+
+async function loadEval() {
+  const v = $("#v-eval"); v.replaceChildren(el("div", "dim", "Running the offline eval…"));
+  const r = await j("/api/eval"), p = el("div", "panel");
+  p.append(el("h2", "", "Eval · analyser vs the fault the generator injected"));
+  p.append(el("div", r.passed ? "good" : "badtx", `${r.cases} cases (${r.kinds.length} incident kinds × ${r.seeds} seeds: different nodes, GPUs, ports each time). Floor ${r.floor}: ${r.passed ? "PASS" : "FAIL"}.`));
+  const t = el("table"), h = t.insertRow(); h.append(el("th", "", "kind")); for (const m of r.metrics) h.append(el("th", "", m.replaceAll("_", " ")));
+  for (const [k, row] of [...Object.entries(r.by_kind), ["overall", r.overall]]) { const tr = t.insertRow(); tr.insertCell().textContent = k; for (const m of r.metrics) { const c = tr.insertCell(); c.textContent = row[m].toFixed(2); if (row[m] < r.floor) c.className = "badtx"; } }
+  p.append(t, el("p", "dim", "Ground truth is the injected fault, never the analyser's output. The data is synthetic and written by the same author as the rules, so this is a regression gate and a localisation check, not a claim about production accuracy. Offline: runs without any model."));
+  v.replaceChildren(p);
+}
+async function loadAudit() {
+  const v = $("#v-audit"), a = await j("/api/audit"), p = el("div", "panel"); p.append(el("h2", "", "Audit trail (this browser session)"));
+  const t = el("table"), h = t.insertRow(); for (const k of ["time (UTC)", "actor", "action", "event", "detail"]) h.append(el("th", "", k));
+  for (const e of a) { const r = t.insertRow(); for (const k of ["ts", "actor", "action", "event", "detail"]) r.insertCell().textContent = e[k]; }
+  p.append(t); v.replaceChildren(p);
+}
+init().catch(e => { $("#v-inc").textContent = "failed to load: " + e.message; });
+</script>
+</body>
+</html>

@@ -83,6 +83,7 @@ jobs:
           - debt-lawsuit-response-assistant
           - agent-sandbox-lifecycle
           - multi-tenant-ai-platform-ops
+          - gpu-cluster-incident-assistant
           - terraform-policy-review-agent
           - library-assistant-rag
           - board-governance-rls-demo
