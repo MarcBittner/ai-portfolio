@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infrastructure operating review</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#182230;background:#fff}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:28px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e7ec;padding:5px 6px;text-align:left;vertical-align:top}
+button{font:inherit;padding:6px 14px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#1d4ed8;padding:2px 8px}button:disabled{opacity:.5}
+select,input{font:inherit}.bad{color:#b42318;font-weight:600}.ok{color:#067647}.mute{color:#667085;font-size:13px}
+.box{background:#f6f8fa;border-radius:8px;padding:10px 12px;margin:8px 0}pre{white-space:pre-wrap;font-size:13px}
+.wrap{overflow-x:auto}
+</style>
+<h1>Infrastructure operating review</h1>
+<p>A quarter of one core infrastructure team: incidents, capacity, recovery drills, cost and on-call load for a made-up fleet-telemetry platform.
+A model reads the incident writeups; code turns the result into a funded roadmap with owners, and will not approve it while a risk is unanswered.</p>
+
+<h2>1. What cannot wait</h2><div id="risks" class="box"></div>
+
+<h2>2. Read the incidents</h2>
+<p><button id="read">Read incidents with the model</button> <span id="readmsg" class="mute"></span></p>
+<div class="wrap"><table id="inc"></table></div>
+<p class="mute">Where the model and the keyword rules disagree, or the writeup says too little, pick the cause yourself.</p>
+
+<h2>3. Roadmap for the quarter</h2>
+<p><label>Engineer-weeks available <input id="weeks" type="range" min="10" max="50" step="1"> <b id="wk"></b></label></p>
+<div class="wrap"><table id="road"></table></div><div id="roadsum" class="box"></div><div id="memo" class="box" hidden></div>
+<div class="wrap"><table id="board"></table></div>
+
+<h2>4. Approve</h2>
+<div id="accept"></div><p><button id="approve">Approve the plan</button></p><div id="verdict" class="box" hidden></div>
+
+<h2>5. On-call and ownership</h2><div class="wrap"><table id="oc"></table></div><div id="own" class="box"></div>
+
+<h2>6. Check the fallback reader</h2>
+<p><button id="check">Score the keyword rules on labelled writeups</button></p><div id="eval" class="box" hidden></div>
+<p class="mute">All data is synthetic. How it works: the project README, "Technical details".</p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(p,b)=>{const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()};
+const wait=async j=>{for(let i=0;i<240;i++){const r=await api('/api/job/'+j);if(r.state==='done')return r;await new Promise(s=>setTimeout(s,800))}return{failed:'timed out'}};
+const tier=m=>!m?'':m.tier==='fallback'?`fallback model (${esc(m.model)})`:`${esc(m.tier)} (${esc(m.model)})`;
+let S, rows={}, acc={}, plan, seq=0;
+const labels=()=>Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,v.label]));
+const body=()=>({labels:labels(),weeks:+$('weeks').value,accepted:acc});
+function drawInc(){
+ $('inc').innerHTML='<tr><th>Incident</th><th>Writeup</th><th>Cause</th></tr>'+S.incidents.map(i=>{const r=rows[i.id];
+  return `<tr><td><b>${i.id}</b><br><span class="mute">${esc(i.domain)}, ${i.minutes} min</span></td><td>${esc(i.text)}</td><td>
+  <select data-i="${i.id}" aria-label="cause of ${i.id}"><option value="">choose…</option>${Object.keys(S.classes).map(c=>`<option ${r.label===c?'selected':''}>${c}</option>`).join('')}</select>
+  <div class="${r.label?'mute':'bad'}">${esc(r.status)}</div>${r.model?`<div class="mute">${tier(r.model)}: ${esc(r.model_label??'no usable answer')}</div>`:''}${r.note?`<div class="mute">${esc(r.note)}</div>`:''}</td></tr>`}).join('');
+ $('inc').querySelectorAll('select').forEach(s=>s.onchange=()=>{rows[s.dataset.i]={...rows[s.dataset.i],label:s.value||null,status:s.value?'set by reviewer':'needs a person'};drawInc();drawPlan()});
+}
+async function drawPlan(){
+ const n=++seq; $('wk').textContent=$('weeks').value; $('verdict').hidden=true;
+ const p=await api('/api/plan',body()); if(n!==seq)return; plan=p;
+ $('road').innerHTML='<tr><th></th><th>Work</th><th>Evidence</th><th>Owner</th><th>Weeks</th><th>Value / week</th><th></th></tr>'+p.items.map(i=>`<tr><td>${i.funded?'<span class="ok">funded</span>':'<span class="mute">deferred</span>'}</td>
+  <td><b>${i.id}</b> ${esc(i.title)}</td><td>${[...i.incidents,...i.critical_refs.map(r=>`<span class="bad">${r}</span>`)].join(' ')}${i.monthly_usd?` $${i.monthly_usd.toLocaleString()}/mo`:''}</td>
+  <td>${i.owner?esc(i.owner):'<span class="bad">none</span>'}</td><td>${i.weeks}</td><td>${i.score}</td><td><button class="alt" data-m="${i.id}">explain</button></td></tr>`).join('');
+ $('road').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>memo(b));
+ $('roadsum').innerHTML=`${p.used} of ${p.weeks} engineer-weeks used. Monthly savings funded: $${p.savings_usd.toLocaleString()}. `+(p.uncovered.length?`<span class="bad">Critical risks not funded: ${p.uncovered.join(', ')}</span>`:'<span class="ok">Every critical risk is funded.</span>');
+ $('board').innerHTML='<tr><th>Domain</th><th>Owner / backup</th><th>Incidents</th><th>Minutes</th><th>Causes</th><th>Critical risks</th></tr>'+p.board.map(d=>`<tr><td>${esc(d.domain)} <span class="mute">${d.tz}</span></td><td>${esc(d.owner??'none')} / ${esc(d.backup??'none')}</td><td>${d.incidents}</td><td>${d.minutes}</td><td>${esc(d.classes.join(', '))}</td><td>${d.critical}</td></tr>`).join('');
+ const need=[...p.uncovered.map(r=>[r,`Why is it acceptable to leave ${r} unfunded?`]),...p.items.filter(i=>i.funded&&!i.owner).map(i=>[i.id,`Name an owner for ${i.id} (${i.domain})`])];
+ $('accept').innerHTML=need.map(([k,t])=>`<p><label>${esc(t)}<br><input size="70" data-a="${k}" value="${esc(acc[k]??'')}"></label></p>`).join('');
+ $('accept').querySelectorAll('input').forEach(i=>i.oninput=()=>{acc[i.dataset.a]=i.value;$('verdict').hidden=true});
+}
+async function memo(b){
+ const id=b.dataset.m; b.disabled=true; $('memo').hidden=false; $('memo').textContent=`Asking the model about ${id}…`;
+ const r=await wait((await api('/api/memo/'+id,body())).job); b.disabled=false;
+ $('memo').innerHTML=`<b>${id}</b> <div class="mute">Facts from the data: ${esc(r.facts)}</div>`+(r.text?`<p>${esc(r.text)}</p><div class="${r.accepted?'ok':'bad'}">${r.accepted?'Accepted: cites only the evidence, no new figures':'Rejected by the check: '+esc(r.check)}</div>`:`<p class="bad">${esc(r.note||r.failed)}. The facts above stand.</p>`)+`<div class="mute">${tier(r.model)}</div>`;
+}
+$('read').onclick=async()=>{
+ $('read').disabled=true; let n=0, agree=0, scored=0, right=0;
+ for(const i of S.incidents){ $('readmsg').textContent=`reading ${i.id}…`;
+  try{const r=await wait((await api('/api/read/'+i.id,{})).job);
+   if(r.failed)r.note=r.failed; else{rows[i.id]=r; if(r.model_label){n++; if(r.status==='model and rules agree')agree++; scored++; if(r.model_label===(r.truth??'unclear'))right++}}
+  }catch(e){rows[i.id].note='request failed'}
+  drawInc(); }
+ const open=Object.values(rows).filter(r=>!r.label).length;
+ $('readmsg').textContent=(n?`Model answered ${n} of ${S.incidents.length}; agreed with the rules on ${agree}; matched the hand label on ${right} of ${scored}. `:'No model answered; rules only. ')+`${open} left for you.`;
+ $('read').disabled=false; drawPlan();
+};
+$('weeks').oninput=drawPlan;
+$('approve').onclick=async()=>{const r=await api('/api/approve',body());$('verdict').hidden=false;
+ $('verdict').innerHTML=r.approved?`<span class="ok">Approved.</span> The plan as a file to review in a pull request:<pre>${esc(r.yaml)}</pre>`:`<span class="bad">Not approved:</span><ul>${r.blockers.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`};
+$('check').onclick=async()=>{const r=await api('/api/check');$('eval').hidden=false;
+ $('eval').innerHTML='<table><tr><th>Cause</th><th>Right</th></tr>'+Object.entries(r.per_class).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.right} of ${v.of}</td></tr>`).join('')+`</table><p class="${r.gate?'ok':'bad'}">Regression gate ${r.gate?'passes':'fails'}.</p><div class="mute">The rules and labels have one author: this catches regressions, it does not measure other teams' writeups.</div>`};
+(async()=>{S=await api('/api/state');S.incidents.forEach(i=>rows[i.id]={label:i.label,status:i.status});$('weeks').value=S.weeks;
+ $('risks').innerHTML=S.risks.map(r=>`<div class="${r.critical?'bad':'mute'}">${r.id} · ${esc(r.domain)} · ${esc(r.text)}</div>`).join('');
+ $('oc').innerHTML='<tr><th>Engineer</th><th>Timezone</th><th>Pages, 30 days</th><th>At night</th><th></th></tr>'+S.oncall.map(o=>`<tr><td>${o.engineer}</td><td>${o.tz}</td><td>${o.pages}</td><td>${o.night}</td><td>${o.unsustainable?'<span class="bad">not sustainable</span>':'<span class="ok">ok</span>'}</td></tr>`).join('');
+ $('own').innerHTML=S.ownership.map(o=>`<div class="bad">${esc(o)}</div>`).join('');
+ drawInc();drawPlan()})();
+</script></html>
