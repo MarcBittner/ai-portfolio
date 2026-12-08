@@ -63,3 +63,15 @@ def test_endpoint_429(monkeypatch):
     monkeypatch.setattr(fp, "VISITOR_HOURLY", 0)
     r = TestClient(app).post("/v1/chat/completions", json={"messages": MSG})
     assert r.status_code == 429 and r.json()["error"]["limit"] == "hourly"
+
+
+def test_429_exhausts_upstream(monkeypatch):
+    import urllib.error
+    monkeypatch.setattr(fp, "KEYS", ["k"])
+
+    def post(url, payload, key=None):
+        raise urllib.error.HTTPError(url, 429, "limit", {}, None)
+
+    monkeypatch.setattr(fp, "_post", post)
+    assert fp.complete(MSG, "v1")["tier"] == "offline"
+    assert fp.limiter.take_upstream() is False
