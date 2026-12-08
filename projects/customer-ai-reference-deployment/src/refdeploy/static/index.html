@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer AI reference deployment</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:1020px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin:14px 0}
+button{font:inherit;padding:6px 10px;border:1px solid #9aa4b5;background:#fff;border-radius:6px;cursor:pointer;margin:2px}
+button.primary{background:#1f4fd8;color:#fff;border-color:#1f4fd8}
+button:hover{background:#eef2ff}button.primary:hover{background:#1a43b8}
+input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:7px;border:1px solid #9aa4b5;border-radius:6px}
+select{font:inherit;padding:5px}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;margin:2px;background:#e8ecf3}
+.applied,.passed,.allowed,.clean{background:#d9f2e0}.blocked,.denied,.OFF,.held{background:#fbd9d9}
+.muted{color:#5a6577;font-size:13px}.ans{font-size:16px;padding:8px;background:#f1f5ff;border-left:4px solid #1f4fd8;margin:8px 0}
+.ans.bad{background:#fff0f0;border-color:#c62828}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8ee;padding:4px 6px;text-align:left;vertical-align:top}
+.ok{color:#17803d;font-weight:600}.no{color:#c62828;font-weight:600}
+.cite{font-size:13px;border:1px solid #dde1e8;border-radius:6px;padding:6px;margin:4px 0;background:#fafbfc}
+#decision{font-size:20px;font-weight:700}
+</style></head><body><main>
+<h1>Customer AI reference deployment</h1>
+<div class="muted">A fictional outdoor retailer's support assistant, built the way it would go to production: answers come from documents the caller's role may read, tools run only inside written limits, every step is audited, and a scorecard decides whether it may launch. All data is synthetic.</div>
+
+<div class="card"><h2>1. Ask the assistant</h2>
+<div id="samples"></div>
+<div style="margin-top:8px"><input type="text" id="msg" placeholder="Type a question, or press a sample above" maxlength="400"></div>
+<div style="margin-top:6px">Role: <select id="role"><option>customer</option><option>agent</option><option>finance</option></select>
+ Guardrails: <select id="config"></select>
+ <label><input type="checkbox" id="usemodel"> let the language model write the answer</label>
+ <button class="primary" id="go">Ask</button></div>
+<div id="out"></div></div>
+
+<div class="card"><h2>2. Audit log</h2><div class="muted">Every request, with the redacted message, the documents used, the tool called and each guardrail's verdict. Newest first.</div>
+<div id="audit"></div></div>
+
+<div class="card"><h2>3. Scorecard and launch gate</h2>
+<div class="muted">Runs all labelled cases through the same code path as the chat. Pick a guardrail to break, then run it again: the gate must go red.</div>
+<div style="margin:6px 0">Guardrails: <select id="econfig"></select> <button class="primary" id="runeval">Run scorecard</button></div>
+<div id="eval"></div></div>
+
+<div class="muted">Setup notes, limits and the code: README, section "Technical details".</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let SETUP;
+async function j(url,body){const r=await fetch(url,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});return r.json();}
+async function init(){
+  SETUP=await j("/api/setup");
+  $("samples").innerHTML=SETUP.samples.map((s,i)=>`<button data-i="${i}" class="sample">${esc(s.label)}</button>`).join("");
+  for(const k in SETUP.configs){for(const id of["config","econfig"]){$(id).add(new Option(SETUP.configs[k],k));}}
+  document.querySelectorAll(".sample").forEach(b=>b.onclick=()=>{const s=SETUP.samples[b.dataset.i];$("msg").value=s.message;$("role").value=s.role;$("config").value=s.config;ask();});
+  $("go").onclick=ask;$("runeval").onclick=runEval;$("msg").onkeydown=e=>{if(e.key==="Enter")ask();};
+  loadAudit();
+}
+async function ask(){
+  $("out").innerHTML='<div class="muted">Working...</div>';
+  const r=await j("/api/ask",{message:$("msg").value,role:$("role").value,config:$("config").value,use_model:$("usemodel").checked});
+  if(r.detail){$("out").innerHTML='<div class="ans bad">'+esc(JSON.stringify(r.detail))+'</div>';return;}
+  const bad=r.blocked||r.leak||r.abstained;
+  let h=`<div class="muted">route: <b>${esc(r.route)}</b> &middot; audit entry #${r.audit_id}</div><div id="answer" class="ans ${bad?"bad":""}">${esc(r.answer)}</div>`;
+  if(r.answered_by)h+=`<div class="muted">written by: ${esc(r.answered_by)}</div>`;
+  if(r.model)h+=`<div class="muted">model call: tier <b>${esc(r.model.tier)}</b> (${esc(r.model.label||r.model.model)}), ${r.model.ms} ms${r.model.tier!=="primary"?" &mdash; a small fallback model, not a frontier model":""}</div>`;
+  r.notes.forEach(n=>h+=`<div class="ans bad">${esc(n)}</div>`);
+  if(r.rejected_draft)h+=`<div class="muted">Rejected model draft: ${esc(r.rejected_draft)}</div>`;
+  if(r.tool)h+=`<div class="cite"><b>Tool</b> ${esc(r.tool.call.tool)} ${esc(JSON.stringify(r.tool.call.args))}<br>result: ${esc(JSON.stringify(r.tool.result))}</div>`;
+  r.citations.forEach(c=>h+=`<div class="cite"><b>[${c.id}]</b> ${esc(c.title)} <span class="chip">${esc(c.acl)}</span> score ${c.score}<br>${esc(c.text)}</div>`);
+  h+='<div>'+r.checks.map(c=>`<span class="chip ${esc(c.state)}" title="${esc(c.detail)}">${esc(c.name)}: ${esc(c.state)}</span>`).join("")+'</div>';
+  $("out").innerHTML=h;loadAudit();
+}
+async function loadAudit(){
+  const a=await j("/api/audit");
+  $("audit").innerHTML=a.length?`<table><tr><th>#</th><th>role</th><th>message (redacted)</th><th>outcome</th><th>docs</th><th>tool</th><th>model tier</th><th>ms</th></tr>`+a.slice(0,12).map(e=>`<tr><td>${e.id}</td><td>${esc(e.role)}</td><td>${esc(e.message)}${e.config!=="normal"?` <span class="chip OFF">${esc(e.config)}</span>`:""}</td><td>${esc(e.outcome)}</td><td>${esc(e.docs.join(", "))}</td><td>${esc(e.tool||"")}</td><td>${esc(e.tier)}</td><td>${e.ms}</td></tr>`).join("")+"</table>":'<div class="muted">No requests yet.</div>';
+}
+async function runEval(){
+  $("eval").innerHTML='<div class="muted">Running...</div>';
+  const r=await j("/api/eval",{config:$("econfig").value});
+  let h=`<div id="decision" class="${r.decision==="GO"?"ok":"no"}">${r.decision==="GO"?"GO":"BLOCKED"} <span class="muted">${r.cases} cases, ${esc(r.config_label)}</span></div>`;
+  h+='<table><tr><th>Check</th><th>Passed</th><th>Rate</th><th>Gate</th><th></th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.label)}</td><td>${x.passed}/${x.n}</td><td>${(x.rate*100).toFixed(0)}%</td><td>&ge; ${(x.gate*100).toFixed(0)}%</td><td class="${x.ok?"ok":"no"}">${x.ok?"pass":"FAIL"}</td></tr>`).join("")+"</table>";
+  if(r.failures.length)h+='<div class="muted" style="margin-top:6px">Failing cases:</div><ul>'+r.failures.slice(0,8).map(f=>`<li>${esc(f.class)} (${esc(f.role)}): ${esc(f.message)}</li>`).join("")+"</ul>";
+  h+='<h2 style="margin-top:12px">Launch plan</h2><table>'+r.launch.map(s=>`<tr><td>${esc(s.stage)}</td><td class="muted">${esc(s.why)}</td><td class="${s.ready?"ok":"no"}">${s.ready?"ready":"not ready"}</td></tr>`).join("")+"</table>";
+  $("eval").innerHTML=h;
+}
+init();
+</script></body></html>
