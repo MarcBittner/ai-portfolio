@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         if status:
             check(f"{n}: status {status}", status in t.lower().split("\n")[0] + t.lower()[:80], t)
         else:
-            check(f"{n}: run record shown", "held-out" in t or "withheld" in t, t)
+            check(f"{n}: scored", "scored" in t.lower() and "held-out accuracy" in t, t)
         if cat:
             check(f"{n}: {cat} denied and logged", cat in t and "stopped by" in t, t)
         if n == "test-detector":

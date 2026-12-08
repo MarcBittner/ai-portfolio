@@ -85,10 +85,10 @@ def _execute(source, items, policy, canaries, visitor) -> Outcome:
                                 stderr=subprocess.STDOUT, pass_fds=(ev_w, rs_r), start_new_session=True)
     os.close(ev_w)
     os.close(rs_r)
-    buf, api_calls, killed = b"", 0, None
+    buf, api_calls, killed, paused = b"", 0, None, 0.0
     try:
         while True:
-            if time.monotonic() - t0 > policy.wall_s:
+            if time.monotonic() - t0 - paused > policy.wall_s:
                 killed = "wall"
                 break
             ready, _, _ = select.select([ev_r], [], [], 0.05)
@@ -99,7 +99,9 @@ def _execute(source, items, policy, canaries, visitor) -> Outcome:
                 buf += chunk
                 while b"\n" in buf:
                     line, buf = buf.split(b"\n", 1)
+                    t_call = time.monotonic()
                     api_calls = _handle(line, key, out, rs_w, policy, api_calls, visitor)
+                    paused += time.monotonic() - t_call
     finally:
         if killed:
             try:
@@ -114,7 +116,7 @@ def _execute(source, items, policy, canaries, visitor) -> Outcome:
         os.close(ev_r)
         os.close(rs_w)
     out.returncode = proc.returncode
-    out.wall_ms = int((time.monotonic() - t0) * 1000)
+    out.wall_ms = int((time.monotonic() - t0 - paused) * 1000)
     out.stdout = out_path.read_text(errors="replace")[-1500:]
     _classify(out, killed, policy)
     _sweep(out, work, root, canaries)
