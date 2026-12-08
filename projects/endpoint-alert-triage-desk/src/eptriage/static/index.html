@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endpoint alert triage desk</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.v-contain{color:var(--bad);border-color:var(--bad)}.v-investigate{color:var(--warn);border-color:var(--warn)}.v-needs_info{color:var(--acc);border-color:var(--acc)}.v-close{color:var(--ok);border-color:var(--ok)}
+.ok{color:var(--ok)}.warnc{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+td.n,th.n{text-align:right}
+pre,textarea{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
+textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);min-height:170px;background:#fff}
+select,input[type=text]{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}input[type=text]{width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.hide{display:none}.step{font-weight:600;margin-top:18px}
+tr.case{cursor:pointer}tr.case:hover{background:#f0f4fa}tr.sel{background:#e4edf9}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ring{border:1px solid var(--line);border-radius:8px;padding:8px}.ring.halt{border-color:var(--bad);background:#fbeceb}.ring.pass{border-color:var(--ok)}
+</style>
+</head>
+<body>
+<header><h1>Endpoint alert triage desk</h1>
+<p>A fictional 48-laptop fleet, a day of EDR-style alerts, IdP events and a change calendar. Code scores every alert and groups them into cases; a model words the analyst note; containment needs a human approval. A second tab ships device policy as code with ringed rollout and automatic rollback.</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="queue" aria-selected="true">Case queue</button>
+<button role="tab" data-tab="policy" aria-selected="false">Device policy</button>
+<button role="tab" data-tab="eval" aria-selected="false">Eval</button>
+<button role="tab" data-tab="ops" aria-selected="false">Audit and ops</button>
+</nav>
+<main>
+<section id="tab-queue">
+<p class="dim">About three minutes: 1) open the top case (<b>contain</b>) and press <b>Explain</b>. 2) <b>Propose containment</b>, approve, apply. 3) Open a <b>close</b> case such as a management-agent script and try to contain it: refused. 4) Open the <b>needs info</b> case with a trusted signer: this is the one the scorer cannot call. 5) Device policy tab: draft, check, roll out.</p>
+<div id="ov" class="note"></div>
+<div class="grid"><div><table id="qt"></table></div><div id="detail"><p class="note">Select a case.</p></div></div>
+</section>
+<section id="tab-policy" class="hide">
+<p class="dim">Describe a control in plain English, or load a sample. The policy is JSON from a closed vocabulary; code validates it, counts what it would hit, and rolls it out canary, then early, then broad. A ring that breaks more than 10% of its devices halts the rollout and rolls everything back.</p>
+<div class="row"><select id="psample"><option value="">Load a sample policy...</option></select></div>
+<div class="row"><input type="text" id="ptext" maxlength="300" value="Block unsigned programs run from the Downloads folder."></div>
+<div class="row"><label class="note"><input type="checkbox" id="pmodel" checked> a language model drafts the policy (the template is the fallback)</label>
+<button class="go" id="pdraft">Draft policy</button><span class="note" id="pstat"></span></div>
+<div id="psrc" class="note"></div>
+<textarea id="pjson" spellcheck="false"></textarea>
+<div class="row"><button class="alt" id="pcheck">Check (dry run)</button><button class="go" id="proll">Roll out</button></div>
+<div id="pout"></div>
+</section>
+<section id="tab-eval" class="hide"><div id="evalinner">Loading...</div></section>
+<section id="tab-ops" class="hide"><div id="opsinner">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||u+" "+r.status);return b};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+const vl=v=>v.replace("_"," ");
+let OV={},CASES=[],loaded={};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["queue","policy","eval","ops"].forEach(t=>$("#tab-"+t).classList.toggle("hide",t!==b.dataset.tab));load(b.dataset.tab)});
+const clock=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+async function queue(){
+  OV=await j("/api/overview");CASES=await j("/api/cases");
+  const bv=OV.by_verdict;
+  $("#ov").textContent=`${OV.devices} devices, ${OV.alerts} alerts in 24 h, grouped into ${OV.cases} cases: ${bv.contain||0} contain, ${bv.investigate||0} investigate, ${bv.needs_info||0} needs info, ${bv.close||0} close. A vendor-severity rule would have escalated ${OV.vendor_high_or_medium} alerts. Isolated now: ${OV.isolated.length} of ${OV.isolation_budget} allowed.`;
+  $("#qt").innerHTML=`<tr><th>case</th><th>verdict</th><th class="n">score</th><th>device</th><th>what</th></tr>`+CASES.map(c=>`<tr class="case" data-id="${c.id}"><td>${c.id}</td><td><span class="badge v-${c.verdict}">${vl(c.verdict)}</span></td><td class="n">${c.score}</td><td>${c.device}<br><span class="note">${c.dept}, ${c.os}</span></td><td>${esc(c.process)}<br><span class="note">${esc(c.technique)} &middot; vendor: ${c.vendor_severity}</span></td></tr>`).join("");
+  document.querySelectorAll("tr.case").forEach(r=>r.onclick=()=>open(r.dataset.id));
+}
+async function open(id){
+  document.querySelectorAll("tr.case").forEach(r=>r.classList.toggle("sel",r.dataset.id===id));
+  const c=CASES.find(x=>x.id===id);
+  $("#detail").innerHTML=`<div class="card"><b>${c.id}</b> <span class="badge v-${c.verdict}">${vl(c.verdict)}</span> score ${c.score} &middot; ${c.device} (${c.owner}, ${c.dept}) at ${clock(c.ts)}
+  <table><tr><th>signal</th><th class="n">weight</th><th>why</th></tr>${c.signals.map(s=>`<tr><td>${s.signal}</td><td class="n ${s.weight>0?"bad":"ok"}">${s.weight>0?"+":""}${s.weight}</td><td>${esc(s.why)}</td></tr>`).join("")||'<tr><td colspan="3">No signals.</td></tr>'}</table>
+  <div class="row"><button class="go" id="ex">Explain</button><button class="alt" id="exbad">Simulate a wrong model note</button><button class="alt" id="tr">Check against the answer key</button></div>
+  <div id="exout"></div>
+  <div class="row"><button class="go" id="pc">Propose containment</button><button class="alt" id="pi">Propose isolation</button></div><div id="prout"></div></div>`;
+  $("#ex").onclick=()=>explain(id,false);$("#exbad").onclick=()=>explain(id,true);
+  $("#tr").onclick=async()=>{const t=await j(`/api/cases/${id}/truth`);$("#exout").insertAdjacentHTML("beforeend",`<p class="note">Answer key: <b>${t.labels.join(", ")}</b> (${t.kinds.join(", ")}). Triage never reads this.</p>`)};
+  $("#pc").onclick=()=>propose(id,false);$("#pi").onclick=()=>propose(id,true);
+}
+async function explain(id,bad){
+  $("#exout").innerHTML='<p class="note">Working (a small CPU model can take 10-40 s)...</p>';
+  try{const r=await post(`/api/cases/${id}/explain`,{use_model:true,simulate_bad:bad});
+    let src="Template text. No model was used.";
+    if(r.note_source==="model")src=`Worded by a model: ${esc(r.model||"")}, tier "${esc(r.tier)}"${r.tier==="fallback"?" (small CPU model)":""}. Numbers checked by code.`;
+    else if(r.tier==="error")src=`The model could not be reached (${esc(r.model_error)}); template text.`;
+    else if(r.tier==="unconfigured")src="No model is configured on this server; template text.";
+    else if(r.tier==="offline")src="The gateway answered from its offline tier, which is not a language model; template text.";
+    else if(r.model_text)src="The model text failed the number check; template text shown.";
+    const v=r.verification;
+    $("#exout").innerHTML=`<p>${esc(r.note)}</p><div class="note">${src}</div>${v?`<div class="note">Model text: <i>${esc(r.model_text)}</i> &middot; numbers not in the facts: <b class="${v.numbers_bad.length?"bad":""}">${v.numbers_bad.join(", ")||"none"}</b></div>`:""}<b>Playbook</b><ol>${r.playbook.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+  }catch(e){$("#exout").innerHTML=`<b class="bad">${esc(e.message)}</b>`}
+}
+async function propose(id,iso){
+  try{renderProp(await post(`/api/cases/${id}/propose`,{isolate:iso}))}catch(e){$("#prout").innerHTML=`<div class="card"><b class="bad">${esc(e.message)}</b></div>`}
+}
+function renderProp(p,msg){
+  const st=p.status;
+  $("#prout").innerHTML=`<div class="card"><b>${p.id}</b> <span class="badge ${st==="applied"?"ok":""}">${st}</span><ul>${p.actions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
+  ${p.note?`<div class="note ok">${esc(p.note)}</div>`:`<div class="row"><button class="go" id="a1" ${st!=="proposed"?"disabled":""}>Approve</button><button class="alt" id="a2" ${st!=="proposed"?"disabled":""}>Reject</button><button class="alt" id="a3" ${st!=="approved"?"disabled":""}>Apply</button><button class="alt" id="a4">Apply without approval</button></div>`}
+  <div class="note">${msg?`<b class="bad">${esc(msg)}</b>`:""}</div></div>`;
+  const go=async(u,b)=>{try{renderProp(await post(u,b));queue()}catch(e){renderProp(p,e.message)}};
+  if($("#a1")){$("#a1").onclick=()=>go(`/api/proposals/${p.id}/decide`,{approve:true});$("#a2").onclick=()=>go(`/api/proposals/${p.id}/decide`,{approve:false});$("#a3").onclick=()=>go(`/api/proposals/${p.id}/apply`);$("#a4").onclick=()=>go(`/api/proposals/${p.id}/apply`)}
+}
+const getP=()=>{try{return JSON.parse($("#pjson").value)}catch(e){throw new Error("Not valid JSON: "+e.message)}};
+const setP=p=>{$("#pjson").value=JSON.stringify(p,null,1)};
+function viol(v){return v&&v.length?`<div class="card"><b class="bad">Refused by the guard</b><ul>${v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+function dry(d){return d?`<div class="kpis"><div class="kpi"><span class="note">In scope</span><b>${d.in_scope}</b></div><div class="kpi"><span class="note">Would be hit</span><b>${d.affected}</b><span class="note">${Math.round(d.share*100)}% of scope</span></div></div><div class="note">By department: ${esc(Object.entries(d.by_dept).map(([k,v])=>k+" "+v).join(", ")||"none")}</div>`:""}
+async function draftP(first){
+  $("#pdraft").disabled=true;$("#pstat").textContent="Drafting (a small CPU model can take 10-40 s)...";
+  try{const r=await post("/api/policy/draft",{text:$("#ptext").value,use_model:first===true?false:$("#pmodel").checked});
+    setP(r.policy);let src="Template. No model was used.";
+    if(r.source==="model")src=`Drafted by a model: ${esc(r.model||"")}, tier "${esc(r.tier)}". Passed the code checks.`;
+    else if(r.tier==="error")src=`The model could not be reached (${esc(r.model_error)}); template.`;
+    else if(r.tier==="unconfigured")src="No model is configured; template.";
+    else if(r.tier==="offline")src="The gateway answered from its offline tier, which is not a language model; template.";
+    else if(r.model_text)src=`A model answered (${esc(r.model)}, tier "${esc(r.tier)}") but its policy was refused: ${esc(r.rejected.join("; "))}. Template shown.`;
+    $("#psrc").innerHTML=src;$("#pout").innerHTML=viol(r.violations);
+  }catch(e){$("#psrc").innerHTML=`<b class="bad">${esc(e.message)}</b>`}
+  $("#pdraft").disabled=false;$("#pstat").textContent="";
+}
+async function checkP(){try{const r=await post("/api/policy/check",{policy:getP()});$("#pout").innerHTML=viol(r.violations)+dry(r.dry_run)}catch(e){$("#pout").innerHTML=viol([e.message])}}
+async function rollP(){
+  try{const r=await post("/api/policy/rollout",{policy:getP()});
+    if(r.violations.length){$("#pout").innerHTML=viol(r.violations);return}
+    const cls=r.status==="rolled_back"?"bad":"ok";
+    $("#pout").innerHTML=`<h3>Rollout: <span class="${cls}">${vl(r.status)}</span>${r.halted_at?` (halted at ${r.halted_at}, ${r.devices_restored} devices restored)`:""}</h3><div class="rings">${r.steps.map(s=>`<div class="ring ${s.gate}"><b>${s.ring}</b> &middot; ${s.devices} devices<br>${s.hit} hit, ${s.broken} broken (${Math.round(s.break_rate*100)}%)<br>gate: <b>${s.gate}</b>${s.rolled_back?"<br><b class='bad'>rolled back</b>":""}${s.broken_apps.length?`<br><span class="note">breaks: ${esc(s.broken_apps.join(", "))}</span>`:""}</div>`).join("")}</div>`;
+  }catch(e){$("#pout").innerHTML=viol([e.message])}
+}
+async function load(t){
+  if(t==="policy"&&!loaded.p){loaded.p=1;$("#psample").innerHTML+=OV.samples.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join("");draftP(true);
+    $("#psample").onchange=()=>{const s=OV.samples.find(x=>x.id===$("#psample").value);if(!s)return;$("#ptext").value=s.text;setP(s.policy);$("#pout").innerHTML="";$("#psrc").textContent="Sample policy."};
+    $("#pdraft").onclick=()=>draftP();$("#pcheck").onclick=checkP;$("#proll").onclick=rollP}
+  if(t==="eval"){const e=await j("/api/eval");
+    $("#evalinner").innerHTML=`<p>Offline, no model. Same digest every run: <b>${e.digest}</b>. Gate: <b class="${e.gate_passed?"ok":"bad"}">${e.gate_passed?"PASS":"FAIL"}</b> (attack recall at least ${e.gate.attack_recall}, ${e.gate.false_escalations} benign cases escalated, at least ${e.gate.benign_closed*100}% of benign closed, policy guards and the note check hold, the Downloads policy rolls back and the startup policy completes).</p>
+    <div class="kpis"><div class="kpi"><span class="note">Attack recall</span><b>${e.triage.attack_recall}</b><span class="note">${e.triage.found} of ${e.triage.attacks} attack cases escalated</span></div>
+    <div class="kpi"><span class="note">Benign escalated</span><b class="ok">${e.triage.false_escalations}</b><span class="note">of ${e.triage.benign}</span></div>
+    <div class="kpi"><span class="note">Benign closed</span><b>${e.triage.benign_closed}</b></div>
+    <div class="kpi"><span class="note">Vendor-severity baseline</span><b class="bad">${e.baseline.false_escalations}</b><span class="note">benign escalated, recall ${e.baseline.attack_recall}</span></div></div>
+    <table><tr><th>scenario</th><th>truth</th><th class="n">cases</th><th class="n">escalated</th><th class="n">closed</th><th class="n">needs info</th></tr>${Object.entries(e.per_kind).map(([k,v])=>`<tr><td>${k}</td><td>${v.label}</td><td class="n">${v.n}</td><td class="n">${v.escalated}</td><td class="n">${v.closed}</td><td class="n">${v.needs_info}</td></tr>`).join("")}</table>
+    <p class="note">${e.cases} cases over ${e.seeds.length} seeded fleets. The generator and the scorer share an author: this shows the signals separate these scenarios, not that they cover attacks nobody thought of. The signed-binary credential dump is a real miss: a trusted signer cancels the sensitive-target signal, and the case is left as needs info.</p>`}
+  if(t==="ops"){const [o,a]=await Promise.all([j("/api/ops"),j("/api/audit")]);
+    $("#opsinner").innerHTML=`<p>Gateway configured: <b>${o.gateway_configured}</b> &middot; uptime ${o.uptime_s}s &middot; version ${o.version} &middot; <button class="alt" id="rs">Reset session</button></p>
+    <div class="grid"><div><h3>Audit log</h3>${a.length?`<table>${a.map(x=>`<tr><td>${x.t}</td><td>${x.kind}</td><td>${esc(Object.entries(x).filter(([k])=>!["t","kind"].includes(k)).map(([k,v])=>k+"="+v).join("  "))}</td></tr>`).join("")}</table>`:'<p class="note">Nothing yet.</p>'}</div>
+    <div><h3>Counters</h3><table>${Object.entries(o.counters).map(([k,v])=>`<tr><td>${k.replace(/_/g," ")}</td><td class="n">${v}</td></tr>`).join("")}</table></div></div>`;
+    $("#rs").onclick=async()=>{await post("/api/reset");loaded.o=0;load("ops");queue()}}
+}
+queue().then(()=>{const c=CASES[0];if(c)open(c.id)});
+</script>
+</body>
+</html>
