@@ -150,5 +150,6 @@
  "facility-telemetry-copilot": "https://facility-telemetry-copilot.demo.tanglement.ai",
  "llm-feature-platform": "https://llm-feature-platform.demo.tanglement.ai",
  "sre-pairing-copilot": "https://sre-pairing-copilot.demo.tanglement.ai",
- "product-security-review-workbench": "https://product-security-review-workbench.demo.tanglement.ai"
+ "product-security-review-workbench": "https://product-security-review-workbench.demo.tanglement.ai",
+ "endpoint-alert-triage-desk": "https://endpoint-alert-triage-desk.demo.tanglement.ai"
 }
