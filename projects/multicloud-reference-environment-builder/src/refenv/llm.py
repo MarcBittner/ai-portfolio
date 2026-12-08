@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 SYSTEM = ("You are a DevOps consultant writing the opening lines of a handoff note to a small-business client. In at most three short sentences, "
           "in plain words, say what was set up, what it costs per month, and the one thing to watch. Use only the facts given. Do not add numbers that are not in the facts.")
-TIMEOUT = 40
+TIMEOUT = 60
 BUSY_RETRIES = 2
 
 
@@ -43,9 +43,9 @@ def handoff_facts(rev: dict) -> tuple[str, str]:
     n_fix = len(rev["applied"])
     left = len(rev["left_ids"])
     facts = (f"Service {rev['name']} runs on {names}. Estimated cost ${c['monthly']} a month against a budget of ${c['budget']}. "
-             f"Modelled uptime {c['availability']}% against a target of {c['slo']}%. {n_fix} problems in the first draft were fixed; {left} still need a human decision.")
+             f"Modelled uptime {c['availability']}% against a target of {c['slo']}%. {n_fix} problems in the first draft were fixed; {left} left for a human to decide.")
     template = (f"{rev['name']} runs on {names}. Estimated cost is ${c['monthly']} a month against a ${c['budget']} budget, with modelled uptime of "
-                f"{c['availability']}% against a {c['slo']}% target. {n_fix} problems in the first draft were fixed; {left} still need a human decision.")
+                f"{c['availability']}% against a {c['slo']}% target. {n_fix} problems in the first draft were fixed; {left} left for a human to decide.")
     return facts, template
 
 
