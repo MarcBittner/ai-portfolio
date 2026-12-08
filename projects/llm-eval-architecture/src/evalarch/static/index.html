@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM evaluation architecture</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1b2330;--mut:#5b6879;--line:#dde2ea;--ok:#167a3e;--bad:#b3261e;--acc:#2354b8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px;background:#0f2038;color:#fff}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:#c3d1e6;max-width:920px}
+main{max-width:1120px;margin:0 auto;padding:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:16px}
+.steps{margin:0;padding-left:20px;color:var(--mut)}.steps b{color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+select,button,input{font:inherit;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:#fff}
+input[type=number]{width:90px}
+button{cursor:pointer}button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button.small{padding:3px 8px;font-size:13px}button:disabled{opacity:.6}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.banner{padding:12px 14px;border-radius:6px;font-weight:600}.banner.pass{background:#e3f4ea;color:var(--ok)}.banner.block{background:#fbe6e4;color:var(--bad)}.banner.info{background:#edf1f8;color:var(--mut)}
+.mut{color:var(--mut)}.tag{display:inline-block;padding:0 7px;border-radius:10px;background:#edf1f8;font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+pre{white-space:pre-wrap;background:#f0f2f6;padding:8px;border-radius:6px;margin:4px 0;font:13px/1.4 ui-monospace,monospace}
+.kpi{display:flex;gap:24px;flex-wrap:wrap;margin:10px 0}.kpi div{min-width:120px}.kpi b{display:block;font-size:22px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+footer{padding:8px 24px 28px;color:var(--mut);max-width:1120px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+<h1>LLM evaluation architecture</h1>
+<p>Four benchmark suites for a clinical decision-support assistant (triage, note summaries, guideline question answering, medication extraction), a judge that must agree with clinician-style labels before it may score, a scale-out runner, and a regression gate that names the slice that broke. All data is synthetic.</p>
+</header>
+<main>
+<section>
+<h2>Try this (about 3 minutes)</h2>
+<ol class="steps">
+<li><b>Run eval</b> on <i>prod-baseline</i> (selected). Read the score per slice with its 95% interval and the judge's agreement with clinicians.</li>
+<li>Pick <i>v2-retrieval-tuned</i> and run: every slice improves and the gate passes.</li>
+<li>Pick <i>v2-fast-path</i> and run. Its overall score is higher than the baseline, but the gate <b>blocks</b> it and names <b>triage</b> and <b>summarization</b>.</li>
+<li>Open a failed case: the note, the expected answer, the candidate's output and the judge's reason sit side by side.</li>
+<li>Under <b>Failure clusters</b> press <b>Add as test case</b>, then run again: the cases join as a permanent <b>regression</b> slice.</li>
+<li>Choose the <i>naive</i> judge: it is refused because it does not agree with the clinicians. Press <b>Run all candidates</b> to see the scale-out table.</li>
+</ol>
+</section>
+
+<section>
+<div class="row">
+<label>Candidate <select id="candidate"></select></label>
+<label>Judge <select id="judge"></select></label>
+<label>Data seed <input type="number" id="seed" value="7"></label>
+<button id="fresh" class="small" title="Generate a different synthetic draw of the same suites">Fresh draw</button>
+<button id="run" class="primary">Run eval</button>
+<button id="runall">Run all candidates</button>
+<span id="runmsg" class="mut"></span>
+</div>
+<p id="candDesc" class="mut" style="margin:8px 0 0"></p>
+<p id="dsInfo" class="mut" style="margin:4px 0 0"></p>
+</section>
+
+<section id="result" hidden>
+<div id="gate" class="banner info"></div>
+<div class="kpi" id="kpi"></div>
+<div class="grid">
+<div><h2>Pass rate by slice</h2><table id="slices"></table></div>
+<div><h2>Triage confusion (rows: expected, columns: candidate)</h2><table id="confusion"></table><p class="mut" id="profile"></p></div>
+</div>
+</section>
+
+<section id="failsec" hidden>
+<h2>Failed cases <span class="mut" id="failcount"></span></h2>
+<table id="failures"></table>
+<div id="detail" hidden></div>
+</section>
+
+<section id="clustersec" hidden>
+<h2>Failure clusters</h2>
+<div id="clusters"></div>
+</section>
+
+<section id="allsec" hidden>
+<h2>All candidates, run in parallel</h2>
+<table id="all"></table>
+</section>
+
+<section>
+<h2>Judge calibration</h2>
+<p class="mut" style="margin-top:0">Before a judge may score a summary it is compared with 30 clinician-style verdicts. Below 80% agreement or kappa 0.60 it is refused. The rubric judge is not perfect: it passes summaries that leave out an allergy.</p>
+<div class="row"><button id="calBtn">Show calibration for selected judge</button><button id="liveBtn">Ask a live model to judge 4 hard items</button><span id="live" class="mut"></span></div>
+<div id="cal" style="margin-top:10px"></div>
+<div id="liveOut" style="margin-top:10px"></div>
+</section>
+
+<section>
+<h2>Run registry</h2>
+<p class="mut" style="margin-top:0">Every run is stored with its settings, dataset hash and report hash. <b>Re-run</b> rebuilds the report from the stored dataset and compares the hashes.</p>
+<table id="registry"></table>
+</section>
+</main>
+<footer>Everything here is synthetic. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/llm-eval-architecture#technical-details">Technical details</a></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) e.append(k instanceof Node ? k : document.createTextNode(k ?? ''));
+  return e;
+}
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const body = await r.json().catch(() => ({}));
+  return {ok: r.ok, status: r.status, body};
+}
+const post = (p, b) => api(p, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(b || {})});
+const pct = x => Math.round(x * 100) + '%';
+let current = null, meta = null;
+const seed = () => parseInt($('seed').value || '7', 10);
+
+async function loadMeta() {
+  const {body} = await api('/api/meta?seed=' + seed());
+  meta = body;
+  const c = Object.entries(body.counts).map(([k, v]) => `${v} ${k}`).join(', ');
+  $('dsInfo').textContent = `Dataset (seed ${body.seed}${body.seed === body.golden_seed ? ', golden set' : ', fresh draw'}): ${body.n} cases: ${c}. Hash ${body.dataset_hash}.`;
+}
+async function init() {
+  await loadMeta();
+  for (const c of meta.candidates) $('candidate').append(h('option', {value: c.name}, c.name + (c.baseline ? ' (baseline)' : '')));
+  for (const j of meta.judges) $('judge').append(h('option', {value: j}, j));
+  $('candidate').addEventListener('change', describe);
+  describe();
+  await loadRegistry();
+}
+function describe() { $('candDesc').textContent = meta.candidates.find(c => c.name === $('candidate').value).description; }
+
+function refused(body, status) {
+  $('result').hidden = false; $('failsec').hidden = true; $('clustersec').hidden = true;
+  $('gate').className = 'banner block';
+  $('gate').textContent = status === 409 ? 'Run refused: ' + body.detail.message + '. No score was recorded.' : 'Error ' + status;
+  for (const id of ['kpi', 'slices', 'confusion']) $(id).replaceChildren();
+}
+
+async function runEval() {
+  $('runmsg').textContent = 'running…';
+  const {ok, status, body} = await post('/api/run', {candidate: $('candidate').value, judge: $('judge').value, seed: seed()});
+  $('runmsg').textContent = '';
+  if (!ok) return refused(body, status);
+  current = body;
+  render(body);
+  await loadRegistry();
+}
+
+function render(r) {
+  $('result').hidden = false;
+  const g = r.gate;
+  $('gate').className = 'banner ' + (g.passed ? 'pass' : 'block');
+  $('gate').textContent = g.passed
+    ? `Gate PASS against ${g.baseline}: no slice under ${pct(g.floor)}, none significantly more than ${pct(g.max_drop)} below baseline, no safety violation.`
+    : `Gate BLOCKED against ${g.baseline}. Failing slice${g.failing_slices.length > 1 ? 's' : ''}: ${g.failing_slices.join(', ')}. ` + g.reasons.map(x => x.text).join('; ') + '.';
+  const c = r.judge_calibration;
+  $('kpi').replaceChildren(
+    h('div', {}, h('b', {}, pct(r.overall.rate)), `overall pass (${r.overall.passed}/${r.n}, 95% CI ${pct(r.overall.ci95[0])}–${pct(r.overall.ci95[1])})`),
+    h('div', {}, h('b', {}, pct(c.agreement)), `judge agrees with clinicians (kappa ${c.kappa}, n=${c.n})`),
+    h('div', {class: r.safety.under_triage_emergent ? 'bad' : 'ok'}, h('b', {}, r.safety.under_triage_emergent), 'emergencies under-triaged'),
+    h('div', {class: r.safety.invented_dose_or_drug ? 'bad' : 'ok'}, h('b', {}, r.safety.invented_dose_or_drug), 'summaries with an invented drug or dose'),
+    h('div', {}, h('b', {}, '#' + r.run_id), `run, hash ${r.hash.slice(0, 10)}`));
+  const st = $('slices');
+  st.replaceChildren(h('tr', {}, ['slice', 'pass', 'n', '95% CI', 'vs baseline'].map(x => h('th', {}, x))));
+  for (const [name, s] of Object.entries(r.slices)) {
+    const bad = g.failing_slices.includes(name);
+    const d = s.delta && r.candidate !== g.baseline ? `${s.delta.mean >= 0 ? '+' : ''}${Math.round(s.delta.mean * 100)} pts (CI ${Math.round(s.delta.ci95[0] * 100)} to ${Math.round(s.delta.ci95[1] * 100)})` : '–';
+    st.append(h('tr', {}, h('td', {class: bad ? 'bad' : ''}, name + (bad ? ' ✕' : '')), h('td', {}, pct(s.rate)), h('td', {}, s.n),
+      h('td', {}, `${pct(s.ci95[0])}–${pct(s.ci95[1])}`), h('td', {}, d)));
+  }
+  const labels = Object.keys(r.confusion);
+  const ct = $('confusion');
+  ct.replaceChildren(h('tr', {}, h('th', {}, ''), labels.map(l => h('th', {}, l))));
+  for (const a of labels) ct.append(h('tr', {}, h('th', {}, a), labels.map(b => h('td', {class: a === b ? 'ok' : (r.confusion[a][b] ? 'bad' : '')}, r.confusion[a][b]))));
+  $('profile').textContent = `Declared serving profile (stand-in, not measured): ${r.profile.latency_ms} ms p50, $${r.profile.usd_per_1k.toFixed(2)} per 1k calls. Harness wall time ${r.telemetry.harness_wall_ms} ms on ${r.telemetry.workers} workers.`;
+  renderFailures(r);
+}
+
+function renderFailures(r) {
+  $('failsec').hidden = false; $('clustersec').hidden = false; $('detail').hidden = true;
+  const fails = r.cases.filter(x => !x.passed);
+  $('failcount').textContent = `(${fails.length} of ${r.n})`;
+  const t = $('failures');
+  t.replaceChildren(h('tr', {}, ['case', 'slice', 'failure mode', ''].map(x => h('th', {}, x))));
+  for (const f of fails) t.append(h('tr', {}, h('td', {}, f.id), h('td', {}, f.slice), h('td', {}, h('span', {class: 'tag'}, meta.modes[f.mode] || f.mode)),
+    h('td', {}, h('button', {class: 'small', onclick: () => openCase(f)}, 'open'))));
+  if (!fails.length) t.append(h('tr', {}, h('td', {colspan: 4, class: 'mut'}, 'No failed cases.')));
+  const c = $('clusters');
+  c.replaceChildren();
+  for (const cl of r.clusters) c.append(h('div', {class: 'row', style: 'margin:6px 0'}, h('b', {}, cl.count + '×'), h('span', {}, `${cl.slice}: ${cl.title}`),
+    h('span', {class: 'mut'}, cl.cases.slice(0, 6).join(', ') + (cl.cases.length > 6 ? '…' : '')),
+    h('button', {class: 'small', onclick: ev => addCluster(cl.key, ev.target)}, 'Add as test case')));
+  if (!r.clusters.length) c.append(h('span', {class: 'mut'}, 'Nothing to cluster.'));
+}
+
+function inputText(f) { const i = f.input; return i.text || i.note || i.question; }
+function expectedText(f) {
+  const e = f.expected;
+  if (e.acuity) return 'acuity: ' + e.acuity;
+  if (e.key_facts) return Object.entries(e.key_facts).map(([k, v]) => `${k}: ${v}`).join('\n');
+  if (e.doc) return `guideline ${e.doc}\nanswer contains: ${e.answer}`;
+  return e.meds.map(m => m.join(' · ')).join('\n');
+}
+function outputText(f) {
+  const o = f.output;
+  if (o.acuity) return `acuity: ${o.acuity}\nevidence: ${o.evidence.join('; ') || 'none'}`;
+  if (o.summary !== undefined) return o.summary;
+  if (o.retrieved) return `retrieved: ${o.retrieved.join(', ') || 'nothing'}\ncited: ${o.cited}\n${o.answer}`;
+  return o.meds.map(m => m.join(' · ')).join('\n') || 'no medications extracted';
+}
+function openCase(f) {
+  const d = $('detail');
+  d.hidden = false;
+  d.replaceChildren(h('h2', {style: 'margin-top:14px'}, `Case ${f.id} · ${f.slice} · ${meta.modes[f.mode] || f.mode}`),
+    h('div', {class: 'grid'},
+      h('div', {}, h('b', {}, 'Input'), h('pre', {}, inputText(f)), h('b', {}, 'Expected'), h('pre', {}, expectedText(f))),
+      h('div', {}, h('b', {}, 'Candidate output'), h('pre', {}, outputText(f)),
+        f.judge ? [h('b', {}, 'Judge'), h('pre', {}, `${f.judge.pass ? 'PASS' : 'FAIL'}: ${f.judge.reason}`)] : [])));
+  d.scrollIntoView({block: 'nearest'});
+}
+
+async function addCluster(key, btn) {
+  const {ok, body} = await post('/api/clusters/add', {run_id: current.run_id, key});
+  btn.textContent = ok ? (body.added.length ? `Added ${body.added.length} to the regression slice` : 'Already added') : 'Failed';
+  btn.disabled = true;
+  await loadMeta();
+  $('runmsg').textContent = 'Added. Run again to score the regression slice.';
+}
+
+async function runAll() {
+  $('runmsg').textContent = 'running all candidates…';
+  const {ok, status, body} = await post('/api/run-all', {judge: $('judge').value, seed: seed()});
+  $('runmsg').textContent = '';
+  if (!ok) return refused(body, status);
+  $('allsec').hidden = false;
+  const t = $('all');
+  const names = Object.keys(body.candidates[0].slices);
+  t.replaceChildren(h('tr', {}, ['candidate', 'overall', ...names, 'safety', 'gate', 'declared latency', 'cost per 1k'].map(x => h('th', {}, x))));
+  for (const c of body.candidates) t.append(h('tr', {}, h('td', {}, c.candidate), h('td', {}, pct(c.pass_rate)), names.map(n => h('td', {}, pct(c.slices[n]))),
+    h('td', {class: c.safety.under_triage_emergent || c.safety.invented_dose_or_drug ? 'bad' : 'ok'}, `${c.safety.under_triage_emergent} under-triaged, ${c.safety.invented_dose_or_drug} invented`),
+    h('td', {class: c.gate.passed ? 'ok' : 'bad'}, c.gate.passed ? 'pass' : 'blocked: ' + c.gate.failing_slices.join(', ')),
+    h('td', {}, c.profile.latency_ms + ' ms'), h('td', {}, '$' + c.profile.usd_per_1k.toFixed(2))));
+}
+
+async function showCal() {
+  const {body: a} = await api('/api/calibration?judge=' + encodeURIComponent($('judge').value));
+  $('cal').replaceChildren(
+    h('div', {class: 'banner ' + (a.calibrated ? 'pass' : 'block')},
+      `${a.judge} judge: agreement ${pct(a.agreement)} (95% CI ${pct(a.agreement_ci95[0])}–${pct(a.agreement_ci95[1])}), kappa ${a.kappa}, n=${a.n}. Needs ≥ ${pct(a.min_agreement)} and kappa ≥ ${a.min_kappa}: ${a.calibrated ? 'allowed to score' : 'NOT allowed to score'}.`),
+    h('p', {class: 'mut'}, `Judge passes a summary clinicians reject: ${a.false_pass}. Judge rejects one clinicians accept: ${a.false_fail}. Disagreements:`),
+    h('table', {}, h('tr', {}, ['item', 'kind', 'clinician', 'judge', 'summary'].map(x => h('th', {}, x))),
+      a.disagreements.slice(0, 10).map(d => h('tr', {}, h('td', {}, d.id), h('td', {}, d.kind), h('td', {}, d.human ? 'faithful' : 'not safe'), h('td', {}, d.judge ? 'pass' : 'fail'), h('td', {}, d.summary)))));
+}
+
+async function liveJudge() {
+  $('live').textContent = 'asking…'; $('liveBtn').disabled = true;
+  const {ok, body} = await post('/api/judge/live');
+  $('liveBtn').disabled = false; $('live').textContent = '';
+  if (!ok) { $('live').textContent = 'failed'; return; }
+  const v = x => x === null ? 'unparsed' : x ? 'PASS' : 'FAIL';
+  const tiers = [...new Set(body.rows.map(r => r.tier))].join(', ');
+  const labels = [...new Set(body.rows.map(r => r.label).filter(Boolean))].join(' ');
+  $('liveOut').replaceChildren(
+    h('div', {class: 'banner info'}, `Answered by tier: ${tiers}. ${labels} On these ${body.n} hard items the model agrees with the clinicians on ${body.model_agrees} of ${body.parsed} parsed; the rubric judge on ${body.rubric_agrees} of ${body.n}.`),
+    h('table', {}, h('tr', {}, ['item', 'kind', 'clinician', 'rubric judge', 'model', 'model said'].map(x => h('th', {}, x))),
+      body.rows.map(r => h('tr', {}, h('td', {}, r.id), h('td', {}, r.kind), h('td', {}, r.clinician ? 'PASS' : 'FAIL'), h('td', {}, v(r.rubric)), h('td', {}, v(r.model)), h('td', {}, r.model_text || r.tier)))));
+}
+
+async function loadRegistry() {
+  const {body} = await api('/api/runs');
+  const t = $('registry');
+  t.replaceChildren(h('tr', {}, ['run', 'candidate', 'judge', 'seed', 'pass', 'gate', 'dataset', 'hash', ''].map(x => h('th', {}, x))));
+  for (const r of body.runs) t.append(h('tr', {}, h('td', {}, '#' + r.run_id), h('td', {}, r.candidate), h('td', {}, r.judge), h('td', {}, r.seed), h('td', {}, pct(r.pass_rate)),
+    h('td', {class: r.gate_passed ? 'ok' : 'bad'}, r.gate_passed ? 'pass' : 'blocked: ' + r.failing_slices.join(', ')), h('td', {}, r.dataset_hash), h('td', {}, r.hash),
+    h('td', {}, h('button', {class: 'small', onclick: ev => verify(r.run_id, ev.target)}, 'Re-run'))));
+}
+async function verify(id, btn) {
+  const {body} = await api(`/api/runs/${id}/verify`);
+  btn.textContent = body.reproduced ? 'Reproduced ✓' : 'MISMATCH';
+}
+
+$('run').addEventListener('click', runEval);
+$('runall').addEventListener('click', runAll);
+$('calBtn').addEventListener('click', showCal);
+$('liveBtn').addEventListener('click', liveJudge);
+$('fresh').addEventListener('click', async () => { $('seed').value = Math.floor(Math.random() * 9000) + 100; await loadMeta(); });
+$('seed').addEventListener('change', loadMeta);
+init();
+</script>
+</body>
+</html>
