@@ -49,6 +49,8 @@ OPENROUTER_FREE_FALLBACKS = [
 ][:3]
 LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "45"))
 
+LLM_GATEWAY_URL = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
+
 PROVIDERS = ("ollama", "anthropic", "openrouter", "openai", "mock")
 
 
@@ -102,6 +104,38 @@ def _openai_compatible(base: str, key: str, model: str, system: str, prompt: str
     return data["choices"][0]["message"]["content"]
 
 
+def _gateway(system: str, prompt: str, max_tokens: int = 1024) -> tuple[str, str]:
+    """Shared free-LLM gateway (cache -> free models -> small CPU model). Returns the
+    text and a model string naming the tier that answered, so UIs can label it."""
+    req = urllib.request.Request(
+        LLM_GATEWAY_URL + "/v1/chat/completions",
+        data=json.dumps({"messages": [{"role": "system", "content": system},
+                                      {"role": "user", "content": prompt}],
+                         "max_tokens": max_tokens}).encode(),
+        headers={"content-type": "application/json",
+                 "x-visitor-id": os.environ.get("LLM_VISITOR_ID", "")},
+        method="POST")
+    with urllib.request.urlopen(req, timeout=LLM_TIMEOUT) as resp:  # noqa: S310 - operator-set URL
+        data = json.loads(resp.read().decode())
+    tier = data.get("x_tier", "unknown")
+    if tier == "offline":
+        raise ValueError("gateway answered from its offline tier")
+    label = f" ({data['x_label']})" if tier == "fallback" and data.get("x_label") else ""
+    return data["choices"][0]["message"]["content"], f"{tier}: {data.get('model', '')}{label}"
+
+
+def _with_gateway(order: list[str], provider: str | None) -> list[str]:
+    """Insert the gateway tier ahead of the terminal mock for auto/free chains."""
+    mode = provider if provider in ("free", "paid", "offline") else LLM_MODE
+    pinned = provider not in (None, "auto", "free", "paid", "offline")
+    if not LLM_GATEWAY_URL or pinned or mode not in ("auto", "free"):
+        return order
+    if "mock" not in order:
+        return order
+    i = order.index("mock")
+    return order[:i] + ["gateway"] + order[i:]
+
+
 def _mock(system: str, prompt: str, model: str) -> str:
     # deterministic, offline: enough to keep the pipeline flowing without a model
     return f"[mock] {prompt.strip()[:200]}"
@@ -151,7 +185,7 @@ def complete(prompt: str, system: str = "You are a precise assistant.",
     never raises. ``provider`` pins a provider or selects a mode (free/paid/offline);
     ``model`` overrides the per-provider default."""
     fallbacks: list[str] = []
-    for p in _resolve_order(provider):
+    for p in _with_gateway(_resolve_order(provider), provider):
         m = _model_for(p, model)
         try:
             if p == "ollama":
@@ -166,6 +200,8 @@ def complete(prompt: str, system: str = "You are a precise assistant.",
                 models = OPENROUTER_FREE_FALLBACKS if m.endswith(":free") else None
                 text = _openai_compatible("https://openrouter.ai/api/v1",
                                           OPENROUTER_API_KEY, m, system, prompt, models)
+            elif p == "gateway":
+                text, m = _gateway(system, prompt)
             elif p == "mock":
                 text = _mock(system, prompt, m)
             else:
@@ -253,6 +289,7 @@ def providers_status() -> dict:
             "anthropic": bool(ANTHROPIC_API_KEY),
             "openrouter": bool(OPENROUTER_API_KEY),
             "openai": bool(OPENAI_API_KEY),
+            "gateway": bool(LLM_GATEWAY_URL),
             "mock": True,
         },
         "models": {

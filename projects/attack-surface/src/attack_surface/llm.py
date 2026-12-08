@@ -35,10 +35,10 @@ Mode = Literal["auto", "paid", "local", "free", "offline"]
 
 # Order within each tier. "auto" is the full standardized chain.
 _CHAIN: dict[str, list[str]] = {
-    "auto": ["anthropic", "openai", "ollama", "openrouter"],
+    "auto": ["anthropic", "openai", "ollama", "openrouter", "gateway"],
     "paid": ["anthropic", "openai"],
     "local": ["ollama"],
-    "free": ["openrouter"],
+    "free": ["openrouter", "gateway"],
     "offline": [],
 }
 
@@ -116,6 +116,8 @@ def _available(provider: str) -> bool:
         return bool(os.environ.get("OPENROUTER_API_KEY"))
     if provider == "ollama":
         return _ollama_reachable()
+    if provider == "gateway":
+        return bool(os.environ.get("LLM_GATEWAY_URL"))
     return False
 
 
@@ -124,7 +126,7 @@ def status() -> dict:
     return {
         "mode": os.environ.get("LLM_MODE", "auto"),
         "providers": {p: _available(p) for p in ("anthropic", "openai", "ollama",
-                                                  "openrouter")},
+                                                  "openrouter", "gateway")},
         "offline_fallback": True,
         "ollama_url": _OLLAMA_URL,
     }
@@ -148,9 +150,29 @@ def _post(url: str, payload: dict, headers: dict, timeout: float) -> dict:
         return json.loads(resp.read().decode())
 
 
+def _gateway(system: str, user: str, max_tokens: int) -> tuple[str, str, int, int]:
+    """Shared free-LLM gateway (cache -> free models -> small CPU model). The model
+    string names the tier that answered so UIs can label it."""
+    base = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
+    data = _post(base + "/v1/chat/completions",
+                 {"messages": [{"role": "system", "content": system},
+                               {"role": "user", "content": user}],
+                  "max_tokens": max_tokens},
+                 {"x-visitor-id": os.environ.get("LLM_VISITOR_ID", "")}, 60)
+    tier = data.get("x_tier", "unknown")
+    if tier == "offline":
+        raise ValueError("gateway answered from its offline tier")
+    label = f" ({data['x_label']})" if tier == "fallback" and data.get("x_label") else ""
+    usage = data.get("usage", {})
+    return (data["choices"][0]["message"]["content"], f"{tier}: {data.get('model', '')}{label}",
+            usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+
+
 def _call(provider: str, system: str, user: str, *, json_mode: bool,
           max_tokens: int) -> tuple[str, str, int, int]:
     """Return (text, model, in_tokens, out_tokens) or raise."""
+    if provider == "gateway":
+        return _gateway(system, user, max_tokens)
     model = _DEFAULT_MODEL[provider]
     if provider == "anthropic":
         body = {

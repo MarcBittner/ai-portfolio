@@ -98,10 +98,11 @@ def _model(provider: str) -> str:
         "anthropic": _env("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"),
         "openrouter": free_slugs()[0],
         "offline": "rule-extractor+fault-sim",
+        "gateway": "gateway",
     }[provider]
 
 
-def resolve_order(provider: str | None = "auto") -> list[str]:
+def _base_order(provider: str | None = "auto") -> list[str]:
     mode = _env("LLM_MODE", "auto").lower()
     if provider in PROVIDERS and provider != "offline":
         return [provider, "offline"]
@@ -121,6 +122,35 @@ def resolve_order(provider: str | None = "auto") -> list[str]:
     if _env("OPENROUTER_API_KEY"):
         order.append("openrouter")
     return [*order, "offline"]
+
+
+def resolve_order(provider: str | None = "auto") -> list[str]:
+    return _with_gateway(_base_order(provider), provider)
+
+
+def _gateway_chat(system: str, messages: list[dict], max_tokens: int) -> tuple[str, str, dict]:
+    """Shared free-LLM gateway (cache -> free models -> small CPU model). The model
+    string names the tier that answered so UIs can label it."""
+    base = _env("LLM_GATEWAY_URL").rstrip("/")
+    data = _post(base + "/v1/chat/completions",
+                 {"messages": [{"role": "system", "content": system}, *messages],
+                  "max_tokens": max_tokens},
+                 {"x-visitor-id": _env("LLM_VISITOR_ID")})
+    tier = data.get("x_tier", "unknown")
+    if tier == "offline":
+        raise ValueError("gateway answered from its offline tier")
+    label = f" ({data['x_label']})" if tier == "fallback" and data.get("x_label") else ""
+    return (data["choices"][0]["message"]["content"] or "",
+            f"{tier}: {data.get('model', '')}{label}", data.get("usage") or {})
+
+
+def _with_gateway(order: list[str], provider: str | None) -> list[str]:
+    mode = provider if provider in ("free", "paid", "offline") else _env("LLM_MODE", "auto").lower()
+    pinned = provider not in (None, "auto", "free", "paid", "offline")
+    if not _env("LLM_GATEWAY_URL") or pinned or mode not in ("auto", "free") or "offline" not in order:
+        return order
+    i = order.index("offline")
+    return order[:i] + ["gateway"] + order[i:]
 
 
 def est_tokens(s: str) -> int:
@@ -177,6 +207,8 @@ def complete(req: Request, provider: str | None = "auto") -> Completion:
                             raise
                 else:
                     raise OSError("all free models unavailable")
+            elif p == "gateway":
+                text, model, usage = _gateway_chat(req.system, req.messages, 1024)
             elif p == "offline":
                 text, usage = _offline(req)
             else:
@@ -203,7 +235,8 @@ def providers_status() -> dict:
         "available": {
             "ollama": ollama_reachable(),
             "anthropic": bool(_env("ANTHROPIC_API_KEY")),
-            "openrouter": bool(_env("OPENROUTER_API_KEY")), "offline": True,
+            "openrouter": bool(_env("OPENROUTER_API_KEY")),
+            "gateway": bool(_env("LLM_GATEWAY_URL")), "offline": True,
         },
         "models": {p: _model(p) for p in PROVIDERS},
         "openrouter_free_slugs": free_slugs(),

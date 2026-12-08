@@ -66,10 +66,11 @@ def model_for(provider: str) -> str:
         "anthropic": _env("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"),
         "openrouter": _env("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"),
         "offline": "none",
+        "gateway": "gateway",
     }[provider]
 
 
-def resolve_order(provider: str | None = "auto") -> list[str]:
+def _base_order(provider: str | None = "auto") -> list[str]:
     mode = _env("LLM_MODE", "auto").lower()
     if provider in PROVIDERS and provider != "offline":
         return [provider, "offline"]
@@ -89,6 +90,35 @@ def resolve_order(provider: str | None = "auto") -> list[str]:
     if _env("OPENROUTER_API_KEY"):
         order.append("openrouter")
     return [*order, "offline"]
+
+
+def _gateway_chat(system: str, messages: list[dict], max_tokens: int) -> tuple[str, str, dict]:
+    """Shared free-LLM gateway (cache -> free models -> small CPU model). The model
+    string names the tier that answered so UIs can label it."""
+    base = _env("LLM_GATEWAY_URL").rstrip("/")
+    data = _post(base + "/v1/chat/completions",
+                 {"messages": [{"role": "system", "content": system}, *messages],
+                  "max_tokens": max_tokens},
+                 {"x-visitor-id": _env("LLM_VISITOR_ID")})
+    tier = data.get("x_tier", "unknown")
+    if tier == "offline":
+        raise ValueError("gateway answered from its offline tier")
+    label = f" ({data['x_label']})" if tier == "fallback" and data.get("x_label") else ""
+    return (data["choices"][0]["message"]["content"] or "",
+            f"{tier}: {data.get('model', '')}{label}", data.get("usage") or {})
+
+
+def _with_gateway(order: list[str], provider: str | None) -> list[str]:
+    mode = provider if provider in ("free", "paid", "offline") else _env("LLM_MODE", "auto").lower()
+    pinned = provider not in (None, "auto", "free", "paid", "offline")
+    if not _env("LLM_GATEWAY_URL") or pinned or mode not in ("auto", "free") or "offline" not in order:
+        return order
+    i = order.index("offline")
+    return order[:i] + ["gateway"] + order[i:]
+
+
+def resolve_order(provider: str | None = "auto") -> list[str]:
+    return _with_gateway(_base_order(provider), provider)
 
 
 def _chat(base: str, key: str | None, model: str, system: str, prompt: str,
@@ -124,6 +154,8 @@ def complete(prompt: str, system: str, provider: str | None = "auto") -> LLMResu
                 text, model = _chat("https://openrouter.ai/api/v1",
                                     _env("OPENROUTER_API_KEY"), model, system, prompt,
                                     slugs if model.endswith(":free") else None)
+            elif p == "gateway":
+                text, model, _ = _gateway_chat(system, [{"role": "user", "content": prompt}], 600)
             elif p == "offline":
                 return LLMResult("", "offline", "none", fallbacks)
             else:
@@ -161,6 +193,7 @@ def providers_status() -> dict:
             "ollama": ollama_reachable(),
             "anthropic": bool(_env("ANTHROPIC_API_KEY")),
             "openrouter": bool(_env("OPENROUTER_API_KEY")),
+            "gateway": bool(_env("LLM_GATEWAY_URL")),
             "offline": True,
         },
         "models": {p: model_for(p) for p in PROVIDERS},
