@@ -39,16 +39,17 @@ CASES: list[dict] = [
 ]
 
 SQL = "SELECT plan_name FROM plans WHERE state = $1 LIMIT 20"
-GOOD = 'router.get("/q", async (req, res) => {\n  const { state } = req.query;\n  const { rows } = await pool.query("SELECT plan_name FROM plans WHERE state = $1 LIMIT 20", [state]);\n  res.json(rows);\n});'
+GOOD = 'const { rows } = await pool.query("SELECT plan_name FROM plans WHERE state = $1 LIMIT 20", [state]);'
 DRAFTS: list[dict] = [
     {"id": "good", "text": GOOD, "reject": None},
     {"id": "fenced-good", "text": "```ts\n" + GOOD + "\n```", "reject": None},
     {"id": "interpolated", "text": 'const { rows } = await pool.query(`SELECT plan_name FROM plans WHERE state = ${state} LIMIT 20`);', "reject": "string interpolation"},
-    {"id": "no-query", "text": "router.get('/q', (req, res) => res.json([]));", "reject": "pool.query"},
+    {"id": "no-query", "text": "const rows = [];", "reject": "pool.query"},
+    {"id": "too-long", "text": GOOD + "\nres.json(rows);\nres.end();\nres.end();", "reject": "more than the one statement"},
     {"id": "dropped-placeholder", "text": 'const { state } = req.query; await pool.query("SELECT plan_name FROM plans LIMIT 20", [state]);', "reject": "placeholder"},
     {"id": "unused-param", "text": 'await pool.query("SELECT plan_name FROM plans WHERE state = $1 LIMIT 20", [req.query.s]);', "reject": "parameter state"},
-    {"id": "logs-ssn", "text": GOOD.replace("res.json", "console.log(state, ssn); res.json"), "reject": "sensitive field ssn"},
-    {"id": "logs-request", "text": GOOD.replace("res.json", "console.log(req.query); res.json"), "reject": "logs request data"},
+    {"id": "logs-ssn", "text": GOOD + " console.log(state, ssn);", "reject": "sensitive field ssn"},
+    {"id": "logs-request", "text": GOOD + " console.log(req.query);", "reject": "logs request data"},
 ]
 
 
