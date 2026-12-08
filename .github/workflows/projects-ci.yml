@@ -50,6 +50,7 @@ jobs:
           - case-evidence-search-assistant
           - model-eval-sandbox
           - clinical-ai-eval-harness
+          - bom-carbon-footprint-agent
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
