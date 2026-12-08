@@ -52,6 +52,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [struct-ft](https://struct-ft.onrender.com) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
 - [synthetic-market-research-agents](https://synthetic-market-research-agents.demo.tanglement.ai) — Agents run a small market-research study end to end: panel, interviews, coded answers, market simulation and a report whose figures and citations are verified.
 - [case-evidence-search-assistant](https://case-evidence-search-assistant.demo.tanglement.ai) — Cited evidence search over a synthetic case file: every answer quotes its source, missing answers go to a review queue, PII is redacted first, actions land in a hash-chained audit log.
+- [patient-trajectory-agent-bench](https://patient-trajectory-agent-bench.demo.tanglement.ai) — Outcome-graded agent environment over simulated patient trajectories: a verifier, a reward-hack detector, a reproducible benchmark and an LLM planner.
 
 All 34 projects are listed in the [table below](#live-demos).
 
@@ -121,6 +122,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 33 | **llm-trace** | LLM observability — OpenTelemetry GenAI spans, waterfall, token and cost per span, prompt v1 vs v2 comparison | FastAPI · Pydantic · LLM | [open ↗](https://llm-trace.onrender.com) | [README](projects/llm-trace/README.md) |
 | 34 | **struct-ft** | Schema-constrained extraction with a validate-and-repair loop, fine-tune dataset builder and before/after eval | FastAPI · Pydantic · LLM | [open ↗](https://struct-ft.onrender.com) | [README](projects/struct-ft/README.md) |
 | 35 | **synthetic-market-research-agents** | Market-research agents: panel, interviews, coding, simulation, verified report | FastAPI · SQLite · LLM | [open ↗](https://synthetic-market-research-agents.demo.tanglement.ai) | [README](projects/synthetic-market-research-agents/README.md) |
+| 36 | **patient-trajectory-agent-bench** | Agent environment over simulated patient trajectories: outcome verifier, reward-hack detector, benchmark, LLM planner | FastAPI · LLM | [open ↗](https://patient-trajectory-agent-bench.demo.tanglement.ai) | [README](projects/patient-trajectory-agent-bench/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

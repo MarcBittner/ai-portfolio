@@ -183,5 +183,10 @@
     "name": "case-evidence-search-assistant",
     "tag": "Cited evidence search over a synthetic case file: every answer quotes its source, missing answers go to a review queue, PII is redacted first, actions land in a hash-chained audit log.",
     "url": "https://case-evidence-search-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "patient-trajectory-agent-bench",
+    "tag": "Outcome-graded agent environment over simulated patient trajectories: a verifier, a reward-hack detector, a reproducible benchmark and an LLM planner.",
+    "url": "https://patient-trajectory-agent-bench.demo.tanglement.ai"
   }
 ]

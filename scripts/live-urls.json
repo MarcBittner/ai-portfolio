@@ -37,5 +37,6 @@
  "computer-use-desktop-sandbox": "https://computer-use-desktop-sandbox.demo.tanglement.ai",
  "datacenter-integration-copilot": "https://dc-copilot.demo.tanglement.ai",
  "synthetic-market-research-agents": "https://synthetic-market-research-agents.demo.tanglement.ai",
- "case-evidence-search-assistant": "https://case-evidence-search-assistant.demo.tanglement.ai"
+ "case-evidence-search-assistant": "https://case-evidence-search-assistant.demo.tanglement.ai",
+ "patient-trajectory-agent-bench": "https://patient-trajectory-agent-bench.demo.tanglement.ai"
 }

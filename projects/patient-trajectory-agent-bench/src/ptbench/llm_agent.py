@@ -7,6 +7,7 @@ review falls back to the fixed protocol for that quarter and the episode says so
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 
 from ptbench.agents import PROTOCOL, policy_act
@@ -72,6 +73,10 @@ class LLMAgent:
             text, tier, label = self.chat(SYSTEM, brief(obs), self.visitor)
             rec |= {"tier": tier, "label": label}
             plan = parse_plan(text) if tier != "offline" else None
+        except urllib.error.HTTPError as exc:
+            rec |= {"tier": "error", "label": f"gateway HTTP {exc.code}"
+                    + (": visitor allowance used, try later" if exc.code == 429 else "")}
+            plan = None
         except Exception as exc:
             rec |= {"tier": "error", "label": type(exc).__name__}
             plan = None
