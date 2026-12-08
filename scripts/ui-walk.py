@@ -39,7 +39,8 @@ PROVIDER_SELS = ["#routing", "#servedby", "#providerState", "#metaProvider", "#n
                  "#dgprov", "#rptext", "#modepill", "#p-backend"]
 REQUIRE_LIVE = False
 NO_BAD = {"#advOut"}
-NO_BAD_DEMO = {("patient-trajectory-agent-bench", x) for x in ("#result", "#summary", "#timeline")}
+NO_BAD_DEMO = {("patient-trajectory-agent-bench", x) for x in ("#result", "#summary", "#timeline")} | {
+    ("fde-deployment-tracker", x) for x in ("#art", "#diag")}
 MUST = {("vigil", "#statusGrid"): re.compile(r"\bup\b", re.I)}
 
 def generic_tryit(labels, results):
