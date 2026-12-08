@@ -107,8 +107,11 @@ def create_app() -> Flask:
         # (browser→host); when present the server uses it instead of its own LLM
         # call. Severity + runbook steps stay deterministic either way.
         cs = body.get("client_summary")
+        mode = body.get("mode")
+        if mode is not None and not isinstance(mode, str):
+            return jsonify(error="mode must be a string"), 400
         return jsonify(incident.summarize(
-            mode=body.get("mode"),
+            mode=mode,
             client_summary=cs if isinstance(cs, str) else None,
         ))
 
