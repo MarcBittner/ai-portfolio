@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>saas-endpoint-lifecycle-automation</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:12px 0 4px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button.warnb{background:#9a6700}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;min-height:64px;background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px/1.4 system-ui,sans-serif}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr.held td{background:#33290d}tr.fail td{background:#3a1717}tr.done td:last-child{color:var(--ok)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>saas-endpoint-lifecycle-automation</h1>
+<p>An HR request in plain words goes in. Out come a plan across the identity provider, collaboration apps and device managers, a human approval for anything privileged, a retry-safe apply, and a tamper-evident audit log. Synthetic company; nothing real is called.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row" id="samples"></div>
+<div class="row" style="margin-top:8px"><label><input type="checkbox" id="llm"> let the shared free model read the request and write the approver note (code rejects anything it cannot verify)</label>
+<span class="dim" id="llmnote"></span></div>
+</div>
+<div class="card"><h2>Request</h2>
+<textarea id="text" aria-label="request text"></textarea>
+<div class="row" style="margin-top:8px"><button id="bPlan">Plan</button>
+<button class="sec" id="bDrift">Scan for drift</button><button class="sec" id="bEval">Eval</button><button class="sec" id="bReset">Reset tenant</button></div></div>
+<div id="out"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(localStorage.lcsid=localStorage.lcsid||Math.random().toString(36).slice(2)+Date.now().toString(36));
+let S=[];
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid,...body})}:{});
+  if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+function busy(on,msg){document.querySelectorAll('button').forEach(b=>b.disabled=on);if(msg)$('out').innerHTML='<div class="card dim">'+esc(msg)+'</div>'}
+async function init(){
+  const d=await api('/samples');S=d.samples;
+  S.forEach((s,i)=>{const b=document.createElement('button');b.className='try';b.id='s'+i;b.textContent=s.label;b.onclick=()=>{$('text').value=s.text;plan()};$('samples').append(b)});
+  $('llm').checked=d.gateway;$('llm').disabled=!d.gateway;
+  $('llmnote').textContent=d.gateway?'':'no model gateway configured: offline rules only';
+  $('text').value=S[0].text;
+}
+const pill=(s)=>'<span class="pill '+({ready:'ok',needs_approval:'warn',blocked:'bad'}[s]||'')+'">'+esc(s.replace('_',' '))+'</span>';
+let PLAN=null;
+function stepsTable(steps,results){
+  const res={};(results||[]).forEach(r=>res[r.key]=r.result);
+  return '<table><tr><th>#</th><th>system</th><th>action</th><th>target</th><th>rule</th><th>'+(results?'result':'')+'</th></tr>'+
+  steps.map((s,i)=>{const r=res[s.key]||'';const c=r.startsWith('FAILED')?'fail':(s.held?'held':(r?'done':''));
+   return '<tr class="'+c+'"><td>'+(i+1)+'</td><td>'+esc(s.system)+'</td><td>'+esc(s.action)+'</td><td>'+esc(s.target)+'</td><td class="dim">'+esc(s.rule)+(s.held?' <b class="warn">(held)</b>':'')+'</td><td>'+esc(r)+'</td></tr>'}).join('')+'</table>'}
+function render(p,applied){
+  PLAN=p;const ev=p.event;
+  let h='<div class="card"><h2>Plan '+pill(p.status)+'</h2>';
+  h+='<p class="dim" style="margin:0 0 6px">Read by: '+esc(p.reading.source)+'</p>';
+  h+='<pre>'+esc(JSON.stringify({kind:ev.kind,name:ev.name,department:ev.department,manager:ev.manager,os:ev.os,extras:ev.extras,date:ev.date,involuntary:ev.involuntary}))+'</pre>';
+  if(p.gates.length){h+='<h3>Gates</h3><ul>'+p.gates.map(g=>'<li class="'+({block:'bad',approval:'warn',info:'dim'}[g.severity])+'"><b>'+esc(g.code)+'</b> ('+esc(g.severity)+'): '+esc(g.message)+'</li>').join('')+'</ul>'}
+  h+='<h3>Approver note <span class="dim">('+esc(p.note.source)+')</span></h3><p style="margin:0">'+esc(p.note.text)+'</p>';
+  if(p.steps.length){h+='<h3>Steps ('+p.counts.steps+' across '+p.counts.systems+' systems)</h3><div id="stepsbox">'+stepsTable(p.steps,applied&&applied.results)+'</div>';
+    h+='<div class="row" style="margin-top:10px">'+
+      (p.counts.held?'<label><input type="checkbox" id="appr"> security reviewer approves the held steps</label>':'')+
+      '<button id="bApply">Apply</button><button class="warnb" id="bOut">Apply with the device manager down</button><button class="sec" id="bRetry">Retry</button>'+
+      '<button class="sec" id="bAudit">Audit log</button><button class="sec" id="bScripts">Scripts</button></div><div id="applyout"></div>';}
+  h+='</div>';$('out').innerHTML=h;
+  if(p.steps.length){
+    const ap=()=>!!($('appr')&&$('appr').checked);
+    const dev=PLAN.steps.find(s=>s.system==='jamf'||s.system==='intune');
+    $('bApply').onclick=()=>apply(ap(),null);
+    $('bOut').onclick=()=>apply(ap(),dev?dev.system:'slack');
+    $('bRetry').onclick=()=>apply(ap(),null);
+    $('bAudit').onclick=audit;$('bScripts').onclick=scripts;
+  }
+}
+async function plan(){busy(true,'Planning...');try{const p=await api('/plan',{text:$('text').value,use_model:$('llm').checked});render(p)}catch(e){$('out').innerHTML='<div class="card bad">'+esc(e.message)+'</div>'}busy(false)}
+async function apply(approve,fail){busy(true);try{const r=await api('/apply',{approve,fail});render(PLAN,r);
+  const cls={complete:'ok',failed:'bad',partial:'warn',refused:'bad'}[r.status];
+  let h='<h3>Apply: <span class="'+cls+'">'+esc(r.status)+'</span></h3>';
+  if(r.status==='failed')h+='<p class="bad">Stopped at the first failure; later steps did not run. Press Retry: finished steps are skipped, so nothing is done twice.</p>';
+  if(r.status==='partial')h+='<p class="warn">Held steps were not applied. Tick the reviewer approval and press Apply again.</p>';
+  if(r.end_state_problems!==null)h+='<p>End state check: '+(r.end_state_problems.length?'<span class="bad">'+esc(r.end_state_problems.join('; '))+'</span>':'<span class="ok">matches the role matrix and the approvals</span>')+'</p>';
+  h+='<p class="dim">Audit chain: '+(r.chain.ok?'<span class="ok">intact</span>':'<span class="bad">broken at entry '+r.chain.first_bad_seq+'</span>')+', '+r.chain.entries+' entries</p>';
+  $('applyout').innerHTML=h}catch(e){$('applyout').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}busy(false)}
+async function audit(){const a=await api('/audit?sid='+sid);
+  let h='<h3>Audit log '+(a.chain.ok?'<span class="ok">chain intact</span>':'<span class="bad">chain broken at entry '+a.chain.first_bad_seq+'</span>')+'</h3>'+
+  '<table><tr><th>#</th><th>actor</th><th>system</th><th>action</th><th>target</th><th>result</th><th>hash</th></tr>'+
+  a.entries.map(e=>'<tr><td>'+e.seq+'</td><td>'+esc(e.actor)+'</td><td>'+esc(e.system)+'</td><td>'+esc(e.action)+'</td><td>'+esc(e.target)+'</td><td>'+esc(e.result)+'</td><td class="dim">'+esc(e.hash)+'</td></tr>').join('')+'</table>'+
+  '<div class="row" style="margin-top:8px"><button class="warnb" id="bTamper">Edit entry 3 by hand and verify</button></div>';
+  $('applyout').innerHTML=h;
+  if($('bTamper'))$('bTamper').onclick=async()=>{const t=await api('/tamper',{seq:Math.min(3,a.entries.length)});await audit();$('applyout').insertAdjacentHTML('afterbegin','<p class="'+(t.chain.ok?'bad':'ok')+'">'+(t.chain.ok?'tampering NOT detected':'Tampering detected: the chain breaks at entry '+t.chain.first_bad_seq)+'</p>')}}
+async function scripts(){const s=await api('/scripts?sid='+sid);
+  $('applyout').innerHTML='<h3>Python (Okta API) '+(s.python_parses?'<span class="ok">parses</span>':'<span class="bad">does not parse</span>')+'</h3><pre>'+esc(s.python)+'</pre><h3>PowerShell (Microsoft Graph)</h3><pre>'+esc(s.powershell)+'</pre><p class="dim">Rendered templates for review. Nothing here ran against a real tenant.</p>'}
+async function drift(){busy(true,'Scanning...');const d=await api('/drift?sid='+sid);
+  $('out').innerHTML='<div class="card"><h2>Drift scan: '+d.findings.length+' findings across '+d.accounts+' accounts</h2><table><tr><th>class</th><th>who</th><th>detail</th></tr>'+
+  d.findings.map(f=>'<tr><td class="warn">'+esc(f.class)+'</td><td>'+esc(f.who)+'</td><td>'+esc(f.detail)+'</td></tr>').join('')+'</table><p class="dim">The same role matrix that drives joiners is used to find accounts that no longer match it. Leaver the orphan: paste "Pat Quill is leaving, last day 2026-12-09" and Plan.</p></div>';busy(false)}
+async function evalrun(){busy(true,'Running the eval...');const r=await api('/eval');
+  let h='<div class="card"><h2>Eval '+(r.passed?'<span class="ok">all gates pass</span>':'<span class="bad">gate failing</span>')+'</h2><table><tr><th>gate</th><th></th></tr>'+
+  Object.entries(r.gates).map(([k,v])=>'<tr><td>'+esc(k.replaceAll('_',' '))+'</td><td class="'+(v?'ok':'bad')+'">'+(v?'pass':'FAIL')+'</td></tr>').join('')+'</table>';
+  h+='<h3>Labelled requests ('+r.classification.cases+') by kind: correct of total</h3><table><tr><th>kind</th><th>n</th><th>kind</th><th>name</th><th>department</th><th>gates</th><th>status</th></tr>'+
+  Object.entries(r.classification.per_class).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.n+'</td><td>'+v.kind+'</td><td>'+v.name+'</td><td>'+v.dept+'</td><td>'+v.gates+'</td><td>'+v.status+'</td></tr>').join('')+'</table>';
+  h+='<p class="dim">End states reached: '+r.end_states.checked+' plans. Fail-then-retry: '+r.retry.converged_without_duplicates+' of '+r.retry.fail_then_retry_cases+' converge with no duplicate action. Random joiners: '+r.random.runs+' runs, '+r.random.invariant_violations+' violations. Offline rules; the labelled set is written by the same author as the rules, so it tests the gates and the apply path, not how real requests are phrased.</p></div>';
+  $('out').innerHTML=h;busy(false)}
+$('bPlan').onclick=plan;$('bDrift').onclick=drift;$('bEval').onclick=evalrun;
+$('bReset').onclick=async()=>{await api('/reset',{});$('out').innerHTML='<div class="card dim">Tenant reset to its seed state.</div>'};
+init();
+</script></body></html>

@@ -165,6 +165,7 @@ jobs:
           - agent-access-broker
           - social-signal-mcp
           - endpoint-fleet-migration-planner
+          - saas-endpoint-lifecycle-automation
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
