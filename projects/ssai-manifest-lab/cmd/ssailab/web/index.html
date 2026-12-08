@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSAI manifest lab</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf1;--mut:#8b97a6;--ac:#4cc2ff;--ok:#4cd37b;--bad:#ff6b6b;--warn:#f5c04a;--ad:#3a2a52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--mut)}
+nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--mut);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;font:inherit}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+main{padding:18px 20px;max-width:1200px}section{display:none}section.on{display:block}
+.guide{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ac);padding:8px 12px;margin-bottom:14px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+select,input{background:var(--panel);color:var(--tx);border:1px solid var(--line);padding:6px 8px;border-radius:5px;font:inherit}
+button.go{background:var(--ac);color:#05202e;border:0;border-radius:5px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.go.alt{background:var(--panel);color:var(--tx);border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+pre{background:var(--panel);border:1px solid var(--line);padding:10px;margin:0;overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,monospace;border-radius:6px}
+pre .ln{display:block;min-height:1.5em}pre .ad{background:var(--ad)}pre .tag{color:var(--ac)}
+h3{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.find{border:1px solid var(--line);border-left:3px solid var(--bad);background:var(--panel);padding:6px 10px;margin-bottom:6px;border-radius:4px}
+.find.warn{border-left-color:var(--warn)}.clean{border-left:3px solid var(--ok);background:var(--panel);padding:6px 10px;border-radius:4px}
+.find b{color:var(--tx)}.find span{color:var(--mut)}
+.note{background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:6px;margin-top:8px;white-space:pre-wrap}
+.tier{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--mut);margin-bottom:6px}
+.tier.model{color:var(--ok);border-color:var(--ok)}.tier.tmpl{color:var(--warn);border-color:var(--warn)}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line)}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px}.num{text-align:right;font-variant-numeric:tabular-nums}
+.keep{color:var(--ok)}.drop{color:var(--bad)}.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.big{font-size:22px;font-weight:700}.kpis{display:flex;gap:24px;margin:10px 0 14px;flex-wrap:wrap}.kpis div span{display:block;color:var(--mut);font-size:12px;font-weight:400}
+footer{padding:14px 20px;color:var(--mut);border-top:1px solid var(--line)}a{color:var(--ac)}
+</style>
+</head>
+<body>
+<header><h1>SSAI manifest lab</h1><p>Per-session live HLS playlists with server-side ad insertion, a linter for the defects that break playback, a concurrency load run, an encode-ladder cost analysis, and an AI triage note whose facts and citations are checked by code. Synthetic streams; no real media.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="t-manifest">
+ <div class="guide">1. The page opens on a clean per-session playlist: the shaded lines are the 30 s ad break the server stitched in. 2. Pick a defect under <b>Break it</b> and press <b>Inject and lint</b>: the linter names the rule. 3. Press <b>Ask the model to explain</b>: the note must cite the finding ids the code produced.</div>
+ <div class="row">
+  <label>Session<input id="session" value="viewer-1" size="10"></label>
+  <label>Device<select id="device"></select></label>
+  <label>Rung<select id="rung"></select></label>
+  <label>Ad pod<select id="pod"></select></label>
+  <label>Break it<select id="defect"></select></label>
+  <button class="go alt" id="b-clean">Build clean</button>
+  <button class="go" id="b-inject">Inject and lint</button>
+  <button class="go alt" id="b-explain">Ask the model to explain</button>
+ </div>
+ <div class="cols">
+  <div><h3>Media playlist (<span id="m-rung"></span>, <span id="m-pod"></span>)</h3><pre id="media"></pre><h3 style="margin-top:12px">Master playlist for this device</h3><pre id="master" style="max-height:170px"></pre></div>
+  <div><h3>Linter</h3><div id="findings"></div><div id="note"></div></div>
+ </div>
+</section>
+<section id="t-load">
+ <div class="guide">A live event means thousands of viewers refreshing a playlist every few seconds. This runs the same builds through a goroutine worker pool twice: without and with a sharded cache of the shared timeline. Both runs check that every session's media sequence never moves backwards.</div>
+ <div class="row"><label>Sessions<input id="l-s" type="number" value="2000" min="1" max="5000"></label><label>Refreshes<input id="l-r" type="number" value="5" min="1" max="20"></label><label>Workers<input id="l-w" type="number" value="16" min="1" max="64"></label><button class="go" id="b-load">Run peak load</button></div>
+ <div id="load"></div>
+</section>
+<section id="t-ladder">
+ <div class="guide">A rung is dropped when it buys less than the quality gain a viewer can notice (default 2 VMAF points) and its viewers move down to the last kept rung. The dollar figure uses an editable CDN price per GB and a synthetic viewer mix.</div>
+ <div class="row"><label>Minimum VMAF gain<input id="g-gain" type="number" value="2" step="0.5" min="0" max="20"></label><label>CDN $ per GB<input id="g-price" type="number" value="0.02" step="0.005" min="0.001" max="1"></label><button class="go" id="b-ladder">Analyze ladder</button></div>
+ <div id="ladder"></div>
+</section>
+<section id="t-triage">
+ <div class="guide">Four playback incidents. Code reads the cohort numbers and the linter findings and decides the cause (or abstains). The model only words the note, and a reply that states a number or cites an id the code did not produce is rejected. INC-4 has decode errors but a clean linter: the right answer is "not the ads".</div>
+ <div class="row"><label>Incident<select id="inc"></select></label><button class="go" id="b-triage">Diagnose and write the note</button></div>
+ <div class="cols"><div><h3>Cohorts</h3><div id="cohorts"></div></div><div><h3>Diagnosis</h3><div id="diag"></div></div></div>
+</section>
+<section id="t-eval">
+ <div class="guide">Every lint rule is scored on injected defects across pods, devices and rungs, plus clean builds and a legal near-miss. <b>Break the linter</b> switches one rule off and the gate must fail.</div>
+ <div class="row"><label>Switch off<select id="e-dis"></select></label><button class="go" id="b-eval">Run eval</button></div>
+ <div id="eval"></div>
+</section>
+</main>
+<footer>The code is in the repository README, section "Technical details". Model answers come from the shared free gateway and are labelled with the tier that answered.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=(u,o)=>fetch(u,o).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d});
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const tabs=[['manifest','Session manifest'],['load','Peak load'],['ladder','Ladder and cost'],['triage','Triage'],['eval','Eval']];
+tabs.forEach(([k,l],i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+l;b.onclick=()=>show(k);b.id='tab-'+k;$('tabs').appendChild(b)});
+function show(k){tabs.forEach(([t])=>{$('t-'+t).classList.toggle('on',t===k);$('tab-'+t).classList.toggle('on',t===k)});if(k==='ladder'&&!$('ladder').innerHTML)runLadder();if(k==='eval'&&!$('eval').innerHTML)runEval()}
+function opt(sel,vals,def){sel.innerHTML=vals.map(v=>`<option${v===def?' selected':''}>${v}</option>`).join('')}
+function tierBadge(n){const m=n.source==='model';return `<span class="tier ${m?'model':'tmpl'}">${m?'model reply, tier: '+esc(n.tier):'deterministic text'} · ${esc(n.label)}</span>`}
+function paint(text){let inAd=false;return text.split('\n').map(l=>{if(l.startsWith('#EXT-X-CUE-OUT'))inAd=true;if(l.startsWith('#EXT-X-CUE-IN'))inAd=false;const t=/^#/.test(l)?'tag':'';const h=`<span class="${t}">${esc(l)}</span>`;return `<span class="ln${inAd&&!l.startsWith('#EXT-X-CUE-IN')?' ad':''}">${h}</span>`}).join('')}
+let meta;
+function body(inj){return {session:$('session').value,device:$('device').value,rung:$('rung').value,pod:$('pod').value,inject:inj||''}}
+function showBuild(b){$('m-rung').textContent=b.rung;$('m-pod').textContent=b.pod+' '+b.creatives.join(', ');$('media').innerHTML=paint(b.media);$('master').textContent=b.master;
+ $('findings').innerHTML=b.findings.length?b.findings.map(f=>`<div class="find ${f.severity==='warn'?'warn':''}"><b>${f.id}</b> ${esc(f.title)}<br><span>${esc(f.detail)}</span></div>`).join(''):'<div class="clean">No findings: discontinuities, durations, cue pairing, codecs and sequence all check out.</div>';
+ $('note').innerHTML=''}
+async function build(inj){showBuild(await post('/api/build',body(inj)))}
+async function explain(){$('note').innerHTML='<div class="note">Asking the model...</div>';const r=await post('/api/explain',body($('defect').value==='none'?'':$('defect').value));showBuild(r.build);$('note').innerHTML=`<div class="note">${tierBadge(r.note)}<br>${esc(r.note.text)}</div>`}
+$('b-clean').onclick=()=>build('');$('b-inject').onclick=()=>build($('defect').value==='none'?'':$('defect').value);$('b-explain').onclick=()=>explain().catch(e=>$('note').innerHTML='<div class="note">'+esc(e.message)+'</div>');
+['device','rung','pod'].forEach(i=>$(i).onchange=()=>build(''));
+$('b-load').onclick=async()=>{$('load').innerHTML='Running...';try{const r=await post('/api/load',{sessions:+$('l-s').value,refreshes:+$('l-r').value,workers:+$('l-w').value});
+ $('load').innerHTML='<table><tr><th>Mode</th><th class=num>Playlists</th><th class=num>Per second</th><th class=num>p50 µs</th><th class=num>p95 µs</th><th class=num>p99 µs</th><th class=num>Sequence errors</th></tr>'+r.map(x=>`<tr><td>${x.mode}</td><td class=num>${x.requests}</td><td class=num>${Math.round(x.perSec).toLocaleString()}</td><td class=num>${x.p50us}</td><td class=num>${x.p95us}</td><td class=num>${x.p99us}</td><td class=num>${x.errors}</td></tr>`).join('')+'</table><p class="guide">Measured on this host with '+r[0].workers+' workers; it is a small shared container, so read the ratio between the rows, not the absolute rate.</p>'}catch(e){$('load').textContent=e.message}};
+async function runLadder(){const r=await j(`/api/ladder?minGain=${$('g-gain').value}&price=${$('g-price').value}`);
+ $('ladder').innerHTML=`<div class="kpis"><div class="big">${r.savingPct}%<span>CDN cost saved</span></div><div class="big">$${r.costBefore} → $${r.costAfter}<span>per 1,000 viewing hours</span></div><div class="big">${r.vmafBefore} → ${r.vmafAfter}<span>viewer-weighted VMAF</span></div></div><table><tr><th>Rung</th><th class=num>kbps</th><th class=num>VMAF</th><th class=num>Viewer share %</th><th>Decision</th><th>Why</th></tr>`+r.rows.map(x=>`<tr><td>${x.name}</td><td class=num>${x.kbps}</td><td class=num>${x.vmaf}</td><td class=num>${x.share}</td><td class="${x.keep?'keep':'drop'}">${x.keep?'keep':'drop → '+x.moveTo}</td><td>${esc(x.reason)}</td></tr>`).join('')+'</table>'}
+$('b-ladder').onclick=runLadder;
+let incs=[];
+$('b-triage').onclick=async()=>{const id=$('inc').value;const inc=incs.find(x=>x.id===id);
+ $('cohorts').innerHTML=`<p>${esc(inc.title)}</p><table><tr><th>Device</th><th>CDN</th><th>Phase</th><th class=num>Sessions</th><th class=num>Rebuffer %</th><th class=num>Decode err %</th></tr>`+inc.cohorts.map(c=>`<tr><td>${c.device}</td><td>${c.cdn}</td><td>${c.phase}</td><td class=num>${c.sessions}</td><td class=num>${c.rebufferPct}</td><td class=num>${c.decodeErrPct}</td></tr>`).join('')+`</table><p>Linter findings for the pod: ${inc.lint&&inc.lint.length?inc.lint.join(', '):'none'}</p>`;
+ $('diag').innerHTML='Working...';
+ try{const r=await post('/api/triage',{id});$('diag').innerHTML=`<div class="find ${r.diagnosis.cause==='unclear'?'warn':''}"><b>${esc(r.diagnosis.cause)}</b> (decided by code)<br>`+r.diagnosis.evidence.map(e=>`<span>[${e.id}] ${esc(e.text)}</span>`).join('<br>')+`</div><div class="note">${tierBadge(r.note)}<br>${esc(r.note.text)}</div>`}catch(e){$('diag').textContent=e.message}};
+async function runEval(){$('eval').innerHTML='Running...';const d=$('e-dis').value==='none'?'':'?disable='+$('e-dis').value;const r=await j('/api/eval'+d);
+ $('eval').innerHTML=`<p>Gate: <span class="${r.pass?'pass':'fail'}">${r.pass?'PASS':'FAIL'}</span> ${r.gate&&r.gate.length?esc(r.gate.join('; ')):''}</p><table><tr><th>Rule</th><th>Injected defect</th><th class=num>Caught</th></tr>`+r.lint.map(x=>`<tr><td>${x.rule}</td><td>${x.kind}</td><td class="num ${x.caught===x.injected?'':'fail'}">${x.caught}/${x.injected}</td></tr>`).join('')+`</table><br><table><tr><th>Control</th><th class=num>Result</th></tr><tr><td>Clean builds wrongly flagged</td><td class=num>${r.cleanFlagged}/${r.cleanBuilds}</td></tr><tr><td>Legal near-miss (6.4 s segment) wrongly flagged</td><td class=num>${r.nearMissFlagged}/${r.nearMiss}</td></tr><tr><td>Model replies with a bad number or id rejected</td><td class=num>${r.guardRejected}/${r.guardCases}</td></tr><tr><td>Load run sequence errors</td><td class=num>${r.loadErrors}</td></tr></table><br><table><tr><th>Triage class (synthetic incidents)</th><th class=num>Correct</th></tr>`+r.triage.map(x=>`<tr><td>${x.class}</td><td class=num>${x.correct}/${x.cases}</td></tr>`).join('')+`</table><p>Incidents whose data supports no cause but got one blamed: ${r.falseBlame}</p>`}
+$('b-eval').onclick=runEval;
+(async()=>{meta=await j('/api/meta');opt($('device'),meta.devices,'tv');opt($('rung'),meta.rungs,'720p-2800');opt($('pod'),meta.pods,'pod-a');
+ $('defect').innerHTML='<option value="none">none (clean)</option>'+meta.defects.map(d=>`<option value="${d.Kind}"${d.Kind==='codec-mismatch'?' selected':''}>${d.Rule||'legal'}: ${esc(d.Title)}</option>`).join('');
+ $('e-dis').innerHTML='<option value="none">nothing (all rules on)</option>'+meta.rules.map(r=>`<option value="${r.id}">${r.id} ${esc(r.title)}</option>`).join('');
+ incs=await j('/api/incidents');$('inc').innerHTML=incs.map(i=>`<option value="${i.id}">${i.id}: ${esc(i.title)}</option>`).join('');
+ show('manifest');await build('')})();
+</script>
+</body>
+</html>

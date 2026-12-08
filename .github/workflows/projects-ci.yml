@@ -249,6 +249,21 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/harness eval
 
+  ssai-manifest-lab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/ssai-manifest-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/ssai-manifest-lab/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/ssailab eval
+
   stablecoin-security-triage:
     runs-on: ubuntu-latest
     defaults:
