@@ -1463,5 +1463,10 @@
     "name": "dispatch-ask-ship-loop",
     "tag": "One-line ops request to scope questions, a measured dispatch change on synthetic data, a weekly note whose numbers are checked against the code, and a critical review of an AI-written NATS consumer (TypeScript/Node).",
     "url": "https://dispatch-ask-ship-loop.demo.tanglement.ai"
+  },
+  {
+    "name": "service-resolution-copilot",
+    "tag": "Ticket resolution RAG: hybrid retrieval eval, verified citations, abstain/escalate, PII redaction, approval gate",
+    "url": "https://service-resolution-copilot.demo.tanglement.ai"
   }
 ]
