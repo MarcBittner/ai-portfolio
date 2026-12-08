@@ -13,9 +13,11 @@ A Rails API for a high-volume campaign-contributions data layer: Postgres partit
 
 ## Try this
 
-1. Call `GET /rollups?cycle=2024` on the live demo.
-2. Call `GET /plan?cycle=2024` to see partition pruning.
-3. `POST /ask` a plain-English question and read the guarded SQL it ran.
+1. Open the live demo: it is a one-page UI. Pick a cycle and read who raised what.
+2. See the query plan below it: only that cycle's partition is read.
+3. Click a suggested question (or type one) and read the guarded SQL it ran. The `DROP TABLE` chip shows the guard rejecting a write.
+
+The same three things are plain JSON for scripts: `GET /rollups?cycle=2024`, `GET /plan?cycle=2024`, `POST /ask`. `GET /` returns the page to a browser and the endpoint list to anything else.
 
 ## Architecture
 
