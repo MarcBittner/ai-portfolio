@@ -10,7 +10,7 @@ section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:
 th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .scroll{overflow-x:auto}button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:4px 12px;cursor:pointer}
 button.ghost{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:default}
-.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;border:1px solid currentColor}
+.tag{display:inline-block;white-space:nowrap;border-radius:20px;padding:0 8px;font-size:12px;border:1px solid currentColor}
 .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 .step{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:6px 0}
 .memo{background:var(--bg);border-radius:8px;padding:10px;margin:8px 0}
@@ -42,7 +42,7 @@ pre{background:var(--bg);padding:8px;border-radius:6px;white-space:pre-wrap;marg
 <script>
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const usd=v=>'$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:2});
+const usd=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(+v)?0:2,maximumFractionDigits:2});
 const api=async(p,body)=>{const r=await fetch(p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d};
 const STATUS={opportunity:['bad','money lost'],needs_reading:['warn','unread clause'],clear:['good','clear']};
 let rows=[],areas={},all=false;
