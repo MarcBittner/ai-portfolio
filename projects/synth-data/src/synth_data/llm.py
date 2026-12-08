@@ -35,7 +35,8 @@ OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 # Default to a *free* model. Verified reliable on the free tier (Jun 2026).
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
+OPENROUTER_MODEL = os.environ.get(
+    "OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
 # Tried in order when the primary free model is rate-limited (OpenRouter `models`).
 # OpenRouter caps the `models` fallback array at 3 entries.
 OPENROUTER_FREE_FALLBACKS = [

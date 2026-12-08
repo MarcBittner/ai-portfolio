@@ -61,7 +61,8 @@ _FREE_FALLBACKS = [
 _DEFAULT_MODEL = {
     "anthropic": os.environ.get("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"),
     "openai": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
-    "openrouter": os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"),
+    "openrouter": os.environ.get(
+        "OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"),
     "ollama": os.environ.get("OLLAMA_MODEL", "llama3.1:8b"),
 }
 
@@ -181,7 +182,8 @@ def _call(provider: str, system: str, user: str, *, json_mode: bool,
                     {"authorization": f"Bearer {key}"}, timeout=60)
         text = out["choices"][0]["message"]["content"]
         u = out.get("usage", {})
-        return (text, out.get("model") or model, u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
+        return (text, out.get("model") or model, 
+                u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
 
     if provider == "ollama":
         body = {
