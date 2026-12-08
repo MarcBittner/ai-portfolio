@@ -9,8 +9,10 @@ from .store import Store
 
 PHRASE_SYSTEM = (
     "You rewrite a short draft message from a courteous debt-recovery assistant in a warmer, plain voice. "
-    "Use at most 2 short sentences. Keep every dollar figure exactly as in the draft. "
-    "Add no new facts, promises, advice or consequences. Output only the message."
+    "Use at most 2 short sentences. Copy every dollar figure and number from the draft exactly and write no other numbers. "
+    "Add no new facts, promises, advice or consequences. Output only the message.\n\n"
+    "Example\nDraft: You could pay $50.00 a month for 12 months ($600.00 in total).\n"
+    "Message: Good news, you could pay $50.00 a month for 12 months, $600.00 in total."
 )
 
 BAD_DRAFTS = {
