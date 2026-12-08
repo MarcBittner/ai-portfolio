@@ -69,6 +69,7 @@ jobs:
           - eligibility-classifier-lab
           - voice-agent-rl-environment
           - llm-inference-router
+          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
@@ -82,6 +83,7 @@ jobs:
 
   desktop-sandbox-sdk:
     runs-on: ubuntu-latest
+          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/computer-use-desktop-sandbox/sdk/ts
@@ -94,6 +96,7 @@ jobs:
 
   cycleledger:
     runs-on: ubuntu-latest
+          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/cycleledger
@@ -123,6 +126,7 @@ jobs:
 
   coding-agent-workspace-harness:
     runs-on: ubuntu-latest
+          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/coding-agent-workspace-harness
@@ -138,6 +142,7 @@ jobs:
 
   relaytoken:
     runs-on: ubuntu-latest
+          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/relaytoken
@@ -151,6 +156,7 @@ jobs:
 
   trueline:
     runs-on: ubuntu-latest
+          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/trueline
@@ -164,6 +170,7 @@ jobs:
 
   plain-english-ui-checker:
     runs-on: ubuntu-latest
+          - deterministic-workflow-agent
     defaults:
       run:
         working-directory: projects/plain-english-ui-checker
