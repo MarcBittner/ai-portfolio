@@ -645,8 +645,8 @@ async function refreshAudit(){
   $("#audit").innerHTML=`<thead><tr><th>#</th><th>role</th><th>record</th><th>field</th><th>class</th><th>action</th><th>purpose</th><th>decision</th></tr></thead><tbody>`+
     (a.entries.slice(-14).reverse().map((e,i)=>{
       const fresh=(a.entries.length>prevLen && i===0)?"fresh":"";
-      return `<tr class="${fresh}"><td>${e.seq}</td><td>${e.role}</td><td class="mono">${e.record_id}</td>
-        <td class="mono">${e.field}</td><td>${e.field_class}</td><td>${e.action}</td><td>${e.purpose||'—'}</td>
+      return `<tr class="${fresh}"><td>${e.seq}</td><td>${e.role}</td><td class="mono">${e.record_id||"—"}</td>
+        <td class="mono">${e.field||"—"}</td><td>${e.field_class||"—"}</td><td>${e.action}</td><td>${e.purpose||'—'}</td>
         <td><span class="badge ${e.allowed?'b-allow':'b-block'}">${e.allowed?'allow':'deny'}</span></td></tr>`;
     }).join("")||`<tr><td colspan="8" class="muted" style="padding:16px">No access requests yet.</td></tr>`)+`</tbody>`;
   prevLen=a.entries.length;
