@@ -200,6 +200,9 @@ class GatewayModel:
         if tier == "fallback" and data.get("x_label"):
             label += f" ({data['x_label']})"
         action = self._parse(data["choices"][0]["message"]["content"], tools)
+        if action.tool and any(s["tool"] == action.tool and s["args"] == action.args
+                               for s in steps):
+            raise ModelUnusable("repeated an earlier call")
         action.label = label
         return action
 
