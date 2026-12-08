@@ -176,9 +176,8 @@ def do_tune(sid: str, rule: dict, technique: str) -> dict:
         return {"error": "rule refused", "problems": p or ["source not onboarded"]}
     t = rules.tune(db(s, "train"), rule, technique)
     hold = rules.backtest(db(s, "holdout"), t["rule"], technique)
-    for a in hold["alerts"]:
+    for a in hold["alerts"] + t["train"]["alerts"]:
         a.pop("ids")
-    t["train"].pop("alerts")
     _log(s, f"tuned {technique}: {len(t['edits'])} edits")
     return {"edits": t["edits"], "train": t["train"], "holdout": hold, **_complete(t["rule"], technique)}
 
