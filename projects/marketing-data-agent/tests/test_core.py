@@ -147,3 +147,39 @@ def test_api_endpoints():
     assert c.post(f"/api/brief/{b['id']}/decide", json={"approve": True}).status_code == 409
     assert c.get("/api/audit").json()["entries"]
     assert c.get("/api/eval").json()["gate"] == "pass"
+
+
+def test_gateway_failure_is_labelled_and_falls_back(monkeypatch):
+    from mdagent import llm
+
+    def down(*a, **k):
+        raise llm.GatewayUnavailable("gateway has no model reachable (offline tier)")
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr(llm, "chat", down)
+    r = Agent(WH, AuditLog()).ask("Revenue by region")
+    assert r.status == "answered" and "did not answer" in r.provider["label"]
+    assert any(c["name"] == "model" and not c["ok"] for c in r.checks)
+
+
+def test_gateway_reply_is_used_and_checked(monkeypatch):
+    from mdagent import llm
+
+    def fake(system, prompt, visitor="", max_tokens=0):
+        if system is llm.SQL_SYSTEM:
+            return llm.Reply("SELECT c.region AS region, ROUND(SUM(o.amount),2) AS value FROM orders o "
+                             "JOIN customers c ON c.customer_id=o.customer_id GROUP BY 1", "free", "free model", 50, 20)
+        return llm.Reply("Top is na-west [row:na-west] with 5 [row:ghost].", "fallback", "small model", 40, 10)
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr(llm, "chat", fake)
+    r = Agent(WH, AuditLog()).ask("Revenue by region")
+    assert r.sql_source == "model via gateway (free)"
+    assert any(c["name"] == "citations" and "ghost" in c["detail"] for c in r.checks)
+    assert r.narration_source.startswith("code-written (model narration rejected)")
+    assert r.as_dict()["cost"]["tokens_in"] == 90
+
+
+def test_eval_ignores_a_configured_gateway(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    assert evaluate.run()["gate"] == "pass"

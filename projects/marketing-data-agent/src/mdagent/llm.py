@@ -57,10 +57,13 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 300) -> 
     try:
         with urllib.request.urlopen(req, timeout=45) as r:
             d = json.loads(r.read())
+        if d.get("x_tier") == "offline":
+            raise GatewayUnavailable("gateway has no model reachable (offline tier)")
         u = d.get("usage", {})
         return Reply(d["choices"][0]["message"]["content"], d.get("x_tier", "unknown"),
                      d.get("x_label", ""), u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
     except urllib.error.HTTPError as e:
-        raise GatewayUnavailable(f"gateway HTTP {e.code}") from e
+        why = "visitor limit reached, try later" if e.code == 429 else f"HTTP {e.code}"
+        raise GatewayUnavailable(f"gateway {why}") from e
     except (urllib.error.URLError, TimeoutError, KeyError, json.JSONDecodeError) as e:
         raise GatewayUnavailable(f"gateway failed: {e}") from e

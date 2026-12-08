@@ -133,6 +133,7 @@ class Agent:
                 self._step(run, "model writes SQL", t, rep.tier, rep.tokens_in, rep.tokens_out)
             except llm.GatewayUnavailable as e:
                 self._step(run, "model writes SQL", t, f"unavailable: {e}")
+                self._down(run, e)
                 run.checks.append({"name": "model", "ok": False,
                                    "detail": f"gateway unavailable ({e}); used offline path"})
 
@@ -186,6 +187,7 @@ class Agent:
                 self._step(run, "model narrates", t, rep.tier, rep.tokens_in, rep.tokens_out)
             except llm.GatewayUnavailable as e:
                 self._step(run, "model narrates", t, f"unavailable: {e}")
+                self._down(run, e)
         t = time.perf_counter()
         chk = verify.check_narration(text, keys, vals, own)
         self._step(run, "verify narration", t,
@@ -208,6 +210,11 @@ class Agent:
         run.needs_review = it.confidence < 0.9 and not override
         self.audit.add("answered", run.id, f"{it.metric}/{it.dimension}")
         return run
+
+    @staticmethod
+    def _down(run: Run, e: Exception):
+        run.provider["tier"] = "offline"
+        run.provider["label"] = f"code-written path; the model gateway did not answer ({e})"
 
     @staticmethod
     def _provider(run: Run, rep: llm.Reply):
