@@ -35,6 +35,10 @@ def check(draft: str, allowed_codes: set[str], allowed_amounts: list[float], req
         m = re.search(pat, draft, re.I)
         if m:
             out.append({"code": code, "detail": f"contains '{m.group(0)}'"})
+    if not re.search(r"\b(?:reconsider\w*|re-?review\w*|review\w*|reprocess\w*|process\w*)\b", draft, re.I):
+        out.append({"code": "off-topic", "detail": "does not ask the payer to reconsider or process the claim"})
+    if re.search(r"\b(?:I|my|me)\b", draft):
+        out.append({"code": "wrong-voice", "detail": "the letter is from the provider's team: use 'we'"})
     if draft.rstrip()[-1] not in ".!?)":
         out.append({"code": "truncated", "detail": "ends mid-sentence"})
     return out
