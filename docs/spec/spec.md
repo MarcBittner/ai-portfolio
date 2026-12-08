@@ -28,16 +28,35 @@ ai-portfolio/
 
 | Project | Status | Summary |
 |---|---|---|
-| [persona-twin](../../projects/persona-twin/) | In development | Query AI digital twins of synthetic HEXACO personas, grounded in retrieved data with citations — RAG pipeline (chunking/embedding/vector search/reranking), multi-provider LLM routing (OpenAI + Anthropic), layered evaluation harness, PII redaction. |
-| [tanglement-showcase](../../projects/tanglement-showcase/) | Work showcase | Curated public showcase of Tanglement.ai — a decentralized P2P, client-side, multi-provider LLM routing network (Chord DHT + gossip, WireGuard mesh). Technical spec, Next.js demo site, a stdlib-only Go code sample, and the pitch deck. |
-| [pii-redactor](../../projects/pii-redactor/) | v0.1.0 | Deterministic PII detection + redaction — FastAPI service and zero-build web UI. Regex + checksum validation (Luhn, IBAN mod-97, IPv4 range); five redaction styles; live highlighting. No model, no network. |
-| [evalkit](../../projects/evalkit/) | v0.1.0 | Deterministic, offline-first LLM evaluation toolkit — library + FastAPI service + UI. Layered metrics (exact/contains/token-F1/semantic/refusal), regression gate, run comparison. No model, no network. |
-| [doc-extract](../../projects/doc-extract/) | v0.1.0 | Schema-driven structured extraction — FastAPI service + UI. Label-anchored + global-pattern strategies, type validation/normalization (date→ISO, money→number), per-field confidence and provenance spans. No model, no network. |
-| [agent-sandbox](../../projects/agent-sandbox/) | v0.1.0 | ReAct-style agent over safe deterministic tools (AST calculator, unit convert, date-diff, KB search) with multi-step chaining and a thought→action→observation trace UI. Pluggable planner; no model, no network. |
-| [promptguard](../../projects/promptguard/) | v0.1.0 | Deterministic LLM-firewall — scan prompts for injection/jailbreaks and responses for secret/PII leakage; allow/flag/block verdict + risk score. Never echoes detected secrets. No model, no network. |
-| [synth-data](../../projects/synth-data/) | v0.1.0 | Deterministic, PII-free synthetic dataset generation — library + FastAPI + UI. Seeded/reproducible; emails on RFC 2606 example.* and phones in the reserved 555-01xx range; JSON/CSV output. No model, no network. |
-| [forecast](../../projects/forecast/) | v0.1.0 | Classic-ML time-series forecasting + anomaly detection — library + FastAPI + chart UI. Hand-rolled methods (naive/mean/linear/SES/Holt/seasonal) with auto-selection by backtest, a 95% band, and rolling z-score anomalies. No LLM. |
-| [multimodal-ocr](../../projects/multimodal-ocr/) | v0.1.0 | OCR → PII-detection → box-level redaction — library + FastAPI + UI. Maps PII spans back to OCR token boxes and blacks them out; deterministic on bundled samples, opt-in Tesseract backend. Detected PII never echoed. |
+| [persona-twin](../../projects/persona-twin/) | v0.14.1 | RAG digital twins of synthetic personas: chunking, embeddings, rerank, layered eval, streaming chat, observability. |
+| [tanglement-showcase](../../projects/tanglement-showcase/) | showcase | P2P multi-provider LLM routing network: technical spec, Next.js teaser, Go sample (proprietary snapshot). |
+| [pii-redactor](../../projects/pii-redactor/) | v0.1.0 | PII detection and redaction: regex plus checksum core, optional LLM NER. |
+| [evalkit](../../projects/evalkit/) | v0.1.0 | Offline-first LLM evaluation toolkit with LLM judge and regression gate. |
+| [doc-extract](../../projects/doc-extract/) | v0.1.0 | Schema-driven document extraction with per-field provenance and LLM fill. |
+| [agent-sandbox](../../projects/agent-sandbox/) | v0.1.0 | ReAct agent over safe deterministic tools, rule or LLM planner, with trace UI. |
+| [promptguard](../../projects/promptguard/) | v0.1.0 | LLM firewall: prompt-injection, secret and PII scanning with an LLM classifier. |
+| [synth-data](../../projects/synth-data/) | v0.1.0 | Deterministic, PII-free synthetic data generation with optional LLM fields. |
+| [forecast](../../projects/forecast/) | v0.2.0 | Classic-ML time-series forecasting and anomaly detection (no-LLM core). |
+| [multimodal-ocr](../../projects/multimodal-ocr/) | v0.1.0 | OCR to PII detection to box-level redaction, with LLM NER. |
+| [reconcile](../../projects/reconcile/) | v0.1.0 | Line-item reconciliation: extract, diff against baseline and market, recoverable dollars, review queue. |
+| [llm-gateway](../../projects/llm-gateway/) | v0.1.0 | Provider-agnostic LLM gateway: firewall, PII/secret redaction, routing, tamper-evident audit. |
+| [slo-kit](../../projects/slo-kit/) | v0.1.0 | Instrumented SRE reference: RED metrics, SLOs and error budgets, traces, incident-burn demo. |
+| [field-vault](../../projects/field-vault/) | v0.1.0 | Field-level de-identification, least-privilege access and tamper-evident audit for regulated records. |
+| [rtc-guard](../../projects/rtc-guard/) | v0.1.0 | Scoped WebRTC access tokens, adversarial test suite and AV-pipeline threat model. |
+| [rate-atlas](../../projects/rate-atlas/) | v0.1.0 | Normalizes inconsistent price-transparency files into one model; compares negotiated rates across payers. |
+| [attack-surface](../../projects/attack-surface/) | v0.1.0 | CT-log enumeration, service fingerprinting and a control-mapped exposure report. |
+| [txn-ledger](../../projects/txn-ledger/) | v0.1.0 | High-volume contributions store: partitioned schema, query-plan tuning, rollups, load test. |
+| [agent-factory](../../projects/agent-factory/) | v0.1.0 | Builds a tool-using agent from a declarative spec; LLM or rule planner. |
+| [trueline](../../projects/trueline/) | v0.1.0 | Invoice line-item verification: LLM extract, math checked in code, reconcile against PO and catalog (Next.js, Convex, Clerk). |
+| [postureline](../../projects/postureline/) | v0.1.0 | Security posture and compliance: warehouse masking-policy scan plus internet-exposure scan with control crosswalk. |
+| [relaytoken](../../projects/relaytoken/) | Go | Scoped WebRTC room access tokens with an adversarial breaker suite and LLM grant-risk linter. |
+| [cycleledger](../../projects/cycleledger/) | Rails | Contributions data layer on Postgres: cycle partitioning, rollups, EXPLAIN artifacts, NL-to-SQL behind a read-only guard. |
+| [quorum](../../projects/quorum/) | v0.1.0 | Vendor-neutral multi-agent orchestrator: workflow DAG, parallel fan-out, PII redaction and audit in the engine. |
+| [burnrate](../../projects/burnrate/) | v0.1.0 | Instrumented Flask SRE service: RED metrics, multi-window SLO burn rate, smoke-gated rollback. |
+| [baseplate](../../projects/baseplate/) | v0.1.0 | Platform paved road: Terraform/EKS/RDS, Argo CD, golden CI, LLM service scaffolder. |
+| [arbiter](../../projects/arbiter/) | v0.1.0 | OpenAI-compatible LLM gateway and cost/quality router driven by measured shadow-judged quality. |
+| [vigil](../../projects/vigil/) | v0.1.0 | Observability and SOC monitor for the whole portfolio: uptime, control-mapped findings, alerting. |
+| [counsel](../../projects/counsel/) | v0.1.0 | Grounded, trust-gated personal-finance copilot: code decides every number, the LLM only narrates. |
 
 > **Showcase exception.** `tanglement-showcase` is a *work showcase* (design
 > docs, a demo site, and a code sample), not a runnable reference project. It is

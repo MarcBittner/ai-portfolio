@@ -24,7 +24,7 @@
 - [x] Column-mapping precision/recall eval → `eval-report.md` (`./run.sh eval`)
 - [x] Tests: assist (offline matcher, specificity, ingest, eval) + llm
 
-## Phase 2 — Demo polish (interview bar) ✅
+## Phase 2 — Demo polish (polish) ✅
 
 - [x] **Guided demo path** — a numbered top strip + step badges so a first-time
       visitor has an obvious flow (compare → outliers → assisted ingest → diagnostics)

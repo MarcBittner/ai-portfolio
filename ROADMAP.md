@@ -4,29 +4,23 @@ Forward-looking plan for the portfolio. Per-project detail lives in each
 `projects/<name>/docs/spec/development-plan.md`; this file is the cross-cutting
 view and the prioritized sequence.
 
-_Last reconciled: 2026-06 — the LLM-routing / `run.sh` / CI work shipped across
-Projects 3–10; the roadmaps below are what's next._
-
 ## Status
 
-| Project | Version | Deployed | Next milestone |
-|---|---|---|---|
-| persona-twin | 0.14.1 | ✅ Argo | 0.15.0 — conversation-level eval, tenant isolation, cost/latency panel |
-| pii-redactor | 0.1.x | ✅ Argo | 0.2.0 |
-| evalkit | 0.1.x | ✅ Argo | 0.2.0 |
-| doc-extract | 0.1.x | ✅ Argo | 0.2.0 |
-| agent-sandbox | 0.1.x | ✅ Argo | 0.2.0 |
-| promptguard | 0.1.x | ✅ Argo | 0.2.0 |
-| synth-data | 0.1.x | ✅ Argo | 0.2.0 |
-| forecast | 0.1.x | ✅ Argo | 0.2.0 |
-| multimodal-ocr | 0.1.x | ✅ Argo | 0.2.0 |
-| tanglement-showcase | — | n/a | frozen (proprietary snapshot) |
+All 29 projects are live demos on Render (URLs in `scripts/live-urls.json`; see the
+[README](README.md) for the full list). persona-twin (0.14.1) and the eight original
+services also ship Kubernetes manifests and Argo CD Applications for local cluster use.
+tanglement-showcase is a frozen proprietary snapshot.
+
+| Project | Version | Next milestone |
+|---|---|---|
+| persona-twin | 0.14.1 | 0.15.0: conversation-level eval, tenant isolation, cost/latency panel |
+| pii-redactor, evalkit, doc-extract, agent-sandbox, promptguard, synth-data, multimodal-ocr | 0.1.x | 0.2.0 (below) |
+| forecast | 0.2.0 | calibrated intervals, CSV upload |
 
 ## Cross-cutting initiatives (highest leverage)
 
-1. **Deploy every service to Argo** ✅ done — all nine services (persona-twin +
-   the eight self-contained projects) now build to small non-root images
-   (64–256 MB) and sync Healthy via GitOps from `deploy/argocd`.
+1. **Deploy every service** ✅ done: all 29 run on Render; the original nine
+   also build to small non-root images with Argo CD manifests in `deploy/argocd`.
 2. **Shared-code decision** — `llm.py` is vendored 9×, and PII detectors are
    duplicated across pii-redactor / promptguard / multimodal-ocr. Choose:
    keep vendored (self-containment, current ethos) **or** extract an installable

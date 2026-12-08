@@ -25,7 +25,7 @@ docker run --rm -p 8080:8080 -e OPENROUTER_API_KEY=... rate-atlas
 
 ## Platform wrapper (illustrative — "what I'd build")
 
-> Everything below is the production envelope a Platform Ops role would own. It is
+> Everything below is the production envelope platform operations would own. It is
 > **not deployed** anywhere; the artifacts under `deploy/` are skeletons that show
 > the shape. See `docs/observability.md` for the SLIs/SLOs that wrap it.
 

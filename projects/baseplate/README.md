@@ -34,7 +34,7 @@ The two things this demo is built to prove:
   latency.
 
 > The Terraform and Kubernetes here are **illustrative** — they sketch the
-> platform a Platform Operations role would own, and aren't applied (the live
+> platform platform operations would own, and aren't applied (the live
 > demo runs the FastAPI console on Render's free tier; the same container would
 > run on the EKS cluster sketched here). The LLM scaffolder routes
 > **Anthropic/OpenAI → local Ollama → free (OpenRouter) → a deterministic

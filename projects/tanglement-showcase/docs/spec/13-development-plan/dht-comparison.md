@@ -279,7 +279,7 @@ While the four protocols above represent the most well-known DHT designs, severa
 - **Key Feature**: Kademlia variant optimized for BitTorrent's specific requirements
 - **Differences**: Simplified k-bucket management, aggressive timeout values, different k parameter
 - **Production Use**: BitTorrent network (~200 million concurrent nodes)
-- **Pros**: Proven at massive scale, numerous optimizations battle-tested
+- **Pros**: Proven at massive scale, many optimizations battle-tested
 - **Cons**: Optimized for BitTorrent's specific workload (short-lived queries)
 - **Verdict**: Study optimizations for ideas, but use standard Kademlia/libp2p as base
 

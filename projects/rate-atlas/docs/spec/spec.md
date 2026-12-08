@@ -27,7 +27,7 @@ in [`../../README.md`](../../README.md); the platform envelope is in
   every rate is placed by deterministic, testable code.
 - Run for a reviewer with **no keys**, via documented fallbacks, on free hosting.
 - Be **platform-shaped** — containerized, with an illustrative Terraform/EKS/Argo CD
-  envelope and SLI/SLO observability (the role this targets is Platform Operations).
+  envelope and SLI/SLO observability (platform operations concerns are sketched, not deployed).
 
 ## Non-goals (current scope)
 

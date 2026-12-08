@@ -1,7 +1,7 @@
 # Render Blueprint — the Blueprint-managed free Docker services for this repo.
 # Other demos (and postureline/burnrate/baseplate) are managed via the Render API,
 # not this Blueprint — keep them OUT of here to avoid duplicate blueprint services.
-# Free tier sleeps after ~15 min idle and cold-starts in ~30-60s; runs fully offline.
+# Free tier sleeps after ~15 min idle and cold-starts in about 15 s; runs fully offline.
 services:
   - type: web
     name: persona-twin
