@@ -62,6 +62,7 @@ jobs:
           - agent-deployment-architecture-review
           - facility-telemetry-copilot
           - gpu-fabric-network-monitor
+          - flow-abuse-detection-platform
           - fde-deployment-tracker
           - guided-api-integration-sandbox
           - ivr-crm-payment-flow-simulator
