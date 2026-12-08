@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deterministic workflow agent</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--dim:#8b98a8;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--info:#58a6ff;--acc:#a371f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:20px;margin:0 0 4px}p.claim{margin:0 0 14px;color:var(--dim)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 14px;border-radius:6px;cursor:pointer}
+.tabs button.on{background:var(--panel);color:var(--fg);border-color:var(--info)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left;max-width:320px}
+.chip.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.chip b{display:block}.chip span{color:var(--dim);font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button.go{background:var(--ok);color:#04130a;border:0;padding:8px 18px;border-radius:6px;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:default}button.alt{background:var(--info);color:#04101f}button.bad{background:var(--bad);color:#1c0402}
+select{background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:6px;border-radius:6px}
+.pipe{display:flex;flex-wrap:wrap;gap:6px}.step{padding:4px 8px;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--dim)}
+.step.done{border-color:var(--ok);color:var(--ok)}.step.eff{border-style:dashed}
+.banner{padding:8px 12px;border-radius:6px;margin-bottom:10px;border:1px solid var(--line)}
+.banner.completed{border-color:var(--ok);color:var(--ok)}.banner.needs_human,.banner.rejected{border-color:var(--bad);color:var(--bad)}
+.banner.awaiting_approval,.banner.crashed{border-color:var(--warn);color:var(--warn)}.banner.running{border-color:var(--info);color:var(--info)}
+.ev{display:grid;grid-template-columns:130px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}.tag{font:600 11px ui-monospace,monospace;text-transform:uppercase;color:var(--dim)}
+.k-choice .tag,.k-model_call .tag{color:var(--info)}.k-step_start .tag{color:var(--acc)}.k-step_done .tag,.k-completed .tag,.k-gate_passed .tag{color:var(--ok)}
+.k-gate_held .tag,.k-crash .tag,.k-drift_detected .tag,.k-choice_rejected .tag,.k-schema_rejected .tag,.k-duplicate_suppressed .tag{color:var(--warn)}
+.k-injection_blocked .tag,.k-escalated .tag{color:var(--bad)}
+code{font:12px ui-monospace,monospace;color:var(--dim);word-break:break-all}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.small{color:var(--dim);font-size:12px}
+footer{color:var(--dim);font-size:12px;margin-top:16px}a{color:var(--info)}
+.hide{display:none}
+</style></head><body><main>
+<h1>Deterministic workflow agent</h1>
+<p class="claim">An order-to-invoice process the model cannot wander off. The model only orders steps that code has already verified; code owns permissions, retries, state and approval.</p>
+<div class="tabs"><button id="t-run" class="on">Run a scenario</button><button id="t-eval">Eval and gate</button></div>
+
+<section id="v-run">
+ <div class="panel"><div class="small">1. Pick a scenario (the routine one is preloaded), 2. press Run.</div>
+  <div class="chips" id="chips"></div>
+  <div class="row"><button class="go" id="run">Run</button>
+   <label class="small">Step chooser <select id="chooser"><option value="llm">Model via shared gateway</option><option value="policy">Fixed policy (no model)</option></select></label>
+   <span class="small" id="gw"></span></div></div>
+ <div class="panel"><div class="small">Workflow (dashed = side effect)</div><div class="pipe" id="pipe"></div></div>
+ <div id="banner" class="banner hide"></div>
+ <div class="row hide" id="actions" style="margin:0 0 10px"></div>
+ <div class="panel"><b>Trace</b> <span class="small">every choice, argument check and guardrail decision, in order</span><div id="trace"></div></div>
+ <div class="panel"><b>External ledger</b> <span class="small" id="ledgerNote"></span><table id="ledger"></table></div>
+</section>
+
+<section id="v-eval" class="hide">
+ <div class="panel"><div>Regression suite: one row per behaviour, run on the fixed policy so the numbers repeat exactly. The gate fails the build below 100%.</div>
+  <div class="row"><label class="small">Break a guardrail <select id="brk"><option value="">none (all guardrails on)</option></select></label>
+   <button class="go alt" id="evrun">Run eval</button></div></div>
+ <div id="evbanner" class="banner hide"></div>
+ <div class="panel"><table id="evtab"></table></div>
+</section>
+<footer>Technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/deterministic-workflow-agent#technical-details">README</a>. All data is synthetic.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+let meta,scenario="routine",runId=null,es=null,steps=[];
+const J=(u,o)=>fetch(u,o).then(async r=>{const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||r.status);return b});
+function tab(n){for(const t of["run","eval"]){$("v-"+t).classList.toggle("hide",t!==n);$("t-"+t).classList.toggle("on",t===n)}}
+$("t-run").onclick=()=>tab("run");$("t-eval").onclick=()=>tab("eval");
+function drawChips(){const c=$("chips");c.textContent="";for(const s of meta.scenarios){const b=el("button","chip"+(s.id===scenario?" on":""));b.append(el("b","",s.title),el("span","",s.blurb));b.onclick=()=>{scenario=s.id;drawChips()};c.append(b)}}
+function drawPipe(done){const p=$("pipe");p.textContent="";for(const s of steps){const e=el("span","step"+(done.includes(s.name)?" done":"")+(s.effect?" eff":""),s.name);e.title=s.summary;p.append(e)}}
+function addEvent(e){
+ const d=el("div","ev k-"+e.kind);d.append(el("div","tag",e.kind.replace("_"," ")));
+ const body=el("div");let main=e.msg||"";
+ if(e.kind==="step_start")main=e.step+" - "+e.msg;
+ if(e.kind==="choice"||e.kind==="choice_rejected")main=e.msg||("next: "+e.step);
+ body.append(el("div","",main));
+ const meta=[];
+ if(e.args)meta.push("args "+JSON.stringify(e.args)+(e.schema?"  schema: "+e.schema:""));
+ if(e.allowed&&e.allowed.length>1)meta.push("allowed: "+e.allowed.join(", "));
+ if(e.source)meta.push("chosen by: "+e.source);
+ if(e.draft_source)meta.push("message by: "+e.draft_source);
+ if(e.findings)meta.push("matched: "+e.findings.map(f=>f.rule+" in "+f.path).join(", "));
+ if(e.errors)meta.push(e.errors.join("; "));
+ if(meta.length)body.append(el("code","",meta.join("  |  ")));
+ d.append(body);$("trace").append(d);d.scrollIntoView({block:"nearest"});
+}
+const LABEL={running:"Running",completed:"Completed",awaiting_approval:"Held: waiting for a human",needs_human:"Stopped: handed to a human",crashed:"Process crashed",rejected:"Rejected by approver"};
+async function refresh(){
+ const r=await J("/api/runs/"+runId);drawPipe(r.done);
+ const b=$("banner");b.className="banner "+r.status;b.textContent=LABEL[r.status]+(r.reason?" - "+r.reason:"");
+ const a=$("actions");a.textContent="";a.classList.add("hide");
+ if(r.status==="awaiting_approval"){a.classList.remove("hide");
+  const ok=el("button","go","Approve");ok.onclick=()=>act("decide",{decision:"approve"});
+  const no=el("button","go bad","Reject");no.onclick=()=>act("decide",{decision:"reject"});a.append(ok,no)}
+ if(r.status==="crashed"){a.classList.remove("hide");const b=el("button","go alt","Restart the process and resume");b.onclick=()=>act("resume",{});a.append(b)}
+ const t=$("ledger");t.textContent="";const h=el("tr");for(const x of["kind","order","invoice amount","ledger recorded"])h.append(el("th","",x));t.append(h);
+ for(const e of r.effects){const tr=el("tr");for(const x of[e.kind,e.order_id,(e.amount_cents/100).toFixed(2),(e.recorded_cents/100).toFixed(2)])tr.append(el("td","",x));t.append(tr)}
+ $("ledgerNote").textContent=r.effects.length?"write attempts: "+r.attempts+", rows stored: "+r.effects.length:"no writes yet";
+ $("run").disabled=r.status==="running";
+}
+async function act(path,body){
+ try{await J("/api/runs/"+runId+"/"+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});}catch(e){const b=$("banner");b.textContent="Refused: "+e.message}
+ stream();
+}
+let last=0;
+function stream(){
+ if(es)es.close();$("run").disabled=true;
+ es=new EventSource("/api/runs/"+runId+"/stream?after="+last);
+ es.onmessage=m=>{const e=JSON.parse(m.data);last=e.id;addEvent(e);refresh()};
+ es.addEventListener("end",()=>{es.close();refresh()});
+ es.onerror=()=>{es.close();refresh()};
+}
+$("run").onclick=async()=>{
+ $("trace").textContent="";last=0;
+ const r=await J("/api/runs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scenario,chooser:$("chooser").value})});
+ runId=r.id;$("actions").classList.add("hide");$("banner").className="banner running";$("banner").textContent="Starting";stream();
+};
+$("evrun").onclick=async()=>{
+ const d=$("brk").value,r=await J("/api/eval"+(d?"?disable="+d:""));
+ const b=$("evbanner");b.className="banner "+(r.gate_ok?"completed":"needs_human");
+ b.textContent=r.passed+"/"+r.total+" behaviours pass ("+Math.round(r.rate*100)+"%). Gate "+Math.round(r.gate*100)+"%: "+(r.gate_ok?"PASS":"FAIL - release blocked")+(d?" (guardrail off: "+d+")":"");
+ const t=$("evtab");t.textContent="";const h=el("tr");for(const x of["","behaviour","guardrail that protects it","detail"])h.append(el("th","",x));t.append(h);
+ for(const x of r.rows){const tr=el("tr");tr.append(el("td",x.pass?"pass":"fail",x.pass?"PASS":"FAIL"),el("td","",x.behaviour),el("td","small",x.guardrail||"-"),el("td","small",x.detail));t.append(tr)}
+};
+(async()=>{
+ meta=await J("/api/scenarios");steps=meta.steps;drawChips();drawPipe([]);
+ $("gw").textContent=meta.gateway?"model calls go through the shared free LLM gateway; the UI labels which tier answered":"no gateway configured: the fixed policy runs";
+ if(!meta.gateway)$("chooser").value="policy";
+ for(const g of meta.guardrails){const o=el("option","",g);o.value=g;$("brk").append(o)}
+})();
+</script></body></html>
