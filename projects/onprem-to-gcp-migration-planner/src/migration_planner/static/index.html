@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>onprem-to-gcp-migration-planner</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto;max-width:100%}textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style></head><body>
+</head><body>
+<header><h1>onprem-to-gcp-migration-planner</h1>
+<p>A fictional freight company has 14 servers in a data center and 12 weeks to move to Google Cloud. Code decides where each server goes, what must move together and when a wave may cut over. An AI reads the owners' notes for the surprises and briefs the customer. All names and numbers are made up.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Read an owner note with AI</button>
+<button class="try" data-run="2">2. Try to cut over (blocked)</button>
+<button class="try" data-run="3">3. Clear the blockers and cut over</button>
+<button class="try" data-run="4">4. Terraform, pipeline, runbook</button>
+<button class="try" data-run="5">5. Score the note reader</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> use the free model (a small CPU model may take up to a minute; the label says who answered)</label></p></div>
+
+<div class="card"><h2>The estate</h2><div class="kpi" id="kpi"></div><div id="hosts" style="margin-top:10px;overflow-x:auto"></div></div>
+
+<div class="card" id="note-card"><h2>1 · Unknown unknowns in the owner notes</h2>
+<div class="row"><select id="host"></select><button id="b-read">Read note</button><button class="sec" id="b-own">Read my own text</button></div>
+<textarea id="note" rows="3" style="margin-top:8px"></textarea><div id="noter" class="dim" style="margin-top:8px">Pick a server, or type a note of your own.</div></div>
+
+<div class="card" id="wave-card"><h2>2 · Waves and cutover gate</h2><div id="waves"></div></div>
+<div class="card"><h2>Audit log</h2><div id="audit" class="dim">Nothing yet.</div></div>
+<div class="card"><h2>Firewall: legacy rules against 30 days of traffic</h2><div id="fw"></div></div>
+
+<div class="card" id="art-card"><h2>3 · Generated from the plan</h2>
+<div class="row"><button class="sec" data-art="main.tf">main.tf</button><button class="sec" data-art="cloudbuild.yaml">cloudbuild.yaml</button><button class="sec" data-art="runbook.md">runbook.md</button><button class="sec" id="b-dl">Download shown file</button></div>
+<pre id="art" class="dim" style="margin-top:8px;max-height:420px;overflow:auto">Choose a file.</pre></div>
+
+<div class="card" id="ev-card"><h2>4 · Eval of the offline note reader</h2><div class="row"><button class="sec" id="b-eval">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Cutovers are simulated; nothing touches a cloud account. Details: README "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(sessionStorage.sid=sessionStorage.sid||Math.random().toString(36).slice(2,12));
+let view=null,shown='';
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+function render(v){view=v;const s=v.summary;
+  $('kpi').innerHTML=[['Servers',s.hosts],['Moving',s.moving],['Staying',s.staying],['Past OS end of support',s.eol_hosts],['Compute+disk per month, right-sized','$'+s.usd_month.toLocaleString('en-US')],['Same, copied size for size','$'+s.usd_like_for_like.toLocaleString('en-US')]].map(([l,x])=>`<div><span class="dim">${l}</span><b>${x}</b></div>`).join('');
+  $('hosts').innerHTML='<table><tr><th>Server</th><th>OS</th><th>Now</th><th>Goes to</th><th>Why</th><th>Flags from notes</th></tr>'+v.hosts.map(h=>`<tr><td>${esc(h.name)}</td><td class="${h.eol?'warn':''}">${esc(h.os)}</td><td class="dim">${h.vcpu} vCPU / ${h.ram_gb} GB</td><td class="${h.target==='onprem'?'warn':''}"><b>${esc(h.target_name)}</b></td><td class="dim">${esc(h.why)}</td><td>${h.flags.map(f=>`<span class="pill warn">${esc(f.replace(/_/g,' '))}</span>`).join(' ')}</td></tr>`).join('')+'</table>';
+  $('waves').innerHTML=v.waves.map(w=>`<div class="find" id="wave-${w.id}"><b>Wave ${w.id}</b> · weeks ${w.weeks[0]}-${w.weeks[1]} · ${esc(w.hosts.join(', '))}
+    <span class="pill ${w.done?'ok':w.gate.ready?'ok':'bad'}">${w.done?'cut over':w.gate.ready?'ready':'blocked'}</span>
+    <div class="dim">${w.data_gb} GB first copy, about ${w.sync_hours} h · ${w.hybrid.length} flow(s) cross the VPN afterwards</div>
+    ${w.blockers.map(b=>`<div class="row" style="margin:3px 0"><span class="${b.resolved?'ok':'bad'}">${b.resolved?'resolved':'open'}</span><span><b>${esc(b.host)}</b>: ${esc(b.title)}. <span class="dim">${esc(b.fix)}</span></span>${b.resolved?'':`<button class="sec" data-res="${esc(b.id)}">Mark resolved</button>`}</div>`).join('')}
+    ${w.gate.checks.map(c=>`<div class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'} ${esc(c.name)} <span class="dim">${esc(c.detail)}</span></div>`).join('')}
+    <div class="row" style="margin-top:6px"><button class="sec" data-restore="${w.id}">Run restore rehearsal</button><button data-cut="${w.id}" ${w.done?'disabled':''}>Cut over (simulated)</button><button class="sec" data-brief="${w.id}">Brief the customer</button></div>
+    <div id="msg-${w.id}"></div></div>`).join('');
+  $('fw').innerHTML=`<table><tr><th>Rule</th><th>Verdict</th><th>Why</th></tr>${v.firewall.legacy.map(r=>`<tr><td>${esc(r.id)}</td><td class="${r.verdict==='keep'?'ok':'bad'}">${r.verdict}</td><td class="dim">${esc(r.why)}</td></tr>`).join('')}</table><p class="dim">${v.firewall.needed} flows were observed; ${v.firewall.only_via_any} of them work today only because of the any-to-any rule.</p>`;
+  $('audit').innerHTML=v.audit.length?'<table>'+v.audit.map(e=>`<tr><td>${e.n}</td><td>${e.at} UTC</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td><td class="dim">${esc(e.detail)}</td></tr>`).join('')+'</table>':'Nothing yet.'}
+const refresh=async()=>render(await api('/api/plan',{}));
+async function readNote(body){$('noter').textContent=$('llm').checked?'Asking the model...':'Reading...';
+  const d=await api('/api/note',{...body,use_llm:$('llm').checked});
+  $('noter').innerHTML=(d.flags.length?d.flags.map(f=>`<div style="margin:4px 0"><span class="pill ${f.blocks?'bad':'warn'}">${f.blocks?'blocks cutover':'follow up'}</span> <b>${esc(f.title)}</b> <span class="dim">found by ${esc(f.by)}; evidence:</span> "${esc(f.quote)}"<div class="dim">${esc(f.fix)}</div></div>`).join(''):'<span class="ok">No migration blocker found in this note.</span>')+`<p><span class="pill dim">source: ${esc(d.source)}</span>${d.rejected?` <span class="pill warn">${d.rejected} model claim(s) rejected: no matching quote or unknown flag</span>`:''}</p>`;
+  await refresh()}
+async function cut(n){try{render(await api('/api/cutover',{wave:n}))}catch(e){await refresh();$('msg-'+n).innerHTML=`<p class="bad"><b>Refused:</b> ${esc(e.message)}</p>`}}
+async function briefWave(n){$('msg-'+n).textContent='Writing the briefing...';const d=await api('/api/brief',{wave:n,use_llm:$('llm').checked});
+  $('msg-'+n).innerHTML=`<p>${esc(d.text)} <span class="pill dim">source: ${esc(d.source)}</span></p>`}
+async function art(name){shown=name;const r=await fetch(`/api/artifact/${name}?session=${sid}`);$('art').textContent=await r.text();$('art').classList.remove('dim')}
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${d.cases} labelled notes, including negations and paraphrases. Overall precision ${d.precision}, recall ${d.recall}. Gate: precision ${d.gate.precision}, recall ${d.gate.recall}. <span class="pill ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span></p><table><tr><th>Class</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>${Object.entries(d.per_class).map(([k,v])=>`<tr><td>${esc(k.replace(/_/g,' '))}</td><td>${v.tp}</td><td>${v.fp}</td><td>${v.fn}</td><td>${v.precision}</td><td>${v.recall}</td></tr>`).join('')}</table><p class="dim">This is the keyword floor only. The misses are the paraphrases the model is there to catch.</p>`}
+async function clearAndCut(){await refresh();for(const w of view.waves){if(w.done)continue;
+    for(const b of w.blockers.filter(b=>!b.resolved))await api('/api/resolve',{id:b.id});
+    await api('/api/restore',{wave:w.id});await cut(w.id);break}
+  $('wave-card').scrollIntoView()}
+const guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){alert(e.message)}};
+$('b-read').onclick=guard(()=>readNote({host:$('host').value}));
+$('b-own').onclick=guard(()=>readNote({note:$('note').value}));
+$('host').onchange=()=>{$('note').value=view.hosts.find(h=>h.name===$('host').value).note};
+$('b-eval').onclick=guard(evalRun);
+$('b-dl').onclick=()=>{if(!shown)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('art').textContent]));a.download=shown;a.click()};
+document.querySelectorAll('[data-art]').forEach(b=>b.onclick=guard(()=>art(b.dataset.art)));
+$('waves').onclick=guard(async e=>{const d=e.target.dataset;
+  if(d.res)render(await api('/api/resolve',{id:d.res}));
+  if(d.restore)render(await api('/api/restore',{wave:+d.restore}));
+  if(d.cut)await cut(+d.cut);
+  if(d.brief)await briefWave(+d.brief)});
+async function guided(n){
+  if(n==1){$('host').value='edi-gateway';$('host').onchange();$('note-card').scrollIntoView();await readNote({host:'edi-gateway'})}
+  if(n==2){await refresh();const w=view.waves.find(w=>!w.done&&w.blockers.length)||view.waves[view.waves.length-1];await cut(w.id);$('wave-'+w.id).scrollIntoView()}
+  if(n==3){await clearAndCut();const w=view.waves.filter(w=>w.done).pop();if(w)await briefWave(w.id)}
+  if(n==4){$('art-card').scrollIntoView();await art('main.tf')}
+  if(n==5){await evalRun();$('ev-card').scrollIntoView()}}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+refresh().then(()=>{$('host').innerHTML=view.hosts.map(h=>`<option>${esc(h.name)}</option>`).join('');$('host').onchange()});
+fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false});
+</script></body></html>
