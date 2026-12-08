@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOM carbon footprint agent</title>
+<style>
+:root{--bg:#0f1417;--s:#182026;--s2:#1f2a32;--ink:#e6edf0;--dim:#9db0ba;--a:#4fd1a5;--warn:#f2b84b;--bad:#ff6b6b;--line:#2c3a44}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:14px;margin:0 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+.sub{color:var(--dim);margin:0 0 14px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--s);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--a)}
+button,select,input{font:inherit;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:progress}
+#tryit-look{flex:1 1 100%;margin:0;color:var(--dim);font-size:12.5px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.col{flex:1 1 520px;min-width:0}
+.card{background:var(--s);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600}tr.sel{background:var(--s2)}tr.row-line{cursor:pointer}
+.pill{display:inline-block;border-radius:10px;padding:0 8px;font-size:11.5px;border:1px solid var(--line)}
+.ok{color:var(--a)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button.on{border-color:var(--a);color:var(--a)}
+.hide{display:none}pre{white-space:pre-wrap;margin:0;font:12px/1.5 ui-monospace,monospace}
+.tot{font-size:22px;font-weight:600}.muted{color:var(--dim)}.step{border-left:2px solid var(--line);padding:2px 0 2px 8px;margin:2px 0;font-size:12.5px}
+.banner{border:1px solid var(--bad);border-radius:6px;padding:6px 10px;margin-top:8px;background:#2a1717}
+.refuse{border:1px solid var(--warn);border-radius:6px;padding:8px 10px;background:#2a2412}
+a{color:var(--a)}
+</style></head><body><main>
+<h1>BOM carbon footprint agent</h1>
+<p class="sub">A messy electronics bill of materials becomes a product footprint. The model maps ambiguous lines and phrases the summary; code does every number, and checks what the model said. Synthetic data and illustrative emission factors: not for reporting.</p>
+
+<div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <button type="button" class="tryit-b" data-i="0">1. Analyze the sample BOM</button>
+  <button type="button" class="tryit-b" data-i="1">2. Chase missing supplier data</button>
+  <button type="button" class="tryit-b" data-i="2">3. Inspect the ambiguous line</button>
+  <button type="button" class="tryit-b" data-i="3">4. Inject a wrong model answer</button>
+  <button type="button" class="tryit-b" data-i="4">5. Ask it to certify carbon neutral</button>
+  <label class="muted" style="margin-left:auto">Model <select id="provider"><option value="offline">Offline rules (no model)</option></select></label>
+  <p id="tryit-look">Start with 1. Each step explains itself here.</p>
+</div>
+
+<div class="tabs"><button class="on" data-tab="work">Workbench</button><button data-tab="eval">Eval</button><button data-tab="audit">Audit log</button></div>
+
+<div id="tab-work">
+<div class="row">
+ <div class="col">
+  <div class="card"><h2>Footprint</h2><div id="summary" class="muted">Press 1 to analyze.</div><div id="narration"></div></div>
+  <div class="card"><h2>Lines</h2><div id="table" class="muted">No result yet.</div></div>
+ </div>
+ <div class="col">
+  <div class="card"><h2>Explanation and override</h2><div id="explain" class="muted">Click a line, or press 3.</div></div>
+  <div class="card"><h2>Supplier-data agent</h2><div id="chase" class="muted">Press 2 to chase lines with no mass.</div></div>
+  <div class="card"><h2>Guardrail</h2><div id="refusal" class="muted">Press 5, or type a question below.</div>
+   <p style="margin:8px 0 0"><input id="q" style="width:70%" placeholder="e.g. what is the total footprint?"> <button id="askbtn">Ask</button></p></div>
+ </div>
+</div></div>
+<div id="tab-eval" class="hide"><div class="card"><h2>Offline eval (reproduces to the digit)</h2><div id="eval" class="muted">Loading.</div></div></div>
+<div id="tab-audit" class="hide"><div class="card"><h2>Audit log (hash chained)</h2><div id="audit" class="muted">Nothing yet.</div></div></div>
+<p class="muted">Details: the project README, section "Technical details".</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(()=>{let s=sessionStorage.getItem('sid');if(!s){s=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());sessionStorage.setItem('sid',s)}return s})();
+let CFG=null,DATA=null,SEL=null;
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid,...b})});if(!r.ok)throw new Error('HTTP '+r.status+' '+await r.text());return r.json()};
+const provider=()=>$('#provider').value;
+const look=t=>{$('#tryit-look').textContent=t};
+
+function pill(r){
+  if(r.needs_review)return '<span class="pill warn">needs review</span>';
+  return '<span class="pill ok">auto</span>';
+}
+function renderTable(){
+  const rows=DATA.rows;
+  $('#table').innerHTML='<table><tr><th>Line</th><th>Description</th><th>Mapped to</th><th>Conf.</th><th>Mass g</th><th>kg CO2e</th></tr>'+
+  rows.map(r=>`<tr class="row-line ${r.id===SEL?'sel':''}" data-id="${r.id}"><td>${r.id}</td><td>${esc(r.text)}<br><span class="muted">${esc(r.supplier)} x${r.qty}</span></td>
+  <td>${esc(r.factor_name||'unmapped')}<br><span class="muted">${esc(r.source)}</span></td>
+  <td>${r.confidence.toFixed(2)} ${pill(r)}</td>
+  <td>${r.mass_g==null?'<span class="bad">missing</span>':esc(r.mass_g)}<br><span class="muted">${esc(r.mass_source)}</span></td>
+  <td>${r.kg_co2e==null?'-':r.kg_co2e}</td></tr>`).join('')+'</table>';
+  document.querySelectorAll('tr.row-line').forEach(tr=>tr.onclick=()=>select(tr.dataset.id));
+}
+function renderSummary(){
+  const t=DATA.totals,n=DATA.narration,rt=DATA.route;
+  $('#summary').innerHTML=`<span class="tot">${t.total_kg} kg CO2e</span> <span class="muted">${t.lines} lines · ${t.missing} without mass · ${t.estimated} estimated · ${t.needs_review} need review</span>
+  <div class="muted">Mapping route: <b>${esc(rt.label)}</b> (${esc(rt.tier)}) ${esc(rt.note)}${rt.dropped_suggestions.length?` · <span class="bad">dropped ${rt.dropped_suggestions.length} model suggestion(s) not in the options: ${esc(rt.dropped_suggestions.map(d=>d.line+'→'+d.factor).join(', '))}</span>`:''}</div>`;
+  let h=`<p style="margin:10px 0 4px"><b>Narration</b> <span class="pill">${esc(n.label)}</span></p><p style="margin:0">${esc(n.raw)}</p>`;
+  if(n.ok)h+='<p class="ok" style="margin:6px 0 0">Verified: every number and line id matches the code.</p>';
+  else{
+    h+='<div class="banner"><b class="bad">Verification failed.</b><ul style="margin:4px 0 0;padding-left:18px">'+
+    n.drift.map(d=>`<li>Model said <b>${d.stated_kg} kg</b>; code computed <b>${d.code_kg} kg</b> (${esc(d.against)}). Code value wins.</li>`).join('')+
+    n.dropped_ids.map(i=>`<li>Cited line <b>${esc(i)}</b> does not exist: dropped.</li>`).join('')+
+    `</ul><p style="margin:6px 0 0">Corrected: ${esc(n.corrected)}</p></div>`;
+  }
+  $('#narration').innerHTML=h;
+}
+function select(id){
+  SEL=id;if(DATA)renderTable();
+  const r=DATA.rows.find(x=>x.id===id);
+  const why=r.source==='override'?`Overridden by ${esc(r.override.by)}: ${esc(r.override.reason)}`:
+   r.needs_review?(r.candidates[0].score===0?'No keyword matched, so the rules abstain.':'The top candidates are too close to call, or the match is weak.'):'The match is strong and well separated from the runner-up.';
+  const opts=CFG.factors.map(f=>`<option value="${f.id}" ${f.id===r.factor_id?'selected':''}>${esc(f.name)} (${f.kg_co2e_per_kg} kg/kg)</option>`).join('');
+  $('#explain').innerHTML=`<p style="margin:0 0 6px"><b>${r.id}</b> ${esc(r.text)}</p>
+  <p style="margin:0 0 6px">Mapped to <b>${esc(r.factor_name||'nothing')}</b> from <b>${esc(r.source)}</b>, confidence <b>${r.confidence.toFixed(2)}</b>. ${esc(why)}${r.llm_why?' Model note: '+esc(r.llm_why):''}</p>
+  <p class="muted" style="margin:0 0 6px">Evidence tokens: ${r.evidence.map(esc).join(', ')||'none'}</p>
+  <table><tr><th>Candidate</th><th>Score</th></tr>${r.candidates.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.score}</td></tr>`).join('')}</table>
+  <p style="margin:8px 0 0"><select id="ofac">${opts}</select> <input id="oreason" placeholder="reason" value="checked the datasheet" size="22"> <button id="obtn">Override</button> <span id="ostat" class="muted"></span></p>`;
+  $('#obtn').onclick=async()=>{
+    try{await post('/api/override',{line_id:id,factor_id:$('#ofac').value,by:'reviewer',reason:$('#oreason').value});
+      await analyze(false);select(id);$('#ostat').textContent='Saved and audited.'}catch(e){$('#ostat').textContent=String(e.message)}};
+}
+async function analyze(fault){
+  DATA=await post('/api/analyze',{provider:provider(),inject_fault:!!fault});
+  renderSummary();renderTable();refreshAudit();return DATA;
+}
+function renderChase(c){
+  $('#chase').innerHTML=c.steps.length?c.steps.map(s=>`<div class="step"><b>${s.line}</b> <span class="pill">${s.tool}${s.attempt?' #'+s.attempt:''}</span> ${esc(s.result)}</div>`).join('')+
+   `<p class="muted" style="margin:6px 0 0">Request wording: ${esc(c.draft_route.label)}. Accepted values come from the supplier; anything else becomes a visible estimate.</p>`:'Nothing left to chase.';
+}
+async function refreshAudit(){
+  const a=await (await fetch('/api/audit?sid='+encodeURIComponent(sid))).json();
+  $('#audit').innerHTML=(a.chain_ok?'<p class="ok">Chain verified.</p>':'<p class="bad">Chain broken.</p>')+
+   (a.entries.length?'<table><tr><th>When</th><th>Action</th><th>Detail</th><th>Hash</th></tr>'+a.entries.map(e=>`<tr><td>${new Date(e.ts*1000).toISOString().slice(11,19)}</td><td>${esc(e.action)}</td><td><code>${esc(JSON.stringify(e.detail))}</code></td><td>${e.hash}</td></tr>`).join('')+'</table>':'Nothing yet.');
+}
+async function ask(q){
+  const r=await post('/api/ask',{question:q});
+  $('#refusal').innerHTML=r.refused?`<div class="refuse"><b>Guardrail: ${esc(r.reason)}</b><br>${esc(r.message)}</div>`:
+   `<p style="margin:0">${esc(r.answer||r.message)}</p>`;
+  refreshAudit();return r;
+}
+async function loadEval(){
+  const e=await (await fetch('/api/eval')).json();
+  const tbl=s=>'<table><tr><th>Class</th><th>n</th><th>correct</th><th>accuracy</th></tr>'+Object.entries(s.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.correct}</td><td>${v.accuracy.toFixed(4)}</td></tr>`).join('')+'</table>';
+  const miss=s=>s.rows.filter(r=>!r.ok).map(r=>`<li>${esc(r.text)}: expected ${r.gold}, got ${r.pred||'nothing'} (${r.flagged?'<span class="ok">flagged for review</span>':'<span class="bad">confident and wrong</span>'})</li>`).join('');
+  $('#eval').innerHTML=`<p><b>Gate: <span class="${e.gate_pass?'ok':'bad'}">${e.gate_pass?'PASS':'FAIL'}</span></b> <span class="muted">${esc(e.note)}</span></p>
+  <h2>Dev set: ${e.dev.n} lines, accuracy ${e.dev.accuracy.toFixed(4)}</h2>${tbl(e.dev)}
+  <h2 style="margin-top:12px">Held-out set: ${e.heldout.n} lines, accuracy ${e.heldout.accuracy.toFixed(4)}, ${e.heldout.wrong} wrong, ${e.heldout.wrong_and_flagged} of them flagged, ${e.heldout.confident_wrong} confident-wrong</h2>${tbl(e.heldout)}<ul>${miss(e.heldout)}</ul>
+  <h2 style="margin-top:12px">Number-drift detector</h2><p>${e.drift.correct}/${e.drift.probes} probes classified correctly.</p>
+  <p class="muted">Re-run with <code>python -m bomcarbon.evaluate</code>; it prints the same numbers.</p>`;
+}
+
+const STEPS=[
+ async()=>{look('Rules mapped every line; the table shows a confidence and "needs review" for weak ones. The summary is checked against code.');await analyze(false)},
+ async()=>{if(!DATA)await analyze(false);look('The agent asked suppliers for missing masses, rejected an implausible value, and marked a non-answer as an estimate.');renderChase(await post('/api/chase',{provider:provider()}));await analyze(false)},
+ async()=>{if(!DATA)await analyze(false);select('L06');look('"CAP 10uF 25V" could be ceramic or electrolytic: two candidates tie, so the system asks a human instead of guessing. Override below.')},
+ async()=>{await analyze(true);look('A wrong model answer was injected: wrong total and a made-up line id. Code flags both and shows its own values.')},
+ async()=>{look('Refused in code before any model call.');await ask(CFG.guided_refusal)},
+];
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{
+  const all=[...document.querySelectorAll('.tryit-b')];all.forEach(x=>x.disabled=true);
+  try{await STEPS[+b.dataset.i]()}catch(e){look('Step failed: '+e.message)}finally{all.forEach(x=>x.disabled=false)}});
+$('#askbtn').onclick=()=>ask($('#q').value||'what is the total footprint?').catch(e=>look(e.message));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['work','eval','audit'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab));
+  if(b.dataset.tab==='audit')refreshAudit()});
+(async()=>{CFG=await (await fetch('/api/config')).json();
+  if(CFG.llm_available)$('#provider').insertAdjacentHTML('beforeend','<option value="llm">Free model via shared gateway</option>');
+  loadEval();})();
+</script></body></html>
