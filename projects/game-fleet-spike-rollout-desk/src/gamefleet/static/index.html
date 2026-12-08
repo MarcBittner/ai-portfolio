@@ -39,8 +39,8 @@ async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-
 function busy(on,ids){ids.forEach(i=>$(i).disabled=on)}
 function chart(tr){const W=600,H=140,mx=Math.max(...tr.map(x=>x.games),1),mp=Math.max(...tr.map(x=>x.pods),1),n=tr.length-1;
 const line=(k,m,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${tr.map((x,i)=>(i/n*W).toFixed(1)+","+(H-4-x[k]/m*(H-12)).toFixed(1)).join(" ")}"/>`;
-const mk=Math.max(...tr.map(x=>x.killed),1);
-return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line("games",mx,"#58a6ff")}${line("pods",mp,"#3fb950")}${line("killed",mk,"#f85149")}</svg><div class="mut" style="font-size:12px"><span style="color:#58a6ff">live games (max ${mx})</span> · <span style="color:#3fb950">pods (max ${mp})</span> · <span style="color:#f85149">games killed so far (max ${mk})</span> · minute 0 to 180</div>`}
+const mk=Math.max(...tr.map(x=>x.killed));
+return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line("games",mx,"#58a6ff")}${line("pods",mp,"#3fb950")}${line("killed",Math.max(mk,1),"#f85149")}</svg><div class="mut" style="font-size:12px"><span style="color:#58a6ff">live games (max ${mx})</span> · <span style="color:#3fb950">pods (max ${mp})</span> · <span style="color:#f85149">games killed so far (max ${mk})</span> · minute 0 to 180</div>`}
 function card(title,r,pol){const m=r.metrics;return `<div class="card" style="margin:0"><h2>${title} <span class="pill ${r.pass?"pass":"fail"}">${r.pass?"PASS":"FAIL"}</span></h2>
 <table><tr><td>games killed</td><td><b>${m.games_killed}</b></td></tr><tr><td>turned away</td><td>${m.players_turned_away}</td></tr><tr><td>waited over 1 min</td><td>${m.waited_over_1min_pct}%</td></tr>
 <tr><td>peak pods</td><td>${m.peak_pods}</td></tr><tr><td>pod-minutes (cost)</td><td>${m.pod_minutes}</td></tr><tr><td>rollout done at</td><td>${m.rollout_finished_min??"never"}</td></tr></table>
