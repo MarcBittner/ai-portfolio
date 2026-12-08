@@ -21,6 +21,7 @@ jobs:
           - multimodal-ocr
           - reconcile
           - llm-gateway
+          - workflow-automation-finder
           - slo-kit
           - field-vault
           - rtc-guard

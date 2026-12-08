@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>workflow-automation-finder</title>
+<style>
+  :root{--bg:#0d1117;--surface:#161b22;--s2:#1c232d;--line:#2b3441;--ink:#e6edf3;--dim:#8b98a8;
+    --accent:#58a6ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--mono:ui-monospace,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  header{display:flex;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--surface)}
+  header h1{font-size:17px;margin:0;flex:1}
+  main{max-width:1040px;margin:0 auto;padding:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+  h2{font-size:15px;margin:0 0 8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{background:var(--s2);color:var(--ink);border:1px solid var(--line);padding:7px 14px;border-radius:8px;font:inherit;cursor:pointer}
+  button.on{border-color:var(--accent);color:var(--accent)}
+  button.primary{background:var(--accent);color:#04101f;border-color:var(--accent);font-weight:600}
+  button:disabled{opacity:.5;cursor:wait}
+  .pill{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+  .pill.ok{color:var(--ok);border-color:var(--ok)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+  .pill.warn{color:var(--warn);border-color:var(--warn)}
+  table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}
+  pre{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:300px;font:12.5px var(--mono);white-space:pre-wrap}
+  .dim{color:var(--dim)}.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+  .pane{display:none}.pane.on{display:block}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:130px;border-bottom:1px solid var(--line);padding-top:8px}
+  .bar{flex:1;background:var(--accent);min-height:2px;position:relative;border-radius:3px 3px 0 0}
+  .bar.after{background:var(--ok)}
+  .bar span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--dim)}
+  .labels{display:flex;gap:8px}.labels div{flex:1;text-align:center;font-size:11px;color:var(--dim)}
+  ol.steps li{margin-bottom:4px}
+  .fail{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <h1>workflow-automation-finder</h1>
+  <span id="route" class="pill">route: ...</span>
+</header>
+<main>
+<div class="card">
+  <h2>1. Pick a customer engagement <span class="dim">(synthetic)</span></h2>
+  <div class="row" id="customers"></div>
+  <p id="request" class="dim"></p>
+</div>
+<div class="card">
+  <h2>2. Work through it <span class="dim">(each step is an agent run over MCP tools)</span></h2>
+  <div class="row" id="stages">
+    <button data-stage="analyze" class="primary">Analyze</button>
+    <button data-stage="generate">Generate</button>
+    <button data-stage="diagnose">Diagnose failures</button>
+    <button data-stage="payoff">Measure payoff</button>
+    <button data-stage="full">Run everything</button>
+  </div>
+  <p class="dim" id="status">Press Analyze to start.</p>
+</div>
+<div class="card">
+  <div class="tabs" id="tabs"></div>
+  <div class="pane on" id="p-plan"><p class="dim">Nothing yet.</p></div>
+  <div class="pane" id="p-artifact"><p class="dim">Press Generate.</p></div>
+  <div class="pane" id="p-validation"><p class="dim">Press Generate.</p></div>
+  <div class="pane" id="p-payoff"><p class="dim">Press Measure payoff.</p></div>
+  <div class="pane" id="p-eval"><p class="dim">Loading…</p></div>
+  <div class="pane" id="p-trace"><p class="dim">No run yet.</p></div>
+  <div class="pane" id="p-connect">
+    <p>The same seven tools are served as a real MCP endpoint. Connect your own client:</p>
+    <pre id="mcpcmd"></pre>
+    <table id="toolTable"></table>
+  </div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TABS=[["plan","Plan"],["artifact","Artefact"],["validation","Validation"],["payoff","Payoff"],["eval","Eval"],["trace","Agent trace"],["connect","Connect (MCP)"]];
+let meta=null,cust="northbound",view={},busy=false;
+const tabs=$("#tabs");
+TABS.forEach(([id,label])=>{const b=document.createElement("button");b.textContent=label;b.dataset.tab=id;
+  b.onclick=()=>show(id);tabs.appendChild(b)});
+function show(id){document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+id));
+  tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id))}
+function pill(t,k){return `<span class="pill ${k||""}">${esc(t)}</span>`}
+
+async function init(){
+  meta=await (await fetch("/customers")).json();
+  const box=$("#customers");
+  for(const [id,c] of Object.entries(meta.customers)){
+    const b=document.createElement("button");b.dataset.c=id;
+    b.innerHTML=`${esc(c.name)} <span class="dim">· ${esc(c.sector)}</span>`;
+    b.onclick=()=>pick(id);box.appendChild(b)}
+  pick("northbound");show("plan");
+  $("#mcpcmd").textContent=`claude mcp add --transport http workflow-automation-finder ${location.origin}/mcp`;
+  const t=await (await fetch("/tools")).json();
+  $("#toolTable").innerHTML="<tr><th>tool</th><th>what it does</th></tr>"+t.tools.map(x=>`<tr><td><code>${esc(x.name)}</code></td><td>${esc(x.description)}</td></tr>`).join("");
+  const h=await (await fetch("/health")).json();$("#route").textContent="route: "+h.provider;
+  loadEval();
+}
+function pick(id){cust=id;view={};
+  document.querySelectorAll("#customers button").forEach(b=>b.classList.toggle("on",b.dataset.c===id));
+  const c=meta.customers[id];
+  $("#request").innerHTML=`<b>Request:</b> ${esc(c.request)}<br>${c.log_rows} log rows · ${c.deliveries} recorded webhook deliveries · ${esc(c.source)} → ${esc(c.target)}`;
+  ["plan","artifact","validation","payoff","trace"].forEach(p=>$("#p-"+p).innerHTML='<p class="dim">Nothing yet.</p>');
+  $("#status").textContent="Press Analyze to start."}
+
+async function run(stage){
+  if(busy)return;busy=true;
+  document.querySelectorAll("#stages button").forEach(b=>b.disabled=true);
+  $("#status").textContent="Running agent…";
+  const task=stage==="full"?`Handle this engagement end to end for ${cust}.`:meta.stage_tasks[stage].replace("{c}",cust);
+  try{
+    const r=await fetch("/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({task})});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();render(d,stage)
+  }catch(e){$("#status").innerHTML=`<span class="fail">Run failed: ${esc(e.message)}</span>`}
+  busy=false;document.querySelectorAll("#stages button").forEach(b=>b.disabled=false)}
+document.querySelectorAll("#stages button").forEach(b=>b.onclick=()=>run(b.dataset.stage));
+
+function render(d,stage){
+  const v=d.view;view={...view,...v};
+  $("#route").textContent="route: "+d.provider+(d.fallbacks.length?" (fallback: "+d.fallbacks.join("; ")+")":"");
+  $("#status").innerHTML=`${esc(d.narration.text)}<br><span class="dim">${esc(d.narration.label)} · ${d.tool_calls} tool calls · ${d.latency_ms} ms</span>`;
+  renderPlan();renderArtifact();renderValidation();renderPayoff();renderTrace(d);
+  show({analyze:"plan",generate:"artifact",diagnose:"validation",payoff:"payoff",full:"plan"}[stage])}
+
+function renderPlan(){
+  if(!view.candidates&&!view.risks)return;
+  let h="";
+  if(view.candidates)h+=`<h2>What is worth automating</h2><table><tr><th>step</th><th>owner</th><th>h/week</th><th>same outcome</th><th>event source</th><th>verdict</th></tr>`+
+    view.candidates.map(c=>`<tr><td>${esc(c.step)}</td><td>${esc(c.owner)}</td><td>${c.hours_per_week}</td><td>${Math.round(c.determinism*100)}%</td><td>${esc(c.trigger_event||"none")}</td><td>${c.automatable?pill("automate","ok"):pill("leave","")}<div class="dim">${esc(c.why)}</div></td></tr>`).join("")+`</table>`;
+  if(view.risks)h+=`<h2 style="margin-top:14px">Risks, with the notes they came from</h2><table><tr><th>risk</th><th>severity</th><th>owner</th><th>sources</th></tr>`+
+    view.risks.map(r=>`<tr><td>${esc(r.risk)}</td><td>${esc(r.severity)}</td><td>${esc(r.owner)}</td><td>${r.sources.map(s=>`<div><b>${esc(s.id)}</b> <span class="dim">${esc(s.quote)}</span></div>`).join("")}</td></tr>`).join("")+`</table>`;
+  $("#p-plan").innerHTML=h}
+
+function renderArtifact(){
+  const a=view.artifact;if(!a)return;
+  const k=a.status==="ready"?"ok":a.status==="blocked"?"bad":"warn";
+  $("#p-artifact").innerHTML=`<div class="row"><h2>Webhook handler + MCP tool</h2>${pill("status: "+a.status,k)}</div>
+   <p class="dim">${esc(a.status==="ready"?"Every recorded delivery passes the validator."+(a.status_note?" ("+a.status_note+")":""):a.status==="blocked"?"Blocked: the validator found failing deliveries. Open Validation.":a.note)}</p>
+   <h2>Learned config</h2><pre>${esc(JSON.stringify(a.config,null,2))}</pre>
+   <h2>Generated handler</h2><pre>${esc(a.handler_py)}</pre>
+   <h2>MCP tool spec</h2><pre>${esc(JSON.stringify(a.mcp_tool,null,2))}</pre>`}
+
+function renderValidation(){
+  const v=view.validation;if(!v)return;
+  let h=`<div class="row"><h2>Replay of recorded deliveries</h2>${pill(v.passed?"all pass":v.failed+" of "+v.samples+" fail",v.passed?"ok":"bad")}</div>
+   <table><tr><th>delivery</th><th>from</th><th>result</th></tr>`+v.results.map(r=>`<tr><td>${esc(r.sample)}</td><td>${r.era==="spec"?"documented example":"captured in production"}</td><td>${r.ok?pill("pass","ok"):r.problems.map(p=>`<div class="fail">${esc(p.cause)}: ${esc(p.detail)}</div>`).join("")}</td></tr>`).join("")+`</table>`;
+  const d=view.diagnosis;
+  if(d)h+=`<h2 style="margin-top:14px">Diagnosis</h2><p>${pill(d.cause,d.cause==="none"?"ok":"bad")} ${esc(d.detail)}</p>${d.affected?`<p class="dim">${d.affected} of ${d.of} deliveries affected (${esc((d.failing_eras||[]).map(e=>e==="live"?"captured in production":"documented").join(", "))} only).</p>`:""}<p>${d.fixed?pill("patch re-validated: all pass","ok"):pill("no safe patch","warn")} ${esc(d.next||"")}</p>${view.fixed_config?`<pre>${esc(JSON.stringify(view.fixed_config.mapping,null,2))}</pre>`:""}`;
+  $("#p-validation").innerHTML=h}
+
+function renderPayoff(){
+  const p=view.payoff;if(!p)return;
+  const max=Math.max(...p.weekly_human_hours,1);
+  const bars=p.weekly_human_hours.map((h,i)=>`<div class="bar ${i+1>=p.go_live_week?"after":""}" style="height:${h/max*100}%"><span>${h}</span></div>`).join("");
+  const labels=p.weekly_human_hours.map((_,i)=>`<div>${i+1===p.go_live_week?"week "+(i+1)+" ▲ go-live":"week "+(i+1)}</div>`).join("");
+  const k=p.verdict==="paid off"?"ok":p.verdict==="partly paid off"?"warn":"bad";
+  $("#p-payoff").innerHTML=`<div class="row"><h2>Human hours per week on “${esc(p.step)}”</h2>${pill(p.verdict,k)}</div>
+   <div class="bars">${bars}</div><div class="labels">${labels}</div>
+   <p>Before: <b>${p.before_hours_week} h/week</b> · after: <b>${p.after_hours_week} h/week</b> · saved <b>${p.hours_saved_week} h/week</b> (${Math.round(p.reduction*100)}% fewer).</p>
+   ${p.rework_hours_week>0.5?`<p>${p.rework_hours_week} h/week of what is left is manual rework of deliveries the integration dropped. With the integration fixed the reduction would be <b>${Math.round(p.reduction_if_integration_fixed*100)}%</b>.</p>`:""}`}
+
+function renderTrace(d){
+  $("#p-trace").innerHTML=`<p class="dim">Planner: ${esc(d.model||d.provider)} · transport: ${esc(d.transport)}</p><ol class="steps">`+d.steps.map(s=>`<li><code>${esc(s.tool)}</code> ${s.ok?pill("ok","ok"):pill("error","bad")} <span class="dim">${s.tool_ms} ms</span><pre>${esc(JSON.stringify(s.args))}</pre></li>`).join("")+`</ol>`}
+
+async function loadEval(){
+  const e=await (await fetch("/eval")).json();
+  let h=`<h2>Offline eval ${pill(e.passed?"gate passed":"gate failed",e.passed?"ok":"bad")}</h2>
+  <p class="dim">Synthetic customers and injected faults; reproduce with <code>python -m waf.evalrun --gate</code>.</p>
+  <p><b>Top candidate</b>: ${Math.round(e.candidates.ours*100)}% correct on ${e.candidates.customers} customers; the naive “most hours” pick: ${Math.round(e.candidates.most_hours_baseline*100)}%.</p>
+  <table><tr><th>injected fault</th><th>cases</th><th>cause correct</th><th>patched and re-validated</th></tr>`+
+  Object.entries(e.diagnosis).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.cases}</td><td>${Math.round(v.cause_correct*100)}%</td><td>${Math.round(v.repaired*100)}%</td></tr>`).join("")+
+  `</table><p class="dim">Faults with no safe patch (signature_invalid, field_missing) are expected to stay unpatched.</p>
+  <p><b>Risk retrieval</b>: precision ${e.risks.precision}, recall ${e.risks.recall}, F1 ${e.risks.f1}.</p>`;
+  $("#p-eval").innerHTML=h}
+init();
+</script>
+</body>
+</html>
