@@ -62,6 +62,7 @@ jobs:
           - workflow-automation-finder
           - legacy-cfml-strangler-planner
           - content-enrichment-pipeline
+          - product-feed-channel-pipeline
           - robot-recording-ingest-desk
           - ai-transformation-scoping-agent
           - slo-kit
