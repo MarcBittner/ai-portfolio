@@ -248,5 +248,10 @@
     "name": "fastener-catalog-matcher",
     "tag": "Messy RFQ to priced quote: code parses and matches fastener SKUs, the model only resolves ambiguous lines, every claim is verified. React, MUI, Jotai.",
     "url": "https://fastener-catalog-matcher.demo.tanglement.ai"
+  },
+  {
+    "name": "design-to-code-agent",
+    "tag": "An agent edits a real React component tree from a plain-language request through validated AST operations: per-change accept and reject, live diff and preview, undo, an engineering-owned boundary, hash-chained audit and an eval.",
+    "url": "https://design-to-code.demo.tanglement.ai"
   }
 ]
