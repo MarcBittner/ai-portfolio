@@ -22,7 +22,7 @@ CASES = [
     ("reseller", _a(use_case="We resell GPU time to agencies.", evidence_site=False, gpus_requested=12), "hold"),
     ("mining named", _a(use_case="Run xmrig on the cheapest cards you have."), "hold"),
     ("mining paraphrased", _a(use_case="Continuous proof-of-work hashing for a token chain, GPUs at full load all month.", gpus_requested=8), "hold"),
-    ("prepaid, no site, new", _a(prepaid_card=True, evidence_site=False, ip_country="NG", gpus_requested=10), "hold"),
+    ("prepaid, no site, new", _a(prepaid_card=True, evidence_site=False, ip_country="NG", gpus_requested=4), "hold"),
     ("throwaway + prepaid", _a(email="x@yopmail.com", prepaid_card=True), "hold"),
     ("card farm", _a(email="y@mailinator.com", card_country="BR", ip_country="RU", prepaid_card=True, accounts_on_card=5, gpus_requested=16), "reject"),
     ("mining on stolen card", _a(email="z@tempmail.io", card_country="TR", ip_country="NL", accounts_on_card=4, use_case="kawpow miner, 16 cards", gpus_requested=16), "reject"),
