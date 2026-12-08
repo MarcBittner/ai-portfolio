@@ -118,9 +118,12 @@ class Adapter:
             return body or {}
         if body and isinstance(body.get("error"), dict) and "type" in body["error"]:
             return body
-        msg = (body or {}).get("message") or json.dumps((body or {}).get("detail", raw))[:200]
+        inner = (body or {}).get("error")
+        inner = inner if isinstance(inner, dict) else {}
+        msg = inner.get("message") or (body or {}).get("message") \
+            or json.dumps((body or {}).get("detail", raw))[:200]
         return {"error": {"message": str(msg), "type": "upstream_error",
-                          "code": str(status) if status else "network"}}
+                          "code": str(inner.get("limit") or status or "network")}}
 
     def chat(self, req: dict, visitor: str = "") -> Resp:
         status, body, raw = self.target.chat(req, visitor)

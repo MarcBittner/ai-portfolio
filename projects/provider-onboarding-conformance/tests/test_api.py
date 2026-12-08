@@ -87,3 +87,18 @@ def test_brief_accepts_model_text_only_when_citations_are_real(gateway):
 def test_brief_survives_unreachable_gateway():
     out = narrate.brief(report_for(), "http://127.0.0.1:9", "v")
     assert out["source"] == "template" and "unreachable" in out["note"]
+
+
+def test_brief_rejects_claims_that_contradict_the_report(gateway):
+    url, handler = gateway
+    blocked = report_for({**CANDIDATE_SPEC, "quirks": ["tools_ignored"]})
+    assert blocked["blockers"] == ["tools.call"]
+    handler.reply = "Stratus is ready to launch; [tools.call] looks fine. Launch ready: True."
+    out = narrate.brief(blocked, url, "v")
+    assert out["source"] == "template" and "claims readiness" in out["note"]
+    handler.reply = "Launch is blocked, see [chat.shape]."
+    assert "does not cite a blocking check" in narrate.brief(blocked, url, "v")["note"]
+    handler.reply = "Not ready: the provider ignores tools, [tools.call]."
+    assert narrate.brief(blocked, url, "v")["source"] == "model"
+    handler.reply = "Stratus is not ready, [chat.shape] failed."
+    assert "blocked/not ready" in narrate.brief(report_for(), url, "v")["note"]

@@ -130,3 +130,19 @@ def test_real_gateway_down_is_a_logged_failed_attempt():
     w = make("http://127.0.0.1:9")
     r = w.request({"model": REAL_MODEL, "prompt": "hi"}, "v")
     assert r["served_by"] is None and r["attempts"][0]["status"] == 0
+
+
+def test_failed_real_attempt_keeps_the_gateway_message(gateway):
+    url, handler = gateway
+    import json as _j
+    orig = handler._send
+
+    def busy(self, code, obj):
+        orig(self, 429, {"error": {"message": "small fallback model is busy", "limit": "busy"}})
+    handler._send = busy
+    try:
+        r = make(url).request({"model": REAL_MODEL, "prompt": "hi"}, "v")
+    finally:
+        handler._send = orig
+    assert r["served_by"] is None and r["attempts"][0]["status"] == 429
+    assert "busy" in r["attempts"][0]["error"] and _j.dumps(r)
