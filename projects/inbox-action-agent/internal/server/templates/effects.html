@@ -1,0 +1,10 @@
+{{define "effectsbody"}}
+<div class="mut" style="font-size:12px">{{.Total}} effects applied, each written once</div>
+<h3>CRM</h3>{{range .Contacts}}<div class="step"><code>{{.Tool}}</code> {{range $k,$v := .Args}}{{$k}}={{$v}} {{end}}</div>{{else}}<div class="empty">nothing yet</div>{{end}}
+<h3>Slack</h3>{{range .Slack}}<div class="step"><b>{{index .Args "channel"}}</b> {{index .Args "text"}}</div>{{else}}<div class="empty">nothing yet</div>{{end}}
+<h3>GitHub issues</h3>{{range .Issues}}<div class="step">{{index .Args "title"}}</div>{{else}}<div class="empty">nothing yet</div>{{end}}
+<h3>Calendar holds</h3>{{range .Holds}}<div class="step">{{index .Args "slots"}}</div>{{else}}<div class="empty">nothing yet</div>{{end}}
+<h3>Drafts</h3>{{range .Drafts}}<div class="step">{{index .Args "body"}}</div>{{else}}<div class="empty">nothing yet</div>{{end}}
+{{if .Other}}<h3>Mailbox</h3>{{range .Other}}<div class="step"><code>{{.Tool}}</code> {{range $k,$v := .Args}}{{$v}}{{end}}</div>{{end}}{{end}}
+{{end}}
+{{define "effects.html"}}{{template "effectsbody" .}}{{end}}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox action agent</title>
+<script src="/static/htmx.min.js"></script>
+<style>
+:root{--bg:#f6f4ef;--ink:#1d1d1b;--mut:#6b6a63;--card:#fff;--line:#dedbd2;--acc:#b4531f;--ok:#2d6a3e;--bad:#a02c2c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;padding:14px;align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.mail{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px;cursor:pointer;font:inherit}
+.mail:hover{background:#faf7f0}.mail b{display:block}.mail span{color:var(--mut);font-size:13px}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button.alt{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#ece8dd}
+.blocked{color:var(--bad)}.done{color:var(--ok)}.pend{color:var(--mut)}
+.step{border-top:1px solid var(--line);padding:6px 0;font-size:14px}code{background:#f0ede4;padding:1px 4px;border-radius:3px;font-size:13px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;font-size:13px}
+.mut{color:var(--mut)}textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px}
+h3{margin:12px 0 4px;font-size:14px}.empty{color:var(--mut);font-size:13px}
+.guide li{margin:2px 0}
+</style></head><body>
+<header><h1>Inbox action agent</h1>
+<p>An email inbox that gets work done: it reads a mail, plans actions across CRM, Slack, GitHub and Calendar, and runs them only after you approve.</p></header>
+<div class="grid">
+<div class="card"><h3 style="margin-top:0">Inbox (synthetic)</h3>
+{{range .Mails}}<button class="mail" hx-get="/mail/{{.ID}}" hx-target="#main" hx-swap="innerHTML" id="open-{{.ID}}"><b>{{.Name}}</b>{{.Subject}}<br><span>{{.From}}</span></button>{{end}}
+<p style="margin-top:12px"><button class="alt" hx-post="/reset" hx-swap="none" id="reset">Reset session</button></p></div>
+<div id="main"><div class="card"><h3 style="margin-top:0">Try it in 3 minutes</h3>
+<ol class="guide"><li>Open the <b>pricing</b> mail, press <b>Triage</b>: classified by code, reply drafted by the model, plan shown.</li>
+<li>Press <b>Approve and run</b>: CRM, Slack and draft appear on the right.</li>
+<li>Open the <b>export fails</b> mail, press <b>Triage</b>, then <b>Approve, crash mid-run</b>. Then <b>Resume</b>: nothing is duplicated.</li>
+<li>Open the <b>updated remittance</b> mail: the embedded instruction is blocked and the mail quarantined.</li>
+<li>Scroll to the eval table below.</li></ol>
+<p class="mut">Replies are written through a shared free model gateway. When a small fallback model answers, the page says so.</p></div></div>
+<div class="card" id="effects"><h3 style="margin-top:0">Tool state</h3>{{template "effectsbody" .Effects}}</div>
+</div>
+<div style="padding:0 14px 30px" id="evalbox">{{template "evalbody" .Eval}}</div>
+</body></html>
