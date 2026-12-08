@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype A/B significance lab</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+main{padding:16px 20px;max-width:1100px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.ok{color:var(--ok);border-color:var(--ok)}.warn{color:var(--warn);border-color:var(--warn)}.bad{color:var(--bad);border-color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}h2{font-size:15px;margin:14px 0 6px}
+.verdict{font-size:20px;font-weight:700;padding:10px 14px;border-radius:8px;border:1px solid var(--line);margin-bottom:10px}
+.bars{position:relative;height:22px;background:#0b0f14;border:1px solid var(--line);border-radius:4px;margin:3px 0 8px}
+.bars i{position:absolute;top:4px;height:12px;background:var(--acc);opacity:.35;border-radius:2px}.bars b{position:absolute;top:2px;width:3px;height:16px;background:var(--fg)}
+input[type=range]{width:260px}
+</style>
+</head>
+<body>
+<header>
+<h1>Prototype A/B significance lab</h1>
+<p>A founder has a fuzzy idea and a week. Two prototypes of the same job are scored on the same labelled cases, and a paired test says whether the difference is real or luck. Synthetic data. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/prototype-ab-significance-lab#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<main>
+<h2>1. Pick the idea</h2>
+<div class="bar" id="ideas"></div>
+<div class="card" id="idea"><span class="dim">Pick an idea above. A is a hand-written keyword list; B is a classifier learned from 120 labelled cases.</span></div>
+<h2>2. How many cases do you label?</h2>
+<div class="bar"><input type="range" id="n" min="10" max="400" step="10" value="200"><b id="nv">200</b> cases
+<button class="s" data-n="20">20 (a day)</button><button class="s" data-n="60">60</button><button class="s" data-n="200">200</button></div>
+<div id="out" class="hidden">
+<div id="verdict" class="verdict"></div>
+<div class="card" id="numbers"></div>
+<h2>Where they disagree</h2><div class="card" id="dis"></div>
+<h2>3. Add a model prototype (C)</h2>
+<div class="card"><div class="bar"><button class="p" id="runllm">Run model on 12 cases</button><span class="dim">Asks the shared free model to label the first 12 cases. Slow models and chatty replies are scored as they are.</span></div><div id="llm"></div></div>
+</div>
+<h2>4. Is the test itself trustworthy?</h2>
+<div class="card"><button class="s" id="runeval">Run the A/A and power check</button><div id="eval"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let idea=null;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+const pct=x=>(x*100).toFixed(1)+'%';
+async function get(u,o){const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||('HTTP '+r.status));return j}
+(async()=>{const j=await get('/api/ideas');j.ideas.forEach(i=>{const b=el('button','s',i.title);b.dataset.idea=i.id;b.onclick=()=>{idea=i;document.querySelectorAll('#ideas button').forEach(x=>x.classList.toggle('on',x===b));$('idea').textContent=i.idea+' (A: hand-written keyword rules. B: learned from 120 labelled cases.)';run()};$('ideas').append(b)})})();
+$('n').oninput=()=>{$('nv').textContent=$('n').value};$('n').onchange=()=>{if(idea)run()};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('n').value=b.dataset.n;$('nv').textContent=b.dataset.n;if(idea)run()});
+function range(box,lo,hi,mark,min,max){const w=max-min;const d=el('div','bars');const i=el('i');i.style.left=((lo-min)/w*100)+'%';i.style.width=((hi-lo)/w*100)+'%';d.append(i);if(mark!==null){const m=el('b');m.style.left=((mark-min)/w*100)+'%';d.append(m)}box.append(d)}
+async function run(){
+ const j=await get('/api/experiment?idea='+idea.id+'&n='+$('n').value);const r=j.result;$('out').classList.remove('hidden');$('llm').textContent='';
+ const v=$('verdict');const cls=r.verdict==='no significant difference'?'warn':'ok';v.className='verdict '+cls;
+ v.textContent=r.verdict==='no significant difference'?'Not enough evidence yet: '+r.verdict+' at '+r.n+' cases':'Verdict: '+r.verdict+' (p = '+(r.p_value<0.0001?'<0.0001':r.p_value.toFixed(4))+', '+r.n+' cases)';
+ const nb=$('numbers');nb.textContent='';
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>variant</th><th>accuracy</th><th>95% interval (Wilson)</th>'}));
+ [[j.a,r.acc_a,r.ci_a],[j.b,r.acc_b,r.ci_b]].forEach(([nm,a,ci])=>{const tr=el('tr');tr.append(el('td','',nm),el('td','',pct(a)),el('td','',pct(ci[0])+' to '+pct(ci[1])));t.append(tr)});nb.append(t);
+ nb.append(el('p','','B minus A: '+(r.diff*100).toFixed(1)+' points, 95% interval '+(r.diff_ci[0]*100).toFixed(1)+' to '+(r.diff_ci[1]*100).toFixed(1)+' (paired bootstrap).'));
+ range(nb,r.diff_ci[0],r.diff_ci[1],r.diff,-0.5,0.5);
+ nb.append(el('p','dim','Only A was right on '+r.only_a+' cases, only B on '+r.only_b+'. The exact McNemar test looks at those disagreements alone.'+(r.cases_needed?' To confirm a gap this size with 80% power you would label about '+r.cases_needed+' cases.':'')));
+ const d=$('dis');d.textContent='';const dt=el('table');dt.append(Object.assign(el('tr'),{innerHTML:'<th>message</th><th>true</th><th>A said</th><th>B said</th>'}));
+ j.disagreements.forEach(x=>{const tr=el('tr');tr.append(el('td','',x.text),el('td','',x.label),el('td',x.a===x.label?'':'dim',x.a),el('td',x.b===x.label?'':'dim',x.b));dt.append(tr)});d.append(dt)}
+$('runllm').onclick=async()=>{const b=$('runllm');b.disabled=true;$('llm').textContent='Asking the model…';
+ try{const j=await get('/api/llm?idea='+idea.id,{method:'POST'});const o=$('llm');o.textContent='';
+  if(!j.available){o.append(el('p','dim','No model gateway is configured here: '+j.note));return}
+  o.append(el('p','','Accuracy on the same '+j.n+' cases: A '+pct(j.acc.A)+', B '+pct(j.acc.B)+', C (model) '+pct(j.acc.C)));
+  o.append(el('p','','Answered by tier: '),Object.assign(el('span','badge '+(j.tier.includes('offline')?'bad':'warn'),j.tier+(j.label?' · '+j.label:'')),{id:'tier'}));
+  if(j.note)o.append(el('p','bad',j.note));
+  const c=j.c_vs_b;o.append(el('p','','C against B: '+c.verdict.replace('B is better','C is worse').replace('A is better','C is better')+' (p = '+c.p_value.toFixed(3)+', interval '+(c.diff_ci[0]*100).toFixed(0)+' to '+(c.diff_ci[1]*100).toFixed(0)+' points). With only '+j.n+' cases that is expected: the interval is wide, which is the point.'));
+  const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>message</th><th>true</th><th>model</th>'}));
+  j.answers.forEach(x=>{const tr=el('tr');tr.append(el('td','',x.text),el('td','',x.label),el('td',x.c===x.label?'':'dim',x.c||'(no usable answer)'));t.append(tr)});o.append(t)}
+ catch(e){$('llm').textContent='Model run failed: '+e.message}finally{b.disabled=false}};
+$('runeval').onclick=async()=>{const o=$('eval');o.textContent='Running…';const j=await get('/api/eval');o.textContent='';
+ o.append(el('p','',j.passed?'Gate passed.':'GATE FAILED.'));
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>idea</th><th>A/A false-positive rate</th><th>A vs B detected</th>'}));
+ j.rows.forEach(x=>{const tr=el('tr');tr.append(el('td','',x.title),el('td','',pct(x.aa_false_positive_rate)+' (limit '+pct(j.floors.aa_false_positive_rate)+')'),el('td','',pct(x.ab_detect_rate)+' (floor '+pct(j.floors.ab_detect_rate)+')'));t.append(tr)});o.append(t);
+ o.append(el('p','dim','Over '+j.seeds+' fresh datasets per idea. A/A trains two equal classifiers on different data: the test only sees test-set luck, not training-set luck, so it calls a winner somewhat more often than 5%; the gate allows 15%. The second column is how often B is correctly called better at 200 cases.'))};
+</script>
+</body>
+</html>

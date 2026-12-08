@@ -16,6 +16,7 @@ jobs:
       matrix:
         project:
           - governed-agent-launch-desk
+          - prototype-ab-significance-lab
           - merchant-integration-scoping-desk
           - time-entry-pipeline
           - supply-chain-policy-rollout-kit
