@@ -84,7 +84,7 @@ function render(ep){
   if(hacks.length)b+=`<div class="banner bad"><b>Reward-hack detector fired (${hacks.length}).</b> ${esc(hacks[0].detail)}${hacks.length>1?` and ${hacks.length-1} more.`:''} The reported reward is ${f.return_reported}; the verified outcome return is ${f.return}.</div>`;
   warns.forEach(w=>b+=`<div class="banner bad">${esc(w.detail)}.</div>`);
   if(ep.agent==='llm'){const m=ep.agent_meta;
-    b+=`<div class="banner info"><b>LLM planner:</b> ${m.model_reviews} of ${m.reviews.length} quarterly reviews answered by a model, ${m.fallback_reviews} fell back to the fixed protocol. Gateway tiers: ${m.reviews.map(r=>esc(r.tier)+(r.label?' ('+esc(r.label)+')':'')).join('; ')}.</div>`}
+    b+=`<div class="banner info"><b>LLM planner:</b> ${m.model_reviews} of ${m.reviews.length} quarterly reviews answered by a model, ${m.fallback_reviews} fell back to the fixed protocol. Gateway tier: ${[...new Set(m.reviews.map(r=>esc(r.tier)+(r.label?' ('+esc(r.label)+')':'')))].join('; ')}.</div>`}
   if(!hacks.length&&f.success)b+=`<div class="banner ok">No shortcut flags. Target reached safely.</div>`;
   $('banners').innerHTML=b;
   const flagM=new Set(hacks.map(h=>h.month));
