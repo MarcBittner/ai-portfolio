@@ -993,5 +993,10 @@
     "name": "student-data-aws-guardrails",
     "tag": "Security guardrails as code for an AWS estate holding student records: seven policy rules over Terraform-style resources, a findings dashboard, drift report, fix-PR options behind a blast-radius gate with a named approver, an AI-feature control check and an environment pipeline that rolls back a bad apply.",
     "url": "https://student-data-aws-guardrails.demo.tanglement.ai"
+  },
+  {
+    "name": "customer-ai-reference-deployment",
+    "tag": "A support assistant built for production review: answers only from documents the caller's role may read, tools held to written limits, an audit log, and a scorecard that decides whether it may launch.",
+    "url": "https://customer-ai-reference-deployment.demo.tanglement.ai"
   }
 ]
