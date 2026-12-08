@@ -1,0 +1,15 @@
+{
+  "name": "dispatch-ask-ship-loop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turns a one-line ops request from a dispatcher into scoped questions, a measured change on synthetic dispatch data, a weekly 'what shipped' note, and a critical review of an AI-written patch.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/",
+    "eval": "npm run build && node dist/src/eval-cli.js",
+    "prewarm": "npm run build && node dist/src/prewarm-cli.js"
+  },
+  "devDependencies": { "@types/node": "^20", "typescript": "^5.7.0" }
+}

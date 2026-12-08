@@ -499,6 +499,20 @@ jobs:
       - run: npm test
       - run: npm run eval
 
+  dispatch-ask-ship-loop:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/dispatch-ask-ship-loop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval
+
   travel-supplier-feed-onboarding:
     runs-on: ubuntu-latest
     defaults:
