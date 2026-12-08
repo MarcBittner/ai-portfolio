@@ -74,3 +74,55 @@ def test_eval_gate_passes_and_layout_beats_naive():
 def test_gate_catches_regression():
     row = dict(evals.run_all()["rows"][-1], mrr=0.5)
     assert any("mrr" in f for f in evals.gate(row))
+
+
+def _http_429(body: bytes):
+    import io
+    import urllib.error
+
+    return urllib.error.HTTPError("u", 429, "busy", {}, io.BytesIO(body))
+
+
+def test_busy_gateway_is_retried_then_succeeds(monkeypatch):
+    import io
+    import json
+
+    from mmqa import llm
+
+    calls = []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake(req, timeout):
+        calls.append(1)
+        if len(calls) < 3:
+            raise _http_429(b'{"error":{"retryable":true,"retry_after":1,"limit":"busy"}}')
+        return Resp(json.dumps({"choices": [{"message": {"content": "ok [S1]"}}], "x_tier": "fallback", "model": "m"}).encode())
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    assert llm.chat("s", "p").text == "ok [S1]" and len(calls) == 3
+
+
+def test_visitor_limit_is_not_retried(monkeypatch):
+    import pytest
+
+    from mmqa import llm
+
+    calls = []
+
+    def fake(req, timeout):
+        calls.append(1)
+        raise _http_429(b'{"error":{"limit":"hourly"}}')
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    with pytest.raises(llm.Unavailable, match="rate limited"):
+        llm.chat("s", "p")
+    assert len(calls) == 1
