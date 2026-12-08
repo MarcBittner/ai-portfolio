@@ -53,11 +53,11 @@ def fake_gateway(monkeypatch):
 def test_fix_draft_accepted_rejected_and_offline(fake_gateway):
     r = run()
     url = f"/api/run/{r['id']}/draft/T05/sg-bastion"
-    fake_gateway("SSH is open to the world on sg-bastion [T05]. Platform should close it within 30 days.")
+    fake_gateway("sg-bastion failed test T05 because SSH is open. Platform should fix it within 30 days.")
     d = _wait(client.post(url).json()["job"])
     assert d["ok"] and d["model"]["tier"] == "fallback"
     assert "T05/sg-bastion" in client.get(f"/api/run/{r['id']}").json()["drafts"]
-    fake_gateway("Something about [T05] and 77 days.")
+    fake_gateway("sg-bastion failed T05, fix within 77 days.")
     assert not _wait(client.post(url).json()["job"])["ok"]
     fake_gateway("anything", tier="offline")
     assert "offline tier" in _wait(client.post(url).json()["job"])["note"]
@@ -68,7 +68,7 @@ def test_ask_paths(fake_gateway, monkeypatch):
     r = run()
     a = client.post(f"/api/run/{r['id']}/ask", json={"question": "Are you FedRAMP authorized?"}).json()
     assert a["job"] is None and a["plan"]["kind"] == "authorization"
-    fake_gateway("1 of 2 buckets pass and export-staging fails [T01]. The database passes [T07].")
+    fake_gateway("Partly: the database is encrypted. One of 2 buckets fails.")
     a = client.post(f"/api/run/{r['id']}/ask", json={"question": "Do you encrypt customer data at rest?"}).json()
     assert a["plan"]["kind"] == "evidence" and _wait(a["job"])["ok"]
     monkeypatch.setattr(gateway, "chat", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("gateway unreachable")))
