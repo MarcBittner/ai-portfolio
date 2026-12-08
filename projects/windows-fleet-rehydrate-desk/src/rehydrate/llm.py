@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 
 from .diagnose import CAUSES
 from .spec import ROLES, SIZES
 
-TIMEOUT = 60
+TIMEOUT = 90
+QUEUE_WAIT = 60
 INTAKE_SYSTEM = (
     "Turn a description of a Windows server workload into JSON. Keys: name, role, windows, instance_type, "
     f"min_size, max_size, data_gb, port, patch_day. role is one of {', '.join(ROLES)}. instance_type is one of "
@@ -30,8 +33,17 @@ def call(system: str, user: str, max_tokens: int, visitor: str) -> tuple[str, st
         url, data=json.dumps({"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                               "max_tokens": max_tokens, "temperature": 0}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310 - operator-set URL
-        body = json.loads(resp.read())
+    deadline = time.monotonic() + QUEUE_WAIT
+    while True:
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310 - operator-set URL
+                body = json.loads(resp.read())
+            break
+        except urllib.error.HTTPError as exc:
+            # Only a full queue is worth waiting for; a spent visitor allowance is not.
+            if exc.code != 429 or b'"retryable"' not in exc.read() or time.monotonic() > deadline:
+                raise
+            time.sleep(8)
     return (body["choices"][0]["message"]["content"].strip(), str(body.get("x_tier", "")), str(body.get("x_label", "")))
 
 
