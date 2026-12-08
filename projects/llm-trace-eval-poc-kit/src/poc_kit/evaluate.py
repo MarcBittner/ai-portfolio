@@ -85,7 +85,7 @@ def run_eval(traces: list[dict]) -> dict:
             "slow": sum(e["slow"] for e in es),
             "p50_ms": round(percentile(lat, 50)),
             "p95_ms": round(percentile(lat, 95)),
-            "cost_per_1k_usd": round(1000 * sum(t["cost_usd"] for t in ts) / n, 3) if n else 0.0,
+            "cost_per_1k_usd": round(1000 * math.fsum(t["cost_usd"] for t in ts) / n, 3) if n else 0.0,
             "tokens_per_trace": round(sum(t["tokens_in"] + t["tokens_out"] for t in ts) / n) if n else 0,
         }
 
