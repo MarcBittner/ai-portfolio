@@ -933,5 +933,10 @@
     "name": "security-issues-triage-desk",
     "tag": "A security issues board run like a program: rubric triage with a due date, an analysis gate before handoff, escalation triggers, duplicate and missing-owner checks, cloud guardrail candidates and a monthly rollup.",
     "url": "https://security-issues-triage-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-isolation-pr-reviewer",
+    "tag": "Reviews a multi-tenant GraphQL and agent pull request, replays the cross-tenant exploit before and after a generated patch with a regression test, and gates an agent's tool calls against prompt injection; measured against a context-blind scanner.",
+    "url": "https://tenant-isolation-pr-reviewer.demo.tanglement.ai"
   }
 ]
