@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -28,6 +29,17 @@ def gateway_url() -> str:
     return os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
 
 
+def _busy_retry_after(e: urllib.error.HTTPError) -> float | None:
+    """The gateway answers 429 with retryable=true when its CPU model queue is full (not for a visitor limit)."""
+    if e.code != 429:
+        return None
+    try:
+        err = json.loads(e.read().decode()).get("error", {})
+    except (ValueError, OSError):
+        return None
+    return min(float(err.get("retry_after", 10)), 15.0) if err.get("retryable") else None
+
+
 def chat(system: str, prompt: str, max_tokens: int = 12, visitor: str = "") -> Reply:
     url = gateway_url()
     if not url:
@@ -48,13 +60,20 @@ def chat(system: str, prompt: str, max_tokens: int = 12, visitor: str = "") -> R
         method="POST",
     )
     timeout = float(os.environ.get("LLM_TIMEOUT", "30"))
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - operator URL
-            d = json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        raise Unavailable("rate limited" if e.code == 429 else f"HTTP {e.code}") from e
-    except (urllib.error.URLError, OSError, ValueError) as e:
-        raise Unavailable(type(e).__name__) from e
+    attempts = int(os.environ.get("LLM_BUSY_RETRIES", "3"))
+    for attempt in range(attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - operator URL
+                d = json.loads(r.read().decode())
+            break
+        except urllib.error.HTTPError as e:
+            retry_after = _busy_retry_after(e)
+            if retry_after is not None and attempt < attempts:
+                time.sleep(retry_after)
+                continue
+            raise Unavailable("model busy" if retry_after is not None else "rate limited" if e.code == 429 else f"HTTP {e.code}") from e
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            raise Unavailable(type(e).__name__) from e
     tier = d.get("x_tier", "unknown")
     if tier == "offline":
         raise Unavailable("gateway is on its offline tier")
