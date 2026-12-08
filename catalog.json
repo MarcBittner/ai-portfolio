@@ -1008,5 +1008,10 @@
     "name": "pitr-recovery-drill-desk",
     "tag": "PostgreSQL point-in-time-recovery drill desk: picks the base backup, proves the WAL chain, prices the restore against the recovery objective, and validates model-written notes and settings proposals.",
     "url": "https://pitr-recovery-drill-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "rollout-fleet-scheduler",
+    "tag": "Scheduler simulation for RL-style rollouts on preemptible GPU workers: retries, checkpoint resume, autoscaling, hedged stragglers, a cost dashboard and an LLM advisor whose pick is checked by code.",
+    "url": "https://rollout-fleet-scheduler.demo.tanglement.ai"
   }
 ]
