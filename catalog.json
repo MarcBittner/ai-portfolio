@@ -1293,5 +1293,10 @@
     "name": "biotech-filing-alert-desk",
     "tag": "Therapeutics news pipeline: dated entity resolution that abstains when ambiguous, span-verified trial fields, folded duplicate filings, live alert stream, eval gate and an MCP endpoint.",
     "url": "https://biotech-filing-alert-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pod-health-review-desk",
+    "tag": "An engineering manager's weekly desk for one pod: a delivery-risk scan whose look-alikes a second pass drops, an escalation update with checked wording and a manager-only send, review paragraphs where every sentence must cite evidence, and a confidence-interval release gate for a non-deterministic model change.",
+    "url": "https://pod-health-review-desk.demo.tanglement.ai"
   }
 ]
