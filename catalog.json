@@ -1148,5 +1148,10 @@
     "name": "aws-console-walkthrough-lab",
     "tag": "Seeded EC2, S3, IAM and VPC faults in a synthetic AWS account: tested code finds the root cause and proves the fix on a copy, then writes the console click-path walkthrough with CLI and Terraform and exports a validated training record; a model writes the trainer note and code rejects invented ids or numbers",
     "url": "https://aws-console-walkthrough-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "headless-erp-workflow-scoper",
+    "tag": "Customer ask to validated ERP workflow rules: model proposes, code checks, GraphQL API over synthetic orders",
+    "url": "https://headless-erp-workflow-scoper.demo.tanglement.ai"
   }
 ]
