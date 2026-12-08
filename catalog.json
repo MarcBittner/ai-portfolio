@@ -903,5 +903,10 @@
     "name": "fleet-patch-rollout-verifier",
     "tag": "Rolls a security update across a fleet in staged, jittered waves, verifies independently that it landed (agents say 92.9%, the probe finds fewer), explains the gaps with a checked language model, and produces KSI-style evidence and POA&M items.",
     "url": "https://fleet-patch-rollout-verifier.demo.tanglement.ai"
+  },
+  {
+    "name": "process-to-bpmn-improvement-loop",
+    "tag": "Plain-English process to checked BPMN 2.0, mined from a production log, changes approved by a person, gains measured by replay",
+    "url": "https://process-to-bpmn-improvement-loop.demo.tanglement.ai"
   }
 ]
