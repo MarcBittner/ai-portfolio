@@ -9,8 +9,8 @@ import re
 from strangler import cfml, llm, tsql
 from strangler.samples import SCHEMA
 
-SYSTEM = ("Write one TypeScript Express handler using node-postgres (pool.query). Use exactly the SQL and "
-          "parameter list given. Parameters are bound, never concatenated. Output only code, at most 12 lines.")
+SYSTEM = ("Write one TypeScript statement: const { rows } = await pool.query(sql, [params]); with node-postgres. "
+          "Use exactly the SQL and parameters given, bound by position, never concatenated. Output the statement only.")
 _FENCE = re.compile(r"^```\w*\n?|\n?```$", re.M)
 _SECRET = {c for t in SCHEMA.values() for c, k in t.items() if k in ("PCI", "PHI")} | {"password", "card"}
 
@@ -69,15 +69,16 @@ def build(name: str, src: str) -> dict:
             "handler": handler(route, "get" if verb_get else "post", sql, names)}
 
 
-def handler(route: str, method: str, sql: str, params: list[str]) -> str:
+def statement(sql: str, params: list[str]) -> str:
+    return f'const {{ rows }} = await pool.query("{sql}", [{", ".join(params)}]);'
+
+
+def handler(route: str, method: str, sql: str, params: list[str], stmt: str | None = None) -> str:
     src = "req.query" if method == "get" else "req.body"
-    args = ", ".join(params)
     lines = [f'router.{method}("{route}", async (req, res) => {{']
     if params:
-        lines.append(f"  const {{ {args} }} = {src};")
-    lines.append(f'  const {{ rows }} = await pool.query("{sql}", [{args}]);')
-    lines.append("  res.json(rows);")
-    lines.append("});")
+        lines.append(f"  const {{ {', '.join(params)} }} = {src};")
+    lines += [f"  {stmt or statement(sql, params)}", "  res.json(rows);", "});"]
     return "\n".join(lines)
 
 
@@ -101,17 +102,16 @@ def check(draft: str, sql: str, params: list[str]) -> str | None:
             return f"it mentions the sensitive field {sec}"
     if re.search(r"console\.(log|info|debug)|logger\.", code):
         return "it logs request data"
-    if len(code.splitlines()) > 20:
-        return "it is longer than 20 lines"
+    if len(code.splitlines()) > 3:
+        return "it wrote more than the one statement asked for"
     return None
 
 
 def model_handler(built: dict, visitor: str = "") -> dict:
     base = {"deterministic": built["handler"]}
-    prompt = (f"Route: {built['method'].upper()} {built['route']}\nSQL: {built['sql']}\n"
-              f"Parameters in order: {', '.join(built['params']) or 'none'}")
+    prompt = f"SQL: {built['sql']}\nParameters in order: {', '.join(built['params']) or 'none'}"
     try:
-        r = llm.chat(SYSTEM, prompt, visitor=visitor, max_tokens=200, timeout=90)
+        r = llm.chat(SYSTEM, prompt, visitor=visitor, max_tokens=60, timeout=60)
     except llm.GatewayUnavailable as exc:
         return {**base, "code": built["handler"], "source": "deterministic",
                 "label": f"Deterministic handler: no model answered ({exc})."}
@@ -120,5 +120,8 @@ def model_handler(built: dict, visitor: str = "") -> dict:
     if problem:
         return {**base, "code": built["handler"], "source": "rejected", "model": tier, "draft": r["text"],
                 "label": f"Model draft rejected because {problem}. Showing the deterministic handler."}
-    return {**base, "code": _FENCE.sub("", r["text"]).strip(), "source": "model", "model": tier,
-            "label": f"Written by {tier}; checked: bound parameters, no sensitive fields, no logging."}
+    stmt = " ".join(_FENCE.sub("", r["text"]).split())
+    code = handler(built["route"], built["method"], built["sql"], built["params"], stmt)
+    return {**base, "code": code, "statement": stmt, "source": "model", "model": tier,
+            "label": f"Statement written by {tier}; checked: bound parameters, every parameter used, no sensitive "
+                     "fields, no logging. Code wrote the rest of the handler."}
