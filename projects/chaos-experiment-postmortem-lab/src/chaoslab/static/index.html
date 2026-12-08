@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaos experiment and postmortem lab</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:1px 4px 1px 0}
+.fail,.bad,.block,.contradicts,.rolled_back{color:var(--bad);border-color:var(--bad)}.hold,.warn,.needs_review,.inconclusive{color:var(--warn);border-color:var(--warn)}
+.pass,.ok,.supports,.promoted,.promote,.no_action{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:260px}
+.dim{color:var(--dim)}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+select,input[type=text]{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.hidden{display:none}.err{color:var(--bad)}.big{font-size:16px;font-weight:700;margin:4px 0}
+.bar2{height:12px;border-radius:6px;background:#0b0f14;border:1px solid var(--line);overflow:hidden}.bar2 i{display:block;height:100%}
+.note{border-left:3px solid var(--acc);padding-left:10px;margin:8px 0}
+.link{color:var(--acc);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Chaos experiment and postmortem lab</h1>
+<p>Break a small hybrid cloud and on-premises service on purpose, watch the SLO burn, let an abort rule stop the damage, apply a fix as code and re-run, then draft the blameless postmortem. Everything here is a simulation of a toy service.</p>
+</header>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) Look at the service map and the SLO below. 2) In the ranked list, click <b>pod_kill-session-cache</b>: losing a cache that is only a nice-to-have should be harmless, press <b>Run experiment</b>. 3) Read the chart: the abort rule fires at the burn-rate threshold, and the postmortem names why. 4) Press <b>Apply</b> on the suggested fix and watch the same experiment hold. 5) Run <b>partition-onprem-link</b> (a disaster-recovery drill): it needs two fixes. Press <b>Draft postmortem</b> and <b>AI note</b> at any point.</div>
+
+<h2>Service map and objectives</h2>
+<div class="card" id="topo">loading...</div>
+
+<h2>Experiments, ranked by error budget they would burn <span class="dim" id="applied"></span></h2>
+<div class="bar"><span class="dim">Guided:</span><span id="guided"></span><button class="s" id="reset">Reset fixes</button></div>
+<div class="card"><table id="exps"></table></div>
+
+<h2>Run</h2>
+<div class="bar"><b id="sel">none selected</b><button class="p" id="run" disabled>Run experiment</button><button class="s" id="pm" disabled>Draft postmortem</button><button class="s" id="ai" disabled>AI note</button></div>
+<div id="result"></div>
+<div id="note"></div>
+<div id="pmout"></div>
+<h2>Self-check</h2>
+<div class="card" id="eval">loading...</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
+let fixes=[],sel=null;
+const q=()=>fixes.length?'?fixes='+fixes.join(','):'';
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()};
+
+async function topo(){
+  const t=await j('/api/topology');
+  const rows=t.services.map(s=>h('tr',{},h('td',{},s.name),h('td',{},s.replicas.join(', ')+(s.onprem?' (on-prem)':'')),h('td',{},s.deps.map(d=>d.name+' x'+d.retries+' retries, '+d.timeout_ms+' ms'+(d.breaker?', breaker':', no breaker')+(d.critical?'':', optional')).join('; ')||'-')));
+  $('topo').replaceChildren(h('div',{},'Entry '+t.entry+' at '+t.entry_rps+' requests/s. SLO '+t.slo.target_pct+'% success ('+t.slo.budget_minutes_per_month+' error-budget minutes per month). Steady-state hypothesis: success >= '+t.slo.hypothesis_success_pct+'% and p99 <= '+t.slo.hypothesis_p99_ms+' ms. Abort when burn rate exceeds '+t.slo.page_burn_rate+'x for 2 minutes. Baseline: '+t.baseline.error_pct+'% errors, p99 '+t.baseline.p99_ms+' ms.'),
+    h('table',{},h('tr',{},h('th',{},'service'),h('th',{},'replicas (zone)'),h('th',{},'calls')),rows));
+}
+async function exps(){
+  const d=await j('/api/experiments'+q());
+  $('applied').textContent=fixes.length?' (fixes applied: '+fixes.join(', ')+')':'';
+  const g=$('guided');g.replaceChildren(...d.experiments.filter(e=>e.guided).map(e=>h('button',{class:'s',onclick:()=>pick(e.id)},e.id)));
+  $('exps').replaceChildren(h('tr',{},...['experiment','hypothesis','success','p99 ms','budget burned %'].map(x=>h('th',{},x))),
+    ...d.experiments.map(e=>h('tr',{'data-id':e.id,style:'cursor:pointer',onclick:()=>pick(e.id)},h('td',{},e.id),h('td',{},h('span',{class:'badge '+(e.held?'ok':'bad')},e.held?'holds':'violated')+(e.retry_storm?' retry storm':'')),h('td',{},(100-e.error_pct).toFixed(1)+'%'),h('td',{},e.p99_ms),h('td',{},e.budget_spent_pct))));
+}
+function pick(id){sel=id;$('sel').textContent=id;['run','pm','ai'].forEach(x=>$(x).disabled=false);$('result').replaceChildren();$('note').replaceChildren();$('pmout').replaceChildren()}
+function chart(s,abort){
+  const W=640,H=150,n=s.minutes.length,x=i=>30+i*(W-40)/(n-1);
+  const maxE=Math.max(5,...s.error_pct),y=v=>H-20-v/maxE*(H-40);
+  const ns='http://www.w3.org/2000/svg',el=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);if(txt)e.textContent=txt;return e};
+  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',role:'img','aria-label':'error percent over time'});
+  svg.append(el('rect',{x:x(s.fault_start),y:5,width:x(s.fault_start+10)-x(s.fault_start),height:H-25,fill:'#2a1a1a'}));
+  svg.append(el('polyline',{points:s.error_pct.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'#f85149','stroke-width':2}));
+  svg.append(el('text',{x:32,y:14,fill:'#8b98a5','font-size':10},'error % (max '+maxE.toFixed(0)+'), shaded = planned fault window, minutes 0-29'));
+  if(abort)svg.append(el('line',{x1:x(abort),x2:x(abort),y1:5,y2:H-20,stroke:'#d29922','stroke-dasharray':'4'}),el('text',{x:x(abort)+4,y:30,fill:'#d29922','font-size':10},'abort guard'));
+  return svg;
+}
+async function run(){
+  const r=await j('/api/run/'+sel+q());
+  const sug=r.suggested_fixes.map(f=>h('div',{class:'note'},h('b',{},f.text),h('div',{class:'dim'},'predicted after: '+(100-f.error_pct_after).toFixed(1)+'% success, p99 '+f.p99_ms_after+' ms'+(f.held_after?', hypothesis holds':'')),h('button',{class:'p',onclick:()=>{fixes.push(f.id);exps().then(run)}},'Apply')));
+  $('result').replaceChildren(h('div',{class:'card'},
+    h('div',{class:'big'},h('span',{class:'badge '+(r.held?'ok':'bad')},r.held?'hypothesis holds':'hypothesis violated'),' '+sel),
+    h('div',{},'During fault: success '+(100-r.during.error_pct).toFixed(1)+'%, p99 '+r.during.p99_ms+' ms, busiest service at '+(r.during.util_max*100).toFixed(0)+'% of capacity. Baseline p99 '+r.baseline.p99_ms+' ms.'),
+    h('div',{},'Error budget burned: '+r.budget_spent_pct+'% with the abort guard'+(r.aborted_at_min?' (fired at minute '+r.aborted_at_min+')':'')+', '+r.budget_spent_without_guard_pct+'% without it.'+(r.retry_storm?' Retry storm detected: recovery takes '+r.recovery_min+' minutes.':'')),
+    chart(r.series,r.aborted_at_min),
+    h('div',{},r.held?'No fix needed.':(sug.length?'Suggested fixes (computed by re-running the simulation):':'No automatic fix improves this one: it becomes an action item.')),sug,
+    h('details',{},h('summary',{},'Experiment as code (GitOps manifest and abort rule)'),h('pre',{},r.manifest))));
+}
+async function pm(){
+  const p=await j('/api/postmortem/'+sel+q());
+  $('pmout').replaceChildren(h('div',{class:'card'},h('h3',{},'Blameless postmortem draft'),h('p',{},p.summary),
+    h('h3',{},'Timeline'),h('ul',{},p.timeline.map(t=>h('li',{},t.t+': '+t.text))),
+    h('h3',{},'Contributing factors'),h('ul',{},(p.contributing_factors.length?p.contributing_factors:['None: the system absorbed the fault.']).map(t=>h('li',{},t))),
+    h('h3',{},'Action items'),h('ul',{},p.action_items.map(t=>h('li',{},t.type+': '+t.text))),
+    h('div',{class:'dim'},'Blameless language check: '+(p.blameless_checked?'passed':'FAILED'))));
+}
+async function ai(){
+  $('note').replaceChildren(h('div',{class:'dim'},'asking the model (the small CPU model can take 10-30 s)...'));
+  const out=[];
+  for(const kind of['hypothesis','postmortem']){
+    const n=await j('/api/narrate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,id:sel,fixes:fixes.join(',')})});
+    out.push(h('div',{class:'note'},h('b',{},kind+' note: '),n.text,h('div',{class:'dim'},'source: '+(n.tier||'offline')+' - '+n.label+(n.grounded?'':' (not grounded)'))));
+  }
+  $('note').replaceChildren(...out);
+}
+$('run').onclick=run;$('pm').onclick=pm;$('ai').onclick=ai;
+$('reset').onclick=()=>{fixes=[];exps();$('result').replaceChildren();$('pmout').replaceChildren();$('note').replaceChildren()};
+topo();exps();
+j('/api/eval').then(e=>$('eval').replaceChildren(h('div',{},e.passed+' of '+e.total+' checks pass (seeded weaknesses found, fixes clear them, nothing else regresses).'),h('ul',{},e.cases.map(c=>h('li',{},(c.ok?'pass: ':'FAIL: ')+c.case)))));
+</script>
+</body>
+</html>

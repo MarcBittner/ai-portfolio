@@ -149,6 +149,7 @@ jobs:
           - asset-custody-ledger
           - datacenter-physical-cyber-security-ops
           - exchange-delivery-and-slo-console
+          - chaos-experiment-postmortem-lab
           - gpu-cloud-security-iac-baseline
           - network-change-and-maintenance-planner
           - enterprise-network-design-sizer
