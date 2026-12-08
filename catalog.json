@@ -213,5 +213,10 @@
     "name": "plain-english-ui-checker",
     "tag": "Write a goal in plain English; an agent drives a headless browser through a bundled shop, caches the plan, and repairs it when the page changes (renamed labels, moved controls). Eval of 3 goals x 4 page versions with a regression gate.",
     "url": "https://plain-english-ui-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "model-eval-sandbox",
+    "tag": "Run a customer model against held-out data in a locked-down sandbox: scoped filesystem and network, resource limits, one inference broker, a hash-chained audit record per run, a 21-attack red-team suite and a handoff-to-first-scored-run timer.",
+    "url": "https://model-eval-sandbox.demo.tanglement.ai"
   }
 ]
