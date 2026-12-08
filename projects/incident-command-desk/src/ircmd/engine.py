@@ -149,4 +149,4 @@ def board(history: list[dict] = HISTORY) -> dict:
     return {"all": row(history), "regions": regions, "causes": dict(sorted(causes.items(), key=lambda kv: -kv[1])),
             "worst_region": worst, "top_cause": top,
             "priorities": [f"{worst}: median time to contain is {regions[worst]['median_contain']:g} minutes and only {regions[worst]['actions_closed_pct']}% of corrective actions are closed. Run a tabletop and add a local commander on call.",
-                           f"{top.replace('_', ' ')} caused {causes[top]} of {len(history)} incidents. Fund the move to short-lived credentials."]}
+                           f"{top.replace('_', ' ').capitalize()} caused {causes[top]} of {len(history)} incidents. Fund the move to short-lived credentials."]}
