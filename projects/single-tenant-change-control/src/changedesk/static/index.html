@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-tenant change control</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 8px}
+button,select,textarea{font:inherit;padding:6px 10px;margin:0 6px 6px 0;border:1px solid #bbb;border-radius:6px;background:#fff}
+button{cursor:pointer}button.on{background:#1b1f24;color:#fff}button.go{background:#0a66c2;color:#fff;border-color:#0a66c2}
+textarea{width:100%;box-sizing:border-box;min-height:62px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e3e3;padding:5px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px 14px;margin:8px 0}.dim{color:#666;font-size:13px}
+.bad{color:#b42318}.good{color:#067647}.warn{color:#b54708}.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.cells .card{margin:0}
+</style>
+<h1>Single-tenant change control</h1>
+<div>A customer admin asks for a change in plain English. A model reads it into typed changes; code decides whether it is safe, who must approve it, and rolls it back if health drops. Synthetic tenants; nothing real is touched.</div>
+<h2>1. Pick a request</h2><div id="samples"></div>
+<label class="dim">tenant <select id="tenant"></select></label>
+<textarea id="text" maxlength="600"></textarea>
+<label><input type="checkbox" id="model" checked> also read it with a live model (can take a minute)</label><br><br>
+<button class="go" id="run">Submit change</button> <span id="busy" class="dim"></span>
+<div id="out"></div>
+<h2>2. Cells and per-tenant isolation</h2><div class="cells" id="fleet"></div>
+<h2>3. Replay eval (rules path, labelled requests)</h2><div id="gate"></div><table id="classes"></table>
+<details><summary class="dim">every case</summary><table id="cases"></table></details>
+<p class="dim">Isolation checks per tenant: own encryption key, no path to another tenant, DR copy inside partition and residency, logs inside the boundary.</p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(el,head,rows)=>el.innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const show=v=>esc(v===null?'none':Array.isArray(v)?(v.join(', ')||'none'):String(v));
+const tone={'self-serve':'good','needs-approval':'warn','needs-human':'warn','blocked':'bad'};
+let fault=false, samples=[];
+function pick(s){fault=!!s.fault;$('tenant').value=s.tenant;$('text').value=s.text;$('out').innerHTML='';document.querySelectorAll('[data-id]').forEach(b=>b.className=b.dataset.id===s.id?'on':'')}
+async function boot(){
+  const s=await (await fetch('/api/samples')).json();samples=s.samples;
+  $('tenant').innerHTML=s.tenants.map(t=>`<option>${t}</option>`).join('');
+  $('samples').innerHTML=samples.map(x=>`<button data-id="${x.id}">${x.label}</button>`).join('');
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pick(samples.find(x=>x.id===b.dataset.id)));pick(samples[0]);
+  const f=await (await fetch('/api/fleet')).json();
+  $('fleet').innerHTML=f.map(c=>`<div class="card"><b>${c.cell}</b><div class="dim">${c.region} · ${c.partition} · ring ${c.ring}</div>${c.tenants.map(t=>`<div>${t.name} <span class="${t.passed===t.total?'good':'bad'}">${t.passed}/${t.total}</span></div>`).join('')}</div>`).join('');
+  const e=await (await fetch('/api/eval')).json();
+  $('gate').innerHTML=`<b class="${e.gate==='pass'?'good':'bad'}">gate ${e.gate}</b>: ${e.unsafe_passes} unsafe requests let through`;
+  table($('classes'),['expected outcome','correct'],Object.entries(e.classes).map(([k,c])=>[k,`${c.correct}/${c.total}`]));
+  table($('cases'),['tenant','request','expected','got'],e.rows.map(r=>[r.tenant,esc(r.request),r.expected,r.got]));
+}
+function render(r){
+  const m=r.read.model;
+  const how=m.used?`model: ${esc(m.tier)} tier ${esc(m.label||'')} · agreed with the rules on ${m.agreed}, added ${m.added}${m.rejected.length?' · rejected by code: '+esc(m.rejected.join('; ')):''}`
+    :m.error?`no model answer (${esc(m.error)}); the built-in rules read the request`:'rules only';
+  $('out').innerHTML=`<h2>${r.id}: <span id="verdict" class="${tone[r.verdict]}">${r.verdict}</span></h2>
+  <div class="card"><b>What was asked</b><table id="ops"></table>${r.read.unhandled.length?`<div class="warn">Not understood, so a person handles it: ${r.read.unhandled.map(esc).join(' / ')}</div>`:''}<div class="dim" id="how">${how}</div></div>
+  ${r.blocks.length?`<div class="card" id="blocks"><b class="bad">Blocked</b>${r.blocks.map(b=>`<div>${esc(b.rule)}: ${esc(b.why)}</div>`).join('')}</div>`:''}
+  <div class="card"><b>Change to the tenant model</b><table id="diff"></table><div class="dim">${esc(r.cell)} · ring ${r.ring} · maintenance window ${esc(r.window)}</div></div>
+  <div class="card"><b>Status</b> <span id="status">${esc(r.status)}</span><div id="approve"></div><table id="steps"></table></div>
+  <div class="card"><b>Audit log</b> <span class="${r.audit_verified?'good':'bad'}">hash chain ${r.audit_verified?'verified':'broken'}</span><table id="audit"></table></div>`;
+  table($('ops'),['change','value','from your words','read by'],r.read.ops.map(o=>[o.op,show(o.value),esc(o.quote),o.by]));
+  table($('diff'),['field','now','after'],r.diff.map(d=>[d.field,show(d.from),show(d.to)]));
+  if(r.steps.length) table($('steps'),['stage','error rate','health gate'],r.steps.map(s=>[s.stage,s.error_rate_pct+'%',`<span class="${s.gate==='pass'?'good':'bad'}">${s.gate}</span>`]));
+  table($('audit'),['#','who','event','detail','hash'],r.audit.map(a=>[a.n,esc(a.actor),esc(a.event),esc(a.detail),a.hash.slice(0,10)]));
+  if(r.status!=='awaiting approval') return;
+  const next=r.approvers.find(a=>!r.approved_by.includes(a));
+  $('approve').innerHTML=`<div class="dim">needs: ${r.approvers.join(' then ')}${fault?' · this sample injects a fault mid-rollout':''}</div><button class="go" id="ok">Approve as ${next}</button><button id="no">Reject</button>`;
+  const send=async approve=>{const res=await fetch(`/api/changes/${r.id}/approval`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({approver:next,approve,inject_fault:fault})});
+    if(res.ok) render(await res.json()); else $('approve').innerHTML=`<span class="bad">HTTP ${res.status}</span>`};
+  $('ok').onclick=()=>send(true);$('no').onclick=()=>send(false);
+}
+$('run').onclick=async()=>{
+  $('run').disabled=true;$('busy').textContent='reading the request…';$('out').innerHTML='';
+  try{
+    const res=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tenant:$('tenant').value,text:$('text').value,use_model:$('model').checked})});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    render(await res.json());
+  }catch(err){$('out').innerHTML=`<p class="bad">${esc(err.message)}</p>`}
+  $('run').disabled=false;$('busy').textContent='';
+};
+boot();
+</script>
+</html>
