@@ -80,6 +80,8 @@ def _ask(system: str, prompt: str, facts_text: str, fallback: str, visitor: str,
         return Wording(fallback, "offline", "gateway unreachable: deterministic template", True)
     if tier == "offline" or not text:
         return Wording(fallback, "offline", label or "gateway offline tier: deterministic template", True)
+    if text[-1] not in ".!?":  # cut off at max_tokens
+        text = text[: max(text.rfind(c) for c in ".!?") + 1] or fallback
     if not grounded(text, facts_text):
         return Wording(fallback, tier, f"{label}: reply rejected (stated a number not in the facts), "
                        "template shown", False)
@@ -96,4 +98,4 @@ def explain(finding: dict, visitor: str = "") -> Wording:
 def brief(top: list[dict], visitor: str = "") -> Wording:
     facts_text = " | ".join(f"{i}. {f['title']} ({f['severity']}, {f['pillar']}) in {f['file']}"
                             for i, f in enumerate(top, 1))
-    return _ask(BRIEF_SYSTEM, f"Top findings: {facts_text}", facts_text, brief_template(top), visitor, 60)
+    return _ask(BRIEF_SYSTEM, f"Top findings: {facts_text}", facts_text, brief_template(top), visitor, 160)
