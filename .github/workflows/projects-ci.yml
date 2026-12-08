@@ -143,6 +143,7 @@ jobs:
           - gpu-cluster-incident-assistant
           - terraform-policy-review-agent
           - paved-road-service-scaffolder
+          - order-agent-harness
           - canary-release-judge
           - network-config-review-agent
           - zero-trust-access-explainer
