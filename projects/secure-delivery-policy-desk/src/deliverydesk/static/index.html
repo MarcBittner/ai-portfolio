@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>secure-delivery-policy-desk</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+select,textarea,input{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:120px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.cell{display:inline-block;min-width:78px;text-align:center;padding:2px 6px;border-radius:4px;font-size:12px}
+.c-ok{background:#12351f;color:var(--ok)}.c-failing{background:#3d1a18;color:var(--bad)}.c-missing{background:#3d2f10;color:var(--warn)}.c-na{color:#4d5a67}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>secure-delivery-policy-desk</h1>
+<p>Run the security checks in a delivery pipeline as a product for engineers: see what is covered, roll a check from report-only to block with evidence, make a blocked push actionable, handle exceptions with an owner and an expiry, propose dependency fixes without weakening the pipeline, and measure all of it. Synthetic company, nothing is stored.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. What is covered</button>
+<button class="tryit-b" data-run="2">2. Roll static analysis to block</button>
+<button class="tryit-b" data-run="3">3. A blocked push</button>
+<button class="tryit-b" data-run="4">4. Exceptions</button>
+<button class="tryit-b" data-run="5">5. A fix pull request</button>
+<button class="tryit-b" data-run="6">6. Metrics</button>
+<button class="tryit-b" data-run="7">7. Eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a small shared model word the messages and descriptions (code still decides every id, version and verdict; the answer says which model replied; a CPU model can take about 30 seconds)</label> <span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>1 &middot; Coverage: repositories and delivery paths against checks</h2><div id="cov" class="dim">Loading...</div></div>
+
+<div class="card"><h2>2 &middot; Policy and rollout: what each check does today, and what happens if it is promoted</h2>
+<div id="modes"></div>
+<div class="row" style="margin-top:8px"><select id="pcheck"></select><select id="pmode"><option>report-only</option><option>warn</option><option selected>block</option></select>
+<label><input type="checkbox" id="psup"> replace the repeated exceptions with one suppression first</label>
+<button id="b-prom">Simulate over 60 recorded builds</button><button class="sec" id="b-apply">Apply if it passes</button><button class="sec" id="b-reset">Reset modes</button></div>
+<div id="prom" class="dim"></div>
+<details style="margin-top:10px"><summary class="dim">Open findings and the decision for each (exploitability, exposure, compensating controls)</summary><div id="finds"></div></details></div>
+
+<div class="card"><h2>3 &middot; Push protection: a blocked push the engineer can act on</h2>
+<textarea id="diff" spellcheck="false"></textarea>
+<div class="row"><button id="b-push">Push this diff</button></div><div id="push" class="dim"></div></div>
+
+<div class="card"><h2>4 &middot; Exceptions: self-service inside the rules, everything else escalates</h2>
+<div class="row"><select id="ef"></select><select id="eo"></select><input id="ee" size="11" placeholder="expiry YYYY-MM-DD"><input id="er" size="46" placeholder="why the risk is acceptable"></div>
+<div class="row" style="margin-top:6px"><button id="b-exc">Request exception</button><button class="sec" id="b-ex3">Fill: high, 30 days (too long)</button><button class="sec" id="b-ex4">Fill: critical</button><button class="sec" id="b-ex5">Fill: medium, valid</button><button class="sec" id="b-exr">Reset</button></div>
+<div id="exc" class="dim"></div></div>
+
+<div class="card"><h2>5 &middot; Dependency fix: reproduce, regression test, patch pull request</h2>
+<div class="row"><select id="adv"></select><button id="b-fix">Propose fix</button></div><div id="fix" class="dim"></div></div>
+
+<div class="card"><h2>6 &middot; Metrics: what the next rollout builds on</h2><div class="row"><button class="sec" id="b-met">Show metrics</button></div><div id="met" class="dim"></div></div>
+
+<div class="card"><h2>7 &middot; Eval (offline, reproducible)</h2><div class="row"><button class="sec" id="b-eval">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All repositories, people, packages and findings are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+const err=(id,e)=>{$(id).innerHTML=`<span class="bad">${esc(e.message)}</span>`};
+const act=a=>a==='block'?'bad':a==='warn'?'warn':a==='report'?'dim':'ok';
+const src=m=>m?` <span class="dim">[${esc(m.source)}]</span>`:'';
+let estate=null;
+async function loadEstate(){estate=await api('/api/estate');const s=estate.summary,ck=estate.checks;
+  $('cov').innerHTML=`<p><b>${s.pct}%</b> of applicable repository/check pairs are healthy (${s.healthy} of ${s.applicable}); ${s.integration_failures.length} integration failure(s), ${s.missing.length} not installed.</p>
+  <table><tr><th>Repository</th><th>Delivery path</th><th>Owner</th>${Object.values(ck).map(n=>`<th>${esc(n)}</th>`).join('')}</tr>`+estate.repos.map(r=>`<tr><td><b>${esc(r.name)}</b><br><span class="dim">${esc(r.lang)}</span></td><td class="dim">${esc(r.path)}</td><td>${esc(r.owner)}</td>`+Object.keys(ck).map(c=>{const x=r.coverage[c];
+    return `<td><span class="cell c-${x.state==='n/a'?'na':x.state}" title="${esc(x.note)}">${x.state==='ok'?'covered':x.state==='n/a'?'n/a':x.state}</span>${x.note?`<br><span class="dim" style="font-size:11px">${esc(x.note)}</span>`:''}</td>`}).join('')+'</tr>').join('')+'</table>'+
+  `<p style="margin-top:10px"><b>AI assets in the inventory.</b> <span class="dim">Scanner coverage is kept apart from tests of AI behaviour: the scanners below only see these files as text; the behaviour tests are defined by Application Security and run as their own check.</span></p><table><tr><th>Repository</th><th>File</th><th>Kind</th><th>What the scanners do with it</th></tr>`+estate.ai_assets.map(a=>`<tr><td>${esc(a.repo)}</td><td>${esc(a.path)}</td><td>${esc(a.kind)}</td><td class="dim">${esc(a.scanner_scope)}</td></tr>`).join('')+'</table>';
+  $('pcheck').innerHTML=Object.entries(ck).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+  if(!$('pcheck').dataset.set){$('pcheck').value='sast';$('pcheck').dataset.set=1}
+  $('modes').innerHTML='<table><tr>'+Object.entries(ck).map(([k,n])=>`<th>${esc(n)}</th>`).join('')+'</tr><tr>'+Object.keys(ck).map(k=>`<td><span class="pill ${estate.modes[k]==='block'?'bad':estate.modes[k]==='warn'?'warn':'dim'}">${esc(estate.modes[k])}</span> <span class="dim">${estate.check_minutes[k]} min</span></td>`).join('')+'</tr></table>'}
+async function findings(){const fs=await api('/api/findings');
+  $('finds').innerHTML='<table><tr><th>Finding</th><th>Severity</th><th>Exploitable / exposure / compensating</th><th>Decision</th></tr>'+fs.map(f=>`<tr><td><b>${esc(f.id)}</b> ${esc(f.repo)}<br>${esc(f.title)}<br><span class="dim">${esc(f.status)}${f.excepted?' &middot; excepted':''}</span></td><td>${esc(f.severity)}</td><td class="dim">${f.exploitable?'exploitable':'not shown exploitable'} / ${esc(f.exposure)} / ${esc((f.compensating||[]).join(', ')||'none')}</td><td><span class="pill ${act(f.decision.action)}">${esc(f.decision.action)}</span> <span class="dim">(${esc(f.decision.mode)})</span><br><span class="dim">${f.decision.reasons.map(esc).join('; ')}</span></td></tr>`).join('')+'</table>'}
+async function prom(apply){$('prom').textContent='Simulating...';try{const d=await api('/api/promote',{check:$('pcheck').value,to:$('pmode').value,apply:!!apply,suppress_repeated:$('psup').checked});
+  const row=(l,x)=>`<tr><td>${l}</td><td>${x.blocked}</td><td class="${x.false_blocks?'bad':''}">${x.false_blocks} (${(x.false_block_rate*100).toFixed(1)}%)</td><td>${x.true_blocks}</td><td>${x.missed_real_risk}</td><td>${x.avg_delay_min} min</td></tr>`;
+  $('prom').innerHTML=`<p>${esc(d.check)}: ${esc(d.from)} &rarr; ${esc(d.to)}: <span class="pill ${d.verdict==='promote'||d.verdict==='ok to relax'?'ok':'bad'}">${esc(d.verdict.toUpperCase())}</span>${d.applied?' <span class="ok">applied</span>':''}</p><p>${esc(d.reason)}${d.suppressed.length?` <span class="dim">(with suppression of ${esc(d.suppressed.join(', '))})</span>`:''}</p>
+  <table><tr><th></th><th>Builds blocked</th><th>False blocks</th><th>Real risk stopped</th><th>Real-risk builds not stopped</th><th>Average delay</th></tr>${row('now',d.before)}${row('after change',d.after)}</table>
+  <p class="dim">Gate: false-block rate at most ${d.gate.max_false_block_rate*100}% and at most ${d.gate.max_delay_increase_min} extra minutes per build. ${d.after.noisiest_rules.length?'Noisiest rules causing false blocks: '+d.after.noisiest_rules.map(r=>esc(r[0])+' ('+r[1]+')').join(', ')+'.':''}</p>`;
+  await loadEstate()}catch(e){err('prom',e)}}
+async function push(){$('push').textContent='Working...';try{const d=await api('/api/push',{diff:$('diff').value,use_llm:llm()});
+  $('push').innerHTML=`<p>Push <span class="pill ${d.verdict.push==='blocked'?'bad':'ok'}">${d.verdict.push.toUpperCase()}</span> ${esc(d.verdict.reason)}. <span class="dim">A plain "any long string" check would have flagged ${d.naive_flags} lines.</span></p>`+
+  (d.findings.length?'<table><tr><th>Where</th><th>Kind</th><th>Value</th><th>What to do</th></tr>'+d.findings.map(f=>`<tr><td>${esc(f.file)}:${f.line}</td><td>${esc(f.kind)}</td><td class="dim">${esc(f.masked)}</td><td>${esc(f.fix)}</td></tr>`).join('')+'</table>':'')+
+  (d.message?`<p style="margin-top:8px"><b>Message shown to the engineer:</b> ${esc(d.message.text)}${src(d.message)}</p>`:'')+(d.verdict.bypass?`<p class="dim">${esc(d.verdict.bypass)} Placeholders, low-entropy dummies and hashes in lock files were not flagged.</p>`:'')}catch(e){err('push',e)}}
+async function loadExc(){const d=await api('/api/exceptions');
+  $('exc').innerHTML=`<p>${d.active} active exception(s) as of ${esc(d.today)}.`+(d.expired.length?` <span class="bad">${d.expired.length} expired: ${d.expired.map(e=>esc(e.id+' '+e.rule+' '+e.repo+' ('+e.expiry+')')).join(', ')}, so the finding is enforced again.</span>`:'')+'</p>'+
+  (d.repeated.length?d.repeated.map(r=>`<p class="warn">Repeated: <b>${esc(r.rule)}</b> excepted ${r.count} times across ${esc(r.repos.join(', '))} (${esc(r.exceptions.join(', '))}). <button class="sec" onclick="excPr('${esc(r.rule)}')">Turn into one policy pull request</button></p>`).join(''):'')+'<div id="expr"></div>'+
+  '<table><tr><th>Id</th><th>Rule / repo</th><th>Owner</th><th>Expiry</th><th>Status</th><th>Why</th></tr>'+d.items.slice().reverse().map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.rule)}<br><span class="dim">${esc(e.repo)}</span></td><td class="dim">${esc(e.owner)}</td><td>${esc(e.expiry)}</td><td class="${e.status==='approved'?'ok':e.status==='escalated'?'warn':'bad'}">${esc(e.status)}${(e.problems||[]).length?'<br><span class="dim">'+e.problems.map(esc).join('<br>')+'</span>':''}</td><td class="dim">${esc(e.reason)}</td></tr>`).join('')+'</table>'+
+  '<p style="margin-top:8px"><b>Audit trail</b></p><pre>'+d.audit.map(a=>esc(a.at+'  '+a.who+'  '+a.event)).join('\n')+'</pre>'}
+async function excPr(rule){$('expr').textContent='Working...';try{const d=await api('/api/exceptions/pr',{rule,use_llm:llm()});
+  $('expr').innerHTML=`<p><b>${esc(d.pr.title)}</b></p><p>${esc(d.description.text)}${src(d.description)}</p><pre>${esc(d.pr.diff)}</pre><p class="dim">Now go to step 2, tick "replace the repeated exceptions with one suppression first", and simulate static analysis again.</p>`}catch(e){err('expr',e)}}
+async function addExc(){try{await api('/api/exceptions',{finding:$('ef').value||null,owner:$('eo').value,reason:$('er').value,expiry:$('ee').value});await loadExc()}catch(e){err('exc',e)}}
+function fill(f,r,e){$('ef').value=f;$('er').value=r;$('ee').value=e}
+async function fix(){$('fix').textContent='Working...';try{const [repo,advisory]=$('adv').value.split('|');const d=await api('/api/fix',{repo,advisory,use_llm:llm()});const r=d.repro,p=d.proposal;
+  if(!p){$('fix').innerHTML=`<p class="ok">${esc(r.package)} ${esc(r.installed)} is not affected by ${esc(r.advisory)}. Nothing to propose.</p>`;return}
+  $('fix').innerHTML=`<p><b>Reproduced:</b> ${esc(r.package)} ${esc(r.installed)} is locked in ${esc(repo)}; ${esc(r.advisory)} (${esc(r.summary)}). ${r.reachable?`<span class="bad">Reachable: ${esc(r.call_sites[0].file)}:${r.call_sites[0].line}</span>`:'<span class="ok">The vulnerable function is not called here.</span>'}</p>
+  <p><b>Pull request:</b> <code>${esc(p.branch)}</code> &middot; ${esc(p.from)} &rarr; ${esc(p.to)} (<b>${esc(p.bump)}</b>) &middot; files: ${p.files.map(esc).join(', ')}</p>
+  <p>${esc(d.description.text)}${src(d.description)}</p><p class="${p.needs_human?'warn':'ok'}">${esc(p.review)}. Auto-merge: ${p.auto_merge?'on':'off'}. Required checks kept: ${p.required_checks.map(esc).join(', ')}.</p>
+  <p class="dim">Evidence: ${p.evidence.map(esc).join(' &middot; ')}</p><p class="dim">Rollback: ${esc(p.rollback)}</p><p><b>Regression test (fails before the bump, passes after):</b></p><pre>${esc(p.regression_test)}</pre>
+  <p class="${d.violations.length?'bad':'ok'}">Pipeline guard: ${d.violations.length?d.violations.map(esc).join('; '):'proposal touches only manifests, lockfile and the new test, keeps every required check, has rollback and review. Mutated proposals are refused in the eval (step 7).'}</p>`}catch(e){err('fix',e)}}
+async function met(){try{const m=await api('/api/metrics');const a=m.finding_age_by_risk;
+  $('met').innerHTML=`<table><tr><th>Measure</th><th>Value</th></tr>
+  <tr><td>Coverage</td><td>${m.coverage.pct}% healthy &middot; ${m.coverage.integration_failures.length} integration failure(s) &middot; ${m.coverage.missing.length} missing</td></tr>
+  <tr><td>Open finding age by risk</td><td>${Object.entries(a).map(([k,v])=>`${esc(k)}: ${v.open} open, median ${v.median_age_days??'-'} d, oldest ${v.oldest_days??'-'} d`).join('<br>')}</td></tr>
+  <tr><td>Time to triage / remediate</td><td>median ${m.time_to_triage_h.median} h to triage (${m.time_to_triage_h.findings} findings) &middot; median ${m.time_to_remediate_h.median} h to fix (${m.time_to_remediate_h.fixed} fixed)</td></tr>
+  <tr><td>Fixed vs mitigated</td><td>${m.counts.fixed} fixed &middot; ${m.counts.mitigated} mitigated, not fixed (${m.mitigated_not_fixed.map(x=>esc(x.id+': '+x.compensating.join(', '))).join('; ')}) &middot; ${m.counts.open} open &middot; ${m.counts.excepted} excepted</td></tr>
+  <tr><td>False blocks / build delay</td><td>${m.false_blocks.count} of ${m.false_blocks.of_builds} recorded builds &middot; ${m.build_delay_min} min average checks in the build path</td></tr>
+  <tr><td>Bypasses</td><td>${m.bypasses.total} (${m.bypasses.without_exception} without an exception): ${m.bypasses.items.map(b=>esc(b.date+' '+b.repo+' '+b.how+(b.exception?' ['+b.exception+']':' [none]'))).join('; ')}</td></tr></table>
+  <p style="margin-top:8px"><b>Evidence lines for GRC</b> <span class="dim">(same numbers, as control evidence)</span></p><pre>${m.grc_evidence.map(g=>esc(g.control+': '+g.evidence)).join('\n')}</pre>`}catch(e){err('met',e)}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const s=d.secret_scan,f=d.fix_validator,r=d.rollout_simulation;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> &middot; policy decisions ${d.policy.passed}/${d.policy.cases} &middot; exception rules ${d.exceptions.passed}/${d.exceptions.cases} &middot; secret scanner precision ${s.scanner.precision}, recall ${s.scanner.recall} vs a long-string regex precision ${s.naive_long_string_regex.precision}, recall ${s.naive_long_string_regex.recall} &middot; unsafe fix proposals refused ${f.refused}/${f.mutations} &middot; rollout: static analysis "${esc(r.sast)}", after suppression "${esc(r['sast after suppression'])}", IaC "${esc(r.iac)}"</p>
+  <table><tr><th>Unsafe change proposal (must be refused)</th><th>result</th></tr>${f.rows.map(x=>`<tr><td>${esc(x.case)}</td><td class="${x.ok?'ok':'bad'}">${x.ok?'refused':'ALLOWED'}</td></tr>`).join('')}</table>
+  <table style="margin-top:8px"><tr><th>Exception case</th><th>expected</th><th>got</th></tr>${d.exceptions.rows.map(x=>`<tr><td>${esc(x.case)}</td><td>${esc(x.want)}</td><td class="${x.ok?'ok':'bad'}">${esc(x.got)}</td></tr>`).join('')}</table>
+  <p class="dim">${esc(d.note)}</p>`}catch(e){err('evalr',e)}}
+async function tryit(n){
+  if(n==='1'){await api('/api/modes/reset',{});await loadEstate();$('cov').scrollIntoView();return}
+  if(n==='2'){await api('/api/modes/reset',{});await api('/api/exceptions/reset',{});await loadEstate();$('pcheck').value='sast';$('pmode').value='block';$('psup').checked=false;await prom(false);
+    await loadExc();await excPr('hardcoded-test-token');$('psup').checked=true;await prom(false);return}
+  if(n==='3'){$('diff').value=(await api('/api/push/sample')).diff;await push();return}
+  if(n==='4'){fill('F-102','Admin-only report, queries use a fixed column list from config','2027-01-07');await addExc();fill('F-104','Documents come only from our own export job, never from users','2026-12-15');await addExc();fill('F-108','Image is replaced in the next base-image sprint, no network path to it','2027-01-05');await addExc();return}
+  if(n==='5'){$('adv').value='api|ADV-2026-0412';await fix();return}
+  if(n==='6')return met();
+  if(n==='7')return evalRun()}
+$('b-prom').onclick=()=>prom(false);$('b-apply').onclick=()=>prom(true);$('b-reset').onclick=async()=>{await api('/api/modes/reset',{});await loadEstate();$('prom').textContent=''};
+$('b-push').onclick=push;$('b-exc').onclick=addExc;$('b-exr').onclick=async()=>{await api('/api/exceptions/reset',{});await loadExc()};
+$('b-ex3').onclick=()=>fill('F-102','Admin-only report, queries use a fixed column list from config','2027-01-07');
+$('b-ex4').onclick=()=>fill('F-104','Documents come only from our own export job, never from users','2026-12-15');
+$('b-ex5').onclick=()=>fill('F-108','Image is replaced in the next base-image sprint, no network path to it','2027-01-05');
+$('b-fix').onclick=fix;$('b-met').onclick=met;$('b-eval').onclick=evalRun;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{await loadEstate();await findings();
+  const [fs,ex,ad,h]=await Promise.all([api('/api/findings'),api('/api/exceptions'),api('/api/advisories'),api('/health')]);
+  $('ef').innerHTML=fs.filter(f=>f.status==='open').map(f=>`<option value="${esc(f.id)}">${esc(f.id)} ${esc(f.severity)}: ${esc(f.title.slice(0,40))}</option>`).join('');
+  $('eo').innerHTML=ex.owners.map(o=>`<option>${esc(o)}</option>`).join('');
+  $('adv').innerHTML=ad.map(a=>`<option value="${esc(a.repo+'|'+a.advisory)}">${esc(a.repo)}: ${esc(a.package)} ${esc(a.installed)} (${esc(a.advisory)})</option>`).join('');
+  $('diff').value=(await api('/api/push/sample')).diff;await loadExc();
+  $('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';if(!h.llm_gateway)$('llm').disabled=true})();
+</script></body></html>

@@ -178,6 +178,7 @@ jobs:
           - agent-swarm-map-reduce-lab
           - airgapped-llm-ops-desk
           - platform-scale-planning-desk
+          - secure-delivery-policy-desk
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
