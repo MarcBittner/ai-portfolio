@@ -313,5 +313,1237 @@
   "tags": [
    "demo"
   ]
+ },
+ {
+  "slug": "case-evidence-search-assistant",
+  "url": "https://case-evidence-search-assistant.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "patient-trajectory-agent-bench",
+  "url": "https://patient-trajectory-agent-bench.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "fde-deployment-tracker",
+  "url": "https://deployment-tracker.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "clinical-ai-eval-harness",
+  "url": "https://clinical-ai-eval-harness.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "multi-tenant-platform-security-review",
+  "url": "https://multi-tenant-platform-security-review.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ai-soc-platform-ops",
+  "url": "https://ai-soc-platform-ops.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "pentest-agent-orchestrator",
+  "url": "https://pentest-agent-orchestrator.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "datacenter-physical-cyber-security-ops",
+  "url": "https://datacenter-physical-cyber-security-ops.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "gpu-fabric-network-monitor",
+  "url": "https://gpu-fabric-network-monitor.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "gateway-appsec-review-agent",
+  "url": "https://gateway-appsec-review-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "pentest-scoping-field-toolkit",
+  "url": "https://pentest-scoping-field-toolkit.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "plain-english-ui-checker",
+  "url": "https://plain-english-ui-checker.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "model-eval-sandbox",
+  "url": "https://model-eval-sandbox.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "diligence-memo-agent",
+  "url": "https://diligence-memo-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "workflow-automation-finder",
+  "url": "https://workflow-automation-finder.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "marketing-data-agent",
+  "url": "https://marketing-data-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-harness-bench",
+  "url": "https://agent-harness-bench.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "design-to-code-agent",
+  "url": "https://design-to-code.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "llm-gateway-detection-pipeline",
+  "url": "https://llm-gateway-detection-pipeline.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "cloud-cost-guardrail",
+  "url": "https://cloud-cost-guardrail.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "loyalty-ledger-engine-advisor",
+  "url": "https://loyalty-ledger-engine-advisor.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "gpu-cloud-security-iac-baseline",
+  "url": "https://gpu-cloud-security-iac-baseline.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "network-change-and-maintenance-planner",
+  "url": "https://network-change-and-maintenance-planner.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "llm-trace-eval-poc-kit",
+  "url": "https://llm-trace-eval-poc-kit.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ai-data-exfiltration-lineage-demo",
+  "url": "https://ai-data-exfiltration-lineage-demo.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "search-api-eval-for-agents",
+  "url": "https://search-eval.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "vector-search-poc-benchmarker",
+  "url": "https://vector-search-poc-benchmarker.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "cad-agent-mcp-service",
+  "url": "https://cad-agent-mcp-service.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "mesh-vpn-connectivity-debugger",
+  "url": "https://mesh-vpn-connectivity-debugger.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "compliance-integration-poc-assistant",
+  "url": "https://compliance-poc.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-deploy-delivery-console",
+  "url": "https://agent-deploy-delivery-console.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-deployment-architecture-review",
+  "url": "https://agent-arch-review.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-deployment-pipeline",
+  "url": "https://agent-pipeline.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agentic-dev-adoption-planner",
+  "url": "https://agentic-dev-adoption-planner.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-payment-policy-gate",
+  "url": "https://payment-policy-gate.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-sandbox-lifecycle",
+  "url": "https://agent-sandbox-lifecycle.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-trace-eval-demo",
+  "url": "https://agent-trace-eval-demo.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ai-coaching-telemetry-platform",
+  "url": "https://ai-coaching-telemetry-platform.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ai-engineering-task-factory",
+  "url": "https://ai-engineering-task-factory.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ai-media-generation-pipeline",
+  "url": "https://ai-media-generation-pipeline.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ai-release-engineer-agent",
+  "url": "https://ai-release-engineer-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ai-transformation-scoping-agent",
+  "url": "https://scoping-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "asset-custody-ledger",
+  "url": "https://asset-custody-ledger.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "attribution-pipeline-ops",
+  "url": "https://attribution-pipeline-ops.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "aws-connection-triage",
+  "url": "https://aws-connection-triage.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "build-fleet-ops-assistant",
+  "url": "https://build-fleet-ops-assistant.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ci-cluster-first-responder",
+  "url": "https://ci-cluster-first-responder.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "clinical-note-coding-evals",
+  "url": "https://clinical-note-coding-evals.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "cloud-agent-orchestrator",
+  "url": "https://cloud-agent-orchestrator.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "code-evaluation-dataset-builder",
+  "url": "https://code-evaluation-dataset-builder.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "credential-issuance-review",
+  "url": "https://credential-issuance-review.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "database-reliability-advisor",
+  "url": "https://database-reliability-advisor.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "datacenter-buildout-tracker",
+  "url": "https://datacenter-buildout-tracker.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "debt-lawsuit-response-assistant",
+  "url": "https://debt-lawsuit-response-assistant.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "detection-engineering-agent",
+  "url": "https://detection-engineering-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "deterministic-workflow-agent",
+  "url": "https://deterministic-workflow-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "dev-environment-platform-ops",
+  "url": "https://dev-environment-platform-ops.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "edge-router-config-agent",
+  "url": "https://edge-router-config-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "eligibility-classifier-lab",
+  "url": "https://eligibility-classifier-lab.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "email-platform-incident-agent",
+  "url": "https://email-platform-incident-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "event-pipeline-reliability-agent",
+  "url": "https://event-pipeline-reliability-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "fintech-security-baseline-agent",
+  "url": "https://fintech-security-baseline-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "fleet-bringup-console",
+  "url": "https://fleet-bringup-console.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "azure-bicep-walkthrough-kit",
+  "url": "https://azure-bicep-walkthrough-kit.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "gcp-foundation-review",
+  "url": "https://gcp-foundation-review.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "gpu-cluster-incident-assistant",
+  "url": "https://gpu-cluster-incident-assistant.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "helm-deployment-debug-agent",
+  "url": "https://helm-deployment-debug-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "institutional-knowledge-eval-builder",
+  "url": "https://knowledge-eval-builder.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "internal-ai-enablement-kit",
+  "url": "https://internal-ai-enablement-kit.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "investing-app-ai-explainer",
+  "url": "https://investing-app-ai-explainer.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "library-assistant-rag",
+  "url": "https://library-assistant-rag.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "llm-detection-response-pipeline",
+  "url": "https://llm-detection-response-pipeline.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "llm-eval-architecture",
+  "url": "https://llm-eval-architecture.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "llm-inference-router",
+  "url": "https://llm-inference-router.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "marketing-agent-approval-pipeline",
+  "url": "https://marketing-agent-approval-pipeline.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "metrics-support-expert-agent",
+  "url": "https://metrics-support-expert-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "msp-ai-agent-platform",
+  "url": "https://msp-ai-agent-platform.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "multicloud-cell-provisioning-planner",
+  "url": "https://multicloud-cell-provisioning-planner.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "multi-tenant-ai-platform-ops",
+  "url": "https://multi-tenant-ai-platform-ops.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "multitenant-cluster-planner",
+  "url": "https://multitenant-cluster-planner.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "network-config-review-agent",
+  "url": "https://network-config-review-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "notification-delivery-reliability-agent",
+  "url": "https://notification-delivery-reliability-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "provider-onboarding-conformance",
+  "url": "https://provider-onboarding-conformance.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "rapid-prototype-ai-app-kit",
+  "url": "https://app-kit.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "reliability-triage-agent",
+  "url": "https://reliability-triage-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "security-questionnaire-agent",
+  "url": "https://security-questionnaire-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "self-healing-scraper-agent",
+  "url": "https://self-healing-scraper-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "serverless-gpu-console",
+  "url": "https://serverless-gpu-console.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "stablecoin-security-triage",
+  "url": "https://stablecoin-security-triage.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "terraform-policy-review-agent",
+  "url": "https://terraform-policy-review-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "test-farm-orchestrator",
+  "url": "https://test-farm-orchestrator.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "training-storage-advisor",
+  "url": "https://training-storage-advisor.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "vector-search-support-agent",
+  "url": "https://vector-search-support-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "video-story-architecture-review",
+  "url": "https://video-story-architecture-review.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "voice-agent-rl-environment",
+  "url": "https://voice-agent-rl-environment.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "voice-assistant-tool-agent",
+  "url": "https://voice-assistant-tool-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "wealth-advisor-planning-agent",
+  "url": "https://wealth-advisor-planning-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "zero-trust-access-explainer",
+  "url": "https://zero-trust-access-explainer.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "enterprise-network-design-sizer",
+  "url": "https://enterprise-network-design-sizer.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "secrets-sprawl-migration-assistant",
+  "url": "https://secrets-sprawl-migration-assistant.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "access-governance-agent",
+  "url": "https://access-governance-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-access-broker",
+  "url": "https://agent-access-broker.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "voice-agent-support-automation",
+  "url": "https://voice-agent-support-automation.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "observability-investigation-agent",
+  "url": "https://observability-investigation-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "board-governance-rls-demo",
+  "url": "https://board-governance-rls-demo.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "gpu-node-qualifier",
+  "url": "https://gpu-node-qualifier.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "network-rollout-planner",
+  "url": "https://network-rollout-planner.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "infrastructure-identity-rollout-assistant",
+  "url": "https://infrastructure-identity-rollout-assistant.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ci-workload-engagement-kit",
+  "url": "https://ci-workload-engagement-kit.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "permission-service-reliability",
+  "url": "https://permission-service-reliability.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "regulatory-review-copilot",
+  "url": "https://regulatory-review-copilot.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "lab-agent-eval-bench",
+  "url": "https://lab-agent-eval-bench.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "facility-telemetry-copilot",
+  "url": "https://facility-telemetry-copilot.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "site-alarm-ticket-triage",
+  "url": "https://site-alarm-ticket-triage.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "llm-feature-platform",
+  "url": "https://llm-feature-platform.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "jenkins-pipeline-migration-assistant",
+  "url": "https://jenkins-pipeline-migration-assistant.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "sre-pairing-copilot",
+  "url": "https://sre-pairing-copilot.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "product-security-review-workbench",
+  "url": "https://product-security-review-workbench.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "tenant-isolation-pr-reviewer",
+  "url": "https://tenant-isolation-pr-reviewer.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "notebook-kernel-pool-tuner",
+  "url": "https://notebook-kernel-pool-tuner.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "endpoint-alert-triage-desk",
+  "url": "https://endpoint-alert-triage-desk.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "ai-compliance-gap-assessor",
+  "url": "https://ai-compliance-gap-assessor.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "infra-strategy-advisor",
+  "url": "https://infra-strategy-advisor.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "detection-library-assistant",
+  "url": "https://detection-library-assistant.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "siem-pilot-workbench",
+  "url": "https://siem-pilot-workbench.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "fleet-patch-rollout-verifier",
+  "url": "https://fleet-patch-rollout-verifier.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "process-to-bpmn-improvement-loop",
+  "url": "https://process-to-bpmn-improvement-loop.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-change-landing-gate",
+  "url": "https://agent-change-landing-gate.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "windows-patch-rollout-guardian",
+  "url": "https://windows-patch-rollout-guardian.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "object-storage-workload-validator",
+  "url": "https://object-storage-workload-validator.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "grc-controls-as-code-pipeline",
+  "url": "https://grc-controls-as-code-pipeline.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "saas-endpoint-lifecycle-automation",
+  "url": "https://saas-endpoint-lifecycle-automation.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "member-api-query-tuner",
+  "url": "https://member-api-query-tuner.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "paved-road-service-scaffolder",
+  "url": "https://paved-road-service-scaffolder.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "selfhost-trace-stack-doctor",
+  "url": "https://selfhost-trace-stack-doctor.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "soc-pilot-deployment-desk",
+  "url": "https://soc-pilot-deployment-desk.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "aws-console-walkthrough-lab",
+  "url": "https://aws-console-walkthrough-lab.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "gateway-account-rollout-desk",
+  "url": "https://gateway-account-rollout-desk.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "key-service-design-review",
+  "url": "https://key-service-design-review.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "platform-scale-planning-desk",
+  "url": "https://platform-scale-planning-desk.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "merchant-integration-scoping-desk",
+  "url": "https://merchant-integration-scoping-desk.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "api-to-mcp-workflow-builder",
+  "url": "https://api-to-mcp-workflow-builder.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "order-agent-harness",
+  "url": "https://order-agent-harness.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "canary-release-judge",
+  "url": "https://canary-release-judge.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "multicloud-reference-environment-builder",
+  "url": "https://multicloud-reference-environment-builder.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "prototype-ab-significance-lab",
+  "url": "https://prototype-ab-significance-lab.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "policy-corpus-ingest-api",
+  "url": "https://policy-corpus-ingest-api.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "tenant-query-latency-planner",
+  "url": "https://tenant-query-latency-planner.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "market-feed-fanout-replay-lab",
+  "url": "https://market-feed-fanout-replay-lab.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "multi-site-ops-metrics-chat",
+  "url": "https://multi-site-ops-metrics-chat.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "game-fleet-spike-rollout-desk",
+  "url": "https://game-fleet-spike-rollout-desk.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "search-noise-cutter",
+  "url": "https://search-noise-cutter.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "grounded-application-writer",
+  "url": "https://grounded-application-writer.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "point-of-injury-data-relay",
+  "url": "https://point-of-injury-data-relay.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
  }
 ]
