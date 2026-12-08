@@ -34,9 +34,11 @@ def investigate(rid: str, visitor: str = "") -> dict:
     result = run(rid)
     seen: list[str] = []
     trace = []
+    down = ""
     for _ in range(len(ORDER)):
         left = [t for t in ORDER if t not in seen]
-        reply, label = llm.chat(PICK, f"Release state: {result['status']}. Read so far: {', '.join(seen) or 'nothing'}. Tools left: {', '.join(left)}.", 12, visitor)
+        reply, label = ("", down) if down else llm.chat(PICK, f"Release state: {result['status']}. Read so far: {', '.join(seen) or 'nothing'}. Tools left: {', '.join(left)}.", 12, visitor)
+        down = "" if reply else label
         picked = next((t for t in left if t in reply), None)
         tool = picked or left[0]
         seen.append(tool)
@@ -47,7 +49,7 @@ def investigate(rid: str, visitor: str = "") -> dict:
     facts = f"State: {result['status']}. " + " ".join(f"{t['tool']}: {t['observation']}." for t in trace)
     found = next((s["findings"] for s in result["stages"] if not s["passed"]), [])
     fallback = f"{result['status'].replace('-', ' ').capitalize()}: {'; '.join(found[:2]) or 'all gates passed'}. {next_action(result)}"
-    reply, label = llm.chat(SUM, json.dumps({"facts": facts, "suggested_next": next_action(result)}), 90, visitor)
+    reply, label = ("", down) if down else llm.chat(SUM, json.dumps({"facts": facts, "suggested_next": next_action(result)}), 90, visitor)
     reply = reply[: reply.rfind(".") + 1] if "." in reply else reply
     if reply and set(re.findall(r"\d+", reply)) <= set(re.findall(r"\d+", facts)):
         summary, source = reply, label
