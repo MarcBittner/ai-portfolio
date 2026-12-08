@@ -46,7 +46,7 @@ def drill(rows: list[dict], rules: list[dict], scenario: str, n: int = 1000, see
         alerts.append(f"{errors} feature lookups timed out at {FEATURE_TIMEOUT_MS} ms; "
                       f"{degraded} payments held for review instead of cleared unchecked")
     if review_share > 0.05:
-        alerts.append(f"review queue at {review_share:.0%} of traffic: page the on-call analyst lead")
+        alerts.append(f"review queue at {review_share:.1%} of traffic: page the on-call analyst lead")
     if scenario == "model_down":
         alerts.append("analyst notes fall back to templates; no decision depends on the model")
     return {
