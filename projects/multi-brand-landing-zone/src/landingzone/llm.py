@@ -9,8 +9,8 @@ import time
 import urllib.error
 import urllib.request
 
-TIMEOUT = 60
-BUSY_RETRIES, BUSY_WAIT = 2, 10
+TIMEOUT = 25
+BUSY_RETRIES, BUSY_WAIT = 1, 5
 
 
 def chat(system: str, prompt: str, max_tokens: int, visitor: str = "") -> tuple[str, str, str]:
