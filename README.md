@@ -255,6 +255,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 129 | **lab-agent-eval-bench** | A small simulated lab bench for testing AI agents on multi-step instrument work, and for turning their mistakes into training data. | FastAPI · UI · LLM | [open ↗](https://lab-agent-eval-bench.demo.tanglement.ai) | [README](projects/lab-agent-eval-bench/README.md) |
 | 130 | **facility-telemetry-copilot** | An operations copilot for a data-centre site that is being commissioned and run. | FastAPI · UI · LLM | [open ↗](https://facility-telemetry-copilot.demo.tanglement.ai) | [README](projects/facility-telemetry-copilot/README.md) |
 | 131 | **process-to-bpmn-deployment-desk** | Describe a business process in plain words, get executable BPMN, run it against a simulated legacy system, and watch a broken connector get diagnosed and fixed behind a human approval. | FastAPI · UI · LLM | [open ↗](https://process-to-bpmn-deployment-desk.demo.tanglement.ai) | [README](projects/process-to-bpmn-deployment-desk/README.md) |
+| 132 | **llm-feature-platform** | Prompt registry, eval gate and per-tenant cost metering for one LLM feature: a new prompt is promoted only if it passes labelled cases, and every call is metered against a tenant budget. | FastAPI · UI · LLM | [open ↗](https://llm-feature-platform.demo.tanglement.ai) | [README](projects/llm-feature-platform/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

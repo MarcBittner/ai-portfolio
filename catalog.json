@@ -843,5 +843,10 @@
     "name": "process-to-bpmn-deployment-desk",
     "tag": "Describe a business process in plain words, get executable BPMN, run it against a simulated legacy system, and watch a broken connector get diagnosed and fixed behind a human approval.",
     "url": "https://process-to-bpmn-deployment-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-feature-platform",
+    "tag": "Prompt registry, eval gate and per-tenant cost metering for one LLM feature: a new prompt is promoted only if it passes labelled cases, and every call is metered against a tenant budget.",
+    "url": "https://llm-feature-platform.demo.tanglement.ai"
   }
 ]
