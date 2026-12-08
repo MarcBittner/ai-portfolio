@@ -127,6 +127,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 34 | **struct-ft** | Schema-constrained extraction with a validate-and-repair loop, fine-tune dataset builder and before/after eval | FastAPI · Pydantic · LLM | [open ↗](https://struct-ft.onrender.com) | [README](projects/struct-ft/README.md) |
 | 35 | **synthetic-market-research-agents** | Market-research agents: panel, interviews, coding, simulation, verified report | FastAPI · SQLite · LLM | [open ↗](https://synthetic-market-research-agents.demo.tanglement.ai) | [README](projects/synthetic-market-research-agents/README.md) |
 | 36 | **patient-trajectory-agent-bench** | Agent environment over simulated patient trajectories: outcome verifier, reward-hack detector, benchmark, LLM planner | FastAPI · LLM | [open ↗](https://patient-trajectory-agent-bench.demo.tanglement.ai) | [README](projects/patient-trajectory-agent-bench/README.md) |
+| 37 | **plain-english-ui-checker** | Plain-English goals checked by an agent in a headless browser: plan cache, self-healing repairs, pause/take over, eval | TypeScript · Playwright · LLM | [open ↗](https://plain-english-ui-checker.demo.tanglement.ai) | [README](projects/plain-english-ui-checker/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
