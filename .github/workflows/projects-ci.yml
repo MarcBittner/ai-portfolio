@@ -34,6 +34,7 @@ jobs:
           - metrics-support-expert-agent
           - gcp-foundation-review
           - azure-bicep-walkthrough-kit
+          - azure-customer-stamp-auditor
           - permission-service-reliability
           - cyber-range-cloud-reliability-planner
           - multimodal-ocr
