@@ -124,13 +124,6 @@ def test_incident_summary_does_not_500_on_adversarial_input(client, body):
     _assert_no_secret(r.get_data(as_text=True))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="FLAG (app bug): /incident/summary passes body['mode'] straight into "
-    "llm.resolve_mode() without a type guard (unlike client_summary, which is "
-    "isinstance-checked). A non-string mode reaches `.lower()` and 500s. The fix "
-    "is a one-line isinstance guard in app.py; not fixed here per scope.",
-)
 def test_incident_summary_rejects_nonstring_mode_without_500(client):
     r = client.post("/incident/summary", json={"mode": ["not", "a", "string"]})
     assert r.status_code < 500, r.get_data(as_text=True)

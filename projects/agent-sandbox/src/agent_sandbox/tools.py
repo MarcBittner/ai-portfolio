@@ -32,13 +32,19 @@ def calculator(expression: str) -> str:
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
             return node.value
         if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
-            return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
+            left, right = _eval(node.left), _eval(node.right)
+            if isinstance(node.op, ast.Pow) and abs(right) > 10000:
+                raise ToolError("result too large")
+            return _OPS[type(node.op)](left, right)
         if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
             return _OPS[type(node.op)](_eval(node.operand))
         raise ToolError(f"unsupported expression: {expression!r}")
 
     try:
         result = _eval(ast.parse(expr, mode="eval"))
+        float(result)
+    except OverflowError as exc:
+        raise ToolError("result too large") from exc
     except (SyntaxError, TypeError, ZeroDivisionError, ValueError) as exc:
         raise ToolError(f"cannot evaluate {expression!r}: {exc}") from exc
     # tidy integers ("6.0" -> "6"); round floats

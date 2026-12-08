@@ -109,14 +109,6 @@ def test_run_does_not_500_on_adversarial_input(query):
     _assert_no_secret(r.text)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="KNOWN BUG: calculator's float(result).is_integer() raises an "
-    "uncaught OverflowError on a huge power expression (e.g. '9999 ** 9999'); "
-    "exec_tool only catches ToolError/TypeError, so /run returns HTTP 500 "
-    "instead of a clean failed-step observation. App code intentionally not "
-    "fixed here — flagged for the owner.",
-)
 def test_run_does_not_500_on_huge_power_expression():
     # The rule planner routes a bare arithmetic '**' to the calculator tool; an
     # oversized exponent should degrade to a failed step, not crash the run.
