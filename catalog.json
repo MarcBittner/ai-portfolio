@@ -1068,5 +1068,10 @@
     "name": "azure-bicep-walkthrough-kit",
     "tag": "Paste an Azure Bicep template and get the Portal click path for each resource, a security and access review that cites the line, troubleshooting, and graded demonstration records for training AI.",
     "url": "https://azure-bicep-walkthrough-kit.demo.tanglement.ai"
+  },
+  {
+    "name": "vpc-intent-reconciler",
+    "tag": "A multi-tenant VPC control plane in Go: desired state is diffed against the fabric, unsafe peerings, open admin ports and foreign BGP prefixes are blocked, and a model turns plain-English requests into one validated change.",
+    "url": "https://vpc-intent-reconciler.demo.tanglement.ai"
   }
 ]
