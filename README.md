@@ -87,6 +87,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [Roadmap](#roadmap)
 - [Repository conventions](#repository-conventions)
 - [License](#license)
+- [gpu-cloud-security-iac-baseline](https://gpu-cloud-security-iac-baseline.demo.tanglement.ai) — Security rules as code for one GPU campus: policy tests over Terraform-style resources, a drift report, an agent that turns each finding into a fix pull request behind a blast-radius gate and a named approver, and a pipeline that brings up a new campus and rolls back a bad change.
 
 ## Live demos
 
