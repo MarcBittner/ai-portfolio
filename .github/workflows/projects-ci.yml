@@ -136,6 +136,7 @@ jobs:
           - multicloud-cell-provisioning-planner
           - asset-custody-ledger
           - datacenter-physical-cyber-security-ops
+          - exchange-delivery-and-slo-console
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
