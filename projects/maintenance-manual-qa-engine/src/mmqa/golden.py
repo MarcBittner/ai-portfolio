@@ -1,0 +1,40 @@
+"""Golden questions. `facts` must all appear in the retrieved text (retrieval) and in the answer (answer); `refuse` marks unanswerable ones."""
+
+GOLDEN = [
+    {"q": "How do I replace the return-line filter?", "facts": ["HF-2210", "25 N·m", "release stored pressure"]},
+    {"q": "What torque for the filter housing?", "facts": ["25 N·m"]},
+    {"q": "What does fault E-417 mean and what should I do?", "facts": ["Reservoir level low", "top up"]},
+    {"q": "e309 on the power unit", "facts": ["Filter differential pressure high", "HF-2210"]},
+    {"q": "Pump pressure is below 150 bar, which valve do I check?", "facts": ["RV-77"]},
+    {"q": "How do I bleed air out of the hydraulic circuit?", "facts": ["BS-4", "600 rpm"]},
+    {"q": "How do I change the pump shaft seal?", "facts": ["SK-118", "48 N·m", "Depressurise"]},
+    {"q": "Torque for SK-118 cover bolts", "facts": ["48 N·m"]},
+    {"q": "Which oil does the power unit use and how much?", "facts": ["ISO VG 46", "38 L"]},
+    {"q": "At what interval should the hydraulic oil be changed?", "facts": ["2000 h"]},
+    {"q": "How often should the shaft seal be replaced?", "facts": ["4000 h"]},
+    {"q": "Relief valve locknut torque RV-77", "facts": ["35 N·m"]},
+    {"q": "Fan CF-30 mount bolt torque", "facts": ["12 N·m"]},
+    {"q": "How do I change the gearbox oil?", "facts": ["DP-1", "4.5 L", "heat-resistant gloves"]},
+    {"q": "Drain plug DP-1 torque", "facts": ["60 N·m"]},
+    {"q": "What vibration level triggers G-205?", "facts": ["7.1 mm/s"]},
+    {"q": "Gearbox fault G-330 what to do", "facts": ["Oil pressure below 1.2 bar", "OF-9"]},
+    {"q": "G-101 oil temperature high", "facts": ["95 C"]},
+    {"q": "How do I measure gearbox vibration?", "facts": ["BH-2", "radial"]},
+    {"q": "What are the steps for lockout and tagout?", "facts": ["Open and lock the main isolator", "Never start service work"]},
+    {"q": "What protective equipment for hot oil?", "facts": ["face shield"]},
+    {"q": "E-212 overtemperature", "facts": ["cooler fan CF-30"]},
+    {"q": "Bearing housing BH-2 bolt torque", "facts": ["85 N·m"]},
+    {"q": "Oil filter OF-9 torque", "facts": ["30 N·m"]},
+    {"q": "What is the warranty period?", "refuse": True},
+    {"q": "How much does filter element HF-2210 cost?", "refuse": True},
+    {"q": "How do I calibrate the laser alignment tool?", "refuse": True},
+    {"q": "Which software version does the controller run?", "refuse": True},
+]
+
+SAMPLES = [
+    "How do I replace the return-line filter?",
+    "What does fault E-417 mean and what should I do?",
+    "Fault E-504: what do I check?",
+    "What torque for HF-2210?",
+    "What is the warranty period?",
+]
