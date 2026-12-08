@@ -184,7 +184,7 @@ $("#q").onkeydown=e=>{if(e.key==="Enter")$("#askbtn").click();};
 
 async function loadQueue(){
   const [q,a]=await Promise.all([api("/api/queue"),api("/api/audit")]);
-  const opts=bundle.docs.map(d=>`<option value="${d.id}">${d.id} ${esc(d.title)}</option>`).join("");
+  const opts=(hd)=>bundle.docs.map(d=>`<option value="${d.id}"${d.id===hd?" selected":""}>${d.id} ${esc(d.title)}</option>`).join("");
   $("#queue").innerHTML=q.items.length?q.items.map(it=>{
     const open=it.status==="open";
     let h=`<div class="item" data-k="${esc(it.key)}"><h4>${esc(it.label)} <span class="b ${open?"bad":"ok"}">${esc(it.status.replace("_"," "))}</span> <span class="b">${esc(it.kind)}</span></h4><div class="sm dim">${esc(it.reason)}</div>`;
@@ -192,7 +192,7 @@ async function loadQueue(){
     if(open){h+=`<form>`;
       if(it.kind==="scan")h+=`<button type="button" data-a="approve">Approve scanned value</button>`;
       if(it.kind!=="scan")h+=`<button type="button" data-a="confirm_absent">Confirm absent</button>`;
-      h+=`<input type="text" class="cv" placeholder="corrected value" size="14"> <select class="cd">${opts}</select> <input type="number" class="cp" min="1" value="1" style="width:60px"> <button type="button" data-a="correct">Correct with citation</button></form>`;}
+      h+=`<input type="text" class="cv" placeholder="corrected value" size="14"> <select class="cd">${opts(it.hint&&it.hint.doc)}</select> <input type="number" class="cp" min="1" value="${it.hint?it.hint.page:1}" style="width:60px"> <button type="button" data-a="correct">Correct with citation</button></form>`;}
     return h+"</div>";}).join(""):'<p class="dim">Queue is empty. Run "Extract terms" first.</p>';
   $("#queue").querySelectorAll(".item button").forEach(b=>b.onclick=async()=>{
     const it=b.closest(".item"),body={key:it.dataset.k,action:b.dataset.a};
@@ -217,7 +217,7 @@ async function evalv(v){
   const r=await api("/api/eval?variant="+v);
   let h=`<table><tr><th>Document type</th><th>Terms</th><th>Expected</th><th>Found</th><th>Recall</th><th>Routed</th><th>False positives</th><th>FP rate</th></tr>`;
   r.rows.forEach(x=>{h+=`<tr><td>${esc(x.type)}</td><td>${x.terms}</td><td>${x.expected}</td><td>${x.tp}</td><td>${x.recall==null?"-":x.recall.toFixed(3)}</td><td>${x.routed}</td><td class="${x.fp?"nf":""}">${x.fp}</td><td>${x.fp_rate.toFixed(3)}</td></tr>`;});
-  h+=`</table><p class="sm">Clean pages recall <b>${r.slices.clean.recall}</b> · scanned pages recall <b>${r.slices.scanned.recall}</b> (${r.slices.scanned.found}/${r.slices.scanned.expected}; the miss is routed to the queue, not guessed)</p>`;
+  h+=`</table><p class="sm">Clean pages recall <b>${r.slices.clean.recall}</b> · scanned pages recall <b>${r.slices.scanned.recall}</b> (${r.slices.scanned.found}/${r.slices.scanned.expected} found${r.gate.passed?"; the miss is routed to the queue, not guessed":""})</p>`;
   h+=r.gate.passed?`<div class="banner pass">Regression gate: PASS (variant: ${esc(v)})</div>`:`<div class="banner fail">Regression gate: BLOCKED (variant: ${esc(v)}) — ${esc(r.gate.problems.join("; "))}</div>`;
   $("#evalres").innerHTML=h;
 }

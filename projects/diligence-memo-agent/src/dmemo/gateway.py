@@ -29,8 +29,11 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 350) -> 
     try:
         with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "60"))) as r:  # noqa: S310
             d = json.loads(r.read())
-        return {"text": d["choices"][0]["message"]["content"], "tier": d.get("x_tier", "?"),
-                "label": d.get("x_label", d.get("x_tier", "model"))}
+        tier = d.get("x_tier", "?")
+        if tier == "offline":
+            raise GatewayError("the gateway has no language model available right now (offline tier)")
+        return {"text": d["choices"][0]["message"]["content"], "tier": tier,
+                "label": d.get("x_label", tier)}
     except urllib.error.HTTPError as e:
         if e.code == 429:
             raise GatewayError("free model allowance used up for now; offline path shown") from e
