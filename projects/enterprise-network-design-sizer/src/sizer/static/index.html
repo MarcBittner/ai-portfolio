@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise network design sizer</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.s.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.high,.fail,.blocked{color:var(--bad);border-color:var(--bad)}.medium,.warn{color:var(--warn);border-color:var(--warn)}.info{color:var(--acc);border-color:var(--acc)}
+.pass,.ready{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:300px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}.err{color:var(--bad)}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.big{font-size:15px;font-weight:700;padding:3px 12px}
+.src{color:var(--acc);font-size:11px}li{margin:2px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Enterprise network design sizer</h1>
+<p>Discovery-call notes and floor plans become requirements, an access point and switch bill of materials, an EVPN-VXLAN sketch and a quote summary. Every design passes a validator before it is called ready. Synthetic customers. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/enterprise-network-design-sizer#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="disc" class="on">1. Discovery</button>
+<button data-t="des">2. Design and quote</button>
+<button data-t="eval">Eval</button>
+<button data-t="ass">Assumptions</button>
+</nav>
+<main>
+<section id="t-disc">
+<div class="guide"><b>Try this (3 minutes):</b> 1) pick <i>Cedar Point Advisory</i> and press <b>Analyze</b>: the notes become requirements, risks with an owner each, and product feedback, every line citing its note; 2) press <b>Model second opinion</b>; 3) press <b>Generate design &rarr;</b> and read the bill of materials and the validators; 4) go back, pick <i>Bluff Street Clinics</i> and generate: the design is blocked, with the cause and a fix; 5) apply the fix; 6) open <b>Eval</b>.</div>
+<div class="bar"><label>Customer <select id="cust"></select></label><button class="p" id="analyze">Analyze</button><button class="s" id="opinion" disabled>Model second opinion</button><button class="s" id="togen">Generate design &rarr;</button></div>
+<div class="grid"><div><h2>Call notes</h2><div id="notes"></div><h2>Floors (from the plans)</h2><div id="floors"></div></div>
+<div><div id="analysis"><p class="dim">Press Analyze.</p></div><div id="op-out"></div></div></div>
+</section>
+<section id="t-des" class="hidden">
+<p id="des-empty" class="dim">Press <i>Generate design</i> on the first tab.</p>
+<div id="des-body" class="hidden"></div>
+</section>
+<section id="t-eval" class="hidden"><div class="bar"><button class="p" id="runeval">Run eval (offline)</button></div><div id="eval-out"></div></section>
+<section id="t-ass" class="hidden"><h2>Planning assumptions</h2><ul id="ass"></ul><p class="dim">Synthetic data. No device is contacted; the configuration is rendered text, never run on hardware.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.error||b.detail||r.status);return b};
+let cust=null, renumber={};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));for(const s of['disc','des','eval','ass'])$('#t-'+s).classList.toggle('hidden',s!==t)}
+const sev=s=>`<span class="badge ${s}">${s}</span>`;
+async function load(){
+  cust=await j('/api/customer/'+$('#cust').value);renumber={};
+  $('#notes').innerHTML=cust.notes.map(([n,t])=>`<div class="card" id="note-${n}"><span class="src">note ${n}</span> ${esc(t)}</div>`).join('');
+  $('#floors').innerHTML='<table><tr><th>Floor</th><th>sq ft</th><th>staff</th><th>wired devices</th></tr>'+cust.sites.flatMap(s=>s.floors.map(f=>`<tr><td>${esc(s.name)}: ${esc(f.name)}</td><td>${f.sqft}</td><td>${f.staff}</td><td>${Object.entries(f.wired).filter(e=>e[1]).map(e=>e[1]+' '+e[0]).join(', ')||'-'}${f.wifi_extra?', '+f.wifi_extra+' wireless handhelds':''}</td></tr>`)).join('')+'</table>';
+  $('#analysis').innerHTML='<p class="dim">Press Analyze.</p>';$('#op-out').innerHTML='';$('#opinion').disabled=true;
+}
+const items=(l,cls)=>l.map(i=>`<li>${i.severity?sev(i.severity):''}${esc(i.text)} <span class="badge">owner: ${esc(i.owner)}</span> <a href="#note-${i.source.split(':')[1]}" class="src">${i.source}</a><div class="dim">"${esc(i.quote)}"</div></li>`).join('');
+$('#analyze').onclick=async()=>{
+  const a=await j(`/api/customer/${cust.id}/analyze`);
+  $('#analysis').innerHTML=`<div class="card"><h2>Requirements</h2><ul>${items(a.requirements)}</ul></div><div class="card"><h2>Risks</h2><ul>${items(a.risks)}</ul></div><div class="card"><h2>Feedback for the product team</h2><ul>${items(a.feedback)}</ul></div><div class="card dim">Main pain by count of cited items: <b id="codepain">${esc(a.code_pain)}</b> (${esc(cust.pains[a.code_pain])})</div>`;
+  $('#opinion').disabled=false;
+};
+$('#opinion').onclick=async()=>{
+  $('#op-out').innerHTML='<p class="dim">Asking the model...</p>';
+  const o=await j(`/api/customer/${cust.id}/opinion`);
+  const tier=o.tier==='offline'?'no model answered':'answered by tier "'+esc(o.tier)+'"'+(o.label?': '+esc(o.label):'');
+  $('#op-out').innerHTML=`<div class="card"><h2>Model second opinion</h2><p>${o.pain?`Model picks <b>${esc(o.pain)}</b>. `:''}${o.status==='agrees'?sev('pass')+' agrees with the counted pain':o.status==='differs'?sev('warn')+' differs from the counted pain ('+esc(o.code_pain)+'): '+esc(o.reason):o.status==='rejected'?sev('fail')+' rejected: '+esc(o.reason):sev('info')+' '+esc(o.label)}</p><p class="dim">${tier}. The model never changes the plan.</p></div>`;
+};
+$('#cust').onchange=load;
+$('#togen').onclick=()=>{renumber={};gen();show('des')};
+async function gen(){
+  $('#des-empty').classList.add('hidden');const b=$('#des-body');b.classList.remove('hidden');b.innerHTML='<p class="dim">Generating...</p>';
+  const d=await j(`/api/customer/${cust.id}/design`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({renumber})});
+  const money=n=>'$'+n.toLocaleString('en-US');
+  let h=`<div class="bar"><span class="badge big ${d.status}">${d.status==='ready'?'READY TO QUOTE':'BLOCKED'}</span><span class="dim">${esc(cust.name)}${d.renumbered.length?' (fix applied: '+d.renumbered.join(', ')+' renumbered)':''}</span></div>`;
+  h+=`<div class="card"><h2>Validators</h2><table>${d.checks.map(k=>`<tr><td>${sev(k.status)}</td><td>${esc(k.title)}</td><td class="dim">${esc(k.detail)}</td></tr>`).join('')}</table></div>`;
+  if(d.fixes.length){h+=d.fixes.map((f,i)=>`<div class="card"><b>Diagnosis (${esc(f.check)}):</b> ${esc(f.cause)}<br><b>Proposed fix:</b> ${esc(f.fix)}${f.apply?`<div class="bar"><button class="p" data-fix="${i}">Apply fix and regenerate</button></div>`:''}</div>`).join('')}
+  h+=`<div class="grid"><div><div class="card"><h2>Bill of materials</h2><table><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th></tr>${d.bom.lines.map(l=>`<tr><td>${esc(l.item)}<div class="dim">${esc(l.desc)}</div></td><td>${l.qty}</td><td>${money(l.unit)}</td><td>${money(l.total)}</td></tr>`).join('')}<tr><th colspan="3">Hardware list total</th><th>${money(d.bom.hardware)}</th></tr><tr><th colspan="3">Subscription per year (${d.bom.devices} devices)</th><th>${money(d.bom.subscription_year)}</th></tr></table><p class="dim">Invented list prices, ${esc(d.bom.currency)}.</p></div>
+  <div class="card"><h2>Sizing by floor</h2><table><tr><th>Floor</th><th>APs</th><th>Switches</th><th>PoE drawn / budget</th></tr>${d.floors.map(f=>`<tr><td>${esc(f.name)}</td><td>${f.aps} <span class="dim">by ${f.by}</span></td><td>${f.switches} x ${f.model}</td><td>${f.poe_w} / ${f.poe_budget_w} W</td></tr>`).join('')}</table></div></div>
+  <div><div class="card"><h2>Quote summary</h2><p id="brief" class="dim">Writing...</p><p class="dim" id="brief-meta"></p></div>
+  <div class="card"><h2>EVPN-VXLAN sketch</h2><table><tr><th>Site</th><th>VLAN</th><th>VNI</th><th>VRF</th><th>Subnet</th></tr>${d.sites.flatMap(s=>s.vlans.map(v=>`<tr><td>${esc(s.id)}</td><td>${v.vlan} ${esc(v.segment)}</td><td>${v.vni}</td><td>${v.vrf}</td><td>${v.subnet}${v.kept?' <span class="dim">kept</span>':''}</td></tr>`)).join('')}</table>
+  <h2>Rendered configuration</h2><pre>${esc(d.config)}</pre></div></div></div>`;
+  b.innerHTML=h;
+  b.querySelectorAll('[data-fix]').forEach(x=>x.onclick=()=>{renumber=d.fixes[x.dataset.fix].apply.renumber;gen()});
+  try{const r=await j(`/api/customer/${cust.id}/brief`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({renumber})});
+    $('#brief').textContent=r.text;$('#brief').classList.remove('dim');
+    $('#brief-meta').textContent=r.tier==='offline'?'Written by a deterministic template: '+(r.label||'no model answered'):'Written by the model, tier "'+r.tier+'"'+(r.label?': '+r.label:'')+(r.grounded?'; every number checked against the design.':'; reply rejected, template shown.');
+  }catch(e){$('#brief').textContent='Summary unavailable: '+e.message}
+}
+$('#runeval').onclick=async()=>{
+  const r=await j('/api/eval');
+  const t=(h,rows)=>`<table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}</table>`;
+  $('#eval-out').innerHTML=`<div class="card"><span class="badge big ${r.gate==='PASS'?'pass':'fail'}">${r.gate}</span> offline, no model called</div>
+  <div class="card"><h2>Validators on planted defects (${r.validators.accuracy})</h2>${t(['check','planted','detected','false alarms'],Object.entries(r.validators.per_check).map(([k,v])=>[k,v.planted,v.detected,v.false_alarms]))}</div>
+  <div class="card"><h2>Requirement extraction (${r.extraction.accuracy})</h2>${t(['note','expected','got'],r.extraction.rows.map(x=>[esc(x.note),esc(x.expected.join(', ')||'-'),esc(x.got.join(', ')||'-')+(x.ok?'':' FAIL')]))}</div>
+  <div class="card"><h2>Sizing against hand calculation</h2>${t(['floor','expected APs','got'],r.sizing.map(x=>[x.floor,x.expected_aps,x.got+(x.ok?'':' FAIL')]))}</div>
+  <div class="card">${r.closed_loop.ok?sev('pass'):sev('fail')} ${esc(r.closed_loop.name)}</div>`;
+};
+(async()=>{
+  const c=await j('/api/customers');
+  $('#cust').innerHTML=c.guided.map(id=>{const x=c.customers.find(y=>y.id===id);return `<option value="${id}">${esc(x.name)} (${esc(x.vertical)})</option>`}).join('');
+  await load();
+  const a=await j('/api/assumptions');$('#ass').innerHTML=a.map(x=>'<li>'+esc(x)+'</li>').join('');
+})();
+</script>
+</body>
+</html>
