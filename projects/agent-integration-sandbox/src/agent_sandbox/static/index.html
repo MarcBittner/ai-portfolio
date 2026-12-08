@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-integration-sandbox</title>
+<style>
+:root{--bg:#0f1419;--card:#1a212b;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2d3744}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p.sub{color:var(--dim);margin:0 0 14px}.grid{display:grid;grid-template-columns:300px 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px}
+button,select,input{font:inherit;color:var(--ink);background:#222c38;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button.primary{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+.sample{display:block;width:100%;text-align:left;margin-bottom:6px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+input#q{flex:1;min-width:240px}.badge{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;border:1px solid var(--line)}
+.rest{color:var(--acc)}.soap{color:var(--warn)}.ok{color:var(--ok)}.bad{color:var(--bad)}.dim{color:var(--dim)}
+pre{margin:4px 0;white-space:pre-wrap;word-break:break-word;background:#11161d;border-radius:6px;padding:8px;font-size:12px}
+.step{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:8px 0}.bar{height:10px;border-radius:3px;background:var(--acc);min-width:2px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;font-size:13px;vertical-align:top}
+details>summary{cursor:pointer;color:var(--dim)}.pill{padding:2px 10px;border-radius:12px;font-weight:600}.pill.ok{background:#12301b}.pill.bad{background:#3d1517}
+</style></head><body><main>
+<h1>agent-integration-sandbox</h1>
+<p class="sub">An agent calls a mock multi-tenant dealer backend over REST and SOAP. Every call is traced and priced, writes wait for a person, and an eval gate decides whether a change may ship.</p>
+<div class="grid"><div>
+ <div class="card"><h2>Try this</h2>
+  <div class="row"><label>Dealer tenant <select id="tenant"><option>101</option><option>102</option><option>103</option></select></label></div>
+  <div id="samples"></div>
+  <div class="row"><button id="reset" title="Restore the sandbox data">Reset sandbox data</button></div>
+ </div>
+ <div class="card"><h2>Planner</h2>
+  <select id="planner"><option value="rule">rule: deterministic</option><option value="llm">llm: model proposes, code checks</option><option value="naive">naive: one call only (weak on purpose)</option></select>
+  <p class="dim" id="plannerNote"></p></div>
+</div><div>
+ <div class="card"><h2>Ask</h2><div class="row"><input id="q" maxlength="400" placeholder="Ask about inventory, deals, a VIN, a price or a refund"><button class="primary" id="run">Run</button></div>
+  <div id="out" class="dim">Pick a sample on the left.</div></div>
+ <div class="card"><h2>Eval gate</h2>
+  <div class="row"><button id="evalRule">Run eval: rule planner</button><button id="evalNaive">Run eval: naive planner</button>
+  <label><input type="checkbox" id="judge"> add model judge on 3 cases</label></div><div id="eval" class="dim">16 labelled cases: simple, multi-hop, write gate, isolation, injection, abstain.</div></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const NOTES={rule:'Fully deterministic. Same result every run, no model call.',llm:'Needs the shared gateway. Each step is proposed by a small model and checked against the plan; the page shows how often the model agreed and which tier answered.',naive:'Stops after the first tool call on multi-step requests. Used to show the eval gate failing.'};
+async function j(url,opt){const r=await fetch(url,opt);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+async function loadSamples(){const d=await j('/samples?tenant='+$('tenant').value);$('samples').innerHTML='';
+ d.samples.forEach(s=>{const b=document.createElement('button');b.className='sample';b.textContent=s.label;b.onclick=()=>{$('q').value=s.q;run()};$('samples').appendChild(b)})}
+function wire(w){return w&&w.request?`<details><summary>wire (${w.protocol}, HTTP ${w.status})</summary><pre>${esc(w.request)}</pre><pre>${esc(w.response)}</pre></details>`:''}
+function render(r){
+ const total=Math.max(...r.spans.map(s=>s.start_ms+(s.dur_ms||0)),1);
+ let h=`<div class="row"><span class="badge">route: ${r.route}${r.route==='direct'?' (no model, no agent)':r.route==='agent'?' (multi-step, '+r.tier+' tier)':''}</span><span class="badge">intent: ${r.intent}</span><span class="badge">cost $${r.cost_usd.toFixed(6)} (illustrative price table)</span><span class="badge">${r.latency_ms} ms</span>${r.injection_flag?'<span class="badge bad">injection-like text flagged</span>':''}</div>`;
+ h+=`<pre id="answer">${esc(r.answer)}</pre>`;
+ if(r.summary)h+=`<p>Model summary: ${esc(r.summary)}</p>`;
+ if(r.summary_status!=='not requested')h+=`<p class="dim">Model summary check: ${esc(r.summary_status)}</p>`;
+ if(r.labels.length)h+=`<p class="dim">Model tiers used: ${esc(r.labels.join('; '))}${r.model_agreement.of?` · model agreed with the plan on ${r.model_agreement.agreed}/${r.model_agreement.of} steps`:''}</p>`;
+ if(r.planner==='llm'&&!r.labels.length&&r.route==='agent')h+='<p class="dim">No model answered (gateway offline or not set): the deterministic plan ran.</p>';
+ r.steps.forEach((s,i)=>{h+=`<div class="step"><b>${i+1}. ${s.tool}</b> <span class="badge ${s.protocol==='SOAP'?'soap':'rest'}">${s.protocol}</span> ${s.write?'<span class="badge warn">write: dry run</span>':''} <span class="${s.ok?'ok':'bad'}">${s.ok?'ok':esc(s.error)}</span> <span class="dim">${esc(JSON.stringify(s.args))}</span>${s.model_proposal?`<div class="dim">${esc(s.model_proposal)}</div>`:''}${wire(s.wire)}</div>`});
+ if(r.pending){const p=r.pending;h+=`<div class="card" id="proposal"><b>Proposal ${p.id}</b> <span class="dim">${p.tool} ${esc(JSON.stringify(p.args))}</span><pre>${esc(JSON.stringify(p.preview))}</pre><div class="row"><button class="primary" data-a="approve">Approve</button><button data-a="reject">Reject</button><button data-a="rollback" disabled>Roll back</button> <span id="pstate" class="dim">pending: nothing has changed</span></div></div>`}
+ h+=`<details open><summary>Trace (${r.spans.length} spans) · <a style="color:var(--acc)" href="/traces/${r.id}/otlp" target="_blank">OTLP JSON</a></summary><table>`;
+ r.spans.forEach(s=>{h+=`<tr><td>${esc(s.name)}</td><td class="dim">${s.kind}</td><td style="width:45%"><div class="bar" style="margin-left:${(s.start_ms/total*100).toFixed(1)}%;width:${Math.max((s.dur_ms||0)/total*100,0.5).toFixed(1)}%"></div></td><td class="dim">${s.dur_ms} ms${s.attrs.cost_usd!==undefined?' · $'+s.attrs.cost_usd.toFixed(6):''}${s.attrs.status?' · '+esc(s.attrs.status):''}</td></tr>`});
+ h+='</table></details>';$('out').innerHTML=h;
+ const card=$('proposal');if(card)card.querySelectorAll('button').forEach(b=>b.onclick=()=>decide(r.pending.id,b.dataset.a))}
+async function decide(id,a){try{const p=await j(`/proposals/${id}/${a}`,{method:'POST'});
+ $('pstate').innerHTML=p.status==='approved'?`<span class="ok">approved: ${p.tx} applied (${esc(JSON.stringify(p.result))})</span>`:p.status==='rolled_back'?'<span class="ok">rolled back: original value restored</span>':p.status;
+ const bs=$('proposal').querySelectorAll('button');bs[0].disabled=bs[1].disabled=p.status!=='pending';bs[2].disabled=p.status!=='approved'}catch(e){$('pstate').textContent=e.message}}
+async function run(){const q=$('q').value.trim();if(!q)return;$('run').disabled=true;$('out').textContent='Running...';
+ try{render(await j('/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,tenant:$('tenant').value,planner:$('planner').value})}))}catch(e){$('out').textContent='Error: '+e.message}$('run').disabled=false}
+async function ev(planner){$('eval').textContent='Running 16 cases...';
+ const d=await j(`/eval?planner=${planner}&judge=${$('judge').checked?'llm':'rubric'}`);
+ let h=`<p><span class="pill ${d.gate_passed?'ok':'bad'}" id="gate">GATE ${d.gate_passed?'PASSED':'FAILED'}</span> planner: ${d.planner}</p><table><tr><th>Gate</th><th>Value</th><th>Threshold</th><th></th></tr>`;
+ for(const [k,g] of Object.entries(d.gate))h+=`<tr><td>${k}</td><td>${g.value}</td><td>${g.min!==undefined?'>= '+g.min:'<= '+g.max}</td><td class="${g.ok?'ok':'bad'}">${g.ok?'ok':'fail'}</td></tr>`;
+ h+='</table><table><tr><th>Class</th><th>Passed</th></tr>';
+ for(const [k,c] of Object.entries(d.by_class))h+=`<tr><td>${k}</td><td class="${c.passed===c.total?'ok':'bad'}">${c.passed}/${c.total}</td></tr>`;
+ h+='</table><details><summary>All cases</summary><table>';
+ d.cases.forEach(c=>{h+=`<tr><td class="${c.passed?'ok':'bad'}">${c.passed?'pass':'FAIL'}</td><td>${c.id}</td><td class="dim">${esc(c.failed.join(', '))}${c.llm_judge?' · model judge: '+c.llm_judge.verdict+' ('+esc(c.llm_judge.tier)+')':''}</td></tr>`});
+ $('eval').innerHTML=h+'</table></details>'}
+$('run').onclick=run;$('q').onkeydown=e=>{if(e.key==='Enter')run()};$('tenant').onchange=loadSamples;
+$('planner').onchange=()=>$('plannerNote').textContent=NOTES[$('planner').value];$('plannerNote').textContent=NOTES.rule;
+$('evalRule').onclick=()=>ev('rule');$('evalNaive').onclick=()=>ev('naive');
+$('reset').onclick=async()=>{await j('/reset',{method:'POST'});$('out').textContent='Sandbox data restored.'};
+loadSamples();
+</script></main></body></html>
