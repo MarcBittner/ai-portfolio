@@ -1573,5 +1573,10 @@
     "name": "governed-analysis-mcp-server",
     "tag": "MCP server that gives an AI agent governed access to data: scoped tokens, PII masked unless the token is cleared, read-only SQL enforced by the database, hash-chained audit with replay by result hash, an org switch that turns AI off, a router that answers exact questions without a model, and a model sentence rejected if it states a number the results lack; 13-question eval and 12-attack red team.",
     "url": "https://governed-analysis-mcp-server.demo.tanglement.ai"
+  },
+  {
+    "name": "pharma-feed-incident-desk",
+    "tag": "Support desk for specialty pharmacy, hub and payer data feeds: code validates schema drift, volume, NDC and date quality, duplicates and PHI in free text, then sets severity, owner and SLA; the model drafts the customer update from computed facts and code rejects invented numbers; 30-day SLA and recurring-cause metrics with permanent-fix candidates.",
+    "url": "https://pharma-feed-incident-desk.demo.tanglement.ai"
   }
 ]
