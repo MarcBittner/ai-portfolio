@@ -36,6 +36,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 
 ## More demos
 
+- [ai-soc-platform-ops](https://ai-soc-platform-ops.demo.tanglement.ai) — Operations agent for an AI security-analyst platform on GKE and AKS: metrics, deploys and Terraform or Pulumi applies, cost and latency per investigation, gated fixes with an audit trail, and an offline eval over seeded incidents.
 - [pentest-agent-orchestrator](https://pentest-agent-orchestrator.demo.tanglement.ai) — Autonomous security agent: planner, workers and a verifier on a bundled vulnerable shop, with a scope guard, a kill switch and an eval against seeded ground truth.
 - [multi-tenant-platform-security-review](https://multi-tenant-platform-security-review.demo.tanglement.ai) — Security agent for a simulated multi-tenant platform: tenant boundary probes, secrets, images, CI, host and detection checks, a threat model from the service inventory, with a scope guard, a kill switch and an eval against seeded ground truth.
 - [computer-use-desktop-sandbox](https://computer-use-desktop-sandbox.demo.tanglement.ai) — Desktops for computer-use agents with a self-healing agent loop, human takeover, an MCP server and a TypeScript SDK.
