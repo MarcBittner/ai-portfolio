@@ -1,0 +1,17 @@
+[
+ {
+  "id": "s1",
+  "title": "AI summaries for shared folders",
+  "text": "Launch Folder Summaries: an assistant reads the files in a shared folder, sends the text to a third-party model API, and shows a generated summary to everyone with access to that folder. Summaries and embeddings are kept in a new search index. Release planned next quarter."
+ },
+ {
+  "id": "s2",
+  "title": "EU region with customer-managed keys",
+  "text": "Offer a new EU storage region where customers hold their own encryption keys, with failover to a second EU site. Customer data stays in the region. Support staff can request temporary admin access for troubleshooting."
+ },
+ {
+  "id": "s3",
+  "title": "Support access to health records",
+  "text": "Support engineers will open customer workspaces that contain protected health information to debug sync problems, using the admin console from remote laptops. Sessions are logged."
+ }
+]
