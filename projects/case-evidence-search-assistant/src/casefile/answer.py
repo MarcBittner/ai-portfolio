@@ -34,7 +34,7 @@ class Claim:
             "page": self.chunk.page, "start": self.start, "end": self.end,
             "quote": idx.page_text(d.id, self.chunk.page)[self.start:self.end],
             "coverage": round(self.coverage, 2), "written_by": self.written_by,
-            "superseded_by": d.amended_by, "ocr": bool(d.ocr),
+            "superseded_by": idx.superseded_by(self.chunk), "ocr": bool(d.ocr),
         }
 
 
@@ -71,7 +71,7 @@ def _deterministic(idx: CaseIndex, question: str) -> list[Claim]:
     ranked = [i for i, _ in idx.hybrid(question) if i in kept][:MAX_CLAIMS]
     out = [Claim(idx.chunks[i].text, idx.chunks[i], idx.chunks[i].start, idx.chunks[i].end,
                  coverage(q, idx.chunks[i]), "extractive") for i in ranked]
-    out.sort(key=lambda c: DOC_BY_ID[c.chunk.doc].amended_by is not None)
+    out.sort(key=lambda c: idx.superseded_by(c.chunk) is not None)
     return out
 
 

@@ -52,7 +52,7 @@ let docs=[];
 async function showDoc(id,page,start,end){
  const d=docs.find(x=>x.id===id),p=await api(`/docs-list/${id}/${page}`),v=$('#viewer');
  $('#vmeta').replaceChildren(`${d.title} · ${d.type} · page ${page}/${d.pages}`,
-  ...(d.amended_by?[el('span',{class:'tag warn'},'amended by '+d.amended_by)]:[]),
+  ...(d.amended_by?[el('span',{class:'tag warn'},'one figure amended by '+d.amended_by)]:[]),
   ...(d.ocr?[el('span',{class:'tag'},`scan, rotated ${d.ocr.rotation_corrected}° and corrected, mean OCR ${d.ocr.mean_confidence}`)]:[]));
  v.replaceChildren();const t=p.text;
  if(start==null){v.append(t)}else{v.append(t.slice(0,start),el('mark',{id:'hl'},t.slice(start,end)),t.slice(end));$('#hl').scrollIntoView({block:'nearest'})}
