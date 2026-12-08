@@ -20,6 +20,11 @@
     "url": "https://evalkit.demo.tanglement.ai"
   },
   {
+    "name": "ai-document-review-rubric",
+    "tag": "Rubric reviewer for AI-written engineering docs, scored against human labels with a regression gate",
+    "url": "https://ai-document-review-rubric.demo.tanglement.ai"
+  },
+  {
     "name": "doc-extract",
     "tag": "Schema-driven extraction + provenance + LLM fill",
     "url": "https://doc-extract.demo.tanglement.ai"
