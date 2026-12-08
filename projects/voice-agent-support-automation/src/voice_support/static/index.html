@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice API support automation</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:21px}
+header p{margin:0;color:var(--dim);max-width:920px}
+.guide{background:#13202e;border-bottom:1px solid var(--line);padding:10px 24px;font-size:14px;color:#b9d4f0}.guide b{color:var(--acc)}
+nav{display:flex;gap:4px;padding:10px 24px 0;flex-wrap:wrap}nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:8px 14px;font:inherit;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--acc)}
+main{padding:16px 24px;display:none}main.on{display:block}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.list{display:flex;flex-direction:column;gap:5px;max-height:78vh;overflow:auto}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;font-size:13px}
+.item.on{border-color:var(--acc)}.item small{color:var(--dim);display:block}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 7px;margin-right:4px;color:var(--dim)}
+.tag.auto{color:var(--ok);border-color:var(--ok)}.tag.human{color:var(--warn);border-color:var(--warn)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin:0 0 10px}
+pre{background:#0d1218;border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap;word-break:break-word;margin:6px 0;font-size:13px}
+.steps{display:flex;flex-direction:column;gap:6px}.step{display:grid;grid-template-columns:28px 120px 1fr;gap:8px;align-items:start;font-size:13px;background:#0d1218;border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.actor{font-size:11px;text-transform:uppercase;border-radius:4px;padding:1px 6px;text-align:center}
+.a-code{background:#12301c;color:var(--ok)}.a-model{background:#2a2250;color:#b9a6ff}.a-person,.a-policy{background:#3b2a12;color:#f0c674}
+.big{font-size:24px;font-weight:700}.auto{color:var(--ok)}.human{color:var(--warn)}
+button.act{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.act:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}th{color:var(--dim);font-weight:500}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--dim);margin:6px 0 2px}select,input{background:#0d1218;color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font:inherit;width:100%}
+.note{color:var(--dim);font-size:13px}.gate{display:inline-block;margin-right:12px}
+footer{padding:14px 24px;color:var(--dim);font-size:13px}footer a{color:var(--acc)}
+</style></head><body>
+<header><h1>Voice API support automation</h1>
+<p>A pooled book of customers writes in. For each ticket the system finds the cause, replays it on a recorded audio sample, checks its own fix, drafts the reply, and says what it will do alone and what a person must decide. All names and numbers are made up.</p></header>
+<div class="guide"><b>Three-minute path:</b> 1 open the first ticket and read the six steps (green = code, purple = model, amber = a person) · 2 press <b>Draft reply</b> and read which model wrote it · 3 open <b>T-107</b>, the ticket where two checks disagree · 4 open <b>Recurring work</b> for what was removed and who is exposed next · 5 open <b>Eval</b> for the numbers and the gate.</div>
+<nav id="nav"></nav>
+
+<main id="m-queue" class="on"><div class="grid"><div><div class="panel" id="removed"></div><div class="list" id="list"></div></div><div id="detail"></div></div></main>
+<main id="m-rec"><div id="rec"></div></main>
+<main id="m-eval"><div id="eval"></div></main>
+<main id="m-try"><div class="cols"><div class="panel"><h2>Request from the customer</h2><div id="form"></div><p><button class="act" id="run">Replay and fix</button></p></div><div id="tryout"></div></div></main>
+<footer>How it works and why it is built this way: see the README, "Technical details".</footer>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tabs=[['queue','Ticket queue'],['rec','Recurring work'],['eval','Eval'],['try','Try your own']];
+$('#nav').innerHTML=tabs.map(([k,n])=>`<button data-k="${k}" class="${k=='queue'?'on':''}">${n}</button>`).join('');
+$('#nav').onclick=e=>{const k=e.target.dataset.k;if(!k)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));document.querySelectorAll('main').forEach(m=>m.classList.toggle('on',m.id=='m-'+k));if(k=='rec')loadRec();if(k=='eval')loadEval();if(k=='try'&&!$('#form').innerHTML)loadTry()};
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+const kv=o=>Object.entries(o).map(([k,v])=>`${k}=${v===null?'unset':v}`).join('  ');
+let cur=null;
+async function init(){
+  const q=await j('/api/queue'),r=q.removed;
+  $('#removed').innerHTML=`<h2>Removed from the human queue</h2><div class="big auto">${r.auto} of ${r.tickets} tickets</div><div class="note">sent without a person · about ${r.hours_saved} h of handling saved in this batch (${r.assisted_with_verified_fix} more arrive with a verified fix and a draft). Minutes per cause are assumptions, listed in the code.</div>`;
+  $('#list').innerHTML=q.tickets.map(t=>`<button class="item" data-id="${t.id}"><b>${t.id}</b> <span class="tag ${t.route}">${t.route=='auto'?'auto':'person'}</span><span class="tag">${t.category}</span><small>${esc(t.account)}</small><small>${esc(t.text.slice(0,80))}</small></button>`).join('');
+  $('#list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.id)};
+  open(q.tickets[0].id);
+}
+async function open(id){
+  document.querySelectorAll('.item').forEach(b=>b.classList.toggle('on',b.dataset.id==id));
+  const a=await j('/api/tickets/'+id);cur=a;const rep=a.replay,c=a.classification;
+  $('#detail').innerHTML=`
+  <div class="panel"><h2>${a.ticket.id} · ${esc(a.account.name)} · ${a.account.plan} plan · health ${a.account.health} (usage ${a.account.trend>0?'+':''}${a.account.trend}% in 30 days)</h2>
+  <div>${esc(a.ticket.text)}</div><pre>${esc(a.ticket.log.join('\n')||'(no log pasted)')}</pre>
+  <div class="note">Request: ${esc(kv(a.ticket.request))} · recorded sample: ${esc(a.ticket.sample)}</div></div>
+  <div class="panel"><h2>Decision</h2><div class="big ${a.route}" id="route">${a.route=='auto'?'Handled automatically':'Waits for a person'}</div>
+  <div>${a.reasons.map(esc).join('<br>')}</div>${c.signals.length?`<div class="note">Classified ${c.category} from: ${c.signals.map(esc).join('; ')}</div>`:''}</div>
+  <div class="panel"><h2>Six steps, and who does each</h2><div class="steps">${a.steps.map(s=>`<div class="step"><span>${s.n}</span><span class="actor a-${s.actor}">${s.actor}</span><span><b>${esc(s.name)}</b><br>${esc(s.out)}</span></div>`).join('')}</div></div>
+  ${rep.cause?`<div class="panel"><h2>Replay on the recorded sample</h2>
+  <div><b>Before:</b> ${esc(rep.original.message)}</div><div><b>Fix:</b> <code>${esc(kv(rep.patch))}</code></div>
+  <div><b>After:</b> ${rep.verified?'<span class="auto">passes</span>':'<span class="human">fails</span>'}: ${esc(rep.after.message)}</div>
+  ${rep.also_found.length?`<div class="note">Also found while fixing: ${rep.also_found.join(', ')}</div>`:''}</div>`:''}
+  <div class="panel"><h2>Reply draft</h2>${rep.cause?`<button class="act" id="dr">Draft reply</button> <span class="note" id="drs">Template text is shown until you ask the model.</span><pre id="drt"></pre><div class="note" id="drl"></div>`:'<div class="note">No draft: nothing to reproduce. A person writes this one.</div>'}</div>`;
+  if(rep.cause){const t=await j(`/api/tickets/${id}/draft`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({use_model:false})});$('#drt').textContent=t.text;$('#drl').textContent=t.label;
+    $('#dr').onclick=async()=>{$('#dr').disabled=true;$('#drs').textContent='Asking the shared model, this can take up to a minute on the small CPU model...';
+      const d=await j(`/api/tickets/${id}/draft`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({use_model:true})});
+      $('#drt').textContent=d.text;$('#drl').textContent=d.label;$('#drs').textContent='';$('#dr').disabled=false}}
+}
+async function loadRec(){
+  const r=await j('/api/recurring');
+  $('#rec').innerHTML=`<div class="panel"><h2>Rule</h2>${esc(r.rule)} Each asset comes with the accounts that carry the same fault and have not written in yet.</div>`+
+  r.fixes.map(f=>`<div class="panel"><h2>${f.cause} · ${f.tickets.length} tickets · ${f.accounts} accounts</h2><div><b>Build once:</b> ${esc(f.asset)}</div><pre>${esc(f.snippet)}</pre>
+  <div class="note">${f.minutes_if_self_served} min of handling in this batch (${f.minutes_per_ticket} per ticket, assumed). Tickets: ${f.tickets.join(', ')}</div>
+  <div><b>Proactive outreach, before a ticket:</b> ${f.outreach.length?f.outreach.map(o=>`${esc(o.name)} (${o.health}) — ${esc(o.message)}`).join('<br>'):'<span class="note">no other exposed account found</span>'}</div></div>`).join('');
+}
+async function loadEval(){
+  const e=await j('/api/eval');
+  const rows=Object.entries(e.per_class).map(([k,v])=>{const b=e.per_class_text_only[k]||{};return `<tr><td>${k}</td><td>${v.n}</td><td>${v.precision??'–'}</td><td>${v.recall??'–'}</td><td>${b.precision??'–'}</td><td>${b.recall??'–'}</td></tr>`}).join('');
+  $('#eval').innerHTML=`<div class="panel"><h2>Gate</h2>${Object.entries(e.gate).map(([k,v])=>`<span class="gate ${v?'auto':'human'}">${v?'PASS':'FAIL'} ${k}</span>`).join('')}
+  <p>${e.tickets} labelled tickets. Classifier accuracy <b>${e.classifier_accuracy}</b> against <b>${e.text_only_accuracy}</b> for a text-only keyword router. Tickets that need a person and went to one: <b>${e.human_required_caught} of ${e.human_required}</b>. Tickets that could be automated and were: <b>${e.automated} of ${e.automatable}</b>. Unsafe automatic sends: <b>${e.unsafe_auto_sends.length}</b>.</p></div>
+  <div class="panel"><h2>Per class (classifier | text-only router)</h2><table><tr><th>class</th><th>n</th><th>precision</th><th>recall</th><th>text-only precision</th><th>text-only recall</th></tr>${rows}</table></div>
+  <div class="panel"><h2>Where a method got it wrong</h2><table><tr><th>ticket</th><th>truth</th><th>classifier</th><th>text-only</th><th>routed</th></tr>${e.misses.map(m=>`<tr><td>${m.id}</td><td>${m.truth}</td><td>${m.classifier}</td><td>${m.text_only}</td><td>${m.route}</td></tr>`).join('')}</table>
+  <p class="note">T-107 is left in on purpose: the classifier is wrong, the replay disagrees, and the ticket goes to a person instead of getting a wrong reply.</p></div>`;
+}
+let S=null;
+async function loadTry(){
+  S=await j('/api/samples');const d=S.defaults;
+  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(o=>`<option ${o==v?'selected':''}>${o}</option>`).join('')}</select>`;
+  $('#form').innerHTML=`<label>Recorded sample</label><select id="f_sample">${Object.entries(S.samples).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select>
+  <label>encoding</label>${sel('f_encoding',['linear16','mulaw'],'mulaw')}<label>sample_rate (blank = unset)</label><input id="f_rate" value="">
+  <label>language</label>${sel('f_language',['en','es','fr'],'en')}<label>keepalive_s (blank = none)</label><input id="f_ka" value="">
+  <label>interim_results</label>${sel('f_interim',['true','false'],'true')}<label>endpointing_ms</label><input id="f_ep" value="300">
+  <label>model</label>${sel('f_model',['general-v2','legacy-v1'],'general-v2')}<label>plan</label>${sel('f_plan',['starter','growth','scale'],'growth')}`;
+  $('#f_sample').value='call-8k-en';
+  $('#run').onclick=async()=>{
+    const n=v=>v===''?null:Number(v);
+    const body={sample:$('#f_sample').value,plan:$('#f_plan').value,encoding:$('#f_encoding').value,sample_rate:n($('#f_rate').value),language:$('#f_language').value,keepalive_s:n($('#f_ka').value),interim_results:$('#f_interim').value=='true',endpointing_ms:Number($('#f_ep').value||300),model:$('#f_model').value};
+    const r=await j('/api/try',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    $('#tryout').innerHTML=`<div class="panel"><h2>Replay</h2><div class="big ${r.original.ok?'auto':'human'}">${r.original.ok?'Clean':r.cause}</div><div>${esc(r.original.message)}</div></div>
+    ${r.original.ok?'':`<div class="panel"><h2>Proposed fix</h2><pre>${esc(kv(r.patch))}</pre><div><b>Verified on the same sample:</b> ${r.verified?'<span class="auto">passes</span>':'<span class="human">fails</span>'} — ${esc(r.after.message)}</div>${r.also_found.length?`<div class="note">Also found: ${r.also_found.join(', ')}</div>`:''}</div>`}`};
+}
+init();
+</script></body></html>
