@@ -33,6 +33,7 @@ jobs:
           - struct-ft
           - datacenter-integration-copilot
           - lab-agent-eval-bench
+          - pentest-agent-orchestrator
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}

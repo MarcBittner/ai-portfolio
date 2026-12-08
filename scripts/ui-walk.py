@@ -44,6 +44,8 @@ DEMOS = {
                "results": [["#pipe", "#risks"], ["#pipe", "#risks"], ["#qares"]]},
     "slo-kit": {"kind": "tryit", "labels": ["Healthy traffic", "Inject an incident", "Incident + summary"],
                 "results": [["#m-total", "#a-status"], ["#m-total", "#a-status"], ["#m-total", "#summres"]]},
+    "pentest-agent-orchestrator": {"kind": "tryit", "labels": ["Scan the shop", "Try an out-of-scope request", "Press the kill switch mid-scan"],
+                                   "results": [["#trace", "#findings", "#summary"], ["#guardres"], ["#trace"]]},
     "mcp-forge": {"kind": "mcp-forge"},
     "rag-lab": {"kind": "rag-lab"},
     "agent-evals": {"kind": "agent-evals"},
