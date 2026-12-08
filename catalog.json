@@ -398,5 +398,10 @@
     "name": "cad-agent-mcp-service",
     "tag": "MCP server for CAD operations used by AI agents: tools to create, drill, check and quote parts, a job queue that runs untrusted scripts under CPU, memory and time limits, and a hash-chained audit record for every call. Scoped tokens, a 15-attack red-team suite and an 8-brief design eval.",
     "url": "https://cad-agent-mcp-service.demo.tanglement.ai"
+  },
+  {
+    "name": "mesh-vpn-connectivity-debugger",
+    "tag": "Mesh VPN escalation workbench: netcheck and client logs to cause, a validated fix or engineering handoff bundle (policy simulator, goroutine-leak evidence, version matrix)",
+    "url": "https://mesh-vpn-connectivity-debugger.demo.tanglement.ai"
   }
 ]
