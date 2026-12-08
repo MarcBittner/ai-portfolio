@@ -1378,5 +1378,10 @@
     "name": "ai-tool-security-intake-desk",
     "tag": "Security review of an AI tool before purchase: model picks the binding vendor sentences, code verifies and scores data handling and OAuth scopes, approval-gated Workspace plan with audit and drift check",
     "url": "https://ai-tool-security-intake-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "search-noise-cutter",
+    "tag": "Search agent that cuts the noise: plans queries, drops ad pages, folds copies and flags stale pages with a reason each, and answers with quotes code has checked; plain-search vs agent eval.",
+    "url": "https://search-noise-cutter.demo.tanglement.ai"
   }
 ]
