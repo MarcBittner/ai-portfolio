@@ -1,0 +1,317 @@
+[
+ {
+  "slug": "persona-twin",
+  "url": "https://persona-twin-dm2g.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "rag",
+   "llm"
+  ]
+ },
+ {
+  "slug": "pii-redactor",
+  "url": "https://pii-redactor-zuge.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "pii",
+   "llm"
+  ]
+ },
+ {
+  "slug": "evalkit",
+  "url": "https://evalkit.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "eval",
+   "llm"
+  ]
+ },
+ {
+  "slug": "doc-extract",
+  "url": "https://doc-extract-804a.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "extract",
+   "llm"
+  ]
+ },
+ {
+  "slug": "agent-sandbox",
+  "url": "https://agent-sandbox-0al5.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "agent",
+   "llm"
+  ]
+ },
+ {
+  "slug": "promptguard",
+  "url": "https://promptguard-26l9.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "security",
+   "llm"
+  ]
+ },
+ {
+  "slug": "synth-data",
+  "url": "https://synth-data-w82w.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "data",
+   "llm"
+  ]
+ },
+ {
+  "slug": "forecast",
+  "url": "https://forecast-4m5u.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "ml"
+  ]
+ },
+ {
+  "slug": "multimodal-ocr",
+  "url": "https://multimodal-ocr-3pfq.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "ocr",
+   "llm"
+  ]
+ },
+ {
+  "slug": "reconcile",
+  "url": "https://reconcile-75c4.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "finance",
+   "llm"
+  ]
+ },
+ {
+  "slug": "llm-gateway",
+  "url": "https://llm-gateway-s19b.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "gateway",
+   "llm"
+  ]
+ },
+ {
+  "slug": "slo-kit",
+  "url": "https://slo-kit-qx19.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "sre"
+  ]
+ },
+ {
+  "slug": "field-vault",
+  "url": "https://field-vault-ae0k.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "security"
+  ]
+ },
+ {
+  "slug": "rtc-guard",
+  "url": "https://rtc-guard-cb5n.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "security",
+   "webrtc"
+  ]
+ },
+ {
+  "slug": "rate-atlas",
+  "url": "https://rate-atlas-6gd3.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "healthcare"
+  ]
+ },
+ {
+  "slug": "attack-surface",
+  "url": "https://attack-surface-6pma.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "security"
+  ]
+ },
+ {
+  "slug": "txn-ledger",
+  "url": "https://txn-ledger-ad4r.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "data"
+  ]
+ },
+ {
+  "slug": "agent-factory",
+  "url": "https://agent-factory-zar2.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "agent",
+   "llm"
+  ]
+ },
+ {
+  "slug": "trueline",
+  "url": "https://trueline-8u6x.onrender.com",
+  "health_path": "/",
+  "tags": [
+   "finance",
+   "llm"
+  ]
+ },
+ {
+  "slug": "postureline",
+  "url": "https://postureline-aq10.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "security"
+  ]
+ },
+ {
+  "slug": "relaytoken",
+  "url": "https://relaytoken-ys1f.onrender.com",
+  "health_path": "/healthz",
+  "tags": [
+   "security",
+   "go"
+  ]
+ },
+ {
+  "slug": "cycleledger",
+  "url": "https://cycleledger-jxmr.onrender.com",
+  "health_path": "/up",
+  "tags": [
+   "data",
+   "rails"
+  ]
+ },
+ {
+  "slug": "quorum",
+  "url": "https://quorum-nomy.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "agent",
+   "llm"
+  ]
+ },
+ {
+  "slug": "burnrate",
+  "url": "https://burnrate-grza.onrender.com",
+  "health_path": "/healthz",
+  "tags": [
+   "sre",
+   "flask"
+  ]
+ },
+ {
+  "slug": "baseplate",
+  "url": "https://baseplate-mlrj.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "platform"
+  ]
+ },
+ {
+  "slug": "arbiter",
+  "url": "https://arbiter-splt.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "gateway",
+   "llm"
+  ]
+ },
+ {
+  "slug": "counsel",
+  "url": "https://counsel-7saj.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "finance",
+   "llm"
+  ]
+ },
+ {
+  "slug": "tanglement-showcase",
+  "url": "https://tanglement-teaser-mtvc.onrender.com",
+  "health_path": "/",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "rag-lab",
+  "url": "https://rag-lab-abu9.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "mcp-forge",
+  "url": "https://mcp-forge-d280.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "agent-evals",
+  "url": "https://agent-evals.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "llm-trace",
+  "url": "https://llm-trace.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "struct-ft",
+  "url": "https://struct-ft.onrender.com",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "bom-carbon-footprint-agent",
+  "url": "https://bom-carbon-footprint-agent.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "computer-use-desktop-sandbox",
+  "url": "https://computer-use-desktop-sandbox.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "datacenter-integration-copilot",
+  "url": "https://dc-copilot.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ },
+ {
+  "slug": "synthetic-market-research-agents",
+  "url": "https://synthetic-market-research-agents.demo.tanglement.ai",
+  "health_path": "/health",
+  "tags": [
+   "demo"
+  ]
+ }
+]

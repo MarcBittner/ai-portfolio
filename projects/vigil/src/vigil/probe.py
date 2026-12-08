@@ -259,6 +259,8 @@ async def probe_all() -> list[dict]:
 async def poller_loop(stop: asyncio.Event) -> None:
     """The forever loop. One immediate probe on startup so the dashboard is never
     blank, then every POLL_INTERVAL_S until asked to stop."""
+    with contextlib.suppress(TimeoutError):  # let uvicorn bind so the self probe connects
+        await asyncio.wait_for(stop.wait(), timeout=3)
     while not stop.is_set():
         with contextlib.suppress(Exception):  # the loop must outlive any one cycle
             await probe_all()
