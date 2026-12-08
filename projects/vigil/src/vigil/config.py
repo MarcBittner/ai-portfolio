@@ -159,15 +159,24 @@ class Target:
 
 _REPO_BASE = "https://github.com/MarcBittner/ai-portfolio/tree/main/projects"
 
-# Fleet registry: src/vigil/fleet.json mirrors scripts/live-urls.json (a test keeps
-# them in step); a row is {slug, url, health_path, tags}.
+def _fleet_source() -> Path:
+    here = Path(__file__).resolve()
+    for p in (here.parents[2] / "live-urls.json",
+              here.parents[4] / "scripts" / "live-urls.json"):
+        if p.exists():
+            return p
+    raise FileNotFoundError("live-urls.json not found")
+
+
 def _load_fleet() -> list[Target]:
-    rows = json.loads((Path(__file__).parent / "fleet.json").read_text())
+    live = json.loads(_fleet_source().read_text())
+    over = json.loads((Path(__file__).parent / "fleet-overrides.json").read_text())
     return [
-        Target(slug=r["slug"], name=r["slug"], url=r["url"],
-               health_path=r.get("health_path", "/health"),
-               repo=f"{_REPO_BASE}/{r['slug']}", tags=list(r.get("tags", [])))
-        for r in rows
+        Target(slug=slug, name=slug, url=url,
+               health_path=over.get(slug, {}).get("health_path", "/health"),
+               repo=f"{_REPO_BASE}/{slug}",
+               tags=list(over.get(slug, {}).get("tags", ["demo"])))
+        for slug, url in live.items() if slug != "vigil"
     ]
 
 

@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir \
     "pymongo>=4.6"
 
 COPY src/ /app/src/
+COPY live-urls.json /app/live-urls.json
 RUN mkdir /data && chown app /data
 ENV PYTHONPATH=/app/src \
     PORT=8080 \

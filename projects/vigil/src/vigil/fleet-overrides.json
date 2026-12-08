@@ -1,0 +1,163 @@
+{
+ "agent-factory": {
+  "tags": [
+   "agent",
+   "llm"
+  ]
+ },
+ "agent-sandbox": {
+  "tags": [
+   "agent",
+   "llm"
+  ]
+ },
+ "arbiter": {
+  "tags": [
+   "gateway",
+   "llm"
+  ]
+ },
+ "attack-surface": {
+  "tags": [
+   "security"
+  ]
+ },
+ "baseplate": {
+  "tags": [
+   "platform"
+  ]
+ },
+ "burnrate": {
+  "health_path": "/healthz",
+  "tags": [
+   "sre",
+   "flask"
+  ]
+ },
+ "counsel": {
+  "tags": [
+   "finance",
+   "llm"
+  ]
+ },
+ "cycleledger": {
+  "health_path": "/up",
+  "tags": [
+   "data",
+   "rails"
+  ]
+ },
+ "doc-extract": {
+  "tags": [
+   "extract",
+   "llm"
+  ]
+ },
+ "evalkit": {
+  "tags": [
+   "eval",
+   "llm"
+  ]
+ },
+ "field-vault": {
+  "tags": [
+   "security"
+  ]
+ },
+ "forecast": {
+  "tags": [
+   "ml"
+  ]
+ },
+ "llm-gateway": {
+  "tags": [
+   "gateway",
+   "llm"
+  ]
+ },
+ "multimodal-ocr": {
+  "tags": [
+   "ocr",
+   "llm"
+  ]
+ },
+ "persona-twin": {
+  "tags": [
+   "rag",
+   "llm"
+  ]
+ },
+ "pii-redactor": {
+  "tags": [
+   "pii",
+   "llm"
+  ]
+ },
+ "postureline": {
+  "tags": [
+   "security"
+  ]
+ },
+ "promptguard": {
+  "tags": [
+   "security",
+   "llm"
+  ]
+ },
+ "quorum": {
+  "tags": [
+   "agent",
+   "llm"
+  ]
+ },
+ "rate-atlas": {
+  "tags": [
+   "healthcare"
+  ]
+ },
+ "reconcile": {
+  "tags": [
+   "finance",
+   "llm"
+  ]
+ },
+ "relaytoken": {
+  "health_path": "/healthz",
+  "tags": [
+   "security",
+   "go"
+  ]
+ },
+ "rtc-guard": {
+  "tags": [
+   "security",
+   "webrtc"
+  ]
+ },
+ "slo-kit": {
+  "tags": [
+   "sre"
+  ]
+ },
+ "synth-data": {
+  "tags": [
+   "data",
+   "llm"
+  ]
+ },
+ "tanglement-showcase": {
+  "health_path": "/"
+ },
+ "trueline": {
+  "health_path": "/",
+  "tags": [
+   "finance",
+   "llm"
+  ]
+ },
+ "txn-ledger": {
+  "tags": [
+   "data"
+  ]
+ }
+}

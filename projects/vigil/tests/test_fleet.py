@@ -14,3 +14,15 @@ def test_fleet_matches_live_urls():
 
 def test_self_target_present():
     assert [t.slug for t in config.SEED_TARGETS if t.self_monitor] == ["vigil"]
+
+
+def test_overrides_reference_live_slugs():
+    live = json.loads((ROOT / "scripts" / "live-urls.json").read_text())
+    over = json.loads((Path(config.__file__).parent / "fleet-overrides.json").read_text())
+    assert set(over) <= set(live)
+
+
+def test_image_build_ships_live_urls():
+    assert "live-urls.json" in (ROOT / "projects" / "vigil" / "Dockerfile").read_text()
+    wf = (ROOT / ".github" / "workflows" / "oracle-image.yml").read_text()
+    assert "scripts/live-urls.json" in wf

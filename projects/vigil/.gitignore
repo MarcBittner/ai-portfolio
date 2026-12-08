@@ -9,3 +9,4 @@ venv/
 data/
 .ruff_cache/
 .pytest_cache/
+live-urls.json
