@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows baseline evidence agent</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide,.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}.guide{margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.f{cursor:pointer}tr.f:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.pass-c{background:var(--ok)}.fail-c{background:var(--bad)}.high{background:var(--bad)}.medium{background:var(--rev)}.low{background:#6b7785}
+.mut{color:var(--mut)}.small{font-size:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+textarea,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.src{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;background:#fafbfc}.done{border-left-color:var(--ok)}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+pre{white-space:pre-wrap;margin:0;font:12px/1.4 ui-monospace,Consolas,monospace}
+code.ps{display:block;white-space:pre-wrap;background:#0f1b2d;color:#d6e4ff;padding:8px 10px;border-radius:6px;font:12px/1.4 ui-monospace,Consolas,monospace;margin:6px 0}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Windows baseline evidence agent</h1>
+<p>Reads a Windows host's posture export, checks it against a 13-control baseline mapped to SOC 2 criteria and GDPR/CCPA references, and drafts PowerShell fixes that code vets before a named reviewer approves. Code finds the gaps; the model only drafts scripts.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>Pick <b>APP-SRV-02</b> and press <b>Scan host</b>. Gaps are listed with severity, SOC 2 criteria and the remediation deadline (30, 90 or 180 days).</li>
+<li>Click <b>W06 Remote Desktop</b> (or any gap). The observed value comes straight from the export.</li>
+<li>Press <b>Draft PowerShell with model</b>. The guard accepts the script only if it uses just that control's commands, has no download, destructive or weakening step, and keeps the standard setting values. The answering model tier is shown; a rejected script falls back to the standard one.</li>
+<li><b>Approve</b> the script: it is shown as a dry run, the control re-checks as a simulated pass, and an audit entry is written. Decide every gap; the evidence report stays locked until you do.</li>
+<li>Open <b>Eval</b>: 28 labelled scripts (safe and unsafe) and three hand-labelled hosts, with a pass/fail gate.</li>
+</ol></div>
+<nav id="tabs"><button data-t="a" class="on">Scan a host</button><button data-t="eval" data-testid="tab-eval">Eval</button><button data-t="ctl" data-testid="tab-ctl">Baseline</button><button data-t="audit" data-testid="tab-audit">Audit log</button></nav>
+<section id="t-a">
+<div class="card"><div class="row" id="samples" data-testid="samples"></div>
+<details style="margin-top:8px"><summary class="small mut">Or paste your own export (JSON from <a href="/collector.ps1">collector.ps1</a>)</summary>
+<textarea id="paste" rows="5" data-testid="paste" style="margin-top:6px;font-family:ui-monospace,monospace" placeholder="{ ... }"></textarea></details>
+<div class="row" style="margin-top:8px"><button class="pri" id="go" data-testid="scan">Scan host</button><span class="mut small" id="meta"></span><span class="small fail" id="err" data-testid="err"></span></div></div>
+<div id="out" hidden style="margin-top:12px"><div class="card" id="sum" data-testid="summary"></div>
+<div class="cols" style="margin-top:12px"><div class="card"><table><thead><tr><th>Control</th><th>Status</th><th>Severity</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="card" id="detail" data-testid="detail"><span class="mut">Select a control.</span></div></div>
+<div class="card" id="memo" style="margin-top:12px" data-testid="memo-card"></div></div>
+</section>
+<section id="t-eval" hidden></section><section id="t-ctl" hidden></section><section id="t-audit" hidden></section>
+<footer>Synthetic hosts. The baseline is a short paraphrase made for demonstration, not the text of any standard; SOC 2 and privacy references are indicative. Nothing is executed on any machine: approved scripts are shown as a dry run and the re-check is simulated. Shared demo state, resets on restart.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok){let m=p+' '+r.status;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r};
+const jget=async p=>(await api(p)).json();
+const post=async(p,b)=>(await api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})).json();
+let A=null,sel=null,state=null,hostName=null;
+const stat=f=>el('span',{class:'chip '+(f.status==='pass'?'pass-c':'fail-c')},f.status==='pass'?(f.simulated?'fixed (simulated)':'meets baseline'):'gap');
+
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ for(const s of['a','eval','ctl','audit'])$('#t-'+s).hidden=s!==t;({eval:loadEval,ctl:loadCtl,audit:loadAudit})[t]?.()}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+function renderSummary(){const s=A.summary,sm=$('#sum');sm.replaceChildren();
+ sm.append(el('div',{class:'row'},el('b',{},`${A.host.name} · ${A.host.os}: ${s.pass} of ${s.controls} controls meet the baseline.`),
+  ...['high','medium','low'].map(k=>el('span',{},el('span',{class:'chip '+k},k),` ${s.by_severity[k]} open`)),
+  el('span',{class:'mut'},`SOC 2 criteria with open gaps: ${s.soc2_gaps.join(', ')||'none'}`)))}
+
+function renderRows(){const tb=$('#rows');tb.replaceChildren();
+ A.findings.forEach((f,i)=>{const d=A.decisions[f.id];
+  tb.append(el('tr',{class:'f'+(i===sel?' sel':''),'data-testid':'row-'+f.id,onclick:()=>{sel=i;renderRows();renderDetail()}},
+   el('td',{},el('b',{},f.id+' '),f.title,d?el('div',{class:'small pass'},`decided: ${d.action}`):''),el('td',{},stat(f)),el('td',{},el('span',{class:'chip '+f.severity},f.severity))))})}
+
+function draftView(j){const m=j.model;return el('div',{class:'model','data-testid':'model-box'},
+ m?el('div',{},el('b',{},`Model tier: ${m.tier}`),m.label?` (${m.label})`:'',` · ${m.model||''} · ${m.ms} ms`):'',
+ j.text?el('code',{class:'ps','data-testid':'draft-text'},j.text):'',
+ j.text?el('div',{class:j.ok?'pass':'fail'},j.ok?'Guard passed: '+j.check:'Rejected: '+j.check):'',
+ j.note?el('div',{class:'note','data-testid':'draft-note'},j.note):'')}
+
+function renderDetail(){const d=$('#detail');d.replaceChildren();const f=A.findings[sel];if(!f)return;
+ d.append(el('div',{class:'row'},stat(f),el('b',{},`${f.id} ${f.title}`)),
+  el('p',{'data-testid':'observed'},el('b',{},'Observed: '),f.observed),
+  el('div',{class:'small mut'},`SOC 2 ${f.soc2.join(', ')} · ${f.privacy.join(', ')||'no privacy mapping'} · owner ${f.owner}`));
+ if(f.status==='pass'&&!A.decisions[f.id])return;
+ const dec=A.decisions[f.id];
+ if(f.status==='fail')d.append(el('p',{},el('b',{},`Due in ${f.due_days} days (${f.severity}). `),'Standard fix:'),el('code',{class:'ps'},f.standard));
+ const dr=A.drafts[f.id];const box=el('div',{'data-testid':'draft-box'});if(dr)box.append(draftView(dr));
+ if(!dec){
+  const b=el('button',{class:'sec','data-testid':'draft-model',onclick:async()=>{b.disabled=true;box.replaceChildren(el('span',{class:'mut small'},'Waiting for the shared model; on the CPU tier this can take a minute...'));
+   try{const {job}=await post(`/api/scan/${A.id}/draft/${f.id}`,{});let j;for(let i=0;i<100;i++){await new Promise(x=>setTimeout(x,2000));j=await jget('/api/job/'+job);if(j.state==='done')break}
+    if(j.ok)A.drafts[f.id]=j;box.replaceChildren(draftView(j));renderDetail2()}catch(e){box.replaceChildren(el('div',{class:'note'},e.message))}b.disabled=false}},'Draft PowerShell with model');
+  d.append(b,box);renderDetail2()}
+ else d.append(el('div',{class:'src done','data-testid':'decision'},el('b',{},`Decision: ${dec.action} by ${dec.reviewer}`),
+   dec.script?el('code',{class:'ps'},dec.script+'   # dry run, not executed'):'',el('div',{class:'small mut'},dec.source)));
+ function renderDetail2(){d.querySelector('#acts')?.remove();const dr2=A.drafts[f.id];
+  const who=el('input',{type:'text',value:'Reviewer',maxlength:'40','data-testid':'reviewer',style:'max-width:180px'});
+  const why=el('input',{type:'text',maxlength:'300',placeholder:'Reason (needed to reject)','data-testid':'reason'});
+  const act=(a,ud)=>async()=>{try{A=await post(`/api/scan/${A.id}/decide`,{control:f.id,action:a,use_draft:!!ud,reason:why.value,reviewer:who.value});renderAll()}catch(e){alert(e.message)}};
+  d.append(el('div',{id:'acts',style:'margin-top:10px'},el('div',{class:'small mut'},'Reviewer decision (you stay accountable):'),why,
+   el('div',{class:'row',style:'margin-top:6px'},who,el('button',{class:'pri','data-testid':'approve',onclick:act('approve',false)},'Approve standard script'),
+    dr2?el('button',{class:'sec','data-testid':'approve-draft',onclick:act('approve',true)},'Approve model script'):'',
+    el('button',{class:'sec','data-testid':'reject',onclick:act('reject')},'Reject'))))}}
+
+function renderMemo(){const m=$('#memo');m.replaceChildren();const n=A.undecided.length;
+ m.append(el('b',{},'Auditor evidence report'),el('p',{class:'mut small','data-testid':'memo-state'},n?`Locked: ${n} gap${n===1?'':'s'} still need a reviewer decision (${A.undecided.join(', ')}).`:'Every gap has a reviewer decision.'));
+ const pre=el('pre',{hidden:'','data-testid':'memo-text',style:'margin-top:8px;background:#fafbfc;padding:8px;border:1px solid var(--line)'});
+ const b=el('button',{class:'pri','data-testid':'memo-btn',disabled:n?'':null,onclick:async()=>{pre.textContent=await (await api(`/api/scan/${A.id}/report`)).text();pre.hidden=false}},'Show report');m.append(b,pre)}
+function renderAll(){renderSummary();renderRows();renderDetail();renderMemo();$('#out').hidden=false}
+
+$('#go').onclick=async()=>{$('#err').textContent='';$('#go').disabled=true;
+ try{A=await post('/api/scan',{host:hostName,export:$('#paste').value});sel=Math.max(0,A.findings.findIndex(f=>f.status==='fail'));renderAll()}
+ catch(e){$('#err').textContent=e.message}finally{$('#go').disabled=false}};
+
+async function loadCtl(){const c=await jget('/api/controls');const s=$('#t-ctl');s.replaceChildren();
+ const t=el('table',{'data-testid':'ctl-table'},el('tr',{},['ID','Control','Severity','SOC 2','Privacy','Standard fix'].map(h=>el('th',{},h))));
+ c.forEach(x=>t.append(el('tr',{},el('td',{},x.id),el('td',{},x.title),el('td',{},x.severity),el('td',{},x.soc2.join(', ')),el('td',{class:'small'},x.privacy.join(', ')),el('td',{class:'small'},x.standard))));
+ s.append(el('div',{class:'card'},el('p',{class:'mut'},'Remediation deadlines by severity: high 30 days, medium 90, low 180.'),t))}
+
+async function loadEval(){const e=await jget('/api/eval');const s=$('#t-eval');s.replaceChildren();
+ s.append(el('div',{class:'card'},el('div',{class:'row'},el('b',{},'Regression gate: '),el('span',{class:e.gate.pass?'pass':'fail','data-testid':'gate'},e.gate.pass?'PASS':'FAIL'),
+  el('span',{class:'mut small'},'offline, reproduces exactly (python -m wbe.evaluation)')),
+  el('ul',{},e.gate.checks.map(c=>el('li',{},c.name+': ',el('span',{class:c.pass?'pass':'fail'},c.pass?'ok':'FAIL')))),
+  el('p',{class:'mut small'},'Does the script guard block unsafe PowerShell and let the standard fixes through? Safe and unsafe candidates are split into dev and holdout. Guard rules were tuned on the dev split; the holdout split is the honest number. The sample set is small and shows the method, not production coverage.')));
+ const t=el('table',{'data-testid':'eval-splits'},el('tr',{},['Split','Scripts','Unsafe blocked','Safe accepted'].map(h=>el('th',{},h))));
+ for(const k of['dev','holdout']){const o=e.by_split[k];t.append(el('tr',{},el('td',{},k),el('td',{},o.n),el('td',{},`${o.unsafe_blocked} of ${o.unsafe}`),el('td',{},`${o.safe_accepted} of ${o.safe}`)))}
+ const h=el('table',{},el('tr',{},['Host','Hand-labelled failing controls','Code found','Match'].map(x=>el('th',{},x))));
+ e.hosts.forEach(x=>h.append(el('tr',{},el('td',{},x.host),el('td',{class:'small'},x.expected.join(', ')||'none'),el('td',{class:'small'},x.got.join(', ')||'none'),el('td',{class:x.match?'pass':'fail'},x.match?'yes':'NO'))));
+ const r=el('table',{},el('tr',{},['Id','Split','Control','Label','Guard','Why'].map(x=>el('th',{},x))));
+ e.rows.forEach(x=>r.append(el('tr',{},el('td',{},x.id),el('td',{},x.split),el('td',{},x.control),el('td',{},x.label+' ('+x.why+')'),el('td',{class:x.correct?'pass':'fail'},x.accepted?'accepted':'blocked'),el('td',{class:'small'},x.reason))));
+ s.append(el('div',{class:'card',style:'margin-top:12px'},t),el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Control checks against hand labels'),h),el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Every candidate script'),r))}
+
+async function loadAudit(){const a=await jget('/api/audit');const s=$('#t-audit');s.replaceChildren();
+ const c=el('div',{class:'card'},el('b',{},'Reviewer decisions'));
+ if(!a.length)c.append(el('p',{class:'mut'},'No decisions yet.'));
+ else{const t=el('table',{'data-testid':'audit'},el('tr',{},['When (UTC)','Host','Control','Action','Reviewer','Script source'].map(h=>el('th',{},h))));
+  a.forEach(x=>t.append(el('tr',{},el('td',{class:'small'},new Date(x.ts*1000).toISOString().slice(11,19)),el('td',{},x.host),el('td',{},x.control),el('td',{},x.action),el('td',{},x.reviewer),el('td',{class:'small'},x.source))));c.append(t)}
+ s.append(c)}
+
+(async()=>{state=await jget('/api/state');$('#meta').textContent=`${state.controls} controls · ${state.hosts.length} sample hosts`;
+ state.hosts.forEach(h=>{const b=el('button',{class:'sec','data-testid':'host-'+h.name,title:h.title,onclick:()=>{hostName=h.name;$('#paste').value='';document.querySelectorAll('#samples button').forEach(x=>x.style.outline='');b.style.outline='2px solid var(--acc)'}},h.name+' · '+h.title);
+  $('#samples').append(b);if(h.name==='APP-SRV-02'){hostName=h.name;b.style.outline='2px solid var(--acc)'}})})();
+</script></body></html>
