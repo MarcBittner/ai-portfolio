@@ -77,6 +77,8 @@ DEMOS = {
         "results": [["#log", "#summary", "#runstat"]] * 3},
     "plain-english-ui-checker": {"kind": "tryit", "labels": ["Run it on the original page", "Run it again (plan from cache)", "Labels renamed: watch it heal", "Controls moved into a menu"],
                                  "results": [["#steps", "#metrics"]] * 4},
+    "marketing-data-agent": {"kind": "tryit", "labels": ["Clean question", "Ambiguous question", "Refused question", "Faulty model output"],
+                             "results": [["#answer", "#checks"]] * 4},
     "mcp-forge": {"kind": "mcp-forge"},
     "rag-lab": {"kind": "rag-lab"},
     "agent-evals": {"kind": "agent-evals"},
