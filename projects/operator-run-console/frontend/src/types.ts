@@ -26,6 +26,7 @@ export interface EvalReport {
   n: number;
   per_class: Record<string, { n: number; accuracy: number }>;
   citation_recall: number;
+  retrieval_recall: number;
   approval_gate_accuracy: number;
   verdict_accuracy: number;
 }
