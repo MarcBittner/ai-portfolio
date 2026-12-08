@@ -59,7 +59,7 @@ def _error_body(exc: urllib.error.HTTPError) -> dict:
 
 def join_decimals(text: str) -> str:
     # The small CPU model writes "3. 9%".
-    return re.sub(r"(\d)\. (\d+(?:%| (?=chance|per)))", r"\1.\2", text)
+    return re.sub(r"(\d)\. (\d+(?=%|[.,)]|$| chance| per))", r"\1.\2", text)
 
 
 def numbers(text: str) -> list[float]:
