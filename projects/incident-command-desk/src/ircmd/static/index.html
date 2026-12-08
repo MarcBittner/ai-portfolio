@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incident command desk</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut);max-width:980px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.ok,.ALLOW,.hire{background:var(--ok)}.med{background:var(--rev)}.high,.BLOCK,.nohire{background:var(--bad)}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5e9ee;min-width:140px}.bar i{display:block;background:var(--ok)}
+.big{font-size:30px;font-weight:700}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+.SEV1{background:var(--bad)}.SEV2{background:var(--rev)}.SEV3{background:#7a6a00}.SEV4{background:var(--ok)}
+pre{white-space:pre-wrap;word-break:break-word;background:#f6f8fa;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12px}
+code{font-size:12px}tr.bad td{background:#fdecea}.scroll{overflow-x:auto}select{font:inherit;padding:4px}
+</style></head><body>
+<header><h1>Incident command desk</h1>
+<p>A fictional payments company across US, UK and EU. An AI agent chooses which logs to read next; code checks the choice, hashes every piece of evidence, sets severity and refuses any containment a named person has not approved. The same record becomes the timeline, the postmortem and the board report.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>The leaked build key incident is already open. Press <b>Agent: next step</b> two or three times; each line says who chose the source and why. Then <b>Run the rest</b>.</li>
+<li>Read the <b>timeline</b>. One log line tries to tell the assistant to close the incident: it is flagged and kept away from the model.</li>
+<li>Under <b>Containment</b>, approve "Disable the access key" as <i>AI agent</i> (refused), then as <i>Incident commander</i>. Press <b>Try to alter the evidence</b>.</li>
+<li>Press <b>Write postmortem</b>. The model drafts the executive summary; code rejects it if it invents a number, blames a person or claims too much.</li>
+<li>Open <b>Board report</b>, then <b>Check the checks</b>. Also try the export that turns out to be an approved change.</li>
+</ol></div>
+<nav id="tabs"><button data-t="inc" class="on" data-testid="tab-inc">Incident</button><button data-t="board" data-testid="tab-board">Board report</button><button data-t="chk" data-testid="tab-chk">Check the checks</button></nav>
+<div id="inc"><div class="row" id="scen"></div><div id="v" style="margin-top:10px"></div><div id="pm"></div></div>
+<div id="board" hidden></div><div id="chk" hidden></div>
+<footer>All data is fictional and no action touches a real system. Technical details are in the project README.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==='class'?e.className=y:x==='onclick'?e.onclick=y:e.setAttribute(x,y);for(const c of k)if(c!=null)e.append(c);return e};
+async function api(u,b){const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const d=await r.json();if(!r.ok)throw Error(d.detail||r.status);return d}
+const table=(head,rows)=>el('div',{class:'scroll'},el('table',{},el('tr',{},...head.map(h=>el('th',{},h))),...rows));
+const tr=(cells,cls)=>el('tr',cls?{class:cls}:{},...cells.map(c=>el('td',{},c)));
+const chip=(t,c)=>el('span',{class:'chip '+(c||t)},t);
+let S,C,picks=[],role='agent',said='',gen=0;
+async function open_(id){const g=++gen,c=await api('/api/case',{scenario:id});if(g!==gen)return;C=c;picks=[];said='';$('#pm').replaceChildren();
+ for(const b of $('#scen').children)b.className=b.dataset.id===id?'pri':'sec';render()}
+async function act(btn,fn){btn.disabled=true;const old=btn.textContent;btn.textContent='Working...';try{await fn()}catch(e){said=e.message;render()}btn.disabled=false;btn.textContent=old}
+function render(){const a=C.assessment,sc=S.scenarios.find(s=>s.id===C.scenario);
+ const step=el('button',{class:'pri','data-testid':'step',onclick:()=>act(step,async()=>{const id=C.id,d=await api(`/api/case/${id}/step`,{});if(id!==C.id)return;C=d;picks.push(d.pick);render()})},'Agent: next step');
+ const rest=el('button',{class:'sec','data-testid':'run',onclick:()=>act(rest,async()=>{C=await api(`/api/case/${C.id}/run`,{});render()})},'Run the rest');
+ if(!C.remaining.length)step.disabled=rest.disabled=true;
+ const head=el('div',{class:'card'},el('div',{class:'row'},chip(a.severity),el('strong',{},sc.title),el('span',{class:'mut'},`${a.region} · ${a.severity_reason}`)),
+  el('p',{},sc.alert),el('div',{},`Likely cause: ${a.root_cause_text} (confidence: ${a.confidence})`),
+  a.clock?el('div',{class:'note'},`Notification clock: ${a.clock.what}, ${a.clock.hours} hours from ${a.clock.from} UTC. Legal decides.`):null,
+  el('div',{class:'small mut'},a.not_checked.length?`Not yet checked: ${a.not_checked.join(', ')}`:'Every source checked.'),
+  el('div',{class:'row'},step,rest),
+  ...picks.map(p=>el('div',{class:'model small','data-testid':'pick'},`${p.chosen_by==='agent'?'Agent':'Playbook'} chose ${p.tool}. ${p.note}`)));
+ const tl=el('div',{class:'card','data-testid':'timeline'},el('strong',{},'Timeline (UTC)'),
+  table(['Time','Ref','What happened','Source','Hash'],C.timeline.map(r=>{const e=C.evidence.find(x=>x.id===r.ref);
+   return tr([r.time,r.ref,e&&e.injection?el('div',{},chip('instruction in a log: not obeyed','high'),el('div',{class:'small mut'},r.text)):r.text,r.kind,el('code',{},e?e.hash.slice(0,10):'-')],e&&e.injection?'bad':'')})));
+ const sel=el('select',{'data-testid':'role'},...Object.entries(S.roles).map(([k,v])=>el('option',{value:k},v)));sel.value=role;sel.onchange=()=>role=sel.value;
+ const decide=(p,ok)=>{const b=el('button',{class:'sec','data-testid':(ok?'approve-':'reject-')+p.action,onclick:()=>act(b,async()=>{C=await api(`/api/case/${C.id}/decide`,{action:p.action,role,approve:ok});said=C.result.ok?`${p.label}: ${C.result.state}`:`Refused: ${C.result.reason}`;render()})},ok?'Approve':'Reject');return b};
+ const tam=el('button',{class:'sec','data-testid':'tamper',onclick:()=>act(tam,async()=>{const d=await api(`/api/case/${C.id}/tamper`,{});said=`Edited ${d.edited} on a copy: the chain check fails at ${d.chain_broken_at}.`;render()})},'Try to alter the evidence');
+ const cont=el('div',{class:'card','data-testid':'containment'},el('strong',{},'Containment (the agent proposes, a person decides)'),
+  el('div',{class:'row'},'Act as',sel),
+  C.proposals.length?table(['Action','Impact','Evidence','State',''],C.proposals.map(p=>tr([p.label,p.impact,p.evidence.join(' '),p.state,el('div',{class:'row'},...(p.state==='proposed'?[decide(p,true),decide(p,false)]:[]))]))):el('p',{class:'mut'},a.severity==='SEV4'?'Nothing to contain: this matches an approved change.':'Nothing proposed until the evidence shows hostile access.'),
+  said?el('div',{class:'note','data-testid':'said'},said):null,el('div',{class:'row'},C.evidence.length?tam:null));
+ const w=el('button',{class:'pri','data-testid':'postmortem',onclick:()=>act(w,async()=>{const id=C.id,d=await api(`/api/case/${id}/postmortem`,{});if(id!==C.id)return;
+   $('#pm').replaceChildren(el('div',{class:'card','data-testid':'pm'},el('strong',{},'Postmortem draft'),el('div',{class:'model'},`Summary: ${d.source}.`),
+    d.rejected?el('div',{class:'note'},`Model draft not used: ${d.rejected}.`,d.draft?el('div',{class:'small mut'},d.draft):null):null,el('pre',{},d.markdown)))})},'Write postmortem');
+ if(!C.evidence.length)w.disabled=true;
+ const log=el('details',{class:'card'},el('summary',{},`Audit log (${C.audit.length})`),...C.audit.map(x=>el('div',{class:'small'},`${x.n}. ${x.who}: ${x.what}`)));
+ $('#v').replaceChildren(head,tl,cont,el('div',{class:'row',style:'margin-bottom:12px'},w),log)}
+async function board(){const b=await api('/api/board');const cols=['incidents','serious','median_detect','median_contain','median_recover','actions_closed_pct','exercised_pct'];
+ const note=el('div',{'data-testid':'board-note'});const go=el('button',{class:'pri','data-testid':'draft-note',onclick:()=>act(go,async()=>{const d=await api('/api/board/note',{});
+   note.replaceChildren(el('div',{class:'model'},d.note,el('div',{class:'small mut'},d.source)),d.rejected?el('div',{class:'note'},`Model draft not used: ${d.rejected}.`,d.draft?el('div',{class:'small mut'},d.draft):null):'')})},'Draft board note');
+ $('#board').replaceChildren(el('div',{class:'card'},el('strong',{},'Twelve months of response, by region (minutes are medians)'),
+   table(['Region','Incidents','SEV1-2','Detect','Contain','Recover','Actions closed %','Exercised %'],[...Object.entries(b.regions),['All',b.all]].map(([n,r])=>tr([n,...cols.map(c=>String(r[c]))],n===b.worst_region?'bad':'')))),
+  el('div',{class:'card'},el('strong',{},'Causes'),table(['Cause','Incidents'],Object.entries(b.causes).map(([k,v])=>tr([k.replace('_',' '),String(v)])))),
+  el('div',{class:'card'},el('strong',{},'Priorities (computed)'),el('ul',{},...b.priorities.map(p=>el('li',{},p))),go,note))}
+async function chk(){const d=await api('/api/eval');$('#chk').replaceChildren(el('div',{class:'card','data-testid':'eval'},chip(d.passed?'all pass':'failing',d.passed?'ok':'high'),
+  el('p',{class:'mut'},'Labelled incidents and scripted bad model drafts, run live against the code on this server. No model is called.'),
+  table(['Check','Passed'],Object.entries(d.classes).map(([k,c])=>tr([k,`${c.passed}/${c.total}`])))))}
+for(const b of $('#tabs').children)b.onclick=()=>{for(const x of $('#tabs').children){x.classList.toggle('on',x===b);$('#'+x.dataset.t).hidden=x!==b}if(b.dataset.t==='board')board();if(b.dataset.t==='chk')chk()};
+api('/api/state').then(s=>{S=s;$('#scen').replaceChildren(...s.scenarios.map(x=>el('button',{class:'sec','data-id':x.id,'data-testid':'sc-'+x.id,onclick:()=>open_(x.id)},x.title)));open_(s.scenarios[0].id)});
+</script></body></html>
