@@ -1608,5 +1608,10 @@
     "name": "sponsor-saas-soc2-readiness-desk",
     "tag": "Enterprise-readiness review of a multi-tenant sponsorship-analytics SaaS: live probes (cross-tenant queries, audit-log replay, restore test, malformed partner rows, forecast backtest) mapped to SOC 2 criteria, a computed risk register, and a security questionnaire answered from the evidence with code-validated ids and numbers (Python, FastAPI).",
     "url": "https://sponsor-saas-soc2-readiness-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payer-call-agent-desk",
+    "tag": "An AI agent that phones health plans for a clinic: works the phone menu from the prompts it hears, gives only the identifiers asked and declines an SSN, redacts patient data before any model call, files the call outcome (claim status, eligibility, prior authorization) with every model value checked against the call, and holds uncertain calls for a person; 12-call eval over 3 plans with an auto-file accuracy gate.",
+    "url": "https://payer-call-agent-desk.demo.tanglement.ai"
   }
 ]
