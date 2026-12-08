@@ -143,5 +143,15 @@
     "name": "counsel",
     "tag": "Grounded, trust-gated personal-finance copilot — code decides every number, the LLM only narrates (citations validated + figures verified against code), and actions need human approval (simulated apply, ledger never mutated)",
     "url": "https://counsel-7saj.onrender.com"
+  },
+  {
+    "name": "rag-lab",
+    "tag": "RAG experiment bench: labelled corpus, a grid of pipeline choices, and a retrieval-quality leaderboard.",
+    "url": "https://rag-lab-abu9.onrender.com"
+  },
+  {
+    "name": "mcp-forge",
+    "tag": "MCP server plus a tool-using agent over four deterministic JSON-schema tools.",
+    "url": "https://mcp-forge-d280.onrender.com"
   }
 ]
