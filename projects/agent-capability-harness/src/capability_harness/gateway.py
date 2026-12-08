@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -23,6 +24,17 @@ class GatewayError(RuntimeError):
     pass
 
 
+BUSY_ATTEMPTS = 5
+
+
+def _error_body(exc: urllib.error.HTTPError) -> dict:
+    try:
+        error = json.loads(exc.read())["error"]
+    except (ValueError, KeyError, TypeError, OSError):
+        return {}
+    return error if isinstance(error, dict) else {}
+
+
 def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 200) -> tuple[str, str, str]:
     base = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
     if not base:
@@ -33,14 +45,20 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 200) -> 
                          "max_tokens": max_tokens}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=90) as response:
-            data = json.loads(response.read())
-    except urllib.error.HTTPError as exc:
-        reason = "visitor allowance or queue limit reached, try later" if exc.code == 429 else f"HTTP {exc.code}"
-        raise GatewayError(f"model gateway: {reason}") from exc
-    except OSError as exc:
-        raise GatewayError(f"model gateway unreachable: {exc}") from exc
+    for attempt in range(1, BUSY_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                data = json.loads(response.read())
+            break
+        except urllib.error.HTTPError as exc:
+            error = _error_body(exc)
+            if exc.code == 429 and error.get("retryable") and attempt < BUSY_ATTEMPTS:
+                time.sleep(min(float(error.get("retry_after", 10)), 15))
+                continue
+            reason = error.get("message") or f"HTTP {exc.code}"
+            raise GatewayError(f"model gateway: {reason}") from exc
+        except OSError as exc:
+            raise GatewayError(f"model gateway unreachable: {exc}") from exc
     return data["choices"][0]["message"]["content"], data.get("x_tier", "unknown"), data.get("x_label", "")
 
 

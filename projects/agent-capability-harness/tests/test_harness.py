@@ -1,4 +1,7 @@
 import asyncio
+import io
+import urllib.error
+import urllib.request
 
 import pytest
 from fastapi.testclient import TestClient
@@ -70,3 +73,25 @@ def test_api():
     assert body["passed"]
     assert client.post("/api/run", json={"task": "nope"}).status_code == 422
     assert client.get("/api/eval").json()["gate"] == "pass"
+
+
+def test_busy_gateway_is_retried(monkeypatch):
+    calls = []
+
+    class Reply(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake(request, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            body = io.BytesIO(b'{"error": {"retryable": true, "retry_after": 0, "message": "busy"}}')
+            raise urllib.error.HTTPError(request.full_url, 429, "busy", {}, body)
+        return Reply(b'{"choices": [{"message": {"content": "ok"}}], "x_tier": "free"}')
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    assert gateway.chat("s", "p")[0] == "ok" and len(calls) == 2
