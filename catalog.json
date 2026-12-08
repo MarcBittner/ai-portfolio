@@ -283,5 +283,10 @@
     "name": "cyber-range-cloud-reliability-planner",
     "tag": "Reliability console for ephemeral cyber-range builds in public cloud: hypothesis agent with evidence links, cost of waste, pre-exercise capacity readiness, approval gate, seeded eval",
     "url": "https://cyber-range-cloud-reliability-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "auction-listing-ingest-agent",
+    "tag": "Self-healing onboarding for third-party vehicle listing feeds: detects a broken feed, proposes the mapping fix, verifies it against other feeds in code, applies it behind a human gate. TypeScript, Node, per-class eval.",
+    "url": "https://auction-listing-ingest-agent.demo.tanglement.ai"
   }
 ]
