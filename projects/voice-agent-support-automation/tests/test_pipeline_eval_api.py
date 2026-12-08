@@ -66,6 +66,12 @@ def test_model_wording_check():
     assert narrate.valid("Set sample_rate=8000 and resend.", a)
     assert not narrate.valid("Set sample_rate=16000 and resend.", a)
     assert not narrate.valid("Set sample_rate=8000. We will refund you.", a)
+    assert narrate.valid("Setting sample_rate to 8000 resolved the issue.", a)
+    assert narrate.valid("Please use `sample rate: 8000`.", a)
+    assert not narrate.valid("Setting sample_rate to 80000 resolved the issue.", a)
+    assert not narrate.valid("The sample rate was corrected.", a)
+    assert narrate.valid("Set interim_results=true and endpointing_ms=300.", ANALYSES["T-116"])
+    assert not narrate.valid("Set interim_results=true.", ANALYSES["T-116"])
 
 
 def test_draft_without_gateway_is_labelled_template(monkeypatch):

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -47,11 +48,17 @@ def template(a: dict) -> str:
             f"We replayed your recorded sample with that change and it came back clean.")
 
 
+def _states(low: str, key: str, value: str) -> bool:
+    k = re.escape(key).replace("_", "[_ ]")
+    return bool(re.search(rf"{k}\s*(?:=|:|to|of|at|as|is)?\s*[`'\"]?{re.escape(value.lower())}(?!\w)(?!\.\d)", low))
+
+
 def valid(text: str, a: dict) -> bool:
     low = text.lower()
     if not text or len(text) > 700 or any(b in low for b in BANNED):
         return False
-    return all(s.lower() in low for s in settings(a["replay"]["patch"]))
+    pairs = (item.split("=", 1) for item in settings(a["replay"]["patch"]))
+    return all(_states(low, key, value) for key, value in pairs)
 
 
 def _ask(prompt: str, visitor: str) -> dict:
