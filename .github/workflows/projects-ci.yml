@@ -154,6 +154,7 @@ jobs:
           - paved-road-service-scaffolder
           - order-agent-harness
           - canary-release-judge
+          - tenant-query-latency-planner
           - network-config-review-agent
           - zero-trust-access-explainer
           - helm-deployment-debug-agent
