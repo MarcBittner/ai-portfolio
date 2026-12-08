@@ -9,7 +9,7 @@
 
 A Flask service run the way an SRE runs it: RED metrics, SLOs with an error budget, and multiwindow burn-rate alerting as code, plus an LLM incident summary with deterministic severity.
 
-**Live:** https://burnrate-grza.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://burnrate.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

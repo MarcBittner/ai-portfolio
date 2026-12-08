@@ -9,7 +9,7 @@
 
 Normalizes inconsistent hospital price-transparency files into one model and answers what a procedure costs across payers and hospitals, with per-code outlier detection.
 
-**Live:** https://rate-atlas-6gd3.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://rate-atlas.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

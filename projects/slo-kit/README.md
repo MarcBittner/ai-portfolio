@@ -9,7 +9,7 @@
 
 An instrumented reference service showing how to run dependable systems: RED metrics, SLIs/SLOs with error budget and burn rate, OpenTelemetry-style traces, an injectable incident, and an LLM incident summary.
 
-**Live:** https://slo-kit-qx19.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://slo-kit.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

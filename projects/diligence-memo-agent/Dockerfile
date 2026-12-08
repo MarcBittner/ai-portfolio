@@ -6,7 +6,7 @@ COPY src/ /app/src/
 COPY eval/ /app/eval/
 ENV PYTHONPATH=/app/src \
     PORT=8080 \
-    LLM_GATEWAY_URL=https://llm-gateway-s19b.onrender.com
+    LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai
 USER app
 EXPOSE 8080
 CMD ["sh", "-c", "uvicorn dmemo.api:app --host 0.0.0.0 --port \"${PORT}\""]

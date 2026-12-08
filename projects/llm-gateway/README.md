@@ -9,7 +9,7 @@
 
 A provider-agnostic LLM gateway that puts governance on the request path: input firewall, redaction, routing, output firewall and a tamper-evident audit log.
 
-**Live:** https://llm-gateway-s19b.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://llm-gateway.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

@@ -11,7 +11,7 @@
 
 ![persona-twin UI](screenshot.png)
 
-**[▶ Live demo](https://persona-twin-dm2g.onrender.com)**
+**[▶ Live demo](https://persona-twin.demo.tanglement.ai)**
 
 Query AI **digital twins** of synthetic personas — each one answers in
 character, grounded in its own retrieved documents, with citations validated

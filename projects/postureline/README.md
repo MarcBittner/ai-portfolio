@@ -9,7 +9,7 @@
 
 One security-posture and compliance engine over two surfaces (a data warehouse and an internet-exposure inventory): scan → findings → six-framework control crosswalk → severity posture → LLM narrative → remediation diff.
 
-**Live:** https://postureline-aq10.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://postureline.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

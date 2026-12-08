@@ -9,7 +9,7 @@
 
 Attack-surface enumeration that maps each finding to the SOC 2 / ISO 27001 control it affects, with an LLM-written board-ready narrative and a before/after remediation diff.
 
-**Live:** https://attack-surface-6pma.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://attack-surface.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

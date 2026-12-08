@@ -13,33 +13,33 @@ const CATALOG_URL =
   "https://cdn.jsdelivr.net/gh/MarcBittner/ai-portfolio@main/catalog.json";
 
 const FALLBACK: App[] = [
-  { name: "persona-twin", tag: "RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, ob…", url: "https://persona-twin-dm2g.onrender.com" },
+  { name: "persona-twin", tag: "RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, ob…", url: "https://persona-twin.demo.tanglement.ai" },
   { name: "tanglement-showcase", tag: "P2P multi-provider LLM routing network (proprietary showcase)", url: "https://tanglement-teaser-mtvc.onrender.com" },
-  { name: "pii-redactor", tag: "PII detect/redact — regex+checksum core + LLM NER", url: "https://pii-redactor-zuge.onrender.com" },
-  { name: "evalkit", tag: "Offline-first LLM eval toolkit + LLM-judge + regression gate", url: "https://evalkit-1rhn.onrender.com" },
-  { name: "doc-extract", tag: "Schema-driven extraction + provenance + LLM fill", url: "https://doc-extract-804a.onrender.com" },
-  { name: "agent-sandbox", tag: "ReAct agent over safe tools — rule or LLM planner", url: "https://agent-sandbox-0al5.onrender.com" },
-  { name: "promptguard", tag: "LLM-firewall: injection/secret/PII + LLM classifier", url: "https://promptguard-26l9.onrender.com" },
-  { name: "synth-data", tag: "Deterministic PII-free synthetic data + LLM fields", url: "https://synth-data-w82w.onrender.com" },
-  { name: "forecast", tag: "Classic-ML forecasting + anomalies (no-LLM core)", url: "https://forecast-4m5u.onrender.com" },
-  { name: "multimodal-ocr", tag: "OCR → PII → box-level redaction + LLM NER", url: "https://multimodal-ocr-3pfq.onrender.com" },
-  { name: "reconcile", tag: "Document line-item reconciliation — extract → diff vs baseline + marke…", url: "https://reconcile-75c4.onrender.com" },
-  { name: "llm-gateway", tag: "Provider-agnostic LLM gateway — firewall + PII/secret redaction + rout…", url: "https://llm-gateway-s19b.onrender.com" },
-  { name: "slo-kit", tag: "Instrumented SRE reference — RED metrics, SLOs + error budgets, traces…", url: "https://slo-kit-qx19.onrender.com" },
-  { name: "field-vault", tag: "Field-level de-identification + least-privilege access + tamper-eviden…", url: "https://field-vault-ae0k.onrender.com" },
-  { name: "rtc-guard", tag: "Scoped WebRTC access tokens + adversarial test suite + AV-pipeline thr…", url: "https://rtc-guard-cb5n.onrender.com" },
-  { name: "rate-atlas", tag: "Normalize inconsistent price-transparency files → one model; compare n…", url: "https://rate-atlas-6gd3.onrender.com" },
-  { name: "attack-surface", tag: "CT-log enumeration → service fingerprint → SOC 2 / ISO 27001 control-m…", url: "https://attack-surface-6pma.onrender.com" },
-  { name: "txn-ledger", tag: "High-volume contributions store — partitioned schema, query-plan tunin…", url: "https://txn-ledger-ad4r.onrender.com" },
-  { name: "agent-factory", tag: "Build a tool-using agent from a declarative spec — template-simple or…", url: "https://agent-factory-zar2.onrender.com" },
-  { name: "trueline", tag: "Invoice line-item verification — LLM extract → verify math in code → r…", url: "https://trueline-8u6x.onrender.com" },
-  { name: "postureline", tag: "Security posture & compliance — one engine, two scanners: warehouse (S…", url: "https://postureline-aq10.onrender.com" },
-  { name: "relaytoken", tag: "Scoped WebRTC room access tokens on the livekit/protocol auth lib + 8/…", url: "https://relaytoken-ys1f.onrender.com" },
+  { name: "pii-redactor", tag: "PII detect/redact — regex+checksum core + LLM NER", url: "https://pii-redactor.demo.tanglement.ai" },
+  { name: "evalkit", tag: "Offline-first LLM eval toolkit + LLM-judge + regression gate", url: "https://evalkit.demo.tanglement.ai" },
+  { name: "doc-extract", tag: "Schema-driven extraction + provenance + LLM fill", url: "https://doc-extract.demo.tanglement.ai" },
+  { name: "agent-sandbox", tag: "ReAct agent over safe tools — rule or LLM planner", url: "https://agent-sandbox.demo.tanglement.ai" },
+  { name: "promptguard", tag: "LLM-firewall: injection/secret/PII + LLM classifier", url: "https://promptguard.demo.tanglement.ai" },
+  { name: "synth-data", tag: "Deterministic PII-free synthetic data + LLM fields", url: "https://synth-data.demo.tanglement.ai" },
+  { name: "forecast", tag: "Classic-ML forecasting + anomalies (no-LLM core)", url: "https://forecast.demo.tanglement.ai" },
+  { name: "multimodal-ocr", tag: "OCR → PII → box-level redaction + LLM NER", url: "https://multimodal-ocr.demo.tanglement.ai" },
+  { name: "reconcile", tag: "Document line-item reconciliation — extract → diff vs baseline + marke…", url: "https://reconcile.demo.tanglement.ai" },
+  { name: "llm-gateway", tag: "Provider-agnostic LLM gateway — firewall + PII/secret redaction + rout…", url: "https://llm-gateway.demo.tanglement.ai" },
+  { name: "slo-kit", tag: "Instrumented SRE reference — RED metrics, SLOs + error budgets, traces…", url: "https://slo-kit.demo.tanglement.ai" },
+  { name: "field-vault", tag: "Field-level de-identification + least-privilege access + tamper-eviden…", url: "https://field-vault.demo.tanglement.ai" },
+  { name: "rtc-guard", tag: "Scoped WebRTC access tokens + adversarial test suite + AV-pipeline thr…", url: "https://rtc-guard.demo.tanglement.ai" },
+  { name: "rate-atlas", tag: "Normalize inconsistent price-transparency files → one model; compare n…", url: "https://rate-atlas.demo.tanglement.ai" },
+  { name: "attack-surface", tag: "CT-log enumeration → service fingerprint → SOC 2 / ISO 27001 control-m…", url: "https://attack-surface.demo.tanglement.ai" },
+  { name: "txn-ledger", tag: "High-volume contributions store — partitioned schema, query-plan tunin…", url: "https://txn-ledger.demo.tanglement.ai" },
+  { name: "agent-factory", tag: "Build a tool-using agent from a declarative spec — template-simple or…", url: "https://agent-factory.demo.tanglement.ai" },
+  { name: "trueline", tag: "Invoice line-item verification — LLM extract → verify math in code → r…", url: "https://trueline.demo.tanglement.ai" },
+  { name: "postureline", tag: "Security posture & compliance — one engine, two scanners: warehouse (S…", url: "https://postureline.demo.tanglement.ai" },
+  { name: "relaytoken", tag: "Scoped WebRTC room access tokens on the livekit/protocol auth lib + 8/…", url: "https://relaytoken.demo.tanglement.ai" },
   { name: "cycleledger", tag: "High-volume contributions data layer — Postgres cycle-partitioning, FE…", url: "https://cycleledger-jxmr.onrender.com" },
-  { name: "quorum", tag: "Vendor-neutral multi-agent orchestrator — workflow DAG + parallel fan-…", url: "https://quorum-nomy.onrender.com" },
-  { name: "burnrate", tag: "Instrumented Flask SRE service — Prometheus RED metrics, multi-window…", url: "https://burnrate-grza.onrender.com" },
-  { name: "baseplate", tag: "Platform paved-road — reusable Terraform/EKS/RDS + ArgoCD + golden CI,…", url: "https://baseplate-mlrj.onrender.com" },
-  { name: "arbiter", tag: "AI request gateway — sits in front of your apps' real LLM traffic; routes/caches for cost savings gated by measured quality", url: "https://arbiter-splt.onrender.com" },
+  { name: "quorum", tag: "Vendor-neutral multi-agent orchestrator — workflow DAG + parallel fan-…", url: "https://quorum.demo.tanglement.ai" },
+  { name: "burnrate", tag: "Instrumented Flask SRE service — Prometheus RED metrics, multi-window…", url: "https://burnrate.demo.tanglement.ai" },
+  { name: "baseplate", tag: "Platform paved-road — reusable Terraform/EKS/RDS + ArgoCD + golden CI,…", url: "https://baseplate.demo.tanglement.ai" },
+  { name: "arbiter", tag: "AI request gateway — sits in front of your apps' real LLM traffic; routes/caches for cost savings gated by measured quality", url: "https://arbiter.demo.tanglement.ai" },
 ];
 
 function hostOf(url: string): string | null {
@@ -62,7 +62,7 @@ export function AppLauncher() {
   useEffect(() => {
     const h = window.location.hostname;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- resolve the host on the client only, after mount
-    setCurrentHost(h.includes("onrender") ? h : null);
+    setCurrentHost((h.includes("onrender") || h.endsWith(".demo.tanglement.ai")) ? h : null);
   }, []);
 
   // Single source of truth: pull the live catalog at runtime; keep the inlined

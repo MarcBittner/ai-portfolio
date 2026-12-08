@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/api-FastAPI-009688.svg)](https://fastapi.tiangolo.com)
 ![quorum — multi-agent orchestrator](screenshot.png)
 
-**[▶ Live demo](https://quorum-nomy.onrender.com)**
+**[▶ Live demo](https://quorum.demo.tanglement.ai)**
 
 A **vendor-neutral, governed multi-agent orchestration framework**. A coordinator
 runs a declarative **workflow spec** — a DAG of agents, each with a role, a system

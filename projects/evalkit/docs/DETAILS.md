@@ -10,7 +10,7 @@
 
 ![evalkit screenshot](screenshot.png)
 
-**[▶ Live demo](https://evalkit-1rhn.onrender.com)**
+**[▶ Live demo](https://evalkit.demo.tanglement.ai)**
 
 A **deterministic, offline-first LLM evaluation toolkit** — a library, a FastAPI service,
 and a web UI. It scores `(prediction, reference)` pairs across **layered metrics**

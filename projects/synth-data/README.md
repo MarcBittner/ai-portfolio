@@ -9,7 +9,7 @@
 
 Deterministic, PII-free synthetic dataset generation: pick a schema or preset, a row count and a seed, and get reproducible rows as JSON or CSV.
 
-**Live:** https://synth-data-w82w.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://synth-data.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

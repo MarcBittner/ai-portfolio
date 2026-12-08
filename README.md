@@ -25,14 +25,14 @@ local model without the server ever reaching it.
 
 Eight demos that show the core AI-engineering skills. Free host, first load can take ~15 s.
 
-- **[persona-twin](https://persona-twin-dm2g.onrender.com)** — RAG pipeline with a layered eval harness: retrieval, grounding and answer quality scored separately.
-- **[arbiter](https://arbiter-splt.onrender.com)** — LLM cost/quality routing driven by measured, shadow-judged quality, with caching and savings analytics.
-- **[counsel](https://counsel-7saj.onrender.com)** — Trust-gated LLM agent: code decides every number, citations are validated, actions need human approval.
+- **[persona-twin](https://persona-twin.demo.tanglement.ai)** — RAG pipeline with a layered eval harness: retrieval, grounding and answer quality scored separately.
+- **[arbiter](https://arbiter.demo.tanglement.ai)** — LLM cost/quality routing driven by measured, shadow-judged quality, with caching and savings analytics.
+- **[counsel](https://counsel.demo.tanglement.ai)** — Trust-gated LLM agent: code decides every number, citations are validated, actions need human approval.
 - **[evalkit](https://evalkit.demo.tanglement.ai)** — LLM evaluation toolkit with an LLM judge and a CI regression gate.
-- **[agent-factory](https://agent-factory-zar2.onrender.com)** — Declarative tool-using agent builder with guardrails and a swappable planner.
-- **[quorum](https://quorum-nomy.onrender.com)** — Multi-agent workflow DAG with parallel fan-out, PII redaction and tamper-evident audit.
-- **[llm-gateway](https://llm-gateway-s19b.onrender.com)** — LLM gateway with firewall, PII/secret redaction, routing and a tamper-evident audit log.
-- **[slo-kit](https://slo-kit-qx19.onrender.com)** — SRE for AI services: RED metrics, SLOs, error budgets and traces.
+- **[agent-factory](https://agent-factory.demo.tanglement.ai)** — Declarative tool-using agent builder with guardrails and a swappable planner.
+- **[quorum](https://quorum.demo.tanglement.ai)** — Multi-agent workflow DAG with parallel fan-out, PII redaction and tamper-evident audit.
+- **[llm-gateway](https://llm-gateway.demo.tanglement.ai)** — LLM gateway with firewall, PII/secret redaction, routing and a tamper-evident audit log.
+- **[slo-kit](https://slo-kit.demo.tanglement.ai)** — SRE for AI services: RED metrics, SLOs, error budgets and traces.
 
 ## More demos
 
@@ -41,19 +41,19 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [bom-carbon-footprint-agent](https://bom-carbon-footprint-agent.demo.tanglement.ai) — Messy electronics bill of materials to a product carbon footprint: model-assisted mapping, supplier-data agent, verified narration, offline eval.
 - [fastener-catalog-matcher](https://fastener-catalog-matcher.demo.tanglement.ai) — Messy fastener RFQ to a priced quote: code parses and matches SKUs, the model only resolves ambiguous lines, cited ids and numbers are verified, overrides are audited. React, Material UI, Jotai front end.
 - [design-to-code-agent](https://design-to-code.demo.tanglement.ai) — An agent edits a React component tree through validated operations; accept or reject each change, undo, audit log, eval.
-- [attack-surface](https://attack-surface-6pma.onrender.com) — CT-log enumeration to a control-mapped exposure report.
-- [rtc-guard](https://rtc-guard-cb5n.onrender.com) — Scoped WebRTC access tokens with an adversarial test suite.
-- [relaytoken](https://relaytoken-ys1f.onrender.com) — Go service for scoped WebRTC room tokens with a breaker suite.
+- [attack-surface](https://attack-surface.demo.tanglement.ai) — CT-log enumeration to a control-mapped exposure report.
+- [rtc-guard](https://rtc-guard.demo.tanglement.ai) — Scoped WebRTC access tokens with an adversarial test suite.
+- [relaytoken](https://relaytoken.demo.tanglement.ai) — Go service for scoped WebRTC room tokens with a breaker suite.
 - [cycleledger](https://cycleledger-jxmr.onrender.com) — Rails and Postgres contributions layer with NL-to-SQL behind a read-only guard.
-- [txn-ledger](https://txn-ledger-ad4r.onrender.com) — High-volume ledger: partitioning, query-plan tuning, load test.
-- [forecast](https://forecast-4m5u.onrender.com) — Classic-ML forecasting and anomaly detection, no LLM.
-- [synth-data](https://synth-data-w82w.onrender.com) — Deterministic PII-free synthetic data generation.
-- [multimodal-ocr](https://multimodal-ocr-3pfq.onrender.com) — OCR to PII detection to box-level redaction.
-- [rag-lab](https://rag-lab-abu9.onrender.com) — RAG experiment bench: labelled corpus, a grid of pipeline choices, and a retrieval-quality leaderboard.
-- [mcp-forge](https://mcp-forge-d280.onrender.com) — MCP server plus a tool-using agent over four deterministic JSON-schema tools.
-- [agent-evals](https://agent-evals.onrender.com) — Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.
-- [llm-trace](https://llm-trace.onrender.com) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
-- [struct-ft](https://struct-ft.onrender.com) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
+- [txn-ledger](https://txn-ledger.demo.tanglement.ai) — High-volume ledger: partitioning, query-plan tuning, load test.
+- [forecast](https://forecast.demo.tanglement.ai) — Classic-ML forecasting and anomaly detection, no LLM.
+- [synth-data](https://synth-data.demo.tanglement.ai) — Deterministic PII-free synthetic data generation.
+- [multimodal-ocr](https://multimodal-ocr.demo.tanglement.ai) — OCR to PII detection to box-level redaction.
+- [rag-lab](https://rag-lab.demo.tanglement.ai) — RAG experiment bench: labelled corpus, a grid of pipeline choices, and a retrieval-quality leaderboard.
+- [mcp-forge](https://mcp-forge.demo.tanglement.ai) — MCP server plus a tool-using agent over four deterministic JSON-schema tools.
+- [agent-evals](https://agent-evals.demo.tanglement.ai) — Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.
+- [llm-trace](https://llm-trace.demo.tanglement.ai) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
+- [struct-ft](https://struct-ft.demo.tanglement.ai) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
 - [synthetic-market-research-agents](https://synthetic-market-research-agents.demo.tanglement.ai) — Agents run a small market-research study end to end: panel, interviews, coded answers, market simulation and a report whose figures and citations are verified.
 - [case-evidence-search-assistant](https://case-evidence-search-assistant.demo.tanglement.ai) — Cited evidence search over a synthetic case file: every answer quotes its source, missing answers go to a review queue, PII is redacted first, actions land in a hash-chained audit log.
 - [patient-trajectory-agent-bench](https://patient-trajectory-agent-bench.demo.tanglement.ai) — Outcome-graded agent environment over simulated patient trajectories: a verifier, a reward-hack detector, a reproducible benchmark and an LLM planner.
@@ -94,40 +94,40 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 
 | # | Project | What it is | Stack | Live | Docs |
 |---|---|---|---|---|---|
-| 1 | **persona-twin** | RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, observability | FastAPI · Mongo Atlas · Vite | [open ↗](https://persona-twin-dm2g.onrender.com) | [README](projects/persona-twin/README.md) |
+| 1 | **persona-twin** | RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, observability | FastAPI · Mongo Atlas · Vite | [open ↗](https://persona-twin.demo.tanglement.ai) | [README](projects/persona-twin/README.md) |
 | 2 | **tanglement-showcase** | P2P multi-provider LLM routing network (proprietary showcase) | spec · Next.js | [open ↗](https://tanglement-teaser-mtvc.onrender.com) | [README](projects/tanglement-showcase/README.md) |
-| 3 | **pii-redactor** | PII detect/redact — regex+checksum core + LLM NER | FastAPI · UI | [open ↗](https://pii-redactor-zuge.onrender.com) | [README](projects/pii-redactor/README.md) |
+| 3 | **pii-redactor** | PII detect/redact — regex+checksum core + LLM NER | FastAPI · UI | [open ↗](https://pii-redactor.demo.tanglement.ai) | [README](projects/pii-redactor/README.md) |
 | 4 | **evalkit** | Offline-first LLM eval toolkit + LLM-judge + regression gate | FastAPI · UI | [open ↗](https://evalkit.demo.tanglement.ai) | [README](projects/evalkit/README.md) |
-| 5 | **doc-extract** | Schema-driven extraction + provenance + LLM fill | FastAPI · UI | [open ↗](https://doc-extract-804a.onrender.com) | [README](projects/doc-extract/README.md) |
-| 6 | **agent-sandbox** | ReAct agent over safe tools — rule or LLM planner | FastAPI · UI | [open ↗](https://agent-sandbox-0al5.onrender.com) | [README](projects/agent-sandbox/README.md) |
-| 7 | **promptguard** | LLM-firewall: injection/secret/PII + LLM classifier | FastAPI · UI | [open ↗](https://promptguard-26l9.onrender.com) | [README](projects/promptguard/README.md) |
-| 8 | **synth-data** | Deterministic PII-free synthetic data + LLM fields | FastAPI · UI | [open ↗](https://synth-data-w82w.onrender.com) | [README](projects/synth-data/README.md) |
-| 9 | **forecast** | Classic-ML forecasting + anomalies (no-LLM core) | FastAPI · UI | [open ↗](https://forecast-4m5u.onrender.com) | [README](projects/forecast/README.md) |
-| 10 | **multimodal-ocr** | OCR → PII → box-level redaction + LLM NER | FastAPI · UI | [open ↗](https://multimodal-ocr-3pfq.onrender.com) | [README](projects/multimodal-ocr/README.md) |
-| 11 | **reconcile** | Document line-item reconciliation — extract → diff vs baseline + market → recoverable $ → review queue | FastAPI · UI | [open ↗](https://reconcile-75c4.onrender.com) | [README](projects/reconcile/README.md) |
-| 12 | **llm-gateway** | Provider-agnostic LLM gateway — firewall + PII/secret redaction + routing + tamper-evident audit | FastAPI · UI | [open ↗](https://llm-gateway-s19b.onrender.com) | [README](projects/llm-gateway/README.md) |
-| 13 | **slo-kit** | Instrumented SRE reference — RED metrics, SLOs + error budgets, traces, incident-burn demo | FastAPI · UI | [open ↗](https://slo-kit-qx19.onrender.com) | [README](projects/slo-kit/README.md) |
-| 14 | **field-vault** | Field-level de-identification + least-privilege access + tamper-evident audit for regulated records | FastAPI · UI | [open ↗](https://field-vault-ae0k.onrender.com) | [README](projects/field-vault/README.md) |
-| 15 | **rtc-guard** | Scoped WebRTC access tokens + adversarial test suite + AV-pipeline threat model | FastAPI · UI | [open ↗](https://rtc-guard-cb5n.onrender.com) | [README](projects/rtc-guard/README.md) |
-| 16 | **rate-atlas** | Normalize inconsistent price-transparency files → one model; compare negotiated rates across payers | FastAPI · SQLite · UI | [open ↗](https://rate-atlas-6gd3.onrender.com) | [README](projects/rate-atlas/README.md) |
-| 17 | **attack-surface** | CT-log enumeration → service fingerprint → SOC 2 / ISO 27001 control-mapped exposure report | FastAPI · UI | [open ↗](https://attack-surface-6pma.onrender.com) | [README](projects/attack-surface/README.md) |
-| 18 | **txn-ledger** | High-volume contributions store — partitioned schema, query-plan tuning, FEC rollups, surge load test | FastAPI · SQLite · UI | [open ↗](https://txn-ledger-ad4r.onrender.com) | [README](projects/txn-ledger/README.md) |
-| 19 | **agent-factory** | Build a tool-using agent from a declarative spec — template-simple or deep (prompt/tools/planner/model/guardrails); LLM or rule planner | FastAPI · UI | [open ↗](https://agent-factory-zar2.onrender.com) | [README](projects/agent-factory/README.md) |
-| 20 | **trueline** | Invoice line-item verification — LLM extract → verify math in code → reconcile vs PO + catalog → flag recoverable $ → review → eval. Realtime, multi-tenant. *(sign in to try)* | Next.js · Convex · Clerk · LLM | [open ↗](https://trueline-8u6x.onrender.com) | [README](projects/trueline/README.md) |
-| 21 | **postureline** | Security posture & compliance — one engine, two scanners: warehouse (Snowflake masking-policy-as-code + k-anonymity + CI gate) and internet-exposure (SOC 2/HIPAA/ISO 27001/NIST/CMMC crosswalk + board report) | FastAPI · DuckDB/Snowflake-SQL · Terraform | [open ↗](https://postureline-aq10.onrender.com) | [README](projects/postureline/README.md) |
-| 22 | **relaytoken** | Scoped WebRTC room access tokens on the livekit/protocol auth lib + 8/8 adversarial breaker suite + LLM grant-risk linter | Go · WebRTC JWT | [open ↗](https://relaytoken-ys1f.onrender.com) | [README](projects/relaytoken/README.md) |
+| 5 | **doc-extract** | Schema-driven extraction + provenance + LLM fill | FastAPI · UI | [open ↗](https://doc-extract.demo.tanglement.ai) | [README](projects/doc-extract/README.md) |
+| 6 | **agent-sandbox** | ReAct agent over safe tools — rule or LLM planner | FastAPI · UI | [open ↗](https://agent-sandbox.demo.tanglement.ai) | [README](projects/agent-sandbox/README.md) |
+| 7 | **promptguard** | LLM-firewall: injection/secret/PII + LLM classifier | FastAPI · UI | [open ↗](https://promptguard.demo.tanglement.ai) | [README](projects/promptguard/README.md) |
+| 8 | **synth-data** | Deterministic PII-free synthetic data + LLM fields | FastAPI · UI | [open ↗](https://synth-data.demo.tanglement.ai) | [README](projects/synth-data/README.md) |
+| 9 | **forecast** | Classic-ML forecasting + anomalies (no-LLM core) | FastAPI · UI | [open ↗](https://forecast.demo.tanglement.ai) | [README](projects/forecast/README.md) |
+| 10 | **multimodal-ocr** | OCR → PII → box-level redaction + LLM NER | FastAPI · UI | [open ↗](https://multimodal-ocr.demo.tanglement.ai) | [README](projects/multimodal-ocr/README.md) |
+| 11 | **reconcile** | Document line-item reconciliation — extract → diff vs baseline + market → recoverable $ → review queue | FastAPI · UI | [open ↗](https://reconcile.demo.tanglement.ai) | [README](projects/reconcile/README.md) |
+| 12 | **llm-gateway** | Provider-agnostic LLM gateway — firewall + PII/secret redaction + routing + tamper-evident audit | FastAPI · UI | [open ↗](https://llm-gateway.demo.tanglement.ai) | [README](projects/llm-gateway/README.md) |
+| 13 | **slo-kit** | Instrumented SRE reference — RED metrics, SLOs + error budgets, traces, incident-burn demo | FastAPI · UI | [open ↗](https://slo-kit.demo.tanglement.ai) | [README](projects/slo-kit/README.md) |
+| 14 | **field-vault** | Field-level de-identification + least-privilege access + tamper-evident audit for regulated records | FastAPI · UI | [open ↗](https://field-vault.demo.tanglement.ai) | [README](projects/field-vault/README.md) |
+| 15 | **rtc-guard** | Scoped WebRTC access tokens + adversarial test suite + AV-pipeline threat model | FastAPI · UI | [open ↗](https://rtc-guard.demo.tanglement.ai) | [README](projects/rtc-guard/README.md) |
+| 16 | **rate-atlas** | Normalize inconsistent price-transparency files → one model; compare negotiated rates across payers | FastAPI · SQLite · UI | [open ↗](https://rate-atlas.demo.tanglement.ai) | [README](projects/rate-atlas/README.md) |
+| 17 | **attack-surface** | CT-log enumeration → service fingerprint → SOC 2 / ISO 27001 control-mapped exposure report | FastAPI · UI | [open ↗](https://attack-surface.demo.tanglement.ai) | [README](projects/attack-surface/README.md) |
+| 18 | **txn-ledger** | High-volume contributions store — partitioned schema, query-plan tuning, FEC rollups, surge load test | FastAPI · SQLite · UI | [open ↗](https://txn-ledger.demo.tanglement.ai) | [README](projects/txn-ledger/README.md) |
+| 19 | **agent-factory** | Build a tool-using agent from a declarative spec — template-simple or deep (prompt/tools/planner/model/guardrails); LLM or rule planner | FastAPI · UI | [open ↗](https://agent-factory.demo.tanglement.ai) | [README](projects/agent-factory/README.md) |
+| 20 | **trueline** | Invoice line-item verification — LLM extract → verify math in code → reconcile vs PO + catalog → flag recoverable $ → review → eval. Realtime, multi-tenant. *(sign in to try)* | Next.js · Convex · Clerk · LLM | [open ↗](https://trueline.demo.tanglement.ai) | [README](projects/trueline/README.md) |
+| 21 | **postureline** | Security posture & compliance — one engine, two scanners: warehouse (Snowflake masking-policy-as-code + k-anonymity + CI gate) and internet-exposure (SOC 2/HIPAA/ISO 27001/NIST/CMMC crosswalk + board report) | FastAPI · DuckDB/Snowflake-SQL · Terraform | [open ↗](https://postureline.demo.tanglement.ai) | [README](projects/postureline/README.md) |
+| 22 | **relaytoken** | Scoped WebRTC room access tokens on the livekit/protocol auth lib + 8/8 adversarial breaker suite + LLM grant-risk linter | Go · WebRTC JWT | [open ↗](https://relaytoken.demo.tanglement.ai) | [README](projects/relaytoken/README.md) |
 | 23 | **cycleledger** | High-volume contributions data layer — Postgres cycle-partitioning, FEC rollups, EXPLAIN-as-artifact, NL→SQL behind a read-only SQL guard | Ruby on Rails · Postgres · Sidekiq | [open ↗](https://cycleledger-jxmr.onrender.com) | [README](projects/cycleledger/README.md) |
-| 24 | **quorum** | Vendor-neutral multi-agent orchestrator — workflow DAG + parallel fan-out, with PII redaction + tamper-evident audit baked into the engine | FastAPI · multi-agent | [open ↗](https://quorum-nomy.onrender.com) | [README](projects/quorum/README.md) |
-| 25 | **burnrate** | Instrumented Flask SRE service — Prometheus RED metrics, multi-window SLO burn rate, TaskTiger tasks, GitOps smoke-gated rollback, LLM incident summary | Flask · Prometheus · ArgoCD | [open ↗](https://burnrate-grza.onrender.com) | [README](projects/burnrate/README.md) |
-| 26 | **baseplate** | Platform paved-road — reusable Terraform/EKS/RDS + ArgoCD + golden CI, a self-service LLM service-scaffolder, and data-quality-as-an-SLI ingest | FastAPI · Terraform · k8s | [open ↗](https://baseplate-mlrj.onrender.com) | [README](projects/baseplate/README.md) |
-| 27 | **arbiter** | OpenAI-compatible LLM gateway + cost/quality router — observe vs route modes; reroutes to cheaper/local models only when **measured** quality (real shadow-judging) clears a floor; + prompt-prefix & response caching; ranked savings analytics | FastAPI · SQLite · OpenAI-compatible | [open ↗](https://arbiter-splt.onrender.com) | [README](projects/arbiter/README.md) |
+| 24 | **quorum** | Vendor-neutral multi-agent orchestrator — workflow DAG + parallel fan-out, with PII redaction + tamper-evident audit baked into the engine | FastAPI · multi-agent | [open ↗](https://quorum.demo.tanglement.ai) | [README](projects/quorum/README.md) |
+| 25 | **burnrate** | Instrumented Flask SRE service — Prometheus RED metrics, multi-window SLO burn rate, TaskTiger tasks, GitOps smoke-gated rollback, LLM incident summary | Flask · Prometheus · ArgoCD | [open ↗](https://burnrate.demo.tanglement.ai) | [README](projects/burnrate/README.md) |
+| 26 | **baseplate** | Platform paved-road — reusable Terraform/EKS/RDS + ArgoCD + golden CI, a self-service LLM service-scaffolder, and data-quality-as-an-SLI ingest | FastAPI · Terraform · k8s | [open ↗](https://baseplate.demo.tanglement.ai) | [README](projects/baseplate/README.md) |
+| 27 | **arbiter** | OpenAI-compatible LLM gateway + cost/quality router — observe vs route modes; reroutes to cheaper/local models only when **measured** quality (real shadow-judging) clears a floor; + prompt-prefix & response caching; ranked savings analytics | FastAPI · SQLite · OpenAI-compatible | [open ↗](https://arbiter.demo.tanglement.ai) | [README](projects/arbiter/README.md) |
 | 28 | **vigil** | Observability/SOC monitor for the whole portfolio — uptime/latency/error-rate, control-mapped (SOC2/HIPAA/NIST) findings, alerting, an LLM incident summary; tiered auth (guest→admin) | FastAPI · SQLite · UI | [open ↗](https://vigil.demo.tanglement.ai) | [README](projects/vigil/README.md) |
-| 29 | **counsel** | Grounded, trust-gated personal-finance copilot — code decides every number, the LLM only narrates (citations validated + figures verified against code), and actions need human approval (simulated apply, ledger never mutated); guardrail refuses fair-lending/advice asks | FastAPI · Pydantic · LLM | [open ↗](https://counsel-7saj.onrender.com) | [README](projects/counsel/README.md) |
-| 30 | **rag-lab** | RAG experiment bench — labelled corpus, a grid of chunking/embedding/rerank choices, retrieval-quality leaderboard | FastAPI · Pydantic · LLM | [open ↗](https://rag-lab-abu9.onrender.com) | [README](projects/rag-lab/README.md) |
-| 31 | **mcp-forge** | MCP server plus a tool-using agent over four deterministic JSON-schema tools | FastAPI · Pydantic · LLM | [open ↗](https://mcp-forge-d280.onrender.com) | [README](projects/mcp-forge/README.md) |
-| 32 | **agent-evals** | Agent trajectory evaluation — 30 tasks, a 12-config leaderboard, per-task diff against the gold path | FastAPI · Pydantic · LLM | [open ↗](https://agent-evals.onrender.com) | [README](projects/agent-evals/README.md) |
-| 33 | **llm-trace** | LLM observability — OpenTelemetry GenAI spans, waterfall, token and cost per span, prompt v1 vs v2 comparison | FastAPI · Pydantic · LLM | [open ↗](https://llm-trace.onrender.com) | [README](projects/llm-trace/README.md) |
-| 34 | **struct-ft** | Schema-constrained extraction with a validate-and-repair loop, fine-tune dataset builder and before/after eval | FastAPI · Pydantic · LLM | [open ↗](https://struct-ft.onrender.com) | [README](projects/struct-ft/README.md) |
+| 29 | **counsel** | Grounded, trust-gated personal-finance copilot — code decides every number, the LLM only narrates (citations validated + figures verified against code), and actions need human approval (simulated apply, ledger never mutated); guardrail refuses fair-lending/advice asks | FastAPI · Pydantic · LLM | [open ↗](https://counsel.demo.tanglement.ai) | [README](projects/counsel/README.md) |
+| 30 | **rag-lab** | RAG experiment bench — labelled corpus, a grid of chunking/embedding/rerank choices, retrieval-quality leaderboard | FastAPI · Pydantic · LLM | [open ↗](https://rag-lab.demo.tanglement.ai) | [README](projects/rag-lab/README.md) |
+| 31 | **mcp-forge** | MCP server plus a tool-using agent over four deterministic JSON-schema tools | FastAPI · Pydantic · LLM | [open ↗](https://mcp-forge.demo.tanglement.ai) | [README](projects/mcp-forge/README.md) |
+| 32 | **agent-evals** | Agent trajectory evaluation — 30 tasks, a 12-config leaderboard, per-task diff against the gold path | FastAPI · Pydantic · LLM | [open ↗](https://agent-evals.demo.tanglement.ai) | [README](projects/agent-evals/README.md) |
+| 33 | **llm-trace** | LLM observability — OpenTelemetry GenAI spans, waterfall, token and cost per span, prompt v1 vs v2 comparison | FastAPI · Pydantic · LLM | [open ↗](https://llm-trace.demo.tanglement.ai) | [README](projects/llm-trace/README.md) |
+| 34 | **struct-ft** | Schema-constrained extraction with a validate-and-repair loop, fine-tune dataset builder and before/after eval | FastAPI · Pydantic · LLM | [open ↗](https://struct-ft.demo.tanglement.ai) | [README](projects/struct-ft/README.md) |
 | 35 | **synthetic-market-research-agents** | Market-research agents: panel, interviews, coding, simulation, verified report | FastAPI · SQLite · LLM | [open ↗](https://synthetic-market-research-agents.demo.tanglement.ai) | [README](projects/synthetic-market-research-agents/README.md) |
 | 36 | **patient-trajectory-agent-bench** | Agent environment over simulated patient trajectories: outcome verifier, reward-hack detector, benchmark, LLM planner | FastAPI · LLM | [open ↗](https://patient-trajectory-agent-bench.demo.tanglement.ai) | [README](projects/patient-trajectory-agent-bench/README.md) |
 | 37 | **plain-english-ui-checker** | Plain-English goals checked by an agent in a headless browser: plan cache, self-healing repairs, pause/take over, eval | TypeScript · Playwright · LLM | [open ↗](https://plain-english-ui-checker.demo.tanglement.ai) | [README](projects/plain-english-ui-checker/README.md) |

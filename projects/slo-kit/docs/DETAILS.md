@@ -10,7 +10,7 @@
 
 ![slo-kit dashboard](screenshot.png)
 
-**[▶ Live demo](https://slo-kit-qx19.onrender.com)**
+**[▶ Live demo](https://slo-kit.demo.tanglement.ai)**
 
 An **instrumented reference service** that demonstrates how I run boring, dependable
 systems. A simulated outreach-API is wrapped in **RED metrics**, **SLIs/SLOs with an

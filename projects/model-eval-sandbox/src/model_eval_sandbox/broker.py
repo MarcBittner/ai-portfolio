@@ -8,7 +8,7 @@ import os
 import urllib.error
 import urllib.request
 
-DEFAULT_GATEWAY = "https://llm-gateway-s19b.onrender.com"
+DEFAULT_GATEWAY = "https://llm-gateway.demo.tanglement.ai"
 MAX_PROMPT = 4000
 
 

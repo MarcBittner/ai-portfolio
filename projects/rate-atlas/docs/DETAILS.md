@@ -10,7 +10,7 @@
 
 ![rate-atlas comparison](screenshot.png)
 
-**[▶ Live demo](https://rate-atlas-6gd3.onrender.com)**
+**[▶ Live demo](https://rate-atlas.demo.tanglement.ai)**
 
 Normalize **inconsistent hospital price-transparency files** into one model and answer
 the question that matters: *what does this procedure cost across payers and hospitals?*

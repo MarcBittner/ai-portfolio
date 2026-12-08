@@ -9,7 +9,7 @@
 
 Document line-item reconciliation: extract line items, diff against a baseline contract and market rates, flag recoverable overcharges and queue money-path lines for human review.
 
-**Live:** https://reconcile-75c4.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://reconcile.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 
