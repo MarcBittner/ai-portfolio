@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Usage: scripts/deploy-oracle.sh <project> [--no-build]
+# Builds projects/<project> for arm64 in CI, then pulls and (re)starts it on the Oracle demo host.
+set -euo pipefail
+P=${1:?usage: deploy-oracle.sh <project> [--no-build]}
+HOST=${ORACLE_HOST:-163.192.37.31}
+KEY=${ORACLE_KEY:-/gits/cover/docs/spec/untracked/oci_keycloak_ssh}
+DOMAIN=${DEMO_DOMAIN:-demo.tanglement.ai}
+REPO=MarcBittner/ai-portfolio
+IMG=ghcr.io/marcbittner/aip-$P:latest
+ROOT=$(git rev-parse --show-toplevel)
+[ -f "$ROOT/projects/$P/Dockerfile" ] || { echo "no Dockerfile in projects/$P"; exit 1; }
+
+MEM=256m CPUS=0.5 HOSTNAME_=$P EXTRA_ENV=
+[ -f "$ROOT/projects/$P/oracle.conf" ] && . "$ROOT/projects/$P/oracle.conf"
+
+if [ "${2:-}" != "--no-build" ]; then
+  gh workflow run oracle-image.yml -R $REPO -f project="$P" >/dev/null
+  sleep 8
+  RUN=$(gh run list -R $REPO --workflow oracle-image.yml -L 1 --json databaseId -q '.[0].databaseId')
+  gh run watch "$RUN" -R $REPO --exit-status >/dev/null || { echo "image build failed: run $RUN"; exit 1; }
+  echo "built run $RUN"
+fi
+
+SSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -i $KEY ubuntu@$HOST"
+gh auth token | $SSH 'docker login ghcr.io -u MarcBittner --password-stdin >/dev/null 2>&1'
+$SSH bash -s <<REMOTE
+set -euo pipefail
+docker pull -q $IMG >/dev/null
+docker rm -f demo-$P >/dev/null 2>&1 || true
+touch /opt/demos/env/$P.env
+docker run -d --name demo-$P --network demos --network-alias $P \
+  --restart unless-stopped --memory $MEM --memory-swap $MEM --cpus $CPUS --pids-limit 256 \
+  --read-only --tmpfs /tmp:size=64m --cap-drop ALL --security-opt no-new-privileges \
+  -e PORT=8080 -e LLM_GATEWAY_URL=http://llm-gateway:8080 $EXTRA_ENV --env-file /opt/demos/env/$P.env $IMG >/dev/null
+printf '%s.%s {\n\treverse_proxy demo-%s:8080\n}\n' "$HOSTNAME_" "$DOMAIN" "$P" > /opt/demos/caddy/$P.caddy
+docker exec keycloak-caddy-1 caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1
+docker logout ghcr.io >/dev/null 2>&1 || true
+REMOTE
+
+URL=https://$HOSTNAME_.$DOMAIN
+code=000
+for i in $(seq 1 40); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/health" || true)
+  [ "$code" = 200 ] && { echo "OK $URL/health"; exit 0; }
+  sleep 3
+done
+echo "health check failed ($code): $URL/health"; $SSH "docker logs --tail 30 demo-$P" || true; exit 1
