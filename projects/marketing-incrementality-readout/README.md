@@ -17,7 +17,7 @@ A marketing team spends money on several channels and asks two questions: did th
 ## Why it is built this way
 
 - **Code decides, the model narrates.** Lift, ranges, p-values, returns and the reallocation come from tested code. The model only writes the explanation and suggests a method.
-- **Every number in the model's text is checked** against the numbers in the analysis. A mismatch means the draft is rejected and shown as rejected.
+- **Every number in the model's text is checked** against the numbers in the analysis. A mismatch means the draft is rejected and shown as rejected. The check covers numbers, not wording: a small model can still compare them badly, so the page says so and shows the code's own cards and finding above the draft.
 - **Honest about a small model.** The free fallback model is slow and loose with numbers; the page labels which tier answered and why a template was used.
 - **Ranges, not points.** Marketing decisions get made on point estimates; the page shows how wide the range is and whether it crosses break-even.
 - **Known weak spot, stated.** The mix model overstates paid search when search spend follows demand. The eval shows the error; the holdout test is the check.
