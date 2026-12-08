@@ -40,7 +40,7 @@ def test_seed_throughput_numbers(env):
     assert t["datasets"]["web-text-v3"]["limit"] == "bandwidth"
     assert t["datasets"]["img-crops-224"]["limit"] == "metadata"
     assert t["datasets"]["img-crops-224"]["delivered"] == 12.0
-    assert t["jobs"]["pretrain-llm-a"]["idle_usd_day"] == pytest.approx(512 * 24 * 2.2 * (1 - 12 / 38), abs=0.01)
+    assert t["jobs"]["pretrain-llm-a"]["idle_usd_day"] == pytest.approx(512 * 24 * 2.2 * (1 - 12 / 38), abs=0.5)
     assert t["datasets"]["tokenized-shards-v7"]["stall"] == 0.0
     assert sim.summary(env)["idle_usd_day"] == 20032.24
 

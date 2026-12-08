@@ -146,7 +146,6 @@ def findings(env: Env) -> list[dict[str, Any]]:
     fast = fastest_tier(env)
     base = metrics(env)
     pol = env["policy"]
-    ds_by = {d["id"]: d for d in env["datasets"]}
 
     def add(kind: str, target: str, title: str, change: str, extra: dict[str, Any], impact: float) -> None:
         after_env = sim.apply_change(env, change)
