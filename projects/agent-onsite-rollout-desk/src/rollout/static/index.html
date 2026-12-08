@@ -23,7 +23,7 @@ summary{cursor:pointer;color:var(--dim)}a{color:var(--acc)}
  <div class="card"><h2>3. Break something</h2><select id="fault"></select><button class="wide" id="break">Break it and run</button>
   <p class="dim">The last one has no rule on purpose: the desk should say it does not know.</p></div>
  <div class="card"><label><input type="checkbox" id="model" checked> Ask the live model</label>
-  <p class="dim">The model proposes each step and gives a second opinion on failures. Code decides.</p></div>
+  <p class="dim">The model proposes each step and drafts the customer update. Code checks both and decides. In this demo every environment calls the same small shared model.</p></div>
 </div><div>
  <div class="card"><h2>Run</h2><div id="out" class="dim">Press "Install and run".</div></div>
  <div class="card" id="diagCard" hidden><h2>4. Diagnosis</h2><div id="diag"></div></div>
@@ -46,14 +46,14 @@ function render(r){
  const m=r.model;
  let h=`<p id="status" class="${r.ok?'ok':'bad'}"><b>${r.ok?'RUN SUCCEEDED':'RUN FAILED at the '+esc(r.failure.layer)+' layer'}</b></p>`;
  if(r.answer)h+=`<pre id="answer">${esc(r.answer)}</pre>`;
- h+=`<p class="dim" id="tier">${m.asked?`Model: ${esc(m.labels.join('; '))}. It agreed with the workflow on ${m.agreed} of ${m.asked} steps; a wrong proposal is rejected.`:$('model').checked?'No model answered this run; the built-in workflow ran on its own.':'Model off; the built-in workflow ran on its own.'}</p>`;
+ h+=`<p class="dim" id="tier">${m.asked?`Model: ${esc(m.labels.join('; '))}. It agreed with the workflow on ${m.agreed} of ${m.asked} steps; a wrong proposal is rejected.`:m.unavailable?'The shared model was busy or unreachable; the built-in workflow ran on its own. Cached or later runs get an answer.':$('model').checked?'The run stopped before the agent reached its model.':'Model off; the built-in workflow ran on its own.'}</p>`;
  h+='<table><tr><th></th><th>Layer</th><th>Step</th><th>Detail</th></tr>'+r.spans.map(s=>`<tr><td class="${s.ok?'ok':'bad'}">${s.id}</td><td>${s.layer}</td><td>${esc(s.name)}</td><td class="${s.ok?'dim':'bad'}">${esc(s.detail)}</td></tr>`).join('')+'</table>';
  $('out').innerHTML=h;
  $('manifest').textContent=r.bundle.manifest;$('guide').textContent=r.bundle.guide;$('bundleCard').hidden=false;
  const d=r.diagnosis;if(d.verdict==='healthy')return;
  let x=`<p class="${d.verdict==='unknown'?'warn':''}"><b>${esc(d.cause)}</b> <span class="dim">(evidence: span ${d.evidence})</span></p><p>${esc(d.fix)}</p>`;
- const s=d.second_opinion;
- if(s)x+=`<p class="dim">Model second opinion: ${s.layer?esc(s.layer):'unusable answer "'+esc(s.raw)+'"'} ${s.agrees?'<span class="ok">(agrees with the trace)</span>':'<span class="warn">(disagrees; the trace wins)</span>'} · ${esc(s.label)}</p>`;
+ const u=d.update;
+ x+=`<h2>Update for the customer</h2><pre id="update">${esc(u.text)}</pre><p class="dim">${u.by==='template'?'Written from a fixed template'+($('model').checked&&!u.rejected?' (no model answered)':'')+'. '+esc(u.rejected):'Drafted by: '+esc(u.by)+'. Checked: no new numbers, no claim that it is already solved.'}</p>`;
  if(d.fault)x+='<button class="primary" id="fix">Apply fix and rerun</button>';
  $('diag').innerHTML=x;$('diagCard').hidden=false;
  if(d.fault)$('fix').onclick=()=>{dep.fixed.push(d.fault);run()}}
