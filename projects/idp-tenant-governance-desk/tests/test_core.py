@@ -59,6 +59,12 @@ def test_narration_verifier():
     assert not narrate.verify("Looks fine to me.", facts)[0]
 
 
+def test_finding_narration_accepts_scope_names():
+    facts = narrate.facts_for("finding", "F8", tenant.snapshot())
+    assert narrate.verify("Revoke mail.send and users.manage from the agent.", facts)[0]
+    assert not narrate.verify("Please tidy this up soon.", facts)[0]
+
+
 def test_eval_gate_passes_and_beats_naive():
     r = evaluation.evaluate()
     assert r["gate"]["pass"]
