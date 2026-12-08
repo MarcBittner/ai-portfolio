@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank release safety desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.block{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}
+.approved,.provisioned,.ok{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.err{color:var(--bad)}.add{color:var(--ok)}.hidden{display:none}
+textarea{width:100%;height:120px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px system-ui}
+input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+h2{font-size:15px}mark{background:#3b3010;color:var(--fg);padding:0 2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Bank release safety desk</h1>
+<p>A bank's customers cannot open accounts when this platform is down, so every change is checked before it ships. Describe a change in plain English: the desk reads it, checks it against release rules, plans a ringed rollout from the month's error budget, rehearses it, and writes the change record an auditor asks for. Synthetic data; nothing is deployed. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/bank-release-safety-desk#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="req" class="on">1. Change and gate</button>
+<button data-t="plan">2. Rollout plan and rehearsal</button>
+<button data-t="audit">3. Approval and change record</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<section id="t-req">
+<div class="bar" id="samples"></div>
+<textarea id="reqtext" spellcheck="false" placeholder="Describe the change: what is deployed, what it touches, who gets it, when, and how it is rolled back."></textarea>
+<div class="bar"><button class="p" id="draft">Check this change</button><span class="dim" id="status">Pick a sample above (or write your own), then press Check.</span></div>
+<div class="grid">
+<div>
+<h2>What the desk understood</h2>
+<div id="spec" class="card"><span class="dim">Nothing yet.</span></div>
+</div>
+<div>
+<h2>Findings against release rules</h2>
+<div class="bar"><button class="s" id="fixall" disabled>Apply every default fix</button></div>
+<div id="findings"><p class="dim">No analysis yet.</p></div>
+</div>
+</div>
+</section>
+<section id="t-plan" class="hidden">
+<div class="card">
+<div class="bar"><label>Error budget used this month (minutes of <span id="btotal">21.6</span>): <input id="bused" type="number" min="0" max="60" step="0.5" value="9" style="width:80px"></label><button class="s" id="bset">Set</button><span class="dim" id="bnote"></span></div>
+</div>
+<div class="grid">
+<div><h2>Rollout plan</h2><div id="plan" class="card"><span class="dim">Load a change first.</span></div></div>
+<div><h2>Rehearsal: gated rollout against a big-bang release</h2><div class="bar"><button class="p" id="sim" disabled>Rehearse the rollout</button></div><div id="simout" class="card"><span class="dim">Press Rehearse. The telemetry is synthetic and deterministic.</span></div></div>
+</div>
+<h2>Notice for the bank's operations team</h2>
+<div class="bar"><button class="s" id="notice" disabled>Draft the maintenance notice</button></div>
+<div id="noticebox" class="card"><span class="dim">Nothing yet.</span></div>
+</section>
+<section id="t-audit" class="hidden">
+<div class="card">
+<div class="bar"><span id="gate" class="dim"></span></div>
+<div class="bar"><input id="who" placeholder="approver name" maxlength="40" value="release-manager"><button class="p" id="approve" disabled>Approve</button><button class="s" id="release" disabled>Release (simulated)</button></div>
+<div id="amsg" class="err"></div>
+</div>
+<h2>Change record (evidence)</h2>
+<pre id="record" class="card">Nothing yet.</pre>
+<h2>Audit log (hash chain)</h2>
+<div id="audit" class="card"><span class="dim">Nothing yet.</span></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(localStorage.rgSid||(localStorage.rgSid='s'+Math.random().toString(36).slice(2,12)));
+let snap=null;const notes={};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function row(t,cells,th){const tr=el('tr');cells.forEach(v=>tr.append(el(th?'th':'td',th?'':'',String(v))));t.append(tr);return tr}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||j.detail||('HTTP '+r.status));return j}
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ ['req','plan','audit','eval'].forEach(x=>$('t-'+x).classList.toggle('hidden',x!==t));if(t==='eval')loadEval();if(t==='audit'&&snap)loadRecord()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+(async()=>{const j=await api('/api/samples');$('btotal').textContent=j.budget_min;j.samples.forEach(s=>{const b=el('button','s',s.title);b.dataset.sample=s.id;
+ b.onclick=()=>{$('reqtext').value=s.text;draft({sample:s.id})};$('samples').append(b)})})();
+async function draft(body){
+ $('status').textContent='Reading the change…';
+ try{snap=await api('/api/draft',body);Object.keys(notes).forEach(k=>delete notes[k]);$('simout').textContent='Press Rehearse.';$('noticebox').textContent='Nothing yet.';render();
+  $('status').textContent=snap.findings.length+' finding(s), '+snap.blocking+' blocking. Risk: '+snap.plan.risk.level+'.';explainAll()}
+ catch(e){$('status').textContent='Error: '+e.message}}
+$('draft').onclick=()=>draft({text:$('reqtext').value});
+$('fixall').onclick=async()=>{snap=await api('/api/fix',{});render();$('status').textContent='Defaults applied: '+snap.findings.length+' finding(s) left. Risk: '+snap.plan.risk.level+'.'};
+async function explain(rid){
+ let box=document.querySelector('[data-exp="'+rid+'"]');if(!box)return;
+ if(notes[rid]){showNote(box,notes[rid]);return}
+ box.textContent='Model is writing a note…';
+ try{const x=await api('/api/explain',{rule_id:rid});notes[rid]=x;const b2=document.querySelector('[data-exp="'+rid+'"]');if(b2)showNote(b2,x)}
+ catch(e){box.textContent='Note unavailable: '+e.message}}
+function showNote(box,x){box.textContent='';box.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}
+async function explainAll(){for(const f of snap.findings)await explain(f.rule_id)}
+function render(){
+ const sp=$('spec');sp.textContent='';const s=snap.spec;
+ const rows=[['service','service'],['version','version'],['migration','database migration'],['destructive','breaks old version'],['rows','table rows'],['test_rows','rows rehearsed'],['scope','who gets it'],['tenants','banks'],
+  ['day','day'],['hour','hour (Pacific)'],['month_end','month end'],['iam_wide','wildcard IAM'],['rollback','rollback'],['flag','feature flag'],['cost_delta','added $/month']];
+ const t=el('table');row(t,['field','value','read from'],true);
+ rows.forEach(([k,label])=>{const v=s[k];const shown=(v===null||v===''||v===false||v===0)?'—':String(v);const e=snap.evidence[k]||'';
+  row(t,[label,shown,e?('“'+(e.length>90?e.slice(0,90)+'…':e)+'”'):'not stated']).children[2].className='dim'});
+ sp.append(t);
+ const f=$('findings');f.textContent='';
+ if(!snap.findings.length)f.append(el('p','ok','No findings: this change can go to the rollout plan.'));
+ snap.findings.forEach(x=>{const c=el('div','card');c.append(el('h3','',x.title));
+  const m=el('div');m.append(el('span','badge '+x.severity,x.severity),el('span','badge',x.rule_id),el('span','badge','priority '+x.priority));c.append(m);
+  c.append(el('div','dim','Facts: '+JSON.stringify(x.facts)));
+  const ex=el('div');ex.dataset.exp=x.rule_id;ex.style.marginTop='6px';if(notes[x.rule_id])showNote(ex,notes[x.rule_id]);c.append(ex);
+  c.append(el('div','dim','Default: '+x.fix_text));
+  if(x.fixable){const b=el('button','s','Apply this default');b.dataset.fix=x.rule_id;b.disabled=['approved','released'].includes(snap.status);
+   b.onclick=async()=>{snap=await api('/api/fix',{rule_id:x.rule_id});render();$('status').textContent=snap.findings.length+' finding(s), '+snap.blocking+' blocking.'};c.append(b)}
+  f.append(c)});
+ $('fixall').disabled=!snap.findings.some(x=>x.fixable)||['approved','released'].includes(snap.status);
+ renderPlan();renderGate()}
+function renderPlan(){
+ const p=snap.plan;const box=$('plan');box.textContent='';
+ box.append(el('p','','Risk '+p.risk.level+' (score '+p.risk.score+'). Window: '+snap.window+'.'));
+ const t=el('table');row(t,['ring','share of banks','bake (min)'],true);p.rings.forEach(r=>row(t,[r.name,r.share+'%',r.bake_min]));box.append(t);
+ box.append(el('p','dim','Auto-rollback when the error rate is above '+p.triggers.error_pct+'% or '+p.triggers.latency+' for '+p.triggers.detect_min+' minutes. Rollback takes about '+p.rollback_min+' minutes. '+(p.human_checkpoint?'A person must confirm before the ring past 25%.':'No human checkpoint needed.')));
+ const b=p.budget;box.append(el('p',b.remaining_min<=0?'err':'','Error budget: '+b.used_min+' of '+b.total_min+' minutes used ('+b.slo_pct+'% SLO); '+b.remaining_min+' left.'));
+ $('bused').value=b.used_min;$('sim').disabled=false;$('notice').disabled=false}
+$('bset').onclick=async()=>{if(!snap)return;try{snap=await api('/api/budget',{used_min:parseFloat($('bused').value)});render();$('bnote').textContent=snap.blocking?'Findings now: '+snap.findings.length+' ('+snap.blocking+' blocking).':'No blocking findings.'}catch(e){$('bnote').textContent=e.message}};
+$('sim').onclick=async()=>{const j=await api('/api/simulate',{});const r=j.result;const box=$('simout');box.textContent='';
+ const t=el('table');row(t,['ring','error rate','trigger','result'],true);
+ r.steps.forEach(s=>row(t,[s.ring+' ('+s.share+'%)',s.error_pct+'%',s.trigger_pct+'%',s.passed?'passed':'TRIPPED: rolled back']));box.append(t);
+ box.append(el('p',r.rolled_back?'err':'ok',r.rolled_back?('Caught at '+r.tripped+'. Cause in this rehearsal: '+r.defect.cause+'.'):'No defect in this rehearsal: every ring passed.'));
+ const t2=el('table');row(t2,['','error budget burned (min)','left (min)'],true);
+ row(t2,['Gated rollout',r.gated_burn_min,r.gated_remaining_min]);row(t2,['Big-bang to all banks (found by customers after '+8+' min)',r.big_bang_burn_min,r.big_bang_remaining_min]);box.append(t2);
+ if(r.big_bang_breaches_contract)box.append(el('p','err','The big-bang release would breach the contractual 99.9% uptime ('+r.contract_budget_min+' min a month).'))};
+$('notice').onclick=async()=>{const box=$('noticebox');box.textContent='Model is writing…';try{const x=await api('/api/notice',{});box.textContent='';box.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}catch(e){box.textContent='Unavailable: '+e.message}};
+function renderGate(){
+ const g=$('gate');g.textContent='';g.append(el('span','badge '+(snap.status==='drafted'?'':snap.status==='released'?'ok':'approved'),'status: '+snap.status));
+ g.append(el('span','dim',snap.blocking?(snap.blocking+' blocking finding(s) must be cleared before approval.'):'No blocking findings.'));
+ $('approve').disabled=snap.status!=='drafted'||snap.blocking>0;$('release').disabled=snap.status!=='approved';
+ const a=$('audit');a.textContent='';
+ const t=el('table');row(t,['#','actor','action','target','detail','hash'],true);
+ snap.audit.forEach(e=>row(t,[e.seq,e.actor,e.action,e.target,e.detail,e.hash.slice(0,12)+'… (prev '+e.prev.slice(0,6)+'…)']));a.append(t);if(!$('t-audit').classList.contains('hidden'))loadRecord()}
+async function loadRecord(){const j=await api('/api/record?session='+encodeURIComponent(sid));$('record').textContent=JSON.stringify(j,null,2)}
+$('approve').onclick=async()=>{$('amsg').textContent='';try{snap=await api('/api/approve',{approver:$('who').value});render()}catch(e){$('amsg').textContent=e.message}};
+$('release').onclick=async()=>{$('amsg').textContent='';try{const j=await api('/api/release',{});snap=j;render();$('amsg').className='ok';$('amsg').textContent='Released (simulated): '+(j.result.rolled_back?'auto-rolled back at '+j.result.tripped:'all rings passed')+'. No deploy was made.'}catch(e){$('amsg').className='err';$('amsg').textContent=e.message}};
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim',j.n_cases+' labelled requests scored offline. The model is not in this loop; its notes are checked separately by the grounding rule.'));
+ const t=el('table');row(t,['rule','tp','fp','fn','precision','recall','f1'],true);
+ Object.entries(j.per_rule).forEach(([k,m])=>row(t,[k,m.tp,m.fp,m.fn,m.precision,m.recall,m.f1]));b.append(t);
+ const t2=el('table');t2.style.marginTop='12px';row(t2,['metric','value','floor'],true);
+ Object.entries(j.metrics).forEach(([k,v])=>row(t2,[k,v,j.floors[k]]));b.append(t2);
+ b.append(el('p',j.passed?'ok':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+</script>
+</body>
+</html>
