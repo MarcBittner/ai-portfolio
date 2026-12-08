@@ -1,0 +1,1054 @@
+[
+ {
+  "id": "d0002",
+  "kind": "job",
+  "text": "Job JOB-3623: Backend Engineer at Helix Robotics\nLocation: Raleigh, NC (Remote)\nType: Contract\nSalary: \u00a366,000 - \u00a383,000\nSkills: kubernetes, python, go",
+  "gold": {
+   "job_id": "JOB-3623",
+   "title": "Backend Engineer",
+   "company": "Helix Robotics",
+   "location": "Raleigh, NC",
+   "remote": true,
+   "employment_type": "contract",
+   "salary_min": 66000,
+   "salary_max": 83000,
+   "currency": "GBP",
+   "skills": [
+    "kubernetes",
+    "python",
+    "go"
+   ]
+  }
+ },
+ {
+  "id": "d0003",
+  "kind": "invoice",
+  "text": "Cedar Ridge Hardware\nInvoice No. INV-2026-7629 | Issued 2026-07-10 | Payment due 2026-07-24\nQty | Description | Unit\n1 | Shipping crate | EUR 249.51\n8 | Standard widget | EUR 273.76\n7 | Label roll | EUR 312.01\nTOTAL EUR 4,623.66",
+  "gold": {
+   "invoice_number": "INV-2026-7629",
+   "vendor": "Cedar Ridge Hardware",
+   "invoice_date": "2026-07-10",
+   "due_date": "2026-07-24",
+   "currency": "EUR",
+   "line_items": [
+    {
+     "description": "Shipping crate",
+     "quantity": 1,
+     "unit_price": 249.51
+    },
+    {
+     "description": "Standard widget",
+     "quantity": 8,
+     "unit_price": 273.76
+    },
+    {
+     "description": "Label roll",
+     "quantity": 7,
+     "unit_price": 312.01
+    }
+   ],
+   "total": 4623.66
+  }
+ },
+ {
+  "id": "d0007",
+  "kind": "ticket",
+  "text": "Ticket TCK-54580\nFrom: user811@example.com\nSubject: Export button does nothing\nPriority: Urgent   Category: Feature\nProduct: Atlas Dashboard",
+  "gold": {
+   "ticket_id": "TCK-54580",
+   "customer_email": "user811@example.com",
+   "subject": "Export button does nothing",
+   "priority": "urgent",
+   "category": "feature",
+   "product": "Atlas Dashboard"
+  }
+ },
+ {
+  "id": "d0010",
+  "kind": "ticket",
+  "text": "Ticket TCK-20561\nFrom: user270@example.com\nSubject: Request: dark mode for dashboard\nPriority: Urgent   Category: Access\nProduct: Relay API",
+  "gold": {
+   "ticket_id": "TCK-20561",
+   "customer_email": "user270@example.com",
+   "subject": "Request: dark mode for dashboard",
+   "priority": "urgent",
+   "category": "access",
+   "product": "Relay API"
+  }
+ },
+ {
+  "id": "d0014",
+  "kind": "job",
+  "text": "Job JOB-6561: Backend Engineer at Helix Robotics\nLocation: Austin, TX (On-site)\nType: Part-time\nSalary: $141,000 - $161,000\nSkills: python, figma, pytorch",
+  "gold": {
+   "job_id": "JOB-6561",
+   "title": "Backend Engineer",
+   "company": "Helix Robotics",
+   "location": "Austin, TX",
+   "remote": false,
+   "employment_type": "part_time",
+   "salary_min": 141000,
+   "salary_max": 161000,
+   "currency": "USD",
+   "skills": [
+    "python",
+    "figma",
+    "pytorch"
+   ]
+  }
+ },
+ {
+  "id": "d0019",
+  "kind": "ticket",
+  "text": "[TCK-41377] Request: dark mode for dashboard\nReporter user937@example.com | Severity P3 | Area: bug | Product: Beacon Mobile",
+  "gold": {
+   "ticket_id": "TCK-41377",
+   "customer_email": "user937@example.com",
+   "subject": "Request: dark mode for dashboard",
+   "priority": "medium",
+   "category": "bug",
+   "product": "Beacon Mobile"
+  }
+ },
+ {
+  "id": "d0024",
+  "kind": "invoice",
+  "text": "INVOICE INV-2026-8628\nFrom: Lumen Analytics Ltd\nDate: Mar 16, 2026\nDue: Apr 30, 2026\nCurrency: USD\nItems:\n- Consulting hour x3 @ 221.72\n- Shipping crate x3 @ 13.45\n- Cloud storage (TB) x12 @ 261.62\nTotal due: 3,844.95",
+  "gold": {
+   "invoice_number": "INV-2026-8628",
+   "vendor": "Lumen Analytics Ltd",
+   "invoice_date": "2026-03-16",
+   "due_date": "2026-04-30",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Consulting hour",
+     "quantity": 3,
+     "unit_price": 221.72
+    },
+    {
+     "description": "Shipping crate",
+     "quantity": 3,
+     "unit_price": 13.45
+    },
+    {
+     "description": "Cloud storage (TB)",
+     "quantity": 12,
+     "unit_price": 261.62
+    }
+   ],
+   "total": 3844.95
+  }
+ },
+ {
+  "id": "d0033",
+  "kind": "invoice",
+  "text": "INVOICE INV-2026-0297\nFrom: Meridian Cloud Services\nDate: Apr 11, 2026\nDue: May 11, 2026\nCurrency: EUR\nItems:\n- Standard widget x6 @ 12.70\n- Shipping crate x9 @ 186.17\nTotal due: 1,751.73",
+  "gold": {
+   "invoice_number": "INV-2026-0297",
+   "vendor": "Meridian Cloud Services",
+   "invoice_date": "2026-04-11",
+   "due_date": "2026-05-11",
+   "currency": "EUR",
+   "line_items": [
+    {
+     "description": "Standard widget",
+     "quantity": 6,
+     "unit_price": 12.7
+    },
+    {
+     "description": "Shipping crate",
+     "quantity": 9,
+     "unit_price": 186.17
+    }
+   ],
+   "total": 1751.73
+  }
+ },
+ {
+  "id": "d0039",
+  "kind": "invoice",
+  "text": "INVOICE INV-2026-4104\nFrom: Northwind Supply Co.\nDate: Sep 29, 2026\nDue: Oct 13, 2026\nCurrency: USD\nItems:\n- Consulting hour x11 @ 75.27\n- Label roll x6 @ 322.45\nTotal due: 2,762.67",
+  "gold": {
+   "invoice_number": "INV-2026-4104",
+   "vendor": "Northwind Supply Co.",
+   "invoice_date": "2026-09-29",
+   "due_date": "2026-10-13",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Consulting hour",
+     "quantity": 11,
+     "unit_price": 75.27
+    },
+    {
+     "description": "Label roll",
+     "quantity": 6,
+     "unit_price": 322.45
+    }
+   ],
+   "total": 2762.67
+  }
+ },
+ {
+  "id": "d0041",
+  "kind": "job",
+  "text": "Orbit Freight is hiring: Data Analyst (JOB-7779)\nWhere: Austin, TX - On-site\nEmployment: contract\nCompensation: 125k-162k GBP\nStack: pytorch; go; kubernetes",
+  "gold": {
+   "job_id": "JOB-7779",
+   "title": "Data Analyst",
+   "company": "Orbit Freight",
+   "location": "Austin, TX",
+   "remote": false,
+   "employment_type": "contract",
+   "salary_min": 125000,
+   "salary_max": 162000,
+   "currency": "GBP",
+   "skills": [
+    "pytorch",
+    "go",
+    "kubernetes"
+   ]
+  }
+ },
+ {
+  "id": "d0046",
+  "kind": "ticket",
+  "text": "[TCK-21908] Add teammate to account\nReporter user370@example.com | Severity P4 | Area: bug | Product: Beacon Mobile",
+  "gold": {
+   "ticket_id": "TCK-21908",
+   "customer_email": "user370@example.com",
+   "subject": "Add teammate to account",
+   "priority": "low",
+   "category": "bug",
+   "product": "Beacon Mobile"
+  }
+ },
+ {
+  "id": "d0068",
+  "kind": "job",
+  "text": "Job JOB-4071: Backend Engineer at Helix Robotics\nLocation: Denver, CO (Remote)\nType: Contract\nSalary: \u00a3117,000 - \u00a3133,000\nSkills: figma, python, go, pytorch",
+  "gold": {
+   "job_id": "JOB-4071",
+   "title": "Backend Engineer",
+   "company": "Helix Robotics",
+   "location": "Denver, CO",
+   "remote": true,
+   "employment_type": "contract",
+   "salary_min": 117000,
+   "salary_max": 133000,
+   "currency": "GBP",
+   "skills": [
+    "figma",
+    "python",
+    "go",
+    "pytorch"
+   ]
+  }
+ },
+ {
+  "id": "d0073",
+  "kind": "ticket",
+  "text": "[TCK-35443] API returns 500 on upload\nReporter user610@example.com | Severity P1 | Area: billing | Product: Ledger Sync",
+  "gold": {
+   "ticket_id": "TCK-35443",
+   "customer_email": "user610@example.com",
+   "subject": "API returns 500 on upload",
+   "priority": "urgent",
+   "category": "billing",
+   "product": "Ledger Sync"
+  }
+ },
+ {
+  "id": "d0080",
+  "kind": "job",
+  "text": "Helix Robotics is hiring: Backend Engineer (JOB-6885)\nWhere: Remote - Portland, OR\nEmployment: part time\nCompensation: 104k-141k USD\nStack: figma; sql",
+  "gold": {
+   "job_id": "JOB-6885",
+   "title": "Backend Engineer",
+   "company": "Helix Robotics",
+   "location": "Portland, OR",
+   "remote": true,
+   "employment_type": "part_time",
+   "salary_min": 104000,
+   "salary_max": 141000,
+   "currency": "USD",
+   "skills": [
+    "figma",
+    "sql"
+   ]
+  }
+ },
+ {
+  "id": "d0094",
+  "kind": "ticket",
+  "text": "[TCK-58789] Add teammate to account\nReporter user624@example.com | Severity P3 | Area: feature | Product: Ledger Sync",
+  "gold": {
+   "ticket_id": "TCK-58789",
+   "customer_email": "user624@example.com",
+   "subject": "Add teammate to account",
+   "priority": "medium",
+   "category": "feature",
+   "product": "Ledger Sync"
+  }
+ },
+ {
+  "id": "d0102",
+  "kind": "invoice",
+  "text": "Lumen Analytics Ltd\nInvoice No. INV-2026-2626 | Issued 2026-09-05 | Payment due 2026-10-05\nQty | Description | Unit\n11 | Label roll | USD 158.22\nTOTAL USD 1,740.42",
+  "gold": {
+   "invoice_number": "INV-2026-2626",
+   "vendor": "Lumen Analytics Ltd",
+   "invoice_date": "2026-09-05",
+   "due_date": "2026-10-05",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Label roll",
+     "quantity": 11,
+     "unit_price": 158.22
+    }
+   ],
+   "total": 1740.42
+  }
+ },
+ {
+  "id": "d0103",
+  "kind": "ticket",
+  "text": "[TCK-71991] Invoice PDF is blank\nReporter user287@example.com | Severity P3 | Area: billing | Product: Beacon Mobile",
+  "gold": {
+   "ticket_id": "TCK-71991",
+   "customer_email": "user287@example.com",
+   "subject": "Invoice PDF is blank",
+   "priority": "medium",
+   "category": "billing",
+   "product": "Beacon Mobile"
+  }
+ },
+ {
+  "id": "d0104",
+  "kind": "job",
+  "text": "Helix Robotics is hiring: Backend Engineer (JOB-5886)\nWhere: Denver, CO - On-site\nEmployment: full time\nCompensation: 109k-121k GBP\nStack: python; terraform; kubernetes; figma",
+  "gold": {
+   "job_id": "JOB-5886",
+   "title": "Backend Engineer",
+   "company": "Helix Robotics",
+   "location": "Denver, CO",
+   "remote": false,
+   "employment_type": "full_time",
+   "salary_min": 109000,
+   "salary_max": 121000,
+   "currency": "GBP",
+   "skills": [
+    "python",
+    "terraform",
+    "kubernetes",
+    "figma"
+   ]
+  }
+ },
+ {
+  "id": "d0108",
+  "kind": "invoice",
+  "text": "INVOICE INV-2026-2232\nFrom: Northwind Supply Co.\nDate: Sep 19, 2026\nDue: Oct 3, 2026\nCurrency: USD\nItems:\n- Support plan x9 @ 358.47\nTotal due: 3,226.23",
+  "gold": {
+   "invoice_number": "INV-2026-2232",
+   "vendor": "Northwind Supply Co.",
+   "invoice_date": "2026-09-19",
+   "due_date": "2026-10-03",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Support plan",
+     "quantity": 9,
+     "unit_price": 358.47
+    }
+   ],
+   "total": 3226.23
+  }
+ },
+ {
+  "id": "d0110",
+  "kind": "job",
+  "text": "Job JOB-4133: Data Analyst at Parcel & Pine\nLocation: Raleigh, NC (On-site)\nType: Part-time\nSalary: \u20ac138,000 - \u20ac157,000\nSkills: figma, sql, go, kubernetes",
+  "gold": {
+   "job_id": "JOB-4133",
+   "title": "Data Analyst",
+   "company": "Parcel & Pine",
+   "location": "Raleigh, NC",
+   "remote": false,
+   "employment_type": "part_time",
+   "salary_min": 138000,
+   "salary_max": 157000,
+   "currency": "EUR",
+   "skills": [
+    "figma",
+    "sql",
+    "go",
+    "kubernetes"
+   ]
+  }
+ },
+ {
+  "id": "d0119",
+  "kind": "job",
+  "text": "Orbit Freight is hiring: Site Reliability Engineer (JOB-9214)\nWhere: Remote - Portland, OR\nEmployment: full time\nCompensation: 142k-154k USD\nStack: python; react; sql; terraform",
+  "gold": {
+   "job_id": "JOB-9214",
+   "title": "Site Reliability Engineer",
+   "company": "Orbit Freight",
+   "location": "Portland, OR",
+   "remote": true,
+   "employment_type": "full_time",
+   "salary_min": 142000,
+   "salary_max": 154000,
+   "currency": "USD",
+   "skills": [
+    "python",
+    "react",
+    "sql",
+    "terraform"
+   ]
+  }
+ },
+ {
+  "id": "d0124",
+  "kind": "ticket",
+  "text": "Ticket TCK-35157\nFrom: user498@example.com\nSubject: Export button does nothing\nPriority: Medium   Category: Feature\nProduct: Beacon Mobile",
+  "gold": {
+   "ticket_id": "TCK-35157",
+   "customer_email": "user498@example.com",
+   "subject": "Export button does nothing",
+   "priority": "medium",
+   "category": "feature",
+   "product": "Beacon Mobile"
+  }
+ },
+ {
+  "id": "d0127",
+  "kind": "ticket",
+  "text": "[TCK-55201] API returns 500 on upload\nReporter user245@example.com | Severity P4 | Area: billing | Product: Atlas Dashboard",
+  "gold": {
+   "ticket_id": "TCK-55201",
+   "customer_email": "user245@example.com",
+   "subject": "API returns 500 on upload",
+   "priority": "low",
+   "category": "billing",
+   "product": "Atlas Dashboard"
+  }
+ },
+ {
+  "id": "d0129",
+  "kind": "invoice",
+  "text": "Meridian Cloud Services\nInvoice No. INV-2026-4709 | Issued 2026-04-15 | Payment due 2026-04-29\nQty | Description | Unit\n11 | Standard widget | USD 39.55\nTOTAL USD 435.05",
+  "gold": {
+   "invoice_number": "INV-2026-4709",
+   "vendor": "Meridian Cloud Services",
+   "invoice_date": "2026-04-15",
+   "due_date": "2026-04-29",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Standard widget",
+     "quantity": 11,
+     "unit_price": 39.55
+    }
+   ],
+   "total": 435.05
+  }
+ },
+ {
+  "id": "d0130",
+  "kind": "ticket",
+  "text": "[TCK-48595] Export button does nothing\nReporter user426@example.com | Severity P1 | Area: access | Product: Atlas Dashboard",
+  "gold": {
+   "ticket_id": "TCK-48595",
+   "customer_email": "user426@example.com",
+   "subject": "Export button does nothing",
+   "priority": "urgent",
+   "category": "access",
+   "product": "Atlas Dashboard"
+  }
+ },
+ {
+  "id": "d0132",
+  "kind": "invoice",
+  "text": "Northwind Supply Co.\nInvoice No. INV-2026-0885 | Issued 2026-02-16 | Payment due 2026-04-02\nQty | Description | Unit\n1 | Rack mount kit | EUR 211.80\n5 | Consulting hour | EUR 306.06\nTOTAL EUR 1,742.10",
+  "gold": {
+   "invoice_number": "INV-2026-0885",
+   "vendor": "Northwind Supply Co.",
+   "invoice_date": "2026-02-16",
+   "due_date": "2026-04-02",
+   "currency": "EUR",
+   "line_items": [
+    {
+     "description": "Rack mount kit",
+     "quantity": 1,
+     "unit_price": 211.8
+    },
+    {
+     "description": "Consulting hour",
+     "quantity": 5,
+     "unit_price": 306.06
+    }
+   ],
+   "total": 1742.1
+  }
+ },
+ {
+  "id": "d0133",
+  "kind": "ticket",
+  "text": "Ticket TCK-34185\nFrom: user606@example.com\nSubject: Invoice PDF is blank\nPriority: High   Category: Access\nProduct: Relay API",
+  "gold": {
+   "ticket_id": "TCK-34185",
+   "customer_email": "user606@example.com",
+   "subject": "Invoice PDF is blank",
+   "priority": "high",
+   "category": "access",
+   "product": "Relay API"
+  }
+ },
+ {
+  "id": "d0141",
+  "kind": "invoice",
+  "text": "Blue Harbor Logistics\nInvoice No. INV-2026-9565 | Issued 2026-05-12 | Payment due 2026-06-26\nQty | Description | Unit\n7 | Consulting hour | GBP 281.96\n10 | Standard widget | GBP 300.89\n7 | Rack mount kit | GBP 339.17\nTOTAL GBP 7,356.81",
+  "gold": {
+   "invoice_number": "INV-2026-9565",
+   "vendor": "Blue Harbor Logistics",
+   "invoice_date": "2026-05-12",
+   "due_date": "2026-06-26",
+   "currency": "GBP",
+   "line_items": [
+    {
+     "description": "Consulting hour",
+     "quantity": 7,
+     "unit_price": 281.96
+    },
+    {
+     "description": "Standard widget",
+     "quantity": 10,
+     "unit_price": 300.89
+    },
+    {
+     "description": "Rack mount kit",
+     "quantity": 7,
+     "unit_price": 339.17
+    }
+   ],
+   "total": 7356.81
+  }
+ },
+ {
+  "id": "d0144",
+  "kind": "invoice",
+  "text": "INVOICE INV-2026-1657\nFrom: Cedar Ridge Hardware\nDate: Feb 24, 2026\nDue: Mar 10, 2026\nCurrency: EUR\nItems:\n- Label roll x3 @ 287.91\n- Rack mount kit x4 @ 210.09\nTotal due: 1,704.09",
+  "gold": {
+   "invoice_number": "INV-2026-1657",
+   "vendor": "Cedar Ridge Hardware",
+   "invoice_date": "2026-02-24",
+   "due_date": "2026-03-10",
+   "currency": "EUR",
+   "line_items": [
+    {
+     "description": "Label roll",
+     "quantity": 3,
+     "unit_price": 287.91
+    },
+    {
+     "description": "Rack mount kit",
+     "quantity": 4,
+     "unit_price": 210.09
+    }
+   ],
+   "total": 1704.09
+  }
+ },
+ {
+  "id": "d0146",
+  "kind": "job",
+  "text": "Job JOB-3012: Product Designer at Fernwood Labs\nLocation: Raleigh, NC (On-site)\nType: Part-time\nSalary: \u20ac86,000 - \u20ac113,000\nSkills: python, figma, pytorch",
+  "gold": {
+   "job_id": "JOB-3012",
+   "title": "Product Designer",
+   "company": "Fernwood Labs",
+   "location": "Raleigh, NC",
+   "remote": false,
+   "employment_type": "part_time",
+   "salary_min": 86000,
+   "salary_max": 113000,
+   "currency": "EUR",
+   "skills": [
+    "python",
+    "figma",
+    "pytorch"
+   ]
+  }
+ },
+ {
+  "id": "d0150",
+  "kind": "invoice",
+  "text": "Meridian Cloud Services\nInvoice No. INV-2026-7945 | Issued 2026-05-24 | Payment due 2026-06-23\nQty | Description | Unit\n5 | Shipping crate | GBP 131.53\nTOTAL GBP 657.65",
+  "gold": {
+   "invoice_number": "INV-2026-7945",
+   "vendor": "Meridian Cloud Services",
+   "invoice_date": "2026-05-24",
+   "due_date": "2026-06-23",
+   "currency": "GBP",
+   "line_items": [
+    {
+     "description": "Shipping crate",
+     "quantity": 5,
+     "unit_price": 131.53
+    }
+   ],
+   "total": 657.65
+  }
+ },
+ {
+  "id": "d0151",
+  "kind": "ticket",
+  "text": "Ticket TCK-30021\nFrom: user410@example.com\nSubject: Add teammate to account\nPriority: Urgent   Category: Billing\nProduct: Atlas Dashboard",
+  "gold": {
+   "ticket_id": "TCK-30021",
+   "customer_email": "user410@example.com",
+   "subject": "Add teammate to account",
+   "priority": "urgent",
+   "category": "billing",
+   "product": "Atlas Dashboard"
+  }
+ },
+ {
+  "id": "d0153",
+  "kind": "invoice",
+  "text": "Cedar Ridge Hardware\nInvoice No. INV-2026-2752 | Issued 2026-08-20 | Payment due 2026-09-19\nQty | Description | Unit\n7 | Rack mount kit | GBP 317.71\nTOTAL GBP 2,223.97",
+  "gold": {
+   "invoice_number": "INV-2026-2752",
+   "vendor": "Cedar Ridge Hardware",
+   "invoice_date": "2026-08-20",
+   "due_date": "2026-09-19",
+   "currency": "GBP",
+   "line_items": [
+    {
+     "description": "Rack mount kit",
+     "quantity": 7,
+     "unit_price": 317.71
+    }
+   ],
+   "total": 2223.97
+  }
+ },
+ {
+  "id": "d0157",
+  "kind": "ticket",
+  "text": "Ticket TCK-97202\nFrom: user403@example.com\nSubject: Add teammate to account\nPriority: Urgent   Category: Access\nProduct: Beacon Mobile",
+  "gold": {
+   "ticket_id": "TCK-97202",
+   "customer_email": "user403@example.com",
+   "subject": "Add teammate to account",
+   "priority": "urgent",
+   "category": "access",
+   "product": "Beacon Mobile"
+  }
+ },
+ {
+  "id": "d0162",
+  "kind": "invoice",
+  "text": "Cedar Ridge Hardware\nInvoice No. INV-2026-7784 | Issued 2026-01-21 | Payment due 2026-02-20\nQty | Description | Unit\n10 | Label roll | GBP 24.63\n5 | Consulting hour | GBP 47.86\n1 | Support plan | GBP 80.03\nTOTAL GBP 565.63",
+  "gold": {
+   "invoice_number": "INV-2026-7784",
+   "vendor": "Cedar Ridge Hardware",
+   "invoice_date": "2026-01-21",
+   "due_date": "2026-02-20",
+   "currency": "GBP",
+   "line_items": [
+    {
+     "description": "Label roll",
+     "quantity": 10,
+     "unit_price": 24.63
+    },
+    {
+     "description": "Consulting hour",
+     "quantity": 5,
+     "unit_price": 47.86
+    },
+    {
+     "description": "Support plan",
+     "quantity": 1,
+     "unit_price": 80.03
+    }
+   ],
+   "total": 565.63
+  }
+ },
+ {
+  "id": "d0165",
+  "kind": "invoice",
+  "text": "INVOICE INV-2026-0895\nFrom: Meridian Cloud Services\nDate: Jun 4, 2026\nDue: Jun 18, 2026\nCurrency: GBP\nItems:\n- Standard widget x1 @ 175.12\n- Cloud storage (TB) x11 @ 233.42\nTotal due: 2,742.74",
+  "gold": {
+   "invoice_number": "INV-2026-0895",
+   "vendor": "Meridian Cloud Services",
+   "invoice_date": "2026-06-04",
+   "due_date": "2026-06-18",
+   "currency": "GBP",
+   "line_items": [
+    {
+     "description": "Standard widget",
+     "quantity": 1,
+     "unit_price": 175.12
+    },
+    {
+     "description": "Cloud storage (TB)",
+     "quantity": 11,
+     "unit_price": 233.42
+    }
+   ],
+   "total": 2742.74
+  }
+ },
+ {
+  "id": "d0178",
+  "kind": "ticket",
+  "text": "[TCK-50562] Cannot log in after password reset\nReporter user721@example.com | Severity P1 | Area: feature | Product: Relay API",
+  "gold": {
+   "ticket_id": "TCK-50562",
+   "customer_email": "user721@example.com",
+   "subject": "Cannot log in after password reset",
+   "priority": "urgent",
+   "category": "feature",
+   "product": "Relay API"
+  }
+ },
+ {
+  "id": "d0186",
+  "kind": "invoice",
+  "text": "INVOICE INV-2026-8299\nFrom: Meridian Cloud Services\nDate: Sep 7, 2026\nDue: Sep 21, 2026\nCurrency: USD\nItems:\n- Shipping crate x12 @ 383.92\n- Consulting hour x5 @ 130.89\n- Standard widget x4 @ 258.05\nTotal due: 6,293.69",
+  "gold": {
+   "invoice_number": "INV-2026-8299",
+   "vendor": "Meridian Cloud Services",
+   "invoice_date": "2026-09-07",
+   "due_date": "2026-09-21",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Shipping crate",
+     "quantity": 12,
+     "unit_price": 383.92
+    },
+    {
+     "description": "Consulting hour",
+     "quantity": 5,
+     "unit_price": 130.89
+    },
+    {
+     "description": "Standard widget",
+     "quantity": 4,
+     "unit_price": 258.05
+    }
+   ],
+   "total": 6293.69
+  }
+ },
+ {
+  "id": "d0193",
+  "kind": "ticket",
+  "text": "Ticket TCK-64822\nFrom: user521@example.com\nSubject: Charged twice this month\nPriority: Medium   Category: Billing\nProduct: Ledger Sync",
+  "gold": {
+   "ticket_id": "TCK-64822",
+   "customer_email": "user521@example.com",
+   "subject": "Charged twice this month",
+   "priority": "medium",
+   "category": "billing",
+   "product": "Ledger Sync"
+  }
+ },
+ {
+  "id": "d0196",
+  "kind": "ticket",
+  "text": "Ticket TCK-31259\nFrom: user158@example.com\nSubject: Add teammate to account\nPriority: High   Category: Bug\nProduct: Atlas Dashboard",
+  "gold": {
+   "ticket_id": "TCK-31259",
+   "customer_email": "user158@example.com",
+   "subject": "Add teammate to account",
+   "priority": "high",
+   "category": "bug",
+   "product": "Atlas Dashboard"
+  }
+ },
+ {
+  "id": "d0197",
+  "kind": "job",
+  "text": "Job JOB-2297: Product Designer at Fernwood Labs\nLocation: Raleigh, NC (Remote)\nType: Part-time\nSalary: \u20ac125,000 - \u20ac137,000\nSkills: go, figma",
+  "gold": {
+   "job_id": "JOB-2297",
+   "title": "Product Designer",
+   "company": "Fernwood Labs",
+   "location": "Raleigh, NC",
+   "remote": true,
+   "employment_type": "part_time",
+   "salary_min": 125000,
+   "salary_max": 137000,
+   "currency": "EUR",
+   "skills": [
+    "go",
+    "figma"
+   ]
+  }
+ },
+ {
+  "id": "d0198",
+  "kind": "invoice",
+  "text": "Cedar Ridge Hardware\nInvoice No. INV-2026-2246 | Issued 2026-09-25 | Payment due 2026-10-09\nQty | Description | Unit\n2 | Rack mount kit | GBP 332.44\n10 | Support plan | GBP 293.69\n5 | Label roll | GBP 74.25\nTOTAL GBP 3,973.03",
+  "gold": {
+   "invoice_number": "INV-2026-2246",
+   "vendor": "Cedar Ridge Hardware",
+   "invoice_date": "2026-09-25",
+   "due_date": "2026-10-09",
+   "currency": "GBP",
+   "line_items": [
+    {
+     "description": "Rack mount kit",
+     "quantity": 2,
+     "unit_price": 332.44
+    },
+    {
+     "description": "Support plan",
+     "quantity": 10,
+     "unit_price": 293.69
+    },
+    {
+     "description": "Label roll",
+     "quantity": 5,
+     "unit_price": 74.25
+    }
+   ],
+   "total": 3973.03
+  }
+ },
+ {
+  "id": "d0199",
+  "kind": "ticket",
+  "text": "[TCK-86406] Charged twice this month\nReporter user415@example.com | Severity P4 | Area: billing | Product: Beacon Mobile",
+  "gold": {
+   "ticket_id": "TCK-86406",
+   "customer_email": "user415@example.com",
+   "subject": "Charged twice this month",
+   "priority": "low",
+   "category": "billing",
+   "product": "Beacon Mobile"
+  }
+ },
+ {
+  "id": "d0204",
+  "kind": "invoice",
+  "text": "Quill & Anvil Printing\nInvoice No. INV-2026-0741 | Issued 2026-05-14 | Payment due 2026-05-28\nQty | Description | Unit\n9 | Shipping crate | USD 99.16\n8 | Label roll | USD 45.63\n2 | Consulting hour | USD 288.25\nTOTAL USD 1,833.98",
+  "gold": {
+   "invoice_number": "INV-2026-0741",
+   "vendor": "Quill & Anvil Printing",
+   "invoice_date": "2026-05-14",
+   "due_date": "2026-05-28",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Shipping crate",
+     "quantity": 9,
+     "unit_price": 99.16
+    },
+    {
+     "description": "Label roll",
+     "quantity": 8,
+     "unit_price": 45.63
+    },
+    {
+     "description": "Consulting hour",
+     "quantity": 2,
+     "unit_price": 288.25
+    }
+   ],
+   "total": 1833.98
+  }
+ },
+ {
+  "id": "d0209",
+  "kind": "job",
+  "text": "Parcel & Pine is hiring: Data Analyst (JOB-8477)\nWhere: Denver, CO - On-site\nEmployment: contract\nCompensation: 101k-151k USD\nStack: sql; go; figma",
+  "gold": {
+   "job_id": "JOB-8477",
+   "title": "Data Analyst",
+   "company": "Parcel & Pine",
+   "location": "Denver, CO",
+   "remote": false,
+   "employment_type": "contract",
+   "salary_min": 101000,
+   "salary_max": 151000,
+   "currency": "USD",
+   "skills": [
+    "sql",
+    "go",
+    "figma"
+   ]
+  }
+ },
+ {
+  "id": "d0211",
+  "kind": "ticket",
+  "text": "[TCK-91429] Export button does nothing\nReporter user202@example.com | Severity P4 | Area: billing | Product: Beacon Mobile",
+  "gold": {
+   "ticket_id": "TCK-91429",
+   "customer_email": "user202@example.com",
+   "subject": "Export button does nothing",
+   "priority": "low",
+   "category": "billing",
+   "product": "Beacon Mobile"
+  }
+ },
+ {
+  "id": "d0212",
+  "kind": "job",
+  "text": "Parcel & Pine is hiring: Site Reliability Engineer (JOB-1853)\nWhere: Remote - Denver, CO\nEmployment: contract\nCompensation: 96k-138k EUR\nStack: figma; go",
+  "gold": {
+   "job_id": "JOB-1853",
+   "title": "Site Reliability Engineer",
+   "company": "Parcel & Pine",
+   "location": "Denver, CO",
+   "remote": true,
+   "employment_type": "contract",
+   "salary_min": 96000,
+   "salary_max": 138000,
+   "currency": "EUR",
+   "skills": [
+    "figma",
+    "go"
+   ]
+  }
+ },
+ {
+  "id": "d0213",
+  "kind": "invoice",
+  "text": "Cedar Ridge Hardware\nInvoice No. INV-2026-7441 | Issued 2026-08-14 | Payment due 2026-08-28\nQty | Description | Unit\n10 | Rack mount kit | GBP 118.88\n4 | Cloud storage (TB) | GBP 295.69\n12 | Consulting hour | GBP 220.79\nTOTAL GBP 5,021.04",
+  "gold": {
+   "invoice_number": "INV-2026-7441",
+   "vendor": "Cedar Ridge Hardware",
+   "invoice_date": "2026-08-14",
+   "due_date": "2026-08-28",
+   "currency": "GBP",
+   "line_items": [
+    {
+     "description": "Rack mount kit",
+     "quantity": 10,
+     "unit_price": 118.88
+    },
+    {
+     "description": "Cloud storage (TB)",
+     "quantity": 4,
+     "unit_price": 295.69
+    },
+    {
+     "description": "Consulting hour",
+     "quantity": 12,
+     "unit_price": 220.79
+    }
+   ],
+   "total": 5021.04
+  }
+ },
+ {
+  "id": "d0218",
+  "kind": "job",
+  "text": "Helix Robotics is hiring: Support Engineer (JOB-3690)\nWhere: Remote - Portland, OR\nEmployment: part time\nCompensation: 126k-144k GBP\nStack: go; pytorch",
+  "gold": {
+   "job_id": "JOB-3690",
+   "title": "Support Engineer",
+   "company": "Helix Robotics",
+   "location": "Portland, OR",
+   "remote": true,
+   "employment_type": "part_time",
+   "salary_min": 126000,
+   "salary_max": 144000,
+   "currency": "GBP",
+   "skills": [
+    "go",
+    "pytorch"
+   ]
+  }
+ },
+ {
+  "id": "d0223",
+  "kind": "ticket",
+  "text": "Ticket TCK-11401\nFrom: user126@example.com\nSubject: Cannot log in after password reset\nPriority: High   Category: Feature\nProduct: Ledger Sync",
+  "gold": {
+   "ticket_id": "TCK-11401",
+   "customer_email": "user126@example.com",
+   "subject": "Cannot log in after password reset",
+   "priority": "high",
+   "category": "feature",
+   "product": "Ledger Sync"
+  }
+ },
+ {
+  "id": "d0224",
+  "kind": "job",
+  "text": "Job JOB-7163: ML Engineer at Orbit Freight\nLocation: Portland, OR (Remote)\nType: Full-time\nSalary: \u00a3128,000 - \u00a3176,000\nSkills: figma, python, terraform",
+  "gold": {
+   "job_id": "JOB-7163",
+   "title": "ML Engineer",
+   "company": "Orbit Freight",
+   "location": "Portland, OR",
+   "remote": true,
+   "employment_type": "full_time",
+   "salary_min": 128000,
+   "salary_max": 176000,
+   "currency": "GBP",
+   "skills": [
+    "figma",
+    "python",
+    "terraform"
+   ]
+  }
+ },
+ {
+  "id": "d0234",
+  "kind": "invoice",
+  "text": "Meridian Cloud Services\nInvoice No. INV-2026-0720 | Issued 2026-06-28 | Payment due 2026-07-12\nQty | Description | Unit\n1 | Label roll | USD 26.60\n7 | Consulting hour | USD 235.15\nTOTAL USD 1,672.65",
+  "gold": {
+   "invoice_number": "INV-2026-0720",
+   "vendor": "Meridian Cloud Services",
+   "invoice_date": "2026-06-28",
+   "due_date": "2026-07-12",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Label roll",
+     "quantity": 1,
+     "unit_price": 26.6
+    },
+    {
+     "description": "Consulting hour",
+     "quantity": 7,
+     "unit_price": 235.15
+    }
+   ],
+   "total": 1672.65
+  }
+ },
+ {
+  "id": "d0239",
+  "kind": "job",
+  "text": "Helix Robotics is hiring: ML Engineer (JOB-5755)\nWhere: Remote - Portland, OR\nEmployment: part time\nCompensation: 114k-146k USD\nStack: python; kubernetes; terraform",
+  "gold": {
+   "job_id": "JOB-5755",
+   "title": "ML Engineer",
+   "company": "Helix Robotics",
+   "location": "Portland, OR",
+   "remote": true,
+   "employment_type": "part_time",
+   "salary_min": 114000,
+   "salary_max": 146000,
+   "currency": "USD",
+   "skills": [
+    "python",
+    "kubernetes",
+    "terraform"
+   ]
+  }
+ }
+]
