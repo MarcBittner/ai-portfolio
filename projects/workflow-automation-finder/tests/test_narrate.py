@@ -6,9 +6,9 @@ FACTS = "Top candidate: Key delivery (9.6 h/week). Validation: 10/10 pass."
 
 
 class _Resp:
-    def __init__(self, text):
+    def __init__(self, text, tier="free"):
         self.body = json.dumps({"choices": [{"message": {"content": text}}],
-                                "x_tier": "free", "x_label": "free model"}).encode()
+                                "x_tier": tier, "x_label": "free model"}).encode()
 
     def read(self):
         return self.body
@@ -46,3 +46,11 @@ def test_unreachable_gateway_falls_back(monkeypatch):
     monkeypatch.setenv("LLM_TIMEOUT", "1")
     out = narrate.narrate(FACTS)
     assert out["source"] == "template" and "unreachable" in out["label"]
+
+
+def test_gateway_offline_tier_is_not_shown_as_a_model_answer(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw.invalid")
+    monkeypatch.setattr(narrate.urllib.request, "urlopen",
+                        lambda *a, **k: _Resp("Generic canned text.", tier="offline"))
+    out = narrate.narrate(FACTS)
+    assert out["source"] == "template" and out["text"] == FACTS
