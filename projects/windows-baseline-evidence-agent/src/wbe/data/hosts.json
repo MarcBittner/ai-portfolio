@@ -1,0 +1,14 @@
+[
+ {"name":"FIN-WS-014","title":"Finance workstation (mostly hardened)","os":"Windows 11 23H2","role":"workstation",
+  "bitlocker":"On","defender_realtime":true,"defender_sig_age_days":1,"firewall":{"domain":true,"private":true,"public":true},
+  "smb1":false,"rdp_enabled":false,"rdp_nla":true,"laps":true,"local_admins":["Administrator","IT-Admins"],
+  "min_password_length":14,"lockout_threshold":5,"last_patch_days":9,"scriptblock_logging":true,"audit_logon":"Success and Failure","tls10":false},
+ {"name":"APP-SRV-02","title":"Windows Server 2019 app server (several gaps)","os":"Windows Server 2019","role":"server",
+  "bitlocker":"Off","defender_realtime":true,"defender_sig_age_days":4,"firewall":{"domain":true,"private":true,"public":false},
+  "smb1":true,"rdp_enabled":true,"rdp_nla":false,"laps":false,"local_admins":["Administrator","IT-Admins","svc-backup","jsmith"],
+  "min_password_length":8,"lockout_threshold":0,"last_patch_days":71,"scriptblock_logging":false,"audit_logon":"Success","tls10":true},
+ {"name":"DEV-LAPTOP-31","title":"Developer laptop (stale patches, Defender off)","os":"Windows 10 22H2","role":"workstation",
+  "bitlocker":"On","defender_realtime":false,"defender_sig_age_days":38,"firewall":{"domain":true,"private":true,"public":true},
+  "smb1":false,"rdp_enabled":false,"rdp_nla":true,"laps":true,"local_admins":["Administrator","IT-Admins","devuser"],
+  "min_password_length":12,"lockout_threshold":10,"last_patch_days":124,"scriptblock_logging":true,"audit_logon":"Success and Failure","tls10":false}
+]
