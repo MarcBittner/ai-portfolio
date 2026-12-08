@@ -25,6 +25,11 @@ test("model questions are kept only when they are real questions; others fall ba
   assert.ok(dead.questions.every((q) => q.source === "template") && dead.note === "down");
 });
 
+test("doubled question marks from a small model are collapsed", async () => {
+  const r = await questionsFor(ASKS[0].ask, async () => ({ text: "Who owns this problem??", tier: "fallback", label: "" }));
+  assert.equal(r.questions[0].text, "Who owns this problem?");
+});
+
 test("percentile uses nearest rank", () => {
   assert.equal(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 90), 9);
   assert.equal(percentile([], 50), 0);

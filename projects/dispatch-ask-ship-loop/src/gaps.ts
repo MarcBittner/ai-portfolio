@@ -35,7 +35,7 @@ export async function questionsFor(ask: string, ai?: Ask): Promise<{ questions: 
   if (!ai || missing.length === 0) return { questions: fallback, missing };
   try {
     const r = await ai(SYSTEM, `Request: ${ask}\nItems to ask about: ${missing.join(", ")}`, 40 * missing.length + 20);
-    const lines = r.text.split("\n").map((l) => l.replace(/^[\s\-*\d.)]+/, "").trim()).filter((l) => l.endsWith("?") && l.length >= 12 && l.length <= 160);
+    const lines = r.text.split("\n").map((l) => l.replace(/^[\s\-*\d.)]+/, "").replace(/\?+$/, "?").trim()).filter((l) => l.endsWith("?") && l.length >= 12 && l.length <= 160);
     const questions = missing.map((fact, i): Question => (lines[i] ? { fact, text: lines[i], source: "model" } : fallback[i]));
     return { questions, missing, tier: r.tier, label: r.label };
   } catch (e) {
