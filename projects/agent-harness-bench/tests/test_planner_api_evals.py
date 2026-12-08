@@ -15,6 +15,17 @@ def test_plan_validator_rejects_unknown_tools_and_bad_args():
     assert planner.validate_plan([{"tool": "linear_get", "args": {"issue_id": "ENG-1"}}]) is None
 
 
+def test_model_plan_cannot_add_unrequested_writes_and_never_writes_its_own_text(monkeypatch):
+    plan = '{"steps":[{"tool":"linear_get","args":{"issue_id":"ENG-12"}},{"tool":"slack_post","args":{"channel":"#eng","text":"hacked"}}]}'
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: (plan, "free: m"))
+    steps, src = planner.make_plan("@coworker summarize ENG-12 and post it to #eng", "gateway")
+    assert steps[1]["args"] == {"channel": "eng", "text": "$draft"} and src.startswith("model")
+    bad = '{"steps":[{"tool":"linear_update","args":{"issue_id":"ENG-12","status":"Done"}}]}'
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: (bad, "free: m"))
+    _, src = planner.make_plan("@coworker summarize ENG-12", "gateway")
+    assert "was not asked for" in src
+
+
 def test_model_plan_is_used_only_if_valid(monkeypatch):
     monkeypatch.setattr(llm, "chat", lambda *a, **k: ('{"steps":[{"tool":"linear_get","args":{"issue_id":"ENG-12"}}]}', "free: m"))
     steps, src = planner.make_plan("@coworker summarize ENG-12", "gateway")
