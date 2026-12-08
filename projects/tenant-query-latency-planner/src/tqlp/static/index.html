@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant query latency planner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.block{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}
+.approved,.provisioned,.ok{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.err{color:var(--bad)}.add{color:var(--ok)}.hidden{display:none}
+textarea{width:100%;height:120px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px system-ui}
+input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+h2{font-size:15px}mark{background:#3b3010;color:var(--fg);padding:0 2px}
+.verdict{font-size:20px;font-weight:700;padding:10px 14px;border-radius:8px;border:1px solid var(--line);margin-bottom:10px}.verdict.promote{color:var(--ok);border-color:var(--ok)}.verdict.hold{color:var(--warn);border-color:var(--warn)}.verdict.rollback{color:var(--bad);border-color:var(--bad)}.pass{color:var(--ok);border-color:var(--ok)}.fail{color:var(--bad);border-color:var(--bad)}svg{background:#0b0f14;border:1px solid var(--line);border-radius:4px}</style>
+</head>
+<body>
+<header>
+<h1>Tenant query latency planner</h1>
+<p>A shared pool of query workers serves four tenants, each with a p99 latency target by tier. When one tenant (often an AI agent) floods the pool, the planner finds the cheapest layout that keeps everyone inside target, checks it with an independent simulation, and waits for a person to approve. Synthetic load; nothing touches a cluster. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/tenant-query-latency-planner#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="plan" class="on">1. Plan</button>
+<button data-t="art">2. Change artefacts</button>
+<button data-t="audit">3. Approval and audit</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<section id="t-plan">
+<div class="bar" id="samples"></div>
+<div class="bar"><span class="dim" id="status">Pick a scenario above. Each is a snapshot of tenant load on the pool.</span></div>
+<div id="out" class="hidden">
+<div id="verdict" class="verdict"></div>
+<div id="note" class="card"></div>
+<h2>Tenants: now against after the change</h2>
+<div id="tenants" class="card"></div>
+<div class="bar"><button class="s" id="verify">Verify by simulation</button><span class="dim">Replays the chosen layout in a separate discrete-event simulator.</span></div>
+<div id="vbox" class="card hidden"></div>
+<div id="rej" class="card"></div>
+</div>
+<details class="card"><summary>Bring your own scenario (JSON)</summary>
+<p class="dim">workers (now), budget (ceiling), tenants with name, tier (gold, silver, bronze), qps, baseline_qps, svc (mean query seconds). Pre-filled with a valid example.</p>
+<textarea id="custom" spellcheck="false" style="height:200px"></textarea>
+<div class="bar"><button class="s" id="plancustom">Plan this scenario</button><span id="cerr" class="err"></span></div>
+</details>
+</section>
+<section id="t-art" class="hidden">
+<h2>Pool layout</h2><pre id="manifest">Plan a scenario first.</pre>
+<h2>Terraform</h2><pre id="tf"></pre>
+</section>
+<section id="t-audit" class="hidden">
+<div class="card">
+<div class="bar"><span id="gate" class="dim"></span></div>
+<div class="bar"><input id="who" placeholder="approver name" maxlength="40" value="platform-oncall">
+<input id="reason" placeholder="reason (required only when the plan leaves tenants over target)" maxlength="200" style="min-width:380px">
+<button class="p" id="approve" disabled>Approve</button><button class="s" id="apply" disabled>Apply (simulated)</button></div>
+<div id="amsg" class="err"></div>
+</div>
+<div id="audit" class="card"><span class="dim">Nothing yet.</span></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(localStorage.tqlpSid||(localStorage.tqlpSid='s'+Math.random().toString(36).slice(2,12)));
+let snap=null;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||j.detail||('HTTP '+r.status));return j}
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ ['plan','art','audit','eval'].forEach(x=>$('t-'+x).classList.toggle('hidden',x!==t));if(t==='eval')loadEval()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+(async()=>{const j=await api('/api/samples');$('custom').value=JSON.stringify(j.example,null,1);
+ j.samples.forEach(s=>{const b=el('button','s',s.title);b.dataset.sample=s.id;b.title=s.blurb;b.onclick=()=>plan({sample:s.id});$('samples').append(b)})})();
+async function plan(body){
+ $('status').textContent='Planning…';$('cerr').textContent='';$('vbox').classList.add('hidden');
+ try{snap=await api('/api/plan',body);render();$('status').textContent='Planned '+snap.source+'.';note()}
+ catch(e){$('status').textContent='Error: '+e.message;$('cerr').textContent=e.message}}
+$('plancustom').onclick=()=>{let c;try{c=JSON.parse($('custom').value)}catch(e){$('cerr').textContent='Not valid JSON: '+e.message;return}plan({custom:c})};
+async function note(){
+ const box=$('note');box.textContent='Model is writing the change request…';
+ try{const x=await api('/api/note',{});box.textContent='';box.append(el('b','','Change request: '),el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}
+ catch(e){box.textContent='Change request unavailable: '+e.message}}
+const ms=r=>r.unstable?'overloaded':(r.p99_ms+' ms');
+function render(){
+ $('out').classList.remove('hidden');const p=snap.plan;
+ const v=$('verdict');v.className='verdict '+(p.degraded?'rollback':'promote');
+ v.textContent=(p.degraded?'CANNOT MEET EVERY TARGET: ':'PLAN: ')+p.strategy+' · '+p.workers+' workers (now '+p.current_workers+', budget '+p.budget+')';
+ const tb=$('tenants');tb.textContent='';const t=el('table');
+ t.append(Object.assign(el('tr'),{innerHTML:'<th>tenant</th><th>tier</th><th>load now</th><th>p99 now</th><th>target</th><th>admitted after</th><th>p99 after</th><th>result</th>'}));
+ p.rows.forEach((r,i)=>{const b=p.before[i],tr=el('tr');tr.dataset.tenant=r.name;
+  const bd=el('span','badge '+(r.ok?'ok':'block'),r.ok?'inside target':'misses');const td=el('td');td.append(bd);
+  tr.append(el('td','',r.name),el('td','',r.tier),el('td','',r.qps+' q/s'),el('td',b.ok?'':'err',ms(b)),el('td','',r.slo_ms+' ms'),
+   el('td','',r.admitted_qps+' q/s'+(p.layout.mode==='isolated'?' · '+(p.layout.alloc[r.name]||0)+' workers':'')),el('td','',ms(r)),td);t.append(tr)});tb.append(t);
+ const rj=$('rej');rj.textContent='';rj.append(el('h3','','Cheaper options that were rejected'));
+ if(!p.rejected.length)rj.append(el('div','dim','None: the current shared pool already meets every target.'));
+ p.rejected.forEach(o=>rj.append(el('div','',o.strategy+': '+o.why_not)));
+ $('manifest').textContent=snap.manifest;$('tf').textContent=snap.terraform;renderGate()}
+$('verify').onclick=async()=>{try{const j=await api('/api/verify',{});const b=$('vbox');b.classList.remove('hidden');b.textContent='';
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>tenant</th><th>predicted p99</th><th>simulated p99</th><th>target</th>'}));
+ j.rows.forEach(r=>{const tr=el('tr');[r.name,r.predicted_ms===null?'overloaded':r.predicted_ms+' ms',r.simulated_ms===null?'overloaded / too few':r.simulated_ms+' ms',r.slo_ms+' ms'].forEach(x=>tr.append(el('td','',x)));t.append(tr)});
+ b.append(t,el('p','dim',j.note+'. The formula is deliberately conservative: predicted is at or above simulated.'))}catch(e){$('status').textContent=e.message}};
+function renderGate(){
+ const g=$('gate');g.textContent='';g.append(el('span','badge '+(snap.status==='planned'?'':'pass'),'status: '+snap.status),
+  el('span','dim',snap.plan.degraded?'This plan leaves tenants over target. Approving it needs a written reason.':'Every tenant is inside target. Approval needs only a name.'));
+ $('approve').disabled=snap.status==='applied';$('apply').disabled=snap.status!=='approved';
+ const a=$('audit');a.textContent='';
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>#</th><th>actor</th><th>action</th><th>target</th><th>detail</th><th>hash</th>'}));
+ snap.audit.forEach(e=>{const tr=el('tr');[e.seq,e.actor,e.action,e.target,e.detail,e.hash.slice(0,12)+'… (prev '+e.prev.slice(0,6)+'…)'].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});a.append(t)}
+$('approve').onclick=async()=>{$('amsg').className='err';$('amsg').textContent='';try{snap=await api('/api/approve',{approver:$('who').value,reason:$('reason').value});renderGate();$('amsg').className='ok';$('amsg').textContent='Approved'+(snap.decision.degraded?' (degraded plan, reason recorded)':'')}catch(e){$('amsg').textContent=e.message}};
+$('apply').onclick=async()=>{$('amsg').className='err';$('amsg').textContent='';try{snap=await api('/api/apply',{});renderGate();$('amsg').className='ok';$('amsg').textContent='Applied (simulated): no cluster or Terraform call was made.'}catch(e){$('amsg').textContent=e.message}};
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','',j.runs+' generated tenant mixes. '+(j.passed?'Gate passed.':'GATE FAILED.')+' '+j.broken_before+' already broke a target on the shared pool; the plan fixed '+j.fixed_by_plan+' within budget; '+j.feasible+' were feasible by quotas (checked without the planner).'));
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>strategy chosen</th><th>runs</th><th>degraded</th>'}));
+ j.rows.forEach(x=>{const tr=el('tr');[x.strategy,x.runs,x.degraded].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});b.append(t);
+ const m=el('table');m.append(Object.assign(el('tr'),{innerHTML:'<th>metric</th><th>value</th><th>floor</th><th>gate</th>'}));
+ Object.entries(j.metrics).forEach(([k,v])=>{const tr=el('tr');[k,v.toFixed(3),(k==='false_pass_rate'?'<= ':'>= ')+j.floors[k],j.gate[k]?'pass':'FAIL'].forEach(x=>tr.append(el('td','',x)));m.append(tr)});b.append(m);
+ b.append(el('p','dim','False pass: the planner called a tenant safe and a separate simulation disagreed ('+j.claims+' claims checked). Predicted over simulated p99: median '+j.predicted_over_simulated.median+', min '+j.predicted_over_simulated.min+'.'))}
+</script>
+</body>
+</html>
