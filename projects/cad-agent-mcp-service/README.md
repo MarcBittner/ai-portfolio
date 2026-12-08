@@ -20,7 +20,7 @@ Agents that touch design and manufacturing systems need three things before anyo
 6. **Onboarding tab.** Register a new agent, handshake over MCP, first scored run: one click, timed on the server. Choose the read-only identity to see the permission check refuse it.
 7. **Eval tab** and **Audit tab** show the per-class scores and the hash chain.
 
-The free-form sample and the "Shared LLM gateway" setting use a real model through the shared gateway. When the small fallback model answers, the page says so. On the CPU tier this can take up to a minute.
+The free-form sample and the "Shared LLM gateway" setting use a real model through the shared gateway (it phrases the summary, and reads briefs the rules cannot parse). When the small fallback model answers, the page says so; when the shared gateway is busy the page says that instead and the deterministic text is shown. On the CPU tier this can take up to a minute.
 
 ## Why it is built this way
 
