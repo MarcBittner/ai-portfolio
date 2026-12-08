@@ -87,6 +87,7 @@ jobs:
           - ai-engineering-task-factory
           - reliability-triage-agent
           - email-platform-incident-agent
+          - dependency-risk-scanner-platform-ops
           - observability-investigation-agent
           - edge-router-config-agent
           - vector-search-support-agent
