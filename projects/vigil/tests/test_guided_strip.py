@@ -1,6 +1,7 @@
 from pathlib import Path
 
-INDEX = Path(__file__).resolve().parents[1] / "src" / "vigil" / "static" / "index.html"
+ROOT = Path(__file__).resolve().parents[1]
+INDEX = ROOT / "src" / "vigil" / "static" / "index.html"
 
 
 def test_try_this_strip_present():
