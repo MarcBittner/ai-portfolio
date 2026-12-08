@@ -8,6 +8,9 @@ on:
       require_live:
         description: "true = fail examples answered by the mock/offline tier"
         default: "false"
+      url:
+        description: "Optional: walk this URL instead of live-urls.json (single demo only)"
+        default: ""
       local_project:
         description: "Optional: build projects/<name> from this commit, run it on :8080 and walk it instead of the live URL"
         default: ""
@@ -29,6 +32,8 @@ jobs:
           for i in $(seq 30); do curl -fs localhost:8080/health && break; sleep 2; done
           echo "UI_WALK_URL=http://localhost:8080" >> "$GITHUB_ENV"
       - name: walk every guided example
+        env:
+          UI_WALK_URL_INPUT: ${{ github.event.inputs.url }}
         run: python3 scripts/ui-walk.py --out ui-walk-out ${{ github.event.inputs.require_live == 'true' && '--require-live' || '' }} ${{ github.event.inputs.demos }}
       - uses: actions/upload-artifact@v4
         if: always()
