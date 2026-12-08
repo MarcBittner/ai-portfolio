@@ -48,8 +48,8 @@ def test_custom_document():
 
 def test_model_calls_stay_offline_without_gateway(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
-    d = client.post("/api/model-run", json={"customer": "labs"}).json()
-    assert d["gateway"] is False and d["results"]
-    assert all(r["source"].startswith("offline") and r["accepted"] is False for r in d["results"])
+    d = client.post("/api/model-run", json={"customer": "labs", "item_id": "labs-08"}).json()
+    assert d["gateway"] is False and d["result"]["source"].startswith("offline") and d["result"]["accepted"] is False
+    assert client.post("/api/model-run", json={"customer": "labs", "item_id": "labs-01"}).status_code == 404
     p = client.post("/api/propose", json={"customer": "labs", "section": "SB.2"}).json()
     assert p["accepted"] is None and p["reasons"] == ["no model answered"]
