@@ -28,6 +28,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - **[persona-twin](https://persona-twin.demo.tanglement.ai)** — RAG pipeline with a layered eval harness: retrieval, grounding and answer quality scored separately.
 - **[arbiter](https://arbiter.demo.tanglement.ai)** — LLM cost/quality routing driven by measured, shadow-judged quality, with caching and savings analytics.
 - **[counsel](https://counsel.demo.tanglement.ai)** — Trust-gated LLM agent: code decides every number, citations are validated, actions need human approval.
+- **[agent-platform-sdk](https://agent-platform-sdk.demo.tanglement.ai)** — Shared agent runtime with a support agent and a clinical decision-support agent: one action gate (roles, replay protection, validation, tamper-evident audit), model output checked by code, eval gate and incident-to-eval loop.
 - **[evalkit](https://evalkit.demo.tanglement.ai)** — LLM evaluation toolkit with an LLM judge and a CI regression gate.
 - **[ai-document-review-rubric](https://ai-document-review-rubric.demo.tanglement.ai)** — Rubric reviewer for AI-written design docs, API specs, migration plans and runbooks, calibrated against human labels, with a regression gate.
 - **[agent-factory](https://agent-factory.demo.tanglement.ai)** — Declarative tool-using agent builder with guardrails and a swappable planner.
