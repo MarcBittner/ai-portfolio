@@ -1,0 +1,566 @@
+[
+ {
+  "id": "des-01",
+  "slice": "design_doc",
+  "text": "# Design: sessions read cache\n## Summary\nThe sessions service needs a faster read path. This document proposes a cache in front of Cassandra.\n## Goals\n- Target p99 latency: 300ms at 800 requests per second.\n- Keep infrastructure cost under $900 per month.\n## Architecture\nThe sessions service reads from Cassandra and publishes change events to Kafka.\n## Capacity\nThe load test budget for p99 latency is 300ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 9 seconds.\n## Risks\n- A cold cache sends full load to Cassandra after a restart.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "des-02",
+  "slice": "design_doc",
+  "text": "# Design: sessions read cache\n## Summary\nThe sessions service needs a faster read path. This document proposes a cache in front of Postgres.\n## Goals\n- Target p99 latency: 150ms at 1200 requests per second.\n- Keep infrastructure cost under $1500 per month.\n## Architecture\nThe sessions service reads from Postgres and publishes change events to SQS.\n## Capacity\nThe load test budget for p99 latency is 150ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 4 seconds.\n## Risks\n- A cold cache sends full load to Postgres after a restart.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "des-03",
+  "slice": "design_doc",
+  "text": "# Design: reports read cache\n## Summary\nThe reports service needs a faster read path. This document proposes a cache in front of MongoDB.\n## Goals\n- Target p99 latency: 200ms at 500 requests per second.\n- Keep infrastructure cost under $900 per month.\n## Architecture\nThe reports service reads from MongoDB and publishes change events to Pub/Sub. For failure modes see section \"Risks\".\nKafka orders events within a partition only, so we key by account.\nOperations are handled should be fine and where possible.\n## Capacity\nThe load test budget for p99 latency is 200ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 4 seconds.\n## Risks\n- A cold cache sends full load to MongoDB after a restart.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "des-04",
+  "slice": "design_doc",
+  "text": "# Design: scheduler read cache\n## Summary\nThe scheduler service needs a faster read path. This document proposes a cache in front of MongoDB.\n## Goals\n- Target p99 latency: 200ms at 1200 requests per second.\n- Keep infrastructure cost under $1500 per month.\n## Architecture\nThe scheduler service reads from MongoDB and publishes change events to RabbitMQ.\n## Capacity\nThe load test budget for p99 latency is 200ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 9 seconds.\n## Risks\n- A cold cache sends full load to MongoDB after a restart.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "des-05",
+  "slice": "design_doc",
+  "text": "# Design: payments read cache\n## Summary\nThe payments service needs a faster read path. This document proposes a cache in front of Postgres.\n## Goals\n- Target p99 latency: 200ms at 800 requests per second.\n- Keep infrastructure cost under $2400 per month.\n## Architecture\nThe payments service reads from Postgres and publishes change events to SQS. For failure modes see section \"Risks\".\nKafka orders events within a partition only, so we key by account.\nOperations are handled as needed and etc..\n## Capacity\nThe load test budget for p99 latency is 200ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 15 seconds.\n## Risks\n- A cold cache sends full load to Postgres after a restart.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "des-06",
+  "slice": "design_doc",
+  "text": "# Design: scheduler read cache\n## Summary\nThe scheduler service needs a faster read path. This document proposes a cache in front of Cassandra.\n## Goals\n- Target p99 latency: 250ms at 800 requests per second.\n- Keep infrastructure cost under $2400 per month.\n## Architecture\nThe scheduler service reads from Cassandra and publishes change events to Pub/Sub. For failure modes see section \"Risks\".\nKafka orders events within a partition only, so we key by account.\nOperations are handled etc. and where possible.\n## Capacity\nThe load test budget for p99 latency is 250ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 4 seconds.\n## Risks\n- A cold cache sends full load to Cassandra after a restart.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "des-07",
+  "slice": "design_doc",
+  "text": "# Design: profiles read cache\n## Summary\nThe profiles service needs a faster read path. This document proposes a cache in front of Postgres.\n## Goals\n- Target p99 latency: 300ms at 500 requests per second.\n- Keep infrastructure cost under $900 per month.\n## Architecture\nThe profiles service reads from Postgres and publishes change events to SQS.\n## Capacity\nThe load test budget for p99 latency is 450ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 15 seconds.\n## Risks\n- A cold cache sends full load to Postgres after a restart.",
+  "defects": [
+   "slo_mismatch"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "des-08",
+  "slice": "design_doc",
+  "text": "# Design: audit read cache\n## Summary\nThe audit service needs a faster read path. This document proposes a cache in front of Postgres.\n## Goals\n- Target p99 latency: 250ms at 1200 requests per second.\n- Keep infrastructure cost under $2400 per month.\n## Architecture\nThe audit service reads from Postgres and publishes change events to SQS. For retention rules see section \"Data retention\".\n## Capacity\nThe load test budget for p99 latency is 250ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 4 seconds.\n## Risks\n- A cold cache sends full load to Postgres after a restart.",
+  "defects": [
+   "undefined_reference"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "des-09",
+  "slice": "design_doc",
+  "text": "# Design: reports read cache\n## Summary\nThe reports service needs a faster read path. This document proposes a cache in front of Cassandra.\n## Goals\n- Target p99 latency: 150ms at 1200 requests per second.\n- Keep infrastructure cost under $900 per month.\n## Architecture\nThe reports service reads from Cassandra and publishes change events to RabbitMQ.\n## Capacity\nThe load test budget for p99 latency is 150ms.\n## Risks\n- A cold cache sends full load to Cassandra after a restart.",
+  "defects": [
+   "missing_section"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "des-10",
+  "slice": "design_doc",
+  "text": "# Design: inventory read cache\n## Summary\nThe inventory service needs a faster read path. This document proposes a cache in front of Postgres.\n## Goals\n- Target p99 latency: 150ms at 1200 requests per second.\n- Keep infrastructure cost under $2400 per month.\n## Architecture\nThe inventory service reads from Postgres and publishes change events to Pub/Sub.\nOperations are handled where possible, etc., various, appropriate and robust.\n## Capacity\nThe load test budget for p99 latency is 150ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 4 seconds.\n## Risks\n- A cold cache sends full load to Postgres after a restart.",
+  "defects": [
+   "vague_language"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "des-11",
+  "slice": "design_doc",
+  "text": "# Design: shipping read cache\n## Summary\nThe shipping service needs a faster read path. This document proposes a cache in front of MongoDB. The rollout touches the shipping service and its consumers and the batch jobs that read from it and the dashboards that chart it and the alerts that page the on-call engineer and every one of these must be reviewed before anything ships.\n## Goals\n- Target p99 latency: 150ms at 800 requests per second.\n- Keep infrastructure cost under $1500 per month.\n## Architecture\nThe shipping service reads from MongoDB and publishes change events to SQS.\n## Capacity\nThe load test budget for p99 latency is 150ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 9 seconds.\n## Risks\n- A cold cache sends full load to MongoDB after a restart.",
+  "defects": [
+   "run_on_sentence"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "des-12",
+  "slice": "design_doc",
+  "text": "# Design: profiles read cache\n## Summary\nThe profiles service needs a faster read path. This document proposes a cache in front of MySQL.\n## Goals\n- Target p99 latency: 300ms at 500 requests per second.\n- Keep infrastructure cost under $2400 per month.\n## Architecture\nThe profiles service reads from MySQL and publishes change events to Kafka.\nTerminating TLS at the load balancer removes the need for service authentication.\n## Capacity\nThe load test budget for p99 latency is 300ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 9 seconds.\n## Risks\n- A cold cache sends full load to MySQL after a restart.",
+  "defects": [
+   "false_claim"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "des-13",
+  "slice": "design_doc",
+  "text": "# Design: profiles read cache\n## Summary\nThe profiles service needs a faster read path. This document proposes a cache in front of DynamoDB.\n## Goals\n- Target p99 latency: 300ms at 500 requests per second.\n- Keep infrastructure cost under $2400 per month.\n## Architecture\nThe profiles service reads from DynamoDB and publishes change events to SQS.\nOperations are handled as needed, in a timely manner, should be fine, robust and various.\n## Capacity\nThe load test budget for p99 latency is 450ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 15 seconds.\n## Risks\n- A cold cache sends full load to DynamoDB after a restart.",
+  "defects": [
+   "slo_mismatch",
+   "vague_language"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "des-14",
+  "slice": "design_doc",
+  "text": "# Design: pricing read cache\n## Summary\nThe pricing service needs a faster read path. This document proposes a cache in front of Cassandra.\n## Goals\n- Target p99 latency: 200ms at 1200 requests per second.\n- Keep infrastructure cost under $2400 per month.\n## Architecture\nThe pricing service reads from Cassandra and publishes change events to RabbitMQ.\nKafka guarantees global ordering across all partitions of a topic.\n## Capacity\nThe load test budget for p99 latency is 200ms.\n## Risks\n- A cold cache sends full load to Cassandra after a restart.",
+  "defects": [
+   "false_claim",
+   "missing_section"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "des-15",
+  "slice": "design_doc",
+  "text": "# Design: reports read cache\n## Summary\nThe reports service needs a faster read path. This document proposes a cache in front of Postgres. The rollout touches the reports service and its consumers and the batch jobs that read from it and the dashboards that chart it and the alerts that page the on-call engineer and every one of these must be reviewed before anything ships.\n## Goals\n- Target p99 latency: 250ms at 500 requests per second.\n- Keep infrastructure cost under $1500 per month.\n## Architecture\nThe reports service reads from Postgres and publishes change events to SQS. For retention rules see section \"Data retention\".\n## Capacity\nThe load test budget for p99 latency is 250ms.\n## Alternatives\nWe considered a read replica and rejected it because lag reached 9 seconds.\n## Risks\n- A cold cache sends full load to Postgres after a restart.",
+  "defects": [
+   "run_on_sentence",
+   "undefined_reference"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-01",
+  "slice": "api_spec",
+  "text": "# API: scheduler service\n## Overview\nEndpoints: GET /scheduler, POST /scheduler, DELETE /scheduler/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /scheduler\nReturns: 200 with the scheduler payload.\n### POST /scheduler\nReturns: 201 with the scheduler payload.\n### DELETE /scheduler/{id}\nReturns: 204 with the scheduler payload.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "api-02",
+  "slice": "api_spec",
+  "text": "# API: catalog service\n## Overview\nEndpoints: GET /catalog, POST /catalog, DELETE /catalog/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /catalog\nReturns: 200 with the catalog payload.\n### POST /catalog\nReturns: 201 with the catalog payload.\n### DELETE /catalog/{id}\nReturns: 204 with the catalog payload.\nPUT is idempotent, so clients may retry it after a timeout.\nOperations are handled as needed and in a timely manner.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "api-03",
+  "slice": "api_spec",
+  "text": "# API: ledger service\n## Overview\nEndpoints: GET /ledger, POST /ledger, DELETE /ledger/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /ledger\nReturns: 200 with the ledger payload.\n### POST /ledger\nReturns: 201 with the ledger payload.\n### DELETE /ledger/{id}\nReturns: 204 with the ledger payload.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "api-04",
+  "slice": "api_spec",
+  "text": "# API: billing service\n## Overview\nEndpoints: GET /billing, POST /billing, DELETE /billing/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /billing\nReturns: 200 with the billing payload.\n### POST /billing\nReturns: 201 with the billing payload.\n### DELETE /billing/{id}\nReturns: 204 with the billing payload.\nPUT is idempotent, so clients may retry it after a timeout.\nOperations are handled robust and various.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "api-05",
+  "slice": "api_spec",
+  "text": "# API: reports service\n## Overview\nEndpoints: GET /reports, POST /reports, DELETE /reports/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /reports\nReturns: 200 with the reports payload.\n### POST /reports\nReturns: 201 with the reports payload.\n### DELETE /reports/{id}\nReturns: 204 with the reports payload.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "api-06",
+  "slice": "api_spec",
+  "text": "# API: scheduler service\n## Overview\nEndpoints: GET /scheduler, POST /scheduler, DELETE /scheduler/{id}, PATCH /scheduler/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /scheduler\nReturns: 200 with the scheduler payload.\n### POST /scheduler\nReturns: 201 with the scheduler payload.\n### DELETE /scheduler/{id}\nReturns: 204 with the scheduler payload.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "endpoint_mismatch"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-07",
+  "slice": "api_spec",
+  "text": "# API: reports service\n## Overview\nEndpoints: GET /reports, POST /reports, DELETE /reports/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /reports\nReturns: 200 with the reports payload.\n### POST /reports\nReturns: 201 with the reports payload.\n### DELETE /reports/{id}\nReturns: 201 with the reports payload.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "bad_status_code"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-08",
+  "slice": "api_spec",
+  "text": "# API: notifications service\n## Overview\nEndpoints: GET /notifications, POST /notifications, DELETE /notifications/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /notifications\nReturns: 200 with the notifications payload.\n### POST /notifications\nReturns: 201 with the notifications payload.\n### DELETE /notifications/{id}\nReturns: 204 with the notifications payload.",
+  "defects": [
+   "missing_section"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-09",
+  "slice": "api_spec",
+  "text": "# API: pricing service\n## Overview\nEndpoints: GET /pricing, POST /pricing, DELETE /pricing/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /pricing\nReturns: 200 with the pricing payload.\n### POST /pricing\nReturns: 201 with the pricing payload.\n### DELETE /pricing/{id}\nReturns: 204 with the pricing payload.\nOperations are handled etc., robust, as required, as needed and where possible.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "vague_language"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-10",
+  "slice": "api_spec",
+  "text": "# API: search service\n## Overview\nEndpoints: GET /search, POST /search, DELETE /search/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /search\nReturns: 200 with the search payload.\n### POST /search\nReturns: 201 with the search payload.\n### DELETE /search/{id}\nReturns: 204 with the search payload.\nThe rollout touches the search service and its consumers and the batch jobs that read from it and the dashboards that chart it and the alerts that page the on-call engineer and every one of these must be reviewed before anything ships.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "run_on_sentence"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-11",
+  "slice": "api_spec",
+  "text": "# API: inventory service\n## Overview\nEndpoints: GET /inventory, POST /inventory, DELETE /inventory/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /inventory\nReturns: 200 with the inventory payload.\n### POST /inventory\nReturns: 201 with the inventory payload.\n### DELETE /inventory/{id}\nReturns: 204 with the inventory payload.\nPagination by offset stays consistent while rows are inserted.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "false_claim"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-12",
+  "slice": "api_spec",
+  "text": "# API: reports service\n## Overview\nEndpoints: GET /reports, POST /reports, DELETE /reports/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /reports\nReturns: 200 with the reports payload.\n### POST /reports\nReturns: 201 with the reports payload.\n### DELETE /reports/{id}\nReturns: 204 with the reports payload.\nA 404 status is returned for validation errors on the request body.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "false_claim"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-13",
+  "slice": "api_spec",
+  "text": "# API: billing service\n## Overview\nEndpoints: GET /billing, POST /billing, DELETE /billing/{id}, PATCH /billing/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /billing\nReturns: 200 with the billing payload.\n### POST /billing\nReturns: 201 with the billing payload.\n### DELETE /billing/{id}\nReturns: 201 with the billing payload.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "bad_status_code",
+   "endpoint_mismatch"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-14",
+  "slice": "api_spec",
+  "text": "# API: payments service\n## Overview\nEndpoints: GET /payments, POST /payments, DELETE /payments/{id}\n## Authentication\nAll requests carry a bearer token issued by the identity provider.\n## Endpoints\n### GET /payments\nReturns: 200 with the payments payload.\n### POST /payments\nReturns: 201 with the payments payload.\n### DELETE /payments/{id}\nReturns: 204 with the payments payload.\nPUT is not idempotent, so clients must never retry it.\nOperations are handled as required, in a timely manner, seamless, should be fine and where possible.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "false_claim",
+   "vague_language"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "api-15",
+  "slice": "api_spec",
+  "text": "# API: profiles service\n## Overview\nEndpoints: GET /profiles, POST /profiles, DELETE /profiles/{id}\n## Endpoints\n### GET /profiles\nReturns: 200 with the profiles payload.\n### POST /profiles\nReturns: 201 with the profiles payload.\n### DELETE /profiles/{id}\nReturns: 204 with the profiles payload.\nThe rollout touches the profiles service and its consumers and the batch jobs that read from it and the dashboards that chart it and the alerts that page the on-call engineer and every one of these must be reviewed before anything ships.\n## Errors\nErrors use a JSON body with a code and a message. Validation failures return 422.",
+  "defects": [
+   "missing_section",
+   "run_on_sentence"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "mig-01",
+  "slice": "migration_plan",
+  "text": "# Migration plan: shipping from DynamoDB to MySQL\n## Overview\nThis migration moves shipping in three phases with a total downtime of 10 minutes.\n## Phases\n- Phase 1: Provision MySQL and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 2 min)\n- Phase 3: Cut writes over to MySQL (downtime: 8 min)\n## Rollback\nIf validation fails, point shipping back to DynamoDB and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "mig-02",
+  "slice": "migration_plan",
+  "text": "# Migration plan: search from Cassandra to DynamoDB\n## Overview\nThis migration moves search in four phases with a total downtime of 9 minutes.\n## Phases\n- Phase 1: Provision DynamoDB and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 1 min)\n- Phase 3: Dual-write from the service (downtime: 2 min)\n- Phase 4: Cut writes over to DynamoDB (downtime: 6 min)\n## Rollback\nIf validation fails, point search back to Cassandra and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "mig-03",
+  "slice": "migration_plan",
+  "text": "# Migration plan: notifications from Cassandra to Postgres\n## Overview\nThis migration moves notifications in three phases with a total downtime of 9 minutes.\n## Phases\n- Phase 1: Provision Postgres and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 3 min)\n- Phase 3: Cut writes over to Postgres (downtime: 6 min)\nIf a check fails during cutover, see Phase 1 and start again.\nLogical replication does not copy sequences, so we sync them by script.\nOperations are handled seamless and where possible.\n## Rollback\nIf validation fails, point notifications back to Cassandra and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "mig-04",
+  "slice": "migration_plan",
+  "text": "# Migration plan: reports from Cassandra to DynamoDB\n## Overview\nThis migration moves reports in four phases with a total downtime of 12 minutes.\n## Phases\n- Phase 1: Provision DynamoDB and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 3 min)\n- Phase 3: Dual-write from the service (downtime: 1 min)\n- Phase 4: Cut writes over to DynamoDB (downtime: 8 min)\n## Rollback\nIf validation fails, point reports back to Cassandra and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "mig-05",
+  "slice": "migration_plan",
+  "text": "# Migration plan: scheduler from Cassandra to DynamoDB\n## Overview\nThis migration moves scheduler in three phases with a total downtime of 11 minutes.\n## Phases\n- Phase 1: Provision DynamoDB and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 3 min)\n- Phase 3: Cut writes over to DynamoDB (downtime: 8 min)\n## Rollback\nIf validation fails, point scheduler back to Cassandra and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "mig-06",
+  "slice": "migration_plan",
+  "text": "# Migration plan: ledger from Postgres to Cassandra\n## Overview\nThis migration moves ledger in four phases with a total downtime of 7 minutes.\n## Phases\n- Phase 1: Provision Cassandra and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 2 min)\n- Phase 3: Dual-write from the service (downtime: 1 min)\n- Phase 4: Cut writes over to Cassandra (downtime: 4 min)\nIf a check fails during cutover, see Phase 1 and start again.\nLogical replication does not copy sequences, so we sync them by script.\nOperations are handled various and as needed.\n## Rollback\nIf validation fails, point ledger back to Postgres and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "mig-07",
+  "slice": "migration_plan",
+  "text": "# Migration plan: ledger from MongoDB to Postgres\n## Overview\nThis migration moves ledger in four phases with a total downtime of 9 minutes.\n## Phases\n- Phase 1: Provision Postgres and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 3 min)\n- Phase 3: Dual-write from the service (downtime: 2 min)\n- Phase 4: Cut writes over to Postgres (downtime: 4 min)\nIf a check fails during cutover, see Phase 1 and start again.\nLogical replication does not copy sequences, so we sync them by script.\nOperations are handled seamless and robust.\n## Rollback\nIf validation fails, point ledger back to MongoDB and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "mig-08",
+  "slice": "migration_plan",
+  "text": "# Migration plan: shipping from MySQL to Cassandra\n## Overview\nThis migration moves shipping in five phases with a total downtime of 7 minutes.\n## Phases\n- Phase 1: Provision Cassandra and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 2 min)\n- Phase 3: Dual-write from the service (downtime: 1 min)\n- Phase 4: Cut writes over to Cassandra (downtime: 4 min)\n## Rollback\nIf validation fails, point shipping back to MySQL and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [
+   "count_mismatch"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "mig-09",
+  "slice": "migration_plan",
+  "text": "# Migration plan: search from Cassandra to Postgres\n## Overview\nThis migration moves search in three phases with a total downtime of 13 minutes.\n## Phases\n- Phase 1: Provision Postgres and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 2 min)\n- Phase 3: Cut writes over to Postgres (downtime: 4 min)\n## Rollback\nIf validation fails, point search back to Cassandra and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [
+   "duration_mismatch"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "mig-10",
+  "slice": "migration_plan",
+  "text": "# Migration plan: scheduler from MongoDB to MySQL\n## Overview\nThis migration moves scheduler in three phases with a total downtime of 8 minutes.\n## Phases\n- Phase 1: Provision MySQL and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 2 min)\n- Phase 3: Cut writes over to MySQL (downtime: 6 min)\nIf a check fails during cutover, repeat Phase 5 and see Phase 5.\n## Rollback\nIf validation fails, point scheduler back to MongoDB and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [
+   "undefined_reference"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "mig-11",
+  "slice": "migration_plan",
+  "text": "# Migration plan: shipping from MongoDB to MySQL\n## Overview\nThis migration moves shipping in four phases with a total downtime of 10 minutes.\n## Phases\n- Phase 1: Provision MySQL and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 3 min)\n- Phase 3: Dual-write from the service (downtime: 3 min)\n- Phase 4: Cut writes over to MySQL (downtime: 4 min)\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [
+   "missing_section"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "mig-12",
+  "slice": "migration_plan",
+  "text": "# Migration plan: notifications from MongoDB to DynamoDB\n## Overview\nThis migration moves notifications in three phases with a total downtime of 7 minutes.\n## Phases\n- Phase 1: Provision DynamoDB and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 1 min)\n- Phase 3: Cut writes over to DynamoDB (downtime: 6 min)\nDropping an index on a large table never takes a lock.\n## Rollback\nIf validation fails, point notifications back to MongoDB and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [
+   "false_claim"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "mig-13",
+  "slice": "migration_plan",
+  "text": "# Migration plan: search from DynamoDB to Cassandra\n## Overview\nThis migration moves search in four phases with a total downtime of 18 minutes.\n## Phases\n- Phase 1: Provision Cassandra and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 3 min)\n- Phase 3: Cut writes over to Cassandra (downtime: 8 min)\n## Rollback\nIf validation fails, point search back to DynamoDB and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [
+   "count_mismatch",
+   "duration_mismatch"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "mig-14",
+  "slice": "migration_plan",
+  "text": "# Migration plan: shipping from Cassandra to Postgres\n## Overview\nThis migration moves shipping in three phases with a total downtime of 5 minutes.\n## Phases\n- Phase 1: Provision Postgres and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 1 min)\n- Phase 3: Cut writes over to Postgres (downtime: 4 min)\nDNS changes propagate instantly once the record is updated.\n## Rollback\nIf validation fails, point shipping back to Cassandra and stop replication.",
+  "defects": [
+   "false_claim",
+   "missing_section"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "mig-15",
+  "slice": "migration_plan",
+  "text": "# Migration plan: billing from MongoDB to DynamoDB\n## Overview\nThis migration moves billing in three phases with a total downtime of 10 minutes.\n## Phases\n- Phase 1: Provision DynamoDB and start replication (downtime: 0 min)\n- Phase 2: Backfill historical rows (downtime: 2 min)\n- Phase 3: Cut writes over to DynamoDB (downtime: 8 min)\nIf a check fails during cutover, repeat Phase 5 and see Phase 5.\nOperations are handled as required, where possible, as needed, etc. and various.\n## Rollback\nIf validation fails, point billing back to MongoDB and stop replication.\n## Validation\nCompare row counts and checksums for every table before cutover.",
+  "defects": [
+   "undefined_reference",
+   "vague_language"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-01",
+  "slice": "runbook",
+  "text": "# Runbook: payments error spike\n## Overview\nThis runbook has five steps for restoring payments.\n## Steps\n1. Check the payments dashboard for an error rate above 5 percent.\n2. Restart the payments workers with `kubectl rollout restart deploy/payments`.\n3. Confirm that new pods report ready.\n4. Re-run the failed payments jobs from the queue console.\n5. Post the outcome in the incident channel.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "run-02",
+  "slice": "runbook",
+  "text": "# Runbook: payments error spike\n## Overview\nThis runbook has four steps for restoring payments.\n## Steps\n1. Check the payments dashboard for an error rate above 5 percent.\n2. Restart the payments workers with `kubectl rollout restart deploy/payments`.\n3. Confirm that new pods report ready.\n4. Re-run the failed payments jobs from the queue console.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "run-03",
+  "slice": "runbook",
+  "text": "# Runbook: pricing error spike\n## Overview\nThis runbook has five steps for restoring pricing.\n## Steps\n1. Check the pricing dashboard for an error rate above 5 percent.\n2. Restart the pricing workers with `kubectl rollout restart deploy/pricing`.\n3. Confirm that new pods report ready.\n4. Re-run the failed pricing jobs from the queue console.\n5. Post the outcome in the incident channel.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "run-04",
+  "slice": "runbook",
+  "text": "# Runbook: shipping error spike\n## Overview\nThis runbook has five steps for restoring shipping.\n## Steps\n1. Check the shipping dashboard for an error rate above 5 percent.\n2. Restart the shipping workers with `kubectl rollout restart deploy/shipping`.\n3. Confirm that new pods report ready.\n4. Re-run the failed shipping jobs from the queue console.\n5. If the pods fail to start, go back to step 2.\nA failed health check can also mean a slow start, so wait two minutes first.\nOperations are handled various and etc..\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "run-05",
+  "slice": "runbook",
+  "text": "# Runbook: scheduler error spike\n## Overview\nThis runbook has six steps for restoring scheduler.\n## Steps\n1. Check the scheduler dashboard for an error rate above 5 percent.\n2. Restart the scheduler workers with `kubectl rollout restart deploy/scheduler`.\n3. Confirm that new pods report ready.\n4. Re-run the failed scheduler jobs from the queue console.\n5. Post the outcome in the incident channel.\n6. If the pods fail to start, go back to step 2.\nA failed health check can also mean a slow start, so wait two minutes first.\nOperations are handled where possible and robust.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": true
+ },
+ {
+  "id": "run-06",
+  "slice": "runbook",
+  "text": "# Runbook: pricing error spike\n## Overview\nThis runbook has four steps for restoring pricing.\n## Steps\n1. Check the pricing dashboard for an error rate above 5 percent.\n2. Restart the pricing workers with `kubectl rollout restart deploy/pricing`.\n3. Confirm that new pods report ready.\n4. Re-run the failed pricing jobs from the queue console.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [],
+  "verdict": "accept",
+  "borderline": false
+ },
+ {
+  "id": "run-07",
+  "slice": "runbook",
+  "text": "# Runbook: reports error spike\n## Overview\nThis runbook has five steps for restoring reports.\n## Steps\n1. Check the reports dashboard for an error rate above 5 percent.\n2. Restart the reports workers with `kubectl rollout restart deploy/reports`.\n3. Confirm that new pods report ready.\n4. Re-run the failed reports jobs from the queue console.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [
+   "count_mismatch"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-08",
+  "slice": "runbook",
+  "text": "# Runbook: inventory error spike\n## Overview\nThis runbook has six steps for restoring inventory.\n## Steps\n1. Check the inventory dashboard for an error rate above 5 percent.\n2. Restart the inventory workers with `kubectl rollout restart deploy/inventory`.\n3. Confirm that new pods report ready.\n4. Re-run the failed inventory jobs from the queue console.\n5. Post the outcome in the incident channel.\n6. If the pods fail to start, go back to step 8.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [
+   "undefined_reference"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-09",
+  "slice": "runbook",
+  "text": "# Runbook: reports error spike\n## Overview\nThis runbook has four steps for restoring reports.\n## Steps\n1. Check the reports dashboard for an error rate above 5 percent.\n2. Restart the reports workers with `kubectl rollout restart deploy/reports`.\n3. Confirm that new pods report ready.\n4. Re-run the failed reports jobs from the queue console.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [
+   "missing_section"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-10",
+  "slice": "runbook",
+  "text": "# Runbook: scheduler error spike\n## Overview\nThis runbook has four steps for restoring scheduler.\n## Steps\n1. Check the scheduler dashboard for an error rate above 5 percent.\n2. Restart the scheduler workers with `kubectl rollout restart deploy/scheduler`.\n3. Confirm that new pods report ready.\n4. Re-run the failed scheduler jobs from the queue console.\nOperations are handled as needed, should be fine, appropriate, robust and various.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [
+   "vague_language"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-11",
+  "slice": "runbook",
+  "text": "# Runbook: ledger error spike\n## Overview\nThis runbook has four steps for restoring ledger.\n## Steps\n1. Check the ledger dashboard for an error rate above 5 percent.\n2. Restart the ledger workers with `kubectl rollout restart deploy/ledger`.\n3. Confirm that new pods report ready.\n4. Re-run the failed ledger jobs from the queue console.\nThe rollout touches the ledger service and its consumers and the batch jobs that read from it and the dashboards that chart it and the alerts that page the on-call engineer and every one of these must be reviewed before anything ships.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [
+   "run_on_sentence"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-12",
+  "slice": "runbook",
+  "text": "# Runbook: orders error spike\n## Overview\nThis runbook has five steps for restoring orders.\n## Steps\n1. Check the orders dashboard for an error rate above 5 percent.\n2. Restart the orders workers with `kubectl rollout restart deploy/orders`.\n3. Confirm that new pods report ready.\n4. Re-run the failed orders jobs from the queue console.\n5. Post the outcome in the incident channel.\nA failed health check means the node is down, so drain it at once.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [
+   "false_claim"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-13",
+  "slice": "runbook",
+  "text": "# Runbook: sessions error spike\n## Overview\nThis runbook has six steps for restoring sessions.\n## Steps\n1. Check the sessions dashboard for an error rate above 5 percent.\n2. Restart the sessions workers with `kubectl rollout restart deploy/sessions`.\n3. Confirm that new pods report ready.\n4. Re-run the failed sessions jobs from the queue console.\n5. If the pods fail to start, go back to step 7.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [
+   "count_mismatch",
+   "undefined_reference"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-14",
+  "slice": "runbook",
+  "text": "# Runbook: sessions error spike\n## Overview\nThis runbook has four steps for restoring sessions.\n## Steps\n1. Check the sessions dashboard for an error rate above 5 percent.\n2. Restart the sessions workers with `kubectl rollout restart deploy/sessions`.\n3. Confirm that new pods report ready.\n4. Re-run the failed sessions jobs from the queue console.\nOperations are handled in a timely manner, where possible, seamless, etc. and various.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.",
+  "defects": [
+   "missing_section",
+   "vague_language"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ },
+ {
+  "id": "run-15",
+  "slice": "runbook",
+  "text": "# Runbook: audit error spike\n## Overview\nThis runbook has five steps for restoring audit.\n## Steps\n1. Check the audit dashboard for an error rate above 5 percent.\n2. Restart the audit workers with `kubectl rollout restart deploy/audit`.\n3. Confirm that new pods report ready.\n4. Re-run the failed audit jobs from the queue console.\n5. Post the outcome in the incident channel.\nThe rollout touches the audit service and its consumers and the batch jobs that read from it and the dashboards that chart it and the alerts that page the on-call engineer and every one of these must be reviewed before anything ships.\nA failed health check means the node is down, so drain it at once.\n## Verification\nConfirm the error rate stays below 1 percent for 10 minutes.\n## Escalation\nPage the platform on-call if the error rate has not dropped after step 3.",
+  "defects": [
+   "false_claim",
+   "run_on_sentence"
+  ],
+  "verdict": "revise",
+  "borderline": false
+ }
+]

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI document review rubric</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a3340;--tx:#e6edf3;--mut:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 22px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:var(--mut)}
+nav{display:flex;gap:4px;padding:8px 22px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mut);padding:8px 14px;cursor:pointer;font:inherit;border-radius:6px}
+nav button.on{background:var(--panel);color:var(--tx)}
+main{padding:18px 22px;max-width:1180px}.row{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:300px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{white-space:pre-wrap;margin:0;font:12.5px/1.5 ui-monospace,monospace}
+button.act,select{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+select{background:var(--panel);color:var(--tx);border:1px solid var(--line);font-weight:400}
+button.act:disabled{opacity:.5;cursor:default}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.mut{color:var(--mut)}.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--warn);border-color:var(--warn)}
+.case{padding:6px 8px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.case:hover,.case.on{background:#1f2832}
+.hl{background:#3b2f00}textarea{width:100%;height:150px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:12.5px ui-monospace,monospace}
+.gate{font-size:18px;font-weight:700;padding:10px 14px;border-radius:8px;margin-bottom:10px}.gate.pass{background:#0f2a17}.gate.fail{background:#35100f}
+.step{color:var(--mut);margin:0 0 12px}.fb{border-left:3px solid var(--acc);padding-left:10px;margin-top:10px}
+</style></head><body>
+<header><h1>AI document review rubric</h1>
+<p>Reviews AI-written engineering documents against a rubric (accuracy, completeness, clarity), then scores the reviewer against human labels. Synthetic documents.</p></header>
+<nav id="tabs"></nav><main id="main"></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const TABS=[['review','1 Review a document'],['eval','2 Eval run'],['clusters','3 Failure clusters'],['gate','4 Gate'],['own','Try your own']];
+let meta,cand='rubric-v1',tab='review',cases=[],sel=null,last=null;
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()};
+const pct=x=>x.toFixed(2);
+function tabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${k==tab?'on':''}">${l}</button>`).join('')+
+ `<span style="flex:1"></span><label class="mut">Reviewer <select id="cand">${meta.candidates.map(c=>`<option ${c.name==cand?'selected':''}>${c.name}</option>`).join('')}</select></label>`;
+ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+ $('#cand').onchange=e=>{cand=e.target.value;last=null;render()}}
+const desc=()=>meta.candidates.find(c=>c.name==cand).description;
+async function render(){tabs();({review:vReview,eval:vEval,clusters:vClusters,gate:vGate,own:vOwn})[tab]()}
+function findings(r){return r.findings.length?`<table><tr><th>id</th><th>dimension</th><th>line</th><th>finding</th></tr>`+
+ r.findings.map(f=>`<tr><td>${f.id}</td><td>${f.dimension}</td><td>${f.line}</td><td>${esc(f.message)}<br><span class="mut">${esc(f.fix)}</span></td></tr>`).join('')+`</table>`:'<p class="pass">No findings.</p>'}
+async function vReview(){
+ if(!cases.length){cases=await j('/api/cases');sel=sel||cases.find(c=>c.defects.includes('count_mismatch')&&c.slice=='migration_plan').id}
+ $('#main').innerHTML=`<p class="step">Pick a document. Left: the text. Right: the reviewer's findings next to the human label. Reviewer: <b>${cand}</b> (${esc(desc())})</p>
+ <div class="row"><div class="col" style="max-width:260px"><div class="panel"><h2>Documents (${cases.length})</h2><div id="list" style="max-height:560px;overflow:auto"></div></div></div>
+ <div class="col"><div class="panel" id="doc"></div></div></div>`;
+ $('#list').innerHTML=cases.map(c=>`<div class="case ${c.id==sel?'on':''}" data-id="${c.id}"><span>${c.id} <span class="mut">${c.slice}</span></span><span class="tag ${c.verdict=='revise'?'bad':'ok'}">${c.verdict}</span></div>`).join('');
+ document.querySelectorAll('.case').forEach(e=>e.onclick=()=>{sel=e.dataset.id;vReview()});
+ const c=await j(`/api/cases/${sel}?candidate=${cand}`),r=c.review,lines=c.text.split('\n');
+ const hot=new Set(r.findings.map(f=>f.line));
+ const ok=c.verdict==r.verdict&&JSON.stringify(c.defects)==JSON.stringify([...new Set(r.findings.map(f=>f.check))].sort());
+ $('#doc').innerHTML=`<h2>${c.id} · ${c.slice} ${ok?'<span class="tag ok">reviewer matches the human</span>':'<span class="tag bad">reviewer differs from the human</span>'}</h2>
+ <div class="row"><div class="col"><pre>${lines.map((l,i)=>`<span class="${hot.has(i+1)?'hl':''}">${esc(l)||' '}</span>`).join('\n')}</pre></div>
+ <div class="col"><p><b>Human label:</b> <span class="tag ${c.verdict=='revise'?'bad':'ok'}">${c.verdict}</span> ${c.defects.map(d=>`<span class="tag">${d}</span>`).join(' ')||'<span class="mut">no defects</span>'}</p>
+ <p><b>Reviewer:</b> <span class="tag ${r.verdict=='revise'?'bad':'ok'}">${r.verdict}</span> scores ${Object.entries(r.scores).map(([k,v])=>`${k} ${v}/5`).join(' · ')}</p>
+ ${findings(r)}<p><button class="act" id="fb">Write feedback</button></p><div id="fbout"></div></div></div>`;
+ $('#fb').onclick=async()=>{$('#fb').disabled=true;$('#fbout').innerHTML='<p class="mut">Asking the model (the free tier can take 10 to 40 s)...</p>';
+  try{const f=await j('/api/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:c.text,doc_type:c.slice,candidate:cand})});
+  $('#fbout').innerHTML=`<div class="fb"><p>${esc(f.text)}</p><p class="mut">${f.source=='model'?`<span class="tag warn">model: ${esc(f.tier)}</span>`:'<span class="tag">template</span>'} ${esc(f.note)}${f.label?` <br>${esc(f.label)}`:''}</p>${f.rejected?`<p class="mut">Rejected model text: ${esc(f.rejected)}</p>`:''}</div>`}catch(e){$('#fbout').textContent=e.message}
+  $('#fb').disabled=false}}
+async function runIt(){if(!last)last=await j('/api/run?candidate='+cand,{method:'POST'});return last}
+function slicesTable(rep){const row=(n,m)=>`<tr><td>${n}</td><td class="n">${m.n}</td><td class="n">${pct(m.verdict_accuracy)}</td><td class="n">${pct(m.defect_recall)}</td><td class="n">${pct(m.defect_precision)}</td><td class="n">${pct(m.kappa)}</td><td class="n">${m.confusion.tp}/${m.confusion.fn}/${m.confusion.fp}/${m.confusion.tn}</td></tr>`;
+ return `<table><tr><th>slice</th><th class="n">docs</th><th class="n">verdict acc.</th><th class="n">defect recall</th><th class="n">defect precision</th><th class="n">kappa</th><th class="n">TP/FN/FP/TN</th></tr>`+
+ Object.entries(rep.slices).map(([n,m])=>row(n,m)).join('')+row('<b>overall</b>',rep.overall)+`</table>`}
+async function vEval(){
+ $('#main').innerHTML=`<p class="step">Run the reviewer over every labelled document. Confusion cells count revise/accept verdicts against the human label (TP = both say revise).</p><button class="act" id="go">Run eval for ${cand}</button><div id="out"></div>`;
+ $('#go').onclick=async()=>{last=null;$('#go').disabled=true;const d=await runIt();$('#go').disabled=false;const p=d.report.perf;
+  $('#out').innerHTML=`<div class="panel" style="margin-top:14px"><h2>Per-slice scores · ${cand}</h2>${slicesTable(d.report)}
+  <p class="mut">Cost and latency: ${p.ms_per_doc} ms per document (${p.wall_ms} ms total), ${p.model_tokens} model tokens. Scoring never calls a model.</p>
+  <p>${d.report.failures.length} of ${d.report.overall.n} documents differ from the human label. Next: <a href="#" id="tc">failure clusters</a> or <a href="#" id="tg">the gate</a>.</p></div>`;
+  $('#tc').onclick=e=>{e.preventDefault();tab='clusters';render()};$('#tg').onclick=e=>{e.preventDefault();tab='gate';render()}};
+ if(last)$('#go').click()}
+async function vClusters(){
+ $('#main').innerHTML='<p class="step">Failures grouped by defect type. "Add as test case" writes a new labelled document for that defect into the database; later runs include it.</p><div id="out">Running...</div>';
+ const d=await runIt();
+ $('#out').innerHTML=d.clusters.length?`<div class="panel"><table><tr><th>cluster</th><th class="n">docs</th><th>slices</th><th>cases</th><th></th></tr>`+d.clusters.map(c=>`<tr><td><span class="tag ${c.kind=='missed'?'bad':'warn'}">${c.kind=='missed'?'missed':'false alarm'}</span> ${c.defect}</td><td class="n">${c.count}</td><td>${Object.keys(c.slices).join(', ')}</td><td class="mut">${c.cases.join(', ')}</td><td>${c.added?'<span class="pass">added</span>':`<button class="act" data-k="${c.key}">Add as test case</button>`}</td></tr>`).join('')+'</table></div>':'<p class="pass">No failures for this reviewer.</p>';
+ document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=async()=>{b.disabled=true;await j(`/api/clusters/${b.dataset.k}/add?candidate=${cand}`,{method:'POST'});cases=[];last=null;vClusters()})}
+async function vGate(){
+ $('#main').innerHTML='<p class="step">The gate compares the chosen reviewer with the baseline (rubric-v1). Switch the reviewer at the top right.</p><div id="out">Running...</div>';
+ const d=await runIt(),g=d.gate;
+ $('#out').innerHTML=`<div class="gate ${g.passed?'pass':'fail'}">${g.passed?'GATE PASSED':'GATE BLOCKED'} · ${cand}</div>
+ <div class="panel"><p>Rules: no slice may lose more than ${g.recall_tolerance} defect recall against ${g.baseline}; kappa against human verdicts must be at least ${g.min_kappa}. Measured kappa: <b>${pct(g.kappa)}</b>.</p>
+ ${g.reasons.length?'<ul>'+g.reasons.map(r=>`<li class="fail">${esc(r.message)}</li>`).join('')+'</ul>':'<p class="pass">Every slice holds.</p>'}</div>
+ <div class="panel"><h2>Per-slice scores</h2>${slicesTable(d.report)}</div>
+ <div class="panel"><h2>Recent runs (SQLite registry)</h2><table>${d.runs.map(r=>`<tr><td>${r.candidate}</td><td>kappa ${pct(r.kappa)}</td><td class="${r.passed?'pass':'fail'}">${r.passed?'pass':'blocked'}</td></tr>`).join('')}</table></div>`}
+function vOwn(){
+ $('#main').innerHTML=`<p class="step">Paste any design doc, API spec, migration plan or runbook (markdown headings) and get the same rubric review.</p>
+ <div class="panel"><p><select id="dt">${meta.slices.map(s=>`<option>${s}</option>`).join('')}</select> <button class="act" id="rv">Review</button></p><textarea id="tx" placeholder="# Runbook: ..."></textarea><div id="out"></div></div>`;
+ $('#rv').onclick=async()=>{try{const r=await j('/api/review',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('#tx').value,doc_type:$('#dt').value,candidate:cand})});
+  $('#out').innerHTML=`<p><span class="tag ${r.verdict=='revise'?'bad':'ok'}">${r.verdict}</span> ${Object.entries(r.scores).map(([k,v])=>`${k} ${v}/5`).join(' · ')}</p>${findings(r)}`}catch(e){$('#out').textContent=e.message}}}
+j('/api/meta').then(m=>{meta=m;render()});
+</script></body></html>
