@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>inference-operator-reconciler</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a3340;--tx:#e6e9ee;--mut:#8b96a5;--ok:#3fb68b;--bad:#e5534b;--warn:#d9a441;--acc:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 22px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px 22px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}h2{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+button{background:#243142;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover{border-color:var(--acc)}
+button.go{background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:600}button:disabled{opacity:.4;cursor:default}
+textarea,input{width:100%;background:#0c1117;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{font-size:12px;text-align:left}
+pre{background:#0c1117;border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;overflow:auto;font-size:12px;white-space:pre-wrap}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;border:1px solid var(--line)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.node{border:1px solid var(--line);border-radius:6px;padding:6px;font-size:12px}
+.node.down{border-color:var(--bad);background:#2a1618}.gpus{display:flex;gap:2px;flex-wrap:wrap;margin-top:4px}.g{width:12px;height:12px;border-radius:2px;background:#27313d}
+.t-ads{background:#8a6bd1}.t-search{background:#3fb68b}.t-support{background:#d9a441}.t-research{background:#5aa9ff}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.opt{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.full{grid-column:1/-1}footer{padding:10px 22px;color:var(--mut);max-width:1300px;margin:auto}a{color:var(--acc)}
+</style></head><body>
+<header><h1>inference-operator-reconciler</h1>
+<p>A Kubernetes-operator-style control loop for vLLM serving on a synthetic 52-GPU, three-pool cluster. Code sizes, schedules and diagnoses; the model drafts and explains, and its output is checked.</p></header>
+<main>
+<section class="full"><h2>Cluster</h2><div id="quota" class="row"></div><div id="nodes" class="nodes"></div>
+<div class="row" style="margin-top:6px"><span class="mut">Colour = tenant:</span><span class="tag t-ads" style="color:#000">ads</span><span class="tag t-search" style="color:#000">search</span><span class="tag t-support" style="color:#000">support</span><span class="tag t-research" style="color:#000">research</span><button id="reset">Reset cluster</button></div></section>
+
+<section><h2>1. Say what you want served</h2>
+<div class="chips" id="intents"></div>
+<textarea id="intent" rows="3"></textarea>
+<div class="row" style="margin-top:6px"><button class="go" id="draft">Draft the InferenceService</button><span id="dsrc"></span></div>
+<pre id="spec" hidden></pre><div id="sizing"></div></section>
+
+<section><h2>2. Dry-run, approve, apply</h2>
+<div id="plan" class="mut">Draft a spec first.</div>
+<div class="row" style="margin-top:6px"><input id="approver" placeholder="approver name" value="" style="width:180px"><button id="apply" disabled>Approve and apply</button></div>
+<div id="applied"></div></section>
+
+<section><h2>3. Break it</h2>
+<p class="mut" style="margin:0 0 6px">Each button builds a failing situation, runs the reconcile, and diagnoses it from the evidence.</p>
+<div class="chips" id="scen"></div><div id="events"></div><div id="diag"></div></section>
+
+<section><h2>4. Fix, explain, audit</h2>
+<div id="options" class="mut">Pick a failure in step 3.</div>
+<div class="row" style="margin-top:6px"><button id="narrate" disabled>Explain with the model</button></div>
+<div id="note"></div><h2 style="margin-top:12px">Audit</h2><table id="audit"></table></section>
+
+<section class="full"><h2>Eval</h2><div class="row"><button id="evalbtn">Run the eval</button><span class="mut">60 cases: each injects one known cause; the answer key is the injection.</span></div><div id="eval"></div></section>
+</main>
+<footer>All data is synthetic. Apply is simulated: nothing real is scheduled. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/inference-operator-reconciler">README and technical details</a></footer>
+<script>
+const sid=(localStorage.sid=localStorage.sid||Math.random().toString(36).slice(2));
+const H={'content-type':'application/json','x-session':sid};
+const $=i=>document.getElementById(i);
+const api=async(p,b,m)=>{const r=await fetch(p,{method:m||(b!==undefined?'POST':'GET'),headers:H,body:b!==undefined?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.status);return j};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let spec=null,diag=null;
+function drawCluster(v){
+ $('quota').innerHTML=Object.entries(v.quota).map(([t,q])=>`<span class="tag">${t}: ${q.used}/${q.limit} GPUs</span>`).join('');
+ $('nodes').innerHTML=v.nodes.map(n=>{let g='';const used=[];n.pods.forEach(p=>{for(let i=0;i<p.gpus;i++)used.push(p)});
+  for(let i=0;i<n.total;i++){const p=used[i];g+=`<span class="g ${p?'t-'+p.tenant:''}" title="${p?esc(p.service):'free'}"></span>`}
+  return `<div class="node ${n.healthy?'':'down'}"><b>${n.id}</b><br>${n.gpu} · ${n.free}/${n.total} free${n.healthy?'':`<br><span class="bad">Xid ${n.xid}: NotReady</span>`}<div class="gpus">${g}</div></div>`}).join('')}
+function drawPlan(p){
+ const s=p.sizing;let h='';
+ if(p.ok)h+=`<div><span class="tag ok">schedulable</span> ${p.ready}/${p.desired} replicas · ${p.gpus} GPUs on ${p.resolved.gpuType} · rev ${p.rev}</div><div class="mut">${p.placements.map(x=>x.node).join(', ')}</div>`;
+ else h+=`<div><span class="tag bad">blocked: ${p.code}</span> ${esc(p.reason)}</div>`;
+ (p.warnings||[]).forEach(w=>h+=`<div class="warn">warning: ${esc(w)}</div>`);
+ $('plan').innerHTML=h;
+ $('sizing').innerHTML=s?`<table><tr><th>Tensor-parallel</th><td>${s.tp}</td><th>GPU</th><td>${s.gpu}</td></tr><tr><th>Weights/GPU</th><td>${s.weights_per_gpu_gib} GiB</td><th>KV cache</th><td>${s.kv_tokens.toLocaleString()} tokens (${s.kv_per_gpu_gib} GiB/GPU)</td></tr></table>`:'';
+ $('apply').disabled=!p.ok}
+async function replan(){const p=await api('/api/plan',{spec});drawPlan(p)}
+async function draft(){$('draft').disabled=true;$('dsrc').textContent='asking the model...';
+ try{const r=await api('/api/draft',{text:$('intent').value});spec=r.draft.spec;const s=r.draft.source;
+  $('spec').hidden=false;$('spec').textContent=JSON.stringify(spec,null,1);
+  $('dsrc').innerHTML=s.used==='model'?`<span class="tag ok">model drafted it</span> tier ${esc(s.tier)} ${esc(s.label||'')} ${s.latency_ms} ms`:`<span class="tag warn">rule-based parse used</span> ${esc(s.rejected)} (tier ${esc(s.tier)} ${esc(s.label||'')})`;
+  drawPlan(r.plan)}catch(e){$('dsrc').innerHTML=`<span class="bad">${esc(e.message)}</span>`}$('draft').disabled=false}
+async function apply(){try{const r=await api('/api/apply',{spec,approver:$('approver').value});$('applied').innerHTML=`<span class="tag ok">applied</span> ${esc(r.plan.spec.name)} rev ${r.plan.rev}`;drawCluster(r.view);audit()}catch(e){$('applied').innerHTML=`<span class="tag bad">${esc(e.message)}</span>`}}
+async function scenario(k){$('events').innerHTML='';$('diag').innerHTML='working...';$('narrate').disabled=true;$('note').innerHTML='';
+ const r=await api('/api/scenario/'+k,{});diag=r.diagnosis;drawCluster(r.view);spec=r.spec;
+ $('events').innerHTML=r.events.length?`<pre>${esc(r.events.join('\n'))}</pre>`:'';
+ $('diag').innerHTML=`<div><span class="tag ${diag.degraded?'bad':'ok'}">${diag.degraded?'degraded':'ok'}</span> cause: <b>${diag.cause}</b> · owner: ${diag.owner}</div><pre>${esc(diag.evidence.join('\n'))}</pre>${diag.actions.map(a=>`<div class="mut">- ${esc(a)}</div>`).join('')}`;
+ $('options').innerHTML=diag.options.length?diag.options.map((o,i)=>`<div class="opt"><b>#${i+1}</b> patch <code>${esc(JSON.stringify(o.patch))}</code><br>${o.gpus} GPUs on ${o.gpu_type} (TP ${o.tp}, ${o.replicas} replicas), ${o.kv_tokens.toLocaleString()} KV tokens, context ${o.max_model_len.toLocaleString()}, relative cost ${o.cost_per_hour}/h · concurrency ${o.meets_concurrency?'<span class="ok">met</span>':'<span class="warn">not met</span>'}<br><button data-i="${i}" class="fixbtn">Approve and apply #${i+1}</button></div>`).join(''):(diag.cause==='healthy'?'<span class="ok">No fault: nothing to escalate.</span>':'<span class="mut">Recovered by the controller: no spec change needed. Cordon the node and open a provider ticket.</span>');
+ document.querySelectorAll('.fixbtn').forEach(b=>b.onclick=()=>fix(+b.dataset.i));
+ $('narrate').disabled=false;audit()}
+async function fix(i){try{const r=await api('/api/fix',{option:i,approver:$('approver').value||'oncall'});drawCluster(r.view);$('options').innerHTML=`<span class="tag ok">applied</span> ${esc(r.plan.spec.name)} rev ${r.plan.rev}: ${r.plan.ready}/${r.plan.desired} ready on ${r.plan.resolved.gpuType}`;audit()}catch(e){$('options').innerHTML=`<span class="tag bad">${esc(e.message)}</span>`}}
+async function narrate(){$('note').innerHTML='asking the model...';const r=await api('/api/narrate',{});
+ $('note').innerHTML=`<div>${esc(r.text)}</div><div class="mut">${r.from_model?`model text, tier ${esc(r.tier)} ${esc(r.label||'')} ${r.latency_ms} ms`:`<span class="warn">model text rejected (${esc(r.rejected)}): deterministic text shown</span>`}</div>`}
+async function audit(){const a=await api('/api/audit');$('audit').innerHTML=a.map(x=>`<tr><td>${x.at}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td></tr>`).join('')}
+async function evalrun(){$('eval').textContent='running...';const r=await api('/api/eval');
+ $('eval').innerHTML=`<table><tr><th>Cause</th><th>Cases</th><th>Diagnosed correctly</th><th>Fix valid</th></tr>${Object.entries(r.rows).map(([k,v])=>`<tr><td>${esc(v.label)}</td><td>${v.cases}</td><td>${(v.cause_accuracy*100).toFixed(0)}%</td><td>${(v.fix_valid*100).toFixed(0)}%</td></tr>`).join('')}</table><div>${r.passed?'<span class="tag ok">gate passed</span>':'<span class="tag bad">gate failed</span>'} worst ${r.worst} vs floor ${r.floor}, ${r.cases} cases</div>`}
+(async()=>{const s=await api('/api/samples');
+ $('intents').innerHTML=s.intents.map((t,i)=>`<button data-t="${i}">${esc(t)}</button>`).join('');
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('intent').value=s.intents[+b.dataset.t]});
+ $('intent').value=s.intents[0];
+ $('scen').innerHTML=Object.entries(s.scenarios).map(([k,l])=>`<button data-k="${k}">${esc(l)}</button>`).join('');
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>scenario(b.dataset.k));
+ drawCluster(await api('/api/cluster'));audit()})();
+$('draft').onclick=draft;$('apply').onclick=apply;$('narrate').onclick=narrate;$('evalbtn').onclick=evalrun;
+$('reset').onclick=async()=>{drawCluster(await api('/api/reset',{}));$('applied').innerHTML='';audit()};
+</script></body></html>
