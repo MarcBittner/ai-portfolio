@@ -12,8 +12,9 @@ Live: https://llm-gateway-surge-lab.demo.tanglement.ai
 ## Try it (about three minutes)
 
 1. Click **10x agent surge + vendor outage**. Rejected tokens, queue depth and per-class latency turn red.
-2. Click **Ask the model**. Read the change it proposes and the verdict. The label says which model
-   answered; if none did, the rule planner answers and says so.
+2. Click **Ask the model**. Read the change it proposes and the verdict. A rejected change goes back to
+   the model with the reasons, up to three attempts. The label says which model answered; if none did,
+   the rule planner answers and says so.
 3. Click **Use the rule planner**, then **Approve**. The change is logged and rendered as router config.
 4. Click **Try a risky change by hand** and then **Approve**. It is refused, with reasons.
 5. Type your own what-if in plain English.
@@ -45,7 +46,7 @@ pytest -q
   (cheapest, fastest, headroom), vendor rate limits, fallback, bounded queueing, shedding, and cost
   by team. It models token volume, not individual requests, so it says nothing about per-request
   routing overhead.
-- `planner.py`: prompt, strict JSON parsing, range validation, and the guard (no turning off fallback,
+- `planner.py`: prompt, retry with the rejection reasons, strict JSON parsing, range validation, and the guard (no turning off fallback,
   no moving agent traffic to a weaker tier, breaches must drop, cost per answered token at most 1.6x).
 - `scenario.py`: plain English to a scenario; values are clamped and a vendor the text never named is dropped.
 - `export.py`: LiteLLM-style YAML for the approved policy. It is illustrative and has not been loaded
