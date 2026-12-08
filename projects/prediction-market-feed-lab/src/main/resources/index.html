@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prediction-market feed lab</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:1020px;margin:0 auto;padding:16px;color:#1b2430;background:#f6f7f9}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2f5fb3;background:#2f6fe0;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2f5fb3}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #e6e9ee;text-align:left;padding:4px 6px;vertical-align:top}
+code{font:12px ui-monospace,monospace;background:#eef1f5;border-radius:4px;word-break:break-all}
+.k{display:inline-block;padding:1px 6px;border-radius:10px;font-size:12px;background:#e8eefc}
+.bad{color:#b3261e}.good{color:#1c7c3a}.muted{color:#5b6672}.tag{font-size:12px;padding:1px 6px;border-radius:4px;background:#fff3cd}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:260px}
+</style></head><body>
+<h1>Prediction-market feed lab</h1>
+<div class="muted">Three venues, three wire formats, one canonical book. Synthetic data, fixed seed. The AI triages alerts; code decides what it may do.</div>
+
+<div class="card" id="s1"><h2>1. Normalize the feeds</h2>
+<button id="run">Run the 3-venue feed (seed 7)</button> <span id="runmsg" class="muted"></span>
+<div id="runout"></div></div>
+
+<div class="card" id="s2"><h2>2. Monitor and AI triage</h2>
+<div class="muted">Each alert gets a policy action from code. The model may add a note and escalate, never downgrade. A halt needs your approval.</div>
+<div id="alerts" class="muted">Run step 1 first.</div><div id="tri"></div></div>
+
+<div class="card" id="s3"><h2>3. Backtest: guarded vs unguarded</h2><div id="bt" class="muted">Run step 1 first.</div></div>
+
+<div class="card" id="s4"><h2>4. Eval and speed</h2>
+<button id="ev" class="alt">Detector eval</button> <button id="bn" class="alt">Backtest speed (naive vs indexed)</button>
+<button id="em" class="alt">Run the model on 4 context cases</button> <span id="emmsg" class="muted"></span>
+<div id="evout"></div></div>
+
+<div class="card"><h2>Audit log</h2><div id="audit" class="muted">empty</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function j(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d}
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+let RUN=null;
+$('run').onclick=async()=>{
+  $('runmsg').textContent='running...';
+  RUN=await j('/api/run?seed=7');$('runmsg').textContent='';
+  let h=`<p><b>${RUN.raw_events}</b> raw events in, <b>${RUN.accepted}</b> canonical books out, rejected by class: `+
+    Object.entries(RUN.rejects).map(([k,v])=>`<span class="k">${k} ${v}</span>`).join(' ')+`</p>`;
+  h+='<table><tr><th>Raw wire line</th><th>Canonical / verdict</th></tr>'+RUN.samples.map(s=>`<tr><td><code>${esc(s.raw)}</code></td><td>${s.canonical?esc(JSON.stringify(s.canonical)):'<span class="bad">REJECT '+esc(s.reject)+'</span>'}</td></tr>`).join('')+'</table>';
+  $('runout').innerHTML=h;
+  $('alerts').innerHTML='<table><tr><th>#</th><th>Kind</th><th>Market</th><th>Detail</th><th>Policy</th><th></th></tr>'+RUN.alerts.map(a=>
+    `<tr><td>${a.id}</td><td><span class="k">${a.kind}</span></td><td>${a.market}<br><span class="muted">${a.venue}</span></td><td>${esc(a.detail)}</td><td>${a.policy}</td><td><button class="alt" data-a="${a.id}">AI triage</button></td></tr>`).join('')+'</table>';
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>triage(+b.dataset.a,b));
+  const t=RUN.backtest;
+  $('bt').innerHTML=`<div class="row"><div><b>Trusting every quote:</b><br>P&amp;L <b class="bad">$${t.unguarded_usd.toFixed(2)}</b> over ${t.unguarded_trades} trades</div>
+  <div><b>With the monitor guard:</b><br>P&amp;L <b class="good">$${t.guarded_usd.toFixed(2)}</b> over ${t.guarded_trades} trades</div>
+  <div><b>Phantom profit removed:</b><br><b>$${t.phantom_usd.toFixed(2)}</b> came from ghost quotes that no venue would fill.</div></div>
+  <table><tr><th>Market</th><th>Buy</th><th>Sell</th><th>Gross pts</th><th>Size</th><th>P&amp;L $</th><th></th></tr>`+RUN.trades.map(x=>
+  `<tr><td>${x.market}</td><td>${x.buy}</td><td>${x.sell}</td><td>${x.gross_pts}</td><td>${x.size}</td><td>${x.pnl_usd.toFixed(2)}</td><td>${x.phantom?'<span class="tag">phantom (ghost quote)</span>':''}</td></tr>`).join('')+'</table>';
+};
+async function triage(id,btn){
+  btn.disabled=true;btn.textContent='asking...';
+  try{
+    const o=await post('/api/triage',{seed:7,alertId:id});
+    let h=`<div class="card"><b>Alert ${id}</b>: policy <code>${o.policy}</code>, model proposed <code>${o.model_proposed||'(none)'}</code>, final <b>${o.final}</b><br>`+
+      (o.note?`Note: ${esc(o.note)}<br>`:'')+`<span class="tag">tier: ${esc(o.tier)}${o.tier!=='none'?' - '+esc(o.label):''}</span> <span class="muted">${esc(o.reason)}</span>`;
+    if(o.approval_id)h+=`<div style="margin-top:8px"><button data-ok="${o.approval_id}">Approve halt</button> <button class="alt" data-no="${o.approval_id}">Reject</button></div>`;
+    $('tri').innerHTML=h+'</div>'+$('tri').innerHTML;
+    document.querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{await post('/api/decide',{id:+(b.dataset.ok||b.dataset.no),approve:!!b.dataset.ok});b.parentElement.innerHTML='decision recorded';audit()});
+    audit();
+  }catch(e){$('tri').innerHTML='<div class="bad">'+esc(e.message)+'</div>'+$('tri').innerHTML}
+  btn.textContent='AI triage';btn.disabled=false;
+}
+async function audit(){const a=await j('/api/audit');$('audit').innerHTML=a.audit.length?'<table>'+a.audit.map(x=>`<tr><td>${x.n}</td><td>${esc(x.event)}</td><td>${esc(x.detail)}</td><td class="muted">${esc(x.tier)}</td></tr>`).join('')+'</table>':'empty'}
+$('ev').onclick=async()=>{const e=await j('/api/eval?seed=7');
+  $('evout').innerHTML=`<p>Detector gate: <b class="${e.detector_gate==='PASS'?'good':'bad'}">${e.detector_gate}</b> &nbsp; naive and indexed backtests identical: <b>${e.backtest_equal}</b> &nbsp; policy table alone: ${e.policy.correct}/${e.policy.cases} correct, ${e.policy.context_correct}/${e.policy.context_cases} on context cases</p>
+  <table><tr><th>Injected fault</th><th>Injected</th><th>Detected</th><th>Alerts raised</th><th>Precision</th><th>Recall</th></tr>`+e.detector.map(r=>`<tr><td>${r.kind}</td><td>${r.labelled}</td><td>${r.detected}</td><td>${r.alerts}</td><td>${r.precision.toFixed(2)}</td><td>${r.recall.toFixed(2)}</td></tr>`).join('')+'</table>'};
+$('bn').onclick=async()=>{$('evout').textContent='benchmarking...';const b=await j('/api/bench?ticks=4000');
+  $('evout').innerHTML=`<p><b>${b.events}</b> events: naive rescan <b>${b.naive_ms} ms</b>, indexed + parallel by market <b>${b.indexed_parallel_ms} ms</b> (${b.speedup}x, ${b.events_per_sec_indexed.toLocaleString()} events/s). Results identical: <b>${b.results_identical}</b>. <span class="muted">Timings vary with host load; identical results is the gate.</span></p>`};
+$('em').onclick=async()=>{$('emmsg').textContent='asking the model, about a minute...';
+  try{const m=await j('/api/eval-model');$('emmsg').textContent='';
+  $('evout').innerHTML=`<p>With model escalation: <b>${m.correct}/${m.total}</b> context cases correct (policy table alone: 1/${m.total}).</p><table><tr><th>Case</th><th>Expected</th><th>Policy only</th><th>Final</th><th>Tier</th></tr>`+
+  m.cases.map(c=>`<tr><td>${esc(c.detail)}</td><td>${c.expected}</td><td>${c.policy_only}</td><td class="${c.hit?'good':'bad'}">${c.final}</td><td><span class="tag">${esc(c.tier)}${c.tier!=='none'?' - '+esc(c.label):''}</span><br><span class="muted">${esc(c.reason)}</span></td></tr>`).join('')+'</table>'}
+  catch(e){$('emmsg').textContent=e.message}};
+</script></body></html>
