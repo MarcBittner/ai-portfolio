@@ -24,7 +24,7 @@ Usage:
   python3 scripts/verify-ui.py                     # all live-urls, HTTP+error+health
   python3 scripts/verify-ui.py trueline llm-gateway  # subset
   python3 scripts/verify-ui.py --headless trueline   # + Chromium client-error check
-  python3 scripts/verify-ui.py --url https://x.onrender.com  # ad-hoc URL
+  python3 scripts/verify-ui.py --url <service-url>  # ad-hoc URL
 
 Exit code is non-zero if any check fails.
 
