@@ -95,3 +95,26 @@ def test_audit_chain_links():
     d.propose("codelens")
     assert len(d.audit) == 2 and d.audit[0]["hash"] != d.audit[1]["hash"]
     assert d.evidence()["audit_chain_head"] == d.audit[-1]["hash"]
+
+
+def test_model_asked_only_where_candidates_conflict(monkeypatch):
+    calls = []
+
+    def fake(system, prompt, fallback, visitor="", max_tokens=0):
+        calls.append(prompt)
+        return {"text": "training=2", "tier": "fallback", "label": "fake"}
+
+    monkeypatch.setattr("intake.desk.llm.chat", fake)
+    d = Desk()
+    r = d.run_review("inboxpilot", True)
+    assert r["read"]["facts"]["training"]["source"] == "model" and r["review"]["decision"] == "needs_info"
+    assert "training:" in calls[0] and "retention:" not in calls[0]
+    d.run_review("codelens", True)
+    assert len(calls) == 1
+    assert d.reqs["codelens"]["pick_meta"]["tier"] == "none"
+
+
+def test_plan_narrows_every_scope_that_has_a_narrower_one():
+    d = Desk()
+    d.run_review("meetnotes", False)
+    assert d.propose("meetnotes")["granted_scopes"] == ["openid", "email", "calendar.events.readonly", "drive.file"]
