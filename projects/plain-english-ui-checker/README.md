@@ -5,7 +5,7 @@
 
 Write what should work in plain English. An agent opens the page in a real headless browser, does it the way a user would, checks the result, and keeps the plan so the next run is fast. When the page changes and the plan breaks, it repairs the plan and tells you what it changed.
 
-**Live:** not deployed yet. Run it locally (below); the first public host is pending.
+**Live:** https://plain-english-ui-checker.demo.tanglement.ai (always on, no cold start).
 
 ## Try this (about 3 minutes)
 
