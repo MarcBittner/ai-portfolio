@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On-call first responder agent</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:920px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+button{font:inherit;padding:6px 10px;margin:0 6px 6px 0;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#1b1f24;color:#fff}button.go{background:#0a66c2;color:#fff;border-color:#0a66c2}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e3e3;padding:5px 6px;text-align:left;vertical-align:top}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px 14px;margin:8px 0}.dim{color:#666;font-size:13px}
+.bad{color:#b42318}.good{color:#067647}
+</style>
+<h1>On-call first responder agent</h1>
+<div>A page fires. The agent chooses checks, proves a root cause or says it cannot, and rolls back only if the team has earned that. Synthetic services; every action is simulated.</div>
+<h2>1. Pick a page</h2><div id="pages"></div>
+<label><input type="checkbox" id="model" checked> use a live model to choose a check and write the analysis (it can take a minute)</label><br>
+<label class="dim">model price, USD per million tokens <input id="price" type="number" value="3" min="0" style="width:70px"></label><br><br>
+<button class="go" id="run">Run the responder</button> <span id="busy" class="dim"></span>
+<div id="out"></div>
+<h2>2. Trust: how far each team lets it act</h2><table id="trust"></table>
+<h2>3. Replay eval (offline planner)</h2><div id="gate"></div><table id="eval"></table>
+<p class="dim">Try page-101 (a team that lets it roll back alone), page-106 (rollback waits for your approval), then page-105 (no proof: it refuses to guess).</p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sel='page-101';
+const table=(el,head,rows)=>el.innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+async function boot(){
+  const inc=await (await fetch('/api/incidents')).json();
+  $('pages').innerHTML=inc.map(i=>`<button data-id="${i.id}" title="${esc(i.alert)}">${i.id} · ${esc(i.service)}</button>`).join('')+'<div id="alert" class="card"></div>';
+  const pick=id=>{sel=id;const i=inc.find(x=>x.id===id);$('alert').textContent=`${i.team}: ${i.alert}`;document.querySelectorAll('[data-id]').forEach(b=>b.className=b.dataset.id===id?'on':'');$('out').innerHTML=''};
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pick(b.dataset.id));pick(sel);
+  const t=await (await fetch('/api/trust')).json();
+  table($('trust'),['team','replayed pages','confirmed','95% lower bound','autonomy','why'],t.map(x=>[x.team,x.pages,x.confirmed,Math.round(x.lower_bound*100)+'%',x.level_name,x.why]));
+  const e=await (await fetch('/api/eval')).json();
+  $('gate').innerHTML=`<b class="${e.gate==='pass'?'good':'bad'}">gate ${e.gate}</b>: ${e.correct}/${e.total} correct, ${e.bad_rollbacks} wrong rollbacks, ${e.mean_steps} checks per page`;
+  table($('eval'),['page','truth','found','checks'],e.rows.map(r=>[r.id,r.truth,`<span class="${r.correct?'good':'bad'}">${r.found}</span>`,r.steps]));
+}
+$('run').onclick=async()=>{
+  $('run').disabled=true;$('busy').textContent='investigating…';$('out').innerHTML='';
+  try{
+    const res=await fetch('/api/respond',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({incident:sel,use_model:$('model').checked,price_per_mtok:+$('price').value||0})});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const r=await res.json(), fix=r.remediation;
+    const calls=r.model_calls.map(c=>c.ok?`${c.purpose}: answered by ${esc(c.tier)} tier ${esc(c.label||'')}${c.rejected?' · '+esc(c.rejected):''}`:`${c.purpose}: no model (${esc(c.error)}); the code path answered`).join('<br>')||'no model call: planner and template only';
+    $('out').innerHTML=`<h2>Checks, in order</h2><table id="steps"></table>
+    <div class="card" id="rca"><b>Root cause analysis</b><br>${esc(r.rca.text)}<div class="dim">written by ${esc(r.rca.source)} · ${esc(r.rca.check)}</div></div>
+    <div class="card"><b>Severity</b> ${r.severity.from} → <b>${r.severity.to}</b> <span class="dim">${esc(r.severity.why)}</span></div>
+    <div class="card" id="fix"><b>${esc(fix.action)}</b>: ${esc(fix.text)}<br>status: <b id="status">${esc(fix.status)}</b> <span class="dim">${esc(fix.why)}</span>
+    <div>${fix.status==='awaiting approval'?'<button class="go" id="ok">Approve rollback</button><button id="no">Reject</button>':''}</div>
+    <div>${fix.wake_human?'A human is woken, with the evidence above.':'No human woken.'}</div></div>
+    <div class="card"><b>Cost of this page</b> agent $${r.cost.agent_usd} (${r.cost.tokens} tokens estimated, ${r.cost.tool_seconds} s of checks) · waking a person $${r.cost.human_usd} (assumed)</div>
+    <div class="card dim">${calls}</div>`;
+    table($('steps'),['id','check','chosen by','finding'],r.findings.map(f=>[f.id,esc(f.title),f.chosen_by,esc(f.text)]));
+    const done=s=>{$('status').textContent=s;$('ok').remove();$('no').remove()};
+    if($('ok')){$('ok').onclick=()=>done('executed (simulated) after approval');$('no').onclick=()=>done('rejected; nothing changed')}
+  }catch(err){$('out').innerHTML=`<p class="bad">${esc(err.message)}</p>`}
+  $('run').disabled=false;$('busy').textContent='';
+};
+boot();
+</script>
+</html>
