@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>llm-trace — GenAI tracing and cost</title>
+<script>
+(function(){try{var t=localStorage.getItem("theme")||"system";
+var dark=t==="dark"||(t==="system"&&!window.matchMedia("(prefers-color-scheme: light)").matches);
+if(!dark)document.documentElement.classList.add("light");}catch(e){}})();
+</script>
+<style>
+:root{--bg:#0a0d14;--surface:#131826;--surface-2:#1a2032;--line:#263149;--ink:#e9eef7;--ink-dim:#97a3ba;
+--accent:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html.light{--bg:#f4f6fb;--surface:#fff;--surface-2:#f1f4fa;--line:#d8dfec;--ink:#16203a;--ink-dim:#566184;
+--accent:#3a6ff0;--ok:#1f9d63;--warn:#b9791f;--bad:#d83a4d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--surface)}
+header h1{font-size:18px;margin:0;flex:1}
+header h1 small{color:var(--ink-dim);font-weight:400;margin-left:8px}
+main{max-width:1180px;margin:0 auto;padding:20px;display:grid;gap:18px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+section h2{margin:0 0 10px;font-size:15px;letter-spacing:.02em}
+button,select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 13px;font:inherit;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover,tbody tr.sel{background:var(--surface-2)}
+.mono{font-family:var(--mono);font-size:12px}
+.scroll{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.muted{color:var(--ink-dim)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin-right:6px}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wf{position:relative;margin:6px 0}
+.wf .lbl{font-size:12px;display:flex;justify-content:space-between;gap:8px}
+.wf .track{background:var(--surface-2);border-radius:6px;height:20px;position:relative}
+.wf .bar{position:absolute;top:2px;bottom:2px;border-radius:5px;background:var(--accent);min-width:2px;cursor:pointer}
+.wf .bar.retrieve{background:var(--ok)}.wf .bar.root{background:var(--ink-dim)}
+.wf.sel .track{outline:1px solid var(--accent)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;font-size:12px}
+.kv div:nth-child(odd){color:var(--ink-dim);font-family:var(--mono)}
+.kv div:nth-child(even){font-family:var(--mono);word-break:break-all}
+.hbar{height:10px;border-radius:5px;background:var(--accent);display:inline-block;vertical-align:middle}
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:620px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>llm-trace <small>OpenTelemetry GenAI spans, tokens and cost</small></h1>
+  <button id="aboutbtn">About</button>
+  <div class="seg" id="themeseg">
+    <button data-theme="dark" aria-pressed="false">Dark</button><button data-theme="light" aria-pressed="false">Light</button><button data-theme="system" aria-pressed="false">System</button>
+  </div>
+</header>
+<main>
+  <section id="guided">
+    <h2>Guided demo</h2>
+    <p class="muted" style="margin-top:0">A tiny app makes model calls: a summarizer and a 2-step RAG answerer over 10 synthetic documents. Each call is a span. Run the guided tour to compare prompt v1 and v2, then click a trace to see its waterfall.</p>
+    <div class="row2">
+      <button class="primary" id="tour">1 · Run the guided tour</button>
+      <span class="muted">or one request:</span>
+      <select id="task"><option value="rag">RAG answer</option><option value="summarize">Summarize</option></select>
+      <select id="ver"><option>v1</option><option>v2</option></select>
+      <select id="inp"></select>
+      <button id="runone">Run</button>
+      <span id="status" class="muted"></span>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section>
+      <h2>Latency and cost <span class="muted">(all traces)</span></h2>
+      <div id="stats" class="muted">No traces yet.</div>
+    </section>
+    <section>
+      <h2>Prompt versions <span class="muted">(offline token-F1 vs gold)</span></h2>
+      <div class="scroll"><table id="cmp"><thead></thead><tbody><tr><td class="muted">Run the guided tour.</td></tr></tbody></table></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section>
+      <h2>Traces <a class="muted" style="font-size:12px;margin-left:8px" href="/traces/export" download="llm-trace-otlp.json">download OTLP/JSON</a></h2>
+      <div class="scroll" style="max-height:340px;overflow-y:auto"><table id="tl"><thead><tr><th>trace</th><th class="l">task</th><th>ver</th><th>ms</th><th>in/out tok</th><th>$ list</th><th>F1</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section>
+      <h2>Span waterfall <span class="muted" id="wfmeta">(click a trace)</span></h2>
+      <div id="wf" class="muted">Pick a trace.</div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section>
+      <h2>Tokens and cost per span</h2>
+      <div class="scroll"><table id="sp"><thead></thead><tbody><tr><td class="muted">Pick a trace.</td></tr></tbody></table></div>
+    </section>
+    <section>
+      <h2>Span attributes <span class="muted" id="spmeta"></span></h2>
+      <div id="attrs" class="muted">Click a span bar or row.</div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Engine diagnostics</h2>
+    <div id="diag" class="muted">Loading…</div>
+  </section>
+</main>
+
+<dialog id="about">
+  <h2 style="margin-top:0">About llm-trace</h2>
+  <p>LLM observability in one small service. Each model call emits an OpenTelemetry span following the GenAI semantic conventions: <span class="mono">gen_ai.request.model</span>, <span class="mono">gen_ai.usage.input_tokens</span>, <span class="mono">gen_ai.usage.output_tokens</span>, <span class="mono">gen_ai.response.finish_reasons</span> and span duration. Spans are kept in an in-process exporter and can be downloaded as OTLP/JSON.</p>
+  <p>Offline, the model is a deterministic extractive engine with <b>simulated</b> latency and an estimated token count (chars / 4), so every number here reproduces. Cost is shown at the <b>list price</b> of a reference model (claude-haiku-4-5, $1 / $5 per 1M tokens) because offline and free models bill nothing; with a real provider the billed cost is on the span too.</p>
+  <p class="muted">The prompt comparison measures the harness, not a real model: the offline engine honors prompt cues (sentence budget, "figures") so v1 and v2 behave differently on purpose.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let meta=null, traces=[], sel=null, detail=null, selSpan=null;
+async function post(p,b){const r=await fetch(p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json();}
+const usd=v=>v==null?"":"$"+Number(v).toFixed(6);
+
+function fillInputs(){
+  const t=$("#task").value;
+  $("#inp").innerHTML=t==="rag"?meta.questions.map(q=>`<option value="${q.id}">${esc(q.question)}</option>`).join("")
+    :meta.docs.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join("");
+}
+function renderTraces(){
+  $("#tl tbody").innerHTML=traces.map(t=>`<tr class="row ${t.trace_id===sel?"sel":""}" data-id="${t.trace_id}"><td class="mono l">${t.trace_id.slice(0,8)}</td><td class="l">${esc(t.task)}${t.eval?' <span class="muted">eval</span>':""}</td><td>${esc(t.prompt_version)}</td><td>${t.latency_ms.toFixed(1)}</td><td>${t.input_tokens}/${t.output_tokens}</td><td>${usd(t.list_cost_usd)}</td><td>${t.f1==null?"":t.f1.toFixed(2)}</td></tr>`).join("")
+    ||'<tr><td class="muted">No traces yet.</td></tr>';
+  $$("#tl tr.row").forEach(tr=>tr.onclick=()=>openTrace(tr.dataset.id));
+}
+function renderStats(s){
+  if(!s.n_traces){$("#stats").textContent="No traces yet.";return}
+  const mx=Math.max(s.latency_ms.p95,1);
+  $("#stats").innerHTML=`<div>${s.n_traces} traces</div>
+  <div style="margin-top:6px">p50 <b>${s.latency_ms.p50} ms</b><br><span class="hbar" style="width:${s.latency_ms.p50/mx*100}%"></span></div>
+  <div style="margin-top:6px">p95 <b>${s.latency_ms.p95} ms</b><br><span class="hbar" style="width:100%;background:var(--warn)"></span></div>
+  <div style="margin-top:8px">cost per request <b>${usd(s.list_cost_usd_per_request)}</b> <span class="muted">(list price)</span></div>
+  <div class="muted">tokens in ${s.input_tokens_total} · out ${s.output_tokens_total} · billed ${usd(s.cost_usd_total)}</div>`;
+}
+async function refresh(){
+  const d=await fetch("/traces").then(r=>r.json());
+  traces=d.traces;renderTraces();renderStats(d.stats);
+}
+async function openTrace(id){
+  sel=id;renderTraces();
+  detail=await fetch("/traces/"+id).then(r=>r.json());selSpan=null;
+  $("#wfmeta").textContent=`— ${id.slice(0,8)} · ${detail.latency_ms.toFixed(1)} ms · ${detail.n_spans} spans`;
+  const total=detail.latency_ms||1;
+  $("#wf").innerHTML=detail.spans.map(s=>{
+    const kind=s.parent_id===null?"root":(s.attributes["llmtrace.step"]==="retrieve"?"retrieve":"");
+    return `<div class="wf" data-sid="${s.span_id}"><div class="lbl"><span>${s.parent_id?"↳ ":""}${esc(s.name)}</span><span class="mono">${s.duration_ms.toFixed(1)} ms</span></div>
+    <div class="track"><div class="bar ${kind}" style="left:${s.offset_ms/total*100}%;width:${s.duration_ms/total*100}%"></div></div></div>`}).join("");
+  $$("#wf .wf").forEach(e=>e.onclick=()=>pickSpan(e.dataset.sid));
+  $("#sp thead").innerHTML="<tr><th class='l'>span</th><th>in tok</th><th>out tok</th><th>ms</th><th>billed</th><th>list $</th></tr>";
+  $("#sp tbody").innerHTML=detail.spans.map(s=>`<tr class="row" data-sid="${s.span_id}"><td class="l">${esc(s.name)}</td><td>${s.input_tokens??""}</td><td>${s.output_tokens??""}</td><td>${s.duration_ms.toFixed(1)}</td><td>${s.cost_usd==null?"":usd(s.cost_usd)}</td><td>${s.list_cost_usd==null?"":usd(s.list_cost_usd)}</td></tr>`).join("");
+  $$("#sp tr.row").forEach(e=>e.onclick=()=>pickSpan(e.dataset.sid));
+  pickSpan(detail.spans[detail.spans.length>1?1:0].span_id);
+}
+function pickSpan(sid){
+  const s=detail.spans.find(x=>x.span_id===sid);selSpan=sid;
+  $$("#wf .wf").forEach(e=>e.classList.toggle("sel",e.dataset.sid===sid));
+  $("#spmeta").textContent="— "+s.name;
+  $("#attrs").innerHTML='<div class="kv">'+Object.entries(s.attributes).map(([k,v])=>`<div>${esc(k)}</div><div>${esc(Array.isArray(v)?JSON.stringify(v):v)}</div>`).join("")+"</div>";
+}
+function renderCompare(res){
+  $("#cmp thead").innerHTML="<tr><th class='l'>task · ver</th><th>p50 ms</th><th>p95 ms</th><th>in tok</th><th>out tok</th><th>$/req</th><th>F1</th></tr>";
+  $("#cmp tbody").innerHTML=res.flatMap(c=>c.versions.map(v=>`<tr><td class="l">${esc(c.task)} · ${v.version}</td><td>${v.latency_ms.p50.toFixed(1)}</td><td>${v.latency_ms.p95.toFixed(1)}</td><td>${v.mean_input_tokens}</td><td>${v.mean_output_tokens}</td><td>${usd(v.list_cost_usd_per_request)}</td><td><b>${v.f1.toFixed(3)}</b></td></tr>`)).join("")
+   +res.map(c=>`<tr><td class="l muted">${esc(c.task)} v2 − v1</td><td colspan="6" class="muted" style="text-align:left">${c.delta_v2_vs_v1.latency_p50_ms>=0?"+":""}${c.delta_v2_vs_v1.latency_p50_ms} ms p50 · ${c.delta_v2_vs_v1.list_cost_usd_per_request>=0?"+":""}${usd(c.delta_v2_vs_v1.list_cost_usd_per_request)} per request · ${c.delta_v2_vs_v1.f1>=0?"+":""}${c.delta_v2_vs_v1.f1} F1</td></tr>`).join("");
+}
+$("#tour").onclick=async()=>{
+  const b=$("#tour");b.disabled=true;$("#status").textContent="comparing v1 vs v2…";
+  try{
+    const res=[await post("/compare",{task:"summarize"}),await post("/compare",{task:"rag"})];
+    renderCompare(res);
+    const r=await post("/run",{task:"rag",prompt_version:"v2",question_id:"q02"});
+    await refresh();await openTrace(r.trace_id);
+    $("#status").textContent="done: 48 eval traces + 1 RAG request opened below";
+  }catch(e){$("#status").textContent="failed: "+e.message}
+  b.disabled=false;
+};
+$("#runone").onclick=async()=>{
+  const t=$("#task").value, id=$("#inp").value, body={task:t,prompt_version:$("#ver").value};
+  body[t==="rag"?"question_id":"doc_id"]=id;
+  try{const r=await post("/run",body);await refresh();await openTrace(r.trace_id);
+    $("#status").textContent=r.answer.slice(0,140)}catch(e){$("#status").textContent="failed: "+e.message}
+};
+$("#task").onchange=fillInputs;
+async function loadDiag(){
+  try{
+    const [h,p]=await Promise.all([fetch("/health").then(r=>r.json()),fetch("/providers").then(r=>r.json())]);
+    const a=p.available;
+    $("#diag").innerHTML=`<div><span class="pill ok">service ${esc(h.status)}</span><span class="pill">v${esc(h.version)}</span><span class="pill">${h.docs} docs</span><span class="pill">${h.questions} questions</span></div>
+    <p>Mode <b>${esc(p.mode)}</b> · auto order <span class="mono">${p.default_order.map(esc).join(" → ")}</span></p>
+    <p>Ollama ${a.ollama?'<span class="pill ok">reachable</span>':'<span class="pill warn">not reachable</span>'}
+    Paid ${(a.anthropic||a.openai)?'<span class="pill ok">keyed</span>':'<span class="pill warn">no key</span>'}
+    OpenRouter ${a.openrouter?'<span class="pill ok">keyed</span>':'<span class="pill warn">no key</span>'}
+    Offline engine <span class="pill ok">always on</span></p>
+    <p class="muted">List price reference: ${esc(p.list_price_reference)}. The UI runs the offline engine so results reproduce; call POST /run with <span class="mono">"provider":"auto"</span> to route to a live model.</p>`;
+  }catch(e){$("#diag").textContent="diagnostics unavailable"}
+}
+function applyTheme(t){
+  localStorage.setItem("theme",t);
+  const dark=t==="dark"||(t==="system"&&!matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.classList.toggle("light",!dark);
+  $$("#themeseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===t)));
+}
+$$("#themeseg button").forEach(b=>b.onclick=()=>applyTheme(b.dataset.theme));
+applyTheme(localStorage.getItem("theme")||"system");
+$("#aboutbtn").onclick=()=>$("#about").showModal();
+fetch("/prompts").then(r=>r.json()).then(m=>{meta=m;fillInputs()});
+refresh();loadDiag();
+</script>
+</body>
+</html>

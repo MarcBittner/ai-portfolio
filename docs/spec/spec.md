@@ -58,6 +58,7 @@ ai-portfolio/
 | [vigil](../../projects/vigil/) | v0.1.0 | Observability and SOC monitor for the whole portfolio: uptime, control-mapped findings, alerting. |
 | [counsel](../../projects/counsel/) | v0.1.0 | Grounded, trust-gated personal-finance copilot: code decides every number, the LLM only narrates. |
 | [rag-lab](../../projects/rag-lab/) | v0.1.0 | RAG experiment bench: measures retrieval quality (hit@k, MRR, nDCG, context precision) over chunker, embedder, retrieval and reranker grids on a synthetic corpus; offline, deterministic, optional LLM judge. |
+| [llm-trace](../../projects/llm-trace/) | v0.1.0 | LLM observability: OpenTelemetry GenAI spans, token and cost per span, prompt v1/v2 comparison, p50/p95 latency; offline and deterministic. |
 
 > **Showcase exception.** `tanglement-showcase` is a *work showcase* (design
 > docs, a demo site, and a code sample), not a runnable reference project. It is

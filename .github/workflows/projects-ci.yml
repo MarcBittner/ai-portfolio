@@ -28,6 +28,7 @@ jobs:
           - attack-surface
           - txn-ledger
           - agent-factory
+          - llm-trace
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
