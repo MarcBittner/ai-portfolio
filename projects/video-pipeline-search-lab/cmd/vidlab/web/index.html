@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video pipeline and search lab</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--tx:#e6edf3;--mut:#8b98a8;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}.sub{color:var(--mut);margin-top:2px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 20px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}.full{grid-column:1/-1}
+.card h2{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+button,select,input{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--acc)}button.primary{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+input[type=text]{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ol.try{margin:6px 0 0;padding-left:20px;color:var(--mut)}ol.try b{color:var(--tx)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:4px 6px;border-bottom:1px solid #1d2630;text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}
+.cells{display:inline-flex;gap:2px}.cell{width:14px;height:9px;background:#243242;border-radius:2px}.cell.d{background:var(--ok)}.dead .cell.d{background:var(--warn)}
+.good{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.small{font-size:12px;color:var(--mut)}
+.cmp td.w{font-weight:600}.hit{border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin-top:6px;background:#10161d}
+.hit .m{font-size:12px;color:var(--mut)}.out{margin-top:8px;padding:8px 10px;background:#10161d;border:1px solid var(--line);border-radius:6px;white-space:pre-wrap}
+.lab{display:inline-block;margin-top:6px;font-size:12px;padding:2px 8px;border-radius:9px;background:#243242}
+#events{max-height:200px;overflow:auto;font:12px/1.5 ui-monospace,monospace}.k-preempt,.k-fail{color:var(--warn)}.k-dlq{color:var(--bad)}.k-done{color:var(--ok)}
+.chips button{font-size:12px;padding:4px 9px}.honest{color:var(--warn);font-size:12px}
+</style></head><body>
+<header><h1>Video pipeline and search lab</h1>
+<div class="sub">Process a video library through a fault-prone pipeline, then search it with hybrid retrieval and ask questions that cite their source segments.</div></header>
+<main>
+<section class="card full"><h2>Try this (about 3 minutes)</h2><ol class="try">
+<li>Press <b>Run both recovery strategies</b>. Eight videos run through five stages with two spot-GPU reclaims, one corrupt upload and one lost acknowledgement. Compare wasted compute, cost per processed minute and duplicate index entries.</li>
+<li>Below, press the first <b>sample question</b>, then <b>Ask</b>: the model answers from retrieved segments and the answer cites one. Try the last sample: it asks tenant <b>clinic</b> about a warehouse video, so the system abstains.</li>
+<li>Read the <b>retrieval eval</b> table: BM25, vector, fusion, re-ranking and hierarchical retrieval on 24 hand-labelled questions.</li></ol>
+<div class="honest">The pipeline is simulated on a virtual clock and the library is synthetic. Embeddings are hashed character trigrams, so the eval is offline and says nothing about production quality.</div></section>
+
+<section class="card full"><div class="row"><button class="primary" id="run">Run both recovery strategies</button><span class="small" id="runnote"></span></div></section>
+<section class="card"><h2>Per-stage checkpoint + idempotency keys + dead-letter queue</h2><div id="cp"></div></section>
+<section class="card"><h2>Whole-asset retry (no checkpoints, no keys)</h2><div id="wa"></div></section>
+<section class="card full"><h2>Comparison on identical faults</h2><div id="cmp"><span class="small">Run the pipeline first.</span></div></section>
+<section class="card full"><h2>Event log (checkpoint run)</h2><div id="events"><span class="small">Empty.</span></div></section>
+
+<section class="card full"><h2>Ask the library</h2>
+<div class="row"><label class="small">Tenant <select id="tenant"></select></label>
+<label class="small">Retrieval <select id="mode"></select></label></div>
+<div class="row chips" style="margin:8px 0" id="samples"></div>
+<div class="row"><input type="text" id="q" maxlength="200" aria-label="question" style="flex:1;min-width:260px"><button class="primary" id="ask">Ask</button><button id="srch">Show retrieved segments only</button></div>
+<div id="ans"></div></section>
+
+<section class="card full"><h2>Retrieval eval (24 labelled questions, offline)</h2><div id="eval"></div>
+<div class="small" style="margin-top:6px">MRR is the mean reciprocal rank of the correct segment; recall@3 is the share of questions with it in the top 3. Most questions are paraphrases that share few words with their answer.</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,o){const r=await fetch(p,o);let b={};try{b=await r.json()}catch(e){}return{ok:r.ok,status:r.status,b}}
+let info;
+function cells(a,n){let h='';for(let i=0;i<n;i++)h+=`<span class="cell ${i<a.stages_done?'d':''}"></span>`;return `<span class="cells">${h}</span>`}
+function pane(r){
+  const rows=r.assets.map(a=>`<tr class="${a.status==='dead-letter'?'dead':''}"><td>${a.id} <span class="small">${a.tenant}, ${a.minutes} min</span></td><td>${cells(a,info.stages.length)}</td><td class="${a.status==='done'?'good':a.status==='dead-letter'?'bad':''}">${a.status}</td><td>${a.attempts.reduce((x,y)=>x+y,0)}</td></tr>`).join('');
+  return `<table><tr><th>asset</th><th>${info.stages.map(s=>s.split(' ')[0].slice(0,2)).join(' ')}</th><th>status</th><th>attempts</th></tr>${rows}</table>`}
+function cmp(c,w){
+  const f=(a,b,fmt,lowerBetter=true)=>{const better=lowerBetter?a<b:a>b;return `<tr><td>${fmt[0]}</td><td class="${better?'good w':''}">${fmt[1](a)}</td><td class="${!better&&a!==b?'good w':''}">${fmt[1](b)}</td></tr>`};
+  const usd=x=>'$'+x.toFixed(2),n=x=>x;
+  return `<table class="cmp"><tr><th>metric</th><th>checkpoint</th><th>whole-asset</th></tr>
+  ${f(c.wasted_cost_usd,w.wasted_cost_usd,['Wasted compute',usd])}
+  ${f(c.wasted_pct,w.wasted_pct,['Wasted share of spend',x=>x+'%'])}
+  ${f(c.cost_per_video_minute_usd,w.cost_per_video_minute_usd,['Cost per processed video minute',x=>'$'+x.toFixed(3)])}
+  ${f(c.makespan,w.makespan,['Time to finish (virtual minutes)',n])}
+  ${f(c.duplicate_index_docs,w.duplicate_index_docs,['Duplicate index entries',n])}
+  ${f(c.deduped_writes,w.deduped_writes,['Writes absorbed by idempotency keys',n],false)}
+  <tr><td>Dead-lettered</td><td>${c.dead_lettered.join(', ')||'none'}</td><td>${w.dead_lettered.join(', ')||'none'}</td></tr>
+  <tr><td>Peak GPU queue (backpressure)</td><td>${c.peak_gpu_queue}</td><td>${w.peak_gpu_queue}</td></tr>
+  <tr><td>Assets completed</td><td>${c.completed}/8</td><td>${w.completed}/8</td></tr></table>`}
+$('#run').onclick=async()=>{$('#run').disabled=true;const r=await api('/api/pipeline');$('#run').disabled=false;if(!r.ok){$('#runnote').textContent='failed';return}
+  const c=r.b.checkpoint,w=r.b.whole_asset;$('#cp').innerHTML=pane(c);$('#wa').innerHTML=pane(w);$('#cmp').innerHTML=cmp(c,w);
+  $('#events').innerHTML=c.events.map(e=>`<div class="k-${e.kind}">${String(e.tick).padStart(3)}  ${esc(e.text)}</div>`).join('');
+  $('#runnote').textContent='ran on a virtual clock; both strategies saw the same faults'};
+function hits(hs){return hs.length?hs.map(h=>`<div class="hit"><div class="m">${h.id} · ${esc(h.title)} · ${esc(h.scene)} · at ${Math.floor(h.start_s/60)}:${String(h.start_s%60).padStart(2,'0')} · score ${h.score}</div>${esc(h.text)}<div class="small">frame: ${esc(h.caption)}</div></div>`).join(''):'<div class="small">No segments retrieved.</div>'}
+async function ask(){const q=$('#q').value.trim();if(!q)return;$('#ans').innerHTML='<div class="out small">asking the shared model, about 10 to 60 seconds on a cold request...</div>';
+  $('#ask').disabled=true;const r=await api('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tenant:$('#tenant').value,q})});$('#ask').disabled=false;
+  if(!r.ok){$('#ans').innerHTML=`<div class="out bad">${esc(r.b.error||'failed')}</div>`;return}
+  const a=r.b;$('#ans').innerHTML=`<div class="out ${a.abstained?'warn':''}">${esc(a.text)}</div><span class="lab">${esc(a.source)}: ${esc(a.label)}</span>${a.note?`<div class="small" style="margin-top:4px">${esc(a.note)}</div>`:''}<div class="small" style="margin-top:6px">Citations: ${a.citations.join(', ')||'none'} · term coverage ${(a.coverage*100).toFixed(0)}% · evidence passed to the model:</div>${hits(a.hits)}`}
+$('#ask').onclick=ask;$('#q').onkeydown=e=>{if(e.key==='Enter')ask()};
+$('#srch').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;const r=await api(`/api/search?tenant=${$('#tenant').value}&mode=${encodeURIComponent($('#mode').value)}&q=${encodeURIComponent(q)}`);
+  $('#ans').innerHTML=r.ok?`<div class="small" style="margin-top:8px">${esc($('#mode').value)} retrieval, top 5:</div>`+hits(r.b.hits):`<div class="out bad">${esc(r.b.error||'failed')}</div>`};
+(async()=>{info=(await api('/api/info')).b;
+  $('#tenant').innerHTML=info.tenants.map(t=>`<option>${t}</option>`).join('');
+  $('#mode').innerHTML=info.modes.map(m=>`<option ${m==='hybrid+rerank'?'selected':''}>${m}</option>`).join('');
+  $('#samples').innerHTML=info.samples.map((s,i)=>`<button data-i="${i}">${esc(s.tenant)}: ${esc(s.q)} <span class="small">(${esc(s.note)})</span></button>`).join('');
+  document.querySelectorAll('#samples button').forEach(b=>b.onclick=()=>{const s=info.samples[+b.dataset.i];$('#tenant').value=s.tenant;$('#q').value=s.q});
+  $('#q').value=info.samples[0].q;
+  if(!info.gateway)$('.honest').textContent+=' No model gateway is configured on this host: answers are extractive.';
+  const ev=(await api('/api/eval')).b,e=ev.rows,ab=ev.abstention;
+  $('#eval').innerHTML='<table><tr><th>retrieval mode</th><th>MRR</th><th>recall@3</th><th>top-1</th></tr>'+e.map(r=>`<tr><td>${r.mode}</td><td>${r.mrr.toFixed(3)}</td><td>${r.recall_at_3.toFixed(3)}</td><td>${r.top1.toFixed(3)}</td></tr>`).join('')+'</table><div class="small" style="margin-top:6px">Abstention: the system refused '+ab.FalseAbstain+' of '+ab.InScope+' answerable questions (too cautious) and '+ab.CorrectAbstain+' of '+ab.OutOfScope+' unanswerable ones (the other '+(ab.OutOfScope-ab.CorrectAbstain)+' got an answer from the nearest segment).</div>'})();
+</script></body></html>
