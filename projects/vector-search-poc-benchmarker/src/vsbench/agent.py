@@ -33,7 +33,7 @@ def parse_requirements(notes: str) -> dict:
 
 
 def _numbers(text: str) -> list[float]:
-    return [float(x.replace(",", "")) for x in re.findall(r"[0-9][0-9,]*\.?[0-9]*", text)
+    return [float(x.replace(",", "")) for x in re.findall(r"(?<![A-Za-z0-9])[0-9][0-9,]*\.?[0-9]*", text)
             if x.replace(",", "").replace(".", "", 1).isdigit()]
 
 

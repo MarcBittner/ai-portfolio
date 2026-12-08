@@ -19,6 +19,7 @@ def test_numbers_supported():
     assert agent.numbers_supported("Cheapest at $230 with recall 0.98 and 80-word chunks", allowed)
     assert agent.numbers_supported("recall of 98% at $230", allowed)
     assert not agent.numbers_supported("Saves $5,000 a month", allowed)
+    assert agent.numbers_supported("Better hit5 and lower cost", allowed)
 
 
 ROWS = [

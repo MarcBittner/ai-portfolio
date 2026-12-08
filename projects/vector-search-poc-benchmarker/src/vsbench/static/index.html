@@ -82,7 +82,7 @@ function bench(r){const pick=r.plan?r.plan.design.id:null;const rows=r.benchmark
 function plan(r){const ok=r.status==='READY';let h='<div class="card"><h2>Recommendation <span class="pill '+(ok?'ok':'bad')+'">'+r.status+'</span></h2>';
  if(r.plan){const d=r.plan.design,v=r.plan.vs_baseline;
   h+='<p><b>'+d.id+'</b>: '+d.chunk_words+'-word chunks, '+d.index+' index, '+d.filter+'-filter. recall '+d.ann_recall+', hit@5 '+d.hit5+', '+money(d.monthly_usd)+' a month; against the baseline '+v.baseline+' it saves '+money(v.monthly_usd_saved)+' a month with hit@5 change '+v.hit5_delta+'.</p>'+
-  '<p>Chosen by: <b>'+esc(r.plan.source)+'</b>'+(r.plan.reason?'<br><i>'+esc(r.plan.reason)+'</i>':'')+(r.plan.rejected?'<br><span class="warn">'+esc(r.plan.rejected)+'</span>':'')+'</p>'}
+  '<p>Chosen by: <b>'+esc(r.plan.source)+'</b>'+(r.plan.reason?'<br><i>'+esc(r.plan.reason)+'</i> <span class="dim">(the model\'s wording is not checked; its numbers are, and the measured row is above)</span>':'')+(r.plan.rejected?'<br><span class="warn">'+esc(r.plan.rejected)+'</span>':'')+'</p>'}
  h+='<h3>Validator (replays the choice on the recorded queries)</h3><table>'+r.checks.map(c=>'<tr><td class="'+(c.pass?'ok':'bad')+'">'+(c.pass?'PASS':'FAIL')+'</td><td>'+esc(c.check)+'</td><td class="dim">'+esc(c.detail)+'</td></tr>').join('')+'</table>';
  if(!ok)h+='<p class="bad">Not marked ready: a plan is only ready when every check passes.</p>';
  if(r.plan)h+='<h3>Generated POC script'+(ok?'':' (provisional)')+'</h3><pre>'+esc(r.plan.script)+'</pre>';return h+'</div>'}
