@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process to BPMN deployment desk</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1c2430;--mut:#5d6877;--line:#d9dee6;--acc:#1f5fbf;--ok:#17803d;--bad:#b3261e;--warn:#9a6700}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;background:#10233f;color:#fff}
+header h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:#c5d3ea;max-width:920px}
+main{max-width:1100px;margin:0 auto;padding:16px 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}
+textarea{width:100%;height:92px;font:14px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:6px}
+button{font:inherit;border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5}
+select{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}
+pre{background:#0f1720;color:#d6e2f0;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px;margin:6px 0}
+.svgbox{overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fcfcfd;padding:6px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--mut);margin-right:4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}
+.hit rect,.hit circle,.hit polygon{stroke:#b3261e;stroke-width:3}
+.done rect{stroke:#17803d;stroke-width:2.5}
+</style>
+</head>
+<body>
+<header>
+<h1>Process to BPMN deployment desk</h1>
+<p>Describe a business process in plain language, get executable BPMN, run it against a simulated legacy system, and watch a broken connector get diagnosed and fixed behind a human approval. Rules decide; the model only explains.</p>
+</header>
+<main>
+<div class="card">
+<h2>1. Describe the process <span class="mut" style="font-weight:400">(try the samples)</span></h2>
+<button id="s-claim">Insurance claim</button><button id="s-triage">Support triage with an AI step</button><button id="s-vague">Vague condition (should be rejected)</button>
+<textarea id="text" aria-label="process description"></textarea>
+<button class="go" id="gen">Generate BPMN</button> <span id="genmsg" class="mut"></span>
+<div id="genout" hidden>
+<div class="svgbox" id="svg"></div>
+<p id="facts" class="mut"></p>
+<details><summary>BPMN 2.0 XML (Camunda 8 job types, FEEL conditions)</summary><pre id="xml"></pre></details>
+</div>
+</div>
+<div class="card" id="explaincard" hidden>
+<h2>2. Explain it</h2>
+<button id="ex-eng">For engineers</button><button id="ex-biz">For business leads</button>
+<label class="mut"><input type="checkbox" id="useLlm"> use the model (shared free gateway)</label>
+<div id="explain" style="margin-top:6px"></div>
+</div>
+<div class="card" id="runcard" hidden>
+<h2>3. Run a case against the legacy policy system</h2>
+Case <select id="case"><option value="small">small claim (1200)</option><option value="large">large claim (9800)</option></select>
+Legacy fault <select id="fault"><option value="none">none (healthy)</option><option value="date_format">date format differs</option><option value="soft_error">error hidden in HTTP 200</option><option value="slow">slow responses</option><option value="auth_expired">expired token</option></select>
+<button class="go" id="run">Run</button><button id="reset">Reset connector config</button>
+<div id="runout"></div>
+<div id="diag" hidden>
+<h2 style="margin-top:10px">4. Diagnosis and proposed fix</h2>
+<div id="diagtext"></div><pre id="patch"></pre>
+<button class="go" id="approve">Approve patch</button><button id="reject">Reject</button>
+</div>
+<div id="after"></div>
+</div>
+<div class="cols">
+<div class="card"><h2>Audit</h2><div id="audit" class="mut">no decisions yet</div></div>
+<div class="card"><h2>Playbook (what this deployment taught us)</h2><div id="playbook" class="mut">empty</div></div>
+</div>
+<div class="card"><h2>Eval <button id="loadeval">Show eval</button></h2><div id="evalout" class="mut">BPMN generation checks and incident classification, per class.</div></div>
+<p class="mut">Technical details: see the README in the project folder.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid='s'+Math.random().toString(36).slice(2,12);
+let samples={}, lastFault=null;
+const api=async(p,b)=>{const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+fetch('/api/config').then(r=>r.json()).then(c=>{samples=c.samples;$('text').value=samples.claim;if(!c.llm_gateway)$('useLlm').disabled=true});
+for(const k of ['claim','triage','vague'])$('s-'+k).onclick=()=>{$('text').value=samples[k];$('gen').click()};
+$('gen').onclick=async()=>{
+  $('genmsg').textContent='generating...';
+  const r=await api('/api/generate',{text:$('text').value});
+  if(!r.ok){$('genout').hidden=true;$('explaincard').hidden=$('runcard').hidden=true;
+    $('genmsg').innerHTML='<span class="bad">Rejected, nothing guessed:</span> '+r.errors.map(esc).join('; ');return}
+  $('genmsg').innerHTML='<span class="ok">valid BPMN</span>';$('genout').hidden=false;$('explaincard').hidden=false;$('runcard').hidden=false;
+  $('svg').innerHTML=r.svg;$('xml').textContent=r.xml;
+  $('facts').textContent=r.facts.tasks+' tasks; connectors: '+r.facts.connectors.join(' | ')+'; agents: '+(r.facts.agents.join(' | ')||'none')+'; human: '+(r.facts.human_tasks.join(' | ')||'none')+'; gateway: '+r.facts.gateways.join(' | ');
+  $('runout').innerHTML='';$('diag').hidden=true;$('after').innerHTML='';$('explain').innerHTML='';
+};
+async function explain(a){
+  $('explain').textContent='...';
+  try{const r=await api('/api/explain',{text:$('text').value,audience:a,engine:$('useLlm').checked?'llm':'offline'});
+  $('explain').innerHTML='<p id="explaintext">'+esc(r.text)+'</p><span class="pill">'+(r.source==='model'?'model answer':'template')+'</span><span class="pill '+(r.tier==='fallback'||r.tier==='offline'?'warn':'')+'">tier: '+esc(r.tier)+'</span>'+(r.note?'<span class="pill bad">'+esc(r.note)+'</span>':'')}
+  catch(e){$('explain').textContent=e.message}}
+$('ex-eng').onclick=()=>explain('engineer');$('ex-biz').onclick=()=>explain('business');
+function mark(trail,failed){document.querySelectorAll('#svg [data-id]').forEach(n=>{const g=n.getAttribute('data-id');n.parentNode;n.classList.remove('hit','done');
+  if(g===failed)n.classList.add('hit');else if(trail.includes(g))n.classList.add('done')})}
+async function run(){
+  const r=await api('/api/run',{text:$('text').value,case:$('case').value,fault:$('fault').value,sid,engine:$('useLlm').checked?'llm':'offline'});
+  $('runout').innerHTML='<p><span class="pill '+(r.status==='completed'?'ok':'bad')+'" id="status">'+r.status+'</span> path: '+esc(r.trail.join(' > '))+'</p><pre id="log">'+esc(r.log.join('\n'))+'</pre>';
+  mark(r.trail,r.failed_element);
+  $('diag').hidden=!r.diagnosis;
+  if(r.diagnosis){const d=r.diagnosis,n=d.narration;
+    $('diagtext').innerHTML='<p>Class: <b id="class">'+d.class+'</b></p><p id="narr">'+esc(n.text)+'</p><span class="pill">'+(n.source==='model'?'model answer':'template')+'</span><span class="pill '+(n.tier==='fallback'||n.tier==='offline'?'warn':'')+'">tier: '+esc(n.tier)+'</span>'+(n.note?'<span class="pill bad">'+esc(n.note)+'</span>':'')+(d.proposal?'<p class="mut">Runbook: '+esc(d.proposal.runbook)+'</p>':'');
+    $('patch').textContent=d.proposal?'proposed config patch (needs approval)\nbefore: '+JSON.stringify(d.proposal.before)+'\nafter:  '+JSON.stringify(d.proposal.patch):'no rule matched: escalate';
+    $('approve').disabled=$('reject').disabled=!d.proposal}
+  $('after').innerHTML=''}
+$('run').onclick=run;
+async function decide(a){const r=await api('/api/patch/decide',{sid,action:a});show(r);$('diag').hidden=true;
+  $('after').innerHTML=a==='approve'?'<p class="ok" id="applied">Patch applied. Run the same case again.</p>':'<p class="warn">Rejected, config unchanged.</p>'}
+$('approve').onclick=()=>decide('approve');$('reject').onclick=()=>decide('reject');
+function show(r){
+  $('audit').innerHTML=r.audit.length?'<table><tr><th>time</th><th>action</th><th>class</th><th>patch</th></tr>'+r.audit.map(a=>'<tr><td>'+a.at+'</td><td>'+a.action+'</td><td>'+a.class+'</td><td><code>'+esc(JSON.stringify(a.patch))+'</code></td></tr>').join('')+'</table>':'no decisions yet';
+  $('playbook').innerHTML=r.playbook.length?r.playbook.map(p=>'<p><b>'+p.pattern+'</b>: '+esc(p.rule)+'</p>').join(''):'empty'}
+$('reset').onclick=async()=>{show(await api('/api/session/'+sid+'/reset',{}));$('after').innerHTML='<p class="mut">Connector config reset.</p>';$('diag').hidden=true;$('runout').innerHTML=''};
+$('loadeval').onclick=async()=>{const e=await api('/api/eval');const g=e.generation,i=e.incidents;
+  $('evalout').innerHTML='<p>BPMN generation: <b>'+g.passed+'/'+g.total+'</b> pass</p><table><tr><th>case</th><th>expected valid</th><th>valid</th><th>pass</th></tr>'+g.rows.map(r=>'<tr><td>'+esc(r.case)+'</td><td>'+r.expect_valid+'</td><td>'+r.valid+'</td><td class="'+(r.pass?'ok':'bad')+'">'+r.pass+'</td></tr>').join('')+
+  '</table><p>Incident classification: <b>'+i.correct+'/'+i.total+'</b> correct</p><table><tr><th>class</th><th>n</th><th>recall</th><th>precision</th></tr>'+i.table.map(t=>'<tr><td>'+t.class+'</td><td>'+t.n+'</td><td>'+t.recall+'</td><td>'+t.precision+'</td></tr>').join('')+
+  '</table><p>Patch then rerun: '+i.patch_reruns.map(f=>f.fault+': '+(f.incident?'incident':'clean')+' -> '+f.after_patch).join('; ')+'</p>'};
+</script>
+</body>
+</html>
