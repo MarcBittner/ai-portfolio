@@ -235,7 +235,12 @@ def decide(call_type: str, rules: dict[str, Any], model: dict[str, Any] | None) 
 
 def model_extract(call_type: str, redacted_transcript: str, visitor: str = "") -> dict[str, Any]:
     system, prompt = model_prompt(call_type, redacted_transcript)
-    reply = llm.chat(system, prompt, visitor, max_tokens=110)
+    try:
+        reply = llm.chat(system, prompt, visitor, max_tokens=110)
+    except llm.LimitReached as e:
+        if e.limit != "busy":
+            raise
+        return {"used": False, "label": "the shared model is busy right now; the rules answered", "fields": None, "rejected": []}
     if reply is None:
         return {"used": False, "label": llm.source_label(None), "fields": None, "rejected": []}
     d = parse_model_json(reply.text)
