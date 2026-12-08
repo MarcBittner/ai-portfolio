@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent-native issue tracker</title><link rel="stylesheet" href="/style.css"></head><body><main>
+<h1>Agent-native issue tracker</h1>
+<p class="sub">A small issue tracker where the AI is part of the product, not a chat box. Type a report and get a structured issue; hand an issue to an agent teammate whose work is durable, scoped and approved by a person. All teams, people and issues are invented.</p>
+<div class="card"><h2>Try this (about 3 minutes)</h2><ol>
+<li>Pick <b>Clear report, known area</b> and press <b>Structure it</b>. Rules fill the team, priority, labels and owner, and the duplicate check finds PLAT-101. Press <b>Create issue</b>.</li>
+<li>Pick <b>Vague report</b> and tick <b>Ask the model</b>. The model may only answer with a team code, a digit or a short title; the page labels which model answered and rejects anything invalid.</li>
+<li>Pick <b>Secret and an instruction in the text</b>. Read the exact text that would reach a model: the token and email are gone, and the instruction is treated as data.</li>
+<li>In <b>Agent teammate</b> delegate PLAT-101 to Scout with <b>crash after the plan step</b>, then press <b>Resume</b>: finished steps are not repeated and the model is not called twice. Press <b>Approve</b>.</li>
+<li>Delegate again with <b>simulate a hijacked model</b>: the extra actions are blocked by the permission check. Delegate MOB-301: Scout is not installed in Mobile.</li>
+<li>In the evaluation table press <b>Check gate</b> on each version.</li></ol></div>
+<div class="card"><h2>1. Intake</h2>
+<div class="row"><select id="sample" class="grow"></select></div>
+<p class="small mut" id="story"></p>
+<textarea id="text" rows="3" aria-label="Issue report"></textarea>
+<div class="row"><button id="go">Structure it</button><label class="small"><input type="checkbox" id="usemodel"> Ask the model for what rules cannot fill</label><span id="status" class="mut small"></span></div>
+<div id="intake" hidden>
+<p class="small"><b>What a model would see:</b> <code id="redacted"></code></p><p class="small" id="redactnote"></p>
+<table id="fields"><thead><tr><th>Field</th><th>Proposal</th><th>From</th><th>Note</th></tr></thead><tbody></tbody></table>
+<p class="small" id="dups"></p>
+<div class="row"><button id="create">Create issue</button><span class="small mut" id="createnote"></span></div></div></div>
+<div class="card"><h2>2. Issues</h2><table id="issues"><thead><tr><th>Id</th><th>Title</th><th>Priority</th><th>Labels</th><th>Owner</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="card"><h2>3. Agent teammate: Scout</h2>
+<p class="small mut">Scout is installed in Platform and Web. It may comment and add labels, only on the issue it was given, and a person approves before anything is applied.</p>
+<div class="row"><span id="target" class="small">No issue chosen: press Delegate on a row above.</span></div>
+<div class="row"><label class="small"><input type="checkbox" id="crash"> crash after the plan step</label><label class="small"><input type="checkbox" id="hijack"> simulate a hijacked model (scripted)</label><label class="small"><input type="checkbox" id="runmodel"> use the model for the plan</label><button id="delegate" disabled>Delegate to Scout</button></div>
+<div id="run" hidden><table id="steps"><thead><tr><th>Step</th><th>Times run</th></tr></thead><tbody></tbody></table>
+<p class="small" id="runnote"></p>
+<table id="actions"><thead><tr><th>Proposed action</th><th>Verdict</th><th>Reason</th></tr></thead><tbody></tbody></table>
+<div class="row"><button id="resume" class="sec" hidden>Resume run</button><button id="approve" hidden>Approve allowed actions</button><button id="reject" class="sec" hidden>Reject</button></div></div>
+<h2>Audit log</h2><ul id="audit" class="small"></ul></div>
+<div class="card"><h2>4. Evaluation: intake rules scored on 30 labelled reports</h2>
+<p class="small mut">Production is v1. A version ships only if no urgent report is missed, nothing is routed or rated wrong, under 30% are left for triage, and it gets at least as many fields right as production. A blank priority counts as right only for a report with none.</p>
+<table id="evt"><thead><tr><th>Version</th><th>Team</th><th>Priority</th><th>Type</th><th>Urgent missed</th><th></th></tr></thead><tbody></tbody></table>
+<p id="gateout" class="small"></p><p class="small mut" id="digest"></p></div>
+<p class="small mut">Design notes, tests and the stack: see the README, "Technical details".</p>
+</main><script src="/app.js"></script></body></html>

@@ -1,0 +1,20 @@
+{
+  "name": "agent-native-issue-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Issue tracker with native AI: natural-language intake, duplicate detection, and an agent teammate whose durable runs are gated by install scope and human approval.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/",
+    "eval": "npm run build && node dist/src/eval-cli.js"
+  },
+  "dependencies": {
+    "graphql": "^16.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.7.0"
+  }
+}
