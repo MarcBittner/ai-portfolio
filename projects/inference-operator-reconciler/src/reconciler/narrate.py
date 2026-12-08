@@ -7,7 +7,7 @@ import re
 from . import llm
 
 SYSTEM = ("You are an SRE writing a two-sentence incident note for an engineer. Use only the facts given. "
-          "Name the cause and the recommended fix. Do not invent numbers.")
+          "Name the cause and the recommended fix. Plain text, under 40 words. Do not invent numbers.")
 
 
 def facts_text(spec: dict, d: dict) -> tuple[str, set[str]]:
@@ -26,6 +26,13 @@ def fallback(spec: dict, d: dict) -> str:
     return base + (f" Recommended: apply {opt['patch']} ({opt['gpus']} GPUs on {opt['gpu_type']})." if opt else " No spec change needed.")
 
 
+def tidy(text: str) -> str:
+    t = re.sub(r"[#*`]+", "", text).strip()
+    if t and t[-1] not in ".!?" and "." in t:
+        t = t[: t.rfind(".") + 1]
+    return t
+
+
 def check(text: str, nums: set[str]) -> str:
     stray = [n for n in re.findall(r"\d[\d,]*\.?\d*", text) if n.replace(",", "").rstrip(".") not in nums]
     return f"states number(s) the code did not compute: {', '.join(stray[:3])}" if stray else ""
@@ -34,6 +41,7 @@ def check(text: str, nums: set[str]) -> str:
 def narrate(spec: dict, d: dict, visitor: str = "", timeout: float = 45) -> dict:
     facts, nums = facts_text(spec, d)
     ans = llm.chat(SYSTEM, facts, visitor=visitor, max_tokens=60, timeout=timeout)
-    why = ans.error or ("" if ans.text else "empty answer") or check(ans.text, nums)
-    return dict(text=ans.text if not why else fallback(spec, d), from_model=not why, tier=ans.tier, label=ans.label, model=ans.model,
+    text = tidy(ans.text)
+    why = ans.error or ("" if text else "empty answer") or check(text, nums)
+    return dict(text=text if not why else fallback(spec, d), from_model=not why, tier=ans.tier, label=ans.label, model=ans.model,
                 latency_ms=ans.latency_ms, rejected=why, facts=facts)
