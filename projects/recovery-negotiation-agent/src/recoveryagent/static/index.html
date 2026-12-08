@@ -131,7 +131,7 @@ async function pick(id){
   $('chat').innerHTML='';$('send').disabled=false;
   const d=await j('/api/accounts/'+id);const c=d.contact,a=d.account;
   let h=`<p style="margin-top:0"><span class="big">${esc(a.name)}</span> <span class="dim">${esc(a.story)}</span></p>
-    <p class="mono">local time ${esc(c.local_time)} · window 08:00–21:00 · ${a.calls_7d} calls in 7 days (cap ${d.policy.call_cap_7d}) · stage ${esc(a.segment)}</p>
+    <p class="mono">local time ${esc(c.local_time)} · window 08:00–21:00 · ${a.calls_7d} call${a.calls_7d===1?'':'s'} in 7 days (cap ${d.policy.call_cap_7d}) · stage ${esc(a.segment)}</p>
     <p><span class="tag ${c.allowed?'ok':'bad'}">${c.allowed?'contact allowed':'NO outreach: '+esc(c.action.replace('_',' '))}</span></p><p>${esc(c.reason)}</p>`;
   if(c.blocked&&c.blocked.length)h+=`<p class="dim">Excluded: ${c.blocked.map(esc).join('; ')}</p>`;
   if(c.options.length)h+=`<table id="contact-opts"><tr><th>Channel</th><th>Slot</th><th>Learned response rate</th><th>Sends (UTC)</th></tr>`+
@@ -152,7 +152,7 @@ async function say(m){
   bubble('me',esc(m));const wait=bubble('bot dim','thinking…');
   try{
     const r=await post('/api/turn',{session:sid,account_id:cur,message:m,bad_model:$('bad').checked});
-    const mm=r.model||{};const src=r.reply_source==='model'?`<span class="tag ok" id="src">phrased by ${esc(mm.label||mm.tier)}</span>`:`<span class="tag warn" id="src">code template${mm.tier&&mm.tier!=='offline'?' (model draft rejected)':' ('+esc(mm.label||'no model answered')+')'}</span>`;
+    const mm=r.model||{};const src=r.reply_source==='model'?`<span class="tag ok" id="src">phrased by ${esc(mm.label||mm.tier)}</span>`:`<span class="tag warn" id="src">code template (${r.rejected_draft?'model draft rejected by the guard':esc(mm.label||'no model answered')})</span>`;
     let h=esc(r.reply)+`<div class="meta"><span class="tag acc">intent: ${esc(r.intent)} (${esc(r.intent_meta.source)})</span><span class="tag">action: ${esc(r.action)}</span>${src}`;
     if(r.review)h+=`<span class="tag warn">review #${r.review.id}: ${esc(r.review.reason)}</span>`;
     if(r.effect)h+=`<span class="tag ok">system action: ${esc(JSON.stringify(r.effect))}</span>`;
