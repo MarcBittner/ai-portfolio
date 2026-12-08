@@ -42,10 +42,10 @@ def test_check_endpoint():
 
 def test_owner_note_accepted_rejected_and_offline(fake_gateway):
     url = "/api/week/1/note/CHG-418"
-    fake_gateway("Four buckets drifted after CHG-418 [C03]. Platform should re-apply the module settings.")
+    fake_gateway("Platform should re-apply the module settings to the buckets.")
     d = _wait(client.post(url).json()["job"])
-    assert d["ok"] and d["model"]["tier"] == "fallback"
-    fake_gateway("Something about [C03] and 77 days.")
+    assert d["ok"] and d["model"]["tier"] == "fallback" and "CHG-418" in d["facts"]
+    fake_gateway("Platform should fix it within 77 days.")
     assert not _wait(client.post(url).json()["job"])["ok"]
     fake_gateway("anything", tier="offline")
     assert "offline tier" in _wait(client.post(url).json()["job"])["note"]

@@ -42,7 +42,7 @@ footer{margin:24px 0;color:var(--mut);font-size:12px}
 <main>
 <div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
 <ol>
-<li>On <b>Weekly drift</b>, pick <b>Nov 23</b>. Four failures sit under one cause: a storage rollout. Press <b>Draft owner note with model</b>; code rejects a note that names the wrong cause or invents a figure.</li>
+<li>On <b>Weekly drift</b>, pick <b>Nov 23</b>. Four failures sit under one cause: a storage rollout. Press <b>Draft owner note with model</b>: code writes the sentence about what failed and why, the model words the next step, and code rejects a step that adds a figure or weakens the control.</li>
 <li>Pick <b>Dec 7</b> (the latest week). See what regressed since Nov 30, and the access review that expires in 9 days while it still passes.</li>
 <li>Open <b>Auditor request</b> and choose <b>Show evidence that customer data in S3 is encrypted at rest</b>. The answer comes from the evidence, failures included. Try the FedRAMP question and the penetration test request: it declines to claim an authorization and says when no evidence exists.</li>
 <li>Open <b>Program health</b> for the weekly trend and framework coverage, and <b>Check the checks</b> for the control self-test and the labelled request set.</li>
@@ -72,7 +72,8 @@ const label=d=>new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short'
 function modelBox(d){
   if(!d)return '';let h='';
   if(d.model)h+=`<div class="small mut" data-testid="tier">Answered by tier <b>${esc(d.model.tier)}</b> (${esc(d.model.label||d.model.model)}) in ${d.model.ms} ms</div>`;
-  if(d.ok)h+=`<div class="model" data-testid="draft">${esc(d.text)}<div class="small mut">Checked: ${esc(d.check)}</div></div>`;
+  if(d.ok&&d.facts)h+=`<div class="model" data-testid="draft"><span class="small mut">Written by code from the findings:</span> ${esc(d.facts)}<br><span class="small mut">Next step, worded by the model:</span> ${esc(d.text)}<div class="small mut">Checked: ${esc(d.check)}</div></div>`;
+  else if(d.ok)h+=`<div class="model" data-testid="draft">${esc(d.text)}<div class="small mut">Checked: ${esc(d.check)}</div></div>`;
   if(d.note)h+=`<div class="note" data-testid="draft-note">${esc(d.note)}</div>`;
   return h;
 }
