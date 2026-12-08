@@ -220,6 +220,11 @@
     "url": "https://pentest-agent-orchestrator.demo.tanglement.ai"
   },
   {
+    "name": "datacenter-physical-cyber-security-ops",
+    "tag": "A security agent reviews one simulated single-tenant data-center site: firewall, remote-management controllers, tunnels, logs, vulnerabilities, intrusion alerts, doors, badges and cameras joined into one timeline, verified, scored against seeded ground truth, with a scope guard, a kill switch and a commissioning checklist.",
+    "url": "https://datacenter-physical-cyber-security-ops.demo.tanglement.ai"
+  },
+  {
     "name": "gateway-appsec-review-agent",
     "tag": "AppSec review of a Python LLM gateway: static rules, generated authorization tests, a fuzzer and prompt-injection probes, a verifier with controls, CVSS-ranked report with proof-of-concept requests, scope guard, kill switch and an eval against seeded ground truth.",
     "url": "https://gateway-appsec-review-agent.demo.tanglement.ai"
