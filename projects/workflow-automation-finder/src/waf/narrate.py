@@ -41,6 +41,9 @@ def narrate(template: str, visitor: str = "") -> dict:
     except (urllib.error.URLError, OSError, KeyError, ValueError, IndexError, TimeoutError):
         return {"text": template, "source": "template",
                 "label": "Computed summary (gateway unreachable)."}
+    if tier == "offline":
+        return {"text": template, "source": "template",
+                "label": "Computed summary (the gateway had no model available)."}
     if not _numbers(text) <= _numbers(template):
         return {"text": template, "source": "template",
                 "label": "Computed summary (model text rejected: it stated a number "

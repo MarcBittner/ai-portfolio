@@ -121,7 +121,7 @@ document.querySelectorAll("#stages button").forEach(b=>b.onclick=()=>run(b.datas
 function render(d,stage){
   const v=d.view;view={...view,...v};
   $("#route").textContent="route: "+d.provider+(d.fallbacks.length?" (fallback: "+d.fallbacks.join("; ")+")":"");
-  $("#status").innerHTML=`${esc(d.narration.text)}<br><span class="dim">${esc(d.narration.label)} · ${d.tool_calls} tool calls · ${d.latency_ms} ms</span>`;
+  $("#status").innerHTML=`${esc(d.narration.text)}<br><span class="dim">${esc(d.narration.label)} · ${d.tool_calls} tool call${d.tool_calls===1?"":"s"} · ${d.latency_ms} ms</span>`;
   renderPlan();renderArtifact();renderValidation();renderPayoff();renderTrace(d);
   show({analyze:"plan",generate:"artifact",diagnose:"validation",payoff:"payoff",full:"plan"}[stage])}
 
