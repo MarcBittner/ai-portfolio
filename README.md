@@ -73,6 +73,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [multimodal-ocr](https://multimodal-ocr.demo.tanglement.ai) — OCR to PII detection to box-level redaction.
 - [rag-lab](https://rag-lab.demo.tanglement.ai) — RAG experiment bench: labelled corpus, a grid of pipeline choices, and a retrieval-quality leaderboard.
 - [mcp-forge](https://mcp-forge.demo.tanglement.ai) — MCP server plus a tool-using agent over four deterministic JSON-schema tools.
+- [aws-posture-fix-pr-bot](https://aws-posture-fix-pr-bot.demo.tanglement.ai) — Terraform security-posture scanner that drafts gated fix PRs for IAM and S3 findings, with least-privilege policies from a usage log, exception requests, validated model notes and a per-rule eval.
 - [social-signal-mcp](https://social-signal-mcp.demo.tanglement.ai) — Social-post ingestion API with an agent-facing MCP endpoint, spike detection and validated model briefings.
 - [agent-evals](https://agent-evals.demo.tanglement.ai) — Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.
 - [agent-integration-sandbox](https://agent-integration-sandbox.demo.tanglement.ai) — An agent that calls a mock multi-tenant REST and SOAP dealer backend through typed tools, with approval-gated writes, rollback, per-call traces and cost, and an eval gate.
