@@ -87,6 +87,7 @@ jobs:
           - edge-router-config-agent
           - vector-search-support-agent
           - security-questionnaire-agent
+          - agent-fleet-enterprise-controls
           - eligibility-classifier-lab
           - voice-agent-rl-environment
           - llm-inference-router
