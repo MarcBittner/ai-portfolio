@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Street condition map</title>
+<style>
+:root{--ink:#17202a;--mute:#5d6b7a;--line:#d9dee5;--bg:#f4f6f8;--card:#fff;--acc:#0b6e69;--acc2:#e8f3f2;--warn:#a4400b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header span{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:minmax(340px,430px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+textarea{width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;resize:vertical;min-height:58px}
+textarea:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #7fb8b4;outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 11px;cursor:pointer}
+button:hover{background:var(--acc2)}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button.primary:hover{background:#0a5a56}
+button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc)}
+.guided button{text-align:left;width:100%;margin-bottom:6px}
+.guided small{display:block;color:var(--mute)}
+label.sw{display:flex;gap:6px;align-items:center;font-size:14px}
+#answer{font-size:16px}
+.badge{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin-right:6px;background:var(--acc2);color:var(--acc);border:1px solid #bcdcd9}
+.badge.warn{background:#fdf0e6;color:var(--warn);border-color:#f0cdb0}
+.note{color:var(--mute);font-size:13px;margin-top:6px}
+pre{margin:0;padding:10px;background:#101820;color:#d6e4ee;border-radius:8px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left}
+#mapwrap{position:relative;background:#eef2f4;border-radius:10px;border:1px solid var(--line);overflow:hidden}
+svg#map{display:block;width:100%;height:auto;aspect-ratio:4/3;cursor:grab;touch-action:none}
+.ctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px}
+.ctl button{width:34px;height:34px;padding:0;font-size:18px}
+#legend{position:absolute;left:10px;bottom:10px;background:#ffffffee;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;max-width:60%}
+#legend{line-height:1.7}#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:baseline}#legend span{white-space:nowrap}
+#detail{position:absolute;left:10px;top:10px;background:#fffffff2;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:250px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.hex{cursor:pointer;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}.hex:hover{stroke:#17202a}
+.pt{cursor:pointer;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
+.pt:focus{stroke:#17202a;stroke-width:3}
+#zinfo{font-size:12px;color:var(--mute);margin-top:6px}
+</style>
+</head>
+<body>
+<header><h1>Street condition map</h1><span id="sub">loading…</span></header>
+<main>
+<div class="col">
+ <div class="card">
+  <h2>Ask the map</h2>
+  <div class="guided" id="guided"></div>
+  <textarea id="q" aria-label="Question about the map" maxlength="300"></textarea>
+  <div class="row">
+   <button class="primary" id="go">Ask</button>
+   <label class="sw"><input type="checkbox" id="usemodel"> Let the model read the question</label>
+  </div>
+  <div class="note">Off: a keyword parser reads it (instant). On: a model proposes the query; code validates it before it runs.</div>
+ </div>
+ <div class="card" id="result" hidden>
+  <h2>Answer</h2>
+  <div id="answer" aria-live="polite"></div>
+  <div id="badges" class="row"></div>
+  <div class="note" id="notes"></div>
+  <h2 style="margin-top:12px">Query that ran</h2>
+  <pre id="spec"></pre>
+  <h2 style="margin-top:12px">PostGIS equivalent</h2>
+  <pre id="sql"></pre>
+  <h2 style="margin-top:12px">Counts</h2>
+  <table id="counts"></table>
+ </div>
+ <div class="card">
+  <h2>Does the parser hold up?</h2>
+  <button id="evalbtn">Show the eval</button>
+  <div id="evalout" class="note"></div>
+ </div>
+</div>
+<div class="col">
+ <div id="mapwrap">
+  <svg id="map" role="group" aria-label="Map of Brightwater, a fictional city"></svg>
+  <div id="detail" hidden></div>
+  <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view" title="Reset">⌂</button></div>
+  <div id="legend"></div>
+ </div>
+ <div id="zinfo"></div>
+</div>
+</main>
+<script>
+const NS="http://www.w3.org/2000/svg";
+const COLORS={illegal_dumping:"#c2410c",overgrown_lot:"#4d7c0f",abandoned_vehicle:"#6d28d9",pothole:"#0e7490",graffiti:"#be185d",blighted_structure:"#4b5563"};
+let meta,params={},hasQuery=false,Z=0,cx=2000,cy=1500,tileCache={},seq=0;
+const $=id=>document.getElementById(id), svg=$("map");
+const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const W=()=>4000/2**Z, H=()=>W()*0.75;
+const flipY=y=>3000-y;
+function clampView(){const w=W(),h=H();cx=Math.max(w/2,Math.min(4000-w/2,cx));cy=Math.max(h/2,Math.min(3000-h/2,cy))}
+async function j(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()}
+function qs(p){return new URLSearchParams(p).toString()}
+function baseLayer(g){
+  for(const s of meta.streets){const diag=s[0][0]!==s[1][0]&&s[0][1]!==s[1][1];
+    el("polyline",{points:s.map(p=>p[0]+","+flipY(p[1])).join(" "),fill:"none",stroke:"#cfd6dc","stroke-width":diag?10:5,"stroke-linecap":"round"},g)}
+  if(hasQuery&&params.landmark){const l=meta.landmarks[params.landmark];el("circle",{cx:l.x,cy:flipY(l.y),r:params.radius,fill:"#0b6e69",opacity:.07,stroke:"#0b6e69","stroke-dasharray":"14 10","stroke-width":3,"vector-effect":"non-scaling-stroke","pointer-events":"none"},g)}
+}
+function labelLayer(g){
+  for(const [n,d] of Object.entries(meta.districts)){const t=el("text",{x:d.x,y:flipY(d.y),"text-anchor":"middle","font-size":W()/44,fill:"#3d4b59","paint-order":"stroke",stroke:"#ffffffcc","stroke-width":W()/160,"font-weight":700,"letter-spacing":W()/400,"pointer-events":"none"},g);t.textContent=n}
+  for(const l of Object.values(meta.landmarks)){const k=W()/1600,m=el("g",{transform:`translate(${l.x},${flipY(l.y)}) scale(${k})`,"pointer-events":"none"},g);
+    el("rect",{x:-22,y:-22,width:44,height:44,rx:9,fill:"#17202a"},m);const t=el("text",{y:8,"text-anchor":"middle","font-size":26,fill:"#fff"},m);t.textContent="★";
+    const lb=el("text",{y:46,"text-anchor":"middle","font-size":30,fill:"#17202a","paint-order":"stroke",stroke:"#eef2f4","stroke-width":8},m);lb.textContent=l.name}
+}
+function ramp(n,max){const t=Math.min(1,Math.log(1+n)/Math.log(1+Math.max(8,max)));const a=[196,228,224],b=[6,78,74];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")})`}
+async function loadTiles(){
+  const my=++seq,z=Math.min(3,Z),n=2**z,tw=4000/n;
+  const x0=Math.max(0,Math.floor((cx-W()/2)/tw)),x1=Math.min(n-1,Math.floor((cx+W()/2)/tw));
+  const y0=Math.max(0,Math.floor((cy-H()/2)/tw)),y1=Math.min(n-1,Math.floor((cy+H()/2)/tw));
+  const jobs=[];
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+    const k=`${z}/${x}/${y}?${qs(params)}`;
+    jobs.push(tileCache[k]||(tileCache[k]=j(`/api/tiles/${k}`)))}
+  const res=await Promise.all(jobs);if(my!==seq)return;
+  draw(res);
+}
+function draw(tilesData){
+  svg.replaceChildren();
+  const w=W(),h=H();
+  svg.setAttribute("viewBox",`${cx-w/2} ${flipY(cy)-h/2} ${w} ${h}`);
+  const bg=el("g",{},svg);baseLayer(bg);
+  const g=el("g",{},svg);
+  const kind=tilesData[0]?.kind;let max=1,total=0;
+  for(const t of tilesData)for(const hx of t.hexes||[])max=Math.max(max,hx.count);
+  for(const t of tilesData){
+    for(const hx of t.hexes||[]){total+=hx.count;
+      const p=el("polygon",{points:hx.corners.map(c=>c[0]+","+flipY(c[1])).join(" "),fill:ramp(hx.count,max),opacity:.8,class:"hex",tabindex:0,role:"button",
+        "aria-label":`${hx.count} detections, mostly ${meta.categories[hx.top_category]}. Press to zoom in`},g);
+      const t2=el("title",{},p);t2.textContent=`${hx.count} detections, mostly ${meta.categories[hx.top_category]}`;
+      const zoom=()=>{cx=hx.cx;cy=hx.cy;Z=Math.min(3,Z+1);refresh()};
+      p.addEventListener("click",zoom);p.addEventListener("keydown",e=>{if(e.key==="Enter")zoom()});
+      if(hx.count>=2){const tt=el("text",{x:hx.cx,y:flipY(hx.cy)+w/60,"text-anchor":"middle","font-size":w/22,fill:"#fff","font-weight":700,"pointer-events":"none"},g);tt.textContent=hx.count}
+    }
+    for(const pt of t.points||[]){
+      if(Math.abs(pt.x-cx)>w/2||Math.abs(pt.y-cy)>h/2)continue;total++;
+      const c=el("circle",{cx:pt.x,cy:flipY(pt.y),r:(6+pt.severity*3)*w/900,fill:COLORS[pt.category],class:"pt",tabindex:0,role:"button",
+        opacity:pt.status==="resolved"?.45:1,"aria-label":`${meta.categories[pt.category]}, severity ${pt.severity}, ${pt.status}`},g);
+      const show=()=>showDetail(pt.id);c.addEventListener("click",show);c.addEventListener("keydown",e=>{if(e.key==="Enter")show()})}
+  }
+  $("zinfo").textContent=`Zoom ${Z+1} of 4 · ${kind==="points"?"individual detections (tile zoom 3)":"hex bins ("+(tilesData[0]?.size||0)+" m, H3-style grid), tile zoom "+Z} · ${hasQuery?"filtered view":"all detections"} · ${total} ${kind==="points"?"in view":"in loaded bins"}`;
+  const top=el("g",{},svg);labelLayer(top);
+  legend(kind);
+}
+function legend(kind){
+  $("legend").innerHTML=kind==="points"?Object.entries(meta.categories).map(([k,v])=>`<span><i style="background:${COLORS[k]}"></i>${v}</span>`).join(" ")+" · size = severity · faded = resolved":"Darker hex = more detections. Click a hex to zoom in.";
+}
+async function showDetail(id){
+  const d=await j("/api/detection/"+id);const box=$("detail");box.hidden=false;
+  box.innerHTML=`<b>${meta.categories[d.category]}</b> #${d.id}<br>${d.district} · severity ${d.severity} · confidence ${d.confidence}<br>${d.status}; first seen ${d.first_seen}<br>seen in: ${d.passes_seen.join(", ")}<br><small>${d.lat}, ${d.lon}</small> <button id="dx" aria-label="Close">×</button>`;
+  $("dx").onclick=()=>box.hidden=true;
+}
+function refresh(){clampView();$("detail").hidden=true;loadTiles().catch(e=>{$("zinfo").textContent="Tile error: "+e.message})}
+function pan(dx,dy){cx+=dx;cy+=dy;refresh()}
+function fitTo(p){
+  if(p.landmark){const l=meta.landmarks[p.landmark];Z=p.radius_m<=700?2:1;cx=l.x;cy=l.y}
+  else if(p.district){const d=meta.districts[p.district];Z=1;cx=d.x;cy=d.y}else{Z=0;cx=2000;cy=1500}
+}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+async function ask(){
+  const question=$("q").value.trim();if(!question)return;
+  $("go").disabled=true;$("go").textContent="Asking…";
+  const useModel=$("usemodel").checked;
+  if(useModel)$("answer").textContent="Waiting for the model…",$("result").hidden=false;
+  try{
+    const r=await j("/api/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({question,model:useModel})});
+    $("result").hidden=false;
+    if(r.refused){
+      $("answer").textContent="Refused: "+r.reason;$("badges").innerHTML='<span class="badge warn">nothing ran</span>';
+      for(const id of ["spec","sql","notes"])$(id).textContent="";$("counts").innerHTML="";
+      if(r.parse&&r.parse.note)$("notes").textContent=r.parse.note;
+      return}
+    hasQuery=true;params=r.tile_params;
+    $("answer").textContent=r.answer;
+    const n=r.narration,p=r.parse;
+    $("badges").innerHTML=`<span class="badge">query: ${p.parser==="model"?"written by the model, validated by code":"keyword parser"}</span><span class="badge">text: ${n.source==="model"?"model, numbers checked":"written by code"}</span>`+
+      ([p.tier,n.tier].filter(t=>t&&t!=="primary").map(t=>`<span class="badge warn">${esc(t)} tier model${(p.label||n.label)?": "+esc(p.label||n.label):""}</span>`).join(""));
+    $("notes").textContent=[p.note,n.note,...(n.rejected||[])].filter(Boolean).join(" · ");
+    $("spec").textContent=JSON.stringify(r.spec,null,1).replace(/\n\s+/g," ").replace(/^\{ /,"{\n  ").replace(/ \}$/,"\n}");
+    $("sql").textContent=r.sql;
+    $("counts").innerHTML="<tr><th>Category</th><th>Count</th></tr>"+Object.entries(r.facts.by_category).map(([k,v])=>`<tr><td>${meta.categories[k]}</td><td>${v}</td></tr>`).join("")+
+      "<tr><th>District</th><th></th></tr>"+Object.entries(r.facts.by_district).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("");
+    fitTo(r.spec);tileCache={};refresh();
+  }catch(e){$("answer").textContent="Error: "+e.message}
+  finally{$("go").disabled=false;$("go").textContent="Ask"}
+}
+async function evalShow(){
+  const r=await j("/api/eval");
+  $("evalout").innerHTML=`<p>${r.cases} labelled questions (${r.passed?"all pass":"failures: "+r.failures.length}). Correct per field:</p><table>`+
+    Object.entries(r.per_field).map(([k,v])=>`<tr><td>${k}</td><td>${v.correct}/${v.of}</td></tr>`).join("")+"</table>"+
+    "<p>Known gaps, not hidden:</p><ul>"+r.known_gaps.map(g=>`<li>${esc(g.question)} → ${g.parsed?"parsed to a guess":esc(g.reason)}</li>`).join("")+"</ul>"+
+    "<p>The parser was written against this question set, so the score is a regression check, not a measure of unseen questions.</p>";
+}
+async function init(){
+  meta=await j("/api/meta");
+  $("sub").textContent=`${meta.city} · ${meta.total} detections · survey passes ${meta.passes.join(", ")} · made-up data`;
+  const g=$("guided");
+  meta.guided.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.dataset.id=s.id;b.innerHTML=`${i+1}. ${esc(s.title)}<small>${esc(s.question)}</small>`;
+    b.onclick=()=>{$("q").value=s.question;ask()};g.appendChild(b)});
+  $("q").value=meta.guided[0].question;
+  $("go").onclick=ask;$("evalbtn").onclick=evalShow;
+  $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))ask()});
+  $("zin").onclick=()=>{Z=Math.min(3,Z+1);refresh()};$("zout").onclick=()=>{Z=Math.max(0,Z-1);refresh()};
+  $("zreset").onclick=()=>{Z=0;cx=2000;cy=1500;refresh()};
+  svg.addEventListener("wheel",e=>{e.preventDefault();Z=Math.max(0,Math.min(3,Z+(e.deltaY<0?1:-1)));refresh()},{passive:false});
+  let drag=null;
+  svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,cx,cy,moved:false}});
+  window.addEventListener("pointermove",e=>{if(!drag)return;const r=svg.getBoundingClientRect(),k=W()/r.width;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+    if(drag.moved){cx=drag.cx-dx*k;cy=drag.cy+dy*k;clampView();svg.setAttribute("viewBox",`${cx-W()/2} ${flipY(cy)-H()/2} ${W()} ${H()}`)}});
+  window.addEventListener("pointerup",()=>{if(drag&&drag.moved)refresh();drag=null});
+  svg.addEventListener("keydown",e=>{const s=W()/4,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];if(m){e.preventDefault();pan(...m)}});
+  refresh();
+  ask();
+}
+init();
+</script>
+</body>
+</html>
