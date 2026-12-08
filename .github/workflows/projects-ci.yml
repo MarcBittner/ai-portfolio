@@ -64,6 +64,7 @@ jobs:
           - guided-api-integration-sandbox
           - search-api-eval-for-agents
           - agent-deploy-delivery-console
+          - agent-change-landing-gate
           - agentic-dev-adoption-planner
           - msp-ai-agent-platform
           - lab-agent-eval-bench
