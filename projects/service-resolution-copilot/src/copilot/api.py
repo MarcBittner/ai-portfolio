@@ -101,7 +101,7 @@ def decide(req: DecideReq, request: Request):
         raise HTTPException(409, f"action already {act['status']}")
     if req.choice == "approve" and req.action not in ROLES[req.role]:
         log(s, "refused", {"ticket": req.ticket, "action": req.action, "role": req.role})
-        raise HTTPException(403, f"a {req.role} may not approve '{req.action}'; a team lead must")
+        raise HTTPException(403, f"the {req.role} role may not approve '{req.action}'; a team lead must")
     act["status"] = "applied (simulated)" if req.choice == "approve" else "rejected"
     log(s, act["status"], {"ticket": req.ticket, "action": req.action, "role": req.role})
     return {"actions": t["actions"], "audit": s["audit"]}

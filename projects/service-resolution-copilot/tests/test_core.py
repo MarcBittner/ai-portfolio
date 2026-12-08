@@ -87,3 +87,7 @@ def test_eval_gate_passes():
     r = evaluate()
     assert r["pass"], r["got"]
     assert r["retrieval"]["hybrid+rerank"]["mrr"] >= r["retrieval"]["bm25"]["mrr"]
+
+
+def test_validator_rejects_placeholder_echo():
+    assert not validate("[PHONE] Clean the coil [C-101].", ["C-101"], "")[0]
