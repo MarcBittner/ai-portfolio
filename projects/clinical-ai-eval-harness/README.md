@@ -14,6 +14,8 @@ It scores four candidate triage systems on 80 invented patient records (visit no
 - clusters the failures, turns a cluster into permanent test cases, and
 - blocks a change when a slice of the data gets worse, naming the slice.
 
+**Live:** https://clinical-ai-eval-harness.demo.tanglement.ai
+
 All data is synthetic. There is no real patient information anywhere in this project.
 
 ## Try this (about 3 minutes)

@@ -198,5 +198,10 @@
     "name": "fde-deployment-tracker",
     "tag": "Customer call notes to a sourced deployment plan, an intake configuration validated against recorded samples, drift flags, delivery-failure diagnosis and playbooks mined across customers.",
     "url": "https://deployment-tracker.demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-ai-eval-harness",
+    "tag": "Independent scoring of triage candidates on synthetic multimodal patient records: doctor-panel credit, de-cuing of leaked answers, an audited grader with a measured error rate, failure clusters and a regression gate that names the slice.",
+    "url": "https://clinical-ai-eval-harness.demo.tanglement.ai"
   }
 ]

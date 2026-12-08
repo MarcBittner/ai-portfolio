@@ -39,5 +39,6 @@
  "synthetic-market-research-agents": "https://synthetic-market-research-agents.demo.tanglement.ai",
  "case-evidence-search-assistant": "https://case-evidence-search-assistant.demo.tanglement.ai",
  "patient-trajectory-agent-bench": "https://patient-trajectory-agent-bench.demo.tanglement.ai",
- "fde-deployment-tracker": "https://deployment-tracker.demo.tanglement.ai"
+ "fde-deployment-tracker": "https://deployment-tracker.demo.tanglement.ai",
+ "clinical-ai-eval-harness": "https://clinical-ai-eval-harness.demo.tanglement.ai"
 }
