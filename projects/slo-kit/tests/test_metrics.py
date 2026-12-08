@@ -7,14 +7,14 @@ def test_records_rate_errors_duration():
         m.record("POST /v1/messages", 200 if i % 10 else 500, float(i + 1))
     snap = m.snapshot()
     assert snap["total"] == 100
-    assert snap["errors"] == 10                 # i % 10 == 0 → 10 of them
+    assert snap["errors"] == 10  # i % 10 == 0 → 10 of them
     assert snap["error_rate"] == 0.1
     assert snap["p50_ms"] <= snap["p95_ms"] <= snap["p99_ms"]
 
 
 def test_fast_ratio_tracks_latency_target():
     m = Metrics()
-    m.record("e", 200, LATENCY_TARGET_MS - 1)   # fast
+    m.record("e", 200, LATENCY_TARGET_MS - 1)  # fast
     m.record("e", 200, LATENCY_TARGET_MS + 100)  # slow
     assert m.snapshot()["fast_ratio"] == 0.5
 

@@ -13,6 +13,7 @@ OPT-IN: skipped unless ``SLO_KIT_LIVE=1`` so ``./run.sh test`` stays fast.
 Traffic and faults are simulated and deterministic, so the SLO math and the
 burn/recover behavior are reproducible against any instance.
 """
+
 from __future__ import annotations
 
 import os
@@ -106,6 +107,7 @@ def _loadtest(client, n, **extra):
 
 # ------------------------------- SMOKE -------------------------------
 
+
 def test_smoke_health_ok(health):
     assert health["status"] == "ok"
     assert health["version"]
@@ -132,7 +134,13 @@ def test_smoke_traffic_produces_traces(client):
 
 def test_smoke_llm_status_shape(client):
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert s["offline_fallback"] is True
 
 
@@ -143,6 +151,7 @@ def test_smoke_evals_shape(client):
 
 
 # ----------------------------- REGRESSION ----------------------------
+
 
 def test_regression_steady_traffic_is_healthy(client):
     _reset(client)

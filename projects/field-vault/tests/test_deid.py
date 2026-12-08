@@ -14,7 +14,7 @@ def test_tokenization_is_deterministic():
     v1, v2 = Vault(), Vault()
     a = v1.deidentify({"member_name": "Ada Quill"})["member_name"]
     b = v2.deidentify({"member_name": "Ada Quill"})["member_name"]
-    assert a == b   # same value → same token (joinable), across vaults
+    assert a == b  # same value → same token (joinable), across vaults
 
 
 def test_quasi_identifiers_generalized_one_way():

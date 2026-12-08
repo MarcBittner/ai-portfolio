@@ -12,4 +12,4 @@ def test_surge_reports_throughput_and_latency():
 
 def test_surge_is_bounded():
     db.build(2000, seed=1)
-    assert surge(100_000)["queries"] == 20_000   # capped
+    assert surge(100_000)["queries"] == 20_000  # capped

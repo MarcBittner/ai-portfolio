@@ -19,7 +19,7 @@ def test_aggregate_rollup_and_itemization():
     a = queries.aggregate(2026)
     assert a["rows"]
     totals = [r["total_raised"] for r in a["rows"]]
-    assert totals == sorted(totals, reverse=True)       # ordered by raised desc
+    assert totals == sorted(totals, reverse=True)  # ordered by raised desc
     for r in a["rows"]:
         assert round(r["itemized"] + r["unitemized"], 2) == r["total_raised"]
         assert r["donors"] <= r["contributions"]

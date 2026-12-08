@@ -22,7 +22,7 @@ def test_detects_each_shape():
 
 def test_hospital_names_resolved():
     a, _ = normalize_source("alpha-medical-center", SOURCES["alpha-medical-center"])
-    assert a[0]["hospital"] == "Alpha Medical Center"   # from the file
+    assert a[0]["hospital"] == "Alpha Medical Center"  # from the file
     g, _ = normalize_source("gamma-community-clinic", SOURCES["gamma-community-clinic"])
     assert g[0]["hospital"] == "Gamma Community Clinic"  # derived from the name
 

@@ -10,7 +10,7 @@ def test_row_shape_and_domains():
     rows = generate(2000, seed=1)
     assert len(rows) == 2000
     ids = [r[0] for r in rows]
-    assert ids == list(range(1, 2001))                 # sequential ids
+    assert ids == list(range(1, 2001))  # sequential ids
     for _id, donor, committee, cycle, amount, ts in rows[:50]:
         assert donor.startswith("D-")
         assert committee in COMMITTEES
@@ -22,4 +22,4 @@ def test_row_shape_and_domains():
 def test_amount_skews_to_small_unitemized():
     rows = generate(5000, seed=3)
     small = sum(1 for r in rows if r[4] <= 200)
-    assert small / len(rows) > 0.5                     # most gifts are unitemized
+    assert small / len(rows) > 0.5  # most gifts are unitemized
