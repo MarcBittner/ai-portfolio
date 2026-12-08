@@ -121,3 +121,12 @@ def test_gateway_server_error_is_unusable_and_stops_the_model(monkeypatch):
     a = routed.next_action("Show my calendar.", [], TOOLS)
     assert a.tool == "calendar_list" and "HTTP 500" in a.label
     assert routed.bad == RoutedModel.MAX_BAD
+
+
+def test_a_repeated_call_is_unusable(monkeypatch):
+    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout: _Resp(
+        {"choices": [{"message": {"content": '{"tool":"calendar_list","args":{}}'}}],
+         "x_tier": "fallback", "model": "m"}))
+    steps = [{"n": 1, "tool": "calendar_list", "args": {}, "status": "ok", "result": {}}]
+    with pytest.raises(ModelUnusable, match="repeated"):
+        GatewayModel("http://gw").next_action("Show my calendar.", steps, TOOLS)
