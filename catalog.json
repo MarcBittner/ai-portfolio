@@ -318,5 +318,10 @@
     "name": "dependency-risk-scanner-platform-ops",
     "tag": "On-call agent for a package-scan pipeline: SLO burn, queue backlog, blast-radius-checked capacity change, approval gate",
     "url": "https://dependency-risk-scanner-platform-ops.demo.tanglement.ai"
+  },
+  {
+    "name": "exchange-delivery-and-slo-console",
+    "tag": "Staged rollout with SLO gates and auto-rollback, incident agent with evidence links, approval-gated actions, Terraform plan review, blameless postmortem",
+    "url": "https://exchange-delivery-and-slo-console.demo.tanglement.ai"
   }
 ]
