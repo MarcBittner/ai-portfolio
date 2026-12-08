@@ -18,6 +18,7 @@ jobs:
           - governed-agent-launch-desk
           - clinical-intake-agent-review-desk
           - prototype-ab-significance-lab
+          - detection-library-assistant
           - merchant-integration-scoping-desk
           - time-entry-pipeline
           - biotech-filing-alert-desk
