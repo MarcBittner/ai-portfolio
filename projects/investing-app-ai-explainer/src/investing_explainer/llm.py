@@ -34,16 +34,16 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 130) -> 
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     d = None
-    for attempt in (1, 2):
+    for attempt in (1, 2, 3):
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 d = json.loads(r.read())
             break
         except urllib.error.HTTPError as e:
             body = e.read().decode(errors="replace")
-            if e.code == 429 and '"limit"' in body:
+            if e.code == 429 and ('"hourly"' in body or '"daily"' in body):
                 raise GatewayError("visitor allowance used, try again later") from e
-            if e.code == 429 and attempt == 1:
+            if e.code == 429 and attempt < 3:
                 time.sleep(min(int(e.headers.get("Retry-After", "5") or 5), 10))
                 continue
             raise GatewayError(f"gateway busy or failing (HTTP {e.code})") from e

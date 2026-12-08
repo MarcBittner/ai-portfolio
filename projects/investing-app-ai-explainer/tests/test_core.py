@@ -185,13 +185,15 @@ def test_gateway_429_retry_then_labelled(monkeypatch):
 
     def fake(req, timeout):
         calls.append(1)
-        raise urllib.error.HTTPError("u", 429, "busy", {"Retry-After": "0"}, io.BytesIO(b"{}"))
+        raise urllib.error.HTTPError(
+            "u", 429, "busy", {"Retry-After": "0"}, io.BytesIO(b'{"error":{"limit":"busy"}}')
+        )
 
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
     monkeypatch.setattr("urllib.request.urlopen", fake)
     with pytest.raises(llm.GatewayError, match="busy"):
         llm.chat("s", "p")
-    assert len(calls) == 2
+    assert len(calls) == 3
 
 
 def test_gateway_visitor_limit_no_retry(monkeypatch):
