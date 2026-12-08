@@ -37,6 +37,8 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
     try:
         with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "45"))) as r:  # noqa: S310
             d = json.loads(r.read())
+        if d.get("x_tier") == "offline":
+            return None
         return Reply(d["choices"][0]["message"]["content"].strip(), d.get("x_tier", "?"), d.get("x_label", ""))
     except urllib.error.HTTPError as e:
         if e.code == 429:

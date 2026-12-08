@@ -44,3 +44,12 @@ def test_narration_must_cite_evidence(monkeypatch):
     monkeypatch.setattr(llm, "chat", _fake("The firewall drops 10.20.0.5 to 10.30.4.9:502; ask for a rule.", "fallback"))
     out = narrate(res)
     assert out["text"].startswith("The firewall drops") and out["source"].startswith("small fallback model")
+
+
+def test_gateway_offline_tier_is_discarded(monkeypatch):
+    import io
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    body = json.dumps({"choices": [{"message": {"content": "[offline] echo"}}], "x_tier": "offline", "x_label": "offline text"})
+    monkeypatch.setattr(llm.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(body.encode()))
+    assert llm.chat("s", "p") is None
