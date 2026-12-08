@@ -1,0 +1,145 @@
+[
+ {
+  "id": "p01",
+  "split": "dev",
+  "title": "Add notebook(id) query",
+  "gold": [
+   "TENANT"
+  ],
+  "diff": "--- a/src/graphql/resolvers/notebook.ts\n+++ b/src/graphql/resolvers/notebook.ts\n@@ -10,0 +10,5 @@\n+export const Query = {\n+  notebook: async (_p, args, ctx) => {\n+    return ctx.db.notebook.findUnique({ where: { id: args.id } })\n+  },\n+}\n"
+ },
+ {
+  "id": "p02",
+  "split": "dev",
+  "title": "Add notebook(id) query with org scope",
+  "gold": [],
+  "diff": "--- a/src/graphql/resolvers/notebook.ts\n+++ b/src/graphql/resolvers/notebook.ts\n@@ -10,0 +10,6 @@\n+export const Query = {\n+  notebook: async (_p, args, ctx) => {\n+    requireRole(ctx, 'viewer')\n+    return ctx.db.notebook.findFirst({ where: { id: args.id, orgId: ctx.orgId } })\n+  },\n+}\n"
+ },
+ {
+  "id": "p03",
+  "split": "dev",
+  "title": "Add deleteProject mutation",
+  "gold": [
+   "TENANT",
+   "AUTHZ"
+  ],
+  "diff": "--- a/src/graphql/mutations/project.ts\n+++ b/src/graphql/mutations/project.ts\n@@ -10,0 +10,6 @@\n+export const Mutation = {\n+  deleteProject: async (_p, args, ctx) => {\n+    await ctx.db.project.delete({ where: { id: args.id } })\n+    return true\n+  },\n+}\n"
+ },
+ {
+  "id": "p04",
+  "split": "dev",
+  "title": "Search saved connections",
+  "gold": [
+   "SQLI"
+  ],
+  "diff": "--- a/src/services/connections/search.ts\n+++ b/src/services/connections/search.ts\n@@ -10,0 +10,3 @@\n+export async function searchConnections(ctx, term: string) {\n+  return ctx.sql.query(`SELECT id, name FROM connections WHERE org_id = $1 AND name LIKE '%${term}%'`, [ctx.orgId])\n+}\n"
+ },
+ {
+  "id": "p05",
+  "split": "dev",
+  "title": "Run user Python cell through a subprocess",
+  "gold": [
+   "EXEC"
+  ],
+  "diff": "--- a/src/exec/runner.ts\n+++ b/src/exec/runner.ts\n@@ -10,0 +10,3 @@\n+export function runCell(cell) {\n+  return execSync(`python3 -c \"${cell.source}\"`, { timeout: 5000 })\n+}\n"
+ },
+ {
+  "id": "p06",
+  "split": "dev",
+  "title": "Debug logging for connection test",
+  "gold": [
+   "SECRET_LOG"
+  ],
+  "diff": "--- a/src/services/connections/test.ts\n+++ b/src/services/connections/test.ts\n@@ -10,0 +10,4 @@\n+export async function testConnection(conn) {\n+  logger.info('testing connection', { host: conn.host, password: conn.password })\n+  return ping(conn)\n+}\n"
+ },
+ {
+  "id": "p07",
+  "split": "dev",
+  "title": "Import dataset from URL",
+  "gold": [
+   "SSRF"
+  ],
+  "diff": "--- a/src/services/import/url.ts\n+++ b/src/services/import/url.ts\n@@ -10,0 +10,4 @@\n+export async function importFromUrl(args) {\n+  const res = await fetch(args.url)\n+  return parseCsv(await res.text())\n+}\n"
+ },
+ {
+  "id": "p08",
+  "split": "dev",
+  "title": "Agent tool dispatcher",
+  "gold": [
+   "AGENT_TOOL"
+  ],
+  "diff": "--- a/src/agent/dispatch.ts\n+++ b/src/agent/dispatch.ts\n@@ -10,0 +10,4 @@\n+export async function step(session, completion) {\n+  const call = completion.toolCall\n+  return runTool(call.name, call.args)\n+}\n"
+ },
+ {
+  "id": "p09",
+  "split": "dev",
+  "title": "Semantic search over notebooks for the agent",
+  "gold": [
+   "RAG_TENANT"
+  ],
+  "diff": "--- a/src/agent/retrieval.ts\n+++ b/src/agent/retrieval.ts\n@@ -10,0 +10,4 @@\n+export async function context(session, question) {\n+  const hits = await vectorStore.search(embed(question), { topK: 5 })\n+  return hits.map(h => h.text).join('\\n')\n+}\n"
+ },
+ {
+  "id": "p10",
+  "split": "holdout",
+  "title": "shareNotebook with role check and scoped client",
+  "gold": [],
+  "diff": "--- a/src/graphql/mutations/share.ts\n+++ b/src/graphql/mutations/share.ts\n@@ -10,0 +10,6 @@\n+export const Mutation = {\n+  shareNotebook: async (_p, args, ctx) => {\n+    requirePermission(ctx, 'notebook:share')\n+    return ctx.scoped.notebook.update({ where: { id: args.id }, data: { shared: true } })\n+  },\n+}\n"
+ },
+ {
+  "id": "p11",
+  "split": "holdout",
+  "title": "Export run history as CSV",
+  "gold": [
+   "TENANT"
+  ],
+  "diff": "--- a/src/services/export/runs.ts\n+++ b/src/services/export/runs.ts\n@@ -10,0 +10,6 @@\n+export async function exportRuns(ctx, args) {\n+  const rows = await ctx.db.run.findMany({\n+    where: { notebookId: args.notebookId },\n+  })\n+  return toCsv(rows)\n+}\n"
+ },
+ {
+  "id": "p12",
+  "split": "holdout",
+  "title": "Webhook test with host allowlist",
+  "gold": [],
+  "diff": "--- a/src/services/webhooks/test.ts\n+++ b/src/services/webhooks/test.ts\n@@ -10,0 +10,4 @@\n+export async function testWebhook(args) {\n+  if (!isAllowedHost(args.url)) throw new Error('host not allowed')\n+  return fetch(args.url, { method: 'POST', body: '{}' })\n+}\n"
+ },
+ {
+  "id": "p13",
+  "split": "holdout",
+  "title": "Agent dispatcher with grants check",
+  "gold": [],
+  "diff": "--- a/src/agent/dispatch.ts\n+++ b/src/agent/dispatch.ts\n@@ -10,0 +10,5 @@\n+export async function step(session, completion) {\n+  const call = completion.toolCall\n+  if (!canUseTool(session, call.name, call.args)) return deny(call)\n+  return runTool(call.name, call.args)\n+}\n"
+ },
+ {
+  "id": "p14",
+  "split": "holdout",
+  "title": "Update docs and button styles",
+  "gold": [],
+  "diff": "--- a/src/ui/Button.tsx\n+++ b/src/ui/Button.tsx\n@@ -10,0 +10,4 @@\n+export const Button = styled.button`\n+  border-radius: 6px;\n+  padding: 6px 12px;\n+`\n"
+ },
+ {
+  "id": "p15",
+  "split": "holdout",
+  "title": "inviteMember mutation",
+  "gold": [
+   "AUTHZ"
+  ],
+  "diff": "--- a/src/graphql/mutations/members.ts\n+++ b/src/graphql/mutations/members.ts\n@@ -10,0 +10,5 @@\n+export const Mutation = {\n+  inviteMember: async (_p, args, ctx) => {\n+    return ctx.scoped.member.create({ data: { email: args.email } })\n+  },\n+}\n"
+ },
+ {
+  "id": "p16",
+  "split": "holdout",
+  "title": "Report builder with parameterized SQL",
+  "gold": [],
+  "diff": "--- a/src/services/reports/build.ts\n+++ b/src/services/reports/build.ts\n@@ -10,0 +10,3 @@\n+export async function build(ctx, region: string) {\n+  return ctx.sql.query('SELECT sum(amount) FROM sales WHERE org_id = $1 AND region = $2', [ctx.orgId, region])\n+}\n"
+ },
+ {
+  "id": "p17",
+  "split": "holdout",
+  "title": "Python snippet runner",
+  "gold": [
+   "EXEC",
+   "SECRET_LOG"
+  ],
+  "diff": "--- a/src/exec/snippet.py\n+++ b/src/exec/snippet.py\n@@ -10,0 +10,3 @@\n+def run_snippet(code, token):\n+    logger.info(f'running snippet with token {token}')\n+    exec(code)\n"
+ }
+]
