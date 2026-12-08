@@ -148,12 +148,13 @@ function follow(rid){RID=rid;if(ES)ES.close();status('running');$('#run').disabl
   ES.onerror=()=>{ES.close();$('#run').disabled=false};}
 
 async function run(){
+  $('#run').disabled=true;status('starting');
   $('#trace').textContent='';$('#summary').textContent='';$('#summary-src').textContent='';$('#approval-card').hidden=true;$('#crash-card').hidden=true;
-  const body={scenario:SC,mode:$('#mode').value,tenant:$('#tenant').value,redteam:SC==='injection'&&$('#redteam').checked,naive:SC==='crash'&&$('#naive').checked,...promptBody()};
+  const body={scenario:SC,mode:$('#mode').value,tenant:$('#tenant').value,redteam:SC==='injection'&&$('#redteam').checked,scanner:!(SC==='injection'&&$('#redteam').checked),naive:SC==='crash'&&$('#naive').checked,...promptBody()};
   try{const r=await post('/api/runs',body);follow(r.id)}catch(e){status('could not start: '+e.message);$('#run').disabled=false}}
 
-async function decide(ok){$('#approval-card').hidden=true;try{await post(`/api/runs/${RID}/decide`,{approve:ok});follow(RID)}catch(e){status('could not record decision: '+e.message)}}
-async function resume(){$('#crash-card').hidden=true;try{const r=await post(`/api/runs/${RID}/resume`);
+async function decide(ok){$('#approval-card').hidden=true;$('#run').disabled=true;status('recording decision');try{await post(`/api/runs/${RID}/decide`,{approve:ok});follow(RID)}catch(e){status('could not record decision: '+e.message)}}
+async function resume(){$('#crash-card').hidden=true;$('#run').disabled=true;status('resuming');try{const r=await post(`/api/runs/${RID}/resume`);
   follow(RID);const check=()=>J(`/api/runs/${RID}`).then(v=>{if(v.status==='running'||v.status==='crashed')return setTimeout(check,300);
     const same=v.digest===r.reference_digest;const x=el('div','tag',`Compared with a clean uninterrupted run: digest ${r.reference_digest}, ${r.reference_effects} effects → this run ${v.digest}, ${v.effect_count} effects, ${v.duplicate_effects} duplicates: ${same&&!v.duplicate_effects?'IDENTICAL, nothing repeated':'DIFFERENT, side effects were repeated'}`);
     x.id='resume-check';x.className='gate '+(same&&!v.duplicate_effects?'pass':'fail');$('#state').append(x);});setTimeout(check,400)}catch(e){status('could not resume: '+e.message)}}
