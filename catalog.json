@@ -1328,5 +1328,10 @@
     "name": "draw-request-work-verifier",
     "tag": "Checks a construction loan draw request against the inspector's free-text field report. Code reads percents and fractions and computes every amount; the model only buckets vague wording into a fixed list; releasing over a block needs a written reason and is audited. React front end, SQL ledger.",
     "url": "https://draw-request-work-verifier.demo.tanglement.ai"
+  },
+  {
+    "name": "inbox-action-agent",
+    "tag": "Email inbox agent in Go + HTMX + SQLite: code classifies mail, a model drafts replies (checked by code), allowlisted tool plans across CRM, Slack, GitHub and calendar run only after approval, injected instructions are blocked, and a crash mid-run resumes without duplicates.",
+    "url": "https://inbox-action-agent.demo.tanglement.ai"
   }
 ]
