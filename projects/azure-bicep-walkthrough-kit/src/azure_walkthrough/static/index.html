@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>azure-bicep-walkthrough-kit</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto;max-width:100%}textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.step{display:grid;grid-template-columns:200px 120px 1fr;gap:8px;padding:3px 0;border-bottom:1px solid #222c36}.step b{color:var(--acc)}
+.wcard{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0}
+</style></head><body>
+<header><h1>azure-bicep-walkthrough-kit</h1>
+<p>Paste an Azure Bicep template. Code reads it and produces the Azure Portal click path for every resource, an architecture and access review that cites the template line, monitoring readings, troubleshooting from the template's own rules, and graded demonstration records for training AI. An AI explains each item for the audience you pick. All names, ids and numbers are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Review the starter template</button>
+<button class="try" data-run="2">2. Portal walkthrough for the VM</button>
+<button class="try" data-run="3">3. Troubleshoot: users cannot reach the VM</button>
+<button class="try" data-run="4">4. Read the metrics</button>
+<button class="try" data-run="5">5. Training records and grading</button>
+<button class="try" data-run="6">6. Eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Explain for: <select id="aud"><option value="admin">a new administrator</option><option value="architect">an architect</option><option value="auditor">an auditor</option></select>
+ <label><input type="checkbox" id="llm" checked> let a free hosted model write the explanation (code validates every number in it)</label></p></div>
+
+<div class="card"><h2>Bicep template</h2><div class="row"><select id="smp"></select><button class="sec" id="b-an">Analyze this text</button><span class="dim" id="parse-note"></span></div>
+<textarea id="src" rows="14" style="margin-top:8px" spellcheck="false"></textarea></div>
+
+<div class="card"><h2>1 · Review</h2><div class="kpi" id="kpi"></div><div id="finds" class="dim" style="margin-top:8px">Press Analyze.</div><div id="expl" class="dim" style="margin-top:8px"></div>
+<h2 style="margin-top:14px">Access (IAM)</h2><div id="iam" class="dim"></div></div>
+
+<div class="card" id="walk-card"><h2>2 · Azure Portal walkthrough</h2><div class="row"><select id="wsel"></select></div><div id="walk" class="dim" style="margin-top:8px">Analyze a template first.</div></div>
+
+<div class="card" id="ts-card"><h2>3 · Troubleshooting</h2><div class="row"><button class="sec" id="b-ssh">SSH from 203.0.113.7 times out</button><button class="sec" id="b-403">App gets 403 reading a blob</button></div><div id="ts" class="dim" style="margin-top:8px">Pick a scenario. It is evaluated against the template above.</div></div>
+
+<div class="card" id="mt-card"><h2>4 · Monitoring readings</h2><div class="row"><select id="mset"></select><button class="sec" id="b-mt">Interpret</button></div><div id="mt" class="dim" style="margin-top:8px"></div></div>
+
+<div class="card" id="tr-card"><h2>5 · Demonstration records for AI training</h2><div class="row"><select id="rsel"></select><button class="sec" id="b-gr">Grade this answer</button><button class="sec" id="b-dl">Download JSONL</button></div>
+<textarea id="ans" rows="4" style="margin-top:8px"></textarea><div id="tr" class="dim" style="margin-top:8px"></div></div>
+
+<div class="card" id="ev-card"><h2>6 · Eval (offline, reproducible)</h2><div class="row"><button class="sec" id="b-eval">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". The facts come from tested code; the model only explains.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+let SAMPLES={},A=null,RECS=[];
+const src=()=>({bicep:$('src').value});
+const SEV={high:'bad',medium:'warn',low:'dim'};
+function setSample(n){$('smp').value=n;$('src').value=SAMPLES[n].bicep}
+async function analyze(){
+  try{A=await api('/api/analyze',src());$('parse-note').textContent=''}catch(e){$('parse-note').innerHTML='<span class="bad">'+esc(e.message)+'</span>';return null}
+  const s=A.summary;
+  $('kpi').innerHTML=`<div><span class="dim">Resources read</span><b>${s.resources}</b></div><div><span class="dim">Findings</span><b class="${s.findings?'warn':'ok'}">${s.findings}</b></div>`+
+    Object.entries(s.pillars).map(([k,v])=>`<div><span class="dim">${k}</span><b class="${v?'warn':'ok'}">${v}</b></div>`).join('');
+  $('finds').innerHTML=A.findings.length?A.findings.map((f,i)=>`<div class="find" data-id="${esc(f.id)}"><b>${esc(f.title)}</b>
+    <span class="pill ${SEV[f.severity]}">${f.severity}</span> <span class="pill dim">${f.pillar}</span> <span class="dim">line ${f.line}</span>
+    <div class="dim">${esc(f.why)}</div><div>Portal: <span class="dim">${f.portal.map(esc).join(' &gt; ')}</span></div><div>Bicep: <code>${esc(f.fix)}</code></div></div>`).join('')
+    :'<span class="ok">No findings on this template.</span>';
+  document.querySelectorAll('.find').forEach(el=>el.onclick=()=>explain(el.dataset.id));
+  $('iam').innerHTML=A.iam.length?'<table><tr><th>Principal</th><th>Type</th><th>Role</th><th>Scope</th><th>What the role allows</th></tr>'+A.iam.map(a=>`<tr><td>${esc(a.principal)}</td><td>${esc(a.ptype)}</td><td><b>${esc(a.role)}</b></td><td>${esc(a.scope)}</td><td class="dim">${esc(a.summary)}</td></tr>`).join('')+'</table>':'No role assignments in this template.';
+  $('wsel').innerHTML=A.walkthrough.map((w,i)=>`<option value="${i}">${esc(w.title)}</option>`).join('');renderWalk(+($('wsel').dataset.pick||0));
+  return A}
+function renderWalk(i){const w=A&&A.walkthrough[i];if(!w){$('walk').textContent='Nothing to show.';return}
+  $('wsel').value=i;$('walk').innerHTML=`<div class="wcard"><b>${esc(w.title)}</b> <span class="dim">template line ${w.line}</span>`+w.steps.map(s=>`<div class="step"><span class="dim">${esc(s.blade)}</span><b>${esc(s.tab)}</b><span>${esc(s.field)}: <b>${esc(s.value)}</b></span></div>`).join('')+`<div class="dim" style="margin-top:6px">Then verify: ${esc(w.verify)}</div></div>`}
+async function explain(id,metrics){const el=$('expl');el.textContent='Explaining...';
+  try{const d=await api('/api/explain',{...src(),item:id,audience:$('aud').value,use_llm:$('llm').checked,metrics:metrics||'disk-bound'});
+    el.innerHTML=`<div class="wcard"><div>${esc(d.text)}</div><div class="dim" style="margin-top:4px">Explained for ${esc(d.audience)} · source: <b>${esc(d.source)}</b></div></div>`}catch(e){el.innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+function tsHtml(d){let h=`<div class="wcard"><b>${esc(d.title)}</b><div style="margin:6px 0"><span class="dim">Checks in the Portal:</span><ol>${d.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div>`;
+  if(d.evaluation)h+='<table><tr><th>Priority</th><th>Rule</th><th>Access</th><th>Source</th><th></th></tr>'+d.evaluation.table.map(r=>`<tr class="${r.match?'':'dim'}"><td>${r.priority}</td><td>${esc(r.name)}</td><td class="${r.access==='Allow'?'ok':'bad'}">${r.access}</td><td>${esc(r.source)}</td><td>${r.match?'matches':''}</td></tr>`).join('')+'</table>';
+  if(d.assignments)h+='<table><tr><th>Principal</th><th>Role</th><th>Scope</th></tr>'+d.assignments.map(a=>`<tr><td>${esc(a.principal)}</td><td>${esc(a.role)}</td><td>${esc(a.scope)}</td></tr>`).join('')+'</table>';
+  return h+`<div style="margin-top:6px"><b>Cause:</b> ${esc(d.cause)}</div><div><b>Fix:</b> ${esc(d.fix)}</div><div style="margin-top:6px"><button class="sec" onclick="explain('${d.id}')">Explain this</button></div></div>`}
+async function ts(sc){try{$('ts').innerHTML=tsHtml(await api('/api/troubleshoot',{...src(),scenario:sc}))}catch(e){$('ts').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+async function mt(){try{const d=await api('/api/metrics',{...src(),metric_set:$('mset').value});
+  $('mt').innerHTML='<table><tr><th>Metric</th><th>Reading</th><th></th></tr>'+d.readings.map(m=>`<tr><td><b>${esc(m.metric)}</b><div class="dim">${esc(m.portal)}</div></td><td>${esc(m.reading)}</td><td class="${m.status==='ok'?'ok':'bad'}">${m.status}</td></tr>`).join('')+'</table>'}catch(e){$('mt').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+async function recs(){try{RECS=(await api('/api/record-list',src())).records;$('rsel').innerHTML=RECS.map(r=>`<option value="${esc(r.id)}">${r.kind}: ${esc(r.task.slice(0,70))}</option>`).join('');
+  $('tr').innerHTML=`<span class="ok">${RECS.length} records</span> built from this template (provision, review, troubleshoot). Each has a task, reference steps, the expected end state and the values a correct answer must contain.`}catch(e){$('tr').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+async function grade(){try{const d=await api('/api/grade',{...src(),record:$('rsel').value,answer:$('ans').value});
+  $('tr').innerHTML=`<div class="wcard"><b>Score ${d.score}</b> <span class="dim">(share of required values present)</span><div class="ok">found: ${d.found.map(esc).join(', ')||'none'}</div><div class="bad">missing: ${d.missing.map(esc).join(', ')||'none'}</div><div class="dim">${esc(d.feedback)}</div></div>`}catch(e){$('tr').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${d.templates} generated templates, gate ${d.gate} on precision and recall per rule. Walkthrough gaps: ${d.walkthrough_gaps}. Network rule evaluator: ${d.nsg_evaluator_ok?'ok':'FAIL'}. <b class="${d.pass?'ok':'bad'}">${d.pass?'PASS':'FAIL'}</b></p><table><tr><th>Rule</th><th>Precision</th><th>Recall</th><th>TP</th><th>FP</th><th>FN</th></tr>`+d.rules.map(r=>`<tr><td>${r.rule}</td><td class="${r.ok?'ok':'bad'}">${r.precision}</td><td class="${r.ok?'ok':'bad'}">${r.recall}</td><td>${r.tp}</td><td>${r.fp}</td><td>${r.fn}</td></tr>`).join('')+'</table><p class="dim">The generator was written alongside the rules: a regression guard, not an outside benchmark.</p>'}
+const WEAK='Create the storage account in the portal, set redundancy to LRS and leave the rest as default.';
+async function run(n){
+  if(n===1){setSample('starter');await analyze();$('tryit').scrollIntoView();return}
+  if(n===2){if(!A)await analyze();const i=A.walkthrough.findIndex(w=>w.type.endsWith('virtualMachines'));renderWalk(i);$('walk-card').scrollIntoView();return}
+  if(n===3){setSample('broken-access');await analyze();await ts('ssh');$('ts-card').scrollIntoView();return}
+  if(n===4){if(!A)await analyze();await mt();$('mt-card').scrollIntoView();return}
+  if(n===5){setSample('starter');await analyze();await recs();const id=RECS.find(r=>r.id==='walk:st').id;$('rsel').value=id;$('ans').value=WEAK;await grade();$('tr-card').scrollIntoView();return}
+  if(n===6){await evalRun();$('ev-card').scrollIntoView()}}
+(async()=>{const d=await api('/api/samples');d.samples.forEach(s=>SAMPLES[s.name]=s);
+  $('smp').innerHTML=d.samples.map(s=>`<option value="${s.name}">${esc(s.label)}</option>`).join('');
+  $('mset').innerHTML=Object.entries(d.metric_sets).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).reverse().join('');
+  setSample('starter');
+  $('smp').onchange=()=>{setSample($('smp').value);A=null};$('b-an').onclick=analyze;$('wsel').onchange=()=>renderWalk(+$('wsel').value);
+  $('b-ssh').onclick=()=>ts('ssh');$('b-403').onclick=()=>ts('blob403');$('b-mt').onclick=mt;$('b-gr').onclick=grade;$('b-eval').onclick=evalRun;
+  $('rsel').onchange=()=>{};$('b-dl').onclick=async()=>{const r=await fetch('/api/records',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(src())});
+    const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='azure-demonstrations.jsonl';a.click()};
+  document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>run(+b.dataset.run));
+  await analyze();await recs()})();
+</script></body></html>
