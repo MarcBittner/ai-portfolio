@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -48,13 +49,19 @@ def chat(system: str, prompt: str, max_tokens: int = 12, visitor: str = "") -> R
         method="POST",
     )
     timeout = float(os.environ.get("LLM_TIMEOUT", "30"))
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - operator URL
-            d = json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        raise Unavailable("rate limited" if e.code == 429 else f"HTTP {e.code}") from e
-    except (urllib.error.URLError, OSError, ValueError) as e:
-        raise Unavailable(type(e).__name__) from e
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - operator URL
+                d = json.loads(r.read().decode())
+            break
+        except urllib.error.HTTPError as e:
+            body = e.read().decode(errors="replace") if e.code == 429 else ""
+            if e.code == 429 and '"busy"' in body and attempt < 2:
+                time.sleep(float(os.environ.get("LLM_BUSY_WAIT", "8")))
+                continue
+            raise Unavailable(("gateway busy" if '"busy"' in body else "rate limited") if e.code == 429 else f"HTTP {e.code}") from e
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            raise Unavailable(type(e).__name__) from e
     tier = d.get("x_tier", "unknown")
     if tier == "offline":
         raise Unavailable("gateway is on its offline tier")
