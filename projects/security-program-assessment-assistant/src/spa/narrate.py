@@ -89,7 +89,7 @@ def explain_finding(f: dict, visitor: str = "") -> dict:
     base = {"text": f"{f['why']} A reviewer reading {f['file']} line {f['line']} would see: {f['evidence']}",
             "source": "deterministic", "note": "", "model": None}
     try:
-        g = gateway.chat(SYSTEM, explain_prompt(f), visitor, max_tokens=70)
+        g = gateway.chat(SYSTEM, explain_prompt(f), visitor, max_tokens=60)
     except RuntimeError as e:
         base["note"] = f"No model used: {e}."
         return base
