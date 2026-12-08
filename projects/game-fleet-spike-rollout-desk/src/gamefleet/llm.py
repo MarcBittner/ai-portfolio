@@ -14,7 +14,7 @@ PROPOSE_SYSTEM = (
 )
 TRIAGE_SYSTEM = (
     "You are the on-call infrastructure engineer for a multiplayer game. Use only the evidence rows tagged [id]. "
-    "Reply with exactly two lines:\nROOT CAUSE: <one sentence> [id] [id]\nNEXT: <one sentence>"
+    "Reply with exactly two lines, citing real ids from the rows, for example:\nROOT CAUSE: the cache ran out of memory [m1] [l2]\nNEXT: raise the memory limit and restart"
 )
 
 
