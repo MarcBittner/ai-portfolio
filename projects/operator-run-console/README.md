@@ -11,7 +11,7 @@ A console for an AI operator that works a bank's card-dispute queue. You pick a 
 3. **Card block.** Press **D-1005**. The account has a compromise flag, so the card is blocked and a human reviews it whatever the amount.
 4. **Declined dispute.** Press **D-1006**. The purchase used chip and PIN on the cardholder's known device, so the dispute is declined and the reason is explained.
 5. **Audit.** After any run press **Verify audit chain**, then **Forge entry 2, then verify**. Changing one recorded action breaks the chain at that entry.
-6. **Eval.** The table at the bottom runs the twelve labelled disputes through the decision rules with no model: verdict accuracy per dispute type, policy-citation recall and approval-gate accuracy.
+6. **Eval.** The table at the bottom runs the twelve labelled disputes through the decision rules with no model: verdict accuracy per dispute type, policy-citation recall, retrieval recall (is the deciding policy in the top three passages) and approval-gate accuracy.
 
 ## Why it is built this way
 
@@ -37,7 +37,7 @@ Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to have a model write the 
 - Backend: Python 3.11, FastAPI, one WebSocket endpoint `/ws/run` (client sends `{"case_id"}`, then `{"decision": "approve"|"reject"}`; server streams one JSON event per operator action). REST: `GET /api/cases`, `/api/policy`, `/api/eval`, `POST /api/verify`, `GET /health`.
 - Frontend: React 18 and TypeScript (strict) built with Vite; one `useRun` hook owns the socket and the status machine (`idle`, `running`, `awaiting`, `done`, `error`). The only runtime dependencies are React and ReactDOM.
 - `operator.py` is an async generator; the approval step awaits a callback, which the API wires to the socket. The model call runs in an executor so the stream stays responsive.
-- Retrieval is BM25 over ten policy passages, in pure Python.
+- Retrieval is BM25 over ten policy passages, in pure Python; the query is built from the dispute type and the case facts (fraud flag, chip and PIN, amount, age), not from the customer text.
 - Redaction patterns: national ID, card numbers (15 and 16 digit), email, phone, plus the customer's name.
 - Audit: SHA-256 over the canonical JSON of each entry plus the previous hash; `POST /api/verify` recomputes it.
 - Note drafting uses `max_tokens=60`, which the shared gateway sends to its small CPU lane.
