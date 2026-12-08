@@ -87,6 +87,7 @@ jobs:
           - gpu-cluster-incident-assistant
           - terraform-policy-review-agent
           - library-assistant-rag
+          - fleet-bringup-console
           - board-governance-rls-demo
           - agent-deployment-pipeline
           - ci-cluster-first-responder
