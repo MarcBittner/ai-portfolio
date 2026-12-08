@@ -1513,5 +1513,10 @@
     "name": "agent-native-issue-tracker",
     "tag": "Issue tracker with native AI: plain-language report becomes a structured issue (rules first, model only for gaps, output validated), redaction before model calls, duplicate check, agent teammate with install scope and approval, durable crash-and-resume runs, eval gate on urgent misses (TypeScript, GraphQL).",
     "url": "https://agent-native-issue-tracker.demo.tanglement.ai"
+  },
+  {
+    "name": "channel-stock-drift-agent",
+    "tag": "Stock-count drift across a webstore, two marketplaces and an accounting ledger: code finds lost, duplicated and rate-limited updates and builds each repair behind a human gate; the model only explains and reads free-text notes, number-checked. TypeScript, Node, per-fault eval.",
+    "url": "https://channel-stock-drift-agent.demo.tanglement.ai"
   }
 ]
