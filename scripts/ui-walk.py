@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Live browser walk of every guided example on the featured demos.
+
+Runs only on a GitHub-hosted runner (see .github/workflows/ui-walk.yml). For each
+example it loads a fresh page, clicks the button, waits for the run to finish,
+and fails if a result area stays empty/unchanged, shows an error text, or the
+page raises a pageerror. One screenshot per example plus report.json.
+
+Usage: python3 scripts/ui-walk.py [--out DIR] [demo ...]
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+URLS = json.load(open(os.path.join(HERE, "live-urls.json")))
+STEP_MS = 60_000
+
+BAD = re.compile(
+    r"could not run|\bfailed\b|traceback|internal server error|\bundefined\b|\bNaN\b|"
+    r"\berror:|\bHTTP [45]\d\d\b|\[object Object\]",
+    re.I,
+)
+
+TRYIT = "#tryit .tryit-b"
+
+DEMOS = {
+    "agent-factory": {"kind": "tryit", "labels": ["Count days between dates", "Explain the ReAct loop", "Try a prompt injection"],
+                      "results": [["#result"]] * 3},
+    "arbiter": {"kind": "tryit", "labels": ["Observe: 60 requests", "Route: 200 requests, floor 0.92", "Route: strict floor 0.99"],
+                "results": [["#summary", "#opps"]] * 3},
+    "evalkit": {"kind": "tryit", "labels": ["Score the sample answers", "Fail the quality gate", "Check refusals"],
+                "results": [["#table", "#gate"]] * 3},
+    "llm-gateway": {"kind": "tryit", "labels": ["Benign prompt", "Prompt with PII", "Prompt injection"],
+                    "results": [["#path", "#audit"]] * 3},
+    "quorum": {"kind": "tryit", "labels": ["Review the MSA", "Review the health-data DPA", "Ask a policy question"],
+               "results": [["#pipe", "#risks"], ["#pipe", "#risks"], ["#qares"]]},
+    "slo-kit": {"kind": "tryit", "labels": ["Healthy traffic", "Inject an incident", "Incident + summary"],
+                "results": [["#m-total", "#a-status"], ["#m-total", "#a-status"], ["#m-total", "#summres"]]},
+    "mcp-forge": {"kind": "mcp-forge"},
+    "rag-lab": {"kind": "rag-lab"},
+}
+
+
+def warm(url: str, tries: int = 30) -> bool:
+    for _ in range(tries):
+        try:
+            req = urllib.request.Request(url + "/", headers={"User-Agent": "ui-walk"})
+            with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310
+                if r.status == 200:
+                    return True
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(4)
+    return False
+
+
+def texts(page, sels):
+    return {s: (page.inner_text(s).strip() if page.query_selector(s) else "") for s in sels}
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40]
+
+
+def walk_example(browser, demo, url, idx, label, run, out):
+    """run(page) -> (result_selectors, baseline_texts) after click, caller waits."""
+    rec = {"demo": demo, "example": label, "ok": False, "problems": [], "shot": None}
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    errs: list[str] = []
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.set_default_timeout(STEP_MS)
+    shot = f"{demo}-{idx + 1}-{slug(label)}.png"
+    try:
+        page.goto(url + "/", wait_until="networkidle", timeout=STEP_MS)
+        sels, base, wait_done, status_sel = run(page)
+        wait_done()
+        page.wait_for_timeout(500)
+        after = texts(page, sels)
+        changed = False
+        for s in sels:
+            t = after[s]
+            if not t:
+                rec["problems"].append(f"{s} empty")
+            elif BAD.search(t):
+                rec["problems"].append(f"{s} error text: {BAD.search(t).group(0)}")
+            if t and t != base.get(s):
+                changed = True
+        if not changed:
+            rec["problems"].append("no result area changed after click")
+        if status_sel:
+            st = page.inner_text(status_sel).strip()
+            if BAD.search(st):
+                rec["problems"].append(f"{status_sel} says: {st[:100]}")
+        rec["excerpt"] = {s: after[s][:160] for s in sels}
+    except Exception as e:  # noqa: BLE001
+        rec["problems"].append(f"exception: {type(e).__name__}: {str(e)[:200]}")
+    if errs:
+        rec["problems"].append(f"pageerror: {errs[0][:200]}")
+    try:
+        page.screenshot(path=os.path.join(out, shot), full_page=True)
+        rec["shot"] = shot
+    except Exception as e:  # noqa: BLE001
+        rec["problems"].append(f"screenshot failed: {e}")
+    rec["ok"] = not rec["problems"]
+    page.close()
+    return rec
+
+
+def tryit_runner(cfg, i):
+    def run(page):
+        sels = cfg["results"][i]
+        page.wait_for_selector(TRYIT)
+        base = texts(page, sels)
+        page.locator(TRYIT).nth(i).click()
+        page.wait_for_function(
+            "()=>{const b=[...document.querySelectorAll('#tryit .tryit-b')];return b.length>0&&b.every(x=>!x.disabled)}",
+            timeout=STEP_MS)
+        look = lambda: None  # noqa: E731
+        return sels + ["#tryit-look"], {**base, "#tryit-look": ""}, look, None
+    return run
+
+
+def mcp_runner(i):
+    def run(page):
+        page.wait_for_selector("#examples button")
+        n = page.locator("#examples button").count()
+        if n != 3:
+            raise RuntimeError(f"expected 3 guided tasks, found {n}")
+        page.locator("#examples button").nth(i).click()
+        def done():
+            page.wait_for_function(
+                "()=>{const s=document.querySelector('#status');return s&&!s.hidden&&(s.textContent==='done'||s.textContent.startsWith('error'))}",
+                timeout=STEP_MS)
+        return ["#timeline", "#summary"], {"#timeline": "", "#summary": ""}, done, "#status"
+    return run
+
+
+def rag_runner(page):
+    page.wait_for_selector("#sweepbtn")
+    base = texts(page, ["#lb"])
+    page.click("#sweepbtn")
+    def done():
+        page.wait_for_function(
+            "()=>{const s=document.querySelector('#sweepstatus').textContent;return /scored|failed/.test(s)}",
+            timeout=STEP_MS)
+        page.wait_for_function("()=>document.querySelectorAll('#lb tbody tr').length>1", timeout=STEP_MS)
+    return ["#lb", "#sweepstatus", "#findings"], {**base, "#sweepstatus": "", "#findings": ""}, done, "#sweepstatus"
+
+
+def main(argv):
+    out = "ui-walk-out"
+    args = list(argv)
+    if "--out" in args:
+        j = args.index("--out")
+        out = args[j + 1]
+        del args[j:j + 2]
+    names = args or list(DEMOS)
+    os.makedirs(out, exist_ok=True)
+    from playwright.sync_api import sync_playwright
+
+    report = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(args=["--no-sandbox"])
+        for demo in names:
+            cfg, url = DEMOS[demo], URLS[demo]
+            t0 = time.time()
+            if not warm(url):
+                report.append({"demo": demo, "example": "(warmup)", "ok": False,
+                               "problems": ["host never returned 200"], "shot": None})
+                print(f"FAIL {demo} warmup", flush=True)
+                continue
+            print(f"warm {demo} in {time.time() - t0:.0f}s", flush=True)
+            if cfg["kind"] == "tryit":
+                items = [(i, l, tryit_runner(cfg, i)) for i, l in enumerate(cfg["labels"])]
+            elif cfg["kind"] == "mcp-forge":
+                items = [(i, f"guided task {i + 1}", mcp_runner(i)) for i in range(3)]
+            else:
+                items = [(0, "default sweep", rag_runner)]
+            for i, label, run in items:
+                rec = walk_example(browser, demo, url, i, label, run, out)
+                report.append(rec)
+                print(f"{'PASS' if rec['ok'] else 'FAIL'} {demo} / {label}"
+                      + ("" if rec["ok"] else f" -- {rec['problems']}"), flush=True)
+        browser.close()
+    json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=1)
+    bad = [r for r in report if not r["ok"]]
+    print(f"\n{len(report) - len(bad)}/{len(report)} examples passed")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
