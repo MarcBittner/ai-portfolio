@@ -64,3 +64,9 @@ def test_kickoff_note_rejects_invented_numbers(monkeypatch):
     monkeypatch.setattr(llm, "chat", _fake("Hosted flow for 99 people."))
     p = c.post("/api/plan", json={"customer": "rideco", "use_llm": True}).json()
     assert "rejected by validator" in p["note"]["source"]
+
+
+def test_map_checks_package_only_for_the_customers_own_workers():
+    recs = {r["key"]: r for r in c.get("/api/map/careworks").json()["records"]}
+    assert recs["ana"]["issues"][0]["code"] == "package_not_enabled"
+    assert recs["ben"]["ok"] and recs["gia"]["ok"] and not recs["cho"]["ok"]

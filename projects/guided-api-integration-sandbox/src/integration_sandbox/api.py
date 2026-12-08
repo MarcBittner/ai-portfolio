@@ -81,7 +81,9 @@ def plan(req: PlanReq, request: Request) -> dict[str, Any]:
 @app.get("/api/map/{cid}")
 def mapping(cid: str) -> dict[str, Any]:
     c = _customer(cid)
-    return {"records": [{"key": k, "record": WORKERS[k], **map_worker(WORKERS[k], c["packages"])} for k in WORKERS]}
+    own = c["workers"]
+    return {"records": [{"key": k, "record": WORKERS[k], **map_worker(WORKERS[k], c["packages"] if k in own else None)}
+                        for k in WORKERS]}
 
 
 @app.post("/api/run")
