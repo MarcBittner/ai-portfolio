@@ -65,8 +65,8 @@ def analyze_run(req: RunReq, request: Request) -> dict[str, Any]:
     text, source = note(run, res), llm.source_label(None)
     if req.use_llm and llm.enabled():
         try:
-            reply = llm.chat("You write a two-sentence performance finding for a merge request. Use only the facts given and name the service.",
-                             facts, _visitor(request), 80)
+            reply = llm.chat("One sentence performance finding. Name the service. Use only given numbers.",
+                             facts, _visitor(request), 50)
         except llm.LimitReached:
             reply, source = None, LIMIT_LABEL
         if reply:
@@ -83,9 +83,8 @@ def generate(req: DescribeReq, request: Request) -> dict[str, Any]:
     profile, source = scriptgen.parse(req.text), llm.source_label(None)
     if req.use_llm and llm.enabled():
         try:
-            reply = llm.chat('Extract a load-test profile as JSON only: {"service":str,"endpoints":[{"method":str,"path":str,"weight":int}],'
-                             '"rps":number,"duration_min":int,"p95_ms":number,"err_pct":number}. Weights add up to 100.',
-                             req.text, _visitor(request), 200)
+            reply = llm.chat('JSON only: {"endpoints":[{"method":"GET","path":"/x","weight":100}],"rps":1,"duration_min":1,"p95_ms":1,"err_pct":1}'
+                             " with the values from the text; weights add to 100.", req.text, _visitor(request), 130)
         except llm.LimitReached:
             reply, source = None, LIMIT_LABEL
         if reply:

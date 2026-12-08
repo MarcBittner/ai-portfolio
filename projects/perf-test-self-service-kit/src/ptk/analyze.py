@@ -62,8 +62,8 @@ def analyze(run: dict[str, Any]) -> dict[str, Any]:
 
 def facts_line(run: dict[str, Any], res: dict[str, Any]) -> str:
     c = run["candidate"]
-    return (f"{run['service']} {run['endpoint']}: verdict {res['verdict']}. p95 {c['p95_ms']} ms versus baseline {res['baseline_median_p95_ms']} ms "
-            f"({res['delta_pct']}%), error rate {c['err_pct']}%. {res['reasons'][0]}.")
+    return (f"{run['service']}: {res['verdict']}. p95 {c['p95_ms']} ms vs baseline {res['baseline_median_p95_ms']} ms "
+            f"({res['delta_pct']}%), errors {c['err_pct']}%.")
 
 
 def numbers(text: str) -> set[str]:

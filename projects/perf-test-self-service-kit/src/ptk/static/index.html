@@ -66,10 +66,10 @@ async function analyze(id){const r=await j('/api/analyze',{scenario:id,seed:0,us
  $('#res').classList.remove('hide');$('#verdict').className='verdict '+a.verdict;$('#verdict').textContent=a.verdict+' - '+run.service+' '+run.endpoint;
  $('#reasons').innerHTML=a.reasons.map(x=>`<div>${esc(x)}</div>`).join('');
  $('#tonly').textContent='A threshold-only check says: '+a.threshold_only_verdict.toUpperCase()+(a.threshold_only_verdict!==a.verdict?'  (differs from the baseline-aware verdict)':'');
- const v=run.baseline.map(b=>b.p95_ms).concat([run.candidate.p95_ms]),lo=Math.min(...v,run.thresholds.p95_ms)*.9,hi=Math.max(...v,run.thresholds.p95_ms)*1.05,x=i=>10+i*280/12,y=p=>115-(p-lo)/(hi-lo)*105;
+ const v=run.baseline.map(b=>b.p95_ms).concat([run.candidate.p95_ms]),lo=Math.min(...v)*.95,hi=Math.max(...v)*1.05,x=i=>10+i*280/12,y=p=>115-(p-lo)/(hi-lo)*105;
  $('#chart').innerHTML=`<polyline fill="none" stroke="#58a6ff" stroke-width="1.5" points="${v.slice(0,12).map((p,i)=>x(i)+','+y(p)).join(' ')}"/>`+
-  `<line x1="0" x2="300" y1="${y(run.thresholds.p95_ms)}" y2="${y(run.thresholds.p95_ms)}" stroke="#d29922" stroke-dasharray="4 3"/>`+
-  `<circle cx="${x(12)}" cy="${y(v[12])}" r="4" fill="${a.verdict==='pass'?'#3fb950':a.verdict==='fail'?'#f85149':'#d29922'}"/>`;
+  (run.thresholds.p95_ms<hi?`<line x1="0" x2="300" y1="${y(run.thresholds.p95_ms)}" y2="${y(run.thresholds.p95_ms)}" stroke="#d29922" stroke-dasharray="4 3"/>`:'')+
+  `<circle cx="${x(12)}" cy="${y(v[12])}" r="3" vector-effect="non-scaling-stroke" fill="${a.verdict==='pass'?'#3fb950':a.verdict==='fail'?'#f85149':'#d29922'}"/>`;
  $('#checks').innerHTML='<tr><th>check</th><th>observed</th><th>limit</th><th></th></tr>'+a.checks.map(c=>`<tr><td>${c.name}</td><td>${c.observed}</td><td>${c.limit}</td><td class="${c.ok?'pass':'fail'}">${c.ok?'ok':'breach'}</td></tr>`).join('')+
   `<tr><td>baseline median p95</td><td>${a.baseline_median_p95_ms} ms (spread ${a.baseline_spread_pct}%)</td><td>change ${a.delta_pct}%</td><td>robust z ${a.robust_z}</td></tr>`;
  $('#ramp').innerHTML='<tr><th>VUs</th><th>rps</th><th>p95 ms</th></tr>'+run.ramp.map(s=>`<tr><td>${s.vus}</td><td>${s.rps}</td><td>${s.p95_ms}</td></tr>`).join('')+
