@@ -1,6 +1,6 @@
 # trueline
 
-[![demo](https://img.shields.io/badge/demo-live-43c98a)](https://trueline-8u6x.onrender.com)
+[![demo](https://img.shields.io/badge/demo-live-43c98a)](https://trueline.demo.tanglement.ai)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)](https://react.dev)
 [![Convex](https://img.shields.io/badge/Convex-backend-ee342f)](https://convex.dev)
@@ -9,11 +9,11 @@
 
 Invoice line-item verification: an LLM reads the document into JSON, then deterministic TypeScript verifies the math, reconciles against purchase order and catalog rates, and flags recoverable overcharges for human review.
 
-**Live:** https://trueline-8u6x.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://trueline.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 
-1. Open [`/demo`](https://trueline-8u6x.onrender.com/demo): no sign-in, runs the bundled synthetic invoices through the real verify → reconcile → flag code.
+1. Open [`/demo`](https://trueline.demo.tanglement.ai/demo): no sign-in, runs the bundled synthetic invoices through the real verify → reconcile → flag code.
 2. On the same page, edit the invoice text and press "Extract and reconcile": a model reads the lines (the shared free-LLM gateway when `LLM_GATEWAY_URL` is set, otherwise the deterministic parser), and the line under the result says which one did.
 3. Open an invoice and read the flagged lines with their recoverable dollar amounts.
 4. Sign in for the full workspace: upload, review, correct, and run the eval.

@@ -9,7 +9,7 @@
 
 Query AI digital twins of synthetic personas: each answers in character, grounded in its own retrieved documents, with citations validated against what was retrieved.
 
-**Live:** https://persona-twin-dm2g.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://persona-twin.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

@@ -10,7 +10,7 @@ import urllib.request
 from .agents import scripted
 from .env import Env
 
-GATEWAY = os.environ.get("LLM_GATEWAY_URL", "https://llm-gateway-s19b.onrender.com")
+GATEWAY = os.environ.get("LLM_GATEWAY_URL", "https://llm-gateway.demo.tanglement.ai")
 TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "25"))
 BUDGET = float(os.environ.get("LLM_EPISODE_BUDGET", "75"))
 

@@ -5,7 +5,7 @@ import os
 import urllib.error
 import urllib.request
 
-DEFAULT_URL = "https://llm-gateway-s19b.onrender.com"
+DEFAULT_URL = "https://llm-gateway.demo.tanglement.ai"
 
 SYSTEM = (
     "You answer questions about a case file using ONLY the numbered passages. Reply with JSON "

@@ -9,7 +9,7 @@
 
 A Rails API for a high-volume campaign-contributions data layer: Postgres partitioned by election cycle, itemized vs unitemized rollups, query plans exposed, and a read-only-guarded natural-language query copilot.
 
-**Live:** https://cycleledger-jxmr.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://cycleledger-jxmr.onrender.com. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

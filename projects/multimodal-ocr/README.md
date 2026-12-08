@@ -9,7 +9,7 @@
 
 An OCR to PII-detection to box-level redaction pipeline that blacks out sensitive text on the page, not just in a string.
 
-**Live:** https://multimodal-ocr-3pfq.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://multimodal-ocr.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/api-FastAPI-009688.svg)](https://fastapi.tiangolo.com)
 ![postureline — posture & compliance scanner](screenshot.png)
 
-**[▶ Live demo](https://postureline-aq10.onrender.com)**
+**[▶ Live demo](https://postureline.demo.tanglement.ai)**
 
 **One security-posture & compliance engine, two exposure surfaces.** `postureline`
 runs the *same* pipeline — `scan → findings → control crosswalk → severity posture →

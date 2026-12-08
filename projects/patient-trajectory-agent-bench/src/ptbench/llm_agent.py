@@ -13,7 +13,7 @@ import urllib.request
 from ptbench.agents import PROTOCOL, policy_act
 from ptbench.sim import ACTIONS
 
-GATEWAY = os.environ.get("LLM_GATEWAY_URL", "https://llm-gateway-s19b.onrender.com")
+GATEWAY = os.environ.get("LLM_GATEWAY_URL", "https://llm-gateway.demo.tanglement.ai")
 REVIEW_EVERY = 3
 
 SYSTEM = (

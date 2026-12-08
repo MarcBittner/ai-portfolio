@@ -10,7 +10,7 @@
 
 ![forecast UI](screenshot.png)
 
-**[▶ Live demo](https://forecast-4m5u.onrender.com)**
+**[▶ Live demo](https://forecast.demo.tanglement.ai)**
 
 Classic-ML **time-series forecasting + anomaly detection** — a library, a
 FastAPI service, and a no-build chart UI. Given a numeric series it forecasts a

@@ -9,7 +9,7 @@
 
 A ReAct-style agent over a closed set of safe, deterministic tools: thought, action, observation, with results chained across steps and the full trace returned.
 
-**Live:** https://agent-sandbox-0al5.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://agent-sandbox.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

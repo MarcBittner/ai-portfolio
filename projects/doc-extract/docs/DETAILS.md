@@ -11,7 +11,7 @@
 
 ![doc-extract UI](screenshot.png)
 
-**[▶ Live demo](https://doc-extract-804a.onrender.com)**
+**[▶ Live demo](https://doc-extract.demo.tanglement.ai)**
 
 **Schema-driven structured extraction** — pull typed fields from documents
 (invoices, resumes, contact blocks) into a clean record with per-field

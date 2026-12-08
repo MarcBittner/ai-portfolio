@@ -9,7 +9,7 @@
 
 A deterministic LLM firewall: scans prompts for injection, jailbreak and exfiltration and responses for secret and PII leakage, returning a verdict, risk score and findings.
 
-**Live:** https://promptguard-26l9.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://promptguard.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

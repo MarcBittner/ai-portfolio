@@ -10,7 +10,7 @@
 
 ![synth-data UI](screenshot.png)
 
-**[▶ Live demo](https://synth-data-w82w.onrender.com)**
+**[▶ Live demo](https://synth-data.demo.tanglement.ai)**
 
 Deterministic, **PII-free synthetic dataset generation** — a library, a FastAPI
 service, and a zero-build web UI. Define a schema (or pick a preset), set a row

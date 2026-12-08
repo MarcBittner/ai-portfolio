@@ -9,7 +9,7 @@
 
 A vendor-neutral, governed multi-agent orchestration framework: a declarative workflow DAG with redaction, tamper-evident audit and per-step cost and latency on every agent call.
 
-**Live:** https://quorum-nomy.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://quorum.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

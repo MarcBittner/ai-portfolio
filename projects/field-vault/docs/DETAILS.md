@@ -10,7 +10,7 @@
 
 ![field-vault console](screenshot.png)
 
-**[▶ Live demo](https://field-vault-ae0k.onrender.com)**
+**[▶ Live demo](https://field-vault.demo.tanglement.ai)**
 
 Field-level **de-identification + least-privilege access + a tamper-evident audit
 trail** for regulated records. It is a reference for the data-handling discipline

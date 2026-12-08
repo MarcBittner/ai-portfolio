@@ -10,7 +10,7 @@
 
 ![rtc-guard token console](screenshot.png)
 
-**[▶ Live demo](https://rtc-guard-cb5n.onrender.com)**
+**[▶ Live demo](https://rtc-guard.demo.tanglement.ai)**
 
 Scoped real-time (WebRTC) access tokens, an adversarial test suite that tries to
 break them, and an AV-pipeline threat model — the security layer under a voice

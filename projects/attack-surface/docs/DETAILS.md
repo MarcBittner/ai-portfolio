@@ -10,7 +10,7 @@
 
 ![attack-surface exposure report](screenshot.png)
 
-**[▶ Live demo](https://attack-surface-6pma.onrender.com)**
+**[▶ Live demo](https://attack-surface.demo.tanglement.ai)**
 
 Attack-surface enumeration that doesn't stop at *"we found an exposure."* It
 discovers an org's externally visible assets — subdomains from **Certificate

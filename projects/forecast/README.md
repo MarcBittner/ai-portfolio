@@ -9,7 +9,7 @@
 
 Classic time-series forecasting and anomaly detection in pure Python: auto-selected method by backtest, a 95% band, and past-only z-score anomalies.
 
-**Live:** https://forecast-4m5u.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://forecast.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

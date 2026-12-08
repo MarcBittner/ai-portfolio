@@ -9,7 +9,7 @@
 
 Scoped real-time (WebRTC) access tokens, an adversarial suite that tries to break them, and an AV-pipeline threat model.
 
-**Live:** https://rtc-guard-cb5n.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://rtc-guard.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

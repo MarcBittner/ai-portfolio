@@ -9,7 +9,7 @@
 
 A high-volume contributions data service: synthetic donations, per-committee rollups, the query plan as a versioned artifact, and a guarded natural-language to SQL layer.
 
-**Live:** https://txn-ledger-ad4r.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://txn-ledger.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
 
 ## Try this
 

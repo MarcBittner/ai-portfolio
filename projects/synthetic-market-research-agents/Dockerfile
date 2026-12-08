@@ -6,7 +6,7 @@ COPY src/ /app/src/
 ENV PYTHONPATH=/app/src \
     PORT=8080 \
     MRS_DB=/tmp/mrs.db \
-    LLM_GATEWAY_URL=https://llm-gateway-s19b.onrender.com
+    LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai
 USER app
 EXPOSE 8080
 CMD ["sh", "-c", "uvicorn mrs.api:app --host 0.0.0.0 --port ${PORT}"]

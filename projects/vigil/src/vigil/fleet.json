@@ -1,7 +1,7 @@
 [
  {
   "slug": "persona-twin",
-  "url": "https://persona-twin-dm2g.onrender.com",
+  "url": "https://persona-twin.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "rag",
@@ -10,7 +10,7 @@
  },
  {
   "slug": "pii-redactor",
-  "url": "https://pii-redactor-zuge.onrender.com",
+  "url": "https://pii-redactor.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "pii",
@@ -28,7 +28,7 @@
  },
  {
   "slug": "doc-extract",
-  "url": "https://doc-extract-804a.onrender.com",
+  "url": "https://doc-extract.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "extract",
@@ -37,7 +37,7 @@
  },
  {
   "slug": "agent-sandbox",
-  "url": "https://agent-sandbox-0al5.onrender.com",
+  "url": "https://agent-sandbox.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "agent",
@@ -46,7 +46,7 @@
  },
  {
   "slug": "promptguard",
-  "url": "https://promptguard-26l9.onrender.com",
+  "url": "https://promptguard.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "security",
@@ -55,7 +55,7 @@
  },
  {
   "slug": "synth-data",
-  "url": "https://synth-data-w82w.onrender.com",
+  "url": "https://synth-data.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "data",
@@ -64,7 +64,7 @@
  },
  {
   "slug": "forecast",
-  "url": "https://forecast-4m5u.onrender.com",
+  "url": "https://forecast.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "ml"
@@ -72,7 +72,7 @@
  },
  {
   "slug": "multimodal-ocr",
-  "url": "https://multimodal-ocr-3pfq.onrender.com",
+  "url": "https://multimodal-ocr.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "ocr",
@@ -81,7 +81,7 @@
  },
  {
   "slug": "reconcile",
-  "url": "https://reconcile-75c4.onrender.com",
+  "url": "https://reconcile.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "finance",
@@ -90,7 +90,7 @@
  },
  {
   "slug": "llm-gateway",
-  "url": "https://llm-gateway-s19b.onrender.com",
+  "url": "https://llm-gateway.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "gateway",
@@ -99,7 +99,7 @@
  },
  {
   "slug": "slo-kit",
-  "url": "https://slo-kit-qx19.onrender.com",
+  "url": "https://slo-kit.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "sre"
@@ -107,7 +107,7 @@
  },
  {
   "slug": "field-vault",
-  "url": "https://field-vault-ae0k.onrender.com",
+  "url": "https://field-vault.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "security"
@@ -115,7 +115,7 @@
  },
  {
   "slug": "rtc-guard",
-  "url": "https://rtc-guard-cb5n.onrender.com",
+  "url": "https://rtc-guard.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "security",
@@ -124,7 +124,7 @@
  },
  {
   "slug": "rate-atlas",
-  "url": "https://rate-atlas-6gd3.onrender.com",
+  "url": "https://rate-atlas.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "healthcare"
@@ -132,7 +132,7 @@
  },
  {
   "slug": "attack-surface",
-  "url": "https://attack-surface-6pma.onrender.com",
+  "url": "https://attack-surface.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "security"
@@ -140,7 +140,7 @@
  },
  {
   "slug": "txn-ledger",
-  "url": "https://txn-ledger-ad4r.onrender.com",
+  "url": "https://txn-ledger.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "data"
@@ -148,7 +148,7 @@
  },
  {
   "slug": "agent-factory",
-  "url": "https://agent-factory-zar2.onrender.com",
+  "url": "https://agent-factory.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "agent",
@@ -157,7 +157,7 @@
  },
  {
   "slug": "trueline",
-  "url": "https://trueline-8u6x.onrender.com",
+  "url": "https://trueline.demo.tanglement.ai",
   "health_path": "/",
   "tags": [
    "finance",
@@ -166,7 +166,7 @@
  },
  {
   "slug": "postureline",
-  "url": "https://postureline-aq10.onrender.com",
+  "url": "https://postureline.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "security"
@@ -174,7 +174,7 @@
  },
  {
   "slug": "relaytoken",
-  "url": "https://relaytoken-ys1f.onrender.com",
+  "url": "https://relaytoken.demo.tanglement.ai",
   "health_path": "/healthz",
   "tags": [
    "security",
@@ -192,7 +192,7 @@
  },
  {
   "slug": "quorum",
-  "url": "https://quorum-nomy.onrender.com",
+  "url": "https://quorum.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "agent",
@@ -201,7 +201,7 @@
  },
  {
   "slug": "burnrate",
-  "url": "https://burnrate-grza.onrender.com",
+  "url": "https://burnrate.demo.tanglement.ai",
   "health_path": "/healthz",
   "tags": [
    "sre",
@@ -210,7 +210,7 @@
  },
  {
   "slug": "baseplate",
-  "url": "https://baseplate-mlrj.onrender.com",
+  "url": "https://baseplate.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "platform"
@@ -218,7 +218,7 @@
  },
  {
   "slug": "arbiter",
-  "url": "https://arbiter-splt.onrender.com",
+  "url": "https://arbiter.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "gateway",
@@ -227,7 +227,7 @@
  },
  {
   "slug": "counsel",
-  "url": "https://counsel-7saj.onrender.com",
+  "url": "https://counsel.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "finance",
@@ -244,7 +244,7 @@
  },
  {
   "slug": "rag-lab",
-  "url": "https://rag-lab-abu9.onrender.com",
+  "url": "https://rag-lab.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "demo"
@@ -252,7 +252,7 @@
  },
  {
   "slug": "mcp-forge",
-  "url": "https://mcp-forge-d280.onrender.com",
+  "url": "https://mcp-forge.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "demo"
@@ -260,7 +260,7 @@
  },
  {
   "slug": "agent-evals",
-  "url": "https://agent-evals.onrender.com",
+  "url": "https://agent-evals.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "demo"
@@ -268,7 +268,7 @@
  },
  {
   "slug": "llm-trace",
-  "url": "https://llm-trace.onrender.com",
+  "url": "https://llm-trace.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "demo"
@@ -276,7 +276,7 @@
  },
  {
   "slug": "struct-ft",
-  "url": "https://struct-ft.onrender.com",
+  "url": "https://struct-ft.demo.tanglement.ai",
   "health_path": "/health",
   "tags": [
    "demo"
