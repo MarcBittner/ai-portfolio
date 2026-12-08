@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>computer-use-desktop-sandbox</title>
+<style>
+:root{--bg:#0f1720;--surface:#17212c;--surface-2:#1e2b39;--ink:#e6edf3;--dim:#93a4b5;--accent:#4aa3ff;--ok:#4cc38a;--bad:#ff6b6b;--warn:#f2b84b;--line:#2a394a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--dim);margin:0 0 14px}
+.tryit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}
+.tryit-btns{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.5;cursor:progress}
+.tryit-look{flex:1 1 100%;margin:0;font-size:12.5px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:600}
+#shot{width:100%;border-radius:6px;border:1px solid var(--line);display:block;background:#2b3a4a}
+#shot.human{cursor:crosshair;outline:2px solid var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--dim)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.bad{color:var(--bad);border-color:var(--bad)}.badge.warn{color:var(--warn);border-color:var(--warn)}
+#log{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto;font-size:13px}
+#log li{padding:5px 8px;border-left:3px solid var(--line);margin-bottom:4px;background:var(--surface-2);border-radius:0 6px 6px 0}
+#log li.heal{border-color:var(--warn)}#log li.fail{border-color:var(--bad)}#log li.done,#log li.act{border-color:var(--ok)}
+#log li.pause,#log li.human,#log li.resume,#log li.stale{border-color:var(--warn)}#log li small{display:block;color:var(--dim)}
+#summary{font-size:13px;color:var(--dim);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+pre{background:#0b1118;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0}
+.tabs{display:flex;gap:6px;margin:14px 0 8px}.tabs button.on{border-color:var(--accent);color:var(--accent)}
+.hide{display:none}a{color:var(--accent)}
+</style></head><body><main>
+<h1>computer-use-desktop-sandbox</h1>
+<p class="sub">A simulated cloud desktop for computer-use agents: perceive, act, verify, heal when the page changes, and let a human take over. No real VM is started; the screen below is a deterministic model.</p>
+
+<div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <div class="tryit-btns">
+    <button type="button" class="tryit-b" data-i="0">1. Run a goal from scratch</button>
+    <button type="button" class="tryit-b" data-i="1">2. Change the app, replay the recipe</button>
+    <button type="button" class="tryit-b" data-i="2">3. Take over mid-run</button>
+  </div>
+  <p class="tryit-look" id="tryit-look">Each button runs a complete scenario on its own screen. Watch the screenshot and the step log.</p>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Screen <span id="scrinfo" class="badge">no screen</span> <span id="ctl" class="badge"></span></h2>
+    <img id="shot" alt="screen" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 460'%3E%3Crect width='800' height='460' fill='%232b3a4a'/%3E%3C/svg%3E">
+    <div class="row">
+      <label>Goal <select id="goal"></select></label>
+      <label>Layout <select id="variant"></select></label>
+      <label>Screen <select id="mode"><option>persistent</option><option>disposable</option></select></label>
+      <label><input type="checkbox" id="usellm"> plan with free LLM</label>
+    </div>
+    <div class="row">
+      <button id="run">Run</button><button id="step">Step</button><button id="take">Take over</button>
+      <button id="resume">Resume agent</button><button id="restart">Restart screen</button><button id="newscr">New screen</button>
+    </div>
+    <div class="row hide" id="humanbar"><input id="htext" placeholder="type as the human (focus a field first by clicking it)" style="flex:1">
+      <label><input type="checkbox" id="hsubmit"> Enter</label><button id="hsend">Send</button></div>
+    <div id="summary">Pick a goal and press Run, or use a Try this button.</div>
+  </section>
+  <section class="card">
+    <h2>Step log <span id="runstat" class="badge"></span></h2>
+    <ul id="log"></ul>
+  </section>
+</div>
+
+<div class="tabs"><button data-t="eval" class="on">Eval</button><button data-t="cache">Plan cache</button><button data-t="api">API, SDK, MCP</button></div>
+<section class="card" id="t-eval"><h2>Four ways of operating the screen, 3 goals x 4 app versions</h2><div id="evalout">loading...</div></section>
+<section class="card hide" id="t-cache"><h2>Recipes learned in this browser session</h2><div id="cacheout"></div><div class="row"><button id="clearcache">Clear cache</button></div></section>
+<section class="card hide" id="t-api"><h2>The same screen over HTTP, TypeScript and MCP</h2>
+<pre>curl -s -X POST $HOST/api/screens -H 'content-type: application/json' -d '{"mode":"persistent"}'
+curl -s -X POST $HOST/api/screens/&lt;id&gt;/act -H 'content-type: application/json' -d '{"type":"click","x":120,"y":126}'
+curl -s $HOST/api/screens/&lt;id&gt;/screenshot.svg &gt; screen.svg</pre>
+<pre>import { ScreenClient } from "./sdk/ts/src/index.js";
+const c = new ScreenClient(location.origin);
+const s = await c.create({ mode: "persistent" });
+await c.click(s.id, 200, 126); await c.type(s.id, "demo");
+await c.takeover(s.id);   // agent input now refused with 409</pre>
+<pre>curl -s -X POST $HOST/mcp -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
+<p class="sub">Source and design notes: see the project README, "Technical details".</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const ws=localStorage.ws||(localStorage.ws="w"+Math.random().toString(36).slice(2,10));
+let screen=null,run=null,meta=null,busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(path,method="GET",body){
+  const r=await fetch(path,{method,headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.detail||("HTTP "+r.status));return j;
+}
+function esc(s){return String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+async function newScreen(mode,variant){
+  screen=await api("/api/screens","POST",{workspace:ws,mode:mode||$("#mode").value,variant:variant||$("#variant").value});
+  run=null;paint();return screen;
+}
+function paint(){
+  if(!screen)return;
+  $("#shot").src="/api/screens/"+screen.id+"/screenshot.svg?t="+Date.now();
+  $("#scrinfo").textContent=screen.mode+" · layout "+screen.variant+" · "+(screen.logged_in?"logged in":"logged out");
+  const c=$("#ctl");c.textContent="controlled by "+screen.controller;c.className="badge "+(screen.controller==="human"?"warn":"ok");
+  $("#shot").classList.toggle("human",screen.controller==="human");
+  $("#humanbar").classList.toggle("hide",screen.controller!=="human");
+}
+function paintRun(){
+  if(!run)return;
+  const src=run.source;
+  const lab=src.by==="llm"?`plan: LLM gateway (${src.tier}${src.label?", "+src.label:""})`:src.by==="cache"?"plan: cached recipe ("+src.label+")":"plan: rule planner (offline)";
+  $("#log").innerHTML=run.events.map(e=>`<li class="${e.kind}">${esc(e.title)}${e.detail?`<small>${esc(e.detail)}</small>`:""}</li>`).join("");
+  $("#log").scrollTop=1e9;
+  const b=$("#runstat");b.textContent=run.status+" "+run.cursor+"/"+run.total;
+  b.className="badge "+(run.status==="done"?"ok":run.status==="failed"?"bad":"warn");
+  const s=run.stats;
+  $("#summary").innerHTML=`${esc(lab)}${src.note?" - "+esc(src.note):""}<br>perception calls ${s.perceptions} · actions ${s.actions} · planning calls ${s.llm_calls} · coordinate hits ${s.pixel_hits} · repairs ${run.repairs.length}`
+   +(run.repairs.length?"<br>repairs: "+run.repairs.map(r=>esc(r.wanted+" -> "+r.found+" ("+r.method+")")).join("; "):"");
+  $("#log").scrollTop=$("#log").scrollHeight;
+}
+async function startRun(goalText){
+  run=await api("/api/runs","POST",{screen_id:screen.id,goal:goalText,use_llm:$("#usellm").checked});
+  paintRun();
+}
+async function stepOnce(){
+  run=await api("/api/runs/"+run.id+"/step","POST");
+  screen=await api("/api/screens/"+screen.id);
+  paint();paintRun();
+}
+async function drive(stopAfter){
+  let n=0;
+  while(run&&!["done","failed","paused"].includes(run.status)){
+    await stepOnce();await sleep(380);
+    if(stopAfter&&++n>=stopAfter)return;
+  }
+}
+function lock(on){busy=on;document.querySelectorAll("button").forEach(b=>{if(b.dataset.t)return;b.disabled=on})}
+async function guarded(fn){
+  if(busy)return;lock(true);
+  try{await fn()}catch(e){$("#summary").textContent="Request failed: "+e.message}
+  finally{lock(false);refreshCache()}
+}
+const GOAL=id=>meta.goals.find(g=>g.id===id).text;
+const scenarios=[
+ async()=>{
+  await api("/api/cache?workspace="+ws,"DELETE");
+  await newScreen("persistent","base");
+  $("#goal").value="file_report";$("#variant").value="base";
+  await startRun(GOAL("file_report"));await drive();
+  $("#tryit-look").textContent="Cold run: the agent planned, then perceived the screen before every click. The recipe, with the coordinates it used, is now cached.";
+ },
+ async()=>{
+  const have=(await api("/api/cache?workspace="+ws)).some(c=>c.goal===GOAL("download_report").toLowerCase());
+  if(!have){await newScreen("disposable","base");await startRun(GOAL("download_report"));await drive();}
+  await newScreen("disposable","menu");
+  $("#variant").value="menu";$("#goal").value="download_report";
+  await startRun(GOAL("download_report"));await drive();
+  $("#tryit-look").textContent="The app now hides Export behind a More actions menu. The recorded click missed, the agent re-perceived, opened the menu, found the control, and logged the repair.";
+ },
+ async()=>{
+  await newScreen("persistent","base");
+  $("#goal").value="count_rows";
+  await startRun(GOAL("count_rows"));await drive(5);
+  screen=await api("/api/screens/"+screen.id+"/takeover","POST");paint();
+  await stepOnce();
+  let refused="";
+  try{await api("/api/screens/"+screen.id+"/act","POST",{type:"click",x:10,y:10,as:"agent"})}catch(e){refused=e.message}
+  $("#tryit-look").textContent="Human has control. The run is paused ("+run.status+"). Agent input was refused: "+refused+". Press Resume agent to let it finish.";
+ },
+];
+document.querySelectorAll(".tryit-b").forEach(b=>b.onclick=()=>guarded(scenarios[+b.dataset.i]));
+$("#run").onclick=()=>guarded(async()=>{
+  if(!screen)await newScreen();
+  await startRun(GOAL($("#goal").value));await drive();
+});
+$("#step").onclick=()=>guarded(async()=>{
+  if(!screen)await newScreen();
+  if(!run||["done","failed"].includes(run.status))await startRun(GOAL($("#goal").value));
+  await stepOnce();
+});
+$("#take").onclick=()=>guarded(async()=>{if(!screen)return;screen=await api("/api/screens/"+screen.id+"/takeover","POST");
+  if(run)run=await api("/api/runs/"+run.id);paint();paintRun()});
+$("#resume").onclick=()=>guarded(async()=>{if(!screen)return;screen=await api("/api/screens/"+screen.id+"/resume","POST");paint();
+  if(run){run=await api("/api/runs/"+run.id);paintRun();await drive()}});
+$("#restart").onclick=()=>guarded(async()=>{if(!screen)return;screen=await api("/api/screens/"+screen.id+"/restart","POST");paint();
+  $("#summary").textContent=screen.mode==="persistent"?"Restarted: the persistent screen kept its login and files.":"Restarted: the disposable screen is back to its clean image."});
+$("#newscr").onclick=()=>guarded(async()=>{await newScreen();$("#log").innerHTML="";$("#summary").textContent="New screen."});
+$("#variant").onchange=()=>guarded(async()=>{if(!screen)return;screen=await api("/api/screens/"+screen.id+"/variant","POST",{variant:$("#variant").value});paint()});
+$("#shot").onclick=e=>{
+  if(!screen||screen.controller!=="human")return;
+  const r=e.target.getBoundingClientRect();
+  const x=Math.round((e.clientX-r.left)*800/r.width),y=Math.round((e.clientY-r.top)*460/r.height);
+  api("/api/screens/"+screen.id+"/act","POST",{type:"click",x,y,as:"human"}).then(j=>{screen=j.screen;paint()}).catch(er=>$("#summary").textContent=er.message);
+};
+$("#hsend").onclick=()=>{
+  api("/api/screens/"+screen.id+"/act","POST",{type:"type",text:$("#htext").value,submit:$("#hsubmit").checked,as:"human"})
+   .then(j=>{screen=j.screen;paint();$("#htext").value=""}).catch(er=>$("#summary").textContent=er.message);
+};
+async function refreshCache(){
+  const c=await api("/api/cache?workspace="+ws);
+  $("#cacheout").innerHTML=c.length?`<table><tr><th>goal</th><th>steps</th><th>learned on</th><th>replays</th><th>repairs</th></tr>`+
+   c.map(x=>`<tr><td>${esc(x.goal)}</td><td>${x.steps}</td><td>${x.learned_on}</td><td>${x.hits}</td><td>${x.repairs.length}</td></tr>`).join("")+"</table>":"Empty. Run a goal; the second run of the same goal replays the recipe.";
+}
+$("#clearcache").onclick=async()=>{await api("/api/cache?workspace="+ws,"DELETE");refreshCache()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  for(const t of["eval","cache","api"])$("#t-"+t).classList.toggle("hide",t!==b.dataset.t);
+  if(b.dataset.t==="cache")refreshCache();
+});
+async function loadEval(){
+  const r=await api("/api/eval");
+  const V=["base","renamed","moved","menu"];
+  const lab={"cold-exact":"plan + exact names only","cold-heal":"plan + semantic match + menu expansion","stale-pixels":"replay recorded coordinates only","replay-heal":"replay, verify, fall back and repair"};
+  $("#evalout").innerHTML="<table><tr><th>mode</th>"+V.map(v=>`<th>${v}</th>`).join("")+"<th>total</th></tr>"+
+   Object.entries(r.modes).map(([m,t])=>`<tr><td>${m}<br><small style="color:var(--dim)">${lab[m]}</small></td>`+V.map(v=>`<td>${t.by_variant[v]}/3</td>`).join("")+`<td><b>${t.passed}/${t.total}</b></td></tr>`).join("")+"</table>"+
+   `<p class="sub">Repeat run on an unchanged layout: perception calls ${r.repeat_run.cold_perceptions} -> ${r.repeat_run.warm_perceptions}, planning calls ${r.repeat_run.cold_planning_calls} -> ${r.repeat_run.warm_planning_calls}. Regression gate: ${r.gate_ok?"pass":"FAIL"}. Reproduce: <code>python -m desktop_sandbox.eval</code></p>`;
+}
+(async()=>{
+  meta=await api("/api/meta");
+  $("#goal").innerHTML=meta.goals.map(g=>`<option value="${g.id}">${esc(g.text)}</option>`).join("");
+  $("#variant").innerHTML=meta.variants.map(v=>`<option>${v}</option>`).join("");
+  if(!meta.llm_gateway){$("#usellm").disabled=true;$("#usellm").parentElement.title="no LLM gateway configured on this host"}
+  await newScreen("persistent","base");
+  loadEval();refreshCache();
+})();
+</script></body></html>

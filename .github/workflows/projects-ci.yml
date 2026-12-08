@@ -37,6 +37,7 @@ jobs:
           - pentest-agent-orchestrator
           - marketing-data-agent
           - agent-harness-bench
+          - computer-use-desktop-sandbox
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
@@ -47,6 +48,18 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check src tests
       - run: pytest -q
+
+  desktop-sandbox-sdk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/computer-use-desktop-sandbox/sdk/ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm install --no-audit --no-fund
+      - run: npm test
 
   cycleledger:
     runs-on: ubuntu-latest
