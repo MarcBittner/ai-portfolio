@@ -1538,5 +1538,10 @@
     "name": "agent-action-trace-auditor",
     "tag": "Checks a coding agent's endpoint trace against its own summary: claims verified or contradicted, scope, weakened tests, credential reads, injected instructions, stuck loops; accept / redirect / take over, model note checked by code, 180-run eval with baselines.",
     "url": "https://agent-action-trace-auditor.demo.tanglement.ai"
+  },
+  {
+    "name": "recovery-negotiation-agent",
+    "tag": "An agent that talks to someone behind on a bill. Code decides who may be contacted, how and when, and which payment plan to offer; the model only phrases it, and a guard checks every reply, with a review queue, an audit chain and an offline eval.",
+    "url": "https://recovery-negotiation-agent.demo.tanglement.ai"
   }
 ]
