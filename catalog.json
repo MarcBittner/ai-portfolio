@@ -1013,5 +1013,10 @@
     "name": "rollout-fleet-scheduler",
     "tag": "Scheduler simulation for RL-style rollouts on preemptible GPU workers: retries, checkpoint resume, autoscaling, hedged stragglers, a cost dashboard and an LLM advisor whose pick is checked by code.",
     "url": "https://rollout-fleet-scheduler.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-swarm-map-reduce-lab",
+    "tag": "Agent swarm over a 6,300-line expense ledger: shard, fan out, vote, verify and stop early, scored against rule-engine ground truth for precision, recall and cost per true finding, with a real model adjudicating disputed findings.",
+    "url": "https://agent-swarm-map-reduce-lab.demo.tanglement.ai"
   }
 ]
