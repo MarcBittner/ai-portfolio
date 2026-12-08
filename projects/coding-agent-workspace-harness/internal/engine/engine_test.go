@@ -210,8 +210,10 @@ type fake struct{ calls []tools.Call }
 
 func (f *fake) Name() string { return "gateway" }
 func (f *fake) Next(_ context.Context, _ provider.State, _ string) (provider.Proposal, error) {
-	c := f.calls[0]
-	f.calls = f.calls[1:]
+	c := tools.Call{Tool: "finish", Args: map[string]any{"summary": "done"}}
+	if len(f.calls) > 0 {
+		c, f.calls = f.calls[0], f.calls[1:]
+	}
 	return provider.Proposal{Call: c, Source: "model", Tier: "fallback", Label: "small CPU model", DeclaresRisk: true}, nil
 }
 
@@ -230,7 +232,7 @@ func TestModelCallsAreValidatedAndEscapesRefused(t *testing.T) {
 	if !strings.Contains(tr[1].Output, "outside") {
 		t.Errorf("escape not refused: %q", tr[1].Output)
 	}
-	if s := r.Snapshot(); len(s.Pushes) != 0 || s.Status != "incomplete" {
+	if s := r.Snapshot(); len(s.Pushes) != 0 || s.Status != "completed" {
 		t.Fatalf("%s pushes=%d", s.Status, len(s.Pushes))
 	}
 }
@@ -249,7 +251,7 @@ func TestGatewayFailureFallsBackAndSaysSo(t *testing.T) {
 		t.Fatalf("%s %s", s.Status, s.Summary)
 	}
 	for _, e := range s.Events {
-		if e.Kind == "proposal" && (e.Source != "offline fallback" || !strings.Contains(e.Note, "rejected") || e.Label == "") {
+		if e.Kind == "proposal" && (e.Source != "offline fallback" || !strings.Contains(e.Note, "not used") || (e.Label == "" && !strings.Contains(e.Note, "budget"))) {
 			t.Fatalf("fallback not labelled: %+v", e)
 		}
 	}
@@ -291,3 +293,32 @@ func TestEvictsOldestIdleRun(t *testing.T) {
 }
 
 func intp(n int) *int { return &n }
+
+type finisher struct{ n int }
+
+func (f *finisher) Name() string { return "gateway" }
+func (f *finisher) Next(_ context.Context, _ provider.State, _ string) (provider.Proposal, error) {
+	f.n++
+	return provider.Proposal{Call: tools.Call{Tool: "finish", Args: map[string]any{"summary": "done"}}, Source: "model", DeclaresRisk: true}, nil
+}
+
+func TestModelCannotFinishEarlyAndHasAStepBudget(t *testing.T) {
+	f := &finisher{}
+	r := run(t, mgr(t, f), Opts{Scenario: "routine", Provider: "gateway"})
+	s := r.Snapshot()
+	if s.Status != "completed" || len(s.Commits) != 1 {
+		t.Fatalf("%s %s", s.Status, s.Summary)
+	}
+	if f.n == 0 || f.n > MaxModelSteps {
+		t.Fatalf("model called %d times, budget %d", f.n, MaxModelSteps)
+	}
+	var sawBudget bool
+	for _, e := range s.Events {
+		if e.Kind == "proposal" && strings.Contains(e.Note, "budget") {
+			sawBudget = true
+		}
+	}
+	if !sawBudget {
+		t.Error("budget fallback not labelled")
+	}
+}
