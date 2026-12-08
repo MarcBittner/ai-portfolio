@@ -1,0 +1,12 @@
+<section>
+  <h2>Mapping eval</h2>
+  <p>The header-rules baseline scored against labelled feeds, offline and deterministic. It is both the fallback when the model is unavailable and the bar the model has to clear on the hard feed. Run it with <code>bin/rails eval</code>.</p>
+  <table>
+    <tr><th>Feed</th><th>Fields correct</th><th>Missed</th></tr>
+    <% @rows.each do |r| %>
+      <tr class="<%= r.misses.empty? ? 'ok' : 'bad' %>"><td><%= r.name %></td><td class="num"><%= r.correct %> / <%= r.total %></td><td><%= r.misses.join(", ") %></td></tr>
+    <% end %>
+    <tr><th>Total</th><th class="num"><%= MappingEval.score(@rows) %> / <%= MappingEval.total(@rows) %></th><th>gate ≥ <%= MappingEval::GATE %>: <%= MappingEval.passes?(@rows) ? "pass" : "FAIL" %></th></tr>
+  </table>
+  <p class="muted">On the hard feed the rules miss the reference and date columns; the model is asked for them, and its answer is accepted only if it names a real column.</p>
+</section>
