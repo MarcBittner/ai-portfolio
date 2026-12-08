@@ -75,16 +75,42 @@ def parse_reply(text: str) -> tuple[str, str]:
     return summary, topic
 
 
+_CN_UNIT = {"万亿": 1e12, "亿": 1e8, "万": 1e4}
+_EN_UNIT = {"trillion": 1e12, "billion": 1e9, "million": 1e6, "thousand": 1e3}
+
+
+def source_values(text: str) -> list[float]:
+    return [float(n) * _CN_UNIT[u] for n, u in re.findall(r"(\d+(?:\.\d+)?)(万亿|亿|万)", text)]
+
+
+_SCALED = re.compile(r"(\d+(?:\.\d+)?)\s*(trillion|billion|million|thousand)", re.I)
+
+
+def summary_values(summary: str) -> list[float]:
+    return [float(n) * _EN_UNIT[u.lower()] for n, u in _SCALED.findall(summary)]
+
+
+def unit_mismatches(summary: str, source: str) -> list[float]:
+    ref = source_values(source)
+    return [v for v in summary_values(summary)
+            if not any(abs(v - r) <= 0.01 * r for r in ref)]
+
+
 def check_model(summary: str, topic: str, doc: dict, tkw: str) -> list[dict]:
     """Each check is {name, ok, detail}; a failed check means the rules' answer is used."""
     source = doc["title"] + doc["body"]
     source_digits = set(re.findall(r"\d+(?:\.\d+)?", source))
-    bad_numbers = [n for n in re.findall(r"\d+(?:\.\d+)?", summary) if n not in source_digits]
+    plain = _SCALED.sub(" ", summary)
+    bad_numbers = [n for n in re.findall(r"\d+(?:\.\d+)?", plain) if n not in source_digits]
+    bad_units = unit_mismatches(summary, source)
     words = len(summary.split())
     return [
         {"name": "summary present, 3-40 words", "ok": 3 <= words <= 40, "detail": f"{words} words"},
         {"name": "every number in the summary appears in the notice", "ok": not bad_numbers,
          "detail": "unsupported: " + ", ".join(bad_numbers) if bad_numbers else "all supported"},
+        {"name": "scaled amounts match the notice (亿 = 10^8)", "ok": not bad_units,
+         "detail": "no match for " + ", ".join(f"{v:.3g}" for v in bad_units) if bad_units
+         else "ok"},
         {"name": "topic is in the allowed list", "ok": topic in TOPICS, "detail": topic or "empty"},
         {"name": "topic agrees with keyword rule", "ok": not tkw or topic == tkw,
          "detail": f"rule says {tkw or 'no match'}"},
@@ -110,8 +136,9 @@ def enrich(doc: dict, visitor: str = "") -> dict:
                         "raw": r["text"], "summary": m_summary, "topic": m_topic}
         out["checks"] = checks
         by_name = {c["name"]: c["ok"] for c in checks}
-        if by_name["summary present, 3-40 words"] and by_name[
-                "every number in the summary appears in the notice"]:
+        if all(by_name[n] for n in ("summary present, 3-40 words",
+                                    "every number in the summary appears in the notice",
+                                    "scaled amounts match the notice (亿 = 10^8)")):
             summary, out["summary_by"] = m_summary, "model"
         else:
             out["note"] = "Model summary rejected by checks; the rules' summary is stored."
