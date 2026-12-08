@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VPC intent reconciler</title>
+<style>
+:root{--bg:#0f1419;--p:#171d25;--b:#2a3340;--t:#dbe3ec;--m:#8a98a8;--ok:#3fb68b;--bad:#e5534b;--warn:#d9a441;--ac:#5aa0f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:18px}h1{font-size:20px;margin:0 0 4px}h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--m)}
+p.lead{color:var(--m);margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--p);border:1px solid var(--b);border-radius:8px;padding:12px;margin-bottom:12px}
+button{background:var(--ac);color:#06101c;border:0;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer}button.alt{background:#27323f;color:var(--t)}button:disabled{opacity:.5;cursor:wait}
+table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace}td,th{padding:3px 6px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top}th{color:var(--m);font-weight:500}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font:11px ui-monospace,monospace}.create{background:#1d3b30;color:var(--ok)}.update{background:#3b3320;color:var(--warn)}.delete{background:#3b2220;color:var(--bad)}.blocked{background:var(--bad);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}input[type=text]{flex:1;min-width:240px;background:#0c1116;border:1px solid var(--b);color:var(--t);border-radius:6px;padding:7px}
+.chip{background:#1f2a36;border:1px solid var(--b);color:var(--t);border-radius:14px;padding:3px 10px;font-weight:400;cursor:pointer;font-size:12px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.m{color:var(--m)}code{font-family:ui-monospace,monospace;background:#0c1116;padding:1px 5px;border-radius:4px}
+.badge{border:1px solid var(--warn);color:var(--warn);border-radius:4px;padding:1px 6px;font-size:12px}
+.reach td{text-align:center}.on{background:#1d3b30}.self{color:var(--m)}
+ol.steps{margin:0 0 12px;padding-left:18px;color:var(--m)}ol.steps b{color:var(--t)}
+</style></head><body><main>
+<h1>VPC intent reconciler</h1>
+<p class="lead">A small multi-tenant cloud-networking control plane. The intent says what the network should be; the reconciler diffs it against the fabric, refuses unsafe items, and a model turns plain-English requests into checked changes. You are signed in as tenant <code>acme</code>.</p>
+<ol class="steps"><li><b>Plan</b> the drift, then <b>Apply</b> it and watch it converge.</li><li>Try a <b>change request</b> chip: the model writes one line, the validator decides.</li><li>Ask the model to <b>explain</b> the plan, then open the <b>eval</b>.</li></ol>
+
+<div class="card"><div class="row"><button id="plan">1 · Plan reconciliation</button><button id="apply" class="alt">2 · Apply unblocked actions</button><button id="reset" class="alt">Reset demo</button><span id="status" class="m"></span></div>
+<div id="actions" class="m">Press Plan to diff the intent against the fabric.</div><div id="reach"></div>
+<div class="row"><button id="explain" class="alt">Ask the model to explain this plan</button></div><div id="explained"></div></div>
+
+<div class="card"><h2>3 · Change request (tenant acme)</h2>
+<div class="row"><input type="text" id="text" maxlength="300" placeholder="Describe a change in plain English"><button id="send">Translate and check</button></div>
+<div class="row" id="chips"></div><div id="change"></div></div>
+
+<div class="grid"><div class="card"><h2>Intent (desired)</h2><div id="desired"></div></div><div class="card"><h2>Fabric (observed)</h2><div id="observed"></div></div></div>
+
+<div class="card"><h2>4 · Eval</h2><div class="row"><button id="evalbtn" class="alt">Run the eval</button></div><div id="eval" class="m"></div>
+<p class="m">The score covers the validator and the offline text parser. The model's translation is not scored here; it goes through the same validator on every request.</p></div>
+<p class="m">Technical details: see the README. Data is generated and fictional.</p>
+</main><script>
+const $=id=>document.getElementById(id);let S={desired:[],observed:[]},llm=false,last=null;
+const SAMPLES=["Expose http on the web group to the internet","Open SSH on the bastion to everyone","Peer our dev vpc with globex","Advertise 10.9.0.0/16 over the edge session"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const pay=()=>({desired:S.desired,observed:S.observed});
+function table(l){return '<table><tr><th>resource</th><th>attributes</th></tr>'+l.map(r=>`<tr><td>${esc(r.kind)}/${esc(r.id)}</td><td>${Object.entries(r.attrs).map(([k,v])=>esc(k+'='+v)).join(' ')}</td></tr>`).join('')+'</table>'}
+function show(){$('desired').innerHTML=table(S.desired);$('observed').innerHTML=table(S.observed)}
+function actions(p){if(!p.actions.length)return '<span class="ok">Fabric matches the intent. Nothing to do.</span>';
+return '<table><tr><th>op</th><th>resource</th><th>detail</th></tr>'+p.actions.map(a=>`<tr><td><span class="tag ${a.op}">${a.op}</span></td><td>${esc(a.key)}</td><td>${a.blocked?`<span class="tag blocked">blocked</span> <span class="bad">${esc(a.reasons.map(r=>r.msg).join('; '))}</span>`:esc(a.detail)}</td></tr>`).join('')+'</table>'}
+function reach(now,after){const v=S.desired.filter(r=>r.kind==='vpc').map(r=>r.id),n=new Set(now),a=new Set(after);
+let h='<table class="reach"><tr><th>can reach (now → after apply)</th>'+v.map(x=>`<th>${esc(x.replace('vpc-',''))}</th>`).join('')+'</tr>';
+v.forEach(x=>{h+=`<tr><th>${esc(x.replace('vpc-',''))}</th>`+v.map(y=>{if(x===y)return '<td class="self">·</td>';const k=x+'|'+y;return `<td class="${a.has(k)?'on':''}">${n.has(k)?'yes':'no'} → ${a.has(k)?'yes':'no'}</td>`}).join('')+'</tr>'});$('reach').innerHTML=h+'</table>'}
+function busy(b,t){document.querySelectorAll('button').forEach(x=>x.disabled=b);$('status').textContent=t||''}
+async function plan(){busy(true,'planning…');try{const j=await api('/api/plan',pay());$('actions').innerHTML=actions(j.plan);reach(j.reach_now,j.reach_after)}catch(e){$('actions').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}busy(false)}
+async function apply(){busy(true,'applying…');try{const j=await api('/api/apply',pay());S.observed=j.observed;show();
+$('actions').innerHTML=`<p><b>${j.applied}</b> actions applied. Re-plan: <b class="${j.remaining?'bad':'ok'}">${j.remaining}</b> applicable left, <b class="${j.blocked?'warn':'ok'}">${j.blocked}</b> blocked.</p>`+actions(j.next_plan);
+const p=await api('/api/plan',pay());reach(j.reach_now,p.reach_after)}catch(e){$('actions').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}busy(false)}
+async function change(text){if(!text)return;busy(true,llm?'asking the model… (a few seconds to a minute on the CPU model)':'checking…');$('change').innerHTML='';
+try{const j=await api('/api/change',{...pay(),text,mode:llm?'':'rules'});last=j;let h='';
+if(j.error){h=`<p class="bad">${esc(j.error)}</p>`}else{
+const src=j.source==='model'?`<span class="badge">model: ${esc(j.tier||'')} ${esc(j.label||'')}</span>`:`<span class="badge">rule parser${j.model_line?' (model output rejected)':''}</span>`;
+h=`<p>${src} wrote <code>${esc(j.line)}</code></p>`;
+if(j.model_rejected)h+=`<p class="warn">Model said <code>${esc(j.model_line)}</code>: ${esc(j.model_rejected)}. Fell back to the rule parser.</p>`;
+if(j.model_error)h+=`<p class="warn">Model unavailable (${esc(j.model_error)}); rule parser used.</p>`;
+const v=j.verdict;
+if(v.error)h+=`<p class="bad">Rejected: ${esc(v.error)}</p>`;
+else if(v.ok){h+=`<p class="ok"><b>Approved.</b> No invariant is broken.</p><div class="row"><button id="accept">Accept into the intent</button></div>`}
+else h+=`<p class="bad"><b>Blocked by the validator.</b></p><ul>`+v.violations.map(x=>`<li><code>${esc(x.code)}</code> ${esc(x.msg)}</li>`).join('')+'</ul>';}
+$('change').innerHTML=h;const a=$('accept');if(a)a.onclick=()=>{S.desired=last.desired;show();$('change').innerHTML='<p class="ok">Added to the intent. Press Plan to see the new drift.</p>'}}
+catch(e){$('change').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}busy(false)}
+async function explain(){busy(true,'asking the model…');$('explained').innerHTML='';try{const j=await api('/api/explain',pay());
+$('explained').innerHTML=`<p><span class="badge">model: ${esc(j.tier)} ${esc(j.label||'')}</span> ${esc(j.text)}</p><p class="m">Narration only. The table above is computed by code.</p>`}catch(e){$('explained').innerHTML='<p class="warn">'+esc(e.message)+'</p>'}busy(false)}
+async function evalrun(){const j=await api('/api/eval');$('eval').innerHTML='<table><tr><th>class</th><th>right / total</th></tr>'+j.rows.map(r=>`<tr><td>${esc(r.class)}</td><td class="${r.right===r.total?'ok':'bad'}">${r.right} / ${r.total}</td></tr>`).join('')+'</table>'+(j.failures&&j.failures.length?'<p class="bad">'+j.failures.map(esc).join('<br>')+'</p>':'<p class="ok">Gate passed.</p>')}
+async function reset(){const j=await api('/api/seed');S={desired:j.desired,observed:j.observed};llm=j.llm;show();$('actions').innerHTML='Press Plan to diff the intent against the fabric.';$('reach').innerHTML='';$('change').innerHTML='';$('explained').innerHTML='';$('explain').style.display=llm?'':'none'}
+$('plan').onclick=plan;$('apply').onclick=apply;$('reset').onclick=reset;$('explain').onclick=explain;$('evalbtn').onclick=evalrun;$('send').onclick=()=>change($('text').value);$('text').onkeydown=e=>{if(e.key==='Enter')change($('text').value)};
+SAMPLES.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>{$('text').value=t;change(t)};$('chips').appendChild(b)});
+reset();
+</script></body></html>
