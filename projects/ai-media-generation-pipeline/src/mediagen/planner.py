@@ -27,10 +27,14 @@ BLOCKED = [
 ]
 
 SYSTEM = (
-    "You are a film shot planner. Reply with 3 to 5 lines and nothing else. "
-    "Each line: size|camera|seconds|description. size is one of wide, medium, close, insert. "
-    "camera is one of static, pan, dolly, handheld. seconds is 1 to 8. "
-    "description is at most 14 words. Example: wide|pan|4|Rain-soaked city skyline at night"
+    "You are a film shot planner. For the scene, write exactly 4 shot lines and nothing else. "
+    "Format: size|camera|seconds|description. size: wide, medium, close or insert. "
+    "camera: static, pan, dolly or handheld. seconds: 1 to 8.\n\n"
+    "Scene: A thief enters a museum at night.\n"
+    "wide|static|4|Museum facade under a dark sky\n"
+    "medium|dolly|3|The thief slips through the side door\n"
+    "insert|static|2|Gloved hand opens a display case\n"
+    "close|static|2|Her eyes reflect a glowing diamond"
 )
 
 SIZE_WORDS = {
@@ -135,7 +139,7 @@ def plan(scene: str, visitor: str = "", use_model: bool = True) -> dict:
     source, tier, notes, shots = "offline-rules", "offline", [], []
     if use_model:
         try:
-            text, info = llm.chat(SYSTEM, scene, visitor=visitor, max_tokens=170)
+            text, info = llm.chat(SYSTEM, f"Scene: {scene}", visitor=visitor, max_tokens=110)
             shots, notes = validate(parse_lines(text))
             if len(shots) >= 2:
                 source, tier = f"model:{info['model'] or 'gateway'}", info["tier"]
