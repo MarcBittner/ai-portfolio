@@ -55,6 +55,7 @@ jobs:
           - model-eval-sandbox
           - rl-env-platform
           - clinical-ai-eval-harness
+          - llm-eval-architecture
           - bom-carbon-footprint-agent
           - fragmented-data-entity-resolver
           - design-to-code-agent
