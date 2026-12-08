@@ -42,6 +42,7 @@ jobs:
           - datacenter-integration-copilot
           - facility-telemetry-copilot
           - fde-deployment-tracker
+          - msp-ai-agent-platform
           - lab-agent-eval-bench
           - pentest-agent-orchestrator
           - marketing-data-agent
