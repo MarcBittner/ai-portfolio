@@ -188,5 +188,10 @@
     "name": "patient-trajectory-agent-bench",
     "tag": "Outcome-graded agent environment over simulated patient trajectories: a verifier, a reward-hack detector, a reproducible benchmark and an LLM planner.",
     "url": "https://patient-trajectory-agent-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "computer-use-desktop-sandbox",
+    "tag": "Disposable and persistent desktops for computer-use agents: perceive, act, verify, self-heal, human takeover, REST + MCP + TypeScript SDK.",
+    "url": "https://computer-use-desktop-sandbox.demo.tanglement.ai"
   }
 ]

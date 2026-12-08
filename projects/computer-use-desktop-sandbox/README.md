@@ -4,7 +4,7 @@ A cloud desktop for an AI agent to work on, and the agent loop that drives it. T
 
 The desktop is a deterministic model, not a real VM: one browser app ("LedgerDesk"), one terminal and a small filesystem. That keeps the demo free, instant and reproducible, and it makes the interesting part testable: how an agent behaves when the screen changes under it.
 
-**Live demo:** see the link in the [portfolio](../../README.md). The free host sleeps when idle; the first load can take a minute.
+**Live demo:** https://computer-use-desktop-sandbox.demo.tanglement.ai
 
 ## Try it in three minutes
 
