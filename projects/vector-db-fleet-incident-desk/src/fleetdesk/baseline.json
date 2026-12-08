@@ -1,0 +1,11 @@
+{
+ "overall": {
+  "pair_precision": 1.0,
+  "pair_recall": 1.0,
+  "cause_accuracy": 1.0,
+  "root_accuracy": 1.0,
+  "culprit_accuracy": 1.0,
+  "noise_suppressed": "7/7",
+  "real_alerts_wrongly_suppressed": 0
+ }
+}
