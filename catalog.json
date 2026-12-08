@@ -1428,5 +1428,10 @@
     "name": "legacy-money-path-strangler",
     "tag": "Go service for retiring an old booking and checkout API: replays traffic through old and new, reconciles payment retries, orders the migration in slices, and gates agent-written payment code with a parser",
     "url": "https://legacy-money-path-strangler.demo.tanglement.ai"
+  },
+  {
+    "name": "operator-run-console",
+    "tag": "Console for an AI operator working a card-dispute queue: live WebSocket run trace, personal data redacted before the model, cited policy retrieval, a human approval gate for large refunds, and a verifiable audit chain.",
+    "url": "https://operator-run-console.demo.tanglement.ai"
   }
 ]
