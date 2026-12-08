@@ -127,7 +127,7 @@ function renderApply(){
  const rb=el('button','s','Apply as requested');rb.id='b-req';const rm=el('div');rm.id='req-msg';
  rb.onclick=async()=>{rm.textContent='';
   try{const x=await api('/api/apply',{...body(),target:'requested',approver:$('who').value,plan_hash:p.hash});rm.append(el('div','status pass','Applied (simulated): '+x.audit.length+' audit entries'));showAudit(x.audit)}
-  catch(e){rm.append(el('div','status fail',(e.status===409?'BLOCKED: ':'')+e.message));if(e.body&&e.body.findings)e.body.findings.forEach(f=>rm.append(el('div','dim',f)))}};
+  catch(e){rm.append(el('div','status fail',e.message));if(e.body&&e.body.findings)e.body.findings.forEach(f=>rm.append(el('div','dim',f)))}};
  l.append(rb,rm);
  r.append(el('h2','','Proposed plan (re-checked)'));
  r.append(el('div','status '+(p.ready?'pass':'fail'),p.ready?'0 findings after the proposed fixes · plan '+p.hash:'proposed plan still has findings: '+p.findings_left.join(', ')));
