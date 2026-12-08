@@ -112,7 +112,8 @@ def human_approval(ctx: dict, over: float) -> Result:
     if ctx["claim"]["billed"] > over:
         if ctx.get("approved"):
             return Result("ok", f"approved by reviewer: {ctx['approved']}")
-        return Result("pause", f"billed ${ctx['claim']['billed']:,.2f} is over ${over:,.0f}: a reviewer must approve first")
+        why = "this customer requires approval for every claim" if over == 0 else f"over the ${over:,.0f} limit"
+        return Result("pause", f"billed ${ctx['claim']['billed']:,.2f}, {why}: a reviewer must approve first")
     return Result("ok", f"billed ${ctx['claim']['billed']:,.2f} is within the ${over:,.0f} limit: no approval needed")
 
 
