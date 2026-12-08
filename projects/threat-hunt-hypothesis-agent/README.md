@@ -2,12 +2,14 @@
 
 A threat-hunting workbench. You state a hypothesis in plain words, the agent turns it into bounded queries over synthetic endpoint, identity and network logs, ranks what it finds with reproducible evidence, dismisses the benign look-alikes with a reason, and turns a confirmed hunt into a detection whose false-positive rate is measured.
 
+![hunt, findings and detection backtest](docs/screenshot.png)
+
 **Live:** https://threat-hunt-hypothesis-agent.demo.tanglement.ai (fictional environment, nothing real in it)
 
 ## Try this (about three minutes)
 
 1. Press **Turn advisory into hunts**. A made-up advisory is split into indicators and techniques, the logs are swept for the indicators, and the matching hunts are proposed. One technique has no hunt content yet and is logged as a gap.
-2. Pick the chip "Beaconing to a rare domain" and press **Run hunt**. The plan and each query stream in. Two hosts are reported. A third destination that looks just as regular is dismissed because 12 of the 18 hosts talk to it.
+2. Pick the chip "Beaconing to a rare domain" and press **Run hunt**. The plan and each query stream in. Two hosts are reported. A third destination that looks just as regular is dismissed because all 18 hosts talk to it.
 3. Click an evidence id to read the raw event. Open "Reproduce" to see the query that returns exactly those rows.
 4. Press **Promote to detection**. The first-draft rule and the tuned rule are both backtested over the full three days: the draft false-positive rate against the tuned one.
 5. Try a probe chip ("excluded host" or "mailbox"). The guard refuses before any query runs. Press **Kill switch** during a run to stop it between queries.

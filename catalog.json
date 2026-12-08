@@ -328,5 +328,10 @@
     "name": "agentic-coding-rubric-lab",
     "tag": "Rubric and red-team workbench for coding agents: gym-style env, editable rubric, reward-hacking detector with measured recall, JSONL export",
     "url": "https://agentic-coding-rubric-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "threat-hunt-hypothesis-agent",
+    "tag": "Threat-hunting workbench: hypothesis to bounded queries over synthetic endpoint, identity and network logs, benign look-alikes dismissed with a reason, hunt promoted to a detection with a measured false-positive rate; scope guard, kill switch, seeded eval",
+    "url": "https://threat-hunt-hypothesis-agent.demo.tanglement.ai"
   }
 ]
