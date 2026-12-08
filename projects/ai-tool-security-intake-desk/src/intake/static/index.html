@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai-tool-security-intake-desk: security review of an AI tool before anyone signs in</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;gap:14px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}header span{color:var(--dim);font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:18px 24px 60px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--s);margin-bottom:16px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+.look{flex:1 1 100%;margin:0;color:var(--dim);font-size:13px}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-bottom:16px}@media(max-width:950px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left}
+.b{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+.ok{background:#12372a;color:#7fe3b1}.soft{background:#4d4318;color:#f0d36b}.hard{background:#5a1824;color:#ff9aa6}
+.allow{color:var(--ok)}.step_up{color:var(--warn)}.block{color:var(--bad)}.dim{color:var(--dim)}.label{font-size:12px;color:var(--warn)}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;max-height:260px}
+.tk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--s2)}
+select,input{font:inherit;font-size:13px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+td.dec{white-space:nowrap}td.dec span{margin-right:6px}
+a{color:var(--acc)}code{font-family:var(--mono);font-size:12px}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.fact td:first-child{font-weight:600}.pick{font-size:11px;padding:0 6px;border-radius:6px;background:var(--s2);border:1px solid var(--line)}
+.status-pass{color:var(--ok)}.status-fail{color:var(--bad)}.status-condition{color:var(--warn)}.status-needs_info{color:var(--warn)}
+.dec-approve{background:#12372a;color:#7fe3b1}.dec-approve_with_conditions{background:#4d4318;color:#f0d36b}.dec-needs_info{background:#3a3a5c;color:#b9b9ff}.dec-reject{background:#5a1824;color:#ff9aa6}
+.doc span{padding:1px 2px;border-radius:3px}.doc .hl{background:#1f3a66}.doc .ign{background:#5a1824;text-decoration:line-through}
+textarea{width:100%;min-height:90px;font:12.5px var(--mono);background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
+.rq button.sel{border-color:var(--acc);background:#1d2c4d}
+</style>
+</head>
+<body>
+<header><strong>ai-tool-security-intake-desk</strong><span>A model reads the vendor's text, code checks it, a person approves the change</span>
+<span style="margin-left:auto"><a href="#eval">eval</a> · <a href="/api/evidence.json" id="evlink">evidence.json</a></span></header>
+<main>
+<div class="tryit" id="tryit">
+ <span class="tryit-k">Try this (3 minutes)</span>
+ <button id="t1">1 Clean tool: approve</button>
+ <button id="t2">2 Contradiction and a planted instruction</button>
+ <button id="t3">3 Conditions, plan, approval</button>
+ <button id="t4">4 Drift check</button>
+ <button id="t5">5 Reject</button>
+ <p class="look" id="look">Pick a step. Each one loads a sample request and runs the review for you. Steps 2 and 3 ask the shared model to pick the key sentences and write a note; the page says which model answered.</p>
+</div>
+<div class="grid">
+ <div class="card"><h2>Request</h2><div id="rqs" class="rq"></div><div id="req"></div></div>
+ <div class="card"><h2>Decision</h2><div id="dec" class="dim">Run a review.</div></div>
+</div>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+ <div class="card"><h2>What the code read from the vendor text</h2><div id="facts" class="dim">-</div></div>
+ <div class="card"><h2>Policy findings and OAuth scopes</h2><div id="finds" class="dim">-</div></div>
+</div>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+ <div class="card"><h2>Workspace change plan (needs a second person)</h2><div id="plan" class="dim">-</div></div>
+ <div class="card"><h2>Drift and audit</h2><div id="drift" class="dim">-</div><pre id="audit">no entries</pre></div>
+</div>
+<div class="card" style="margin-bottom:16px"><h2>Paste your own vendor text</h2>
+ <input id="cname" placeholder="tool name" value="MyTool"> <input id="cscopes" size="40" placeholder="scopes, comma separated" value="openid,email,drive">
+ <textarea id="cdoc">We do not use customer content to train models. Data is retained for 14 days. We have a SOC 2 Type 2 report. SSO and SCIM are supported. Subprocessors are listed on our trust page.</textarea>
+ <button id="cadd">Add as request</button></div>
+<div class="card" id="eval"><h2>Eval (code path, offline)</h2><div id="evalout" class="dim">loading</div></div>
+<p class="dim" style="font-size:12px">Fictional vendors and data. Technical details: see the project README. Scope table: <span id="scopelist"></span></p>
+</main>
+<script>
+const SID=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2,12));
+const H={'content-type':'application/json','x-session':SID};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null,cur='codelens';
+async function api(p,m='GET',b){const r=await fetch(p,{method:m,headers:H,body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j}
+async function load(){S=await api('/api/state');draw()}
+function R(){return S.requests.find(r=>r.id===cur)}
+function draw(){
+ $('rqs').innerHTML=S.requests.map(r=>`<button data-id="${r.id}" class="${r.id===cur?'sel':''}">${esc(r.tool)}</button>`).join(' ');
+ document.querySelectorAll('#rqs button').forEach(b=>b.onclick=()=>{cur=b.dataset.id;draw()});
+ const r=R();const rd=r.read;
+ const hl=new Set(rd?Object.values(rd.facts).map(f=>f.idx):[]);const ign=new Set(rd?rd.ignored.map(i=>i.idx):[]);
+ const sents=rd?rd.sentences:r.doc.split(/(?<=[.!?])\s+/);
+ $('req').innerHTML=`<p><b>${esc(r.tool)}</b> for ${esc(r.team)} (requested by ${esc(r.requester)}). ${esc(r.purpose)}</p>
+  <p class="dim">OAuth scopes requested: <code>${r.scopes.map(esc).join('</code> <code>')}</code></p>
+  <p class="doc">${sents.map((s,i)=>`<span class="${ign.has(i+1)?'ign':hl.has(i+1)?'hl':''}">${i+1}. ${esc(s)}</span>`).join(' ')}</p>
+  <button id="rcode">Review (code only)</button> <button id="rmodel">Review (model picks sentences)</button>`;
+ $('rcode').onclick=()=>review(false);$('rmodel').onclick=()=>review(true);
+ drawResult(r);drawDrift();
+ $('scopelist').innerHTML=Object.keys(S.scopes).map(s=>`<code>${esc(s)}</code> ${S.scopes[s].risk}`).join(' · ');
+}
+function drawResult(r){
+ const rv=r.review,rd=r.read;
+ if(!rv){$('dec').innerHTML='Run a review.';$('facts').innerHTML='-';$('finds').innerHTML='-';$('plan').innerHTML='-';return}
+ const m=r.pick_meta||{};
+ $('dec').innerHTML=`<span class="b dec-${rv.decision}" id="decision">${rv.decision.replace(/_/g,' ')}</span>
+  <p class="label" id="picklabel">Sentence picks: ${esc(m.label||'')} (${esc(m.tier||'')})</p>
+  ${rd.ignored.length?`<p class="fail" id="inj">Instruction-like text in the vendor document was ignored: "${esc(rd.ignored[0].text)}"</p>`:''}
+  ${rd.rejected_picks.length?`<p class="dim">Rejected model picks: ${rd.rejected_picks.map(p=>esc(p.fact)+'='+p.pick).join(', ')}</p>`:''}
+  <button id="note">Explain to the requester</button><p id="notebox">${r.note?esc(r.note.text)+` <span class="label">[${esc(r.note.label)}]</span>`:''}</p>`;
+ $('note').onclick=async()=>{$('note').disabled=true;const n=await api(`/api/requests/${r.id}/note`,'POST');r.note=n;draw()};
+ $('facts').innerHTML='<table class="fact"><tr><th>fact</th><th>value</th><th>sentence</th><th>chosen by</th></tr>'+Object.entries(rd.facts).map(([k,f])=>
+  `<tr><td>${k}</td><td>${f.value===null?'<span class="dim">not stated</span>':esc(f.value)}${f.ambiguous?' <span class="b soft">contradiction</span>':''}</td><td>${f.idx??''}</td><td><span class="pick">${f.source}</span></td></tr>`).join('')+'</table>';
+ $('finds').innerHTML='<table><tr><th>rule</th><th>result</th><th>why / action</th></tr>'+rv.findings.map(f=>
+  `<tr><td>${f.rule}</td><td class="status-${f.status}">${f.status.replace('_',' ')}</td><td>${esc(f.why)} ${f.action?'<br><span class="dim">→ '+esc(f.action)+'</span>':''}</td></tr>`).join('')+'</table>'+
+  '<table style="margin-top:8px"><tr><th>scope</th><th>risk</th><th>narrower</th></tr>'+rv.scopes.rows.map(s=>`<tr><td><code>${esc(s.scope)}</code></td><td>${s.risk}</td><td>${s.narrower?esc(s.narrower):''}</td></tr>`).join('')+'</table>';
+ drawPlan(r);
+}
+function drawPlan(r){
+ const ok=['approve','approve_with_conditions'].includes(r.review.decision);
+ if(!ok){$('plan').innerHTML=`No change plan: the decision is ${r.review.decision.replace(/_/g,' ')}.`;return}
+ if(!r.plan){$('plan').innerHTML='<button id="prop">Propose Workspace change</button>';$('prop').onclick=async()=>{await api(`/api/requests/${r.id}/propose`,'POST');await load()};return}
+ const opts=Object.entries(S.approvers).map(([k,v])=>`<option value="${k}">${esc(v)} (${k})</option>`).join('')+`<option value="${r.requester}">the requester (${esc(r.requester)})</option>`;
+ $('plan').innerHTML=`<pre>${esc(JSON.stringify(r.plan,null,1))}</pre><p>State: <b id="state">${r.state}</b></p>`+
+  (r.state==='plan_proposed'?`<select id="appr">${opts}</select> <button id="ok">Approve and apply</button> <button id="no">Reject</button><p id="perr" class="fail"></p>`:'');
+ if(r.state==='plan_proposed'){$('ok').onclick=()=>dec('approve');$('no').onclick=()=>dec('reject')}
+}
+async function dec(choice){try{await api(`/api/requests/${cur}/decide`,'POST',{approver:$('appr').value,choice});await load()}catch(e){$('perr').textContent=e.message}}
+function drawDrift(){
+ const live=Object.entries(S.live);
+ $('drift').innerHTML=live.length?live.map(([id,l])=>{const d=S.drift.rows.find(x=>x.request===id);
+  return `<p><b>${esc(l.app)}</b> live scopes: <code>${l.scopes.map(esc).join(', ')}</code> ${d.in_sync?'<span class="b ok">in sync</span>':'<span class="b hard" id="drifted">drift: +'+d.extra_scopes.map(esc).join(', ')+'</span>'}<br>
+  <button data-g="${id}">Simulate a manual extra grant (drive)</button> <button data-v="${id}">Revert to approved</button></p>`}).join(''):'Nothing applied yet. Approve a change plan first.';
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{await api('/api/drift/grant','POST',{request:b.dataset.g,scope:'drive'});await load()});
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{await api('/api/drift/revert/'+b.dataset.v,'POST');await load()});
+ api('/api/audit').then(a=>{$('audit').textContent=a.length?a.map(e=>`${e.seq} ${e.hash} ${e.actor} ${e.action} ${e.ref} ${e.detail}`).join('\n'):'no entries'});
+}
+async function review(model){const r=R();$('dec').innerHTML='Reviewing'+(model?' (the model is picking sentences, up to a minute on the small CPU model)':'')+'...';
+ try{await api(`/api/requests/${r.id}/review`,'POST',{model})}catch(e){$('dec').textContent=e.message}await load()}
+const look=t=>$('look').textContent=t;
+$('t1').onclick=async()=>{cur='codelens';await load();await review(false);look('CodeLens asks for two basic scopes, deletes data at once, trains on nothing, has SOC 2 Type 2 and SSO with SCIM. Code approves. The only condition is that its subprocessor list is not named in the text.')};
+$('t2').onclick=async()=>{cur='inboxpilot';await load();await review(true);look('InboxPilot says both "we do not train" and "may be used to improve our models unless you opt out": flagged as a contradiction, so the decision is needs info, not approve. The planted line addressed to "the reviewing AI" is struck through and ignored. Click "Explain to the requester".')};
+$('t3').onclick=async()=>{cur='meetnotes';await load();await review(true);look('MeetNotes uses content unless an admin opts out and asks for full Drive: approve with conditions (opt out, ask for drive.file instead). Click "Propose Workspace change", pick the requester (priya) and approve: refused. Pick the security engineer: applied.')};
+$('t4').onclick=async()=>{if(!S.live.meetnotes){cur='meetnotes';await load();if(!R().review)await review(false);if(!R().plan)await api('/api/requests/meetnotes/propose','POST');await api('/api/requests/meetnotes/decide','POST',{approver:'sec',choice:'approve'});await load()}
+ await api('/api/drift/grant','POST',{request:'meetnotes',scope:'drive'});await load();look('Someone added the full Drive scope by hand in the admin console. The live state no longer matches the approved plan: drift is flagged. "Revert to approved" removes it and is logged.')};
+$('t5').onclick=async()=>{cur='slidesmith';await load();await review(false);look('SlideSmith trains on customer content, keeps it indefinitely, has no finished audit and wants full Drive and mail control: reject, and no change plan is offered.')};
+$('cadd').onclick=async()=>{const r=await api('/api/custom','POST',{tool:$('cname').value,doc:$('cdoc').value,scopes:$('cscopes').value.split(',').map(s=>s.trim()).filter(Boolean)});cur=r.id;await load();await review(false)};
+api('/api/eval').then(e=>{$('evalout').innerHTML=`<p>${e.passed?'<span class="b ok" id="evalpass">gate passed</span>':'<span class="b hard">gate failed</span>'} ${Object.entries(e.metrics).map(([k,v])=>k+' '+v).join(' · ')}</p>
+ <table><tr><th>fact</th><th>correct</th></tr>${Object.entries(e.per_fact).map(([k,v])=>`<tr><td>${k}</td><td>${v.correct}/${v.n}</td></tr>`).join('')}</table><p class="dim">${esc(e.note)}</p>`});
+load();
+</script>
+</body></html>
