@@ -1343,5 +1343,10 @@
     "name": "market-feed-fanout-replay-lab",
     "tag": "A WebSocket market-data feed with sequence numbers, replay after a gap and a latency dashboard, plus plain-English questions that a model turns into validated feed queries.",
     "url": "https://market-feed-fanout-replay-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-site-ops-metrics-chat",
+    "tag": "Operations questions over a 65-practice, 8-state group in plain language: a model picks a metric from a curated list, code validates it and runs the query, and any ask for individual patients is refused before a model sees it.",
+    "url": "https://multi-site-ops-metrics-chat.demo.tanglement.ai"
   }
 ]
