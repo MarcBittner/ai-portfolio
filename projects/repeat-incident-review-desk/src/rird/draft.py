@@ -5,8 +5,8 @@ from rird.engine import BLAME, MECHANISMS
 SYSTEM = ("You help an engineering manager write the decision line of a blameless postmortem. Use only the facts given. "
           "Reply with exactly two short sentences. First: what the review found, citing the earlier incident and action ids in square brackets. "
           "Second: one change the owning team makes, naming a mechanism such as an alert, canary, limit, check or review. "
-          "No blame of people, no new numbers. Example: The retry storm repeats [P01] because the vendor limit [A01] was never put in place. "
-          "Verification adds the limit and a load test that proves it.")
+          "No blame of people, no new numbers. Example: The queue stall repeats [P00] because the alert [A00] was never verified. "
+          "Platform adds the alert and a staging test that proves it fires.")
 
 ID = re.compile(r"\b[APN]\d+b?\b")
 
@@ -34,7 +34,10 @@ def facts(a: dict) -> str:
 
 
 def prompt(a: dict) -> tuple[str, str]:
-    return SYSTEM, f"Owning team: {a['team']}. Incident {a['id']}: {a['title']}. Verdict: {a['meaning']}.\nFacts: {facts(a)}\nYour two sentences:"
+    f = _focus(a)
+    brief = (f"{f['incident']} action {f['action']} ({f['text']}) was {f['status']}"
+             + (f", {f['late_days']} days late" if f["late_days"] else "")) if f else "no earlier incident shares its factors"
+    return SYSTEM, f"Owning team: {a['team']}. Incident {a['id']}: {a['title']}. {a['meaning'].split(':')[0]}. Fact: {brief}.\nYour two sentences:"
 
 
 def _focus(a: dict) -> dict | None:
