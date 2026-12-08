@@ -1353,5 +1353,10 @@
     "name": "sharded-postgres-query-router",
     "tag": "Sharding router for Postgres-shaped SQL: plans one-shard, scatter-gather and refused statements, checks every result against an unsharded copy, accepts a model's rewrite only if it returns the same rows, rehearses a 2-to-4 reshard that blocks cutover on a lost write, eval.",
     "url": "https://sharded-postgres-query-router.demo.tanglement.ai"
+  },
+  {
+    "name": "film-render-budget-planner",
+    "tag": "Plan a whole AI film against a credit budget and a deadline: a model splits the story into shots, code picks a video model and tier per shot with retries priced in, schedules the render queue and says when the budget or deadline cannot be met.",
+    "url": "https://film-render-budget-planner.demo.tanglement.ai"
   }
 ]
