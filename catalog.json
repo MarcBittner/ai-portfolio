@@ -943,5 +943,10 @@
     "name": "tenant-isolation-pr-reviewer",
     "tag": "Reviews a multi-tenant GraphQL and agent pull request, replays the cross-tenant exploit before and after a generated patch with a regression test, and gates an agent's tool calls against prompt injection; measured against a context-blind scanner.",
     "url": "https://tenant-isolation-pr-reviewer.demo.tanglement.ai"
+  },
+  {
+    "name": "guided-api-integration-sandbox",
+    "tag": "Onboard a customer onto a background-screening API: workflow map, HCM record mapping, signed webhooks with retries and a breakable receiver, fault diagnosis with escalation, and a read-only SQL console.",
+    "url": "https://guided-api-integration-sandbox.demo.tanglement.ai"
   }
 ]
