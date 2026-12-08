@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telemetry cardinality and budget desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header,main{max-width:1200px;margin:auto;padding:12px 20px}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:0 0 8px}a{color:var(--acc)}
+.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:wait}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}th{color:var(--dim);font-weight:500}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;max-height:260px}input,textarea{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px;font:13px monospace}textarea{width:100%;min-height:54px}
+input[type=number]{width:80px}
+.wrap{overflow-x:auto}svg{width:100%;height:130px;background:#0b0f14;border:1px solid var(--line);border-radius:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:850px){.grid{grid-template-columns:minmax(0,1fr)}}
+td code{word-break:normal;white-space:nowrap}.bar input{min-width:0;max-width:100%}
+code{background:#0b0f14;padding:1px 4px;border-radius:4px;word-break:break-word}
+</style>
+</head>
+<body>
+<header>
+<h1>Telemetry cardinality and budget desk</h1>
+<div class="dim">Metrics from a multi-tenant workflow service, with a series budget per namespace. A model proposes pipeline rules; code measures the saving and blocks any rule that would blind an alert or a customer dashboard; a person approves. Synthetic data, illustrative prices, one counted series stands for 100. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/telemetry-cardinality-budget-desk#technical-details" target="_blank" rel="noopener">Technical details</a></div>
+</header>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>Cardinality explosion</i> is loaded: one namespace is far over budget. Press <b>Ask the advisor</b>. 2) Compare the model with the rule planner, read the collector config, name yourself, <b>Approve</b>. 3) Press <b>Try a rule that blinds the pager</b>. 4) Read the burn-rate replay and draft the leader summary. 5) Pick <i>Customer wants per-execution charts</i>: the honest answer is an escalation. 6) Open the eval.</div>
+<div class="bar" id="picks"></div>
+<div class="card"><h2 id="s-title">Loading…</h2><div class="dim" id="s-blurb"></div><div id="s-now"></div></div>
+<div class="card"><h2>Ask the advisor</h2>
+<div class="dim">Goal (free text, sent to the model with the series counts and what reads them)</div>
+<textarea id="goal"></textarea>
+<div class="bar"><button class="p" id="b-advise">Ask the advisor</button><span class="dim" id="advise-status"></span></div>
+<div id="advice"></div></div>
+<div class="card"><h2>Write a rule yourself</h2>
+<div class="bar"><input id="manual" style="flex:1 1 240px" value='[{"op":"drop_label","metric":"workflow_completed_total","label":"status"}]'><button id="b-check">Check and measure</button><button id="b-unsafe">Try a rule that blinds the pager</button></div><div id="manual-out"></div></div>
+<div class="card"><h2>Approval and audit</h2><div class="bar"><input id="approver" placeholder="approver name"><span class="dim">then press Approve or Reject under a proposal</span></div><div id="decide-msg"></div><div class="wrap" id="audit"></div></div>
+<div class="card"><h2>SLO burn-rate replay: one 45 minute incident</h2><div id="incident"></div><div class="bar"><button id="b-note">Draft the leader summary</button></div><div id="note"></div></div>
+<div class="card"><h2>What reads these metrics (the gate's contract)</h2><div class="wrap" id="consumers"></div></div>
+<div class="card"><h2>Eval</h2><div class="bar"><button id="b-eval">Run the offline eval</button></div><div class="wrap" id="eval"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(path,body)=>{const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);const d=await r.json();if(!r.ok)throw new Error(d.error||d.detail||r.status);return d};
+let all=[],sc=null,now=null,gen=0,pending={};
+const n=v=>v.toLocaleString('en-US');
+const ruleText=r=>(r||[]).map(x=>`<code>${esc(x.op)} ${esc(x.metric||'')} ${esc(x.label||(x.buckets?'le '+x.buckets.join(','):'')||(x.days?x.days+' days':''))}</code>`).join(' ');
+
+function nsTable(base,next){return `<div class="wrap"><table><tr><th>namespace</th><th>series budget</th><th>series now</th>${next?'<th>proposed</th>':''}<th>$ / month${next?' now → proposed':''}</th>${next?'':'<th>$ per 1k queries</th>'}</tr>${base.namespaces.map((a,i)=>{const b=next&&next.namespaces[i];const cell=x=>`<span class="${x.within?'ok':'bad'}">${n(x.series)}</span>`;
+ return `<tr><td>${a.name}</td><td>${n(a.budget)}</td><td>${cell(a)}</td>${b?`<td>${cell(b)}</td>`:''}<td>$${n(a.usd_month)}${b?' → $'+n(b.usd_month):''}</td>${b?'':`<td>$${a.usd_per_1k_queries}</td>`}</tr>`}).join('')}<tr><td><b>total</b></td><td></td><td>${n(base.series)}</td>${next?`<td>${n(next.series)}</td>`:''}<td><b>$${n(base.usd_month)}${next?' → $'+n(next.usd_month):''}</b></td>${next?'':'<td></td>'}</tr></table></div>`}
+
+const alertTable=a=>`<div class="wrap"><table><tr><th>burn-rate alert</th><th>windows</th><th>threshold</th><th>on the same incident</th></tr>${a.map(x=>`<tr><td>${x.name}</td><td>${x.windows}</td><td>${x.threshold}x</td><td class="${x.blind?'bad':x.fired_after_min===null?'dim':'ok'}">${x.blind?'BLIND: cannot evaluate':x.fired_after_min===null?'does not fire':'fires after '+x.fired_after_min+' min'}</td></tr>`).join('')}</table></div>`;
+
+function proposal(p,id){
+ if(p.status==='rejected'||p.status==='unavailable')return `<p class="warn"><b>${p.status==='rejected'?'Reply rejected by the parser':'Model unavailable'}</b>: ${esc(p.reason)}. The rule planner stands on its own.</p>`;
+ if(p.status==='blocked')return `<p>${ruleText(p.rules)}</p><p class="bad"><b>Blocked by the gate</b></p><ul>${p.findings.map(f=>`<li><b>${esc(f.rule)}</b>: ${esc(f.why)}</li>`).join('')}</ul>${alertTable(p.alerts)}`;
+ let h=p.status==='better'?'<p class="ok"><b>Passes the gate and measurably helps.</b></p>':'<p class="warn"><b>Passes the gate but saves nothing.</b></p>';
+ if(p.escalation)h+=`<p class="bad"><b>Cannot meet the goal.</b> ${esc(p.escalation)}</p>`;
+ return h+`<p>${ruleText(p.rules)}</p>${nsTable(now,p.after)}${alertTable(p.alerts)}<details><summary class="dim">collector and storage config</summary><pre>${esc(p.config)}</pre></details><div class="bar"><button class="p" data-d="approve" data-id="${id}">Approve</button><button data-d="reject" data-id="${id}">Reject</button></div>`}
+
+function wire(root){root.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const p=pending[b.dataset.id];
+ try{const e=await api('/api/decide',{scenario:sc.id,rules:p.rules,approver:$('approver').value,hash:p.hash,decision:b.dataset.d});$('decide-msg').innerHTML=`<p class="ok">Recorded: ${esc(e.decision)} by ${esc(e.approver)}, entry ${e.n}.</p>`;audit()}
+ catch(err){$('decide-msg').innerHTML=`<p class="bad">${esc(err.message)}</p>`}
+ $('decide-msg').scrollIntoView({block:'center'})})}
+
+async function audit(){const d=await api('/api/audit');$('audit').innerHTML=d.entries.length?`<table><tr><th>#</th><th>scenario</th><th>decision</th><th>approver</th><th>rules</th><th>hash chain</th></tr>${d.entries.map(e=>`<tr><td>${e.n}</td><td>${esc(e.scenario)}</td><td>${esc(e.decision)}</td><td>${esc(e.approver)}</td><td>${ruleText(e.rules)}</td><td><code>${e.prev.slice(0,6)}→${e.entry_hash.slice(0,6)}</code></td></tr>`).join('')}</table>`:'<span class="dim">No decisions yet.</span>'}
+
+function chart(c){const W=900,H=130,max=Math.max(...c.map(p=>p.burn),15);const x=i=>i/(c.length-1)*W,y=v=>H-6-v/max*(H-24);
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(14.4)}" y2="${y(14.4)}" stroke="#f85149" stroke-dasharray="5 5"/><polyline fill="none" stroke="#58a6ff" stroke-width="2" points="${c.map((p,i)=>`${x(i)},${y(p.burn)}`).join(' ')}"/><text x="6" y="14" fill="#8b98a5" font-size="11">5 minute burn rate · dashed line 14.4x page threshold</text></svg>`}
+
+async function pick(id){const g=++gen;sc=all.find(s=>s.id===id);pending={};
+ document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('sel',b.dataset.s===id));
+ $('s-title').textContent=sc.title;$('s-blurb').textContent=sc.blurb;$('goal').value=sc.goal;
+ for(const i of['advice','manual-out','note','decide-msg'])$(i).innerHTML='';$('advise-status').textContent='';$('s-now').innerHTML='<p class="dim">Counting series…</p>';
+ const d=await api('/api/overview',{scenario:id});if(g!==gen)return;now=d.now;
+ $('s-now').innerHTML=nsTable(now)+`<p class="dim">Largest metrics: ${now.metrics.slice(0,3).map(m=>`${m.metric} ${n(m.series)}`).join(' · ')}</p>`;
+ const i=d.incident;$('incident').innerHTML=`<p>payments, success SLO ${i.target*100}%: ${i.duration_min} minutes of failures used ${i.budget_spent_pct}% of the 30 day error budget.</p>${chart(i.chart)}${alertTable(i.alerts)}`;
+ $('consumers').innerHTML=`<table><tr><th>kind</th><th>consumer</th><th>metric</th><th>needs labels</th></tr>${d.consumers.map(c=>`<tr><td>${c.kind}</td><td>${esc(c.title)}</td><td><code>${c.metric}</code></td><td>${c.labels.join(', ')}</td></tr>`).join('')}</table>`}
+
+$('b-advise').onclick=async()=>{const g=gen,b=$('b-advise');b.disabled=true;$('advise-status').textContent='Asking the model (a small CPU model may take 20 to 50 seconds)…';$('advice').innerHTML='';
+ try{const d=await api('/api/advise',{scenario:sc.id,goal:$('goal').value});if(g!==gen)return;const m=d.model;pending.model=m;pending.planner=d.planner;
+  $('advice').innerHTML=`<div class="grid"><div><h2>Model proposal</h2><div class="dim">answered by: ${esc(m.label)}${m.tier?' · tier '+esc(m.tier):''}</div>${m.why?`<p>“${esc(m.why)}”</p>`:''}${m.reply?`<details><summary class="dim">raw reply</summary><code>${esc(m.reply)}</code></details>`:''}${proposal(m,'model')}</div><div><h2>Rule planner (search, no model)</h2><div class="dim">safe rules ranked by measured saving</div>${proposal(d.planner,'planner')}</div></div>`;wire($('advice'));$('advise-status').textContent=''}
+ catch(err){$('advise-status').textContent=err.message}finally{b.disabled=false}};
+async function check(){try{const p=await api('/api/check',{scenario:sc.id,rules:JSON.parse($('manual').value)});pending.manual=p;$('manual-out').innerHTML=proposal(p,'manual');wire($('manual-out'))}catch(err){$('manual-out').innerHTML=`<p class="bad">${esc(err.message)}</p>`}}
+$('b-check').onclick=check;
+$('b-unsafe').onclick=async()=>{$('manual').value='[{"op":"drop_label","metric":"workflow_completed_total","label":"status"},{"op":"hot_days","days":2}]';await check();$('manual-out').scrollIntoView({block:'center'})};
+$('b-note').onclick=async()=>{const g=gen;$('note').innerHTML='<p class="dim">Drafting…</p>';try{const d=await api('/api/summary',{scenario:sc.id});if(g!==gen)return;$('note').innerHTML=`<p>${esc(d.text)}</p><div class="dim">${esc(d.label)}</div>`}catch(err){$('note').textContent=err.message}};
+$('b-eval').onclick=async()=>{$('eval').innerHTML='<p class="dim">Running…</p>';const d=await api('/api/eval');
+ const cls=(g,o)=>Object.entries(o).map(([k,[a,b]])=>`<tr><td>${g}</td><td>${k}</td><td class="${a===b?'ok':'bad'}">${a}/${b}</td></tr>`).join('');
+ $('eval').innerHTML=`<p class="${d.passed?'ok':'bad'}"><b>${d.passed?'PASS':'FAIL'}</b> (code paths only; the model is not scored here)</p><table><tr><th>set</th><th>class</th><th>correct</th></tr>${cls('gate',d.gate)}${cls('model-reply parser',d.replies)}</table><table><tr><th>planner scenario</th><th>budgets met</th><th>$ / month</th><th>blind alerts</th><th>result</th></tr>${d.planner.map(r=>`<tr><td>${r.scenario}${r.expected_feasible?'':' (expected infeasible)'}</td><td>${r.within_before} → ${r.within_after}</td><td>${n(r.usd_before)} → ${n(r.usd_after)}</td><td>${r.blind_alerts}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'as expected':'wrong'}</td></tr>`).join('')}</table>`};
+
+(async()=>{all=(await api('/api/scenarios')).scenarios;$('picks').innerHTML=all.map(s=>`<button data-s="${s.id}">${esc(s.title)}</button>`).join('');
+ document.querySelectorAll('#picks button').forEach(b=>b.onclick=()=>pick(b.dataset.s));await pick(all[0].id);audit()})();
+</script>
+</body>
+</html>
