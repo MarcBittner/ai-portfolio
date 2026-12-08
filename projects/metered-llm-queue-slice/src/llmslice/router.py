@@ -22,7 +22,7 @@ SMALL = Route("small-hosted", 0.25, 1.25)
 LARGE = Route("large-hosted", 3.00, 15.00)
 TEMPLATE = Route("template", 0.0, 0.0)
 MAX_ATTEMPTS = 2
-MAX_OUTPUT_TOKENS = 120
+MAX_OUTPUT_TOKENS = 90
 
 SYSTEM = (
     "You help a parent with a young child's learning. Use ONLY the activities given. "
@@ -62,6 +62,16 @@ class ProviderError(RuntimeError):
     pass
 
 
+def _why(e: urllib.error.HTTPError) -> str:
+    if e.code != 429:
+        return f"HTTP {e.code}"
+    try:
+        limit = json.loads(e.read())["error"]["limit"]
+    except (OSError, ValueError, KeyError, TypeError):
+        limit = ""
+    return "model busy" if limit == "busy" else "rate limit reached"
+
+
 def gateway_call(route: Route, system: str, prompt: str, visitor: str) -> dict:
     base = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
     if not base:
@@ -73,11 +83,11 @@ def gateway_call(route: Route, system: str, prompt: str, visitor: str) -> dict:
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:  # noqa: S310 - operator-set URL
+        with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 - operator-set URL
             d = json.loads(r.read())
         text = d["choices"][0]["message"]["content"].strip()
     except urllib.error.HTTPError as e:
-        raise ProviderError("rate limit reached" if e.code == 429 else f"HTTP {e.code}") from e
+        raise ProviderError(_why(e)) from e
     except (OSError, KeyError, ValueError, IndexError) as e:
         raise ProviderError("provider unreachable or bad reply") from e
     tier = d.get("x_tier", "unknown")
