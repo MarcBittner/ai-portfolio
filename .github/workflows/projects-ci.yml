@@ -35,6 +35,7 @@ jobs:
           - attack-surface
           - txn-ledger
           - agent-factory
+          - marketing-agent-approval-pipeline
           - llm-trace
           - agent-evals
           - struct-ft
