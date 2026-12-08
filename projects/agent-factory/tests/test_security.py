@@ -156,14 +156,6 @@ def test_tool_endpoint_rejects_unknown_tool_with_422():
     _assert_no_secret(r.text)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="KNOWN BUG: calculator's float(result).is_integer() raises an "
-    "uncaught OverflowError on a huge power expression (e.g. '9^999999'); "
-    "run_tool only catches ToolError/TypeError, so /tool returns HTTP 500 "
-    "instead of a clean ok=False observation. App code intentionally not fixed "
-    "here — flagged for the owner.",
-)
 def test_tool_endpoint_does_not_500_on_huge_power_expression():
     r = client.post("/tool", json={"tool": "calculator",
                                    "args": {"expression": "9^999999"}})
