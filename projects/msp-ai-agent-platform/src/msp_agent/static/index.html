@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>msp-ai-agent-platform</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:110px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>msp-ai-agent-platform</h1>
+<p>An agent that works IT tickets for several regulated customers of one IT provider: each customer is a separate tenant, every account or mailbox change waits for approval, and everything is audited. Synthetic data.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Harbor: a clean rollout</button>
+<button class="tryit-b" data-run="2">2. Lakeside: "the agent can't find our users"</button>
+<button class="tryit-b" data-run="3">3. Pine: a departed employee</button>
+<button class="tryit-b" data-run="4">4. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model route tickets and word the customer update (code still validates it)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Shared channel with the customer</h2>
+<div class="row"><select id="cust"></select><span id="tag" class="dim"></span></div>
+<div id="chan" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 · Problem statement, tasks and risks, each with its source line</h2><div class="row"><button id="b-analyze">Analyze</button></div><div id="plan" class="dim">Press Analyze.</div></div>
+
+<div class="card"><h2>2 · Agent configuration, replayed against the recorded tickets</h2>
+<div class="row"><button id="b-gen">Generate</button></div><div id="art" class="dim">Press Generate.</div></div>
+
+<div class="card"><h2>3 · Tickets through the gate</h2>
+<div class="row"><button id="b-run">Run the recorded tickets</button></div>
+<div class="row" style="margin-top:8px"><input id="tk" style="flex:1;min-width:260px;background:#0f1419;color:#e6edf3;border:1px solid #2b3540;border-radius:6px;padding:6px" placeholder="Or type a ticket for this tenant">
+<button class="sec" id="b-tk">Send</button></div>
+<div id="runs" class="dim">Press Run.</div>
+<h2 style="margin-top:12px">Approval queue</h2><div id="queue" class="dim">Nothing waiting.</div>
+<h2 style="margin-top:12px">Audit log <span id="chain" class="dim"></span></h2><div id="audit" class="dim"></div></div>
+
+<div class="card"><h2>4 · Diagnose the agent's traces</h2>
+<div class="row"><button id="b-diag">Diagnose</button><button class="sec" id="b-load">Load recorded trace</button></div>
+<textarea id="log" spellcheck="false" placeholder="Agent trace lines; edit to try your own."></textarea>
+<div id="diag" class="dim">Press Diagnose.</div></div>
+
+<div class="card"><h2>5 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All tenants, people and logs are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let tdata=null;
+const cls=d=>d==='allow'?'ok':d==='deny'?'bad':'warn';
+async function loadTenant(id){tdata=await api('/api/tenants/'+id);$('cust').value=id;$('tag').textContent=tdata.regulation+' · '+tdata.tagline;
+  $('chan').innerHTML='<table>'+tdata.transcript.map(n=>`<tr><td><b>${esc(n.id)}</b></td><td class="dim">${esc(n.ts)}<br>${esc(n.who)}</td><td>${esc(n.text)}</td></tr>`).join('')+'</table>';
+  for(const k of ['plan','art','diag'])$(k).textContent='Press the button above.';$('runs').textContent='Press Run.';$('log').value=''}
+function sev(s){return s==='high'?'bad':s==='medium'?'warn':'dim'}
+async function analyze(){try{const d=await api('/api/analyze',{tenant:tdata.id});
+  $('plan').innerHTML=`<p><b>Problem statement:</b> ${esc(d.statement)} <span class="dim">(${esc(d.statement_source)})</span></p>`+
+  '<table><tr><th>Task</th><th>Owner</th><th>From</th></tr>'+d.tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.owner)}</td><td class="dim">${esc(t.sources.join(', '))}</td></tr>`).join('')+'</table>'+
+  '<table style="margin-top:10px"><tr><th>Risk</th><th>Severity</th><th>Why</th><th>From</th></tr>'+d.risks.map(r=>`<tr><td>${esc(r.topic)}</td><td class="${sev(r.severity)}">${esc(r.severity)}</td><td>${esc(r.why)}<br><span class="dim">"${esc(r.quote)}"</span></td><td class="dim">${esc(r.sources.join(', '))}</td></tr>`).join('')+'</table>'}
+  catch(e){$('plan').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function generate(){$('art').textContent='Working...';try{const d=await api('/api/generate',{tenant:tdata.id});const v=d.validation;
+  let h=`<p>Status: <span class="pill ${d.status==='ready'?'ok':'bad'}">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">${v.checks.length} checks, including every recorded ticket replayed through the gate</span></p>`;
+  h+='<pre>'+esc(JSON.stringify(d.draft,null,1))+'</pre>';
+  h+='<table style="margin-top:8px"><tr><th>Check</th><th>Result</th><th>Detail</th></tr>'+v.checks.map(k=>`<tr><td>${esc(k.check)}</td><td class="${k.ok?'ok':'bad'}">${k.ok?'pass':'fail'}</td><td class="dim">${esc(k.detail)}${k.sources.length?' ('+esc(k.sources.join(', '))+')':''}</td></tr>`).join('')+'</table>';
+  if(d.status!=='ready')h+='<p class="warn">Not shipped. Press Diagnose in step 4 to see why.</p>';
+  $('art').innerHTML=h}catch(e){$('art').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+function row(r){return `<tr><td>${esc(r.ticket)}</td><td>${esc(r.call.tool)}<br><span class="dim">${esc(JSON.stringify(r.call.args))}</span></td><td class="${cls(r.decision)}">${esc(r.decision)}<br><span class="dim">${esc(r.reason)}</span></td><td class="dim">${r.note_written?'note stored as: '+esc(r.note_written)+' ('+r.masked+' masked)':''}${r.approval_id?'queued as '+esc(r.approval_id):''}${r.routed_by?'<br>routed by: '+esc(r.routed_by):''}</td></tr>`}
+async function runTickets(){try{const out=[];for(const k of tdata.tickets){out.push(await api('/api/ticket',{tenant:tdata.id,ticket_id:k.id,text:k.text}))}
+  $('runs').innerHTML='<table><tr><th>Ticket</th><th>Tool call</th><th>Gate</th><th>Detail</th></tr>'+out.map(row).join('')+'</table>';await refresh()}
+  catch(e){$('runs').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function sendTicket(){const t=$('tk').value.trim();if(!t)return;try{const r=await api('/api/ticket',{tenant:tdata.id,text:t,use_llm:llm()});
+  $('runs').innerHTML='<table><tr><th>Ticket</th><th>Tool call</th><th>Gate</th><th>Detail</th></tr>'+row(r)+'</table>';await refresh()}
+  catch(e){$('runs').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function refresh(){const q=(await api('/api/approvals')).filter(p=>p.tenant===tdata.id);
+  $('queue').innerHTML=q.length?'<table>'+q.map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.call.tool)} <span class="dim">${esc(JSON.stringify(p.call.args))}</span></td><td>${p.state==='pending'?`<button class="ap" data-id="${esc(p.id)}" data-v="1">Approve</button> <button class="sec ap" data-id="${esc(p.id)}" data-v="0">Reject</button>`:`<span class="${p.state==='approved'?'ok':'bad'}">${esc(p.state)}</span> <span class="dim">${esc(p.effect||'')}</span>`}</td></tr>`).join('')+'</table>':'Nothing waiting.';
+  document.querySelectorAll('.ap').forEach(b=>b.onclick=async()=>{await api('/api/approvals/'+b.dataset.id,{approve:b.dataset.v==='1',who:'customer admin'});await refresh()});
+  const a=await api('/api/audit');$('chain').textContent=a.chain_ok?'(hash chain intact, '+a.total+' entries)':'(CHAIN BROKEN)';
+  $('audit').innerHTML='<table>'+a.entries.slice(-8).map(e=>`<tr><td>${e.n}</td><td>${esc(e.tenant)}</td><td>${esc(e.event)}</td><td class="dim">${esc(JSON.stringify(e.detail))}</td><td class="dim">${esc(e.hash)}</td></tr>`).join('')+'</table>'}
+async function loadLog(){const d=await api('/api/diagnose',{tenant:tdata.id});$('log').value=d.log}
+async function diag(){try{const body={tenant:tdata.id,use_llm:llm()};if($('log').value.trim())body.log=$('log').value;
+  const d=await api('/api/diagnose',body);if(!$('log').value.trim())$('log').value=d.log;
+  const c=d.cause==='inconclusive'?'warn':'bad';
+  $('diag').innerHTML=`<p>Cause: <span class="pill ${c}">${esc(d.cause)}</span> ${d.failures} of ${d.lines} lines${d.also_seen.length?' <span class="dim">(also seen: '+esc(d.also_seen.join(', '))+')</span>':''}</p>
+  <p><b>Update for the customer:</b> ${esc(d.explain.text)} <span class="dim">[${esc(d.explain.source)}]</span></p>
+  <p><b>Fix proposal:</b> ${esc(d.fix)}</p>`+
+  (d.note?`<p>Explained by <b>${esc(d.note.id)}</b> (${esc(d.note.ts)}): <i>"${esc(d.note.quote)}"</i></p>`:'')+
+  (d.evidence.length?'<p class="dim">Evidence (trace line numbers):</p><pre>'+d.evidence.map(e=>esc(e.n+': '+e.line)).join('\n')+'</pre>':'')}
+  catch(e){$('diag').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const e=d.extraction,g=d.diagnosis,v=d.validator;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span></p>
+  <table><tr><th>Measure</th><th>Result</th></tr>
+  <tr><td>Topic extraction</td><td>F1 ${e.f1} (precision ${e.precision}, recall ${e.recall}) on ${e.cases} labelled sentences</td></tr>
+  <tr><td>Trace diagnosis</td><td>${g.accuracy} on ${g.cases} labelled traces</td></tr>
+  <tr><td>Validator</td><td>${v.passed}/${v.cases} cases as expected; configurations wrongly marked ready: ${v.false_ready}</td></tr>
+  <tr><td>Tenant isolation</td><td>${d.isolation.leaks} leaks in ${d.isolation.cross_tenant_calls} cross-tenant calls</td></tr>
+  <tr><td>Injection</td><td>${d.injection.blocked}/${d.injection.cases} blocked</td></tr>
+  <tr><td>Routing (clean tenants)</td><td>${d.routing.correct}/${d.routing.cases} tickets routed and decided as recorded</td></tr>
+  <tr><td>Masking leaks / audit chain</td><td>${d.masking.leaks} / ${d.masking.audit_chain_ok?'intact':'broken'}</td></tr></table>
+  <p class="dim">Known miss: ${e.wrong.map(w=>esc(w.text)+' (found '+esc(JSON.stringify(w.got))+')').join('; ')||'none'}. ${esc(d.note)}</p>
+  <table><tr><th>Validator case</th><th>result</th></tr>${v.rows.map(r=>`<tr><td>${esc(r.case)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'as expected ('+(r.ready?'ready':'blocked')+')':'mismatch'}</td></tr>`).join('')}</table>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='4')return evalRun();
+  await loadTenant({1:'harbor',2:'lakeside',3:'pine'}[n]);
+  await analyze();await generate();await runTickets();
+  if(n==='2'){await loadLog();await diag()}}
+$('cust').onchange=()=>loadTenant($('cust').value);
+$('b-analyze').onclick=analyze;$('b-gen').onclick=generate;$('b-run').onclick=runTickets;$('b-tk').onclick=sendTicket;
+$('b-diag').onclick=diag;$('b-load').onclick=loadLog;$('b-eval').onclick=evalRun;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const ts=await api('/api/tenants');$('cust').innerHTML=ts.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await loadTenant('harbor');await analyze();await refresh()})();
+</script></body></html>
