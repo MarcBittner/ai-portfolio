@@ -57,3 +57,8 @@ def test_draft_check_rejects_invented_figure_evidence_and_missing_citation():
     assert not draft.verify_draft("File the terms within 45 days [C20].", f)[0]
     assert not draft.verify_draft("See E07 for proof [C20].", f)[0]
     assert not draft.verify_draft("File the terms.", f)[0]
+
+
+def test_draft_check_rejects_echo_of_the_input():
+    f = _finding()
+    assert not draft.verify_draft(draft.build_prompt(f)[1], f)[0]

@@ -101,6 +101,7 @@ jobs:
           - edge-router-config-agent
           - vector-search-support-agent
           - security-questionnaire-agent
+          - ai-compliance-gap-assessor
           - security-program-assessment-assistant
           - agent-fleet-enterprise-controls
           - ai-data-exfiltration-lineage-demo
