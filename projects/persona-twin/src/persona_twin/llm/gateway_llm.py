@@ -14,12 +14,12 @@ import urllib.request
 
 from persona_twin.llm.base import LLMRequest, LLMResponse, LLMUsage, ModelSpec
 
-TIMEOUT_S = float(os.environ.get("LLM_TIMEOUT", "60"))
+TIMEOUT_S = float(os.environ.get("LLM_TIMEOUT", "45"))
 # The gateway's last tier is a small CPU model (~25 prompt tok/s, ~5 tok/s out) with a
 # 40 s budget, so the prompt is compacted to fit it.
-MAX_TOKENS = int(os.environ.get("GATEWAY_MAX_TOKENS", "120"))
-SYSTEM_CHARS = int(os.environ.get("GATEWAY_SYSTEM_CHARS", "600"))
-CONTEXT_CHARS = int(os.environ.get("GATEWAY_CONTEXT_CHARS", "1000"))
+MAX_TOKENS = int(os.environ.get("GATEWAY_MAX_TOKENS", "90"))
+SYSTEM_CHARS = int(os.environ.get("GATEWAY_SYSTEM_CHARS", "350"))
+CONTEXT_CHARS = int(os.environ.get("GATEWAY_CONTEXT_CHARS", "600"))
 _CHUNK = re.compile(r"^\[([^\]\s]+)\] ", re.M)
 _REFUSAL = ("don't cover", "do not cover", "not cover", "no notes")
 
