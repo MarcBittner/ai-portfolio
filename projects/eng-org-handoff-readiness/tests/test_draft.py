@@ -29,3 +29,8 @@ def test_debrief_checks_verdict_and_weakest_dimension():
     assert not draft.verify_debrief("Hire, strong in data modeling.", C1, CAL["need"], CAL["bar"])[0]
     assert not draft.verify_debrief("No hire after 1 vote.", C1, CAL["need"], CAL["bar"])[0]
     assert not draft.verify_debrief("No hire, probe data modeling, 7 votes.", C1, CAL["need"], CAL["bar"])[0]
+
+
+def test_debrief_rejects_unanimous_claim():
+    text = "The decision was unanimous: no hire. Probe data modeling next."
+    assert not draft.verify_debrief(text, C1, CAL["need"], CAL["bar"])[0]

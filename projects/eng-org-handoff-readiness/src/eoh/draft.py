@@ -3,7 +3,7 @@ import re
 from eoh.engine import CODES
 from eoh.library import DECISIONS
 
-OVERSTATE = ("all", "every", "fully", "always", "safe", "compliant", "guarantee", "guaranteed", "never")
+OVERSTATE = ("all", "every", "fully", "always", "safe", "compliant", "guarantee", "guaranteed", "never", "unanimous", "unanimously")
 WEAKEN = ("waive", "ignore", "defer", "postpone", "disable", "skip", "accept the risk", "delay")
 LABELS = ("Facts:", "System:", "Findings:", "Candidate:", "Decision:", "Your ")
 
