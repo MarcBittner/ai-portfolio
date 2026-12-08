@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoring pipeline diligence desk</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--ink:#e6edf3;--mut:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1050px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 14px}.card{background:var(--card);border-radius:8px;padding:14px;margin:12px 0}
+button{background:#21303f;color:var(--ink);border:1px solid #33475b;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button.primary{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px}.ok{background:#12351d;color:var(--ok)}.bad{background:#3d1517;color:var(--bad)}.warn{background:#3b2f0d;color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 8px;border-bottom:1px solid #2a3846;text-align:left;vertical-align:top}
+pre{background:#0f1419;border-radius:6px;padding:10px;overflow:auto;font-size:12px;margin:8px 0 0;white-space:pre-wrap}.mut{color:var(--mut)}.small{font-size:13px}
+label.chk{display:inline-flex;gap:5px;align-items:center;margin-right:10px;font-size:13px}
+</style></head><body><main>
+<h1>Scoring pipeline diligence desk</h1>
+<p class="lead">A creator "momentum score" job that crashes and ranks the wrong people, and the review a fractional technical lead would run in the first two weeks: find the crashes, rank the risks, harden the job, and prepare what to tell investors. All data is synthetic.</p>
+
+<div class="card"><h2>1. Feed the review a production-like feed</h2>
+<div id="defects" class="small"></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="run">Run technical review</button><span id="runmsg" class="mut small"></span></div>
+<p class="small mut">24 creators, 30 days, one row per creator per day. Every box is a defect real feeds have. Start with all of them, then try one at a time.</p></div>
+
+<div id="result" hidden>
+<div class="card"><h2>2. What crashes</h2><div id="crashes" class="small"></div></div>
+<div class="card"><h2>3. Risk register</h2><div id="register" class="small"></div></div>
+<div class="card"><h2>4. Inherited job vs hardened job</h2><div id="compare" class="grid"></div></div>
+<div class="card"><h2>5. Investor talking points</h2>
+<div class="row"><button id="brief">Write talking points</button></div><div id="briefout"></div></div>
+</div>
+
+<div class="card"><h2>6. Does the review find what is there? (measured)</h2><div id="eval" class="small mut">loading</div></div>
+<p class="small mut">Synthetic data. Details: the README "Technical details" section.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let LAST=null;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+const chosen=()=>[...document.querySelectorAll("#defects input:checked")].map(i=>i.value);
+fetch("/api/defects").then(r=>r.json()).then(d=>{$("defects").innerHTML=d.defects.map(x=>`<label class="chk"><input type="checkbox" value="${x}" checked>${x.replace(/_/g," ")}</label>`).join("")});
+function props(list){return list.map(p=>`<tr><td><span class="pill ${p.ok?"ok":"bad"}">${p.ok?"pass":"fail"}</span></td><td>${esc(p.name)}</td><td class="mut">${esc(p.note)}</td></tr>`).join("")}
+function render(d){LAST=d;$("result").hidden=false;$("briefout").innerHTML="";
+$("crashes").innerHTML=d.crashes.length?`<table><tr><th>signature</th><th>creators</th></tr>${d.crashes.map(c=>`<tr><td>${esc(c.signature)}</td><td>${c.count}: ${c.creators.map(esc).join(", ")}</td></tr>`).join("")}</table>`:'<span class="pill ok">no creator crashes the scorer</span>';
+$("register").innerHTML=d.register.length?`<table><tr><th>id</th><th>finding</th><th>creators</th><th>impact x likelihood</th><th>risk</th><th>when</th><th>evidence and fix</th></tr>${d.register.map(r=>`<tr><td>${r.id}</td><td><b>${esc(r.title)}</b></td><td>${r.affected}</td><td>${r.impact} x ${r.likelihood}</td><td><span class="pill ${r.risk>=15?"bad":r.risk>=9?"warn":"ok"}">${r.risk}</span></td><td>${esc(r.phase)}</td><td>${esc(r.detail)}.<br><span class="mut">Fix: ${esc(r.fix)}</span></td></tr>`).join("")}</table>`:'<span class="pill ok">no findings</span>';
+const f=d.fragile,h=d.hardened,corr=c=>c===null?"n/a (no scores)":c;
+$("compare").innerHTML=`<div><b>Inherited job</b><p class="small">${f.ok?`<span class="pill warn">completes, ${f.scored} scored</span>`:`<span class="pill bad">crashes: ${esc(f.error)}</span> no creator gets a score`}<br>rank agreement with the clean feed: <b>${corr(f.rank_corr_vs_clean)}</b></p><table>${props(f.properties)}</table></div>
+<div><b>Hardened job</b><p class="small"><span class="pill ok">completes, ${h.scored} scored</span> ${Object.keys(h.skipped).length} left unscored on purpose<br>rank agreement with the clean feed: <b>${corr(h.rank_corr_vs_clean)}</b><br><span class="mut">fixed on the way in: ${Object.entries(h.fixed).filter(([,v])=>v).map(([k,v])=>v+" "+k.replace(/_/g," ")).join(", ")||"nothing to fix"}</span></p><table>${props(h.properties)}</table>
+${Object.keys(h.skipped).length?`<p class="small mut">Unscored: ${Object.entries(h.skipped).map(([k,v])=>esc(k+" ("+v+")")).join("; ")}</p>`:""}</div>`}
+$("run").onclick=async()=>{$("runmsg").textContent="running...";try{render(await post("/api/review",{defects:chosen()}));$("runmsg").textContent=""}catch(e){$("runmsg").textContent=e.message}};
+$("brief").onclick=async()=>{$("briefout").innerHTML='<p class="mut small">writing (a small model can take up to a minute)...</p>';try{const d=await post("/api/brief",{defects:chosen()});
+$("briefout").innerHTML=`<pre>${esc(d.text)}</pre><p class="small">Written by: <b>${esc(d.source)}</b>. Finding ids and numbers are checked against the register`+(d.rejected.length?`; the model's ${esc(d.rejected.join(", "))} were not in it, so the template was used.`:".")+`</p>`}catch(e){$("briefout").textContent=e.message}};
+fetch("/api/eval").then(r=>r.json()).then(r=>{const rows=Object.entries(r.by_defect).map(([n,d])=>`<tr><td>${n.replace(/_/g," ")}</td><td>${d.detected}/${d.seeds}</td><td>${d.other_classes_flagged}</td><td>${d.fragile_crashed}/${d.seeds}</td><td>${d.fragile_corr===null?"n/a":d.fragile_corr}</td><td>${d.hardened_corr}</td></tr>`).join("");
+$("eval").innerHTML=`<p>Each defect is injected alone into the same feed for ${r.seeds.length} seeds. Gate: every class found, ${r.gate.max_false_findings_clean} false findings on clean feeds (measured: ${r.clean_false_findings}), hardened rank agreement with the clean feed at least ${r.gate.min_hardened_corr}. With all seven at once: ${r.all_defects_hardened_corr}. <span class="pill ${r.passes_gate?"ok":"bad"}">${r.passes_gate?"gate passes":"gate fails"}</span></p><table><tr><th>defect</th><th>found</th><th>other classes flagged</th><th>inherited job crashed</th><th>inherited rank agreement</th><th>hardened rank agreement</th></tr>${rows}</table><p class="small mut">Rank agreement is Spearman correlation with the scores of the same hardened job on the defect-free feed. Defects and detectors were written together, so this guards the review; it is not a measurement on real data.</p>`});
+</script></body></html>
