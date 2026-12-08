@@ -82,6 +82,7 @@ jobs:
           - debt-lawsuit-response-assistant
           - agent-sandbox-lifecycle
           - multi-tenant-ai-platform-ops
+          - terraform-policy-review-agent
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
