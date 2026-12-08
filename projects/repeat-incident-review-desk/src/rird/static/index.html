@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repeat incident review desk</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut);max-width:980px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.ok,.ALLOW,.hire{background:var(--ok)}.med{background:var(--rev)}.high,.BLOCK,.nohire{background:var(--bad)}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5e9ee;min-width:140px}.bar i{display:block;background:var(--ok)}
+.big{font-size:30px;font-weight:700}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Repeat incident review desk</h1>
+<p>A fictional identity-verification platform with nine past incidents and four new ones. A repeat incident is treated as a process failure when an earlier fix was never verified in place. Code replays the history and decides; the model only words the decision line, and code rejects a draft that blames a person, adds a figure or skips the evidence.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>Incidents</b>, N1 and N3 are process failures, N2 is a recurrence despite a verified fix, N4 is new. Open <b>N1</b>: the vendor limit from March (A01) is still open, 211 days late.</li>
+<li>On N1 press <b>Draft decision line</b>. The page names the model tier that answered. Code accepts the draft only if it cites A01 and P01, names the owning team and a mechanism, and has no blame or new figures.</li>
+<li>Open <b>N2</b>: two verified fixes did not stop certificate expiry, so the review says the fix scope was wrong. Open <b>N3</b>: an agent-written change was reviewed only by its own operator.</li>
+<li>Open <b>Action lint</b> and try the samples: a vague action fails, a complete one (team, due date, check, mechanism) passes.</li>
+<li>Open <b>Check the checks</b> for the 13-incident replay against hand-set labels and the scripted draft cases.</li>
+</ol></div>
+<nav id="tabs"><button data-t="board" class="on">Incidents</button><button data-t="review" data-testid="tab-review">Review</button><button data-t="lint" data-testid="tab-lint">Action lint</button><button data-t="oncall" data-testid="tab-oncall">On-call load</button><button data-t="chk" data-testid="tab-chk">Check the checks</button></nav>
+<div id="v"></div>
+<footer>All data is fictional. Technical details are in the project README.</footer>
+</main>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==='class'?e.className=y:e.setAttribute(x,y);for(const c of k)e.append(c);return e};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const get=u=>fetch(u).then(r=>r.json());
+const chip=(c,t)=>el('span',{class:'chip '+c},t);
+const VC={PROCESS:['high','process failure'],RECURRENCE:['med','recurrence despite fix'],NEW:['ok','new failure mode']};
+const vchip=v=>chip(VC[v][0],VC[v][1]);
+const tbl=(cols,rows,tid)=>el('table',tid?{'data-testid':tid}:{},el('tr',{},...cols.map(h=>el('th',{},h))),...rows);
+let state=null,sel='N1';
+async function poll(job,box){
+  box.replaceChildren(el('div',{class:'note'},'Model working through the shared gateway; the first call on the CPU model can take up to a minute.'));
+  for(let i=0;i<200;i++){const d=await get('/api/job/'+job);if(d.state!=='pending')return d;await new Promise(r=>setTimeout(r,1500))}
+  return {ok:false,note:'Timed out waiting for the model. The plain text stands.'}
+}
+function show(box,d){
+  const parts=[];
+  if(d.model)parts.push(el('div',{class:'small mut','data-testid':'tier'},`Answered by tier "${d.model.tier}" (${d.model.label||d.model.model}), ${d.model.ms} ms`));
+  if(d.text)parts.push(el('div',{class:'model','data-testid':'draft'},(d.ok?'Accepted draft: ':'Rejected draft (shown for transparency): ')+d.text));
+  if(d.note)parts.push(el('div',{class:'note','data-testid':'draft-note'},d.note));
+  box.replaceChildren(...parts);
+}
+function board(){
+  const rows=state.incidents.map(i=>{const b=el('button',{class:'sec','data-testid':'open-'+i.id},'Review');b.onclick=()=>{sel=i.id;tab('review')};
+    return el('tr',{},el('td',{},i.id+(i.new?' (new)':'')),el('td',{},i.date),el('td',{},'Sev '+i.sev),el('td',{},i.team),el('td',{},i.title),el('td',{},vchip(i.verdict)),el('td',{},b))});
+  const open=state.open_actions.map(a=>el('tr',{},el('td',{},a.id),el('td',{},a.incident),el('td',{},a.team),el('td',{},a.text),el('td',{},chip(a.status==='overdue'?'high':'med',a.status)),el('td',{},a.late_days?a.late_days+' days late':'on time')));
+  const c={};state.incidents.forEach(i=>c[i.verdict]=(c[i.verdict]||0)+1);
+  $('#v').replaceChildren(
+    el('div',{class:'card'},el('div',{class:'row'},el('span',{class:'big','data-testid':'repeat-count'},String((c.PROCESS||0)+(c.RECURRENCE||0))+' of '+state.incidents.length),el('span',{class:'mut'},`incidents repeat an earlier failure (${c.PROCESS||0} process failures, ${c.RECURRENCE||0} recurrences despite a verified fix). Review date ${state.as_of}.`)),
+      tbl(['Id','Date','Sev','Team','Incident','Verdict',''],rows,'incidents')),
+    el('div',{class:'card'},el('h3',{},'Action items not verified in place'),tbl(['Action','From','Owner','Item','Status','Late'],open,'open-actions')));
+}
+async function review(){
+  const a=await get('/api/incident/'+sel);const v=$('#v');
+  const sw=el('div',{class:'row'},...state.incidents.map(i=>{const b=el('button',{class:i.id===sel?'pri':'sec','data-testid':'pick-'+i.id},i.id);b.onclick=()=>{sel=i.id;review()};return b}));
+  const fac=a.factors.map(f=>el('div',{class:'card','data-testid':'factor-'+f.factor},el('div',{class:'row'},el('h3',{},f.label),vchip(f.verdict)),
+    f.priors.length?tbl(['Earlier incident','Action','Fix','Status when this happened','Check'],f.priors.map(p=>el('tr',{},el('td',{},p.incident),el('td',{},p.action||'none'),el('td',{},p.text),el('td',{},chip(p.status==='verified'?'ok':'high',p.status+(p.late_days?`, ${p.late_days} days late`:''))),el('td',{},p.check||'—')))):el('div',{class:'mut small'},'No earlier incident shares this factor.')));
+  const soc=tbl(['Control','Evidence','Result','Detail'],a.soc2.map(s=>el('tr',{},el('td',{},s.control),el('td',{},s.item),el('td',{},chip(s.ok?'ok':'high',s.ok?'met':'gap')),el('td',{},s.detail))),'soc2');
+  const ag=a.agent_review?el('div',{class:'card','data-testid':'agent'},el('h3',{},'Agent-written change'),el('div',{class:'row'},chip(a.agent_review.ok?'ok':'high',a.agent_review.ok?'reviewed':'not independently reviewed'),el('span',{},`Operator ${a.agent_review.operator}; reviewers: ${a.agent_review.reviewers.join(', ')||'none'}. ${a.agent_review.detail}.`))):'';
+  const box=el('div',{'data-testid':'draft-box'});const b=el('button',{class:'pri','data-testid':'draft-btn'},'Draft decision line');
+  b.onclick=async()=>{b.disabled=true;const j=await post('/api/draft/'+sel);show(box,await poll(j.job,box));b.disabled=false};
+  v.replaceChildren(sw,el('div',{class:'card','data-testid':'verdict'},el('h3',{},`${a.id}: ${a.title}`),el('div',{class:'row'},vchip(a.verdict),el('span',{},a.meaning)),el('p',{class:'small mut','data-testid':'facts'},a.facts),b,box),...fac,ag,el('div',{class:'card'},el('h3',{},'SOC 2 incident evidence'),soc));
+}
+const SAMPLES=['Be more careful with certificates.','Platform adds an alert on certificate expiry within 14 days.','Platform adds a certificate inventory and expiry alert, due 2026-12-04, verified by an expiry probe firing in staging.'];
+function lint(){
+  const ta=el('textarea',{'data-testid':'lint-text',rows:'3',style:'width:100%;font:inherit'});ta.value=SAMPLES[0];const out=el('div',{'data-testid':'lint-out'});
+  const run=async()=>{const r=await post('/api/lint',{text:ta.value});out.replaceChildren(r.ok?el('div',{class:'note'},'Passes: owner, due date, mechanism and a check are all present.'):el('div',{class:'note'},'Fails: '+r.failures.join('; ')))};
+  const go=el('button',{class:'pri','data-testid':'lint-btn'},'Check action item');go.onclick=run;
+  const ex=SAMPLES.map((s,i)=>{const b=el('button',{class:'sec','data-testid':'sample-'+i},['Vague','No check','Complete'][i]);b.onclick=()=>{ta.value=s;run()};return b});
+  $('#v').replaceChildren(el('div',{class:'card'},el('h3',{},'Does this action item change anything?'),el('p',{class:'mut small'},'A postmortem action item must name the owning team, a due date, a mechanism and a check that proves it works. Code applies the rule; no model is involved.'),ta,el('div',{class:'row'},go,...ex),out));
+}
+async function oncall(){
+  const o=await get('/api/oncall');
+  $('#v').replaceChildren(el('div',{class:'card'},el('h3',{},'On-call load, last 30 days'),el('p',{class:'mut small'},'Flagged at 25 or more pages, or 10 or more after-hours pages, for one person.'),
+    tbl(['Engineer','Pages','After hours','Share','Status'],o.map(p=>el('tr',{},el('td',{},p.who),el('td',{},p.pages),el('td',{},p.after_hours),el('td',{},Math.round(p.after_share*100)+'%'),el('td',{},chip(p.flag?'high':'ok',p.flag?'rebalance':'in range')))),'oncall')));
+}
+async function chk(){
+  const c=await get('/api/check');
+  const pc=Object.entries(c.eval.per_class).map(([k,x])=>el('tr',{},el('td',{},k),el('td',{},`${x.correct} of ${x.of}`)));
+  $('#v').replaceChildren(
+    el('div',{class:'card','data-testid':'replay'},el('h3',{},`Replay: ${c.eval.passed} of ${c.eval.cases} incidents get the labelled verdict`),el('p',{class:'mut small'},'Each incident is judged using only what existed on its own date. Labels were set by hand by the author, so this is a regression gate for the rules, not a claim about other teams.'),
+      tbl(['Class','Correct'],pc),tbl(['Incident','Labelled','Computed','Result'],c.eval.rows.map(r=>el('tr',{},el('td',{},r.id),el('td',{},r.want),el('td',{},r.got),el('td',{},chip(r.ok?'ok':'high',r.ok?'pass':'fail')))))),
+    el('div',{class:'card'},el('h3',{},'Action lint cases'),tbl(['Case','Text','Result'],c.lint.map(r=>el('tr',{},el('td',{},r.case),el('td',{},r.text),el('td',{},chip(r.ok?'ok':'high',r.ok?'as intended':'wrong')))))),
+    el('div',{class:'card','data-testid':'guards'},el('h3',{},'Draft guard cases (scripted model replies)'),tbl(['Case','Outcome','Check'],c.guards.map(r=>el('tr',{},el('td',{},r.case),el('td',{},r.accepted?'accepted':'rejected: '+r.reason),el('td',{},chip(r.ok?'ok':'high',r.ok?'as intended':'wrong')))))));
+}
+const views={board,review,lint,oncall,chk};
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));views[t]()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+get('/api/state').then(s=>{state=s;board()});
+</script></body></html>
