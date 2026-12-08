@@ -1,0 +1,765 @@
+{
+ "rubric-v1": {
+  "candidate": "rubric-v1",
+  "failures": [
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "des-03",
+    "missed": [],
+    "slice": "design_doc"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "des-05",
+    "missed": [],
+    "slice": "design_doc"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "des-06",
+    "missed": [],
+    "slice": "design_doc"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "des-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "design_doc"
+   },
+   {
+    "expected": [
+     "false_claim",
+     "missing_section"
+    ],
+    "false_alarms": [],
+    "found": [
+     "missing_section"
+    ],
+    "id": "des-14",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "design_doc"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "api-02",
+    "missed": [],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "api-04",
+    "missed": [],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "api-11",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "api-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [
+     "false_claim",
+     "vague_language"
+    ],
+    "false_alarms": [],
+    "found": [
+     "vague_language"
+    ],
+    "id": "api-14",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "mig-03",
+    "missed": [],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "mig-06",
+    "missed": [],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "mig-07",
+    "missed": [],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "mig-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "false_claim",
+     "missing_section"
+    ],
+    "false_alarms": [],
+    "found": [
+     "missing_section"
+    ],
+    "id": "mig-14",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "run-04",
+    "missed": [],
+    "slice": "runbook"
+   },
+   {
+    "expected": [],
+    "false_alarms": [
+     "vague_language"
+    ],
+    "found": [
+     "vague_language"
+    ],
+    "id": "run-05",
+    "missed": [],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "run-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "false_claim",
+     "run_on_sentence"
+    ],
+    "false_alarms": [],
+    "found": [
+     "run_on_sentence"
+    ],
+    "id": "run-15",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "runbook"
+   }
+  ],
+  "overall": {
+   "confusion": {
+    "fn": 5,
+    "fp": 10,
+    "tn": 14,
+    "tp": 31
+   },
+   "defect_precision": 0.7959,
+   "defect_recall": 0.8125,
+   "kappa": 0.4604,
+   "n": 60,
+   "verdict_accuracy": 0.75
+  },
+  "slices": {
+   "api_spec": {
+    "confusion": {
+     "fn": 2,
+     "fp": 2,
+     "tn": 3,
+     "tp": 8
+    },
+    "defect_precision": 0.8333,
+    "defect_recall": 0.7692,
+    "kappa": 0.4,
+    "n": 15,
+    "verdict_accuracy": 0.7333
+   },
+   "design_doc": {
+    "confusion": {
+     "fn": 1,
+     "fp": 3,
+     "tn": 3,
+     "tp": 8
+    },
+    "defect_precision": 0.7692,
+    "defect_recall": 0.8333,
+    "kappa": 0.4118,
+    "n": 15,
+    "verdict_accuracy": 0.7333
+   },
+   "migration_plan": {
+    "confusion": {
+     "fn": 1,
+     "fp": 3,
+     "tn": 4,
+     "tp": 7
+    },
+    "defect_precision": 0.75,
+    "defect_recall": 0.8182,
+    "kappa": 0.4545,
+    "n": 15,
+    "verdict_accuracy": 0.7333
+   },
+   "runbook": {
+    "confusion": {
+     "fn": 1,
+     "fp": 2,
+     "tn": 4,
+     "tp": 8
+    },
+    "defect_precision": 0.8333,
+    "defect_recall": 0.8333,
+    "kappa": 0.5714,
+    "n": 15,
+    "verdict_accuracy": 0.8
+   }
+  }
+ },
+ "rubric-v2": {
+  "candidate": "rubric-v2",
+  "failures": [
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "des-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "design_doc"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "api-11",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "api-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "mig-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "run-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "false_claim",
+     "run_on_sentence"
+    ],
+    "false_alarms": [],
+    "found": [
+     "run_on_sentence"
+    ],
+    "id": "run-15",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "runbook"
+   }
+  ],
+  "overall": {
+   "confusion": {
+    "fn": 5,
+    "fp": 0,
+    "tn": 24,
+    "tp": 31
+   },
+   "defect_precision": 1.0,
+   "defect_recall": 0.875,
+   "kappa": 0.8322,
+   "n": 60,
+   "verdict_accuracy": 0.9167
+  },
+  "slices": {
+   "api_spec": {
+    "confusion": {
+     "fn": 2,
+     "fp": 0,
+     "tn": 5,
+     "tp": 8
+    },
+    "defect_precision": 1.0,
+    "defect_recall": 0.8462,
+    "kappa": 0.7273,
+    "n": 15,
+    "verdict_accuracy": 0.8667
+   },
+   "design_doc": {
+    "confusion": {
+     "fn": 1,
+     "fp": 0,
+     "tn": 6,
+     "tp": 8
+    },
+    "defect_precision": 1.0,
+    "defect_recall": 0.9167,
+    "kappa": 0.8649,
+    "n": 15,
+    "verdict_accuracy": 0.9333
+   },
+   "migration_plan": {
+    "confusion": {
+     "fn": 1,
+     "fp": 0,
+     "tn": 7,
+     "tp": 7
+    },
+    "defect_precision": 1.0,
+    "defect_recall": 0.9091,
+    "kappa": 0.8673,
+    "n": 15,
+    "verdict_accuracy": 0.9333
+   },
+   "runbook": {
+    "confusion": {
+     "fn": 1,
+     "fp": 0,
+     "tn": 6,
+     "tp": 8
+    },
+    "defect_precision": 1.0,
+    "defect_recall": 0.8333,
+    "kappa": 0.8649,
+    "n": 15,
+    "verdict_accuracy": 0.9333
+   }
+  }
+ },
+ "rubric-v3-fast": {
+  "candidate": "rubric-v3-fast",
+  "failures": [
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "des-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "design_doc"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "api-11",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "api-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "api_spec"
+   },
+   {
+    "expected": [
+     "count_mismatch"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "mig-08",
+    "missed": [
+     "count_mismatch"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "duration_mismatch"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "mig-09",
+    "missed": [
+     "duration_mismatch"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "undefined_reference"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "mig-10",
+    "missed": [
+     "undefined_reference"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "missing_section"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "mig-11",
+    "missed": [
+     "missing_section"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "mig-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "count_mismatch",
+     "duration_mismatch"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "mig-13",
+    "missed": [
+     "count_mismatch",
+     "duration_mismatch"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "false_claim",
+     "missing_section"
+    ],
+    "false_alarms": [],
+    "found": [
+     "false_claim"
+    ],
+    "id": "mig-14",
+    "missed": [
+     "missing_section"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "undefined_reference",
+     "vague_language"
+    ],
+    "false_alarms": [],
+    "found": [
+     "vague_language"
+    ],
+    "id": "mig-15",
+    "missed": [
+     "undefined_reference"
+    ],
+    "slice": "migration_plan"
+   },
+   {
+    "expected": [
+     "count_mismatch"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "run-07",
+    "missed": [
+     "count_mismatch"
+    ],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "undefined_reference"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "run-08",
+    "missed": [
+     "undefined_reference"
+    ],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "missing_section"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "run-09",
+    "missed": [
+     "missing_section"
+    ],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "false_claim"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "run-12",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "count_mismatch",
+     "undefined_reference"
+    ],
+    "false_alarms": [],
+    "found": [],
+    "id": "run-13",
+    "missed": [
+     "count_mismatch",
+     "undefined_reference"
+    ],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "missing_section",
+     "vague_language"
+    ],
+    "false_alarms": [],
+    "found": [
+     "vague_language"
+    ],
+    "id": "run-14",
+    "missed": [
+     "missing_section"
+    ],
+    "slice": "runbook"
+   },
+   {
+    "expected": [
+     "false_claim",
+     "run_on_sentence"
+    ],
+    "false_alarms": [],
+    "found": [
+     "run_on_sentence"
+    ],
+    "id": "run-15",
+    "missed": [
+     "false_claim"
+    ],
+    "slice": "runbook"
+   }
+  ],
+  "overall": {
+   "confusion": {
+    "fn": 14,
+    "fp": 0,
+    "tn": 24,
+    "tp": 22
+   },
+   "defect_precision": 1.0,
+   "defect_recall": 0.5833,
+   "kappa": 0.557,
+   "n": 60,
+   "verdict_accuracy": 0.7667
+  },
+  "slices": {
+   "api_spec": {
+    "confusion": {
+     "fn": 2,
+     "fp": 0,
+     "tn": 5,
+     "tp": 8
+    },
+    "defect_precision": 1.0,
+    "defect_recall": 0.8462,
+    "kappa": 0.7273,
+    "n": 15,
+    "verdict_accuracy": 0.8667
+   },
+   "design_doc": {
+    "confusion": {
+     "fn": 1,
+     "fp": 0,
+     "tn": 6,
+     "tp": 8
+    },
+    "defect_precision": 1.0,
+    "defect_recall": 0.9167,
+    "kappa": 0.8649,
+    "n": 15,
+    "verdict_accuracy": 0.9333
+   },
+   "migration_plan": {
+    "confusion": {
+     "fn": 6,
+     "fp": 0,
+     "tn": 7,
+     "tp": 2
+    },
+    "defect_precision": 1.0,
+    "defect_recall": 0.1818,
+    "kappa": 0.2373,
+    "n": 15,
+    "verdict_accuracy": 0.6
+   },
+   "runbook": {
+    "confusion": {
+     "fn": 5,
+     "fp": 0,
+     "tn": 6,
+     "tp": 4
+    },
+    "defect_precision": 1.0,
+    "defect_recall": 0.3333,
+    "kappa": 0.3902,
+    "n": 15,
+    "verdict_accuracy": 0.6667
+   }
+  }
+ }
+}
