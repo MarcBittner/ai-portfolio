@@ -1273,5 +1273,10 @@
     "name": "ssai-manifest-lab",
     "tag": "Per-session live HLS playlists with server-side ad insertion, a linter for the defects that break playback, a goroutine load run, an encode-ladder cost analysis and an incident triage note whose numbers and cited ids are checked by code (Go).",
     "url": "https://ssai-manifest-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "azure-customer-stamp-auditor",
+    "tag": "Audits a fleet of per-customer Azure environments for shared keys, public data stores, standing owners, long-lived pipeline secrets and recovery gaps, stamps a new isolated customer with Terraform, and drills a regional failover against RTO and RPO.",
+    "url": "https://azure-customer-stamp-auditor.demo.tanglement.ai"
   }
 ]
