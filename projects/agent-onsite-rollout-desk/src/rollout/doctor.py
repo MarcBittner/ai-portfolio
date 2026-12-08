@@ -1,10 +1,8 @@
-"""Diagnosis. Rules decide from the trace; the model gives a second opinion that code checks."""
+"""Diagnosis. Rules decide from the trace; the model drafts the update, code checks it."""
 
 import re
 
 from . import llm
-
-LAYERS = ["identity", "infrastructure", "integration", "orchestration", "ai"]
 
 RULES = {
     "unknown_kid": ("key_rotation", "The IdP signs with a key the agent has not cached.",
@@ -24,9 +22,21 @@ RULES = {
 }
 
 SYSTEM = (
-    "You debug a deployed AI agent. Which layer failed? Reply with ONLY one word: "
-    "identity, infrastructure, integration, orchestration or ai."
+    "Rewrite the engineering note as a short update to the customer's manager: two plain "
+    "sentences saying what stopped and what happens next. Add no new facts or numbers."
 )
+
+
+def check_update(text: str, source: str) -> str:
+    """Why a drafted update cannot be sent; empty string when it can."""
+    if not re.search(r"[.!]\s*$", text):
+        return "it was cut off mid-sentence"
+    invented = set(re.findall(r"\d+", text)) - set(re.findall(r"\d+", source))
+    if invented:
+        return "it states numbers that are not in the trace: " + ", ".join(sorted(invented))
+    if re.search(r"\b(resolved|fixed|restored)\b", text, re.I):
+        return "it claims the problem is already solved"
+    return ""
 
 
 def diagnose(result: dict, use_model: bool = False, visitor: str = "") -> dict:
@@ -42,16 +52,18 @@ def diagnose(result: dict, use_model: bool = False, visitor: str = "") -> dict:
                 "fault": None}
     else:
         out |= {"verdict": "diagnosed", "fault": rule[0], "cause": rule[1], "fix": rule[2]}
+    note = f"Problem: {out['cause']}\nError: {failure['detail']}\nNext step: {out['fix']}"
+    out["update"] = {"text": f"The agent run stopped. {out['cause']} Next step: {out['fix']}",
+                     "by": "template", "rejected": ""}
     if use_model:
-        reply = llm.chat(SYSTEM, f"Error: {failure['detail']}\nLayer:", max_tokens=8,
-                         visitor=visitor)
+        reply = llm.chat(SYSTEM, note, max_tokens=110, visitor=visitor)
         if reply:
-            word = re.search("|".join(LAYERS), reply.text.lower())
-            guess = word.group(0) if word else None
-            out["second_opinion"] = {
-                "layer": guess, "raw": reply.text.strip()[:40], "label": reply.label,
-                "agrees": guess == failure["layer"],
-            }
+            text = reply.text.strip()
+            why = check_update(text, note)
+            if why:
+                out["update"]["rejected"] = f"Model draft rejected: {why}."
+            else:
+                out["update"] = {"text": text, "by": reply.label, "rejected": ""}
     return out
 
 
