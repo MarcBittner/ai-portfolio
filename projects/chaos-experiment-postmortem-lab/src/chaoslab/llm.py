@@ -18,7 +18,7 @@ from .postmortem import blameless
 
 SYSTEM = ("You are a site reliability engineer writing a short note for a reliability review. In at most two short sentences, in plain words, say what the experiment showed and why. "
           "Use only the facts given. Do not add numbers that are not in the facts. Describe systems and processes, never people.")
-TIMEOUT = 30
+TIMEOUT = 75
 BUSY_RETRIES = 2
 
 
@@ -39,15 +39,15 @@ def grounded(reply: str, facts: str) -> bool:
 
 
 def hypothesis_facts(r: dict) -> tuple[str, str]:
-    f = r["fault"]
-    facts = (f"Experiment {f}. Hypothesis: success stays at or above {sim.HYP_SUCCESS * 100:g}% and p99 at or below {sim.HYP_P99_MS:g} ms. "
-             f"The simulator predicts success {100 - r['during']['error_pct']:.1f}% and p99 {r['during']['p99_ms']:g} ms, so the hypothesis {'holds' if r['held'] else 'is violated'}.")
+    verdict = "holds" if r["held"] else "is violated"
+    facts = f"Experiment {r['fault']}: predicted success {100 - r['during']['error_pct']:.1f}% and p99 {r['during']['p99_ms']:g} ms against limits of {sim.HYP_SUCCESS * 100:g}% and {sim.HYP_P99_MS:g} ms, so the hypothesis {verdict}."
     return facts, facts
 
 
 def postmortem_facts(pm: dict) -> tuple[str, str]:
-    cf = " ".join(pm["contributing_factors"][:2])
-    facts = f"{pm['summary']} {cf}".strip()
+    first = pm["summary"].split(". ")[0].rstrip(".") + "."
+    cf = pm["contributing_factors"][0] if pm["contributing_factors"] else ""
+    facts = f"{first} {cf}".strip()
     return facts, facts
 
 
