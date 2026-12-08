@@ -63,3 +63,7 @@ def test_mcp_path_is_mounted():
     headers = {"accept": "application/json, text/event-stream"}
     with TestClient(create_app()) as fresh:
         assert fresh.post("/mcp", json={}, headers=headers).status_code != 404
+
+
+def test_route_badge_follows_the_last_run():
+    assert '"route: " + run.provider' in client.get("/").text
