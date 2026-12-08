@@ -37,7 +37,8 @@ def prompt(a: dict) -> tuple[str, str]:
     f = _focus(a)
     brief = (f"{f['incident']} action {f['action']} ({f['text']}) was {f['status']}"
              + (f", {f['late_days']} days late" if f["late_days"] else "")) if f else "no earlier incident shares its factors"
-    return SYSTEM, f"Owning team: {a['team']}. Incident {a['id']}: {a['title']}. {a['meaning'].split(':')[0]}. Fact: {brief}.\nYour two sentences:"
+    cite = f"Cite exactly [{f['incident']}] and [{f['action']}], not [{a['id']}]." if f else "Cite no ids."
+    return SYSTEM, f"Owning team: {a['team']}. Incident {a['id']}: {a['title']}. {a['meaning'].split(':')[0]}. Fact: {brief}.\n{cite}\nYour two sentences:"
 
 
 def _focus(a: dict) -> dict | None:
