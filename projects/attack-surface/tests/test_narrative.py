@@ -69,3 +69,24 @@ def test_remediated_scan_drops_the_two_criticals():
     for c in after["controls"]:
         if c["status"] == "fail":
             assert c["finding_count"] == len(c["findings"]) >= 1
+
+
+def test_model_summary_kept_only_if_it_states_the_computed_score(monkeypatch):
+    from attack_surface import llm
+    from attack_surface.scanner import scan_fixture
+
+    report = scan_fixture()
+    score = report["posture"]["score"]
+
+    def fake(text):
+        return lambda *a, **k: llm.LLMResult(
+            text=text, provider="gateway", model="fallback: m", mode="auto",
+            latency_ms=1.0, cost_usd=0.0, fallbacks=[])
+
+    good = f"Score {score}/100, grade D, admin exposed."
+    monkeypatch.setattr(llm, "complete", fake(good))
+    out = narrative.generate(report, mode="auto")
+    assert out["provider"] == "gateway" and out["summary"].startswith(f"Score {score}")
+    monkeypatch.setattr(llm, "complete", fake("Score 99/100, all good."))
+    out = narrative.generate(report, mode="auto")
+    assert out["provider"] == "offline" and "gateway" in out["fallbacks"]

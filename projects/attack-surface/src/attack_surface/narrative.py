@@ -19,6 +19,7 @@ the eval reproduces) with zero keys.
 from __future__ import annotations
 
 import json
+import re
 
 from attack_surface import llm
 
@@ -178,18 +179,49 @@ def generate(report: dict, *, mode: str | None = None,
             "provider": "ollama (browser→host)", "model": "host",
             "mode": "local", "latency_ms": 0, "cost_usd": 0.0, "fallbacks": [],
         }
-    user = "Scan report (JSON):\n" + json.dumps(report)
-    res = llm.complete(SYSTEM, user, offline=_offline_narrative, mode=mode,
-                       json_mode=True, max_tokens=900)
-    parsed = _parse(res.text, report)
+    offline = json.loads(_offline_narrative("", "x\n" + json.dumps(report)))
+
+    def offline_text(_system: str, _user: str) -> str:
+        return offline["summary"]
+
+    res = llm.complete(SUMMARY_SYSTEM, _facts(report), offline=offline_text, mode=mode,
+                       json_mode=False, max_tokens=170)
+    provider, model, fallbacks = res.provider, res.model, list(res.fallbacks)
+    summary = res.text.strip()
+    if provider != "offline" and not _grounded(summary, report):
+        provider, model = "offline", "deterministic (model text failed the check)"
+        fallbacks.append(res.provider)
+        summary = offline["summary"]
     return {
-        "summary": parsed["summary"],
-        "remediations": parsed["remediations"],
+        "summary": summary,
+        "remediations": offline["remediations"],
         "posture": report["posture"],
-        "provider": res.provider, "model": res.model, "mode": res.mode,
+        "provider": provider, "model": model, "mode": res.mode,
         "latency_ms": res.latency_ms, "cost_usd": res.cost_usd,
-        "fallbacks": res.fallbacks,
+        "fallbacks": fallbacks,
     }
+
+
+SUMMARY_SYSTEM = (
+    "You write a 2-3 sentence risk summary for a board from the scan facts. "
+    "Name the score and grade, then the most urgent exposure. "
+    "Use only the facts given; do not write any other number."
+)
+
+
+def _facts(report: dict) -> str:
+    p = report["posture"]
+    crits = [f"{f['title']} ({f['asset']})" for f in report.get("findings", [])
+             if f["severity"] == "critical"]
+    return (f"Domain: {report['domain']}. Score: {p['score']}/100, grade {p['grade']}. "
+            f"Controls failing: {p['controls_failing']} of {p['controls_total']}. "
+            f"Critical exposures: {'; '.join(crits) or 'none'}.")
+
+
+def _grounded(text: str, report: dict) -> bool:
+    allowed = set(re.findall(r"\d+", _facts(report)))
+    nums = re.findall(r"\d+", text)
+    return bool(text) and str(report["posture"]["score"]) in nums and set(nums) <= allowed
 
 
 def evaluate(mode: str | None = None) -> dict:
