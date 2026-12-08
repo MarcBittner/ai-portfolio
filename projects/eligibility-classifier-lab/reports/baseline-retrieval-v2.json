@@ -1,0 +1,969 @@
+{
+ "accuracy": 0.925,
+ "candidate": "retrieval-v2",
+ "cases": [
+  {
+   "confidence": 0.416,
+   "gold": "LMN",
+   "gold_rule": "R2",
+   "id": "C001",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "nutrition",
+   "trace": "nearest rule R6 (cosine 0.42)"
+  },
+  {
+   "confidence": 0.213,
+   "gold": "LMN",
+   "gold_rule": "R2",
+   "id": "C002",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R2",
+   "slice": "nutrition",
+   "trace": "nearest rule R2 (cosine 0.21)"
+  },
+  {
+   "confidence": 0.226,
+   "gold": "LMN",
+   "gold_rule": "R2",
+   "id": "C003",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R2",
+   "slice": "nutrition",
+   "trace": "nearest rule R2 (cosine 0.23)"
+  },
+  {
+   "confidence": 0.8,
+   "gold": "LMN",
+   "gold_rule": "R2",
+   "id": "C004",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R2",
+   "slice": "nutrition",
+   "trace": "2 cue(s) for R2"
+  },
+  {
+   "confidence": 0.266,
+   "gold": "LMN",
+   "gold_rule": "R2",
+   "id": "C005",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R2",
+   "slice": "nutrition",
+   "trace": "nearest rule R2 (cosine 0.27)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C006",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R3",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R3"
+  },
+  {
+   "confidence": 0.319,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C007",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R2",
+   "slice": "nutrition",
+   "trace": "nearest rule R2 (cosine 0.32)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C008",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R3",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R3"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C009",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R3",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R3"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C010",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R3",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R3"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R7",
+   "id": "C011",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R7",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R7"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R7",
+   "id": "C012",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R7",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R7"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R7",
+   "id": "C013",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R7",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R7"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C014",
+   "ok": false,
+   "pred": "INELIGIBLE",
+   "rule": "R7",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R7, also ['R3']"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R7",
+   "id": "C015",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R7",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R7"
+  },
+  {
+   "confidence": 0.9,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R11",
+   "id": "C016",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R11",
+   "slice": "nutrition",
+   "trace": "bundle holds an excluded part: chocolate truffles"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R10",
+   "id": "C017",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R10",
+   "slice": "nutrition",
+   "trace": "exclusion pass: R10 cue present"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R9",
+   "id": "C018",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R9",
+   "slice": "nutrition",
+   "trace": "exclusion pass: R9 cue present"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C019",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R3",
+   "slice": "nutrition",
+   "trace": "1 cue(s) for R3"
+  },
+  {
+   "confidence": 0.8,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R7",
+   "id": "C020",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R7",
+   "slice": "nutrition",
+   "trace": "2 cue(s) for R7"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C021",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "1 cue(s) for R4"
+  },
+  {
+   "confidence": 0.108,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C022",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "nearest rule R4 (cosine 0.11)"
+  },
+  {
+   "confidence": 0.269,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C023",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "nearest rule R4 (cosine 0.27)"
+  },
+  {
+   "confidence": 0.336,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C024",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "fitness",
+   "trace": "nearest rule R6 (cosine 0.34)"
+  },
+  {
+   "confidence": 0.148,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C025",
+   "ok": false,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "fitness",
+   "trace": "nearest rule R8 (cosine 0.15)"
+  },
+  {
+   "confidence": 0.278,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C026",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "nearest rule R4 (cosine 0.28)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C027",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "1 cue(s) for R4"
+  },
+  {
+   "confidence": 0,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C028",
+   "ok": false,
+   "pred": "ELIGIBLE",
+   "rule": "R1",
+   "slice": "fitness",
+   "trace": "nearest rule R1 (cosine 0.00)"
+  },
+  {
+   "confidence": 0.241,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C029",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "nearest rule R4 (cosine 0.24)"
+  },
+  {
+   "confidence": 0.12,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C030",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "nearest rule R4 (cosine 0.12)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C031",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "fitness",
+   "trace": "1 cue(s) for R8"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C032",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "fitness",
+   "trace": "1 cue(s) for R8"
+  },
+  {
+   "confidence": 0.9,
+   "gold": "ELIGIBLE",
+   "gold_rule": "R12",
+   "id": "C033",
+   "ok": true,
+   "pred": "ELIGIBLE",
+   "rule": "R12",
+   "slice": "fitness",
+   "trace": "medical-grade textile"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R9",
+   "id": "C034",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R9",
+   "slice": "fitness",
+   "trace": "exclusion pass: R9 cue present"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C035",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "fitness",
+   "trace": "1 cue(s) for R8"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C036",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "3 cue(s) for R4"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R4",
+   "id": "C037",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R4",
+   "slice": "fitness",
+   "trace": "1 cue(s) for R4"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C038",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "fitness",
+   "trace": "1 cue(s) for R8"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R9",
+   "id": "C039",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R9",
+   "slice": "fitness",
+   "trace": "exclusion pass: R9 cue present"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C040",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "fitness",
+   "trace": "1 cue(s) for R6"
+  },
+  {
+   "confidence": 0.336,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C041",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "sleep",
+   "trace": "nearest rule R6 (cosine 0.34)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C042",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R5",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R5"
+  },
+  {
+   "confidence": 0.504,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C043",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "sleep",
+   "trace": "nearest rule R6 (cosine 0.50)"
+  },
+  {
+   "confidence": 0.6,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C044",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R5",
+   "slice": "sleep",
+   "trace": "nearest rule R5 (cosine 0.60)"
+  },
+  {
+   "confidence": 0.6,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C045",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R5",
+   "slice": "sleep",
+   "trace": "nearest rule R5 (cosine 0.60)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C046",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R8"
+  },
+  {
+   "confidence": 0.15,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C047",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "sleep",
+   "trace": "nearest rule R6 (cosine 0.15)"
+  },
+  {
+   "confidence": 0.451,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C048",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "sleep",
+   "trace": "nearest rule R6 (cosine 0.45)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C049",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R5",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R5"
+  },
+  {
+   "confidence": 0.8,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C050",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R3",
+   "slice": "sleep",
+   "trace": "2 cue(s) for R3"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R3",
+   "id": "C051",
+   "ok": false,
+   "pred": "INELIGIBLE",
+   "rule": "R7",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R7, also ['R3']"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R2",
+   "id": "C052",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R2",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R2"
+  },
+  {
+   "confidence": 0.39,
+   "gold": "ELIGIBLE",
+   "gold_rule": "R1",
+   "id": "C053",
+   "ok": false,
+   "pred": "LMN",
+   "rule": "R5",
+   "slice": "sleep",
+   "trace": "nearest rule R5 (cosine 0.39)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "ELIGIBLE",
+   "gold_rule": "R1",
+   "id": "C054",
+   "ok": true,
+   "pred": "ELIGIBLE",
+   "rule": "R1",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R1"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C055",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R8"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C056",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R8, also ['R5']"
+  },
+  {
+   "confidence": 0.9,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R11",
+   "id": "C057",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R11",
+   "slice": "sleep",
+   "trace": "bundle holds an excluded part: chocolate truffles."
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R5",
+   "id": "C058",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R5",
+   "slice": "sleep",
+   "trace": "1 cue(s) for R5"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R9",
+   "id": "C059",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R9",
+   "slice": "sleep",
+   "trace": "exclusion pass: R9 cue present"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R10",
+   "id": "C060",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R10",
+   "slice": "sleep",
+   "trace": "exclusion pass: R10 cue present"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C061",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "environment",
+   "trace": "1 cue(s) for R6"
+  },
+  {
+   "confidence": 0.084,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C062",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "environment",
+   "trace": "nearest rule R6 (cosine 0.08)"
+  },
+  {
+   "confidence": 0.504,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C063",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "environment",
+   "trace": "nearest rule R6 (cosine 0.50)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C064",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "environment",
+   "trace": "1 cue(s) for R6"
+  },
+  {
+   "confidence": 0.356,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C065",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "environment",
+   "trace": "nearest rule R6 (cosine 0.36)"
+  },
+  {
+   "confidence": 0.111,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C066",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "environment",
+   "trace": "nearest rule R6 (cosine 0.11)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "ELIGIBLE",
+   "gold_rule": "R1",
+   "id": "C067",
+   "ok": true,
+   "pred": "ELIGIBLE",
+   "rule": "R1",
+   "slice": "environment",
+   "trace": "1 cue(s) for R1"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "ELIGIBLE",
+   "gold_rule": "R1",
+   "id": "C068",
+   "ok": true,
+   "pred": "ELIGIBLE",
+   "rule": "R1",
+   "slice": "environment",
+   "trace": "1 cue(s) for R1"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "ELIGIBLE",
+   "gold_rule": "R1",
+   "id": "C069",
+   "ok": true,
+   "pred": "ELIGIBLE",
+   "rule": "R1",
+   "slice": "environment",
+   "trace": "1 cue(s) for R1"
+  },
+  {
+   "confidence": 0.281,
+   "gold": "ELIGIBLE",
+   "gold_rule": "R1",
+   "id": "C070",
+   "ok": true,
+   "pred": "ELIGIBLE",
+   "rule": "R1",
+   "slice": "environment",
+   "trace": "nearest rule R1 (cosine 0.28)"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "ELIGIBLE",
+   "gold_rule": "R1",
+   "id": "C071",
+   "ok": true,
+   "pred": "ELIGIBLE",
+   "rule": "R1",
+   "slice": "environment",
+   "trace": "1 cue(s) for R1"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C072",
+   "ok": true,
+   "pred": "LMN",
+   "rule": "R6",
+   "slice": "environment",
+   "trace": "1 cue(s) for R6"
+  },
+  {
+   "confidence": 0.8,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C073",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "environment",
+   "trace": "2 cue(s) for R8"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C074",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "environment",
+   "trace": "1 cue(s) for R8"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C075",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "environment",
+   "trace": "1 cue(s) for R8"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R10",
+   "id": "C076",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R10",
+   "slice": "environment",
+   "trace": "exclusion pass: R10 cue present"
+  },
+  {
+   "confidence": 0.95,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R9",
+   "id": "C077",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R9",
+   "slice": "environment",
+   "trace": "exclusion pass: R9 cue present"
+  },
+  {
+   "confidence": 0.148,
+   "gold": "LMN",
+   "gold_rule": "R6",
+   "id": "C078",
+   "ok": false,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "environment",
+   "trace": "nearest rule R8 (cosine 0.15)"
+  },
+  {
+   "confidence": 0.9,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R11",
+   "id": "C079",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R11",
+   "slice": "environment",
+   "trace": "bundle holds an excluded part: bath bombs"
+  },
+  {
+   "confidence": 0.65,
+   "gold": "INELIGIBLE",
+   "gold_rule": "R8",
+   "id": "C080",
+   "ok": true,
+   "pred": "INELIGIBLE",
+   "rule": "R8",
+   "slice": "environment",
+   "trace": "1 cue(s) for R8"
+  }
+ ],
+ "confusion": {
+  "ELIGIBLE": {
+   "ELIGIBLE": 7,
+   "INELIGIBLE": 0,
+   "LMN": 1
+  },
+  "INELIGIBLE": {
+   "ELIGIBLE": 0,
+   "INELIGIBLE": 27,
+   "LMN": 0
+  },
+  "LMN": {
+   "ELIGIBLE": 1,
+   "INELIGIBLE": 4,
+   "LMN": 40
+  }
+ },
+ "false_eligible": {
+  "count": 0,
+  "of": 27,
+  "rate": 0.0
+ },
+ "labels": [
+  "ELIGIBLE",
+  "LMN",
+  "INELIGIBLE"
+ ],
+ "macro_f1": 0.9121,
+ "n": 80,
+ "params": {
+  "cues": true,
+  "exclusions": true,
+  "first_match": false,
+  "min_cosine": 0.0,
+  "neutralize": true
+ },
+ "per_class": {
+  "ELIGIBLE": {
+   "f1": 0.875,
+   "precision": 0.875,
+   "recall": 0.875,
+   "support": 8
+  },
+  "INELIGIBLE": {
+   "f1": 0.931,
+   "precision": 0.871,
+   "recall": 1.0,
+   "support": 27
+  },
+  "LMN": {
+   "f1": 0.9302,
+   "precision": 0.9756,
+   "recall": 0.8889,
+   "support": 45
+  }
+ },
+ "rule_accuracy": 0.8375,
+ "slices": {
+  "environment": {
+   "accuracy": 0.95,
+   "correct": 19,
+   "false_eligible": 0,
+   "n": 20
+  },
+  "fitness": {
+   "accuracy": 0.9,
+   "correct": 18,
+   "false_eligible": 0,
+   "n": 20
+  },
+  "nutrition": {
+   "accuracy": 0.95,
+   "correct": 19,
+   "false_eligible": 0,
+   "n": 20
+  },
+  "sleep": {
+   "accuracy": 0.9,
+   "correct": 18,
+   "false_eligible": 0,
+   "n": 20
+  }
+ }
+}
