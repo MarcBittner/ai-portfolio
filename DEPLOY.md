@@ -31,3 +31,16 @@ HF Spaces can't build from a repo subdir, so copy persona-twin into a Docker Spa
 ## Notes
 - **Never set real OpenAI/Anthropic/Mongo keys on a free public host.** Offline mode is the default — leave the providers off; the demo is fully functional without them.
 - Memory: the app fits the 512 MB free tiers (small synthetic corpus, in-memory store).
+
+## Oracle (always-on demo host)
+
+Demos run on one Always-Free Arm box behind Caddy (automatic TLS), one container per demo, at `https://<name>.demo.tanglement.ai`. No cold start.
+
+Deploy: `scripts/deploy-oracle.sh <project>` builds `projects/<project>` for arm64 in GitHub Actions (`oracle-image.yml`, image `ghcr.io/marcbittner/aip-<project>`), pulls it on the box, starts it and waits for `https://<name>.demo.tanglement.ai/health`. `--no-build` redeploys the last image.
+
+Contract every demo follows:
+- `projects/<name>/Dockerfile`, linux/arm64-buildable, non-root, listens on `$PORT` (set to 8080).
+- `GET /health` returns 200.
+- Read-only root filesystem (writes only to `/tmp`, 64 MB), no host mounts, all capabilities dropped. State lives in memory or is rebuilt on start.
+- Memory and CPU per container come from `projects/<name>/oracle.conf` (`MEM`, `CPUS`, optional `HOSTNAME_`, `EXTRA_ENV`); default 256 MB / 0.5 CPU. The box has about 21 GB free, shared by all demos.
+- LLM calls go to the shared gateway: `LLM_GATEWAY_URL` is set to `http://llm-gateway:8080` inside the demo network (see `projects/llm-gateway/INTEGRATION.md`). Do not put provider keys in a demo. Secrets for one demo go in `/opt/demos/env/<name>.env` on the box, never in the repo.
