@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>datacenter-integration-copilot</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:110px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>datacenter-integration-copilot</h1>
+<p>Customer-site integration copilot: device inventory, recorded telemetry and network config in; a validated integration and a connectivity diagnosis out. Synthetic data.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Harbor: build the integration</button>
+<button class="tryit-b" data-run="2">2. Northfield: why are the PDUs silent?</button>
+<button class="tryit-b" data-run="3">3. Lakeside: unknown chiller model</button>
+<button class="tryit-b" data-run="4">4. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model propose and word things (code still validates it)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Customer</h2>
+<div class="row"><select id="cust"></select><span id="site" class="dim"></span></div>
+<div id="notes" class="dim" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 · Plan and risks</h2><div class="row"><button id="b-analyze">Analyze</button></div><div id="plan" class="dim">Press Analyze.</div></div>
+
+<div class="card"><h2>2 · Integration artefact and validation</h2>
+<div class="row"><button id="b-gen">Generate</button></div><div id="art" class="dim">Press Generate.</div></div>
+
+<div class="card"><h2>3 · Diagnose a silent device from its packet summary</h2>
+<div class="row"><select id="dev"></select><button id="b-diag">Diagnose</button><button class="sec" id="b-load">Load log</button></div>
+<textarea id="log" spellcheck="false" placeholder="Packet-summary lines; edit to try your own."></textarea>
+<div id="diag" class="dim">Pick a device and press Diagnose.</div></div>
+
+<div class="card"><h2>4 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All hosts, names and readings are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let customers=[],cdata=null;
+async function loadCustomer(id){cdata=await api('/api/customers/'+id);$('cust').value=id;$('site').textContent=cdata.site;
+  $('notes').innerHTML='<b>Notes:</b> '+cdata.notes.map(n=>`<span title="${esc(n.id)}">[${n.id}] ${esc(n.text)}</span>`).join(' ');
+  $('dev').innerHTML=cdata.devices.map(d=>`<option value="${esc(d.id)}">${esc(d.id)} (${esc(d.model)})</option>`).join('');
+  $('plan').textContent='Press Analyze.';$('art').textContent='Press Generate.';$('diag').textContent='Pick a device and press Diagnose.';
+  $('log').value=''}
+function sev(s){return s==='high'?'bad':s==='medium'?'warn':'dim'}
+async function analyze(){try{const d=await api('/api/analyze',{customer:cdata.id,use_llm:llm()});
+  $('plan').innerHTML=(d.summary.text?`<p>${esc(d.summary.text)} <span class="dim">[${esc(d.summary.source)}]</span></p>`:'')+
+  '<table><tr><th>Task</th><th>Owner</th></tr>'+d.tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.owner)}</td></tr>`).join('')+'</table>'+
+  '<table style="margin-top:10px"><tr><th>Risk</th><th>Severity</th><th>Derived from</th></tr>'+
+  d.risks.map(r=>`<tr><td>${esc(r.text)}</td><td class="${sev(r.severity)}">${esc(r.severity)}</td><td class="dim">${esc(r.sources.join(', '))}</td></tr>`).join('')+'</table>'}
+  catch(e){$('plan').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function generate(){$('art').textContent='Working...';try{const d=await api('/api/generate',{customer:cdata.id,use_llm:llm()});
+  const v=d.validation,a=d.draft;
+  let h=`<p>Status: <span class="pill ${d.status==='ready'?'ok':'bad'}">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">validator ran ${v.devices.reduce((n,x)=>n+x.checks.length,0)} checks against the recorded telemetry</span></p>`;
+  if(a.generation.length)h+='<p class="dim">'+a.generation.map(g=>`${esc(g.device)}: ${esc(g.source)}, ${g.accepted} scale(s) accepted`).join('; ')+'</p>';
+  h+='<table><tr><th>Device</th><th>Protocol</th><th>Points (address, scale, unit, origin)</th><th>Checks</th></tr>'+a.devices.map(dev=>{
+   const r=v.devices.find(x=>x.device===dev.id);
+   return `<tr><td>${esc(dev.id)}<br><span class="dim">${esc(dev.model)} @ ${esc(dev.host)}:${dev.port}</span></td><td>${esc(dev.protocol)}/${esc(dev.transport)}</td>
+   <td>${dev.points.map(p=>`${esc(p.name)} <span class="dim">${esc(p.address)} ×${p.scale} ${esc(p.unit)} (${esc(p.origin)})</span>`).join('<br>')}</td>
+   <td>${r.checks.map(k=>`<span class="${k.ok?'ok':'bad'}">${k.ok?'pass':'fail'}</span> ${esc(k.check)}${k.point!=='*'?' '+esc(k.point):''}<br><span class="dim">${esc(k.detail)}</span>`).join('<br>')}</td></tr>`}).join('')+'</table>';
+  if(d.status!=='ready')h+='<p class="warn">Next: pick a failing device in step 3 and press Diagnose to see why.</p>';
+  $('art').innerHTML=h;
+  if(d.status!=='ready'){const f=v.failing[0];if(f)$('dev').value=f.device}}
+  catch(e){$('art').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function loadLog(){const d=await api('/api/diagnose',{customer:cdata.id,device:$('dev').value});$('log').value=d.log;return d}
+async function diag(){try{const body={customer:cdata.id,use_llm:llm()};
+  if($('log').value.trim())body.log=$('log').value;else body.device=$('dev').value;
+  const d=await api('/api/diagnose',body);if(!$('log').value.trim())$('log').value=d.log;
+  const cls=d.cause==='healthy'?'ok':d.cause==='inconclusive'?'warn':'bad';
+  $('diag').innerHTML=`<p>Cause: <span class="pill ${cls}">${esc(d.cause)}</span> confidence ${esc(d.confidence)}${d.also_seen.length?' <span class="dim">(also seen: '+esc(d.also_seen.join(', '))+')</span>':''}</p>
+  <p>${esc(d.note.text)} <span class="dim">[${esc(d.note.source)}]</span></p>
+  <p><b>Fix:</b> ${esc(d.fix)}</p>`+(d.evidence.length?'<p class="dim">Evidence (log line numbers):</p><pre>'+d.evidence.map(e=>esc(e.n+': '+e.line)).join('\n')+'</pre>':'')}
+  catch(e){$('diag').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const g=d.diagnosis;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> · diagnosis accuracy ${g.accuracy} on ${g.cases} labelled logs · validator ${d.validator.passed}/${d.validator.cases} · artefacts wrongly marked ready: ${d.validator.false_ready}</p>
+  <table><tr><th>Cause</th><th>n</th><th>recall</th><th>precision</th></tr>${Object.entries(g.per_cause).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.recall??'-'}</td><td>${v.precision??'-'}</td></tr>`).join('')}</table>
+  <p class="dim">Known misses: ${g.wrong.map(w=>`${esc(w.truth)} read as ${esc(w.got)}`).join('; ')||'none'} (the rules abstain rather than guess). ${esc(d.note)}</p>
+  <table><tr><th>Validator case</th><th>result</th></tr>${d.validator.rows.map(r=>`<tr><td>${esc(r.case)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'as expected':'mismatch'}</td></tr>`).join('')}</table>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='4'){return evalRun()}
+  const map={1:'harbor',2:'northfield',3:'lakeside'};await loadCustomer(map[n]);
+  await analyze();await generate();
+  if(n==='2'){await loadLog();await diag()}}
+$('cust').onchange=()=>loadCustomer($('cust').value);
+$('b-analyze').onclick=analyze;$('b-gen').onclick=generate;$('b-diag').onclick=diag;$('b-eval').onclick=evalRun;
+$('b-load').onclick=loadLog;$('dev').onchange=()=>{$('log').value=''};
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=()=>tryit(b.dataset.run));
+(async()=>{customers=await api('/api/customers');$('cust').innerHTML=customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await loadCustomer('harbor');await analyze()})();
+</script></body></html>
