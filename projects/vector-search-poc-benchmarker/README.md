@@ -16,7 +16,7 @@ Tick the box to let the shared free model read the call notes and choose between
 
 ## Why it is built this way
 
-- **Code measures; the model proposes.** Recall, latency, cost and the READY verdict come from tested code. The model may extract the requirements and pick among designs that already pass; any number in its reply must exist in the measured row, and any pick outside the feasible set is thrown away.
+- **Code measures; the model proposes.** Recall, latency, cost and the READY verdict come from tested code. The model may extract the requirements and pick among designs that already pass; any number in its reply must exist in the measured row, and any pick outside the feasible set is thrown away. Its wording is not checked, and the page says so.
 - **Recall is against exact search.** The baseline is a full-precision scan of the same chunks with the same filter, so recall measures the index and not the embedding.
 - **The cost is a projection and says so.** The price card is illustrative, not a vendor price list. Change `PRICE` in `bench.py` and everything recomputes.
 - **A defect blocks the plan.** Spelling drift in a filter field, vectors of the wrong dimension and copied documents each stop the plan from being marked ready, with the evidence.

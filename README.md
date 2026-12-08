@@ -93,6 +93,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [Repository conventions](#repository-conventions)
 - [License](#license)
 - [gpu-cloud-security-iac-baseline](https://gpu-cloud-security-iac-baseline.demo.tanglement.ai) — Security rules as code for one GPU campus: policy tests over Terraform-style resources, a drift report, an agent that turns each finding into a fix pull request behind a blast-radius gate and a named approver, and a pipeline that brings up a new campus and rolls back a bad change.
+- [vector-search-poc-benchmarker](https://vector-search-poc-benchmarker.demo.tanglement.ai) — Vector-search pilot benchmarker: a prospect's sample corpus and call notes go in; 24 index designs are measured against exact search for recall, latency and projected cost, and a recommendation is validated by replay before it is called ready. Metadata-drift, wrong-dimension and duplicate defects block the plan, with an eval over 12 corpora.
 
 ## Live demos
 
