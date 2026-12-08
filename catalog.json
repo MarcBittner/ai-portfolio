@@ -1588,5 +1588,10 @@
     "name": "lead-qualification-agent-audit",
     "tag": "An AI lead-qualification agent for a sale-leaseback business, replayed through the failures LLM agents hit in production (invented fields, injected instructions, PII echo, malformed output, wrong arithmetic, provider outage): a naive agent and a guarded one run side by side on the same model output, with a per-class eval and one declared gap.",
     "url": "https://lead-qualification-agent-audit.demo.tanglement.ai"
+  },
+  {
+    "name": "health-center-equity-analytics",
+    "tag": "Answers plain-English quality-measure questions for a community health center (diabetes A1c control, blood pressure, cancer screening) by race, language and insurance: a model only turns the question into a validated query, code computes rates with confidence intervals, suppresses small groups and flags equity gaps, refuses patient-level requests, rejects invented numbers in the summary, eval.",
+    "url": "https://health-center-equity-analytics.demo.tanglement.ai"
   }
 ]
