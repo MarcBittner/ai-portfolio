@@ -104,10 +104,19 @@ def vendor_ticket(inc: Incident, analysis: dict) -> str | None:
     return "\n".join(lines)
 
 
-def validate(text: str, allowed_text: str, attribution: str) -> str | None:
+BELOW_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:%|percent|GB/s|Gb/s)?\s*(?:below|under|short)", re.I)
+
+
+def validate(text: str, allowed_text: str, attribution: str, must_have: tuple[str, ...] = (), deficit: str = "") -> str | None:
     """Return a rejection reason, or None when the model's text stays inside the computed facts."""
     if not text.strip():
         return "empty answer"
+    missing = [m for m in must_have if m not in text]
+    if missing:
+        return f"omits computed figure {missing[0]}"
+    wrong = [n for n in BELOW_RE.findall(text) if deficit and n != deficit]
+    if wrong:
+        return f"states {wrong[0]} as the shortfall; computed shortfall is {deficit}"
     allowed = set(NUM_RE.findall(allowed_text))
     extra = [n for n in NUM_RE.findall(text) if n not in allowed]
     if extra:
@@ -132,6 +141,7 @@ def narrate(inc: Incident, analysis: dict, visitor: str = "") -> dict:
         return out
     system = ("You write a short, calm status update from a GPU cloud support engineer to a customer. "
               "Use only the facts given, copy numbers exactly, never add numbers, 3 sentences at most. "
+              "State the measured bandwidth and the percent below expected. "
               "Say plainly who owns the fault: the provider, we, or the customer's job.")
     a = llm.chat(system, "Facts:\n" + "\n".join(fact_lines) + "\nWrite the update.", visitor=visitor, max_tokens=110)
     out.update(tier=a.tier, label=a.label, model=a.model, latency_ms=a.latency_ms)
@@ -141,7 +151,9 @@ def narrate(inc: Incident, analysis: dict, visitor: str = "") -> dict:
     if a.tier == "offline":
         out["validation"] = "gateway answered from its offline tier: deterministic text shown"
         return out
-    bad = validate(a.text, " ".join(fact_lines) + " " + inc.job["name"], attribution if f else "")
+    bw = analysis["busbw"]
+    bad = validate(a.text, " ".join(fact_lines) + " " + inc.job["name"], attribution if f else "",
+                   (str(bw["measured_gbps"]), str(bw["deficit_pct"])), str(bw["deficit_pct"]))
     if bad:
         out["validation"] = f"model text rejected ({bad}): deterministic text shown"
         out["rejected_text"] = a.text
