@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Lint is run as a separate step (npm run lint), not during the production
   // build, so a style nit can't block a deploy.
+  async rewrites() {
+    return [{ source: "/health", destination: "/api/health" }];
+  },
   eslint: { ignoreDuringBuilds: true },
 } as NextConfig;
 
