@@ -129,6 +129,7 @@ jobs:
           - voice-agent-rl-environment
           - llm-inference-router
           - deterministic-workflow-agent
+          - pay-app-reconciliation-agent
           - process-to-bpmn-improvement-loop
           - provider-onboarding-conformance
           - agent-trace-eval-demo
