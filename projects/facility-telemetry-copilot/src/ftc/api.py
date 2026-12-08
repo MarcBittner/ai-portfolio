@@ -97,6 +97,11 @@ def run_investigation(req: InvestigateReq, request: Request) -> dict[str, Any]:
     return res
 
 
+@app.post("/api/summary")
+def summary(req: InvestigateReq, request: Request) -> dict[str, str]:
+    return _summary(investigate(_inc(req.incident, req.seed)), _visitor(request))
+
+
 @app.get("/api/evidence")
 def evidence(incident: str, id: str, seed: int = 0) -> dict[str, Any]:
     try:

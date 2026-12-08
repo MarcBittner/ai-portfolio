@@ -104,3 +104,10 @@ def test_eval_endpoint():
 @pytest.mark.parametrize("n", [1, 100])
 def test_bad_seed_is_404(n):
     assert client.get("/api/incidents/cdu-setpoint", params={"seed": n if n > 50 else -n}).status_code == 404
+
+
+def test_summary_endpoint_returns_wording_and_source(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(llm, "chat", _fake("CDU-3 dropped at 09:20; revert the setpoint."))
+    r = client.post("/api/summary", json={"incident": "cdu-setpoint"}).json()
+    assert r["source"] == "model-x" and "CDU-3" in r["text"]
