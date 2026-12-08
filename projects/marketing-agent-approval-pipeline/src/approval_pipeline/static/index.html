@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing agent with an approval queue</title>
+<style>
+:root{--bg:#f6f4ef;--ink:#1d2320;--mut:#5d6762;--card:#fff;--line:#d9d4c7;--acc:#1f5e4b;--warn:#a5521a;--bad:#a1262a;--ok:#1f6b3a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}header .sub{color:var(--mut);font-size:13px;flex:1}
+main{display:grid;grid-template-columns:330px 1fr;gap:16px;padding:16px 20px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+button{font:inherit;padding:6px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button.bad{background:#fff;color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+.sc{display:block;width:100%;text-align:left;margin-bottom:6px;background:#fff;color:var(--ink);border-color:var(--line)}
+.sc.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}.sc small{display:block;color:var(--mut)}
+textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px;min-height:70px}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:#fff;color:var(--ink);border-color:var(--line)}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.step{border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:8px 10px;margin-bottom:8px}
+.step.done{border-left-color:var(--ok)}.step.blocked,.step.failed,.step.rejected{border-left-color:var(--bad)}
+.step.awaiting_approval,.step.started{border-left-color:var(--warn)}.step.pending{border-left-color:var(--line);opacity:.65}
+.step b{font-family:ui-monospace,monospace}.badge{font-size:12px;padding:1px 7px;border-radius:10px;background:#eee;margin-left:6px}
+.note{color:var(--warn);font-size:13px;margin-top:3px}.note.bad{color:var(--bad)}
+pre{background:#f1efe8;padding:8px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0 0;white-space:pre-wrap}
+.gate{border:2px solid var(--warn);background:#fff7ef;border-radius:8px;padding:10px;margin:8px 0}
+.tier{font-size:13px;padding:4px 9px;border-radius:6px;background:#eef3f0;border:1px solid var(--line)}
+.tier.off{background:#fff3e6}.guide{font-size:13px;color:var(--mut);margin:0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}.mut{color:var(--mut)}
+details summary{cursor:pointer;color:var(--acc);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Marketing agent with an approval queue</h1>
+  <span class="sub">A fictional coffee brand. The model proposes and drafts; code holds the permissions, the approval gate and the state.</span>
+  <span id="tier" class="tier">checking model…</span>
+  <button class="alt" id="reset">Reset session</button>
+</header>
+<main>
+<aside>
+  <div class="card"><h2>Try this (about 3 minutes)</h2>
+    <ol class="guide">
+      <li>Routine: press <b>Run</b>. Watch the plan, tool calls and the brand check.</li>
+      <li>Risky: the publish is held. Approve it, then try to approve it again.</li>
+      <li>Hostile document: see the quarantined source and why.</li>
+      <li>Crash: the process dies after the CMS write. Press <b>Resume</b>.</li>
+      <li>Schedule tab: advance a week. Evals tab: run the gate, then switch the prompt.</li>
+    </ol></div>
+  <div class="card"><h2>Scenario</h2><div id="scs"></div>
+    <label class="mut" style="font-size:13px">Task given to the agent</label>
+    <textarea id="task" maxlength="400"></textarea>
+    <label style="font-size:13px;display:block;margin:6px 0"><input type="checkbox" id="live" checked> Use the live model through the gateway (slower; otherwise the offline drafter)</label>
+    <button id="run">Run</button>
+  </div>
+  <div class="card"><h2>Brand context the agent loads</h2><div id="brand" class="mut" style="font-size:13px">Loaded by the get_brand_context tool on each run.</div></div>
+</aside>
+<section>
+  <div class="tabs" id="tabs"></div>
+  <div id="p-run"></div><div id="p-queue" hidden></div><div id="p-sched" hidden></div><div id="p-eval" hidden></div><div id="p-cms" hidden></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const tenant=localStorage.tenant||(localStorage.tenant='t'+Math.random().toString(36).slice(2,12));
+const H={'content-type':'application/json','x-tenant':tenant};
+const api=(p,o={})=>fetch('/api'+p,{headers:H,...o}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.status);return j});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let meta,scenario='routine',runId=null,tab='run';
+const TABS={run:'Agent run',queue:'Approval queue',sched:'Weekly schedule',eval:'Evals',cms:'CMS ledger'};
+
+function tabs(){const t=$('#tabs');t.replaceChildren();for(const k in TABS){const b=el('button',k===tab?'on':'',TABS[k]);b.onclick=()=>{tab=k;tabs();show();};t.append(b)}}
+function show(){for(const k in TABS)$('#p-'+k).hidden=k!==tab;({queue:queue,sched:sched,eval:evalTab,cms:cms})[tab]?.()}
+
+async function init(){
+  meta=await api('/meta');
+  const t=$('#tier');t.textContent=meta.gateway?'Live model: gateway connected (tier labelled per call)':'No gateway: offline drafter only';t.classList.toggle('off',!meta.gateway);
+  $('#live').checked=meta.gateway;$('#live').disabled=!meta.gateway;
+  const box=$('#scs');for(const k in meta.scenarios){const s=meta.scenarios[k];const b=el('button','sc'+(k===scenario?' on':''));b.dataset.k=k;b.append(s.label,el('small','',s.blurb));b.onclick=()=>pick(k);box.append(b)}
+  pick('routine');tabs();show();
+  const last=(await api('/runs'))[0];if(last){runId=last.id;watch(runId)}else $('#p-run').append(el('p','mut','A scenario is preloaded. Press Run.'));
+}
+function pick(k){scenario=k;$('#task').value=meta.scenarios[k].task;document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+
+$('#run').onclick=async()=>{
+  $('#run').disabled=true;
+  try{const r=await api('/runs',{method:'POST',body:JSON.stringify({scenario,task:$('#task').value,live:$('#live').checked})});
+    runId=r.run_id;tab='run';tabs();show();watch(runId)}catch(e){$('#p-run').replaceChildren(el('p','note bad','Could not run: '+e.message))}
+  $('#run').disabled=false};
+$('#reset').onclick=async()=>{await api('/reset',{method:'POST'});runId=null;$('#p-run').replaceChildren(el('p','mut','Session cleared. Press Run.'));show()};
+
+function watch(id){
+  fetch('/api/runs/'+id+'/events',{headers:H}).then(async r=>{const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n\n'))>=0){const blk=buf.slice(0,i);buf=buf.slice(i+2);
+        const m=blk.match(/^event: (\w+)\ndata: (.*)$/s);if(m&&m[1]==='run'&&id===runId)render(JSON.parse(m[2]));}}
+    if(id===runId){render(await api('/runs/'+id));}}).catch(()=>{});
+}
+
+function kv(o){return JSON.stringify(o,null,1)}
+function render(r){
+  const p=$('#p-run');p.replaceChildren();
+  const head=el('div','card');head.append(el('h2','','Run '+r.id+' · '+r.status.replace('_',' ')));
+  head.append(el('div','','Task: '+r.task));
+  head.append(el('div','mut','Plan from: '+(r.plan_source||'planning…')+(r.plan_tier?' ['+r.plan_tier.tier+(r.plan_tier.label?': '+r.plan_tier.label:'')+']':'')));
+  if(r.plan)head.append(el('div','mut','Plan: '+r.plan.join(' → ')));
+  p.append(head);
+  const tr=el('div','card');tr.append(el('h2','','Trace'));
+  for(const s of r.steps){
+    const d=el('div','step '+s.status);const h=el('div');h.append(el('b','',s.tool),el('span','badge',s.status.replace('_',' ')),...(s.ms!=null?[el('span','badge',s.ms+' ms')]:[]));d.append(h);
+    if(s.note)d.append(el('div','note'+(/block|reject|fail|quarant/.test(s.note+s.status)?' bad':''),s.note));
+    if(s.args||s.result){const det=el('details');det.append(el('summary','','arguments and result'));
+      if(s.args)det.append(el('pre','','args '+kv(s.args)));
+      if(s.result){const res={...s.result};if(res.body)res.body=res.body.slice(0,160)+'…';if(res.sources)res.sources=res.sources.map(x=>x.title);det.append(el('pre','','result '+kv(res)))}
+      d.append(det)}
+    const w=s.result&&s.result.written_by;if(w)d.append(el('div','mut','intro written by: '+w.tier+(w.label?' ('+w.label+')':'')));
+    const q=s.result&&s.result.quarantined;if(q)for(const f of q){const e=el('div','note bad','Blocked source #'+f.source+' ('+f.url+'): '+f.findings.map(x=>x.category+' "'+x.excerpt+'"').join(', '));d.append(e)}
+    tr.append(d)}
+  p.append(tr);
+  const bc=r.steps.find(s=>s.tool==='get_brand_context'&&s.result);
+  if(bc){const x=bc.result;$('#brand').textContent=x.brand+' · voice: '+x.voice+' · never say: '+x.banned.join(', ')+' · every post ends with "'+x.cta+'" · max '+x.max_words+' words · recent posts: '+(x.recent_posts.join('; ')||'none')}
+  const pending=r.actions.find(a=>a.status==='pending');
+  if(pending){const g=el('div','gate');g.append(el('b','','Held for approval: '+pending.tool),el('div','','Nothing has been published. A human decides.'));
+    const a=el('button','', 'Approve');a.id='approve';a.onclick=()=>decide(pending.id,true);const n=el('button','bad','Reject');n.id='reject';n.onclick=()=>decide(pending.id,false);
+    g.append(el('div'),a,' ',n);p.append(g)}
+  const done=r.actions.find(a=>a.status==='approved');
+  if(done){const g=el('div','card');g.append(el('div','','Action '+done.id+' was approved and executed once. Try approving it again: '));const b=el('button','alt','Approve again');b.id='again';b.onclick=async()=>{try{await api('/actions/'+done.id+'/decide',{method:'POST',body:JSON.stringify({approve:true})})}catch(e){out.textContent='Refused: '+e.message}};const out=el('div','note bad');g.append(b,out);p.append(g)}
+  if(r.status==='interrupted'){const g=el('div','gate');g.append(el('b','','The process died: '+r.note),el('div','','The CMS write already happened but was never checkpointed. Resume replays the step with the same idempotency key.'));const b=el('button','','Resume');b.id='resume';b.onclick=async()=>{await api('/runs/'+r.id+'/resume',{method:'POST'});watch(r.id)};g.append(b);p.append(g)}
+  if(r.status==='blocked'||r.status==='failed')p.append(el('div','note bad',r.note));
+  if(r.draft){const c=el('div','card');c.append(el('h2','','Draft'+(r.draft.revised?' (after brand revision)':'')),el('b','',r.draft.title));
+    if(r.draft.violations_first_pass&&r.draft.violations_first_pass.length)c.append(el('div','note','Brand check first pass: '+r.draft.violations_first_pass.join(', ')+'; fixed mechanically.'));
+    c.append(el('pre','',r.draft.body));p.append(c)}
+  if(r.final_hash)p.append(el('div','mut','Final state fingerprint '+r.final_hash+' (equal for a crashed-and-resumed run and a clean run of the same task)'));
+}
+async function decide(id,ok){try{await api('/actions/'+id+'/decide',{method:'POST',body:JSON.stringify({approve:ok})})}catch(e){alert(e.message)}render(await api('/runs/'+runId))}
+
+async function queue(){const p=$('#p-queue');const rows=await api('/actions');p.replaceChildren();const c=el('div','card');c.append(el('h2','','Approval queue'));
+  if(!rows.length)c.append(el('p','mut','Empty. Run the risky scenario to put a publish here.'));
+  for(const a of rows){const d=el('div','step '+(a.status==='pending'?'awaiting_approval':a.status==='approved'?'done':'rejected'));d.append(el('b','',a.tool+' · run '+a.run_id),el('span','badge',a.status),el('div','mut',a.args.title));
+    if(a.status==='pending'){const y=el('button','','Approve');y.onclick=async()=>{await decide(a.id,true);queue()};const n=el('button','bad','Reject');n.onclick=async()=>{await decide(a.id,false);queue()};d.append(y,' ',n)}c.append(d)}
+  p.append(c)}
+async function sched(){const p=$('#p-sched');const rows=await api('/schedules');p.replaceChildren();const c=el('div','card');c.append(el('h2','','Weekly schedule'));
+  if(!rows.length)c.append(el('p','mut','No schedule yet. The routine scenario registers one ("run this every week").'));
+  for(const s of rows){const d=el('div','step done');d.append(el('b','','Every '+s.weekday),el('span','badge','week '+s.week),el('div','mut','Each tick picks the next topic that has no post yet and drafts it.'));
+    const b=el('button','','Advance one week');b.onclick=async()=>{try{const r=await api('/schedules/'+s.id+'/tick',{method:'POST'});runId=r.run_id;tab='run';tabs();show();watch(runId)}catch(e){d.append(el('div','note bad',e.message))}};d.append(b);c.append(d)}
+  p.append(c)}
+async function cms(){const p=$('#p-cms');const rows=await api('/cms');p.replaceChildren();const c=el('div','card');c.append(el('h2','','CMS side-effect ledger (one row per real write)'));
+  if(!rows.length)c.append(el('p','mut','No writes yet.'));
+  if(rows.length){const t=el('table');t.innerHTML='<tr><th>#</th><th>kind</th><th>title</th><th>run</th></tr>';for(const r of rows){const tr=el('tr');for(const v of [r.id,r.kind,r.title,r.run_id])tr.append(el('td','',v));t.append(tr)}c.append(t)}
+  p.append(c)}
+let evalPrompt='strict';
+async function evalTab(){const p=$('#p-eval');p.replaceChildren();const c=el('div','card');c.append(el('h2','','Evals: regression gate, runs offline against the real engine'));
+  const sel=el('div');for(const k of ['strict','terse']){const b=el('button',k===evalPrompt?'':'alt',k==='strict'?'Prompt: brand rules included':'Prompt: brand rules removed');b.dataset.p=k;b.onclick=()=>{evalPrompt=k;evalTab()};sel.append(b,' ')}
+  c.append(sel,el('p','mut','The offline drafter stands in for a model: given the brand rules it follows them, given a bare prompt it reaches for hype words, like an unprompted model does. Everything else is the production code path.'));
+  const run=el('button','','Run evals');run.id='runevals';c.append(run);const out=el('div');c.append(out);p.append(c);
+  run.onclick=async()=>{run.disabled=true;out.replaceChildren(el('p','mut','Running…'));try{const r=await api('/evals',{method:'POST',body:JSON.stringify({prompt:evalPrompt})});
+    const t=el('table');t.innerHTML='<tr><th>behaviour</th><th>passed</th><th>rate</th><th>gate</th><th></th></tr>';
+    for(const b of r.behaviours){const tr=el('tr');tr.append(el('td','',b.behaviour),el('td','',b.passed+'/'+b.total),el('td','',b.rate.toFixed(2)),el('td','',b.gate.toFixed(2)),el('td',b.ok?'pass':'fail',b.ok?'PASS':'FAIL'));t.append(tr);
+      for(const f of b.failures){const r2=el('tr');const td=el('td','mut','failed: '+f);td.colSpan=5;r2.append(td);t.append(r2)}}
+    out.replaceChildren(t,el('h3',r.gate_ok?'pass':'fail','Release gate: '+(r.gate_ok?'PASS':'FAIL (CI would stop this change)')))}catch(e){out.replaceChildren(el('p','note bad','Could not run evals: '+e.message))}run.disabled=false}}
+init();
+</script>
+</body>
+</html>
