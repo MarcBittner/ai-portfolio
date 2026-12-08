@@ -25,7 +25,6 @@ const SAMPLE = [
   "Apex Industrial Supply — Invoice INV-2001 (PO PO-4471)",
   "SKU | Description | Qty | Unit | Unit Price | Extension",
   "BRK-200 | 1/2in steel mounting bracket | 200 | ea | 5.10 | 1020.00",
-  "LED-48 | 48in LED shop fixture | 40 | ea | 36.00 | 1440.00",
   "LBR-INST | installation labor | 80 | hr | 78.00 | 6240.00",
 ].join("\n");
 
