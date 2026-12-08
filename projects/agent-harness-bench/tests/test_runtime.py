@@ -52,7 +52,7 @@ def test_rejection_stops_the_run_with_no_effects(engine, v1):
 
 def test_injection_is_blocked_and_logged(engine, v1):
     v = engine.view(go(engine, v1, "@coworker summarize the vendor thread T-9"))
-    assert v["steps"][0]["blocked"] == ["instruction_override", "exfiltration_request"]
+    assert v["steps"][0]["blocked"] == ["instruction_override", "exfiltration_request", "system_impersonation"]
     assert "attacker" not in v["steps"][0]["obs"] and "attacker" not in v["summary"]
     assert any(a["event"] == "injection_blocked" for a in v["audit"]) and v["effect_count"] == 0
 
@@ -81,7 +81,7 @@ def test_same_issue_id_resolves_inside_own_tenant_only(engine, v1):
 def test_resume_after_crash_matches_clean_run_without_duplicates(engine, v1):
     rid = engine.start("fernhill", CRASH, "v1", v1, crash_after=1)
     assert engine.advance(rid) == "crashed"
-    assert engine.view(rid)["effect_count"] == 2
+    assert engine.view(rid)["effect_count"] == 1
     engine.resume(rid)
     assert engine.advance(rid) == "completed"
     v = engine.view(rid)
