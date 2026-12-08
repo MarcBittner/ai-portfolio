@@ -1398,5 +1398,10 @@
     "name": "wellness-plan-claims-desk",
     "tag": "Veterinary wellness-plan claims desk: a model maps messy invoice lines to plan benefits, integer-cents code adjudicates (allowance, yearly limit, discount, payment grace), staff approve, idempotent ledger; eval gate counts coverage granted in error (TypeScript, Node).",
     "url": "https://wellness-plan-claims-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "point-of-injury-data-relay",
+    "tag": "Point-of-injury vitals relay: devices sign and hash-chain readings, keep alerting through a link outage, hub quarantines altered, lost or repeated records, FHIR export, role-scoped audit, LLM handoff checked against computed facts; eval gate on false alerts (Python, FastAPI).",
+    "url": "https://point-of-injury-data-relay.demo.tanglement.ai"
   }
 ]
