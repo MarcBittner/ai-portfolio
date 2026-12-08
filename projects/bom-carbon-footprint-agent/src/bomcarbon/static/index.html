@@ -88,7 +88,7 @@ function renderSummary(){
   let h=`<p style="margin:10px 0 4px"><b>Narration</b> <span class="pill">${esc(n.label)}</span></p><p style="margin:0">${esc(n.raw)}</p>`;
   if(n.ok)h+='<p class="ok" style="margin:6px 0 0">Verified: every number and line id matches the code.</p>';
   else{
-    h+='<div class="banner"><b class="bad">Verification failed.</b><ul style="margin:4px 0 0;padding-left:18px">'+
+    h+='<div class="banner"><b class="bad">Caught a wrong model answer.</b><ul style="margin:4px 0 0;padding-left:18px">'+
     n.drift.map(d=>`<li>Model said <b>${d.stated_kg} kg</b>; code computed <b>${d.code_kg} kg</b> (${esc(d.against)}). Code value wins.</li>`).join('')+
     n.dropped_ids.map(i=>`<li>Cited line <b>${esc(i)}</b> does not exist: dropped.</li>`).join('')+
     `</ul><p style="margin:6px 0 0">Corrected: ${esc(n.corrected)}</p></div>`;
