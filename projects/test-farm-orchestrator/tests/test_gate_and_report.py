@@ -126,3 +126,62 @@ def test_model_answer_used_when_grounded(monkeypatch):
     out = report.draft(pools)
     assert out["source"]["kind"] == "llm" and out["prose"] == text
     assert "small CPU model" in out["source"]["label"]
+
+
+def test_llm_retries_when_gateway_busy(monkeypatch):
+    import io
+    import json
+    import urllib.error
+
+    from farm import llm
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    calls = []
+    busy = json.dumps({"error": {"retryable": True, "retry_after": 1}}).encode()
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake(req, timeout=0):
+        calls.append(1)
+        if len(calls) < 3:
+            raise urllib.error.HTTPError("http://x", 429, "busy", {}, io.BytesIO(busy))
+        return Resp(json.dumps({"x_tier": "fallback", "x_label": "cpu", "model": "q",
+                                "choices": [{"message": {"content": " hi "}}]}).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    got = llm.complete("s", "p")
+    assert got and got.text == "hi" and len(calls) == 3
+
+
+def test_llm_gives_up_on_non_retryable(monkeypatch):
+    import io
+    import urllib.error
+
+    from farm import llm
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+
+    def fake(req, timeout=0):
+        raise urllib.error.HTTPError("http://x", 429, "limit", {}, io.BytesIO(
+            b'{"error":{"limit":"daily","retryable":false}}'))
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    assert llm.complete("s", "p") is None
+
+
+def test_ranking_is_code_decided_and_bullets_collapsed(monkeypatch):
+    from farm import llm
+    pools = seed_pools()
+    ranked = [c.id for c in report.ranked_changes(report.facts(pools)["changes"])]
+    assert ranked == ["C1", "C4", "C5", "C2", "C3"]
+    text = ("Both clusters sit on one image and one slot density, so the farm causes them.\n"
+            "- - C1: raises ios-sim capacity to meet its wait target\n"
+            "- - C4: rolls back chromium-124 where 50 runs failed")
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: llm.Completion(text, "free", "", "m"))
+    out = report.draft(pools)
+    assert out["source"]["kind"] == "llm" and "- - " not in out["prose"]
