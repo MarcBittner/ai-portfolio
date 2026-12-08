@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>identity-flow-poc-builder</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:12px 0 4px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:wait}
+select{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr.pick td{background:#12301c}tr.feas td:first-child{color:var(--ok)}tr.base td{background:#1c2733}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.kv span{display:inline-block;min-width:150px;color:var(--dim)}
+</style></head><body>
+<header><h1>identity-flow-poc-builder</h1>
+<p>Call notes and a customer's recorded pilot samples go in. Out come a generated sign-in flow, a mock login replay, an agent token exchange policy and an integration checklist, none of it marked ready until a validator replays it. Synthetic data.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" id="t1">1. Retailer: analyze the call notes</button>
+<button class="try" id="t2">2. Generate flow and validate</button>
+<button class="try" id="t3">3. Lender: why is it not ready?</button>
+<button class="try" id="t4">4. Apply the fix and re-run</button>
+<button class="try" id="t5">5. Show the eval</button>
+</div>
+<div class="row" style="margin-top:8px"><label><input type="checkbox" id="llm"> let the shared free model read the notes and pick the step-up factor (code rejects anything it cannot verify)</label>
+<span class="dim" id="llmnote"></span></div>
+</div>
+<div class="card"><div class="row"><label>Customer <select id="cus"></select></label>
+<button id="bAn">Analyze</button><button id="bGen">Generate flow and validate</button><button class="sec" id="bEval">Eval</button></div>
+<p class="dim" id="summary" style="margin:8px 0 0"></p><pre id="notes" style="margin-top:6px"></pre></div>
+<div id="out"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let C={};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+function busy(on,msg){document.querySelectorAll('button').forEach(b=>b.disabled=on);if(msg)$('out').innerHTML='<div class="card dim">'+esc(msg)+'</div>'}
+async function init(){
+  const d=await api('/customers');
+  d.customers.forEach(p=>{C[p.id]=p;$('cus').add(new Option(p.title,p.id))});
+  $('llm').checked=d.gateway;$('llm').disabled=!d.gateway;
+  $('llmnote').textContent=d.gateway?'':'no model gateway configured: offline rules only';
+  show();
+}
+function show(){const p=C[$('cus').value];$('summary').textContent=p.summary;$('notes').textContent=p.notes}
+$('cus').onchange=()=>{show();$('out').innerHTML=''};
+const body=()=>({customer:$('cus').value,use_model:$('llm').checked});
+function req(a){const r=a.requirements;return '<h3>Requirements read from the call notes</h3><div class="kv">'+
+ '<div><span>primary sign-in</span>'+esc(r.primary_method)+'</div><div><span>users to migrate</span>'+(r.users_k||'?')+' thousand, '+esc(r.legacy_hash)+' hashes</div>'+
+ '<div><span>agent token lifetime</span>&le; '+r.agent_ttl_min+' minutes</div><div><span>sensitive scopes</span>'+esc(r.sensitive_scopes.join(', '))+'</div>'+
+ '<div><span>federation</span>'+esc(r.sso_protocols.join(', '))+' ('+esc(r.directory.join(', '))+')</div><div><span>excluded factors</span>'+esc(r.excluded_factors.join(', ')||'none')+'</div>'+
+ '<div><span>read by</span><b>'+esc(r.source)+'</b></div></div>'}
+function risks(a){return '<h3>Risks derived from the input, with sources</h3><table><tr><th>level</th><th>risk</th><th>source</th></tr>'+
+ a.risks.map(x=>'<tr><td class="'+(x.level==='blocker'||x.level==='high'?'bad':'warn')+'">'+x.level+'</td><td>'+esc(x.text)+'</td><td class="dim">'+esc(x.source)+'</td></tr>').join('')+'</table>'}
+function findings(a){if(!a.findings.length)return '<p class="ok">No defect found in the recorded pilot samples.</p>';
+ return a.findings.map(f=>'<div class="card" style="border-color:var(--bad)"><h2 class="bad">'+esc(f.title)+'</h2><p>'+esc(f.cause)+'</p>'+
+ '<div class="dim">Evidence:<br>'+f.evidence.map(esc).join('<br>')+'</div><p><b>Proposed fix:</b> '+esc(f.fix)+'</p></div>').join('')}
+function analysis(a){return '<div class="card"><h2>Analysis: '+esc(a.title)+'</h2>'+req(a)+findings(a)+risks(a)+'</div>'}
+function logins(p){return '<h3>Mock login replay of the generated flow</h3><table><tr><th></th><th>recorded login</th><th>expected</th><th>result</th><th>path</th></tr>'+
+ p.logins.map(l=>'<tr><td class="'+(l.pass?'ok':'bad')+'">'+(l.pass?'PASS':'FAIL')+'</td><td>'+esc(l.label)+'</td><td>'+l.expected+'</td><td>'+l.outcome+(l.acr?' ('+esc(l.acr)+')':'')+'</td><td class="dim">'+
+ l.trace.map(t=>esc(t.step)+': '+esc(t.note)).join('<br>')+'</td></tr>').join('')+'</table>'}
+function exchangeBox(cid,pol){const c=C[cid];return '<h3>Agent token exchange (MCP-style): try it</h3><div class="row"><label>User <select id="xu">'+c.users.filter(u=>c.grants[u]).map(u=>'<option>'+u+'</option>').join('')+'</select></label>'+
+ c.tools.map(t=>'<label><input type="checkbox" class="xs" value="'+t.name+'" checked> '+t.name+(t.sensitive?' (sensitive)':'')+'</label>').join('')+
+ '<label><input type="checkbox" id="xstep"> step-up completed</label><button id="xgo">Exchange</button></div><pre id="xout" style="margin-top:6px">Policy: '+esc(JSON.stringify(pol))+'</pre>'}
+async function doExchange(){const r=await api('/exchange',{customer:$('cus').value,user:$('xu').value,stepup:$('xstep').checked,
+ requested:[...document.querySelectorAll('.xs:checked')].map(x=>x.value)});
+ $('xout').textContent='Token claims: '+JSON.stringify(r.claims)+'\nDenied: '+(Object.keys(r.denied).length?JSON.stringify(r.denied):'none')}
+function plan(r){const ok=r.status==='READY',p=r.plan,f=p.factor;
+ let h='<div class="card"><h2>Validated plan <span class="pill '+(ok?'ok':'bad')+'">'+r.status+'</span></h2>'+
+ '<p>Step-up factor <b>'+esc(f.factor)+'</b>, chosen by: <b>'+esc(f.source)+'</b>'+(f.reason?'<br><i>'+esc(f.reason)+'</i>':'')+(f.rejected?'<br><span class="warn">'+esc(f.rejected)+'</span>':'')+'</p>'+
+ '<h3>Validator</h3><table>'+r.checks.map(c=>'<tr><td class="'+(c.pass?'ok':'bad')+'">'+(c.pass?'PASS':'FAIL')+'</td><td>'+esc(c.check)+'</td><td class="dim">'+esc(c.detail)+'</td></tr>').join('')+'</table>';
+ if(!ok)h+='<p class="bad">Not marked ready: a plan is only ready when every check passes.</p>';
+ h+=logins(p)+exchangeBox(r.analysis.customer,p.policy)+
+ '<h3>Integration checklist</h3><table><tr><th>item</th><th>owner</th><th>status</th></tr>'+p.checklist.map(c=>'<tr><td>'+esc(c.item)+'</td><td>'+esc(c.owner)+'</td><td class="'+(c.status.startsWith('blocked')?'bad':c.status.startsWith('open')?'warn':'ok')+'">'+esc(c.status)+'</td></tr>').join('')+'</table>'+
+ '<h3>Generated flow definition'+(ok?'':' (provisional)')+'</h3><pre>'+esc(JSON.stringify(p.flow,null,1))+'</pre><h3>Generated integration code</h3><pre>'+esc(p.script)+'</pre></div>';return h}
+function hook(){const b=$('xgo');if(b)b.onclick=doExchange}
+async function analyze(){busy(true,'Analyzing...');try{const a=await api('/analyze',body());$('out').innerHTML=analysis(a)}finally{busy(false)}}
+async function generate(){busy(true,'Generating the flow'+($('llm').checked?' and asking the model (a few seconds on the small CPU model)':'')+'...');
+ try{const r=await api('/generate',body());$('out').innerHTML=analysis(r.analysis)+plan(r);hook();
+  r.analysis.findings.forEach(f=>{$('out').insertAdjacentHTML('beforeend','<div class="card"><button class="fixbtn" data-code="'+f.code+'">Apply the proposed fix and re-run</button></div>')});
+  document.querySelectorAll('.fixbtn').forEach(b=>b.onclick=()=>fix(b.dataset.code))}finally{busy(false)}}
+async function fix(code){busy(true,'Applying the fix and re-running...');try{const f=await api('/fix',{...body(),code});const r=f.result;
+ $('out').innerHTML='<div class="card"><h2>Before and after the fix ('+esc(code)+')</h2><table><tr><th></th><th>status</th><th>failed checks</th></tr>'+
+ ['before','after'].map(k=>'<tr><td>'+k+'</td><td class="'+(f[k].status==='READY'?'ok':'bad')+'">'+f[k].status+'</td><td>'+(f[k].failed.map(esc).join('<br>')||'none')+'</td></tr>').join('')+'</table></div>'+plan(r);hook()}finally{busy(false)}}
+async function evalTab(){busy(true,'Running the eval...');try{const e=await api('/eval');
+ $('out').innerHTML='<div class="card"><h2>Eval <span class="pill '+(e.passed?'ok':'bad')+'">'+(e.passed?'ALL GATES PASS':'GATE FAILED')+'</span></h2>'+
+ '<h3>Gates</h3><table>'+e.gates.map(g=>'<tr><td class="'+(g.pass?'ok':'bad')+'">'+(g.pass?'PASS':'FAIL')+'</td><td>'+esc(g.gate)+'</td><td class="dim">'+esc(g.detail)+'</td></tr>').join('')+'</table>'+
+ '<h3>Diagnosis per defect class</h3><table><tr><th>class</th><th>cases</th><th>recall</th><th>precision</th><th>false alarms</th></tr>'+e.classes.map(c=>'<tr><td>'+c.class+'</td><td>'+c.cases+'</td><td>'+c.recall+'</td><td>'+c.precision+'</td><td>'+c.false_alarms+'</td></tr>').join('')+'</table>'+
+ '<h3>Every case</h3><table><tr><th>customer</th><th>injected</th><th>found</th><th>status</th><th>after fix</th></tr>'+e.cases.map(c=>'<tr><td>'+c.customer+'</td><td>'+c.defect+'</td><td class="'+(c.correct?'ok':'bad')+'">'+(c.found.join(', ')||'nothing')+'</td><td>'+c.status+'</td><td>'+(c.after_fix||'-')+'</td></tr>').join('')+'</table><p class="dim">'+esc(e.note)+'</p></div>'}finally{busy(false)}}
+function pick(id){$('cus').value=id;show()}
+$('bAn').onclick=analyze;$('bGen').onclick=generate;$('bEval').onclick=evalTab;
+$('t1').onclick=()=>{pick('retail-passwordless');analyze()};$('t2').onclick=()=>{pick('retail-passwordless');generate()};
+$('t3').onclick=()=>{pick('lending-agent-assistant');generate()};$('t4').onclick=()=>{pick('lending-agent-assistant');fix('scope_escalation')};$('t5').onclick=evalTab;
+init();
+</script></body></html>
