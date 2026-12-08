@@ -22,7 +22,7 @@ include = ["src/resolver/gate.json", "src/resolver/static/index.html"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 src = ["src", "tests"]
 
 [tool.ruff.lint]
