@@ -1108,5 +1108,10 @@
     "name": "soc-pilot-deployment-desk",
     "tag": "Before and after putting an AI alert-triage service into a locked-down customer network: readiness review, sizing, triage with case timeline, monitoring.",
     "url": "https://soc-pilot-deployment-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-runtime-isolation-planner",
+    "tag": "Isolation tier (gVisor, Firecracker or refuse) for untrusted agent code, cold-start model per snapshotter, placement and launch spec; the model advises, code decides",
+    "url": "https://agent-runtime-isolation-planner.demo.tanglement.ai"
   }
 ]
