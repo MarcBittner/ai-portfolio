@@ -210,7 +210,22 @@ def kb_search(query: str) -> str:
         score = len(terms & set(keys))
         if score > best_score:
             best, best_score = fact, score
-    return best if best else "No matching entry in the knowledge base."
+    if not best:
+        return "No matching entry in the knowledge base."
+    return f"{best} [doc_fetch ids: {', '.join(_DOCS)}]"
+
+
+def _resolve_doc(text: str) -> str | None:
+    words = set(_WORD.findall(text.lower()))
+    for doc_id in _DOCS:
+        if doc_id in words:
+            return doc_id
+    best, best_score = None, 0
+    for doc_id, body in _DOCS.items():
+        score = len(words & set(_WORD.findall(body.lower())))
+        if score > best_score:
+            best, best_score = doc_id, score
+    return best
 
 
 def doc_fetch(doc_id: str) -> str:
@@ -218,6 +233,9 @@ def doc_fetch(doc_id: str) -> str:
     key = str(doc_id).strip().lower()
     if key in _DOCS:
         return _DOCS[key]
+    resolved = _resolve_doc(key)
+    if resolved:
+        return _DOCS[resolved]
     raise ToolError(f"unknown document {doc_id!r}; have: {', '.join(_DOCS)}")
 
 
