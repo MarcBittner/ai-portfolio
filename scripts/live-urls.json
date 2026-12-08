@@ -59,5 +59,6 @@
  "gpu-cloud-security-iac-baseline": "https://gpu-cloud-security-iac-baseline.demo.tanglement.ai",
  "network-change-and-maintenance-planner": "https://network-change-and-maintenance-planner.demo.tanglement.ai",
  "llm-trace-eval-poc-kit": "https://llm-trace-eval-poc-kit.demo.tanglement.ai",
- "ai-data-exfiltration-lineage-demo": "https://ai-data-exfiltration-lineage-demo.demo.tanglement.ai"
+ "ai-data-exfiltration-lineage-demo": "https://ai-data-exfiltration-lineage-demo.demo.tanglement.ai",
+ "search-api-eval-for-agents": "https://search-eval.demo.tanglement.ai"
 }
