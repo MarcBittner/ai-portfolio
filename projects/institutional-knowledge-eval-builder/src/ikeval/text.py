@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import re
 
-STOP = set("a an the of to for in on at by be is are was were and or if that this with as it its must may should can "
-           "what who how which when does do not than from any".split())
+STOP = frozenset({
+    "a", "an", "the", "of", "to", "for", "in", "on", "at", "by", "be", "is", "are", "was", "were", "and", "or", "if",
+    "that", "this", "with", "as", "it", "its", "must", "may", "should", "can", "what", "who", "how", "which", "when",
+    "does", "do", "not", "than", "from", "any"})
 DUR = re.compile(r"\b(\d+) ((?:business |calendar )?(?:days?|hours?|minutes?|months?))\b")
 AMT = re.compile(r"\$\d[\d,]*")
 PCT = re.compile(r"\b\d+(?:\.\d+)?%")
