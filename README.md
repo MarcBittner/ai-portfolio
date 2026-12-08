@@ -61,6 +61,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [attack-surface](https://attack-surface.demo.tanglement.ai) — CT-log enumeration to a control-mapped exposure report.
 - [rtc-guard](https://rtc-guard.demo.tanglement.ai) — Scoped WebRTC access tokens with an adversarial test suite.
 - [relaytoken](https://relaytoken.demo.tanglement.ai) — Go service for scoped WebRTC room tokens with a breaker suite.
+- [cloud-cost-guardrail](https://cloud-cost-guardrail.demo.tanglement.ai) — Per-team cloud budgets in Go: forecasts, waste findings, request gating, checked model drafts, split-and-approve change control, eval.
 - [loyalty-ledger-engine-advisor](https://loyalty-ledger-engine-advisor.demo.tanglement.ai) — Append-only points ledger in Go: replay finds 5 seeded faults, blast-radius gate, storage-layout model, checked model explanations, eval.
 - [cycleledger](https://cycleledger-jxmr.onrender.com) — Rails and Postgres contributions layer with NL-to-SQL behind a read-only guard.
 - [txn-ledger](https://txn-ledger.demo.tanglement.ai) — High-volume ledger: partitioning, query-plan tuning, load test.
