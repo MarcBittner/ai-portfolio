@@ -1133,5 +1133,10 @@
     "name": "realtime-media-posture-desk",
     "tag": "Security posture desk for a two-region real-time media platform with customer voice agents: Terraform baseline, policy-as-code findings with fix deadlines, gated fix PRs, PCI-DSS and ISO 27001 evidence pack, and a spoken prompt-injection probe.",
     "url": "https://realtime-media-posture-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "outage-replay-pilot-workbench",
+    "tag": "Replays a seeded outage through a root-cause agent whose cited log, span and change ids resolve to records, abstains when a change feed is missing, and scopes a customer pilot from the tools they run; a model drafts the RCA and code rejects invented ids or numbers",
+    "url": "https://outage-replay-pilot-workbench.demo.tanglement.ai"
   }
 ]

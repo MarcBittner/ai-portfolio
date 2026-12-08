@@ -70,7 +70,8 @@ def replay_narrate(req: ReplayReq, request: Request) -> dict:
     if tick is None or tick["verdict"] != "cause":
         raise HTTPException(409, "no cause is named at this point of the replay")
     facts, ids, det = narrate.rca_facts(tick)
-    return narrate.narrate(narrate.RCA_SYSTEM, facts, ids, det, _visitor(request))
+    return narrate.narrate(narrate.RCA_SYSTEM, facts, ids, det, _visitor(request),
+                           must=(tick["top"]["change"],))
 
 
 @app.post("/api/plan")
@@ -80,8 +81,10 @@ def plan(req: PlanReq) -> dict:
 
 @app.post("/api/plan/note")
 def plan_note(req: PlanReq, request: Request) -> dict:
-    facts, ids, det = narrate.note_facts(pilot.plan(req.tools))
-    return narrate.narrate(narrate.NOTE_SYSTEM, facts, ids, det, _visitor(request))
+    p = pilot.plan(req.tools)
+    facts, ids, det = narrate.note_facts(p)
+    gap = tuple(i["id"] for i in p["checklist"] if i["group"] == "Scope")[:1]
+    return narrate.narrate(narrate.NOTE_SYSTEM, facts, ids, det, _visitor(request), must=gap)
 
 
 @app.get("/api/eval")
