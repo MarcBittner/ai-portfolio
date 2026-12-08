@@ -1163,5 +1163,10 @@
     "name": "durable-runtime-fleet-lab",
     "tag": "Journaled tenant-onboarding workflows in Go: kill a pod at the worst moment and watch replay and idempotency keys finish with no duplicates, versus naive retry that leaks, with an SLO and burn-rate panel and a model on-call copilot whose numbers and runbook choices are checked by code.",
     "url": "https://durable-runtime-fleet-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "secure-delivery-policy-desk",
+    "tag": "Delivery-security checks run as a product: coverage map, report-only to block rollout simulated on recorded builds, push protection, time-boxed exceptions with audit trail, dependency fix PRs that cannot weaken the pipeline, and delivery metrics; a model words messages and code validates every id and version",
+    "url": "https://secure-delivery-policy-desk.demo.tanglement.ai"
   }
 ]
