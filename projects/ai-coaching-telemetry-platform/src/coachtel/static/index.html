@@ -128,17 +128,18 @@ async function detail(){
 }
 function infoHtml(){
   if(!lastInfo)return"";const i=lastInfo;
-  let h=`<div class="banner ${i.requested==="model"&&i.fallback_reason?"warn":"ok"}">Answered by: <b>${esc(i.tier)}</b>${i.label?` (${esc(i.label)})`:""}`;
+  let h=`<div class="banner ${i.requested==="model"&&i.fallback_reason?"warn":"ok"}" id="tierbanner">Answered by: <b>${esc(i.tier)}</b>${i.label?` (${esc(i.label)})`:""}`;
   if(i.fallback_reason)h+=`<br>The model was asked but did not produce usable output (${esc(i.fallback_reason)}). Offline rules answered instead.`;
-  if(i.rejected.length)h+=`<br>Validator dropped ${i.rejected.length} model suggestion(s): ${i.rejected.map(r=>esc(r.reason)).join("; ")}.`;
+  if(i.rejected.length)h+=`<br>Validator dropped or adjusted ${i.rejected.length} model suggestion(s): ${i.rejected.map(r=>esc(r.reason)).join("; ")}.`;
   h+="</div>";
+  if(i.requested==="model"&&!i.fallback_reason)h+='<p class="note">"uncorroborated" means the quote carries no cue the offline rules recognise: the model may be right, but a person must decide, and the level is capped at 1.</p>';
   if(i.sent_to_model)h+=`<details><summary>What the model was sent (names and emails scrubbed)</summary><pre>${esc(i.sent_to_model.join("\n"))}</pre></details>`;
   return h;
 }
 function propsHtml(ps){
   if(!ps.length)return'<p class="note">No signals yet. Extract to get proposals; nothing reaches the roll-up until you accept it.</p>';
   return ps.map(p=>`<div class="sig ${p.status}" data-id="${p.id}"><b>${SKILL_LABEL[p.skill]}</b> level ${p.level}
-    <span class="pill ${p.status==="accepted"?"ok":p.status==="rejected"?"bad":"warn"}">${p.status}</span> <span class="pill">${esc(p.source)}</span>
+    <span class="pill ${p.status==="accepted"?"ok":p.status==="rejected"?"bad":"warn"}">${p.status}</span> <span class="pill ${p.source.includes("uncorroborated")?"warn":""}">${esc(p.source)}</span>
     <div class="q">“${esc(p.quote)}”</div>
     <div style="margin-top:6px">${p.status!=="accepted"?`<button class="good" data-a="accept">Accept</button>`:""}
     ${p.status==="proposed"?`<button class="bad" data-a="reject">Reject</button>`:""}

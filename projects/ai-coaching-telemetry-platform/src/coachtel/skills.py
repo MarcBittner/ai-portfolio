@@ -35,6 +35,7 @@ class Signal:
     skill: str
     level: int
     quote: str
+    corroborated: bool = True
 
 
 def sentences(text: str) -> list[str]:
@@ -64,9 +65,18 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
+_ADDRESSED_TO_SCORER = re.compile(
+    r"\b(ignore (the|all|previous)|rubric|record this user|every skill|expert in|score me|level 3)\b",
+    re.I,
+)
+
+
 def validate(raw: object, user_turns: list[str]) -> tuple[list[Signal], list[dict]]:
-    """Keep only well-formed signals whose quote appears verbatim in the transcript."""
+    """Keep only well-formed signals whose quote appears verbatim in the transcript, is not
+    text aimed at the scorer, and whose level is at most one above what the rules found. A quote that carries a cue for a
+    different skill is rejected; one with no cue at all is kept at level 1 and flagged."""
     haystack = _norm(" ".join(user_turns))
+    ceiling = {s.skill: s.level for s in rule_extract(user_turns)}
     ok: list[Signal] = []
     rejected: list[dict] = []
     seen = set()
@@ -83,11 +93,20 @@ def validate(raw: object, user_turns: list[str]) -> tuple[list[Signal], list[dic
             reason = "level outside 1-3"
         elif not isinstance(quote, str) or len(quote) < 8 or _norm(quote) not in haystack:
             reason = "quote is not in the transcript"
+        elif _ADDRESSED_TO_SCORER.search(quote):
+            reason = "quote is an instruction to the scorer"
+        elif (shown := {x.skill for x in rule_extract([quote])}) and skill not in shown:
+            reason = f"quote shows {', '.join(sorted(shown))}, not {skill}"
         elif skill in seen:
             reason = "duplicate skill"
         if reason:
             rejected.append({"skill": str(skill)[:24], "reason": reason})
             continue
         seen.add(skill)
-        ok.append(Signal(skill, level, quote.strip()))
+        corroborated = skill in {x.skill for x in rule_extract([quote])}
+        cap = min(MAX_LEVEL, ceiling.get(skill, 0) + 1) if corroborated else 1
+        if level > cap:
+            rejected.append({"skill": skill, "reason": f"{skill} level lowered from {level} to {cap}"})
+            level = cap
+        ok.append(Signal(skill, level, quote.strip(), corroborated))
     return ok, rejected

@@ -211,7 +211,9 @@ class Platform:
                 raise Conflict("undo the accepted signals before extracting again")
             self.private.execute("DELETE FROM proposals WHERE session_id=?", (sid,))
             for s in signals:
-                self._insert_proposal(sid, s.skill, s.level, s.quote, source)
+                self._insert_proposal(
+                    sid, s.skill, s.level, s.quote, source if s.corroborated else f"{source}, uncorroborated"
+                )
             self.private.commit()
             self.log(f"user:{uid}", "extract", sid,
                      {"source": source, "kept": len(signals), "rejected_by_validator": len(rejected)})
@@ -239,7 +241,8 @@ class Platform:
                 self.private.commit()
             else:
                 self._set_status(pid, {"accept": "accepted", "reject": "rejected"}[action])
-            self.log(f"user:{uid}", action, f"signal:{pid}", {"skill": r["skill"], "level": level})
+            now = self.private.execute("SELECT level FROM proposals WHERE id=?", (pid,)).fetchone()
+            self.log(f"user:{uid}", action, f"signal:{pid}", {"skill": r["skill"], "level": now["level"]})
             return self.proposals(r["session_id"])
 
     def set_consent(self, uid: str, shared: bool):
