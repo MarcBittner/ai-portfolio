@@ -3,9 +3,9 @@
 import hashlib
 import math
 import re
-from itertools import pairwise
 from collections import Counter
 from dataclasses import dataclass
+from itertools import pairwise
 
 from casefile.corpus import DOC_BY_ID, DOCS
 from casefile.pii import Redaction, Redactor
