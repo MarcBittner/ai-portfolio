@@ -28,7 +28,8 @@ def test_health_ok():
 
 def test_llm_status_shape():
     b = client.get("/llm").json()
-    assert set(b["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(b["providers"]) == {
+        "anthropic", "openai", "ollama", "openrouter", "gateway"}
     assert b["offline_fallback"] is True
 
 

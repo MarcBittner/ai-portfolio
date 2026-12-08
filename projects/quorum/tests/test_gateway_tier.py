@@ -49,7 +49,8 @@ def test_gateway_answers_ahead_of_offline_and_names_its_tier(gateway):
     r = llm.complete("sys", "hi", offline=_off)
     assert r.provider == "gateway"
     assert r.text == "gateway says hi"
-    assert r.model.startswith("fallback: qwen2.5-3b-instruct") and "small CPU model" in r.model
+    assert r.model.startswith("fallback: qwen2.5-3b-instruct")
+    assert "small CPU model" in r.model
 
 
 def test_gateway_offline_tier_falls_through_to_deterministic(gateway):
