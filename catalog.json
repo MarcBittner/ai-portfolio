@@ -1238,5 +1238,10 @@
     "name": "time-entry-pipeline",
     "tag": "A lawyer's day of raw activity becomes reviewable six-minute time entries: code attributes matters and rounds, a model words each entry and is checked, ambiguous events go to review, labelled eval with a regression gate.",
     "url": "https://time-entry-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "bank-release-safety-desk",
+    "tag": "Release desk for a bank-facing platform: a plain-English change is gated by release rules, planned as a ringed rollout from the month's error budget, rehearsed against a big-bang release, and recorded as SOC 2 change evidence behind a named approver.",
+    "url": "https://bank-release-safety-desk.demo.tanglement.ai"
   }
 ]
