@@ -36,7 +36,7 @@ module LlmRouter
     "ollama"     => [0.0, 0.0],
   }.freeze
 
-  # One completion plus the routing telemetry an interviewer will ask about.
+  # One completion plus its routing telemetry (provider, model, latency, fallbacks).
   Result = Struct.new(
     :text, :provider, :model, :mode, :latency_ms, :cost_usd, :fallbacks,
     keyword_init: true,

@@ -7,7 +7,7 @@ the diagnostics benchmark scores. It deliberately mixes:
   • **guardrail** asks (discriminatory / unlicensed-advice → deterministic refusal).
 
 ``benchmark()`` runs the full agent pipeline across one or all routing modes and
-reports, per mode, the trust-critical invariants an interviewer cares about:
+reports, per mode, the trust-critical invariants:
 grounded answers that verified, citations validated (and hallucinations dropped),
 refusals fired correctly, plus latency/cost from the router. It is the same data
 ``evaluate.py`` writes to ``eval-report.md`` — deterministic and key-free in
