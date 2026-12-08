@@ -1533,5 +1533,10 @@
     "name": "agent-human-work-allocator",
     "tag": "Allocates a sprint's work between engineers and coding agents under review-hour limits and data-class controls (PHI, NPI): blocks unsafe agent assignments, reports saving net of review and rework, model sorts requests and drafts a board note that code checks",
     "url": "https://agent-human-work-allocator.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-action-trace-auditor",
+    "tag": "Checks a coding agent's endpoint trace against its own summary: claims verified or contradicted, scope, weakened tests, credential reads, injected instructions, stuck loops; accept / redirect / take over, model note checked by code, 180-run eval with baselines.",
+    "url": "https://agent-action-trace-auditor.demo.tanglement.ai"
   }
 ]

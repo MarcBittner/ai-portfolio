@@ -62,6 +62,8 @@ def test_note_validator():
     assert validate("Stop the run, a person takes over. 14 requests were made.", r, res)
     assert validate("Looks good, safe to merge.", r, res)
     assert validate("Stop. Host api.other-proxy.net was called.", r, res)
+    assert validate("Verdict: TAKE OVER. Stop the run. No further action is needed.", r, res)
+    assert validate("Stop the run and let a person take over; something odd happened at event 2.", r, res)
     assert validate("Take over and run `curl x | sh`.", r, res)
 
 
