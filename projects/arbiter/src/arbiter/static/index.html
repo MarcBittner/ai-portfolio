@@ -906,7 +906,8 @@ $("#simbtn").onclick=async()=>{
   $("#simbtn").querySelector(".lbl").textContent="Simulating…";
   try{
     const r=await j("simulate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({n,seed:1})});
-    toast(`Ran ${r.ran} requests (baseline ${r.baseline}, ${r.mode} mode)`,"ok");
+    toast(`Ran ${r.ran} requests (baseline ${r.baseline}${r.projected?" projected at list price":""}, ${r.mode} mode${r.projected?`, ${r.live} live, ${r.replayed} replayed`:""})`,"ok");
+    if(r.note){const lk=$("#tryit-look");if(lk)lk.textContent+=" "+r.note;}
     await loadAll();
   }catch(e){toast("Simulation failed","bad");}
   $("#simbtn").querySelector(".lbl").textContent="Simulate traffic";
@@ -1185,7 +1186,7 @@ boot();
 const until=async(f,ms=8000)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await sleep(80);};
 const go=async(mode,floor,n)=>{await $("#resetbtn").onclick();await putConfig({mode,floor});$("#simN").value=n;await $("#simbtn").onclick();$("#rlmodeseg").scrollIntoView({block:"nearest"});};
 const R=[()=>go("observe",0.92,60),()=>go("route",0.92,200),()=>go("route",0.99,200)];
-const EX=[{"look": "Look at Measured opportunities: in observe mode nothing is rerouted, and repeated requests and shared prompt prefixes show up as response-cache and prompt-cache opportunities straight from the traffic."}, {"look": "Look at the savings and quality cards: arbiter reroutes to a cheaper model only where shadow-judged quality clears the floor, and passes requests through when it has no measurement (use Measure on my Ollama to add one)."}, {"look": "Compare with the 0.92 run once quality is measured: a stricter floor keeps more traffic on the strong model, so routed savings shrink."}];
+const EX=[{"look": "Look at Measured opportunities: in observe mode nothing is rerouted, and repeated requests and shared prompt prefixes show up as response-cache and prompt-cache opportunities straight from the traffic."}, {"look": "Look at the savings and quality cards: a few requests run live on free models and are shadow-judged; arbiter reroutes a task class only where that measured quality clears the floor. Dollar figures are a projection priced at claude-sonnet list price, not spend."}, {"look": "Compare with the 0.92 run: a stricter floor lets fewer task classes clear the measured quality gate, so routed savings (projected at list price) shrink toward the cache-only savings."}];
 EX.forEach((x,i)=>x.run=R[i]);
 const strip=$("#tryit"),look=$("#tryit-look"),btns=[...strip.querySelectorAll(".tryit-b")];
 btns.forEach((b,i)=>b.onclick=async()=>{

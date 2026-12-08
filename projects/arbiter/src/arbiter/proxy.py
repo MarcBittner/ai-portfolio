@@ -46,6 +46,7 @@ class Proxy:
         self.store = store
         self.default_model = default_model
         self.response_cache = cache.ResponseCache()
+        self.recorded: dict[tuple[str, str], tuple[str, int, int]] = {}
 
     # deterministic sampling so behaviour is reproducible (no Math.random)
     @staticmethod
@@ -66,16 +67,41 @@ class Proxy:
             return Model(model_id, "ollama", model_id, 0.0, 0.0, 2, 4, "ad-hoc")
         return self.reg.get(self.default_model) or self.reg.all()[0]
 
+    def _replayed(self, model: Model, messages: list[dict], task_class: str,
+                  standin: Model | None):
+        rec = self.recorded.get((task_class, model.id))
+        if rec is None and standin is not None:
+            rec = self.recorded.get((task_class, standin.id))
+        if rec is None:
+            return None
+        user = " ".join(m.get("content") or "" for m in messages)
+        return rec[0], max(1, len(user) // 4), rec[2], 0, 0.5, model.id, True
+
     def _serve(self, model: Model, messages: list[dict], *, max_tokens: int,
-               temperature: float, json_mode: bool, prefix_tokens: int):
+               temperature: float, json_mode: bool, prefix_tokens: int,
+               task_class: str = "", standin: Model | None = None,
+               replay: bool = False):
         """Return (text, in_tok, out_tok, cached_in, latency_ms, served_model_id,
-        is_real)."""
+        is_real). With ``standin``, an unreachable priced model is executed on the
+        stand-in but reported (and priced) as the model it stands for."""
+        if replay:
+            rep = self._replayed(model, messages, task_class, standin)
+            if rep is not None:
+                return rep
+            text, in_t, out_t = _offline_stub(messages, max_tokens)
+            return text, in_t, out_t, 0, 0.5, "offline", False
         use_cache = (self.cfg.prompt_cache and model.provider == "anthropic"
                      and cache.should_cache_prefix(prefix_tokens))
+        target = model
+        if (standin is not None and not replay
+                and not providers.available(model.provider)):
+            target = standin
         try:
-            c = providers.call(model, messages, max_tokens=max_tokens,
+            c = providers.call(target, messages, max_tokens=max_tokens,
                                temperature=temperature, json_mode=json_mode,
                                cache_prefix=use_cache)
+            self.recorded[(task_class, model.id)] = (c.text, c.in_tokens,
+                                                     c.out_tokens)
             return (c.text, c.in_tokens, c.out_tokens, c.cached_in_tokens,
                     c.latency_ms, model.id, True)
         except providers.ProviderError:
@@ -85,7 +111,9 @@ class Proxy:
                     "offline", False)
 
     def handle(self, model_id: str, messages: list[dict], *, max_tokens: int = 1024,
-               temperature: float = 0.0, json_mode: bool = False) -> dict:
+               temperature: float = 0.0, json_mode: bool = False,
+               standin: Model | None = None, replay: bool = False,
+               measure: bool = False) -> dict:
         cfg = self.cfg
         f = classify.classify(messages, max_tokens=max_tokens, wants_json=json_mode)
         baseline = self._baseline(model_id)
@@ -116,7 +144,7 @@ class Proxy:
         served_model = baseline
         strategy = "passthrough"
         matched_rule = None
-        if cfg.mode == "route":
+        if cfg.mode == "route" and not measure:
             rule = self.ruleset.match(f)
             if rule and rule.retained >= cfg.floor:
                 cand = self.reg.get(rule.route_to)
@@ -124,13 +152,14 @@ class Proxy:
                     served_model = cand
                     strategy = "route"
                     matched_rule = rule.id
-        elif cfg.mode == "observe":
+        elif cfg.mode == "observe" or measure:
             strategy = "observe"
 
         # 3) dispatch
         text, in_t, out_t, cached_in, latency, served_id, is_real = self._serve(
             served_model, messages, max_tokens=max_tokens, temperature=temperature,
-            json_mode=json_mode, prefix_tokens=prefix_tokens)
+            json_mode=json_mode, prefix_tokens=prefix_tokens,
+            task_class=f.task_class, standin=standin, replay=replay)
 
         # cache the (deterministic) response for next time
         if cfg.mode != "off" and cfg.response_cache and deterministic and is_real:
@@ -156,11 +185,13 @@ class Proxy:
 
         # 5) shadow-judge candidates against the real baseline output
         shadow = []
-        sample_rate = (cfg.shadow_sample if cfg.mode == "observe"
+        sample_rate = (1.0 if measure else cfg.shadow_sample if cfg.mode == "observe"
                        else cfg.route_shadow_sample if cfg.mode == "route" else 0.0)
-        if is_real and served_id == baseline.id and self._sample(rkey, sample_rate):
+        if (is_real and not replay and served_id == baseline.id
+                and self._sample(rkey, sample_rate)):
             shadow = self._shadow_judge(baseline, text, in_t, out_t, messages, f,
-                                        max_tokens, temperature, json_mode)
+                                        max_tokens, temperature, json_mode,
+                                        exclude=standin.id if standin else None)
 
         return self._response(served_id, text, in_t, out_t, f, strategy=strategy,
                               requested=model_id, baseline=baseline.id, saved=saved,
@@ -170,12 +201,13 @@ class Proxy:
 
     def _shadow_judge(self, baseline: Model, base_text: str, base_in: int,
                       base_out: int, messages: list[dict], f, max_tokens: int,
-                      temperature: float, json_mode: bool) -> list[dict]:
+                      temperature: float, json_mode: bool,
+                      exclude: str | None = None) -> list[dict]:
         prompt = " ".join(m.get("content") or "" for m in messages
                           if m.get("role") != "system")[:1000]
         out = []
         candidates = [c for c in self.reg.cheaper_candidates(baseline.id)
-                      if providers.available(c.provider)][:2]
+                      if providers.available(c.provider) and c.id != exclude][:2]
         base_cost = cost_usd(self.reg, baseline.id, base_in, base_out)
         for cand in candidates:
             try:
@@ -183,6 +215,8 @@ class Proxy:
                                     temperature=temperature, json_mode=json_mode)
             except providers.ProviderError:
                 continue
+            self.recorded[(f.task_class, cand.id)] = (cc.text, cc.in_tokens,
+                                                      cc.out_tokens)
             q = quality.judge(base_text, cc.text, f, reg=self.reg, prompt=prompt)
             if q is None:
                 continue
