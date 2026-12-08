@@ -219,6 +219,9 @@ class Agent:
     @staticmethod
     def _narrate(it: semantic.Intent, got: dict) -> str:
         label = semantic.metric_label(it.metric)
+        scope = [f"{k} {v}" for k, v in sorted(it.filters.items())] + (["opted in"] if it.opted_in else [])
+        if scope:
+            label += f" ({', '.join(scope)})"
         if not got:
             return f"No rows match that filter, so {label.lower()} is empty."
         if it.dimension is None:

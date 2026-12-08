@@ -69,7 +69,8 @@ class BriefDesk:
         conv = round(size * r["conversion_pct"] / 100.0)
         rev = round(conv * r["revenue_per_conversion"], 2)
         desc = ", ".join(f"{k} {v}" for k, v in audience.items()) or "all opted-in customers"
-        own = (f"Send a {best} to {verify.fmt(size)} opted-in customers ({desc}). Based on past "
+        an = "an" if best == "email" else "a"
+        own = (f"Send {an} {best} to {verify.fmt(size)} opted-in customers ({desc}). Based on past "
                f"sends this audience converts at {verify.fmt(r['conversion_pct'])} percent.")
         text, src = own, "code-written template"
         if llm.configured():
