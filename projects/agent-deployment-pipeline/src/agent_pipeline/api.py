@@ -130,7 +130,9 @@ def propose(body: Propose, req: Request) -> dict[str, Any]:
     base = (f"{body.check}: fix for \"{c.title}\" touches {len(p['files'])} file(s). {p['blast']['plan_line']} "
             f"Blast radius {inst} of {plan.LIMIT} resource instances.")
     text = _phrase(
-        "You write a pull request description for a platform team. Two short sentences. Use only the facts given.",
+        "You write a pull request description for a platform team. Reply with two short sentences, using only the facts given. "
+        "Template: <CHECK> fixes <TITLE>. Blast radius: <N> of <LIMIT> resource instances.\n"
+        "Example: for Check id X-1: Foo bar. Blast radius 3 of 12. reply: X-1 fixes Foo bar. Blast radius: 3 of 12 resource instances.",
         f"Check id {body.check}: {c.title}. {p['blast']['plan_line']} Blast radius is {inst} of {plan.LIMIT}. "
         f"Say what is fixed, naming {body.check}, and state the blast radius as {inst} of {plan.LIMIT}.",
         [body.check, inst], base, _visitor(req), body.use_llm)
