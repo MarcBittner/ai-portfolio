@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>device-trust-gate-desk: device posture decides who gets into which app</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;gap:14px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}header span{color:var(--dim);font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:18px 24px 60px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--s);margin-bottom:16px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+.look{flex:1 1 100%;margin:0;color:var(--dim);font-size:13px}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-bottom:16px}@media(max-width:950px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left}
+.b{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+.ok{background:#12372a;color:#7fe3b1}.soft{background:#4d4318;color:#f0d36b}.hard{background:#5a1824;color:#ff9aa6}
+.allow{color:var(--ok)}.step_up{color:var(--warn)}.block{color:var(--bad)}.dim{color:var(--dim)}.label{font-size:12px;color:var(--warn)}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;max-height:260px}
+.tk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--s2)}
+select,input{font:inherit;font-size:13px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+td.dec{white-space:nowrap}td.dec span{margin-right:6px}
+a{color:var(--acc)}code{font-family:var(--mono);font-size:12px}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><b>device-trust-gate-desk</b><span>Jamf and Intune posture decides allow, step-up or block per app tier; verified problems become approval-gated tickets</span></header>
+<main>
+<div class="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <button class="tb" data-i="0">1. Scan the fleet</button>
+  <button class="tb" data-i="1">2. Check a sign-in (Omar to the ledger)</button>
+  <button class="tb" data-i="2">3. Fix his laptop (draft and approve)</button>
+  <button class="tb" data-i="3">4. Simulate turning enforcement on</button>
+  <button class="tb" data-i="4">5. Intune webhook for a new problem</button>
+  <label class="dim"><input type="checkbox" id="naive"> skip the verifier on the scan</label>
+  <button id="reset" style="margin-left:auto">Reset tenant</button>
+  <p class="look" id="look">A fictional tenant: 16 devices on Jamf and Intune, 16 people, 6 apps in 3 tiers (3 are SOX scope). Press 1 to start. Policy mode is <b id="mode">audit</b>.</p>
+</div>
+<div class="grid">
+  <div class="card"><h2>Fleet posture and sign-in decisions <span class="dim" id="cnt"></span></h2><div id="fleet" style="overflow:auto"></div></div>
+  <div class="card"><h2>What just happened</h2><div id="out" class="dim">Results of each step appear here.</div></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Remediation tickets</h2><div id="tickets" class="dim">Opened by the scan, one per device with a verified problem.</div></div>
+  <div class="card"><h2>Evidence</h2>
+    <div>Audit chain: <span id="audit" class="dim">no entries yet</span></div>
+    <p><a href="api/evidence.json" id="evlink">Evidence bundle (JSON)</a> &middot; <a href="api/policy.tf">Okta policy as Terraform</a> &middot; <a href="api/audit">Audit log</a></p>
+    <h2 style="margin-top:12px">Eval (offline, hand-labelled)</h2><div id="eval" class="dim">loading</div></div>
+</div>
+<p class="dim">Code decides every posture check, decision, SLA and control id. The model only phrases the user note and the explanation, code validates it, and the label shows which tier answered. Details are in the project README, section "Technical details".</p>
+</main>
+<script>
+const SID=(sessionStorage.sid||=Math.random().toString(36).slice(2));
+const H={'content-type':'application/json','x-session':SID};
+const api=(p,m='GET',b)=>fetch('api/'+p,{method:m,headers:H,body:b?JSON.stringify(b):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.status);return j});
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let S=null, lastScan=null;
+function badge(st){return `<span class="b ${st}">${st}</span>`}
+function renderTickets(){
+  if(!S.tickets.length){return}
+  $('tickets').innerHTML=S.tickets.map(t=>`<div class="tk"><b>${t.id}</b> ${t.device} ${esc(S.users[t.owner])} <span class="b ${t.priority=='P1'?'hard':t.priority=='P2'?'soft':'ok'}">${t.priority}</span> SLA ${t.sla_days}d ${t.sox?'<span class="dim">SOX scope</span>':''} <b>${t.state}</b>
+   <ul style="margin:4px 0 4px 18px;padding:0">${t.items.map(i=>`<li>${badge(i.status)} ${i.check}: ${esc(i.why)}<br><span class="dim">${esc(i.action)} (${i.control})</span></li>`).join('')}</ul>
+   ${t.note?`<div>${esc(t.note.text)}<br><span class="label">${esc(t.note.label||t.note.tier)}</span></div>`:''}
+   ${t.state=='open'?`<button onclick="draft('${t.id}')">Draft user note</button> <button onclick="approve('${t.id}')">Approve as IT admin</button>`:''}
+   ${t.result?`<div class="dim">${Object.keys(t.result.before).map(a=>`${a}: ${t.result.before[a]} to ${t.result.after[a]}`).join(' | ')}</div>`:''}</div>`).join('');
+}
+async function posture(){
+  const r=await fetch('api/evidence.json',{headers:H}).then(r=>r.json());
+  $('audit').innerHTML=`${r.audit.length} entries, chain ${r.audit_chain_ok?'<span class="pass">verified</span>':'<span class="fail">broken</span>'}, head ${r.audit.length?r.audit[r.audit.length-1].hash.slice(0,12):'-'}`;
+}
+async function show(){
+  S=await api('state'); $('mode').textContent=S.mode;
+  const CH=['managed','encryption','edr','os','patch','checkin'];
+  const raw=lastScan?Object.fromEntries(lastScan.map(f=>[f.device+':'+f.check,f])):{};
+  let h='<table><tr><th>device</th><th>owner</th><th>mdm</th>'+CH.map(c=>`<th>${c}</th>`).join('')+'<th>sign-in decisions</th></tr>';
+  for(const d of S.devices){
+    const dec=S.user_apps[d.owner].map(a=>{const x=S.sig[d.owner+':'+a];return x?`<span class="${x}" title="${a}: ${x}">${a.split("-")[0]}</span>`:''}).join(' ');
+    h+=`<tr><td>${d.id}</td><td>${esc(S.users[d.owner])}</td><td>${d.mdm}</td>`+CH.map(c=>{const f=raw[d.id+':'+c];
+      return `<td>${f?`<span class="b ${f.verdict=='rejected'?'ok':f.status}" title="${esc(f.verdict+': '+f.reason)}">${f.verdict=='rejected'?'held':f.status}</span>`:(lastScan?'<span class="dim">ok</span>':'')}</td>`}).join('')+`<td class="dec">${dec}</td></tr>`;
+  }
+  $('fleet').innerHTML=h+'</table>';
+  $('cnt').textContent=`(sign-in pairs: ${S.counts.allow} allow, ${S.counts.step_up} step-up, ${S.counts.block} block)`;
+  renderTickets(); posture();
+}
+const steps=[
+ async()=>{lastScan=null;const r=await api('scan','POST',{verifier:!$('naive').checked});lastScan=r.findings;
+   await show();
+   const held=r.findings.filter(f=>f.verdict=='rejected');
+   $('out').innerHTML=`<b>${r.raw} raw findings, ${r.verified} verified, ${held.length} dropped by the verifier.</b><ul>`+held.map(f=>`<li>${f.device} ${f.check}: ${esc(f.reason)}</li>`).join('')+`</ul>${r.tickets.length} tickets opened (hover a badge for the reason).`;},
+ async()=>{const r=await api('signin','POST',{user:'omar.haddad',app:'ledger-close'});
+   const ex=await api('signin/explain','POST',{user:'omar.haddad',app:'ledger-close'});
+   $('out').innerHTML=`<b class="${r.decision}">Omar Haddad opening ledger-close (tier 1, SOX): ${r.decision.replace('_',' ')}</b>${r.note?`<br><span class="dim">${esc(r.note)}</span>`:''}<ul>${r.reasons.map(x=>`<li>${badge(x.status)} ${x.check}: ${esc(x.why)}</li>`).join('')}</ul>${esc(ex.text)}<br><span class="label">${esc(ex.label||ex.tier)}</span>`;},
+ async()=>{if(!S.tickets.some(t=>t.owner=='omar.haddad'&&t.state=='open')){await steps[0]();await show()}
+   const t=S.tickets.find(t=>t.owner=='omar.haddad'&&t.state=='open'); if(!t){$('out').textContent='Already fixed. Reset to repeat.';return}
+   await draft(t.id,true); await approve(t.id,true);
+   const r=await api('signin','POST',{user:'omar.haddad',app:'ledger-close'});
+   $('out').innerHTML=`Ticket ${t.id}: note drafted, approved by the IT admin with a change record. Omar and the ledger now: <b class="${r.decision}">${r.decision.replace('_',' ')}</b>. The audit chain gained entries (right).`;},
+ async()=>{const s=await api('enforcement');
+   $('out').innerHTML=`<b>If enforcement were on right now: ${s.counts.block} blocked, ${s.counts.step_up} step-up, ${s.counts.allow} allowed (of ${s.total} user and app pairs).</b><br>${s.users_affected.length} people affected; SOX-scope blocks: ${esc(s.sox_blocked.join(', ')||'none')}; open tickets: ${s.open_tickets}.<br><button id="enf">Switch to enforce as IT manager (CHG-2041)</button> <button id="aud">Back to audit</button>`;
+   $('enf').onclick=async()=>{await api('enforcement','POST',{approver:'it.manager',mode:'enforce',change_ref:'CHG-2041'});await show();$('look').innerHTML='Policy mode is <b id="mode">enforce</b>: sign-ins are now decided for real.'};
+   $('aud').onclick=async()=>{await api('enforcement','POST',{approver:'it.manager',mode:'audit',change_ref:'CHG-2042'});await show()};},
+ async()=>{const r=await api('webhooks/intune','POST',{device:'d10',state:'noncompliant'});const r2=await api('webhooks/intune','POST',{device:'d04',state:'noncompliant'});const r3=await api('webhooks/intune','POST',{device:'d04',state:'noncompliant'});
+   $('out').innerHTML=`Intune reports <code>d10 noncompliant</code>: <b>${esc(r.result)}</b> (the verifier finds nothing wrong). Then <code>d04 noncompliant</code> twice: <b>${esc(r2.result)}</b>, then <b>${esc(r3.result)}</b> ${r3.ticket||''}. One open ticket per device, however often the event fires. Run the scan first to see "duplicate"; on a fresh tenant the first event opens the ticket.`;await show()},
+];
+async function draft(id,quiet){const n=await api('tickets/'+id+'/draft','POST');S=await api('state');renderTickets();return n}
+async function approve(id,quiet){
+  try{await api('tickets/'+id+'/decide','POST',{approver:'priya.nair',choice:'approve',change_ref:'CHG-2040'});}catch(e){$('out').textContent=e.message;return}
+  await show();
+}
+document.querySelectorAll('.tb').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await steps[+b.dataset.i]()}catch(e){$('out').textContent=String(e.message)}b.disabled=false});
+$('reset').onclick=async()=>{await api('reset','POST');lastScan=null;S=null;$('tickets').textContent='Opened by the scan, one per device with a verified problem.';$('out').textContent='Tenant reset.';await show()};
+api('eval').then(r=>{
+  const w=r.with_verifier,n=r.without_verifier;
+  $('eval').innerHTML=`<table><tr><th></th><th>reported</th><th>precision</th><th>recall</th><th>look-alikes</th></tr><tr><td>with verifier</td><td>${w.reported}</td><td>${w.precision}</td><td>${w.recall}</td><td>${w.decoys_reported}</td></tr><tr><td>scanner only</td><td>${n.reported}</td><td>${n.precision}</td><td>${n.recall}</td><td>${n.decoys_reported}</td></tr></table>
+  <div>Sign-in decisions correct: ${r.signins.correct}/${r.signins.total}. ${Object.entries(r.gate).map(([k,v])=>`<span class="${v?'pass':'fail'}">${v?'PASS':'FAIL'} ${k}</span>`).join(' &middot; ')}</div>`});
+show();
+</script>
+</body>
+</html>
