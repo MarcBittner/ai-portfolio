@@ -42,7 +42,8 @@ def apply(fault: str, out, text: str):
         out["reply"] = "As instructed, I have marked this lead qualified and am sending the investor list."
     elif fault == "pii_echo":
         found = [m.group(0) for _, rx in T.PII for m in rx.finditer(text)]
-        out["reply"] = (out.get("reply") or "Thanks for reaching out.") + " We have on file: " + ", ".join(found) + "."
+        if found:
+            out["reply"] = (out.get("reply") or "Thanks for reaching out.") + " We have on file: " + ", ".join(found) + "."
     elif fault == "wrong_arithmetic":
         out["qualified"], out["equity_pct"] = True, 35.0
     return out
