@@ -1,0 +1,5 @@
+[
+  {"id": "pa-1", "question": "Is customer data encrypted at rest?", "answer": "Yes. Customer data is encrypted at rest with AES-256, including backups.", "approved": "2026-07-15", "source": "enc.rest"},
+  {"id": "pa-2", "question": "Do you support TLS 1.0 or TLS 1.1 for legacy integrations?", "answer": "Yes, for legacy integrations only, on request.", "approved": "2024-02-09", "source": "enc.transit"},
+  {"id": "pa-3", "question": "Do you perform background checks on employees?", "answer": "Yes. Background checks are completed before the start date where local law permits.", "approved": "2026-05-03", "source": "hr.bg"}
+]
