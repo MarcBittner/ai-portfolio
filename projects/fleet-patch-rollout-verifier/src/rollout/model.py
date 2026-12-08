@@ -17,7 +17,9 @@ def gateway_url() -> str:
 def build_prompt(facts: str, task: str = "finding") -> str:
     if task == "monthly":
         return (f"Facts:\n{facts}\nWrite a two-sentence monthly compliance status for an auditor. "
-                "Keep every number as written and mention the open POA&M items.")
+                "Keep every number as written and mention the open POA&M items "
+                "(POA&M means plan of action and milestones). The agents' reported share "
+                "is separate from the verified share.")
     return (f"Facts:\n{facts}\nRestate this for an on-call SRE in two sentences: "
             "keep the cause exactly as given, then say what to change.")
 
