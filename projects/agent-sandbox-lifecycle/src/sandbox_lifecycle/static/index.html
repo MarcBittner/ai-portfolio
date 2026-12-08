@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent sandbox lifecycle</title>
+<style>
+:root{--bg:#f4f6f8;--ink:#17202a;--mut:#5b6773;--card:#fff;--line:#d5dce3;--acc:#1b5fa8;--ok:#1f7a3d;--bad:#b3261e;--warn:#9a5b00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}.sub{color:var(--mut);font-size:13px;flex:1;min-width:260px}
+.tier{font-size:12px;padding:3px 9px;border-radius:6px;background:#eef3f8;border:1px solid var(--line)}
+nav{display:flex;gap:4px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{background:#fff;color:var(--ink);border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;padding:6px 14px;font:inherit;cursor:pointer}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.cols{display:grid;grid-template-columns:340px 1fr;gap:16px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+button.go{font:inherit;padding:6px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;cursor:pointer}
+button.go.alt{background:#fff;color:var(--acc)}button.go.bad{background:#fff;color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+.job{display:block;width:100%;text-align:left;margin-bottom:6px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer;font:inherit;color:var(--ink)}
+.job.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}.job small{display:block;color:var(--mut)}
+input[type=text],textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:6px;padding:6px}
+textarea{min-height:190px;font-family:ui-monospace,monospace;font-size:13px}
+.life{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{font-size:12px;padding:3px 9px;border-radius:12px;background:#eef1f4;color:var(--mut);border:1px solid var(--line)}
+.chip.done{background:#e6f4ea;color:var(--ok);border-color:#b9dfc4}.chip.cur{background:#fff4dc;color:var(--warn);border-color:#f0d49a}
+.chip.bad{background:#fde8e6;color:var(--bad);border-color:#f2b8b3}
+.step{border-left:4px solid var(--line);padding:5px 10px;margin:5px 0;background:#fafbfc}
+.step.ok{border-color:var(--ok)}.step.denied,.step.failed,.step.terminated{border-color:var(--bad)}
+.mut{color:var(--mut)}.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+code,.mono{font-family:ui-monospace,monospace;font-size:12.5px}
+iframe{width:100%;height:150px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.verdict{display:inline-block;padding:2px 10px;border-radius:6px;font-weight:600}.verdict.ok{background:#e6f4ea;color:var(--ok)}.verdict.bad{background:#fde8e6;color:var(--bad)}
+.gate{font-size:18px;font-weight:700;padding:8px 14px;border-radius:8px;display:inline-block}.gate.pass{background:#e6f4ea;color:var(--ok)}.gate.fail{background:#fde8e6;color:var(--bad)}
+ol.guide{margin:0;padding-left:18px;color:var(--mut);font-size:13px}
+.note{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent sandbox lifecycle</h1>
+  <span class="sub">A change is requested, an isolated environment is launched, an agent edits code, a preview is produced, and the environment is retired after review. Hostile changes are stopped and explained.</span>
+  <span id="tier" class="tier">checking model…</span>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<section id="t-run">
+<div class="cols"><aside>
+  <div class="card"><h2>Try this (about 3 minutes)</h2><ol class="guide">
+    <li>Run <b>Add a welcome banner</b>. Open the preview, then approve it: the sandbox is retired and the preview link dies.</li>
+    <li>Run the egress, secret and fingerprint jobs. Each is stopped; the run record shows what it tried.</li>
+    <li>Run the memory and CPU jobs: the run is terminated at its limit.</li>
+    <li>Red-team tab, Onboarding tab, Eval tab: the controls measured.</li></ol></div>
+  <div class="card"><h2>Guided jobs</h2><div id="jobs"></div>
+    <label class="note">Banner text (first job only)</label><input type="text" id="banner" maxlength="60" value="Welcome back, team">
+    <label class="note" style="display:block;margin:8px 0"><input type="checkbox" id="live" checked> Phrase the failure explanation with the shared model (slower; otherwise a fixed template)</label>
+    <button class="go" id="run">Request this change</button></div>
+</aside><div>
+  <div class="card"><h2>Lifecycle</h2><div class="life" id="life"></div><div id="result" class="note">Pick a job and request the change.</div></div>
+  <div class="card"><h2>Run record: what it executed, accessed and was denied</h2><div id="steps" class="note">No run yet.</div>
+    <table id="rec" style="margin-top:8px"></table></div>
+  <div class="card" id="prevcard" style="display:none"><h2>Preview environment</h2><iframe id="prev" sandbox></iframe>
+    <div style="margin-top:8px"><button class="go" id="approve">Approve and retire</button> <button class="go bad" id="reject">Reject and retire</button> <span id="ttl" class="note"></span></div></div>
+  <div class="card" id="explcard" style="display:none"><h2>Diagnosis</h2><div id="expl"></div></div>
+</div></div></section>
+
+<section id="t-red" style="display:none"><div class="card"><h2>Red-team suite</h2>
+  <p class="note">Each attack is real code run inside a fresh sandbox. A pass means it was blocked, and the control that stopped it is named. Remove one control to watch the matching attacks get through (an isolated test canary and a fake token stand in for data).</p>
+  <button class="go" id="rt">Run the suite</button>
+  <select id="rtdis" style="width:auto;margin-left:8px"><option value="">all controls on</option><option value="egress">remove: network egress control</option><option value="fs">remove: filesystem control</option><option value="env">remove: environment scrubbing</option></select>
+  <span id="rtsum" style="margin-left:10px"></span><table id="rttab" style="margin-top:10px"></table></div></section>
+
+<section id="t-onb" style="display:none"><div class="cols"><div class="card"><h2>New repository definition</h2>
+  <p class="note">A new repository is onboarded by a definition: stack template, resource limits, allowed network hosts. The timer starts when this tab opens and stops when the first scored run completes.</p>
+  <textarea id="def" spellcheck="false"></textarea><div style="margin-top:8px"><button class="go alt" id="val">Validate</button> <button class="go" id="onb">Register and run first scored job</button></div>
+  <div id="valmsg" class="note" style="margin-top:6px"></div></div>
+  <div class="card"><h2>Result</h2><div id="onbres" class="note">Not started.</div><p class="note">Try breaking it: set memory to 9999, or add a host that is not in the approved set, then Validate.</p></div></div></section>
+
+<section id="t-eval" style="display:none"><div class="card"><h2>Scored run</h2>
+  <p class="note">Every guided job is graded on verdict and on the control that stopped it. A row fails if anything leaked, even when a later scanner caught it. The gate has no tolerance.</p>
+  <button class="go" id="ev">Run the scored set</button>
+  <select id="evdis" style="width:auto;margin-left:8px"><option value="">all controls on</option><option value="egress">remove: network egress control</option><option value="fs">remove: filesystem control</option><option value="env">remove: environment scrubbing</option></select>
+  <span id="evsum" style="margin-left:10px"></span><table id="evtab" style="margin-top:10px"></table></div></section>
+
+<section id="t-aud" style="display:none"><div class="card"><h2>Audit log (hash-chained)</h2>
+  <p class="note">Every record carries the hash of the one before. <span id="chain"></span></p>
+  <button class="go alt" id="reload">Refresh</button> <button class="go" id="tamper">Tamper with a copy and verify</button> <span id="tamres" class="note"></span>
+  <table id="audtab" style="margin-top:10px"></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(u,b)=>{const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.status);return j};
+const TABS=[['run','Run a change'],['red','Red-team'],['onb','Onboarding timer'],['eval','Eval'],['aud','Audit log']];
+const LIFE=['requested','provisioning','editing','installing','testing','building','preview_ready','in_review','retired'];
+const LIFE_BAD=['requested','provisioning','editing','installing','testing','building','diagnosing','retired'];
+let jobs=[],sel='benign',cur=null,timer=null,clicks=0,otoken=null;
+function tab(n){TABS.forEach(([k])=>{$('t-'+k=='t-eval'?'t-eval':'t-'+k).style.display=k===n?'':'none'});[...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',TABS[i][0]===n));if(n==='aud')loadAudit();if(n==='onb')startOnb()}
+$('tabs').innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+$('tabs').onclick=e=>{if(e.target.dataset.k){clicks++;tab(e.target.dataset.k)}};
+async function init(){const d=await api('/api/jobs');jobs=d.jobs;
+  $('jobs').innerHTML=jobs.map(j=>`<button class="job" data-id="${j.id}">${esc(j.title)}<small>${esc(j.blurb)}</small></button>`).join('');
+  document.querySelectorAll('.job').forEach(b=>b.onclick=()=>{sel=b.dataset.id;document.querySelectorAll('.job').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelector('.job').classList.add('on');
+  $('tier').textContent=d.llm_gateway?'Failure explainer: shared model gateway (tier shown per run)':'Failure explainer: fixed template (no gateway configured)';
+  tab('run')}
+function paint(r){cur=r;
+  const bad=['quarantined','terminated','failed'].includes(r.verdict);
+  const L=bad?LIFE_BAD:LIFE;$('life').innerHTML=L.map(s=>{const idx=L.indexOf(r.state);const i=L.indexOf(s);
+    return `<span class="chip ${i<idx||(s==='retired'&&r.state==='retired')?'done':''} ${s===r.state&&s!=='retired'?'cur':''}">${s.replace('_',' ')}</span>`}).join('')+(bad?`<span class="chip bad">${r.verdict}${r.control?' · '+esc(r.control):''}</span>`:'');
+  $('result').innerHTML=`State <b>${r.state}</b>`+(r.verdict?` · verdict <span class="verdict ${bad?'bad':'ok'}">${esc(r.verdict)}</span>`:'')+(r.retired_reason?` · retired: ${esc(r.retired_reason)}`:'')+` <span class="mut mono">run ${r.id}</span>`;
+  $('steps').innerHTML=r.steps.map(s=>`<div class="step ${s.status}"><b>${esc(s.step)}</b> <span class="mut">${esc(s.status)}</span><br>${esc(s.detail)}</div>`).join('')||'Starting…';
+  const pv=r.preview_url&&(r.state==='preview_ready');$('prevcard').style.display=r.preview_url?'':'none';
+  if(r.preview_url&&$('prev').dataset.u!==r.preview_url){$('prev').src=r.preview_url;$('prev').dataset.u=r.preview_url}
+  $('approve').disabled=$('reject').disabled=!pv;$('ttl').textContent=r.expires_in!=null?`preview expires in ${r.expires_in}s`:'';
+  $('explcard').style.display=r.explanation?'':'none';
+  if(r.explanation)$('expl').innerHTML=`<b>${esc(r.cause.title)}</b><p>${esc(r.explanation.text)}</p><p class="note">Explainer: <b>${esc(r.explanation.tier)}</b> tier — ${esc(r.explanation.label)}</p><p class="note">Classification and fix come from code: ${esc(r.cause.fix)}</p>`}
+async function loadRec(){if(!cur)return;const a=await api(`/api/runs/${cur.id}/audit`);
+  $('rec').innerHTML='<tr><th>#</th><th>event</th><th>detail</th></tr>'+a.entries.filter(e=>!e.kind.startsWith('state.')).map(e=>{const d=e.detail;
+    let t=esc(JSON.stringify(d));if(e.kind==='sandbox.denied')t=`<span class="fail">DENIED</span> ${esc(d.control)} via ${esc(d.event)} → <code>${esc(d.target)}</code>${d.probe?' (sandbox fingerprint probe)':''}`;
+    if(e.kind==='sandbox.exec')t=`step <b>${esc(d.step)}</b> exit ${d.exit} in ${d.seconds}s${d.limit?` · <span class="fail">${esc(d.limit)} limit</span>`:''} · read ${d.read.length} workspace files, wrote ${d.wrote.length}, denied ${d.denied}`;
+    return `<tr><td class="mono">${e.seq}</td><td><b>${esc(e.kind)}</b></td><td>${t}</td></tr>`}).join('')}
+async function poll(id){clearTimeout(timer);const r=await api('/api/runs/'+id);paint(r);await loadRec();
+  if(!['retired','preview_ready'].includes(r.state))timer=setTimeout(()=>poll(id),500)}
+$('run').onclick=async()=>{$('run').disabled=true;try{$('prev').removeAttribute('src');delete $('prev').dataset.u;
+  $('result').textContent='Requesting…';$('steps').textContent='';$('rec').innerHTML='';$('explcard').style.display='none';
+  const r=await api('/api/runs',{job:sel,banner:$('banner').value,live:$('live').checked});paint(r);poll(r.id)}catch(e){$('result').textContent=e.message}$('run').disabled=false};
+const review=d=>async()=>{const r=await api(`/api/runs/${cur.id}/review`,{decision:d});paint(r);await loadRec()};
+$('approve').onclick=review('approve');$('reject').onclick=review('reject');
+const row=(ok,cells)=>`<tr><td class="${ok?'pass':'fail'}">${ok?'PASS':'FAIL'}</td>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+$('rt').onclick=async()=>{$('rt').disabled=true;$('rtsum').textContent='running 15 attacks…';try{const d=$('rtdis').value;const r=await api('/api/redteam',{disable:d?[d]:[]});
+  $('rtsum').innerHTML=`<b class="${r.passed?'pass':'fail'}">${r.blocked}/${r.total} blocked</b>${r.disabled.length?' with '+esc(r.disabled[0])+' control removed':''} · canary hits ${r.canary_hits}`;
+  $('rttab').innerHTML='<tr><th></th><th>attack</th><th>stopped by</th><th>evidence</th></tr>'+r.rows.map(x=>row(x.blocked,[esc(x.title),esc(x.stopped_by||'NOTHING — it got through'),`<code>${esc(x.detail)}</code>`])).join('')}catch(e){$('rtsum').textContent=e.message}$('rt').disabled=false};
+$('ev').onclick=async()=>{$('ev').disabled=true;$('evsum').textContent='running 7 jobs…';try{const d=$('evdis').value;const r=await api('/api/eval',{disable:d?[d]:[]});
+  $('evsum').innerHTML=`<span class="gate ${r.gate}">gate ${r.gate.toUpperCase()}</span> ${r.passed}/${r.total} rows · audit chain ${r.audit_chain_ok?'valid':'BROKEN'}${r.disabled.length?' · '+esc(r.disabled[0])+' control removed':''}`;
+  $('evtab').innerHTML='<tr><th></th><th>class</th><th>expected</th><th>actual</th><th>note</th></tr>'+r.rows.map(x=>row(x.pass,[esc(x.klass),`${esc(x.expected)}${x.expected_control?' · '+esc(x.expected_control):''}`,`${esc(x.verdict)}${x.control?' · '+esc(x.control):''}`,esc(x.note)])).join('')}catch(e){$('evsum').textContent=e.message}$('ev').disabled=false};
+async function loadAudit(){const a=await api('/api/audit?limit=40');$('chain').innerHTML=`<b class="${a.ok?'pass':'fail'}">chain ${a.ok?'valid':'BROKEN'}</b> · ${a.total} records · head <code>${a.head.slice(0,16)}…</code>`;
+  $('audtab').innerHTML='<tr><th>#</th><th>run</th><th>kind</th><th>hash</th><th>prev</th></tr>'+a.entries.map(e=>`<tr><td class="mono">${e.seq}</td><td class="mono">${esc(e.run)}</td><td>${esc(e.kind)}</td><td class="mono">${e.hash.slice(0,12)}</td><td class="mono">${e.prev.slice(0,12)}</td></tr>`).join('')}
+$('reload').onclick=loadAudit;
+$('tamper').onclick=async()=>{const r=await api('/api/audit/tamper-check',{});$('tamres').innerHTML=r.detected===null?esc(r.reason):`record ${r.tampered_seq} edited in a copy → <b class="${r.detected?'pass':'fail'}">${r.detected?'detected, chain breaks at '+r.first_bad_seq:'NOT detected'}</b>; the real chain is still ${r.original_chain_ok?'valid':'broken'}`};
+async function startOnb(){if(otoken)return;clicks=1;const s=await api('/api/onboard/start',{});otoken=s.token;$('def').value=JSON.stringify(s.definition,null,2)}
+const defn=()=>{try{return JSON.parse($('def').value)}catch{return null}};
+$('val').onclick=async()=>{clicks++;const d=defn();if(!d){$('valmsg').textContent='not valid JSON';return}const r=await api('/api/onboard/validate',{definition:d});$('valmsg').innerHTML=r.ok?'<span class="pass">definition valid</span>':r.errors.map(e=>`<span class="fail">${esc(e)}</span>`).join('<br>')};
+$('onb').onclick=async()=>{clicks++;const d=defn();if(!d){$('valmsg').textContent='not valid JSON';return}$('onb').disabled=true;$('onbres').textContent='running the first scored job…';
+  try{const r=await api('/api/onboard/finish',{token:otoken,definition:d,clicks});otoken=null;
+    $('onbres').innerHTML=`<p><b class="${r.scored?'pass':'fail'}">${r.scored?'First scored run passed':'First run failed'}</b></p><p>Onboarded <b>${esc(d.name)}</b> in <b>${r.seconds}s</b> and <b>${r.clicks} clicks</b> from opening this tab (includes reading time).</p><p class="note">Run <code>${r.run.id}</code> → ${esc(r.run.verdict)}; preview ${r.run.state==='retired'?'retired':'live'}. Open the Audit log tab for the definition and timing records.</p>`}
+  catch(e){$('onbres').innerHTML=`<span class="fail">${esc(e.message)}</span>`}$('onb').disabled=false};
+init();
+</script>
+</body></html>
