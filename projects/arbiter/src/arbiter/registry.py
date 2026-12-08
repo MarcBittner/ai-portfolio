@@ -48,7 +48,7 @@ _SEED: list[Model] = [
     Model("gpt-4o-mini", "openai", "gpt-4o-mini", 0.15, 0.60, 2, 5,
           "very cheap; fine for routine tasks"),
     # ---- free hosted ----
-    Model("gemma-free", "openrouter", "google/gemma-4-31b-it:free", 0.0, 0.0, 2, 4,
+    Model("gemma-free", "openrouter", "nvidia/nemotron-3.5-lightning:free", 0.0, 0.0, 2, 4,
           "free OpenRouter tier"),
     # ---- local (Ollama) — priced at 0, the ultimate target ----
     Model("local-large", "ollama", os.environ.get("OLLAMA_LARGE", "qwen2.5:14b"),

@@ -138,7 +138,7 @@ Pure functions, no Convex imports → trivially unit-testable. Per line:
 | `local` | Ollama → mock · `free` | OpenRouter → mock · `paid` | Anthropic → mock · `offline` | mock only |
 
 - The **system prompt** constrains the model to read-only structured output; `coerceLines` + `parseJsonLoose` defensively normalize numbers (strip `$`/`,`), clamp `confidence` to [0,1], tolerate fenced JSON, and drop empty rows. **No `response_format` is forced** (free OpenRouter models reject it) — the prompt + lenient parse do the job.
-- Keys live **server-side in the Convex deployment** (`ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`); the public demo defaults to OpenRouter free (`google/gemma-4-31b-it:free`).
+- Keys live **server-side in the Convex deployment** (`ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`); the public demo defaults to OpenRouter free (`nvidia/nemotron-3.5-lightning:free`).
 - **Browser→host Ollama** ([`app/lib/ollama.ts`](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/trueline/app/lib/ollama.ts) + `submitExtraction`) lets the *live cloud* demo run a real model on the reviewer's own machine — the cloud action can't reach `localhost`, but the browser can; the server still does all the deterministic reconcile.
 
 ---
