@@ -12,15 +12,14 @@ from dataclasses import dataclass
 from resolver.rules import FIELDS, Pair
 from resolver.tokens import Tokens
 
-TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "60"))
+TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "150"))
 VERDICTS = ("merge", "no_merge", "unsure")
 EXACT = ("email", "phone", "dob")
 
 SYSTEM = (
-    "You judge whether two privacy-masked person records are the same person. "
-    'Reply with JSON only: {"verdict":"merge|no_merge|unsure","fields":["fields that '
-    'support a merge"],"reason":"max 15 words"}. Field names: '
-    + ", ".join(FIELDS) + ". Be conservative: unsure if evidence is thin."
+    "Are two masked person records the same person? JSON only: "
+    '{"verdict":"merge|no_merge|unsure","fields":["supporting fields"],"reason":"max 12 words"}. '
+    "Fields: " + ", ".join(FIELDS) + ". Say unsure if evidence is thin."
 )
 
 
@@ -89,7 +88,7 @@ def _gateway(prompt: str) -> tuple[str, str, str]:
         gateway_url() + "/v1/chat/completions",
         data=json.dumps({"messages": [{"role": "system", "content": SYSTEM},
                                       {"role": "user", "content": prompt}],
-                         "max_tokens": 90}).encode(),
+                         "max_tokens": 70}).encode(),
         headers={"content-type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310 - operator-set URL
         d = json.loads(r.read().decode())
