@@ -91,3 +91,22 @@ func TestProbesAndReplay(t *testing.T) {
 		t.Fatal(c)
 	}
 }
+
+func TestPrewarmSendsTheSameBytesAsAVisitor(t *testing.T) {
+	var bodies []string
+	gw := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b := make([]byte, 4096)
+		n, _ := r.Body.Read(b)
+		bodies = append(bodies, string(b[:n]))
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"Pin the key."}}],"x_tier":"free"}`))
+	}))
+	defer gw.Close()
+	s := New(gw.URL, 0, nil)
+	s.Prewarm("A06")
+	_, r, _ := call(t, s, "POST", "/api/runs", `{}`)
+	finish(t, s, r["id"].(string))
+	call(t, s, "POST", "/api/runs/"+r["id"].(string)+"/findings/A06/explain", "")
+	if len(bodies) != 2 || bodies[0] != bodies[1] {
+		t.Fatalf("prewarm and visitor requests must be byte-identical for the gateway cache: %d", len(bodies))
+	}
+}
