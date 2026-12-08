@@ -11,8 +11,8 @@ from edge_agent import llm
 from edge_agent.query import COLUMNS, QueryError, validate
 
 SYSTEM = ("You are an edge-network on-call assistant. Write 2 short sentences summarising the "
-          "investigation for an engineer. Use only the facts and numbers given. Cite "
-          "the evidence cell ids in square brackets, like [c3].")
+          "investigation for an engineer. Use only the facts and numbers given. End "
+          "each sentence with the evidence cell ids it relies on, like [c1] [c3].")
 _NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 
 
@@ -105,9 +105,9 @@ def ask(question: str, service: str, visitor: str = "") -> dict:
                          f"(model reply unusable: {exc})."}
 
 
-ROUTE_SYSTEM = ("You explain edge routing decisions to an engineer in 2 or 3 short "
-                "sentences. Use only the facts and numbers given. Cite the rule ids in "
-                "square brackets, like [r2].")
+ROUTE_SYSTEM = ("You explain edge routing decisions to an engineer in 2 short sentences. "
+                "Use only the facts and numbers given. End each sentence with the rule "
+                "ids it relies on, like [r2] [r4].")
 
 
 def route_facts(d: dict) -> str:
