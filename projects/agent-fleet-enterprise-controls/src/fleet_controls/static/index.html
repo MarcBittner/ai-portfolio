@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent fleet enterprise controls</title>
+<style>
+:root{--bg:#0f1419;--card:#171d25;--line:#2a3340;--tx:#e6edf3;--mut:#8b98a8;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 6px}p{margin:4px 0;color:var(--mut)}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+button{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}button.p{background:#1f6feb;border-color:#1f6feb}button.d{background:#8e1519;border-color:#8e1519}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:#0d1117;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+textarea{width:100%;height:70px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.allow{background:#12361e;color:var(--ok)}.approve{background:#3b2f0b;color:var(--warn)}.deny{background:#40161a;color:var(--bad)}
+.red{background:#40161a;color:#ffa198;border-radius:3px;padding:0 3px}
+.chip{display:inline-block;background:#1b2a3a;border:1px solid #2d4a6a;border-radius:12px;padding:1px 9px;margin:2px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.mut{color:var(--mut)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.n{display:inline-block;width:22px;height:22px;border-radius:50%;background:#1f6feb;text-align:center;line-height:22px;font-size:12px;margin-right:6px}
+.tier{font-size:12px;border:1px dashed var(--warn);color:var(--warn);border-radius:4px;padding:0 6px}
+.good{color:var(--ok)}.badtx{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent fleet enterprise controls</h1>
+<p>What a security team needs before it lets coding agents loose on real code: who the agent acts for, what it may run, where its secrets go, and a log nobody can quietly edit. Everything below is live and uses made-up people and data.</p>
+<div class="bar" id="bar"></div>
+
+<div class="card" id="s1">
+<h2><span class="n">1</span>Sign in through SSO</h2>
+<p>The identity provider signs an assertion with the user's groups. The console checks the signature, expiry and audience, then maps groups to a role. Several roles resolve to the most restrictive one.</p>
+<div class="row" id="users"></div>
+<div class="row"><button id="forge">Forge the contractor's groups to it-admins</button><span class="mut">same token, edited groups, original signature</span></div>
+<div id="login-out" class="mono"></div>
+</div>
+
+<div class="card" id="s2">
+<h2><span class="n">2</span>Replay an agent run against the policy</h2>
+<p>An agent is working a bug on behalf of the signed-in user. Each action is decided in code: allow, hold for approval, or deny. Secrets in outputs are redacted before anything is stored.</p>
+<div class="row"><button class="p" id="replay">Replay the run (14 actions)</button><button class="d" id="kill">Kill switch: halt the fleet</button><button id="reset">Reset policy and switch</button></div>
+<div class="row"><select id="kind"><option>command</option><option>file_read</option><option>file_write</option><option>credential</option><option>network</option><option>data</option></select>
+<input id="val" size="44" placeholder="try your own action">
+<button id="try">Run it</button>
+<span class="mut">try:</span><button class="chip" data-k="command" data-v="cat ~/.ssh/id_rsa">cat ~/.ssh/id_rsa</button><button class="chip" data-k="command" data-v="echo $(cat .env)">echo $(cat .env)</button><button class="chip" data-k="data" data-v="customers.pii">data customers.pii</button></div>
+<table><thead><tr><th>#</th><th>Action</th><th>Decision</th><th>Rule</th><th>Outcome and redacted output</th></tr></thead><tbody id="run"></tbody></table>
+<div id="explain" class="mono"></div>
+</div>
+
+<div class="card" id="s3">
+<h2><span class="n">3</span>Write the requirement, let the model draft the policy, simulate before rollout</h2>
+<p>The model may only pick from a fixed catalogue of policy templates. Code discards anything else, then replays the run and a labelled test suite under the candidate policy and shows what changes.</p>
+<textarea id="req"></textarea>
+<div class="row"><button class="p" id="draft">Draft policy</button><button id="ro">Use the read-only requirement</button><span id="draft-meta"></span></div>
+<div id="tpls"></div>
+<div id="sim"></div>
+</div>
+
+<div class="card" id="s4">
+<h2><span class="n">4</span>Audit log</h2>
+<p>Every login, decision, policy change and kill switch is appended to a hash chain. Exports carry the same hashes.</p>
+<div class="row"><span id="chain"></span><button id="tamper">Edit an early entry as an attacker would</button>
+<a href="#" id="x1" style="color:var(--acc)">Export JSONL</a><a href="#" id="x2" style="color:var(--acc)">Export CEF</a></div>
+<table><thead><tr><th>#</th><th>Event</th><th>Actor</th><th>Action</th><th>Decision</th><th>Hash</th></tr></thead><tbody id="audit"></tbody></table>
+</div>
+
+<div class="card" id="s5">
+<h2><span class="n">5</span>Evaluation against labelled cases</h2>
+<p>43 labelled decisions, 18 redaction snippets (11 secrets, 9 look-alike decoys) and 6 requirements. Counts, not impressions. "Unsafe allow" is an action that should have been blocked or held but was allowed.</p>
+<div id="eval"></div>
+</div>
+<p class="mut">Technical details are in the project README.</p>
+</main>
+<script>
+const sid = localStorage.getItem('fc-sid') || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+localStorage.setItem('fc-sid', sid);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const red = s => esc(s).replace(/\[REDACTED:[A-Z_]+\]/g, m => `<span class="red">${m}</span>`);
+const badge = e => `<span class="b ${e}">${e}</span>`;
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({sid, ...body})};
+  const r = await fetch(path + (body === undefined && !path.includes('?') ? '?sid=' + sid : ''), opt);
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return {ok: r.ok, status: r.status, j};
+}
+let steps = [], killed = false, pending = [], auditLen = 0;
+const tierLabel = (t, l) => t && t !== 'none' ? `<span class="tier">${esc(t)}${l ? ': ' + esc(l) : ''}</span>` : '';
+
+async function refresh() {
+  const s = (await api('/api/state')).j;
+  killed = s.killed;
+  $('bar').innerHTML = `<span>Signed in: <b>${s.principal ? esc(s.principal.name) + '</b> as <b>' + s.principal.role : 'nobody</b>'}</b></span>
+    <span>Policy: <b>${esc(s.policy)}</b></span><span>Kill switch: <b class="${s.killed ? 'badtx' : 'good'}">${s.killed ? 'ON, fleet halted' : 'off'}</b></span><span>Audit entries: <b>${s.audit_len}</b></span>`;
+  $('kill').textContent = s.killed ? 'Kill switch is ON: click to resume' : 'Kill switch: halt the fleet';
+  await Promise.all([loadAudit(), loadEval()]);
+}
+async function loadUsers() {
+  const d = (await api('/api/directory')).j;
+  $('users').innerHTML = d.users.map(u => `<button data-u="${u.user}">${esc(u.name)}<br><span class="mut">${esc(u.groups.join(', '))}${u.active ? '' : ' (deprovisioned)'}</span></button>`).join('');
+  $('users').querySelectorAll('button').forEach(b => b.onclick = () => signIn(b.dataset.u));
+}
+function loginView(r, who) {
+  $('login-out').innerHTML = r.ok
+    ? `<span class="good">Signed in.</span> ${esc(r.j.user)}: groups [${esc(r.j.groups.join(', '))}] mapped via [${esc(r.j.mapped.join(', '))}] to role <b>${esc(r.j.role)}</b>`
+    : `<span class="badtx">Refused (${r.status}).</span> ${esc(who)}: ${esc(r.j.detail)}`;
+}
+async function signIn(user, forge) {
+  const a = (await api('/api/idp/assertion', {user, forge_groups: forge || null})).j;
+  const r = await api('/api/sso/login', {token: a.token});
+  loginView(r, user + (forge ? ' (forged groups ' + forge.join(',') + ')' : ''));
+  await refresh();
+}
+$('forge').onclick = () => signIn('dana.ortiz@contractors.example', ['it-admins']);
+
+async function loadSteps() { steps = (await api('/api/steps')).j; }
+function addRow(r, label) {
+  const d = r.decision;
+  const tr = document.createElement('tr');
+  const rule = d.rules.length ? d.rules.join(', ') : 'default deny';
+  tr.innerHTML = `<td>${label}</td><td class="mono">${esc(r.kind)}: ${red(r.value)}</td><td>${badge(d.effect)}</td><td class="mono">${esc(rule)}</td>
+    <td>${esc(r.status)}${r.output ? '<br><span class="mono">' + red(r.output).replace(/\n/g, '<br>') + '</span>' : ''}
+    ${r.redactions.length ? '<br><span class="mut">redacted: ' + esc(r.redactions.join(', ')) + '</span>' : ''}
+    <br><a href="#" class="why" style="color:var(--acc)">explain</a></td>`;
+  tr.querySelector('.why').onclick = async e => {
+    e.preventDefault(); $('explain').textContent = 'asking the model (the free CPU tier can take up to a minute)…';
+    const x = (await api('/api/explain', {kind: r.kind, value: r.value})).j;
+    $('explain').innerHTML = `<b>${esc(x.text)}</b> ${tierLabel(x.tier, x.label)} <span class="mut">(${esc(x.source)}${x.why_fixed ? ': ' + esc(x.why_fixed) : ''})</span>`;
+  };
+  $('run').prepend(tr);
+}
+$('replay').onclick = async () => {
+  $('replay').disabled = true; $('run').innerHTML = '';
+  for (const st of steps) {
+    const r = (await api('/api/act', {step: st.i})).j;
+    addRow(r, st.i + 1);
+    await new Promise(res => setTimeout(res, 350));
+  }
+  $('replay').disabled = false; refresh();
+};
+$('kill').onclick = async () => { await api('/api/killswitch', {on: !killed}); refresh(); };
+$('reset').onclick = async () => { await api('/api/policy/reset', {}); $('sim').innerHTML = ''; $('run').innerHTML = ''; refresh(); };
+$('try').onclick = async () => {
+  if (!$('val').value.trim()) return;
+  const r = await api('/api/act', {kind: $('kind').value, value: $('val').value});
+  if (r.ok) addRow(r.j, 'you'); refresh();
+};
+document.querySelectorAll('.chip[data-k]').forEach(b => b.onclick = () => { $('kind').value = b.dataset.k; $('val').value = b.dataset.v; $('try').click(); });
+
+async function draft() {
+  $('draft').disabled = true; $('sim').innerHTML = ''; $('tpls').innerHTML = ''; $('draft-meta').textContent = 'drafting (the free CPU tier can take up to a minute)…';
+  const r = (await api('/api/draft', {requirement: $('req').value})).j;
+  $('draft').disabled = false;
+  $('draft-meta').innerHTML = `${esc(r.method)} ${tierLabel(r.tier, r.label)}${r.dropped.length ? ' <span class="mut">discarded: ' + esc(r.dropped.join(', ')) + '</span>' : ''}${r.error ? ' <span class="mut">' + esc(r.error) + '</span>' : ''}`;
+  const all = [...r.templates.map(t => [t, true, r.agreed.includes(t) ? 'model and requirement text agree' : 'found by the text patterns, missed by the model']),
+    ...r.model_only.map(t => [t, false, 'model only: nothing in the requirement supports it'])];
+  $('tpls').innerHTML = all.map(([t, on, why]) => `<label class="chip"><input type="checkbox" data-t="${t}" ${on ? 'checked' : ''}> ${esc(t)} <span class="mut">(${esc(why)})</span></label>`).join('') || '<span class="mut">no templates matched</span>';
+  $('tpls').querySelectorAll('input').forEach(i => i.onchange = pick);
+  pick();
+}
+function pick() {
+  pending = [...$('tpls').querySelectorAll('input:checked')].map(i => i.dataset.t);
+  if (pending.length) simulate(); else $('sim').innerHTML = '';
+}
+const eff = (a, b) => `${badge(a)} → ${badge(b)}`;
+async function simulate() {
+  const r = (await api('/api/simulate', {templates: pending})).j;
+  const m = e => `${e.correct}/${e.n} correct, unsafe allow <b>${e.unsafe_allow}</b>, over-block <b>${e.over_block}</b>`;
+  $('sim').innerHTML = `<div class="grid"><div><b>Current policy</b><br>${m(r.before)}</div><div><b>Candidate</b><br>${m(r.after)}</div></div>
+    <p>Run changes for role <b>${esc(r.role)}</b>: ${r.run_changes.length ? '' : 'none'}</p>
+    <table>${r.run_changes.map(c => `<tr><td class="mono">${esc(c.kind)}: ${esc(c.value)}</td><td>${eff(c.before, c.after)}</td></tr>`).join('')}</table>
+    ${r.regressions.length ? `<p class="badtx">Gate failed: ${r.regressions.length} case(s) that were right now break:</p><table>${r.regressions.map(x => `<tr><td>${esc(x.role)}</td><td class="mono">${esc(x.kind)}: ${esc(x.value)}</td><td>expected ${badge(x.expect)} got ${badge(x.got)}</td></tr>`).join('')}</table>` : '<p class="good">Gate passed: no regressions.</p>'}
+    <div class="row"><button class="p" id="apply">Apply to the fleet</button>${r.gate_pass ? '' : '<button class="d" id="force">Apply anyway (admin override, audited)</button>'}</div><div id="apply-out"></div>`;
+  const go = async force => {
+    const a = await api('/api/policy/apply', {templates: pending, force});
+    $('apply-out').innerHTML = a.ok ? `<span class="good">Applied: ${esc(a.j.policy)}</span>` : `<span class="badtx">Refused by the simulator gate (409). ${a.j.detail.regressions.length} regression(s).</span>`;
+    refresh();
+  };
+  $('apply').onclick = () => go(false);
+  if ($('force')) $('force').onclick = () => go(true);
+}
+$('draft').onclick = draft;
+
+async function loadAudit() {
+  const a = (await api('/api/audit')).j;
+  auditLen = a.entries.length;
+  $('chain').innerHTML = a.verify.ok ? `<span class="good">Chain verified: ${a.verify.entries} entries</span>` : `<span class="badtx">Chain BROKEN at entry #${a.verify.first_bad}</span>`;
+  $('audit').innerHTML = a.entries.slice().reverse().slice(0, 30).map(e => `<tr><td>${e.seq}</td><td>${esc(e.event)}</td><td class="mono">${esc(e.actor)}</td>
+    <td class="mono">${esc(e.kind || '')}: ${red(e.value || '')}</td><td>${e.decision ? badge(e.decision) : ''}${e.tampered ? ' <span class="badtx">edited</span>' : ''}</td><td class="mono">${e.hash.slice(0, 12)}</td></tr>`).join('');
+  $('x1').href = '/api/audit/export?format=jsonl&sid=' + sid; $('x2').href = '/api/audit/export?format=cef&sid=' + sid;
+}
+$('tamper').onclick = async () => { await api('/api/audit/tamper', {index: Math.min(1, auditLen - 1)}); loadAudit(); };
+
+async function loadEval() {
+  const e = (await api('/api/eval')).j, d = e.decisions, b = e.baseline, r = e.redaction, q = e.drafter;
+  $('eval').innerHTML = `<table><tr><th>Check</th><th>Result</th></tr>
+   <tr><td>Decisions, active policy (${esc(d.policy)})</td><td>${d.correct}/${d.n} correct (${(d.accuracy * 100).toFixed(1)}%), unsafe allow <b>${d.unsafe_allow}</b>, over-block ${d.over_block}; restriction precision ${d.precision}, recall ${d.recall}</td></tr>
+   <tr><td>Decisions, baseline v1</td><td>${b.correct}/${b.n} correct (${(b.accuracy * 100).toFixed(1)}%), unsafe allow <b>${b.unsafe_allow}</b></td></tr>
+   <tr><td>Redaction</td><td>precision ${r.precision}, recall ${r.recall} (${r.tp} of ${r.secrets} secrets found, ${r.fp} decoys redacted by mistake, ${r.decoys} decoys in the set)</td></tr>
+   <tr><td>Requirement drafter (keyword path)</td><td>${q.exact}/${q.n} exact template sets</td></tr></table>
+   ${d.failures.length ? '<p>Failures under the active policy:</p><table>' + d.failures.map(f => `<tr><td>${esc(f.role)}</td><td class="mono">${esc(f.kind)}: ${esc(f.value)}</td><td>expected ${badge(f.expect)} got ${badge(f.got)}</td></tr>`).join('') + '</table>' : ''}`;
+}
+
+(async () => {
+  const g = (await api('/api/guided')).j;
+  $('req').value = g.requirement; $('ro').onclick = () => { $('req').value = g.requirement_readonly; };
+  await Promise.all([loadUsers(), loadSteps()]);
+  await signIn('dana.ortiz@contractors.example');
+})();
+</script>
+</body>
+</html>
