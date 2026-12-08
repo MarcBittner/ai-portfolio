@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-tenant platform ops: AI incident investigator</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--tx:#e6edf3;--mut:#8b9bab;--ac:#4cc2ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+header{padding:14px 22px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:19px}header p{margin:3px 0 0;color:var(--mut);font-size:13px}
+nav{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mut);padding:10px 14px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+main{display:grid;grid-template-columns:270px 1fr;gap:18px;padding:18px 22px;max-width:1280px}
+.tab{display:none}.tab.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.sc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:9px;margin-bottom:7px;cursor:pointer;font:inherit}
+.sc.on{border-color:var(--ac);background:#10202c}.sc small{display:block;color:var(--mut)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#1c3a4d;color:var(--ac);margin-left:6px}
+button.go{background:var(--ac);color:#04121b;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:default}button.alt{background:none;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit}
+button.ok{background:var(--ok);color:#041208;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.no{background:none;border:1px solid var(--bad);color:var(--bad);border-radius:6px;padding:8px 14px;cursor:pointer}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;font-size:13px}
+.steps span{padding:3px 10px;border:1px solid var(--line);border-radius:12px;color:var(--mut)}.steps span.cur{border-color:var(--ac);color:var(--ac)}.steps span.done{color:var(--ok);border-color:var(--ok)}
+.spark{display:inline-block;margin:0 14px 8px 0;font-size:12px;color:var(--mut)}svg{display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+.chip{display:inline-block;font:12px ui-monospace,monospace;background:#0b2233;color:var(--ac);border:1px solid #1d4663;border-radius:4px;padding:0 6px;margin:1px 3px 1px 0;cursor:pointer}
+.st{padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}.st b{color:var(--ac);font-family:ui-monospace,monospace}
+.pass{color:var(--ok)}.fail{color:var(--mut)}.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--ac)}
+.verdict{border-left:4px solid var(--ac);padding-left:12px}.verdict h3{margin:0 0 4px;font-size:18px}
+.lab{font-size:12px;color:var(--warn)}.mut{color:var(--mut)}pre{background:#0b1015;border:1px solid var(--line);padding:9px;border-radius:6px;overflow:auto;font-size:12px;margin:8px 0 0}
+.bad{color:var(--bad)}.good{color:var(--ok)}.flag td{background:#2a1c10}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}select{background:#0b1015;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Multi-tenant platform ops: an AI that investigates stuck provisioning</h1>
+<p>Synthetic telemetry from a fictional multi-tenant platform. Code gathers the evidence and decides; a model only phrases the result; fixes wait for your approval.</p></header>
+<nav id="nav"><button data-t="inv" class="on">Investigate</button><button data-t="cost">Tenants &amp; cost</button><button data-t="eval">Eval</button><button data-t="how">How it works</button></nav>
+
+<div class="tab on" id="t-inv"><main>
+<aside><div class="panel"><h2>1 · Pick an incident</h2><div id="scs"></div>
+<div class="row mut" style="margin-top:8px"><label>Variant <select id="seed"></select></label></div>
+<div class="mut" style="font-size:12px">Variants 3+ drop some of the clues, 6+ drop most. The agent should abstain rather than guess.</div></div></aside>
+<section>
+<div class="steps" id="stepper"></div>
+<div class="panel" id="ov"></div>
+<div class="row"><button class="go" id="run">2 · Investigate</button><span class="mut" id="runnote"></span></div>
+<div id="res"></div>
+</section></main></div>
+
+<div class="tab" id="t-cost"><main style="display:block"><div class="panel" id="costbox">Loading…</div></main></div>
+<div class="tab" id="t-eval"><main style="display:block"><div class="panel" id="evalbox">Loading…</div></main></div>
+<div class="tab" id="t-how"><main style="display:block"><div class="panel">
+<h2>How it works</h2>
+<p><b>Tools, not guesses.</b> The agent calls read-only tools (metric queries, log search, traces, deploy list, drift report, runbook search). Each call and the evidence ids it touched are listed in the order they ran.</p>
+<p><b>Hypotheses are scored by code.</b> Six candidate causes, each with weighted checks. If nothing scores high enough or the top two are too close, the answer is "inconclusive" and a human takes over.</p>
+<p><b>The model narrates.</b> The summary sentence comes through a shared gateway. It is checked against the evidence ids, labelled with the tier that answered, and replaced by a template if it fails the check.</p>
+<p><b>Changes need approval.</b> The proposed fix is derived on the server from the verdict, waits in the pending state, and only a human click runs it, against a simulator. Every step lands in the audit log.</p>
+<p class="mut">All data is generated. See the project README, "Technical details".</p></div></main></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sc="bad-deploy",res=null,scs=[],gen=0;
+const api=(p,o)=>fetch(p,o).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()});
+const post=(p,b)=>api(p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+const seed=()=>+$("#seed").value;
+function stepper(n){const L=["Pick an incident","Investigate","Read the recommendation","Propose a fix","Check the eval tab"];
+$("#stepper").innerHTML=L.map((l,i)=>`<span class="${i+1<n?"done":i+1==n?"cur":""}">${i+1} · ${l}</span>`).join("")}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.tab").forEach(e=>e.classList.remove("on"));b.classList.add("on");$("#t-"+b.dataset.t).classList.add("on");if(b.dataset.t=="cost")loadCost();if(b.dataset.t=="eval"){loadEval();if(res)stepper(5)}});
+function spark(name,v,onset,fmt){const w=190,h=46,mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1;
+const pts=v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(h-3-(y-mn)/r*(h-8)).toFixed(1)}`).join(" ");
+return `<div class="spark">${esc(name)} <b style="color:var(--tx)">${fmt(v[v.length-1])}</b><svg width="${w}" height="${h}"><line x1="${onset/v.length*w}" x2="${onset/v.length*w}" y1="0" y2="${h}" stroke="#d29922" stroke-dasharray="3"/><polyline fill="none" stroke="#4cc2ff" stroke-width="1.6" points="${pts}"/></svg></div>`}
+async function loadScenarios(){scs=await api("/api/scenarios");const g=scs.filter(s=>s.guided);
+$("#scs").innerHTML=scs.map(s=>`<button class="sc" data-id="${s.id}">${esc(s.title)}${s.guided?`<span class="tag">try ${g.indexOf(s)+1}</span>`:""}<small>${s.id}</small></button>`).join("");
+$("#scs").querySelectorAll(".sc").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+$("#seed").innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<option value="${i}">${i}${i>=6?" (most clues gone)":i>=3?" (some clues gone)":""}</option>`).join("");$("#seed").onchange=()=>pick(sc)}
+async function pick(id){sc=id;res=null;gen++;$("#res").innerHTML="";$("#runnote").textContent="";
+document.querySelectorAll(".sc").forEach(b=>b.classList.toggle("on",b.dataset.id==id));stepper(2);
+const o=await api(`/api/incidents/${sc}?seed=${seed()}`),m=o.metrics;
+const bad=o.runs.filter(r=>!r.ok);
+$("#ov").innerHTML=`<h2>${esc(o.title)}</h2><div class="mut" style="margin-bottom:8px">Alert <b style="color:var(--tx)">${esc(o.alert.name)}</b>: ${esc(o.alert.text)}. Dashed line = onset.</div>`+
+spark("provision success rate",m.success_rate,o.onset,v=>(v*100).toFixed(1)+"%")+spark("p95 provision time",m.p95_provision_s,o.onset,v=>v.toFixed(0)+" s")+spark("node pool cpu",m.node_cpu_util,o.onset,v=>(v*100).toFixed(0)+"%")+spark("gateway 5xx",m.kong_5xx_rate,o.onset,v=>(v*100).toFixed(1)+"%")+
+`<div style="margin-top:4px"><b>${bad.length}</b> of ${o.runs.length} tenant onboarding runs failed in the last window`+(bad.length?`: ${bad.map(r=>`${esc(r.tenant)} <span class="mut">(${esc(r.stuck_at)})</span>`).join(", ")}`:"")+`</div>`}
+$("#run").onclick=async()=>{const my=++gen;$("#run").disabled=true;$("#res").innerHTML="";$("#runnote").textContent="Investigating…";
+res=await post(`/api/incidents/${sc}/investigate?seed=${seed()}`);
+const box=$("#res");box.innerHTML=`<div class="panel"><h2>Agent steps</h2><div id="stl"></div></div>`;
+for(const s of res.steps){if(my!=gen)return;$("#stl").insertAdjacentHTML("beforeend",`<div class="st"><b>${s.n}. ${esc(s.tool)}</b>(${esc(s.args)}) <span class="mut">${esc(s.note)}</span> ${s.evidence.map(chip).join("")}</div>`);await new Promise(r=>setTimeout(r,170))}
+if(my!=gen)return;render();$("#run").disabled=false;$("#runnote").textContent="";stepper(3)};
+const chip=e=>`<span class="chip" data-e="${esc(e)}">${esc(e)}</span>`;
+document.addEventListener("click",async e=>{const c=e.target.closest(".chip");if(!c)return;
+const d=$("#evd");if(!d)return;try{const x=await api(`/api/incidents/${sc}/evidence/${encodeURIComponent(c.dataset.e)}?seed=${seed()}`);
+if(x.series)x.series=x.series.slice(Math.max(0,x.onset-6)).join(", ");d.hidden=false;d.textContent=JSON.stringify(x,null,1)}catch(err){d.hidden=false;d.textContent="evidence not found"}});
+function render(){const r=res,box=$("#res"),none=r.root_cause=="inconclusive";
+let h=`<div class="panel verdict"><h2>Verdict (decided by code)</h2><h3 class="${none?"bad":""}">${esc(r.root_cause_label)}</h3>
+<div class="mut">${none?"Abstained: evidence too thin or too evenly split. No action proposed.":`Confidence ${(r.confidence*100).toFixed(0)}% (score of the winning hypothesis over its maximum)`}</div>
+<div style="margin-top:6px">Evidence: ${r.evidence.map(chip).join("")||"none"}</div><pre id="evd" hidden></pre>
+<div id="nar" style="margin-top:10px" class="mut">Writing a plain-language summary…</div></div>`;
+h+=`<div class="panel"><h2>Hypotheses tested</h2><table><tr><th>Hypothesis</th><th>Score</th><th>Checks</th></tr>`+r.hypotheses.map(x=>`<tr><td>${esc(x.label)}</td><td style="width:110px"><div class="bar"><i style="width:${x.score/x.max*100}%"></i></div>${x.score}/${x.max}</td><td>${x.checks.map(c=>`<div class="${c.passed?"pass":"fail"}">${c.passed?"✓":"·"} ${esc(c.text)} ${c.passed?c.evidence.map(chip).join(""):""}</div>`).join("")}</td></tr>`).join("")+`</table></div>`;
+h+=`<div class="panel"><h2>3 · Recommendation and the runbook it came from</h2>`+(r.runbooks.length?r.runbooks.map(b=>`<div style="margin-bottom:8px">${chip(b.id)} <b>${esc(b.doc)}</b> / ${esc(b.section)}<div class="mut">${esc(b.text)}</div></div>`).join(""):`<div class="mut">No runbook cited: nothing was concluded.</div>`)+`</div>`;
+h+=`<div class="panel" id="actbox"><h2>4 · Fix</h2>`+(r.action?`<div>${esc(r.action.summary)} <span class="mut">(${esc(r.action.kind)})</span></div><div class="row" style="margin-top:8px"><button class="go" id="prop">Propose this action</button><span class="mut">Nothing runs until you approve.</span></div>`:`<div><b class="good">No action.</b> <span class="mut">${none?"The agent abstained.":"This was a planned event; the agent recommends leaving it alone."}</span></div>`)+`<div id="actst"></div></div>`;
+box.insertAdjacentHTML("beforeend",h);$("#prop")&&($("#prop").onclick=propose);narrate()}
+async function narrate(){const n=await post("/api/narrate",{scenario:sc,seed:seed()}).catch(()=>null);const el=$("#nar");if(!el)return;
+if(!n){el.textContent="Summary unavailable.";return}
+el.innerHTML=`<div style="color:var(--tx)">${esc(n.text)}</div><div class="lab">Summary written by: ${esc(n.tier=="offline"?n.label:n.label+" (tier: "+n.tier+")")}. The verdict above does not depend on it.</div>`}
+async function propose(){$("#prop").disabled=true;try{const a=await post("/api/actions",{scenario:sc,seed:seed()});stepper(4);
+$("#actst").innerHTML=`<div class="panel" style="margin:12px 0 0;border-color:var(--warn)"><b>Pending approval</b> · ${esc(a.id)}<pre>${esc(JSON.stringify(a.params,null,1))}</pre><div class="row" style="margin:8px 0 0"><button class="ok" id="ap">Approve (simulated)</button><button class="no" id="rj">Reject</button></div></div>`;
+$("#ap").onclick=()=>decide(a.id,true);$("#rj").onclick=()=>decide(a.id,false)}catch(e){$("#actst").textContent=e.message}}
+async function decide(id,ok){const a=await post(`/api/actions/${id}/decide`,{approve:ok});const au=await api("/api/audit");
+$("#actst").innerHTML=`<div class="panel" style="margin:12px 0 0"><b class="${ok?"good":"bad"}">${esc(a.status)}</b>${a.result?`<div>${esc(a.result)}</div>`:""}<h2 style="margin-top:10px">Audit log</h2>${au.slice(-4).map(x=>`<div class="mut">${esc(x.event)} · ${esc(x.action)} · ${esc(x.kind)} → ${esc(x.target)} · by ${esc(x.by)}</div>`).join("")}</div>`;stepper(5)}
+async function loadCost(){const c=await api("/api/cost");const mx=Math.max(...c.tenants.map(t=>t.mtd));
+$("#costbox").innerHTML=`<h2>Per-tenant cost, month to date (day ${c.day_of_month})</h2><div class="mut" style="margin-bottom:8px">Total $${c.total_mtd.toLocaleString()} · ${esc(c.note)}</div><table><tr><th>Tenant</th><th>Tier</th><th>MTD</th><th></th><th>vs tier median</th><th>Month forecast</th><th>Why</th></tr>`+
+c.tenants.map(t=>`<tr class="${t.flag?"flag":""}"><td>${esc(t.tenant)}</td><td>${t.tier}</td><td>$${t.mtd.toLocaleString()}</td><td style="width:140px"><div class="bar"><i style="width:${t.mtd/mx*100}%"></i></div></td><td>${t.vs_peer_median}x ${t.flag?'<b class="bad">flagged</b>':""}</td><td>$${t.forecast_month.toLocaleString()}</td><td>${esc(t.cause)}</td></tr>`).join("")+`</table>`}
+async function loadEval(){const e=await api("/api/eval");
+$("#evalbox").innerHTML=`<h2>Root-cause eval, ${e.cases} seeded incidents, offline and reproducible</h2>
+<div style="margin-bottom:8px">Accuracy <b>${(e.accuracy*100).toFixed(1)}%</b> (gate ${(e.gate*100).toFixed(0)}%) · abstained ${e.abstained} · confidently wrong <b class="${e.confidently_wrong?"bad":"good"}">${e.confidently_wrong}</b> · evidence ids that resolve ${(e.evidence_resolves*100).toFixed(0)}% · gate ${e.passed?'<b class="good">passed</b>':'<b class="bad">FAILED</b>'}</div>
+<table><tr><th>Class</th><th>Correct</th><th>Accuracy</th></tr>`+Object.entries(e.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.correct}/${v.total}</td><td>${(v.accuracy*100).toFixed(0)}%</td></tr>`).join("")+`</table>
+<div style="margin-top:8px">`+(e.misses.length?`Misses: `+e.misses.map(m=>`${m.scenario} variant ${m.seed} → ${m.got}`).join("; "):"No misses")+`</div><p class="mut">${esc(e.note)}</p>`}
+(async()=>{await loadScenarios();stepper(1);await pick("bad-deploy")})();
+</script></body></html>
