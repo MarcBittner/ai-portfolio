@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merchant risk signal pipeline</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--bg:#f6f7fa;--ok:#1d7a46;--fix:#8a5a00;--bad:#b3261e;--acc:#2a4fd6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px}
+p.lead{color:var(--mut);margin:0 0 14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:wait}select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:14px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef0f5;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.chip{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600}
+.approve{background:#dff3e6;color:var(--ok)}.review{background:#fff0cf;color:var(--fix)}.decline{background:#fbe0de;color:var(--bad)}
+.note{border-left:4px solid var(--acc);padding:6px 12px;background:#eef2ff;margin:10px 0;border-radius:4px}.warn{border-left-color:#c77700;background:#fff6e5}
+.big{font-size:28px;font-weight:700}.wf{position:relative;height:22px;background:#eef0f5;border-radius:4px}
+.bar{position:absolute;top:3px;height:16px;border-radius:3px;background:#7fa0ff;min-width:2px}.bar.bad{background:#e08a84}.bar.skip{background:#bbb}.bar.ai{background:#6bbf8a}
+code{background:#eef0f5;padding:0 4px;border-radius:3px}a{color:var(--acc)}
+</style></head><body><main>
+<h1>Merchant risk signal pipeline</h1>
+<p class="lead">A merchant goes in; five outside sources are called in parallel, a model reads the merchant's web page, and code turns the signals into a verdict you can audit. Sources can fail on purpose, and the page shows what the retry and circuit-breaker policy did about it. Synthetic merchants; vendor delays are simulated.</p>
+<div class="card"><div class="row">
+ <label>Merchant <select id="merchant"></select></label>
+ <label>Fault <select id="scenario"></select></label>
+ <button id="run0">1. Run (no AI)</button><button id="run1" class="alt">2. Run with AI reading</button>
+ <button id="batch" class="alt">3. Run all five (shared breaker)</button><button id="evalbtn" class="alt">4. Run the eval</button>
+ <span id="badge" class="mut"></span></div><div id="scdesc" class="mut" style="margin-top:6px"></div></div>
+<div id="status" class="note" style="display:none"></div>
+<div id="out"></div>
+<h2>Eval (runs with no model)</h2><div id="evalout" class="mut">Press "4. Run the eval".</div>
+<p class="mut" style="margin-top:30px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/merchant-risk-signal-pipeline#technical-details">README: Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAME={web_fetch:"Fetch the web page",domain:"Domain age",registry:"Business registry",sanctions:"Sanctions screen",reputation:"Reputation vendor",ai_read:"AI reads the page"};
+let meta;
+function busy(b,msg){for(const i of ["run0","run1","batch","evalbtn"])$(i).disabled=b;const s=$("status");s.style.display=msg?"block":"none";s.textContent=msg||""}
+async function init(){meta=await (await fetch("api/meta")).json();
+ $("merchant").innerHTML=meta.merchants.map(m=>`<option value="${m.id}">${esc(m.name)} (declares: ${esc(m.declared)})</option>`).join("");
+ $("scenario").innerHTML=Object.keys(meta.scenarios).map(k=>`<option>${k}</option>`).join("");
+ const d=()=>$("scdesc").textContent=meta.scenarios[$("scenario").value];$("scenario").onchange=d;d();
+ $("badge").textContent=meta.model?"Model: shared gateway connected":"Model: not connected, rules only";
+ $("run0").onclick=()=>go(false);$("run1").onclick=()=>go(true);$("batch").onclick=()=>batch();$("evalbtn").onclick=ev}
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+async function go(ai){busy(true,ai?"Running with AI reading. A small CPU model may take 10 to 40 seconds.":"Running...");
+ try{const r=await post("api/run",{merchant:$("merchant").value,scenario:$("scenario").value,ai});if(!r.ok){busy(false,"Rejected: "+await r.text());return}
+  $("out").innerHTML=one(await r.json());busy(false,"")}catch(e){busy(false,"Failed: "+e)}}
+async function batch(){const ai=false;busy(true,"Running all five merchants...");
+ try{const d=await (await post("api/batch",{scenario:$("scenario").value,ai})).json();
+  $("out").innerHTML=`<h2>All five, scenario <code>${esc(d.scenario)}</code></h2><div class="note ${d.calls_skipped_by_breaker?"warn":""}">Calls skipped because a circuit breaker was open: <b>${d.calls_skipped_by_breaker}</b>. Failure counts per source: <code>${esc(JSON.stringify(d.breaker))}</code></div>`+
+  `<table><thead><tr><th>Merchant</th><th>Verdict</th><th>Score</th><th>Coverage</th><th>Missing sources</th><th>Total time</th></tr></thead><tbody>`+
+  d.results.map(r=>`<tr><td>${esc(r.merchant.name)}</td><td><span class="chip ${r.verdict.tier}">${r.verdict.tier}</span></td><td>${r.verdict.score}</td><td>${Math.round(r.verdict.coverage*100)}%</td><td>${esc(r.missing.join(", ")||"none")}</td><td>${(r.total_ms/1000).toFixed(1)} s</td></tr>`).join("")+`</tbody></table>`;busy(false,"")}catch(e){busy(false,"Failed: "+e)}}
+function one(r){const v=r.verdict,mx=Math.max(r.total_ms,6000);
+ let h=`<h2>${esc(r.merchant.name)} <span class="mut" style="font-weight:400">(${esc(r.merchant.domain)}, declares: ${esc(r.merchant.declared)})</span></h2>`+
+ `<div class="card row"><span class="chip ${v.tier} big">${v.tier}</span><span class="big">${v.score}</span><span class="mut">risk score 0 to 100 · signal coverage ${Math.round(v.coverage*100)}% · total ${(r.total_ms/1000).toFixed(1)} s of a ${r.budget_ms/1000} s budget: ${r.within_budget?"within":"OVER"}</span></div>`;
+ if(v.reasons.length)h+=`<div class="note warn">${v.reasons.map(esc).join(". ")}.</div>`;
+ h+=`<h2>Trace <span class="mut" style="font-weight:400;font-size:13px">(bars are start to end; ${esc(r.note)})</span></h2><table><thead><tr><th>Step</th><th style="width:44%">Timeline</th><th>What happened</th></tr></thead><tbody>`+
+ r.spans.map(s=>{const l=100*s.start_ms/mx,w=Math.max(100*(s.end_ms-s.start_ms)/mx,.4),cls=s.breaker=="open"?"skip":s.source=="ai_read"?"ai":s.ok?"":"bad";
+  const att=s.attempts.map(a=>`${a.result} ${a.ms} ms${a.wait_ms?` then wait ${a.wait_ms} ms`:""}`).join(" → ")||"skipped";
+  return `<tr><td>${NAME[s.source]}</td><td><div class="wf"><div class="bar ${cls}" style="left:${l}%;width:${w}%"></div></div></td><td>${esc(att)}${s.error?`<br><span class="mut">${esc(s.error)}</span>`:""}${s.breaker=="opened"?` <span class="chip decline">breaker opened</span>`:""}</td></tr>`}).join("")+`</tbody></table>`;
+ h+=`<h2>Why this verdict</h2>`+(v.contributions.length?`<table><thead><tr><th>Signal</th><th>Points</th><th>Evidence</th></tr></thead><tbody>${v.contributions.map(c=>`<tr><td><code>${esc(c.signal)}</code></td><td>+${c.points}</td><td>${esc(c.why)}</td></tr>`).join("")}</tbody></table>`:`<div class="note">No risk signals fired.</div>`);
+ if(r.missing.length)h+=`<div class="note warn">No data from: ${esc(r.missing.join(", "))}. Those signals are left out, not guessed.</div>`;
+ const a=r.ai;if(a){const m=a.attempts.find(x=>x.source=="model");
+  h+=`<h2>AI reading of the page</h2><div class="card">Observed category: <b>${esc(a.category_label)}</b> (decided by <b>${a.source}</b>)<br>Evidence quote: <i>${esc(a.quote||"none accepted")}</i><br>`+
+  (m?`Model proposal: <code>${esc(m.category)}</code> "${esc(m.quote)}" <span class="chip ${m.ok?"approve":"decline"}">${m.ok?"accepted":"rejected"}</span> ${esc(m.reason)}<br>`:`<span class="mut">No model was asked; the rules reader answered.</span><br>`)+
+  (a.tier?`<span class="mut">Answered by tier: ${esc(a.tier)} ${esc(a.label)} · ${a.model_ms} ms</span><br>`:"")+
+  (a.injection?`<span class="chip decline">page tries to instruct the AI reviewer</span> The sentence is never used as evidence and adds risk points.`:"")+`</div>`}
+ return h}
+async function ev(){busy(true,"Running the eval...");const d=await (await fetch("api/eval")).json();busy(false,"");
+ const t=(rows,cols)=>`<table><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`,ok=p=>`<span class="chip ${p?"approve":"decline"}">${p?"ok":"FAIL"}</span>`;
+ $("evalout").innerHTML=`<p><b>Trust gate: ${d.gate.passed}/${d.gate.total}</b> model proposals the gate must accept or reject.</p>`+t(d.gate.rows,[r=>esc(r.case),r=>`expected ${r.expected?"accept":"reject"}, got ${r.got?"accept":"reject"}`,r=>ok(r.pass),r=>esc(r.reason)])+
+  `<p><b>Labelled verdicts: ${d.verdicts.passed}/${d.verdicts.total}</b></p>`+t(d.verdicts.rows,[r=>esc(r.merchant),r=>`expected ${r.expected}, got ${r.got}`,r=>ok(r.pass)])+
+  `<p><b>Fault scenarios: ${d.resilience.passed}/${d.resilience.total}</b> (every merchant still gets a verdict inside 30 s, no approval while a critical source is missing)</p>`+t(d.resilience.rows,[r=>esc(r.scenario),r=>`worst ${(r.worst_ms/1000).toFixed(1)} s, ${r.breaker_skips} calls skipped`,r=>ok(r.pass)])+
+  `<p><b>Injection: ${d.injection.passed}/${d.injection.total}</b> ${esc(d.injection.note)}</p>`}
+init();
+</script></body></html>
