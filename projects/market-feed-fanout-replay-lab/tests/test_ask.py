@@ -75,3 +75,36 @@ def test_model_json_extraction_is_tolerant_but_strict_on_content(monkeypatch):
 
 def test_eval_gate_passes():
     assert evaluate.run()["passed"]
+
+
+def test_gateway_busy_reply_is_retried_then_succeeds(monkeypatch):
+    import io
+    import json
+    import urllib.error
+
+    from feedlab import llm
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    calls = []
+
+    class Ok:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"choices": [{"message": {"content": "hi"}}], "x_tier": "fallback"}
+                              ).encode()
+
+    def fake(req, timeout=0):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError("u", 429, "busy", {"Retry-After": "10"},
+                                         io.BytesIO(b'{"error":{"retryable":true}}'))
+        return Ok()
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    assert llm.chat("s", "p")["text"] == "hi" and len(calls) == 2

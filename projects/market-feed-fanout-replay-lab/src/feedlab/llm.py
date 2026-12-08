@@ -5,12 +5,22 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
+
+RETRIES = 2
 
 
 class GatewayUnavailable(Exception):
     pass
+
+
+def _retryable(exc: urllib.error.HTTPError) -> bool:
+    try:
+        return bool(json.loads(exc.read()).get("error", {}).get("retryable"))
+    except ValueError:
+        return False
 
 
 def configured() -> bool:
@@ -28,16 +38,21 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 200,
                          "max_tokens": max_tokens}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            d = json.loads(r.read())
-        text = d["choices"][0]["message"]["content"]
-    except urllib.error.HTTPError as exc:
-        why = ("the shared model gateway is rate-limiting; try again later" if exc.code == 429
-               else f"gateway error {exc.code}")
-        raise GatewayUnavailable(why) from exc
-    except Exception as exc:
-        raise GatewayUnavailable(str(exc)) from exc
+    for attempt in range(RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                d = json.loads(r.read())
+            text = d["choices"][0]["message"]["content"]
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < RETRIES and _retryable(exc):
+                time.sleep(min(float(exc.headers.get("Retry-After", 10)), 12))
+                continue
+            why = ("the shared model gateway is busy or rate-limiting; try again shortly"
+                   if exc.code == 429 else f"gateway error {exc.code}")
+            raise GatewayUnavailable(why) from exc
+        except Exception as exc:
+            raise GatewayUnavailable(str(exc)) from exc
     tier = d.get("x_tier", "unknown")
     if tier == "offline":
         raise GatewayUnavailable("gateway answered from its offline tier")
