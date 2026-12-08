@@ -1413,5 +1413,10 @@
     "name": "litigation-batch-review-pipeline",
     "tag": "Resumable batch document review in Python: idempotent per-document keys, crash and resume, content-hash cache, provider failover, schema and quote-grounding checks, dead letters, a second opinion on positive labels, and a per-class eval with guardrails on and off.",
     "url": "https://litigation-batch-review-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "ar-cash-application-agent",
+    "tag": "Applies incoming contractor payments to open invoices for a building-materials supplier. Code matches by invoice number, PO or amount, checks discount windows and decides what posts; the model only breaks ties between candidate invoices and drafts the customer note, with its figures checked. Eval gate with checks that can be switched off. React front end, SQL ledger.",
+    "url": "https://ar-cash-application-agent.demo.tanglement.ai"
   }
 ]
