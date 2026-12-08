@@ -57,7 +57,7 @@ function render(){
  const p=last,tiers=[...new Set(p.placements.filter(x=>x.tier).map(x=>x.tier+' ('+x.label+')'))];
  let h='<p><b>'+p.hosts+'</b> hosts, <b>'+p.waves.length+'</b> waves, <b>'+p.manual+'</b> need a person. Largest data copy about <b>'+p.max_copy_hours+' h</b>.'+
   (tiers.length?' Model tier: <b>'+esc(tiers.join(', '))+'</b>.':($('usemodel').checked?' No host needed the model, or it was offline: rules and keywords only.':' Model switched off.'))+'</p>';
- h+='<table><tr><th>Host</th><th>AWS target</th><th>Decided by</th><th>Why</th></tr>'+p.placements.map(x=>'<tr><td>'+esc(x.host)+'</td><td><b>'+esc(x.target)+'</b></td><td><span class="tag '+x.source+'">'+(x.source==='model'?'model (checked)':x.source==='none'?'a person decides':x.source)+'</span></td><td>'+esc(x.reason)+(x.label&&x.source!=='model'?' <span class="mut">['+esc(x.label)+']</span>':'')+'</td></tr>').join('')+'</table>';
+ h+='<table><tr><th>Host</th><th>AWS target</th><th>Decided by</th><th>Why</th></tr>'+p.placements.map(x=>'<tr><td>'+esc(x.host)+'</td><td><b>'+esc(x.target)+'</b></td><td><span class="tag '+x.source+'">'+(x.source==='model'?'model (allowed target only)':x.source==='none'?'a person decides':x.source)+'</span></td><td>'+esc(x.reason)+(x.label&&x.source!=='model'?' <span class="mut">['+esc(x.label)+']</span>':'')+'</td></tr>').join('')+'</table>';
  $('plan').innerHTML=h;$('artcard').hidden=$('runcard').hidden=false;
  $('lintbadge').innerHTML=p.lint.length?'<span class="bad">'+p.lint.length+' lint findings</span>':'<span class="ok">generated Terraform: 0 lint findings</span>';
  showArt('terraform');

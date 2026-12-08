@@ -200,7 +200,8 @@ def runbook(est: Estate, placements: dict[str, Placement]) -> list[dict]:
             sync = ("AWS DMS full load plus CDC" if p.target == "rds" else "rsync/DataSync" if h.data_gb else "none")
             items.append({"host": hid, "target": p.target, "provision": f"terraform apply -target for {hid}",
                           "data": sync, "hours": transfer_hours(h.data_gb) if h.data_gb else 0.0,
-                          "verify": f"Consul check '{hid} up' passing for 10 min",
+                          "verify": ("a person decides the target first" if p.target == "manual-review"
+                                     else f"Consul check '{hid} up' passing for 10 min"),
                           "rollback": "point DNS back at the legacy host; keep it read-only for 7 days"})
         steps.append({"wave": i, "hosts": items, "hours": round(fsum(x["hours"] for x in items), 1)})
     return steps
