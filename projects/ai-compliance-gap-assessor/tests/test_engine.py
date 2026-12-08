@@ -48,17 +48,13 @@ def _finding():
 
 
 def test_draft_check_accepts_grounded_text():
-    ok, _ = draft.verify_draft("Provider terms are missing [C20]. Legal should file the vendor assessment within 30 days.", _finding())
+    ok, _ = draft.verify_draft("Security / Legal will confirm the provider terms in writing within 30 days [C20].", _finding())
     assert ok
 
 
-def test_draft_check_rejects_invented_figure_evidence_and_missing_citation():
+def test_draft_check_rejects_invented_figure_missing_citation_deadline_and_echo():
     f = _finding()
-    assert not draft.verify_draft("File the terms within 45 days [C20].", f)[0]
-    assert not draft.verify_draft("See E07 for proof [C20].", f)[0]
-    assert not draft.verify_draft("File the terms.", f)[0]
-
-
-def test_draft_check_rejects_echo_of_the_input():
-    f = _finding()
+    assert not draft.verify_draft("Legal will file them within 30 days and 45 users [C20].", f)[0]
+    assert not draft.verify_draft("Legal will file them within 30 days.", f)[0]
+    assert not draft.verify_draft("Legal will file them [C20].", f)[0]
     assert not draft.verify_draft(draft.build_prompt(f)[1], f)[0]

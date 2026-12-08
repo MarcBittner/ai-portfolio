@@ -66,7 +66,7 @@ def test_model_draft_is_checked_and_labelled(client, monkeypatch):
     a = _assess(client)
     cid = "C20"
     f = next(x for x in a["findings"] if x["control"] == cid)
-    good = {"text": f"Provider terms are missing [{cid}]. Legal should file them.", "tier": "fallback", "label": "CPU model", "model": "m", "ms": 5}
+    good = {"text": f"Legal will file the provider terms within {f['due_days']} days [{cid}].", "tier": "fallback", "label": "CPU model", "model": "m", "ms": 5}
     monkeypatch.setattr(gateway, "chat", lambda *a_, **k: good)
     res = api._model_draft(a, f, "v")
     assert res["ok"] and res["model"]["tier"] == "fallback"
