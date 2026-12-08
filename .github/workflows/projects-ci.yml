@@ -148,6 +148,7 @@ jobs:
           - exchange-delivery-and-slo-console
           - gpu-cloud-security-iac-baseline
           - network-change-and-maintenance-planner
+          - enterprise-network-design-sizer
           - agent-code-security-control-plane
     defaults:
       run:
