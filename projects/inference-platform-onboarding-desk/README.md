@@ -40,6 +40,6 @@ PORT=8080 uvicorn ipd.api:app --app-dir src   # set LLM_GATEWAY_URL to enable th
 - `signals.py`: eight rule signals (disposable email, country mismatch, prepaid card, card reuse, GPU burst, no web presence, mining text, resale text), thresholds hold at 30 and reject at 60, quota tiers (new accounts cap at 8 GPUs).
 - `llm.py`: shared OpenAI-compatible gateway client. Classification max 50 tokens, narration max 90; offline, 429, bad JSON and ungrounded numbers all fall back to rule or template text with the reason in the label.
 - `manifests.py`: Namespace, ResourceQuota (GPU for NVIDIA and AMD, memory, pods), NetworkPolicy allowing ingress only from the gateway namespace and DNS egress only.
-- `nodes.py`: `key: value` host report parser; nine checks (vendor, driver minimum, container runtime, GPU count, uncorrected ECC, IOMMU, cgroup v2, free disk 500 GB, link 25 Gbps, clock sync).
+- `nodes.py`: `key: value` host report parser; ten checks (vendor, driver minimum, container runtime, GPU count, uncorrected ECC, IOMMU, cgroup v2, free disk 500 GB, link 25 Gbps, clock sync).
 - `evaluate.py`: 16 labelled signups, per-class precision and recall, unsafe approvals and false holds listed by name.
 - Endpoints: `POST /api/review`, `POST /api/node`, `POST /api/summary`, `GET /api/eval`, `GET /api/samples`.
