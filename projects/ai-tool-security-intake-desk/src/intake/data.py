@@ -45,6 +45,7 @@ REQUESTS = {
             "MeetNotes records and transcribes meetings you invite it to. "
             "Customer content may be used to improve our models unless an administrator opts out in settings. "
             "Transcripts and recordings are retained for 30 days, then deleted from active systems. "
+            "Backups are encrypted and deleted after 30 days. "
             "MeetNotes is SOC 2 Type 2 audited. "
             "SSO is available on the Business plan, SCIM on Enterprise only. "
             "We share data with a small set of subprocessors for hosting and transcription."

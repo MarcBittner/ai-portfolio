@@ -20,6 +20,7 @@ def test_review_plan_approval(c):
     r = c.post("/api/requests/meetnotes/review", json={"model": True}).json()
     assert r["review"]["decision"] == "approve_with_conditions"
     assert r["pick_meta"]["tier"] == "offline"
+    assert r["review"]["scopes"]["rows"][2]["narrower"] == "calendar.events.readonly"
     n = c.post("/api/requests/meetnotes/note").json()
     assert n["tier"] == "offline" and "approve with conditions" in n["text"]
     assert c.post("/api/requests/meetnotes/propose").status_code == 200
