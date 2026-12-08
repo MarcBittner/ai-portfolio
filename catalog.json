@@ -388,5 +388,10 @@
     "name": "operational-readiness-review-agent",
     "tag": "Readiness review of a service: 24 checks, SLO and error-budget policy, postmortem-to-gap linking, repeat-failure patterns, incident replay with approval gate",
     "url": "https://operational-readiness-review-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "vector-search-poc-benchmarker",
+    "tag": "Vector-search pilot benchmarker: a prospect's sample corpus and call notes go in; 24 index designs are measured against exact search for recall, latency and projected cost, and a recommendation is validated by replay before it is called ready. Metadata-drift, wrong-dimension and duplicate defects block the plan, with an eval over 12 corpora.",
+    "url": "https://vector-search-poc-benchmarker.demo.tanglement.ai"
   }
 ]
