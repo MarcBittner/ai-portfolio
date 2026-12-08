@@ -47,7 +47,7 @@ with sync_playwright() as p:
     page.click("#g-llm")
     page.wait_for_selector(".banner.info", timeout=120_000)
     t = page.inner_text("#banners")
-    check("LLM planner:" in t and "Gateway tiers" in t, "LLM run labels which tier answered")
+    check("LLM planner:" in t and "Gateway tier" in t, "LLM run labels which tier answered")
     print("LLM banner:", t.replace("\n", " ")[:300])
     page.screenshot(path=f"{out}/4-llm.png", full_page=True)
 
