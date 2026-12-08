@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>search-api-eval-for-agents</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:wait}
+select{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+tr.win td{background:#12301c}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>search-api-eval-for-agents</h1>
+<p>A search-API bake-off for AI agents: a prospect's own questions run across four retrieval backends, scored on quality, freshness, latency and cost, then turned into a validated trial configuration and an engineer handoff. Fictional data; the four backends are deterministic simulations.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Scout: which backend wins?</button>
+<button class="tryit-b" data-run="2">2. Devdocs: a close call</button>
+<button class="tryit-b" data-run="3">3. Regwatch: the config is broken</button>
+<button class="tryit-b" data-run="4">4. Ask the reference agent</button>
+<button class="tryit-b" data-run="5">5. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the answer and the case (code still checks every citation and number)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Discovery notes</h2>
+<div class="row"><select id="pros"></select><span id="tag" class="dim"></span></div>
+<div id="notes" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 · Benchmark on the customer's own questions</h2>
+<div class="row"><button id="b-bench">Run benchmark</button><button class="sec" id="b-case">Write the case</button></div>
+<div id="bench" class="dim">Press Run benchmark.</div><div id="case" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>2 · Trial (POC) configuration, checked against the recorded questions</h2>
+<div class="row"><button id="b-gen">Generate</button></div><div id="poc" class="dim">Press Generate.</div></div>
+
+<div class="card"><h2>3 · Diagnose a blocked configuration</h2>
+<div class="row"><button id="b-diag" class="sec">Diagnose</button></div><div id="diag" class="dim">Shown for a blocked configuration.</div></div>
+
+<div class="card"><h2>4 · Reference agent: an answer that cites its sources</h2>
+<div class="row"><select id="qsel"></select><select id="bsel"></select><button id="b-ask">Ask</button></div>
+<div id="ask" class="dim">Pick a question and a backend.</div></div>
+
+<div class="card"><h2>5 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Latency and cost are declared profiles for the simulated backends, not measurements.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let cur=null,lastCfg=null,backends={};
+const pct=x=>x==null?'n/a':Math.round(x*100)+'%';
+function reset(){$('bench').textContent='Press Run benchmark.';$('case').innerHTML='';$('poc').textContent='Press Generate.';
+  $('diag').textContent='Shown for a blocked configuration.';$('ask').textContent='Pick a question and a backend.';lastCfg=null}
+async function load(id){cur=await api('/api/prospects/'+id);backends=cur.backends;$('pros').value=id;$('tag').textContent=cur.tagline;
+  $('notes').innerHTML='<table>'+cur.notes.map(n=>`<tr><td><b>${esc(n.id)}</b></td><td class="dim">${esc(n.date)}<br>${esc(n.who)}</td><td>${esc(n.text)}</td></tr>`).join('')+'</table>'+
+   '<p class="dim" style="margin:8px 0 0">Their questions: '+cur.questions.map(q=>esc(q.text)).join(' · ')+'</p>';
+  $('qsel').innerHTML=cur.questions.map(q=>`<option value="${q.id}">${esc(q.text)}</option>`).join('');
+  $('bsel').innerHTML='<option value="">recommended backend</option>'+Object.entries(backends).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('');
+  reset()}
+async function bench(){$('bench').textContent='Running...';try{const d=await api('/api/benchmark',{prospect:cur.id});
+  const rq=d.requirements;
+  $('bench').innerHTML=`<p class="dim">Customer constraints (from the notes): ${rq.monthly_queries.toLocaleString()} queries a month, budget $${rq.monthly_budget.toLocaleString()}, p95 under ${rq.p95_budget_ms} ms, sources newer than ${rq.fresh_days} days, pilot target top-${d.k} recall ${pct(rq.recall_floor)}. Questions run as of ${esc(d.as_of)}.</p>
+  <table><tr><th>Backend</th><th>nDCG@5</th><th>Top-${d.k} recall</th><th>Fresh in top 5</th><th>Answer facts</th><th>p95 ms</th><th>$/month</th><th>Score</th><th>Verdict</th></tr>`+
+  d.rows.map(r=>`<tr class="${r.backend===d.winner?'win':''}"><td>${esc(r.label)}<br><span class="dim">${esc(backends[r.backend].about)}</span></td><td>${r.ndcg}</td><td>${pct(r.recall)}</td><td>${pct(r.fresh)}</td><td>${pct(r.answer)}</td><td>${r.p95_ms}</td><td>$${r.monthly_cost.toLocaleString()}</td><td>${r.score}</td>
+  <td>${r.backend===d.winner?'<span class="pill ok">RECOMMENDED</span>':r.blocked_by.length?'<span class="bad">'+esc(r.blocked_by.join('; '))+'</span>':'<span class="dim">fits, scores lower</span>'}</td></tr>`).join('')+
+  `</table><p class="dim">Weights: ${Object.entries(d.weights).map(([k,v])=>k+' '+v).join(', ')}. ${d.margin!=null&&d.margin<0.06?'<span class="warn">Close call: margin '+d.margin+' over '+esc(backends[d.runner_up].label)+'.</span>':'Margin over the runner-up: '+d.margin+'.'}</p>`}
+  catch(e){$('bench').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function mkcase(){$('case').textContent='Writing...';try{const d=await api('/api/case',{prospect:cur.id,use_llm:llm()});
+  $('case').innerHTML=`<p><b>The case:</b> ${esc(d.text)} <span class="dim">[${esc(d.source)}]</span></p>`+(d.rejected?`<p class="warn">Model wording rejected: ${esc(d.rejected.why)}. Shown instead: the figures-only text.</p>`:'')}
+  catch(e){$('case').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function gen(){$('poc').textContent='Working...';try{const d=await api('/api/generate',{prospect:cur.id});lastCfg=d.config;
+  let h=`<p>Status: <span class="pill ${d.status==='ready'?'ok':'bad'}">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">configuration ${esc(d.config_source)}; ${d.validation.checks.length} checks ran on the recorded questions</span></p><pre>${esc(JSON.stringify(d.config,null,1))}</pre>
+  <table style="margin-top:8px"><tr><th>Check</th><th>Result</th><th>Detail</th><th>From</th></tr>${d.validation.checks.map(k=>`<tr><td>${esc(k.check)}</td><td class="${k.ok?'ok':'bad'}">${k.ok?'pass':'fail'}</td><td class="dim">${esc(k.detail)}</td><td class="dim">${esc((k.sources||[]).filter(Boolean).join(', '))}</td></tr>`).join('')}</table>`;
+  h+='<p style="margin-top:10px"><b>Risks, each with its source</b></p><table><tr><th>Risk</th><th>Severity</th><th>Why</th><th>From</th></tr>'+d.risks.map(r=>`<tr><td>${esc(r.text)}</td><td class="${r.severity==='medium'?'warn':'dim'}">${esc(r.severity)}</td><td>${esc(r.why)}${r.quote?'<br><span class="dim">"'+esc(r.quote)+'"</span>':''}</td><td class="dim">${esc(r.sources.filter(Boolean).join(', '))}</td></tr>`).join('')+'</table>';
+  h+=d.handoff?`<p style="margin-top:10px"><b>Handoff package for the deployment engineer</b></p><pre>${esc(d.handoff)}</pre>`:'<p class="warn">No handoff package: it is only produced for a configuration that passed every check. Press Diagnose in step 3.</p>';
+  $('poc').innerHTML=h}
+  catch(e){$('poc').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function diag(){if(!lastCfg)await gen();try{const d=await api('/api/diagnose',{prospect:cur.id,config:lastCfg});
+  const cls=d.cause==='healthy'?'ok':d.cause==='inconclusive'?'warn':'bad';
+  let h=`<p>Cause: <span class="pill ${cls}">${esc(d.cause)}</span></p><p>${esc(d.detail)}</p>`;
+  if(d.evidence&&d.evidence.length)h+='<p class="dim">Questions that failed: '+d.evidence.map(e=>esc(e.qid)+' (recall '+pct(e.recall)+')').join(', ')+'</p>';
+  if(d.fix)h+=`<p><b>Proposed fix</b> ${d.after_fix_ready===true?'<span class="ok">(re-validated: every check passes)</span>':''}</p><pre>${esc(JSON.stringify(d.fix,null,1))}</pre>`;
+  $('diag').innerHTML=h}
+  catch(e){$('diag').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function ask(){$('ask').textContent='Asking (a small model on CPU can take up to a minute)...';
+  try{const d=await api('/api/ask',{prospect:cur.id,question:$('qsel').value,backend:$('bsel').value||null,use_llm:llm()});
+  $('ask').innerHTML=`<p><b>${esc(d.question)}</b></p><p>${esc(d.answer)} <span class="dim">[${esc(d.source)}]</span></p>`+
+  (d.rejected?`<p class="warn">Model answer rejected: ${esc(d.rejected.why)}. Shown instead: the extractive answer.</p><p class="dim">"${esc(d.rejected.text)}"</p>`:'')+
+  '<table><tr><th>#</th><th>Source (backend: '+esc(backends[d.backend].label)+')</th><th>Published</th></tr>'+d.sources.map(s=>`<tr><td>[${s.n}]</td><td>${esc(s.title)}<br><span class="dim">${esc(s.url)}</span></td><td class="dim">${esc(s.published)}</td></tr>`).join('')+'</table>'}
+  catch(e){$('ask').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const g=d.diagnosis,r=d.grounding,o=d.backends.overall;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> <span class="dim">digest ${esc(d.digest)}: identical on every run</span></p>
+  <table><tr><th>Gate check</th><th></th></tr>${Object.entries(d.gate).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="${v?'ok':'bad'}">${v?'pass':'fail'}</td></tr>`).join('')}</table>
+  <p style="margin-top:10px"><b>Backends over all 15 questions</b></p><table><tr><th>Backend</th><th>nDCG@5</th><th>Top-3 recall</th><th>Answer facts</th></tr>${Object.entries(o).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.ndcg}</td><td>${pct(v.recall)}</td><td>${pct(v.answer)}</td></tr>`).join('')}</table>
+  <p style="margin-top:10px"><b>Diagnosis by fault injection</b> <span class="dim">accuracy ${g.accuracy} on ${g.failing_cases} failing cases; clean configurations ready ${esc(g.clean_configs_ready)}</span></p>
+  <table><tr><th>Injected fault</th><th>cases</th><th>made it fail</th><th>diagnosed right</th><th>harmless</th></tr>${Object.entries(g.per_fault).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.cases}</td><td>${v.failing}</td><td>${v.correct}</td><td>${v.harmless}</td></tr>`).join('')}</table>
+  <p class="dim">Misdiagnosed: ${g.wrong.map(w=>esc(w.case+' read as '+w.got)).join('; ')||'none'}. Grounding check right on ${r.crafted_correct}/${r.crafted_total} crafted answers (invented number, missing or unretrieved citation rejected); ${r.extractive_invalid}/${r.extractive_citations} extractive citations point outside the retrieved set. ${esc(d.note)}</p>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='5')return evalRun();
+  if(n==='4'){await load('devdocs');return ask()}
+  const id={1:'scout',2:'devdocs',3:'regwatch'}[n];await load(id);
+  await bench();await gen();if(n==='1')await mkcase();if(n==='3')await diag()}
+$('pros').onchange=()=>load($('pros').value);
+$('b-bench').onclick=bench;$('b-case').onclick=mkcase;$('b-gen').onclick=gen;$('b-diag').onclick=diag;$('b-ask').onclick=ask;$('b-eval').onclick=evalRun;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const ps=await api('/api/prospects');$('pros').innerHTML=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await load('scout');await bench()})();
+</script></body></html>
