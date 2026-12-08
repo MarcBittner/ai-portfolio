@@ -198,6 +198,12 @@ def to_svg(g: Graph) -> str:
     return "".join(s)
 
 
+def _branches(g: Graph, i: str, name: str) -> str:
+    out = [f"{'if ' + f[3] if f[3] else 'otherwise'} go to {g.nodes[f[2]].get('name') or 'the next step'}"
+           for f in sorted(g.flows, key=lambda f: not f[3]) if f[1] == i]
+    return f"{name} ({'; '.join(out)})"
+
+
 def facts(g: Graph) -> dict:
     kinds = [n["kind"] for n in g.nodes.values()]
     return {
@@ -205,5 +211,5 @@ def facts(g: Graph) -> dict:
         "connectors": [n["name"] for n in g.nodes.values() if n["kind"] == "service"],
         "agents": [n["name"] for n in g.nodes.values() if n["kind"] == "agent"],
         "human_tasks": [n["name"] for n in g.nodes.values() if n["kind"] == "user"],
-        "gateways": [f"{n['name']} ({[f[3] for f in g.flows if f[1] == i and f[3]][0]})" for i, n in g.nodes.items() if n["kind"] == "xor"],
+        "gateways": [_branches(g, i, n["name"]) for i, n in g.nodes.items() if n["kind"] == "xor"],
     }
