@@ -93,7 +93,9 @@ test("incident note rejects invented numbers", async () => {
   const liar = async () => ({ text: "Reliability was 99.9 percent and 87 calls failed.", tier: "fallback", label: "x" });
   const n = await incidentNote(v, liar);
   assert.equal(n.source, "code");
-  assert.ok(n.rejected && n.rejected.length > 0);
+  assert.match(String((n as { rejected?: string }).rejected), /did not compute/);
+  const cut = async () => ({ text: "Failover held. The", tier: "fallback", label: "x" });
+  assert.match(String((await incidentNote(v, cut) as { rejected?: string }).rejected), /cut off/);
   const honest = async () => ({ text: `Failover held ${v.numbers[2]} percent.`, tier: "fallback", label: "x" });
   const hn = await incidentNote(v, honest);
   assert.equal(hn.source, "model");
