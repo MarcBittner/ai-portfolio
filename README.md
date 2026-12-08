@@ -37,6 +37,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 ## More demos
 
 - [pentest-agent-orchestrator](https://pentest-agent-orchestrator.demo.tanglement.ai) — Autonomous security agent: planner, workers and a verifier on a bundled vulnerable shop, with a scope guard, a kill switch and an eval against seeded ground truth.
+- [multi-tenant-platform-security-review](https://multi-tenant-platform-security-review.demo.tanglement.ai) — Security agent for a simulated multi-tenant platform: tenant boundary probes, secrets, images, CI, host and detection checks, a threat model from the service inventory, with a scope guard, a kill switch and an eval against seeded ground truth.
 - [computer-use-desktop-sandbox](https://computer-use-desktop-sandbox.demo.tanglement.ai) — Desktops for computer-use agents with a self-healing agent loop, human takeover, an MCP server and a TypeScript SDK.
 - [bom-carbon-footprint-agent](https://bom-carbon-footprint-agent.demo.tanglement.ai) — Messy electronics bill of materials to a product carbon footprint: model-assisted mapping, supplier-data agent, verified narration, offline eval.
 - [fastener-catalog-matcher](https://fastener-catalog-matcher.demo.tanglement.ai) — Messy fastener RFQ to a priced quote: code parses and matches SKUs, the model only resolves ambiguous lines, cited ids and numbers are verified, overrides are audited. React, Material UI, Jotai front end.
