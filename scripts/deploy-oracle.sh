@@ -45,7 +45,7 @@ URL=https://$HOSTNAME_.$DOMAIN
 code=000
 for i in $(seq 1 40); do
   code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/health" || true)
-  [ "$code" = 200 ] && { echo "OK $URL/health"; exit 0; }
+  [ "$code" = 200 ] && { echo "OK $URL/health"; "$ROOT/scripts/prewarm.sh" >/dev/null 2>&1 || echo "prewarm incomplete (run scripts/prewarm.sh)"; exit 0; }
   sleep 3
 done
 echo "health check failed ($code): $URL/health"; $SSH "docker logs --tail 30 demo-$P" || true; exit 1
