@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid inspection pilot desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px;max-width:720px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:16px 20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.try{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-bottom:12px;color:var(--dim);font-size:13px}.try b{color:var(--ink)}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.sec{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button.sec.on{border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tag{font-size:11px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.good{color:var(--ok)}.warn{color:var(--accent)}.bad{color:var(--bad)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.kpi{background:#1f2630;border-radius:6px;padding:8px 10px}.kpi b{display:block;font-size:20px}
+.chip{font-size:11px;padding:2px 8px;border-radius:10px;background:#222a35;color:var(--dim)}
+.chip.ready{color:var(--ok);background:#18291f}.chip.tune{color:var(--accent);background:#2b2412}.chip.out{color:var(--bad);background:#2a1b1b}
+.answer{border-left:4px solid var(--blue);padding:8px 12px;background:#1a2230;border-radius:4px;margin-top:8px}
+.answer.abstained{border-color:var(--accent)}
+pre{white-space:pre-wrap;margin:0;font-size:12px;color:#cfd6df}.hidden{display:none}
+code{background:#222a35;padding:0 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Grid inspection pilot desk</h1>
+  <div class="sub">A forward-deployed engineer's pilot kit for a power-line inspection AI: size the work on the discovery call, prove the model on the customer's own labelled sample, push approved findings into their asset system, and answer the security review from cited facts. All data is synthetic.</div></div>
+  <nav>
+    <button id="tab-scope" class="on">1 Scope</button><button id="tab-validate">2 Pilot validation</button>
+    <button id="tab-orders">3 Work orders</button><button id="tab-ask">4 Security review</button><button id="tab-eval">5 Eval</button>
+  </nav>
+</header>
+<main>
+<div class="panel row" id="profile"></div>
+
+<section id="view-scope">
+  <div class="try"><b>Try this:</b> the transmission utility is preselected. Press <b>Size the pilot</b>, then <b>Write the call note</b>. Switch the customer to the distribution utility and press it again: the effort, the out-of-reach list and the data-quality bill all change.</div>
+  <div class="row" style="margin-bottom:10px"><button class="primary" id="mkscope">Size the pilot</button><button class="sec" id="mkmemo">Write the call note</button></div>
+  <div id="memo" class="panel hidden"></div>
+  <div id="scope"></div>
+</section>
+
+<section id="view-validate" class="hidden">
+  <div class="try"><b>Try this:</b> read the data-quality report first (the model score is only as good as the join to the asset register), then the verdict per class at the chosen threshold. Move the threshold to see recall trade against reviewer load. The map shows where the findings sit along the line.</div>
+  <div class="row" style="margin-bottom:10px"><button class="primary" id="mkval">Run the pilot on this sample</button>
+    <label class="tag">Threshold <select id="thr"></select></label>
+    <label class="tag">Reviewers accept precision of at least <select id="minp"><option>0.7</option><option selected>0.8</option><option>0.9</option></select></label>
+    <label class="tag">Target recall <select id="trec"><option>0.7</option><option>0.8</option><option selected>0.85</option><option>0.9</option></select></label></div>
+  <div id="val"></div>
+</section>
+
+<section id="view-orders" class="hidden">
+  <div class="try"><b>Try this:</b> press <b>Propose</b>, tick two or three work orders, then <b>Send approved</b>. Tick <b>make the first send fail</b> to see the retry; tick <b>send twice</b> to see the second send suppressed; tick <b>tamper</b> to see the signature check reject the body. Unticked orders are never sent.</div>
+  <div class="row" style="margin-bottom:10px"><button class="primary" id="mkprop">Propose work orders</button>
+    <label class="tag"><input type="checkbox" id="ffail"> make the first send fail (503)</label>
+    <label class="tag"><input type="checkbox" id="frep"> send twice</label>
+    <label class="tag"><input type="checkbox" id="ftam"> tamper with the body</label>
+    <button class="sec" id="mksend" disabled>Send approved</button></div>
+  <div id="orders"></div><div id="sendlog"></div>
+</section>
+
+<section id="view-ask" class="hidden">
+  <div class="try"><b>Try this:</b> click the first question. The answer cites the fact ids it used; code rejects a draft that cites an id that is not there. Then click the last one: nothing in the table covers it, so the desk declines instead of guessing.</div>
+  <div class="row" id="qs" style="margin-bottom:8px"></div>
+  <div class="row"><input id="q" style="flex:1;min-width:260px;background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px" maxlength="300" placeholder="Ask a security or architecture question"><button class="primary" id="ask">Ask</button></div>
+  <div id="ans"></div>
+</section>
+
+<section id="view-eval" class="hidden">
+  <div class="panel"><div id="evaltxt" class="tag">Loading...</div></div>
+  <div class="tag">Synthetic data with stored ground truth. The questions and the facts were written together, so the Q&amp;A rows measure consistency, not real-world coverage. See the README for limits.</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()});
+let cfg=null,st={preset:'transmission-helicopter',over:{},thr:null,orders:null};
+const TABS=['scope','validate','orders','ask','eval'];
+function tab(n){TABS.forEach(t=>{$('#view-'+t).classList.toggle('hidden',t!==n);$('#tab-'+t).classList.toggle('on',t===n)});$('#profile').classList.toggle('hidden',n==='ask'||n==='eval');if(n==='eval')loadEval()}
+TABS.forEach(t=>$('#tab-'+t).onclick=()=>tab(t));
+const body=()=>({preset:st.preset,...st.over,min_precision:+$('#minp').value,target_recall:+$('#trec').value,threshold:st.thr});
+function sel(id,opts,cur,label){return `<label class="tag">${label} <select id="${id}">${Object.entries(opts).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`}
+function drawProfile(){const p={...cfg.presets[st.preset],...st.over};
+  $('#profile').innerHTML=`<label class="tag">Customer <select id="preset">${Object.entries(cfg.presets).map(([k,v])=>`<option value="${k}" ${k===st.preset?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`+
+   sel('asset_system',cfg.options.asset_system,p.asset_system,'Asset system')+sel('gis',cfg.options.gis,p.gis,'GIS')+sel('storage',cfg.options.storage,p.storage,'Imagery lives in')+
+   `<label class="tag">Images per month <input type="number" id="ipm" min="1000" max="500000" step="1000" value="${p.images_per_month}" style="width:90px"></label>`+
+   `<label class="tag">Imagery: ${Object.entries(cfg.options.imagery).map(([k,v])=>`<label><input type="checkbox" class="img" value="${k}" ${p.imagery.includes(k)?'checked':''}>${esc(v)}</label>`).join(' ')}</label>`;
+  $('#preset').onchange=e=>{st.preset=e.target.value;st.over={};st.thr=null;drawProfile();clearViews()};
+  for(const k of['asset_system','gis','storage'])$('#'+k).onchange=e=>{st.over[k]=e.target.value;clearViews()};
+  $('#ipm').onchange=e=>{st.over.images_per_month=+e.target.value;clearViews()};
+  document.querySelectorAll('.img').forEach(c=>c.onchange=()=>{st.over.imagery=[...document.querySelectorAll('.img:checked')].map(x=>x.value);clearViews()})}
+function clearViews(){$('#scope').innerHTML='';$('#memo').classList.add('hidden');$('#val').innerHTML='';$('#orders').innerHTML='';$('#sendlog').innerHTML='';$('#mksend').disabled=true}
+const chip=v=>{const c=v==='ready'?'ready':v.startsWith('needs')?'tune':'out';return `<span class="chip ${c}">${esc(v)}</span>`};
+
+$('#mkscope').onclick=async()=>{const r=await post('/api/scope',body());const s=r.sizing,q=r.quality;
+  let h=`<div class="grid"><div class="kpi"><span class="tag">Integration effort</span><b>${s.total_days} days</b></div><div class="kpi"><span class="tag">Calendar time</span><b>${s.weeks} weeks</b></div>
+  <div class="kpi"><span class="tag">Reviewer hours per month</span><b>${s.monthly.human_hours} → ${s.monthly.with_pilot_hours}</b></div>
+  <div class="kpi"><span class="tag">Asset ids that match as exported</span><b>${Math.round(q.match_rate_raw*100)}%</b></div></div>
+  <div class="panel" style="margin-top:12px"><div class="tag">Work breakdown</div><table><tr><th>item</th><th>days</th><th>how</th></tr>${s.items.map(i=>`<tr><td>${esc(i.item)}</td><td>${i.days}</td><td>${esc(i.how)}</td></tr>`).join('')}</table></div>
+  <div class="panel"><div class="tag">In scope</div>${s.in_scope_imagery.map(x=>'<span class="chip ready">'+esc(x)+'</span>').join(' ')||'nothing'}
+  <div class="tag" style="margin-top:8px">Out of reach for the pilot</div>${s.out_of_reach.map(x=>'<div class="bad">'+esc(x)+'</div>').join('')||'<span class="good">Nothing excluded.</span>'}</div>
+  <div class="tag">Hours use 90 s per image by hand and 1 s plus a 30 s review of each flagged image with the pilot, at the operating point ${r.operating_point.threshold} (flagged rate ${s.monthly.flagged_rate}). Assumptions are this demo's.</div>`;
+  $('#scope').innerHTML=h};
+$('#mkmemo').onclick=async()=>{const el=$('#memo');el.classList.remove('hidden');el.innerHTML='Writing...';
+  try{const r=await post('/api/scope/memo',body());el.innerHTML=`<div id="memotext">${esc(r.text)}</div><div class="tag" id="memolabel">${esc(r.label)}</div>`+(r.source==='rejected'?`<div class="tag">Rejected draft: ${esc(r.draft)}</div>`:'')}
+  catch(e){el.innerHTML='<span class="bad">'+esc(e.message)+'</span>'}};
+
+function mapSvg(m){const W=640,H=230,la=m.assets.map(a=>a.lat),lo=m.assets.map(a=>a.lon);
+  const x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);
+  const X=v=>20+(v-x0)/(x1-x0)*(W-40),Y=v=>H-15-(v-y0)/(y1-y0)*(H-30);
+  const col={tp:'#4cc38a',fp:'#ef6a5b',fn:'#f5b83d'};
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#0f1419;border-radius:6px">`+m.assets.map(a=>`<circle cx="${X(a.lon)}" cy="${Y(a.lat)}" r="2.5" fill="#445"><title>${a.id}</title></circle>`).join('')+
+   m.points.map(p=>`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${p.kind==='fn'?5:4}" fill="${p.kind==='fn'?'none':col[p.kind]}" stroke="${col[p.kind]}" stroke-width="1.5"><title>${p.image_id} ${p.cls} ${p.kind}${p.drift_m>75?' (photo '+p.drift_m+' m from asset)':''}</title></circle>`).join('')+`</svg>
+   <div class="tag"><span class="good">● correct finding</span> · <span class="bad">● false alarm</span> · <span class="warn">○ missed defect</span> · grey = assets in the GIS register</div>`}
+$('#mkval').onclick=async()=>{const r=await post('/api/validate',body());const q=r.quality,p=r.pick;
+  if(!$('#thr').options.length||st.thr===null){$('#thr').innerHTML=r.sweep.map(s=>`<option ${s.threshold===p.threshold?'selected':''}>${s.threshold}</option>`).join('');$('#thr').onchange=()=>{st.thr=+$('#thr').value;$('#mkval').click()}}
+  else $('#thr').value=p.threshold;
+  let h=`<div class="panel"><div class="tag">Data reality: ${q.rows} rows in the export, ${q.images} distinct images</div><div class="grid">
+   <div class="kpi"><span class="tag">Asset ids matching as exported</span><b>${Math.round(q.match_rate_raw*100)}%</b></div><div class="kpi"><span class="tag">After the proposed fixes</span><b>${Math.round(q.match_rate_clean*100)}%</b></div>
+   <div class="kpi"><span class="tag">Photos far from their asset</span><b>${q.gps_review}</b></div><div class="kpi"><span class="tag">Duplicate rows</span><b>${q.duplicate_rows}</b></div></div>
+   <table><tr><th>issue</th><th>count</th><th>proposed fix</th></tr>${q.fixes.map(f=>`<tr><td>${esc(f.issue)}</td><td>${f.count}</td><td>${esc(f.fix)}</td></tr>`).join('')}</table></div>
+   <div class="panel"><div class="tag">At threshold ${p.threshold}: precision ${p.precision}, recall ${p.recall}, ${p.flagged} of ${p.images} images sent to a reviewer</div>
+   <table><tr><th>class</th><th>precision</th><th>recall</th><th>found / missed / false alarms</th><th>verdict for this pilot</th></tr>${Object.entries(p.per_class).map(([k,v])=>`<tr><td>${esc(r.labels[k])}</td><td>${v.precision??'-'}</td><td>${v.recall??'-'}</td><td>${v.tp} / ${v.fn} / ${v.fp}</td><td>${chip(r.verdicts[k])}</td></tr>`).join('')}</table>
+   <div class="tag">Targets set above: precision at least ${r.targets.min_precision}, recall at least ${r.targets.target_recall}. Small samples are noisy: a "needs tuning" class is a request for more labelled imagery, not a verdict on the product.</div></div>
+   <div class="panel"><div class="tag">Where the findings sit along the line</div>${mapSvg(r.map)}</div>
+   <div class="panel"><div class="tag">Threshold sweep</div><table><tr><th>threshold</th><th>precision</th><th>recall</th><th>flagged</th></tr>${r.sweep.map(s=>`<tr style="${s.threshold===p.threshold?'color:var(--accent)':''}"><td>${s.threshold}</td><td>${s.precision??'-'}</td><td>${s.recall??'-'}</td><td>${s.flagged}</td></tr>`).join('')}</table></div>`;
+  $('#val').innerHTML=h};
+
+$('#mkprop').onclick=async()=>{const r=await post('/api/workorders/propose',body());st.orders=r;$('#sendlog').innerHTML='';$('#mksend').disabled=false;
+  $('#orders').innerHTML=`<div class="panel"><div class="tag">${r.total_orders} work orders at threshold ${r.threshold}, one per asset, highest priority first (showing ${r.orders.length}). Tick the ones a reviewer approves.</div>
+  <table><tr><th></th><th>order</th><th>asset</th><th>priority</th><th>findings</th><th>flags</th></tr>${r.orders.map(o=>`<tr><td><input type="checkbox" class="ap" value="${o.id}"></td><td>${o.id}</td><td>${o.asset_id}</td><td>${o.priority}</td><td>${esc(o.summary)} (${o.findings.length})</td><td>${o.needs_gps_review?'<span class="warn">GPS check</span>':''}</td></tr>`).join('')}</table></div>`+
+  (r.held.length?`<div class="panel"><div class="tag">Held, no work order: ${r.held_total} findings whose asset is not in the GIS register</div>${r.held.map(h=>`<div class="tag">${h.image_id} ${h.cls} ref "${esc(h.asset_ref)}"</div>`).join('')}</div>`:'')};
+$('#mksend').onclick=async()=>{const ap=[...document.querySelectorAll('.ap:checked')].map(x=>x.value);
+  const r=await post('/api/workorders/deliver',{...body(),approved:ap,repeat:$('#frep').checked,tamper:$('#ftam').checked,fail_first:$('#ffail').checked});
+  $('#sendlog').innerHTML=r.rounds.map((lg,i)=>`<div class="panel"><div class="tag">Send ${i+1}${i?' (same orders again)':''}; orders now in the customer's system: ${r.created_in_target}</div><table><tr><th>order</th><th>result</th><th>attempts</th></tr>${lg.map(l=>`<tr><td>${l.order}</td><td class="${l.status==='created'?'good':l.status==='not sent'?'':'warn'}">${esc(l.status)}</td><td>${l.attempts.map(a=>`HTTP ${a.http}${a.wait_before_s?' after '+a.wait_before_s+' s wait':''}`).join(' → ')||esc(l.note)}</td></tr>`).join('')}</table></div>`).join('')};
+
+async function ask(q){$('#q').value=q;$('#ans').innerHTML='<div class="answer">Looking up the facts...</div>';
+  try{const r=await post('/api/ask',{question:q});
+    $('#ans').innerHTML=`<div class="answer ${r.source==='abstained'?'abstained':''}"><div id="anstext">${esc(r.text)}</div><div class="tag" id="anslabel">${esc(r.label)}</div>`+
+     (r.source==='rejected'?`<div class="tag">Rejected draft: ${esc(r.draft)}</div>`:'')+(r.facts?`<div class="tag" style="margin-top:6px">Facts retrieved: ${r.facts.map(f=>'['+f.id+'] '+esc(f.text)).join(' · ')}</div>`:'')+`</div>`}
+  catch(e){$('#ans').innerHTML='<div class="answer bad">'+esc(e.message)+'</div>'}}
+$('#ask').onclick=()=>$('#q').value.trim()&&ask($('#q').value.trim());
+$('#q').onkeydown=e=>{if(e.key==='Enter')$('#ask').click()};
+async function loadEval(){const r=await fetch('/api/eval').then(x=>x.json());$('#evaltxt').innerHTML='<pre>'+esc(r.table)+'</pre>'}
+(async()=>{cfg=await fetch('/api/presets').then(r=>r.json());$('#qs').innerHTML=cfg.questions.map(q=>`<button class="sec qq">${esc(q)}</button>`).join('');document.querySelectorAll('.qq').forEach(b=>b.onclick=()=>ask(b.textContent));drawProfile()})();
+</script>
+</body>
+</html>
