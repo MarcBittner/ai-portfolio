@@ -32,5 +32,6 @@
  "mcp-forge": "https://mcp-forge-d280.onrender.com",
  "agent-evals": "https://agent-evals.onrender.com",
  "llm-trace": "https://llm-trace.onrender.com",
- "struct-ft": "https://struct-ft.onrender.com"
+ "struct-ft": "https://struct-ft.onrender.com",
+ "bom-carbon-footprint-agent": "https://bom-carbon-footprint-agent.demo.tanglement.ai"
 }

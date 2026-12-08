@@ -39,6 +39,8 @@ DEMOS = {
                 "results": [["#summary", "#opps", "#toasts"]] * 3},
     "evalkit": {"kind": "tryit", "labels": ["Score the sample answers", "Fail the quality gate", "Check refusals"],
                 "results": [["#table", "#bars"]] * 3},
+    "bom-carbon-footprint-agent": {"kind": "tryit", "labels": ["Analyze the sample BOM", "Chase missing supplier data", "Inspect the ambiguous line", "Inject a wrong model answer", "Ask it to certify carbon neutral"],
+                                   "results": [["#summary", "#table"], ["#chase"], ["#explain"], ["#narration"], ["#refusal"]]},
     "llm-gateway": {"kind": "tryit", "labels": ["Benign prompt", "Prompt with PII", "Prompt injection"],
                     "results": [["#path", "#audit"]] * 3},
     "quorum": {"kind": "tryit", "labels": ["Review the MSA", "Review the health-data DPA", "Ask a policy question"],
