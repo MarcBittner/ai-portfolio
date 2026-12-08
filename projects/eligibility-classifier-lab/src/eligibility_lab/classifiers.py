@@ -15,8 +15,10 @@ from dataclasses import asdict, dataclass
 from .rulebook import ELIGIBLE, INELIGIBLE, LMN, RULE_BY_ID, RULES
 
 _WORD = re.compile(r"[a-z0-9]+")
-_STOP = frozenset("the and for with from that this are use used such even when their only one "
-                  "any all has have its not can per".split())
+_STOP = frozenset({
+    "the", "and", "for", "with", "from", "that", "this", "are", "use", "used", "such", "even",
+    "when", "their", "only", "one", "any", "all", "has", "have", "its", "not", "can", "per",
+})
 NEUTRAL = ("sugar-free", "zero sugar", "no sugar added", "no sugar")
 BUNDLE = re.compile(r"\b(bundle|gift box)\b")
 
