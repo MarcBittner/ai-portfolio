@@ -16,8 +16,8 @@ export const DEMO_PO_LINES = [
 export const DEMO_CATALOG = [
   { sku: "BRK-200", description: '1/2" steel mounting bracket', unit: "ea", marketPrice: 4.3 },
   { sku: "CBL-12G", description: "12 AWG copper cable", unit: "ft", marketPrice: 0.8 },
-  { sku: "LED-48", description: '48" LED shop fixture', unit: "ea", marketPrice: 35.0 },
-  { sku: "CONC-60", description: "60 lb concrete mix", unit: "bag", marketPrice: 6.4 },
+  { sku: "LED-48", description: '48" LED shop fixture', unit: "ea", marketPrice: 36.0 },
+  { sku: "CONC-60", description: "60 lb concrete mix", unit: "bag", marketPrice: 6.5 },
   { sku: "LBR-INST", description: "installation labor", unit: "hr", marketPrice: 70.0 },
   { sku: "PIPE-2", description: '2" PVC pipe', unit: "ft", marketPrice: 1.15 },
   { sku: "FAST-KIT", description: "fastener assortment kit", unit: "kit", marketPrice: 22.0 },
