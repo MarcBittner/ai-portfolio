@@ -1,0 +1,20 @@
+name: deploy-fleet
+on:
+  workflow_dispatch:
+    inputs:
+      pool:
+        description: host pool
+        required: true
+permissions:
+  contents: read
+  id-token: write
+env:
+  AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+  AWS_DEFAULT_REGION: us-west-2
+jobs:
+  roll:
+    runs-on: [self-hosted, macos, arm64, private-build]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Roll hosts
+        run: ./roll.sh "${{ inputs.pool }}"
