@@ -241,6 +241,7 @@ jobs:
           - llm-feature-platform
           - mcp-forge
           - member-api-query-tuner
+          - sharded-postgres-query-router
           - mesh-vpn-connectivity-debugger
           - msp-service-offer-builder
           - notebook-kernel-pool-tuner
