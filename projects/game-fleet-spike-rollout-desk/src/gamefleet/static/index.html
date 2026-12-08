@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game fleet: spike, rollout and incident desk</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#2a3644;--tx:#e6edf3;--mut:#8b9bab;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.sub{color:var(--mut);margin-bottom:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+button{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover{border-color:var(--acc)}
+button.primary{background:#1f6feb;border-color:#1f6feb}button.sel{border-color:var(--acc);background:#16324f}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}.pass{color:var(--ok);border-color:var(--ok)}.fail{color:var(--bad);border-color:var(--bad)}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+pre{white-space:pre-wrap;background:#0b0f14;padding:8px;border-radius:6px;margin:6px 0;font:12px/1.4 ui-monospace,monospace}.mut{color:var(--mut)}
+.warnbox{border:1px solid var(--warn);color:var(--warn);padding:6px 8px;border-radius:6px;margin:6px 0}
+.ev{font:12px/1.4 ui-monospace,monospace;padding:4px 6px;border-left:3px solid var(--line);margin:3px 0;word-break:break-word}.ev b{color:var(--acc)}
+.ev.hit{border-color:var(--ok);background:#13261a}textarea{width:100%;background:#0b0f14;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+.tabs button{border-radius:6px 6px 0 0}svg{width:100%;height:150px;background:#0b0f14;border-radius:6px}.step{color:var(--acc);font-weight:600}
+</style></head><body><main>
+<h1>Game fleet: traffic spike, live rollout, incident desk</h1>
+<div class="sub">Every live game sits on one server, so you cannot just kill a pod. A simulator replays a viral spike plus a rolling update; a model proposes the policy and the simulator, not the model, says whether any game died.</div>
+<div class="row tabs" style="margin-bottom:0"><button id="t1" class="sel" onclick="tab(1)">1 Spike and rollout</button><button id="t2" onclick="tab(2)">2 Incident triage</button></div>
+<div id="p1" class="card">
+<p class="step">Try this (about 3 minutes): 1) pick "Viral video" 2) run the naive policy and read what it kills 3) press "Ask for a better policy" and read the verdict</p>
+<div class="row" id="scs"></div>
+<div class="row" style="margin-top:8px"><button onclick="runPreset('naive')" id="bn">Run naive rollout</button><button onclick="runPreset('default')" id="bd">Run default policy</button>
+<button class="primary" onclick="propose('llm')" id="bm">Ask for a better policy (model)</button><button onclick="propose('offline')" id="bo">Code tuner only</button></div>
+<div style="margin-top:8px"><textarea id="goal" rows="2">Ship an update during the spike without killing a single live game, at the lowest cost</textarea></div>
+<div id="out1"></div></div>
+<div id="p2" class="card" style="display:none">
+<p class="step">Try this: 1) open an incident 2) press "Triage with the model" 3) check the cited evidence ids against the rows</p>
+<div class="row" id="incs"></div><div id="out2"></div></div>
+</main>
+<script>
+let cfg,sc="viral";const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function tab(n){$("p1").style.display=n==1?"":"none";$("p2").style.display=n==2?"":"none";$("t1").className=n==1?"sel":"";$("t2").className=n==2?"sel":""}
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j}
+function busy(on,ids){ids.forEach(i=>$(i).disabled=on)}
+function chart(tr){const W=600,H=140,mx=Math.max(...tr.map(x=>x.games),1),mp=Math.max(...tr.map(x=>x.pods),1),n=tr.length-1;
+const line=(k,m,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${tr.map((x,i)=>(i/n*W).toFixed(1)+","+(H-4-x[k]/m*(H-12)).toFixed(1)).join(" ")}"/>`;
+const mk=Math.max(...tr.map(x=>x.killed),1);
+return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line("games",mx,"#58a6ff")}${line("pods",mp,"#3fb950")}${line("killed",mk,"#f85149")}</svg><div class="mut" style="font-size:12px"><span style="color:#58a6ff">live games (max ${mx})</span> · <span style="color:#3fb950">pods (max ${mp})</span> · <span style="color:#f85149">games killed so far (max ${mk})</span> · minute 0 to 180</div>`}
+function card(title,r,pol){const m=r.metrics;return `<div class="card" style="margin:0"><h2>${title} <span class="pill ${r.pass?"pass":"fail"}">${r.pass?"PASS":"FAIL"}</span></h2>
+<table><tr><td>games killed</td><td><b>${m.games_killed}</b></td></tr><tr><td>turned away</td><td>${m.players_turned_away}</td></tr><tr><td>waited over 1 min</td><td>${m.waited_over_1min_pct}%</td></tr>
+<tr><td>peak pods</td><td>${m.peak_pods}</td></tr><tr><td>pod-minutes (cost)</td><td>${m.pod_minutes}</td></tr><tr><td>rollout done at</td><td>${m.rollout_finished_min??"never"}</td></tr></table>
+${r.fails.map(f=>`<div class="mut">✗ ${esc(f)}</div>`).join("")}${chart(r.trace)}<pre>${esc(JSON.stringify(pol))}</pre></div>`}
+function runPreset(p){busy(true,["bn","bd","bm","bo"]);$("out1").innerHTML='<p class="mut">simulating…</p>';
+post("/api/simulate",{scenario:sc,preset:p}).then(r=>{$("out1").innerHTML=`<div class="grid" style="grid-template-columns:1fr;margin-top:10px">${card(p+" policy",r,r.policy)}</div><pre>${esc(r.runbook)}</pre>`}).catch(e=>$("out1").innerHTML=`<div class="warnbox">${esc(e.message)}</div>`).finally(()=>busy(false,["bn","bd","bm","bo"]))}
+function propose(engine){busy(true,["bn","bd","bm","bo"]);$("out1").innerHTML=`<p class="mut">${engine=="llm"?"asking the shared model (a small CPU model, can take up to a minute)…":"searching…"}</p>`;
+post("/api/propose",{scenario:sc,goal:$("goal").value,engine}).then(r=>{const p=r.proposal,m=r.model,t=r.code_tuner;
+let h=`<div class="warnbox" style="border-color:var(--line);color:var(--tx)">Proposal source: <b>${p.source}</b> · answer tier: <b>${esc(p.tier)}</b> · ${esc(p.label||"")}${p.note?`<br>${esc(p.note)}`:""}</div><div class="grid" style="margin-top:8px">${card("Naive",r.naive,r.naive.policy)}${card("Default",r.default,r.default.policy)}`;
+h+=m?card("Model's policy, graded by the simulator",m,m.policy):(t.policy?card("Code tuner's policy",t,t.policy):"")+"";h+="</div>";
+if(m&&t.policy)h+=`<p class="mut">For comparison the code tuner tried ${t.tried} policies and its cheapest pass costs ${t.metrics.pod_minutes} pod-minutes (model: ${m.metrics.pod_minutes}).</p>`;
+h+=`<h2 style="margin-top:10px">Generated runbook (machine-readable)</h2><pre>${esc(r.runbook||"no passing policy found")}</pre>`;$("out1").innerHTML=h}).catch(e=>$("out1").innerHTML=`<div class="warnbox">${esc(e.message)}</div>`).finally(()=>busy(false,["bn","bd","bm","bo"]))}
+let cur=null;
+function openInc(id){cur=id;document.querySelectorAll("#incs button").forEach(b=>b.className=b.dataset.id==id?"sel":"");
+fetch("/api/incident/"+id).then(r=>r.json()).then(i=>{$("out2").innerHTML=`<h2 style="margin-top:10px">${esc(i.title)}</h2>`+i.evidence.map(e=>`<div class="ev" id="ev-${e.id}"><b>[${e.id}]</b> ${e.src}: ${esc(e.text)}</div>`).join("")+`<div class="row" style="margin-top:8px"><button class="primary" id="tm" onclick="triage('llm')">Triage with the model</button><button id="to" onclick="triage('offline')">Code only</button></div><div id="ans"></div>`})}
+function triage(engine){busy(true,["tm","to"]);$("ans").innerHTML='<p class="mut">working…</p>';
+post("/api/triage",{incident:cur,engine}).then(r=>{const a=r.answer;document.querySelectorAll(".ev").forEach(e=>e.classList.remove("hit"));(a.text.match(/\[[a-z]\d+\]/g)||[]).forEach(c=>{const e=$("ev-"+c.slice(1,-1));if(e)e.classList.add("hit")});
+$("ans").innerHTML=`<div class="warnbox" style="border-color:var(--line);color:var(--tx)">Source: <b>${a.source}</b> · tier: <b>${esc(a.tier)}</b> · ${esc(a.label||"")}${a.note?`<br>${esc(a.note)}`:""}</div><pre>${esc(a.text)}</pre>
+<div>Citation check: <span class="pill ${a.valid?"pass":"fail"}">${esc(a.reason)}</span> <span class="pill ${a.agrees?"pass":"fail"}">${esc(a.agree_note||"")}</span></div>
+<p class="mut">Labelled cause: ${esc(r.labelled_cause)}<br>Labelled next step: ${esc(r.labelled_fix)}</p>`}).catch(e=>$("ans").innerHTML=`<div class="warnbox">${esc(e.message)}</div>`).finally(()=>busy(false,["tm","to"]))}
+fetch("/api/config").then(r=>r.json()).then(c=>{cfg=c;$("scs").innerHTML=Object.entries(c.scenarios).map(([k,v])=>`<button data-k="${k}" class="${k==sc?"sel":""}" onclick="sc='${k}';document.querySelectorAll('#scs button').forEach(b=>b.className=b.dataset.k==sc?'sel':'');$('out1').innerHTML=''" title="${esc(v)}">${{steady:"Steady evening",viral:"Viral video",evening:"Evening ramp"}[k]}</button>`).join("")+`<span class="mut">${esc(c.scenarios[sc])}</span>`;
+$("incs").innerHTML=c.incidents.map(i=>`<button data-id="${i.id}" onclick="openInc('${i.id}')">${esc(i.title)}</button>`).join("")});
+</script></body></html>
