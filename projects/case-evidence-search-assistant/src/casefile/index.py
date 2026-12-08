@@ -3,6 +3,7 @@
 import hashlib
 import math
 import re
+from itertools import pairwise
 from collections import Counter
 from dataclasses import dataclass
 
@@ -105,7 +106,7 @@ class CaseIndex:
 
 def _embed(text: str) -> list[float]:
     toks = content_stems(text)
-    feats = toks + [f"{a}_{b}" for a, b in zip(toks, toks[1:], strict=False)]
+    feats = toks + [f"{a}_{b}" for a, b in pairwise(toks)]
     vec = [0.0] * DIM
     for f in feats:
         h = int.from_bytes(hashlib.blake2b(f.encode(), digest_size=8).digest(), "big")

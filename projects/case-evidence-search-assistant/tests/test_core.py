@@ -95,7 +95,7 @@ def _fake(reply, tier="free"):
 
 def test_model_claim_with_invented_quote_is_dropped(idx):
     q = "Who is the van registered to?"
-    good = [c for c in idx.chunks if c.doc == "SCN-1"][0]
+    good = next(c for c in idx.chunks if c.doc == "SCN-1")
     reply = json.dumps({"claims": [
         {"passage": 1, "quote": "registered to Atlas Freight", "answer": "Atlas Freight"},
         {"passage": 1, "quote": "is registered to the shop", "answer": "The shop"}]})
