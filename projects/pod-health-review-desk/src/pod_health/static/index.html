@@ -64,7 +64,7 @@ async function init(){ST=(await api('/api/state')).j;$('asof').textContent=ST.as
    +`<tr><td>${esc(ST.gate.baseline.name)}</td><td>${(ST.gate.baseline.rate*100).toFixed(1)}%</td><td>${(ST.gate.baseline.low*100).toFixed(1)}%</td><td>${(ST.gate.baseline.spread*100).toFixed(1)} pts</td><td class="dim">current</td><td></td></tr>`
    +ST.gate.candidates.map(c=>`<tr><td>${esc(c.name)}</td><td>${(c.rate*100).toFixed(1)}%</td><td>${(c.low*100).toFixed(1)}%</td><td>${(c.spread*100).toFixed(1)} pts</td><td><span class="b">${esc(c.decision)}</span></td><td><button data-n="${esc(c.name)}" class="ex">Explain</button></td></tr>`).join('')+'</table>';
   document.querySelectorAll('.ex').forEach(b=>b.onclick=async()=>{b.disabled=true;$('gateout').innerHTML='<p class="dim">asking the model…</p>';
-    const r=(await api('/api/gate/explain',{name:b.dataset.n})).j;$('gateout').innerHTML=`<div class="note" id="gatetext"><b>${esc(r.row.name)}: ${esc(r.row.decision)}.</b> ${esc(r.text)}${lab(r)}<div class="dim">${esc(r.row.why)}</div></div>`;b.disabled=false;});}
+    const r=(await api('/api/gate/explain',{name:b.dataset.n})).j;$('gateout').innerHTML=`<div class="note" id="gatetext">${esc(r.text)}${lab(r)}<div class="dim">${esc(r.row.why)}</div></div>`;b.disabled=false;});}
 $('scan1').onclick=()=>scan(false);$('scan2').onclick=()=>scan(true);
 async function scan(v){const r=(await api('/api/scan',{verifier:v})).j;
   $('scanout').innerHTML=`<p>${v?`${r.findings.length} real problems (from ${r.raw} raised)`:`${r.raw} raised, ${r.verified} real: the rest are look-alikes`}.</p><table><tr><th>Item</th><th>Kind</th><th>Owner</th><th>What</th>${v?'':'<th>Second pass</th>'}</tr>`

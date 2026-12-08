@@ -31,7 +31,7 @@ def evaluate() -> dict:
         refused = False
     except DeskError as e:
         refused = e.status == 409 or e.status == 403
-    d.set_memo(memo.draft())
+    d.set_memo(memo.draft(model=False))
     d.send("manager", "ok")
     out["memo_checks"] = f"{ok_memo}/{len(truth.MEMO)}"
     out["review_checks"] = f"{ok_rev}/{len(truth.REVIEW)}"
