@@ -76,7 +76,7 @@
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const TABS=[["plan","Plan"],["artifact","Artefact"],["validation","Validation"],["payoff","Payoff"],["eval","Eval"],["trace","Agent trace"],["connect","Connect (MCP)"]];
-let gateway=false,meta=null,cust="northbound",view={},busy=false;
+var gateway=false;let meta=null,cust="northbound",view={},busy=false;
 const tabs=$("#tabs");
 TABS.forEach(([id,label])=>{const b=document.createElement("button");b.textContent=label;b.dataset.tab=id;
   b.onclick=()=>show(id);tabs.appendChild(b)});
