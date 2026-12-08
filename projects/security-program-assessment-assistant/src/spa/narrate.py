@@ -49,7 +49,8 @@ def check(text: str, facts_numbers: set[str], extra_ids: set[str] | None = None)
     text = (text or "").strip()
     if len(text) < 20:
         return False, "answer too short"
-    bad = sorted(set(re.findall(r"\d+", text)) - facts_numbers)
+    prose = re.sub(r"(^|\n|\s)\d{1,2}[.)](?=\s)", " ", text)
+    bad = sorted(set(re.findall(r"\d+", prose)) - facts_numbers)
     if bad:
         return False, f"states a number not in the facts: {', '.join(bad)}"
     ids = set(re.findall(r"\b[A-Z0-9]{2,6}-[A-Z0-9]{2,8}\b", text))

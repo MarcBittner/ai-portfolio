@@ -100,6 +100,8 @@ def test_narration_check_rejects_invented_numbers_and_ids():
     nums = narrate.allowed_numbers(facts)
     assert narrate.check(narrate.deterministic_summary(facts), nums)[0]
     assert not narrate.check("You are at 97% and well prepared.", nums)[0]
+    assert narrate.check("Two points. 1. Data is exposed. 2. A reviewer would flag it.", set())[0]
+    assert not narrate.check("You have 3 problems, 1. data. 2. access.", set())[0]
     assert not narrate.check("Start with ZZZ-FAKE for the best result.", nums)[0]
 
 
