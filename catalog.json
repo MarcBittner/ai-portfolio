@@ -1558,5 +1558,10 @@
     "name": "roadmap-capacity-negotiator",
     "tag": "Quarter planner for an engineering head: what fits after bug fixes, on-call and a reliability hold, which hard deadline slips, and a hire or no-hire verdict; a model sorts incoming requests and drafts replies that code checks.",
     "url": "https://roadmap-capacity-negotiator.demo.tanglement.ai"
+  },
+  {
+    "name": "usage-invoice-reconciliation-desk",
+    "tag": "Recomputes each tenant's invoice from raw usage events and explains why the wrong ones are wrong (a second pass drops look-alikes), checks an autonomous agent's requests against plan entitlements, and computes who pays more in a pricing change; a model explains and proposes, code checks its words.",
+    "url": "https://usage-invoice-reconciliation-desk.demo.tanglement.ai"
   }
 ]
