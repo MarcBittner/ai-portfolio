@@ -735,6 +735,11 @@
     "url": "https://serverless-gpu-console.demo.tanglement.ai"
   },
   {
+    "name": "startup-infra-audit",
+    "tag": "An infrastructure audit for a small multi-cloud repo: Terraform, CI workflows, Dockerfile and Kubernetes checked by rules, each problem fixed with a re-verified patch and explained by a model.",
+    "url": "https://startup-infra-audit.demo.tanglement.ai"
+  },
+  {
     "name": "stablecoin-security-triage",
     "tag": "A security triage workbench for a regulated stablecoin custody and payments platform.",
     "url": "https://stablecoin-security-triage.demo.tanglement.ai"
