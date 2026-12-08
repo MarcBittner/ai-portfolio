@@ -86,12 +86,21 @@ func TestGuidedSamplesBehaveAsDocumented(t *testing.T) {
 		abstain bool
 	}{
 		{w, "how do I check the forklift tires", false},
-		{w, "stop the truck rolling away from the dock", false},
+		{w, "what makes a pallet jack fall through", false},
+		{c, "cannot afford the whole bill", false},
 		{c, "can I chew gum before surgery", false},
 		{c, "how do I check the forklift tires", true},
 	} {
 		if got := weak(tc.ix, tc.q); got != tc.abstain {
 			t.Fatalf("%q abstain=%v want %v", tc.q, got, tc.abstain)
 		}
+	}
+}
+
+func TestRejectsCitedSegmentThatDoesNotSupportTheAnswer(t *testing.T) {
+	ix := search.Build("clinic")
+	r := Ask(context.Background(), fake{text: "Chewing gum before surgery is acceptable. [v06.1.1]"}, ix, "can I chew gum before surgery", "v")
+	if r.Label != "extractive fallback" || r.Citations[0] != "v06.1.2" {
+		t.Fatalf("%+v", r)
 	}
 }

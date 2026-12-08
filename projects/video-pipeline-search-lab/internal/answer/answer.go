@@ -17,6 +17,7 @@ import (
 const (
 	MinCoverage = 0.34
 	MinCosine   = 0.30
+	MinSupport  = 0.5
 )
 
 func weak(ix *search.Index, q string) bool {
@@ -75,12 +76,37 @@ func Ask(ctx context.Context, chat llm.Chatter, ix *search.Index, q, visitor str
 	if len(found) == 0 {
 		return extract("the model's answer cited no segment, so it was rejected")
 	}
+	text := map[string]string{}
+	for _, h := range r.Hits {
+		text[h.ID] = h.Text
+	}
+	claim := search.Tokens(cite.ReplaceAllString(rep.Text, ""))
 	for _, f := range found {
 		if !ids[f[1]] {
 			return extract("the model cited " + f[1] + ", which was not retrieved, so its answer was rejected")
+		}
+		if supported(claim, text[f[1]]) < MinSupport {
+			return extract("the model's answer shares too few words with the segment it cited (" + f[1] + "), so it was rejected")
 		}
 		r.Citations = append(r.Citations, f[1])
 	}
 	r.Text, r.Source, r.Label = rep.Text, rep.Tier, rep.Label
 	return r
+}
+
+func supported(claim []string, seg string) float64 {
+	if len(claim) == 0 {
+		return 0
+	}
+	have := map[string]bool{}
+	for _, t := range search.Tokens(seg) {
+		have[t] = true
+	}
+	var n float64
+	for _, t := range claim {
+		if have[t] {
+			n++
+		}
+	}
+	return n / float64(len(claim))
 }
