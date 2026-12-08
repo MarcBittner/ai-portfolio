@@ -67,6 +67,6 @@ Set `LLM_GATEWAY_URL` to enable the live-model option.
 - The workspace is a confined directory and `run_checks` evaluates text assertions from `checks.spec`; the demo does not execute code from the agent. The workspace type is the seam where a container or microVM runner would go.
 - The page is plain JavaScript with no build step to keep the image small; the API is what a React client would use.
 - Run state lives under `/tmp`; the Oracle container has a read-only root and loses runs on restart.
-- Live-model runs: 6 per visitor per hour, 12 steps maximum, one gateway call per step.
+- Live-model runs: 2 per visitor per hour, 4 model-led steps per run (the shared gateway allows about 10 calls per visitor per hour), then the offline policy finishes the task and marks those steps. A model that tries to finish before the checks pass is overruled.
 
 **Deploy.** `Dockerfile` builds a static binary onto a distroless non-root image, listens on `$PORT`, `GET /health`, 128 MB (`oracle.conf`).

@@ -31,7 +31,7 @@ type Server struct {
 }
 
 func New(m *engine.Manager, gatewayURL string, static fs.FS) http.Handler {
-	s := &Server{m: m, gatewayURL: gatewayURL, evalSem: make(chan struct{}, 1), gwRuns: map[string][]time.Time{}, gwHourly: 6}
+	s := &Server{m: m, gatewayURL: gatewayURL, evalSem: make(chan struct{}, 1), gwRuns: map[string][]time.Time{}, gwHourly: 2}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /api/scenarios", s.scenarios)

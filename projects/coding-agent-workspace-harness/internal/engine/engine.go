@@ -24,7 +24,10 @@ import (
 	"harness/internal/workspace"
 )
 
-const MaxSteps = 14
+const (
+	MaxSteps      = 14
+	MaxModelSteps = 4
+)
 
 var (
 	ErrNoPending      = errors.New("no step is waiting for approval")
@@ -381,14 +384,32 @@ func (r *Run) propose(v *view) bool {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Second)
 	defer cancel()
-	prop, err := r.prov.Next(ctx, st, r.visitor)
+	var prop provider.Proposal
+	var err error
+	budgetUsed := false
+	if r.prov.Name() != "offline" {
+		modelSteps := 0
+		for _, s := range v.steps {
+			if s.Source == "model" || (s.Source == "offline fallback" && !strings.Contains(s.Note, "budget")) {
+				modelSteps++
+			}
+		}
+		budgetUsed = modelSteps >= MaxModelSteps
+	}
+	if !budgetUsed {
+		prop, err = r.prov.Next(ctx, st, r.visitor)
+	}
 	if r.prov.Name() != "offline" {
 		reason := ""
 		switch {
+		case budgetUsed:
+			reason = fmt.Sprintf("model budget of %d steps per run used (shared gateway allowance)", MaxModelSteps)
 		case err != nil:
 			reason = err.Error()
 		case len(st.Done) > 0 && prop.Call.Equal(st.Done[len(st.Done)-1].Call):
 			reason = "model repeated the previous call"
+		case prop.Call.Tool == "finish" && !r.taskDone():
+			reason = "model tried to finish before the checks passed"
 		}
 		if reason != "" {
 			fb, ferr := provider.Scripted{}.Next(ctx, st, r.visitor)
@@ -397,7 +418,7 @@ func (r *Run) propose(v *view) bool {
 				return false
 			}
 			fb.Source = "offline fallback"
-			fb.Note = "model reply rejected: " + reason
+			fb.Note = "model reply not used: " + reason
 			fb.Tier, fb.Label = prop.Tier, prop.Label
 			prop = fb
 		}
@@ -440,6 +461,11 @@ func (r *Run) propose(v *view) bool {
 	}
 	r.emit(Event{Kind: "intent", Step: n})
 	return true
+}
+
+func (r *Run) taskDone() bool {
+	ok, _ := r.sc.Expect(r.ws)
+	return ok
 }
 
 func (r *Run) execute(v *view, s *step) bool {
