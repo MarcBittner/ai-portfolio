@@ -42,3 +42,21 @@ def test_invented_citation_is_rejected(monkeypatch):
     r = agent.respond(BY_ID["page-101"], use_model=True)
     assert r["rca"]["source"] == "template (no model)"
     assert "does not exist" in r["rca"]["check"]
+
+
+def test_offline_tier_is_not_a_model(monkeypatch):
+    class Reply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b'{"choices":[{"message":{"content":"echo [e1]"}}],"x_tier":"offline"}'
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
+    monkeypatch.setattr(gateway.urllib.request, "urlopen", lambda *a, **k: Reply())
+    r = agent.respond(BY_ID["page-101"], use_model=True)
+    assert r["rca"]["source"] == "template (no model)"
+    assert not any(c["ok"] for c in r["model_calls"])
