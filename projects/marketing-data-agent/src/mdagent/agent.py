@@ -127,7 +127,7 @@ class Agent:
         elif use_model:
             t = time.perf_counter()
             try:
-                rep = llm.chat(llm.SQL_SYSTEM, question, visitor, 220)
+                rep = llm.chat(llm.SQL_SYSTEM, question, visitor, 150)
                 sql, run.sql_source = rep.text, f"model via gateway ({rep.tier})"
                 self._provider(run, rep)
                 self._step(run, "model writes SQL", t, rep.tier, rep.tokens_in, rep.tokens_out)
@@ -181,7 +181,7 @@ class Agent:
         elif use_model:
             try:
                 rep = llm.chat(llm.NARRATE_SYSTEM,
-                               f"Question: {question}\nResult: {got}", visitor, 160)
+                               f"Question: {question}\nResult: {got}", visitor, 90)
                 text, run.narration_source = rep.text, f"model via gateway ({rep.tier})"
                 self._provider(run, rep)
                 self._step(run, "model narrates", t, rep.tier, rep.tokens_in, rep.tokens_out)
