@@ -22,7 +22,7 @@ func TestHealthAndInfo(t *testing.T) {
 		t.Fatal(c)
 	}
 	c, m := get(t, h, "/api/info")
-	if c != 200 || m["gateway"] != false || len(m["samples"].([]any)) != 4 {
+	if c != 200 || m["gateway"] != false || len(m["samples"].([]any)) != 5 {
 		t.Fatalf("%d %v", c, m)
 	}
 }

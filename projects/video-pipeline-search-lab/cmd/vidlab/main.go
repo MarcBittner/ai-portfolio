@@ -51,7 +51,8 @@ func visitor(r *http.Request) string {
 
 var samples = []map[string]string{
 	{"tenant": "warehouse", "q": "how do I check the forklift tires", "note": "answered, with the segment cited"},
-	{"tenant": "warehouse", "q": "stop the truck rolling away from the dock", "note": "paraphrase: no shared words with the answer"},
+	{"tenant": "warehouse", "q": "what makes a pallet jack fall through", "note": "paraphrase of the trailer floor segment"},
+	{"tenant": "clinic", "q": "cannot afford the whole bill", "note": "paraphrase: the segment says payment plan"},
 	{"tenant": "clinic", "q": "can I chew gum before surgery", "note": "second tenant"},
 	{"tenant": "clinic", "q": "how do I check the forklift tires", "note": "another tenant's video: the system abstains"},
 }
