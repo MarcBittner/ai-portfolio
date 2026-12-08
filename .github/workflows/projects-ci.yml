@@ -160,6 +160,7 @@ jobs:
           - agent-code-security-control-plane
           - infra-strategy-advisor
           - agent-access-broker
+          - social-signal-mcp
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
