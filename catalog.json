@@ -193,5 +193,10 @@
     "name": "computer-use-desktop-sandbox",
     "tag": "Disposable and persistent desktops for computer-use agents: perceive, act, verify, self-heal, human takeover, REST + MCP + TypeScript SDK.",
     "url": "https://computer-use-desktop-sandbox.demo.tanglement.ai"
+  },
+  {
+    "name": "fde-deployment-tracker",
+    "tag": "Customer call notes to a sourced deployment plan, an intake configuration validated against recorded samples, drift flags, delivery-failure diagnosis and playbooks mined across customers.",
+    "url": "https://deployment-tracker.demo.tanglement.ai"
   }
 ]
