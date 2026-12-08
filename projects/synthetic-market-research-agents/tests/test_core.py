@@ -1,6 +1,7 @@
 import os
+import tempfile
 
-os.environ["MRS_DB"] = "/tmp/mrs-test.db"
+os.environ["MRS_DB"] = os.path.join(tempfile.mkdtemp(), "mrs.db")
 os.environ["LLM_GATEWAY_URL"] = ""
 
 from fastapi.testclient import TestClient
@@ -150,3 +151,9 @@ def test_headline_adoption_equals_curve_row():
     a = out["analysis"]
     assert (a["adoption_pct"], a["adoption_lo"], a["adoption_hi"]) == (
         row["adoption_pct"], row["lo_pct"], row["hi_pct"])
+
+
+def test_model_codes_tolerate_common_small_model_formats():
+    text = "R01 - price\n**R02**: Convenience\n[R03] theme: health\nsure! R04 is variety"
+    assert parse_model_codes(text, {"R01", "R02", "R03", "R04"}) == {
+        "R01": "price", "R02": "convenience", "R03": "health"}
