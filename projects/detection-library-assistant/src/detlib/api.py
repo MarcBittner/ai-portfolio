@@ -114,6 +114,10 @@ def _draft_job(tid: str) -> dict:
         d["translations"] = _translations(d["rule"])
         d["backtest"] = LIB.backtest(d["rule"])
         d["gate"] = LIB.gate(d["backtest"])
+        tpl = assistant.template_rule(tid)
+        if d["gate"] and d["source"] == "model" and tpl:
+            d["alternative"] = {"source": "rule-based template", "rule": tpl, "yaml": yaml.safe_dump(tpl, sort_keys=False), "translations": _translations(tpl),
+                                "backtest": LIB.backtest(tpl), "gate": LIB.gate(LIB.backtest(tpl))}
     return d
 
 
