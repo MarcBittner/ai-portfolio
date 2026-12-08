@@ -191,6 +191,7 @@ jobs:
           - pod-health-review-desk
           - managed-cluster-lifecycle-controller
           - gateway-account-rollout-desk
+          - realtime-media-posture-desk
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
