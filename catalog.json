@@ -338,5 +338,10 @@
     "name": "ai-deployment-platform-slo-desk",
     "tag": "SRE incident desk for an AI deployment platform: SLO tiers and error budgets, multi-window burn-rate alerts, an evidence-citing triage agent that correlates deploys with GPU and node signals, approval-gated actions, a drafted blameless postmortem and an on-call load report, scored against seeded incidents.",
     "url": "https://ai-deployment-platform-slo-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "coding-agent-workspace-harness",
+    "tag": "Coding-agent harness in Go: isolated workspaces, schema-checked tool calls, human approval gate, injection guard, crash-safe resume, per-behaviour eval gate",
+    "url": "https://coding-agent-workspace-harness.demo.tanglement.ai"
   }
 ]
