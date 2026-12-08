@@ -133,6 +133,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [api-to-mcp-workflow-builder](https://api-to-mcp-workflow-builder.demo.tanglement.ai) — A customer's REST API spec becomes MCP tools; one plain-English prompt becomes a validated workflow, run against a signed webhook, tested with a second account, and packaged as a reusable kit.
 - [causal-model-release-pipeline](https://causal-model-release-pipeline.demo.tanglement.ai) — Release path for a causal graph, a state space forecast and a latent predictor: data contract, gate against the serving champion, drift check, retrain and rollback, with a model reviewer that code overrules when they disagree.
 - [ssai-manifest-lab](https://ssai-manifest-lab.demo.tanglement.ai) — A Go service that builds per-session live HLS playlists with server-side ad insertion, lints them for the defects that break playback, runs a concurrent peak-load test, prices an encode ladder against CDN cost, and triages playback incidents; model-written notes may only cite what the code found.
+- [spec-sheet-extraction-eval-lab](https://spec-sheet-extraction-eval-lab.demo.tanglement.ai) — Spec sheets and safety data sheets to structured fields: rules read what they can, the model only sees leftovers and its quotes are checked, a golden-set eval gates every change per field. TypeScript.
 
 ## Live demos
 
