@@ -60,6 +60,7 @@ jobs:
           - institutional-knowledge-eval-builder
           - fastener-catalog-matcher
           - voice-assistant-tool-agent
+          - cloud-agent-orchestrator
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
