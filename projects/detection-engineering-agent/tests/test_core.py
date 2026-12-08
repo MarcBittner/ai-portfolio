@@ -210,6 +210,8 @@ def test_a_valid_model_rule_is_used_and_labelled(gateway):
     '{"source":"auth","where":[],"group_by":"ip","window_s":"300","min_count":3}',
     '{"source":"pg_audit","where":[{"field":"action","op":"eq","value":"copy_to_stdout"}],"group_by":"actor",'
     '"window_s":300,"min_count":3}',
+    '{"source":"auth","filters":["asn!=hosting","asn!=vpn"],"group_by":"ip","window_s":300,"min_count":10}',
+    '{"source":"auth","filters":["outcome=failure"],"group_by":"actor","window_s":3600,"min_count":1}',
 ])
 def test_an_unusable_model_rule_falls_back_to_the_template_and_says_why(gateway, reply):
     gateway.reply, gateway.tier = reply, "free"
