@@ -848,5 +848,10 @@
     "name": "llm-feature-platform",
     "tag": "Prompt registry, eval gate and per-tenant cost metering for one LLM feature: a new prompt is promoted only if it passes labelled cases, and every call is metered against a tenant budget.",
     "url": "https://llm-feature-platform.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-access-broker",
+    "tag": "Just-in-time access broker for AI agents: SPIFFE-identified agents ask for tool access, a policy file decides (roles, permission boundary, ticket check, TTL caps, human approval for production writes), allowed requests get short-lived sender-constrained tokens, and token replay or repeated denials raise alerts and revoke the identity; hash-chained audit and a 114-check eval including prompt-injection twins.",
+    "url": "https://agent-access-broker.demo.tanglement.ai"
   }
 ]
