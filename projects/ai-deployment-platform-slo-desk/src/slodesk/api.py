@@ -78,7 +78,7 @@ def _summary(res: dict, visitor: str) -> dict[str, str]:
     facts = f"{c['text']} Action needed: {'no' if rec['no_action'] else 'yes, ask for approval'}."
     try:
         reply = llm.chat("You brief an on-call engineer in two short sentences. Use only the facts given, name the service, "
-                         "and say whether action is needed.", facts, visitor, 70)
+                         "say whether action is needed, and write no digits.", facts, visitor, 70)
     except llm.LimitReached:
         return {"text": c["text"], "source": LIMIT_LABEL}
     if reply and any(e in reply.text for e in c["entities"]) and numbers(reply.text) <= numbers(facts):
