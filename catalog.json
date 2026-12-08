@@ -853,5 +853,10 @@
     "name": "agent-access-broker",
     "tag": "Just-in-time access broker for AI agents: SPIFFE-identified agents ask for tool access, a policy file decides (roles, permission boundary, ticket check, TTL caps, human approval for production writes), allowed requests get short-lived sender-constrained tokens, and token replay or repeated denials raise alerts and revoke the identity; hash-chained audit and a 114-check eval including prompt-injection twins.",
     "url": "https://agent-access-broker.demo.tanglement.ai"
+  },
+  {
+    "name": "sre-pairing-copilot",
+    "tag": "A reliability desk for a multi-tenant platform: an incident becomes a timeline, burn rate, release decision and postmortem draft; JVM GC logs and thread dumps are triaged; Terraform diffs are reviewed for IAM, alarms and cost. Code computes, the model words, and its output is checked.",
+    "url": "https://sre-pairing-copilot.demo.tanglement.ai"
   }
 ]
