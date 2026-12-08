@@ -15,6 +15,8 @@ from . import triage as tg
 TIMEOUT = 45
 SYS_NARRATE = ("You are a network on-call engineer writing for the tenants who are affected. In at most two short sentences, say what the "
                "facts mean for them. Use only the facts given. Do not add numbers that are not in the facts.")
+SYS_INCIDENT = ("You are a network on-call engineer writing a two-sentence incident summary for the team. State the tested cause given in the "
+                "facts and the evidence behind it. Do not suggest another cause. Use only the facts; do not add numbers that are not in the facts.")
 SYS_CLASSIFY = "You classify a network incident. Reply with exactly one cause id from the list and nothing else."
 
 
@@ -74,11 +76,11 @@ def _failure(exc: Exception) -> str:
     return "gateway unreachable"
 
 
-def narrate(facts: str, template: str, visitor: str = "") -> Out:
+def narrate(facts: str, template: str, visitor: str = "", system: str = SYS_NARRATE) -> Out:
     if not os.environ.get("LLM_GATEWAY_URL"):
         return Out(template, "offline", "deterministic template (no gateway configured)", True)
     try:
-        text, tier, label = _gateway(SYS_NARRATE, f"Facts: {facts}", visitor, 70)
+        text, tier, label = _gateway(system, f"Facts: {facts}", visitor, 70)
     except (urllib.error.URLError, TimeoutError, ValueError, KeyError, OSError) as exc:
         return Out(template, "offline", f"{_failure(exc)}: deterministic template", True)
     if tier == "offline" or not text:

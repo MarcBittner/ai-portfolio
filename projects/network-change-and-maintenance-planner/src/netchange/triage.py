@@ -222,8 +222,8 @@ def findings(case: dict) -> list[str]:
 
 def facts(case: dict, res: dict) -> str:
     m = case["metrics"]
-    return (f"alert on {case['link']}; leaf tx {m['tx_leaf']} dBm; CRC {m['crc_per_min'][-1]} per minute; giants {m['giants']}; "
-            f"utilisation {m['util_pct'][-1]} percent; cause {res['cause']}")
+    return (f"alert on {case['link']}; tested cause: {res['cause_title']}; evidence items {len(res['evidence'])}; "
+            f"CRC errors {m['crc_per_min'][-1]} per minute; utilisation {m['util_pct'][-1]} percent")
 
 
 def template(case: dict, res: dict) -> str:
