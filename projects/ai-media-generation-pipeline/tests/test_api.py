@@ -114,3 +114,14 @@ async def test_reset_restores_sample(client):
 async def test_eval_endpoint_passes_gate(client):
     r = (await client.get("/api/eval")).json()
     assert r["passed"], r["checks"]
+
+
+async def test_noop_edit_leaves_no_revision(client):
+    plan = (
+        await client.post("/api/plans", headers=A, json={"scene": "A girl whispers a secret.", "use_model": False})
+    ).json()
+    shot = plan["shots"][0]
+    await client.patch(f"/api/shots/{shot['id']}", headers=A, json={"description": "Changed once"})
+    await client.patch(f"/api/shots/{shot['id']}", headers=A, json={"description": "Changed once"})
+    undone = (await client.post(f"/api/shots/{shot['id']}/undo", headers=A)).json()
+    assert undone["description"] == shot["description"]
