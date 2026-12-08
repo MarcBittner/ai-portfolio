@@ -29,6 +29,11 @@ def _gateway(facts: str, visitor: str) -> tuple[str, str, str]:
     return d["choices"][0]["message"]["content"], d.get("x_tier", ""), d.get("x_label", "")
 
 
+def _slow(template: str, _exc: Exception) -> dict:
+    return {"text": template, "source": "template",
+            "label": "Computed summary (the shared model queue was too busy to answer in time)."}
+
+
 def narrate(template: str, visitor: str = "") -> dict:
     if not os.environ.get("LLM_GATEWAY_URL"):
         return {"text": template, "source": "template",
@@ -38,7 +43,14 @@ def narrate(template: str, visitor: str = "") -> dict:
     except urllib.error.HTTPError as exc:
         why = "visitor limit reached" if exc.code == 429 else f"gateway HTTP {exc.code}"
         return {"text": template, "source": "template", "label": f"Computed summary ({why})."}
-    except (urllib.error.URLError, OSError, KeyError, ValueError, IndexError, TimeoutError):
+    except TimeoutError as exc:
+        return _slow(template, exc)
+    except urllib.error.URLError as exc:
+        if isinstance(exc.reason, TimeoutError):
+            return _slow(template, exc)
+        return {"text": template, "source": "template",
+                "label": "Computed summary (gateway unreachable)."}
+    except (OSError, KeyError, ValueError, IndexError):
         return {"text": template, "source": "template",
                 "label": "Computed summary (gateway unreachable)."}
     if tier == "offline":
