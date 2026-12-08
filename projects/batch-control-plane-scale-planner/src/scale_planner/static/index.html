@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Batch control plane scale planner</title>
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a3340;--fg:#e6ebf2;--mut:#93a0b1;--ok:#3fb984;--warn:#e0a83a;--bad:#e5645f;--acc:#5b9cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 14px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.mut{color:var(--mut)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+button,select,textarea{font:inherit;color:inherit;background:#202834;border:1px solid var(--line);border-radius:7px;padding:6px 11px}
+button{cursor:pointer}button.p{background:var(--acc);border-color:var(--acc);color:#06101f;font-weight:600}button:disabled{opacity:.5}
+textarea{width:100%;min-height:70px;margin:8px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;margin-top:6px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px}.bar{height:8px;background:#222b36;border-radius:4px;width:140px;overflow:hidden}.bar i{display:block;height:100%}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.box{border-left:3px solid var(--line);padding:6px 10px;margin:8px 0;background:#131920}
+.box.bad{border-color:var(--bad)}.box.ok{border-color:var(--ok)}.chip{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 9px;margin:2px;font-size:12px}
+pre{background:#0b0f13;padding:10px;border-radius:7px;overflow:auto;font-size:12px}.scroll{overflow-x:auto}svg{width:100%;height:90px}
+</style></head><body><main>
+<h1>Batch control plane scale planner</h1>
+<p class="mut">A modeled platform running 100 million background jobs a day. What breaks first as it grows, which fix is safe, and can a small team land it in time? All capacities are stated assumptions; no real database is run.</p>
+<div class="row"><label>Growth in 24 months <select id="growth"><option value="3">3x</option><option value="5">5x</option><option value="10" selected>10x</option><option value="12">12x</option></select></label>
+<label>Team size <select id="eng"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label>
+<label><input type="checkbox" id="llm" checked> use the free model</label></div>
+
+<section><h2>1. What breaks if nothing changes</h2><div class="scroll" id="today"></div><div id="todayDay"></div></section>
+
+<section><h2>2. Check a design proposal</h2>
+<p class="mut">Type a proposal as an engineer would write it. A model reads it into typed changes; code checks safety and capacity.</p>
+<div class="row" id="samples"></div>
+<textarea id="text" aria-label="proposal"></textarea>
+<button class="p" id="check">Check proposal</button><div id="read"></div></section>
+
+<section><h2>3. Cheapest safe plan, scheduled onto the team</h2>
+<button class="p" id="find">Find the plan</button><div id="plan"></div></section>
+
+<section><h2>4. Decision memo and sign-off</h2>
+<div class="row"><button id="memoBtn" disabled>Draft memo</button><button class="p" id="approve" disabled>Sign off plan</button></div>
+<p class="mut">Sign-off acts on the last plan shown above. Unsafe or undersized plans are refused and logged.</p>
+<div id="memo"></div><div id="audit"></div></section>
+
+<section><h2>5. Evaluation</h2><button id="evalBtn">Run the labelled proposals</button><div id="eval"></div></section>
+<p class="mut">Method and assumptions: see "Technical details" in the project <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/batch-control-plane-scale-planner">README</a>.</p>
+</main><script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=Math.random().toString(36).slice(2);
+let names={},last=null;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const d=await r.json();if(!r.ok)throw new Error(d.detail?JSON.stringify(d.detail):r.status);return d}
+const base=extra=>({growth:+$('#growth').value,engineers:+$('#eng').value,session:sid,use_llm:$('#llm').checked,...extra});
+const pct=u=>Math.round(u*100)+'%';
+const col=u=>u>.85?'var(--bad)':u>.7?'var(--warn)':'var(--ok)';
+const bar=u=>`<div class="bar"><i style="width:${Math.min(u,1)*100}%;background:${col(u)}"></i></div>`;
+function chart(day){const v=day.wait_minutes,max=Math.max(...v,1);
+ const bars=v.map((x,i)=>`<rect x="${i*10+1}" y="${60-x/max*58}" width="8" height="${x/max*58+1}" fill="${x>5?'#e5645f':'#3fb984'}"><title>hour ${i}: ${x} min</title></rect>`).join('');
+ return `<p>Worst queue wait across one day: <b class="${day.worst_minutes>5?'bad':'ok'}">${day.worst_minutes>1440?'over a day (the queue never drains)':day.worst_minutes+' minutes'}</b></p><svg viewBox="0 0 240 62" preserveAspectRatio="none">${bars}</svg>`}
+async function today(){const d=await api('/api/today?growth='+$('#growth').value);names=d.levers;
+ $('#today').innerHTML=`<table><tr><th>Part</th><th>Peak use today</th><th>At ${$('#growth').value}x</th><th></th><th>Saturates</th></tr>`+d.components.map(c=>`<tr><td>${c.name}</td><td>${pct(c.util_today)}</td><td style="color:${col(c.util)}">${pct(c.util)}</td><td>${bar(c.util)}</td><td>${c.breaks_month===null?'not in 24 months':'month '+c.breaks_month}</td></tr>`).join('')+'</table>';
+ $('#todayDay').innerHTML=chart(d.day);
+ if(!$('#samples').children.length){for(const [k,v] of Object.entries(d.samples)){const b=document.createElement('button');b.textContent='Sample: '+k;b.onclick=()=>{$('#text').value=v};$('#samples').append(b)}$('#text').value=d.samples['quick fix']}}
+function planHtml(p){let h='<p>'+(p.levers.map(i=>`<span class="chip">${names[i]}${i==='vitess_shards'?' ('+p.shards+' shards)':''}${i==='scheduler_partitions'?' ('+p.schedulers+')':''}</span>`).join('')||'no changes recognised')+'</p>';
+ h+=p.findings.length?p.findings.map(f=>`<div class="box bad"><b>Blocked:</b> ${names[f.lever]} needs "${names[f.needs]}" first. ${f.why}</div>`).join(''):'<div class="box ok">No safety rule is broken.</div>';
+ h+=`<div class="scroll"><table><tr><th>Part</th><th>Peak use with this plan</th><th></th></tr>${p.components.map(c=>`<tr><td>${c.name}</td><td style="color:${col(c.util)}">${pct(c.util)}</td><td>${bar(c.util)}</td></tr>`).join('')}</table></div>`;
+ h+=chart(p.day)+`<p><b>${p.eng_weeks}</b> engineer-weeks, about <b>$${p.usd_month.toLocaleString()}</b> a month at target load (modeled).</p>`;
+ if(p.roadmap.length)h+=`<div class="scroll"><table><tr><th>Order</th><th>Change</th><th>Lands</th><th>Needed by</th><th></th></tr>${p.roadmap.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>month ${r.lands_month}</td><td>month ${r.needed_month}</td><td class="${r.late?'bad':'ok'}">${r.late?'late':'on time'}</td></tr>`).join('')}</table></div>`;
+ return h+`<details><summary>AWS and Kubernetes sketch</summary><pre>${esc(p.artifacts)}</pre></details>`}
+function remember(req){last=req;$('#memoBtn').disabled=$('#approve').disabled=false;$('#memo').innerHTML=''}
+async function busy(btn,el,fn){btn.disabled=true;el.innerHTML='<p class="mut">working… the free model can take up to a minute</p>';
+ try{await fn()}catch(e){el.innerHTML=`<div class="box bad">${esc(e.message)}</div>`}btn.disabled=false}
+$('#check').onclick=()=>busy($('#check'),$('#read'),async()=>{
+ const r=await api('/api/read',{text:$('#text').value,use_llm:$('#llm').checked});
+ const req=base({levers:r.levers,shards:r.shards,schedulers:r.schedulers});const p=await api('/api/plan',req);remember(req);
+ let h=`<p class="mut">Read by: <b>${esc(r.source)}</b></p>`;
+ if(r.dropped.length)h+=`<div class="box bad">The model claimed ${r.dropped.map(i=>'"'+names[i]+'"').join(', ')}, which the text does not mention. Code dropped it, because it would unblock a risky change.</div>`;
+ if(r.model_reply!==null){const a=r.rules_levers.filter(i=>!r.levers.includes(i));if(a.length)h+=`<p class="warn">Keyword rules also saw ${a.map(i=>names[i]).join(', ')}; the model did not. Worth a human look.</p>`}
+ $('#read').innerHTML=h+planHtml(p)});
+$('#find').onclick=()=>busy($('#find'),$('#plan'),async()=>{const req=base({});const p=await api('/api/plan',req);
+ remember({...req,levers:p.levers,shards:p.shards,schedulers:p.schedulers});$('#plan').innerHTML=planHtml(p)});
+$('#memoBtn').onclick=()=>busy($('#memoBtn'),$('#memo'),async()=>{const m=await api('/api/memo',{...last,use_llm:$('#llm').checked});
+ $('#memo').innerHTML=`<div class="box">${esc(m.text)}</div><p class="mut">Written by: <b>${esc(m.source)}</b></p>`+(m.rejected?`<p class="warn">Model draft rejected${m.invented.length?' for numbers that were not computed: '+esc(m.invented.join(', ')):''}.</p>`:'')});
+$('#approve').onclick=async()=>{const a=await api('/api/approve',last);
+ $('#audit').innerHTML=`<div class="box ${a.approved?'ok':'bad'}">${esc(a.verdict)}</div><div class="scroll"><table><tr><th>UTC</th><th>Growth</th><th>Changes</th><th>Verdict</th></tr>${a.audit.map(x=>`<tr><td>${x.at}</td><td>${x.growth}x</td><td>${x.levers.length}</td><td>${esc(x.verdict)}</td></tr>`).join('')}</table></div>`};
+$('#evalBtn').onclick=()=>busy($('#evalBtn'),$('#eval'),async()=>{const e=await api('/api/eval');
+ $('#eval').innerHTML=`<table><tr><th>Class</th><th>Correct</th></tr>${e.classes.map(c=>`<tr><td>${c.class}</td><td>${c.correct}/${c.total}</td></tr>`).join('')}</table><div class="box ${e.passed?'ok':'bad'}">Gate ${e.passed?'passes':'fails'}. Reader measured: ${e.reader}.</div>`});
+$('#growth').onchange=today;today();
+</script></body></html>
