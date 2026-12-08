@@ -73,6 +73,7 @@ jobs:
           - voice-assistant-tool-agent
           - cloud-agent-orchestrator
           - reliability-triage-agent
+          - email-platform-incident-agent
           - observability-investigation-agent
           - security-questionnaire-agent
           - eligibility-classifier-lab
