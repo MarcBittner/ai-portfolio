@@ -129,6 +129,7 @@ def _lanes(monkeypatch):
     monkeypatch.setattr(fp, "_post", post)
     monkeypatch.setattr(fp, "FALLBACK_URL", "http://big")
     monkeypatch.setattr(fp, "SMALL_URL", "http://small")
+    monkeypatch.setattr(fp, "FALLBACK_MODEL", "qwen2.5-3b-instruct")
     return seen
 
 
@@ -145,7 +146,7 @@ def test_short_tasks_use_small_lane(monkeypatch):
 
 def test_small_lane_down_falls_to_big(monkeypatch):
     import urllib.error
-    seen = _lanes(monkeypatch)
+    _lanes(monkeypatch)
     real = fp._post
 
     def post(u, p, key=None):
