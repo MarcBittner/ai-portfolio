@@ -5,7 +5,7 @@ import urllib.error
 import urllib.request
 
 URL = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
-TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "90"))
+TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "170"))
 
 
 def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 90) -> dict:
