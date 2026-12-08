@@ -74,8 +74,15 @@ def test_guard_blocks_scripted_bad_draft_and_code_text_is_sent():
 
 def test_faithful_model_draft_is_used(fake_model):
     c = CLAIMS["CLM-1001"]
-    fake_model["reply"] = f"We appeal the {c['carc']} denial of CPT {c['cpt']} ({c['dx']}), billed at $285.00. Please reconsider."
-    assert run_claim("CLM-1001")["ctx"]["appeal"]["source"] == "model"
+    fake_model["reply"] = "We respectfully ask the plan to reconsider this denial."
+    a = run_claim("CLM-1001")["ctx"]["appeal"]
+    assert a["source"] == "model" and a["text"].startswith(f"Claim {c['id']}") and a["text"].endswith("denial.")
+
+
+def test_truncated_model_sentence_is_rejected(fake_model):
+    fake_model["reply"] = "We respectfully ask the plan to"
+    a = run_claim("CLM-1001")["ctx"]["appeal"]
+    assert a["source"] == "code text" and a["violations"][0]["code"] == "truncated"
 
 
 def test_guard_probes():

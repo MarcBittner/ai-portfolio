@@ -70,8 +70,8 @@ tr.stop td{background:#251319}tr.pause td{background:#2a2412}tr.skip td{color:va
   <div class="tryit"><span class="k">Try this</span>
     Pick a denied claim and press <b>Run agent</b>. The agent classifies the denial, then runs that customer's workflow step by step.
     <p><b>1</b> <b>CLM-1001</b>: a medical-necessity denial. Appeal drafted, under the clinic's $500 limit, so it submits. Open the trace.
-    <b>2</b> Tick <i>scripted wrong model reply</i> and run again: the guard blocks it and the code's own text is used.
-    <b>3</b> <b>CLM-1003</b>: over the billing company's limit, so it waits. Open <b>Approvals</b>, add a note, approve, and it submits (once only).
+    <b>2</b> <b>CLM-1007</b> with <i>scripted wrong model reply</i> ticked: the guard blocks the sentence and the code's own wording is used.
+    <b>3</b> <b>CLM-1003</b> (and 1007) wait for approval. Open <b>Approvals</b>, add a note, approve, and it submits (once only).
     <b>4</b> <b>CLM-1002</b> (filing window passed), <b>CLM-1004</b> (no coverage), <b>CLM-1006</b> (duplicate): the agent stops and says why.
     <b>5</b> <b>CLM-1008</b>: an unknown code, where the model may only choose a label from a list. Then see <b>One-offs → core</b> and <b>Eval</b>.</p>
   </div>
@@ -85,7 +85,7 @@ tr.stop td{background:#251319}tr.pause td{background:#2a2412}tr.skip td{color:va
   <div id="result" hidden>
     <div class="grid">
       <div class="card"><h2>Agent trace</h2><div id="head"></div><div id="trace"></div></div>
-      <div class="card"><h2>Appeal text</h2><div id="appeal" class="dim"></div></div>
+      <div class="card"><h2>Appeal letter</h2><div id="appeal" class="dim"></div></div>
     </div>
   </div>
 </section>
@@ -146,10 +146,10 @@ function render(r){
   const a=r.appeal;
   if(!a){$('appeal').innerHTML=r.outcome==='stopped'?'<span class="dim">The workflow stopped before an appeal was needed.</span>':'';return}
   const m=a.model||{};
-  const src=a.source==='model'?`<span class="tag ok" id="src">worded by ${esc(m.label||m.tier)}</span>`:`<span class="tag warn" id="src">code text${m.tier&&m.tier!=='offline'?' (model draft rejected)':' ('+esc(m.label||'no model answered')+')'}</span>`;
+  const src=a.source==='model'?`<span class="tag ok" id="src">closing sentence by ${esc(m.label||m.tier)}</span>`:`<span class="tag warn" id="src">code wording${m.tier&&m.tier!=='offline'?' (model draft rejected)':' ('+esc(m.label||'no model answered')+')'}</span>`;
   let h=`<div class="appeal" id="appeal-text">${esc(a.text)}</div>${src}`;
   if(r.attachment)h+=` <span class="tag acc">chart note attached</span>`;
-  if(a.violations.length)h+=`<div class="viol" id="viol"><b>Guard blocked the model's draft</b> (${a.violations.map(v=>esc(v.code)).join(', ')})<br><s>${esc(a.rejected_draft)}</s><br>${a.violations.map(v=>esc(v.detail)).join('; ')}. The code's own text was kept.</div>`;
+  if(a.violations.length)h+=`<div class="viol" id="viol"><b>Guard blocked the model's sentence</b> (${a.violations.map(v=>esc(v.code)).join(', ')})<br><s>${esc(a.rejected_draft)}</s><br>${a.violations.map(v=>esc(v.detail)).join('; ')}. The code's own sentence was used.</div>`;
   $('appeal').innerHTML=h;
 }
 async function run(){
