@@ -81,7 +81,7 @@ async function fix(m){const b=$('#f0'),c=$('#f1');b.disabled=c.disabled=true;$('
  try{const d=await post('/api/fix',{...body(),model:m});
   if(d.source==='none'){$('#fix').innerHTML='<span class="err">'+esc(d.note)+'</span>'}
   else{const a=d.after;$('#fix').innerHTML=`<div><b>${esc(d.desc)}</b>${d.tier?` · tier ${esc(d.tier)} (${esc(d.label)})`:''}</div>
-   <div class="note">${d.model_fix_rejected?'The model\'s fix was rejected ('+esc((d.rejected||[]).join('; ')||d.note)+'); showing the reviewed fix instead.':esc(d.note||'')}</div>
+   <div class="note">${d.model_fix_rejected?(d.rejected?'The model\'s fix was rejected by the review ('+esc(d.rejected.join('; '))+')':'The model could not be reached ('+esc(d.note)+')')+'; showing the reviewed fix instead.':esc(d.note||'')}</div>
    <div class="banner ${a.verdict}" id="after" style="margin-top:8px">after the fix: ${a.verdict.replace('_',' ')}</div><pre>${esc(d.code)}</pre>
    ${a.observed&&a.observed.sms.messages?`<div class="note">Rehearsal after the fix: ${a.observed.sms.messages} texts, ${a.observed.sms.duplicates} repeats, ${a.observed.sms.in_quiet_hours} at night.</div>`:''}
    ${a.observed&&a.observed.payments.calls?`<div class="note">Rehearsal after the fix: ${a.observed.payments.double_paid_payees} payee(s) paid twice.</div>`:''}`}}
