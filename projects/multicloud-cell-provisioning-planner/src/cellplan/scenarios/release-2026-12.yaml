@@ -1,0 +1,32 @@
+title: December release train
+blurb: Seven cells, a staged rollout plan, five things wrong with it.
+guided: true
+changes:
+  aws-use1-stg:
+    components.ingress: 1.10.0
+  aws-use1-a:
+    components.ingress: 1.10.0
+    replicas.ingress: 4
+  aws-usw2-a:
+    components.ingress: 1.10.0
+    pools.general.count: 56
+  gcp-euw1-a:
+    components.ingress: 1.10.0
+  gcp-euw4-a:
+    components.ingress: 1.10.0
+  azure-weu-a:
+    components.ingress: 1.10.0
+    autoscaler: karpenter
+    storage_class: gp3
+  azure-neu-a:
+    components.ingress: 1.10.0
+    k8s_version: '1.29'
+rollout:
+  waves:
+  - - aws-use1-stg
+    - azure-neu-a
+  - - gcp-euw1-a
+    - gcp-euw4-a
+  - - aws-use1-a
+  - - aws-usw2-a
+    - azure-weu-a

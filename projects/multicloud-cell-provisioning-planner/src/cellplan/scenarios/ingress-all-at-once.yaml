@@ -1,0 +1,19 @@
+title: Ingress bump, everywhere at once
+blurb: One safe-looking component bump sent to every cell in a single wave.
+guided: true
+changes:
+  aws-use1-stg:
+    components.ingress: 1.10.0
+  aws-use1-a:
+    components.ingress: 1.10.0
+  aws-usw2-a:
+    components.ingress: 1.10.0
+  gcp-euw1-a:
+    components.ingress: 1.10.0
+  gcp-euw4-a:
+    components.ingress: 1.10.0
+  azure-weu-a:
+    components.ingress: 1.10.0
+  azure-neu-a:
+    components.ingress: 1.10.0
+rollout: all-at-once
