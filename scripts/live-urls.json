@@ -52,5 +52,6 @@
  "marketing-data-agent": "https://marketing-data-agent.demo.tanglement.ai",
  "agent-harness-bench": "https://agent-harness-bench.demo.tanglement.ai",
  "design-to-code-agent": "https://design-to-code.demo.tanglement.ai",
- "llm-gateway-detection-pipeline": "https://llm-gateway-detection-pipeline.demo.tanglement.ai"
+ "llm-gateway-detection-pipeline": "https://llm-gateway-detection-pipeline.demo.tanglement.ai",
+ "loyalty-ledger-engine-advisor": "https://loyalty-ledger-engine-advisor.demo.tanglement.ai"
 }
