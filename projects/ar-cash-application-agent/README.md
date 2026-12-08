@@ -37,7 +37,7 @@ pytest -q
 - **Terms:** 2/10 net 30. A deduction counts only when the payment date is within 10 days of the invoice date (inclusive); otherwise `UNEARNED_DISCOUNT`.
 - **Flags:** `UNKNOWN_PAYER`, `UNKNOWN_REF`, `REF_OTHER_CUSTOMER`, `ALREADY_PAID`, `UNEARNED_DISCOUNT`, `SHORT_PAY`, `OVERPAYMENT`, `NO_INVOICE_REF`, `AMBIGUOUS`, `NO_MATCH`, `INJECTION_TEXT`.
 - **Ledger** (`db.py`): invoices, payments, applications, audit. A post is one transaction: the payment must be pending and no invoice may go negative, so a payment cannot post twice. Queue approval needs a written reason; an ambiguous payment needs a chosen candidate set.
-- **Model** (`model.py`, `llm.py`): shared free LLM gateway, `LLM_GATEWAY_URL`, temperature 0, 4 tokens for the pick and 70 for the note. The reply tier and model are shown; a gateway on its offline tier or a rate limit leaves the item with a person and the template note.
+- **Model** (`model.py`, `llm.py`): shared free LLM gateway, `LLM_GATEWAY_URL`, temperature 0, 4 tokens for the pick and 60 for the note (the gateway sends 60 or fewer to its faster small model). The reply tier and model are shown; a gateway on its offline tier or a rate limit leaves the item with a person and the template note.
 - **Eval** (`evals.py`): 19 labelled remittances in 5 classes, rules only. Gate: every case decided as labelled (decision, flags, amounts) and zero wrong auto-posts. Three checks can be switched off (`--disable=ALREADY_PAID|DISCOUNT_WINDOW|INJECTION_TEXT`) to show the gate catching the regression.
 - **Endpoints:** `GET /health`, `GET /api/state`, `POST /api/match|approve|reject|note|reset|eval`.
 - **Limits:** one fixed synthetic ledger of 13 invoices and 3 customers; no real bank feed; the ledger resets on restart.
