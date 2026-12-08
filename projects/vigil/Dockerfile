@@ -14,9 +14,10 @@ RUN pip install --no-cache-dir \
     "pymongo>=4.6"
 
 COPY src/ /app/src/
+RUN mkdir /data && chown app /data
 ENV PYTHONPATH=/app/src \
     PORT=8080 \
-    VIGIL_DB=/tmp/vigil.db
+    VIGIL_DB=/data/vigil.db
 USER app
 EXPOSE 8080
 CMD ["sh", "-c", "uvicorn vigil.api:app --host 0.0.0.0 --port ${PORT}"]

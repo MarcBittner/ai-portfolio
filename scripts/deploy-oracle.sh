@@ -11,7 +11,7 @@ IMG=ghcr.io/marcbittner/aip-$P:latest
 ROOT=$(git rev-parse --show-toplevel)
 [ -f "$ROOT/projects/$P/Dockerfile" ] || { echo "no Dockerfile in projects/$P"; exit 1; }
 
-MEM=256m CPUS=0.5 HOSTNAME_=$P EXTRA_ENV=
+MEM=256m CPUS=0.5 HOSTNAME_=$P EXTRA_ENV= DATA_DIR=
 [ -f "$ROOT/projects/$P/oracle.conf" ] && . "$ROOT/projects/$P/oracle.conf"
 
 if [ "${2:-}" != "--no-build" ]; then
@@ -32,6 +32,7 @@ touch /opt/demos/env/$P.env
 docker run -d --name demo-$P --network demos --network-alias $P \
   --restart unless-stopped --memory $MEM --memory-swap $MEM --cpus $CPUS --pids-limit 256 \
   --read-only --tmpfs /tmp:size=64m --cap-drop ALL --security-opt no-new-privileges \
+  ${DATA_DIR:+-v demo-$P-data:$DATA_DIR} \
   -e PORT=8080 -e LLM_GATEWAY_URL=http://llm-gateway:8080 $EXTRA_ENV --env-file /opt/demos/env/$P.env $IMG >/dev/null
 printf '%s.%s {\n\treverse_proxy demo-%s:8080\n}\n' "$HOSTNAME_" "$DOMAIN" "$P" > /opt/demos/caddy/$P.caddy
 docker exec keycloak-caddy-1 caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1
