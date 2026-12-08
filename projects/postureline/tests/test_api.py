@@ -143,7 +143,8 @@ def test_evals_cover_both_surfaces():
 
 def test_llm_status():
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic", "openai", "ollama", "openrouter", "gateway"}
     assert s["offline_fallback"] is True
 
 
