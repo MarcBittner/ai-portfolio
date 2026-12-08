@@ -1,3 +1,6 @@
+import io
+from urllib.error import HTTPError
+
 from fastapi.testclient import TestClient
 
 from drill import planner
@@ -45,3 +48,18 @@ def test_custom_signals_and_artifacts(monkeypatch):
     assert client.post("/api/drills", json={"signals": sig}).json()["gate"]["decision"] == "hold"
     assert client.post("/api/drills", json={"signals": {**sig, "logs": ["x" * 201]}}).status_code == 422
     assert "terraform/main.tf" in client.get("/api/artifacts").json()
+
+
+def test_busy_gateway_is_retried(monkeypatch):
+    calls = []
+
+    def gateway(sig, visitor):
+        calls.append(1)
+        if len(calls) == 1:
+            raise HTTPError("u", 429, "busy", None, io.BytesIO(b'{"error": {"limit": "busy"}}'))
+        return '{"cause":"healthy","steps":[],"reason":"ok"}', "fallback", "small model"
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
+    monkeypatch.setattr(planner, "_gateway", gateway)
+    monkeypatch.setattr(planner, "BUSY_WAIT", 0)
+    assert planner.plan(BY_ID["site-outage"]["signals"])["source"] == "model"

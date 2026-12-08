@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -19,6 +20,8 @@ SYSTEM = (
 )
 MAX_TOKENS = 160
 TIMEOUT = 60
+BUSY_RETRIES = 2
+BUSY_WAIT = 10
 
 
 def prompt(sig: dict) -> str:
@@ -57,6 +60,18 @@ def _gateway(sig: dict, visitor: str) -> tuple[str, str, str]:
     return (body["choices"][0]["message"]["content"], str(body.get("x_tier", "")), str(body.get("x_label", "")))
 
 
+def _ask(sig: dict, visitor: str) -> tuple[str, str, str]:
+    for attempt in range(BUSY_RETRIES + 1):
+        try:
+            return _gateway(sig, visitor)
+        except urllib.error.HTTPError as err:
+            # "busy" is a full queue and clears; hourly and daily limits do not.
+            if err.code != 429 or attempt == BUSY_RETRIES or b'"busy"' not in err.read():
+                raise
+            time.sleep(BUSY_WAIT)
+    raise AssertionError("unreachable")
+
+
 def plan(sig: dict, visitor: str = "") -> dict:
     def fallback(label: str, tier: str = "offline") -> dict:
         return {**rules_plan(sig), "source": "rules", "tier": tier, "label": label}
@@ -64,9 +79,9 @@ def plan(sig: dict, visitor: str = "") -> dict:
     if not os.environ.get("LLM_GATEWAY_URL"):
         return fallback("no model configured: runbook rules wrote this plan")
     try:
-        text, tier, label = _gateway(sig, visitor)
+        text, tier, label = _ask(sig, visitor)
     except urllib.error.HTTPError as err:
-        why = "model rate limit reached" if err.code == 429 else f"model gateway error {err.code}"
+        why = "model busy or rate limited" if err.code == 429 else f"model gateway error {err.code}"
         return fallback(f"{why}: runbook rules wrote this plan")
     except (urllib.error.URLError, TimeoutError, ValueError, KeyError, OSError):
         return fallback("model gateway unreachable: runbook rules wrote this plan")
