@@ -174,7 +174,10 @@ def simulate(req: SimulateRequest):
                             standin=standin, **kw)
 
     live: list[dict] = []
-    seen: set[str] = set()
+    seen: set[str] = set(proxy.measured)
+    for samples in proxy.measured.values():
+        for s in samples:
+            store.log_quality(ts=time.time(), **s)
     rest: list[dict] = []
     for r in reqs:
         tc = _classify.classify(r["messages"], max_tokens=r.get("max_tokens", 400),
@@ -184,27 +187,35 @@ def simulate(req: SimulateRequest):
             live.append(r)
         else:
             rest.append(r)
-    if not live:
-        rest = reqs
+    if standin is None:
+        live, rest = [], reqs
 
     with ThreadPoolExecutor(max_workers=LIVE_CAP) as pool:
         list(pool.map(lambda r: run(r, measure=True), live))
-    if cfg.mode == "route" and live:
+    if cfg.mode == "route" and proxy.measured:
         measured = RouteConfig(**{**cfg.to_dict(), "min_samples": 1})
         ruleset.replace(generate_rules(store.quality_stats(), REGISTRY, measured))
         _persist_rules()
     for r in rest:
         run(r, replay=standin is not None)
 
+    reused = sum(len(v) for v in proxy.measured.values()) if standin else 0
     out = {"ran": len(reqs), "baseline": baseline, "mode": cfg.mode,
            "live": len(live), "replayed": len(rest) if standin else 0,
+           "quality_samples": reused,
            "summary": store.summary()}
     if standin is not None:
         out["projected"] = True
         out["note"] = (f"{baseline} is priced at list price as a projection; no "
                        f"{baseline} call was made. {len(live)} requests ran live on "
-                       f"{standin.id}, the rest replay recorded live responses. "
+                       f"{standin.id}, the rest replay recorded live responses "
+                       f"(quality samples already measured are re-applied, not "
+                       f"re-called). "
                        "Quality retention is measured against the stand-in's output.")
+        if not proxy.measured:
+            out["note"] += (" No live model answered (provider limit or outage), so "
+                            "no quality was measured, nothing was rerouted, and "
+                            "no dollars are shown.")
     return out
 
 
