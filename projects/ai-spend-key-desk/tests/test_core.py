@@ -25,6 +25,7 @@ def test_commit_never_picks_above_demand():
     assert case["recommended"] == 0
     big = spend.commit_case([6000.0] * 30)
     assert 0 < big["recommended"] <= big["steady_monthly"]
+    assert 0 < spend.commit_case(Desk().overview()["daily"])["recommended"] < 52_000
 
 
 def test_model_cannot_override_stated_values(monkeypatch):

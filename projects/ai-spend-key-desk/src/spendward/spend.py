@@ -100,7 +100,7 @@ def savings_total(found: list[dict]) -> int:
     return sum(best.values())
 
 
-def commit_case(daily: list[float], discounts=((0, 0.0), (50_000, 0.08), (100_000, 0.15), (200_000, 0.22))) -> dict:
+def commit_case(daily: list[float], discounts=((0, 0.0), (25_000, 0.05), (40_000, 0.10), (60_000, 0.15))) -> dict:
     """Price each monthly commit level against three demand scenarios; pay max(commit, discounted use)."""
     clean = sorted(daily)[: max(1, int(len(daily) * 0.9))]
     steady = fsum(clean) / len(clean) * 30
