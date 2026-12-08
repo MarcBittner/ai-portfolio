@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maintenance manual Q&A engine</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2430}
+header{background:#1b2a3d;color:#fff;padding:14px 24px}header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:#b9c6d6;font-size:13px}
+main{max-width:980px;margin:0 auto;padding:16px 24px}
+nav button{border:0;background:#dfe5ec;padding:8px 16px;margin-right:4px;border-radius:6px 6px 0 0;cursor:pointer;font-size:14px}
+nav button.on{background:#fff;font-weight:600}
+section{background:#fff;padding:18px;border-radius:0 6px 6px 6px;box-shadow:0 1px 2px #0002}
+.chips button{margin:2px 4px 2px 0;padding:4px 10px;border:1px solid #9bb0c8;background:#eef3f9;border-radius:14px;cursor:pointer}
+input[type=text]{width:100%;padding:9px;font-size:15px;box-sizing:border-box;border:1px solid #aab;border-radius:4px}
+.row{display:flex;gap:14px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.go{background:#1f6feb;color:#fff;border:0;padding:8px 18px;border-radius:5px;font-size:15px;cursor:pointer}
+.ans{white-space:pre-wrap;background:#f3f8ee;border-left:4px solid #4b9a2b;padding:10px 12px;margin:10px 0}
+.ans.refused{background:#fdf1ee;border-color:#c0392b}
+.warn{background:#fff4d6;border-left:4px solid #e0a100;padding:6px 10px;margin:6px 0}
+.src{font-size:13px;color:#4a5668}
+.cite{display:block;font-size:13px;margin:2px 0}
+.hit{border:1px solid #dde;border-radius:4px;padding:6px 10px;margin:6px 0;font-size:13px;white-space:pre-wrap}
+.hit b{display:block;color:#35506f}
+.trace{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;background:#1b2430;color:#d6e3f2;padding:8px 10px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #d3d9e0;padding:5px 8px;text-align:right}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+tr.best td{background:#eaf5e3;font-weight:600}
+.pass{color:#2d7a13;font-weight:700}.fail{color:#c0392b;font-weight:700}
+.chunk{border:1px solid #cdd5df;border-left:5px solid #35506f;margin:5px 0;padding:5px 9px;font-size:12.5px;white-space:pre-wrap;background:#fafbfc}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Maintenance manual Q&A engine</h1><p>Questions over synthetic equipment manuals: cited answers, warnings kept, and a refusal when the manuals do not say. Fictional data only.</p></header>
+<main>
+<nav><button id="t-ask" class="on">Ask</button><button id="t-ing">How it reads the manuals</button><button id="t-eval">Eval</button></nav>
+<section id="p-ask">
+<div class="chips" id="samples"></div>
+<input type="text" id="q" maxlength="300" placeholder="Ask about the pump unit or the gearbox">
+<div class="row">
+<label>Chunking <select id="chunker"><option value="layout">layout-aware</option><option value="naive">fixed windows</option></select></label>
+<label>Retrieval <select id="strategy"><option value="hybrid_rerank">hybrid + rerank</option><option value="hybrid">hybrid</option><option value="bm25">keyword only</option></select></label>
+<label><input type="checkbox" id="usemodel"> phrase the answer with the model <span id="gw" class="src"></span></label>
+<button class="go" id="ask">Ask</button></div>
+<div id="out"></div>
+</section>
+<section id="p-ing" hidden>
+<p>The same manuals, cut two ways. Fixed windows split a procedure across chunks and lose the warning; the layout-aware cut keeps each procedure whole and turns each table row into its own record.</p>
+<div class="cols"><div><h3>Layout-aware (<span id="n-layout"></span> chunks)</h3><div id="c-layout"></div></div><div><h3>Fixed windows (<span id="n-naive"></span> chunks)</h3><div id="c-naive"></div></div></div>
+</section>
+<section id="p-eval" hidden>
+<div class="row"><button class="go" id="runeval">Run eval</button><span id="gatemsg"></span></div>
+<p class="src">28 golden questions (24 answerable, 4 not in the manuals). Hit@k: all required facts are in the top-k retrieved text. Answer: required facts are in the returned answer. Eval runs on the offline path, no model.</p>
+<div id="evalout"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+function tab(n){for(const k of["ask","ing","eval"]){$("p-"+k).hidden=k!==n;$("t-"+k).className=k===n?"on":""}if(n==="ing")loadChunks();}
+for(const k of["ask","ing","eval"])$("t-"+k).onclick=()=>tab(k);
+async function init(){
+ const i=await (await fetch("/api/info")).json();
+ $("gw").textContent=i.gateway?"(free shared model; small fallback models are labelled)":"(no model configured)";
+ i.samples.forEach(s=>{const b=el("button",null,s);b.onclick=()=>{$("q").value=s;ask()};$("samples").append(b)});
+ $("q").value=i.samples[0];
+}
+async function ask(){
+ const out=$("out");out.replaceChildren(el("p","src","Searching…"));
+ const r=await fetch("/api/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({question:$("q").value,chunker:$("chunker").value,strategy:$("strategy").value,use_model:$("usemodel").checked})});
+ if(!r.ok){out.replaceChildren(el("p","fail","Request refused: "+r.status));return}
+ const d=await r.json();out.replaceChildren();
+ out.append(el("div","ans"+(d.refused?" refused":""),(d.refused?"No answer. ":"")+d.answer));
+ d.warnings.forEach(w=>out.append(el("div","warn","⚠ "+w)));
+ out.append(el("div","src","Answer from: "+d.source+" · question words covered by retrieved text: "+Math.round(d.coverage*100)+"%"));
+ if(d.citations.length){out.append(el("h4",null,"Sources"));d.citations.forEach(c=>out.append(el("span","cite","[S"+c.n+"] "+c.cite+(c.used?" (answer)":""))))}
+ out.append(el("h4",null,"What the system did"));out.append(el("div","trace",d.trace.join("\n")));
+ out.append(el("h4",null,"Retrieved, in rank order"));
+ d.hits.forEach(h=>{const x=el("div","hit");x.append(el("b",null,h.cite+"  ·  score "+h.score+" (keyword "+h.bm25+", embedding "+h.cosine+")"));x.append(document.createTextNode(h.text));out.append(x)});
+}
+$("ask").onclick=ask;$("q").addEventListener("keydown",e=>{if(e.key==="Enter")ask()});
+let loaded=false;
+async function loadChunks(){if(loaded)return;loaded=true;
+ for(const m of["layout","naive"]){const cs=await (await fetch("/api/chunks?chunker="+m)).json();$("n-"+m).textContent=cs.length;
+  cs.forEach(c=>{const x=el("div","chunk",c.text);x.title=c.id;$("c-"+m).append(x)})}}
+$("runeval").onclick=async()=>{
+ $("evalout").replaceChildren(el("p","src","Running…"));
+ const d=await (await fetch("/api/eval")).json();
+ const t=el("table");const cols=["chunker","strategy","chunks","hit1","hit3","mrr","answer","refusal_recall","false_refusal"];
+ const hr=el("tr");cols.forEach(c=>hr.append(el("th",null,c)));t.append(hr);
+ d.rows.forEach((r,i)=>{const tr=el("tr",i===d.rows.length-1?"best":"");cols.forEach(c=>tr.append(el("td",null,r[c])));t.append(tr)});
+ $("evalout").replaceChildren(t);
+ const ok=!d.gate_failures.length;
+ $("gatemsg").replaceChildren(el("span",ok?"pass":"fail",(ok?"GATE PASS":"GATE FAIL")+" for "+d.gate_config+": "+(ok?"hit@3 ≥ "+d.gate.hit3+", MRR ≥ "+d.gate.mrr+", answer ≥ "+d.gate.answer+", every unanswerable question refused, no false refusal":d.gate_failures.join("; "))));
+ const worst=d.rows[0].misses;
+ if(worst.length){$("evalout").append(el("h4",null,"Questions fixed windows never retrieved the answer for ("+worst.length+")"));const u=el("ul");worst.forEach(w=>u.append(el("li",null,w)));$("evalout").append(u)}
+};
+init();
+</script></body></html>
