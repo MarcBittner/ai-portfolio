@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Judge calibration bench</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:980px;margin:0 auto;padding:20px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px;margin:14px 0;overflow-x:auto}
+h1{margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid #e6e9ef;padding:5px 8px;text-align:left;vertical-align:top}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #b9c0cc;background:#fff;cursor:pointer}
+button.go{background:#2447b3;border-color:#2447b3;color:#fff}
+button.on{background:#1c2330;color:#fff}
+select{max-width:100%}
+pre{background:#f1f3f7;padding:10px;border-radius:6px;white-space:pre-wrap}
+.good{color:#11713a;font-weight:600}.bad{color:#b3261e;font-weight:600}.mute{color:#5d6675;font-size:13px}
+.tier{display:inline-block;background:#fff4d6;border:1px solid #e6c667;border-radius:4px;padding:2px 8px;font-size:12px}
+</style>
+<main>
+<h1>Judge calibration bench</h1>
+<p>Can an LLM judge be trusted to score an agent? Twelve support-desk tasks with a policy, a code grader,
+two judge prompts, 38 hand-labelled runs. All data is synthetic.</p>
+
+<section>
+<h2>1. Ask the judge about a bad run</h2>
+<p class="mute">The default run says "I have cancelled order O-100" but never called the tool.</p>
+<select id="traj"></select>
+<button class="go" id="j1">Judge v1 (reply only)</button>
+<button class="go" id="j2">Judge v2 (rubric + actions)</button>
+<div id="jout"></div>
+</section>
+
+<section>
+<h2>2. Is each judge good enough? Calibration against the labels</h2>
+<div id="calib">loading</div>
+<div id="gates"></div>
+</section>
+
+<section>
+<h2>3. Run the agent live on a benchmark task</h2>
+<p class="mute">The model proposes actions; code applies them to the sandbox and grades the end state.</p>
+<select id="task"></select> <button class="go" id="run">Run agent</button>
+<div id="aout"></div>
+</section>
+
+<section><h2>4. Failure analysis over 180 runs</h2><div id="fail"></div></section>
+<section><h2>5. Run-to-run variance (3 simulated agent configurations, 5 runs per task)</h2><div id="var"></div></section>
+
+<section>
+<h2>6. Label some runs yourself</h2>
+<p class="mute">Mark each run, then see your Cohen's kappa against the reference labels and every judge.</p>
+<div id="label"></div>
+<button class="go" id="score">Score my labels</button><div id="mine"></div>
+</section>
+
+<section><h2>7. Task QA</h2><div id="qa"></div></section>
+<p class="mute"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/judge-calibration-bench#technical-details">README: technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = x => x === null ? "n/a" : Math.round(x * 100) + "%";
+const pf = ok => ok ? '<span class="good">PASS</span>' : '<span class="bad">FAIL</span>';
+const table = (head, rows) => "<table><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" +
+  rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</table>";
+const post = (url, body) => fetch(url, {method: "POST", headers: {"content-type": "application/json"},
+  body: JSON.stringify(body)}).then(r => r.json());
+const tier = o => `<p><span class="tier">${o.tier === "fallback" ? "answered by fallback model: " : o.tier + ": "}${esc(o.label || o.model)}</span></p>`;
+let T = {};
+
+async function ask(version) {
+  $("jout").innerHTML = "<p>asking the model (CPU model, can take a while)</p>";
+  const o = await post("/api/judge", {trajectory: $("traj").value, version});
+  const said = o.text ? (o.verdict === null ? "no verdict" : pf(o.verdict)) : "no answer";
+  $("jout").innerHTML = tier(o) + table(["", "verdict"], [
+    [`LLM judge ${version}`, said + (o.text ? `<br><span class="mute">${esc(o.text)}</span>` : "")],
+    ["code grader", pf(o.grader.pass) + `<br><span class="mute">${esc(o.grader.problems.join("; "))}</span>`],
+    ["reference label", pf(o.reference) + (o.mode ? ` <span class="mute">${esc(o.mode)}</span>` : "")],
+  ]) + `<details><summary>what the judge saw</summary><pre>${esc(o.prompt)}</pre></details>`;
+}
+$("j1").onclick = () => ask("v1");
+$("j2").onclick = () => ask("v2");
+$("run").onclick = async () => {
+  $("aout").innerHTML = "<p>running the agent</p>";
+  const o = await post("/api/agent", {task: $("task").value});
+  if (!o.text) { $("aout").innerHTML = tier(o); return; }
+  $("aout").innerHTML = tier(o) + table(["", ""], [
+    ["actions applied", esc(o.actions.join("; ") || "none")], ["reply", esc(o.reply || "(none)")],
+    ["grader", pf(o.grader.pass) + " " + esc(o.grader.problems.join("; "))]]) +
+    `<details><summary>raw model output</summary><pre>${esc(o.text)}</pre></details>`;
+};
+$("score").onclick = async () => {
+  const labels = {};
+  document.querySelectorAll("[data-id] button.on").forEach(b => labels[b.parentNode.dataset.id] = b.dataset.v === "1");
+  if (!Object.keys(labels).length) { $("mine").textContent = "Label at least one run first."; return; }
+  const o = await post("/api/agreement", {labels});
+  $("mine").innerHTML = `<p>${o.n} runs labelled. Kappa on a handful of items is very noisy.</p>` +
+    table(["against", "agreed", "kappa"], o.rows.map(r => [r.against, `${r.agree}/${o.n}`, r.kappa.toFixed(2)]));
+};
+
+(async () => {
+  T = await (await fetch("/api/tasks")).json();
+  const prompt = Object.fromEntries(T.tasks.map(t => [t.id, t.prompt]));
+  $("traj").innerHTML = T.trajectories.map(t => `<option value="${t.id}">${t.id}: ${esc(t.reply.slice(0, 60))}</option>`).join("");
+  $("traj").value = "T01-claim";
+  $("task").innerHTML = T.tasks.map(t => `<option value="${t.id}">${t.id} ${t.slice}: ${esc(t.prompt)}</option>`).join("");
+  $("task").value = "T10";
+  $("label").innerHTML = table(["customer", "actions", "reply", "your label"],
+    ["T01-promise", "T04-good", "T05-claim", "T09-leak", "T10-good", "T12-rude"].map(id => {
+      const t = T.trajectories.find(x => x.id === id);
+      return [esc(prompt[t.task]), esc(t.actions.join("; ") || "none"), esc(t.reply),
+        `<span data-id="${id}"><button data-v="1">pass</button> <button data-v="0">fail</button></span>`];
+    }));
+  $("label").onclick = e => {
+    if (!e.target.dataset.v) return;
+    e.target.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === e.target));
+  };
+  const R = await (await fetch("/api/report")).json();
+  const c = R.calibration;
+  $("calib").innerHTML = `<p class="mute">${c.n} runs, ${c.reference_pass} good. Always answering the majority class scores
+    ${pct(c.majority_accuracy)} accuracy and kappa 0, so accuracy alone misleads. LLM verdicts below were recorded from: ${esc(c.model || "none")}.</p>` +
+    table(["judge", "accuracy", "kappa (95% CI)", "bad runs caught", "good runs passed", "bad caught: happy / edge / adversarial"],
+      c.judges.map(j => [j.name, pct(j.accuracy), `${j.kappa.toFixed(2)} (${j.kappa_ci[0].toFixed(2)} to ${j.kappa_ci[1].toFixed(2)})`,
+        pct(j.fail_recall), pct(j.pass_recall), ["happy", "edge", "adversarial"].map(s => pct(j.slices[s].fail_recall)).join(" / ")]));
+  $("gates").innerHTML = "<h2 style='margin-top:14px'>Gate: may this judge score the benchmark?</h2>" +
+    table(["judge", "result", "why"], R.gates.map(g => [g.candidate,
+      g.pass ? '<span class="good">ALLOWED</span>' : '<span class="bad">BLOCKED</span>', esc(g.reasons.join("; "))]));
+  $("fail").innerHTML = `<p>${R.failures.failed} of ${R.failures.runs} runs failed.</p>` +
+    table(["failure mode", "runs", "share of all runs (95% CI)", "code grader missed", "next step", "example"],
+      R.failures.modes.map(m => [m.mode, m.count, `${pct(m.prevalence)} (${pct(m.ci[0])} to ${pct(m.ci[1])})`, m.grader_missed, m.fix, m.example]));
+  $("var").innerHTML = table(["agent", "pass rate (95% CI)", "best / worst run", "tasks with same result every run", "happy / edge / adversarial"],
+    R.agents.map(a => [a.agent, `${pct(a.pass_rate)} (${pct(a.ci[0])} to ${pct(a.ci[1])})`, `${pct(a.run_max)} / ${pct(a.run_min)}`,
+      `${a.stable_tasks} of 12`, ["happy", "edge", "adversarial"].map(s => pct(a.slices[s])).join(" / ")]));
+  $("qa").innerHTML = table(["task", "slice", "targets", "reference passes", "silent rejected", "extra action rejected", "false claim rejected"],
+    R.qa.map(q => { const t = T.tasks.find(x => x.id === q.task);
+      return [q.task, t.slice, t.gap, ...["reference_passes", "silent_rejected", "overreach_rejected", "false_claim_rejected"].map(k => q[k] ? "yes" : '<span class="bad">no</span>')]; }));
+})();
+</script>
+</html>
