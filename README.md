@@ -28,7 +28,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - **[persona-twin](https://persona-twin-dm2g.onrender.com)** — RAG pipeline with a layered eval harness: retrieval, grounding and answer quality scored separately.
 - **[arbiter](https://arbiter-splt.onrender.com)** — LLM cost/quality routing driven by measured, shadow-judged quality, with caching and savings analytics.
 - **[counsel](https://counsel-7saj.onrender.com)** — Trust-gated LLM agent: code decides every number, citations are validated, actions need human approval.
-- **[evalkit](https://evalkit-1rhn.onrender.com)** — LLM evaluation toolkit with an LLM judge and a CI regression gate.
+- **[evalkit](https://evalkit.demo.tanglement.ai)** — LLM evaluation toolkit with an LLM judge and a CI regression gate.
 - **[agent-factory](https://agent-factory-zar2.onrender.com)** — Declarative tool-using agent builder with guardrails and a swappable planner.
 - **[quorum](https://quorum-nomy.onrender.com)** — Multi-agent workflow DAG with parallel fan-out, PII redaction and tamper-evident audit.
 - **[llm-gateway](https://llm-gateway-s19b.onrender.com)** — LLM gateway with firewall, PII/secret redaction, routing and a tamper-evident audit log.
@@ -87,7 +87,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 1 | **persona-twin** | RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, observability | FastAPI · Mongo Atlas · Vite | [open ↗](https://persona-twin-dm2g.onrender.com) | [README](projects/persona-twin/README.md) |
 | 2 | **tanglement-showcase** | P2P multi-provider LLM routing network (proprietary showcase) | spec · Next.js | [open ↗](https://tanglement-teaser-mtvc.onrender.com) | [README](projects/tanglement-showcase/README.md) |
 | 3 | **pii-redactor** | PII detect/redact — regex+checksum core + LLM NER | FastAPI · UI | [open ↗](https://pii-redactor-zuge.onrender.com) | [README](projects/pii-redactor/README.md) |
-| 4 | **evalkit** | Offline-first LLM eval toolkit + LLM-judge + regression gate | FastAPI · UI | [open ↗](https://evalkit-1rhn.onrender.com) | [README](projects/evalkit/README.md) |
+| 4 | **evalkit** | Offline-first LLM eval toolkit + LLM-judge + regression gate | FastAPI · UI | [open ↗](https://evalkit.demo.tanglement.ai) | [README](projects/evalkit/README.md) |
 | 5 | **doc-extract** | Schema-driven extraction + provenance + LLM fill | FastAPI · UI | [open ↗](https://doc-extract-804a.onrender.com) | [README](projects/doc-extract/README.md) |
 | 6 | **agent-sandbox** | ReAct agent over safe tools — rule or LLM planner | FastAPI · UI | [open ↗](https://agent-sandbox-0al5.onrender.com) | [README](projects/agent-sandbox/README.md) |
 | 7 | **promptguard** | LLM-firewall: injection/secret/PII + LLM classifier | FastAPI · UI | [open ↗](https://promptguard-26l9.onrender.com) | [README](projects/promptguard/README.md) |
