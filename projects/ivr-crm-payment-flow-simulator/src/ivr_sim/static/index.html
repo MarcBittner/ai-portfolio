@@ -47,7 +47,9 @@ async function k3(){const sc=S.smp.scenarios,po=S.smp.policies;
  <div class="card"><div class="row"><div>Fault: <select id="sc">${Object.keys(sc).map(k=>`<option ${k==S.scenario?'selected':''}>${k}</option>`).join('')}</select><div class="mut" id="scn"></div></div>
  <div>API client: <select id="po">${Object.keys(po).map(k=>`<option ${k==S.policy?'selected':''}>${k}</option>`).join('')}</select><div class="mut" id="pon"></div></div>
  <div>Call arrives: <select id="tm"><option ${S.time=='14:05'?'selected':''}>14:05</option><option ${S.time=='22:10'?'selected':''}>22:10</option></select><div class="mut">business hours are 08:00 to 18:00</div></div></div>
- <button class="go" id="go" style="margin-top:8px">Place the call</button><div id="out"></div></div>`;
+ <button class="go" id="go" style="margin-top:8px">Place the call</button>
+ <p class="mut" id="fu"></p><div id="out"></div></div>`;
+ const fu=()=>{$('#fu').innerHTML=S.flow?`Calling through the flow from steps 1-2 (${Object.keys(S.flow.nodes).length} nodes). <a href="#" id="rs">Use the full generated flow instead</a>`:'Calling through the full generated flow.';const a=$('#rs');if(a)a.onclick=e=>{e.preventDefault();S.flow=null;fu()}};fu();
  const up=()=>{S.scenario=$('#sc').value;S.policy=$('#po').value;S.time=$('#tm').value;$('#scn').textContent=sc[S.scenario];$('#pon').textContent=po[S.policy]};['#sc','#po','#tm'].forEach(s=>$(s).onchange=up);up();
  const lab=x=>`<span class="${x.label=='wrong'?'bad':x.label=='correct'?'ok':'warn'}"><b>${x.label}</b></span>`;
  fetch('/api/matrix').then(r=>r.json()).then(m=>{$('#mx').innerHTML=`<table><tr><th>fault</th><th>naive client</th><th>hardened client</th></tr>${m.map(r=>`<tr><td><code>${r.scenario}</code><div class="mut">${esc(r.blurb)}</div></td><td>${lab(r.naive)} (${r.naive.outcome}, ${r.naive.charges} charge${r.naive.charges==1?'':'s'})<div class="bad">${esc(r.naive.problems.join('; '))}</div></td><td>${lab(r.hardened)} (${r.hardened.outcome}, ${r.hardened.charges} charge${r.hardened.charges==1?'':'s'})</td></tr>`).join('')}</table>`});
