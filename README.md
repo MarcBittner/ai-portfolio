@@ -51,6 +51,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [llm-trace](https://llm-trace.onrender.com) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
 - [struct-ft](https://struct-ft.onrender.com) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
 - [synthetic-market-research-agents](https://synthetic-market-research-agents.demo.tanglement.ai) — Agents run a small market-research study end to end: panel, interviews, coded answers, market simulation and a report whose figures and citations are verified.
+- [case-evidence-search-assistant](https://case-evidence-search-assistant.demo.tanglement.ai) — Cited evidence search over a synthetic case file: every answer quotes its source, missing answers go to a review queue, PII is redacted first, actions land in a hash-chained audit log.
 
 All 34 projects are listed in the [table below](#live-demos).
 
