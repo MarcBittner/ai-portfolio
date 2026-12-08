@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mesh-vpn-connectivity-debugger</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>mesh-vpn-connectivity-debugger</h1>
+<p>An escalation workbench for a mesh VPN: client logs and a netcheck report in; the cause, a validated fix or an engineering handoff bundle out. Synthetic data.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="harbor">1. Harbor: why is sync going via the relay?</button>
+<button class="tryit-b" data-run="alder">2. Alder: ping works, port 5432 times out</button>
+<button class="tryit-b" data-run="kestrel">3. Kestrel: routers keep dropping</button>
+<button class="tryit-b" data-run="eval">4. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the customer message (code checks it)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Escalation</h2><div id="case" class="dim">Press one of the buttons above.</div></div>
+<div class="card"><h2>Diagnosis</h2><div id="diag" class="dim"></div></div>
+<div class="card"><h2>Proposed artefact and its validation</h2><div id="art" class="dim"></div></div>
+<div class="card"><h2>Paste your own log</h2>
+<textarea id="plog" rows="5" spellcheck="false" placeholder="One line per event, e.g. 2026-12-01T10:00:00Z host-a netfilter: dropped by ACL: src=a(100.64.0.1) dst=b(100.64.0.2):443 proto=tcp"></textarea>
+<div class="row" style="margin-top:6px"><button class="sec" id="b-paste">Diagnose pasted log</button><button class="sec" id="b-sample">Fill an unreadable sample</button></div>
+<div id="pdiag" class="dim"></div></div>
+<div class="card"><h2>Eval (offline, reproducible)</h2><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All customers, nodes, addresses and logs are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let cur=null,followup=false;
+const pill=(ok,a,b)=>`<span class="pill ${ok?'ok':'bad'}">${ok?a:b}</span>`;
+const checks=v=>'<table><tr><th>Check</th><th>Result</th><th>Detail</th><th>Log lines</th></tr>'+v.checks.map(k=>`<tr><td>${esc(k.check)}</td><td class="${k.ok?'ok':'bad'}">${k.ok?'pass':'fail'}</td><td class="dim">${esc(k.detail)}</td><td class="dim">${esc(k.sources.join(', '))}</td></tr>`).join('')+'</table>';
+const ev=l=>l.length?'<p class="dim">Evidence (log line numbers):</p><pre>'+l.map(e=>esc(e.n+': '+e.line)).join('\n')+'</pre>':'';
+
+function showCase(c){
+  let h=`<p><b>${esc(c.name)}</b> <span class="dim">· ticket ${esc(c.ticket)}</span></p><table>`+c.notes.map(n=>`<tr><td><b>${esc(n.id)}</b></td><td class="dim">${esc(n.date)}<br>${esc(n.who)}</td><td>${esc(n.text)}</td></tr>`).join('')+'</table>';
+  h+='<p class="dim" style="margin-top:8px">Nodes: '+c.nodes.map(n=>`${esc(n.name)} (${esc(n.version)}, ${esc(n.os)}, id ${esc(n.id)})`).join('; ')+'</p>';
+  const nc=Object.entries(c.netchecks||{});
+  if(nc.length)h+='<details><summary class="dim">netcheck reports</summary>'+nc.map(([k,v])=>`<p class="dim">${esc(k)}</p><pre>${esc(v)}</pre>`).join('')+'</details>';
+  h+=`<details><summary class="dim">client logs (${c.logs.length} lines)</summary><pre>${esc(c.logs.map(l=>l.n+': '+l.line).join('\n'))}</pre></details>`;
+  $('case').innerHTML=h}
+
+function showDiag(d,x){
+  const nets=Object.entries(d.netcheck||{});
+  let h=`<p>Cause: <span class="pill ${d.cause==='healthy'?'ok':d.cause==='inconclusive'?'warn':'bad'}">${esc(d.label)}</span> <span class="dim">${d.lines} log lines read</span></p>`;
+  if(d.detail)h+=`<p>${esc(d.detail)}</p>`;
+  if(nets.length)h+='<table><tr><th>Site</th><th>UDP</th><th>NAT</th><th>Public endpoint</th><th>Mapping varies by destination</th><th>Nearest relay</th></tr>'+nets.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v.udp)}</td><td class="${v.nat==='hard'?'bad':'ok'}">${esc(v.nat)}</td><td>${esc(v.public_endpoint||'')}</td><td>${esc(v.mapping_varies)}</td><td>${esc(v.nearest_derp||'')}</td></tr>`).join('')+'</table>';
+  h+=`<p style="margin-top:8px"><b>Message for the customer</b> <span class="dim">[${esc(x.source)}]</span><br>${esc(x.text)}</p>`;
+  h+=ev(d.evidence||[]);
+  if(d.theories&&d.theories.length)h+='<p class="dim">Theories by evidence: '+d.theories.map(t=>`${esc(t.cause)} (${t.lines} lines)`).join(', ')+'</p>';
+  h+='<p class="dim">Ruled out: '+(d.ruled_out.map(r=>`<b>${esc(r.cause)}</b> (${esc(r.why)})`).join('; ')||'nothing')+'</p>';
+  return h}
+
+function showArtifact(r){
+  if(!r.kind){$('art').innerHTML='<p class="dim">No artefact for this cause: nothing here is proposed as ready.</p>';return}
+  const v=r.validation,ready=r.status==='ready';
+  let h=`<p>${esc(r.kind)}: <span class="pill ${ready?'ok':'bad'}">${ready?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">${v.checks.length} checks</span></p>`;
+  if(r.kind==='engineering handoff'){const b=r.draft;
+    h+=`<p><b>${esc(b.summary)}</b><br><span class="dim">ticket ${esc(b.ticket)}</span></p>`;
+    h+='<p class="dim">Reproduce</p><ol>'+b.reproduce.map(s=>`<li>${esc(s)}</li>`).join('')+'</ol>';
+    h+='<p class="dim">Evidence</p><pre>'+b.evidence.map(e=>esc(`${e.ts} ${e.node} [${e.node_id}] line ${e.n}: ${e.line.split(' ').slice(2).join(' ')}`)).join('\n')+'</pre>';
+    h+='<p class="dim">Version matrix</p><table><tr><th>Version</th><th>Nodes</th><th>Status</th></tr>'+b.version_matrix.map(m=>`<tr><td>${esc(m.version)}</td><td>${esc(m.nodes.join(', '))}</td><td class="${m.status==='bad'?'bad':m.status==='ok'?'ok':'warn'}">${esc(m.status)}</td></tr>`).join('')+'</table>';
+    h+=`<p>Impact: ${b.impact.affected.length} of ${b.impact.of.length} subnet routers (${esc(b.impact.affected.join(', '))}) <span class="dim">${esc(b.impact.basis)}</span></p>`;
+    if(b.pprof)h+=`<p>Goroutine profile (${esc(b.pprof.node)}): ${Math.round(b.pprof.share*100)}% blocked in <code>${esc(b.pprof.top_frame)}</code> (${esc(b.pprof.state)}). Proposed owner: <b>${esc(b.proposed_team)}</b>.</p>`;
+    h+='<p class="dim">Ruled out: '+esc(b.ruled_out.map(x=>x.cause).join(', '))+'</p>';
+    if(b.workaround)h+=`<p>Workaround for the customer: ${esc(b.workaround)}.</p>`;
+    if(b.ask_customer)h+=`<p class="warn">Ask the customer: ${esc(b.ask_customer)}</p><div class="row"><button id="b-follow">Attach the customer's reply</button></div>`;
+  }else if(r.kind==='access grant'){
+    h+=`<p class="dim">Edit the grant and validate it against the policy simulator.</p><textarea id="grant" rows="4">${esc(JSON.stringify(r.draft,null,1))}</textarea>
+    <div class="row" style="margin-top:6px"><button id="b-grant">Validate this grant</button><button class="sec" id="b-wide">Try an over-broad grant</button></div>
+    <div id="gres"></div>`;
+  }else h+='<pre>'+esc(JSON.stringify(r.draft,null,1))+'</pre>';
+  h+='<div id="chk" style="margin-top:8px">'+checks(v)+'</div>';
+  if(v.also_gains&&v.also_gains.length)h+=`<p class="dim">Also gains access: ${esc(v.also_gains.join(', '))}</p>`;
+  $('art').innerHTML=h;
+  if($('b-follow'))$('b-follow').onclick=()=>run('kestrel',true);
+  if($('b-grant'))$('b-grant').onclick=()=>grant(false);
+  if($('b-wide'))$('b-wide').onclick=()=>grant(true)}
+
+async function grant(wide){let g;try{g=JSON.parse($('grant').value)}catch(e){$('gres').innerHTML='<span class="bad">Not valid JSON</span>';return}
+  if(wide){g={src:['*'],dst:g.dst||['tag:db'],ports:g.ports||[5432]};$('grant').value=JSON.stringify(g,null,1)}
+  const v=await api('/api/validate-grant',{customer:'alder',grant:g});
+  $('gres').innerHTML=`<p>${pill(v.ready,'READY','BLOCKED: not marked ready')}</p>`;$('chk').innerHTML=checks(v)}
+
+async function run(id,fu){followup=!!fu;
+  const c=await api('/api/customers/'+id);cur=c;showCase(c);
+  const r=await api('/api/analyze',{customer:id,followup:followup,use_llm:llm()});
+  if(r.followup_note)$('case').insertAdjacentHTML('beforeend',`<p class="ok">Customer replied (${esc(r.followup_note.id)}, ${esc(r.followup_note.date)}): ${esc(r.followup_note.text)}</p>`);
+  $('diag').innerHTML=showDiag(r.diagnosis,r.explain);showArtifact(r)}
+
+async function pasteDiag(){try{const d=await api('/api/diagnose',{log:$('plog').value,use_llm:llm()});
+  let h=`<p>Cause: <span class="pill ${d.cause==='healthy'?'ok':d.cause==='inconclusive'?'warn':'bad'}">${esc(d.label)}</span> ${d.lines} lines</p><p>${esc(d.explain.text)} <span class="dim">[${esc(d.explain.source)}]</span></p>`;
+  if(d.model_theory)h+=`<p class="warn">Model theory, unconfirmed: ${esc(d.model_theory.cause)}, quoting line ${d.model_theory.n}: <i>${esc(d.model_theory.quote)}</i> <span class="dim">[${esc(d.model_theory.source)}]</span></p>`;
+  $('pdiag').innerHTML=h+ev(d.evidence||[])}catch(e){$('pdiag').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval'),c=d.classification,v=d.validators;
+  $('evalr').innerHTML=`<p>Gate: ${pill(d.gate_pass,'PASS','FAIL')} · classification accuracy ${c.accuracy} on ${c.cases} labelled log snippets · validator cases as expected ${v.passed}/${v.cases} · artefacts wrongly marked ready: ${v.false_ready}</p>
+  <table><tr><th>Class</th><th>tp</th><th>fp</th><th>fn</th><th>precision</th><th>recall</th></tr>${Object.entries(c.per_class).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.tp}</td><td>${x.fp}</td><td>${x.fn}</td><td>${x.precision??'-'}</td><td>${x.recall??'-'}</td></tr>`).join('')}</table>
+  <p class="dim">Known misses: ${c.wrong.map(w=>esc(w.case)+' (read as '+esc(w.got)+')').join('; ')||'none'}. ${esc(d.note)}</p>
+  <table><tr><th>Gate</th><th></th></tr>${Object.entries(d.gate).map(([k,x])=>`<tr><td>${esc(k)}</td><td class="${x?'ok':'bad'}">${x?'pass':'fail'}</td></tr>`).join('')}</table>
+  <table><tr><th>Validator case</th><th>result</th></tr>${v.rows.map(r=>`<tr><td>${esc(r.case)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'as expected ('+(r.ready?'ready':'blocked')+')':'mismatch'}</td></tr>`).join('')}</table>`}
+
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{b.dataset.run==='eval'?await evalRun():await run(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+$('b-paste').onclick=pasteDiag;
+$('b-sample').onclick=()=>{$('plog').value='2026-12-01T10:00:00Z edge-7 meshd: peer connections reset every few minutes\n2026-12-01T10:05:00Z edge-7 netmon: link change: eth0 up'};
+(async()=>{const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;await run('harbor')})();
+</script></body></html>
