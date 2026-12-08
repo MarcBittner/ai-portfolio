@@ -24,7 +24,7 @@ def lines() -> list[dict]:
             p = planner.plan(q)
             if p.kind != "plan":
                 continue
-            add(ai.PLAN_SYSTEM, q, 90)
+            add(ai.PLAN_SYSTEM, q, 60)
             rows, _ = execute(p.spec, tenant)
             add(ai.SUMMARY_SYSTEM, ai.table_text(p.spec, rows), 60)
     return out

@@ -69,6 +69,8 @@ def validate(raw: object) -> Spec:
             raise SpecError(f"cannot filter on {k!r}")
         if v not in FILTER_VALUES[k]:
             raise SpecError(f"{v!r} is not a value of {k}")
+    if metric == "failure_rate" and "status" in filters:
+        raise SpecError("failure rate cannot be filtered by status")
     days = raw.get("days")
     if days is not None and (isinstance(days, bool) or not isinstance(days, int)
                              or not 1 <= days <= 366):

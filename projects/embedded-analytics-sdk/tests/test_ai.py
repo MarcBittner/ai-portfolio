@@ -113,3 +113,26 @@ def test_prewarm_requests_match_what_the_planner_sends(monkeypatch):
     keys = {(m["messages"][0]["content"], m["messages"][1]["content"], m["max_tokens"])
             for m in prewarm.lines()}
     assert sent[0] in keys
+
+
+def test_disagreement_is_flagged_with_the_rules_plan(monkeypatch):
+    plan = json.dumps({"metric": "volume", "group_by": "rail"})
+    use(monkeypatch, fake(lambda p, s: plan if "JSON" in s else "x"))
+    r = engine.answer("how many transfers by rail", "t_halcyon", "ai")
+    assert r["planner"]["used"] == "model" and r["planner"]["agrees_with_rules"] is False
+    assert "rules planner would have run" in r["planner"]["note"]
+
+
+def test_failure_rate_with_a_status_filter_is_rejected(monkeypatch):
+    plan = json.dumps({"metric": "failure_rate", "filters": {"status": "failed"}})
+    use(monkeypatch, fake(plan))
+    r = engine.answer("failure rate", "t_halcyon", "ai")
+    assert r["planner"]["used"] == "rules" and "rejected" in r["planner"]["note"]
+
+
+def test_sloppy_but_harmless_model_formatting_is_normalised(monkeypatch):
+    plan = '```json\n{"metric": "count", "group_by": "null", "filters": {}, "days": "30"}\n```'
+    use(monkeypatch, fake(plan))
+    r = engine.answer("how many transfers", "t_halcyon", "ai")
+    assert r["planner"]["used"] == "model" and r["spec"]["days"] == 30
+    assert r["spec"]["group_by"] is None
