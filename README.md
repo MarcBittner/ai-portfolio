@@ -36,6 +36,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 
 ## More demos
 
+- [bom-carbon-footprint-agent](https://bom-carbon-footprint-agent.demo.tanglement.ai) — Messy electronics bill of materials to a product carbon footprint: model-assisted mapping, supplier-data agent, verified narration, offline eval.
 - [attack-surface](https://attack-surface-6pma.onrender.com) — CT-log enumeration to a control-mapped exposure report.
 - [rtc-guard](https://rtc-guard-cb5n.onrender.com) — Scoped WebRTC access tokens with an adversarial test suite.
 - [relaytoken](https://relaytoken-ys1f.onrender.com) — Go service for scoped WebRTC room tokens with a breaker suite.
