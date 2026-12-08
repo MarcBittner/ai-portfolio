@@ -1,0 +1,72 @@
+### file: network.tf
+resource "aws_security_group_rule" "rdp" {
+  type              = "ingress"
+  from_port         = 3380
+  to_port           = 3390
+  protocol          = "tcp"
+  ipv6_cidr_blocks  = ["::/0"]
+  security_group_id = aws_security_group.app.id
+}
+resource "aws_security_group_rule" "web" {
+  type        = "ingress"
+  from_port   = 80
+  to_port     = 80
+  protocol    = "tcp"
+  cidr_blocks = ["0.0.0.0/0"]
+}
+### file: data.tf
+resource "aws_s3_bucket" "logs" {
+  bucket = "acme-logs"
+}
+resource "aws_s3_bucket_server_side_encryption_configuration" "logs" {
+  bucket = aws_s3_bucket.logs.id
+}
+resource "aws_s3_bucket_public_access_block" "logs" {
+  bucket              = aws_s3_bucket.logs.id
+  block_public_acls   = true
+  block_public_policy = true
+}
+resource "aws_db_instance" "main" {
+  identifier              = "main"
+  storage_encrypted       = true
+  backup_retention_period = 1
+}
+resource "aws_cloudtrail" "all" {
+  name                  = "all"
+  is_multi_region_trail = true
+}
+resource "aws_iam_role_policy" "reader" {
+  name   = "reader"
+  policy = <<EOT
+{"Statement": [{"Effect": "Allow", "Action": "s3:GetObject", "Resource": "*"}]}
+EOT
+}
+resource "aws_kms_key" "rotated" {
+  enable_key_rotation = true
+}
+### file: pods.yml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug
+spec:
+  hostNetwork: true
+  containers:
+    - name: shell
+      image: busybox
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pinned
+spec:
+  containers:
+    - name: app
+      image: registry.example.com/app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {}
