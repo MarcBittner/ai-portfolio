@@ -92,7 +92,7 @@ def file(session: str, path: str):
 def fix(body: FindingIn):
     s = store.get(body.session)
     entry = s.apply(body.id)
-    return {"applied": entry, **s.snapshot()}
+    return {**s.snapshot(), "last": entry}
 
 
 def _visitor(request: Request) -> str:
