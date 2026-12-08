@@ -96,6 +96,7 @@ jobs:
           - multitenant-cluster-planner
           - ai-release-engineer-agent
           - datacenter-buildout-tracker
+          - aws-connection-triage
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
