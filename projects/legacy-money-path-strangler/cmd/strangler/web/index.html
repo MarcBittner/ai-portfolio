@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy money-path strangler</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf1;--mut:#8b97a6;--ac:#4cc2ff;--ok:#4cd37b;--bad:#ff6b6b;--warn:#f5c04a;--ad:#3a2a52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--mut)}
+nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--mut);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;font:inherit}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+main{padding:18px 20px;max-width:1200px}section{display:none}section.on{display:block}
+.guide{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ac);padding:8px 12px;margin-bottom:14px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+select,input{background:var(--panel);color:var(--tx);border:1px solid var(--line);padding:6px 8px;border-radius:5px;font:inherit}
+button.go{background:var(--ac);color:#05202e;border:0;border-radius:5px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.go.alt{background:var(--panel);color:var(--tx);border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+pre{background:var(--panel);border:1px solid var(--line);padding:10px;margin:0;overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,monospace;border-radius:6px}
+pre .ln{display:block;min-height:1.5em}pre .ad{background:var(--ad)}pre .tag{color:var(--ac)}
+h3{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.find{border:1px solid var(--line);border-left:3px solid var(--bad);background:var(--panel);padding:6px 10px;margin-bottom:6px;border-radius:4px}
+.find.warn{border-left-color:var(--warn)}.clean{border-left:3px solid var(--ok);background:var(--panel);padding:6px 10px;border-radius:4px}
+.find b{color:var(--tx)}.find span{color:var(--mut)}
+.note{background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:6px;margin-top:8px;white-space:pre-wrap}
+.tier{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--mut);margin-bottom:6px}
+.tier.model{color:var(--ok);border-color:var(--ok)}.tier.tmpl{color:var(--warn);border-color:var(--warn)}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line)}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px}.num{text-align:right;font-variant-numeric:tabular-nums}
+.keep{color:var(--ok)}.drop{color:var(--bad)}.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.big{font-size:22px;font-weight:700}.kpis{display:flex;gap:24px;margin:10px 0 14px;flex-wrap:wrap}.kpis div span{display:block;color:var(--mut);font-size:12px;font-weight:400}
+footer{padding:14px 20px;color:var(--mut);border-top:1px solid var(--line)}a{color:var(--ac)}
+</style>
+</head>
+<body>
+<header><h1>Legacy money-path strangler</h1><p>Retire an old booking and checkout API one slice at a time without moving a cent by accident: replay recorded traffic through old and new, watch retries double-charge, get a sequenced plan, and put agent-written payment code through a gate that code owns. Synthetic bookings; no real money.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="replay"><div class="guide">Step 1. Thirteen recorded requests ran through the legacy service and the new one. Every row is classified. Open Q1 and Q3: the old code truncates a float, so a total is a cent short. Look at P2, R1 and R2.</div><div id="rsum" class="kpis"></div><div id="rtab"></div></section>
+<section id="retry"><div class="guide">Step 2. A phone times out and sends the same payment again. Send it twice through each route and read the card charges and the reconciliation finding. Shadow serves the old answer and shows what the new service would have done.</div>
+<div class="row"><label>Route<select id="mode"><option value="legacy">legacy only</option><option value="shadow">shadow (legacy answers, new compared)</option><option value="modern">new service</option></select></label><label>Sends of the same payment<input id="sends" type="number" min="1" max="5" value="2" style="width:80px"></label><button class="go" id="paygo">Send payment</button></div><div id="pout"></div></section>
+<section id="plan"><div class="guide">Step 3. Eight legacy endpoints with traffic share and money risk. Code orders the slices (lowest risk first, busiest first, dependencies respected). The model writes the sequencing note and may only quote slice ids and numbers the code produced.</div><div id="ptab"></div><div class="row" style="margin-top:12px"><button class="go" id="notego">Write the sequencing note</button></div><div id="pnote"></div></section>
+<section id="review"><div class="guide">Step 4. Three agent-written payment functions. The parser applies the money-path rules and decides discard, patch or review; the model only words the note. Try A, then B, then C. You can edit the code or paste your own Go.</div>
+<div class="row"><label>Sample<select id="samp"></select></label><button class="go" id="revgo">Review</button></div><div class="cols"><div><h3>Agent output</h3><textarea id="code" style="width:100%;height:260px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace;padding:8px" spellcheck="false"></textarea></div><div><h3>Gate</h3><div id="rout"></div></div></div></section>
+<section id="eval"><div class="guide">Step 5. The same labelled cases CI runs: replay classes, review verdicts, a clean control, and the model-reply guard.</div><div id="eout"></div></section>
+</main>
+<footer>Synthetic data. Money rules are exact, so code owns them; the model is used for wording and is checked.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const TABS=[['replay','1 Replay'],['retry','2 Retry a payment'],['plan','3 Strangler plan'],['review','4 Review agent code'],['eval','5 Eval']];
+TABS.forEach(([id,t],i)=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=id;b.onclick=()=>show(id);$('tabs').appendChild(b)});
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+const post=(u,b)=>j(u,{method:'POST',body:JSON.stringify(b||{})});
+function tier(a){const m=a.source==='model';return '<span class="tier '+(m?'model':'tmpl')+'">'+(m?'model answered: ':'')+esc(a.label||a.tier)+'</span>'}
+function note(a){return tier(a)+'<div class="note">'+esc(a.text)+'</div>'}
+const CLS={match:'keep','rounding':'warn','double-charge':'drop',stricter:'drop','contract-break':'warn'};
+j('/api/replay').then(d=>{const s=d.summary;$('rsum').innerHTML='<div><span class="big">'+s.total+'</span><span>requests replayed</span></div>'+Object.entries(s.by_class).map(([k,v])=>'<div><span class="big '+(CLS[k]||'')+'">'+v+'</span><span>'+k+'</span></div>').join('')+'<div><span class="big drop">'+s.extra_charges+'</span><span>extra card charges by legacy</span></div>';
+$('rtab').innerHTML='<table><tr><th>id</th><th>endpoint</th><th>what was sent</th><th class="num">legacy</th><th class="num">new</th><th>class</th><th>why</th></tr>'+d.results.map(r=>'<tr><td>'+r.id+'</td><td>'+r.endpoint+'</td><td>'+esc(r.note)+(r.sends>1?' (sent '+r.sends+'x)':'')+'</td><td class="num">'+esc(r.legacy||'-')+(r.legacy_charges?' x'+r.legacy_charges:'')+'</td><td class="num">'+esc(r.modern||'-')+(r.modern_charges?' x'+r.modern_charges:'')+'</td><td class="'+(CLS[r.class]||'')+'"><b>'+r.class+'</b></td><td>'+esc(r.detail||'')+'</td></tr>').join('')+'</table>'});
+$('paygo').onclick=async()=>{const r=await post('/api/pay',{mode:$('mode').value,sends:+$('sends').value});
+$('pout').innerHTML='<h3>Card charges (served by '+r.served_by+')</h3><table><tr><th>order</th><th class="num">amount</th></tr>'+r.charges.map(c=>'<tr><td>'+c.ref+'</td><td class="num">'+c.amount+'</td></tr>').join('')+'</table><h3 style="margin-top:12px">Reconciliation</h3>'+(r.findings.length?r.findings.map(f=>'<div class="find"><b>'+f.id+'</b> <span>'+esc(f.detail)+'</span></div>').join(''):'<div class="clean">One order, one charge. Clean.</div>')+(r.shadow_diff?'<h3 style="margin-top:12px">Shadow comparison</h3><div class="find warn"><span>'+esc(r.shadow_diff)+'</span></div>':'')};
+j('/api/plan').then(d=>{$('ptab').innerHTML='<table><tr><th>slice</th><th>endpoint</th><th class="num">traffic %</th><th>money risk</th><th class="num">starts week</th><th>gate to ship</th></tr>'+d.slices.map(s=>'<tr><td><b>'+s.id+'</b></td><td>'+s.endpoint+'</td><td class="num">'+s.traffic_pct+'</td><td class="'+(s.risk==='high'?'drop':s.risk==='medium'?'warn':'keep')+'">'+s.risk+'</td><td class="num">'+s.week+'</td><td>'+s.gate.map(esc).join('; ')+'</td></tr>').join('')+'</table>'});
+$('notego').onclick=async()=>{$('pnote').innerHTML='<div class="note">Asking the shared model...</div>';$('pnote').innerHTML=note(await post('/api/plan/note'))};
+let SAMP=[];
+j('/api/samples').then(s=>{SAMP=s;$('samp').innerHTML=s.map((x,i)=>'<option value="'+i+'">'+x.id+': '+esc(x.title)+'</option>').join('');$('code').value=s[0].code;});
+$('samp').onchange=()=>{$('code').value=SAMP[+$('samp').value].code};
+$('revgo').onclick=async()=>{$('rout').innerHTML='<div class="note">Checking...</div>';const d=await post('/api/review',{code:$('code').value});
+if(d.error){$('rout').innerHTML='<div class="find"><span>'+esc(d.error)+'</span></div>';return}
+const r=d.result;$('rout').innerHTML='<div class="kpis"><div><span class="big '+(r.verdict==='discard'?'drop':r.verdict==='patch'?'warn':'keep')+'" id="verdict">'+r.verdict+'</span><span>'+esc(r.reason)+'</span></div></div>'+(r.findings.length?r.findings.map(f=>'<div class="find"><b>'+f.id+'</b> line '+f.line+' <span>'+esc(f.title)+': '+esc(f.detail)+'</span></div>').join(''):'<div class="clean">No money-path rule fired.</div>')+note(d.note)};
+j('/api/eval').then(r=>{$('eout').innerHTML='<div class="kpis"><div><span class="big">'+r.replay_correct+'/'+r.replay_cases+'</span><span>replay classes correct</span></div><div><span class="big">'+r.review_correct+'/'+r.review_cases+'</span><span>review verdicts correct</span></div><div><span class="big">'+r.clean_flagged+'</span><span>clean sample flagged</span></div><div><span class="big">'+r.guard_rejected+'/'+r.guard_cases+'</span><span>bad model replies rejected</span></div><div><span class="big '+(r.pass?'pass':'fail')+'">'+(r.pass?'PASS':'FAIL')+'</span><span>gate</span></div></div>'});
+show('replay');
+</script>
+</body>
+</html>
