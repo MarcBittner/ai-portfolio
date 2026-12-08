@@ -373,5 +373,10 @@
     "name": "llm-trace-eval-poc-kit",
     "tag": "Pre-sales POC kit for agent traces: calibrated hallucination judge, tool-use and latency evals, failure clusters, a regression gate that names the slice, and a success-criteria sheet",
     "url": "https://llm-trace-eval-poc-kit.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-data-exfiltration-lineage-demo",
+    "tag": "Data lineage for AI usage: trace sensitive data from source to an AI paste or agent tool call, lineage-aware allow/warn/block with monitor mode and scope guard, compared with a content-only control, scored on seeded cases, model-written buyer explanation",
+    "url": "https://ai-data-exfiltration-lineage-demo.demo.tanglement.ai"
   }
 ]
