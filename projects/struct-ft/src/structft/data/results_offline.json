@@ -1,0 +1,51 @@
+{
+ "note": "Offline rows come from a deterministic rule extractor with seeded fault injection (a simulation of LLM errors), not from a language model.",
+ "docs": 53,
+ "rows": [
+  {
+   "label": "offline, validate only (no repair)",
+   "provider": "offline",
+   "max_rounds": 0,
+   "docs": 53,
+   "field_exact_match": 0.8851,
+   "doc_exact_match": 0.3962,
+   "schema_valid_first_try": 0.5094,
+   "schema_valid_final": 0.5094,
+   "mean_repair_rounds": 0.0,
+   "tokens_in": 13037,
+   "tokens_out": 3325,
+   "cost_usd": 0.0,
+   "field_exact_by_kind": {
+    "invoice": 0.9241,
+    "job": 0.8722,
+    "ticket": 0.8246
+   },
+   "measured": true
+  },
+  {
+   "label": "offline, repair loop (max 3)",
+   "provider": "offline",
+   "max_rounds": 3,
+   "docs": 53,
+   "field_exact_match": 0.9849,
+   "doc_exact_match": 0.8491,
+   "schema_valid_first_try": 0.5094,
+   "schema_valid_final": 1.0,
+   "mean_repair_rounds": 0.604,
+   "tokens_in": 24910,
+   "tokens_out": 5264,
+   "cost_usd": 0.0,
+   "field_exact_by_kind": {
+    "invoice": 0.9831,
+    "job": 0.9944,
+    "ticket": 0.9737
+   },
+   "measured": true
+  }
+ ],
+ "lora": {
+  "label": "LoRA adapter",
+  "measured": false,
+  "status": "not measured: no GPU in this repo, no adapter trained"
+ }
+}

@@ -30,6 +30,7 @@ jobs:
           - agent-factory
           - llm-trace
           - agent-evals
+          - struct-ft
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
