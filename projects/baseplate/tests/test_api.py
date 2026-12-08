@@ -124,7 +124,8 @@ def test_evals():
 
 def test_llm_status():
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic", "openai", "ollama", "openrouter", "gateway"}
 
 
 def test_health_exposes_no_secrets():
