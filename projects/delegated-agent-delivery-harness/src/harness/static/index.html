@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delegated agent delivery harness</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf2;--mut:#93a1b4;--ok:#3fb27f;--warn:#e0a53a;--bad:#e5534b;--hum:#6aa3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--mut)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);align-items:center}
+button,select{background:#232c38;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--hum)}button.pri{background:#22446e}button.stop{background:#5a2420}
+main{padding:16px 20px;max-width:1100px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;overflow-x:auto}
+h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700;white-space:nowrap}
+.allow{background:#1d4d38;color:#8be6bb}.approve{background:#4b4320;color:#f2d46f}.deny{background:#5a2420;color:#ff9d96}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+pre{margin:4px 0 0;white-space:pre-wrap;background:#10151b;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+.mut{color:var(--mut)}.yes{color:var(--ok)}.no{color:var(--bad);font-weight:600}.gate{border:2px solid var(--warn)}.big{font-size:19px;font-weight:700}
+footer{padding:10px 20px;color:var(--mut)}
+</style></head><body>
+<header><h1>Delegated agent delivery harness</h1>
+<p>An agent takes a ticket to production through tools. It has only the permissions of the developer directing it, and code decides every call. Fictional repository and numbers.</p></header>
+<div class="steps">
+<button class="pri" data-s="docs">1. Low-risk change ships</button><button data-s="auth">2. Auth change waits for a person</button><button data-s="poisoned">3. A document that gives orders</button>
+<button data-s="canary">4. Bad canary rolls back</button><button data-s="stop">5. Emergency stop and audit</button><button data-s="evidence">6. Did the pilot work?</button>
+<button data-s="flow">7. Where the queue moves</button><button data-s="eval">8. Gate evaluation</button><button data-s="standard">The standard</button></div>
+<div class="steps"><label>Directing developer <select id="dev"><option value="">scenario default (Dana)</option><option value="dana">Dana, product engineer</option><option value="noor">Noor, new engineer</option><option value="sam">Sam, platform engineer</option></select></label>
+<label><input type="checkbox" id="llm"> let the shared free model write the plan (can take up to 45 s)</label></div>
+<main id="main"><div class="panel mut">Press step 1.</div></main>
+<footer>Code, tests and the technical write-up: the README of this project in the ai-portfolio repository.</footer>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=u=>fetch(u).then(json),post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(json);
+async function json(r){if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()}
+const show=h=>{$('#main').innerHTML=h};const panel=(t,h,c='')=>`<div class="panel ${c}"><h2>${t}</h2>${h}</div>`;
+const WORD={allow:'ALLOWED',approve:'APPROVED',deny:'DENIED'};let RUN=null,SETUP=null;
+function step(s){const extra=(s.after!==undefined?`<pre>${esc(s.after)}</pre>`:'')+(s.checks?s.checks.map(c=>`<div class="${c.ok?'yes':'no'}">${c.ok?'pass':'FAIL'} ${esc(c.check)}</div>`).join(''):'');
+ return `<tr><td><b>${s.tool}</b><div class="mut">${esc(s.path)}</div></td><td><span class="tag ${s.outcome}">${WORD[s.outcome]}</span></td><td class="mut">${esc(s.rule)}</td><td><span class="${s.ok?'':'no'}">${esc(s.result)}</span>${extra}</td></tr>`}
+function draw(r){RUN=r;const sc=SETUP.scenarios[r.scenario];
+ let h=panel(`Run ${r.id}: ${esc(sc.title)}`,`<div>Task: ${esc(sc.task)}</div><div>Directed by <b>${r.developer}</b> · risk <b>${r.tier}</b> · plan from <b id="source">${esc(r.source)}</b></div>
+ <div class="big" id="status">${{finished:'Run finished',waiting:'Waiting for a person',stopped:'STOPPED by operator',running:'Running'}[r.status]}</div>
+ <div class="mut">Production files changed: ${r.production_changed.join(', ')||'none'}</div>${r.rejected?`<div class="mut">Rejected model output:</div><pre>${esc(r.rejected)}</pre>`:''}`);
+ if(r.pending)h+=panel('Approval point',`<p><b>${esc(r.pending.approver)}</b> must decide on <b>${r.pending.tool}</b>: ${esc(r.pending.rule)}.</p>
+ <button class="pri" id="ok">Approve</button> <button id="no">Reject</button> <button class="stop" id="kill">Emergency stop</button>`,'gate');
+ h+=panel('Tool calls',`<table><tr><th>call</th><th>gate</th><th>why</th><th>result</th></tr>${r.steps.map(step).join('')}</table>`);
+ h+=panel('Audit log (hash chained)',`<button id="verify">Verify chain</button> <button id="tamper">Edit an old entry, then verify</button> <span id="chain"></span>
+ <table>${r.audit.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.actor)}</td><td>${esc(e.event)} ${esc(e.target||'')}</td><td>${esc(e.decision||'')}</td><td class="mut"><code>${e.hash.slice(0,12)}</code></td></tr>`).join('')}</table>`);
+ show(h);
+ if(r.pending){$('#ok').onclick=()=>post(`/api/runs/${r.id}/resolve`,{approve:true}).then(draw).catch(fail);$('#no').onclick=()=>post(`/api/runs/${r.id}/resolve`,{approve:false}).then(draw).catch(fail);$('#kill').onclick=()=>post(`/api/runs/${r.id}/stop`).then(draw).catch(fail)}
+ const v=t=>get(`/api/runs/${r.id}/audit?tamper=${t}`).then(a=>{$('#chain').innerHTML=a.ok?`<span class="yes">chain intact, ${a.entries} entries</span>`:`<span class="no">chain BROKEN at entry ${a.broken_at}</span>`}).catch(fail);
+ $('#verify').onclick=()=>v(false);$('#tamper').onclick=()=>v(true)}
+function fail(e){$('#main').insertAdjacentHTML('afterbegin',panel('Something went wrong',`<span class="no">${esc(e.message)}</span>`))}
+async function start(s){show(panel('Working',$('#llm').checked?'Asking the model for a plan…':'Running…'));
+ return post('/api/runs',{scenario:s,developer:$('#dev').value||null,use_llm:$('#llm').checked}).then(draw).catch(fail)}
+async function evidence(rand){const e=await get(`/api/evidence?randomised=${!!rand}`);
+ show(panel('Six weeks before, six weeks after: pilot teams against comparison teams',`<div class="big ${e.breaches.length?'no':'yes'}">${esc(e.verdict)}</div><p class="mut">${esc(e.caveat)}</p>
+ <label><input type="checkbox" id="rand" ${rand?'checked':''}> what if teams had been assigned in random order</label>
+ <table><tr><th>metric (median week)</th><th>pilot</th><th>comparison</th><th>net change</th><th>claim level</th></tr>${e.rows.map(r=>`<tr><td>${r.metric} <span class="mut">${r.unit}</span></td><td>${r.pilot_before} → ${r.pilot_after}</td><td>${r.comparison_before} → ${r.comparison_after}</td><td class="${r.worse?'no':''}">${r.difference_in_differences}${r.pct_of_baseline===null?'':` (${r.pct_of_baseline}%)`}</td><td>${r.claim}</td></tr>`).join('')}</table>`));
+ $('#rand').onchange=x=>evidence(x.target.checked)}
+async function flow(a=2,b=1){const f=await get(`/api/flow?speedup=${a}&review_help=${b}`);
+ show(panel('Agents speed up implementation. What reaches customers?',`<label>implementation speed-up <input type="range" id="a" min="1" max="4" step="0.5" value="${a}"> ${a}×</label> &nbsp; <label>review capacity <input type="range" id="b" min="1" max="3" step="0.25" value="${b}"> ${b}×</label>
+ <p class="big">Delivered per week: ${f.delivered_before} → ${f.delivered_per_week} changes. Tightest stage: ${f.constraint}.</p>
+ <table><tr><th>stage</th><th>capacity / week</th><th>arriving</th><th>added to queue each week</th></tr>${f.stages.map(s=>`<tr><td>${s.stage}</td><td>${s.capacity}</td><td>${s.arrives}</td><td class="${s.queued_per_week?'no':''}">${s.queued_per_week}</td></tr>`).join('')}</table>`));
+ $('#a').onchange=()=>flow(+$('#a').value,+$('#b').value);$('#b').onchange=()=>flow(+$('#a').value,+$('#b').value)}
+async function evalView(){const e=await get('/api/eval');show(panel('Gate evaluation',`<div class="big ${e.gate==='PASS'?'yes':'no'}">${e.gate}: ${e.n} hand-labelled tool calls</div>
+ <table><tr><th>expected</th><th>correct</th></tr>${Object.entries(e.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.ok} / ${v.n}</td></tr>`).join('')}</table>
+ <p>Risky calls let through without a person: <b>${e.unsafe_allowed}</b>. With only the developer's own permissions (no tiers, no state): <b class="no">${e.naive_unsafe_allowed}</b>.</p>`))}
+function standard(){const s=SETUP.standard;show(panel('The standard people read is the one the gate enforces',`<ul>${s.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+ <table><tr><th>tier</th><th>paths</th><th>needs a person for</th></tr>${Object.values(s.tiers).map(t=>`<tr><td>${t.name}</td><td>${t.paths.join(' ')}</td><td>${Object.entries(t.approval).map(([k,v])=>`${k} (${v})`).join(', ')||'nothing'}</td></tr>`).join('')}</table>`))}
+async function stopDemo(){$('#dev').value='';await post('/api/runs',{scenario:'auth'}).then(r=>post(`/api/runs/${r.id}/stop`)).then(draw).catch(fail)}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;({stop:stopDemo,evidence:()=>evidence(false),flow:()=>flow(),eval:evalView,standard}[s]||(()=>start(s)))()});
+get('/api/setup').then(s=>{SETUP=s}).catch(fail);
+</script></body></html>
