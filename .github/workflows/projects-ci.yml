@@ -133,6 +133,7 @@ jobs:
           - cad-agent-mcp-service
           - multicloud-cell-provisioning-planner
           - asset-custody-ledger
+          - datacenter-physical-cyber-security-ops
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
