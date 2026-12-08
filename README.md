@@ -100,11 +100,8 @@ All 34 projects are listed in the [table below](#live-demos).
 - [mesh-vpn-connectivity-debugger](https://mesh-vpn-connectivity-debugger.demo.tanglement.ai) — Mesh VPN escalation workbench: netcheck and client logs to cause, a validated fix or engineering handoff bundle (policy simulator, goroutine-leak evidence, version matrix).
 - [identity-flow-poc-builder](https://identity-flow-poc-builder.demo.tanglement.ai) — identity POC builder: call notes and recorded pilot samples become a sign-in flow, a mock login replay, an agent token-exchange policy and a validated checklist; a broken pilot is diagnosed and fixed, scored by a seeded eval.
 - [compliance-integration-poc-assistant](https://compliance-poc.demo.tanglement.ai) — Pre-sales compliance assistant: a prospect stack becomes automatable checks, framework coverage and a validated read-only integration design, with connector failures diagnosed from the call log.
-<<<<<<< Updated upstream
 - [security-program-assessment-assistant](https://security-program-assessment-assistant.demo.tanglement.ai) — Customer intake and Terraform/Kubernetes config to a scored security posture (claimed versus evidenced) across SOC 2, ISO 27001, HIPAA, NIST CSF and CMMC, a prioritised program scheduled by owner capacity, and progress credited only with an evidence link; a config scan finds where the customer's answers are wrong and a model explains findings, checked against the computed facts.
-=======
 - [secrets-sprawl-migration-assistant](https://secrets-sprawl-migration-assistant.demo.tanglement.ai) — Secrets migration assistant: scan a repo and environment, rank secrets by risk with sources, write the import plan and rotation order, validate it before marking it ready, track the rollout by team, and turn call notes into product and docs feedback.
->>>>>>> Stashed changes
 
 ## Live demos
 
