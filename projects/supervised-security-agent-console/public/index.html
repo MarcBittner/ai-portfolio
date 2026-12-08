@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supervised security agent console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Supervised security agent console</h1>
+  <p>An agent assesses a fictional shop (web app, cloud account, AI assistant). Reading is automatic; anything that sends a payload waits for your approval. Code checks scope, re-tests every candidate, and ranks what matters.</p>
+  <nav>
+    <button class="tab on" data-tab="run">Assessment</button>
+    <button class="tab" data-tab="eval">Eval</button>
+  </nav>
+</header>
+<main id="run">
+  <section>
+    <h2>1. Start <small>the target is simulated in memory; nothing real is touched</small></h2>
+    <div class="row">
+      <button id="start" class="primary">Start assessment</button>
+      <label><input type="checkbox" id="usemodel" checked> let the model order the probes</label>
+      <label><input type="checkbox" id="verify" checked> re-test every candidate</label>
+      <button id="kill" class="danger" disabled>Kill switch</button>
+    </div>
+    <div id="msg"></div>
+  </section>
+  <section id="pendbox" hidden>
+    <h2>2. The agent asks <small>nothing active runs until you decide</small></h2>
+    <div class="pend" id="pend"></div>
+  </section>
+  <div class="cols">
+    <section><h2>Findings <small id="fcount"></small></h2><div id="findings"><p class="hint">Nothing yet.</p></div></section>
+    <section><h2>Probes <small>planned by the agent</small></h2><div id="probes"><p class="hint">Start an assessment.</p></div>
+      <h2>Dropped candidates <small>looked vulnerable, did not reproduce</small></h2><div id="rejected"><p class="hint">None yet.</p></div></section>
+  </div>
+  <section id="detail" hidden></section>
+  <section><h2>Trace</h2><div class="log" id="log"></div></section>
+</main>
+<main id="eval" hidden>
+  <section><h2>Offline eval <small>hand-labelled: 10 real flaws, 4 decoys; small sample</small></h2><div id="evalbody"><p class="hint">Loading...</p></div></section>
+</main>
+<footer>Technical details are in the project README: stack, guard, verifier and triage rules.</footer>
+<script src="app.js"></script>
+</body>
+</html>
