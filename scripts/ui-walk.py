@@ -61,6 +61,8 @@ DEMOS = {
     "agent-evals": {"kind": "agent-evals"},
     "llm-trace": {"kind": "llm-trace"},
     "struct-ft": {"kind": "struct-ft"},
+    "synthetic-market-research-agents": {"kind": "tryit", "labels": ["1. Clean study", "2. Vague respondents", "3. A request it must refuse"],
+                                         "results": [["#headline"]] * 3},
     "agent-harness-bench": {"kind": "harness"},
     "lab-agent-eval-bench": {"kind": "lab-bench"},
 }
