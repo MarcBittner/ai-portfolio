@@ -82,7 +82,7 @@ def test_limit_and_no_answer_fall_back_to_rules(monkeypatch):
     assert "is busy" in r["summary"]["source"]
     monkeypatch.setattr(llm, "chat", lambda *a, **k: None)
     r = client.post("/api/investigate", json={"incident": "optic-degradation", "use_llm": True}).json()
-    assert r["summary"]["source"] == "offline rules (no model answered)"
+    assert r["summary"]["source"] == "offline rules (the shared model did not answer in time)"
 
 
 def test_ask_runbook_offline_and_validated(monkeypatch):
