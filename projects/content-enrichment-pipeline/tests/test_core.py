@@ -85,3 +85,10 @@ def test_lake_duplicate_and_unknown():
 def test_eval_gate():
     out = evaluate.run()
     assert out["gate"] and out["metrics"]["tag_recall"] < 1.0
+
+
+def test_prewarm_lines_match_what_the_pipeline_sends():
+    from contentops import prewarm
+    recs = prewarm.lines()
+    assert len(recs) == len(SEED) + 1
+    assert sum(r["max_tokens"] == 6 for r in recs) == 1 and all(r["temperature"] == 0 for r in recs)

@@ -10,7 +10,7 @@ import urllib.request
 
 from .schema import VOCAB
 
-TIMEOUT = 45
+TIMEOUT = 75
 TAG_SYSTEM = "You tag a gear-shop article. Answer with exactly one word from: " + ", ".join(VOCAB) + ". If none fits answer none."
 SUMMARY_SYSTEM = ("Write one short sentence (under 200 characters) summarising the article for a product page. "
                   "Use only facts from the text. Do not add numbers that are not in the text.")
