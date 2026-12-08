@@ -95,6 +95,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [gpu-cloud-security-iac-baseline](https://gpu-cloud-security-iac-baseline.demo.tanglement.ai) — Security rules as code for one GPU campus: policy tests over Terraform-style resources, a drift report, an agent that turns each finding into a fix pull request behind a blast-radius gate and a named approver, and a pipeline that brings up a new campus and rolls back a bad change.
 - [vector-search-poc-benchmarker](https://vector-search-poc-benchmarker.demo.tanglement.ai) — Vector-search pilot benchmarker: a prospect's sample corpus and call notes go in; 24 index designs are measured against exact search for recall, latency and projected cost, and a recommendation is validated by replay before it is called ready. Metadata-drift, wrong-dimension and duplicate defects block the plan, with an eval over 12 corpora.
 - [cad-agent-mcp-service](https://cad-agent-mcp-service.demo.tanglement.ai) — MCP server for CAD operations used by AI agents: tools to create, drill, check and quote parts, a job queue that runs untrusted scripts under CPU, memory and time limits, and a hash-chained audit record for every call. Scoped tokens, a 15-attack red-team suite and an 8-brief design eval.
+- [mesh-vpn-connectivity-debugger](https://mesh-vpn-connectivity-debugger.demo.tanglement.ai) — Mesh VPN escalation workbench: netcheck and client logs to cause, a validated fix or engineering handoff bundle (policy simulator, goroutine-leak evidence, version matrix).
 
 ## Live demos
 
