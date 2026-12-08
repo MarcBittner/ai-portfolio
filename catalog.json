@@ -1388,5 +1388,10 @@
     "name": "grounded-application-writer",
     "tag": "Tailored application drafts where every sentence cites one background fact: requirements mapped to proof or left as gaps, a claim checker that rejects invented numbers and claims, a per-visitor credit meter and a gated eval (FastAPI).",
     "url": "https://grounded-application-writer.demo.tanglement.ai"
+  },
+  {
+    "name": "detection-library-assistant",
+    "tag": "Detection library with an AI assistant: Sigma rules, ATT&CK coverage gaps from threat reports (hostile text quarantined), model-drafted rules backtested on telemetry, SPL/KQL/OpenSearch translation checked by execution, approval gate (FastAPI).",
+    "url": "https://detection-library-assistant.demo.tanglement.ai"
   }
 ]
