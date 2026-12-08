@@ -1,0 +1,31 @@
+name: case-walk
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["projects/case-evidence-search-assistant/**"]
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: projects/case-evidence-search-assistant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e . playwright && playwright install --with-deps chromium
+      - name: build and run the container
+        run: |
+          docker build -t case-evidence-search-assistant .
+          docker run -d --name app -p 18080:8080 --memory 512m case-evidence-search-assistant
+          for i in $(seq 30); do curl -sf localhost:18080/health && break; sleep 1; done
+          docker stats --no-stream app
+      - run: mkdir -p out && python tests/walk.py http://localhost:18080 out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: case-walk
+          path: projects/case-evidence-search-assistant/out

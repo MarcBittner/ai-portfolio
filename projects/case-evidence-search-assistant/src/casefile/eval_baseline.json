@@ -1,0 +1,14 @@
+{
+  "recall": 0.923,
+  "false_positive_rate": 0.0,
+  "per_type_recall": {
+    "(unanswerable)": 1.0,
+    "amendment": 1.0,
+    "dispatch log": 1.0,
+    "incident report": 1.0,
+    "lab report": 0.667,
+    "records": 1.0,
+    "scanned note": 1.0,
+    "transcript": 1.0
+  }
+}
