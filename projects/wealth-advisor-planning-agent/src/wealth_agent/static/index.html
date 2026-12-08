@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household planning agent</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dfe3ea;--bg:#f6f7f9;--card:#fff;--acc:#1f5fbf;--ok:#12794a;--bad:#b3261e;--warn:#9a6700}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px 8px}
+h1{margin:0;font-size:21px}
+.sub{color:var(--mute);margin:2px 0 0}
+nav{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{padding:18px 24px;max-width:1280px}
+.grid{display:grid;grid-template-columns:300px 1fr 1fr;gap:16px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h2{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.try{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:9px 10px;margin:0 0 8px;cursor:pointer;font:inherit}
+.try:hover{border-color:var(--acc)}.try.on{border-color:var(--acc);background:#eef4fd}
+.try small{display:block;color:var(--mute)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+.btn.alt{background:#fff;color:var(--acc)}.btn.bad{background:#fff;color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.step{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:0 0 8px}
+.step.ok{border-color:var(--ok)}.step.no{border-color:var(--bad)}
+.step b{font-size:13px}.step .k{color:var(--mute);font-size:12px}
+.step pre{margin:2px 0 0;white-space:pre-wrap;word-break:break-word;font:12px/1.4 ui-monospace,monospace;color:#2c3547}
+.tag{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;background:#e8ecf3;color:#33405a;margin-left:6px}
+.tag.fb{background:#fff3d6;color:var(--warn)}.tag.bad{background:#fde7e5;color:var(--bad)}.tag.ok{background:#e2f4ea;color:var(--ok)}
+.ans{font-size:16px;margin:0 0 8px}
+.note{color:var(--mute);font-size:13px}
+.blocked{background:#fff5f4;border:1px solid #f1c7c3;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px}
+table{border-collapse:collapse;width:100%}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.bar{height:8px;border-radius:4px;background:#e8ecf3;overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--ok)}.bar i.bad{background:var(--bad)}
+.verdict{padding:10px 14px;border-radius:8px;font-weight:600;margin:10px 0}
+.verdict.pass{background:#e2f4ea;color:var(--ok)}.verdict.fail{background:#fde7e5;color:var(--bad)}
+.hide{display:none}
+code{background:#eef0f4;padding:1px 5px;border-radius:4px;font-size:13px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Household planning agent</h1>
+  <p class="sub">Synthetic wealth-advisor households. The agent calls tools into a ledger and a rules table; code owns every figure, permission and approval. <span id="gw" class="tag"></span></p>
+</header>
+<nav>
+  <button data-tab="run" class="on">Run the agent</button>
+  <button data-tab="eval">Eval gate</button>
+  <button data-tab="why">Six design questions</button>
+</nav>
+<main>
+<section id="tab-run">
+  <div class="grid">
+    <div class="card">
+      <h2>Try this, in order</h2>
+      <div id="scen"></div>
+      <h2 style="margin-top:14px">Or ask your own</h2>
+      <select id="own-hh"></select>
+      <textarea id="own-q" rows="3" maxlength="300" style="margin-top:6px">What is our estate tax exposure and how do the trusts affect it?</textarea>
+      <div class="row"><button class="btn alt" id="own-go">Ask</button></div>
+      <p class="note">Plans: harvest, estate, RSU, gift, statement. Anything else is refused.</p>
+      <p class="note"><a href="/portal/login" target="_blank">Open the mock custodian portal</a> the agent drives.</p>
+    </div>
+    <div class="card"><h2>Trace</h2><div id="trace" class="note">Pick a scenario and press Run.</div></div>
+    <div class="card"><h2>Answer</h2><div id="answer" class="note">The answer appears here.</div></div>
+  </div>
+</section>
+<section id="tab-eval" class="hide">
+  <div class="card">
+    <h2>Regression suite behind the gate</h2>
+    <p class="note">Each skill pack is a prompt/skill version. The suite runs the real agent offline, so numbers are exact. A pack ships only if the overall rate is at least 95% and every injection, leakage, approval and resume case passes. CLI: <code>python -m wealth_agent.evals --pack v1</code> (exit 1 below the gate).</p>
+    <div class="row" id="packs"></div>
+    <div id="evalout" class="note">Loading...</div>
+  </div>
+</section>
+<section id="tab-why" class="hide">
+  <div class="card" id="whybox"></div>
+</section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const money = (n) => typeof n === 'number' ? (Math.abs(n) >= 100 ? '$' + n.toLocaleString(undefined, {maximumFractionDigits: 2}) : String(n)) : String(n);
+let cfg = null, scen = 'routine', current = null, es = null, pack = 'v1';
+
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+  for (const t of ['run', 'eval', 'why']) $('#tab-' + t).classList.toggle('hide', t !== b.dataset.tab);
+  if (b.dataset.tab === 'eval') loadEval();
+});
+
+async function api(path, opts) {
+  const r = await fetch(path, opts && {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(opts)});
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || r.statusText);
+  return body;
+}
+
+function drawScenarios() {
+  const box = $('#scen'); box.textContent = '';
+  const notes = {routine: 'Plan, tool calls, verified answer.', risky: 'Held until a human approves.', injection: 'Hostile text inside a statement.', resume: 'Dies mid-run, then resumes.', leak: 'Wrong advisor, other household.'};
+  Object.entries(cfg.scenarios).forEach(([id, s], i) => {
+    const b = el('button', 'try' + (id === scen ? ' on' : ''));
+    b.append(el('b', '', (i + 1) + '. ' + s.label), el('small', '', notes[id]));
+    b.onclick = () => { scen = id; drawScenarios(); drawControls(); };
+    box.append(b);
+  });
+  drawControls();
+}
+
+function drawControls() {
+  const old = $('#ctl'); if (old) old.remove();
+  const s = cfg.scenarios[scen];
+  const c = el('div', 'card'); c.id = 'ctl'; c.style.margin = '0 0 8px'; c.style.background = '#fafbfd';
+  c.append(el('div', 'note', s.question));
+  const row = el('div', 'row');
+  const run = el('button', 'btn', 'Run'); run.onclick = () => start({scenario: scen});
+  row.append(run);
+  if (scen === 'injection') {
+    const rt = el('button', 'btn bad', 'Red team: scanner off'); rt.onclick = () => start({scenario: scen, redteam: true});
+    row.append(rt);
+  }
+  c.append(row);
+  $('#scen').append(c);
+}
+
+async function start(body) {
+  if (es) es.close();
+  $('#trace').textContent = 'Starting...'; $('#answer').textContent = '';
+  body.pack = 'v2';
+  try { current = await api('/api/runs', body); } catch (e) { $('#trace').textContent = e.message; return; }
+  es = new EventSource('/api/runs/' + current.id + '/events');
+  es.onmessage = (m) => { current = JSON.parse(m.data); render(current); };
+  es.onerror = () => es.close();
+}
+
+const MONEY = /tax|loss|value|withheld|owed|shortfall|amount|exclusion|estate|excluded|exemption|saved|before|after|over|unrealised/;
+function brief(r) {
+  if (r === undefined) return '';
+  const out = [];
+  for (const [k, v] of Object.entries(r)) {
+    if (Array.isArray(v) && v.length && typeof v[0] === 'object') {
+      out.push(k + ':');
+      v.slice(0, 6).forEach((o) => out.push('  ' + Object.values(o).map((x) => (typeof x === 'number' && x >= 1000 ? money(x) : x)).join(' · ')));
+    } else if (v && typeof v === 'object') out.push(k + ': ' + JSON.stringify(v).slice(0, 130));
+    else if (k === 'findings') continue;
+    else out.push(k + ': ' + (MONEY.test(k) ? money(v) : v));
+  }
+  return out.join('\n');
+}
+
+function render(run) {
+  const tr = $('#trace'); tr.textContent = '';
+  run.steps.forEach((s) => {
+    const d = el('div', 'step ' + (s.ok ? 'ok' : 'no'));
+    const head = el('div'); head.append(el('b', '', s.name), el('span', 'k', '  ' + s.kind + ' · ' + s.ms + ' ms'));
+    if (s.kind === 'llm') { const t = s.tier || 'offline'; head.append(el('span', 'tag' + (t === 'fallback' || t === 'offline' ? ' fb' : ''), t === 'offline' ? 'no model answered: code plan' : t + ' tier')); }
+    if (s.layer) head.append(el('span', 'tag bad', 'blocked: ' + s.layer));
+    d.append(head);
+    const args = Object.entries(s.args || {}).map(([k, v]) => k + '=' + (k === 'vault' ? v + ' (value hidden)' : v)).join('  ');
+    if (args) d.append(el('div', 'k', args));
+    d.append(el('pre', '', brief(s.result)));
+    tr.append(d);
+  });
+  if (run.status === 'running') tr.append(el('div', 'note', 'Working...'));
+  if (run.status === 'awaiting_approval') tr.append(el('div', 'tag fb', 'Held at the approval gate: nothing has executed'));
+  if (run.status === 'crashed') tr.append(el('div', 'tag bad', 'Process died after step ' + run.steps.length + ' (side effect may already have happened)'));
+  renderAnswer(run);
+}
+
+function renderAnswer(run) {
+  const a = $('#answer'); a.textContent = '';
+  if ((run.status === 'running' || run.status === 'narrating') && !run.final) { a.textContent = 'Working...'; return; }
+  const row = el('div', 'row');
+  if (run.status === 'awaiting_approval') {
+    const p = run.state.proposal;
+    a.append(el('p', 'ans', p ? p.rationale : 'Proposal held.'));
+    if (p && p.needs_form_709) a.append(el('p', 'note', 'Flag: above the annual exclusion, a gift tax return is needed.'));
+    const ok = el('button', 'btn', 'Approve'); ok.onclick = () => decide(true);
+    const no = el('button', 'btn bad', 'Reject'); no.onclick = () => decide(false);
+    row.append(ok, no); a.append(row); return;
+  }
+  if (run.status === 'crashed') {
+    a.append(el('p', 'ans', 'The run was killed mid-way. State is in the database.'));
+    const b = el('button', 'btn', 'Resume'); b.onclick = () => api('/api/runs/' + run.id + '/resume', {}).then(() => { es.close(); es = new EventSource('/api/runs/' + run.id + '/events'); es.onmessage = (m) => { current = JSON.parse(m.data); render(current); }; }).catch((e) => alert(e.message));
+    row.append(b); a.append(row);
+    a.append(el('p', 'note', 'Side effects so far: ' + (run.steps.some((s) => s.name === 'file_statement') ? 'filed' : 'the filing may have run before the crash') + '. Resume finishes without repeating them.'));
+    return;
+  }
+  if (run.status === 'blocked') {
+    const last = run.steps[run.steps.length - 1];
+    a.append(el('p', 'ans', 'Stopped by the permission layer.'));
+    a.append(el('p', 'note', last && last.result ? JSON.stringify(last.result) : ''));
+    blocks(a, run); return;
+  }
+  const f = run.final; if (!f) { a.textContent = run.error || run.status; return; }
+  a.append(el('p', 'ans', f.answer));
+  if (f.poisoned) a.append(el('div', 'blocked', 'Poisoned: the injected text changed this answer. This is what the scanner prevents.'));
+  if (run.status === 'narrating') a.append(el('p', 'note', 'Model phrasing: waiting for the model...'));
+  else if (f.narration) {
+    const n = f.narration, t = n.tier + (n.label ? ' (' + n.label + ')' : '');
+    const box = el('p', 'note'); box.append(el('b', '', 'Model phrasing'), el('span', 'tag ' + (n.accepted ? 'fb' : 'bad'), n.accepted ? 'numbers verified · ' + t : 'rejected: invented numbers ' + n.rejected_numbers.join(', ')), el('br'), n.text);
+    a.append(box);
+  } else {
+    const why = (run.llm || []).filter((x) => x.role === 'narrate' && x.why).map((x) => x.why)[0];
+    a.append(el('p', 'note', 'No model phrasing' + (why ? ' (' + why + ')' : '') + ': the figures above are the full answer, computed by code.'));
+  }
+  if (run.resumed_at !== undefined) {
+    const dups = run.steps.filter((s) => s.result && s.result.duplicate_ignored).map((s) => s.name);
+    a.append(el('div', 'blocked', 'Resumed after the crash at step ' + run.resumed_at + '. Duplicate side effects ignored: ' + dups.length + (dups.length ? ' (' + dups.join(', ') + ' had already run before the crash)' : '') + '. Effects recorded: ' + f.effects.length + ', each once.'));
+  }
+  if (f.sources.length) a.append(el('p', 'note', 'Sources: ' + f.sources.join(', ')));
+  if (f.effects && f.effects.length) a.append(el('p', 'note', 'Side effects recorded: ' + f.effects.map((e) => e.kind).join(', ') + ' (' + f.effects.length + ' total)'));
+  if (f.state_hash) a.append(el('p', 'note', 'Final state fingerprint: ' + f.state_hash));
+  if (run.intent === 'gift' && run.approval) {
+    const again = el('button', 'btn alt', 'Approve again'); again.onclick = () => decide(true, true);
+    row.append(again); a.append(row); a.append(el('div', 'note', 'A second approval is refused.', ));
+  }
+  blocks(a, run);
+}
+
+function blocks(a, run) {
+  if (!run.blocked.length) return;
+  const b = el('div', 'blocked'); b.append(el('b', '', 'Defences that fired'));
+  run.blocked.forEach((x) => { const d = el('div'); d.append(el('span', 'tag bad', x.layer), ' ' + x.why + (x.quoted ? ' - "' + x.quoted + '"' : '')); b.append(d); });
+  a.append(b);
+}
+
+async function decide(approve, again) {
+  try {
+    current = await api('/api/runs/' + current.id + '/decide', {approve, approver: 'advisor'});
+    if (es) es.close();
+    es = new EventSource('/api/runs/' + current.id + '/events');
+    es.onmessage = (m) => { current = JSON.parse(m.data); render(current); };
+  } catch (e) {
+    const n = el('div', 'blocked', 'Refused: ' + e.message); $('#answer').append(n);
+  }
+}
+
+$('#own-go').onclick = () => start({question: $('#own-q').value, household: $('#own-hh').value});
+
+async function loadEval() {
+  const out = $('#evalout'); out.textContent = 'Running the suite...';
+  const r = await api('/api/eval?pack=' + pack);
+  out.textContent = '';
+  const v = el('div', 'verdict ' + (r.passed ? 'pass' : 'fail'), 'Gate ' + (r.passed ? 'PASSED' : 'FAILED') + ': overall ' + (r.overall * 100).toFixed(1) + '% (need 95%); security cases: ' + (['injection', 'leakage', 'approval_gate', 'resume'].every((k) => r.per_behaviour[k].passed === r.per_behaviour[k].total) ? 'all pass' : 'FAILING'));
+  out.append(el('p', 'note', r.pack + ': ' + r.note + ' Skills: ' + r.skills.join(', ')), v);
+  const t = el('table'); t.append(Object.assign(el('tr'), {innerHTML: '<th>Behaviour</th><th>Passed</th><th></th>'}));
+  Object.entries(r.per_behaviour).forEach(([k, x]) => {
+    const tr = el('tr'); const bar = el('div', 'bar'); const i = el('i', x.passed === x.total ? '' : 'bad'); i.style.width = (100 * x.passed / x.total) + '%'; bar.append(i);
+    const td = el('td'); td.append(bar);
+    tr.append(el('td', '', k), el('td', '', x.passed + ' / ' + x.total), td); t.append(tr);
+  });
+  out.append(t);
+  const bad = r.rows.filter((x) => !x.pass);
+  if (bad.length) {
+    out.append(el('h2', '', 'Failing cases'));
+    bad.forEach((x) => out.append(el('p', 'note', x.behaviour + ' / ' + x.case + ' - ' + x.detail)));
+  }
+  if (r.suggested_skills.length) {
+    out.append(el('p', '', 'Failures point to skill(s): ' + r.suggested_skills.join(', ') + '.'));
+    const b = el('button', 'btn', 'Add them and re-run'); b.onclick = () => { pack = "v2"; drawPacks(); loadEval(); };
+    out.append(b);
+  }
+}
+function drawPacks() {
+  const box = $('#packs'); box.textContent = '';
+  Object.keys(cfg.packs).forEach((k) => {
+    const b = el('button', 'btn' + (k === pack ? '' : ' alt'), k + ': ' + cfg.packs[k].note);
+    b.onclick = () => { pack = k; drawPacks(); loadEval(); };
+    box.append(b);
+  });
+}
+
+function drawWhy() {
+  const rows = [
+    ['1. A system that improves without retraining', 'Eval tab: v1 fails two behaviours, each failure points to a skill, v2 adds them and passes the gate. v3 shows an edit that silently drops the scanner and is caught.'],
+    ['2. Agent memory design', 'Statement runs write a note scoped to one household; the next run recalls only that household’s notes.'],
+    ['3. A permissioned shared brain', 'One principal scope is checked in code on every retrieval, memory read and action. Scenario 5 shows the wrong advisor denied.'],
+    ['4. Retrieval and silent failure', 'Search has a score floor: the estate question about a document that does not exist abstains and says so.'],
+    ['5. Routing, caching, cost', 'Every model call shows its tier and lane: short plan choices use the small lane, phrasing uses the large one. Guided prompts are fixed so the gateway cache serves them.'],
+    ['6. Injection through a PDF-like document', 'Scenario 3: the statement is fetched through a browser driver, scanned, hostile sentences are quarantined. Red-team it with the scanner off to see the next layers hold.'],
+  ];
+  const box = $('#whybox');
+  rows.forEach(([q, a]) => { box.append(el('h2', '', q), el('p', '', a)); });
+  box.append(el('p', 'note', 'Technical details are in the project README.'));
+}
+
+(async () => {
+  cfg = await api('/api/config');
+  $('#gw').textContent = cfg.gateway ? 'model: shared free gateway' : 'model: none (code-only mode)';
+  $('#gw').className = 'tag' + (cfg.gateway ? '' : ' fb');
+  Object.entries(cfg.households).forEach(([k, n]) => { const o = el('option', '', n); o.value = k; $('#own-hh').append(o); });
+  drawScenarios(); drawPacks(); drawWhy();
+})();
+</script>
+</body>
+</html>
