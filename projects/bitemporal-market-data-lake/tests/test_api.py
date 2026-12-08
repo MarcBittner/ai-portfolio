@@ -65,3 +65,14 @@ def test_gateway_down_falls_back(monkeypatch):
     monkeypatch.setattr(gateway, "chat", lambda *a, **k: None)
     r = agent.ask("Show AURX close on 2024-05-21", lake, "researcher", "gateway")
     assert r["status"] == "ok" and r["planner"]["source"] == "rules"
+
+
+def test_too_short_model_sentence_is_dropped(monkeypatch):
+    def fake(system, prompt, max_tokens, visitor="", timeout=60.0):
+        text = "100.00" if "FACTS" in prompt else (
+            '{"op":"close","security":"AURX","date":"2024-05-21"}')
+        return {"text": text, "tier": "fallback", "label": "Qwen"}
+
+    monkeypatch.setattr(gateway, "chat", fake)
+    r = agent.ask("Show AURX close on 2024-05-21", lake, "researcher", "gateway")
+    assert r["answer"]["source"] == "rules" and "too short" in r["answer"]["note"]
