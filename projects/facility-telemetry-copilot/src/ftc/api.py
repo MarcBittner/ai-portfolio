@@ -78,10 +78,10 @@ def _summary(res: dict, visitor: str) -> dict[str, str]:
     base = c["text"]
     if not llm.enabled():
         return {"text": base, "source": llm.source_label(None)}
-    facts = f"Alarm: {res['alarm']['text']}\nFinding: {c['text']}\nRunbook: {rec['text']}"
+    facts = f"{c['text']} Action needed: {'no' if rec['no_action'] else 'yes, ask for approval'}."
     try:
         reply = llm.chat("You brief a data-centre shift lead in two short sentences. Use only the facts given, "
-                         "name the equipment, and say whether action is needed.", facts, visitor, 120)
+                         "name the equipment, and say whether action is needed.", facts, visitor, 70)
     except llm.LimitReached:
         return {"text": base, "source": LIMIT_LABEL}
     if reply and any(e in reply.text for e in c["entities"]) and numbers(reply.text) <= numbers(facts):
@@ -151,15 +151,15 @@ def ask(req: AskReq, request: Request) -> dict[str, Any]:
     offline = f"Best match {top['id']} ({top['title']}): {top['text']}"
     if not (req.use_llm and llm.enabled()):
         return {**out, "answer": offline, "source": llm.source_label(None)}
-    ctx = "\n".join(f"[{h['id']}] {h['text']}" for h in hits)
+    ctx = "\n".join(f"[{h['id']}] {h['text'][:230]}" for h in hits[:2])
     try:
         reply = llm.chat("Answer the operator's question in two sentences from the manual sections only and cite "
-                         "section ids in square brackets.", f"Question: {req.question}\n{ctx}", _visitor(request), 120)
+                         "section ids in square brackets.", f"Question: {req.question}\n{ctx}", _visitor(request), 80)
     except llm.LimitReached:
         return {**out, "answer": offline, "source": LIMIT_LABEL}
     if reply:
         cited = set(re.findall(r"\[([A-Z0-9-]+/[0-9.]+)\]", reply.text))
-        if cited and cited <= {h["id"] for h in hits} and numbers(reply.text) <= numbers(ctx):
+        if cited and cited <= {h["id"] for h in hits[:2]} and numbers(reply.text) <= numbers(ctx):
             return {**out, "answer": reply.text, "source": llm.source_label(reply)}
     return {**out, "answer": offline, "source": llm.source_label(reply, rejected=reply is not None)}
 
