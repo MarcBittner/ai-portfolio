@@ -8,8 +8,12 @@ def test_catalog_has_both_frameworks():
 
 def test_evaluate_marks_referenced_controls_failing():
     findings = [
-        {"rule_id": "DB_EXPOSED", "asset": "db:5432", "severity": "critical",
-         "controls": ["SOC2:CC6.6", "ISO:A.8.20"]},
+        {
+            "rule_id": "DB_EXPOSED",
+            "asset": "db:5432",
+            "severity": "critical",
+            "controls": ["SOC2:CC6.6", "ISO:A.8.20"],
+        },
     ]
     rows = {c["id"]: c for c in evaluate(findings)}
     assert rows["SOC2:CC6.6"]["status"] == "fail"

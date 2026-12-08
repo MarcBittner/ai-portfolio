@@ -31,7 +31,13 @@ def test_status_reports_providers(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr(llm, "_ollama_reachable", lambda: False)
     st = llm.status()
-    assert set(st["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(st["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert st["offline_fallback"] is True
 
 

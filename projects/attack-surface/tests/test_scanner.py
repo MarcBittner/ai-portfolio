@@ -31,10 +31,14 @@ def test_governed_evidence_invariant():
 def test_live_mode_is_passive(monkeypatch):
     # live mode now produces a control-mapped report, but ONLY from public CT data
     # (leaked hostnames + surface size) — never from actively probing a host.
-    monkeypatch.setattr(ct, "enumerate_live",
-                        lambda d, timeout=25.0, retries=2: [
-                            {"name": f"admin.{d}", "issuer": "x", "not_after": "?"},
-                            {"name": f"www.{d}", "issuer": "x", "not_after": "?"}])
+    monkeypatch.setattr(
+        ct,
+        "enumerate_live",
+        lambda d, timeout=25.0, retries=2: [
+            {"name": f"admin.{d}", "issuer": "x", "not_after": "?"},
+            {"name": f"www.{d}", "issuer": "x", "not_after": "?"},
+        ],
+    )
     r = scan("example.com", mode="live")
     assert r["mode"] == "live"
     assert "passive" in r["note"].lower()

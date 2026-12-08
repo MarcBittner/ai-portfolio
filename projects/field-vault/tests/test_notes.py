@@ -37,7 +37,8 @@ def test_scrub_audit_entry_is_value_free():
 
 
 def test_redact_is_idempotent_on_clean_text():
-    out = notes.detect("Plan: recheck in 3 months. No identifiers here.",
-                       mode="offline", audit_log=False)
+    out = notes.detect(
+        "Plan: recheck in 3 months. No identifiers here.", mode="offline", audit_log=False
+    )
     assert out["phi_found"] == 0
     assert out["redacted"] == "Plan: recheck in 3 months. No identifiers here."

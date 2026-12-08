@@ -13,6 +13,7 @@ OPT-IN: skipped unless ``TXN_LEDGER_LIVE=1`` so ``./run.sh test`` stays fast.
 The dataset is seeded, so the rollups and query plan are reproducible; latency
 numbers are environment-dependent and only checked for ordering.
 """
+
 from __future__ import annotations
 
 import os
@@ -92,6 +93,7 @@ def health(client):
 
 # ------------------------------- SMOKE -------------------------------
 
+
 def test_smoke_health_ok(health):
     assert health["status"] == "ok"
     assert health["version"]
@@ -112,6 +114,7 @@ def test_smoke_summary_and_schema(client):
 
 
 # ----------------------------- REGRESSION ----------------------------
+
 
 def test_regression_plan_uses_index_after_tuning(client):
     # cardinal: the tuning artifact — full scan before, covering-index search after
@@ -142,7 +145,13 @@ def test_regression_surge_holds_latency(client):
 
 def test_smoke_llm_status(client):
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert s["offline_fallback"] is True
 
 

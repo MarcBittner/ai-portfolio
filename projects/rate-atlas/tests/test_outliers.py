@@ -20,4 +20,4 @@ def test_codes_with_too_few_rates_are_skipped():
     # a code priced fewer than 3 times can't have a meaningful z-score
     store.ingest()
     flagged_codes = {f["code"] for f in find_outliers(0.5)["outliers"]}
-    assert "99214" not in flagged_codes   # only 1 rate
+    assert "99214" not in flagged_codes  # only 1 rate

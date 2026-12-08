@@ -6,15 +6,31 @@ from slo_kit.metrics import registry
 
 
 def _state(total, error_rate, fast_ratio=1.0, p95=40.0):
-    snap = {"total": total, "errors": round(total * error_rate),
-            "error_rate": error_rate, "fast_ratio": fast_ratio, "p95_ms": p95,
-            "p99_ms": p95, "by_status": {}, "latency_target_ms": 250.0}
-    return {"slo": slo.compute(snap),
-            "metrics": {"total": total, "errors": snap["errors"],
-                        "error_rate": error_rate, "p95_ms": p95, "p99_ms": p95,
-                        "by_status": {}, "latency_target_ms": 250.0},
-            "recent_error_spans": [], "error_span_count": 0,
-            "fault": {"error_rate": error_rate, "latency_ms": 0.0}}
+    snap = {
+        "total": total,
+        "errors": round(total * error_rate),
+        "error_rate": error_rate,
+        "fast_ratio": fast_ratio,
+        "p95_ms": p95,
+        "p99_ms": p95,
+        "by_status": {},
+        "latency_target_ms": 250.0,
+    }
+    return {
+        "slo": slo.compute(snap),
+        "metrics": {
+            "total": total,
+            "errors": snap["errors"],
+            "error_rate": error_rate,
+            "p95_ms": p95,
+            "p99_ms": p95,
+            "by_status": {},
+            "latency_target_ms": 250.0,
+        },
+        "recent_error_spans": [],
+        "error_span_count": 0,
+        "fault": {"error_rate": error_rate, "latency_ms": 0.0},
+    }
 
 
 def test_healthy_snapshot_is_no_incident():
@@ -54,8 +70,14 @@ def test_summarize_on_live_state_returns_shape():
     service.reset()
     service.loadtest(200)
     out = incident.summarize()  # pulls collect_state() from the live registry
-    assert {"summary", "severity", "suggested_steps", "situation",
-            "provider", "fallbacks"} <= set(out)
+    assert {
+        "summary",
+        "severity",
+        "suggested_steps",
+        "situation",
+        "provider",
+        "fallbacks",
+    } <= set(out)
     assert out["severity"] == "none"  # steady traffic is healthy
     service.reset()
 

@@ -32,7 +32,7 @@ def test_unknown_format_normalizes_via_mapping():
     assert a["rows_mapped"] == a["rows_in"] > 0
     canon = ("hospital", "code", "code_type", "description", "payer", "plan", "rate")
     for r in a["records"]:
-        assert tuple(r) == canon            # every record is the 7-field schema
+        assert tuple(r) == canon  # every record is the 7-field schema
         assert isinstance(r["rate"], float)
         assert r["hospital"] == UNKNOWN_HOSPITAL
 
@@ -43,15 +43,17 @@ def test_assisted_records_ingest_and_compare():
     a = assist.assist(UNKNOWN_HOSPITAL, UNKNOWN_SAMPLE, mode="offline")
     store.ingest_records("delta-regional-hospital", UNKNOWN_HOSPITAL, a["records"])
     after = store.compare("70450")["quotes"]
-    assert len(after) == before + 1        # the unknown file joined the comparison
+    assert len(after) == before + 1  # the unknown file joined the comparison
     assert UNKNOWN_HOSPITAL in {q["hospital"] for q in after}
 
 
 def test_apply_mapping_skips_rows_missing_code_or_rate():
     mapping = {"cpt": "code", "amt": "rate", "payor": "payer"}
-    rows = [{"cpt": "99213", "amt": "100", "payor": "X"},
-            {"cpt": "", "amt": "100", "payor": "X"},        # no code → skip
-            {"cpt": "70450", "amt": "", "payor": "X"}]      # no rate → skip
+    rows = [
+        {"cpt": "99213", "amt": "100", "payor": "X"},
+        {"cpt": "", "amt": "100", "payor": "X"},  # no code → skip
+        {"cpt": "70450", "amt": "", "payor": "X"},
+    ]  # no rate → skip
     recs = assist.apply_mapping("H", rows, mapping)
     assert len(recs) == 1
     assert recs[0]["code"] == "99213" and recs[0]["rate"] == 100.0

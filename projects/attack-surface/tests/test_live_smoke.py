@@ -11,6 +11,7 @@ OPT-IN: skipped unless ``ATTACK_SURFACE_LIVE=1`` so ``./run.sh test`` stays fast
     ./run.sh smoke                                   # local server, auto start/stop
     ./run.sh smoke --url https://deploy.example.com  # remote deployment
 """
+
 from __future__ import annotations
 
 import os
@@ -97,6 +98,7 @@ def report(client):
 
 # ------------------------------- SMOKE -------------------------------
 
+
 def test_smoke_health_ok(health):
     assert health["status"] == "ok"
     assert health["version"]
@@ -120,6 +122,7 @@ def test_smoke_scan_returns_report(report):
 
 
 # ----------------------------- REGRESSION ----------------------------
+
 
 def test_regression_governed_evidence(report):
     # cardinal GRC invariant: every finding maps to a control, and every failing
@@ -153,7 +156,13 @@ def test_regression_invalid_mode_rejected(client):
 
 def test_smoke_llm_status(client):
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert s["offline_fallback"] is True
 
 

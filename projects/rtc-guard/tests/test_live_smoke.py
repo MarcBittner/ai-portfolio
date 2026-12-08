@@ -13,6 +13,7 @@ OPT-IN: skipped unless ``RTC_GUARD_LIVE=1`` so ``./run.sh test`` stays fast.
 The token core is deterministic, so mint/verify and the adversarial suite are
 reproducible against any instance.
 """
+
 from __future__ import annotations
 
 import os
@@ -98,6 +99,7 @@ def _mint(client, **body):
 
 # ------------------------------- SMOKE -------------------------------
 
+
 def test_smoke_health_ok(health):
     assert health["status"] == "ok"
     assert health["version"]
@@ -118,6 +120,7 @@ def test_smoke_mint_returns_scoped_token(client):
 
 
 # ----------------------------- REGRESSION ----------------------------
+
 
 def test_regression_minted_token_verifies(client):
     tok = _mint(client, identity="alice", room="room-a")["token"]
@@ -158,10 +161,19 @@ def test_regression_unknown_template_rejected(client):
 def test_regression_grant_auditor_flags_over_permissioned(client):
     # the LLM grant auditor (or its deterministic fallback) must flag an
     # over-permissioned viewer; the security core is untouched by this layer.
-    r = client.post("/grant/audit", json={
-        "identity": "eve", "room": "", "role": "viewer", "ttl": 86_400,
-        "roomJoin": True, "canSubscribe": True, "canPublish": True,
-        "canPublishData": True})
+    r = client.post(
+        "/grant/audit",
+        json={
+            "identity": "eve",
+            "room": "",
+            "role": "viewer",
+            "ttl": 86_400,
+            "roomJoin": True,
+            "canSubscribe": True,
+            "canPublish": True,
+            "canPublishData": True,
+        },
+    )
     b = r.json()
     assert b["least_privilege"] is False
     assert b["by_severity"]["high"] >= 1
@@ -169,9 +181,17 @@ def test_regression_grant_auditor_flags_over_permissioned(client):
 
 
 def test_regression_grant_auditor_passes_clean_viewer(client):
-    r = client.post("/grant/audit", json={
-        "identity": "alice", "room": "room-a", "role": "viewer", "ttl": 300,
-        "roomJoin": True, "canSubscribe": True})
+    r = client.post(
+        "/grant/audit",
+        json={
+            "identity": "alice",
+            "room": "room-a",
+            "role": "viewer",
+            "ttl": 300,
+            "roomJoin": True,
+            "canSubscribe": True,
+        },
+    )
     assert r.json()["least_privilege"] is True
 
 
@@ -183,6 +203,12 @@ def test_regression_evals_recall(client):
 def test_smoke_llm_status_no_secrets(client):
     b = client.get("/llm").json()
     assert b["offline_fallback"] is True
-    assert set(b["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(b["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     # status reports booleans only — never a key value
     assert all(isinstance(v, bool) for v in b["providers"].values())

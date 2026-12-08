@@ -13,6 +13,7 @@ OPT-IN: skipped unless ``FIELD_VAULT_LIVE=1`` so ``./run.sh test`` stays fast.
 De-identification, policy, and the de-id score are deterministic, so the
 assertions hold against any instance.
 """
+
 from __future__ import annotations
 
 import os
@@ -99,6 +100,7 @@ def _access(client, **body):
 
 # ------------------------------- SMOKE -------------------------------
 
+
 def test_smoke_health_ok(health):
     assert health["status"] == "ok"
     assert health["version"]
@@ -119,26 +121,39 @@ def test_smoke_records_and_scores(client):
 
 # ----------------------------- REGRESSION ----------------------------
 
+
 def test_regression_surface_is_fully_deidentified(client):
     # cardinal invariant: no direct identifier appears in the clear on the surface
     for r in client.get("/records").json()["records"]:
         assert r["member_id"].startswith("tok_")
         assert r["member_name"].startswith("tok_")
-        assert len(str(r["dob"])) == 4          # generalized to birth year
+        assert len(str(r["dob"])) == 4  # generalized to birth year
 
 
 def test_regression_analyst_cannot_reidentify(client):
-    r = _access(client, role="analyst", record_id="rec-0001",
-                field="member_name", reidentify=True)
+    r = _access(
+        client, role="analyst", record_id="rec-0001", field="member_name", reidentify=True
+    )
     assert r["allowed"] is False
 
 
 def test_regression_reidentify_requires_role_and_purpose(client):
-    no_purpose = _access(client, role="care_coordinator", record_id="rec-0001",
-                         field="member_name", reidentify=True)
+    no_purpose = _access(
+        client,
+        role="care_coordinator",
+        record_id="rec-0001",
+        field="member_name",
+        reidentify=True,
+    )
     assert no_purpose["allowed"] is False
-    ok = _access(client, role="care_coordinator", record_id="rec-0001",
-                 field="member_name", purpose="treatment", reidentify=True)
+    ok = _access(
+        client,
+        role="care_coordinator",
+        record_id="rec-0001",
+        field="member_name",
+        purpose="treatment",
+        reidentify=True,
+    )
     assert ok["allowed"] is True and not str(ok["value"]).startswith("tok_")
 
 
@@ -158,9 +173,16 @@ def test_regression_unknown_record_404(client):
 
 # ------------------------------- LLM SURFACE -------------------------------
 
+
 def test_smoke_llm_status(client):
     s = client.get("/llm").json()
-    assert set(s["providers"]) == {"anthropic", "openai", "ollama", "openrouter"}
+    assert set(s["providers"]) == {
+        "anthropic",
+        "openai",
+        "ollama",
+        "openrouter",
+        "gateway",
+    }
     assert s["offline_fallback"] is True
 
 
