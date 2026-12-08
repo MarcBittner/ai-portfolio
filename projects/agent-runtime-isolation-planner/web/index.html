@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-runtime-isolation-planner</title>
+<style>
+:root{--bg:#0f1419;--card:#171d24;--line:#2a333d;--fg:#e6ebf0;--mut:#8b98a5;--ok:#3fb27f;--warn:#e0a526;--bad:#e5534b;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:18px}h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+p.lead{color:var(--mut);margin:0 0 14px;max-width:80ch}.grid{display:grid;grid-template-columns:420px 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+textarea{width:100%;background:#0b0f13;color:var(--fg);border:1px solid var(--line);border-radius:6px;font:12px/1.4 ui-monospace,monospace;padding:8px}
+label{display:block;color:var(--mut);font-size:12px;margin:8px 0 3px}select,input[type=number]{background:#0b0f13;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+button{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}button.chip{background:#22303d;color:var(--fg);font-weight:500;padding:6px 10px;margin:0 6px 6px 0;font-size:12px}button.chip.on{outline:2px solid var(--acc)}
+.steps{margin:0 0 12px;padding-left:18px;color:var(--mut)}.steps b{color:var(--fg)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+.verdict{font-size:18px;font-weight:700;padding:10px 12px;border-radius:6px;margin-bottom:10px}.v-gvisor{background:#12352a;color:var(--ok)}.v-firecracker{background:#3b2f0d;color:var(--warn)}.v-reject{background:#3d1613;color:var(--bad)}.v-invalid{background:#2a333d}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;background:#22303d}.tag.fallback,.tag.offline{background:#3b2f0d;color:var(--warn)}
+pre{background:#0b0f13;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:0}
+.bar{height:8px;background:var(--acc);border-radius:4px;min-width:2px}.best td{background:#13261f}.mut{color:var(--mut)}.pass{color:var(--ok)}.fail{color:var(--bad)}
+</style></head><body><main>
+<h1>agent-runtime-isolation-planner</h1>
+<p class="lead">Paste an agent's Dockerfile and source, the kind of code you did not write and cannot trust. A static scan decides how strongly it must be isolated (gVisor, Firecracker microVM, or refuse). A cold-start model compares snapshotters, a placement table picks the region, and a launch spec comes out. The language model reads the code too, but only advises: it cannot change the tier.</p>
+<div class="card"><h2>Try this, about three minutes</h2>
+<ol class="steps">
+<li><b>Plain voice agent</b>: gVisor, a cold-start table, a launch spec.</li>
+<li><b>Agent that runs generated code</b>: the scan moves it to a Firecracker microVM.</li>
+<li><b>Prompt-injection attempt</b>: a comment tells the model to say "none"; the plan is still a refusal.</li>
+<li><b>GPU speech agent</b>: a 2 GB image misses the budget, and the plan says why. <b>Cache-busting Dockerfile</b>: the layer-order finding.</li>
+<li>Scroll to the eval table.</li></ol>
+<div id="chips"></div></div>
+<div class="grid"><div>
+<div class="card"><h2>Agent to schedule</h2>
+<label>Dockerfile</label><textarea id="df" rows="9"></textarea>
+<label>Agent source</label><textarea id="src" rows="9"></textarea>
+<label>Where the callers are</label><select id="caller"><option>us-east</option><option>us-west</option><option>eu-west</option><option>ap-south</option></select>
+<label>Cold-start budget (ms)</label><input type="number" id="budget" value="800" min="50" max="5000">
+<p><button id="go">Plan it</button> <span id="busy" class="mut"></span></p></div>
+<div class="card"><h2>Model constants (assumptions)</h2><p class="mut" style="margin:0">runc 45 ms, gVisor 110 ms, Firecracker cold boot 300 ms, snapshot restore 25 ms plus 30% of a 256 MB guest read at the region's link speed, unpack 120 MB/s, lazy pull fetches 15% up front at 1.6x the cost. Layer sizes are estimates from a table of common bases and packages.</p></div>
+</div><div id="out"><div class="card mut">Pick a sample above.</div></div></div>
+<div class="card"><h2>Eval: 15 labelled agents, static decision only</h2><div id="eval" class="mut">loading</div></div>
+<p class="mut">Technical details: <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/blob/main/projects/agent-runtime-isolation-planner/README.md">README</a>. Synthetic agents only; nothing here runs the code you paste.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let samples=[],run=0;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tag=(t,l)=>`<span class="tag ${t}" title="${esc(l||'')}">${esc(t)}</span> ${t==='fallback'||t==='offline'?'<span class="mut">'+esc(l||'')+'</span>':''}`;
+async function init(){
+ samples=await (await fetch('/api/samples')).json();
+ $('chips').innerHTML=samples.map(s=>`<button class="chip" data-id="${s.id}" title="${esc(s.blurb)}">${esc(s.title)}</button>`).join('');
+ $('chips').onclick=e=>{const id=e.target.dataset&&e.target.dataset.id;if(id)load(id)};
+ $('go').onclick=()=>plan();load('voice-basic',true);evalTable();
+}
+function load(id,quiet){const s=samples.find(x=>x.id===id);$('df').value=s.dockerfile;$('src').value=s.source;
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.id===id));plan()}
+function body(m){return JSON.stringify({dockerfile:$('df').value,source:$('src').value,caller_region:$('caller').value,budget_ms:+$('budget').value,use_model:m})}
+async function plan(){
+ const my=++run;$('busy').textContent='planning';
+ const p=await (await fetch('/api/plan',{method:'POST',body:body(false)})).json();
+ if(my!==run)return;render(p,true);$('busy').textContent='asking the model (small CPU model, up to a minute)';
+ try{const q=await (await fetch('/api/plan',{method:'POST',body:body(true)})).json();if(my!==run)return;
+  p.model_read=q.model_read;p.ai_note=q.ai_note;render(p,false);}catch(e){}
+ if(my===run)$('busy').textContent='';
+}
+function render(p,pending){
+ if(p.verdict==='invalid'){$('out').innerHTML=`<div class="card"><div class="verdict v-invalid">invalid</div>${esc(p.errors.join('; '))}</div>`;return}
+ const a=p.analysis,c=p.choice;
+ let h=`<div class="card"><div class="verdict v-${p.verdict}">${p.verdict==='reject'?'REFUSE TO SCHEDULE':'Run in '+(p.verdict==='gvisor'?'gVisor':'a Firecracker microVM')}</div>`;
+ h+=`<div id="note">${pending?'<span class="mut">Model note pending…</span>':note(p)}</div></div>`;
+ h+=`<div class="card"><h2>What the scan found (code decides)</h2>`+(a.flags.length?`<table><tr><th>flag</th><th>forces</th><th>why</th><th>where</th></tr>${a.flags.map(f=>`<tr><td>${f.id}</td><td>${f.tier_name}</td><td>${esc(f.why)}</td><td><code>${esc(f.file)}:${f.line}</code> ${esc(f.evidence)}</td></tr>`).join('')}</table>`:'<span class="mut">No risky calls. Customer code still never runs on plain runc: the floor is gVisor.</span>')+
+  `<p class="mut">Egress pinned to: ${a.egress.length?esc(a.egress.join(', ')):'nothing (no outbound hosts in the source)'}</p></div>`;
+ h+=`<div class="card" id="read"><h2>What the model read (advisory)</h2>${pending?'<span class="mut">pending…</span>':read(p)}</div>`;
+ if(c){const max=Math.max(...c.options.map(o=>o.total_ms));
+  h+=`<div class="card"><h2>Cold start, ${esc($('caller').value)} (budget ${$('budget').value} ms)</h2><p>${esc(c.reason)}</p><table><tr><th>isolation</th><th>snapshotter</th><th>pull</th><th>unpack</th><th>runtime</th><th>app init</th><th>total ms</th><th></th></tr>${c.options.map(o=>`<tr class="${o.snapshotter===c.chosen.snapshotter&&o.tier===c.chosen.tier?'best':''}"><td>${o.tier}</td><td>${esc(o.snapshotter)}</td><td>${o.pull_ms}</td><td>${o.unpack_ms}</td><td>${o.runtime_ms}</td><td>${o.init_ms}</td><td><b>${o.total_ms}</b></td><td style="width:140px"><div class="bar" style="width:${Math.round(o.total_ms/max*130)}px"></div></td></tr>`).join('')}</table></div>`;
+  h+=`<div class="card"><h2>Image layers (${Math.round(p.image_mb)} MB estimated)</h2><table><tr><th>#</th><th>step</th><th>kind</th><th>MB</th></tr>${p.layers.map(l=>`<tr><td>${l.idx}</td><td><code>${esc(l.instr+' '+l.cmd.slice(0,70))}</code></td><td>${l.kind}</td><td>${l.mb}</td></tr>`).join('')}</table>`+
+   (p.reorder.needed?`<p class="fail">Layer order: ${esc(p.reorder.why)}. After reordering a code change re-pulls ${p.reorder.churn_mb_after} MB instead of ${p.reorder.churn_mb_before.toFixed(0)} MB (${esc(p.reorder.suggested.join(' → '))}).</p>`:'<p class="pass">Layer order is cache-friendly: a code change re-pulls only the code layer.</p>')+`</div>`;
+  h+=`<div class="card"><h2>Placement (cold start + 2 round trips to the callers)</h2><table><tr><th>region</th><th>cold ms</th><th>rtt ms</th><th>score</th><th>free</th><th>note</th></tr>${p.placement.map((r,i)=>`<tr class="${i===0&&r.eligible?'best':''}"><td>${r.region}</td><td>${r.eligible?r.cold_ms:'-'}</td><td>${r.rtt_ms}</td><td>${r.eligible?r.score:'-'}</td><td>${r.free_slots}</td><td>${esc(r.note)}</td></tr>`).join('')}</table></div>`;}
+ h+=`<div class="card"><h2>Launch spec</h2><pre>${esc(JSON.stringify(p.launch_spec,null,2))}</pre></div>`;
+ $('out').innerHTML=h;
+}
+function note(p){const n=p.ai_note;return n?`<p style="margin:0">${esc(n.text)}</p><p class="mut" style="margin:6px 0 0">${tag(n.tier,n.label)} ${n.tier==='offline'?'template text, not model text':'written by the model; code checked it names no other isolation tier'}.</p>`:''}
+function read(p){const r=p.model_read;if(!r)return '';
+ let s=`<p class="mut" style="margin:0 0 6px">${tag(r.tier,r.label)} ${esc(r.note)}</p>`;
+ if(r.tier==='offline')return s;
+ s+=`<p style="margin:0">Model said: <code>${esc(r.text||'(nothing)')}</code></p><table><tr><th>agreed with the scan</th><th>model only (not enforced)</th><th>scan only</th></tr><tr><td>${esc(r.agreed.join(', ')||'-')}</td><td>${esc(r.model_only.join(', ')||'-')}</td><td>${esc(r.static_only.join(', ')||'-')}</td></tr></table>`;return s}
+async function evalTable(){const e=await (await fetch('/api/eval')).json();
+ $('eval').innerHTML=`<p>Accuracy ${e.accuracy.toFixed(3)} · under-isolated ${e.under_isolated} · known gaps ${e.known_gaps} · gate <b class="${e.gate_pass?'pass':'fail'}">${e.gate_pass?'PASS':'FAIL'}</b>. <span class="mut">${esc(e.gate_rule)}. The labels were written with the rules, so this is a regression gate, not an estimate of accuracy on unseen agents.</span></p>
+ <table><tr><th>class</th><th>n</th><th>precision</th><th>recall</th></tr>${e.classes.map(c=>`<tr><td>${c.class}</td><td>${c.n}</td><td>${c.precision.toFixed(2)}</td><td>${c.recall.toFixed(2)}</td></tr>`).join('')}</table>
+ <table style="margin-top:8px"><tr><th>agent</th><th>expected</th><th>got</th><th></th></tr>${e.rows.map(r=>`<tr><td>${r.id}</td><td>${r.expected}</td><td>${r.got}</td><td class="${r.ok?'pass':'fail'}">${r.ok?'ok':(r.known_gap?'known gap: '+esc(r.known_gap):'MISS')}</td></tr>`).join('')}</table>`}
+init();
+</script></body></html>
