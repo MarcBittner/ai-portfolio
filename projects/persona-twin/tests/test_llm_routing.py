@@ -69,6 +69,20 @@ class InvalidJSONOnceProvider:
         )
 
 
+class AlwaysGarbageProvider:
+    name = "openrouter"
+
+    async def complete(self, request, spec) -> LLMResponse:
+        return LLMResponse(
+            text="",
+            provider=self.name,
+            model=spec.id,
+            usage=LLMUsage(input_tokens=1, output_tokens=0),
+            latency_ms=1.0,
+            cost_usd=0.0,
+        )
+
+
 class TestRegistry:
     def test_loads_all_providers(self):
         providers = {s.provider for s in REGISTRY.specs}
@@ -172,6 +186,18 @@ class TestRouter:
         )
         assert flaky.calls == 2  # one retry
         assert parsed.answer == "Black Krim."
+
+    async def test_structured_garbage_falls_back_to_mock(self):
+        router = LLMRouter(
+            REGISTRY,
+            {"openrouter": AlwaysGarbageProvider(), "mock": MockProvider()},
+            objective="cost",
+        )
+        parsed, response, _ = await router.complete_structured(
+            LLMRequest(system="s", user=CONTEXT_PROMPT), TwinAnswer
+        )
+        assert response.provider == "mock"
+        assert isinstance(parsed, TwinAnswer)
 
     async def test_all_failed_raises(self):
         router = LLMRouter(REGISTRY, {"anthropic": FailingProvider()}, objective="cost")
