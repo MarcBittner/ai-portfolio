@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch ask to shipped loop</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>One-line ops ask to shipped, measured change</h1>
+  <p>A dispatcher sends a vague message. The model asks the scope questions that are missing, code measures the change on synthetic dispatch data, the weekly note quotes only numbers the code computed, and an AI-written patch gets a critical review.</p>
+  <nav>
+    <button class="tab on" data-tab="flow">Walkthrough</button>
+    <button class="tab" data-tab="eval">Eval</button>
+  </nav>
+</header>
+<main id="flow">
+  <section>
+    <h2>1. The ask (as it arrived in chat)</h2>
+    <div id="samples" class="row"></div>
+    <textarea id="ask" rows="3" maxlength="600"></textarea>
+    <label class="mut"><input type="checkbox" id="useModel" checked> Let the shared model write the questions and the weekly note (tier shown with each answer; code always runs)</label>
+    <div class="row"><button id="scope" class="primary">Find the missing scope</button></div>
+  </section>
+  <section id="scoped" hidden>
+    <h2>2. What the ask leaves out</h2>
+    <div id="present"></div>
+    <table id="qs"></table>
+    <div id="qtier"></div>
+    <div class="row"><button id="answer">Fill in the answers from the stakeholder</button></div>
+    <div id="answers"></div>
+  </section>
+  <section id="shipsec" hidden>
+    <h2>3. Ship it, measure it</h2>
+    <p class="mut">Replay 60 synthetic jobs and 9 drivers through two policies: a dispatcher sweeping the board every <span id="sweep"></span> minutes, and auto-assign on the <code>jobs.created</code> event (nearest idle driver with matching equipment).</p>
+    <div class="row"><button id="ship" class="primary">Run the comparison</button></div>
+    <div id="shipout"></div>
+  </section>
+  <section id="reviewsec" hidden>
+    <h2>4. Review the AI-written patch before it ships</h2>
+    <div id="patches" class="row"></div>
+    <pre id="code"></pre>
+    <div class="row"><button id="review" class="primary">Review it</button></div>
+    <div id="reviewout"></div>
+  </section>
+</main>
+<main id="evalpane" hidden>
+  <section>
+    <h2>Eval: labelled asks and labelled patches</h2>
+    <p class="mut">Eight labelled chat messages (which scope facts are present) and six labelled patches (which flaws they contain). Per class, with a regression gate at 0.90.</p>
+    <div id="evalout">loading</div>
+  </section>
+</main>
+<footer><p class="mut">Synthetic data throughout. Numbers come from code; the model phrases and critiques, and any number it invents is rejected. See the README, Technical details.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>
