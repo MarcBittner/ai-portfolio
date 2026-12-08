@@ -1623,5 +1623,10 @@
     "name": "ai-usage-sensor-risk-pipeline",
     "tag": "Endpoint sensors report AI use; an event-driven, multi-tenant pipeline builds the AI application inventory, scores risk and decides allow, coach or block per tenant policy. Code redacts payloads, scores and decides; a model only judges ambiguous traffic (validated labels, else abstain) and words the coaching note. Eval against a host-list baseline, throughput figure.",
     "url": "https://ai-usage-sensor-risk-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "dataroom-claim-checker",
+    "tag": "Opens a messy deal data room with unknown file layouts, checks every management claim with deterministic, source-traced numbers (confirmed, contradicted, needs review, no data), names the definition that explains a wrong figure, and gates changes with a per-class eval.",
+    "url": "https://dataroom-claim-checker.demo.tanglement.ai"
   }
 ]
