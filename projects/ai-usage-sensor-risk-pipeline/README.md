@@ -15,7 +15,7 @@ Employees use AI tools nobody listed: a chat site in a browser tab, a coding age
 7. **Eval.** The pipeline against a host-list-only baseline on 14 labelled events: the baseline misses unlisted apps, never blocks, and never sees a payload.
 8. **Throughput.** Events per second and p95 per event on this small box.
 
-"Coaching note" asks the model to reword the scripted coaching text. The text is kept only if it is short and repeats none of the sensitive data; otherwise the scripted text is shown and the page says why.
+"Coaching note" asks the model to reword the scripted coaching text. The text is kept only if it is short, reads as a note (no letter greeting or fill-in placeholders) and repeats none of the sensitive data; otherwise the scripted text is shown and the page says why.
 
 ## Why it is built this way
 
@@ -40,7 +40,7 @@ cd projects/ai-usage-sensor-risk-pipeline
 - Python 3.11, FastAPI, pydantic; one static page; in-memory state, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB (`oracle.conf`).
 - `detect.py`: regex findings (cloud key, private key block, bearer token, SSN, email, Luhn-checked card), `redact()`, and `classify()`: signature match on host or desktop process, then a points score from path, request fields and page naming (at least 3 points is AI, 1 to 2 is ambiguous, 0 is not AI). Ambiguous goes to the model if enabled, else to review.
 - `pipeline.py`: `Bus` (topic to handlers), stages `normalize`, `classify`, `score`, `decide`, `record`, each timed in microseconds. Score = unlisted 35 or unapproved 30, secret 60, personal data 35, +10 if moved by paste or upload, capped at 100; per-tenant `coach_at` and `block_at`. Decisions kept per tenant, last 500. `bench()` replays the samples for events per second.
-- `coach.py`: model wording with `validate()` (5 to 45 words, none of the payload, no key patterns) and a scripted fallback.
+- `coach.py`: model wording with `validate()` (5 to 45 words, none of the payload, no key patterns, no placeholders or letter framing) and a scripted fallback.
 - `evaluate.py`: seven checks, all at a bar of 1.0: AI recall, AI precision, app accuracy, decision accuracy, abstains when unsure, no raw secret stored, tenant isolation. Offline and identical every run.
 - `llm.py`: shared gateway client (`LLM_GATEWAY_URL`); offline on any error; rate-limit responses are surfaced and never retried.
 - Tests: `tests/` (every labelled event, redaction, Luhn, same event under two policies, tenant isolation, nothing raw stored, inventory counts, model accept and reject paths, coach validator, eval gate, API validation). CI: `projects-ci`.

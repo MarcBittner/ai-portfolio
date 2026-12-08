@@ -15,6 +15,8 @@ def validate(text: str, app_name: str, forbidden: list[str]) -> bool:
     if not 5 <= words <= 45:
         return False
     low = text.lower()
+    if "[" in text or low.startswith(("hi ", "dear ", "hello")) or "regards" in low:
+        return False
     if any(f and f.lower() in low for f in forbidden):
         return False
     return not re.search(r"\d{3}-\d{2}-\d{4}|AKIA|PRIVATE KEY", text)
