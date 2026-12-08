@@ -233,5 +233,10 @@
     "name": "marketing-data-agent",
     "tag": "Data agent over a synthetic customer warehouse: model-written SQL behind a read-only guard, every result re-computed independently, refusals before any model call, an approved-and-simulated campaign brief, a latency and cost trace, and a per-class eval.",
     "url": "https://marketing-data-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-harness-bench",
+    "tag": "Workplace agent harness: act/ask/quiet policy, approval gates, crash-safe resume, injection and tenant checks, and a prompt regression gate.",
+    "url": "https://agent-harness-bench.demo.tanglement.ai"
   }
 ]

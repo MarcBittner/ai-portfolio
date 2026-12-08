@@ -46,5 +46,6 @@
  "model-eval-sandbox": "https://model-eval-sandbox.demo.tanglement.ai",
  "diligence-memo-agent": "https://diligence-memo-agent.demo.tanglement.ai",
  "workflow-automation-finder": "https://workflow-automation-finder.demo.tanglement.ai",
- "marketing-data-agent": "https://marketing-data-agent.demo.tanglement.ai"
+ "marketing-data-agent": "https://marketing-data-agent.demo.tanglement.ai",
+ "agent-harness-bench": "https://agent-harness-bench.demo.tanglement.ai"
 }
