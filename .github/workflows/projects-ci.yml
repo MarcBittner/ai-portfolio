@@ -96,6 +96,7 @@ jobs:
           - terraform-policy-review-agent
           - network-config-review-agent
           - zero-trust-access-explainer
+          - helm-deployment-debug-agent
           - library-assistant-rag
           - fleet-bringup-console
           - detection-engineering-agent
