@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playback incident triage</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5d6b7c;--line:#dde2e9;--ok:#167a3e;--bad:#b3261e;--acc:#1f5fbf;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px;background:#10233f;color:#fff}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:#c5d3e8;max-width:900px}
+main{max-width:1060px;margin:0 auto;padding:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 6px;font-size:16px}h3{margin:12px 0 4px;font-size:14px}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut)}
+tr.click{cursor:pointer}tr.click:hover{background:#f1f5fb}tr.sel{background:#e8f0fc}
+.kpi{display:flex;gap:24px;flex-wrap:wrap;margin:10px 0}.kpi b{display:block;font-size:22px}
+.mut{color:var(--mut)}.tag{display:inline-block;padding:0 8px;border-radius:10px;background:#eef2f8;font-size:12px}
+.tag.durable{background:#fff4d6;color:var(--warn)}.tag.focused{background:#e4f4ea;color:var(--ok)}
+.banner{padding:10px 14px;border-radius:6px;margin:8px 0;background:#eef2f8}.banner.warn{background:#fff4d6;color:var(--warn)}
+pre{white-space:pre-wrap;background:#f1f3f6;padding:8px;border-radius:6px;font:13px/1.4 ui-monospace,monospace}
+textarea{width:100%;height:110px;font:13px ui-monospace,monospace}
+ol.steps{color:var(--mut);padding-left:20px;margin:0}ol.steps b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+<h1>Playback incident triage</h1>
+<p>Playback events from video SDKs go into an ingest service. Code finds which slice of the fleet is bad and what changed. A model then drafts the note to the customer's developer. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>Try this (about 3 minutes)</h2>
+<ol class="steps">
+<li><b>Send the sample stream</b> below: 6,200 events delivered, some twice, some late.</li>
+<li><b>Open each incident.</b> The slice, the numbers against the rest of the fleet, and the release that lines up with the start.</li>
+<li><b>Draft customer note</b> asks the shared model gateway. The tier that answered is shown.</li>
+<li><b>Send a duplicate batch</b> at the bottom: the service drops it and says so.</li>
+</ol>
+</section>
+<section id="pipe">
+<h2>1. Event pipeline</h2>
+<button class="primary" id="load">Send sample stream</button>
+<div class="kpi" id="kpi"></div>
+<div class="mut">At-least-once delivery in, one row per event id out. Late events are kept; malformed ones are rejected.</div>
+</section>
+<section id="incs" hidden>
+<h2>2. Incidents found</h2>
+<table><thead><tr><th>#</th><th>Slice</th><th>Problem</th><th>Bad sessions</th><th>Fix</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="detail"></div>
+</section>
+<section>
+<h2>3. Send your own events</h2>
+<textarea id="own">[{"id":"ev00000","ts":1700000000,"platform":"ios","sdk":"4.1.0","edge":"iad-1","rendition":"480p","codec":"h264","customer":"social-app","ttff_ms":640,"rebuffer_ms":90,"error":null}]</textarea>
+<div><button id="send">POST /api/events</button> <span id="sendout" class="mut"></span></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+function kpi(s){$("kpi").innerHTML=[["received",s.received],["stored",s.stored],["duplicates dropped",s.duplicates_dropped],["late accepted",s.late_accepted],["rejected",s.rejected]].map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join("")}
+let incs=[];
+async function loadIncs(){
+  const d=await fetch("/api/incidents").then(r=>r.json());incs=d.incidents;
+  $("incs").hidden=false;
+  $("rows").innerHTML=incs.map((i,n)=>`<tr class="click" data-n="${n}"><td>${i.id}</td><td>${esc(Object.entries(i.slice).map(([k,v])=>k+"="+v).join(", "))}</td><td>${esc(i.kind.replace(/_/g," "))}</td><td>${i.bad} of ${i.events}</td><td><span class="tag ${i.remedy.class}">${i.remedy.class}</span></td></tr>`).join("");
+  document.querySelectorAll("tr.click").forEach(tr=>tr.onclick=()=>show(+tr.dataset.n));
+}
+function show(n){
+  document.querySelectorAll("tr.click").forEach((t,i)=>t.classList.toggle("sel",i==n));
+  const i=incs[n];
+  const sc=i.suspect_change?`<div class="banner">Lines up with: <b>${esc(i.suspect_change.what)}</b></div>`:`<div class="banner warn">No release in the deploy log lines up with this start.</div>`;
+  $("detail").innerHTML=`<h3>${i.id}: evidence</h3>${sc}
+  <table><tr><th></th><th>This slice</th><th>Typical</th></tr>
+  <tr><td>Bad session rate</td><td>${(i.bad_rate*100).toFixed(0)}%</td><td>${(i.bad_rate_elsewhere*100).toFixed(0)}%</td></tr>
+  <tr><td>First frame (slice p95 / typical median)</td><td>${i.p95_ttff_ms} ms</td><td>${i.median_ttff_ms_elsewhere} ms</td></tr>
+  <tr><td>Rebuffer (slice p95 / typical median)</td><td>${i.p95_rebuffer_ms} ms</td><td>${i.median_rebuffer_ms_elsewhere} ms</td></tr>
+  <tr><td>Error codes</td><td>${esc(i.error_codes.join(", ")||"none")}</td><td></td></tr>
+  <tr><td>Customers hit</td><td>${esc(i.customers.join(", "))}</td><td></td></tr>
+  <tr><td>Explains</td><td>${(i.explains*100).toFixed(0)}% of all bad sessions</td><td></td></tr></table>
+  <h3>Recommended fix: <span class="tag ${i.remedy.class}">${i.remedy.class}</span></h3><div>${esc(i.remedy.why)}.</div>
+  <h3>Customer note</h3><button class="primary" id="note">Draft customer note</button><div id="noteout" class="mut"></div>`;
+  $("note").onclick=async()=>{
+    $("note").disabled=true;$("noteout").textContent="Asking the gateway (a small CPU model can take up to a minute)...";
+    const d=await post("/api/incidents/"+i.id+"/note");const m=d.model;
+    const tier=`<div class="mut">Answered by tier: <b>${esc(m.tier)}</b>. ${esc(m.label||"")}</div>`;
+    $("noteout").innerHTML=(m.text?`<pre>${esc(m.text)}</pre>`:`<div class="banner warn">No model text.</div>`)+tier+`<details><summary>Facts sent to the model</summary><pre>${esc(d.facts)}</pre></details>`;
+    $("note").disabled=false;
+  };
+}
+$("load").onclick=async()=>{
+  $("load").disabled=true;const d=await post("/api/load-sample");kpi(d.stats);await loadIncs();$("load").disabled=false;
+};
+$("send").onclick=async()=>{
+  let ev;try{ev=JSON.parse($("own").value)}catch(e){$("sendout").textContent="Not valid JSON.";return}
+  const r=await fetch("/api/events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({events:ev})});
+  const d=await r.json();if(!r.ok){$("sendout").textContent="Rejected: "+JSON.stringify(d.detail).slice(0,120);return}
+  $("sendout").textContent=`added ${d.added}, duplicates dropped ${d.duplicates}, rejected ${d.rejected}`;kpi(d.stats);
+};
+fetch("/api/pipeline").then(r=>r.json()).then(d=>{kpi(d.stats);if(d.stats.stored)loadIncs()});
+</script>
+</body>
+</html>
