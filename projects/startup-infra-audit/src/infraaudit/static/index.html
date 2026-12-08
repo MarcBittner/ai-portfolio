@@ -93,7 +93,7 @@ function render(){
   document.querySelectorAll('.card.f').forEach(c=>c.onclick=()=>open(c.dataset.id));
   const usd=s.saved_usd_month, mins=s.saved_minutes_week;
   $('saved').innerHTML=s.applied.length?`${s.applied.length} fix(es) applied. Monthly cloud bill: <b>$${Math.abs(usd)} ${usd>=0?'lower':'higher'}</b> · CI time saved: <b>${mins} min/week</b> (prices and run counts are bundled estimates).`
-   :`Nothing applied yet. Open fixes would change cost by $${s.open_usd_month}/month saved and ${s.open_minutes_week} CI min/week.`;
+   :`Nothing applied yet. Applying every open fix would cut $${s.open_usd_month}/month from the cloud bill and ${s.open_minutes_week} CI minutes/week.`;
   $('brief').disabled=!s.findings.length;$('patch').disabled=!s.applied.length;
   $('status').textContent=`${s.findings.length} finding(s) open in ${s.files.length} file(s) (${s.source}). Overall readiness ${s.scores.overall}/100.`;
 }
@@ -112,7 +112,7 @@ async function open(id){
    <div id="wording" class="dim"></div><div id="fixmsg" class="err"></div></div>`;
   $('explain').onclick=async()=>{$('wording').textContent='asking the model (the free CPU model can take up to a minute)…';try{wording($('wording'),await api('/api/explain',{id}))}catch(e){$('wording').textContent=e.message}};
   $('fix').onclick=async()=>{try{const r=await api('/api/fix',{id});state=r;sel=null;render();
-     $('detail').innerHTML=`<div class="card"><h3>Fixed and re-scanned</h3><p>${esc(r.applied.rule)} in ${esc(r.applied.file)} cleared; the re-scan found no new problem. Overall readiness is now ${r.scores.overall}/100.</p></div>`;
+     $('detail').innerHTML=`<div class="card"><h3>Fixed and re-scanned</h3><p>${esc(r.last.rule)} in ${esc(r.last.file)} cleared; the re-scan found no new problem. Overall readiness is now ${r.scores.overall}/100.</p></div>`;
   }catch(e){$('fixmsg').textContent=e.message}};
 }
 async function load(body){
