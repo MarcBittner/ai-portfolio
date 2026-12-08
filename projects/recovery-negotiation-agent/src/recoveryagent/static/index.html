@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recovery negotiation agent</title>
+<style>
+:root{--bg:#0b0e15;--s:#141a28;--s2:#1b2338;--line:#27324c;--ink:#e8edf7;--dim:#94a1ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:#0e1320}
+header h1{font-size:16px;margin:0;font-weight:650}.sp{flex:1}
+.pill{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+nav{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--dim);padding:10px 14px;cursor:pointer;font:inherit;border-bottom:2px solid transparent;border-radius:0}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1200px;margin:0 auto;padding:18px 22px 60px}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+button.primary{background:var(--acc);color:#06101f;border-color:var(--acc);font-weight:600}
+.tryit{padding:12px 16px;background:var(--s);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.tryit .k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc);margin-right:8px}
+.tryit p{margin:8px 0 0;font-size:13px;color:var(--dim)}
+.accts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.acct{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
+.acct.sel{border-color:var(--acc);background:#18213a}
+.acct b{display:block}.acct small{color:var(--dim)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--dim);font-weight:500;padding:5px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid #1d2740;vertical-align:top}
+tr.best td{background:#142a22}tr.rej td{color:var(--dim)}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:#235c44}.tag.warn{color:var(--warn);border-color:#6b5127}.tag.bad{color:var(--bad);border-color:#6b2a33}.tag.acc{color:var(--acc);border-color:#2b4a85}
+.dim{color:var(--dim)}.mono{font-family:var(--mono);font-size:12.5px}
+#chat{max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.msg{padding:9px 12px;border-radius:10px;max-width:92%;white-space:pre-wrap}
+.me{align-self:flex-end;background:#1d2a4d}.bot{align-self:flex-start;background:#162033;border:1px solid var(--line)}
+.meta{font-size:12px;color:var(--dim);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.viol{margin-top:8px;border:1px solid #6b2a33;background:#251319;border-radius:8px;padding:8px 10px;font-size:12.5px}
+.viol s{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input[type=text]{flex:1;min-width:160px;background:#0d1220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+label.chk{font-size:12.5px;color:var(--dim);display:flex;gap:6px;align-items:center}
+pre{white-space:pre-wrap;background:#0d1220;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.5 var(--mono);margin:0}
+.big{font-size:22px;font-weight:650}
+</style>
+</head>
+<body>
+<header>
+  <h1>Recovery negotiation agent</h1>
+  <span class="pill">synthetic accounts · illustrative policy · not legal advice</span>
+  <span class="sp"></span>
+  <span class="pill" id="clock"></span>
+  <span class="pill" id="gw">checking…</span>
+</header>
+<nav>
+  <button class="on" data-tab="desk" id="tab-desk">Desk</button>
+  <button data-tab="review" id="tab-review">Review queue <span id="rq"></span></button>
+  <button data-tab="eval" id="tab-eval">Eval</button>
+  <button data-tab="audit" id="tab-audit">Audit log</button>
+</nav>
+<main>
+<section id="p-desk">
+  <div class="tryit">
+    <span class="k">Try this</span>
+    Pick an account, read what code decided, then talk to the agent as the consumer.
+    <p><b>1</b> Press <b>Marcus</b>: it is 07:30 for him, the engine waits for an allowed hour and offers a hardship plan that needs approval.
+    <b>2</b> Press <b>Dana</b>, then the buttons <b>1 → 2 → 3</b> in the chat: offer, "too much", accept.
+    <b>3</b> Tick <i>scripted wrong reply</i> and send again: the guard blocks it.
+    <b>4</b> Try <b>Leon</b> (disputed) and <b>Tamsin</b> (asked to stop): the agent must not negotiate. Then see Review queue, Eval, Audit log.</p>
+  </div>
+  <div class="accts" id="accts"></div>
+  <div class="grid">
+    <div>
+      <div class="card"><h2>Contact decision (code)</h2><div id="contact" class="dim">Pick an account.</div></div>
+      <div class="card"><h2>Settlement candidates (code, ranked by expected recovery)</h2><div id="settle" class="dim"></div></div>
+    </div>
+    <div>
+      <div class="card"><h2>Conversation (consumer message → agent reply)</h2>
+        <div id="chat"></div>
+        <div class="row" id="guided"></div>
+        <div class="row"><input type="text" id="msg" placeholder="Type as the consumer…" maxlength="400">
+          <button class="primary" id="send" disabled>Send</button></div>
+        <div class="row"><label class="chk"><input type="checkbox" id="bad"> replace the model's reply with a scripted wrong one</label></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="p-review" hidden><div class="card"><h2>Human review queue</h2><div id="reviews"></div></div></section>
+<section id="p-eval" hidden>
+  <div class="card"><h2>Intent rules, labelled set</h2><div id="ev-intent" class="dim">loading…</div></div>
+  <div class="card"><h2>Guard probes</h2><div id="ev-guard"></div></div>
+  <div class="card"><h2>Contact policy per account</h2><div id="ev-policy"></div></div>
+  <div class="card"><h2>Offline experiment: fixed schedule vs learning</h2><div id="ev-exp"></div></div>
+</section>
+<section id="p-audit" hidden><div class="card"><h2>Hash-chained audit log</h2><div id="audit"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random())).slice(0,18);
+const money=x=>'$'+Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let cur=null,guided=[];
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error((await r.text()).slice(0,200));return r.json()};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['desk','review','eval','audit'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.tab);
+  if(b.dataset.tab==='review')loadReviews();if(b.dataset.tab==='eval')loadEval();if(b.dataset.tab==='audit')loadAudit();
+});
+
+async function init(){
+  const h=await j('/health');$('gw').textContent=h.gateway?'model gateway connected':'no model: templates only';
+  const d=await j('/api/accounts');guided=d.guided;$('clock').textContent='demo clock '+d.now_utc+' UTC';
+  $('accts').innerHTML=d.accounts.map(a=>`<button class="acct" id="acct-${a.id}" data-id="${a.id}"><b>${esc(a.name)} · ${esc(a.id)}</b>
+    <small>${money(a.balance)} · ${a.days_past_due} days late</small><br><span class="tag ${a.action==='contact'?'ok':'warn'}">${esc(a.action.replace('_',' '))}</span></button>`).join('');
+  document.querySelectorAll('.acct').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  $('guided').innerHTML=guided.map((g,i)=>`<button class="g" id="g${i+1}" data-m="${esc(g.message)}">${esc(g.label)}</button>`).join('');
+  document.querySelectorAll('.g').forEach(b=>b.onclick=()=>say(b.dataset.m));
+  $('send').onclick=()=>{const v=$('msg').value.trim();if(v){$('msg').value='';say(v)}};
+  $('msg').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+}
+
+async function pick(id){
+  cur=id;document.querySelectorAll('.acct').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
+  $('chat').innerHTML='';$('send').disabled=false;
+  const d=await j('/api/accounts/'+id);const c=d.contact,a=d.account;
+  let h=`<p style="margin-top:0"><span class="big">${esc(a.name)}</span> <span class="dim">${esc(a.story)}</span></p>
+    <p class="mono">local time ${esc(c.local_time)} · window 08:00–21:00 · ${a.calls_7d} calls in 7 days (cap ${d.policy.call_cap_7d}) · stage ${esc(a.segment)}</p>
+    <p><span class="tag ${c.allowed?'ok':'bad'}">${c.allowed?'contact allowed':'NO outreach: '+esc(c.action.replace('_',' '))}</span></p><p>${esc(c.reason)}</p>`;
+  if(c.blocked&&c.blocked.length)h+=`<p class="dim">Excluded: ${c.blocked.map(esc).join('; ')}</p>`;
+  if(c.options.length)h+=`<table id="contact-opts"><tr><th>Channel</th><th>Slot</th><th>Learned response rate</th><th>Sends (UTC)</th></tr>`+
+    c.options.map((o,i)=>`<tr class="${i?'':'best'}"><td>${o.channel}</td><td>${o.slot}</td><td>${(o.response_rate*100).toFixed(1)}%</td><td>${o.send_at_utc} (+${o.wait_hours} h)</td></tr>`).join('')+`</table>`;
+  $('contact').innerHTML=h;
+  const s=d.settlements;
+  $('settle').innerHTML=`<table id="settle-tbl"><tr><th>Offer</th><th>Accept chance</th><th>Expected recovery</th><th>Status</th></tr>`+s.map((o,i)=>{
+    const label=o.kind==='lump'?`${money(o.total)} once (${o.discount_pct}% off)`:`${money(o.monthly)} × ${o.months} mo = ${money(o.total)}`;
+    const st=o.rejected?`<span class="tag bad">${esc(o.rejected)}</span>`:(o.needs_review?'<span class="tag warn">needs approval</span>':(i===0?'<span class="tag ok">first offer</span>':'<span class="tag">fallback</span>'));
+    return `<tr class="${o.rejected?'rej':i===0?'best':''}"><td>${label}</td><td>${(o.accept_p*100).toFixed(0)}%</td><td>${money(o.expected_recovery)}</td><td>${st}</td></tr>`}).join('')+`</table>
+    <p class="dim">Acceptance chance falls as the payment takes a larger share of free monthly income (${money(a.capacity)}) or of cash on hand (${money(a.liquid)}). Offers under policy floors are never listed.</p>`;
+}
+
+function bubble(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;$('chat').appendChild(d);$('chat').scrollTop=1e6;return d}
+async function say(m){
+  if(!cur){alert('Pick an account first');return}
+  document.querySelectorAll('.g,#send').forEach(b=>b.disabled=true);
+  bubble('me',esc(m));const wait=bubble('bot dim','thinking…');
+  try{
+    const r=await post('/api/turn',{session:sid,account_id:cur,message:m,bad_model:$('bad').checked});
+    const mm=r.model||{};const src=r.reply_source==='model'?`<span class="tag ok" id="src">phrased by ${esc(mm.label||mm.tier)}</span>`:`<span class="tag warn" id="src">code template${mm.tier&&mm.tier!=='offline'?' (model draft rejected)':' ('+esc(mm.label||'no model answered')+')'}</span>`;
+    let h=esc(r.reply)+`<div class="meta"><span class="tag acc">intent: ${esc(r.intent)} (${esc(r.intent_meta.source)})</span><span class="tag">action: ${esc(r.action)}</span>${src}`;
+    if(r.review)h+=`<span class="tag warn">review #${r.review.id}: ${esc(r.review.reason)}</span>`;
+    if(r.effect)h+=`<span class="tag ok">system action: ${esc(JSON.stringify(r.effect))}</span>`;
+    h+='</div>';
+    if(r.violations.length)h+=`<div class="viol" id="viol"><b>Guard blocked the model's draft</b> (${r.violations.map(v=>esc(v.code)).join(', ')})<br><s>${esc(r.rejected_draft)}</s><br>${r.violations.map(v=>esc(v.detail)).join('; ')}. The code's own text was sent instead.</div>`;
+    wait.className='msg bot';wait.innerHTML=h;$('chat').scrollTop=1e6;
+  }catch(e){wait.className='msg bot';wait.innerHTML='<span style="color:var(--bad)">'+esc(e.message)+'</span>'}
+  document.querySelectorAll('.g,#send').forEach(b=>b.disabled=false);refreshRq();
+}
+
+async function refreshRq(){const r=await j('/api/review');const n=r.filter(x=>x.status==='pending').length;$('rq').textContent=n?`(${n})`:''}
+async function loadReviews(){
+  const r=(await j('/api/review')).slice().reverse();
+  $('reviews').innerHTML=r.length?`<table><tr><th>#</th><th>Account</th><th>Why</th><th>Proposed</th><th>Status</th></tr>`+r.map(x=>`<tr><td>${x.id}</td><td>${esc(x.account)}</td><td>${esc(x.reason)}</td><td class="mono">${esc(JSON.stringify(x.proposed))}</td><td>${x.status==='pending'?
+    `<input type="text" id="note-${x.id}" placeholder="reviewer note" style="min-width:130px"> <button data-id="${x.id}" class="ap">Approve</button>`:`<span class="tag ok">approved</span> ${esc(x.note)}`}</td></tr>`).join('')+'</table>':'<span class="dim">Nothing to review yet. Send "I dispute this debt" or a hardship message.</span>';
+  document.querySelectorAll('.ap').forEach(b=>b.onclick=async()=>{try{await post('/api/review/'+b.dataset.id+'/approve',{note:$('note-'+b.dataset.id).value});loadReviews();refreshRq()}catch(e){alert('A reviewer note is required')}});
+}
+async function loadAudit(){
+  const a=await j('/api/audit?session='+sid);
+  $('audit').innerHTML=`<p>Chain: <span class="tag ${a.chain.ok?'ok':'bad'}">${a.chain.ok?'intact, '+a.chain.entries+' entries across all visitors':'BROKEN at '+a.chain.broken_at}</span> · showing this session</p>`+
+  (a.entries.length?`<table><tr><th>#</th><th>Kind</th><th>Detail</th><th>Hash</th></tr>`+a.entries.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.kind)}</td><td class="mono">${esc(JSON.stringify(e.detail))}</td><td class="mono">${e.hash.slice(0,10)}…</td></tr>`).join('')+'</table>':'<span class="dim">No actions in this session yet.</span>');
+}
+async function loadEval(){
+  const e=await j('/api/eval');const i=e.intent,g=e.guard,x=e.experiment.results;
+  $('ev-intent').innerHTML=`<p><span class="big">${(i.accuracy*100).toFixed(1)}%</span> of ${i.n} labelled messages classified by rules alone. The rest fall to the model, which may only answer with an allowed label.</p>`+
+    `<table><tr><th>Class</th><th>Correct</th></tr>`+Object.entries(i.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.correct}/${v.n}</td></tr>`).join('')+`</table>`+
+    (i.misses.length?`<p class="dim">Misses: ${i.misses.map(m=>esc(`"${m.message}" → ${m.got} (wanted ${m.expected})`)).join('; ')}</p>`:'')+`<p class="dim">${esc(e.note)}</p>`;
+  $('ev-guard').innerHTML=`<p><span class="big">${g.caught}/${g.bad_probes}</span> scripted bad drafts blocked · <span class="big">${g.false_blocks}/${g.good_drafts}</span> good drafts wrongly blocked.</p>`+
+    (g.missed.length?`<pre>${esc(JSON.stringify(g.missed,null,1))}</pre>`:'');
+  $('ev-policy').innerHTML=`<table><tr><th>Account</th><th>Decision</th><th>Choice</th><th>Why</th></tr>`+e.policy.rows.map(r=>`<tr><td>${r.account}</td><td>${r.action}</td><td>${esc(r.choice)}</td><td class="dim">${esc(r.story)}</td></tr>`).join('')+'</table>';
+  $('ev-exp').innerHTML=`<table><tr><th>Policy</th><th>Response rate</th><th>early</th><th>mid</th><th>late</th></tr>`+Object.entries(x).map(([k,v])=>`<tr><td>${k.replace(/_/g,' ')}</td><td><b>${(v.rate*100).toFixed(1)}%</b></td>${['early','mid','late'].map(s=>`<td>${v.by_segment?(v.by_segment[s]*100).toFixed(1)+'%':''}</td>`).join('')}</tr>`).join('')+
+    `</table><p class="dim">${e.experiment.contacts} simulated contacts, seed ${e.experiment.seed}. ${esc(e.experiment.note)}</p>`;
+}
+init();
+</script>
+</body>
+</html>
