@@ -530,6 +530,11 @@
     "url": "https://code-evaluation-dataset-builder.demo.tanglement.ai"
   },
   {
+    "name": "state-id-program-architect",
+    "tag": "A senior engineer's first deliverable for a state digital identity program: checks design choices against statute, budget and schedule, finds the cheapest design that works, and briefs the director.",
+    "url": "https://state-id-program-architect.demo.tanglement.ai"
+  },
+  {
     "name": "credential-issuance-review",
     "tag": "A reviewer for digital credential projects. A government agency wants to hand out a digital driving licence, a professional licence or a benefits credential.",
     "url": "https://credential-issuance-review.demo.tanglement.ai"

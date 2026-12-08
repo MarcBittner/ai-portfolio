@@ -95,7 +95,7 @@ async function intake(){const t=$('intext').value;const d=await api('/api/intake
   if(!d.named.length){$('inr').innerHTML=`<span class="warn">No requirement matched (${esc(d.source)}).</span>`;return}
   const e=extra[cur]||(extra[cur]=[]);let added=[];for(const n of d.named)if(!e.includes(n.id)&&!C().requirements.some(r=>r.id===n.id)){e.push(n.id);added.push(n.name)}
   $('inr').innerHTML=`<p class="ok">Matched: ${d.named.map(n=>esc(n.name)).join('; ')} <span class="pill dim">${esc(d.source)}</span></p><p class="dim">${added.length?'Added to '+esc(C().name)+'. The program is rechecked below.':'Already a requirement of this program.'}</p>`;
-  head();await check()}
+  head();$('rec').innerHTML='<span class="dim">Requirements changed: press "Find the cheapest design that works" again.</span>';await check()}
 async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
   $('evalr').innerHTML=`<p><span class="pill ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span></p>
   <table><tr><td>Hand-labelled design changes (the checker must name exactly the right failures)</td><td>${d.cases_correct} of ${d.cases}</td></tr>
