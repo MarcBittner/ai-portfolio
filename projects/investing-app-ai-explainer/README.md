@@ -18,7 +18,7 @@ The backend slice of a consumer investing app, with one AI feature: a plain-Engl
 ## Try it (three minutes)
 
 1. Open the live link. **Account** shows Ana's November figures and the stale connection.
-2. Click **Explain this month**. The label under the text says which model wrote it, or why the template was used instead. Click **Reject** and the previous version returns.
+2. Click **Explain this month**. The label under the text says which model wrote it, or why the template was used instead. Click it a second time, then **Reject** the newer one: the earlier version returns.
 3. **Ask** tab: click "Should I buy more of the index fund?" (refused), then "What fees was I charged?" (answered from the ledger).
 4. **Safety and audit** tab: read your own rows, then the other customer's. Watch the audit log.
 5. **Database** tab: the monthly query's plan with and without the index. **Quality and patches** tab: the eval table and a dependency patch check.
