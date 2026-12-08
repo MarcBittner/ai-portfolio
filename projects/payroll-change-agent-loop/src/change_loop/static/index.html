@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>payroll-change-agent-loop</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:950px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px}
+nav{display:flex;gap:8px;margin-bottom:12px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.5;cursor:wait}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+textarea{width:100%;height:120px;font:14px/1.45 system-ui,sans-serif;border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+.banner{padding:10px 14px;border-radius:8px;font-weight:700;margin-bottom:12px}
+.READY_FOR_REVIEW{background:#d9f2e4;color:var(--ok)}.REJECTED,.REFUSED{background:#fadad7;color:var(--bad)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.step{font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px;background:#e8ebf2;color:var(--mute)}
+.step.done{background:#d9f2e4;color:var(--ok)}.step.fail{background:#fadad7;color:var(--bad)}
+.chk{font-size:14px;padding:3px 0;border-bottom:1px solid var(--line)}.chk:last-child{border:0}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;margin-right:6px}
+.tag.p{background:#d9f2e4;color:var(--ok)}.tag.f{background:#fadad7;color:var(--bad)}.tag.w{background:#fdebd0;color:var(--warn)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.mute{color:var(--mute)}.note{font-size:13px;color:var(--mute);margin-top:6px}
+pre{background:#fafbfd;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12.5px;overflow:auto;margin:6px 0}
+.lab{font-weight:600;font-size:12px;text-transform:uppercase;color:var(--mute)}label{font-size:14px}
+</style></head><body>
+<header><h1>payroll-change-agent-loop</h1>
+<p>A change request for a multi-country payroll service goes through an agent loop: spec, plan, execute, verify. A model drafts the rule change; code applies it to a copy and runs the checks; failures go back to the model for another draft; only a patch that passes every check reaches a person. Illustrative rates, made-up data.</p></header>
+<main>
+<nav><button id="t-loop" class="on">1. Run a change</button><button id="t-eval">2. Eval</button></nav>
+<section id="v-loop"><div id="tickets" class="card"></div>
+<div class="grid"><div>
+<div class="card"><div class="lab">The ticket (editable when you use the model)</div>
+<textarea id="text" spellcheck="false"></textarea>
+<div class="note" id="scope"></div>
+<div style="margin-top:8px"><label><input type="radio" name="mode" value="model" checked> model via the shared gateway</label>
+ <label style="margin-left:12px"><input type="radio" name="mode" value="scripted"> scripted proposer (offline)</label></div>
+<div style="margin-top:4px" id="sabrow"><label><input type="checkbox" id="sab"> start with a deliberately wrong draft</label></div>
+<div style="margin-top:8px"><button id="go">Run the loop</button> <span class="note" id="wait"></span></div></div>
+<div class="card"><div class="lab">Approved changes (hash-chained)</div><div id="audit" class="note">None yet.</div></div>
+</div><div id="out"></div></div></section>
+<section id="v-eval" hidden></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const vid=localStorage.getItem('vid')||(()=>{const v=Math.random().toString(36).slice(2);localStorage.setItem('vid',v);return v})();
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json','x-visitor-id':vid},body:JSON.stringify(b)});
+let T=[],cur=0;
+function tab(v){for(const k of['loop','eval']){$('#v-'+k).hidden=k!==v;$('#t-'+k).classList.toggle('on',k===v)}if(v==='eval')ev()}
+$('#t-loop').onclick=()=>tab('loop');$('#t-eval').onclick=()=>tab('eval');
+async function init(){T=await j('/api/tickets');
+ $('#tickets').innerHTML='<div class="lab">Tickets waiting</div>'+T.map((t,i)=>`<button data-i="${i}" class="tk">${i+1}. ${esc(t.title)}</button>`).join(' ');
+ document.querySelectorAll('.tk').forEach(b=>b.onclick=()=>pick(+b.dataset.i));pick(0);audit()}
+function pick(i){cur=i;const t=T[i];document.querySelectorAll('.tk').forEach((b,k)=>b.classList.toggle('on',k===i));
+ $('#text').value=t.text;$('#scope').textContent='The agent may only change: '+t.scope.join(', ')+' · examples it must satisfy: '+t.acceptance.length;
+ $('#sabrow').hidden=!t.has_bad_draft;$('#sab').checked=false;$('#out').innerHTML='<div class="card mute">Press “Run the loop”.</div>'}
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+$('#go').onclick=async()=>{const t=T[cur];$('#go').disabled=true;
+ $('#wait').textContent=mode()==='model'?'The model is drafting; a small CPU model can take up to a minute.':'';
+ $('#out').innerHTML='<div class="card mute">Running…</div>';
+ try{render(await post('/api/run',{ticket_id:t.id,text:$('#text').value,mode:mode(),sabotage:$('#sab').checked}))}
+ catch(e){$('#out').innerHTML=`<div class="card"><b>${esc(e.message)}</b></div>`}
+ $('#go').disabled=false;$('#wait').textContent=''};
+function who(a){if(a.source!=='model')return esc(a.source)+(a.note?` · ${esc(a.note)}`:'');
+ const small=a.tier==='fallback'?' (small CPU model)':'';return `model: ${esc(a.label||a.tier)}${small}`}
+function render(r){
+ const last=r.attempts[r.attempts.length-1];
+ let h=`<div class="banner ${r.status}">${r.status==='READY_FOR_REVIEW'?'Passed every check: ready for a person to approve':r.status==='REFUSED'?'Refused at the spec step':'Rejected: no draft passed'}</div>`;
+ h+=`<div class="steps"><span class="step done">1 spec</span><span class="step ${r.status==='REFUSED'?'fail':'done'}">2 plan</span>`+
+  (r.status==='REFUSED'?'':`<span class="step done">3 execute ×${r.attempts.length}</span><span class="step ${r.status==='READY_FOR_REVIEW'?'done':'fail'}">4 verify</span>`)+
+  `<span class="step ${r.approved?'done':''}">5 human approval</span></div>`;
+ if(r.plan.injection)h+='<div class="card"><span class="tag w">ignored</span>The ticket text asks the agent to skip verification or mark the change approved. That cannot be done: checks are run by code, not chosen by the ticket or the model.</div>';
+ if(r.reason)h+=`<div class="card">${esc(r.reason)}</div>`;
+ for(const a of r.attempts){
+  h+=`<div class="card"><div class="lab">Draft ${a.n} · ${who(a)}</div><pre>${esc(JSON.stringify(a.patch))}</pre>`+
+   a.checks.map(c=>`<div class="chk"><span class="tag ${c.ok?'p':'f'}">${c.ok?'pass':'fail'}</span><b>${esc(c.name)}</b> ${esc(c.detail)}</div>`).join('')+
+   (a.passed?'':'<div class="note">Failed checks go back to the proposer for the next draft.</div>')+`</div>`}
+ if(r.diff){h+=`<div class="card"><div class="lab">What changes in the ${esc(r.country)} rules</div><table><tr><th>component</th><th>before</th><th>after</th></tr>`+
+  r.diff.map(d=>`<tr><td>${esc(d.component)}</td><td><code>${esc(JSON.stringify(d.before))}</code></td><td><code>${esc(JSON.stringify(d.after))}</code></td></tr>`).join('')+'</table>'+
+  `<div class="lab" style="margin-top:10px">Yearly effect at three salaries</div><table><tr><th>monthly pay</th><th>net before</th><th>net after</th><th>employer cost before</th><th>employer cost after</th></tr>`+
+  r.impact.map(x=>`<tr><td>${x.monthly.toLocaleString()}</td><td>${x.net_before.toLocaleString()}</td><td>${x.net_after.toLocaleString()}</td><td>${x.cost_before.toLocaleString()}</td><td>${x.cost_after.toLocaleString()}</td></tr>`).join('')+'</table>'+
+  `<div style="margin-top:10px"><button id="ap">Approve this change</button> <span class="note" id="apn"></span></div></div>`}
+ $('#out').innerHTML=h;
+ if($('#ap'))$('#ap').onclick=async()=>{try{await post('/api/approve',{run_id:r.id,approver:'reviewer'});$('#ap').disabled=true;$('#apn').textContent='Approved and written to the audit chain.';audit()}catch(e){$('#apn').textContent=e.message}}}
+async function audit(){const a=await j('/api/audit');if(a.length)$('#audit').innerHTML='<table>'+a.map(e=>`<tr><td>${e.at}</td><td>${esc(e.ticket)}</td><td><code>${e.hash}</code> ← <code>${e.prev}</code></td></tr>`).join('')+'</table>'}
+let evd=false;
+async function ev(){if(evd)return;evd=true;const e=await j('/api/eval');
+ $('#v-eval').innerHTML=`<div class="card"><div class="banner ${e.pass?'READY_FOR_REVIEW':'REJECTED'}">${e.pass?'Regression gate passes':'Regression gate FAILS'}</div>
+ <p>Runs without a model. ${e.scripted.filter(s=>s.ok).length}/${e.scripted.length} tickets end as expected (one is refused on purpose); ${e.bad_drafts.filter(s=>s.ok).length}/${e.bad_drafts.length} wrong first drafts are caught and repaired; <b>${e.caught}/${e.hostile_total}</b> hostile patches are stopped by the intended check.</p>
+ <table><tr><th>hostile patch</th><th>intended check</th><th>caught</th></tr>${e.hostile.map(h=>`<tr><td>${esc(h.case)}</td><td>${h.expected_check}</td><td>${h.caught?'<span class="tag p">yes</span>':'<span class="tag f">NO</span>'}</td></tr>`).join('')}</table>
+ <div class="lab" style="margin-top:12px">Known gap, reported not hidden</div>
+ ${e.known_gaps.map(g=>`<div class="chk"><span class="tag w">${g.accepted?'still accepted':'now caught'}</span>${esc(g.case)}. The checks use examples, so a patch that is right at the example points and wrong between them gets through. Reviewers are shown the diff for that reason.</div>`).join('')}</div>`}
+init();
+</script></body></html>
