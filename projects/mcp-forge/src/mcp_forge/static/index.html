@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>mcp-forge</title>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem("theme")||"system";
+    var dark=t==="dark"||(t==="system"&&!window.matchMedia("(prefers-color-scheme: light)").matches);
+    if(!dark)document.documentElement.classList.add("light");
+  }catch(e){}
+})();
+</script>
+<style>
+  :root{--bg:#0a0d14;--surface:#131826;--surface-2:#1a2032;--line:#263149;--ink:#e9eef7;
+    --dim:#97a3ba;--accent:#6aa1ff;--accent-ink:#06101f;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--r:12px}
+  html.light{--bg:#f4f6fb;--surface:#fff;--surface-2:#f1f4fa;--line:#d9e0ee;--ink:#141a2b;
+    --dim:#5a6680;--accent:#2f6fe0;--accent-ink:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line);
+    background:var(--surface);position:sticky;top:0;z-index:2}
+  header h1{font-size:17px;margin:0}
+  nav{display:flex;gap:4px;flex:1}
+  nav button,.btn{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;
+    border-radius:8px;cursor:pointer;font:inherit}
+  nav button.on{color:var(--ink);background:var(--surface-2);border-color:var(--line)}
+  .btn{border-color:var(--line);color:var(--ink)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+  .btn:disabled{opacity:.5;cursor:wait}
+  main{max-width:1000px;margin:0 auto;padding:24px}
+  section.page{display:none}section.page.on{display:block}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+  h2{font-size:15px;margin:0 0 10px}
+  textarea{width:100%;min-height:120px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:10px;font:13px var(--mono);resize:vertical}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+  .pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}
+  pre,code{font-family:var(--mono);font-size:12.5px}
+  pre{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;
+    max-height:260px;margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+  .timeline{border-left:2px solid var(--line);margin-left:8px;padding-left:18px}
+  .step{position:relative;margin-bottom:14px}
+  .step::before{content:"";position:absolute;left:-25px;top:6px;width:10px;height:10px;border-radius:50%;
+    background:var(--accent)}
+  .step.err::before{background:var(--bad)}.step.final::before{background:var(--ok)}
+  .step .meta{color:var(--dim);font-size:12px}
+  .thought{color:var(--dim);font-style:italic}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;
+    text-align:left;vertical-align:top;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>mcp-forge</h1>
+  <nav>
+    <button data-page="demo" class="on">Demo</button>
+    <button data-page="connect">Connect your client</button>
+    <button data-page="about">About</button>
+    <button data-page="diag">Engine Diagnostics</button>
+  </nav>
+  <span id="provider" class="pill">...</span>
+  <button class="btn" id="theme" title="Toggle theme">Theme</button>
+</header>
+<main>
+<section class="page on" id="demo">
+  <div class="card">
+    <h2>Guided demo</h2>
+    <div class="row" id="examples"></div>
+  </div>
+  <div class="card">
+    <h2>Task</h2>
+    <textarea id="task" maxlength="8000" placeholder="Describe what to do; the agent picks MCP tools."></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" id="run">Run agent</button>
+      <span id="status" class="pill" hidden></span>
+    </div>
+  </div>
+  <div class="card" id="traceCard" hidden>
+    <h2>Trace</h2>
+    <div class="row" id="summary" style="margin-bottom:12px"></div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</section>
+
+<section class="page" id="connect">
+  <div class="card">
+    <h2>Connect your own MCP client</h2>
+    <p>This server speaks MCP over streamable HTTP at <code id="endpoint"></code>. Add it to any
+      MCP client, for example Claude Desktop / Claude Code / Cursor (<code>mcp-remote</code> bridges
+      HTTP for clients that only speak stdio):</p>
+    <pre id="snippetHttp"></pre>
+    <p>Claude Code:</p>
+    <pre id="snippetCli"></pre>
+    <p>Or run it locally over stdio:</p>
+    <pre id="snippetStdio"></pre>
+  </div>
+  <div class="card"><h2>Live tools</h2><div id="tools">loading...</div></div>
+</section>
+
+<section class="page" id="about">
+  <div class="card">
+    <h2>What this proves</h2>
+    <p>Native tool use end to end. A real MCP server (official Python SDK, stdio and streamable HTTP)
+      exposes four deterministic tools with JSON-schema inputs and structured outputs. An agent lists
+      those tools over an MCP client, sends them to the routed model as native tool definitions
+      (Anthropic <code>tool_use</code> or OpenAI-style <code>tool_calls</code>), executes the calls through
+      the client, and returns a full trace. With no keys it runs on a deterministic offline planner.</p>
+    <ul>
+      <li><b>redact_pii</b>: email, phone, SSN, card (Luhn), IBAN (mod-97), IP, address, secrets.</li>
+      <li><b>scan_prompt</b>: injection, jailbreak, exfiltration, secret and PII leakage; verdict allow / flag / block.</li>
+      <li><b>extract_fields</b>: invoice number, dates, total, vendor contact, with confidence.</li>
+      <li><b>score_answer</b>: token-F1 or exact match.</li>
+    </ul>
+    <p>Guardrails: arguments validated against each tool's JSON schema; no tool echoes a detected secret;
+      at most 6 tool calls per run; request bodies capped at 64 KB.</p>
+    <p>Routing: local Ollama, then Anthropic, then free OpenRouter models, then the offline planner.</p>
+  </div>
+</section>
+
+<section class="page" id="diag">
+  <div class="card"><h2>Engine Diagnostics</h2><div class="grid" id="diagGrid"></div></div>
+  <div class="card"><h2>/providers</h2><pre id="diagProviders"></pre></div>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const json = (v) => esc(JSON.stringify(v, null, 2));
+
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section.page").forEach((s) => s.classList.toggle("on", s.id === b.dataset.page));
+});
+$("theme").onclick = () => {
+  const light = document.documentElement.classList.toggle("light");
+  try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
+};
+
+async function get(path) { const r = await fetch(path); if (!r.ok) throw new Error(path + " " + r.status); return r.json(); }
+
+function renderTrace(run) {
+  $("traceCard").hidden = false;
+  $("summary").innerHTML = [
+    `provider: ${run.provider}`, `model: ${run.model}`, `transport: ${run.transport}`,
+    `tool calls: ${run.tool_calls}`, `tokens: ${run.tokens.in}/${run.tokens.out}`,
+    `${run.latency_ms} ms`,
+  ].map((t) => `<span class="pill">${esc(t)}</span>`).join("") +
+    run.fallbacks.map((f) => `<span class="pill bad">fallback ${esc(f)}</span>`).join("");
+  const steps = run.steps.map((s) => `
+    <div class="step ${s.ok ? "" : "err"}">
+      <div><b>${s.n}. ${esc(s.tool)}</b> <span class="pill ${s.ok ? "ok" : "bad"}">${s.ok ? "ok" : "error"}</span>
+        <span class="meta">llm ${s.llm_ms} ms, tool ${s.tool_ms} ms, tokens ${s.tokens.in}/${s.tokens.out}</span></div>
+      ${s.thought ? `<div class="thought">${esc(s.thought)}</div>` : ""}
+      <div class="meta">args</div><pre>${json(s.args)}</pre>
+      <div class="meta">result</div><pre>${json(s.result)}</pre>
+    </div>`).join("");
+  $("timeline").innerHTML = steps + `<div class="step final"><b>Answer</b><div>${esc(run.answer)}</div></div>`;
+}
+
+async function runTask() {
+  const task = $("task").value.trim();
+  if (!task) return;
+  $("run").disabled = true; $("status").hidden = false; $("status").textContent = "running...";
+  try {
+    const r = await fetch("/run", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({task})});
+    if (!r.ok) throw new Error((await r.json()).detail || r.status);
+    renderTrace(await r.json());
+    $("status").textContent = "done";
+  } catch (e) { $("status").textContent = "error: " + e.message; }
+  $("run").disabled = false;
+}
+$("run").onclick = runTask;
+
+async function init() {
+  const origin = location.origin;
+  const url = origin + "/mcp";
+  $("endpoint").textContent = url;
+  $("snippetHttp").textContent = JSON.stringify(
+    {mcpServers: {"mcp-forge": {command: "npx", args: ["-y", "mcp-remote", url]}}}, null, 2);
+  $("snippetCli").textContent = `claude mcp add --transport http mcp-forge ${url}`;
+  $("snippetStdio").textContent = JSON.stringify(
+    {mcpServers: {"mcp-forge": {command: "python", args: ["-m", "mcp_forge.server"]}}}, null, 2);
+
+  const [ex, prov, health, tools] = await Promise.allSettled(
+    [get("/examples"), get("/providers"), get("/health"), get("/tools")]);
+  if (ex.status === "fulfilled") {
+    ex.value.examples.forEach((e) => {
+      const b = document.createElement("button");
+      b.className = "btn"; b.textContent = e.title;
+      b.onclick = () => { $("task").value = e.task; runTask(); };
+      $("examples").appendChild(b);
+    });
+  }
+  if (prov.status === "fulfilled") {
+    $("provider").textContent = "route: " + prov.value.active;
+    $("diagProviders").innerHTML = json(prov.value);
+  }
+  const cell = (k, v) => `<div class="card" style="margin:0"><div class="meta">${esc(k)}</div><b>${esc(v)}</b></div>`;
+  $("diagGrid").innerHTML = [
+    cell("service", health.status === "fulfilled" ? health.value.status : "down"),
+    cell("version", health.status === "fulfilled" ? health.value.version : "-"),
+    cell("MCP transport (agent)", health.status === "fulfilled" ? health.value.transport : "-"),
+    cell("active provider", prov.status === "fulfilled" ? prov.value.active : "-"),
+    cell("tools served", tools.status === "fulfilled" ? tools.value.count : "unavailable"),
+    cell("MCP endpoint", url),
+  ].join("");
+  $("tools").innerHTML = tools.status === "fulfilled"
+    ? "<table><tr><th>Tool</th><th>Description</th><th>Input schema</th></tr>" +
+      tools.value.tools.map((t) => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.description)}</td>
+        <td><pre>${json(t.input_schema)}</pre></td></tr>`).join("") + "</table>"
+    : "tool list unavailable: " + esc(tools.reason);
+}
+init();
+</script>
+</body>
+</html>
