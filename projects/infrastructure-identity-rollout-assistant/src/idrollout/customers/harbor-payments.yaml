@@ -1,0 +1,45 @@
+customer: Harbor Payments (synthetic)
+cloud: aws
+notes: |
+  Payments platform under PCI scope. Auditors review access evidence every quarter.
+  Two contractors from a vendor help the platform team in staging.
+  Change freeze from December 15 to January 5.
+idp:
+  type: oidc
+  name: corp
+  emits_claim: groups
+  mfa: true
+  groups: [platform-eng, sre, dba, contractors, finance-readonly]
+policy:
+  max_ttl_hours: 12
+  prod_admin: request
+resources:
+  - {id: web-prod, kind: ssh, env: prod, count: 120, auth: static-keys, owner: platform}
+  - {id: web-stg, kind: ssh, env: staging, count: 30, auth: static-keys, owner: platform}
+  - {id: eks-prod, kind: kubernetes, env: prod, auth: shared-kubeconfig, owner: platform}
+  - {id: pg-orders, kind: database, env: prod, auth: shared-password, owner: data, network: private-no-egress}
+teams:
+  - group: platform-eng
+    needs: [{resource: web-prod, level: write}, {resource: web-stg, level: admin}, {resource: eks-prod, level: write}]
+  - group: sre
+    needs: [{resource: web-prod, level: admin}, {resource: eks-prod, level: admin}]
+  - group: dba
+    needs: [{resource: pg-orders, level: admin}]
+  - group: contractors
+    needs: [{resource: web-stg, level: read}]
+machines:
+  - {id: ci-deploy, kind: ci, auth: long-lived-token, needs: [{resource: eks-prod, level: write}]}
+  - {id: triage-agent, kind: ai-agent, auth: shared-password, needs: [{resource: pg-orders, level: read}]}
+samples:
+  - {id: s1, who: alice, groups: [platform-eng], resource: web-prod, level: write, expect: allow}
+  - {id: s2, who: alice, groups: [platform-eng], resource: web-prod, level: admin, expect: deny, note: platform-eng has no admin on production}
+  - {id: s3, who: bruno, groups: [sre], resource: eks-prod, level: admin, expect: deny, note: no approved request}
+  - {id: s4, who: bruno, groups: [sre], resource: eks-prod, level: admin, request: true, expect: allow, note: approved request}
+  - {id: s5, who: carla, groups: [dba], resource: pg-orders, level: admin, request: true, expect: allow}
+  - {id: s6, who: dev1, groups: [contractors], resource: web-stg, level: read, expect: allow}
+  - {id: s7, who: dev1, groups: [contractors], resource: web-prod, level: read, expect: deny, note: contractors are staging only}
+  - {id: s8, kind: machine, who: ci-deploy, resource: eks-prod, level: write, expect: allow}
+  - {id: s9, kind: machine, who: triage-agent, resource: pg-orders, level: read, expect: allow}
+  - {id: s10, kind: machine, who: triage-agent, resource: pg-orders, level: write, expect: deny, note: the AI agent is read-only}
+  - {id: s11, kind: offboarded, who: erin, groups: [platform-eng], resource: web-prod, hours_after_removal: 9, expect: deny, note: removed from the identity provider 9 hours ago}
+  - {id: s12, kind: agent, resource: pg-orders, expect: online}
