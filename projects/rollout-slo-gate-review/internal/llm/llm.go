@@ -129,6 +129,9 @@ func (c *Client) Ask(ctx context.Context, system, prompt, facts, fallback, visit
 	if json.Unmarshal(raw, &d) != nil || len(d.Choices) == 0 {
 		return template(fallback, "gateway reply not understood")
 	}
+	if d.Tier == "offline" {
+		return template(fallback, "gateway had no model to run; its offline reply only echoes the prompt")
+	}
 	text := strings.TrimSpace(d.Choices[0].Message.Content)
 	if text == "" {
 		return template(fallback, "empty model reply")
