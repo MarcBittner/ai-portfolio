@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>design-to-code-agent</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div><h1>Design-to-code agent</h1>
+  <p class="sub">Describe a change. The agent proposes edits to a real component tree. You accept or reject each one.</p></div>
+  <div class="seat" role="group" aria-label="Seat">
+    <span>Seat</span>
+    <button id="seat-designer" class="on" data-role="designer">Designer</button>
+    <button id="seat-engineer" data-role="engineer">Engineer</button>
+  </div>
+</header>
+
+<main>
+  <section class="left">
+    <h2>Try this</h2>
+    <ol id="guided"></ol>
+    <label for="prompt">Your request</label>
+    <textarea id="prompt" rows="3" maxlength="300" placeholder="e.g. Make the Pro button larger"></textarea>
+    <div class="actions">
+      <select id="planner-mode" aria-label="Planner">
+        <option value="auto">Planner: language model (gateway)</option>
+        <option value="rules">Planner: rules only (instant, offline)</option>
+      </select>
+      <button id="run" class="primary">Ask the agent</button>
+      <button id="undo">Undo last change</button>
+      <button id="reset">Reset sample</button>
+    </div>
+    <div id="planner" class="planner" hidden></div>
+    <div id="notes" class="notes" hidden></div>
+    <h2>Proposed changes</h2>
+    <ul id="items" class="items"><li class="empty">Nothing proposed yet.</li></ul>
+    <div class="actions">
+      <button id="apply" class="primary" disabled>Apply ticked changes</button>
+      <button id="discard" disabled>Reject all</button>
+    </div>
+    <div id="result" class="result" role="status"></div>
+  </section>
+
+  <section class="right">
+    <div class="panes">
+      <figure><figcaption>Current</figcaption><iframe id="before" sandbox="" title="Current preview"></iframe></figure>
+      <figure><figcaption>After your ticked changes <small>(green outline = changed)</small></figcaption><iframe id="after" sandbox="" title="Preview after changes"></iframe></figure>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="diff" class="on">Code diff</button>
+      <button data-tab="source">Source</button>
+      <button data-tab="audit">Audit log</button>
+      <button data-tab="eval">Eval</button>
+    </nav>
+    <div id="tab-diff" class="tab"><pre id="diff">No pending change.</pre></div>
+    <div id="tab-source" class="tab" hidden><pre id="source"></pre></div>
+    <div id="tab-audit" class="tab" hidden><p id="chain"></p><ol id="audit"></ol></div>
+    <div id="tab-eval" class="tab" hidden>
+      <p>Labelled prompts scored by what would actually be applied. Offline rules planner, reproducible.</p>
+      <div class="actions"><button id="eval-rules">Run eval (rules)</button>
+      <button id="eval-gw">Run guided prompts through the gateway model</button></div>
+      <div id="eval-out"></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">Synthetic sample page. The preview is sandboxed HTML rendered by the server. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/design-to-code-agent#technical-details">Technical details</a></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
