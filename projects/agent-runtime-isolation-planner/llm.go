@@ -29,8 +29,18 @@ type gwReply struct {
 }
 
 func (l *LLM) chat(system, prompt, visitor string, maxTokens int) (text, tier, label, fail string) {
+	text, tier, label, fail, retry := l.chatOnce(system, prompt, visitor, maxTokens)
+	if retry {
+		time.Sleep(11 * time.Second)
+		text, tier, label, fail, _ = l.chatOnce(system, prompt, visitor, maxTokens)
+	}
+	return
+}
+
+// A 429 without a "limit" field is the gateway's full queue: retryable once.
+func (l *LLM) chatOnce(system, prompt, visitor string, maxTokens int) (text, tier, label, fail string, retry bool) {
 	if l == nil || l.Base == "" {
-		return "", "offline", "", "no gateway configured"
+		return "", "offline", "", "no gateway configured", false
 	}
 	body, _ := json.Marshal(map[string]any{
 		"messages":   []map[string]string{{"role": "system", "content": system}, {"role": "user", "content": prompt}},
@@ -43,25 +53,25 @@ func (l *LLM) chat(system, prompt, visitor string, maxTokens int) (text, tier, l
 	req.Header.Set("x-visitor-id", visitor)
 	res, err := l.Client.Do(req)
 	if err != nil {
-		return "", "offline", "", "gateway unreachable"
+		return "", "offline", "", "gateway unreachable", false
 	}
 	defer res.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 	if res.StatusCode == 429 {
-		return "", "offline", "", "rate limit reached"
+		return "", "offline", "", "rate limit reached", !strings.Contains(string(raw), `"limit"`)
 	}
 	if res.StatusCode != 200 {
-		return "", "offline", "", fmt.Sprintf("gateway HTTP %d", res.StatusCode)
+		return "", "offline", "", fmt.Sprintf("gateway HTTP %d", res.StatusCode), false
 	}
 	var g gwReply
 	if json.Unmarshal(raw, &g) != nil || len(g.Choices) == 0 {
-		return "", "offline", "", "gateway reply unreadable"
+		return "", "offline", "", "gateway reply unreadable", false
 	}
 	label = g.Label
 	if (g.Tier == "fallback" || g.Tier == "offline") && label == "" {
 		label = "answered by a small fallback model"
 	}
-	return strings.TrimSpace(g.Choices[0].Message.Content), g.Tier, label, ""
+	return strings.TrimSpace(g.Choices[0].Message.Content), g.Tier, label, "", false
 }
 
 func clipTo(s string, n int) string {
