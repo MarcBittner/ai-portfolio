@@ -52,6 +52,11 @@ class CoreTest < ActiveSupport::TestCase
     assert_equal ["99"], RollbackJudge.unsupported_numbers("Errors hit 99% for 4 minutes.", r)
   end
 
+  test "offline placeholder is not a model answer" do
+    res = Struct.new(:body).new({ x_tier: "offline", choices: [{ message: { content: "[offline]" } }] }.to_json)
+    assert_nil Gateway.reply_from(res)
+  end
+
   test "model proposal is checked" do
     source = Workloads.find("ach_originator").source
     reply = Gateway::Reply.new(text: '{"kind":"Deployment","risks":[{"line":10,"why":"x"},{"line":900,"why":"y"}],"refactor":"z"}', tier: "t", label: "l")
