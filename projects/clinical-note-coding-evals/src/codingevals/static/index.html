@@ -130,7 +130,7 @@ async function gateRun(promote){
   $('gateout').innerHTML=`<div class="card"><h2 class="${g.pass?'ok':'bad'}">${g.pass?'Gate passed':'Gate blocked'}: ${g.candidate} against ${g.baseline}${g.pass?'':', failing slices: '+g.failing_slices.join(', ')}</h2>
    ${promote?`<p><b>${g.promoted?`${g.candidate} is now production.`:`Not promoted. Production stays ${g.production}.`}</b></p>`:''}
    <table>${g.checks.map(k=>`<tr><td class="${k.pass?'ok':'bad'}">${k.pass?'pass':'FAIL'}</td><td>${esc(k.name)}</td><td>${esc(k.detail)}</td></tr>`).join('')}</table>
-   <p class="mute">F1 ${g.deltas.f1>=0?'+':''}${g.deltas.f1}, revenue captured ${g.deltas.capture_rate>=0?'+':''}${pct(g.deltas.capture_rate)}, unsupported fees ${g.deltas.compliance_exposure>=0?'+':''}$${g.deltas.compliance_exposure}. A blended F1 can hide a regression; the gate checks each code and slice.</p></div>`;
+   <p class="mute">F1 ${g.deltas.f1>=0?'+':''}${g.deltas.f1}, revenue captured ${g.deltas.capture_rate>=0?'+':''}${pct(g.deltas.capture_rate)}, unsupported fees ${g.deltas.compliance_exposure>=0?'+':'-'}$${Math.abs(g.deltas.compliance_exposure)}. A blended F1 can hide a regression; the gate checks each code and slice.</p></div>`;
   if(promote&&g.promoted){await refreshOv();$('ver').value=g.production;verInfo();await runEval()}
 }
 $('run').onclick=runEval;$('rungate').onclick=()=>gateRun(false);$('promote').onclick=()=>gateRun(true);
