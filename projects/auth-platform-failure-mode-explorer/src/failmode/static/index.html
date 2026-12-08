@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>auth-platform-failure-mode-explorer</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:10px 0 4px;font-size:13px;color:var(--dim);font-weight:600}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font-size:13px;max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.ev{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:#12335a;color:var(--acc);cursor:pointer;font:12px ui-monospace,monospace}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:130px}.kpi b{display:block;font-size:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.concl{border-left:3px solid var(--acc);padding:6px 10px;background:#0f1419;margin:8px 0}
+.bar{height:8px;background:#2b3540;border-radius:4px;min-width:90px}.bar i{display:block;height:8px;border-radius:4px}
+svg text{fill:var(--ink);font:11px system-ui}svg .box{fill:#0f1419;stroke:#3b4856}svg .down{stroke:var(--bad);fill:#3a1517}
+svg .edge{stroke:#3b4856;fill:none}svg .edge.hot{stroke:var(--bad)}svg .tech{fill:var(--dim);font-size:9px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+</style></head><body>
+<header><h1>auth-platform-failure-mode-explorer</h1>
+<p>A failure-mode explorer for a synthetic authentication and identity API platform. Inject a failure and see the simulated blast radius and error-budget burn; let an agent diagnose a seeded incident from telemetry with linked evidence; approve a mitigation before anything changes; check what an AI agent identity may do. All data is generated and fictional.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Inject a key rotation</button>
+<button class="try" data-run="2">2. Fix it (needs approval)</button>
+<button class="try" data-run="3">3. Diagnose a rate-limit storm</button>
+<button class="try" data-run="4">4. Diagnose a false alarm</button>
+<button class="try" data-run="5">5. Agent access under failure</button>
+<button class="try" data-run="6">6. Eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model write the note (code checks every number in it)</label></p></div>
+
+<div class="card" id="explore"><h2>1. Inject a failure</h2>
+<div class="row"><select id="fail"></select><button id="b-inject">Inject</button><span class="dim" id="fail-note"></span></div>
+<svg id="map" viewBox="0 0 1100 360" width="100%" style="margin-top:8px"></svg>
+<div id="blast" class="dim">Pick a failure and press Inject.</div>
+<div id="note" class="concl" style="display:none"></div>
+<h3>Mitigations (each is simulated before you approve it)</h3>
+<div id="mits" class="dim">Appear after an injection.</div>
+<h3>Audit log</h3><div id="audit" class="dim">Nothing proposed yet.</div></div>
+
+<div class="card" id="diag"><h2>2. Diagnose an incident</h2>
+<div class="row"><select id="inc"></select><label class="dim">variant <input type="number" id="seed" value="0" min="0" max="99" style="width:60px"></label><button id="b-inv">Investigate</button></div>
+<div id="inv" class="dim" style="margin-top:8px">Press Investigate.</div>
+<div id="evid" class="dim" style="margin-top:8px">Click an [E#] chip to open the query and result behind a claim.</div></div>
+
+<div class="card" id="pol"><h2>3. What may an AI agent do?</h2>
+<div class="row"><select id="p-agent"></select><select id="p-act"></select><select id="p-ten"></select>
+<label><input type="checkbox" id="p-deg"> auth platform degraded</label><button id="b-pol">Check</button></div>
+<div id="p-out" class="dim" style="margin-top:8px">Deny by default; scopes, tenant boundary, then a human gate for key changes.</div></div>
+
+<div class="card" id="evalc"><h2>4. Eval</h2><div id="eval" class="dim">Press 6 above.</div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sid="s"+Math.random().toString(36).slice(2,10);
+let topo=null,fails=[],applied=[],cur=null,pol=null,lastSeed=0;
+const j=async(u,b)=>{const r=await fetch(u,b===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});let d=null;try{d=await r.json()}catch(e){}return {ok:r.ok,status:r.status,d}};
+const bar=(p,inv)=>{const v=inv?100-p:p,c=v>=99?"var(--ok)":v>=70?"var(--warn)":"var(--bad)";return `<div class="bar"><i style="width:${Math.max(2,v)}%;background:${c}"></i></div>`};
+function drawMap(node){
+ const L={};Object.entries(topo.nodes).forEach(([k,n])=>(L[n.layer]=L[n.layer]||[]).push(k));
+ const pos={};Object.entries(L).forEach(([l,ks])=>ks.forEach((k,i)=>pos[k]={x:1100*(i+.5)/ks.length,y:30+l*76}));
+ let s="";topo.edges.forEach(([a,b])=>{const A=pos[a],B=pos[b];s+=`<path class="edge${b===node?" hot":""}" d="M${A.x},${A.y+18}C${A.x},${A.y+50} ${B.x},${B.y-50} ${B.x},${B.y-18}"/>`});
+ Object.entries(pos).forEach(([k,p])=>{const n=topo.nodes[k];s+=`<g data-node="${k}"><rect class="box${k===node?" down":""}" x="${p.x-80}" y="${p.y-18}" width="160" height="36" rx="6"/><text x="${p.x}" y="${p.y-2}" text-anchor="middle">${esc(n.label)}</text><text class="tech" x="${p.x}" y="${p.y+11}" text-anchor="middle">${esc(n.tech)}</text></g>`});
+ $("#map").innerHTML=s}
+function renderBlast(r){
+ const b=r.before,n=r.now,changed=r.applied.length>0;
+ let h=`<div class="kpi"><div><b class="${b.failed_pct>5?"bad":"warn"}">${b.failed_pct}%</b>requests failing</div><div><b>${b.duration} min</b>duration</div><div><b>${b.tenants_affected} of 6</b>tenants affected</div><div><b class="${b.budget_burn_pct>100?"bad":"warn"}">${b.budget_burn_pct}%</b>of the monthly error budget (${topo.budget_min} min at ${topo.slo_pct}%)</div>`;
+ if(changed)h+=`<div><b class="ok">${n.failed_pct}% / ${n.budget_burn_pct}%</b>after approved changes</div>`;
+ h+=`</div><div class="two"><div><h3>Success rate by request type</h3><table>`;
+ for(const[k,v]of Object.entries(b.flows)){const a=n.flows[k];h+=`<tr><td>${esc(topo.flows[k].label)}</td><td>${bar(v)}</td><td>${v}%${changed&&a!==v?` <span class="ok">to ${a}%</span>`:""}</td></tr>`}
+ h+=`</table></div><div><h3>Tenants</h3><table>`;
+ for(const[k,t]of Object.entries(b.tenants)){const a=n.tenants[k];h+=`<tr><td>${esc(t.label)} <span class="dim">(${topo.tenants[k].idp})</span></td><td class="${t.status==="ok"?"ok":t.status==="down"?"bad":"warn"}">${t.status} ${t.failed_pct}%${changed&&a.failed_pct!==t.failed_pct?` <span class="ok">to ${a.failed_pct}%</span>`:""}</td></tr>`}
+ $("#blast").innerHTML=h+"</table></div></div>"}
+function renderMits(r){
+ let h="<table><tr><th>Change</th><th>Error-budget burn</th><th>Runbook</th><th></th></tr>";
+ r.recommendations.forEach(m=>{const done=applied.includes(m.action);
+  h+=`<tr><td>${esc(m.title)}<div class="dim">${esc(m.assumption)}</div></td><td>${m.burn_before_pct}% to <b class="${m.burn_after_pct<m.burn_before_pct?"ok":""}">${m.burn_after_pct}%</b></td><td>${m.runbook?esc(m.runbook.id+" "+m.runbook.title):""}</td><td>`;
+  h+=!m.mutating?`<span class="dim">no production change</span>`:done?`<span class="ok">applied (simulated)</span>`:
+   `<button class="sec" data-prop="${m.action}">Propose</button> <button class="sec" data-appr="${m.action}" disabled>Approve</button> <button class="sec" data-exec="${m.action}" disabled>Execute</button>`;
+  h+="</td></tr>"});
+ $("#mits").innerHTML=h+"</table>";
+ $("#mits").querySelectorAll("[data-prop]").forEach(b=>b.onclick=()=>act("propose",b.dataset.prop));
+ $("#mits").querySelectorAll("[data-appr]").forEach(b=>b.onclick=()=>act("approve",b.dataset.appr));
+ $("#mits").querySelectorAll("[data-exec]").forEach(b=>b.onclick=()=>act("execute",b.dataset.exec))}
+const showNote=d=>{$("#note").style.display="block";$("#note").innerHTML=`${esc(d.note.text)}<div class="dim">note by: ${esc(d.note.source)}</div>`};
+async function explore(key,llm){
+ if(key!==cur){applied=[];cur=key}
+ $("#fail").value=key;
+ const r=await j("/api/explore",{failure:key,applied,use_llm:false});
+ if(!r.ok)return;const d=r.d;
+ $("#fail-note").textContent=d.summary;drawMap(d.node);renderBlast(d);renderMits(d);showNote(d);
+ if(llm&&$("#llm").checked){$("#note").innerHTML+=`<div class="dim" id="asking">asking the model for a clearer note...</div>`;
+  const r2=await j("/api/explore",{failure:key,applied,use_llm:true});if(r2.ok&&cur===key)showNote(r2.d)}
+ return d}
+async function act(kind,action){
+ const body={failure:cur,action,session:sid},r=await j("/api/actions/"+kind,body);
+ const row=document.querySelector(`[data-exec="${action}"]`)?.parentElement;
+ if(kind==="propose"&&r.ok&&row){row.querySelector("[data-appr]").disabled=r.d.blocked;row.insertAdjacentHTML("beforeend",`<div class="dim">${r.d.checks.map(c=>(c.ok?"ok: ":"fail: ")+esc(c.text)).join("<br>")}</div>`)}
+ if(kind==="approve"&&r.ok&&row)row.querySelector("[data-exec]").disabled=false;
+ if(kind==="execute"&&r.ok){applied.push(action);await explore(cur,false)}
+ await audit()}
+async function audit(){const r=await j("/api/audit?session="+sid);const a=r.d.audit;
+ $("#audit").innerHTML=a.length?"<table>"+a.map(x=>`<tr><td>${x.n}</td><td class="${x.action.startsWith("refused")?"bad":""}">${esc(x.action)}</td><td>${esc(x.what)}</td></tr>`).join("")+"</table>":"Nothing proposed yet."}
+async function chip(inc,seed,eid){const r=await j(`/api/incidents/${inc}/evidence/${eid}?seed=${seed}`);
+ $("#evid").innerHTML=r.ok?`<b>${r.d.id}</b> <span class="pill ${r.d.supports?"ok":"warn"}">${r.d.supports?"supports":"does not support"}</span> via ${esc(r.d.tool)}<pre>${esc(r.d.query)}\n=> ${esc(r.d.result)}</pre>`:"evidence not found"}
+const chips=(inc,seed,ids)=>ids.map(e=>`<span class="ev" data-ev="${e}" data-inc="${inc}" data-seed="${seed}">[${e}]</span>`).join("");
+async function investigate(key,seed){
+ $("#inc").value=key;$("#seed").value=seed;lastSeed=seed;
+ const r=await j("/api/diagnose",{incident:key,seed:+seed});if(!r.ok)return;const d=r.d;
+ let h=`<div class="dim">Alert ${esc(d.alert.name)} at ${d.alert.at_clock} (${esc(d.alert.region)}); impact began about ${d.onset}.</div><h3>What the agent checked</h3><table>`;
+ d.steps.forEach(s=>h+=`<tr><td>${esc(s.step)}</td><td>${esc(s.result)}</td><td>${chips(key,seed,s.cites)}</td></tr>`);
+ h+=`</table><div class="concl"><span class="pill ${d.verdict==="root_cause"?"warn":d.verdict==="no_action"?"ok":"bad"}">${d.verdict.replace("_"," ")}</span> ${esc(d.conclusion)} ${chips(key,seed,d.cites)}</div>`;
+ if(d.recommendations.length){h+=`<h3>Recommendation (simulated)</h3><table>`;d.recommendations.forEach(m=>h+=`<tr><td>${esc(m.title)}</td><td>burn ${m.burn_before_pct}% to ${m.burn_after_pct}%</td><td>${m.runbook?esc(m.runbook.id):""}</td><td>${m.mutating?"needs approval":"no change"}</td></tr>`);h+="</table>";
+  h+=`<p><button class="sec" id="b-open">Open this in the explorer</button></p>`}
+ $("#inv").innerHTML=h;
+ $("#inv").querySelectorAll("[data-ev]").forEach(e=>e.onclick=()=>chip(e.dataset.inc,e.dataset.seed,e.dataset.ev));
+ const o=$("#b-open");if(o)o.onclick=async()=>{await explore(d.root_cause,false);$("#explore").scrollIntoView()};return d}
+async function policy(){
+ const r=await j("/api/policy/check",{agent:$("#p-agent").value,action:$("#p-act").value,tenant:$("#p-ten").value,degraded:$("#p-deg").checked});
+ const c=r.d.decision==="allow"?"ok":r.d.decision==="deny"?"bad":"warn";
+ $("#p-out").innerHTML=`<span class="pill ${c}">${r.d.decision.replace("_"," ")}</span> rule ${r.d.rule}: ${esc(r.d.reason)}`}
+async function evalRun(){
+ const r=await j("/api/eval");const e=r.d;
+ let h=`<div class="kpi"><div><b class="${e.pass?"ok":"bad"}">${e.pass?"pass":"fail"}</b>regression gate</div><div><b>${e.evidence_links_broken}</b>broken evidence links</div><div><b>${e.policy.correct}/${e.policy.n}</b>policy decisions</div><div><b>${e.every_mitigation_reduces_blast?"yes":"no"}</b>every mitigation lowers burn</div></div><table><tr><th>Incident class</th><th>Correct</th><th>Accuracy</th></tr>`;
+ for(const[k,v]of Object.entries(e.per_class))h+=`<tr><td>${k}${k==="false_alarm"?' <span class="dim">(correct = no action)</span>':""}</td><td>${v.correct}/${v.n}</td><td>${v.accuracy}</td></tr>`;
+ $("#eval").innerHTML=h+`</table><p class="dim">${e.variants_per_class} generated variants per class (different onset and noise). The generators were written alongside the agent, so this is a regression guard, not a benchmark.</p>`;$("#evalc").scrollIntoView()}
+async function run(n){
+ if(n==1){await explore("key_rotation",true);$("#explore").scrollIntoView()}
+ if(n==2){if(cur!=="key_rotation"||!document.querySelector('[data-prop="stage_key_rotation"]'))await explore("key_rotation",false);
+  const a="stage_key_rotation";await act("propose",a);await act("approve",a);await act("execute",a);$("#explore").scrollIntoView()}
+ if(n==3){await investigate("rate_limit_storm",0);$("#diag").scrollIntoView()}
+ if(n==4){await investigate("false_alarm",0);$("#diag").scrollIntoView()}
+ if(n==5){$("#p-agent").value="billing-agent";fillActs();$("#p-act").value="invoices:write";$("#p-ten").value="t1";$("#p-deg").checked=true;await policy();$("#pol").scrollIntoView()}
+ if(n==6)await evalRun()}
+function fillActs(){const a=pol.agents[$("#p-agent").value];$("#p-act").innerHTML=Object.keys(pol.risk).map(x=>`<option ${a.scopes.includes(x)?"":'class="dim"'}>${x}</option>`).join("")}
+(async()=>{
+ topo=(await j("/api/topology")).d;fails=(await j("/api/failures")).d;pol=(await j("/api/policy")).d;
+ $("#fail").innerHTML=fails.map(f=>`<option value="${f.key}">${esc(f.title)}</option>`).join("");
+ const inc=(await j("/api/incidents")).d;$("#inc").innerHTML=inc.map(i=>`<option value="${i.key}">${esc(i.title)}${i.guided?" *":""}</option>`).join("");
+ $("#p-agent").innerHTML=Object.entries(pol.agents).map(([k,a])=>`<option value="${k}">${k}</option>`).join("");
+ $("#p-ten").innerHTML=["platform",...Object.keys(topo.tenants)].map(t=>`<option>${t}</option>`).join("");
+ fillActs();$("#p-agent").onchange=fillActs;
+ $("#b-inject").onclick=()=>explore($("#fail").value,true);$("#b-inv").onclick=()=>investigate($("#inc").value,$("#seed").value);$("#b-pol").onclick=policy;
+ document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>run(+b.dataset.run));
+ await explore("idp_outage",false);
+})();
+</script></body></html>
