@@ -106,10 +106,14 @@ def create_app(db_path: str | None = None) -> FastAPI:
         )
         summary = (
             f"Support agent. Request: {case[0]['user']} Steps: {steps}. Answer: {case[1]['answer']} "
-            f"Check failed: {p['example']}"
+            f"Check failed: {p['example']} Failure pattern: {p['title']}. {p['description']}"
         )
         visitor = request.headers.get("x-forwarded-for", request.client.host if request.client else "")
-        return {"mode": mode, "model": llm.explain(summary, visitor.split(",")[0].strip())}
+        out = llm.explain(summary, visitor.split(",")[0].strip())
+        if out["text"] and not llm.on_topic(out["text"], f"{p['title']} {p['description']}"):
+            note = "The model's answer was off topic and is not shown."
+            out = {**out, "text": "", "label": f"{note} {out['label']}"}
+        return {"mode": mode, "model": out}
 
     @app.get("/api/dataset")
     def dataset():

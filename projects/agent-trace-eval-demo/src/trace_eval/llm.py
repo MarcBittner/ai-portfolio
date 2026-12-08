@@ -2,10 +2,19 @@
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 
-SYSTEM = "You review AI agent traces. In one short sentence say the likely cause and the fix."
+SYSTEM = (
+    "You review AI agent traces. In one short sentence restate the failure pattern given "
+    "and say what to fix."
+)
+
+
+def on_topic(text: str, reference: str) -> bool:
+    words = {w for w in re.findall(r"[a-z]{5,}", reference.lower())}
+    return len(words & set(re.findall(r"[a-z]{5,}", text.lower()))) >= 2
 
 
 def gateway_url() -> str:
