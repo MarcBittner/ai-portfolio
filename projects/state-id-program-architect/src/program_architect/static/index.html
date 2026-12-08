@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>state-id-program-architect</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,textarea,input[type=text]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+select{max-width:100%;width:100%}textarea,input[type=text]{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.tl{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:6px 0;border:1px solid #2b3540}.tl div{display:flex;align-items:center;justify-content:center;font-size:12px;color:#0f1419;border-right:1px solid #0f1419}
+.opt{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0}.opt.pick{border-color:var(--acc)}
+.chk{padding:3px 0}
+</style>
+</head><body>
+<header><h1>state-id-program-architect</h1>
+<p>What a lead engineer brings to a state agency's digital identity program, running. Three fictional agencies each have requirements from statute and policy. Pick a design, and the tool checks every requirement, the budget and the schedule, finds the cheapest design that works, prices the ways out when none does, and drafts the director's briefing. Code decides; an AI only words the result and the model's numbers are checked. All names and figures are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Check the vendor's proposal</button>
+<button class="try" data-run="2">2. Find the cheapest design that works</button>
+<button class="try" data-run="3">3. Brief the director</button>
+<button class="try" data-run="4">4. Answer an executive's question</button>
+<button class="try" data-run="5">5. Add a rule from policy text</button>
+<button class="try" data-run="6">6. Eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model word the briefing and answers (code checks every number in them)</label></p></div>
+
+<div class="card"><h2>Agency</h2><div class="row" id="pills"></div><p class="dim" id="blurb"></p>
+<div class="two"><div><div class="dim">Requirements from statute and policy</div><ol id="reqs" style="margin:4px 0 0 18px;padding:0"></ol></div>
+<div><div class="dim">Facts of the engagement</div><ul id="facts" style="margin:4px 0 0 18px;padding:0"></ul><p id="caps" class="dim"></p></div></div></div>
+
+<div class="card" id="design-card"><h2>Design (choose one option for each decision)</h2><div class="grid" id="design"></div>
+<div class="row" style="margin-top:8px"><button id="b-check">Check this design</button><button class="sec" id="b-base">Back to the vendor's proposal</button><button id="b-rec">Find the cheapest design that works</button></div></div>
+
+<div class="card" id="res-card"><h2>Result</h2><div id="res" class="dim">Press Check.</div></div>
+<div class="card" id="rec-card"><h2>Cheapest design that meets every requirement</h2><div id="rec" class="dim">Press the button above.</div></div>
+<div class="card" id="brief-card"><h2>Director's briefing</h2><div class="row"><button id="b-brief">Draft briefing</button></div><div id="brief" class="dim"></div></div>
+<div class="card" id="ask-card"><h2>Executive questions</h2><div class="row" id="qs"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="qtext" placeholder="Or type a question"><button id="b-ask">Ask</button></div><div id="ans" class="dim" style="margin-top:8px"></div></div>
+<div class="card" id="in-card"><h2>Policy text to requirement</h2><div class="row"><button class="sec" id="b-sample">Load a sample sentence</button><button id="b-in">Add to this program</button></div>
+<textarea id="intext" rows="3" style="margin-top:8px" placeholder="Paste a sentence from a statute or policy memo"></textarea><div id="inr" class="dim"></div></div>
+<div class="card" id="ev-card"><h2>Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Verdicts and costs come from tested code; the model only words them.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $$=n=>'$'+n.toLocaleString('en-US');
+let M=null,cur='motor-vehicles',dec={},extra={},lastRec=null;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const C=()=>M.customers.find(c=>c.id===cur);
+const req=()=>({customer:cur,decisions:dec[cur],extra:extra[cur]||[],use_llm:$('llm').checked});
+function pills(){$('pills').innerHTML=M.customers.map(c=>`<button class="${c.id===cur?'try':'sec'}" data-c="${c.id}">${esc(c.name)}</button>`).join('');
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pick(b.dataset.c))}
+function head(){const c=C();$('blurb').textContent=c.blurb;
+  const ex=(extra[cur]||[]).map(i=>({id:i,name:M.catalogue[i]+' (added from policy text)'}));
+  $('reqs').innerHTML=c.requirements.concat(ex).map(r=>`<li>${esc(r.name)}</li>`).join('');
+  $('facts').innerHTML=c.facts.map(f=>`<li>${esc(f)}</li>`).join('');
+  $('caps').textContent=`Funded budget ${$$(c.budget)} · must be live within ${c.weeks} weeks`}
+function design(){const c=C();$('design').innerHTML=M.order.map(k=>`<div><div class="dim">${esc(k.replace('_',' '))}</div>
+  <select data-k="${k}">${Object.entries(M.options[k]).map(([o,v])=>`<option value="${o}" ${dec[cur][k]===o?'selected':''}>${esc(v.label)} · ${$$(v.cost)} · ${v.weeks}w</option>`).join('')}</select></div>`).join('');
+  document.querySelectorAll('#design select').forEach(s=>s.onchange=()=>{dec[cur][s.dataset.k]=s.value})}
+function pick(id,keep){cur=id;if(!dec[id])dec[id]={...C().baseline};pills();head();design();if(!keep){$('res').innerHTML='<span class="dim">Press Check.</span>';$('rec').innerHTML='<span class="dim">Press the button above.</span>';$('brief').textContent='';$('ans').textContent=''}}
+function timeline(s){const t=s.total_weeks;return `<div class="tl">${s.phases.map((p,i)=>`<div style="width:${p.weeks/t*100}%;background:${['#58a6ff','#3fb950','#d29922'][i]}" title="${esc(p.title)}">${p.weeks}w</div>`).join('')}</div>
+  <table>${s.phases.map(p=>`<tr><td>Weeks ${p.start}-${p.end}</td><td>${esc(p.title)}</td><td class="dim">longest: ${esc(p.critical.replace('_',' '))}${p.bids.length?' · competitive bid adds '+M.bid_weeks+' weeks for '+p.bids.map(b=>b.replace('_',' ')).join(', '):''}</td></tr>`).join('')}</table>`}
+function result(r){const c=C();
+  return `<p><b id="verdict" class="${r.ready?'ok':'bad'}">${r.ready?'READY: every requirement and both limits met':'NOT READY: '+r.failed.length+' check(s) fail'}</b>
+  <span class="dim"> · cost ${$$(r.cost)} of ${$$(c.budget)} · ${r.schedule.total_weeks} of ${c.weeks} weeks</span></p>
+  ${r.checks.map(x=>`<div class="chk"><span class="${x.ok?'ok':'bad'}">${x.ok?'✔':'✘'}</span> ${esc(x.name)}${x.added?' <span class="pill dim">from policy text</span>':''}${x.ok?'':` <span class="dim">· ${esc(x.why)}</span>`}</div>`).join('')}
+  <h2 style="margin-top:10px">Schedule</h2>${timeline(r.schedule)}
+  <details><summary class="dim">Cost lines</summary><table>${r.lines.map(l=>`<tr><td>${esc(l.decision.replace('_',' '))}</td><td>${esc(l.label)}</td><td>${$$(l.cost)}</td><td>${l.weeks}w</td><td class="warn">${l.bid?'bid required':''}</td></tr>`).join('')}</table></details>`}
+async function check(){$('res').textContent='Checking...';const r=await api('/api/check',req());$('res').innerHTML=result(r);return r}
+async function recommend(apply=true){$('rec').textContent='Searching 8,748 designs...';const r=await api('/api/recommend',req());lastRec=r;
+  if(apply){dec[cur]={...r.decisions};design()}
+  const c=C();
+  $('rec').innerHTML=result(r.result).replace('id="verdict"','id="rverdict"')+(r.tradeoffs.length?`<h2 style="margin-top:12px">Ways out (priced)</h2><table><tr><th>Option</th><th>Cost</th><th>Weeks</th><th>Funding gap</th><th>Weeks over</th></tr>${r.tradeoffs.map(t=>`<tr><td>${esc(t.name)}</td><td>${$$(t.cost)}</td><td>${t.weeks}</td><td class="${t.budget_gap?'bad':'ok'}">${t.budget_gap?$$(t.budget_gap):'none'}</td><td class="${t.weeks_gap?'bad':'ok'}">${t.weeks_gap||'none'}</td></tr>`).join('')}</table><p class="dim">Dropping a requirement is a policy decision for the agency, never the tool's.</p>`:'')
+  await check();return r}
+async function brief(){$('brief').textContent='Drafting...';const d=await api('/api/brief',req());
+  $('brief').innerHTML=`<p id="bt">${esc(d.brief.text)} <span class="pill dim">source: ${esc(d.brief.source)}</span></p><details><summary class="dim">Facts the wording was checked against</summary><p class="dim">${esc(d.facts)}</p></details>`}
+async function ask(q){$('ans').textContent='Thinking...';const d=await api('/api/ask',{...req(),question:q});
+  $('ans').innerHTML=`<p id="at">${esc(d.answer.text)} <span class="pill dim">source: ${esc(d.answer.source)}</span></p>`}
+const SAMPLE='The department shall not retain any record of which businesses or officers verify a resident\'s credential.';
+async function intake(){const t=$('intext').value;const d=await api('/api/intake',{text:t,use_llm:$('llm').checked});
+  if(!d.named.length){$('inr').innerHTML=`<span class="warn">No requirement matched (${esc(d.source)}).</span>`;return}
+  const e=extra[cur]||(extra[cur]=[]);let added=[];for(const n of d.named)if(!e.includes(n.id)&&!C().requirements.some(r=>r.id===n.id)){e.push(n.id);added.push(n.name)}
+  $('inr').innerHTML=`<p class="ok">Matched: ${d.named.map(n=>esc(n.name)).join('; ')} <span class="pill dim">${esc(d.source)}</span></p><p class="dim">${added.length?'Added to '+esc(C().name)+'. The program is rechecked below.':'Already a requirement of this program.'}</p>`;
+  head();await check()}
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p><span class="pill ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span></p>
+  <table><tr><td>Hand-labelled design changes (the checker must name exactly the right failures)</td><td>${d.cases_correct} of ${d.cases}</td></tr>
+  <tr><td>Search against ${d.search_sample} random designs per agency (none may beat it)</td><td>${d.search_ok} of ${d.search_customers} agencies</td></tr>
+  <tr><td>Policy sentences mapped to the right requirement (or none)</td><td>${d.sentences_correct} of ${d.sentences}</td></tr></table><p class="dim">${esc(d.note)}</p>`}
+const guard=fn=>async()=>{try{await fn()}catch(e){alert(e.message)}};
+$('b-check').onclick=guard(check);$('b-base').onclick=guard(async()=>{dec[cur]={...C().baseline};design();await check()});
+$('b-rec').onclick=guard(()=>recommend());$('b-brief').onclick=guard(brief);$('b-ask').onclick=guard(()=>ask($('qtext').value));
+$('b-in').onclick=guard(intake);$('b-sample').onclick=()=>{$('intext').value=SAMPLE};$('b-eval').onclick=guard(evalRun);
+async function guided(n){
+  if(n==1){pick('motor-vehicles');dec[cur]={...C().baseline};design();await check();$('res-card').scrollIntoView({block:'nearest'})}
+  if(n==2){if(cur!=='motor-vehicles')pick('motor-vehicles');await recommend();$('rec-card').scrollIntoView({block:'nearest'})}
+  if(n==3){if(!lastRec||cur!=='motor-vehicles'){pick('motor-vehicles');await recommend()}await brief();$('brief-card').scrollIntoView({block:'nearest'})}
+  if(n==4){await ask('replace');$('ask-card').scrollIntoView({block:'nearest'})}
+  if(n==5){pick('licensing-board',true);$('intext').value='Inspectors must be able to use the wallet with a screen reader.';await recommend();await intake();$('in-card').scrollIntoView({block:'nearest'})}
+  if(n==6){await evalRun();$('ev-card').scrollIntoView({block:'nearest'})}}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+$('qs').innerHTML='';
+api('/api/customers').then(d=>{M=d;$('qs').innerHTML=Object.entries(M.questions).map(([k,v])=>`<button class="sec" data-q="${k}">${esc(v)}</button>`).join('');
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=guard(()=>ask(b.dataset.q)));pick(cur)});
+fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false});
+</script></body></html>

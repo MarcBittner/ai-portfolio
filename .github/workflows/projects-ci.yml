@@ -156,6 +156,7 @@ jobs:
           - ai-deployment-platform-slo-desk
           - fintech-security-baseline-agent
           - credential-issuance-review
+          - state-id-program-architect
           - secrets-sprawl-migration-assistant
           - ai-document-review-rubric
           - code-evaluation-dataset-builder
