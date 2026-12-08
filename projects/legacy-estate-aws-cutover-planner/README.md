@@ -6,8 +6,8 @@ A planner for moving a hand-built server estate to AWS. You give it an inventory
 
 ## Try it in three minutes
 
-1. Leave **orders platform (12 hosts)** selected and press **Plan**. Twelve hosts land on RDS, ECS, EC2, ElastiCache, EMR, Redshift and EFS. Each row says who decided: a rule, the model (checked), or a keyword fallback.
-2. Look at the five hosts with no usable role. The model reads their notes as a second opinion and the page names which model answered. Where a notes keyword exists ("hadoop and spark"), the keyword wins if the model disagrees, and the row shows both. Where there is no keyword ("scores churn risk for every customer"), a specific model answer is accepted and labelled; a bare "EC2" is treated as a guess and sent to a person. The vendor appliance nobody understands ends up as **manual-review**: the planner does not guess.
+1. Leave **orders platform (12 hosts)** selected and press **Plan**. Twelve hosts land on RDS, ECS, EC2, ElastiCache, EMR, Redshift and EFS. Each row says who decided: a rule, the model, or a keyword fallback.
+2. Look at the five hosts with no usable role. The model reads their notes as a second opinion and the page names which model answered. Where a notes keyword exists ("hadoop and spark"), the keyword wins if the model disagrees, and the row shows both. Where there is no keyword ("scores churn risk for every customer"), a specific model answer is accepted and labelled; a bare "EC2" or "ECS" is treated as a guess and sent to a person. The vendor appliance nobody understands ends up as **manual-review**: the planner does not guess.
 3. Open the **Terraform**, **CloudFormation**, **Jenkinsfile** and **Consul checks** tabs. The badge above them says the generated Terraform has 0 lint findings.
 4. Read the **cutover runbook**: waves follow the dependency order, with the data-copy method and hours, a health check per host, and the rollback.
 5. Press **Write the customer summary**. If the model states a number that is not in the plan, the reply is thrown away and a template is shown instead, with the reason.
