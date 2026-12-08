@@ -80,6 +80,7 @@ jobs:
           - investing-app-ai-explainer
           - debt-lawsuit-response-assistant
           - agent-sandbox-lifecycle
+          - multi-tenant-ai-platform-ops
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
