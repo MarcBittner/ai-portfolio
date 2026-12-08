@@ -11,6 +11,8 @@ An OpenAI-compatible proxy that finds where you overpay for model quality, and r
 2. Run `./run.sh serve`, open the console and read the savings next to the measured quality retention.
 3. Switch the mode between `observe`, `route` and `off`.
 
+With `LLM_GATEWAY_URL` set, the simulation runs its live requests on the shared free-LLM gateway and the result note names the tier that answered. With only that one model reachable there is nothing to compare, so no quality is measured and nothing is rerouted; add a provider key or Ollama to see routing decisions.
+
 ## Architecture
 
 - **Modes:** observe (shadow-judge only), route (apply measured rules), off (passthrough).
