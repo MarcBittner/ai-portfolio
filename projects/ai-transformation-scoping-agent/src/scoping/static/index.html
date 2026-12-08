@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ai-transformation-scoping-agent</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:110px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>ai-transformation-scoping-agent</h1>
+<p>A customer describes how work gets done. The agent finds where AI changes the outcome, scores the options, builds a prototype for the best one, gates it on a held-out sample and measures the hours it saves. Synthetic, fictional customers.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Ridgeway: where should AI start?</button>
+<button class="tryit-b" data-run="2">2. Pinecrest: the prototype is blocked, why?</button>
+<button class="tryit-b" data-run="3">3. Apply the fix and re-check</button>
+<button class="tryit-b" data-run="4">4. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the brief and suggest labels for messages the router would not touch (code still checks it)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Customer</h2>
+<div class="row"><select id="cust"></select><span id="sector" class="dim"></span></div>
+<p id="request" style="margin:8px 0"></p>
+<div id="notes" class="dim"></div></div>
+
+<div class="card"><h2>1 · Where AI changes the outcome</h2><div class="row"><button id="b-analyze">Analyze the process write-ups</button></div>
+<div id="rank" class="dim">Press Analyze.</div></div>
+
+<div class="card"><h2>2 · Prototype the top candidate, then gate it</h2>
+<div class="row"><button id="b-proto">Build and validate prototype</button><button class="sec" id="b-fix" disabled>Apply fix and re-check</button></div>
+<div id="proto" class="dim">Press Build.</div></div>
+
+<div class="card"><h2>3 · Route a message yourself</h2>
+<div class="row" id="chips"></div>
+<textarea id="msg" spellcheck="false" placeholder="Pick an example above or type a message."></textarea>
+<div class="row" style="margin-top:6px"><button id="b-classify" class="sec">Route it</button></div>
+<div id="routed" class="dim"></div></div>
+
+<div class="card"><h2>4 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All customers, names and messages are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+const pct=x=>x==null?'-':(x*100).toFixed(1)+'%';
+let cdata=null,fixedState=false;
+async function loadCustomer(id){cdata=await api('/api/customers/'+id);fixedState=false;$('cust').value=id;$('sector').textContent=cdata.sector;
+  $('request').innerHTML='<b>Customer asks:</b> '+esc(cdata.request);
+  $('notes').innerHTML='<b>Notes:</b> '+cdata.notes.map(n=>`<span>[${n.id}] ${esc(n.text)}</span>`).join(' ');
+  $('rank').textContent='Press Analyze.';$('proto').textContent='Press Build.';$('routed').textContent='';$('b-fix').disabled=true;
+  $('chips').innerHTML=cdata.examples.map((e,i)=>`<button class="sec chip" data-i="${i}" title="${esc(e.source)}">${esc(e.label==='portal_v2'||e.source==='portal_v2'?'new portal format':e.label)}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('msg').value=cdata.examples[b.dataset.i].text})}
+function sev(s){return s==='high'?'bad':s==='medium'?'warn':'dim'}
+async function analyze(){$('rank').textContent='Working...';try{const d=await api('/api/analyze',{customer:cdata.id,use_llm:llm()});
+  const proc=Object.fromEntries(cdata.processes.map(p=>[p.id,p]));
+  $('rank').innerHTML=`<p>${esc(d.summary.text)} <span class="dim">[${esc(d.summary.source)}]</span></p>
+  <p>${d.pick_differs?'<span class="warn">The most hours are not the best place to start.</span> ':''}The scored pick is <b>${esc(d.ranked[0].name)}</b>; the biggest time sink is <b>${esc(d.ranked.find(r=>r.id===d.most_hours_pick).name)}</b>.</p>
+  <table id="rank-table"><tr><th>#</th><th>Candidate</th><th>Hours/week</th><th>Exceptions</th><th>Feasibility</th><th>Expected hours</th><th>What it was read from</th></tr>`+
+  d.ranked.map(r=>`<tr><td>${r.rank}</td><td>${esc(r.name)}${r.sampled?'':' <span class="dim">(no labelled sample)</span>'}</td><td>${r.hours_per_week}</td><td>${r.exception_pct}%</td>
+  <td title="${esc(JSON.stringify(r.feasibility_parts))}">${r.feasibility}</td><td><b>${r.expected_hours}</b></td>
+  <td class="dim">${['per_week','minutes','error_pct'].filter(k=>r.facts[k]).map(k=>esc(r.facts[k].raw)).join(' · ')}<br>${['rules','data','api','judgment','regulated'].map(k=>`<span title="${esc(r.facts[k].evidence||'not mentioned')}">${r.facts[k].value?'':'no '}${k}</span>`).join(', ')}</td></tr>`).join('')+'</table>'+
+  '<p class="dim">Expected hours = manual hours x (1 - exception rate) x feasibility (labelled history 0.30, written rules 0.25, API 0.20, not judgement 0.15, not regulated 0.10). Hover a flag for the sentence it came from.</p>'+
+  '<table style="margin-top:10px"><tr><th>Risk</th><th>Severity</th><th>Derived from</th></tr>'+d.risks.map(r=>`<tr><td>${esc(r.text)}</td><td class="${sev(r.severity)}">${esc(r.severity)}</td><td class="dim">${esc(r.sources.join(' | '))}</td></tr>`).join('')+'</table>'+
+  '<table style="margin-top:10px"><tr><th>First-week task</th><th>Owner</th></tr>'+d.tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.owner)}</td></tr>`).join('')+'</table>'}
+  catch(e){$('rank').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+function srcTable(s){return '<table><tr><th>Channel</th><th>Messages</th><th>Routed without a person</th><th>Precision</th><th>Words never seen in training</th></tr>'+
+  Object.entries(s).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td class="${v.automation<0.4?'bad':''}">${pct(v.automation)}</td><td>${pct(v.precision)}</td><td class="${v.unseen_tokens>0.5?'bad':'dim'}">${pct(v.unseen_tokens)}</td></tr>`).join('')+'</table>'}
+async function proto(fix){$('proto').textContent='Working...';try{const d=await api('/api/prototype',{customer:cdata.id,use_llm:llm(),apply_fix:!!fix});
+  fixedState=!!fix;const v=d.validation,m=v.metrics;
+  let h=`<p>Prototype for <b>${esc(d.process)}</b>: <span class="pill ${d.status==='ready'?'ok':'bad'}" id="status">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span>${d.fixed?' <span class="dim">after the fix</span>':''}
+  <span class="dim">validated on ${m.n} held-out messages</span></p>`;
+  h+='<table><tr><th>Gate</th><th>Measured</th><th>Required</th><th></th></tr>'+v.checks.map(c=>`<tr><td>${esc(c.check)}</td><td>${c.value}</td><td class="dim">${esc(c.gate)}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</td></tr>`).join('')+'</table>';
+  h+='<p class="dim" style="margin-top:10px">By channel:</p>'+srcTable(v.sources);
+  if(d.before_fix)h+=`<p class="dim">Before the fix: ${pct(d.before_fix.metrics.automation)} routed without a person, gate ${d.before_fix.ready?'passed':'failed'}.</p>`;
+  if(d.diagnosis){const g=d.diagnosis;h+=`<div style="margin-top:10px"><p>Diagnosis: <span class="pill bad">${esc(g.cause)}${g.source?': '+esc(g.source):''}</span></p><p>${esc(g.text)}</p>
+   ${g.evidence.unseen_words.length?`<p class="dim">Words in that channel the model has never seen: ${esc(g.evidence.unseen_words.join(', '))}</p>`:''}
+   ${g.evidence.examples.length?'<pre>'+esc(g.evidence.examples.join('\n'))+'</pre>':''}<p><b>Fix proposal:</b> ${esc(g.fix)}</p></div>`;$('b-fix').disabled=false}
+  else $('b-fix').disabled=true;
+  if(d.impact){const i=d.impact;h+=`<div style="margin-top:10px"><p><b>Impact</b> (${i.per_week} messages a week, ${i.minutes} minutes each): <span class="ok">${i.hours_before} hours a week now, ${i.hours_after} after, saving ${i.hours_saved}</span> (${i.hours_saved_conservative} at the conservative precision bound).</p>
+   <p class="dim">${esc(i.formula)}</p></div>
+   <p class="dim">Routes: ${Object.entries(d.artifact.spec.routes).map(([k,r])=>esc(k)+' to '+esc(r)).join('; ')}</p>
+   <details><summary>Playbook page generated from this run</summary><pre>${esc(d.artifact.playbook)}</pre></details>`}
+  if(d.assist){const a=d.assist;h+=`<div style="margin-top:10px"><p class="dim">Model suggestions for messages the router abstained on [${esc(a.source)}]. ${esc(a.note||'')}</p>`+
+   (a.rows.length?'<table><tr><th>Message</th><th>Truth</th><th>Model said</th></tr>'+a.rows.map(r=>`<tr><td class="dim">${esc(r.text)}</td><td>${esc(r.truth)}</td><td class="${r.accepted?(r.correct?'ok':'warn'):'bad'}">${r.accepted?esc(r.suggestion):'rejected: '+esc(r.raw)}</td></tr>`).join('')+'</table>':'')+'</div>'}
+  $('proto').innerHTML=h}catch(e){$('proto').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function route(){try{const d=await api('/api/classify',{customer:cdata.id,text:$('msg').value,fixed:fixedState});
+  $('routed').innerHTML=`<p>Read as <b>${esc(d.label)}</b> (runner-up ${esc(d.runner_up)}), margin ${d.margin}, known words ${(d.coverage*100).toFixed(0)}%: <span class="pill ${d.decision==='auto'?'ok':'warn'}">${d.decision==='auto'?'auto: '+esc(d.route):'to a person'}</span> <span class="dim">${esc(d.why)}</span></p>`}
+  catch(e){$('routed').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const x=d.extraction,u=d.unseen,r=d.ranking,g=d.gates,f=d.faults;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span></p>
+  <table><tr><th>Layer</th><th>Result</th></tr>
+  <tr><td>Reading the write-ups (${x.processes} written for the demo)</td><td>${pct(x.accuracy)} of fields; every number found in its sentence (ungrounded: ${x.ungrounded_values})</td></tr>
+  <tr><td>Reading ${u.write_ups} write-ups phrased differently</td><td>${pct(u.accuracy)} of fields${u.wrong.length?'; missed: '+esc(u.wrong.map(w=>w.field+' ('+w.got+' vs '+w.want+')').join(', ')):''}</td></tr>
+  <tr><td>Choosing where to start</td><td>${r.scored_correct}/${r.n} correct; "most hours" baseline ${r.baseline_correct}/${r.n}</td></tr>
+  <tr><td>Prototype gate</td><td>${g.passed}/${g.n} as expected; wrongly marked ready: ${g.false_ready}</td></tr>
+  <tr><td>Diagnosis under injected drift</td><td>${f.caught}/${f.n} caught by the gate, ${f.diagnosed_correctly}/${f.n} named the right channel</td></tr></table>
+  <table style="margin-top:10px"><tr><th>Prototype gate case</th><th>Ready</th><th>Precision</th><th>Routed without a person</th></tr>${g.rows.map(c=>`<tr><td>${esc(c.case)}</td><td class="${c.ok?'ok':'bad'}">${c.ready?'ready':'blocked'}${c.ok?'':' (unexpected)'}</td><td>${c.precision}</td><td>${c.automation}</td></tr>`).join('')}</table>
+  <p class="dim">${esc(d.note)}</p>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='4')return evalRun();
+  if(n==='1'){await loadCustomer('ridgeway');await analyze();return proto(false)}
+  if(n==='2'){await loadCustomer('pinecrest');await analyze();return proto(false)}
+  if(n==='3'){if(cdata.id!=='pinecrest'||fixedState){await loadCustomer('pinecrest');await analyze();await proto(false)}return proto(true)}}
+$('cust').onchange=()=>loadCustomer($('cust').value);
+$('b-analyze').onclick=analyze;$('b-proto').onclick=()=>proto(false);$('b-fix').onclick=()=>proto(true);$('b-classify').onclick=route;$('b-eval').onclick=evalRun;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const cs=await api('/api/customers');$('cust').innerHTML=cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await loadCustomer('ridgeway');await analyze()})();
+</script></body></html>
