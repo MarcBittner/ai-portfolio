@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channel stock drift agent</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Channel stock drift agent</h1>
+  <p>One warehouse count feeds a webstore, two marketplaces and an accounting ledger. Webhooks get lost or repeat, APIs rate-limit, sellers edit counts by hand. This agent finds where the counts disagree, says why, and proposes a repair that waits for your approval.</p>
+  <nav>
+    <button class="tab on" data-tab="stock">Stock</button>
+    <button class="tab" data-tab="eval">Eval</button>
+    <button id="reset" class="ghost">Reset demo</button>
+  </nav>
+</header>
+
+<main id="stock">
+  <section>
+    <h2>1. Try this: pick a bad day <small>start with the flash sale</small></h2>
+    <div id="scenarios"></div>
+    <label class="check"><input type="checkbox" id="useModel" checked> Let the shared free model explain findings and read free-text channel notes (its tier is shown next to every answer)</label>
+    <button id="run" class="primary" disabled>Run the day</button>
+    <div id="story" class="hint"></div>
+  </section>
+
+  <section id="gridSection" hidden>
+    <h2>2. Counts per channel <small id="driftLine"></small></h2>
+    <div class="tablewrap"><table id="grid"></table></div>
+    <p class="hint">Red = the channel shows something other than the true count (stock minus every real order). <span id="refused"></span></p>
+  </section>
+
+  <section id="findSection" hidden>
+    <h2>3. Findings <small>code finds and repairs; the model only explains</small></h2>
+    <div id="findings"></div>
+  </section>
+
+  <section>
+    <h2>Audit log</h2>
+    <ul id="audit"></ul>
+  </section>
+</main>
+
+<main id="eval" hidden>
+  <section>
+    <h2>Does the agent ever get a cause wrong?</h2>
+    <p class="hint">Each class injects one known fault into a day of orders, 12 times with different seeds. “Pass” means the findings are exactly the injected ones, every automatic repair clears its drift, and escalations stay escalated. “Abstained” counts cases that are correctly left to a person. “Wrong” must stay at zero. Runs offline with no model, so it reproduces exactly.</p>
+    <div class="tablewrap"><table id="evalTable"></table></div>
+    <p id="evalTotal"></p>
+  </section>
+</main>
+
+<footer>Synthetic data only. Technical details are in the project README.</footer>
+<script src="app.js"></script>
+</body>
+</html>
