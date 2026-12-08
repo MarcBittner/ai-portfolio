@@ -31,7 +31,8 @@ export async function incidentNote(v: Verdict, ai?: Ask) {
     const out = await ai(NOTE_SYSTEM, v.facts, 60);
     const text = out.text.replace(/\s+/g, " ").trim();
     const bad = unknownNumbers(text, v.numbers);
-    if (!text || bad.length) return { text: v.code, source: "code" as const, tier: out.tier, label: out.label, rejected: bad.length ? bad : ["empty"] };
+    const why = !text ? "it was empty" : bad.length ? `it used numbers the code did not compute (${bad.join(", ")})` : !/[.!?]$/.test(text) ? "it was cut off mid-sentence" : "";
+    if (why) return { text: v.code, source: "code" as const, tier: out.tier, label: out.label, rejected: why };
     return { text, source: "model" as const, tier: out.tier, label: out.label, facts: v.code };
   } catch (e) {
     return { text: v.code, source: "code" as const, note: e instanceof Error ? e.message : String(e) };
