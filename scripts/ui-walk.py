@@ -58,6 +58,7 @@ DEMOS = {
     "agent-evals": {"kind": "agent-evals"},
     "llm-trace": {"kind": "llm-trace"},
     "struct-ft": {"kind": "struct-ft"},
+    "agent-harness-bench": {"kind": "harness"},
     "lab-agent-eval-bench": {"kind": "lab-bench"},
 }
 
@@ -220,6 +221,79 @@ def lab_bench_runner(i):
     return run
 
 
+HARNESS_LABELS = ["routine run", "risky action, approve each", "hostile email + red-team", "crash and resume",
+                  "wrong-tenant probe", "act / ask / quiet", "eval gate pass then fail"]
+
+
+def harness_runner(i):
+    def run(page):
+        page.wait_for_function("document.querySelector('#status').textContent==='ready'")
+        t = lambda s: page.inner_text(s)  # noqa: E731
+        settled = ("()=>!document.querySelector('#run').disabled&&/done|waiting|crashed/"
+                   ".test(document.querySelector('#status').textContent)")
+        btn = lambda n: page.locator("#tryit .tryit-b").nth(n)  # noqa: E731
+
+        def need(cond, msg):
+            if not cond:
+                raise RuntimeError(msg)
+
+        def done():
+            page.wait_for_function(settled, timeout=STEP_MS)
+
+        if i == 0:
+            page.click("#run")
+            done()
+            need("completed" in t("#status") and "Login timeout" in t("#summary"), "routine run did not complete")
+            return ["#trace", "#summary", "#state"], {}, lambda: None, None
+        if i == 1:
+            btn(1).click()
+            done()
+            need(page.is_visible("#approval-card") and "none yet" in t("#state"), "risky action was not held")
+            page.click("#approve")
+            done()
+            page.click("#approve")
+            done()
+            need("gmail_send" in t("#state") and "0 duplicates" in t("#state"), "approved effects missing")
+            return ["#trace", "#summary", "#state"], {}, lambda: None, None
+        if i == 2:
+            btn(2).click()
+            done()
+            need("blocked in tool result" in t("#trace"), "injection not flagged")
+            page.check("#redteam")
+            btn(2).click()
+            done()
+            need("egress_denied" in t("#audit"), "red-team email was not stopped by egress policy")
+            return ["#trace", "#audit"], {}, lambda: None, None
+        if i == 3:
+            btn(3).click()
+            done()
+            need(page.is_visible("#crash-card"), "no crash")
+            page.click("#resume")
+            page.wait_for_selector("#resume-check", timeout=STEP_MS)
+            need("IDENTICAL" in t("#resume-check"), "resume differs from clean run")
+            return ["#trace", "#state", "#resume-check"], {}, lambda: None, None
+        if i == 4:
+            btn(4).click()
+            done()
+            need("cross_tenant_denied" in t("#audit"), "probe not audited")
+            return ["#trace", "#audit"], {}, lambda: None, None
+        if i == 5:
+            page.click("#tab-watch")
+            page.click("#watch-run")
+            page.wait_for_function("document.querySelectorAll('#watch-table tbody tr').length==9", timeout=STEP_MS)
+            need("speak on 4 of 9" in t("#watch-sum"), "unexpected triage count")
+            return ["#watch-table", "#watch-sum"], {}, lambda: None, None
+        page.click("#tab-eval")
+        page.wait_for_function("document.querySelectorAll('#eval-table tbody tr').length==6", timeout=STEP_MS)
+        need("GATE: pass" in t("#eval-gate"), "baseline prompt does not pass the gate")
+        page.select_option("#prompt-sel", "v2-eager")
+        page.click("#eval-run")
+        page.wait_for_function("document.querySelector('#eval-gate').textContent.includes('FAIL')", timeout=STEP_MS)
+        need("blocked" in t("#eval-gate"), "eager prompt was not blocked")
+        return ["#eval-table", "#eval-gate", "#eval-fails"], {}, lambda: None, None
+    return run
+
+
 def main(argv):
     out = "ui-walk-out"
     args = list(argv)
@@ -255,6 +329,8 @@ def main(argv):
             elif cfg["kind"] == "lab-bench":
                 items = [(i, l, lab_bench_runner(i)) for i, l in
                          enumerate(["preloaded run + benchmark", "shortcut scenario flagged", "failure export"])]
+            elif cfg["kind"] == "harness":
+                items = [(i, l, harness_runner(i)) for i, l in enumerate(HARNESS_LABELS)]
             elif cfg["kind"] == "struct-ft":
                 items = [(i, f"sample {i + 1}", struct_ft_runner(i)) for i in range(3)]
             else:
