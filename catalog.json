@@ -383,5 +383,10 @@
     "name": "search-api-eval-for-agents",
     "tag": "Search-backend bake-off for agents: a prospect's own questions scored across four retrieval backends on quality, freshness, latency and cost, a trial configuration validated before it is called ready, diagnosis of a broken one, and a cited reference agent.",
     "url": "https://search-eval.demo.tanglement.ai"
+  },
+  {
+    "name": "operational-readiness-review-agent",
+    "tag": "Readiness review of a service: 24 checks, SLO and error-budget policy, postmortem-to-gap linking, repeat-failure patterns, incident replay with approval gate",
+    "url": "https://operational-readiness-review-agent.demo.tanglement.ai"
   }
 ]
