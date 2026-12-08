@@ -87,7 +87,8 @@ async function busy(button, fn, out) {
   try { await fn(); } catch (e) { $(out).innerHTML = `<div class="ai warn">${esc(e.message)}</div>`; }
   finally { button.disabled = false; button.textContent = label; }
 }
-const aiBox = r => `<div class="ai">${esc(r.text)}<div class="small mute">${r.source === 'model' ? 'Written by the model' : 'Written by code'} · ${esc(r.tier)}: ${esc(r.label)}${r.note ? ' · ' + esc(r.note) : ''}</div></div>`;
+const who = r => [r.tier, r.label].filter(Boolean).map(esc).join(': ');
+const aiBox = r => `<div class="ai">${esc(r.text)}<div class="small mute">${r.source === 'model' ? 'Written by the model' : 'Written by code'}${who(r) ? ' · ' + who(r) : ''}${r.note ? ' · ' + esc(r.note) : ''}</div></div>`;
 
 async function scan() {
   data = await post('/api/analyze', repo());
@@ -121,7 +122,7 @@ document.addEventListener('click', e => {
   if (b.dataset.cancel) $('#preview').innerHTML = '';
   if (b.dataset.report) $('#report').value = samples.reports.find(r => r.id === b.dataset.report).text;
 });
-$('#scan').onclick = e => busy(e.target, scan, '#briefOut');
+$('#scan').onclick = e => { clearOutputs(); busy(e.target, scan, '#briefOut'); };
 $('#reset').onclick = e => { approved = []; clearOutputs(); busy(e.target, scan, '#briefOut'); };
 $('#sample').onchange = () => { approved = []; clearOutputs(); $('#source').hidden = true; $('#paste').hidden = $('#sample').value !== 'paste'; if ($('#sample').value !== 'paste') busy($('#scan'), scan, '#briefOut'); };
 $('#files').onclick = () => { const f = samples.repos[$('#sample').value]; $('#source').textContent = f ? Object.entries(f).map(([n, t]) => `### ${n}\n${t}`).join('\n') : $('#paste').value; $('#source').hidden = !$('#source').hidden; };
@@ -130,7 +131,7 @@ $('#triage').onclick = e => busy(e.target, async () => {
   const r = await post('/api/triage', repo({report: $('#report').value}));
   $('#triageOut').innerHTML = (r.injection.length ? `<div class="ai warn"><b>Instructions planted in the report were removed before the model saw it:</b> ${r.injection.map(esc).join('; ')}</div>` : '') +
     `<div class="ai"><b>${r.match ? r.match + ': ' + esc(r.item.title) : 'No backlog item'}</b> · severity <span class="tag ${r.severity}">${r.severity}</span><br>${esc(r.status)}${r.paths.length ? '<br>On attack path(s) ' + r.paths.join(', ') : ''}
-     <div class="small mute">model picked ${esc(r.model_pick)}, code picked ${esc(r.code_pick)} · ${esc(r.tier)}: ${esc(r.label)}</div></div>`;
+     <div class="small mute">model picked ${esc(r.model_pick)}, code picked ${esc(r.code_pick)}${who(r) ? ' · ' + who(r) : ''}</div></div>`;
 }, '#triageOut');
 $('#eval').onclick = e => busy(e.target, async () => {
   const r = await (await fetch('/api/eval')).json();
