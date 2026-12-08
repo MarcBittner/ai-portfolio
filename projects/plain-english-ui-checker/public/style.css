@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:980px;padding:0 16px 40px;color:#1b2430;background:#f6f7f9}
+header h1{margin:20px 0 4px;font-size:24px}header p{margin:0 0 12px;color:#445}
+#tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{background:#e3e8ef;color:#1b2430;border:0;border-radius:6px 6px 0 0;padding:8px 14px;cursor:pointer}
+.tab.on{background:#1d3557;color:#fff}
+.panel{background:#fff;border:1px solid #dde;border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.panel h2{margin:0 0 6px;font-size:17px}
+.hint{color:#556;font-size:13px;margin:6px 0}
+.goalbox{background:#eef3fa;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button{font:inherit;background:#1d3557;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+label{display:block;margin:8px 0;font-size:14px}
+select,textarea{width:100%;font:inherit;padding:6px;border:1px solid #99a;border-radius:6px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.badge{padding:3px 10px;border-radius:12px;background:#e3e8ef;font-weight:600}
+.badge.passed{background:#d6f3df;color:#0f6b31}.badge.failed{background:#fbdada;color:#9b1c1c}
+.badge.running,.badge.queued{background:#fff1c9;color:#7a5a00}.badge.paused{background:#dcd6fb;color:#3b2f9b}
+#controls button{background:#456;padding:5px 10px;font-size:13px}
+#metrics{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+#metrics div{background:#eef3fa;border-radius:6px;padding:6px 10px;font-size:13px}
+#steps{padding-left:22px}#steps li{margin:10px 0;display:flex;gap:12px;align-items:flex-start}
+#steps img{width:200px;border:1px solid #ccd;border-radius:4px;flex:none}
+.src{font-size:11px;padding:1px 6px;border-radius:8px;background:#e3e8ef;margin-left:6px}
+.src.cache{background:#d8ecff}.src.healed{background:#ffe3c2}
+.fail{color:#9b1c1c}.okt{color:#0f6b31}
+.repair{background:#fff4e5;border-left:3px solid #e08a00;padding:6px 10px;margin:6px 0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{border:1px solid #dde;padding:5px 8px;text-align:left}th{background:#eef3fa}
+code{background:#eef;padding:1px 4px;border-radius:3px;font-size:12px}
