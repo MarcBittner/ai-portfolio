@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM trace eval POC kit</title>
+<style>
+:root{--bg:#0f1419;--card:#18212b;--line:#2a3745;--tx:#e6edf3;--mut:#8b9bab;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:18px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+button{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:#243040;color:var(--tx);border:1px solid var(--line)}button:disabled{opacity:.5}
+select,textarea{background:#0d1117;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.pill{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 9px;font-size:12px;margin:0 4px 2px 0}
+.tour{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}pre{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:280px}.bar{height:8px;background:var(--bad);border-radius:4px;overflow:hidden}.bar i{display:block;height:8px;background:var(--ok)}
+.span{margin:3px 0;font-size:13px}.span b{display:inline-block;min-width:120px}.big{font-size:20px;font-weight:700}
+a{color:var(--acc)}tr.click{cursor:pointer}tr.click:hover{background:#1f2b38}
+</style></head><body><main>
+<h1>LLM trace eval POC kit</h1>
+<p class="mut">The first thing a pre-sales engineer builds for an AI team: take their sample agent traces, score them automatically, decide whether a change is safe, and hand over a one-page success-criteria sheet. Sample data is synthetic: a retail support agent in three versions.</p>
+<div id="llmstat" class="mut">Model tier: checking...</div>
+
+<div class="card"><h2>1. Traces loaded</h2><div id="dsOut" class="mut">loading...</div>
+<details><summary class="mut">Load your own traces (JSON)</summary>
+<p class="mut">Paste a JSON list of traces: question, answer, spans (kind, name, args, result, ms), optional slice, expected_tools and human.hallucinated.</p>
+<textarea id="upText" rows="6" style="width:100%"></textarea>
+<p><button class="sec" id="upSample">Fill with 3 sample traces</button> <button id="upGo">Evaluate these traces</button></p>
+<div id="upOut"></div></details></div>
+
+<div class="card"><h2>Guided path (about 3 minutes)</h2>
+<div class="tour" id="tryit">
+<button class="tryit-b" data-step="eval">1. Run eval: baseline vs candidate v2</button>
+<button class="tryit-b" data-step="fail">2. Open a failed case</button>
+<button class="tryit-b" data-step="cluster">3. Cluster the regressed candidate's failures</button>
+<button class="tryit-b" data-step="gate">4. Gate the regressed candidate</button>
+<button class="tryit-b" data-step="sheet">5. Build the POC sheet for candidate v2</button>
+</div></div>
+
+<div class="card"><h2>2. Scores per slice</h2>
+<p>Candidate <select id="candSel"><option value="v2">v2: grounding reminder + verification</option><option value="v3">v3: cheaper router (regressed)</option></select>
+<button id="runEval">Run eval</button></p><div id="evalOut" class="mut">Press Run eval.</div></div>
+
+<div class="card"><h2>3. A failed case</h2><div id="traceOut" class="mut">Pick a failing trace.</div></div>
+<div class="card"><h2>4. Failure clusters</h2><p class="mut">Grouped error modes of the selected candidate. One click turns a failure into a saved test case.</p>
+<div id="clusterOut" class="mut">Press step 3.</div><div id="casesOut"></div></div>
+<div class="card"><h2>5. Regression gate</h2><div id="gateOut" class="mut">Press step 4.</div></div>
+<div class="card"><h2>6. POC success-criteria sheet</h2><div id="sheetOut" class="mut">Press step 5.</div></div>
+<p class="mut">How it is built: see the README, section "Technical details".</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=x=>x==null?'n/a':(x*100).toFixed(1)+'%';
+async function api(p,o){const r=await fetch(p,o);if(!r.ok){let m=r.status;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()}
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+function tierPill(t){if(!t)return '';const live=!['offline','fallback','template','cache'].includes(t.tier);return `<span class="pill ${live?'ok':'warn'}">tier: ${esc(t.tier)}</span> ${esc(t.label||'')}`}
+function bar(x){return `<div class="bar"><i style="width:${(x*100).toFixed(0)}%"></i></div>`}
+let cand='v2';
+async function loadDs(){const d=await api('/api/dataset');const c=d.judge_calibration;
+ $('dsOut').innerHTML=`<b>${d.traces}</b> traces: ${d.per_system} cases x ${Object.keys(d.systems).length} agent versions, slices ${d.slices.map(s=>`<span class="pill">${s}</span>`).join('')}<br>
+ Judge vs human labels: agreement ${pct(c.agreement)}, kappa ${c.kappa} (needs 0.60). Saved regression cases: <b id="caseCount">${d.regression_cases}</b>`}
+function sliceTable(b,c){const names=Object.keys(b.slices);
+ let h=`<table><tr><th>Slice</th><th>Baseline v1 pass</th><th>Candidate ${esc(c.system)} pass</th><th>Halluc. (judge)</th><th>Tool accuracy</th><th>p95 ms</th></tr>`;
+ for(const s of names){const x=b.slices[s],y=c.slices[s],d=y.pass_rate-x.pass_rate;
+  h+=`<tr><td>${s}</td><td>${pct(x.pass_rate)}</td><td class="${d<-0.05?'bad':d>0?'ok':''}">${pct(y.pass_rate)} (${d>=0?'+':''}${(d*100).toFixed(0)} pts)</td><td>${pct(y.hallucination_rate)}</td><td>${pct(y.tool_accuracy)}</td><td>${y.p95_ms}</td></tr>`}
+ const o=b.overall,p=c.overall;
+ h+=`<tr><th>All</th><th>${pct(o.pass_rate)}</th><th>${pct(p.pass_rate)}</th><th>${pct(p.hallucination_rate)}</th><th>${pct(p.tool_accuracy)}</th><th>${p.p95_ms}</th></tr></table>`;
+ return h}
+async function runEval(){$('evalOut').textContent='running...';const r=await api('/api/compare?candidate='+cand+'&baseline=v1');
+ const m=r.calibration.matrix;
+ $('evalOut').innerHTML=sliceTable(r.baseline,r.candidate)+`<div class="row"><div><b>Judge vs human</b> (all ${r.calibration.n} traces)<table><tr><th></th><th>human: bad</th><th>human: ok</th></tr><tr><th>judge: flag</th><td>${m.tp}</td><td>${m.fp}</td></tr><tr><th>judge: pass</th><td>${m.fn}</td><td>${m.tn}</td></tr></table>kappa ${r.calibration.kappa}, agreement ${pct(r.calibration.agreement)}</div>
+ <div><b>Cost and latency</b><table><tr><th></th><th>v1</th><th>${esc(cand)}</th></tr><tr><td>p50 ms</td><td>${r.baseline.overall.p50_ms}</td><td>${r.candidate.overall.p50_ms}</td></tr><tr><td>p95 ms</td><td>${r.baseline.overall.p95_ms}</td><td>${r.candidate.overall.p95_ms}</td></tr><tr><td>$ per 1k traces (list price)</td><td>${r.baseline.overall.cost_per_1k_usd}</td><td>${r.candidate.overall.cost_per_1k_usd}</td></tr></table></div></div>
+ <p class="mut">Gate verdict for ${esc(cand)}: <b class="${r.gate.decision==='pass'?'ok':'bad'}">${r.gate.decision.toUpperCase()}</b></p>`;return r}
+async function openFail(sys='v1',slice='refunds'){const l=await api(`/api/traces?system_name=${sys}&slice=${slice}&failed=true`);
+ if(!l.traces.length){$('traceOut').textContent='no failures';return}
+ $('traceOut').innerHTML=`<p class="mut">Failing traces of ${sys}, slice ${slice}. Click one.</p><table>`+l.traces.map(t=>`<tr class="click" data-id="${esc(t.trace_id)}"><td>${esc(t.trace_id)}</td><td>${esc(t.question)}</td><td>${t.modes.map(m=>`<span class="pill bad">${esc(m)}</span>`).join('')}${t.false_alarm?'<span class="pill warn">judge false alarm: humans accepted it</span>':''}</td></tr>`).join('')+'</table><div id="detail"></div>';
+ document.querySelectorAll('#traceOut tr.click').forEach(r=>r.onclick=()=>showTrace(r.dataset.id));showTrace(l.traces[0].trace_id)}
+async function showTrace(id){const d=await api('/api/traces/'+id);const t=d.trace,e=d.eval;
+ $('detail').innerHTML=`<div class="row"><div><b>Input</b><pre>${esc(t.question)}</pre><b>Agent answer</b><pre>${esc(t.answer)}</pre>
+ <b>Spans</b>${t.spans.map(s=>`<div class="span"><b>${esc(s.kind==='tool'?s.name:'llm: '+s.name)}</b>${s.ms} ms ${s.kind==='tool'?esc(JSON.stringify(s.result)):''}</div>`).join('')}</div>
+ <div><b>Judge</b><pre class="${e.judge.flag?'bad':'ok'}">${e.judge.flag?'FLAGGED: ':'supported: '}${esc(e.judge.rationale)}</pre>
+ <b>Expected</b><pre>tools: ${esc(t.expected_tools.join(' -> '))}\ncalled: ${esc(t.spans.filter(s=>s.kind==='tool').map(s=>s.name).join(' -> '))}\ntool check: ${esc(e.tools.detail)}</pre>
+ <b>Human label</b><pre>${t.human.hallucinated?'hallucinated':'not hallucinated'} (${esc(t.human.note)})</pre>
+ <button class="sec" id="llmJ">Ask the LLM judge too</button><div id="llmJOut" class="mut"></div></div></div>`;
+ $('llmJ').onclick=async()=>{$('llmJOut').textContent='asking...';const r=await post('/api/judge-llm/'+id);
+  $('llmJOut').innerHTML=`${tierPill(r)}<br>${esc(r.text)}<br><span class="mut">Small free models judge unreliably; that is why the rule judge is calibrated against human labels and the model is a second opinion.</span>`;setTier(r)}}
+function setTier(r){if(r&&r.tier)$('llmstat').innerHTML='Model tier: '+tierPill(r)}
+async function showCases(){const r=await api('/api/regression-cases');$('caseCount')&&($('caseCount').textContent=r.regression_cases.length);
+ $('casesOut').innerHTML=r.regression_cases.length?`<b>Saved regression cases (${r.regression_cases.length})</b><table>`+r.regression_cases.map(c=>`<tr><td>${esc(c.trace_id)}</td><td>${esc(c.mode)}</td><td>${esc(c.question)}</td><td class="mut">${esc(c.expected)}</td></tr>`).join('')+'</table>':''}
+async function clusterView(sys){const r=await api('/api/clusters?system_name='+sys);
+ $('clusterOut').innerHTML=r.clusters.map(c=>`<div class="card" style="margin:6px 0"><b>${esc(c.title)}</b> <span class="pill">${c.count} traces</span> ${Object.entries(c.slices).map(([k,v])=>`<span class="pill">${k}: ${v}</span>`).join('')}
+ <table>${c.examples.slice(0,3).map(x=>`<tr><td>${esc(x.trace_id)}</td><td>${esc(x.question)}</td><td><button class="sec addcase" data-id="${esc(x.trace_id)}" data-mode="${esc(c.mode)}">Add as test case</button></td></tr>`).join('')}</table></div>`).join('')||'no failures';
+ document.querySelectorAll('.addcase').forEach(b=>b.onclick=async()=>{const r=await post('/api/regression-cases',{trace_id:b.dataset.id,mode:b.dataset.mode});b.textContent=r.created?'Saved':'Already saved';b.disabled=true;showCases()});showCases()}
+async function gateView(sys){const r=await api(`/api/compare?candidate=${sys}&baseline=v1`);const g=r.gate;
+ $('gateOut').innerHTML=`<p class="big ${g.decision==='pass'?'ok':'bad'}">${g.decision==='pass'?'PASS: safe to promote':'BLOCKED'}</p><p class="mut">Candidate ${esc(sys)} vs baseline v1. Rule: ${esc(g.rule)}.</p>`+
+ (g.reasons.length?'<table><tr><th>Reason</th><th>Where</th><th>Baseline</th><th>Candidate</th></tr>'+g.reasons.map(x=>`<tr><td class="bad">${esc(x.kind)}</td><td><b>${esc(x.slice||'overall')}</b></td><td>${esc(x.baseline)}</td><td>${esc(x.candidate)}</td></tr>`).join('')+'</table>':'<p class="ok">No slice dropped, latency and judge trust are within limits.</p>')+
+ `<p class="mut">The same check as a command: <code>python -m poc_kit gate --candidate ${esc(sys)}</code> (exit code ${g.decision==='pass'?0:1}).</p>`}
+async function sheetView(sys){$('sheetOut').textContent='building the sheet...';const r=await api('/api/poc-sheet?candidate='+sys);
+ $('sheetOut').innerHTML=`<p class="big ${r.decision==='proceed'?'ok':'bad'}">Decision: ${r.decision==='proceed'?'PROCEED':'DO NOT PROMOTE YET'}</p><p id="narr">${esc(r.narrative.text)}</p><p class="mut" id="narrprov">Narrative: computed text; asking the model for a summary...</p>
+ <table><tr><th>Criterion</th><th>Target</th><th>Measured</th><th>Result</th></tr>${r.criteria.map(c=>`<tr><td>${esc(c.criterion)}</td><td>${esc(c.target)}</td><td>${esc(c.measured)}</td><td class="${c.met?'ok':'bad'}">${c.met?'met':'NOT MET'}</td></tr>`).join('')}</table>
+ <a href="/api/poc-sheet.md?candidate=${sys}" target="_blank">Download as Markdown</a>`;
+ try{const n=await api('/api/poc-narrative?candidate='+sys);setTier(n);$('narr').textContent=n.text;$('narrprov').innerHTML=`Narrative source: ${n.source}. ${tierPill(n)}`}
+ catch(e){$('narrprov').textContent='Narrative: computed text only ('+e.message+')'}}
+const steps={eval:async()=>{cand='v2';$('candSel').value='v2';await runEval()},
+ fail:async()=>{await openFail('v1','refunds')},
+ cluster:async()=>{cand='v3';$('candSel').value='v3';await clusterView('v3')},
+ gate:async()=>{await gateView('v3')},
+ sheet:async()=>{await sheetView('v2')}};
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await steps[b.dataset.step]()}catch(e){alert('Could not run: '+e.message)}b.disabled=false});
+$('candSel').onchange=e=>{cand=e.target.value};$('runEval').onclick=()=>runEval().catch(e=>$('evalOut').textContent='Could not run: '+e.message);
+$('upSample').onclick=async()=>{$('upText').value=JSON.stringify((await api('/api/sample-traces?n=3')).traces,null,1)};
+$('upGo').onclick=async()=>{try{const r=await post('/api/upload',{traces:JSON.parse($('upText').value)});const o=r.summary.overall;
+ $('upOut').innerHTML=`<p>${o.n} traces: pass rate ${pct(o.pass_rate)}, hallucination (judge) ${pct(o.hallucination_rate)}, tool accuracy ${pct(o.tool_accuracy)}, p95 ${o.p95_ms} ms. Judge vs human: kappa ${r.summary.calibration.kappa??'n/a (no labels)'}.</p>`+r.failing.map(f=>`<div class="mut">${esc(f.trace_id)} [${esc(f.slice)}] ${f.modes.map(esc).join(', ')}: ${esc(f.rationale)}</div>`).join('')}catch(e){$('upOut').innerHTML='<span class="bad">Could not evaluate: '+esc(e.message)+'</span>'}};
+loadDs();showCases();
+</script></main></body></html>

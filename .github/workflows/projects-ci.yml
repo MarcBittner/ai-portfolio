@@ -48,6 +48,7 @@ jobs:
           - marketing-agent-approval-pipeline
           - ai-media-generation-pipeline
           - llm-trace
+          - llm-trace-eval-poc-kit
           - agent-evals
           - struct-ft
           - datacenter-integration-copilot
