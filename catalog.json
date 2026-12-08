@@ -1638,5 +1638,10 @@
     "name": "reasoning-step-tutor",
     "tag": "Step-by-step maths tutor: code verifies each line and names the slip, model asks a checked guiding question, event-log mastery, roles",
     "url": "https://reasoning-step-tutor.demo.tanglement.ai"
+  },
+  {
+    "name": "provider-event-orchestrator",
+    "tag": "Plans a hire across payroll, benefits and bank providers, absorbs a scripted day of messy provider events (duplicates, out-of-order, outage, injected memo), finds ledger mismatches, and has a model propose fixes that code checks before a person approves, with a hash-chained audit trail (Java).",
+    "url": "https://provider-event-orchestrator.demo.tanglement.ai"
   }
 ]
