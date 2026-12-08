@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gpu-fabric-network-monitor</title>
+<style>
+:root{--bg:#0e1318;--card:#18202a;--line:#2a3643;--ink:#e8eef4;--dim:#8fa0b0;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;overflow-x:hidden;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 16px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim);font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:10px 12px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:10px 0 4px;font-size:13px;color:var(--dim);font-weight:600}
+button{background:#238636;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;min-height:40px}
+button.sec{background:#2a3643}button.try{background:#1f6feb}button.bad{background:#b62324}button:disabled{opacity:.5;cursor:default}
+select,textarea,input[type=text]{background:#0e1318;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:14px system-ui,sans-serif;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.alarm{border-left:4px solid var(--bad);padding:8px 10px;background:#2a1a1c;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tag{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.tag b{font-size:12px}.tag.al{border-color:var(--bad)}
+svg{width:100%;height:70px;display:block}
+.step{border-left:3px solid var(--acc);padding:4px 10px;margin:8px 0}.step .t{font-weight:600;font-size:13px}.step .t code{color:var(--acc)}
+.chip{max-width:100%;word-break:break-all;display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:12px;border:1px solid var(--acc);color:var(--acc);font-size:12px;cursor:pointer;text-decoration:none}
+.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:12px;border:1px solid currentColor}
+td,th{word-break:break-word}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.hyp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.hyp.sup{border-color:var(--ok)}
+.crit{font-size:13px;margin:2px 0}
+.concl{border:1px solid var(--ok);border-radius:8px;padding:10px 12px;background:#12261a}.concl.none{border-color:var(--warn);background:#2a2412}
+.tabs{display:flex;gap:6px;margin:10px 0 0}.tabs button{background:#2a3643;border-radius:8px 8px 0 0}.tabs button.on{background:#1f6feb}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#0e1318}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--dim)}.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.hide{display:none}pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+@media(max-width:600px){button{flex:1 1 100%}.tabs button{flex:1}}
+</style></head><body>
+<header><h1>gpu-fabric-network-monitor</h1>
+<p>A network monitor for a GPU training fabric. It turns link telemetry into lost GPU-hours, checks the declared cabling and firmware (NetBox) against what the fabric reports, and explains the likely cause with evidence. Fixes wait for approval. Synthetic, fictional data.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Investigate the optic alarm</button>
+<button class="try" data-run="2">2. Propose the fix (waits for approval)</button>
+<button class="try" data-run="3">3. Cable moved: what NetBox says</button>
+<button class="try" data-run="4">4. Planned maintenance: expected?</button>
+<button class="try" data-run="5">5. Show the eval</button></div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm"> let a free hosted model word the summary (checked by code; the page names the model)</label></p></div>
+
+<div class="tabs"><button class="on" data-tab="inc">Incident</button><button data-tab="ask">Ask the runbook</button><button data-tab="eval">Eval</button></div>
+
+<section id="tab-inc">
+<div class="card"><h2>Incident</h2><select id="sel"></select>
+<div id="alarm" class="alarm" style="margin-top:8px"></div>
+<h3>Fabric: 2 spines, 4 leaves, 8 GPU nodes (red = alarm, orange = anomalous after investigation, amber = differs from NetBox)</h3><div id="fabric"></div>
+<h3>Link telemetry (alarm outlined; dashed lines are runbook limits)</h3><div id="tags" class="grid"></div>
+<div class="row" style="margin-top:10px"><button id="b-inv">Investigate</button><span id="inv-note" class="dim"></span></div></div>
+<div class="card hide" id="c-imp"><h2>What it costs</h2><div id="imp"></div></div>
+<div class="card hide" id="c-steps"><h2>What the agent did</h2><div id="steps"></div></div>
+<div class="card hide" id="c-ev"><h2>Evidence</h2><div id="evbox" class="dim">Click any evidence chip.</div></div>
+<div class="card hide" id="c-hyp"><h2>Hypotheses tested</h2><div id="hyps"></div></div>
+<div class="card hide" id="c-concl"><h2>Conclusion and recommendation</h2><div id="concl"></div><div id="recs"></div></div>
+<div class="card hide" id="c-audit"><h2>Audit log</h2><div id="audit" class="dim"></div></div>
+<div class="card"><h2>Declared (NetBox-shaped) vs observed</h2><div id="topo" class="dim"></div></div>
+</section>
+
+<section id="tab-ask" class="hide"><div class="card"><h2>Ask the runbook</h2>
+<div class="row" style="margin-bottom:8px"><button class="sec" data-q="how do we measure fabric reliability and lost GPU hours">How reliability is measured</button>
+<button class="sec" data-q="lldp shows a node at a different port than netbox">Cable at a different port</button>
+<button class="sec" data-q="errors on every port after a firmware push">Firmware push errors</button></div>
+<input type="text" id="q" placeholder="Ask about optics, flaps, congestion, firmware, cabling" value="how do we measure fabric reliability and lost GPU hours">
+<div class="row" style="margin-top:8px"><button id="b-ask">Ask</button></div><div id="ans" class="dim" style="margin-top:10px"></div></div></section>
+
+<section id="tab-eval" class="hide"><div class="card"><h2>Eval (offline, reproducible)</h2>
+<p class="dim" style="margin-top:0">6 causes x 8 seeds through the same agent, plus evidence, approval, runbook, cost-model, reconciliation and heavy-noise checks. The incidents are generated alongside the rules: a regression guard, not a benchmark.</p>
+<div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" style="margin-top:10px"></div></div></section>
+<p class="dim">Details: README "Technical details". All devices, names and readings are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SID=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2));
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.detail||('HTTP '+r.status));e.status=r.status;throw e}return d}
+let inc=null,res=null,cur={id:'optic-degradation',seed:0},hot=new Set();
+function chart(v,lo,hi,mark){const W=300,H=70,P=4;let mn=Math.min(...v),mx=Math.max(...v);
+  for(const l of [lo,hi])if(l!=null){mn=Math.min(mn,l);mx=Math.max(mx,l)}
+  const sp=(mx-mn)||1,x=i=>P+i*(W-2*P)/(v.length-1),y=a=>H-P-(a-mn)*(H-2*P)/sp;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">`;
+  for(const l of [lo,hi])if(l!=null)s+=`<line x1="0" x2="${W}" y1="${y(l)}" y2="${y(l)}" stroke="#d29922" stroke-dasharray="4 3" stroke-width="1"/>`;
+  if(mark!=null)s+=`<line x1="${x(mark)}" x2="${x(mark)}" y1="0" y2="${H}" stroke="#f85149" stroke-width="1"/>`;
+  s+=`<polyline fill="none" stroke="#58a6ff" stroke-width="1.5" points="${v.map((a,i)=>x(i).toFixed(1)+','+y(a).toFixed(1)).join(' ')}"/></svg>`;return s}
+function chips(ids){return (ids||[]).map(e=>`<a class="chip" data-ev="${esc(e)}">${esc(e)}</a>`).join('')}
+const SPX={'SP-1':180,'SP-2':420},LFX={'LF-1':75,'LF-2':225,'LF-3':375,'LF-4':525};
+function pos(ep){const d=ep.split(':')[0],dev=inc.topology.declared.devices[d];
+  if(SPX[d])return[SPX[d],34];if(LFX[d])return[LFX[d],112];
+  const lf=Object.keys(LFX).find(l=>inc.topology.declared.cables.some(c=>c.id===d+'~'+l));
+  const k=Number(d.slice(3))%2?-1:1;return[(LFX[lf]||300)+k*34,196]}
+function drawFabric(){const T=inc.topology,al=inc.alarm.tag.split('.')[0];let s='<svg viewBox="0 0 600 230" style="height:auto" role="img">';
+  const bad=new Set(T.diff.filter(d=>!d.expected).map(d=>d.key));
+  for(const c of T.declared.cables){const[a,b]=[c.a,c.b].map(pos);let col='#2a3643',w=1.5,dash='';
+    if(hot.has(c.id)){col='#d29922';w=3}
+    if(c.id===al){col='#f85149';w=3.5}
+    if(bad.has(c.id)){col='#8fa0b0';dash='3 4'}
+    if(T.diff.some(d=>d.type==='expected_down'&&d.key===c.id)){col='#8fa0b0';dash='3 4';w=2}
+    s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`}
+  for(const d of T.diff.filter(d=>d.type==='moved')){const[x,y]=d.observed.split(' <-> ').map(e=>pos(e));s+=`<line x1="${x[0]}" y1="${x[1]}" x2="${y[0]}" y2="${y[1]}" stroke="#d29922" stroke-width="3"/>`}
+  for(const[d,v]of Object.entries(T.declared.devices)){const[x,y]=pos(d+':');const w=v.role==='gpu-node'?46:60;
+    const drift=T.diff.some(e=>!e.expected&&e.devices.includes(d));
+    s+=`<rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="5" fill="#18202a" stroke="${drift?'#d29922':'#58a6ff'}"/><text x="${x}" y="${y+4}" fill="#e8eef4" font-size="11" text-anchor="middle">${d}</text>`}
+  $('fabric').innerHTML=s+'</svg>'}
+function drawTopo(){const T=inc.topology;
+  $('topo').innerHTML=T.diff.length?`<table><tr><th>type</th><th>what</th><th>declared</th><th>observed</th></tr>${T.diff.map(d=>`<tr><td><span class="pill ${d.expected?'dim':'warn'}">${esc(d.type)}${d.expected?' (expected)':''}</span></td><td>${esc(d.text)} ${chips([d.id])}</td><td>${esc(d.declared??'')}</td><td>${esc(d.observed??'')}</td></tr>`).join('')}</table>`:
+  `<span class="ok">Declared and observed state agree: ${T.declared.cables.length} cables, ${Object.values(T.declared.devices).filter(v=>v.firmware_target).length} switches on their target firmware.</span>`}
+async function loadIncident(id,seed=0){cur={id,seed};inc=await api(`/api/incidents/${id}?seed=${seed}`);$('sel').value=id;hot=new Set();
+  const a=inc.alarm;$('alarm').innerHTML=`<b>ALARM</b> ${esc(a.text)}`;
+  $('tags').innerHTML=Object.entries(inc.tags).map(([t,s])=>`<div class="tag ${t===a.tag?'al':''}"><b>${esc(t)}</b> <span class="dim">${esc(s.desc)}, ${esc(s.unit)}</span>${chart(s.series,s.lo,s.hi,t===a.tag?a.t:null)}</div>`).join('');
+  drawFabric();drawTopo();
+  ['c-imp','c-steps','c-ev','c-hyp','c-concl','c-audit'].forEach(i=>$(i).classList.add('hide'));res=null}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function impact(){const m=res.impact;$('c-imp').classList.remove('hide');
+  $('imp').innerHTML=`<div class="stats"><div class="stat"><b>${m.lost_gpu_hours}</b><span>GPU-hours lost so far (${esc(m.job.id)}, ${m.job.gpus} GPUs)</span></div>
+  <div class="stat"><b>${(m.goodput_sli*100).toFixed(2)} %</b><span>job goodput (SLO ${(m.slo*100).toFixed(1)} %)</span></div>
+  <div class="stat"><b>${m.budget_burn_pct} %</b><span>of the 30-day fleet error budget (${m.budget_30d_gpu_hours} GPU-hours)</span></div>
+  <div class="stat"><b>${m.gpu_hours_per_day_if_unfixed}</b><span>GPU-hours per day if left as is${m.hours_to_exhaust_budget!=null?'; budget gone in '+m.hours_to_exhaust_budget+' h':''}</span></div></div>
+  <p class="dim" style="margin:0">One slow link slows every GPU in the job, so lost hours = minutes degraded x job GPUs. ${chips(['imp:job'])}</p>`}
+async function investigate(){$('b-inv').disabled=true;$('inv-note').textContent='investigating...';
+  try{res=await api('/api/investigate',{incident:cur.id,seed:cur.seed});
+    hot=new Set(res.steps[1].evidence.map(e=>e.split(':')[1].split('.')[0]));drawFabric();impact();
+    $('c-steps').classList.remove('hide');$('steps').innerHTML='';
+    for(const s of res.steps){$('steps').insertAdjacentHTML('beforeend',`<div class="step"><div class="t">${s.n}. <code>${esc(s.tool)}</code> <span class="dim">${esc(JSON.stringify(s.args).slice(0,90))}</span></div><div>${esc(s.summary)}</div><div>${chips(s.evidence.slice(0,8))}</div></div>`);await sleep(150)}
+    $('c-hyp').classList.remove('hide');
+    $('hyps').innerHTML=res.hypotheses.map(h=>`<div class="hyp ${h.supported?'sup':''}"><b>${esc(h.name)}</b> <span class="pill ${h.supported?'ok':'dim'}">${h.supported?'supported':'rejected'}</span> <span class="dim">runbook ${esc(h.runbook)}</span>`+h.criteria.map(c=>`<div class="crit"><span class="${c.ok?'ok':'bad'}">${c.ok?'&#10003;':'&#10007;'}</span> ${esc(c.text)}${c.required?'':' <span class="dim">(supporting)</span>'} ${chips(c.evidence.slice(0,4))}</div>`).join('')+'</div>').join('');
+    renderConcl();$('inv-note').textContent='';
+  }catch(e){$('inv-note').textContent='Error: '+e.message}$('b-inv').disabled=false}
+function renderConcl(keep){const c=res.conclusion,r=res.recommendation;$('c-concl').classList.remove('hide');
+  $('concl').innerHTML=`<div class="concl ${c.cause==='inconclusive'?'none':''}"><b>${esc(c.label)}</b> <span class="pill">confidence ${esc(c.confidence)}</span><div style="margin-top:6px">${esc(res.summary.text)}</div><div class="dim" style="margin-top:4px">Wording by: <span id="wsrc">${esc(res.summary.source)}</span></div><div style="margin-top:6px">Evidence: ${chips(c.evidence)}</div></div>`;
+  if(r.no_action)$('recs').innerHTML=`<div class="concl" style="margin-top:10px"><b>No action.</b> ${esc(r.text)} ${r.section?chips(['rb:'+r.section]):''}</div>`;
+  else $('recs').innerHTML=`<h3>Recommended actions from ${chips(['rb:'+r.section])}</h3><div id="actlist"></div>`;
+  refreshActions();if(!keep&&$('llm').checked)modelWording()}
+async function modelWording(){const my=res;$('wsrc').textContent='asking the shared free model (can take up to a minute on the CPU tier)...';
+  try{const d=await api('/api/summary',{incident:cur.id,seed:cur.seed});if(res!==my)return;res.summary=d;renderConcl(true)}catch(e){$('wsrc').textContent='model call failed: '+e.message}}
+async function refreshActions(){const st=await api('/api/actions/state');$('c-audit').classList.remove('hide');
+  $('audit').innerHTML=st.audit.length?`<table><tr><th>#</th><th>action</th><th>event</th><th>by</th><th>hash</th></tr>${st.audit.map(a=>`<tr><td>${a.seq}</td><td>${esc(a.action)}</td><td>${esc(a.event)}</td><td>${esc(a.by)}</td><td class="dim">${a.hash.slice(0,10)}</td></tr>`).join('')}</table><p class="${st.chain_ok?'ok':'bad'}">hash chain ${st.chain_ok?'verified':'BROKEN'}</p>`:'No actions yet.';
+  const L=$('actlist');if(!L||!res)return;
+  L.innerHTML=res.recommendation.actions.map(a=>{const s=st.actions[a.id];
+    if(!a.mutating)return `<div class="hyp"><b>${esc(a.title)}</b> <span class="pill dim">read-only check, no approval needed</span></div>`;
+    const status=s?s.status:'not proposed';
+    return `<div class="hyp" data-act="${esc(a.id)}"><b>${esc(a.title)}</b> <span class="pill ${status.startsWith('executed')?'ok':status==='proposed'?'warn':'dim'}" data-status>${esc(status)}</span>
+    <div class="row" style="margin-top:6px">${!s?`<button data-do="propose">Propose</button>`:''}
+    ${s&&s.status==='proposed'?`<button data-do="approve">Approve</button><button class="bad" data-do="reject">Reject</button><button class="sec" data-do="force">Try to run without approval</button>`:''}</div>
+    <div class="dim" data-msg>${s&&s.result?esc(s.result):s&&s.status==='proposed'?'Waiting for an operator to approve. Nothing runs until then.':''}</div></div>`}).join('')}
+async function actDo(btn){const box=btn.closest('[data-act]'),id=box.dataset.act,k=btn.dataset.do,msg=box.querySelector('[data-msg]');
+  try{if(k==='propose')await api('/api/actions/propose',{incident:cur.id,seed:cur.seed,action:id});
+    else if(k==='approve')await api('/api/actions/decide',{action:id,approve:true});
+    else if(k==='reject')await api('/api/actions/decide',{action:id,approve:false});
+    else if(k==='force'){try{await api('/api/actions/execute',{action:id,approve:true})}catch(e){await refreshActions();const m=document.querySelector(`[data-act="${CSS.escape(id)}"] [data-msg]`);m.innerHTML='<span class="bad">Refused (HTTP '+e.status+'): '+esc(e.message)+'. The refusal is in the audit log.</span>';return}}
+    await refreshActions()}catch(e){msg.textContent='Error: '+e.message}}
+async function showEv(id){$('c-ev').classList.remove('hide');$('evbox').textContent='loading...';
+  try{const e=await api(`/api/evidence?incident=${cur.id}&seed=${cur.seed}&id=${encodeURIComponent(id)}`);
+    if(e.type==='series')$('evbox').innerHTML=`<b>${esc(e.tag)}</b> <span class="dim">${esc(e.desc)}, ${esc(e.unit)}, ${esc(e.times[0])} to ${esc(e.times.at(-1))}, baseline ${e.baseline}${e.limit_ref?', limit from '+esc(e.limit_ref):''}</span>${chart(e.values,e.lo,e.hi,null)}<div class="dim">min ${Math.min(...e.values)} / max ${Math.max(...e.values)}</div>`;
+    else if(e.type==='event')$('evbox').innerHTML=`<b>Event ${esc(e.time)}</b> ${esc(e.eq)} <span class="pill">${esc(e.kind)}</span><div>${esc(e.text)}</div>`;
+    else if(e.type==='topology')$('evbox').innerHTML=`<b>NetBox reconciliation: ${esc(e.kind)}</b> <span class="pill ${e.expected?'dim':'warn'}">${e.expected?'expected':'drift'}</span><div>${esc(e.text)}</div><div class="dim">declared: ${esc(e.declared??'none')} | observed: ${esc(e.observed??'none')}</div>`;
+    else if(e.type==='impact')$('evbox').innerHTML=`<b>Impact calculation</b> <span class="dim">job ${esc(e.job.id)}, ${e.job.gpus} GPUs, ${e.window_min} min</span><div>${e.lost_gpu_hours} GPU-hours lost over ${e.degraded_min} degraded minutes; worst link ${esc(e.worst_link??'none')}.</div><div class="dim">${Object.entries(e.by_link).map(([k,v])=>esc(k)+': '+v+' GPU-h').join(' | ')||'no link degraded'}</div>`;
+    else $('evbox').innerHTML=`<b>${esc(e.doc)} section ${esc(e.sec)}: ${esc(e.title)}</b><div>${esc(e.text)}</div>`;
+    $('c-ev').scrollIntoView({block:'nearest'})}catch(er){$('evbox').innerHTML='<span class="bad">'+esc(er.message)+'</span>'}}
+async function ask(){$('ans').textContent='searching...';
+  try{const d=await api('/api/ask',{question:$('q').value,use_llm:$('llm').checked});
+    $('ans').innerHTML=`<div>${esc(d.answer)}</div><div class="dim" style="margin:4px 0 8px">Answer by: ${esc(d.source)}</div>`+d.sections.map(s=>`<div class="hyp"><b>${esc(s.id)} ${esc(s.title)}</b> <span class="dim">score ${s.score}</span><div>${esc(s.text)}</div></div>`).join('')}catch(e){$('ans').textContent='Error: '+e.message}}
+async function runEval(){$('evalr').textContent='running...';const r=await api('/api/eval');
+  $('evalr').innerHTML=`<p class="${r.pass?'ok':'bad'}"><b>Gate ${r.pass?'PASS':'FAIL'}</b> over ${r.cases} incidents, ${r.retrieval_questions} runbook questions and ${r.stress.cases} heavy-noise cases</p>
+  <table><tr><th>cause</th><th>correct</th></tr>${Object.entries(r.per_cause).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.ok}/${v.n}</td></tr>`).join('')}</table>
+  <table style="margin-top:10px"><tr><th>check</th><th>value</th><th>needs</th></tr>${Object.entries(r.gate).map(([k,g])=>`<tr><td>${esc(k)}</td><td class="${g.pass?'ok':'bad'}">${g.value}</td><td>${g.direction==='max'?'&le;':'&ge;'} ${g.min}</td></tr>`).join('')}</table>
+  <h3>Heavy noise (x${r.stress.noise} the normal sensor noise)</h3><div class="crit">${r.stress.correct} correct, ${r.stress.escalated} escalated to on-call, ${r.stress.confident_wrong} confidently wrong. When the data is too noisy the agent says "inconclusive" instead of guessing.</div>
+  <h3>Incidents it gets wrong</h3>${r.misses.length?r.misses.map(m=>`<div class="crit">${esc(m.incident)}: truth ${esc(m.truth)}, answered ${esc(m.got)}</div>`).join(''):'none in the normal set'}
+  <p class="dim">lost_hours_within_15pct compares the estimate on the noisy telemetry with the same cost model on the noise-free signal: it checks robustness to noise, not the cost model itself.</p>`}
+function tab(n){for(const t of ['inc','ask','eval'])$('tab-'+t).classList.toggle('hide',t!==n);document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n))}
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.dataset.ev)showEv(t.dataset.ev);else if(t.dataset.do)actDo(t);else if(t.dataset.tab)tab(t.dataset.tab);
+  else if(t.dataset.q){$('q').value=t.dataset.q;ask()}
+  else if(t.dataset.run){tab('inc');const n=t.dataset.run;
+    if(n==='1'){await loadIncident('optic-degradation');await investigate()}
+    if(n==='2'){if(cur.id!=='optic-degradation'||!res){await loadIncident('optic-degradation');await investigate()}
+      const b=document.querySelector('[data-act] [data-do="propose"]');if(b)await actDo(b);$('c-concl').scrollIntoView({block:'start'})}
+    if(n==='3'){await loadIncident('miswired-cable');await investigate();$('topo').scrollIntoView({block:'nearest'})}
+    if(n==='4'){await loadIncident('planned-maintenance');await investigate()}
+    if(n==='5'){tab('eval');await runEval()}}});
+$('b-inv').onclick=investigate;$('b-ask').onclick=ask;$('b-eval').onclick=runEval;
+$('sel').onchange=()=>loadIncident($('sel').value);
+(async()=>{const list=await api('/api/incidents');$('sel').innerHTML=list.map(i=>`<option value="${esc(i.id)}">${esc(i.id)}: ${esc(i.alarm)}</option>`).join('');await loadIncident('optic-degradation')})();
+</script></body></html>
