@@ -788,5 +788,40 @@
     "name": "voice-agent-support-automation",
     "tag": "Support-ticket automation for a voice API: classify, reproduce the failure on a recorded audio sample, verify the fix, draft the reply, and route to a person where judgment is needed; counts the recurring work removed and scores the classifier against a keyword router",
     "url": "https://voice-agent-support-automation.demo.tanglement.ai"
+  },
+  {
+    "name": "observability-investigation-agent",
+    "tag": "An alert fires. This agent finds out why, and shows every step of its working.",
+    "url": "https://observability-investigation-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "board-governance-rls-demo",
+    "tag": "Governance workspace for nonprofit boards: per-organisation data isolation, one-time-code login, a tamper-evident audit log, and AI minutes whose action items cite the source line.",
+    "url": "https://board-governance-rls-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-node-qualifier",
+    "tag": "A qualification advisor for bare-metal GPU clusters.",
+    "url": "https://gpu-node-qualifier.demo.tanglement.ai"
+  },
+  {
+    "name": "network-rollout-planner",
+    "tag": "A planner for rolling a private mesh network out at a new customer.",
+    "url": "https://network-rollout-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "infrastructure-identity-rollout-assistant",
+    "tag": "A rollout assistant for moving a company's servers, Kubernetes clusters and databases from shared passwords and static SSH keys to short-lived certificates tied to single sign-on.",
+    "url": "https://infrastructure-identity-rollout-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "ci-workload-engagement-kit",
+    "tag": "Turns a customer's CI queue inventory and recorded pipeline runs into a scoped engagement: gaps, exit criteria, validated pipeline files and a replayed before/after.",
+    "url": "https://ci-workload-engagement-kit.demo.tanglement.ai"
+  },
+  {
+    "name": "permission-service-reliability",
+    "tag": "An incident console for a permission service: the kind of system that answers \"can this user do this?\" for every request a product makes, so when it is slow or wrong everything above it is.",
+    "url": "https://permission-service-reliability.demo.tanglement.ai"
   }
 ]
