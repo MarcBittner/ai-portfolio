@@ -68,6 +68,11 @@ func TestReviewModelReplyGuarded(t *testing.T) {
 	code := "type B struct{ TotalAmount float64 }"
 	body, _ := json.Marshal(map[string]string{"code": code})
 	good := New(gateway(t, "[MP-1] found, discard it."), static())
+	partial := New(gateway(t, "[MP-1] found."), static())
+	_, pm := do(t, partial, "POST", "/api/review", string(body))
+	if pm["note"].(map[string]any)["source"] != "template" {
+		t.Errorf("verdict word missing was accepted: %v", pm["note"])
+	}
 	_, m := do(t, good, "POST", "/api/review", string(body))
 	if m["note"].(map[string]any)["source"] != "model" {
 		t.Errorf("%v", m["note"])
@@ -86,6 +91,19 @@ func TestReviewRejectsGarbageAndPlanNote(t *testing.T) {
 	}
 	_, m := do(t, s, "POST", "/api/plan/note", "")
 	if !bytes.Contains([]byte(m["text"].(string)), []byte("[S1]")) {
+		t.Errorf("%v", m)
+	}
+}
+
+func TestPlanNoteMustNameFirstAndLast(t *testing.T) {
+	wrong := New(gateway(t, "[S1] goes first and [S7] goes last."), static())
+	_, m := do(t, wrong, "POST", "/api/plan/note", "")
+	if m["source"] != "template" {
+		t.Errorf("%v", m)
+	}
+	right := New(gateway(t, "[S1] goes first and [S8] goes last."), static())
+	_, m = do(t, right, "POST", "/api/plan/note", "")
+	if m["source"] != "model" {
 		t.Errorf("%v", m)
 	}
 }
