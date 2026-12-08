@@ -1,0 +1,61 @@
+# id|title|text  (fictional; authored for this repo, CONV-3)
+d01|Tidewater Ferry fares|Tidewater Ferry charges 14 credits for an adult single crossing and 7 credits for children under twelve. Monthly commuter passes cost 210 credits and cover unlimited crossings on the Harrow Island route.
+d02|Tidewater Ferry refunds|Tidewater Ferry refunds a ticket in full if it is cancelled at least 48 hours before departure. Cancellations inside that window receive a 50 percent credit voucher valid for ninety days.
+d03|Tidewater Ferry bicycles|Bicycles travel on the lower deck of the Tidewater Ferry for a flat fee of 3 credits. Only six bicycle racks exist per sailing, so cyclists should reserve a rack online.
+d04|Tidewater Ferry timetable|The first Tidewater Ferry leaves Harrow Island at 05:40 and the last returns from the mainland at 22:15. In winter the Sunday service starts two hours later.
+d05|Tidewater Ferry accessibility|Every Tidewater Ferry vessel has a step-free ramp and four wheelchair bays on the main deck. Passengers who need boarding help can call the dock office the evening before sailing.
+d06|Quillon battery warranty|Quillon Battery Works covers its home storage units for ten years or 6000 charge cycles, whichever ends first. Water damage and unapproved installers void the warranty.
+d07|Quillon battery charging|The Quillon storage unit charges fastest between 15 and 25 degrees Celsius. Below freezing the controller limits intake to a quarter of rated power to protect the cells.
+d08|Quillon battery recycling|Worn Quillon cells can be returned free of charge to any collection point. The works recovers about 92 percent of the cobalt and nickel and sends the rest to certified smelters.
+d09|Quillon battery shipping|Quillon ships units on pallets by licensed freight carriers only, because lithium cells count as dangerous goods. Delivery takes nine working days inside the country and three weeks abroad.
+d10|Quillon battery firmware|Quillon firmware updates arrive over the home network every quarter and install overnight. A failed update rolls back automatically to the previous version without losing stored energy data.
+d11|Brindle Library cards|A Brindle Library card is free for residents and costs 20 credits per year for visitors. Teenagers aged thirteen to seventeen may sign up without a guardian but need a school identity card.
+d12|Brindle Library late fees|Brindle Library charges 0.25 credits per day for each overdue book, capped at 10 credits per item. Fees are waived entirely during the annual amnesty week in March.
+d13|Brindle Library study rooms|Study rooms at Brindle Library can be booked for up to three hours per day. Groups of five or more get priority for the glass-walled room on the second floor.
+d14|Brindle Library archive|The Brindle Library local archive holds parish maps from 1790 and the complete run of the Harrow Gazette. Researchers must wash their hands and use pencils only.
+d15|Brindle Library events|Brindle Library hosts a children's story hour every Thursday at four in the afternoon. Adult workshops on bookbinding run on the first Saturday of each month.
+d16|Solvane greenhouse watering|Solvane Greenhouse waters tomatoes every second morning with 1.5 liters per plant using drip lines. Overhead sprinklers are avoided because wet leaves invite blight.
+d17|Solvane greenhouse climate|The Solvane Greenhouse keeps daytime temperature near 24 degrees Celsius and nights near 16. Roof vents open automatically when the interior passes 28 degrees.
+d18|Solvane greenhouse pests|Solvane Greenhouse controls whitefly with released parasitic wasps rather than chemical spray. Yellow sticky cards are replaced every fortnight to monitor numbers.
+d19|Solvane greenhouse harvest|Solvane Greenhouse harvests tomatoes when they are three quarters red, usually after 70 days from transplanting. Picked fruit is sorted into three grades by size and colour.
+d20|Solvane greenhouse seeds|The Solvane Greenhouse seed vault stores heirloom varieties at 5 degrees Celsius in sealed foil packs. Germination is tested every autumn and weak lots are replaced.
+d21|Kestrel Observatory booking|Kestrel Observatory lets members book the main telescope for 90 minute blocks, up to two weeks in advance. No-shows lose their booking privileges for a month.
+d22|Kestrel Observatory dark sky|Kestrel Observatory sits in a protected dark sky zone where outdoor lights must be shielded and warm coloured. Visitors are asked to use red torches after sunset.
+d23|Kestrel Observatory tours|Public tours of Kestrel Observatory run on clear Friday evenings and last two hours. Tickets cost 9 credits and groups are limited to twenty people.
+d24|Kestrel Observatory data|Images from the Kestrel survey camera are released publicly after a six month embargo. Raw frames are stored as FITS files and mirrored to two archive sites.
+d25|Kestrel Observatory safety|Nobody may look at the sun through a Kestrel telescope without the certified solar filter. Staff check every filter for pinholes before each solar session.
+d26|Ombra Clinic appointments|Ombra Clinic books routine appointments up to six weeks ahead through its phone line or web portal. Same day urgent slots are released at eight every morning.
+d27|Ombra Clinic vaccines|Ombra Clinic offers seasonal flu vaccines from October at no charge for people over sixty-five. Travel vaccines need an appointment at least four weeks before departure.
+d28|Ombra Clinic fees|A standard consultation at Ombra Clinic costs 35 credits for adults and is free for children. Missed appointments without a day of notice incur a 15 credit charge.
+d29|Ombra Clinic records|Patients can download their Ombra Clinic records from the portal as a signed PDF. Requests to correct an entry are answered within ten working days.
+d30|Ombra Clinic pharmacy|The Ombra Clinic pharmacy fills repeat prescriptions within two hours if the order is placed before noon. Controlled medicines require the patient to collect in person with identification.
+d31|Hollin Credit Union accounts|Hollin Credit Union savings accounts pay 3.1 percent annual interest on balances above 500 credits. Members under eighteen open a junior account with a guardian co-signer.
+d32|Hollin Credit Union loans|Hollin Credit Union personal loans start at a 6.4 percent annual rate and run up to five years. Applicants with six months of membership get a decision within one business day.
+d33|Hollin Credit Union fraud|If a Hollin Credit Union card is lost, members should freeze it in the app and then call the fraud desk. Verified fraudulent transactions are refunded within five business days.
+d34|Hollin Credit Union ATMs|Hollin Credit Union members withdraw cash free of charge at its own machines and at partner ATMs displaying the blue ring. Other machines charge a flat 2 credit fee.
+d35|Hollin Credit Union rates|The Hollin Credit Union reviews its savings and loan rates on the first Monday of every quarter. Changes are announced by letter thirty days before they take effect.
+d36|Draymark Rail tickets|Draymark Rail sells advance tickets up to ninety days ahead, with the cheapest fares released first. Open return tickets stay valid for one month after the outward journey.
+d37|Draymark Rail luggage|Each Draymark Rail passenger may carry two large bags and one small personal item. Oversized items such as surfboards travel in the guard's van for 5 credits.
+d38|Draymark Rail delays|When a Draymark Rail train arrives more than 30 minutes late, passengers can claim a quarter of the fare back. Delays over two hours earn a full refund.
+d39|Draymark Rail pets|Small dogs and cats may ride Draymark Rail trains free if they stay in a carrier. Larger dogs need a 4 credit ticket and must wear a muzzle in the quiet carriage.
+d40|Draymark Rail seats|Draymark Rail seat reservations cost 2 credits and are advised for Friday and Sunday trains. The quiet carriage bans phone calls and loud music.
+d41|Pellam Brewery tours|Pellam Brewery runs guided tours on Saturdays at noon and three, each ending with a tasting of four beers. Visitors must be over eighteen and wear closed shoes.
+d42|Pellam Brewery ingredients|Pellam Brewery uses barley malted on the coast and hops grown in the Orsley valley. Its water is drawn from a private well and filtered but never softened.
+d43|Pellam Brewery aging|The Pellam Brewery dark stout rests for twelve weeks in oak casks before bottling. Its pale ale is ready after only three weeks of tank conditioning.
+d44|Pellam Brewery allergens|Pellam Brewery beers contain barley and wheat and are not gluten free. The label on each bottle lists sulphites and any added fruit.
+d45|Pellam Brewery events|Pellam Brewery holds its harvest festival on the last weekend of September, with live music and a food market. Entry is free and a bottle deposit scheme reduces waste.
+d46|Zephyra Cloud uptime|Zephyra Cloud promises 99.95 percent monthly uptime for its standard tier. If availability falls below that level customers receive service credits on the next invoice.
+d47|Zephyra Cloud backups|Zephyra Cloud takes automatic snapshots of every volume nightly and keeps them for 35 days. Customers can also trigger a manual snapshot before risky changes.
+d48|Zephyra Cloud API limits|The Zephyra Cloud API allows 600 requests per minute per project and answers excess calls with status 429. A Retry-After header tells clients how long to wait.
+d49|Zephyra Cloud billing|Zephyra Cloud bills usage hourly and issues one consolidated invoice on the second day of each month. Budget alerts can be set at 50, 80 and 100 percent of a chosen limit.
+d50|Zephyra Cloud support|Zephyra Cloud support answers critical tickets within 30 minutes on the premium plan and within one business day on the free plan. Phone support is only included with premium.
+d51|Marrow Bakery orders|Marrow Bakery takes custom cake orders up to two days ahead and requires a 20 percent deposit. Wedding cakes need three weeks notice and a tasting appointment.
+d52|Marrow Bakery ingredients|Marrow Bakery bakes with stone-ground flour from a mill forty kilometers away and free-range eggs. Its sourdough starter has been fed daily for eleven years.
+d53|Marrow Bakery hours|Marrow Bakery opens at six in the morning and closes at two in the afternoon, Tuesday to Sunday. The ovens rest on Mondays for cleaning and maintenance.
+d54|Marrow Bakery catering|Marrow Bakery caters office breakfasts for groups of ten or more, with pastry platters delivered before eight. Vegan and nut-free boxes must be requested at booking.
+d55|Marrow Bakery delivery|Marrow Bakery delivers by cargo bicycle within three kilometers of the shop for a fee of 2 credits. Orders over 40 credits are delivered free of charge.
+d56|Vantor Gym membership|Vantor Gym memberships cost 38 credits per month with a twelve month commitment, or 49 credits with no contract. Students receive a discount of ten credits on either plan.
+d57|Vantor Gym classes|Vantor Gym schedules over forty group classes a week, from spin to yoga. Spots are booked through the app and released twelve hours before each class starts.
+d58|Vantor Gym lockers|Vantor Gym lockers are day use only and must be emptied by closing time. Members can rent a permanent locker for 8 credits a month, subject to availability.
+d59|Vantor Gym trainers|A personal trainer at Vantor Gym costs 40 credits per hour, with a free introductory session for new members. Trainers hold nationally recognised certificates that are checked yearly.
+d60|Vantor Gym freeze|Vantor Gym members can freeze their membership for up to three months per year for medical reasons or travel. The freeze request needs a week of notice and proof such as a doctor's note.
