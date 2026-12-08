@@ -146,5 +146,6 @@
  "permission-service-reliability": "https://permission-service-reliability.demo.tanglement.ai",
  "regulatory-review-copilot": "https://regulatory-review-copilot.demo.tanglement.ai",
  "lab-agent-eval-bench": "https://lab-agent-eval-bench.demo.tanglement.ai",
- "facility-telemetry-copilot": "https://facility-telemetry-copilot.demo.tanglement.ai"
+ "facility-telemetry-copilot": "https://facility-telemetry-copilot.demo.tanglement.ai",
+ "llm-feature-platform": "https://llm-feature-platform.demo.tanglement.ai"
 }
