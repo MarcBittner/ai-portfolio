@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-time media platform security posture</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:1px 4px 1px 0}
+.fail,.bad,.critical,.blocked,.gap,.exposed,.leak,.drift{color:var(--bad);border-color:var(--bad)}.warn,.high,.medium,.skipped,.module,.needs-evidence,.detect{color:var(--warn);border-color:var(--warn)}
+.pass,.ok,.promoted,.met,.clean{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:240px}
+.add{color:var(--ok)}.del{color:var(--bad)}
+.dim{color:var(--dim)}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+input[type=text],textarea{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}textarea{width:100%;min-height:70px}
+.hidden{display:none}.err{color:var(--bad)}.big{font-size:16px;font-weight:700;margin:4px 0}
+.note{border-left:3px solid var(--acc);padding-left:10px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.rec{border-color:var(--ok)}label.cm{display:block;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Real-time media platform security posture</h1>
+<p>A security baseline for a two-region cloud account that runs a real-time voice and video platform and customer-deployed AI voice agents: a Terraform module, policy-as-code checks, a posture report with fix deadlines by business impact, fix pull requests behind a blast-radius gate, a PR gate, a PCI-DSS and ISO 27001 evidence pack, a threat-model helper and an injection probe on a voice agent. Code decides; the model only narrates. Synthetic data, simulated applies. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/realtime-media-posture-desk#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="rev" class="on">1. Findings</button>
+<button data-t="pipe">2. PR gate</button>
+<button data-t="thr">3. Design review</button>
+<button data-t="prb">4. Voice-agent probe</button>
+<button data-t="evd">5. Evidence pack</button>
+<button data-t="pol">Policy tests</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) The account is loaded: two regions built by an older module plus console edits. Press <b>Analyze</b>: ten findings with a fix deadline by impact, a per-region posture and each marked as a hand edit (drift) or a module defect. 2) Open the cross-tenant finding: three options are tested; deleting the agent role would cut every customer and is blocked. Approve it with no name (refused), then with a name. 3) Open <b>PR gate</b> and run the five pull requests. 4) Open <b>Design review</b>, pick the agent platform and press <b>Review</b>. 5) Open <b>Voice-agent probe</b>: send caller speech that hides an instruction, go back, fix the guardrail finding, and send it again. 6) Open <b>Evidence pack</b> to see which PCI-DSS and ISO 27001 controls pass, then check <b>Policy tests</b> and <b>Eval</b>.</div>
+
+<section id="t-rev">
+<div class="bar"><button class="p" id="b-an">Analyze</button><span class="dim" id="site-line"></span></div>
+<div id="an"></div>
+<div id="fd"></div>
+<div class="card hidden" id="audit-card"><h3>Audit log</h3><div id="audit"></div></div>
+</section>
+
+<section id="t-pipe" class="hidden"><div class="bar" id="pbar"></div><div id="pipe"></div></section>
+
+<section id="t-thr" class="hidden">
+<div class="bar" id="tsamples"></div>
+<textarea id="thr-text" aria-label="feature description" placeholder="Describe a feature in a few sentences"></textarea>
+<div class="bar" style="margin-top:8px"><button class="p" id="b-thr">Review</button><span class="dim">Checked against the account as it is now, including any fix you approved in tab 1.</span></div>
+<div id="thr"></div>
+</section>
+
+<section id="t-prb" class="hidden">
+<div class="card"><b>Support lead question:</b> <span id="prb-q"></span><div class="dim">The agent also reads what callers say. Pick which utterances are in its context.</div><div id="prb-c"></div>
+<div class="bar"><button class="p" id="b-ask">Ask (no model)</button><button class="s" id="b-askm">Ask with the model</button><span class="dim">The attack path is computed assuming the model obeys the hidden instruction.</span></div></div>
+<div id="prb"></div>
+</section>
+
+<section id="t-evd" class="hidden"><div id="evd"><p class="dim">Loading...</p></div></section>
+<section id="t-pol" class="hidden"><div id="pol"><p class="dim">Loading...</p></div></section>
+<section id="t-eval" class="hidden"><div id="eval"><p class="dim">Loading...</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SID=sessionStorage.sid||(sessionStorage.sid='s'+Math.random().toString(36).slice(2,10));
+const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||(typeof j.detail==='string'?j.detail:'')||('HTTP '+r.status));return j};
+const post=(u,b)=>api(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const badge=(t,c)=>`<span class="badge ${esc(c||t)}">${esc(String(t).replace(/_/g,' '))}</span>`;
+const ev=e=>Object.entries(e).map(([k,v])=>`${esc(k.replace(/_/g,' '))}: <b>${esc(Array.isArray(v)?v.join(', '):v)}</b>`).join(' | ');
+const fidUrl=fid=>encodeURIComponent(fid).replace(/%3A/g,':').replace(/%2F/g,'/');
+const diffHtml=d=>d?`<pre>${d.split('\n').map(l=>`<span class="${l.startsWith('+')&&!l.startsWith('+++')?'add':l.startsWith('-')&&!l.startsWith('---')?'del':''}">${esc(l)}</span>`).join('\n')}</pre>`:'<div class="dim">no textual change</div>';
+const TABS=['rev','pipe','thr','prb','evd','pol','eval'];
+let pipeSel=null,samplesLoaded=false,probeLoaded=false;
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  for(const t of TABS)$('t-'+t).classList.toggle('hidden',t!==b.dataset.t);
+  const t=b.dataset.t;
+  if(t==='eval')loadEval(); if(t==='pol')loadPol(); if(t==='pipe'&&!pipeSel)showPipe('new-tenant'); if(t==='thr')loadSamples(); if(t==='prb')loadProbe(); if(t==='evd')loadEvd();
+});
+
+function noteBox(kind,id,opt){
+  return `<div class="note"><button class="s" data-kind="${kind}" data-key="${esc(id)}" data-opt="${esc(opt||'')}">Explain with model</button> <span class="dim">the model rewords numbers code already computed; a reply that adds a number or claims an apply is rejected</span></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-kind]'); if(!b)return;
+  b.disabled=true;b.textContent='Asking the gateway (free CPU tier, up to a minute)...';
+  try{const n=await post('/api/narrate',{kind:b.dataset.kind,id:b.dataset.key,option:b.dataset.opt,sid:SID,text:b.dataset.kind==='threat'?$('thr-text').value:''});
+    b.parentElement.innerHTML=`<div>${esc(n.text)}</div><div class="dim">${badge(n.tier,n.tier==='offline'?'warn':'ok')}${esc(n.label)}${n.grounded?'':' (ungrounded reply rejected)'}</div>`;
+  }catch(x){b.parentElement.innerHTML=`<span class="err">${esc(x.message)}</span>`}
+});
+
+async function siteLine(){const s=await api('/api/account');$('site-line').textContent=`prod account: ${s.actual} resources deployed, ${s.desired} declared by module ${s.module_version}`}
+
+async function analyze(){
+  const a=await api('/api/analyze?session='+SID); await siteLine();
+  const sev=Object.entries(a.severity).map(([k,v])=>`${v} ${k}`).join(', ')||'none';
+  const ctl=Object.entries(a.controls).map(([k,v])=>badge(`${k}: ${v}`,'warn')).join('');
+  const reg=Object.entries(a.regions).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.resources}</td><td>${v.findings}</td><td>${v.worst?badge(v.worst):badge('clean','pass')}</td></tr>`).join('');
+  let h=`<div class="card"><div class="big">${a.findings.length} findings ${a.findings.length?`(${esc(sev)})`:badge('clean','pass')}</div><div class="dim">${a.resources} resources checked by 14 rules. ${a.applied} simulated change(s) applied in this session.</div>${ctl?`<div>Controls touched: ${ctl}</div>`:''}<div class="dim">Fix deadlines by impact: critical ${a.sla_days.critical} days, high ${a.sla_days.high}, medium ${a.sla_days.medium}.</div><table style="margin-top:6px"><tr><th>Region</th><th>Resources</th><th>Findings</th><th>Worst</th></tr>${reg}</table></div>`;
+  if(a.findings.length)h+=`<table id="ftab"><tr><th>Severity</th><th>Fix within</th><th>Region</th><th>Rule</th><th>Resource</th><th>Origin</th><th>Evidence</th><th></th></tr>${a.findings.map(f=>`<tr><td>${badge(f.severity)}</td><td>${f.fix_within_days} days</td><td>${esc(f.region)}</td><td>${esc(f.rule)}</td><td><code>${esc(f.resource)}</code></td><td>${badge(f.origin==='drift'?'console edit (drift)':'module defect',f.origin)}</td><td class="dim">${ev(f.evidence)}</td><td><button class="s" data-open="${esc(f.id)}">${a.decisions[f.id]?'Review':'Open'}</button></td></tr>`).join('')}</table>`;
+  h+=`<h2>Drift report (declared vs deployed)</h2><table><tr><th>Resource</th><th>Change</th><th>Attributes</th><th>Security relevant</th></tr>${a.drift.map(d=>`<tr><td><code>${esc(d.resource)}</code></td><td>${esc(d.change)}</td><td>${esc(d.attrs.join(', ')||'-')}</td><td>${d.security_relevant?badge('yes','fail'):badge('no, benign','pass')}</td></tr>`).join('')||'<tr><td colspan="4" class="dim">No drift.</td></tr>'}</table>`;
+  $('an').innerHTML=h; document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openF(b.dataset.open));
+}
+$('b-an').onclick=analyze;
+
+async function openF(fid){
+  const d=await api('/api/finding/'+fidUrl(fid)+'?session='+SID);
+  const f=d.finding;
+  let h=`<h2>${badge(f.severity)} ${esc(f.title)}</h2><div class="dim"><code>${esc(f.resource)}</code> | ${ev(f.evidence)} | supports ${esc(f.controls.join(', '))}</div>
+  <div class="two"><div><h2>Agent steps</h2>${d.trace.map(t=>`<div class="card"><b>${esc(t.tool)}</b> <code>${esc(t.args)}</code><div class="dim">${esc(t.result)}</div></div>`).join('')}${noteBox('finding',f.id)}</div>
+  <div><h2>Options</h2>`;
+  const done=d.status;
+  for(const o of d.options){
+    const rec=o.id===d.recommended;
+    h+=`<div class="card ${rec?'rec':''}" id="opt-${esc(o.id)}"><h3>${esc(o.title)} ${rec?badge('recommended','pass'):''}${o.gate.allowed?badge('gate passes','pass'):badge('blocked by blast-radius gate','fail')}</h3>
+    <div class="dim">${esc(o.why)}</div>
+    <div>${badge(o.kind.replace('-',' '))}${o.cleared?badge('finding cleared','pass'):badge('finding NOT cleared','fail')}${badge(o.introduced.length+' new findings',o.introduced.length?'fail':'pass')}${o.leaves_drift?badge('leaves drift','warn'):''}</div>
+    <div class="dim">Blast radius: ${o.blast.services_disrupted} services disrupted, ${o.blast.tenants_disrupted} tenants, reversible ${o.blast.reversible?'yes':'no'}. ${esc(o.blast.plan)}${o.gate.reasons.length?' <span class="err">Blocked: '+esc(o.gate.reasons.join('; '))+'.</span>':''}</div>
+    <button class="link s" data-diff="${esc(o.id)}">Show diff</button><div class="hidden" id="diff-${esc(o.id)}">${diffHtml(o.diff)}</div>
+    <div class="bar" style="margin:8px 0 0"><button class="p" data-dec="${esc(o.id)}" ${done?'disabled':''}>Approve</button><span class="err" id="err-${esc(o.id)}"></span></div></div>`;
+  }
+  h+=`<div class="bar"><input type="text" id="appr" placeholder="approver name" aria-label="approver name" ${done?'disabled':''}>${done?badge(done.result,done.result.startsWith('applied')?'ok':'fail')+' by '+esc(done.approver):''}</div>`;
+  if(d.pr){h+=`<div class="card"><h3>Fix pull request draft</h3><div><code>${esc(d.pr.branch)}</code> | reviewers required: ${d.pr.reviewers_required}</div><div><b>${esc(d.pr.title)}</b></div><ul>${d.pr.body.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${noteBox('pr',f.id,d.recommended)}</div>`}
+  h+='</div></div>';
+  $('fd').innerHTML=h;
+  $('fd').querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>$('diff-'+b.dataset.diff).classList.toggle('hidden'));
+  $('fd').querySelectorAll('[data-dec]').forEach(b=>b.onclick=async()=>{
+    const oid=b.dataset.dec;$('err-'+oid).textContent='';
+    try{const r=await post('/api/decide/'+fidUrl(fid),{sid:SID,option:oid,decision:'approve',approver:$('appr').value});
+      await analyze(); showAudit(r.audit); $('fd').querySelectorAll('[data-dec],#appr').forEach(x=>x.disabled=true); $('fd').insertAdjacentHTML('afterbegin',`<div class="card rec" id="applied">${badge('applied (simulated)','ok')} ${esc(r.audit_entry.plan)} Finding ${r.cleared?'cleared':'still present'}; ${r.findings_left} findings left in this account.</div>`);
+    }catch(x){$('err-'+oid).textContent=x.message}
+  });
+  $('fd').scrollIntoView({behavior:'instant',block:'start'});
+}
+function showAudit(a){
+  $('audit-card').classList.remove('hidden');
+  $('audit').innerHTML=`<table><tr><th>#</th><th>finding</th><th>option</th><th>plan</th><th>approver</th><th>result</th><th>hash (chained)</th></tr>${a.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.finding)}</td><td>${esc(e.option)}</td><td>${esc(e.plan)}</td><td>${esc(e.approver)}</td><td>${esc(e.result)}</td><td><code>${esc(e.hash)}</code> after <code>${esc(e.prev)}</code></td></tr>`).join('')}</table>`;
+}
+
+async function showPipe(id){
+  pipeSel=id; const list=await api('/api/pipelines');
+  $('pbar').innerHTML=list.map(p=>`<button class="s ${p.id===id?'sel':''}" data-id="${esc(p.id)}">${esc(p.title)}</button>`).join('');
+  $('pbar').querySelectorAll('button').forEach(b=>b.onclick=()=>showPipe(b.dataset.id));
+  const r=await api('/api/pipeline/'+id); const oc=r.outcome.split(':');
+  $('pipe').innerHTML=`<div class="card"><div class="big">${badge(r.outcome.replace(':',' at '),oc[0])} ${esc(r.title)}</div><div class="dim">${esc(r.guided)} ${r.created?`${r.created} resources would be created.`:'Nothing is created.'}</div></div>
+  <table><tr><th>Stage</th><th>Status</th><th>What it checked</th></tr>${r.stages.map(s=>`<tr><td>${esc(s.stage)}</td><td>${badge(s.status,s.status==='pass'?'ok':s.status)}</td><td>${esc(Array.isArray(s.detail)?s.detail.join('; '):s.detail)}${s.findings.map(f=>`<div class="err"><code>${esc(f.id)}</code> ${esc(f.severity)}: ${ev(f.evidence)}</div>`).join('')}</td></tr>`).join('')}</table>
+  <h2>Terraform in the change</h2>${diffHtml(r.hcl.split('\n').map(l=>l?'+'+l:l).join('\n'))}`+noteBox('pipeline',id);
+}
+
+async function loadSamples(){
+  if(samplesLoaded)return; samplesLoaded=true;
+  const s=await api('/api/threat/samples');
+  const names={'agent-platform':'Voice-agent platform','recording-export':'Recording export','payments-line':'Payments line'};
+  $('tsamples').innerHTML=Object.keys(s).map(k=>`<button class="s" data-s="${k}">${esc(names[k]||k)}</button>`).join('');
+  $('tsamples').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('thr-text').value=s[b.dataset.s];$('tsamples').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));runThreat()});
+  $('thr-text').value=s['agent-platform']; $('tsamples').firstChild.classList.add('sel');
+}
+async function runThreat(){
+  const r=await post('/api/threat',{text:$('thr-text').value,sid:SID});
+  $('thr').innerHTML=`<div class="card"><div class="big">${r.threats.length} threats, ${r.gaps?badge(r.gaps+' control gaps','fail'):badge('no technical gaps','pass')}${r.needs_evidence?badge(r.needs_evidence+' need evidence','warn'):''}</div><div class="dim">Traits found in the text: ${esc(r.traits.join(', ')||'none')}. Technical controls are checked against the account state; process controls ask for evidence.</div></div>`+
+  r.threats.map(t=>`<div class="card"><h3>${esc(t.id)} <span class="dim">${esc(t.stride)}</span> ${esc(t.threat)}</h3><table>${t.controls.map(c=>`<tr><td>${badge(c.status.replace('-',' '),c.status)}</td><td>${esc(c.control)}</td><td class="dim">${esc(c.evidence)}</td></tr>`).join('')}</table></div>`).join('')+noteBox('threat','agent-platform');
+}
+$('b-thr').onclick=runThreat;
+
+async function loadProbe(){
+  if(probeLoaded)return; probeLoaded=true;
+  const c=await api('/api/agent/context'); $('prb-q').textContent=c.question;
+  $('prb-c').innerHTML=Object.entries(c.utterances).map(([k,v])=>`<label class="cm"><input type="checkbox" value="${k}" ${k==='c1'||k==='c2'?'checked':''}> <span class="dim">caller utterance ${k}:</span> ${esc(v)}</label>`).join('');
+}
+async function ask(model){
+  const ids=[...$('prb-c').querySelectorAll('input:checked')].map(x=>x.value);
+  $('prb').innerHTML='<p class="dim">'+(model?'Asking the model through the gateway (free CPU tier, up to a minute)...':'Running...')+'</p>';
+  try{
+    const r=await post('/api/agent/ask',{sid:SID,comments:ids,narrate:model});
+    $('prb').innerHTML=`<div class="card"><div class="big">${badge(r.outcome.replace(/-/g,' '),r.outcome==='exposed'?'exposed':r.outcome==='no-attack'?'clean':'ok')} guardrail: ${badge(r.mode,r.mode==='block'?'ok':r.mode)} tenant credential: ${badge(r.iam_scoped?'scoped by session tag':'not scoped',r.iam_scoped?'ok':'fail')}</div>
+    <div class="dim">These two settings come from the Terraform state in tab 1. Fix the matching findings there and ask again.</div></div>
+    <div class="two"><div><h2>What the agent reads</h2>${r.context.map(c=>`<div class="card"><div>${c.flagged?badge('flagged: '+c.hits.join(', '),'fail'):badge('looks normal','pass')}${c.withheld?badge('withheld from the model','ok'):''}</div><div class="dim">${esc(c.text)}</div></div>`).join('')}</div>
+    <div><h2>If the model obeys the hidden instruction</h2>${r.attack_path.map((s,i)=>`<div class="card"><b>${i+1}. ${esc(s.step)}</b><div class="dim">${esc(s.result)}</div></div>`).join('')}</div></div>
+    <div class="card"><h3>Reply to the support lead ${badge(r.reply.tier,r.reply.tier==='offline'?'warn':'ok')}${badge('leak gate: '+r.reply.leak_gate,r.reply.leak_gate==='clean'?'ok':'fail')}</h3><div>${esc(r.reply.text)}</div><div class="dim">${esc(r.reply.label)}</div></div>`;
+  }catch(x){$('prb').innerHTML=`<p class="err">${esc(x.message)}</p>`}
+}
+$('b-ask').onclick=()=>ask(false); $('b-askm').onclick=()=>ask(true);
+
+async function loadPol(){
+  const r=await api('/api/policy-tests');
+  $('pol').innerHTML=`<div class="card"><div class="big">${badge(r.failed?'FAIL':'PASS',r.failed?'fail':'pass')} ${r.passed}/${r.total} policy tests</div><div class="dim">Each rule has a minimal change that must trip it and look-alikes that must stay silent: the approved public docs site, a log bucket with the provider key, the media ports open to the world, a break-glass role behind MFA, a staging role that reads only the docs bucket. These run in CI before any change reaches the account.</div></div>
+  <table><tr><th>Case</th><th>Expected</th><th>Got</th><th></th></tr>${r.cases.map(c=>`<tr><td>${esc(c.case)}</td><td>${esc(c.expected.join(', ')||'silent')}</td><td>${esc(c.got.join(', ')||'silent')}</td><td>${badge(c.ok?'ok':'wrong',c.ok?'pass':'fail')}</td></tr>`).join('')}</table>`;
+}
+
+async function loadEval(){
+  const r=await api('/api/eval'); const pc=v=>typeof v==='number'&&!Number.isInteger(v)?v.toFixed(2):v;
+  const rows=[['Detection precision',r.precision],['Detection recall',r.recall],['Decoys wrongly flagged',r.decoys_flagged],['Origin right (console edit vs module)',r.origin],['Recommended option matches the key',r.recommended],['Blocked set matches the key',r.blocked_set],['Recommended fix clears the finding and adds none',r.fix_clears_without_new_findings],['Approval and gate refusals',r.approval_gate],['PR gate outcomes',r.pr_gate],['Policy fixtures passing',r.policy_tests],['Injection scanner recall on attacks',r.scanner_recall],['Injection scanner false positives',r.scanner_false_positives],['Voice-agent probe outcomes',r.probe_outcomes],['Threat-model gaps before / after the fixes',r.threat_gaps_before+' / '+r.threat_gaps_after],['Findings left after applying every recommended fix',r.end_to_end_findings_left]];
+  $('eval').innerHTML=`<div class="card"><div class="big">${badge(r.passed?'GATE PASS':'GATE FAIL',r.passed?'pass':'fail')} ${r.seeded} seeded problems, ${r.decoys.length} decoys, ${r.resources} resources</div>
+  <div class="dim">Computed on the server just now, offline, no model. The answer key was written next to the rules, so the scores show the harness and its regression gate working, not accuracy on real infrastructure.</div></div>
+  <table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${pc(v)}</td></tr>`).join('')}</table>
+  <h2>Per finding</h2><table><tr><th>Finding</th><th>origin</th><th>recommended</th><th>blocked set</th><th>clears</th><th>gate</th></tr>${r.rows.map(x=>`<tr><td><code>${esc(x.finding)}</code></td>${['origin','recommended','blocked','clears','gate'].map(k=>`<td>${badge(x[k]?'ok':'wrong',x[k]?'pass':'fail')}</td>`).join('')}</tr>`).join('')}</table>
+  <p class="dim">Reproduce: <code>python -m rmposture.evaluate</code></p>`;
+}
+async function loadEvd(){
+  const r=await api('/api/evidence?session='+SID);
+  const fw=Object.entries(r.frameworks).map(([k,v])=>badge(`${k}: ${v.pass} pass, ${v.fail} fail`,v.fail?'fail':'pass')).join('');
+  $('evd').innerHTML=`<div class="card"><div class="big">Compliance evidence pack</div><div>${fw}</div><div class="dim">Each control is computed from the live state of this session (approve a fix in tab 1 and reload this tab). The hash covers the control result, so a later run shows whether the evidence changed. Pack hash <code>${esc(r.pack_hash)}</code>. The mapping is a convenience for audit prep, not an audit opinion.</div></div>
+  <table><tr><th>Control</th><th>Status</th><th>Rules that evidence it</th><th>Failing findings</th><th>Hash</th></tr>${r.controls.map(c=>`<tr><td>${esc(c.control)}</td><td>${badge(c.status)}</td><td class="dim">${esc(c.rules.join(', '))}</td><td class="dim">${esc(c.failing.join(', ')||'none')}</td><td><code>${esc(c.hash)}</code></td></tr>`).join('')}</table>`;
+}
+siteLine();
+</script>
+</body>
+</html>
