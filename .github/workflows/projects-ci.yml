@@ -87,6 +87,7 @@ jobs:
           - gpu-npi-fleet-health
           - agent-deployment-architecture-review
           - key-service-design-review
+          - hiring-leader-twin-qa-desk
           - facility-telemetry-copilot
           - site-alarm-ticket-triage
           - gpu-fabric-network-monitor
