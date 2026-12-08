@@ -87,3 +87,9 @@ def test_eval_never_calls_the_model(monkeypatch):
 
     monkeypatch.setattr("pod_health.llm.chat", boom)
     assert evaluate()["pass"]
+
+
+def test_spelled_out_numbers_are_checked():
+    fs = memo.facts()
+    assert not memo.validate("W-103 is blocked seven days; Kafka is at twenty-one days.", fs)
+    assert memo.validate("W-103 is blocked twelve days.", fs)
