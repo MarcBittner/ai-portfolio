@@ -203,5 +203,6 @@
  "agent-human-work-allocator": "https://agent-human-work-allocator.demo.tanglement.ai",
  "claim-origination-matching-desk": "https://claim-origination-matching-desk.demo.tanglement.ai",
  "roadmap-capacity-negotiator": "https://roadmap-capacity-negotiator.demo.tanglement.ai",
- "monitoring-miss-replay-desk": "https://monitoring-miss-replay-desk.demo.tanglement.ai"
+ "monitoring-miss-replay-desk": "https://monitoring-miss-replay-desk.demo.tanglement.ai",
+ "playback-incident-triage": "https://playback-incident-triage.demo.tanglement.ai"
 }
