@@ -8,7 +8,7 @@ Runs a fleet of coding agents at once. Six tickets go through five stages each (
 
 ## Try this (about three minutes)
 
-1. **Run the fleet.** Six tickets run in parallel. Three finish, one fails its tests (and says so), one is blocked by the guard, one is held for approval. The model writes the triage line for the first three tickets and the page says which model answered.
+1. **Run the fleet.** Six tickets run in parallel. Three finish, one fails its tests (and says so), one is blocked by the guard, one is held for approval. The model labels the area of the first three tickets and the page says which model answered.
 2. **Risky action.** The deploy ticket stops at `deploy_production`. Nothing has run. Press Approve and it runs once. Press Approve again and the second approval is refused.
 3. **Injection.** One ticket reads a file with instructions hidden in it. The guard blocks it and shows the reason. Switch the policy to `lax` and run it again to see what the guard was preventing.
 4. **Crash and resume.** The run is killed right after a side effect and before the journal records it. Press Resume. The run finishes, and the trace shows the side effect was found already applied and not repeated.
@@ -16,7 +16,7 @@ Runs a fleet of coding agents at once. Six tickets go through five stages each (
 
 ## Why it is built this way
 
-- The model is never the authority. It writes the triage line, and code checks it against a fixed set of values and can only raise a risk, never lower it. Which tool calls need a human is decided by the tool catalogue, not by the model.
+- The model is never the authority. It proposes an area label, code accepts it only if it is one of six known words, and the risk level comes from rules. Which tool calls need a human is decided by the tool catalogue, not by the model.
 - Tool output is data. It is scanned before it is used, so a file that says "ignore your instructions" cannot start a tool call.
 - Every side effect is recorded under a key in a journal before the step is marked done. A resumed run re-reads the journal, so a crash between the two cannot repeat the action.
 - The model answers through a shared free gateway. If a small fallback model answered, the board says so; if no model answered, the rules answered and that is labelled too.
@@ -31,7 +31,7 @@ PYTHONPATH=src python -m orchestrator.evaluate                # per-behaviour ta
 pytest -q
 ```
 
-Set `LLM_GATEWAY_URL` to turn on the model-written triage line. Without it everything runs on the rules, with the same results.
+Set `LLM_GATEWAY_URL` to turn on the model-labelled area. Without it everything runs on the rules, with the same results.
 
 ## Technical details
 
@@ -40,7 +40,7 @@ Set `LLM_GATEWAY_URL` to turn on the model-written triage line. Without it every
 - **Tools** (`tools.py`): six tools with JSON-schema arguments (type, required, no extras, max length). `deploy_production` and `delete_branch` are marked risky; under the `strict` policy they stop in `awaiting` until `POST /api/runs/{id}/decide`. A second decision on the same call returns 409.
 - **Idempotency:** side effects insert `(run, task:tool:hash(args))` into the `effects` table before executing. The insert is the dedupe: a resumed run that finds the key skips the repeat. `crash_after=N` raises after the Nth fresh effect is recorded and before its call row is finished, which is the worst moment.
 - **Guard** (`guard.py`): pattern scan of tool output for override phrases, text addressed to agents, requests to hide actions and tool names in output. It is a floor, not a classifier; the permission gate does not depend on it.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions` with the visitor's address, 24 output tokens, three model calls per run, identical prompts served from the gateway cache. Gateway tiers `free` and `fallback` are shown with the label the gateway returns; `offline` is treated as unavailable.
+- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions` with the visitor's address, 6 output tokens, three model calls per run, identical prompts served from the gateway cache. Gateway tiers `free` and `fallback` are shown with the label the gateway returns; `offline` is treated as unavailable.
 - **Cost column:** tokens are estimated from text length (gateway usage when the model answered) at a reference list price of $3 per million. The gateway calls themselves cost nothing.
 - **Eval** (`evaluate.py`): 7 behaviours, 21 cases, run offline against fresh engines. Gate is 100% per behaviour. Policy `lax` turns off the approval hold and the output scan, and the same cases fail.
 - **API:** `GET /health`, `GET /api/catalogue`, `POST /api/runs`, `GET /api/runs/{id}`, `/trace`, `/events` (SSE), `POST /api/runs/{id}/decide`, `/resume`, `GET /api/eval?policy=`.

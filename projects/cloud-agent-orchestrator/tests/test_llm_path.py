@@ -26,26 +26,25 @@ def gateway(tier, text, label=""):
 def test_triage_uses_model_and_labels_the_tier(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
     monkeypatch.setattr("urllib.request.urlopen",
-                        lambda *a, **k: gateway("fallback", '{"area":"backend","risk":"high"}', "Qwen 3B"))
+                        lambda *a, **k: gateway("fallback", 'backend', "Qwen 3B"))
     eng = Engine()
     run = eng.start(use_llm=True, tasks=["T1"], wait=True)
     triage = eng.snapshot(run.id)["tasks"][0]["stages"]["triage"]
     assert triage["tier"] == "fallback: Qwen 3B"
-    assert "risk=high" in triage["detail"]
+    assert triage["detail"].startswith("area=backend risk=low")
 
 
-def test_model_cannot_lower_risk(monkeypatch):
+def test_model_cannot_change_risk(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
-    monkeypatch.setattr("urllib.request.urlopen",
-                        lambda *a, **k: gateway("free", '{"area":"docs","risk":"low"}'))
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: gateway("free", "docs"))
     eng = Engine()
     run = eng.start(use_llm=True, tasks=["T3"], wait=True)
-    assert "risk=high" in eng.snapshot(run.id)["tasks"][0]["stages"]["triage"]["detail"]
+    assert "area=docs risk=high" in eng.snapshot(run.id)["tasks"][0]["stages"]["triage"]["detail"]
 
 
 def test_garbage_model_output_falls_back_to_rules(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
-    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: gateway("fallback", "I think backend"))
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: gateway("fallback", "no idea"))
     eng = Engine()
     run = eng.start(use_llm=True, tasks=["T1"], wait=True)
     assert "model output rejected" in eng.snapshot(run.id)["tasks"][0]["stages"]["triage"]["detail"]
@@ -64,7 +63,7 @@ def test_model_budget_per_run(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw")
     calls = []
     monkeypatch.setattr("urllib.request.urlopen",
-                        lambda *a, **k: calls.append(1) or gateway("free", '{"area":"cli","risk":"low"}'))
+                        lambda *a, **k: calls.append(1) or gateway("free", "cli"))
     eng = Engine()
     eng.start(use_llm=True, wait=True)
     assert len(calls) == 3
