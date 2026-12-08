@@ -117,6 +117,7 @@ jobs:
           - database-reliability-advisor
           - infrastructure-identity-rollout-assistant
           - authorization-policy-reviewer
+          - fintech-security-baseline-agent
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
