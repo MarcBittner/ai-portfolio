@@ -1033,5 +1033,10 @@
     "name": "legacy-estate-aws-cutover-planner",
     "tag": "Legacy estate to AWS: model-assisted target mapping with keyword cross-check, dependency waves, Terraform, CloudFormation, Jenkinsfile and Consul checks, plus an IaC lint.",
     "url": "https://legacy-estate-aws-cutover-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "idp-tenant-governance-desk",
+    "tag": "A workforce identity owner's desk: tenant configuration drift against a baseline kept as code, HRIS joiner/mover/leaver reconciliation into SCIM operations, a blast-radius gate for policy changes, and a SAML/OIDC token debugger, with model-written tickets checked by code.",
+    "url": "https://idp-tenant-governance-desk.demo.tanglement.ai"
   }
 ]
