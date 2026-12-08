@@ -141,6 +141,7 @@ jobs:
           - multitenant-cluster-planner
           - ai-release-engineer-agent
           - datacenter-buildout-tracker
+          - aws-console-walkthrough-lab
           - aws-connection-triage
           - build-fleet-ops-assistant
           - test-farm-orchestrator
