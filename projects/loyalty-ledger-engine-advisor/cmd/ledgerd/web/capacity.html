@@ -1,0 +1,12 @@
+{{template "head" .}}
+<h1>Storage on a key-value engine</h1>
+<p>Same event stream, three ways to lay it out on local key-value storage. Inputs: <strong>{{.In.Members}}</strong> members, <strong>{{.In.EventsPerYear}}</strong> events per member per year, <strong>{{.In.Years}}</strong> years, and an average entry of <strong>{{.In.AvgFrameBytes}}</strong> bytes (measured from this ledger's log). Constants: 4096-byte pages, 12-byte keys, 16 bytes of per-key overhead, 32-byte segment header, 24-byte snapshot. These are model numbers, not measurements of a real engine.</p>
+<table id="layouts">
+<tr><th>Layout</th><th>Total size</th><th>Added per year</th><th>Pages per full replay</th><th>Cache lines</th></tr>
+{{range .Layouts}}<tr {{if .Recommended}}class="pick"{{end}}><td><strong>{{.Name}}</strong><br><span class="muted">{{.Idea}}</span></td>
+<td>{{mib .TotalBytes}} MiB</td><td>{{mib .BytesPerYear}} MiB</td><td>{{.ReadPages}}</td><td>{{.ReadLines}}</td></tr>{{end}}
+</table>
+<p>Layout C wins on reads: a balance is one 24-byte record in one cache line, and the log is only replayed to audit or to rebuild it, which is what the analysis page does.</p>
+<p><button id="cap-explain">Ask the model which layout to pick</button></p>
+<div id="narration" class="narr" hidden><p id="narr-text"></p><p class="muted" id="narr-label"></p></div>
+{{template "foot" .}}

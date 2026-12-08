@@ -1,0 +1,16 @@
+{{define "head"}}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loyalty ledger advisor</title><link rel="stylesheet" href="/static/app.css"></head>
+<body>
+<header><strong>Loyalty ledger advisor</strong>
+<nav>
+<a href="/" {{if eq .Page "home"}}class="on"{{end}}>Overview</a>
+<a href="/analysis" {{if or (eq .Page "analysis") (eq .Page "finding")}}class="on"{{end}}>Analysis</a>
+<a href="/capacity" {{if eq .Page "capacity"}}class="on"{{end}}>Storage</a>
+<a href="/eval" {{if eq .Page "eval"}}class="on"{{end}}>Eval</a>
+<a href="/audit" {{if eq .Page "audit"}}class="on"{{end}}>Audit</a>
+</nav></header>
+<main>{{end}}
+{{define "foot"}}</main>
+<footer>Everything here is synthetic. One shared ledger per server: <form method="post" action="/reset" class="inline"><button class="link">reset it to the start</button></form>. Design notes are in the README under "Technical details".</footer>
+<script src="/static/app.js"></script></body></html>{{end}}
