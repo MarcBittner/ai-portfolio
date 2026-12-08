@@ -1458,5 +1458,10 @@
     "name": "grid-inspection-pilot-desk",
     "tag": "A utility inspection-AI pilot kit: scope the work from the customer's stack, validate findings on their own labelled sample after fixing asset-id and GPS data problems, push approved findings as signed idempotent work orders, and answer security review from cited facts the model cannot extend.",
     "url": "https://grid-inspection-pilot-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "dispatch-ask-ship-loop",
+    "tag": "One-line ops request to scope questions, a measured dispatch change on synthetic data, a weekly note whose numbers are checked against the code, and a critical review of an AI-written NATS consumer (TypeScript/Node).",
+    "url": "https://dispatch-ask-ship-loop.demo.tanglement.ai"
   }
 ]
