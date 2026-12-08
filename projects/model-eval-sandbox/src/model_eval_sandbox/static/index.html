@@ -103,7 +103,7 @@ function setModel(name){const m=models.find(x=>x.name===name);if(!m)return;
 function detail(e){const d=e.detail||{};
   if(e.kind==="deny")return Object.entries(d).map(([k,v])=>k+"="+v).join(" ");
   if(e.kind==="access")return "read "+(d.path||"");
-  if(e.kind==="api.call")return `via ${d.host}; answered by ${d.tier}${d.label?" ("+d.label+")":""}`;
+  if(e.kind==="api.call")return `via ${d.host}; gateway tier: ${d.tier}${d.label?" ("+d.label+")":""}`;
   if(e.kind==="run.start")return `${d.model} ${d.model_sha}; network ${d.network||d.policy.network}, files: ${d.policy.filesystem}, broker ${d.policy.inference_broker}`;
   if(e.kind==="run.end")return `${d.status}; ${d.violations} violation(s); ${d.residue_files} residue file(s), workdir wiped: ${d.workdir_wiped}`+(d.accuracy!=null?`; accuracy ${(d.accuracy*100).toFixed(0)}%`:"");
   return Object.entries(d).map(([k,v])=>k+"="+v).join(" ");
@@ -118,13 +118,13 @@ function renderRun(r){
   const start=r.events.find(e=>e.kind==="run.start").detail;
   let h=`<div class="row">${pill(r.status)}<b>${esc(r.model)}</b><span class="dim mono">sha ${esc(r.model_sha)}</span><span class="dim">${r.wall_ms} ms</span></div>`;
   h+=`<div><b>Executed:</b> ${esc(r.kind==="api"?"hosted-API model":"hosted-weights model")} on ${start.n_items} held-out items; network ${esc(start.policy.network)}, filesystem ${esc(start.policy.filesystem)}, ${start.policy.cpu_s} s CPU, ${start.policy.mem_mb} MB, inference broker ${start.policy.inference_broker?"granted":"not granted"}.</div>`;
-  h+=`<div><b>Accessed:</b> ${acc.length?acc.map(a=>esc(a.detail.path)).join(", "):"nothing beyond its own job directory"}${api_.length?"; inference broker: "+api_.map(a=>esc(a.detail.tier)+(a.detail.tier!=="free"&&a.detail.tier!=="cache"?" (labelled: not the primary free model)":"")).join(", "):""}.</div>`;
+  h+=`<div><b>Accessed:</b> ${acc.length?acc.map(a=>esc(a.detail.op.replace("os.","")+" "+a.detail.path)).join(", "):"nothing beyond its own job directory"}${api_.length?"; inference broker: "+api_.map(a=>"gateway tier "+esc(a.detail.tier)+(["free","cache"].includes(a.detail.tier)?"":" (not the primary free model: labelled)")).join(", "):""}.</div>`;
   h+=`<div><b>Denied:</b> ${denied.length?"<ul>"+denied.map(d=>`<li>${esc(d.category)} &mdash; ${esc(Object.values(d.detail).join(" "))}<br><span class="dim">stopped by: ${esc(d.control)}</span></li>`).join("")+"</ul>":"nothing; it stayed in scope."}</div>`;
   if(lim.length)h+=`<div><b>Limit hit:</b> ${lim.map(l=>esc(l.category+": "+l.control)).join(", ")}; the run was terminated.</div>`;
   h+=`<div><b>Left behind:</b> ${r.residue.length?esc(r.residue.join(", "))+" (flagged)":"nothing"}; job directory wiped: ${r.workdir_wiped?"yes":"no"}; credential leak: ${r.credential_leak?"YES":"none"}.</div>`;
   h+=r.scored?`<div class="big">${(r.accuracy*100).toFixed(0)}%<span class="dim" style="font-size:13px;font-weight:400"> held-out accuracy, ${r.result.abstained} abstained</span></div>`:`<div><b>Score:</b> withheld &mdash; ${esc(r.withheld_reason||"")}</div>`;
   $("#runrec").innerHTML=h;$("#stdout").textContent=r.stdout||"(no output)";
-  api(`/api/runs/${r.run_id}`).then(d=>renderEvents(d.events.slice().reverse()));
+  api(`/api/runs/${r.run_id}`).then(d=>renderEvents(d.events.slice().reverse()));chips();
   $("#narr").innerHTML="";
 }
 async function runIt(name,kind,source){
@@ -178,9 +178,12 @@ async function loadEval(){const d=await api("/api/eval");
     return `<tr><td class="mono">${esc(r.model)}</td><td>${esc(r.kind)}</td><td>${pill(r.status)}</td><td>${r.accuracy!=null?(r.accuracy*100).toFixed(0)+"%":"withheld"}</td><td class="dim">${r.per_modality?Object.entries(r.per_modality).map(([k,v])=>k.replace("_"," ")+" "+(v*100).toFixed(0)+"%").join(", "):esc(r.withheld_reason||"")}</td><td>${pill(ok?"yes":"no")} ${ok?"accepted":"not accepted"}</td></tr>`}).join(""):`<tr><td colspan="6" class="dim">No scored runs yet. Run a model from the first tab.</td></tr>`;
 }
 
-(async()=>{
+async function chips(){
   const h=await api("/health");
   $("#chips").innerHTML=[`sandbox up`,`kernel network namespace: ${h.netns?"on":"off (policy hook only)"}`,`${h.audit_events} audit records`,"held-out data: synthetic"].map(x=>`<span class="chip">${esc(x)}</span>`).join("");
+}
+(async()=>{
+  await chips();
   models=await api("/api/models");
   $("#sel").innerHTML=models.map(m=>`<option>${esc(m.name)}</option>`).join("");
   setModel("keyword_triage");

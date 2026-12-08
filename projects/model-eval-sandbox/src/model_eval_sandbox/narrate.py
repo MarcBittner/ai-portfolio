@@ -39,8 +39,11 @@ def narrate(rec: dict, visitor: str = "") -> dict:
                       "Do not add numbers that are not in the facts.",
                       "Facts: " + base, visitor, max_tokens=120)
     text = res["text"].strip()
+    if res["tier"] == "offline":
+        text = ""
     if text and numbers(text) <= allowed_numbers(f) and len(text) < 600:
         return {"text": text, "source": "model", "tier": res["tier"], "label": res["label"], "facts": f}
-    why = "no answer from the gateway" if not text else "stated a number not in the facts"
+    why = ("the gateway had no model available (offline tier)" if res["tier"] == "offline" else
+           "no answer from the gateway" if not text else "stated a number not in the facts")
     return {"text": base, "source": "template", "tier": res["tier"], "label": res["label"],
             "note": f"model text rejected: {why}", "facts": f}
