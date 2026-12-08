@@ -38,6 +38,7 @@ jobs:
           - video-story-architecture-review
           - workflow-automation-finder
           - content-enrichment-pipeline
+          - robot-recording-ingest-desk
           - ai-transformation-scoping-agent
           - slo-kit
           - operational-readiness-review-agent
