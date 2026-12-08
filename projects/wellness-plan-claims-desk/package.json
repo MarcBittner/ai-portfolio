@@ -1,0 +1,17 @@
+{
+  "name": "wellness-plan-claims-desk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Veterinary wellness-plan claims desk: a model maps free-text invoice lines to plan benefits, integer-cents code adjudicates, staff approve, an idempotent ledger posts.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/",
+    "eval": "npm run build && node dist/src/eval-cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.7.0"
+  }
+}
