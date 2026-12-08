@@ -94,7 +94,7 @@ def run(lake: Lake, event: dict, use_model: bool = True, visitor: str = "") -> d
         value, src, tier, label, note = fallback, "extract", "", "first sentence of the body", "extractive fallback"
         if model_on:
             try:
-                reply, tier, label = llm.call(llm.SUMMARY_SYSTEM, text[:900], 70, visitor)
+                reply, tier, label = llm.call(llm.SUMMARY_SYSTEM, text[:900], 60, visitor)
                 if tier != "offline" and llm.grounded(reply, text):
                     value, src, note = reply, "model", "model sentence, every number found in the article"
                 else:
