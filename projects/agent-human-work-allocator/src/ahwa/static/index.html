@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent and human work allocator</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut);max-width:980px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide,.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.guide ol{margin:6px 0 0;padding-left:20px}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.committed,.pass,.auto{background:var(--ok)}.deferred,.human{background:#6b7785}.blocked,.block{background:var(--bad)}.drafted{background:var(--acc)}
+.phi{background:#8e24aa}.npi{background:#b26a00}.internal{background:#3b6ea5}.public{background:#8a96a3}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.bad{background:#fdecea;border:1px solid #f3b8b3;border-radius:6px;padding:6px 10px;margin:6px 0}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.bar{height:12px;background:#eef1f4;border-radius:3px;position:relative;min-width:200px}.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.stat{display:inline-block;margin-right:22px}.stat b{font-size:20px;display:block}
+textarea{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Agent and human work allocator</h1>
+<p>One four-week window for a fictional small-business liability insurer with six engineers, a pool of coding-agent runs and fourteen competing work items. Code decides who does each item (people, an agent with a person reviewing, or an agent with sampled review), checks it against data-class controls, and commits what fits. The model sorts incoming requests and drafts the board note; code checks both.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>Allocation</b>, read the hours bar: the limit is engineer hours, mostly review and rework, not agent runs. Three items touching health data are people-only and the last ones are deferred.</li>
+<li>Tick <b>Approve a PHI-safe agent workspace</b>: those items move to agent drafts, 13 items fit instead of 11, and the plan shows hours saved after review and rework.</li>
+<li>Press <b>Force agent</b> on a people-only PHI row (untick the workspace first): the control gate blocks the plan and says which control fails.</li>
+<li>Tick <b>An engineer leaves</b>: the hour cap drops and a single-reviewer flag appears for the compliance-evidence work.</li>
+<li>Open <b>Intake a request</b>, press <b>Sort it</b> on the first sample. A keyword baseline and the model each sort it; if they differ, the more cautious data class and blast radius are applied.</li>
+<li>Open <b>Board note</b> for the model-worded summary, and <b>Check the checks</b> for planner cases, held-out intake accuracy and the note guards.</li>
+</ol></div>
+<nav id="tabs"><button data-t="plan" class="on">Allocation</button><button data-t="intake" data-testid="tab-intake">Intake a request</button><button data-t="board" data-testid="tab-board">Board note</button><button data-t="chk" data-testid="tab-chk">Check the checks</button></nav>
+<div id="v"></div>
+<footer>All data is fictional. Technical details are in the project README.</footer>
+</main>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==='class'?e.className=y:e.setAttribute(x,y);for(const c of k)e.append(c);return e};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const get=u=>fetch(u).then(r=>r.json());
+const chip=(c,t)=>el('span',{class:'chip '+c},t);
+const scn=new Set();let forced={},state=null,tab='plan';
+const body=()=>({scenarios:[...scn],force:forced});
+function tierNote(m){return m?el('div',{class:'small mut'},`Answered by ${m.model||'?'} (tier: ${m.tier}${m.tier!=='primary'&&m.label?' - '+m.label:''}), ${m.ms} ms`):''}
+async function poll(job,box,render){
+  box.replaceChildren(el('div',{class:'mut'},'Asking the model (the free fallback can take up to a minute)...'));
+  for(let i=0;i<120;i++){
+    const d=await get('/api/job/'+job);
+    if(d.state!=='pending'){box.replaceChildren(render(d));return}
+    await new Promise(r=>setTimeout(r,1500));
+  }
+  box.replaceChildren(el('div',{class:'note'},'The model took too long. The plain result stands.'));
+}
+function verdictBox(d,extra){
+  const b=el('div',{class:d.ok?'model':'bad','data-testid':'model-result'});
+  if(d.note&&!d.text){b.append(el('div',{class:'note'},d.note));b.append(tierNote(d.model));return b}
+  b.append(el('div',{},el('b',{},d.ok?'Accepted: ':'Rejected: '),d.text||''));
+  if(!d.ok)b.append(el('div',{class:'small'},d.note));
+  b.append(tierNote(d.model));
+  if(extra)b.append(extra);
+  return b;
+}
+async function planView(){
+  const v=$('#v');v.replaceChildren(el('div',{class:'mut'},'Loading...'));
+  state=state||await get('/api/state');
+  const p=await post('/api/plan',body());
+  const box=el('div');
+  const sc=el('div',{class:'card'},el('b',{},'Scenarios'));
+  for(const[k,t]of Object.entries(state.scenarios)){
+    const c=el('input',{type:'checkbox','data-testid':'scn-'+k});c.checked=scn.has(k);
+    c.onchange=()=>{c.checked?scn.add(k):scn.delete(k);forced={};planView()};
+    sc.append(el('div',{},el('label',{},c,' '+t)));
+  }
+  box.append(sc);
+  const h=p.hours,pct=Math.round(100*h.used/h.cap);
+  const e=p.economics;
+  const stats=el('div',{class:'card','data-testid':'stats'},
+    el('span',{class:'stat'},el('b',{},`${p.committed} of ${p.items.length}`),'items committed'),
+    el('span',{class:'stat'},el('b',{},String(p.value)),'value delivered'),
+    el('span',{class:'stat'},el('b',{},`${h.used} / ${h.cap}`),'engineer hours'),
+    el('span',{class:'stat'},el('b',{},`${p.runs.used} / ${p.runs.cap}`),'agent runs'),
+    el('span',{class:'stat'},el('b',{},String(e.saved_hours)),'hours saved net'),
+    el('div',{class:'bar'},el('i',{style:`width:${pct}%`})),
+    el('div',{class:'small mut'},`Limit: ${p.bottleneck}. Agents drafted ${e.agent_drafted_items} committed items; reviewing them took ${e.review_hours} h and fixing them ${e.rework_hours} h, which is already subtracted from the saving.`));
+  box.append(stats);
+  if(p.blocked)box.append(el('div',{class:'bad','data-testid':'blocked'},el('b',{},'Plan blocked by a control gate. '),'Blocked rows below say which control fails.'));
+  for(const f of p.flags)box.append(el('div',{class:'note','data-testid':'flag'},'Coherence flag: '+f.text+'. Add a second reviewer before committing.'));
+  const d=p.diff;
+  if(scn.size&&(d.newly_committed.length||d.dropped.length))box.append(el('div',{class:'note'},`Compared with the base plan: newly committed ${d.newly_committed.join(', ')||'none'}; dropped ${d.dropped.join(', ')||'none'}.`));
+  const t=el('table',{'data-testid':'items'},el('thead',{},el('tr',{},...['Item','Initiative','Data','Who does it','Hours','Status',''].map(x=>el('th',{},x)))));
+  const tb=el('tbody');
+  for(const r of p.items){
+    const act=r.mode==='human'&&r.cls!=='public'?el('button',{class:'sec','data-testid':'force-'+r.id},'Force agent'):(forced[r.id]?el('button',{class:'sec'},'Undo'):'');
+    if(act)act.onclick=()=>{if(forced[r.id])delete forced[r.id];else forced[r.id]='drafted';planView()};
+    tb.append(el('tr',{'data-id':r.id},
+      el('td',{},el('b',{},r.id+' '),r.title),el('td',{},state.initiatives[r.initiative]),
+      el('td',{},chip(r.cls,r.cls.toUpperCase()),el('div',{class:'small mut'},r.blast+' blast')),
+      el('td',{},chip(r.mode,r.mode_label),el('div',{class:'small mut'},r.reason)),
+      el('td',{},String(r.cost.hours),el('div',{class:'small mut'},r.cost.runs?r.cost.runs+' runs':'')),
+      el('td',{},chip(r.status,r.status),r.why_not?el('div',{class:'small mut'},r.why_not):'',...r.controls.filter(c=>!c.ok).map(c=>el('div',{class:'small',style:'color:var(--bad)'},'Control '+c.control+': '+c.why))),
+      el('td',{},act)));
+  }
+  t.append(tb);box.append(el('div',{class:'card'},t));
+  v.replaceChildren(box);
+}
+async function intakeView(){
+  state=state||await get('/api/state');
+  const ta=el('textarea',{rows:'3','data-testid':'intake-text'});ta.value=state.samples[0];
+  const box=el('div',{'data-testid':'intake-out'});
+  const sel=el('div',{class:'row'});
+  state.samples.forEach((s,i)=>{const b=el('button',{class:'sec'},'Sample '+(i+1));b.onclick=()=>{ta.value=s};sel.append(b)});
+  const go=el('button',{class:'pri','data-testid':'sort'},'Sort it');
+  go.onclick=async()=>{
+    go.disabled=true;box.replaceChildren(el('div',{class:'mut'},'Sorting...'));
+    const r=await post('/api/intake',{...body(),text:ta.value,value:60});
+    const mine=el('div');const mbox=el('div');
+    const fmt=x=>`${state.initiatives[x.initiative]}, ${x.cls.toUpperCase()}, ${x.blast} blast`;
+    const flow=(f)=>{const row=f.row;return `The item would be ${row.mode_label} and ${row.status}${row.why_not?' ('+row.why_not+')':''}. ${f.diff.dropped.length?'It bumps '+f.diff.dropped.join(', ')+'.':'Nothing else is bumped.'}`};
+    mine.append(el('div',{class:'card'},el('b',{},'Keyword baseline: '),fmt(r.keyword),el('div',{class:'small'},flow(r.baseline))),mbox);
+    box.replaceChildren(mine);
+    await poll(r.job,mbox,d=>{
+      if(!d.parsed)return verdictBox(d);
+      const ex=el('div',{},el('div',{class:'small'},'Model sorted it as: '+fmt(d.parsed)+(d.agrees?' (agrees with the baseline)':' (differs from the baseline)')),
+        d.raised?el('div',{class:'note','data-testid':'raised'},'The baseline found a more sensitive class or higher blast radius, so the more cautious value is applied: '+fmt(d.applied)):'',
+        el('div',{class:'small'},flow(d.model_flow)));
+      return verdictBox(d,ex);
+    });
+    go.disabled=false;
+  };
+  $('#v').replaceChildren(el('div',{class:'card'},el('div',{class:'small mut'},'Scenarios ticked on the Allocation tab carry over.'),sel,ta,el('div',{class:'row',style:'margin-top:8px'},go)),box);
+}
+function boardView(){
+  const box=el('div'),go=el('button',{class:'pri','data-testid':'board-go'},'Draft board note');
+  go.onclick=async()=>{go.disabled=true;
+    const r=await post('/api/board',body());
+    const f=r.facts;
+    box.replaceChildren(el('div',{class:'card small'},`Facts the note may use: ${f.committed} committed, ${f.deferred} deferred, ${f.hours_used} of ${f.hours_cap} hours, ${f.saved_hours} hours saved, limit: ${f.bottleneck}.`),el('div',{id:'bn'}));
+    await poll(r.job,$('#bn'),d=>verdictBox(d));go.disabled=false};
+  $('#v').replaceChildren(el('div',{class:'card'},el('div',{class:'small mut'},'Uses the current scenarios. The note is kept only if every number came from the plan, it names the bottleneck and it does not claim compliance.'),go),box);
+}
+async function chkView(){
+  const c=await get('/api/check');
+  const box=el('div');
+  const t1=el('table');t1.append(el('tbody',{},...c.selftest.map(r=>el('tr',{},el('td',{},r.case),el('td',{},chip(r.ok?'pass':'block',r.ok?'pass':'FAIL'))))));
+  box.append(el('div',{class:'card','data-testid':'selftest'},el('b',{},'Allocation rules: labelled cases'),t1));
+  const ev=c.intake_eval,t2=el('table');
+  t2.append(el('thead',{},el('tr',{},...['Set','n','Initiative','Data class','Blast','Per class','Under-classified'].map(x=>el('th',{},x)))));
+  for(const[k,l]of[['tuned_on','Keyword rules were written against this set'],['held_out','Held-out set (the honest number)']]){const s=ev[k];
+    t2.append(el('tr',{},el('td',{},l),el('td',{},String(s.n)),el('td',{},`${s.initiative}/${s.n}`),el('td',{},`${s.cls}/${s.n}`),el('td',{},`${s.blast}/${s.n}`),el('td',{},Object.entries(s.per_class).map(([a,b])=>a+' '+b).join(', ')),el('td',{},String(s.under_classified))))}
+  box.append(el('div',{class:'card','data-testid':'evalbox'},el('b',{},'Intake baseline accuracy'),t2,el('div',{class:'small mut'},'Under-classified means sorted as less sensitive than the label. The merge rule applies the more sensitive class when the model and the baseline disagree.')));
+  const t3=el('table');t3.append(el('tbody',{},...c.guards.map(g=>el('tr',{},el('td',{},g.case),el('td',{class:'small'},g.text),el('td',{},chip(g.accepted?'pass':'block',g.accepted?'accepted':'rejected'),el('div',{class:'small mut'},g.reason)),el('td',{},chip(g.ok?'pass':'block',g.ok?'as expected':'WRONG'))))));
+  box.append(el('div',{class:'card','data-testid':'guards'},el('b',{},'Board-note checks on scripted replies'),t3));
+  $('#v').replaceChildren(box);
+}
+const views={plan:planView,intake:intakeView,board:boardView,chk:chkView};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tab=b.dataset.t;views[tab]()});
+planView();
+</script></body></html>
