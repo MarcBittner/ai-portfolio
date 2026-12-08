@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC pilot deployment desk</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--ok);border-color:var(--ok)}.warnc{color:var(--warn);border-color:var(--warn)}.bad{color:var(--bad);border-color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right}
+pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.hide{display:none}
+.list{display:grid;gap:6px}.al{border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;gap:8px;text-align:left;font:inherit}
+.al[aria-pressed=true]{outline:2px solid var(--acc)}.al small{color:var(--dim);display:block}
+.tl{font:13px/1.5 ui-monospace,monospace}.tl div{border-left:3px solid var(--line);padding-left:8px;margin:2px 0}
+.pos{color:var(--bad)}.neg{color:var(--ok)}
+</style>
+</head>
+<body>
+<header><h1>SOC pilot deployment desk</h1>
+<p>What an engineer does before and after putting an AI alert-triage service inside a customer's locked-down network: review the network, size the service, triage a real-shaped alert, watch it afterwards. All customers, hosts and alerts are fictional.</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="rev" aria-selected="true">1. Readiness review</button>
+<button role="tab" data-tab="tri" aria-selected="false">2. Triage and case timeline</button>
+<button role="tab" data-tab="mon" aria-selected="false">3. Monitoring</button>
+<button role="tab" data-tab="evl" aria-selected="false">4. Eval</button>
+</nav>
+<main>
+<section id="tab-rev">
+<p class="dim">About three minutes: 1) press <b>Review Harbor</b>: ready with one warning. 2) Press <b>Review Fenwick</b>: not ready, with the reasons and the fix for each. 3) In the sizing box tick the two optimizations and watch the worker count fall. 4) Open tab 2.</p>
+<div class="row"><button class="go" id="rv-harbor">Review Harbor</button><button class="go" id="rv-fenwick">Review Fenwick</button></div>
+<div id="rev-out"></div>
+</section>
+<section id="tab-tri" class="hide">
+<p class="dim">Pick an alert. Code turns the raw events into features, scores them, and sets the verdict. The page shows the case timeline and each fact with its points. <b>N05</b> carries a log line that tries to instruct the analyst; it is counted as evidence against the host. <b>N09</b> shows lateral movement.</p>
+<div class="grid"><div><div class="list" id="alist"></div><label class="row"><input type="checkbox" id="usemodel"> also ask the language model to word the case note</label></div>
+<div id="tri-out" class="note">Pick an alert on the left.</div></div>
+</section>
+<section id="tab-mon" class="hide">
+<p class="dim">Four weeks of alerts scored against what analysts decided. In week 3 the customer's log forwarder renames the change-management fields. Nothing in the model changed, but two health checks fire.</p>
+<div id="mon-out" class="note">Loading…</div>
+</section>
+<section id="tab-evl" class="hide">
+<p class="dim">The rules against a vendor-severity baseline on 45 synthetic alerts (9 guided plus 36 held-out variants). The data comes from a generator written next to the rules, so these numbers show robustness to jitter, not accuracy on real traffic.</p>
+<div id="evl-out" class="note">Loading…</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=(p,b)=>fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(r=>r.json());
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',s.id!=='tab-'+b.dataset.tab));
+  if(b.dataset.tab==='mon')mon();if(b.dataset.tab==='evl')evl();
+});
+const sev={blocker:'bad',warn:'warnc'};
+let cur='';
+async function review(p){
+  cur=p;const r=await api('/api/review',{profile:p});const c=r.capacity,o=r.capacity_optimized,pr=r.profile;
+  $('#rev-out').innerHTML=`<div class="card"><h3>${esc(r.profile.name)} <span class="badge ${r.go?'ok':'bad'}">${r.go?'ready to start the pilot':r.blockers+' blocker(s): not ready'}</span></h3>
+  <div class="note">Egress ${esc(pr.egress)} · model ${esc(pr.model_hosting)} · segments ${esc(pr.segments.join(', '))} · identity ${esc(pr.idp)}</div>
+  <table><tr><th>Severity</th><th>Finding</th><th>Fix</th></tr>${r.findings.map(f=>`<tr><td><span class="badge ${sev[f.severity]}">${f.severity}</span></td><td>${esc(f.finding)}</td><td>${esc(f.fix)}</td></tr>`).join('')||'<tr><td colspan=3>No findings.</td></tr>'}</table>
+  <h4>Where things run</h4><ul>${r.topology.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Sizing</h3><div class="row"><label><input type="checkbox" id="dd"> drop repeat alerts (55%)</label><label><input type="checkbox" id="un"> model only for unclear alerts (30%)</label></div>
+  <div class="kpis" id="sz"></div><div class="note">Assumes the small CPU model on 4 cores per worker, 13 tokens a second, 60 tokens a case note, 60% busy.</div></div>`;
+  $('#dd').onchange=$('#un').onchange=size;size();
+}
+async function size(){
+  const c=await api('/api/size',{profile:cur,dedupe:$('#dd').checked,only_unclear:$('#un').checked});
+  $('#sz').innerHTML=[['events per second',c.eps],['alerts per hour',c.alerts_per_hour],['model calls per hour',c.llm_calls_per_hour],['seconds per call',c.seconds_per_call],
+   ['workers needed',c.workers_needed],['workers on the hardware',c.workers_available],['fits',c.fits?'yes':'no']].map(([k,v])=>`<div class="kpi">${k}<b>${v}</b></div>`).join('');
+}
+$('#rv-harbor').onclick=()=>review('harbor');$('#rv-fenwick').onclick=()=>review('fenwick');
+const vc={malicious:'bad',benign:'ok',needs_analyst:'warnc'};
+let alerts=[];
+async function init(){
+  alerts=await api('/api/alerts');
+  $('#alist').innerHTML=alerts.map(a=>`<button class="al" data-id="${a.id}" aria-pressed="false"><span><b>${a.id}</b> ${esc(a.rule)}<small>${esc(a.host)} · ${esc(a.user)} · ${a.events.length} events · vendor severity ${a.vendor_severity}</small></span></button>`).join('');
+  document.querySelectorAll('.al').forEach(b=>b.onclick=()=>tri(b.dataset.id));
+}
+async function tri(id){
+  document.querySelectorAll('.al').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  $('#tri-out').textContent='Working…';
+  const r=await api('/api/triage',{alert_id:id,use_model:$('#usemodel').checked});
+  const m=r.model;
+  let mm='';
+  if(m)mm=m.used?`<p><b>Case note by the language model</b> <span class="badge ${m.tier==='fallback'||m.tier==='offline'?'warnc':'ok'}">${esc(m.label||m.tier)}</span><br>${esc(m.text)}</p>`:`<p class="note">Language model: ${esc(m.note)}${m.rejected?' — '+esc(m.rejected):''}</p>`;
+  $('#tri-out').className='';
+  $('#tri-out').innerHTML=`<div class="card"><h3>${id}: <span class="badge ${vc[r.verdict]}">${r.verdict.replace('_',' ')}</span> score ${r.score}</h3>
+  <p>${esc(r.reason)}</p><p><b>Next step:</b> ${esc(r.action)}. Vendor severity alone would have said <b>${r.baseline}</b>; the truth is <b>${r.truth}</b>.</p>${mm}
+  ${r.missing_inputs.length?`<p class="bad">Missing input: ${r.missing_inputs.join(', ')}</p>`:''}
+  <h4>Facts that moved the score</h4><table>${r.facts.map(f=>`<tr><td class="n ${f.points>0?'pos':'neg'}">${f.points>0?'+':''}${f.points}</td><td>${esc(f.text)}</td></tr>`).join('')||'<tr><td>none</td></tr>'}</table>
+  <h4>Case timeline</h4><div class="tl">${r.timeline.map(t=>`<div>${t.t} <b>${esc(t.source)}</b> ${esc(t.text)}</div>`).join('')}</div></div>`;
+}
+async function mon(){
+  const r=await api('/api/monitor');
+  $('#mon-out').className='';
+  $('#mon-out').innerHTML=`<table><tr><th>Week</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Sent to analyst</th><th class="n">Alerts missing change-ticket field</th><th class="n">Mean score</th></tr>${r.weeks.map(w=>`<tr><td>${w.week}</td><td class="n">${w.precision}</td><td class="n">${w.recall}</td><td class="n">${Math.round(w.needs_analyst_rate*100)}%</td><td class="n">${Math.round(w.missing_input_rate*100)}%</td><td class="n">${w.mean_score}</td></tr>`).join('')}</table>
+  ${r.alarms.map(a=>`<p><span class="badge bad">week ${a.week} ${a.kind}</span> ${esc(a.text)}</p>`).join('')}<div class="card"><b>What to do:</b> ${esc(r.action)}</div>`;
+}
+async function evl(){
+  const r=await api('/api/eval');$('#evl-out').className='';
+  const row=(n,x)=>`<tr><td>${n}</td><td class="n">${x.precision}</td><td class="n">${x.recall}</td><td class="n">${x.tp}</td><td class="n">${x.fp}</td><td class="n">${x.fn}</td></tr>`;
+  $('#evl-out').innerHTML=`<p><span class="badge ${r.pass?'ok':'bad'}">regression gate ${r.pass?'passed':'failed'}</span> precision and recall at least ${r.gate.precision}, F1 at least ${r.gate.min_beat_baseline} above the baseline</p>
+  <table><tr><th>Engine</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">TP</th><th class="n">FP</th><th class="n">FN</th></tr>${row('vendor severity = high',r.baseline)}${row('features + rules',r.pipeline)}</table>
+  <h4>Per scenario</h4><table><tr><th>Scenario</th><th>Truth</th><th class="n">Correct / n</th></tr>${Object.entries(r.per_scenario).map(([k,v])=>`<tr><td>${k}</td><td>${v.truth}</td><td class="n">${v.correct} / ${v.n}</td></tr>`).join('')}</table>`;
+}
+init();
+</script>
+</body>
+</html>
