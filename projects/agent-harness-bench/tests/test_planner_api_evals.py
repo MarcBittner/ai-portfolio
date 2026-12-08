@@ -38,6 +38,7 @@ def test_model_plan_is_used_only_if_valid(monkeypatch):
 def test_gateway_down_falls_back_and_says_so(monkeypatch):
     def boom(*a, **k):
         raise llm.GatewayError("gateway unreachable: URLError")
+
     monkeypatch.setattr(llm, "chat", boom)
     _, src = planner.make_plan("@coworker summarize ENG-12", "gateway")
     text, nsrc = planner.narrate("t", ["ENG-12 fine"], {"ENG-12"}, "gateway")
@@ -70,7 +71,14 @@ def test_api_health_info_and_mcp(client):
     assert set(info["scenarios"]) == {"routine", "risky", "injection", "crash", "tenant"} and len(info["tools"]) == 6
     tl = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()["result"]["tools"]
     assert {t["name"] for t in tl} >= {"linear_get", "gmail_send"}
-    call = lambda name, args, h=None: client.post("/mcp", headers=h or {}, json={"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": name, "arguments": args}}).json()["result"]  # noqa: E731
+
+    def call(name, args, h=None):
+        return client.post(
+            "/mcp",
+            headers=h or {},
+            json={"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": name, "arguments": args}},
+        ).json()["result"]
+
     assert "Login timeout" in call("linear_get", {"issue_id": "ENG-12"})["content"][0]["text"]
     assert "Quillby billing" in call("linear_get", {"issue_id": "ENG-12"}, {"x-tenant": "quillby"})["content"][0]["text"]
     assert call("linear_get", {"issue_id": "ENG-77"})["isError"]
@@ -80,6 +88,7 @@ def test_api_health_info_and_mcp(client):
 
 def wait(client, rid, want):
     import time
+
     for _ in range(100):
         v = client.get(f"/api/runs/{rid}").json()
         if v["status"] in want:

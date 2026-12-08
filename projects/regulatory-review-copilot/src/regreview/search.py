@@ -1,4 +1,5 @@
 """Hybrid retrieval: BM25 + hashed-feature embeddings fused by reciprocal rank, then a rerank."""
+
 import hashlib
 import math
 import re
@@ -8,9 +9,65 @@ from dataclasses import dataclass
 from regreview.ingest import Corpus, Unit
 
 STOP = frozenset(
-    "a an and are as at be by can did do does for from how i in is it its many much of on or "
-    "that the their they this to was were what when where which who why will with you your "
-    "if than there these those been has have had not no per after before".split()
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "can",
+        "did",
+        "do",
+        "does",
+        "for",
+        "from",
+        "how",
+        "i",
+        "in",
+        "is",
+        "it",
+        "its",
+        "many",
+        "much",
+        "of",
+        "on",
+        "or",
+        "that",
+        "the",
+        "their",
+        "they",
+        "this",
+        "to",
+        "was",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "will",
+        "with",
+        "you",
+        "your",
+        "if",
+        "than",
+        "there",
+        "these",
+        "those",
+        "been",
+        "has",
+        "have",
+        "had",
+        "not",
+        "no",
+        "per",
+        "after",
+        "before",
+    ]
 )
 _TOKEN = re.compile(r"[a-z0-9]+(?:\.[0-9]+)?")
 DIM = 256
@@ -110,6 +167,7 @@ class Index:
                 text = " ".join(terms(self.units[i].index_text))
                 bigrams = sum(1 for g in q_bi if g in text)
                 return self.coverage(qt, i) + 0.15 * bigrams
+
             order = sorted(order, key=lambda i: (-score(i), i))
         return [(self.units[i], fused[i]) for i in order]
 

@@ -1,4 +1,5 @@
 """SQLite run store. All run state lives here, so a crashed run resumes from the database alone."""
+
 from __future__ import annotations
 
 import hashlib
@@ -68,7 +69,16 @@ class Store:
 
     def apply_effect(self, key: str, rid: str, idx: int, payload: dict) -> bool:
         """True if the effect was applied now; False if this key already ran (replay after a crash)."""
-        return self.x("INSERT OR IGNORE INTO effects(key, run_id, idx, payload) VALUES(?,?,?,?)", key, rid, idx, json.dumps(payload, sort_keys=True)) == 1
+        return (
+            self.x(
+                "INSERT OR IGNORE INTO effects(key, run_id, idx, payload) VALUES(?,?,?,?)",
+                key,
+                rid,
+                idx,
+                json.dumps(payload, sort_keys=True),
+            )
+            == 1
+        )
 
 
 def digest(effects: list[dict]) -> str:

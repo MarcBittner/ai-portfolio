@@ -56,8 +56,11 @@ def _env(name: str, default: str = "") -> str:
 
 def _post(url: str, payload: dict, headers: dict | None = None) -> dict:
     req = urllib.request.Request(
-        url, data=json.dumps(payload).encode(), method="POST",
-        headers={"content-type": "application/json", **(headers or {})})
+        url,
+        data=json.dumps(payload).encode(),
+        method="POST",
+        headers={"content-type": "application/json", **(headers or {})},
+    )
     timeout = float(_env("LLM_TIMEOUT", "45"))
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
         return json.loads(resp.read().decode())
@@ -132,22 +135,31 @@ def _gateway_chat(system: str, messages: list[dict], max_tokens: int) -> tuple[s
     """Shared free-LLM gateway (cache -> free models -> small CPU model). The model
     string names the tier that answered so UIs can label it."""
     base = _env("LLM_GATEWAY_URL").rstrip("/")
-    data = _post(base + "/v1/chat/completions",
-                 {"messages": [{"role": "system", "content": system}, *messages],
-                  "max_tokens": max_tokens},
-                 {"x-visitor-id": _env("LLM_VISITOR_ID")})
+    data = _post(
+        base + "/v1/chat/completions",
+        {"messages": [{"role": "system", "content": system}, *messages], "max_tokens": max_tokens},
+        {"x-visitor-id": _env("LLM_VISITOR_ID")},
+    )
     tier = data.get("x_tier", "unknown")
     if tier == "offline":
         raise ValueError("gateway answered from its offline tier")
     label = f" ({data['x_label']})" if tier == "fallback" and data.get("x_label") else ""
-    return (data["choices"][0]["message"]["content"] or "",
-            f"{tier}: {data.get('model', '')}{label}", data.get("usage") or {})
+    return (
+        data["choices"][0]["message"]["content"] or "",
+        f"{tier}: {data.get('model', '')}{label}",
+        data.get("usage") or {},
+    )
 
 
 def _with_gateway(order: list[str], provider: str | None) -> list[str]:
     mode = provider if provider in ("free", "paid", "offline") else _env("LLM_MODE", "auto").lower()
     pinned = provider not in (None, "auto", "free", "paid", "offline")
-    if not _env("LLM_GATEWAY_URL") or pinned or mode not in ("auto", "free") or "offline" not in order:
+    if (
+        not _env("LLM_GATEWAY_URL")
+        or pinned
+        or mode not in ("auto", "free")
+        or "offline" not in order
+    ):
         return order
     i = order.index("offline")
     return order[:i] + ["gateway"] + order[i:]
@@ -166,19 +178,31 @@ def _chat_openai(base: str, key: str | None, model: str, req: Request) -> tuple[
 
 
 def _chat_anthropic(model: str, req: Request) -> tuple[str, dict]:
-    data = _post("https://api.anthropic.com/v1/messages", {
-        "model": model, "max_tokens": 1024, "system": req.system, "messages": req.messages,
-        "temperature": 0,
-    }, {"x-api-key": _env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"})
+    data = _post(
+        "https://api.anthropic.com/v1/messages",
+        {
+            "model": model,
+            "max_tokens": 1024,
+            "system": req.system,
+            "messages": req.messages,
+            "temperature": 0,
+        },
+        {"x-api-key": _env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"},
+    )
     text = "".join(b["text"] for b in data.get("content") or [] if b.get("type") == "text")
     u = data.get("usage") or {}
-    return text, {"prompt_tokens": u.get("input_tokens", 0),
-                  "completion_tokens": u.get("output_tokens", 0)}
+    return text, {
+        "prompt_tokens": u.get("input_tokens", 0),
+        "completion_tokens": u.get("output_tokens", 0),
+    }
 
 
 def _offline(req: Request) -> tuple[str, dict]:
-    obj = (offline.repair(req.kind, req.text, req.prev, req.errors)
-           if req.prev is not None else offline.first_attempt(req.kind, req.text))
+    obj = (
+        offline.repair(req.kind, req.text, req.prev, req.errors)
+        if req.prev is not None
+        else offline.first_attempt(req.kind, req.text)
+    )
     return json.dumps(obj), {}
 
 
@@ -197,8 +221,9 @@ def complete(req: Request, provider: str | None = "auto") -> Completion:
                 text, usage = "", {}
                 for slug in free_slugs():
                     try:
-                        text, usage = _chat_openai("https://openrouter.ai/api/v1",
-                                                   _env("OPENROUTER_API_KEY"), slug, req)
+                        text, usage = _chat_openai(
+                            "https://openrouter.ai/api/v1", _env("OPENROUTER_API_KEY"), slug, req
+                        )
                         model = slug
                         break
                     except urllib.error.HTTPError as exc:
@@ -213,17 +238,30 @@ def complete(req: Request, provider: str | None = "auto") -> Completion:
                 text, usage = _offline(req)
             else:
                 continue
-        except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError,
-                TimeoutError, TypeError) as exc:
+        except (
+            urllib.error.URLError,
+            OSError,
+            KeyError,
+            IndexError,
+            ValueError,
+            TimeoutError,
+            TypeError,
+        ) as exc:
             fallbacks.append(f"{p}: {type(exc).__name__}")
             continue
         t_in = usage.get("prompt_tokens") or est_tokens("x" * prompt_chars)
         t_out = usage.get("completion_tokens") or est_tokens(text)
         pin, pout = _PRICE_PER_MTOK.get(p, (0.0, 0.0))
         return Completion(
-            text=text, provider=p, model=model, tokens_in=t_in, tokens_out=t_out,
+            text=text,
+            provider=p,
+            model=model,
+            tokens_in=t_in,
+            tokens_out=t_out,
             latency_ms=int((time.monotonic() - started) * 1000),
-            cost_usd=round((t_in * pin + t_out * pout) / 1e6, 6), fallbacks=fallbacks)
+            cost_usd=round((t_in * pin + t_out * pout) / 1e6, 6),
+            fallbacks=fallbacks,
+        )
     raise RuntimeError("unreachable: the offline extractor always answers")
 
 
@@ -231,12 +269,14 @@ def providers_status() -> dict:
     order = resolve_order("auto")
     return {
         "mode": _env("LLM_MODE", "auto").lower(),
-        "active": order[0], "order": order,
+        "active": order[0],
+        "order": order,
         "available": {
             "ollama": ollama_reachable(),
             "anthropic": bool(_env("ANTHROPIC_API_KEY")),
             "openrouter": bool(_env("OPENROUTER_API_KEY")),
-            "gateway": bool(_env("LLM_GATEWAY_URL")), "offline": True,
+            "gateway": bool(_env("LLM_GATEWAY_URL")),
+            "offline": True,
         },
         "models": {p: _model(p) for p in PROVIDERS},
         "openrouter_free_slugs": free_slugs(),

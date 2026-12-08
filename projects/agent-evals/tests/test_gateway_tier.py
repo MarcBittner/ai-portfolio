@@ -12,11 +12,14 @@ class _Gateway(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.rfile.read(int(self.headers.get("content-length", 0)))
-        body = json.dumps({
-            "model": "qwen2.5-3b-instruct",
-            "choices": [{"message": {"content": "gateway says hi"}}],
-            "x_tier": type(self).tier, "x_label": "small CPU model",
-        }).encode()
+        body = json.dumps(
+            {
+                "model": "qwen2.5-3b-instruct",
+                "choices": [{"message": {"content": "gateway says hi"}}],
+                "x_tier": type(self).tier,
+                "x_label": "small CPU model",
+            }
+        ).encode()
         self.send_response(200)
         self.send_header("content-type", "application/json")
         self.end_headers()
@@ -44,7 +47,10 @@ def gateway(monkeypatch):
 def test_gateway_answers_ahead_of_offline_and_names_its_tier(gateway):
     r = llm.complete("hi", "sys")
     assert r.provider == "gateway" and r.text == "gateway says hi"
-    assert r.model.startswith("fallback: qwen2.5-3b-instruct") and "small CPU model" in r.model
+    assert (
+        r.model.startswith("fallback: qwen2.5-3b-instruct")
+        and "small CPU model" in r.model
+    )
 
 
 def test_gateway_offline_tier_falls_through(gateway):

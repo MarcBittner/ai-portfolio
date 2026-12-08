@@ -62,13 +62,19 @@ def customer(cid: str) -> dict[str, Any]:
 
 def _summary(plan: dict[str, Any], c: dict[str, Any], visitor: str) -> dict[str, str]:
     high = [r for r in plan["risks"] if r["severity"] == "high"]
-    base = (f"{c['name']}: {len(plan['tasks'])} tasks, {len(plan['risks'])} risks "
-            f"({len(high)} high). First: {plan['tasks'][0]['title']}.")
+    base = (
+        f"{c['name']}: {len(plan['tasks'])} tasks, {len(plan['risks'])} risks "
+        f"({len(high)} high). First: {plan['tasks'][0]['title']}."
+    )
     if not llm.enabled():
         return {"text": base, "source": llm.source_label(None)}
-    reply = llm.chat("You brief a forward-deployed engineer in two sentences. Use only the facts given.",
-                     f"Site: {c['site']}\nTasks: {len(plan['tasks'])}\nRisks: {len(plan['risks'])}\n"
-                     + "\n".join(f"- {r['severity']}: {r['text']}" for r in plan["risks"]), visitor, 200)
+    reply = llm.chat(
+        "You brief a forward-deployed engineer in two sentences. Use only the facts given.",
+        f"Site: {c['site']}\nTasks: {len(plan['tasks'])}\nRisks: {len(plan['risks'])}\n"
+        + "\n".join(f"- {r['severity']}: {r['text']}" for r in plan["risks"]),
+        visitor,
+        200,
+    )
     if reply and re.search(rf"\b{len(plan['risks'])}\b", reply.text):
         return {"text": reply.text, "source": llm.source_label(reply)}
     return {"text": base, "source": llm.source_label(reply, used_fallback=reply is not None)}
@@ -78,7 +84,11 @@ def _summary(plan: dict[str, Any], c: dict[str, Any], visitor: str) -> dict[str,
 def analyze(req: CustomerReq, request: Request) -> dict[str, Any]:
     c = _customer(req.customer)
     plan = build_plan(c)
-    summary = _summary(plan, c, _visitor(request)) if req.use_llm else {"text": "", "source": llm.source_label(None)}
+    summary = (
+        _summary(plan, c, _visitor(request))
+        if req.use_llm
+        else {"text": "", "source": llm.source_label(None)}
+    )
     return {**plan, "summary": summary}
 
 
@@ -88,11 +98,19 @@ def generate(req: CustomerReq, request: Request) -> dict[str, Any]:
     try:
         art = build_artifact(c, use_llm=req.use_llm and llm.enabled(), visitor=_visitor(request))
     except llm.LimitReached:
-        return JSONResponse({"detail": "Free model limit reached for this visitor; use the offline path or come back later."},
-                            status_code=429)
+        return JSONResponse(
+            {
+                "detail": "Free model limit reached for this visitor; use the offline path or come back later."
+            },
+            status_code=429,
+        )
     result = validate(c, art)
-    return {"artifact": art if result["ready"] else None, "draft": art, "validation": result,
-            "status": "ready" if result["ready"] else "blocked"}
+    return {
+        "artifact": art if result["ready"] else None,
+        "draft": art,
+        "validation": result,
+        "status": "ready" if result["ready"] else "blocked",
+    }
 
 
 @app.post("/api/diagnose")
@@ -106,10 +124,16 @@ def diagnose_ep(req: DiagnoseReq, request: Request) -> dict[str, Any]:
         log = req.log
     res = diagnose(log)
     try:
-        note = narrate(res, _visitor(request)) if req.use_llm else {"text": f"{res['meaning']} {res['fix']}",
-                                                                   "source": llm.source_label(None)}
+        note = (
+            narrate(res, _visitor(request))
+            if req.use_llm
+            else {"text": f"{res['meaning']} {res['fix']}", "source": llm.source_label(None)}
+        )
     except llm.LimitReached:
-        note = {"text": f"{res['meaning']} {res['fix']}", "source": "offline rules (free model limit reached)"}
+        note = {
+            "text": f"{res['meaning']} {res['fix']}",
+            "source": "offline rules (free model limit reached)",
+        }
     return {"log": log, **res, "note": note}
 
 

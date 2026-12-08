@@ -60,8 +60,10 @@ class CaseIndex:
                             spans.append((off + m.start(), off + m.end()))
                     off += len(line) + 1
                 if d.type == "transcript":
-                    spans = [(spans[i][0], spans[min(i + 1, len(spans) - 1)][1])
-                             for i in range(0, len(spans), 2)]
+                    spans = [
+                        (spans[i][0], spans[min(i + 1, len(spans) - 1)][1])
+                        for i in range(0, len(spans), 2)
+                    ]
                 for s, e in spans:
                     if e > s:
                         out.append(Chunk(len(out), d.id, n, s, e, text[s:e]))
@@ -81,8 +83,9 @@ class CaseIndex:
             for i in range(n):
                 f = self.tf[i].get(t, 0)
                 if f:
-                    scores[i] += idf * f * (k1 + 1) / (
-                        f + k1 * (1 - b + b * self.lens[i] / (self.avg or 1)))
+                    scores[i] += (
+                        idf * f * (k1 + 1) / (f + k1 * (1 - b + b * self.lens[i] / (self.avg or 1)))
+                    )
         return scores
 
     def dense(self, query: str) -> list[float]:

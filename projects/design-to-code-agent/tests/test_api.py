@@ -76,7 +76,9 @@ def test_designer_is_blocked_at_the_boundary_and_engineer_is_not(c):
 
 def test_role_cannot_be_escalated_at_decide_time(c):
     p = propose(c, "Make the pay button secondary", role="designer")
-    out = c.post(f"/api/proposals/{p['id']}/decide", json={"accept": [0]}, headers={**H, "x-role": "engineer"}).json()
+    out = c.post(
+        f"/api/proposals/{p['id']}/decide", json={"accept": [0]}, headers={**H, "x-role": "engineer"}
+    ).json()
     assert out["applied"] == []
 
 
@@ -95,7 +97,12 @@ def test_workspaces_are_isolated_per_session(c):
     c.post(f"/api/proposals/{p['id']}/decide", json={"accept": [0]}, headers=H)
     other = c.get("/api/workspace", headers={"x-session": "someone-else"}).json()
     assert other["source"] == SAMPLE_SOURCE
-    assert c.post(f"/api/proposals/{p['id']}/decide", json={"accept": [0]}, headers={"x-session": "x2"}).status_code == 404
+    assert (
+        c.post(
+            f"/api/proposals/{p['id']}/decide", json={"accept": [0]}, headers={"x-session": "x2"}
+        ).status_code
+        == 404
+    )
 
 
 def test_preview_html_is_escaped_and_sandbox_safe(c):
@@ -110,6 +117,8 @@ def test_eval_endpoint(c):
 
 def test_bad_inputs(c):
     assert c.post("/api/propose", json={"prompt": "x"}, headers=H).status_code == 422
-    assert c.post("/api/propose", json={"prompt": "Make it pop", "role": "root"}, headers=H).status_code == 422
+    assert (
+        c.post("/api/propose", json={"prompt": "Make it pop", "role": "root"}, headers=H).status_code == 422
+    )
     p = propose(c, "Make it pop")
     assert p["items"] == [] and p["notes"]

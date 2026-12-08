@@ -18,10 +18,18 @@ import urllib.error
 import urllib.request
 from collections import OrderedDict, defaultdict, deque
 
-KEYS = [k.strip() for k in os.environ.get("OPENROUTER_API_KEYS", os.environ.get("OPENROUTER_API_KEY", "")).split(",") if k.strip()]
-FREE_MODELS = [m.strip() for m in os.environ.get(
-    "FREE_MODELS", "google/gemma-4-31b-it:free,nvidia/nemotron-3-nano-30b-a3b:free,google/gemma-4-26b-a4b-it:free"
-).split(",") if m.strip()][:3]
+KEYS = [
+    k.strip()
+    for k in os.environ.get("OPENROUTER_API_KEYS", os.environ.get("OPENROUTER_API_KEY", "")).split(",")
+    if k.strip()
+]
+FREE_MODELS = [
+    m.strip()
+    for m in os.environ.get(
+        "FREE_MODELS", "google/gemma-4-31b-it:free,nvidia/nemotron-3-nano-30b-a3b:free,google/gemma-4-26b-a4b-it:free"
+    ).split(",")
+    if m.strip()
+][:3]
 FALLBACK_URL = os.environ.get("FALLBACK_URL", "").rstrip("/")
 FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "qwen2.5-1.5b-instruct")
 UPSTREAM_DAILY = int(os.environ.get("UPSTREAM_DAILY_BUDGET", "40"))
@@ -79,9 +87,14 @@ class Limiter:
     def stats(self) -> dict:
         with self._lock:
             used = self._upstream if self._day == self._today() else 0
-        return {"upstream_used_today": used, "upstream_daily_budget": UPSTREAM_DAILY,
-                "visitor_hourly": VISITOR_HOURLY, "visitor_daily": VISITOR_DAILY,
-                "fallback_concurrency": FALLBACK_CONCURRENCY, "fallback_queue": FALLBACK_QUEUE}
+        return {
+            "upstream_used_today": used,
+            "upstream_daily_budget": UPSTREAM_DAILY,
+            "visitor_hourly": VISITOR_HOURLY,
+            "visitor_daily": VISITOR_DAILY,
+            "fallback_concurrency": FALLBACK_CONCURRENCY,
+            "fallback_queue": FALLBACK_QUEUE,
+        }
 
 
 class Gate:
@@ -210,12 +223,13 @@ def _fallback(messages: list[dict], max_tokens: int | None) -> tuple[str, str]:
 
 def _offline(messages: list[dict]) -> str:
     last = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
-    return ("[offline] No language model is reachable right now (all free quotas are spent and the "
-            f"fallback model is down). Your input was: {last.strip()[:200]}")
+    return (
+        "[offline] No language model is reachable right now (all free quotas are spent and the "
+        f"fallback model is down). Your input was: {last.strip()[:200]}"
+    )
 
 
-def complete(messages: list[dict], visitor: str, model: str | None = None,
-             max_tokens: int | None = None) -> dict:
+def complete(messages: list[dict], visitor: str, model: str | None = None, max_tokens: int | None = None) -> dict:
     """Returns {text, tier, model, label, cached, limit}. ``limit`` is "busy" (text empty)
     only when the CPU tier's queue is full or times out; visitor quota never blocks a reply."""
     if sum(len(str(m.get("content", ""))) for m in messages) > MAX_PROMPT_CHARS:
@@ -225,8 +239,10 @@ def complete(messages: list[dict], visitor: str, model: str | None = None,
     if hit:
         return {**hit, "cached": True, "limit": None}
     busy = False
-    for tier, fn in (("free", lambda: _free(messages, max_tokens, visitor)),
-                     ("fallback", lambda: _fallback(messages, max_tokens))):
+    for tier, fn in (
+        ("free", lambda: _free(messages, max_tokens, visitor)),
+        ("fallback", lambda: _fallback(messages, max_tokens)),
+    ):
         try:
             text, used = fn()
         except Busy:
@@ -234,21 +250,35 @@ def complete(messages: list[dict], visitor: str, model: str | None = None,
             continue
         except (urllib.error.URLError, OSError, KeyError, ValueError, TimeoutError, RuntimeError):
             continue
-        label = (FALLBACK_LABEL.format(m=used) if tier == "fallback"
-                 else f"free hosted model ({used})")
+        label = FALLBACK_LABEL.format(m=used) if tier == "fallback" else f"free hosted model ({used})"
         out = {"text": text, "tier": tier, "model": used, "label": label}
         if tier == "free":
             cache.put(ck, out)
         return {**out, "cached": False, "limit": None}
     if busy:
-        return {"text": "", "tier": "limited", "model": None, "cached": False, "limit": "busy",
-                "label": "small fallback model is busy, try again shortly"}
-    return {"text": _offline(messages), "tier": "offline", "model": "offline",
-            "label": "offline text (no model reachable)", "cached": False, "limit": None}
+        return {
+            "text": "",
+            "tier": "limited",
+            "model": None,
+            "cached": False,
+            "limit": "busy",
+            "label": "small fallback model is busy, try again shortly",
+        }
+    return {
+        "text": _offline(messages),
+        "tier": "offline",
+        "model": "offline",
+        "label": "offline text (no model reachable)",
+        "cached": False,
+        "limit": None,
+    }
 
 
 def status() -> dict:
-    return {"keys": len(KEYS), "free_models": FREE_MODELS,
-            "fallback": {"url_set": bool(FALLBACK_URL), "model": FALLBACK_MODEL},
-            "cache": {"entries": len(cache), "hits": cache.hits, "misses": cache.misses},
-            **limiter.stats()}
+    return {
+        "keys": len(KEYS),
+        "free_models": FREE_MODELS,
+        "fallback": {"url_set": bool(FALLBACK_URL), "model": FALLBACK_MODEL},
+        "cache": {"entries": len(cache), "hits": cache.hits, "misses": cache.misses},
+        **limiter.stats(),
+    }

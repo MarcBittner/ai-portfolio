@@ -1,4 +1,5 @@
 """Turns a task into a list of tool calls. Rules are the default; a gateway model may propose a plan that code then validates."""
+
 from __future__ import annotations
 
 import json
@@ -23,7 +24,16 @@ def rules_plan(task: str) -> list[dict]:
     for t in threads:
         steps.append({"tool": "gmail_read", "args": {"thread_id": t}})
     if re.search(r"reply to|respond to|email", low) and threads:
-        steps.append({"tool": "gmail_send", "args": {"to": "$from", "subject": "$subject", "body": "Hello, here is the latest: $draft We will confirm once it is resolved."}})
+        steps.append(
+            {
+                "tool": "gmail_send",
+                "args": {
+                    "to": "$from",
+                    "subject": "$subject",
+                    "body": "Hello, here is the latest: $draft We will confirm once it is resolved.",
+                },
+            }
+        )
     for ch in CH_RE.findall(task):
         steps.append({"tool": "slack_post", "args": {"channel": ch, "text": "$draft"}})
     if re.search(r"mark .*(?:done|complete)", low):
@@ -32,8 +42,10 @@ def rules_plan(task: str) -> list[dict]:
     return steps
 
 
-WRITE_INTENT = {"linear_update": re.compile(r"\b(?:mark|set|move|close|update)\b", re.I),
-                "gmail_send": re.compile(r"\b(?:reply|respond|email|send)\b", re.I)}
+WRITE_INTENT = {
+    "linear_update": re.compile(r"\b(?:mark|set|move|close|update)\b", re.I),
+    "gmail_send": re.compile(r"\b(?:reply|respond|email|send)\b", re.I),
+}
 
 
 def validate_plan(steps: object, task: str = "") -> str | None:
@@ -55,8 +67,11 @@ def validate_plan(steps: object, task: str = "") -> str | None:
 
 def llm_plan(task: str, visitor: str) -> tuple[list[dict], str]:
     sig = "; ".join(f"{t.name}({','.join(t.schema['properties'])})" for t in TOOLS.values())
-    system = ('Reply with JSON only: {"steps":[{"tool":"name","args":{}}]}. Tools: ' + sig +
-              '. Channels are written without #. For email replies use to="$from", subject="$subject", body="$draft"; for posts text="$draft".')
+    system = (
+        'Reply with JSON only: {"steps":[{"tool":"name","args":{}}]}. Tools: '
+        + sig
+        + '. Channels are written without #. For email replies use to="$from", subject="$subject", body="$draft"; for posts text="$draft".'
+    )
     text, label = llm.chat(system, task, visitor, 150)
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
@@ -95,8 +110,12 @@ def narrate(task: str, facts: list[str], ids: set[str], mode: str, visitor: str 
     if mode != "gateway" or not facts:
         return template, "template (offline)"
     try:
-        text, label = llm.chat("Write a 2 sentence plain status update for a team. Use only the facts given. No greetings.",
-                               "Facts:\n" + "\n".join(facts), visitor, 80)
+        text, label = llm.chat(
+            "Write a 2 sentence plain status update for a team. Use only the facts given. No greetings.",
+            "Facts:\n" + "\n".join(facts),
+            visitor,
+            80,
+        )
     except llm.GatewayError as e:
         return template, f"template (model not used: {e})"
     cited = set(ws.ID_RE.findall(text))

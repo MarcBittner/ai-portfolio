@@ -69,13 +69,17 @@ def test_plan_has_owner_per_task():
 
 
 def test_diagnose_firewall_and_fix_names_the_flow():
-    d = diagnose("0.0 FW drop rule=default-deny 10.20.0.5 > 10.30.4.9:502/tcp\n1.0 FW drop rule=default-deny 10.20.0.5 > 10.30.4.9:502/tcp")
+    d = diagnose(
+        "0.0 FW drop rule=default-deny 10.20.0.5 > 10.30.4.9:502/tcp\n1.0 FW drop rule=default-deny 10.20.0.5 > 10.30.4.9:502/tcp"
+    )
     assert d["cause"] == "firewall_block" and "tcp/502" in d["fix"] and "10.30.4.9" in d["fix"]
     assert [e["n"] for e in d["evidence"]] == [1, 2]
 
 
 def test_diagnose_layer_priority_and_abstain():
-    d = diagnose("0.0 DNS query a.b A > 10.20.0.2 NXDOMAIN\n0.1 FW drop x 10.20.0.5 > 10.30.4.9:502/tcp")
+    d = diagnose(
+        "0.0 DNS query a.b A > 10.20.0.2 NXDOMAIN\n0.1 FW drop x 10.20.0.5 > 10.30.4.9:502/tcp"
+    )
     assert d["cause"] == "dns_failure" and "firewall_block" in d["also_seen"]
     assert diagnose("collector poll timeout")["cause"] == "inconclusive"
     assert diagnose("")["cause"] == "inconclusive"

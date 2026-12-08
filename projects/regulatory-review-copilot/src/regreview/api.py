@@ -1,4 +1,5 @@
 """FastAPI app: document viewer, term extraction, guided Q&A, review queue, eval."""
+
 import os
 from pathlib import Path
 
@@ -39,7 +40,9 @@ class DecideIn(BaseModel):
 
 
 def _visitor(req: Request) -> str:
-    return (req.headers.get("x-forwarded-for") or (req.client.host if req.client else "")).split(",")[0].strip()
+    return (
+        (req.headers.get("x-forwarded-for") or (req.client.host if req.client else "")).split(",")[0].strip()
+    )
 
 
 def _answer(question: str, engine: str, visitor: str, enqueue_kind: str = "abstained") -> dict:
@@ -49,8 +52,9 @@ def _answer(question: str, engine: str, visitor: str, enqueue_kind: str = "absta
         if res["status"] == "abstained":
             res["queue_id"] = STORE.enqueue("abstained", question, res["reason"], None, None)
         elif enqueue_kind == "claim":
-            res["queue_id"] = STORE.enqueue("claim", question, "extracted term awaiting expert sign-off",
-                                            res["answer"], res["citation"])
+            res["queue_id"] = STORE.enqueue(
+                "claim", question, "extracted term awaiting expert sign-off", res["answer"], res["citation"]
+            )
     except OverflowError:
         res["queue_id"] = None
     return res
@@ -63,8 +67,12 @@ def health() -> dict:
 
 @app.get("/api/config")
 def config() -> dict:
-    return {"llm_gateway": gateway.configured(), "guided": list(GUIDED),
-            "terms": [t for t, _ in TERMS], "baseline": load_baseline()["overall"]}
+    return {
+        "llm_gateway": gateway.configured(),
+        "guided": list(GUIDED),
+        "terms": [t for t, _ in TERMS],
+        "baseline": load_baseline()["overall"],
+    }
 
 
 @app.get("/api/docs")
@@ -72,13 +80,25 @@ def docs() -> list[dict]:
     out = []
     for d in DOCS:
         pages = [CORPUS.pages[(d.id, n)] for n in range(1, len(d.pages) + 1)]
-        out.append({
-            "id": d.id, "title": d.title, "type": d.doc_type, "family": d.family, "version": d.version,
-            "effective": d.effective, "pages": len(pages), "scan": d.scan, "rotation_corrected": d.rotation,
-            "ocr_repairs": sum(p.ocr_repairs for p in pages),
-            "redactions": {k: sum(p.redactions.get(k, 0) for p in pages)
-                           for k in ("SSN", "EMAIL", "PHONE") if any(p.redactions.get(k) for p in pages)},
-        })
+        out.append(
+            {
+                "id": d.id,
+                "title": d.title,
+                "type": d.doc_type,
+                "family": d.family,
+                "version": d.version,
+                "effective": d.effective,
+                "pages": len(pages),
+                "scan": d.scan,
+                "rotation_corrected": d.rotation,
+                "ocr_repairs": sum(p.ocr_repairs for p in pages),
+                "redactions": {
+                    k: sum(p.redactions.get(k, 0) for p in pages)
+                    for k in ("SSN", "EMAIL", "PHONE")
+                    if any(p.redactions.get(k) for p in pages)
+                },
+            }
+        )
     return out
 
 
@@ -88,8 +108,15 @@ def page(doc_id: str, page: int) -> dict:
     if not info:
         raise HTTPException(404, "no such page")
     d = DOC_BY_ID[doc_id]
-    return {"doc_id": doc_id, "title": d.title, "version": d.version, "page": page, "text": info.text,
-            "sha": info.sha, "pages": len(d.pages)}
+    return {
+        "doc_id": doc_id,
+        "title": d.title,
+        "version": d.version,
+        "page": page,
+        "text": info.text,
+        "sha": info.sha,
+        "pages": len(d.pages),
+    }
 
 
 @app.post("/api/ask")
@@ -120,7 +147,9 @@ def decide(item: int, body: DecideIn) -> dict:
         if item_row and not item_row["citation"] and body.doc_id not in DOC_BY_ID:
             raise HTTPException(422, "a correction to an abstained question must name the source document")
     try:
-        return STORE.decide(item, body.action, body.value and body.value.strip(), body.note, body.reviewer, body.doc_id)
+        return STORE.decide(
+            item, body.action, body.value and body.value.strip(), body.note, body.reviewer, body.doc_id
+        )
     except KeyError:
         raise HTTPException(404, "no such review item") from None
     except ValueError as e:
