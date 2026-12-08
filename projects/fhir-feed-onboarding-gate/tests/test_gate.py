@@ -31,7 +31,7 @@ def test_model_proposal_is_rejected_when_values_do_not_fit():
 
 
 def test_model_answer_parsing_ignores_unknown_names():
-    text = "mbr_key = Patient.identifier\nx=Patient.ssn\n- dob: Patient.birthDate"
+    text = "mbr_key = Patient.identifier\nx=Patient.ssn\n- dob: date_of_birth"
     got = mapping.parse_answer(text, ["mbr_key", "dob"])
     assert got == {"mbr_key": "Patient.identifier", "dob": "Patient.birthDate"}
 
