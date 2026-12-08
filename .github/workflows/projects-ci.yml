@@ -9,7 +9,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -485,12 +484,6 @@ jobs:
     defaults:
       run:
         working-directory: projects/agent-runtime-isolation-planner
-
-  mcp-fleet-control-plane:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: projects/mcp-fleet-control-plane
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -556,6 +549,16 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx prisma generate
       - run: npx tsc --noEmit
+
+  mcp-fleet-control-plane:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/mcp-fleet-control-plane
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
           go-version-file: projects/mcp-fleet-control-plane/go.mod
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
