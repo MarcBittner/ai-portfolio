@@ -783,5 +783,10 @@
     "name": "access-governance-agent",
     "tag": "Access review for people, service accounts and AI agents: finds dormant, excessive, orphaned and shared access, rejects look-alikes with a verifier, proposes revocations behind an approval gate with an impact simulation, and exports a hash-chained evidence bundle; scope guard, kill switch and an eval against seeded ground truth.",
     "url": "https://access-governance-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "voice-agent-support-automation",
+    "tag": "Support-ticket automation for a voice API: classify, reproduce the failure on a recorded audio sample, verify the fix, draft the reply, and route to a person where judgment is needed; counts the recurring work removed and scores the classifier against a keyword router",
+    "url": "https://voice-agent-support-automation.demo.tanglement.ai"
   }
 ]
