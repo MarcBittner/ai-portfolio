@@ -129,7 +129,7 @@ def test_threat_model_links_threats_to_verified_findings():
     assert tm["services"] == 5 and len(tm["threats"]) >= 10
     ids = {f["id"] for f in r.board.findings("verified")}
     assert all(set(t["confirmed_by"]) <= ids for t in tm["threats"])
-    assert tm["threats"][0]["top_severity"] == "critical"
+    assert tm["threats"][0]["top_severity"] == "critical" and tm["confirmed"] < len(tm["threats"])
     assert score(r)["threat_class_coverage"] == 1.0
 
 
