@@ -42,14 +42,15 @@ def test_health_and_page(client):
 
 def test_plan_offline(client):
     p = client.post("/api/plan", json={"sample": "estate"}).json()
-    assert p["hosts"] == 11 and p["manual"] == 1 and p["lint"] == []
+    assert p["hosts"] == 12 and p["manual"] == 2 and p["lint"] == []
     assert {x["source"] for x in p["placements"]} <= {"rule", "keywords", "none"}
 
 
 def test_plan_with_model_labels_tier(gw, monkeypatch):
     p = TestClient(api.app).post("/api/plan", json={"sample": "estate"}).json()
     by = {x["host"]: x for x in p["placements"]}
-    assert by["etl-01"]["source"] == "model" and by["etl-01"]["tier"] == "fallback"
+    assert by["etl-01"]["source"] == "model+keywords" and by["etl-01"]["tier"] == "fallback"
+    assert by["scoring-01"]["source"] == "model" and by["scoring-01"]["target"] == "emr"
     assert by["db-orders"]["source"] == "rule"
 
 
@@ -57,12 +58,13 @@ def test_model_junk_does_not_change_target(gw):
     gw.classify = "banana"
     by = {x["host"]: x for x in TestClient(api.app).post("/api/plan", json={"sample": "estate"}).json()["placements"]}
     assert by["etl-01"]["target"] == "emr" and by["etl-01"]["source"] == "keywords"
+    assert by["scoring-01"]["target"] == "manual-review"
 
 
 def test_summary_grounding(gw):
     c = TestClient(api.app)
     assert c.post("/api/summary", json={"sample": "estate"}).json()["grounded"] is False
-    gw.summary = "The 11 hosts move in waves."
+    gw.summary = "The 12 hosts move in waves."
     assert c.post("/api/summary", json={"sample": "estate"}).json()["grounded"] is True
 
 

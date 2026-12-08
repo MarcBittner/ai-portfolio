@@ -6,8 +6,8 @@ A planner for moving a hand-built server estate to AWS. You give it an inventory
 
 ## Try it in three minutes
 
-1. Leave **orders platform (11 hosts)** selected and press **Plan**. Eleven hosts land on RDS, ECS, EC2, ElastiCache, EMR, Redshift and EFS. Each row says who decided: a rule, the model (checked), or a keyword fallback.
-2. Look at the two hosts with no usable role ("nightly hadoop and spark jobs", "olap cube for finance"). The model placed them from their notes, and the page names which model answered. The vendor appliance nobody understands is marked **manual-review**: the planner does not guess.
+1. Leave **orders platform (12 hosts)** selected and press **Plan**. Twelve hosts land on RDS, ECS, EC2, ElastiCache, EMR, Redshift and EFS. Each row says who decided: a rule, the model (checked), or a keyword fallback.
+2. Look at the five hosts with no usable role. The model reads their notes as a second opinion and the page names which model answered. Where a notes keyword exists ("hadoop and spark"), the keyword wins if the model disagrees, and the row shows both. Where there is no keyword ("scores churn risk for every customer"), a specific model answer is accepted and labelled; a bare "EC2" is treated as a guess and sent to a person. The vendor appliance nobody understands ends up as **manual-review**: the planner does not guess.
 3. Open the **Terraform**, **CloudFormation**, **Jenkinsfile** and **Consul checks** tabs. The badge above them says the generated Terraform has 0 lint findings.
 4. Read the **cutover runbook**: waves follow the dependency order, with the data-copy method and hours, a health check per host, and the rollback.
 5. Press **Write the customer summary**. If the model states a number that is not in the plan, the reply is thrown away and a template is shown instead, with the reason.
@@ -16,7 +16,7 @@ A planner for moving a hand-built server estate to AWS. You give it an inventory
 
 ## Why it is built this way
 
-- Code decides, the model reads. Targets come from rules; the model is asked only about hosts the rules cannot place, and its one-word answer must be in the allowed list or the keyword fallback wins.
+- Code decides, the model reads. Targets come from rules; the model is asked only about hosts the rules cannot place. Its one-word answer must be an allowed target, a contradicting keyword beats it, and an unsupported \"ec2\" is not accepted as a placement.
 - The generated Terraform has to pass the same lint the page offers. That is a test, so the generator cannot drift into producing what the linter rejects.
 - It says when it does not know. Hosts that nothing can place go to manual review and get no health check and no resource block.
 - The page and the tests run with no model at all. A model answer is labelled with the tier that gave it.

@@ -26,6 +26,8 @@ ESTATE = {
          "notes": "olap cube for finance, queried from tableau, warehouse-style star schema"},
         {"id": "files-01", "os": "linux", "role": "other", "ports": [2049], "data_gb": 600,
          "notes": "nfs export of shared files mounted by the app servers"},
+        {"id": "scoring-01", "os": "linux", "role": "other", "data_gb": 150, "depends_on": ["db-orders"],
+         "notes": "weekly python job that scores churn risk for every customer"},
         {"id": "legacy-fax", "os": "windows", "role": "other", "ports": [3389],
          "notes": "vendor appliance of unknown purpose, nobody has the password"},
     ],

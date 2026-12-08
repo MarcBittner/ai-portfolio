@@ -65,10 +65,15 @@ def fallback(h: Host) -> Placement:
 
 
 def place(h: Host, ask=None) -> Placement:
-    """`ask(host) -> (answer, tier, label)` is the model; None means offline."""
+    """`ask(host) -> (answer, tier, label)` is the model; None means offline.
+
+    The model is a second reader of the notes, never the last word: a keyword hit that the model
+    contradicts wins, and a bare "ec2" with no supporting evidence is a guess, so it goes to a person.
+    """
     p = by_rules(h)
     if p:
         return p
+    hint = by_notes(h.notes)
     if ask is None:
         return fallback(h)
     try:
@@ -81,7 +86,15 @@ def place(h: Host, ask=None) -> Placement:
     if tier == "offline" or word not in TARGETS:
         fb = fallback(h)
         fb.tier = tier or "offline"
-        fb.label = (label or "offline tier") + ": answer not usable, keyword fallback" if tier != "offline" else (
-            label or "gateway offline tier: keyword fallback")
+        fb.label = label or ("gateway offline tier: keyword fallback" if tier == "offline" else "model answer not usable")
+        if tier != "offline":
+            fb.label += ": answer not usable, keyword fallback"
         return fb
-    return Placement(h.id, word, "model", "model read the notes; target is in the allowed set", tier, label)
+    if hint:
+        if word == hint:
+            return Placement(h.id, hint, "model+keywords", f"model and the notes keyword agree on {hint}", tier, label)
+        return Placement(h.id, hint, "keywords", f"notes keyword says {hint}; model said {word}, keyword wins", tier, label)
+    if word in ("ec2", "manual-review"):
+        return Placement(h.id, "manual-review", "none", f"no evidence in the notes; model guessed {word}, a person decides",
+                         tier, label)
+    return Placement(h.id, word, "model", "no keyword matched; model read the notes, answer is an allowed target", tier, label)
