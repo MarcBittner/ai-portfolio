@@ -67,6 +67,6 @@ Set `LLM_GATEWAY_URL` to point at another gateway, or to an empty string to run 
 
 **Honesty rules.** The page shows the answering tier for every broker call, the kernel-namespace state in a chip, and withheld scores with the reason. Nothing on the page is precomputed.
 
-**Tests.** `tests/` covers held-out determinism, scoring, the hash chain and its tamper detection, database refusal of edits, the five sample models, narration validation, every red-team attack and each resource-limit termination, the HTTP API, and onboarding. CI: `projects-ci`; the full guided path is walked in a browser by `walk-model-eval-sandbox`.
+**Tests.** `tests/` covers held-out determinism, scoring, the hash chain and its tamper detection, database refusal of edits, the five sample models, narration validation, every red-team attack and each resource-limit termination, the HTTP API, and onboarding. CI: `projects-ci`; the full guided path is walked in a browser by `walk.py`.
 
 Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
