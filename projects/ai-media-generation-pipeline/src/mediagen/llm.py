@@ -5,7 +5,7 @@ import os
 import urllib.error
 import urllib.request
 
-TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "30"))
+TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "50"))
 
 
 class GatewayUnavailable(Exception):
