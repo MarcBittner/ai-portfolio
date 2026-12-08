@@ -57,7 +57,7 @@ def propose(sid: str, rec: dict, action_id: str) -> dict:
     if cur:
         return cur
     if act.get("refused"):
-        _log(s, action_id, "refused by guard: " + act["refused"], "guard")
+        _log(s, action_id, act["refused"], "guard")
         raise Refused(act["refused"])
     cur = {**act, "status": "proposed", "result": None}
     s["actions"][action_id] = cur
