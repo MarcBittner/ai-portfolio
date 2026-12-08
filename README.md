@@ -68,6 +68,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [rag-lab](https://rag-lab.demo.tanglement.ai) — RAG experiment bench: labelled corpus, a grid of pipeline choices, and a retrieval-quality leaderboard.
 - [mcp-forge](https://mcp-forge.demo.tanglement.ai) — MCP server plus a tool-using agent over four deterministic JSON-schema tools.
 - [agent-evals](https://agent-evals.demo.tanglement.ai) — Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.
+- [agent-integration-sandbox](https://agent-integration-sandbox.demo.tanglement.ai) — An agent that calls a mock multi-tenant REST and SOAP dealer backend through typed tools, with approval-gated writes, rollback, per-call traces and cost, and an eval gate.
 - [llm-trace](https://llm-trace.demo.tanglement.ai) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
 - [llm-trace-eval-poc-kit](https://llm-trace-eval-poc-kit.demo.tanglement.ai) — Pre-sales POC kit for agent traces: calibrated hallucination judge, tool-use and latency evals, failure clusters, a regression gate that names the slice, and a success-criteria sheet.
 - [struct-ft](https://struct-ft.demo.tanglement.ai) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
@@ -261,6 +262,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 132 | **llm-feature-platform** | Prompt registry, eval gate and per-tenant cost metering for one LLM feature: a new prompt is promoted only if it passes labelled cases, and every call is metered against a tenant budget. | FastAPI · UI · LLM | [open ↗](https://llm-feature-platform.demo.tanglement.ai) | [README](projects/llm-feature-platform/README.md) |
 | 133 | **endpoint-alert-triage-desk** | Scores EDR-style laptop alerts from context, contains with approval, and rolls device policy out in rings with automatic rollback. | FastAPI · UI · LLM | [open ↗](https://endpoint-alert-triage-desk.demo.tanglement.ai) | [README](projects/endpoint-alert-triage-desk/README.md) |
 | 134 | **ai-compliance-gap-assessor** | Turns a proposed product change, including an AI feature, into a gap assessment across SOC 2, ISO 27001, ISO 42001, HIPAA, PCI DSS and AIUC-1 domains, with evidence status, cited model drafts and reviewer sign-off. | FastAPI · UI · LLM | [open ↗](https://ai-compliance-gap-assessor.demo.tanglement.ai) | [README](projects/ai-compliance-gap-assessor/README.md) |
+| 135 | **agent-integration-sandbox** | An agent that calls a mock multi-tenant REST and SOAP dealer backend through typed tools, with approval-gated writes, rollback, per-call traces and cost, and an eval gate. | FastAPI · UI · LLM | [open ↗](https://agent-integration-sandbox.demo.tanglement.ai) | [README](projects/agent-integration-sandbox/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
