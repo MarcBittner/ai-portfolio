@@ -22,6 +22,7 @@ jobs:
           - merchant-integration-scoping-desk
           - time-entry-pipeline
           - biotech-filing-alert-desk
+          - grid-inspection-pilot-desk
           - supply-chain-policy-rollout-kit
           - policy-corpus-ingest-api
           - pii-redactor
