@@ -126,6 +126,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [idp-tenant-governance-desk](https://idp-tenant-governance-desk.demo.tanglement.ai) — A workforce identity owner's desk: finds where a tenant's live configuration drifted from its baseline, reconciles HR joiners, movers and leavers into SCIM operations, gates a policy change by who it would lock out, and debugs SAML and OIDC tokens; model-written tickets are checked by code.
 - [content-enrichment-pipeline](https://content-enrichment-pipeline.demo.tanglement.ai) — a headless content lake where a save fires a webhook: an AI pipeline fills tags, a summary and an SEO title (each labelled rule, model or extract), one document previews as web, email and social, and a publish gate blocks unprovable claims and unconfirmed model tags.
 - [notebook-kernel-pool-tuner](https://notebook-kernel-pool-tuner.demo.tanglement.ai) — Per-user ephemeral notebook kernels with real memory, timeout and network limits and an idle reaper, plus a replay of a day of demand that tests pool settings proposed by a model: code replays each proposal and accepts or rejects it against fixed targets.
+- [prediction-market-feed-lab](https://prediction-market-feed-lab.demo.tanglement.ai) — Normalizes three prediction-market venue feeds (cents, decimal strings, American odds) into one book, monitors for faults, backtests a cross-venue trade guarded vs unguarded, and has a model triage alerts under a code-owned policy floor and human approval (Java 21).
 
 ## Live demos
 
