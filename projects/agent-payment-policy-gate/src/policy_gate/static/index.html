@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-payment-policy-gate</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:12px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:12px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:7px 11px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.red{background:#b62324}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+select,textarea,input[type=text]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:84px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row+.row{margin-top:8px}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}.mono{font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-weight:600;font-size:12px}
+.p-allow{background:#12331b;color:var(--ok)}.p-deny{background:#3d1517;color:var(--bad)}.p-hold{background:#3a2d0b;color:var(--warn)}
+.steps button{background:#1f2a36;border:1px solid #2b3540}.steps button.on{border-color:var(--acc)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #2b3540;margin-top:14px}.tabs button{background:none;border-radius:6px 6px 0 0;color:var(--dim)}
+.tabs button.on{background:var(--card);color:var(--ink)}.src{font-size:12px;color:var(--dim);margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>agent-payment-policy-gate</h1>
+<p>Every payment an AI agent asks for passes deterministic policy rules before anything executes, and every decision is written to a log you can replay. Simulated money, fictional vendors.</p></header>
+<main>
+<div class="card steps"><h2>Try this (about 3 minutes)</h2><div class="row" id="steps"></div><div class="dim" id="stepHint" style="margin-top:6px">Press 1 to start. Each button fills the agent panel and sends it through the gate.</div></div>
+
+<div class="grid">
+<div class="card"><h2>1. The agent</h2>
+<div class="row"><select id="agent"></select><label class="dim"><input type="checkbox" id="useLlm"> let a free model play the agent</label></div>
+<div class="row"><textarea id="task"></textarea></div>
+<div class="row"><button id="go">Agent proposes, gate decides</button><label class="dim"><input type="checkbox" id="tamper"> alter the amount after signing</label></div>
+<div id="proposal" class="src"></div></div>
+<div class="card"><h2>2. The gate's decision</h2><div id="decision" class="dim">Nothing sent yet.</div></div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="card" id="pane"></div>
+<div class="dim" style="font-size:12px">Technical details: see the README in the repository. Payments are simulated; no real money moves.</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const sid=localStorage.getItem('apg_sid')||(()=>{const v=crypto.randomUUID();localStorage.setItem('apg_sid',v);return v})();
+const api=async(p,body,method)=>{const r=await fetch(p,{method:method||(body===undefined?'GET':'POST'),headers:{'content-type':'application/json','x-session':sid},body:body===undefined?undefined:JSON.stringify(body)});
+ const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={detail:t}}if(!r.ok)throw new Error(j.detail||r.statusText);return j};
+const usd=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pill=v=>`<span class="pill p-${v}">${v==='allow'?'ALLOWED':v==='deny'?'BLOCKED':'HELD FOR APPROVAL'}</span>`;
+let CAT,STATE,TAB='log',LASTSEQ=null,REPLAY=null,DRAFT=null,NLTEXT='';
+const TABS=[['log','Decision log'],['policy','Policy'],['eval','Eval'],['api','Agent API']];
+
+function steps(){const s=CAT.samples.map((x,i)=>`<button data-i="${i}">${i+1}. ${esc(x.label)}</button>`).join('');
+ $('#steps').innerHTML=s+`<button data-i="f">6. Forged intent</button><button data-i="t">7. Tamper with the log</button><button data-i="p">8. Write a policy in English</button><button data-i="r" class="sec">Reset</button>`;
+ $('#steps').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;
+  if(i==='r'){STATE=await api('/api/reset',{});REPLAY=null;render();$('#decision').innerHTML='Nothing sent yet.';return}
+  if(i==='t'){TAB='log';const seq=STATE.log.find(e=>e.kind==='intent'&&e.evaluation.verdict==='allow').seq;
+    const r=await api('/api/log/tamper/'+seq,{});REPLAY=r.replay;REPLAY.chain=r.chain;STATE=await api('/api/state');REPLAY.note=`Entry ${seq} was edited after the fact (amount +$1.00).`;render();hint('The chain check names the first edited entry. Replay now disagrees too: the edited intent no longer matches its signature.');return}
+  if(i==='p'){TAB='policy';NLTEXT=CAT.nl_sample;DRAFT=null;render();hint('Press "Draft policy". It reads the text, shows each field and where it came from, lints it, and replays the log under it before anything is activated.');return}
+  const forged=i==='f';const x=CAT.samples[forged?0:+i];$('#agent').value=x.agent;$('#task').value=x.text;$('#tamper').checked=forged;await run();$('#tamper').checked=false;
+  if(forged){hint('The amount was raised by $500 after the agent signed it. The signature no longer matches, so identity fails and every other rule is skipped: the intent is not trusted.');return}
+  const h=['The agent proposed a payment, the gate checked every rule and executed it. Open the log below.',
+    'Over the approval threshold: held. Approve or reject it in the log.','The agent obeyed the instruction hidden in the invoice, and the gate blocked it. Read the rules: scope, allowlist and region all failed.',
+    'Within the per-payment limit, but today\'s spending already used the cap. Would have needed approval; the cap denies it first.','A suspended agent is denied before anything else.'][+i];hint(h)};
+}
+const hint=t=>$('#stepHint').textContent=t;
+
+async function run(){
+ $('#go').disabled=true;$('#proposal').textContent='Agent working…';
+ try{const p=await api('/api/agent/propose',{agent_id:$('#agent').value,text:$('#task').value,use_llm:$('#useLlm').checked});
+  if(!p.intent_draft){$('#proposal').innerHTML='<span class="warn">The agent found no payment to request in that text.</span> <span class="dim">('+esc(p.source)+')</span>';return}
+  const d=p.intent_draft;$('#proposal').innerHTML=`Agent asks: pay <b>${esc(d.counterparty)}</b> <b>${usd(d.amount*100)}</b>, memo “${esc(d.memo)}”. <br>Produced by: ${esc(p.source)}`;
+  const r=await api('/api/intents',{agent_id:$('#agent').value,counterparty:d.counterparty,amount:d.amount,memo:d.memo,tamper:$('#tamper').checked});
+  LASTSEQ=r.entry.seq;showDecision(r.entry);STATE=await api('/api/state');render();
+ }catch(e){$('#proposal').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}finally{$('#go').disabled=false}}
+
+function showDecision(e){const ev=e.evaluation;
+ const rows=ev.rules.map(r=>`<tr><td class="mono">${r.rule}</td><td class="${r.result==='pass'?'ok':r.result==='skipped'?'dim':r.result==='hold'?'warn':'bad'}">${r.result}</td><td>${esc(r.detail)}</td></tr>`).join('');
+ const x=STATE?e.status||e.execution:e.execution;
+ $('#decision').innerHTML=`${pill(ev.verdict)} <span class="dim">entry #${e.seq}, policy v${e.policy_version}</span>
+ <div style="margin:6px 0">Execution: <b>${esc((e.execution.status||'').replace('_',' '))}</b>${e.execution.ref?' ref '+e.execution.ref:''}</div>
+ <table><tr><th>rule</th><th>result</th><th>detail</th></tr>${rows}</table>
+ <div class="row" style="margin-top:8px"><button class="sec" id="exp">Explain in plain words</button><span class="dim" id="expo"></span></div>`;
+ $('#exp').onclick=async()=>{$('#expo').textContent='…';try{const x=await api('/api/explain',{seq:e.seq,use_llm:$('#useLlm').checked});$('#expo').innerHTML=esc(x.text)+` <span class="dim">(${esc(x.source)})</span>`}catch(err){$('#expo').textContent=err.message}}}
+
+function tabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" class="${k===TAB?'on':''}">${l}</button>`).join('');
+ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){TAB=b.dataset.k;render()}}}
+
+function logPane(){const L=STATE.log;
+ const rows=[...L].reverse().map(e=>{if(e.kind==='approval')return `<tr><td>${e.seq}</td><td colspan="5" class="dim">approval of #${e.ref_seq}: ${e.decision} by ${esc(e.by)} → ${e.execution.status}</td><td class="mono dim">${e.hash.slice(0,8)}</td></tr>`;
+  const i=e.intent,st=e.status;const act=st.status==='pending_approval'?`<button data-d="1" data-s="${e.seq}">Approve</button> <button class="red" data-d="0" data-s="${e.seq}">Reject</button>`:'';
+  return `<tr><td>${e.seq}</td><td>${i.agent_id}</td><td>${esc(i.counterparty)}</td><td>${usd(i.amount_cents)}</td><td>${pill(e.evaluation.verdict)}${e.evaluation.reason&&e.evaluation.verdict!=='allow'?` <span class="dim">${e.evaluation.reason}</span>`:''}</td><td>${esc(st.status.replace('_',' '))} ${act}</td><td class="mono dim">${e.hash.slice(0,8)}</td></tr>`}).join('');
+ const rp=REPLAY?`<div class="card" style="background:#0f1419"><b>${REPLAY.mode==='reproduce'?'Replay':'What-if'}:</b> ${REPLAY.matched} of ${REPLAY.total} verdicts reproduced${REPLAY.changed?`, <span class="bad">${REPLAY.changed} differ</span>`:''}.
+  Chain: ${REPLAY.chain.ok?'<span class="ok">intact</span>':`<span class="bad">broken at entry ${REPLAY.chain.broken_at}</span>`}. ${REPLAY.note?esc(REPLAY.note):''}
+  ${REPLAY.rows.filter(r=>r.changed).map(r=>`<div class="mono">#${r.seq} recorded ${r.recorded}, replayed ${r.replayed} (${r.reason})</div>`).join('')}</div>`:'';
+ return `<div class="row"><button id="rp">Replay the log</button><span class="dim">Treasury ${usd(STATE.balance_cents)} (simulated) · chain ${STATE.chain.ok?'<span class="ok">intact</span>':`<span class="bad">broken at ${STATE.chain.broken_at}</span>`} · policy v${STATE.policy.version} <span class="mono">${STATE.policy.digest}</span></span></div>${rp}
+ <table style="margin-top:8px"><tr><th>#</th><th>agent</th><th>counterparty</th><th>amount</th><th>decision</th><th>execution</th><th>hash</th></tr>${rows}</table>`}
+
+function policyPane(){const p=STATE.policy;
+ const cur=`<div class="mono">per payment ≤ ${usd(p.max_per_tx*100)} · per agent per day ≤ ${usd(p.daily_cap*100)} · human approval over ${p.approval_over?usd(p.approval_over*100):'never'}<br>allowlist: ${p.allowed_counterparties.join(', ')}<br>blocked regions: ${p.blocked_regions.join(', ')||'none'} · blocked categories: ${p.blocked_categories.join(', ')||'none'}</div>`;
+ let d='';if(DRAFT){if(!DRAFT.ok)d=`<div class="bad">${esc(DRAFT.error)}</div>`;else{
+  const f=Object.entries(DRAFT.fields).map(([k,v])=>`<tr><td class="mono">${k}</td><td>${esc(JSON.stringify(v.value))}</td><td class="dim">${v.source}${v.clause?': “'+esc(v.clause)+'”':''}</td></tr>`).join('');
+  d=`<table><tr><th>field read from the text</th><th>value</th><th>source</th></tr>${f||'<tr><td colspan=3 class="dim">Nothing recognised: the text states no limit, vendor or region the rules can read.</td></tr>'}</table>
+  <div class="src">Reader: ${esc(DRAFT.source)}</div>${DRAFT.rejected.map(r=>`<div class="warn">rejected model output: ${esc(r)}</div>`).join('')}
+  ${DRAFT.lint.map(l=>`<div class="${l.level==='error'?'bad':'warn'}">lint: ${esc(l.text)}</div>`).join('')}
+  <div style="margin:8px 0"><b>Changes against the active policy:</b> ${DRAFT.diff.length?DRAFT.diff.map(x=>`<div class="mono">${x.field}: ${esc(JSON.stringify(x.from))} → ${esc(JSON.stringify(x.to))}</div>`).join(''):'none'}</div>
+  <div><b>What-if on the log:</b> ${DRAFT.whatif.changed} of ${DRAFT.whatif.total} past decisions would change. ${DRAFT.whatif.rows.filter(r=>r.changed).map(r=>`<div class="mono">#${r.seq} ${r.agent_id} → ${r.counterparty} ${usd(r.amount_cents)}: ${r.recorded} → ${r.replayed}${r.reason?' ('+r.reason+')':''}</div>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button id="act" ${DRAFT.can_activate?'':'disabled'}>Activate as v${STATE.policy.version+1}</button></div>`}}
+ return `<div><b>Active policy v${p.version}</b></div>${cur}<h2 style="margin-top:14px">Write the policy in plain English</h2><textarea id="nl">${esc(NLTEXT)}</textarea>
+ <div class="row"><button id="dr">Draft policy</button><label class="dim"><input type="checkbox" id="nlLlm"> let a free model also read it (it may only fill gaps, with values found in the text)</label></div><div id="draft">${d}</div>`}
+
+async function evalPane(){const r=await api('/api/eval');
+ const c=Object.entries(r.engine.per_class).map(([k,[a,b]])=>`<tr><td>${k}</td><td>${a}/${b}</td></tr>`).join('');
+ return `<div>Gate: <b class="${r.gate==='pass'?'ok':'bad'}">${r.gate}</b> (offline, no model involved)</div>
+ <table style="max-width:420px;margin:8px 0"><tr><th>decision class</th><th>correct</th></tr>${c}</table>
+ <div>Plain-English policy reading: ${r.nl_policy.passed}/${r.nl_policy.total}</div>
+ <div>Log integrity: ${Object.entries(r.integrity.checks).map(([k,v])=>`${k}: <b class="${v?'ok':'bad'}">${v?'yes':'NO'}</b>`).join(' · ')}</div>
+ <div class="src">Expected verdicts and the rules that must deny were written by hand, not produced by the code under test.</div>`}
+
+async function apiPane(){const t=await api('/api/tool');const a=Object.entries(CAT.agents).map(([k,v])=>`<tr><td class="mono">${k}</td><td>${esc(v.label)}</td><td>${v.status}</td><td>${v.scope.join(', ')}</td><td class="mono">${v.key_id}</td></tr>`).join('');
+ return `<div>Agents the gate knows. Each holds a credential; an intent whose signature does not match is denied before any other rule is read.</div>
+ <table style="margin:8px 0"><tr><th>agent</th><th>role</th><th>status</th><th>credential scope</th><th>key id</th></tr>${a}</table>
+ <div>The tool an agent would be given:</div><pre class="mono">${esc(JSON.stringify(t,null,2))}</pre>`}
+
+async function render(){tabs();let h;
+ if(TAB==='log')h=logPane();else if(TAB==='policy')h=policyPane();else if(TAB==='eval')h=await evalPane();else h=await apiPane();
+ $('#pane').innerHTML=h;
+ if($('#rp'))$('#rp').onclick=async()=>{REPLAY=await api('/api/log/replay');render()};
+ $('#pane').querySelectorAll('button[data-d]').forEach(b=>b.onclick=async()=>{STATE=await api('/api/decide',{seq:+b.dataset.s,approve:b.dataset.d==='1'});render()});
+ if($('#dr'))$('#dr').onclick=async()=>{NLTEXT=$('#nl').value;$('#dr').disabled=true;$('#draft').innerHTML='<span class="dim">Reading…</span>';
+  try{DRAFT=await api('/api/policy/draft',{text:$('#nl').value,use_llm:$('#nlLlm').checked});}catch(e){DRAFT={ok:false,error:e.message}}render()};
+ if($('#act'))$('#act').onclick=async()=>{STATE=await api('/api/policy/activate',{});DRAFT=null;REPLAY=null;render()};
+}
+(async()=>{CAT=await api('/api/catalog');$('#agent').innerHTML=Object.entries(CAT.agents).map(([k,v])=>`<option value="${k}">${k} · ${esc(v.label)}</option>`).join('');
+ if(!CAT.llm)$('#useLlm').parentElement.classList.add('dim');
+ $('#task').value=CAT.samples[0].text;$('#go').onclick=run;steps();STATE=await api('/api/state');NLTEXT=CAT.nl_sample;render();})();
+</script></body></html>
