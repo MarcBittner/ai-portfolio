@@ -109,7 +109,9 @@ def start_note(w: int, key: str, request: Request) -> dict:
     def work():
         system, prompt = draft.note_prompt(c)
         g, base = _model_call(system, prompt, visitor)
-        return base if g is None else _finish(g, base, *draft.verify_note(g["text"], c))
+        if g is None:
+            return base
+        return _finish(g, base, *draft.verify_note(g["text"], c)) | {"facts": draft.note_facts(c)}
 
     return _spawn(work)
 
