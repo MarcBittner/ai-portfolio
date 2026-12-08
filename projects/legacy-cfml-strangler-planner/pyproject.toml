@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "legacy-cfml-strangler-planner"
+version = "0.1.0"
+description = "Scan legacy ColdFusion and SQL Server modules for PCI and HIPAA exposure, port one slice to Node/TypeScript and Postgres with code-checked model output, and schedule the cutovers around Open Enrollment"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/strangler"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/strangler/static" = "strangler/static"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/strangler/evaluate.py" = ["E501"]
