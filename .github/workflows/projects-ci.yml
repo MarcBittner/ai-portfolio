@@ -43,6 +43,7 @@ jobs:
           - regulatory-review-copilot
           - synthetic-market-research-agents
           - case-evidence-search-assistant
+          - model-eval-sandbox
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
