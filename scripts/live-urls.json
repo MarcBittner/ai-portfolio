@@ -200,5 +200,6 @@
  "permit-plan-review-agents": "https://permit-plan-review-agents.demo.tanglement.ai",
  "master-schedule-repair-desk": "https://master-schedule-repair-desk.demo.tanglement.ai",
  "agent-human-work-allocator": "https://agent-human-work-allocator.demo.tanglement.ai",
- "claim-origination-matching-desk": "https://claim-origination-matching-desk.demo.tanglement.ai"
+ "claim-origination-matching-desk": "https://claim-origination-matching-desk.demo.tanglement.ai",
+ "roadmap-capacity-negotiator": "https://roadmap-capacity-negotiator.demo.tanglement.ai"
 }
