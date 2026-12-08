@@ -68,7 +68,7 @@ def test_narrate_offline_labelled_template(client, monkeypatch):
 
 def test_narrate_model_text_labelled(client, gw):
     r = client.post("/api/narrate", json=body(samples.SAMPLES[3])).json()
-    assert r["customer_update"]["tier"] == "fallback"
+    assert r["customer_update"]["tier"] == "fallback" and r["rca"]["tier"] == "rules"
 
 
 def test_narrate_rejects_invented_number(client, gw):

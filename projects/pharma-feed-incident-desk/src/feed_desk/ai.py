@@ -7,8 +7,6 @@ from . import llm
 
 SYS_CUST = ("You write a short status update from a data support team to a customer's data owner. "
             "Max 3 sentences. Use only the facts given. Do not mention any number that is not in the facts. Do not promise a fix time.")
-SYS_RCA = ("You write a 2 sentence internal root-cause note for a support engineer. "
-           "Use only the facts given and do not mention any number that is not in the facts.")
 
 
 def facts(t: dict) -> str:
@@ -40,6 +38,6 @@ def customer_update(t: dict, visitor: str) -> dict:
     return _call(SYS_CUST, facts(t), fb, visitor, 110)
 
 
-def rca_note(t: dict, visitor: str) -> dict:
-    fb = f"{t['priority']} {t['cause'].replace('_', ' ')} on {t['feed_label'].lower()}: " + " ".join(f["detail"] for f in t["findings"][:2])
-    return _call(SYS_RCA, facts(t), fb, visitor, 90)
+def rca_note(t: dict) -> dict:
+    text = f"{t['priority']} {t['cause'].replace('_', ' ')} on {t['feed_label'].lower()}: " + " ".join(f["detail"] for f in t["findings"][:2])
+    return {"text": text, "tier": "rules", "label": "built from the findings by code, no model call (keeps a visitor's hourly model allowance for the customer update)"}
