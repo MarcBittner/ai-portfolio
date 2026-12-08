@@ -61,6 +61,7 @@ jobs:
           - lab-agent-eval-bench
           - pentest-agent-orchestrator
           - pentest-scoping-field-toolkit
+          - threat-hunt-hypothesis-agent
           - gateway-appsec-review-agent
           - multi-tenant-platform-security-review
           - marketing-data-agent
