@@ -23,6 +23,7 @@ jobs:
           - time-entry-pipeline
           - biotech-filing-alert-desk
           - grid-inspection-pilot-desk
+          - lead-qualification-agent-audit
           - supply-chain-policy-rollout-kit
           - policy-corpus-ingest-api
           - pii-redactor
