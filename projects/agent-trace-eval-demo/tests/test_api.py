@@ -65,3 +65,15 @@ def test_explain_without_gateway_is_labelled_offline(client, monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
     m = client.post("/api/patterns/id-mangled/explain").json()["model"]
     assert m["tier"] == "offline" and m["text"] == ""
+
+
+def test_off_topic_model_answer_is_withheld(client, monkeypatch):
+    from trace_eval import llm
+
+    off = {"tier": "fallback", "label": "m", "text": "Contact support again."}
+    monkeypatch.setattr(llm, "explain", lambda s, v="": off)
+    m = client.post("/api/patterns/id-mangled/explain").json()["model"]
+    assert m["text"] == "" and "off topic" in m["label"]
+    ok = "The order id lost its leading zeros before lookup; keep the id as text."
+    monkeypatch.setattr(llm, "explain", lambda s, v="": {"tier": "fallback", "label": "m", "text": ok})
+    assert client.post("/api/patterns/id-mangled/explain").json()["model"]["text"] == ok
