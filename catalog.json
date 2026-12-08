@@ -1213,5 +1213,10 @@
     "name": "supply-chain-policy-rollout-kit",
     "tag": "Customer rollout for a dependency-risk scanner: manifest scan, scored alert tuning, plain-English custom rules, signed webhook, playbook",
     "url": "https://supply-chain-policy-rollout-kit.demo.tanglement.ai"
+  },
+  {
+    "name": "api-to-mcp-workflow-builder",
+    "tag": "A customer's REST API spec becomes MCP tools; one plain-English prompt becomes a validated workflow, run against a signed webhook, tested with a second account, and packaged as a reusable kit.",
+    "url": "https://api-to-mcp-workflow-builder.demo.tanglement.ai"
   }
 ]
