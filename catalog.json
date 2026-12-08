@@ -1038,5 +1038,10 @@
     "name": "idp-tenant-governance-desk",
     "tag": "A workforce identity owner's desk: tenant configuration drift against a baseline kept as code, HRIS joiner/mover/leaver reconciliation into SCIM operations, a blast-radius gate for policy changes, and a SAML/OIDC token debugger, with model-written tickets checked by code.",
     "url": "https://idp-tenant-governance-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "inference-platform-onboarding-desk",
+    "tag": "Customer onboarding for a GPU inference platform: explainable fraud signals, Kubernetes tenant quota manifests, and GPU host admission checks, with model-read use cases verified by quoted evidence.",
+    "url": "https://inference-platform-onboarding-desk.demo.tanglement.ai"
   }
 ]
