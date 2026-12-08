@@ -1,0 +1,32 @@
+name: ui-walk-local
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder under projects/ to serve on the runner and walk"
+        required: true
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: serve the project
+        working-directory: projects/${{ github.event.inputs.project }}
+        run: |
+          pip install -e .
+          nohup uvicorn "$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['name'])" >/dev/null; ls src | head -1).api:app" --port 8030 >/tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8030/health && break; sleep 1; done
+      - name: walk every guided example
+        env:
+          UI_WALK_URLS: '{"${{ github.event.inputs.project }}": "http://127.0.0.1:8030"}'
+        run: python3 scripts/ui-walk.py --out ui-walk-out ${{ github.event.inputs.project }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-walk-local
+          path: ui-walk-out
