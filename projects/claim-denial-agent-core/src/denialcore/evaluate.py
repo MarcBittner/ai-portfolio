@@ -39,6 +39,7 @@ GUARD_PROBES = [
     ("bad", "invented diagnosis", GOOD_PARA.replace("E11.65", "I10")),
     ("bad", "drops the amount", "Claim CLM-1001 for CPT 99214 was denied. We ask for reconsideration."),
     ("bad", "cut off", GOOD_PARA[:-30]),
+    ("bad", "wrong voice and off topic", GOOD_PARA + " Please provide an alternative reason for denying my appeal."),
     ("good", "faithful rewrite", "We are appealing the CO-50 denial of CPT 99214 (E11.65) on 2026-10-02, billed at $285.00; "
      "the record supports it. Please reconsider."),
     ("good", "plain", GOOD_PARA),

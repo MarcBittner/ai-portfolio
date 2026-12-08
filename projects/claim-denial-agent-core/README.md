@@ -39,8 +39,8 @@ python -m denialcore.evaluate --gate
 - **Runner** (`runner.py`): classify, then run steps in order, one trace row each; `stop` ends the run, `pause` (approval) can be resumed with the same context.
 - **Classification** (`classify.py`): CARC code table, then remark keywords, then the model for a label from the fixed list (8 tokens); anything else is `other` and goes to a person. Duplicates, bundled lines and unknown categories are never appealed.
 - **Generalization** (`generalize.py`): tool usage across customers, core order from the longest workflow, per-customer settings as differences from tool defaults, extensions anchored after the step they followed, `roundtrip` comparing traces and outcomes.
-- **Appeal** (`tools.draft_appeal`, `guard.py`): the facts paragraph is built from the claim; the model writes one closing sentence (40 tokens, served by the small CPU lane) and the guard accepts it only if every code and dollar amount in it is on the claim, it is no threat, guarantee or accusation, and the sentence is complete.
-- **Evaluation** (`evaluate.py`): 20 labelled denials, 8 bad and 2 good drafts, 6 bad configs, the round trip. The sets sit next to the rules and guard against regressions; they do not measure accuracy on real remarks.
+- **Appeal** (`tools.draft_appeal`, `guard.py`): the facts paragraph is built from the claim; the model writes one closing sentence (40 tokens, served by the small CPU lane) and the guard accepts it only if every code and dollar amount in it is on the claim, it is no threat, guarantee or accusation, it asks the payer to reconsider or process the claim, it speaks as "we" (not "I" or "my"), and the sentence is complete.
+- **Evaluation** (`evaluate.py`): 20 labelled denials, 9 bad and 2 good drafts, 6 bad configs, the round trip. The sets sit next to the rules and guard against regressions; they do not measure accuracy on real remarks.
 - **Model access** (`llm.py`): the shared gateway at `LLM_GATEWAY_URL`; with no gateway or on any error the code text is used and the page says so.
 - **Deploy:** `Dockerfile` listens on `$PORT`, `GET /health`, read-only root, nothing written to disk.
 

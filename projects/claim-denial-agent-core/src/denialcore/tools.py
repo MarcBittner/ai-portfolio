@@ -92,7 +92,7 @@ def draft_appeal(ctx: dict, tone: str) -> Result:
         res = llm.LLMResult(BAD_DRAFT, "scripted", "scripted wrong reply", "", 0)
     else:
         res = llm.complete(
-            f"You write one sentence for an insurance appeal letter, in a {tone} tone. Ask the payer to reconsider. "
+            f"You write one sentence for an insurance appeal letter, in a {tone} tone. Start with 'We' and ask the payer to reconsider. "
             "Use no numbers, codes or dates.",
             f"Denial reason: {cat.replace('_', ' ')}. Sentence:", max_tokens=40, visitor=ctx.get("visitor", ""))
     sentence, source, viol, rejected = default, "code text", [], ""
