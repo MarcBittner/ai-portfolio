@@ -158,6 +158,17 @@
   .appfoot .sep{color:var(--line-2);margin:0 6px}
   .appfoot a{color:var(--accent)}
 </style>
+<style>
+  .tryit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px;padding:12px 16px;
+    background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r,12px)}
+  .tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}
+  .tryit-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .tryit-b{font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink);background:var(--surface-2);
+    border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+  .tryit-b:hover{border-color:var(--accent)}
+  .tryit-b:disabled{opacity:.55;cursor:progress}
+  .tryit-look{flex:1 1 100%;margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-dim)}
+</style>
 </head>
 <body>
 <header>
@@ -171,6 +182,11 @@
 </header>
 
 <main>
+  <div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+    <span class="tryit-k">Try this</span>
+    <div class="tryit-btns"><button type="button" class="tryit-b" data-i="0">Fleet status</button><button type="button" class="tryit-b" data-i="1">Dashboard (needs sign-in)</button><button type="button" class="tryit-b" data-i="2">About</button></div>
+    <p class="tryit-look" id="tryit-look">One click opens a tab: the public fleet status needs no account, other tabs unlock by role once you sign in.</p>
+  </div>
   <div class="card banner" id="banner"></div>
 
   <div class="tabs" id="tabs">
@@ -1057,6 +1073,22 @@ $("#tAdd").onclick = async ()=>{
   if(params.get("verified")==="ok") toast("Email verified — you're signed in");
   if(params.get("oauth")==="ok") toast("Signed in via OAuth");
 })();
+</script>
+<script>
+(()=>{const $=s=>document.querySelector(s);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(f,ms=8000)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await sleep(80);};
+const set=(s,v)=>{const e=$(s);e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));};
+const clk=async s=>{const e=$(s);if(e.onclick)await e.onclick.call(e,new Event("click"));else e.click();};
+const tab=async t=>{await clk(`.tab[data-tab="${t}"]`);await sleep(300);$("#tabs").scrollIntoView({block:"nearest"});};
+const R=[()=>tab("status"),()=>tab("dashboard"),()=>tab("about")];
+const EX=[{"look": "Look at the Fleet status cards: every monitored app, including vigil itself, shows its current status and error rate from live probes."}, {"look": "Look at the role gate: guests are asked to sign in, and signed-in users see availability, latency and probe history per app."}, {"look": "Look at how the pieces fit: probes, alerts, the incident AI and the security posture, and which role each one needs."}];
+EX.forEach((x,i)=>x.run=R[i]);
+const strip=$("#tryit"),look=$("#tryit-look"),btns=[...strip.querySelectorAll(".tryit-b")];
+btns.forEach((b,i)=>b.onclick=async()=>{
+  const x=EX[i];look.textContent=x.look;btns.forEach(o=>o.disabled=true);
+  try{await x.run();}catch(e){look.textContent="That example could not run — try the main controls below.";}
+  btns.forEach(o=>o.disabled=false);
+});})();
 </script>
 </body>
 </html>

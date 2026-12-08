@@ -34,7 +34,7 @@ Every token is bound to exactly one `room` and a TTL clamped to `[1m, 12h]`
 | GET | `/adversary` | run the breaker suite; return the case table + `block_rate` |
 | GET | `/threat-model` | the WebRTC / realtime-AI threat → mitigation → control table |
 | POST | `/grant/lint` | LLM-backed grant risk explainer (deterministic rule core + offline narration) |
-| GET | `/healthz` | liveness + service metadata |
+| GET | `/healthz`, `/health` | liveness + service metadata |
 | GET | `/llm` | configured/reachable LLM providers + active routing mode |
 
 ## Adversary suite (each asserts REJECTED)

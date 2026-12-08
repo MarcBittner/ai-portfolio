@@ -15,6 +15,10 @@ def client():
     service.reset()
 
 
+def test_health_alias(client):
+    assert client.get("/health").get_json()["status"] == "ok"
+
+
 def test_healthz(client):
     r = client.get("/healthz")
     assert r.status_code == 200

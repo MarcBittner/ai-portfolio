@@ -36,8 +36,9 @@ def _req(method, path, body=None):
 
 
 def test_healthz_live():
-    status, body = _req("GET", "/healthz")
-    assert status == 200 and body["status"] == "ok"
+    for path in ("/healthz", "/health"):
+        status, body = _req("GET", path)
+        assert status == 200 and body["status"] == "ok"
 
 
 def test_metrics_live():
