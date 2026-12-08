@@ -13,8 +13,8 @@ def lines() -> list[dict]:
         out.append((llm.SUMMARY_SYSTEM, text[:900], 60))
         if not enrich.rule_tags(text):
             out.append((llm.TAG_SYSTEM, text[:700], 6))
-    return [{"model": None, "messages": [{"role": "system", "content": s}, {"role": "user", "content": u}], "max_tokens": m, "temperature": 0}
-            for s, u, m in out]
+    return [{"model": None, "messages": [{"role": "system", "content": s}, {"role": "user", "content": u}],
+             "max_tokens": m, "temperature": 0} for s, u, m in out]
 
 
 if __name__ == "__main__":
