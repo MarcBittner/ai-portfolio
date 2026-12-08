@@ -119,6 +119,7 @@ jobs:
           - authorization-policy-reviewer
           - fintech-security-baseline-agent
           - credential-issuance-review
+          - ai-document-review-rubric
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
