@@ -100,3 +100,11 @@ def test_audit_and_eval_endpoints(client):
     assert client.get("/api/audit").json()["summary"]["total"] >= 9
     assert client.get("/api/eval").json()["pass"]
     assert client.post("/api/incidents/nope/analyze").status_code == 404
+
+
+def test_model_cannot_claim_a_pending_approval(client, gw):
+    gw.word = "The request to access production has been approved."
+    t = client.post("/api/tickets", json={"text": "Omar needs admin on AWS production", "requester": "omar"}).json()
+    r = client.post(f"/api/tickets/{t['id']}/ai").json()
+    assert r["explanation"]["tier"] == "offline" and "approval" in r["explanation"]["label"]
+    assert "approved" not in r["explanation"]["text"]
