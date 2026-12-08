@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gcp-foundation-review</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto;max-width:100%}textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>gcp-foundation-review</h1>
+<p>A synthetic Google Cloud foundation: workload IAM, a Shared VPC firewall, a Cloud SQL database with PHI, Terraform state and the deploy pipeline. Code finds what is wrong and computes the numbers; each fix is a proposal with a diff and a blast-radius check that needs approval; an AI explains it and reviews Terraform plans against policy. All names and numbers are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Analyze the foundation</button>
+<button class="try" data-run="2">2. Try the unsafe change (blocked)</button>
+<button class="try" data-run="3">3. Fix it in a safe step</button>
+<button class="try" data-run="4">4. Review a Terraform plan</button>
+<button class="try" data-run="5">5. Evidence and eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model write the explanation (code validates every number in it)</label>
+ &nbsp;<button class="sec" id="b-reset">Reset foundation</button></p></div>
+
+<div class="card"><h2>Foundation now</h2><div class="kpi" id="kpi"></div>
+<div id="areas" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>1 · Findings</h2><div class="row"><button id="b-an">Analyze</button><span class="dim" id="an-note"></span></div><div id="finds" class="dim">Press Analyze.</div></div>
+
+<div class="card" id="detail-card"><h2>2 · Proposed change</h2><div id="detail" class="dim">Open a finding above.</div></div>
+
+<div class="card"><h2>3 · Audit log</h2><div id="audit" class="dim">Nothing approved or applied yet.</div></div>
+
+<div class="card" id="diag-card"><h2>4 · Review a Terraform plan</h2>
+<div class="row"><select id="smp"></select><button id="b-diag">Review plan</button><button class="sec" id="b-own">Review pasted plan</button></div>
+<textarea id="plan" rows="12" style="margin-top:8px"></textarea>
+<div id="diag" class="dim" style="margin-top:8px">Pick a plan and press Review.</div></div>
+
+<div class="card" id="ev-card"><h2>5 · Compliance evidence (SOC 2)</h2><div class="row"><button id="b-ev" class="sec">Show evidence</button><button id="b-evj" class="sec">Download JSON</button></div><div id="evid" class="dim">Computed from the current configuration, so it changes as you apply fixes.</div></div>
+
+<div class="card"><h2>6 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". The numbers come from tested code; the model only explains.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=x=>'$'+Math.round(x).toLocaleString('en-US');
+const sid=(sessionStorage.sid=sessionStorage.sid||Math.random().toString(36).slice(2,12));
+let applied=[],finds=[],cur=null,samples={};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const base=()=>({applied,session:sid});
+const MET={primitive_sas:['Service accounts with editor',v=>v],unused_perms:['Unused permissions',v=>v],open_ingress:['Rules open to the internet',v=>v],
+ sql_gaps:['PHI database recovery gaps',v=>v],drifted:['Resources drifted from Terraform',v=>v],pipeline_gaps:['Pipeline controls missing',v=>v]};
+function renderSummary(s){const m=s.metrics;
+  $('kpi').innerHTML=Object.entries(MET).map(([k,[l,f]])=>`<div><span class="dim">${l}</span><b class="${m[k]>0?'warn':'ok'}">${f(m[k])}</b></div>`).join('');
+  $('areas').innerHTML='<table><tr><th>Area</th><th>Item</th><th>State</th><th></th></tr>'+s.areas.map(a=>`<tr><td>${esc(a.area)}</td><td>${esc(a.item)}</td><td class="dim">${esc(a.detail)}</td><td class="${a.ok?'ok':'bad'}">${a.ok?'ok':'needs work'}</td></tr>`).join('')+'</table>'}
+async function refresh(){const d=await api('/api/state',{applied});renderSummary(d.summary)}
+async function analyze(){const d=await api('/api/analyze',{applied});finds=d.findings;renderSummary(d.summary);
+  $('an-note').textContent=finds.length+' finding(s), most urgent first';
+  $('finds').innerHTML=finds.length?finds.map((f,i)=>`<div class="find ${cur&&cur.id===f.id?'sel':''}" data-i="${i}"><b>${esc(f.title)}</b>
+    <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'blocked':'passes checks'}</span><span class="pill dim">${esc(f.kind)}</span><div class="dim">${esc(f.rationale)}</div></div>`).join('')
+    :'<span class="ok">No findings: nothing here needs changing.</span>';
+  document.querySelectorAll('.find').forEach(el=>el.onclick=()=>openRec(finds[+el.dataset.i]));return d}
+function checks(b){return b.checks.map(c=>`<div class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'} <b>${esc(c.rule)}</b> <span class="dim">${esc(c.detail)}</span></div>`).join('')}
+function diffHtml(d){return '<pre class="diff">'+d.map(l=>`<span class="${l[0]==='-'?'a':l[0]==='+'?'b':''}">${esc(l)}</span>`).join('\n')+'</pre>'}
+function effect(b,a){return Object.entries(MET).filter(([k])=>b[k]!==a[k]).map(([k,[l,f]])=>`<tr><td>${l}</td><td>${f(b[k])} to ${f(a[k])}</td></tr>`).join('')||'<tr><td colspan="2" class="dim">no metric change</td></tr>'}
+async function openRec(f){cur=f;
+  $('detail').innerHTML=`<p><b>${esc(f.title)}</b> <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'BLOCKED by blast-radius check':'within limits'}</span></p>
+   <div class="two"><div><div class="dim">Diff</div>${diffHtml(f.diff)}
+   <div class="dim" style="margin-top:8px">Computed effect (before to after)</div><table>${effect(f.before,f.after)}</table></div>
+   <div><div class="dim">Blast radius: ${esc(f.blast.scope)}</div>${checks(f.blast)}</div></div>
+   <p id="why"></p><div class="row" id="acts"></div><div id="altbox"></div>`;
+  $('detail-card').scrollIntoView({block:'nearest'});
+  renderActs(f);
+  $('why').innerHTML=esc(f.rationale)+($('llm').checked?' <span class="pill dim">computed text; model explanation loading, up to 60 s on the small model</span>':' <span class="pill dim">source: computed text</span>');
+  try{const e=await api('/api/explain',{...base(),change:f.id,use_llm:$('llm').checked});
+    if(cur===f&&$('why'))$('why').innerHTML=`${esc(e.text)} <span class="pill dim">source: ${esc(e.source)}</span>`}catch(e){if(cur===f&&$('why'))$('why').innerHTML=esc(f.rationale)+` <span class="pill dim">source: offline rules</span>`}}
+function openAlt(f){const al=f.alternative;return {...f,id:al.id,title:al.label,blast:al.blast,alternative:null,diff:al.diff,after:al.after,rationale:f.rationale+' '+al.rationale}}
+function renderActs(f){
+  const blocked=f.blast.blocked;
+  $('acts').innerHTML=`<button id="b-appr" ${blocked?'':''}>Approve</button><button id="b-apply" disabled>Apply (simulated)</button><span id="act-note" class="dim">${blocked?'Approve is refused while a check fails: press it to see the refusal logged.':'Approve first; apply stays off until then.'}</span>`;
+  $('b-appr').onclick=async()=>{try{await api('/api/approve',{...base(),change:f.id});$('b-apply').disabled=false;$('b-appr').disabled=true;$('act-note').textContent='Approved. Apply runs the change in the simulation.';auditLoad()}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;auditLoad()}};
+  $('b-apply').onclick=async()=>{try{const d=await api('/api/apply',{...base(),change:f.id});applied=d.applied;cur=null;
+    $('detail').innerHTML=`<p class="ok"><b>Applied (simulated):</b> ${esc(f.id)}</p><table>${effect(d.before,d.after)}</table><p class="dim">Findings were recomputed on the new state.</p>`;
+    await analyze();auditLoad()}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;auditLoad()}};
+  if(f.alternative){const al=f.alternative;$('altbox').innerHTML=`<div class="card" style="margin:10px 0 0"><b>Safer path:</b> ${esc(al.label)}
+    <span class="pill ${al.blast.blocked?'bad':'ok'}">${al.blast.blocked?'blocked':'passes checks'}</span>${checks(al.blast)}<div class="row" style="margin-top:6px"><button class="sec" id="b-alt">Open this smaller change</button></div></div>`;
+    $('b-alt').onclick=()=>openRec(openAlt(f))}}
+async function auditLoad(){const d=await api('/api/audit?session='+sid);
+  $('audit').innerHTML=d.audit.length?'<table><tr><th>#</th><th>time (UTC)</th><th>action</th><th>change</th><th>detail</th></tr>'+d.audit.map(e=>`<tr><td>${e.n}</td><td>${e.at}</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td><td>${esc(e.change)}</td><td class="dim">${esc(e.detail)}</td></tr>`).join('')+'</table>':'Nothing approved or applied yet.'}
+function pick(){const s=samples[$('smp').value];if(s)$('plan').value=s.plan}
+const VCLS={block:'bad',needs_approval:'warn',pass:'ok'},VTXT={block:'BLOCKED by policy',needs_approval:'needs a recorded approval',pass:'passes policy'};
+async function review(body){$('diag').textContent='Reviewing...';const d=await api('/api/review',{...body,use_llm:false});const llm=$('llm').checked;
+  const ev=d.findings.map(e=>`<div><span class="pill ${e.severity==='block'?'bad':'warn'}">${esc(e.rule.replace(/_/g,' '))}</span> <span class="dim">line ${e.line}</span> <code>${esc(e.text)}</code></div>`).join('');
+  $('diag').innerHTML=`<p><b class="${VCLS[d.verdict]}">${VTXT[d.verdict]}</b> <span class="dim">${d.plan.add} to add, ${d.plan.change} to change, ${d.plan.destroy} to destroy, ${d.lines} lines read</span></p>
+   ${ev||'<span class="ok">No policy rule matched.</span>'}
+   <p id="dx">${esc(d.explanation.text)} <span class="pill dim">${llm&&d.findings.length?'rules text; model explanation loading, up to 60 s':'source: '+esc(d.explanation.source)}</span></p>`;
+  if(d.findings.length&&llm){try{const m=await api('/api/review',{...body,use_llm:true});if($('dx'))$('dx').innerHTML=`${esc(m.explanation.text)} <span class="pill dim">source: ${esc(m.explanation.source)}</span>`}catch(e){if($('dx'))$('dx').innerHTML=esc(d.explanation.text)+' <span class="pill dim">source: offline rules</span>'}}}
+async function evidence(){const d=await api('/api/evidence',{applied});
+  $('evid').innerHTML='<table><tr><th>Control</th><th>Requirement</th><th>Status</th><th>Count</th><th>Measured</th></tr>'+d.controls.map(c=>`<tr><td>${esc(c.control)}</td><td>${esc(c.title)}</td><td class="${c.status==='pass'?'ok':'bad'}">${c.status}</td><td>${c.count}</td><td class="dim">${esc(c.what)}</td></tr>`).join('')+'</table>';return d}
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${d.cases} estates (the seeded one plus generated ones with injected faults and near-miss negatives) and ${d.plans.cases} labelled Terraform plans. Gate: precision and recall at least ${d.gate.precision}, all fixes converge at least ${d.gate.converged}, plan verdicts at least ${d.gate.plans}. <span class="pill ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span></p>
+   <table><tr><th>Class</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>${Object.entries(d.per_class).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.tp}</td><td>${v.fp}</td><td>${v.fn}</td><td>${v.precision}</td><td>${v.recall}</td></tr>`).join('')}</table>
+   <p>Plan reviewer: ${d.plans.correct} of ${d.plans.cases} plans labelled exactly right (${d.plans.accuracy}), including near misses such as a viewer role, an internal CIDR and a stateless replacement.</p>
+   <p class="dim">Applying every proposed change (waves when blocked) leaves no findings in ${(d.converged*100).toFixed(0)}% of estates. ${esc(d.note)}</p>`}
+const guard=fn=>async()=>{try{await fn()}catch(e){alert(e.message)}};
+$('b-an').onclick=guard(analyze);$('b-eval').onclick=guard(evalRun);$('smp').onchange=pick;
+$('b-diag').onclick=guard(()=>review({sample:$('smp').value}));
+$('b-own').onclick=guard(()=>review({plan:$('plan').value}));
+$('b-ev').onclick=guard(evidence);
+$('b-evj').onclick=guard(async()=>{const d=await evidence();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d.controls,null,2)],{type:'application/json'}));a.download='soc2-evidence.json';a.click()});
+$('b-reset').onclick=guard(async()=>{applied=[];cur=null;$('detail').textContent='Open a finding above.';$('finds').textContent='Press Analyze.';await refresh()});
+async function guided(n){
+  if(n==1){await analyze();$('finds').scrollIntoView({block:'nearest'})}
+  if(n==2){await analyze();const f=finds.find(x=>x.kind==='open_ingress');if(f)await openRec(f)}
+  if(n==3){await analyze();const f=finds.find(x=>x.kind==='open_ingress'&&x.alternative);if(f)await openRec(openAlt(f))}
+  if(n==4){$('smp').value='open-db';pick();await review({sample:'open-db'});$('diag-card').scrollIntoView({block:'nearest'})}
+  if(n==5){await evidence();await evalRun();$('evid').scrollIntoView({block:'nearest'})}}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+api('/api/samples').then(d=>{samples=d.samples;$('smp').innerHTML=Object.entries(samples).map(([k,v])=>`<option value="${esc(k)}">${esc(v.title)}</option>`).join('');pick()});
+refresh().then(analyze).then(()=>fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false}));auditLoad();
+</script></body></html>
