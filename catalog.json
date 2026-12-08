@@ -1568,5 +1568,10 @@
     "name": "eng-org-handoff-readiness",
     "tag": "Readiness board for handing over an engineering org that handles medical records: who holds each credential, runbook exit tests, release gates with a labelled LLM eval set and data reconciliation, interviewer calibration, and drafts a model words but code checks.",
     "url": "https://eng-org-handoff-readiness.demo.tanglement.ai"
+  },
+  {
+    "name": "governed-analysis-mcp-server",
+    "tag": "MCP server that gives an AI agent governed access to data: scoped tokens, PII masked unless the token is cleared, read-only SQL enforced by the database, hash-chained audit with replay by result hash, an org switch that turns AI off, a router that answers exact questions without a model, and a model sentence rejected if it states a number the results lack; 13-question eval and 12-attack red team.",
+    "url": "https://governed-analysis-mcp-server.demo.tanglement.ai"
   }
 ]

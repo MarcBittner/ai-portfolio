@@ -197,6 +197,7 @@
  "grid-inspection-pilot-desk": "https://grid-inspection-pilot-desk.demo.tanglement.ai",
  "payment-requirements-to-graphql-spec": "https://payment-requirements-to-graphql-spec.demo.tanglement.ai",
  "rollout-slo-gate-review": "https://rollout-slo-gate-review.demo.tanglement.ai",
+ "governed-analysis-mcp-server": "https://governed-analysis-mcp-server.demo.tanglement.ai",
  "permit-plan-review-agents": "https://permit-plan-review-agents.demo.tanglement.ai",
  "master-schedule-repair-desk": "https://master-schedule-repair-desk.demo.tanglement.ai",
  "agent-human-work-allocator": "https://agent-human-work-allocator.demo.tanglement.ai",
