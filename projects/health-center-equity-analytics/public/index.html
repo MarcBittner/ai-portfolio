@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health center equity analytics</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1d2a2a;background:#f4f7f6}
+header{background:#14403c;color:#fff;padding:14px 22px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#b8d8d3;font-size:13px}
+main{padding:18px 22px;max-width:1000px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{font:inherit;cursor:pointer;border-radius:6px;padding:7px 12px;border:1px solid #14403c;background:#fff;color:#14403c}
+button.go{background:#14403c;color:#fff}
+input[type=text]{font:inherit;padding:8px;border:1px solid #b5c4c1;border-radius:6px;flex:1;min-width:280px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:8px 0}th,td{border:1px solid #d3dcda;padding:6px 9px;text-align:left}th{background:#e7eeed}
+.note{background:#e9f3f1;border-left:4px solid #14403c;padding:8px 12px;margin:10px 0;font-size:14px}
+.warn{background:#fff3df;border-left-color:#d98a00}.err{background:#fde8e6;border-left-color:#b3261e}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;background:#dfe6e5}.tag.flag{background:#f7c9c6}.tag.ok{background:#cdeccf}
+.bar{height:14px;background:#e1e8e7;position:relative;min-width:140px}.bar i{position:absolute;left:0;top:0;bottom:0;background:#2f8f83}.bar i.flag{background:#c0392b}.bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#222}
+h3{margin:20px 0 6px}small{color:#55706c}.steps li{margin:3px 0}
+</style></head><body>
+<header><h1>Health center equity analytics</h1><p>Ask a quality-measure question in plain English. The model only translates it into a structured query; the numbers come from tested code. All patients are synthetic.</p></header>
+<main>
+<div class="note"><b>Try this (about 3 minutes):</b>
+<ol class="steps"><li>Click the first example and run it: read the parsed query, the table, and the flagged groups.</li>
+<li>Run the second example: the rule parser cannot read it, the model can, and the validator checks what it said.</li>
+<li>Run the fourth example: a request about one named patient is refused.</li>
+<li>Scroll to the eval table and read the per-class numbers.</li></ol></div>
+<div class="row" id="samples"></div>
+<div class="row"><input type="text" id="q" maxlength="400" placeholder="e.g. Cervical cancer screening for Medicaid patients by site">
+<label><input type="checkbox" id="useModel" checked> use the shared small language model</label><button class="go" id="run">Run</button></div>
+<div id="out"></div>
+<h3>Eval: does the question parser hold up?</h3>
+<div id="eval"><small>loading…</small></div>
+<p><small>Details, tests and the design notes are in the project README under "Technical details".</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+function render(a){
+  let h=`<h3>${esc(a.question)}</h3>`;
+  if(a.status==="refused")return h+`<div class="note err"><b>Refused.</b> ${esc(a.reason)}</div>`;
+  if(a.status==="abstained")return h+`<div class="note warn"><b>Not answered.</b> ${esc(a.reason)}</div>`;
+  const by=a.parsedBy==="model"?"the language model, then validated by code":"the rule parser";
+  h+=`<div class="note"><b>Parsed by ${by}.</b> <code>${esc(JSON.stringify(a.spec))}</code>`;
+  if(a.agreesWithRules!==null&&a.agreesWithRules!==undefined)h+=` · rule parser ${a.agreesWithRules?"agrees":"read it differently"}`;
+  if(a.tier&&a.tier!=="free")h+=`<br><small>Answered by tier "${esc(a.tier)}": ${esc(a.tierLabel||"")}</small>`;
+  if(a.modelNote)h+=`<br><small>${esc(a.modelNote)}; the rule parser's reading is used instead.</small>`;
+  h+=`</div>`;
+  const r=a.result;
+  h+=`<div class="note"><b>Summary</b> (${a.summaryBy==="model"?"written by the model; every number checked against the results":"template written by code"}): ${esc(a.summary)}`;
+  if(a.summaryNote)h+=`<br><small>${esc(a.summaryNote)}</small>`;
+  h+=`</div>`;
+  h+=`<table><tr><th>${esc(r.by==="none"?"Group":r.by)}</th><th>n</th><th>Rate</th><th>95% CI</th><th>vs overall</th><th></th></tr>`;
+  const all=[r.overall,...r.rows];
+  const ov=r.overall.rate;
+  for(const x of all){
+    if(x.suppressed){h+=`<tr><td>${esc(x.group)}</td><td>${x.n}</td><td colspan="4"><span class="tag">suppressed: fewer than ${11} patients</span></td></tr>`;continue}
+    h+=`<tr><td>${esc(x.group)}</td><td>${x.n}</td><td><div class="bar"><i class="${x.flagged?"flag":""}" style="width:${x.rate}%"></i>${ov!==null?`<b style="left:${ov}%"></b>`:""}</div>${x.rate}%</td><td>${x.ci[0]}–${x.ci[1]}</td><td>${x.gapPoints===null?"":(x.gapPoints>0?"+":"")+x.gapPoints+" pts"}</td><td>${x.flagged?'<span class="tag flag">flagged gap</span>':""}</td></tr>`;
+  }
+  h+=`</table><small>${r.lowerIsBetter?"Lower is better for this measure. ":"Higher is better for this measure. "}${esc(r.note)} Black line = overall rate.</small>`;
+  return h;
+}
+async function run(){
+  const q=$("q").value.trim();if(!q)return;
+  $("out").innerHTML="<small>working… the small model can take up to a minute</small>";
+  const a=await j("/api/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({question:q,useModel:$("useModel").checked})});
+  $("out").innerHTML=a.error?`<div class="note err">${esc(a.error)}</div>`:render(a);
+}
+async function init(){
+  const c=await j("/api/config");
+  if(!c.model){$("useModel").checked=false;$("useModel").disabled=true}
+  c.samples.forEach((s,i)=>{const b=document.createElement("button");b.textContent="Example "+(i+1);b.title=s;b.onclick=()=>{$("q").value=s};$("samples").appendChild(b)});
+  $("q").value=c.samples[0];
+  $("run").onclick=run;$("q").onkeydown=e=>{if(e.key==="Enter")run()};
+  const e=await j("/api/eval");
+  let h=`<table><tr><th>Question class</th><th>Correct</th><th>Accuracy</th><th>Gate</th></tr>`;
+  for(const x of e.classes)h+=`<tr><td>${x.cls}</td><td>${x.correct}/${x.n}</td><td>${(x.accuracy*100).toFixed(0)}%</td><td>${x.floor===null?'<span class="tag">no floor: needs the model</span>':'<span class="tag '+(x.pass?"ok":"flag")+'">'+(x.pass?"pass":"FAIL")+" (floor "+x.floor*100+"%)</span>"}</td></tr>`;
+  h+=`</table><small>Rule parser alone on ${e.total} labelled questions, no model involved. The paraphrase class is where the model earns its place; the gate stays on the classes where a wrong answer would be a wrong number or a privacy leak.</small>`;
+  $("eval").innerHTML=h;
+}
+init();
+</script></body></html>
