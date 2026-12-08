@@ -21,7 +21,7 @@ def build(idx: CaseIndex) -> list[dict]:
                 "text": c.text[:220],
                 "doc": c.doc, "page": c.page,
                 "start": c.start + m.start(), "end": c.start + m.end(),
-                "superseded_by": idx.superseded_by(c.doc),
+                "superseded_by": idx.superseded_by(c),
                 "low_ocr_confidence": low,
             })
     events.sort(key=lambda e: (e["time"], e["doc"], e["start"]))

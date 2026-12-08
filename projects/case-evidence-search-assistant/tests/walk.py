@@ -18,8 +18,12 @@ with sync_playwright() as p:
     assert "Incident report" in pg.inner_text("#vmeta")
     pg.screenshot(path=f"{OUT}/1-open.png", full_page=True)
     for i, (needle, tag) in enumerate(EXPECT):
-        pg.locator("#tryit .tryit-b").nth(i).click()
-        pg.wait_for_function("document.querySelector('#answer').innerText.includes('Provider:')")
+        btn = pg.locator("#tryit .tryit-b").nth(i)
+        label = btn.inner_text().split("\n")[0]
+        btn.click()
+        pg.wait_for_function(
+            "l => {const t = document.querySelector('#answer').innerText;"
+            " return t.includes('Q: ' + l) && t.includes('Provider:')}", arg=label)
         text = pg.inner_text("#answer")
         assert needle in text, (i, text)
         assert tag in text, (i, text)
@@ -28,14 +32,24 @@ with sync_playwright() as p:
         print(i, text[:240].replace("\n", " | "))
         pg.screenshot(path=f"{OUT}/2-q{i + 1}.png", full_page=True)
 
+    pg.select_option("#prov", "gateway")
+    pg.fill("#q", "What size is the van tire?")
+    pg.click("#go")
+    pg.wait_for_function("document.querySelector('#answer').innerText.includes('Provider: gateway')",
+                         timeout=90000)
+    gw = pg.inner_text("#answer")
+    assert "225/75R16" in gw, gw
+    assert "extractive" in gw or "model:" in gw, gw
+    print("gateway:", gw[-230:].replace("\n", " | "))
+    pg.screenshot(path=f"{OUT}/2-gateway.png", full_page=True)
+    pg.select_option("#prov", "offline")
+
     pg.click("#t-review")
     pg.wait_for_function("document.querySelectorAll('#p-review .claim').length >= 2")
     qtext = pg.inner_text("#p-review")
     assert "blood alcohol" in qtext and "23:00" in qtext
-    pg.once("dialog", lambda d: d.accept("REC-1"))
-    pg.once("dialog", lambda d: d.accept("1"))
-    pg.once("dialog", lambda d: d.accept("No tower data is available after 22:10."))
-    pg.once("dialog", lambda d: d.accept("No handset data after 22:10"))
+    replies = iter(["REC-1", "1", "No tower data is available after 22:10.", "No handset data after 22:10"])
+    pg.on("dialog", lambda d: d.accept(next(replies)))
     pg.locator("#p-review .claim", has_text="23:00").get_by_text("Resolve with citation").click()
     pg.wait_for_function("document.querySelector('#p-review').innerText.includes('Answer: No handset')")
     pg.screenshot(path=f"{OUT}/3-review-resolved.png", full_page=True)
