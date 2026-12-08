@@ -1243,5 +1243,10 @@
     "name": "bank-release-safety-desk",
     "tag": "Release desk for a bank-facing platform: a plain-English change is gated by release rules, planned as a ringed rollout from the month's error budget, rehearsed against a big-bang release, and recorded as SOC 2 change evidence behind a named approver.",
     "url": "https://bank-release-safety-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "causal-model-release-pipeline",
+    "tag": "Release path for a causal graph, a state space forecast and a latent predictor: data contract, gate against the serving champion, drift check, retrain and rollback, with a model reviewer that the gate overrules when they disagree.",
+    "url": "https://causal-model-release-pipeline.demo.tanglement.ai"
   }
 ]

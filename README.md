@@ -129,6 +129,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [notebook-kernel-pool-tuner](https://notebook-kernel-pool-tuner.demo.tanglement.ai) — Per-user ephemeral notebook kernels with real memory, timeout and network limits and an idle reaper, plus a replay of a day of demand that tests pool settings proposed by a model: code replays each proposal and accepts or rejects it against fixed targets.
 - [prediction-market-feed-lab](https://prediction-market-feed-lab.demo.tanglement.ai) — Normalizes three prediction-market venue feeds (cents, decimal strings, American odds) into one book, monitors for faults, backtests a cross-venue trade guarded vs unguarded, and has a model triage alerts under a code-owned policy floor and human approval (Java 21).
 - [api-to-mcp-workflow-builder](https://api-to-mcp-workflow-builder.demo.tanglement.ai) — A customer's REST API spec becomes MCP tools; one plain-English prompt becomes a validated workflow, run against a signed webhook, tested with a second account, and packaged as a reusable kit.
+- [causal-model-release-pipeline](https://causal-model-release-pipeline.demo.tanglement.ai) — Release path for a causal graph, a state space forecast and a latent predictor: data contract, gate against the serving champion, drift check, retrain and rollback, with a model reviewer that code overrules when they disagree.
 
 ## Live demos
 
