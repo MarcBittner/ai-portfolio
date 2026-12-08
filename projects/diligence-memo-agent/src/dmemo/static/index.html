@@ -165,6 +165,7 @@ function citeLink(r){return r.doc?`<a class="cite" data-d="${esc(r.doc)}" data-p
 function bindCites(root){root.querySelectorAll("a.cite").forEach(a=>a.onclick=()=>openPage(a.dataset.d,+a.dataset.p,+a.dataset.s,+a.dataset.e));}
 async function ask(q){
   $("#q").value=q;tab("ask");
+  if($("#usemodel").checked)$("#askres").innerHTML='<p class="dim">Asking the model gateway; the free tier can take up to a minute.</p>';
   const r=await post("/api/ask",{question:q,use_model:$("#usemodel").checked});
   let h=`<div class="item"><h4>${esc(r.question)}</h4>`;
   if(r.verdict==="answered"){
