@@ -17,3 +17,4 @@ with sync_playwright() as p:
         except Exception as e: res[n]={'error':str(e)[:150]}
         pg.close()
 json.dump(res,open(f'{out}/landing.json','w'),indent=1)
+# rerun
