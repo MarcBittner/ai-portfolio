@@ -48,6 +48,17 @@ def test_summary_numbers_checked_against_computed(monkeypatch):
     assert r["summary"]["text"].startswith("HIPAA sits") and r["summary"]["source"] == "m"
 
 
+def test_summary_may_quote_numbers_from_the_prompt(monkeypatch):
+    import re
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    client = TestClient(app)
+    staff = re.findall(r"\d+", get_customer("tallgrass")["profile"])[0]
+    monkeypatch.setattr(llm, "chat", _fake(f"A {staff}-person team; HIPAA sits at 40%.", "fallback"))
+    r = client.post("/api/analyze", json={"customer": "tallgrass", "use_llm": True}).json()
+    assert r["summary"]["text"].startswith(f"A {staff}-person") and r["summary"]["source"] == "m"
+
+
 def test_gateway_offline_tier_is_discarded(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
     body = json.dumps({"choices": [{"message": {"content": "[offline] echo"}}], "x_tier": "offline", "x_label": "offline text"})
