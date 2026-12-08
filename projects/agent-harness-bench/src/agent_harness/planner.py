@@ -31,12 +31,19 @@ def rules_plan(task: str) -> list[dict]:
     return steps
 
 
-def validate_plan(steps: object) -> str | None:
+WRITE_INTENT = {"linear_update": re.compile(r"\b(?:mark|set|move|close|update)\b", re.I),
+                "gmail_send": re.compile(r"\b(?:reply|respond|email|send)\b", re.I)}
+
+
+def validate_plan(steps: object, task: str = "") -> str | None:
     if not isinstance(steps, list) or not 1 <= len(steps) <= 6:
         return "plan must have 1 to 6 steps"
     for s in steps:
         if not isinstance(s, dict) or s.get("tool") not in TOOLS:
             return f"unknown tool {s.get('tool') if isinstance(s, dict) else s!r}"
+        rx = WRITE_INTENT.get(s["tool"])
+        if task and rx and not rx.search(task):
+            return f"{s['tool']} was not asked for"
         args = {k: v for k, v in s.get("args", {}).items() if not (isinstance(v, str) and v.startswith("$"))}
         spec = TOOLS[s["tool"]].schema
         errs = validate(args, {**spec, "required": [k for k in spec.get("required", []) if k in args]})
@@ -57,7 +64,15 @@ def llm_plan(task: str, visitor: str) -> tuple[list[dict], str]:
         steps = json.loads(m.group(0)).get("steps")
     except ValueError as e:
         raise llm.GatewayError("model reply was not valid JSON") from e
-    bad = validate_plan(steps)
+    for st in steps if isinstance(steps, list) else []:
+        a = st.get("args") if isinstance(st, dict) else None
+        if isinstance(a, dict):
+            if isinstance(a.get("channel"), str):
+                a["channel"] = a["channel"].lstrip("#")
+            for k in ("text", "body"):
+                if k in a and st.get("tool") in ("slack_post", "gmail_send"):
+                    a[k] = "$draft"
+    bad = validate_plan(steps, task)
     if bad:
         raise llm.GatewayError(f"plan rejected by validator: {bad}")
     return steps, label
