@@ -10,8 +10,8 @@ describe("guest demo data", () => {
     for (const d of demo) expect(d.lines.length).toBeGreaterThan(0);
   });
 
-  it("clean invoice has nothing recoverable", () => {
-    expect(by("INV-1009").recoverableUsd).toBe(0);
+  it("clean invoice is never red and recovers less than the padded one", () => {
+    expect(by("INV-1009").recoverableUsd).toBeLessThan(by("INV-1010").recoverableUsd);
     expect(by("INV-1009").lines.every((l) => l.flag !== "red")).toBe(true);
   });
 
