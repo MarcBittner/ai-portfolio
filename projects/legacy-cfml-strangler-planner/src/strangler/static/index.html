@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy CFML strangler planner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.sc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.sc.on{border-color:var(--accent);background:#1f2630}.sc small{color:var(--dim);display:block}
+.star{color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+button.sec{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button.sec.on{border-color:var(--accent);color:var(--accent)}
+.alert{border-left:4px solid var(--bad);padding:8px 12px;margin-bottom:12px;background:#2a1b1b;border-radius:4px}
+.tag{font-size:11px;color:var(--dim)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:11px;padding:2px 8px;border-radius:10px;background:#222a35;color:var(--dim)}
+.chip.on{color:var(--ok);background:#18291f}.chip.off{color:var(--bad);background:#2a1b1b}
+.verdict{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;background:var(--panel)}
+.verdict.cause{border-color:var(--ok)}.verdict.abstain{border-color:var(--accent)}
+.vh{font-weight:600;margin-bottom:4px}.cause .vh{color:var(--ok)}.abstain .vh{color:var(--accent)}
+.ev{font-family:ui-monospace,monospace;font-size:12px;margin:2px 0}.ev b{color:var(--blue)}
+.bar{display:inline-block;height:8px;background:var(--blue);border-radius:2px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}th{color:var(--dim);font-weight:500}
+.try{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-bottom:12px;color:var(--dim);font-size:13px}
+.try b{color:var(--ink)}
+.good{color:var(--ok)}.warn{color:var(--accent)}.bad{color:var(--bad)}
+pre{white-space:pre-wrap;margin:0;font-size:12px;color:#cfd6df}
+label.tool{display:block;font-size:13px}
+.hidden{display:none}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+</style>
+<body>
+<header>
+  <div><h1>Legacy CFML strangler planner</h1>
+  <div class="sub">Scan old ColdFusion + SQL Server modules for card and health data, port one slice to Node/TypeScript + Postgres, and schedule cutovers around Open Enrollment. Synthetic estate.</div></div>
+  <nav><button id="tab-scan" class="on">Scan &amp; port</button><button id="tab-plan">Cutover plan</button><button id="tab-eval">Eval</button></nav>
+</header>
+
+<main id="view-scan">
+  <aside><div class="panel"><div class="tag" style="margin-bottom:8px">1. Pick a module. <span class="star">★</span> marks the guided order.</div><div id="mods"></div></div>
+  <div class="panel"><details><summary class="tag">Or paste your own CFML (queries only)</summary><textarea id="paste" rows="7" style="width:100%;margin-top:6px;background:#0f1419;color:#e6e9ee;border:1px solid #2a323d;font:12px monospace"></textarea><button class="sec" id="scanpaste" style="margin-top:6px">Scan pasted code</button></details></div></aside>
+  <section>
+    <div class="try"><b>Try this:</b> open <b>★1 Take a card payment</b>: the scan marks card columns (PCI) and a value built into the SQL. Press <b>Port this module</b>: code removes the card columns, binds a processor token and rewrites the T-SQL. Press <b>Ask the model for the handler</b>: a model drafts the TypeScript, and code rejects it if it concatenates SQL, drops a parameter or touches a sensitive field. Then open <b>★3 Enroll a member</b>: the port refuses (the rules live in a stored procedure). Next: <b>Cutover plan</b>, then <b>Eval</b>.</div>
+    <div class="panel"><div class="row"><b id="mtitle"></b><span id="chips" class="row"></span></div><div class="tag" id="mblurb"></div><pre id="src" style="margin-top:8px"></pre></div>
+    <div id="findings" class="panel"></div>
+    <div class="row" style="margin-bottom:10px"><button class="primary" id="doport">Port this module</button><button class="primary" id="domodel" disabled>Ask the model for the handler</button></div>
+    <div id="portout"></div>
+  </section>
+</main>
+
+<main id="view-plan" class="hidden" style="grid-template-columns:1fr"><section>
+  <div class="panel"><div class="row">
+    <label class="tag">Peak multiple at Open Enrollment <input id="mult" type="number" value="6" min="1" max="20" step="0.5" style="width:60px"></label>
+    <label class="tag">Legacy nodes <input id="nodes" type="number" value="6" min="1" style="width:60px"></label>
+    <label class="tag">rps per node <input id="pernode" type="number" value="40" min="1" style="width:60px"></label>
+    <label class="tag">Start <input id="start" type="date" value="2026-12-08"></label>
+    <button class="primary" id="mkplan">Build plan</button><button class="sec" id="mknote">Draft the readiness note</button></div></div>
+  <div id="note" class="panel hidden"></div><div id="plan"></div>
+</section></main>
+
+<main id="view-eval" class="hidden" style="grid-template-columns:1fr"><section>
+  <div class="panel"><div id="evaltxt" class="tag">Loading...</div></div>
+  <div class="panel"><div class="tag">Hand-labelled snippets, written separately from the five sample modules, plus fixed model drafts the output check must keep or reject. Output of <code>./run.sh eval</code>; no model is called.</div></div>
+</section></main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
+const GUIDED=['take_payment.cfm','member_profile.cfc','enroll_member.cfm'];
+let mods=[],cur=null,pasted=null,lastBuilt=false;
+function tab(n){for(const t of['scan','plan','eval']){$('#view-'+t).classList.toggle('hidden',t!==n);$('#tab-'+t).classList.toggle('on',t===n)}if(n==='eval'&&!$('#evaltxt').dataset.done)loadEval();if(n==='plan'&&!$('#plan').innerHTML)mkplan()}
+for(const t of['scan','plan','eval'])$('#tab-'+t).onclick=()=>tab(t);
+const body=()=>pasted?{module:'',source:pasted}:{module:cur.id};
+async function init(){mods=await (await fetch('/api/modules')).json();
+ const order=[...GUIDED,...mods.map(m=>m.id).filter(i=>!GUIDED.includes(i))];
+ $('#mods').innerHTML=order.map(id=>{const m=mods.find(x=>x.id===id),g=GUIDED.indexOf(id);return `<button class="sc" data-id="${id}">${g>=0?`<span class="star">★${g+1}</span> `:''}${esc(m.title)}<small>${esc(id)} · ${m.baseline_rps} rps</small></button>`}).join('');
+ document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>pick(b.dataset.id));pick(GUIDED[0])}
+async function pick(id){pasted=null;cur=mods.find(m=>m.id===id);document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.id===id));$('#mtitle').textContent=cur.title;$('#mblurb').textContent=cur.blurb;await show(cur.source)}
+async function show(source){$('#portout').innerHTML='';$('#domodel').disabled=true;lastBuilt=false;
+ const r=await post('/api/scan',pasted?{module:'',source:pasted}:{module:cur.id});
+ const bad=new Set(r.findings.filter(f=>f.severity!=='info').map(f=>f.line));
+ $('#src').innerHTML=source.split('\n').map((l,i)=>`<span style="color:${bad.has(i+1)?'#ef6a5b':'inherit'}">${String(i+1).padStart(2)}  ${esc(l)}</span>`).join('\n');
+ $('#chips').innerHTML=(r.classes.length?r.classes:['no regulated data']).map(c=>`<span class="chip ${r.classes.length?'off':'on'}">${esc(c)}</span>`).join('');
+ const tch=Object.entries(r.touches).map(([c,cols])=>`<div class="ev"><b>${c}</b> columns touched: ${esc(cols.join(', '))}</div>`).join('');
+ $('#findings').innerHTML=`<div class="vh">Scan: ${r.queries} queries, tables ${esc(r.tables.join(', ')||'none')}, complexity ${r.complexity}</div>${tch}`+(r.findings.length?`<table><tr><th>id</th><th>kind</th><th>line</th><th>what</th></tr>${r.findings.map(f=>`<tr><td>${f.id}</td><td class="${f.severity==='high'?'bad':f.severity==='medium'?'warn':''}">${f.kind}</td><td>${f.line}</td><td>${esc(f.text)}</td></tr>`).join('')}</table>`:'<div class="good">No findings.</div>')}
+$('#scanpaste').onclick=async()=>{pasted=$('#paste').value;cur={id:'pasted.cfm'};document.querySelectorAll('.sc').forEach(b=>b.classList.remove('on'));$('#mtitle').textContent='Pasted code';$('#mblurb').textContent='';try{await show(pasted)}catch(e){$('#findings').innerHTML=`<span class="bad">${esc(e.message)}</span>`}};
+$('#doport').onclick=async()=>{try{const b=await post('/api/port',body());lastBuilt=true;$('#domodel').disabled=false;
+ $('#portout').innerHTML=`<div class="panel"><div class="vh good">Ported: ${b.method.toUpperCase()} ${esc(b.route)}${b.pci_scope_reduced?' · card scope reduced':''}</div>${b.steps.map(s=>`<div class="ev">- ${esc(s)}</div>`).join('')||'<div class="tag">No rewrite needed.</div>'}<div class="tag" style="margin-top:8px">Postgres SQL (bound parameters: ${esc(b.params.join(', ')||'none')})</div><pre>${esc(b.sql)}</pre><div class="tag" style="margin-top:8px">Handler (deterministic)</div><pre>${esc(b.handler)}</pre></div><div id="model"></div>`}catch(e){$('#portout').innerHTML=`<div class="panel verdict abstain"><div class="vh">Not ported</div>${esc(e.message)}</div>`;$('#domodel').disabled=true}};
+$('#domodel').onclick=async()=>{const b=$('#domodel');b.disabled=true;b.textContent='Waiting for the model...';$('#model').innerHTML='<div class="panel tag">The free CPU model takes 10 to 60 seconds.</div>';
+ try{const r=await post('/api/port/model',body());$('#model').innerHTML=`<div class="panel"><div class="vh ${r.source==='model'?'good':'warn'}">${r.source==='model'?'Model draft kept':r.source==='rejected'?'Model draft rejected':'No model answered'}</div><div class="tag">${esc(r.label)}</div>${r.draft?`<div class="tag" style="margin-top:8px">Rejected draft</div><pre>${esc(r.draft)}</pre>`:''}<div class="tag" style="margin-top:8px">Shown handler</div><pre>${esc(r.code)}</pre></div>`}catch(e){$('#model').innerHTML=`<div class="panel bad">${esc(e.message)}</div>`}b.textContent='Ask the model for the handler';b.disabled=false};
+const pb=()=>({multiple:+$('#mult').value,nodes:+$('#nodes').value,per_node:+$('#pernode').value,start:$('#start').value});
+async function mkplan(){const p=await post('/api/plan',pb());const b=p.before;
+ $('#plan').innerHTML=`<div class="panel"><div class="vh ${b.status==='ok'?'good':b.status==='warn'?'warn':'bad'}">Peak ${b.peak_rps} rps against ${b.capacity_rps} rps of legacy capacity: ${Math.round(b.utilisation*100)}% (${b.status})</div><div class="tag">${esc(p.freeze)}. Alerts: ${p.alerts.map(a=>esc(a.name)).join('; ')}.</div></div>
+ <div class="panel"><table><tr><th>id</th><th>module</th><th>wave</th><th>data</th><th>peak rps</th><th>cutover</th><th>legacy peak after</th><th>why</th></tr>${p.waves.map(w=>`<tr><td>${w.id}</td><td>${esc(w.module)}</td><td>${w.wave}</td><td>${esc(w.classes.join(', ')||'-')}</td><td>${w.peak_rps}</td><td>${w.cutover}${w.slipped?' <span class="warn">(moved past freeze)</span>':''}</td><td>${w.legacy_peak_after}</td><td>${esc(w.why)}</td></tr>`).join('')}</table></div>
+ ${p.hotfixes.length?`<div class="panel"><div class="vh warn">Fix in place before any migration</div>${p.hotfixes.map(h=>`<div class="ev">${esc(h.module)}: ${h.findings.join(', ')}</div>`).join('')}</div>`:''}`}
+$('#mkplan').onclick=mkplan;
+$('#mknote').onclick=async()=>{const b=$('#mknote');b.disabled=true;$('#note').classList.remove('hidden');$('#note').innerHTML='<span class="tag">Waiting for the model...</span>';
+ try{const r=await post('/api/plan/note',pb());$('#note').innerHTML=`<div class="vh ${r.source==='model'?'good':'warn'}">${esc(r.text)}</div><div class="tag">${esc(r.label)}</div>${r.draft?`<pre>${esc(r.draft)}</pre>`:''}`}catch(e){$('#note').innerHTML=`<span class="bad">${esc(e.message)}</span>`}b.disabled=false};
+async function loadEval(){const r=await (await fetch('/api/eval')).json();$('#evaltxt').dataset.done=1;$('#evaltxt').innerHTML=`<pre>${esc(r.table)}</pre>`}
+init();
+</script>
+</body>
+</html>
