@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network config review agent</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card.sel{border-color:var(--acc)}.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.critical{color:var(--bad);border-color:var(--bad)}.high{color:var(--warn);border-color:var(--warn)}
+.blocked{color:var(--bad);border-color:var(--bad)}.approved,.applied{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.add{color:var(--ok)}.del{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.flag{color:var(--bad);font-weight:700}
+textarea{width:100%;height:160px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.err{color:var(--bad)}.hidden{display:none}
+.ev{cursor:pointer;color:var(--acc);border:1px solid var(--line);background:none;border-radius:10px;padding:1px 8px;margin:0 4px 4px 0;font-size:12px}
+.cfg{max-height:420px;overflow:auto;font:12px/1.5 monospace;background:#0b0f14;border:1px solid var(--line);border-radius:6px}
+.cfg div{display:flex;white-space:pre}.cfg .n{color:var(--dim);width:38px;text-align:right;padding-right:8px;flex:none;user-select:none}
+.cfg .hl{background:#3b2f00}.cfg .sec{color:var(--acc)}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+</style>
+</head>
+<body>
+<header>
+<h1>Network config review agent</h1>
+<p>Review one Kubernetes node's routes, iptables rules and conntrack settings. Code simulates the packet path and decides; the model explains; a person approves; nothing changes without it. Synthetic data. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/network-config-review-agent#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="review" class="on">1. Review</button>
+<button data-t="trace">Trace a packet</button>
+<button data-t="own">Bring your config</button>
+<button data-t="audit">Audit</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<section id="t-review">
+<div class="guide"><b>Try this (3 minutes):</b> 1) press <i>DNS blocked</i> and read the finding, 2) open the recommendation, approve and apply it, 3) press <i>Isolation hole</i>, 4) press <i>Healthy node</i> and see "no action", 5) open the Eval tab.</div>
+<div class="bar" id="scbar"></div>
+<div class="bar"><span class="dim" id="status">Loading the first scenario. Each one loads a node snapshot and checks 8 flows against 7 rules.</span></div>
+<div class="grid">
+<div>
+<h2 style="font-size:15px">Findings (ranked by computed priority)</h2>
+<div id="findings"><p class="dim">No analysis yet.</p></div>
+<h2 style="font-size:15px">Flows that must hold</h2>
+<div id="flows" class="card"></div>
+</div>
+<div>
+<h2 style="font-size:15px">Recommendation</h2>
+<div id="detail"><p class="dim">Open a finding to see the change, the pre-change simulation and the rollback plan.</p></div>
+<h2 style="font-size:15px">Node snapshot</h2>
+<div id="cfg" class="cfg"></div>
+</div>
+</div>
+</section>
+<section id="t-trace" class="hidden">
+<p>Send one synthetic first packet through the loaded snapshot (nat PREROUTING, routing, filter, nat POSTROUTING). Press a scenario on the Review tab first.</p>
+<div class="bar">
+<input id="tr-src" value="10.244.1.7" size="14" aria-label="source"> &rarr; <input id="tr-dst" value="10.96.0.10" size="14" aria-label="destination">
+<select id="tr-proto"><option>udp</option><option>tcp</option></select>
+<input id="tr-port" value="53" size="5" aria-label="port"> in <input id="tr-iif" value="cni0" size="6" aria-label="interface">
+<button class="p" id="tr-go">Trace</button><span id="tr-msg" class="err"></span>
+</div>
+<div id="tr-out" class="card"><span class="dim">No trace yet.</span></div>
+</section>
+<section id="t-own" class="hidden">
+<p>Paste a snapshot in the same format as the samples: <code>### node</code>, <code>### ip route</code>, <code>### sysctl</code> and <code>### iptables-save</code> sections (filter and nat tables, max 200 KB). The eight standard flows are checked against it.</p>
+<div class="bar"><button class="s" id="load-own">Load the current snapshot as a starting point</button></div>
+<textarea id="ownbox" spellcheck="false" style="height:260px"></textarea>
+<div class="bar"><button class="p" id="analyze-own">Analyze this config</button><span id="own-msg" class="err"></span></div>
+</section>
+<section id="t-audit" class="hidden"><div id="audit" class="card"><span class="dim">Nothing yet. Approve and apply a change.</span></div></section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(localStorage.nrSid||(localStorage.nrSid='s'+Math.random().toString(36).slice(2,12)));
+let snap=null,sel=null,hl=new Set(),scen=[];const explained={};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||(typeof j.detail==='string'?j.detail:'invalid input')||('HTTP '+r.status));return j}
+const TABS=['review','trace','own','audit','eval'];
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ TABS.forEach(t=>$('t-'+t).classList.toggle('hidden',t!==b.dataset.t));
+ if(b.dataset.t==='eval')loadEval()});
+const GUIDED={'dns-egress':'1. DNS blocked','tenant-shadow':'2. Isolation hole','clean-baseline':'3. Healthy node'};
+async function init(){
+ const j=await api('/api/scenarios');scen=j.scenarios;const bar=$('scbar');
+ scen.filter(s=>s.guided).forEach(s=>{const b=el('button','p',GUIDED[s.id]||s.title);b.dataset.sc=s.id;b.title=s.blurb;b.onclick=()=>analyze({scenario:s.id},s);bar.append(b)});
+ const sl=el('select');sl.append(new Option('More scenarios…',''));
+ scen.filter(s=>!s.guided).forEach(s=>sl.append(new Option(s.title,s.id)));
+ sl.onchange=()=>{const s=scen.find(x=>x.id===sl.value);if(s)analyze({scenario:s.id},s)};sl.id='more';bar.append(sl)}
+async function analyze(body,s){
+ $('status').textContent='Analyzing…';
+ try{snap=await api('/api/analyze',body);sel=null;hl=new Set();render();
+  $('status').textContent=(s?s.blurb+' ':'')+(snap.no_action?'Result: no action needed.':'Result: '+snap.proposals.length+' finding(s).');
+  snap.proposals.forEach(p=>explain(p.id))}
+ catch(e){$('status').textContent='Error: '+e.message}}
+$('analyze-own').onclick=async()=>{
+ $('own-msg').textContent='';
+ try{await analyze({config:$('ownbox').value});document.querySelector('#tabs button[data-t=review]').click()}
+ catch(e){$('own-msg').textContent=e.message}};
+$('load-own').onclick=()=>{if(snap)$('ownbox').value=snap.config.join('\n')+'\n'};
+async function explain(id){
+ const box=document.querySelector('[data-exp="'+CSS.escape(id)+'"]');if(!box)return;
+ box.textContent='Model is explaining…';
+ try{const x=await api('/api/explain',{id});explained[id]=x;box.textContent='';
+  box.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}
+ catch(e){box.textContent='Explanation unavailable: '+e.message}}
+function evButtons(list){const w=el('div');list.forEach(e=>{const b=el('button','ev','line '+e.line+' · '+e.role);b.title=e.text;
+ b.onclick=()=>{hl=new Set([e.line]);renderCfg();const t=document.getElementById('cfg-'+e.line);if(t)t.scrollIntoView({block:'center'})};w.append(b)});return w}
+function render(){
+ const f=$('findings');f.textContent='';
+ if(snap.no_action)f.append(Object.assign(el('p','add','No action: every flow holds and every check passes. The agent proposes nothing.'),{id:'noaction'}));
+ snap.proposals.forEach(p=>{
+  const c=el('div','card'+(sel===p.id?' sel':''));c.dataset.id=p.id;
+  c.append(el('h3','',p.finding.title));
+  const meta=el('div');
+  meta.append(el('span','badge '+p.finding.severity,p.finding.severity),el('span','badge',p.finding.rule_id),
+   el('span','badge','priority '+p.finding.priority),el('span','badge '+p.status,p.status));
+  c.append(meta,el('div','dim',p.finding.subject));
+  const ex=el('div');ex.dataset.exp=p.id;ex.style.margin='6px 0';
+  if(explained[p.id]){ex.append(el('span','',explained[p.id].text+' '),el('span','badge',explained[p.id].tier+' · '+explained[p.id].label))}
+  c.append(ex,el('div','dim','Evidence (click to find the line):'),evButtons(p.finding.evidence));
+  const b=el('button','s','Open recommendation');b.onclick=()=>{sel=p.id;hl=new Set(p.finding.evidence.map(e=>e.line));render()};c.append(b);
+  f.append(c)});
+ const fl=$('flows');fl.textContent='';const t=el('table');
+ t.append(Object.assign(el('tr'),{innerHTML:'<th>flow</th><th>must</th><th>result</th>'}));
+ snap.intents.forEach(i=>{const tr=el('tr');
+  tr.append(el('td','',i.id+': '+i.src+' → '+i.dst+':'+i.dport+'/'+i.proto),el('td','dim',i.expect),
+   el('td',i.ok?'pass':'fail',i.ok?'holds':'FAILS: '+({drop:'dropped',route:'no route',snat:'no source NAT',leak:'delivered'}[i.code]||i.code)));
+  tr.style.cursor='pointer';tr.title=i.desc;tr.onclick=()=>{$('tr-src').value=i.src;$('tr-dst').value=i.dst;$('tr-proto').value=i.proto;$('tr-port').value=i.dport;$('tr-iif').value=i.iif;
+   document.querySelector('#tabs button[data-t=trace]').click();runTrace()};t.append(tr)});
+ fl.append(t,el('div','dim','Click a row to trace it.'));
+ renderDetail();renderCfg();renderAudit()}
+function renderCfg(){
+ const c=$('cfg');c.textContent='';
+ snap.config.forEach((l,i)=>{const d=el('div',hl.has(i+1)?'hl':'');d.id='cfg-'+(i+1);
+  d.append(el('span','n',String(i+1)),el('span',l.startsWith('###')?'sec':'',l));c.append(d)})}
+function renderDetail(){
+ const d=$('detail');d.textContent='';const p=snap&&snap.proposals.find(x=>x.id===sel);
+ if(!p){d.append(el('p','dim',snap.no_action?'Nothing to recommend.':'Open a finding to see the change, the pre-change simulation and the rollback plan.'));return}
+ const c=el('div','card');c.append(el('h3','',p.finding.title+' · '+p.status));
+ c.append(el('div','dim','Why: '+JSON.stringify(p.finding.facts)));
+ const pre=el('pre');p.diff.forEach(l=>{pre.append(el('div',l[0]==='+'?'add':l[0]==='-'?'del':'dim',l))});c.append(el('div','dim','Proposed change to the snapshot'),pre);
+ const b=p.blast;
+ c.append(el('div','dim','Pre-change simulation'),
+  el('div','',b.flows_ok_after+' of '+b.flows_checked+' flows hold after the change'+(b.regressions.length?'; breaks '+b.regressions.join(', '):'; breaks nothing that works today')+
+   (b.extra_mem_mb?'; extra kernel memory about '+b.extra_mem_mb+' MB':'')+'. Fix re-verified against every rule: '+(p.fix_verified?'yes':'no')));
+ if(b.blocked)c.append(el('div','err','Blocked: '+b.reasons.join('; ')));
+ const r=p.rollback;
+ const lines=[...r.steps.slice(0,1),...r.snapshot.map(x=>'   $ '+x),r.steps[1],'   $ '+r.watchdog,r.steps[2],...r.apply.map(x=>'   $ '+x),r.steps[3],...r.probes.map(x=>'   # '+x),r.steps[4],'   $ '+r.disarm,'Rollback if a probe fails (also what the watchdog runs after '+r.revert_after_seconds+' s):',...r.rollback.map(x=>'   $ '+x)];
+ c.append(el('div','dim','Change and rollback plan'),el('pre','',lines.join('\n')));
+ const msg=el('div','err');
+ const who=el('input');who.placeholder='approver name';who.value='reviewer';who.maxLength=40;
+ const ap=el('button','p','Approve');const apl=el('button','s','Apply (simulated)');const rj=el('button','s','Reject');
+ apl.disabled=p.status!=='approved';ap.disabled=p.status!=='proposed'&&p.status!=='blocked';rj.disabled=['applied','rejected'].includes(p.status);
+ const act=async(kind,body)=>{try{const j=await api('/api/proposals/'+p.id+'/'+kind,body);
+   if(kind==='apply'){snap=j;sel=null;hl=new Set();$('status').textContent='Applied to the simulated snapshot: '+j.findings_before+' finding(s) before, '+j.findings_after+' after.'}else{snap=await api('/api/state?session='+sid)}
+   render()}catch(e){msg.textContent=e.message}};
+ ap.onclick=()=>act('approve',{approver:who.value});apl.onclick=()=>act('apply',{});rj.onclick=()=>act('reject',{approver:who.value});
+ const row=el('div','bar');row.append(who,ap,apl,rj);c.append(row,msg);d.append(c)}
+function renderAudit(){
+ const a=$('audit');a.textContent='';
+ if(!snap.audit.length){a.append(el('span','dim','Nothing yet. Approve and apply a change.'));return}
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>#</th><th>actor</th><th>action</th><th>target</th><th>detail</th><th>hash</th>'}));
+ snap.audit.forEach(e=>{const tr=el('tr');[e.seq,e.actor,e.action,e.target,e.detail,e.hash.slice(0,12)+'… (prev '+e.prev.slice(0,6)+'…)'].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});a.append(t)}
+async function runTrace(){
+ $('tr-msg').textContent='';const o=$('tr-out');
+ try{const j=await api('/api/trace',{src:$('tr-src').value,dst:$('tr-dst').value,proto:$('tr-proto').value,dport:+$('tr-port').value,iif:$('tr-iif').value});
+  o.textContent='';o.append(el('h3',j.delivered?'pass':'fail','Verdict: '+j.verdict+' · '+j.reason));
+  o.append(el('div','dim','After NAT the packet is aimed at '+j.dst_after+':'+j.dport_after+(j.oif?' out of '+j.oif:'')+(j.snat?' · source rewritten':'')));
+  const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>hook</th><th>line</th><th>matched</th><th>action</th>'}));
+  j.steps.forEach(s=>{const tr=el('tr');[s.table+'/'+s.chain,s.line||'-',s.text,s.action].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});o.append(t)}
+ catch(e){$('tr-msg').textContent=e.message}}
+$('tr-go').onclick=runTrace;
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim','Offline and deterministic: '+Object.keys(j.scenarios).length+' seeded node snapshots scored against stored answer keys; two have no problem and must give no action. The model is not in this loop; its replies are checked separately by the grounding rule.'));
+ const t0=el('table');t0.append(Object.assign(el('tr'),{innerHTML:'<th>scenario</th><th>expected root cause</th><th>found</th><th>match</th>'}));
+ Object.entries(j.scenarios).forEach(([k,s])=>{const tr=el('tr');[k,s.expected.join('; ')||'none',s.found.join('; ')||'none',s.match?'yes':'NO'].forEach(v=>tr.append(el('td','',String(v))));t0.append(tr)});b.append(t0);
+ const t=el('table');t.style.marginTop='12px';t.append(Object.assign(el('tr'),{innerHTML:'<th>rule</th><th>tp</th><th>fp</th><th>fn</th><th>precision</th><th>recall</th><th>f1</th>'}));
+ Object.entries(j.per_rule).forEach(([k,m])=>{const tr=el('tr');[k,m.tp,m.fp,m.fn,m.precision,m.recall,m.f1].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});b.append(t);
+ const t2=el('table');t2.style.marginTop='12px';t2.append(Object.assign(el('tr'),{innerHTML:'<th>metric</th><th>value</th><th>floor</th>'}));
+ Object.entries(j.metrics).forEach(([k,v])=>{const tr=el('tr');[k,v,j.floors[k]].forEach(x=>tr.append(el('td','',String(x))));t2.append(tr)});b.append(t2);
+ b.append(el('p',j.passed?'add':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+init().then(()=>{const q=new URLSearchParams(location.search).get('scenario')||'dns-egress';const s=scen.find(x=>x.id===q);if(s)analyze({scenario:s.id},s)});
+</script>
+</body>
+</html>

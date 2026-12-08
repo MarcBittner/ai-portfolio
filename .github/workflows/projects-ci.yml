@@ -90,6 +90,7 @@ jobs:
           - multi-tenant-ai-platform-ops
           - gpu-cluster-incident-assistant
           - terraform-policy-review-agent
+          - network-config-review-agent
           - library-assistant-rag
           - fleet-bringup-console
           - board-governance-rls-demo
