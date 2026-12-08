@@ -1663,5 +1663,10 @@
     "name": "marketing-incrementality-readout",
     "tag": "Geo-holdout lift test + marketing-mix model; model writes the readout, code checks every number",
     "url": "https://marketing-incrementality-readout.demo.tanglement.ai"
+  },
+  {
+    "name": "vpc-intent-reconciler",
+    "tag": "VPC control plane in Go: intent vs fabric drift plan; model writes a change line, a validator decides",
+    "url": "https://vpc-intent-reconciler.demo.tanglement.ai"
   }
 ]
