@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durable runtime fleet lab</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--tx:#e6edf3;--mut:#8b98a8;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}.sub{color:var(--mut);margin-top:2px}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding:14px 20px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card h2{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.full{grid-column:1/-1}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button.primary{background:#1f6feb;border-color:#1f6feb}button.danger{background:#6e1b1b;border-color:#a33}
+.seg label{padding:6px 10px;border:1px solid var(--line);cursor:pointer}.seg input{display:none}
+.seg label:has(input:checked){background:#1f6feb;border-color:#1f6feb}
+ol.try{margin:6px 0 0;padding-left:20px;color:var(--mut)}ol.try b{color:var(--tx)}
+.pods{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.pod{border:1px solid var(--line);border-radius:6px;padding:8px}.pod.dead{border-color:var(--bad);background:#2a1517}
+.pod.replaced{opacity:.55}.pod h3{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between}
+.tag{font-size:11px;padding:1px 6px;border-radius:9px;background:#243242}.tag.dead{background:var(--bad)}.tag.running{background:#1b4d2b}
+.wf{margin:6px 0}.wf .n{display:flex;justify-content:space-between;font-size:12px}.cells{display:flex;gap:2px;margin-top:3px}
+.cell{flex:1;height:8px;background:#243242;border-radius:2px}.cell.done{background:var(--ok)}.cell.cur{background:var(--warn)}
+.wf.failed .cell.done{background:var(--bad)}.small{font-size:12px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kv div{background:#10161d;border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.kv b{display:block;font-size:19px}.kv span{font-size:11px;color:var(--mut)}.bad{color:var(--bad)}.good{color:var(--ok)}
+.bar{height:10px;background:#243242;border-radius:5px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+#events{max-height:230px;overflow:auto;font:12px/1.5 ui-monospace,monospace}#events div{padding:1px 0;border-bottom:1px solid #1d2630}
+.k-kill,.k-fail{color:var(--bad)}.k-replay,.k-dedupe{color:var(--acc)}.k-reconcile{color:var(--warn)}.k-done{color:var(--ok)}
+.out{margin-top:8px;padding:8px 10px;background:#10161d;border:1px solid var(--line);border-radius:6px;white-space:pre-wrap}
+.lab{display:inline-block;margin-top:6px;font-size:12px;padding:2px 8px;border-radius:9px;background:#243242}
+.alert{border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px}
+.honest{color:var(--warn);font-size:12px}
+</style></head><body>
+<header><h1>Durable runtime fleet lab</h1>
+<div class="sub">Onboard tenants into customer clouds with journaled workflows, kill a pod at the worst moment, watch recovery and the SLO.</div></header>
+<main>
+<section class="card full"><h2>Try this (about 3 minutes)</h2>
+<ol class="try">
+<li><b>Durable mode</b> is selected. Press <b>Start with scripted pod kill</b>: pod-2 dies after the load-balancer call succeeded and before the journal write. The reconciler starts pod-2b, which replays the journal and finishes. Nothing is created twice.</li>
+<li>Switch to <b>Naive retry</b> (no journal, no idempotency keys) and run the same kill: a duplicate endpoint, a failed workflow, leaked resources and a burning error budget.</li>
+<li>In either run press <b>Kill a pod</b> yourself while a fleet is running, then press <b>Explain this incident</b> when it ends, and triage the four alerts at the bottom.</li></ol>
+<div class="honest" id="honest">Pods are goroutines and the customer cloud is simulated. The journal, idempotency keys, replay, reconciler and SLO math are the real logic.</div></section>
+
+<section class="card full"><div class="row">
+<span class="seg row"><label><input type="radio" name="mode" value="durable" checked>Durable (journal + idempotency keys)</label>
+<label><input type="radio" name="mode" value="naive">Naive retry (no journal)</label></span>
+<button class="primary" id="go-kill">Start with scripted pod kill</button>
+<button id="go">Start without a fault</button>
+<span class="small">Kill a pod:</span>
+<button class="danger kill" data-pod="pod-0" disabled>pod-0</button><button class="danger kill" data-pod="pod-1" disabled>pod-1</button><button class="danger kill" data-pod="pod-2" disabled>pod-2</button>
+<span id="status" class="small"></span></div></section>
+
+<section class="card"><h2>Fleet</h2><div class="pods" id="pods"><span class="small">No fleet running.</span></div></section>
+<section class="card"><h2>Customer cloud and SLO</h2><div class="kv" id="kv"></div>
+<div class="small" style="margin-top:8px" id="sloline"></div><div class="bar"><i id="budget" style="width:0"></i></div></section>
+
+<section class="card"><h2>Event log</h2><div id="events"><span class="small">Empty.</span></div></section>
+<section class="card"><h2>On-call copilot: incident summary</h2>
+<button id="explain" disabled>Explain this incident</button>
+<div id="explainOut"></div></section>
+
+<section class="card full"><h2>On-call copilot: alert triage (the model picks a runbook action; code validates it and compares with a rule baseline)</h2>
+<div id="alerts"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let run=null,timer=null,info=null,last=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+async function api(p,o){const r=await fetch(p,o);let b={};try{b=await r.json()}catch(e){}return{ok:r.ok,status:r.status,b}}
+async function start(preset){
+  const r=await api('/api/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:mode(),preset})});
+  if(!r.ok){$('#status').textContent=r.b.error||'could not start';return}
+  run=r.b.id;$('#explainOut').innerHTML='';$('#status').textContent='running';clearInterval(timer);timer=setInterval(poll,250);poll()}
+async function poll(){if(!run)return;const r=await api('/api/runs/'+run);if(!r.ok)return;last=r.b;render(r.b);
+  if(r.b.done){clearInterval(timer);$('#status').textContent='finished'}}
+function cells(w){let h='<div class="cells">';for(let i=0;i<info.steps.length;i++){const c=i<w.step?'done':(i===w.step&&w.state==='running'?'cur':'');h+=`<span class="cell ${c}" title="${info.steps[i]}"></span>`}return h+'</div>'}
+function render(s){
+  const pods=s.pods.map(p=>{const ws=s.workflows.filter(w=>w.pod===p.name);
+    return `<div class="pod ${p.state}" data-pod="${p.name}"><h3>${p.name}<span class="tag ${p.state}">${p.state}</span></h3>`+
+    ws.map(w=>`<div class="wf ${w.state}"><div class="n"><span>${w.id} ${esc(w.tenant)}${w.resumed?' (resumed)':''}</span><span>${w.state}</span></div>${cells(w)}${w.error?`<div class="small bad">${esc(w.error)}</div>`:''}${w.replayed_steps?`<div class="small">${w.replayed_steps} steps replayed from journal</div>`:''}</div>`).join('')+'</div>'}).join('');
+  $('#pods').innerHTML=pods;
+  const m=s.summary,o=m.slo;
+  const kv=[['Workflows done',`${m.completed}/${m.total}`,m.failed?'bad':'good'],['Failed',m.failed,m.failed?'bad':''],
+   ['Cloud calls',m.cloud_calls,''],['Deduped calls',m.deduped_calls,m.deduped_calls?'good':''],
+   ['Duplicate resources',m.duplicate_resources,m.duplicate_resources?'bad':'good'],['Leaked resources',m.leaked_resources,m.leaked_resources?'bad':'good'],
+   ['Leaked $/month',m.leaked_monthly_usd.toFixed(2),m.leaked_monthly_usd?'bad':''],['Steps replayed',m.replayed_steps,''],
+   ['SLI',(o.sli*100).toFixed(0)+'%',o.sli<o.target?'bad':'good'],['Burn rate',o.burn_rate+'x',o.burn_rate>1?'bad':'good'],
+   ['MTTR',m.pods_killed?(s.done?m.mttr_ms+' ms':'recovering'):'n/a',''],['p95 duration',o.p95_ms+' ms','']];
+  $('#kv').innerHTML=kv.map(([a,b,c])=>`<div><b class="${c}">${b}</b><span>${a}</span></div>`).join('');
+  $('#sloline').textContent=`SLO: ${(o.target*100)}% of onboardings complete within ${o.latency_ms} ms. Error budget used: ${o.budget_used_pct}%.`;
+  const bi=$('#budget');bi.style.width=Math.min(100,o.budget_used_pct)+'%';bi.style.background=o.budget_used_pct>100?'var(--bad)':o.budget_used_pct>50?'var(--warn)':'var(--ok)';
+  $('#events').innerHTML=s.events.map(e=>`<div class="k-${e.kind}">${String(e.at_ms).padStart(5)} ms  ${esc(e.text)}</div>`).join('');
+  document.querySelectorAll('.kill').forEach(b=>{const p=s.pods.find(x=>x.name===b.dataset.pod);b.disabled=s.done||!p||p.state!=='running'});
+  $('#explain').disabled=!s.done}
+$('#go-kill').onclick=()=>start(true);$('#go').onclick=()=>start(false);
+document.querySelectorAll('.kill').forEach(b=>b.onclick=async()=>{if(!run)return;const r=await api('/api/runs/'+run+'/kill',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pod:b.dataset.pod})});$('#status').textContent=r.ok?b.dataset.pod+' will die at its next cloud call':(r.b.error||'refused')});
+function lab(o){return `<span class="lab">${esc(o.source)}: ${esc(o.label)}</span>`+(o.note?`<div class="small" style="margin-top:4px">${esc(o.note)}</div>`:'')}
+$('#explain').onclick=async()=>{$('#explainOut').innerHTML='<div class="out small">asking the shared model, about 10 to 60 seconds on a cold request...</div>';
+  const r=await api('/api/runs/'+run+'/explain',{method:'POST'});
+  $('#explainOut').innerHTML=r.ok?`<div class="out">${esc(r.b.text)}</div>${lab(r.b)}<details class="small"><summary>Facts the model saw</summary>${esc(r.b.facts)}</details>`:`<div class="out bad">${esc(r.b.error||'failed')}</div>`};
+async function triage(i,btn){btn.disabled=true;const out=document.getElementById('t'+i);out.innerHTML='<div class="out small">classifying...</div>';
+  const r=await api('/api/triage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({alert:info.alerts[i].text})});btn.disabled=false;
+  if(!r.ok){out.innerHTML=`<div class="out bad">${esc(r.b.error||'failed')}</div>`;return}
+  const t=r.b;out.innerHTML=`<div class="out"><b>${esc(t.action.id)}</b>: ${esc(t.action.title)}${t.action.needs_approval?' <span class="lab">needs human approval</span>':''}</div>${lab(t)}<div class="small">Rule baseline: ${esc(t.rule_choice)} (${t.agrees_with_rules?'agrees':'<span class="bad">model disagrees</span>'}). Expected: ${esc(t.expected)}</div>`}
+(async()=>{info=(await api('/api/info')).b;
+  if(!info.gateway)$('#honest').textContent+=' No model gateway is configured on this host: the copilot shows rule-written text.';
+  $('#alerts').innerHTML=info.alerts.map((a,i)=>`<div class="alert"><div>${esc(a.text)}</div><button data-i="${i}">Triage this alert</button><div id="t${i}"></div></div>`).join('');
+  document.querySelectorAll('#alerts button').forEach(b=>b.onclick=()=>triage(+b.dataset.i,b))})();
+</script></body></html>
