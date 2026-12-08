@@ -81,6 +81,8 @@ EXTRA: tuple[PR, ...] = (
     pr("E-17", "assertions removed", "web", "BLOCK", f("web/src/__tests__/schedule.test.tsx", ["it('renders', () => {})"], ["  expect(label(trip)).toBe('7:10-7:25')"])),
     pr("E-18", "test rewritten, still asserts", "web", "AUTO_MERGE",
        f("web/src/__tests__/schedule.test.tsx", ["  expect(label(trip)).toEqual('7:10-7:25')"], ["  expect(label(trip)).toBe('7:10-7:25')"]), look=True),
+    pr("E-20", "mobile change with no test", "mobile", "HUMAN_REVIEW", f("mobile/src/Map.tsx", ["const zoom = trip.stops > 3 ? 11 : 13"])),
+    pr("E-21", "push permission prompt, no test", "mobile", "HUMAN_REVIEW", f("mobile/src/Push.ts", ["await requestPermission({ alert: true })"])),
     pr("E-19", "log a trip id only", "platform", "AUTO_MERGE", f("api/dispatch/match.py", ['logger.info("matched trip_id=%s", trip.id)']), TEST_API, look=True),
 )
 
