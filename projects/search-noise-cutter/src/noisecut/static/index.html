@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search noise cutter</title>
+<style>
+:root{--ink:#1d2433;--mut:#5d667a;--line:#dfe3ec;--acc:#2c6e49;--bad:#a4262c;--bg:#f6f7fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);max-width:760px}
+main{max-width:1100px;margin:0 auto;padding:18px 24px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.tryit-b{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font:inherit}
+.tryit-b:hover{border-color:var(--acc)}.tryit-b small{display:block;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}input[type=text]{flex:1;min-width:240px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+select,#go,.tab{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;cursor:pointer}
+#go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.funnel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.pill{padding:3px 10px;border-radius:99px;background:#eef0f6;font-size:13px}.pill.k{background:#dff1e6;color:#1b5a37;font-weight:600}
+.pill.d{background:#fbe4e5;color:var(--bad)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.item{border-top:1px solid var(--line);padding:8px 0}.item:first-child{border-top:0}
+.site{color:var(--mut);font-size:13px}.why{color:var(--bad);font-size:13px}
+mark{background:#fff0a8}.cite{color:var(--acc);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.pass{color:var(--acc)}.fail{color:var(--bad);font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tab.on{background:var(--ink);color:#fff}
+.hide{display:none}h2{font-size:16px;margin:0 0 8px}.mut{color:var(--mut);font-size:13px}
+a{color:var(--acc)}
+</style></head><body>
+<header><h1>Search noise cutter</h1>
+<p>Ask a question. An agent searches a small invented web full of ads, copied pages and out-of-date advice, throws the noise away, says why, and answers with quotes you can check.</p></header>
+<main>
+<div class="card"><h2>Try this (about three minutes)</h2><div id="tryit"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="q" maxlength="200" placeholder="or type your own question">
+<select id="prov"><option value="offline">Planner and answer: built-in rules</option><option value="gateway">Planner and answer: free language model</option></select>
+<button id="go">Search</button></div>
+<div class="mut" style="margin-top:6px">The pages are invented: three topics (flying with a power bank, a sourdough starter, a heat pump after an outage). Other questions find nothing, on purpose.</div></div>
+<div class="tabs"><button class="tab on" data-t="search">Search</button><button class="tab" data-t="eval">Eval</button><button class="tab" data-t="pages">All pages</button></div>
+<section id="t-search">
+<div id="empty" class="mut">Click a question above.</div>
+<div id="out" class="hide">
+ <div class="card"><div id="funnel" class="funnel"></div><div id="plan" class="mut"></div></div>
+ <div class="card"><h2>Answer</h2><div id="answer"></div><div id="prov-note" class="mut"></div></div>
+ <div class="cols">
+  <div class="card"><h2>Kept (<span id="nk">0</span>)</h2><div id="kept"></div></div>
+  <div class="card"><h2>Thrown away (<span id="nd">0</span>)</h2><div id="dropped"></div></div>
+ </div>
+ <div class="card"><h2>What plain keyword search returns</h2><div id="base"></div></div>
+</div></section>
+<section id="t-eval" class="hide"><div class="card"><div id="eval">Loading...</div></div></section>
+<section id="t-pages" class="hide"><div class="card"><div id="pages"></div></div></section>
+<p class="mut">Technical details: see the project README.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()}
+function hl(p,body){const t=esc(body.slice(0,p.start))+'<mark>'+esc(body.slice(p.start,p.end))+'</mark>'+esc(body.slice(p.end));return t}
+async function run(){
+  const q=$('#q').value.trim();if(q.length<3)return;
+  $('#go').disabled=true;$('#go').textContent='Searching...';
+  try{
+    const r=await j('/search',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:q,provider:$('#prov').value})});
+    $('#empty').classList.add('hide');$('#out').classList.remove('hide');
+    const f=r.funnel||{};
+    $('#funnel').innerHTML='<span class="pill">'+r.found+' relevant-looking pages found</span>'+Object.entries(f).map(([k,v])=>'<span class="pill d">'+v+' '+k+'</span>').join('')+'<span class="pill k">'+r.kept+' kept</span>';
+    $('#plan').textContent='Queries tried ('+r.plan.source+'): '+r.plan.queries.join(' | ');
+    const a=r.answer;
+    $('#answer').innerHTML=r.kept?'<p id="atext">'+a.claims.map(c=>esc(c.text)+' <span class="cite">['+c.n+']</span>').join(' ')+'</p>':'<p id="atext"><b>Not found.</b> No page in the index answers this, so there is nothing to cite.</p>';
+    $('#prov-note').textContent='Provider: '+a.provider.tier+' - '+a.provider.label;
+    $('#nk').textContent=r.kept;$('#nd').textContent=r.dropped.length;
+    $('#kept').innerHTML=r.results.map(x=>'<div class="item" data-id="'+x.id+'"><b>['+x.n+'] '+esc(x.title)+'</b><div class="site">'+esc(x.site)+' - '+x.date+' - score '+x.score+'</div><div>'+x.passages.map(p=>'&ldquo;'+esc(p.text)+'&rdquo;').join('<br>')+'</div></div>').join('')||'<span class="mut">nothing</span>';
+    $('#dropped').innerHTML=r.dropped.map(d=>'<div class="item"><b>'+esc(d.title)+'</b><div class="site">'+esc(d.site)+' - '+d.date+'</div><div class="why"><b>'+d.kind+':</b> '+esc(d.reason)+'</div></div>').join('')||'<span class="mut">nothing</span>';
+    $('#base').innerHTML=r.baseline.map((b,i)=>'<div class="item">'+(i+1)+'. '+esc(b.title)+' <span class="site">'+esc(b.site)+' - '+b.date+'</span></div>').join('')||'<span class="mut">no matches</span>';
+  }catch(e){$('#answer').textContent='Error: '+e.message}
+  $('#go').disabled=false;$('#go').textContent='Search';
+}
+async function evalTab(){
+  const r=await j('/eval');
+  const rows=r.topics.map(t=>['baseline','agent'].map(s=>'<tr><td>'+t.topic+'</td><td>'+s+'</td><td>'+t[s].precision_at_3+'</td><td>'+t[s].noise_at_5+'</td><td>'+t[s].recall_at_5+'</td><td>'+t[s].mrr+'</td></tr>').join('')).join('');
+  const cls=Object.entries(r.classes).map(([k,v])=>'<tr><td colspan="2">'+k+'</td><td colspan="4">'+v.hit+' / '+v.of+'</td></tr>').join('');
+  const chk=Object.entries(r.checks).map(([k,v])=>'<div class="'+(v?'pass':'fail')+'">'+(v?'PASS':'FAIL')+' '+k+'</div>').join('');
+  $('#eval').innerHTML='<h2>Eval: plain keyword search vs the agent</h2><p class="mut">'+esc(r.note)+' Digest '+r.digest+'.</p><table><tr><th>topic</th><th>system</th><th>precision@3</th><th>noise@5</th><th>recall@5</th><th>MRR</th></tr>'+rows+'</table><h2 style="margin-top:14px">Per class</h2><table>'+cls+'</table><h2 style="margin-top:14px">Regression gate: '+(r.passed?'<span class="pass">passed</span>':'<span class="fail">failed</span>')+'</h2>'+chk;
+}
+async function pagesTab(){
+  const ps=await j('/pages');
+  $('#pages').innerHTML=ps.map(p=>'<div class="item"><a href="#" data-p="'+p.id+'">'+esc(p.title)+'</a> <span class="site">'+esc(p.site)+' - '+p.date+'</span><div class="body hide" id="b-'+p.id+'"></div></div>').join('');
+}
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('a[data-p]');
+  if(a){e.preventDefault();const b=$('#b-'+a.dataset.p);if(!b.textContent){b.textContent=(await j('/pages/'+a.dataset.p)).body}b.classList.toggle('hide')}
+  const t=e.target.closest('.tab');
+  if(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+    ['search','eval','pages'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==t.dataset.t));
+    if(t.dataset.t==='eval')evalTab();if(t.dataset.t==='pages'&&!$('#pages').innerHTML)pagesTab()}
+});
+$('#go').onclick=run;$('#q').onkeydown=e=>{if(e.key==='Enter')run()};
+(async()=>{const g=await j('/guided');
+  $('#tryit').innerHTML=g.map(x=>'<button class="tryit-b">'+esc(x.label)+'<small>'+esc(x.note)+'</small></button>').join('');
+  document.querySelectorAll('.tryit-b').forEach((b,i)=>b.onclick=()=>{$('#q').value=g[i].label;run()})})();
+</script></body></html>

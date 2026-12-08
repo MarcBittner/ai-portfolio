@@ -88,6 +88,7 @@ jobs:
           - synthetic-market-research-agents
           - case-evidence-search-assistant
           - model-eval-sandbox
+          - search-noise-cutter
           - rl-env-platform
           - agentic-coding-rubric-lab
           - clinical-ai-eval-harness
