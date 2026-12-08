@@ -44,3 +44,8 @@ Contract every demo follows:
 - Read-only root filesystem (writes only to `/tmp`, 64 MB), no host mounts, all capabilities dropped. State lives in memory or is rebuilt on start.
 - Memory and CPU per container come from `projects/<name>/oracle.conf` (`MEM`, `CPUS`, optional `HOSTNAME_`, `EXTRA_ENV`); default 256 MB / 0.5 CPU. The box has about 21 GB free, shared by all demos.
 - LLM calls go to the shared gateway: `LLM_GATEWAY_URL` is set to `http://llm-gateway:8080` inside the demo network (see `projects/llm-gateway/INTEGRATION.md`). Do not put provider keys in a demo. Secrets for one demo go in `/opt/demos/env/<name>.env` on the box, never in the repo.
+
+### CPU model lanes (llm-gateway fallback)
+
+`scripts/oracle-llm.sh` recreates two llama.cpp servers on the `demos` network: `llm-fallback` (Qwen2.5-3B, 4 slots) and `llm-fallback-small` (Qwen2.5-1.5B, 4 slots). The gateway sends requests with `max_tokens <= 60` to the small lane and the rest to the 3B lane, caches every answer (persisted in the `demo-llm-gateway-data` volume), and replies HTTP 429 `Retry-After: 10` with `retryable: true` when a lane's queue is full. Model files live in `/opt/demos/models` (not in the repo).
+
