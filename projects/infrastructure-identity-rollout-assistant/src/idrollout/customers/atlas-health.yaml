@@ -1,0 +1,97 @@
+customer: Atlas Health (synthetic)
+cloud: azure
+notes: |
+  Hospital group with a HIPAA audit in March.
+  The imaging lab runs on an air-gapped network segment.
+  An AI triage assistant reads de-identified records.
+idp:
+  type: saml
+  name: hospital
+  emits_claim: memberOf
+  mfa: true
+  groups: [clinical-it, imaging, data-eng]
+policy:
+  max_ttl_hours: 10
+  prod_admin: request
+resources:
+  - {id: ehr-app, kind: ssh, env: prod, count: 40, auth: static-keys, owner: clinical-it}
+  - {id: lab-pacs, kind: ssh, env: prod, count: 6, auth: static-keys, owner: imaging, network: private-no-egress}
+  - {id: aks-data, kind: kubernetes, env: prod, auth: shared-kubeconfig, owner: data-eng}
+  - {id: deid-db, kind: database, env: prod, auth: shared-password, owner: data-eng}
+teams:
+  - group: clinical-it
+    needs: [{resource: ehr-app, level: admin}]
+  - group: imaging
+    needs: [{resource: lab-pacs, level: write}]
+  - group: data-eng
+    needs: [{resource: aks-data, level: write}, {resource: deid-db, level: write}]
+machines:
+  - {id: triage-assistant, kind: ai-agent, auth: shared-password, needs: [{resource: deid-db, level: read}]}
+samples:
+  - {id: s1, who: ravi, groups: [clinical-it], resource: ehr-app, level: admin, request: true, expect: allow}
+  - {id: s2, who: ravi, groups: [clinical-it], resource: ehr-app, level: admin, expect: deny}
+  - {id: s3, who: mei, groups: [imaging], resource: lab-pacs, level: write, expect: allow}
+  - {id: s4, who: mei, groups: [imaging], resource: deid-db, level: read, expect: deny}
+  - {id: s5, kind: machine, who: triage-assistant, resource: deid-db, level: read, expect: allow}
+  - {id: s6, kind: machine, who: triage-assistant, resource: deid-db, level: write, expect: deny}
+  - {id: s7, kind: agent, resource: lab-pacs, expect: online}
+deployed:
+  version: 1
+  sso:
+    connector: hospital-saml
+    type: saml
+    claim: memberOf
+    mappings:
+      clinical-it:
+      - clinical-it
+      imaging:
+      - imaging
+      data-eng:
+      - data-eng
+  roles:
+  - name: clinical-it
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: ehr-app
+      level: admin
+      principal: ops
+      via: request
+  - name: imaging
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: lab-pacs
+      level: write
+      principal: deploy
+  - name: data-eng
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: aks-data
+      level: write
+      principal: edit
+    - resource: deid-db
+      level: write
+      principal: app_rw
+  machines:
+  - name: triage-assistant
+    ttl: 1h
+    credential: short-lived-cert
+    access:
+    - resource: deid-db
+      level: read
+      principal: readonly
+  agents:
+  - resource: ehr-app
+    join: azure
+    mode: direct
+  - resource: lab-pacs
+    join: azure
+    mode: relay
+  - resource: aks-data
+    join: azure
+    mode: direct
+  - resource: deid-db
+    join: azure
+    mode: direct

@@ -1,0 +1,83 @@
+customer: Lumen Media (synthetic)
+cloud: gcp
+notes: |
+  Studio with a render farm and a Kubernetes cluster for the asset pipeline.
+  Editors cannot run kubectl after logging in.
+  Security found that a departed freelancer could still reach the render farm the next day.
+idp:
+  type: oidc
+  name: studio
+  emits_claim: groups
+  mfa: true
+  groups: [editors, pipeline, studio-it]
+policy:
+  max_ttl_hours: 12
+  prod_admin: request
+resources:
+  - {id: render-farm, kind: ssh, env: prod, count: 200, auth: static-keys, owner: studio-it}
+  - {id: gke-assets, kind: kubernetes, env: prod, auth: shared-kubeconfig, owner: pipeline}
+  - {id: assets-db, kind: database, env: staging, auth: shared-password, owner: pipeline}
+teams:
+  - group: editors
+    needs: [{resource: gke-assets, level: write}, {resource: render-farm, level: read}]
+  - group: pipeline
+    needs: [{resource: gke-assets, level: admin}, {resource: assets-db, level: write}]
+  - group: studio-it
+    needs: [{resource: render-farm, level: admin}]
+samples:
+  - {id: s1, who: ines, groups: [editors], resource: gke-assets, level: write, expect: allow, note: kubectl after login}
+  - {id: s2, who: ines, groups: [editors], resource: render-farm, level: read, expect: allow}
+  - {id: s3, who: paul, groups: [pipeline], resource: assets-db, level: write, expect: allow}
+  - {id: s4, who: felix, groups: [editors], resource: render-farm, hours_after_removal: 20, kind: offboarded, expect: deny, note: freelancer removed 20 hours ago}
+  - {id: s5, kind: agent, resource: assets-db, expect: online}
+  - {id: s6, kind: agent, resource: render-farm, expect: online}
+deployed:
+  version: 1
+  sso:
+    connector: studio-oidc
+    type: oidc
+    claim: groups
+    mappings:
+      editors:
+      - editors
+      pipeline:
+      - pipeline
+      studio-it:
+      - studio-it
+  roles:
+  - name: editors
+    max_ttl: 36h
+    require_mfa: true
+    access:
+    - resource: gke-assets
+      level: write
+    - resource: render-farm
+      level: read
+      principal: ops-ro
+  - name: pipeline
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: gke-assets
+      level: admin
+      principal: cluster-admin
+      via: request
+    - resource: assets-db
+      level: write
+      principal: app_rw
+  - name: studio-it
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: render-farm
+      level: admin
+      principal: ops
+      via: request
+  machines: []
+  agents:
+  - resource: render-farm
+    join: gcp
+    mode: direct
+  - resource: gke-assets
+    join: gcp
+    mode: direct

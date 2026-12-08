@@ -1,0 +1,103 @@
+customer: Meridian Retail (synthetic)
+cloud: gcp
+notes: |
+  Online retailer piloting certificate login on one cluster.
+  Since the pilot started on Monday every login returns access denied, including the platform leads.
+  Peak-season change freeze runs through January 8.
+idp:
+  type: oidc
+  name: corp
+  emits_claim: roles
+  mfa: true
+  groups: [storefront, ops, data]
+policy:
+  max_ttl_hours: 12
+  prod_admin: request
+resources:
+  - {id: shop-web, kind: ssh, env: prod, count: 80, auth: static-keys, owner: storefront}
+  - {id: shop-stg, kind: ssh, env: staging, count: 20, auth: static-keys, owner: storefront}
+  - {id: gke-shop, kind: kubernetes, env: prod, auth: shared-kubeconfig, owner: ops}
+  - {id: ledger-db, kind: database, env: prod, auth: shared-password, owner: data}
+teams:
+  - group: storefront
+    needs: [{resource: shop-web, level: write}, {resource: shop-stg, level: admin}, {resource: gke-shop, level: read}]
+  - group: ops
+    needs: [{resource: shop-web, level: admin}, {resource: gke-shop, level: admin}]
+  - group: data
+    needs: [{resource: ledger-db, level: write}]
+machines:
+  - {id: release-bot, kind: ci, auth: long-lived-token, needs: [{resource: gke-shop, level: write}]}
+samples:
+  - {id: s1, who: sofia, groups: [storefront], resource: shop-web, level: write, expect: allow}
+  - {id: s2, who: omar, groups: [ops], resource: gke-shop, level: admin, request: true, expect: allow}
+  - {id: s3, who: dana, groups: [data], resource: ledger-db, level: write, expect: allow}
+  - {id: s4, who: sofia, groups: [storefront], resource: ledger-db, level: read, expect: deny}
+  - {id: s5, kind: machine, who: release-bot, resource: gke-shop, level: write, expect: allow}
+  - {id: s6, kind: agent, resource: shop-web, expect: online}
+deployed:
+  version: 1
+  sso:
+    connector: corp-oidc
+    type: oidc
+    claim: groups
+    mappings:
+      storefront:
+      - storefront
+      ops:
+      - ops
+      data:
+      - data
+  roles:
+  - name: storefront
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: shop-web
+      level: write
+      principal: deploy
+    - resource: shop-stg
+      level: admin
+      principal: ops
+    - resource: gke-shop
+      level: read
+      principal: view
+  - name: ops
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: shop-web
+      level: admin
+      principal: ops
+      via: request
+    - resource: gke-shop
+      level: admin
+      principal: cluster-admin
+      via: request
+  - name: data
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: ledger-db
+      level: write
+      principal: app_rw
+  machines:
+  - name: release-bot
+    ttl: 1h
+    credential: short-lived-cert
+    access:
+    - resource: gke-shop
+      level: write
+      principal: edit
+  agents:
+  - resource: shop-web
+    join: gcp
+    mode: direct
+  - resource: shop-stg
+    join: gcp
+    mode: direct
+  - resource: gke-shop
+    join: gcp
+    mode: direct
+  - resource: ledger-db
+    join: gcp
+    mode: direct
