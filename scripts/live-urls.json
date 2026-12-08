@@ -190,5 +190,6 @@
  "game-fleet-spike-rollout-desk": "https://game-fleet-spike-rollout-desk.demo.tanglement.ai",
  "search-noise-cutter": "https://search-noise-cutter.demo.tanglement.ai",
  "grounded-application-writer": "https://grounded-application-writer.demo.tanglement.ai",
- "point-of-injury-data-relay": "https://point-of-injury-data-relay.demo.tanglement.ai"
+ "point-of-injury-data-relay": "https://point-of-injury-data-relay.demo.tanglement.ai",
+ "device-fleet-capacity-lab": "https://device-fleet-capacity-lab.demo.tanglement.ai"
 }
