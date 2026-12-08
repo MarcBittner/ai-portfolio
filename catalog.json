@@ -863,5 +863,10 @@
     "name": "product-security-review-workbench",
     "tag": "Design-doc threat modeling with quoted evidence and review tiers, plus bug-bounty triage that turns repeated classes into one systemic fix. Code decides, the model summarizes, and its output is checked.",
     "url": "https://product-security-review-workbench.demo.tanglement.ai"
+  },
+  {
+    "name": "endpoint-alert-triage-desk",
+    "tag": "Scores EDR-style laptop alerts from context, contains with approval, and rolls device policy out in rings with automatic rollback.",
+    "url": "https://endpoint-alert-triage-desk.demo.tanglement.ai"
   }
 ]
