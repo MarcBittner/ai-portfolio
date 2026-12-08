@@ -148,7 +148,7 @@ function source(r){
 }
 function checks(r){const v=r.verification;return v?`<div>Model text: <i>${esc(r.model_text)}</i><br>Numbers matching the analysis: ${v.numbers_ok.join(", ")||"none"} &middot; not in the analysis: <b class="${v.numbers_bad.length?"bad":""}">${v.numbers_bad.join(", ")||"none"}</b> &middot; unknown host ids: <b class="${v.ids_bad.length?"bad":""}">${v.ids_bad.join(", ")||"none"}</b> &middot; cause kept: ${v.cause_kept}</div>`:""}
 async function explain(b){
-  const c=b.closest("[data-fid]"),out=c.querySelector(".expl");b.disabled=true;out.textContent="Working (a small CPU model can take 10-30 s)...";
+  const c=b.closest("[data-fid]"),out=c.querySelector(".expl");b.disabled=true;out.textContent="Working (a small CPU model can take up to a minute)...";
   try{const r=await post(`/api/findings/${encodeURIComponent(c.dataset.fid)}/explain`,{use_model:c.querySelector(".usemodel").checked,simulate_bad:c.querySelector(".bad").checked});
     out.innerHTML=`<p style="font-size:15px;color:var(--ink)">${esc(r.answer)}</p><div>${source(r)}</div>`+checks(r)}catch(e){out.textContent="Failed: "+e.message}
   b.disabled=false;
@@ -188,7 +188,7 @@ async function evidence(){
   <h3>POA&amp;M items</h3>${r.poam_items.length?`<table><tr><th>id</th><th>weakness</th><th>scope</th><th class="n">hosts</th><th>due</th></tr>${r.poam_items.map(p=>`<tr><td>${p.id}</td><td>${esc(p.weakness)}</td><td>${esc(p.scope)}</td><td class="n">${p.hosts.length}</td><td>${p.scheduled_completion}</td></tr>`).join("")}</table>`:'<p class="note ok">None open.</p>'}
   <h3>Monthly summary</h3><div class="row"><label class="note"><input type="checkbox" id="mm" checked> language model words the summary</label><label class="note"><input type="checkbox" id="mbad"> simulate a wrong model answer</label><button class="go" id="mbtn">Write monthly summary</button></div>
   <div id="mout" class="note"></div><details><summary>Machine-readable record</summary><pre>${esc(JSON.stringify(r,null,1))}</pre></details>`;
-  $("#mbtn").onclick=async()=>{const o=$("#mout");o.textContent="Working (a small CPU model can take 10-30 s)...";
+  $("#mbtn").onclick=async()=>{const o=$("#mout");o.textContent="Working (a small CPU model can take up to a minute)...";
     try{const r2=await post("/api/evidence/monthly",{use_model:$("#mm").checked,simulate_bad:$("#mbad").checked});o.innerHTML=`<pre>${esc(r2.answer)}</pre><div>${source(r2)}</div>`+checks(r2)}catch(x){o.textContent="Failed: "+x.message}};
 }
 refresh();
