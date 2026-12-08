@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering org handoff readiness</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut);max-width:980px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.ok,.ALLOW,.hire{background:var(--ok)}.med{background:var(--rev)}.high,.BLOCK,.nohire{background:var(--bad)}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5e9ee;min-width:140px}.bar i{display:block;background:var(--ok)}
+.big{font-size:30px;font-weight:700}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Engineering org handoff readiness</h1>
+<p>A fictional litigation-data platform that handles medical records, one week into taking over its engineering. The board shows what an audit would sample: who holds each credential, whether runbooks were tested by someone else, whether each release has a gate, and whether the interview panel is calibrated. Code computes every number. The model only drafts wording, and code checks every draft.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>Readiness</b>, read the 30/60/90-day milestones. Press <b>Mark fixed</b> on a credential finding: the milestone and score move. Press <b>Draft next step</b> on a system: code states the finding, the model words the next step, code rejects a step that adds a figure, weakens the control or names the wrong team.</li>
+<li>Open <b>Release gates</b>. The summarizer v15 is blocked by a labelled eval set (one identifier leaked), and the settlement load is blocked by a reconciliation. v14 is allowed.</li>
+<li>Open <b>Hiring loop</b>. One interviewer is 0.55 above the panel; Candidate 1 is a hire on raw votes and not after calibration.</li>
+<li>Open <b>Decision record</b> and press <b>Draft limitations</b>: the draft must cite the missing vendor agreement and the measured leak, or it is rejected.</li>
+<li>Open <b>Check the checks</b> for the labelled rule cases and the draft-guard cases.</li>
+</ol></div>
+<nav id="tabs"><button data-t="ready" class="on">Readiness</button><button data-t="gates" data-testid="tab-gates">Release gates</button><button data-t="hire" data-testid="tab-hire">Hiring loop</button><button data-t="adr" data-testid="tab-adr">Decision record</button><button data-t="chk" data-testid="tab-chk">Check the checks</button></nav>
+<div id="v"></div>
+<footer>All data is fictional. Technical details are in the project README.</footer>
+</main>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==='class'?e.className=y:e.setAttribute(x,y);for(const c of k)e.append(c);return e};
+const done=new Set();let state=null;
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const get=u=>fetch(u).then(r=>r.json());
+const chip=(c,t)=>el('span',{class:'chip '+c},t);
+async function poll(job,box){
+  box.replaceChildren(el('div',{class:'note'},'Model working through the shared gateway; the first call on the CPU model can take up to a minute.'));
+  for(let i=0;i<200;i++){const d=await get('/api/job/'+job);if(d.state!=='pending')return d;await new Promise(r=>setTimeout(r,1500))}
+  return {ok:false,note:'Timed out waiting for the model. The plain text stands.'}
+}
+function show(box,d){
+  const parts=[];
+  if(d.model)parts.push(el('div',{class:'small mut','data-testid':'tier'},`Answered by tier "${d.model.tier}" (${d.model.label||d.model.model}), ${d.model.ms} ms`));
+  if(d.text)parts.push(el('div',{class:'model','data-testid':'draft'},(d.ok?'Accepted draft: ':'Rejected draft (shown for transparency): ')+d.text));
+  if(d.note)parts.push(el('div',{class:'note','data-testid':'draft-note'},d.note));
+  box.replaceChildren(...parts);
+}
+async function ready(){
+  const r=await post('/api/readiness',{done:[...done]});const v=$('#v');
+  const ms=r.milestones.map(m=>el('tr',{},el('td',{},'Day '+m.by_day),el('td',{},m.item),el('td',{},`${m.n} of ${m.of}`),el('td',{},el('div',{class:'bar'},Object.assign(el('i'),{style:`width:${100*m.n/m.of}%`}))),el('td',{},chip(m.met?'ok':'high',m.met?'met':'open'))));
+  const fs=r.findings.map(f=>{const box=el('div');const b=f.fix?el('button',{class:'sec','data-testid':'fix-'+f.system+'-'+f.code},done.has(f.system+':'+f.code)?'Fixed':'Mark fixed'):el('span',{class:'mut small'},'needs a person');
+    if(f.fix)b.onclick=()=>{done.add(f.system+':'+f.code);ready()};
+    return el('tr',{},el('td',{},f.system+' '+f.name),el('td',{},chip(f.severity,f.severity)),el('td',{},f.title+(f.phi?' (PHI)':'')),el('td',{},b))});
+  const sys=r.systems.map(s=>{const found=r.findings.filter(f=>f.system===s.id);const box=el('div',{'data-testid':'step-'+s.id});const b=el('button',{class:'sec','data-testid':'step-btn-'+s.id},'Draft next step');
+    b.onclick=async()=>{b.disabled=true;const d=await post('/api/step/'+s.id,{done:[...done]});box.replaceChildren(el('div',{class:'small'},d.facts));if(d.job){const p=el('div');box.append(p);show(p,await poll(d.job,p))}b.disabled=false};
+    return el('tr',{},el('td',{},s.id),el('td',{},s.name+(s.phi?' · PHI':'')),el('td',{},s.owner||'—'),el('td',{},s.cred===('org-vault')?'org vault':s.cred),el('td',{},s.rb?(s.rb_tested_by&&s.rb_tested_by!==s.rb_author?'tested by '+s.rb_tested_by:'not exit-tested'):'none'),el('td',{},s.oncall||'—'),el('td',{},found.length?chip(found.some(f=>f.severity==='high')?'high':'med',found.length+' open'):chip('ok','clean')),el('td',{},found.length?b:'',box))});
+  v.replaceChildren(
+    el('div',{class:'card'},el('div',{class:'row'},el('span',{class:'big','data-testid':'score'},r.score+'%'),el('span',{class:'mut'},`milestone progress, ${r.met} of ${r.of} milestones met. Systems: ${r.systems.length}, findings open: ${r.findings.length}.`)),
+      el('table',{},el('tr',{},...['By','Milestone','Progress','',''].map(h=>el('th',{},h))),...ms)),
+    el('div',{class:'card'},el('h3',{},'Findings'),el('table',{'data-testid':'findings'},el('tr',{},...['System','Severity','Finding','Action'].map(h=>el('th',{},h))),...fs)),
+    el('div',{class:'card'},el('h3',{},'System map: owner, credential holder, runbook, on-call'),el('table',{},el('tr',{},...['Id','System','Owner','Credential','Runbook','On-call','Status','Next step'].map(h=>el('th',{},h))),...sys)));
+}
+async function gates(){
+  const g=await get('/api/gates');const v=$('#v');
+  const evals=g.eval.map(e=>el('div',{class:'card','data-testid':'eval-'+e.release},el('div',{class:'row'},el('h3',{},state.releases[e.release]),chip(e.verdict,e.verdict)),
+    el('table',{},el('tr',{},...['Class','Correct','Minimum','Result'].map(h=>el('th',{},h))),...e.classes.map(c=>el('tr',{},el('td',{},c.label),el('td',{},`${c.correct} of ${c.of}`+(c.failed_cases.length?` (${c.failed_cases.join(', ')})`:'')),el('td',{},Math.round(c.min*100)+'%'),el('td',{},chip(c.pass?'ok':'high',c.pass?'pass':'fail'))))),
+    ...e.reasons.map(x=>el('div',{class:'note'},x))));
+  const rec=g.recon.map(x=>el('tr',{},el('td',{},x.load),el('td',{},`${x.rows_src} / ${x.rows_dst}`),el('td',{},String(x.delta)),el('td',{},chip(x.verdict,x.verdict)),el('td',{},x.reasons.join('; ')||'—')));
+  v.replaceChildren(el('p',{class:'mut'},'The summarizer is gated by a labelled eval set (recorded outputs of each release on the same cases). Data loads are gated by a reconciliation of rows and totals.'),...evals,
+    el('div',{class:'card','data-testid':'recon'},el('h3',{},'Reconciliation gate: valuation pipeline loads'),el('table',{},el('tr',{},...['Load','Rows source / loaded','Total difference','Verdict','Reason'].map(h=>el('th',{},h))),...rec)));
+}
+async function hire(){
+  const c=await get('/api/hiring');const v=$('#v');
+  const ints=c.interviewers.map(i=>el('tr',{},el('td',{},i.name),el('td',{},i.mean.toFixed(2)),el('td',{},(i.offset>0?'+':'')+i.offset.toFixed(2)),el('td',{},chip(Math.abs(i.offset)>0.5?'high':'ok',Math.abs(i.offset)>0.5?'off the panel':'in range'))));
+  const rows=c.candidates.map(k=>{const box=el('div',{'data-testid':'debrief-'+k.id});const b=el('button',{class:'sec','data-testid':'debrief-btn-'+k.id},'Draft debrief');
+    b.onclick=async()=>{b.disabled=true;const d=await post('/api/debrief/'+k.id);box.replaceChildren(el('div',{class:'small'},d.facts));if(d.job){const p=el('div');box.append(p);show(p,await poll(d.job,p))}b.disabled=false};
+    return el('tr',{},el('td',{},k.name),el('td',{},`${k.raw_votes} of 3`),el('td',{},chip(k.raw_hire?'hire':'nohire',k.raw_hire?'hire':'no hire')),el('td',{},`${k.adj_votes} of 3`),el('td',{},chip(k.hire?'hire':'nohire',k.hire?'hire':'no hire'),k.raw_hire!==k.hire?' changed':''),el('td',{},k.weakest),el('td',{},b,box))});
+  v.replaceChildren(el('div',{class:'card'},el('h3',{},'Interviewer calibration'),el('p',{class:'mut small'},`Each interviewer's average score is compared with the panel's. A vote is a candidate average at or above ${c.bar}; ${c.need} of 3 votes is a hire. Calibration removes each interviewer's offset before voting.`),
+    el('table',{'data-testid':'interviewers'},el('tr',{},...['Interviewer','Mean score','Offset from panel','Status'].map(h=>el('th',{},h))),...ints)),
+    el('div',{class:'card'},el('h3',{},'Candidates'),el('table',{'data-testid':'cands'},el('tr',{},...['Candidate','Raw votes','Raw','Calibrated votes','Calibrated','Weakest dimension','Debrief'].map(h=>el('th',{},h))),...rows)));
+}
+function adr(){
+  const d=state.decisions.D1;const box=el('div',{'data-testid':'adr-out'});const b=el('button',{class:'pri','data-testid':'adr-btn'},'Draft limitations');
+  b.onclick=async()=>{b.disabled=true;const j=await post('/api/decision/D1');show(box,await poll(j.job,box));b.disabled=false};
+  $('#v').replaceChildren(el('div',{class:'card'},el('h3',{},'Pending decision: '+d.title),el('p',{class:'mut small'},'Facts the draft may cite (the Head of Product drafts the record, the fractional lead reviews it):'),
+    el('ul',{},...Object.entries(d.facts).map(([k,t])=>el('li',{},`[${k}] ${t}`))),b,box));
+}
+async function chk(){
+  const c=await get('/api/check');const v=$('#v');
+  const t=(rows,cols)=>el('table',{},el('tr',{},...cols.map(h=>el('th',{},h))),...rows);
+  const pc=Object.entries(c.eval.per_code).map(([k,x])=>el('tr',{},el('td',{},k),el('td',{},x.tp),el('td',{},x.fp),el('td',{},x.fn)));
+  v.replaceChildren(el('div',{class:'card','data-testid':'selftest'},el('h3',{},`Rule self-test: ${c.eval.passed} of ${c.eval.cases} labelled cases pass`),el('p',{class:'mut small'},'Cases were written by the author with the expected findings, so this is a regression gate, not a claim about other systems.'),
+    t(c.selftest.map(r=>el('tr',{},el('td',{},r.case),el('td',{},r.want.join(', ')||'none'),el('td',{},r.got.join(', ')||'none'),el('td',{},chip(r.ok?'ok':'high',r.ok?'pass':'fail')))),['Case','Expected','Got','Result'])),
+    el('div',{class:'card'},el('h3',{},'Per finding code'),t(pc,['Code','True positives','False positives','Missed'])),
+    el('div',{class:'card','data-testid':'guards'},el('h3',{},'Draft guard cases (scripted model replies)'),t(c.guards.map(r=>el('tr',{},el('td',{},r.case),el('td',{},r.accepted?'accepted':'rejected: '+r.reason),el('td',{},chip(r.ok?'ok':'high',r.ok?'as intended':'wrong')))),['Case','Outcome','Check'])));
+}
+const views={ready,gates,hire,adr,chk};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));views[b.dataset.t]()});
+get('/api/state').then(s=>{state=s;ready()});
+</script></body></html>
