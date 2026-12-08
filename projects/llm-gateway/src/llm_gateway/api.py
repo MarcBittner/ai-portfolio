@@ -10,8 +10,8 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from pydantic import BaseModel, Field
 from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, Field
 
 from llm_gateway import __version__, audit, firewall, freepath, gateway, llm
 from llm_gateway.evaluate import run_eval
