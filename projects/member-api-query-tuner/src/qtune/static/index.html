@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member API query tuner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px;max-width:760px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{display:grid;grid-template-columns:290px 1fr;gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.sc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.sc.on{border-color:var(--accent);background:#1f2630}.sc small{color:var(--dim);display:block}
+.star{color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+button.sec{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+pre{white-space:pre-wrap;margin:4px 0;font:12px ui-monospace,monospace;color:#cfd6df;background:#0c1015;border:1px solid var(--line);border-radius:6px;padding:8px}
+.tag{font-size:12px;color:var(--dim)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.verdict{border-left:4px solid var(--ok);padding:8px 12px;border-radius:4px;background:#17261f}
+.verdict.no{border-color:var(--bad);background:#2a1b1b}.verdict.nothing{border-color:var(--dim);background:#1d232b}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar{height:10px;border-radius:3px;background:var(--blue);margin:4px 0}.bar.after{background:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.good{color:var(--ok)}.warn{color:var(--accent)}.badc{color:var(--bad)}.hidden{display:none}
+@media(max-width:860px){main{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Member API query tuner</h1>
+  <div class="sub">Slow endpoints of a health-coaching API on a synthetic Postgres-shaped dataset. A model proposes an index or a rewrite; code proves it by running it, and the migration waits for approval.</div></div>
+  <nav><button id="tab-tune" class="on">Tune</button><button id="tab-eval">Eval</button></nav>
+</header>
+
+<main id="view-tune">
+  <aside><div class="panel">
+    <div class="tag" style="margin-bottom:8px">Pick a slow endpoint. <span class="star">★</span> marks the guided path, in order.</div>
+    <div id="cases"></div></div></aside>
+  <section>
+    <div class="panel"><b id="endpoint"></b><div class="tag" id="blurb"></div><pre id="sql"></pre>
+      <div class="row">
+        <button id="run" class="primary">Tune it</button>
+        <button id="run-model" class="sec">Ask the model first</button>
+        <span class="tag" id="status">The deterministic advisor answers instantly; the model path may take up to a minute on the small CPU model.</span></div></div>
+    <div id="out"></div>
+    <div class="panel"><b>Try a bad proposal</b>
+      <div class="tag">What the gate does when a proposal is wrong. These are fixed, wrong-on-purpose answers.</div>
+      <div id="bad" class="row"></div><div id="bad-out"></div></div>
+    <div class="panel"><b>Audit</b><div class="tag">Approving simulates the change. Nothing runs against a database.</div><div id="audit"></div></div>
+  </section>
+</main>
+
+<main id="view-eval" class="hidden"><section style="grid-column:1/-1"><div class="panel">
+  <b>Offline eval</b>
+  <div class="tag">Every case through the deterministic advisor and the verifier, plus every bad proposal. Reproducible: <code>./run.sh eval</code>. Synthetic data, so this gates the rules, not real-world accuracy.</div>
+  <div id="eval-out">Loading</div></div></section></main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(p,b)=>{const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.statusText);return j};
+let cases=[],cur=null,run=null;
+
+function renderCases(){
+  $('#cases').innerHTML=cases.map(c=>`<button class="sc ${cur&&cur.id===c.id?'on':''}" id="case-${c.id}" data-id="${c.id}">
+    ${c.guided?`<span class="star">★ ${c.guided}</span> `:''}<b>${esc(c.title)}</b><small>${esc(c.endpoint)}</small></button>`).join('');
+  document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+}
+function pick(id){cur=cases.find(c=>c.id===id);run=null;renderCases();
+  $('#endpoint').textContent=cur.endpoint;$('#blurb').textContent=cur.blurb;$('#sql').textContent=cur.sql;$('#out').innerHTML='';}
+
+function plan(lines){return '<pre>'+lines.map(esc).join('\n')+'</pre>'}
+function render(r){
+  const d=r[r.chosen]; const res=d&&d.result;
+  let h='';
+  if(r.abstain){
+    h+=`<div class="panel"><div class="verdict nothing" id="verdict"><b>Nothing to change.</b> ${esc(r.deterministic.reason)}.</div>${plan(r.plan)}</div>`;
+    $('#out').innerHTML=h;return}
+  if(r.model){h+=`<div class="panel" id="model-note"><b>Model path</b><div class="${r.model.result?'good':'warn'}">${esc(r.model.label)}</div>${r.model.raw?`<pre>${esc(r.model.raw)}</pre>`:''}</div>`}
+  if(!res){h+=`<div class="panel"><div class="verdict no" id="verdict"><b>No verified fix.</b> ${esc(r.deterministic.reason||'')}</div></div>`;$('#out').innerHTML=h;return}
+  const who=r.chosen==='model'?'the model':'the deterministic advisor';
+  const mx=Math.max(res.work_before,res.work_after);
+  h+=`<div class="panel"><div class="verdict" id="verdict"><b>Verified fix from ${who}: ${res.gain}x less work, same ${res.rows} rows.</b>
+    The proposal was run on a scratch copy of the data and returned exactly the original result.</div>
+    <div class="cols" style="margin-top:10px"><div><b>Before</b>${plan(res.plan_before)}<div class="bar" style="width:${100*res.work_before/mx}%"></div><div class="tag">${res.work_before} work units</div></div>
+    <div><b>After</b>${plan(res.plan_after)}<div class="bar after" style="width:${Math.max(1,100*res.work_after/mx)}%"></div><div class="tag">${res.work_after} work units (SQLite VM steps, deterministic)</div></div></div>
+    ${res.rewrite_sql?`<b>Rewritten query</b><pre>${esc(res.rewrite_sql)}</pre>`:''}</div>`;
+  h+=`<div class="panel"><b>Postgres migration plan</b> <span class="tag">for RDS, rolled out through ECS</span>
+    <table><tr><th>#</th><th>Step</th><th>SQL</th></tr>${res.migration.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.step)}</td><td>${m.sql?`<code>${esc(m.sql)}</code>`:''}</td></tr>`).join('')}</table>
+    <div class="row"><button class="primary" id="approve">Approve (simulated)</button><button class="sec" id="reject">Reject</button><span class="tag" id="decision"></span></div></div>`;
+  $('#out').innerHTML=h;
+  const dec=async ok=>{try{const e=await api('/api/decide',{run:r.id,approve:ok});
+    $('#decision').textContent=`${e.decision}: logged as a simulated change`;$('#approve').disabled=$('#reject').disabled=true;loadAudit()}catch(x){$('#decision').textContent=x.message}};
+  $('#approve').onclick=()=>dec(true);$('#reject').onclick=()=>dec(false);
+}
+async function go(model){if(!cur)return;$('#run').disabled=$('#run-model').disabled=true;
+  $('#status').textContent=model?'Asking the model, then verifying (can take up to a minute)...':'Verifying...';
+  try{run=await api('/api/tune',{case:cur.id,use_model:model});render(run);$('#status').textContent='Done.'}
+  catch(e){$('#status').textContent='Error: '+e.message}
+  $('#run').disabled=$('#run-model').disabled=false}
+$('#run').onclick=()=>go(false);$('#run-model').onclick=()=>go(true);
+
+async function loadAudit(){const a=await api('/api/audit');
+  $('#audit').innerHTML=a.length?'<table><tr><th>time (UTC)</th><th>case</th><th>decision</th><th>steps</th></tr>'+a.map(e=>`<tr><td>${e.at}</td><td>${esc(e.case)}</td><td>${e.decision}</td><td>${e.steps}</td></tr>`).join('')+'</table>':'<div class="tag">No decisions yet.</div>'}
+async function loadBad(){const b=await api('/api/bad-proposals');
+  $('#bad').innerHTML=b.map(x=>`<button class="sec bad" id="bad-${x.id}" data-id="${x.id}">${esc(x.label)}</button>`).join('');
+  document.querySelectorAll('.bad').forEach(el=>el.onclick=async()=>{const r=await api('/api/bad-proposals',{id:el.dataset.id});
+    $('#bad-out').innerHTML=`<div class="verdict ${r.accepted?'':'no'}" id="bad-verdict"><b>${r.accepted?'Accepted (unexpected)':'Rejected'}:</b> ${esc(r.reason)}</div><pre>${esc(JSON.stringify(r.proposal,null,1))}</pre>`})}
+async function loadEval(){const e=await api('/api/eval');
+  $('#eval-out').innerHTML=`<p><b>${e.passed}/${e.total}</b> checks pass. Gate: <b class="${e.gate?'good':'badc'}">${e.gate?'pass':'FAIL'}</b></p>
+  <table><tr><th>case</th><th>expected</th><th>got</th><th>work gain</th><th>same rows</th><th></th></tr>${e.cases.map(c=>`<tr><td>${esc(c.case)}</td><td>${c.expected}</td><td>${c.got}</td><td>${c.gain??''}</td><td>${c.same_rows??''}</td><td class="${c.pass?'good':'badc'}">${c.pass?'pass':'FAIL'}</td></tr>`).join('')}</table>
+  <table style="margin-top:10px"><tr><th>bad proposal</th><th>rejected</th><th>reason</th></tr>${e.bad_proposals.map(b=>`<tr><td>${esc(b.label)}</td><td class="${b.rejected?'good':'badc'}">${b.rejected}</td><td>${esc(b.reason)}</td></tr>`).join('')}</table>`}
+for(const t of ['tune','eval'])$('#tab-'+t).onclick=()=>{for(const u of ['tune','eval']){$('#view-'+u).classList.toggle('hidden',u!==t);$('#tab-'+u).classList.toggle('on',u===t)}if(t==='eval')loadEval()};
+(async()=>{cases=await api('/api/cases');renderCases();pick(cases[0].id);loadBad();loadAudit()})();
+</script>
+</body>
+</html>
