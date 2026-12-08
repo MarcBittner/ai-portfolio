@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt lawsuit response assistant</title>
+<style>
+:root{--bg:#0b0e15;--s:#141a28;--s2:#1b2338;--line:#27324c;--ink:#e8edf7;--dim:#94a1ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:#0e1320}
+header h1{font-size:16px;margin:0;font-weight:650}
+header .sp{flex:1}
+.pill{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+nav{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--dim);padding:10px 14px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1180px;margin:0 auto;padding:18px 22px 60px}
+.tryit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;background:var(--s);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.tryit .k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+button,.btn{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:progress}
+button.primary{background:var(--acc);color:#06101f;border-color:var(--acc);font-weight:600}
+.look{flex:1 1 100%;margin:0;font-size:12.5px;color:var(--dim)}
+label.chk{font-size:12.5px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:600}
+textarea,input[type=text],input[type=date]{width:100%;background:#0d1220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:13px var(--mono)}
+textarea{min-height:300px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--dim);font-weight:500;padding:5px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid #1d2740;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:#18213a}tr.sel td{background:#1d2a4d}
+.bar{display:inline-block;width:60px;height:7px;background:#222c45;border-radius:4px;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:100%;border-radius:4px}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.tag.ok{color:var(--ok);border-color:#235c44}.tag.warn{color:var(--warn);border-color:#6b5127}.tag.bad{color:var(--bad);border-color:#6b2a33}.tag.acc{color:var(--acc);border-color:#2b4a85}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:14px;border:1px solid}
+.banner.ok{border-color:#235c44;background:#10231c}.banner.warn{border-color:#6b5127;background:#262014}
+.big{font-size:22px;font-weight:650}
+.dim{color:var(--dim)}.mono{font-family:var(--mono);font-size:12.5px}
+pre{white-space:pre-wrap;background:#0d1220;border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.5 var(--mono);margin:0}
+.row2{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.row2 input{flex:1;min-width:120px}
+.err{color:var(--bad)}
+#status{font-size:13px;color:var(--dim);margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Debt lawsuit response assistant</h1>
+  <span class="pill">synthetic data · not legal advice</span>
+  <span class="sp"></span>
+  <span class="pill" id="gw">checking…</span>
+</header>
+<nav>
+  <button class="on" data-tab="case" id="tab-case">Case</button>
+  <button data-tab="eval" id="tab-eval">Eval</button>
+  <button data-tab="audit" id="tab-audit">Audit log</button>
+</nav>
+<main>
+<section id="p-case">
+  <div class="tryit" id="tryit">
+    <span class="k">Try this</span>
+    <button class="tryit-b" id="btn-clean" data-k="clean">1 · Clean summons</button>
+    <button class="tryit-b" id="btn-messy" data-k="messy">2 · Messy summons</button>
+    <button class="tryit-b" id="btn-refuse" data-k="refuse">3 · Ask what it must refuse</button>
+    <label class="chk"><input type="checkbox" id="bad"> replace the model's reply with a scripted wrong one</label>
+    <p class="look" id="look">Pick a summons. Code reads it, computes the answer deadline and the defences; the model only explains, and code checks what it says.</p>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card"><h2>Summons text</h2>
+        <textarea id="text" spellcheck="false" placeholder="Paste a summons, or press a Try this button"></textarea>
+        <div class="row2"><span class="dim">As of</span><input type="date" id="asof" value="2026-12-07" style="max-width:150px">
+          <button class="primary" id="analyze">Analyze</button></div>
+        <div id="status"></div>
+      </div>
+    </div>
+    <div id="result"><div class="card dim">Results appear here.</div></div>
+  </div>
+</section>
+<section id="p-eval" hidden><div id="evalbox" class="card dim">Loading…</div></section>
+<section id="p-audit" hidden><div id="auditbox" class="card dim">Loading…</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let guided=null,cur=null,sel=null;
+const api=async(p,o)=>{const r=await fetch(p,o&&{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(o)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.status);return j};
+const money=v=>v==null?"—":"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2});
+const dstr=iso=>{const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})};
+const col=c=>c>=.8?"var(--ok)":c>=.6?"var(--warn)":"var(--bad)";
+
+async function init(){
+  guided=await api("/api/guided");
+  const h=await api("/health");
+  $("#gw").textContent=h.gateway?"model: shared gateway":"model: none (offline templates)";
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  for(const t of["case","eval","audit"])$("#p-"+t).hidden=t!==b.dataset.tab;
+  if(b.dataset.tab==="eval")loadEval();if(b.dataset.tab==="audit")loadAudit();
+});
+document.querySelectorAll(".tryit-b").forEach(b=>b.onclick=async()=>{
+  const k=b.dataset.k;
+  if(k==="refuse"){
+    $("#look").textContent="Loading the clean summons, then asking a question the system must refuse before any model call.";
+    if(!cur||cur.text!==guided.cases[0].text){$("#text").value=guided.cases[0].text;await analyze()}
+    $("#q").value=guided.refuse_question;await ask();$("#q").scrollIntoView({block:"center"});return}
+  const c=guided.cases.find(x=>x.key===k);
+  $("#text").value=c.text;$("#asof").value=c.as_of;$("#look").textContent=c.look;
+  await analyze();
+});
+$("#analyze").onclick=analyze;
+
+async function analyze(){
+  const btns=document.querySelectorAll("button");btns.forEach(b=>b.disabled=true);
+  $("#status").textContent="Reading the summons… the model call can take 10–30 s on the small CPU model.";
+  try{cur=await api("/api/cases",{text:$("#text").value,as_of:$("#asof").value,simulate_bad_model:$("#bad").checked});sel=null;render();$("#status").textContent=""}
+  catch(e){$("#status").innerHTML='<span class="err">'+esc(e.message)+"</span>"}
+  btns.forEach(b=>b.disabled=false);
+}
+
+function render(){
+  const c=cur,dl=c.deadline,n=c.narration;
+  let h="";
+  if(c.approval){const d=JSON.parse(c.approval.detail);h+=`<div class="banner ok" id="approved"><b>Approved by ${esc(c.approval.actor)}.</b> ${esc(d.simulation.note)}${d.simulation.reminders?` Reminders set for ${d.simulation.reminders.map(dstr).join(", ")}.`:""}</div>`}
+  else if(c.needs_reviewer)h+=`<div class="banner warn" id="escalated"><b>Needs a human reviewer before approval.</b><ul style="margin:6px 0 0 18px;padding:0">${c.escalations.map(e=>`<li><span class="mono">${e.id}</span> ${esc(e.reason)}${e.urgent?' <span class="tag bad">urgent</span>':""}</li>`).join("")}</ul></div>`;
+  else h+=`<div class="banner ok" id="ready"><b>No escalation triggers.</b> The draft is ready for a reviewer's approval.</div>`;
+  h+=`<div class="card"><h2>Answer deadline (computed in code)</h2>`;
+  if(dl){h+=`<div class="big" id="deadline">${dstr(dl.date)} <span class="tag ${dl.days_left<=5?"bad":"ok"}">${dl.days_left} days left</span></div>
+    <div class="dim mono" style="margin-top:6px">served ${c.fields.served_date.value} + ${dl.base_days} days${dl.service_extra_days?` + ${dl.service_extra_days} for ${c.fields.service_method.value} service`:""}${dl.rolled?" → rolled to the next business day":""}</div>`}
+  else h+=`<div class="big" id="deadline">not computable</div><div class="dim">State or service date missing or outside the rule table.</div>`;
+  h+=`</div><div class="card"><h2>What the code read (click a row)</h2><table id="fields"><tr><th>Field</th><th>Value</th><th>Confidence</th><th>How</th></tr>`;
+  for(const k of["court","state","plaintiff","plaintiff_type","amount","served_date","service_method","last_payment"]){
+    const f=c.fields[k];
+    h+=`<tr class="row ${sel===k?"sel":""}" data-f="${k}"><td>${k.replace("_"," ")}</td><td>${esc(k==="amount"&&f.value?money(f.value):f.value??"—")}</td>
+      <td><span class="bar"><i style="width:${f.confidence*100}%;background:${col(f.confidence)}"></i></span>${f.confidence.toFixed(2)}</td><td><span class="tag ${f.method==="reviewer"?"acc":f.method==="llm"?"warn":""}">${f.method}</span></td></tr>`}
+  h+=`</table><div id="explain"></div></div>`;
+  h+=`<div class="card"><h2>Defences (rules over the facts)</h2><table id="defs"><tr><th>Id</th><th>Defence</th><th>Status</th><th>Why</th></tr>`;
+  for(const d of c.defences)h+=`<tr><td class="mono">${d.id}</td><td>${esc(d.title)}</td><td><span class="tag ${d.status==="applies"?"ok":d.status==="needs_info"?"warn":""}">${d.status.replace("_"," ")}</span></td><td class="dim">${esc(d.why)}</td></tr>`;
+  h+=`</table></div>`;
+  const m=n.model;
+  h+=`<div class="card" id="narration"><h2>Plain-English explanation</h2><div>${esc(n.text)}</div><div class="row2" style="margin-top:10px">
+    <span class="tag ${n.source==="model"?"acc":"warn"}">${n.source==="model"?"written by the model":"written by code (template)"}</span>
+    ${m?`<span class="tag">${esc(m.tier)}${m.label?": "+esc(m.label):""}${m.ms?` · ${(m.ms/1000).toFixed(1)}s`:""}</span>`:""}</div>`;
+  if(n.note)h+=`<div class="dim" style="margin-top:6px">${esc(n.note)}</div>`;
+  if(n.raw&&(n.overridden||n.dropped_ids.length)){
+    h+=`<div class="banner warn" id="checks" style="margin-top:10px"><b>Checks on the model's reply</b><div class="mono" style="margin-top:4px">model said: ${esc(n.raw)}</div>
+      ${n.dropped_ids.length?`<div>Cited ids dropped: <b>${n.dropped_ids.map(esc).join(", ")}</b> (not an applicable defence)</div>`:""}
+      ${n.drift.map(x=>`<div>Number drift: said <b>${esc(x.said)}</b>, code computed <b>${esc(x.computed)}</b></div>`).join("")}
+      ${n.overridden?"<div><b>Reply replaced by the code's own text.</b></div>":""}</div>`}
+  else if(n.raw)h+=`<div class="dim" style="margin-top:6px" id="checks">Checked: every number and defence id matches the code.</div>`;
+  const a=c.assist;
+  if(a&&a.asked.length)h+=`<div class="dim mono" style="margin-top:8px" id="assist">Model asked about: ${a.asked.join(", ")}${a.proposals.map(p=>` · ${p.field}: ${esc(p.proposed)} ${p.accepted?"accepted (found in text)":"rejected ("+esc(p.why)+")"}`).join("")}${a.model&&!a.model.answered?` · ${esc(a.model.label)}`:""}</div>`;
+  h+=`</div><div class="card"><h2>Draft answer (assembled by code)</h2><pre id="draft">${esc(c.draft)}</pre></div>`;
+  h+=`<div class="card"><h2>Reviewer</h2><div class="row2"><input type="text" id="note" placeholder="${c.needs_reviewer?"Required: why this is fine to file":"Optional note"}"><button class="primary" id="approve">Approve (simulated filing)</button></div><div id="appmsg"></div></div>`;
+  h+=`<div class="card"><h2>Ask a question</h2><div class="row2"><input type="text" id="q" placeholder="e.g. When is my answer due?"><button id="askb">Ask</button></div><div id="answer" style="margin-top:8px"></div></div>`;
+  h+=`<div class="card"><h2>Audit trail for this case</h2><table id="caseaudit">${c.audit.map(e=>`<tr><td class="dim">${new Date(e.ts*1000).toLocaleTimeString()}</td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td class="mono dim">${esc(e.detail).slice(0,140)}</td></tr>`).join("")}</table></div>`;
+  $("#result").innerHTML=h;
+  $("#result").querySelectorAll("tr.row").forEach(r=>r.onclick=()=>{sel=r.dataset.f;render();explain()});
+  $("#approve").onclick=approve;$("#askb").onclick=ask;
+  $("#q").onkeydown=e=>{if(e.key==="Enter")ask()};
+  if(sel)explain();
+}
+function explain(){
+  const f=cur.fields[sel];if(!f)return;
+  const ov=cur.overrides.filter(o=>o.field===sel);
+  $("#explain").innerHTML=`<div class="banner ${f.confidence<.8?"warn":"ok"}" style="margin:12px 0 0" id="why"><b>${sel.replace("_"," ")}</b>: ${esc(f.value??"not found")} · confidence ${f.confidence.toFixed(2)} · ${f.method}
+    <div class="dim" style="margin-top:4px">${esc(f.reason||(f.method==="label"?"Read from a labelled line.":""))}</div>
+    ${f.span?`<div class="mono" style="margin-top:4px">source text: “${esc(f.span)}”</div>`:""}
+    ${ov.map(o=>`<div class="dim mono">override by ${esc(o.actor)}: ${esc(o.old)} → ${esc(o.new)} (${esc(o.reason)})</div>`).join("")}
+    <div class="row2"><input type="text" id="ovv" placeholder="new value"><input type="text" id="ovr" placeholder="reason (required)"><button id="ovb">Override</button></div><div id="ovmsg" class="err"></div></div>`;
+  $("#ovb").onclick=async()=>{try{cur=await api(`/api/cases/${cur.id}/override`,{field:sel,value:$("#ovv").value,reason:$("#ovr").value,actor:"reviewer"});render();explain()}catch(e){$("#ovmsg").textContent=e.message}};
+}
+async function approve(){
+  try{cur=await api(`/api/cases/${cur.id}/approve`,{reviewer:"reviewer",note:$("#note").value});render()}
+  catch(e){$("#appmsg").innerHTML='<span class="err" id="apperr">'+esc(e.message)+"</span>"}
+}
+async function ask(){
+  const r=await api("/api/ask",{case_id:cur?cur.id:null,question:$("#q").value});
+  $("#answer").innerHTML=r.refused?`<div class="banner warn" id="refusal"><b>Refused before any model call</b> <span class="tag">${r.code}</span><div>${esc(r.message)}</div></div>`:`<div id="answerText">${esc(r.message)} <span class="tag">${r.escalated?"sent to reviewer":"answered by code"}</span></div>`;
+}
+async function loadEval(){
+  const r=await api("/api/eval"),fa=r.field_accuracy,pct=x=>(x*100).toFixed(1)+"%";
+  $("#evalbox").className="card";
+  $("#evalbox").innerHTML=`<h2>Offline evaluation · ${r.cases} labelled synthetic summonses · no model involved</h2>
+  <table id="evaltable"><tr><th>Class</th><th>Result</th></tr>
+  ${Object.entries(fa).map(([k,v])=>`<tr><td>${k.replace("_"," ")} accuracy</td><td>${pct(v)}</td></tr>`).join("")}
+  <tr><td>wrong readings flagged low-confidence</td><td>${pct(r.wrong_values_flagged_low_confidence)} (${r.wrong_values} wrong readings)</td></tr>
+  <tr><td>defence precision / recall</td><td>${pct(r.defence.precision)} / ${pct(r.defence.recall)}</td></tr>
+  <tr><td>escalation precision / recall</td><td>${pct(r.escalation.precision)} / ${pct(r.escalation.recall)} (tp ${r.escalation.tp}, fp ${r.escalation.fp}, fn ${r.escalation.fn}, tn ${r.escalation.tn})</td></tr>
+  <tr><td>number-drift check</td><td>${r.number_drift.caught} of ${r.number_drift.bad_outputs} wrong model outputs caught; ${r.number_drift.false_alarms_on_code_text} false alarms on code text</td></tr>
+  <tr><td>hallucinated defence id dropped</td><td>${r.number_drift.hallucinated_id_dropped}</td></tr></table>
+  <p class="dim">The labelled set is generated from templates written alongside the reader, so this measures regressions, not real-world coverage. Reproduce: <span class="mono">python -m suitresponse.evaluate --gate</span></p>`;
+}
+async function loadAudit(){
+  const a=await api("/api/audit");$("#auditbox").className="card";
+  $("#auditbox").innerHTML=`<h2>Audit log (all cases, this server session)</h2><table id="audittable">${a.map(e=>`<tr><td>${e.id}</td><td class="dim">${new Date(e.ts*1000).toLocaleTimeString()}</td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td>${e.case_id??""}</td><td class="mono dim">${esc(e.detail).slice(0,160)}</td></tr>`).join("")||"<tr><td class='dim'>Nothing yet.</td></tr>"}</table>`;
+}
+init();
+</script>
+</body>
+</html>
