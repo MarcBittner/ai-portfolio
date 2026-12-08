@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent capability harness</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--mute:#66665f;--line:#deded8;--ok:#1a7f4b;--bad:#b3261e;--acc:#3b49c4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:28px 0 8px}
+p{margin:4px 0}.mute{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+button:disabled{opacity:.5;cursor:wait}label{white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.v{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.step{border-top:1px solid var(--line);padding:5px 0;font:12.5px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+.ev{color:var(--acc)}.bar{height:5px;background:var(--line);border-radius:3px;margin-top:3px}.bar i{display:block;height:5px;border-radius:3px;background:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--line);padding:4px 6px;text-align:center}td:first-child{text-align:left;white-space:nowrap}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent capability harness</h1>
+<p>The model is one part of an agent. Pick a task that breaks a bare agent, then add reusable <a href="https://ai.pydantic.dev/capabilities/">Pydantic AI capabilities</a> and watch the same loop finish it. The agent code does not change.</p>
+<h2>1. Pick a way agents fail</h2>
+<div class="row" id="tasks"></div>
+<div class="card" id="brief"></div>
+<h2>2. Run it bare, then with the harness</h2>
+<div class="row"><button class="pri" id="compare">Run both side by side</button><span class="mute">Offline: a deterministic scripted model with known bad habits, so the difference is the harness alone.</span></div>
+<div class="cols"><div id="bare"></div><div id="full"></div></div>
+<h2>3. Same harness, real model</h2>
+<div class="card">
+  <div class="row" id="caps"></div>
+  <p class="row"><button id="live">Run live on the selected task</button><span class="mute">A free, small model: slow (up to a minute per step) and often wrong. Six requests at most. The harness is the same.</span></p>
+</div>
+<div id="liveout"></div>
+<h2>4. Does each capability earn its place?</h2>
+<div class="row"><button id="evalbtn">Run the ablation (48 offline runs)</button></div>
+<div id="eval"></div>
+<p class="mute">Offline results measure the harness mechanics against scripted failure habits. They are not a claim about any model's success rate.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let cat, task;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||('HTTP '+r.status));
+  return r.json();
+}
+function pick(t){
+  task=t;
+  for(const b of $('tasks').children)b.classList.toggle('sel',b.dataset.id===t.id);
+  $('brief').replaceChildren(el('p',t.failure,'v'),el('p','Task given to the agent: '+t.prompt),el('p','Capability aimed at it: '+t.capability,'mute'));
+  $('bare').replaceChildren();$('full').replaceChildren();$('liveout').replaceChildren();
+}
+function render(box,title,run){
+  const card=el('div',undefined,'card');
+  card.append(el('p',title,'mute'),el('p',(run.passed?'PASSED: ':'FAILED: ')+run.verdict,'v '+(run.passed?'ok':'bad')));
+  card.append(el('p',`${run.model_requests} model requests · ${run.context_chars_sent} context chars sent · model: ${run.model||'no reply'}`,'mute'));
+  if(run.answer)card.append(el('p','Agent said: '+run.answer));
+  for(const s of run.steps){
+    const d=el('div',undefined,'step');
+    d.append(el('div',`step ${s.step} · ${s.action||'request failed'}`));
+    const bar=el('div',undefined,'bar'),i=el('i');i.style.width=Math.min(100,100*s.context_chars/cat.window_chars)+'%';
+    if(s.context_chars>cat.window_chars)i.style.background='var(--bad)';
+    bar.title=`${s.context_chars} of ${cat.window_chars} chars`;bar.append(i);d.append(bar);
+    for(const e of run.events.filter(e=>e.step===s.step))d.append(el('div',`${e.kind}: ${e.text}`,'ev'));
+    card.append(d);
+  }
+  const det=el('details');det.append(el('summary',`OpenTelemetry spans (${run.spans.length})`));
+  for(const s of run.spans)det.append(el('div',`${s.name} · ${s.ms} ms`,'step'));
+  const btn=el('button','Ask the model to diagnose this trace'),out=el('div');btn.className='diag';
+  btn.onclick=async()=>{btn.disabled=true;out.replaceChildren(el('p','Reading the trace (can take a minute)…','mute'));
+    try{const d=await api(`/api/runs/${run.id}/diagnose`,{});out.replaceChildren(el('p',d.text),el('p','Source: '+d.source,'mute'));
+      if(d.rejected)out.append(el('p','Rejected model text: '+d.rejected,'mute'));
+    }catch(e){out.replaceChildren(el('p',e.message,'bad'))}btn.disabled=false};
+  card.append(det,btn,out);box.replaceChildren(card);
+}
+async function busy(btn,fn,box){btn.disabled=true;try{await fn()}catch(e){box.replaceChildren(el('p',e.message,'bad'))}btn.disabled=false}
+const selected=()=>[...$('caps').querySelectorAll('input:checked')].map(i=>i.value);
+$('compare').onclick=()=>busy($('compare'),async()=>{
+  const all=cat.capabilities.map(c=>c.name);
+  const [a,b]=await Promise.all([api('/api/run',{task:task.id,capabilities:[]}),api('/api/run',{task:task.id,capabilities:all})]);
+  render($('bare'),'Bare agent',a);render($('full'),'Same agent + six capabilities',b);
+},$('bare'));
+$('live').onclick=()=>busy($('live'),async()=>{
+  $('liveout').replaceChildren(el('p','Waiting for the model…','mute'));
+  render($('liveout'),'Live run · capabilities: '+(selected().join(', ')||'none'),await api('/api/run',{task:task.id,capabilities:selected(),live:true}));
+},$('liveout'));
+$('evalbtn').onclick=()=>busy($('evalbtn'),async()=>{
+  const r=await api('/api/eval'),t=el('table'),h=el('tr');
+  for(const c of ['setup',...r.tasks,'passed','requests'])h.append(el('th',c));t.append(h);
+  for(const row of r.rows){const tr=el('tr');tr.append(el('td',row.config));
+    for(const k of r.tasks)tr.append(el('td',row.results[k]?'pass':'fail',row.results[k]?'ok':'bad'));
+    tr.append(el('td',`${row.passed}/${r.tasks.length}`),el('td',row.model_requests));t.append(tr)}
+  const wrap=el('div',undefined,'card scroll');wrap.append(t,el('p','Regression gate: '+r.gate+(r.gate_failures.length?' · '+r.gate_failures.join('; '):' (full harness passes all, and removing any one capability breaks its task)'),'v '+(r.gate==='pass'?'ok':'bad')));
+  $('eval').replaceChildren(wrap);
+},$('eval'));
+api('/api/catalog').then(c=>{cat=c;
+  for(const t of c.tasks){const b=el('button',t.title);b.dataset.id=t.id;b.onclick=()=>pick(t);$('tasks').append(b)}
+  for(const cap of c.capabilities){const l=el('label'),i=el('input');i.type='checkbox';i.value=cap.name;i.checked=true;l.title=cap.doc;l.append(i,' '+cap.name);$('caps').append(l)}
+  pick(c.tasks.find(t=>t.id==='long-migration'));
+});
+</script>
+</body>
+</html>
