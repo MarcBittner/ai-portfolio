@@ -7,13 +7,13 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Live demos: Render](https://img.shields.io/badge/live%20demos-Render-46E3B7?logo=render&logoColor=white)](#live-demos)
-[![Projects: 29](https://img.shields.io/badge/projects-29-blueviolet)](#live-demos)
+[![Projects: 34](https://img.shields.io/badge/projects-34-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 29 services run as free
+environment variables. All 34 services run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -50,7 +50,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [llm-trace](https://llm-trace.onrender.com) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
 - [struct-ft](https://struct-ft.onrender.com) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
 
-All 29 projects are listed in the [table below](#live-demos).
+All 34 projects are listed in the [table below](#live-demos).
 
 ![ai-portfolio UIs](docs/screenshots/hero.png)
 
@@ -66,7 +66,7 @@ All 29 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 29 services run as **free live demos on Render**. The LLM-backed demos route
+All 34 services run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -76,10 +76,10 @@ sleep after ~15 min idle, so the **first request cold-starts in about 15 s** (a 
 can add a few seconds);
 just reload if it stalls. Each **Live** link opens the app's UI — #2
 (tanglement-showcase) is a Next.js marketing teaser, #20 (trueline) is a full
-Next.js + Convex + Clerk app (sign in to try), and **#21–29 are net-new demos
+Next.js + Convex + Clerk app (sign in to try), and **#21–34 are net-new demos
 spanning several stacks** — Go (relaytoken), Ruby on Rails (cycleledger),
 Flask (burnrate), and Python (postureline, quorum, baseplate, arbiter, vigil,
-counsel). The rest are the offline-first FastAPI services.
+counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are the offline-first FastAPI services.
 
 | # | Project | What it is | Stack | Live | Docs |
 |---|---|---|---|---|---|
@@ -112,6 +112,11 @@ counsel). The rest are the offline-first FastAPI services.
 | 27 | **arbiter** | OpenAI-compatible LLM gateway + cost/quality router — observe vs route modes; reroutes to cheaper/local models only when **measured** quality (real shadow-judging) clears a floor; + prompt-prefix & response caching; ranked savings analytics | FastAPI · SQLite · OpenAI-compatible | [open ↗](https://arbiter-splt.onrender.com) | [README](projects/arbiter/README.md) |
 | 28 | **vigil** | Observability/SOC monitor for the whole portfolio — uptime/latency/error-rate, control-mapped (SOC2/HIPAA/NIST) findings, alerting, an LLM incident summary; tiered auth (guest→admin) | FastAPI · SQLite · UI | [open ↗](https://vigil-ov4i.onrender.com) | [README](projects/vigil/README.md) |
 | 29 | **counsel** | Grounded, trust-gated personal-finance copilot — code decides every number, the LLM only narrates (citations validated + figures verified against code), and actions need human approval (simulated apply, ledger never mutated); guardrail refuses fair-lending/advice asks | FastAPI · Pydantic · LLM | [open ↗](https://counsel-7saj.onrender.com) | [README](projects/counsel/README.md) |
+| 30 | **rag-lab** | RAG experiment bench — labelled corpus, a grid of chunking/embedding/rerank choices, retrieval-quality leaderboard | FastAPI · Pydantic · LLM | [open ↗](https://rag-lab-abu9.onrender.com) | [README](projects/rag-lab/README.md) |
+| 31 | **mcp-forge** | MCP server plus a tool-using agent over four deterministic JSON-schema tools | FastAPI · Pydantic · LLM | [open ↗](https://mcp-forge-d280.onrender.com) | [README](projects/mcp-forge/README.md) |
+| 32 | **agent-evals** | Agent trajectory evaluation — 30 tasks, a 12-config leaderboard, per-task diff against the gold path | FastAPI · Pydantic · LLM | [open ↗](https://agent-evals.onrender.com) | [README](projects/agent-evals/README.md) |
+| 33 | **llm-trace** | LLM observability — OpenTelemetry GenAI spans, waterfall, token and cost per span, prompt v1 vs v2 comparison | FastAPI · Pydantic · LLM | [open ↗](https://llm-trace.onrender.com) | [README](projects/llm-trace/README.md) |
+| 34 | **struct-ft** | Schema-constrained extraction with a validate-and-repair loop, fine-tune dataset builder and before/after eval | FastAPI · Pydantic · LLM | [open ↗](https://struct-ft.onrender.com) | [README](projects/struct-ft/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
