@@ -208,7 +208,7 @@ def _system_text() -> str:
         '{"ops":[...]} and nothing else. Operations: '
         '{"kind":"set_prop","node":ID,"prop":NAME,"value":V} | {"kind":"set_text","node":ID,"text":S} | '
         '{"kind":"insert","parent":ID,"tag":TAG,"props":{NAME:V},"text":S} | {"kind":"remove","node":ID}. '
-        "Use only ids from the outline and only these components and props; a prop value is ONE value, "
+        "Copy node ids exactly as written in the outline (never invent one) and use only these components and props; a prop value is ONE value, "
         "never a list; never invent colours or styles. If the request cannot be done with these "
         'operations, reply {"ops":[]}.\nDesign system:\n' + "\n".join(lines) + "\n"
         "Examples:\n"
@@ -258,6 +258,7 @@ def plan_model(root: Node, prompt: str, visitor: str, role: str = "designer") ->
         reply = gateway.chat(SYSTEM, user, visitor)
     except gateway.GatewayError as e:
         fallback.notes.insert(0, f"gateway unavailable ({e}); rules planner used")
+        fallback.label = "deterministic rules planner (the model call failed)"
         return fallback
     if reply.tier == "offline":
         fallback.notes.insert(0, "gateway answered on its offline tier (no model); rules planner used")
@@ -280,5 +281,6 @@ def plan_model(root: Node, prompt: str, visitor: str, role: str = "designer") ->
                 pass
     if parsed is None:
         fallback.notes.insert(0, f"model reply ({reply.tier}) was not usable JSON; rules planner used")
+        fallback.label = "deterministic rules planner (the model reply was unusable)"
         return fallback
     return Plan(parsed, notes, "model", reply.tier, reply.label)
