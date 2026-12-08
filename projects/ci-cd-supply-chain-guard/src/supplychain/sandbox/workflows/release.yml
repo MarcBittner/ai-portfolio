@@ -1,0 +1,16 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions: write-all
+jobs:
+  publish:
+    runs-on: [self-hosted, macos, arm64, shared]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachehelper/restore-cache@main
+        with:
+          key: build-${{ hashFiles('Package.resolved') }}
+      - uses: sigstore/cosign-installer@3e0ac2d6bb9a1c7e3c9a2f4d1a0b8c7d6e5f4a3b
+      - name: Build and upload
+        run: make release && ./upload.sh dist/fleet-agent.pkg
