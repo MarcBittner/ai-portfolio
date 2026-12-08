@@ -58,10 +58,25 @@ def get_router(settings: Settings) -> LLMRouter:
             from persona_twin.llm.ollama_llm import OllamaProvider
 
             providers["ollama"] = OllamaProvider(base_url=settings.ollama_base_url)
+        elif backend == "gateway":
+            from persona_twin.llm.gateway_llm import GatewayProvider
+
+            providers["gateway"] = GatewayProvider(settings.gateway_url)
         else:
             providers["mock"] = MockProvider()
     providers.setdefault("mock", MockProvider())
     specs = ModelRegistry.from_yaml().specs
+    if "gateway" in providers:
+        specs = specs + [
+            ModelSpec(
+                provider="gateway",
+                id="free-gateway",
+                input_per_mtok=0.0,
+                output_per_mtok=0.0,
+                quality=4,
+                speed=5,
+            )
+        ]
     if "ollama" in providers:
         from persona_twin.llm.ollama_llm import discover_ollama_models
 
