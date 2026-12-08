@@ -353,5 +353,10 @@
     "name": "gpu-cloud-security-iac-baseline",
     "tag": "Security rules as code for one GPU campus: policy tests over Terraform-style resources, a drift report, an agent that turns each finding into a fix pull request behind a blast-radius gate and a named approver, and a pipeline that brings up a new campus and rolls back a bad change.",
     "url": "https://gpu-cloud-security-iac-baseline.demo.tanglement.ai"
+  },
+  {
+    "name": "network-change-and-maintenance-planner",
+    "tag": "Change planner for a multi-vendor GPU Ethernet fabric: blast radius, tenant windows, vendor CLI + Ansible plan with proven rollback, on-call triage agent behind an approval gate",
+    "url": "https://network-change-and-maintenance-planner.demo.tanglement.ai"
   }
 ]
