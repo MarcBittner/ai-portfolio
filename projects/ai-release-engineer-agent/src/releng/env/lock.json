@@ -1,0 +1,103 @@
+{
+  "lockVersion": 1,
+  "packages": [
+    {
+      "name": "cli-core",
+      "version": "3.2.0",
+      "hash": "b50562a02a471f23abaf04d6e6871a0b9193247ce8d2d035e98090db8690a3a1",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "argparse-rs",
+      "version": "4.5.1",
+      "hash": "d7faffffcb634d5a31b93897b2291698404971941b95bf181a940fa23004b9de",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "tlskit",
+      "version": "3.0.7",
+      "hash": "2aed61d1072fedd0d5ee8e764522194461a88c5319a1344c624c170c7fba2bfc",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "zstream",
+      "version": "1.3.4",
+      "hash": "890ccd5cbf8af6c480c8122184f7311e79fd6c63ff0b9936d4464269f5c5065a",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "certstore",
+      "version": "2.1.0",
+      "hash": "b673b4ff2b186052b887f13c23202c5276d98afaf2973e6ec45a4b324e625b18",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "api-server",
+      "version": "0.112.0",
+      "hash": "a3d868e7d43c285fa02d1f1e1f6c96f86c76621f3f3785332f5df1d237bb8a20",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "asgi-kit",
+      "version": "0.30.1",
+      "hash": "d125a30e60a250b1f75f3afa62c72a6d04ea3fc12be080132a77e9f9c33aae68",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "h11-lite",
+      "version": "0.14.0",
+      "hash": "c09c66f0a2a5be7b0b7e80b242e5c1ccf3e7318d7fcd4b1a6ca60f246dde23fa",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "pyd-validate",
+      "version": "2.8.2",
+      "hash": "1e935c9e394e90efb927cfcdf42aa8672bc057955a2b843c30616daba28be7a7",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "pg-driver",
+      "version": "3.1.2",
+      "hash": "c27abce3d6fcf83fb8601a7c34154c21bca0c345fc8da7f98d9d5d30baf7d845",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "libpq-nix",
+      "version": "16.4",
+      "hash": "bf0beb2e37066db962d83e66dabfd4e2db80eeca77cb78033f0f8a1693ab4e05",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "web-ui",
+      "version": "17.2.1",
+      "hash": "15227912e0118be04d89794cfa3a0ddc1048abb0b998a61ccceeedf1b69d6364",
+      "source": "unknown-mirror",
+      "attested": false
+    },
+    {
+      "name": "ng-runtime",
+      "version": "17.2.0",
+      "hash": "7565b4e1186991e615a5619316f8c5b193cf91d79c1f6d9f905e6c75b169ba5f",
+      "source": "signed binary cache",
+      "attested": true
+    },
+    {
+      "name": "tf-aws-provider",
+      "version": "5.31.0",
+      "hash": "bfef8ae6d018ecb289b2cf22b07a0a2b508a45d70a5f7ff7e4d7364cd02b57ee",
+      "source": "signed binary cache",
+      "attested": true
+    }
+  ]
+}

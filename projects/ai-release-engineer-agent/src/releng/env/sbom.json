@@ -1,0 +1,239 @@
+{
+  "bomFormat": "CycloneDX-lite",
+  "specVersion": "1.5",
+  "components": [
+    {
+      "name": "cli-core",
+      "version": "3.2.0",
+      "purl": "pkg:cargo/cli-core@3.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b50562a02a471f23abaf04d6e6871a0b9193247ce8d2d035e98090db8690a3a1"
+        }
+      ]
+    },
+    {
+      "name": "argparse-rs",
+      "version": "4.5.1",
+      "purl": "pkg:cargo/argparse-rs@4.5.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d7faffffcb634d5a31b93897b2291698404971941b95bf181a940fa23004b9de"
+        }
+      ]
+    },
+    {
+      "name": "tlskit",
+      "version": "3.0.7",
+      "purl": "pkg:nix/tlskit@3.0.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2aed61d1072fedd0d5ee8e764522194461a88c5319a1344c624c170c7fba2bfc"
+        }
+      ]
+    },
+    {
+      "name": "zstream",
+      "version": "1.3.4",
+      "purl": "pkg:nix/zstream@1.3.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "890ccd5cbf8af6c480c8122184f7311e79fd6c63ff0b9936d4464269f5c5065a"
+        }
+      ]
+    },
+    {
+      "name": "certstore",
+      "version": "2.1.0",
+      "purl": "pkg:nix/certstore@2.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b673b4ff2b186052b887f13c23202c5276d98afaf2973e6ec45a4b324e625b18"
+        }
+      ]
+    },
+    {
+      "name": "api-server",
+      "version": "0.112.0",
+      "purl": "pkg:pypi/api-server@0.112.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a3d868e7d43c285fa02d1f1e1f6c96f86c76621f3f3785332f5df1d237bb8a20"
+        }
+      ]
+    },
+    {
+      "name": "asgi-kit",
+      "version": "0.30.1",
+      "purl": "pkg:pypi/asgi-kit@0.30.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d125a30e60a250b1f75f3afa62c72a6d04ea3fc12be080132a77e9f9c33aae68"
+        }
+      ]
+    },
+    {
+      "name": "h11-lite",
+      "version": "0.14.0",
+      "purl": "pkg:pypi/h11-lite@0.14.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c09c66f0a2a5be7b0b7e80b242e5c1ccf3e7318d7fcd4b1a6ca60f246dde23fa"
+        }
+      ]
+    },
+    {
+      "name": "pyd-validate",
+      "version": "2.8.2",
+      "purl": "pkg:pypi/pyd-validate@2.8.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1e935c9e394e90efb927cfcdf42aa8672bc057955a2b843c30616daba28be7a7"
+        }
+      ]
+    },
+    {
+      "name": "pg-driver",
+      "version": "3.1.2",
+      "purl": "pkg:pypi/pg-driver@3.1.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cc0525a38710e288517d9adfa1467fc59225dbd3fcb0220c9381b2f1d232d313"
+        }
+      ]
+    },
+    {
+      "name": "libpq-nix",
+      "version": "16.4",
+      "purl": "pkg:nix/libpq-nix@16.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf0beb2e37066db962d83e66dabfd4e2db80eeca77cb78033f0f8a1693ab4e05"
+        }
+      ]
+    },
+    {
+      "name": "web-ui",
+      "version": "17.2.1",
+      "purl": "pkg:npm/web-ui@17.2.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "15227912e0118be04d89794cfa3a0ddc1048abb0b998a61ccceeedf1b69d6364"
+        }
+      ]
+    },
+    {
+      "name": "ng-runtime",
+      "version": "17.2.0",
+      "purl": "pkg:npm/ng-runtime@17.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7565b4e1186991e615a5619316f8c5b193cf91d79c1f6d9f905e6c75b169ba5f"
+        }
+      ]
+    },
+    {
+      "name": "tf-aws-provider",
+      "version": "5.31.0",
+      "purl": "pkg:terraform/tf-aws-provider@5.31.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bfef8ae6d018ecb289b2cf22b07a0a2b508a45d70a5f7ff7e4d7364cd02b57ee"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "cli-core",
+      "dependsOn": [
+        "argparse-rs",
+        "tlskit",
+        "zstream"
+      ]
+    },
+    {
+      "ref": "argparse-rs",
+      "dependsOn": []
+    },
+    {
+      "ref": "tlskit",
+      "dependsOn": [
+        "zstream",
+        "certstore"
+      ]
+    },
+    {
+      "ref": "zstream",
+      "dependsOn": []
+    },
+    {
+      "ref": "certstore",
+      "dependsOn": []
+    },
+    {
+      "ref": "api-server",
+      "dependsOn": [
+        "asgi-kit",
+        "pg-driver",
+        "pyd-validate"
+      ]
+    },
+    {
+      "ref": "asgi-kit",
+      "dependsOn": [
+        "h11-lite",
+        "zstream"
+      ]
+    },
+    {
+      "ref": "h11-lite",
+      "dependsOn": []
+    },
+    {
+      "ref": "pyd-validate",
+      "dependsOn": []
+    },
+    {
+      "ref": "pg-driver",
+      "dependsOn": [
+        "libpq-nix",
+        "zstream"
+      ]
+    },
+    {
+      "ref": "libpq-nix",
+      "dependsOn": [
+        "tlskit"
+      ]
+    },
+    {
+      "ref": "web-ui",
+      "dependsOn": [
+        "ng-runtime"
+      ]
+    },
+    {
+      "ref": "ng-runtime",
+      "dependsOn": []
+    },
+    {
+      "ref": "tf-aws-provider",
+      "dependsOn": []
+    }
+  ]
+}
