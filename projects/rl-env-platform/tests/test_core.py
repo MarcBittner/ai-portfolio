@@ -134,3 +134,19 @@ def test_api_flow(monkeypatch):
         assert c.post("/api/jobs", json={"domain": "gridworld", "preset": "zzz"}).status_code == 422
         assert "rlenv_runs" in c.get("/metrics").text
         assert "RL environment run registry" in c.get("/").text
+
+
+def test_busy_gateway_is_labelled_from_its_own_message(plat, monkeypatch):
+    import io
+    import urllib.error
+
+    monkeypatch.setattr(summarise, "RETRY_BUSY_SECONDS", 0)
+    calls = []
+
+    def busy(*a):
+        calls.append(1)
+        raise urllib.error.HTTPError(
+            "u", 429, "busy", {}, io.BytesIO(b'{"error":{"message":"small fallback model is busy","limit":"busy"}}'))
+
+    out = summarise.summarise(_cmp(plat), chat=busy)
+    assert len(calls) == 2 and out["source"] == "template" and "is busy" in out["label"]
