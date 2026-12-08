@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PITR recovery drill desk</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1c2330;--mut:#5d6778;--line:#d9dee7;--ok:#17703e;--warn:#9a5b00;--err:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+main{display:grid;grid-template-columns:290px 1fr;gap:16px;padding:16px 20px;max-width:1250px;margin:0 auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.sc{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font:inherit}
+.sc.sel{border-color:var(--acc);background:#eef2ff}.sc b{display:block}.sc span{color:var(--mut);font-size:12.5px}
+button.act{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer;margin-right:6px}
+button.act:disabled{opacity:.5;cursor:wait}button.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.full{background:#dff3e6;color:var(--ok)}.partial{background:#fdecc8;color:var(--warn)}.impossible{background:#fbdad7;color:var(--err)}
+.lvl-error{color:var(--err)}.lvl-warn{color:var(--warn)}
+pre{background:#10151f;color:#d6e1f5;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+.bar{position:relative;height:26px;background:#e8ecf3;border-radius:4px;margin:6px 0;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}.k{font-size:12px;color:var(--mut)}
+label{font-size:13px;margin-right:12px}input[type=number]{width:90px;padding:4px}
+.tabs button{border:0;background:none;padding:6px 10px;font:inherit;cursor:pointer;color:var(--mut)}
+.tabs button.on{color:var(--fg);border-bottom:2px solid var(--acc);font-weight:600}
+.src{font-size:12.5px;color:var(--mut)}
+</style></head><body>
+<header><h1>PITR recovery drill desk</h1>
+<p>Pick an incident. The planner chooses the backup, proves the WAL chain and prices the restore; a model writes the note and proposes settings, and code checks both. All data is generated and fictional; nothing is executed.</p></header>
+<main>
+<aside><div class="card"><h2>Incidents</h2><div id="list"></div>
+<div class="k">Start with 1, then 2, then 5. Tab "Eval" shows the scored runs.</div></div></aside>
+<section>
+<div class="tabs card"><button id="t-drill" class="on">Drill</button><button id="t-eval">Eval</button></div>
+<div id="drill">
+<div class="card" id="head"></div>
+<div class="card" id="cat"></div>
+<div class="card" id="plan" hidden></div>
+<div class="card" id="pol" hidden></div>
+</div>
+<div id="evalv" hidden><div class="card" id="evalbox">Loading…</div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let cur=null,seed=0,data=null,busy=false;
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+ if(!r.ok)throw new Error(path+" "+r.status);return r.json()}
+function pct(x){return(100*x).toFixed(0)+"%"}
+async function init(){const sc=await api("/api/scenarios");window.SC=sc;
+ $("list").innerHTML=sc.map(s=>`<button class="sc" data-id="${s.id}"><b>${s.guided}. ${esc(s.title)}</b><span>${esc(s.blurb)}</span></button>`).join("");
+ document.querySelectorAll(".sc").forEach(b=>b.onclick=()=>pick(b.dataset.id));pick(sc[0].id)}
+async function pick(id){cur=id;document.querySelectorAll(".sc").forEach(b=>b.classList.toggle("sel",b.dataset.id===id));
+ const s=SC.find(x=>x.id===id);
+ $("head").innerHTML=`<h2>Incident</h2><b>${esc(s.incident)}</b><div class="k">Database ${s.db_gb} GB · objectives: lose at most ${s.rpo_s} s of data, back in ${s.rto_min} min</div>
+ <p><button class="act" id="go">Plan the restore</button></p>`;
+ $("go").onclick=run;$("plan").hidden=true;$("pol").hidden=true;
+ const d=await api("/api/plan",{scenario:id,seed});data=d;drawCat(d)}
+function ms(a,b,t){return`${(100*(t-a)/(b-a)).toFixed(2)}%`}
+function drawCat(d){const c=d.catalog,w=c.wal,b0=c.backups[0].start,end=Date.parse(c.now.replace(" ","T").replace("+00","Z"))/1000;
+ const marks=c.backups.map(x=>`<i title="${x.id} ${x.status}" style="left:${ms(b0,end,x.start)};width:3px;background:${x.status==="ok"?"#17703e":"#b3261e"}"></i>`).join("");
+ const gaps=w.missing.map(m=>`<i title="missing ${m.seq}" style="left:${ms(b0,end,Date.parse(m.iso.replace(" ","T").replace("+00","Z"))/1000)};width:4px;background:#b3261e"></i>`).join("");
+ const tgt=`<i title="incident" style="left:${ms(b0,end,d.plan.target)};width:2px;background:#000"></i>`;
+ const lastW=`<i style="left:0;width:${ms(b0,end,Date.parse(w.last_iso.replace(" ","T").replace("+00","Z"))/1000)};background:#c9d6f5;z-index:0"></i>`;
+ $("cat").innerHTML=`<h2>Catalog (synthetic)</h2><div class="k">Base backups (green ok, red failed), WAL archive (blue), missing segments (red), incident (black line)</div>
+ <div class="bar">${lastW}${marks}${gaps}${tgt}</div>
+ <table><tr><th>Base backup</th><th>Started</th><th>Size</th><th>Status</th></tr>${c.backups.map(x=>`<tr><td>${x.id}</td><td>${x.start_iso}</td><td>${x.size_gb} GB</td><td>${x.status}</td></tr>`).join("")}</table>
+ <div class="k">WAL archive: ${w.first_iso} to ${w.last_iso}${w.missing.length?` · missing segments ${w.missing.map(m=>m.seq).join(", ")}`:""}</div>`}
+async function run(){const d=await api("/api/plan",{scenario:cur,seed});data=d;drawCat(d);const p=d.plan;
+ $("plan").hidden=false;
+ $("plan").innerHTML=`<h2>Recovery plan</h2><span class="tag ${p.verdict}">${p.verdict==="full"?"full recovery":p.verdict==="partial"?"partial recovery":"not recoverable"}</span>
+ ${p.backup?`<table><tr><td>Base backup</td><td>${p.backup}</td></tr><tr><td>Recoverable until</td><td>${p.until_iso} (incident ${p.target_iso})</td></tr>
+ <tr><td>Estimated time</td><td>${p.total_min} min = ${p.restore_min} restore + ${p.replay_min} replay + 10 verify · objective ${p.rto_min} min · <b class="${p.rto_ok?"":"lvl-warn"}">${p.rto_ok?"within":"over"}</b></td></tr></table>`:""}
+ <ul>${p.findings.map(f=>`<li class="lvl-${f.level}">${esc(f.text)}</li>`).join("")}</ul>
+ <div id="sum"><p>${esc(d.summary.text)}</p><div class="src">written by rules</div></div>
+ <p><button class="act sec" id="sm">Ask the model to write the note</button>
+ ${p.commands.length?`<button class="act" id="ap">Approve restore drill</button>`:""}</p><div id="apr"></div>
+ ${p.commands.length?`<div class="k">Runbook (generated by code)</div><pre>${esc(p.commands.join("\n"))}</pre>`:""}`;
+ $("sm").onclick=async e=>{e.target.disabled=true;const r=await api("/api/summary",{scenario:cur,seed});
+  $("sum").innerHTML=`<p>${esc(r.text)}</p><div class="src">written by ${r.source==="rules"?"rules":`model ${esc(r.model)} (${esc(r.source)})`}${r.note?` · ${esc(r.note)}`:""}</div>`;e.target.disabled=false};
+ if($("ap"))$("ap").onclick=async()=>{const r=await api("/api/approve",{scenario:cur,seed,kind:"restore-drill"});$("apr").innerHTML=`<div class="src">audit: ${esc(r.kind)} ${esc(r.status)}</div>`};
+ const pol=$("pol");pol.hidden=false;const s=SC.find(x=>x.id===cur);
+ pol.innerHTML=`<h2>Recovery objectives vs settings</h2><label>RPO seconds <input type="number" id="rpo" value="${s.rpo_s}"></label><label>RTO minutes <input type="number" id="rto" value="${s.rto_min}"></label>
+ <button class="act" id="pc">Check settings</button><div id="polr"></div>`;$("pc").onclick=()=>checkPol();checkPol()}
+async function checkPol(model){const r=await api("/api/policy",{scenario:cur,seed,rpo_s:+$("rpo").value,rto_min:+$("rto").value,model:model===true});
+ const c=r.current,e=r.current_eval,a=r.after_eval,pr=r.proposal;
+ const row=(n,v)=>`<tr><td>${n}</td><td>${v}</td></tr>`;
+ $("polr").innerHTML=`<table><tr><th>Current</th><th>Worst case</th></tr>${row("archive_timeout",c.archive_timeout_s+" s")}${row("base backup every",c.backup_interval_h+" h")}${row("restore jobs",c.restore_jobs)}
+ ${row("RPO",`${e.worst_rpo_s} s <b class="${e.rpo_ok?"":"lvl-error"}">${e.rpo_ok?"ok":"misses"}</b>`)}${row("RTO",`${e.worst_rto_min} min <b class="${e.rto_ok?"":"lvl-error"}">${e.rto_ok?"ok":"misses"}</b>`)}</table>
+ ${pr.settings&&JSON.stringify(pr.settings)!==JSON.stringify(c)?`<p><b>Proposed</b>: archive_timeout ${pr.settings.archive_timeout_s} s, base backup every ${pr.settings.backup_interval_h} h, ${pr.settings.restore_jobs} restore jobs → RPO ${a.worst_rpo_s} s, RTO ${a.worst_rto_min} min</p>`:""}
+ <div class="src">${pr.source==="rules"?"proposed by rules":`proposed by model ${esc(pr.model)} (${esc(pr.source)})`}${pr.note?` · ${esc(pr.note)}`:""}</div>
+ <p><button class="act sec" id="pm">Ask the model to propose settings</button> <button class="act" id="pa">Approve settings change</button></p><div id="pmr"></div>`;
+ $("pm").onclick=async ev=>{ev.target.disabled=true;ev.target.textContent="Asking the model…";await checkPol(true)};
+ $("pa").onclick=async()=>{const x=await api("/api/approve",{scenario:cur,seed,kind:"settings-change"});$("pmr").innerHTML=`<div class="src">audit: ${esc(x.kind)} ${esc(x.status)}</div>`}}
+async function showEval(){const e=await api("/api/eval");
+ $("evalbox").innerHTML=`<h2>Offline eval: ${e.seeds} seeds per incident, scored against the catalog's own ground truth</h2><table><tr><th>Incident</th><th>Verdict</th><th>Recoverable until</th><th>Backup chosen</th><th>Settings fix</th></tr>
+ ${e.rows.map(r=>`<tr><td>${esc(r.title)}</td><td>${pct(r.verdict)}</td><td>${pct(r.recoverable_until)}</td><td>${pct(r.backup)}</td><td>${pct(r.policy_fix)}</td></tr>`).join("")}</table><p>Regression gate: <b>${e.gate}</b></p>`}
+$("t-drill").onclick=()=>{$("drill").hidden=false;$("evalv").hidden=true;$("t-drill").className="on";$("t-eval").className=""};
+$("t-eval").onclick=()=>{$("drill").hidden=true;$("evalv").hidden=false;$("t-eval").className="on";$("t-drill").className="";showEval()};
+init();
+</script></body></html>
