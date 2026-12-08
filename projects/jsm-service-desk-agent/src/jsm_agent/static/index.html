@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSM service desk agent</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#172b4d;--mut:#5e6c84;--line:#dfe1e6;--blue:#0052cc;--red:#de350b;--amb:#ff991f;--grn:#00875a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#0747a6;color:#fff;padding:12px 20px}header h1{margin:0;font-size:18px}header p{margin:2px 0 0;opacity:.85;font-size:13px}
+main{display:grid;grid-template-columns:340px 1fr 380px;gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 8px}
+button{font:inherit;border:1px solid var(--line);background:#fafbfc;border-radius:4px;padding:6px 10px;cursor:pointer}
+button.p{background:var(--blue);color:#fff;border-color:var(--blue)}button:hover{filter:brightness(.96)}
+.sample{display:block;width:100%;text-align:left;margin-bottom:6px}
+textarea{width:100%;height:90px;font:inherit;padding:6px;border:1px solid var(--line);border-radius:4px}
+input{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:4px;width:90px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#ebecf0;margin-right:4px}
+.P1{background:#ffebe6;color:var(--red)}.P2{background:#fff0b3}.P3{background:#deebff}.P4{background:#e3fcef;color:var(--grn)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{text-align:left;padding:3px 4px;border-bottom:1px solid var(--line)}
+pre{background:#091e42;color:#dfe1e6;padding:8px;border-radius:4px;overflow:auto;font-size:12px;max-height:220px;margin:6px 0}
+.warn{color:var(--red)}.ok{color:var(--grn)}.mut{color:var(--mut)}
+.at{color:#b65c02}.br{color:var(--red);font-weight:600}
+ol{padding-left:18px;margin:6px 0}
+</style></head><body>
+<header><h1>JSM service desk agent</h1><p>Synthetic tenant. Rules decide routing, priority and SLA; the shared model gives a second opinion and writes the reply, and every answer says which tier wrote it.</p></header>
+<main>
+<section>
+ <div class="card"><h2>Try this (3 minutes)</h2>
+ <ol><li>Pick a sample, press <b>Triage</b>.</li><li>Open the <b>Change</b> sample and approve it as <code>dana</code> (refused), then <code>randy</code>.</li><li>Run the <b>Asset data-quality audit</b> and the <b>Eval</b>.</li></ol>
+ <div id="samples"></div></div>
+ <div class="card"><h2>Employee message</h2>
+ <textarea id="text" maxlength="600"></textarea>
+ <p>Reporter <input id="rep" value="alice"> <button class="p" id="go">Triage</button></p></div>
+</section>
+<section id="out"><div class="card mut">Nothing triaged yet. Pick a sample on the left.</div></section>
+<section>
+ <div class="card"><h2>Queue and SLA clocks</h2><table id="queue"></table></div>
+ <div class="card"><h2>Asset data quality</h2><button id="aud">Run audit</button><div id="audit"></div></div>
+ <div class="card"><h2>Eval (14 labelled tickets)</h2><button id="ev">Run eval</button><div id="eval"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||r.status);return b};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+let cur=null;
+async function loadSamples(){const s=await j('/api/samples');$('samples').innerHTML=s.map(x=>`<button class="sample" data-id="${x.id}">${esc(x.label)}</button>`).join('');
+ document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{const x=s.find(y=>y.id===b.dataset.id);$('text').value=x.text;$('rep').value=x.reporter;go()})}
+async function queue(){const q=await j('/api/tickets');$('queue').innerHTML='<tr><th>Ticket</th><th>Summary</th><th>Pri</th><th>SLA</th></tr>'+q.tickets.map(t=>`<tr><td>${t.id}</td><td>${esc(t.summary.slice(0,34))}</td><td><span class="tag ${t.priority}">${t.priority}</span></td><td class="${t.sla==='breached'||t.sla==='response breached'?'br':t.sla==='at risk'?'at':''}">${t.sla}</td></tr>`).join('')}
+function card(t,b){return `<div class="card"><h2>${t}</h2>${b}</div>`}
+async function go(){
+ $('out').innerHTML=card('Working','<span class="mut">Triaging...</span>');
+ let d;try{d=await post('/api/triage',{text:$('text').value,reporter:$('rep').value})}catch(e){$('out').innerHTML=card('Error',esc(e.message));return}
+ cur=d;render(d);queue();
+ let a;try{a=await post(`/api/tickets/${d.id}/ai`)}catch(e){$('ai').innerHTML='<span class="warn">'+esc(e.message)+'</span>';return}
+ renderAi(a)}
+function render(d){const t=d.triage;let h='';
+ h+=card(`${d.id}: ${esc(d.summary)}`,`<span class="tag">${t.type.replace('_',' ')}</span><span class="tag">${esc(t.service_name||'unrouted')}</span><span class="tag ${t.priority}">${t.priority}</span><span class="tag">queue: ${esc(t.queue)}</span>
+ <p class="mut">${esc(t.reasons.join('; '))}. SLA: first response ${t.sla.first_response_min} min, resolution ${t.sla.resolution_min} min.</p>
+ ${t.injection_stripped?'<p class="warn">Instruction-like text in the message was ignored: routing is decided by code, not by the message.</p>':''}`);
+ h+=card('AI second opinion and reply','<div id="ai" class="mut">Asking the shared gateway...</div>');
+ if(d.deflection)h+=card('Knowledge deflection',`<b>${d.deflection.id}</b> ${esc(d.deflection.title)} <span class="mut">(score ${d.deflection.score})</span><br>${esc(d.deflection.body)}`);
+ if(d.problem)h+=card('Problem candidate',`<span class="warn">${esc(d.problem.proposal)}</span><br>Incidents: ${d.problem.incidents.join(', ')}`);
+ if(d.assets&&d.assets.length)h+=card('Assets',d.assets.map(a=>`${esc(a.name)} (${a.type}, owner ${esc(a.owner||'none')}, seen ${a.last_seen_days}d ago)`).join('<br>'));
+ if(d.stock)h+=card('Stock check',`${esc(d.stock.note)} ${d.stock.stock.map(esc).join(', ')}`);
+ if(d.approval)h+=card('Change approval',`<div id="appr">Waiting on ${d.approval.group}: ${d.approval.members.join(', ')}.</div><p>Approver <input id="who" value="dana"> <button id="ap">Approve</button> <button id="dc">Decline</button></p><div id="aprMsg"></div>`);
+ h+=card('Generated automation rule (not sent)',`<pre>${esc(JSON.stringify(d.rule,null,2))}</pre>`);
+ h+=card('REST payload and webhook (not sent)',`<pre>POST /rest/servicedeskapi/request\n${esc(JSON.stringify(d.request_payload,null,2))}</pre><pre>POST webhook\n${esc(JSON.stringify(d.webhook,null,2))}</pre>`);
+ $('out').innerHTML=h;
+ if(d.approval){const f=c=>async()=>{try{const r=await post(`/api/tickets/${d.id}/approval`,{approver:$('who').value,choice:c});$('aprMsg').innerHTML=`<span class="ok">${r.approval.state} by ${esc(r.approval.by)}</span>`;$('appr').textContent='State: '+r.approval.state}catch(e){$('aprMsg').innerHTML='<span class="warn">Refused: '+esc(e.message)+'</span>'}};$('ap').onclick=f('approve');$('dc').onclick=f('decline')}}
+function renderAi(a){const o=a.opinion,r=a.reply;
+ const op=o.tier==='offline'?`<span class="mut">No model opinion (${esc(o.label)})</span>`:`Model says <b>${esc(o.model_type||'unclear')}</b>: ${o.agrees===null?'could not parse':o.agrees?'<span class="ok">agrees with the rules</span>':'<span class="warn">disagrees: flagged for a human, routing unchanged</span>'}`;
+ const lab=r.tier==='offline'?`<span class="warn">template: ${esc(r.label)}</span>`:`<span class="mut">written by tier "${esc(r.tier)}"${r.label?': '+esc(r.label):''}</span>`;
+ $('ai').innerHTML=`<p>${op}</p><p><b>Draft reply:</b> ${esc(r.text)}<br>${lab}</p>`}
+$('go').onclick=go;
+$('aud').onclick=async()=>{const r=await j('/api/assets/audit');$('audit').innerHTML=`<p>${r.count} issues</p><table>`+r.issues.map(i=>`<tr><td>${esc(i.asset)}</td><td>${esc(i.check)}</td><td class="mut">${esc(i.detail)}<br><code>${esc(i.aql)}</code></td></tr>`).join('')+'</table>'};
+$('ev').onclick=async()=>{const r=await j('/api/eval');$('eval').innerHTML=`<p>type ${(r.accuracy.type*100).toFixed(0)}% - queue ${(r.accuracy.queue*100).toFixed(0)}% - priority ${(r.accuracy.priority*100).toFixed(0)}% (n=${r.n})</p><table>`+r.rows.map(x=>`<tr><td>${x.pass?'pass':'FAIL'}</td><td>${esc(x.text.slice(0,48))}</td><td class="mut">${x.got.priority}</td></tr>`).join('')+'</table>'};
+loadSamples();queue();
+</script></body></html>
