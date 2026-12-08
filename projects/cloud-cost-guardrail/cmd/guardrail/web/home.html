@@ -1,0 +1,16 @@
+{{template "head" .}}
+<h1>Team budgets</h1>
+<div class="try"><strong>Try this (3 minutes)</strong><ol>
+<li>Look at the forecast column: two teams are projected over budget.</li>
+<li>Open <a href="/findings">Findings</a>, then the idle GPU finding for ml-research, and press "Draft remediation".</li>
+<li>Approve and apply it: refused (4 nodes, limit 3 per change). Split it, then approve and apply both parts, and come back here to see the forecast fall.</li>
+<li>In <a href="/requests">Requests</a>, ask for 4 g5.2xlarge for ml-research: denied before the fix, held for approval after.</li>
+<li>Switch "Viewing as" to team payments and try to open another team's finding.</li>
+</ol></div>
+<table><tr><th>Team</th><th>Budget</th><th>Spent so far</th><th>Forecast month end</th><th>Burn</th><th>Status</th></tr>
+{{range .Burns}}<tr><td>{{.Team}}</td><td>{{usd .Budget}}</td><td>{{usd .MTD}}</td><td>{{usd .Forecast}}</td>
+<td><div class="bar {{if eq .Status "projected over"}}over{{else if eq .Status "at risk"}}warn{{end}}"><i style="width:{{cap100 (pct .Forecast .Budget)}}%"></i></div>{{pct .Forecast .Budget}}% of budget</td>
+<td class="{{if eq .Status "on track"}}ok{{else if eq .Status "projected over"}}bad{{end}}">{{.Status}}</td></tr>{{end}}</table>
+{{if .Hidden}}<p class="muted">{{.Hidden}} other teams are hidden in this view.</p>{{end}}
+<p class="muted">Forecast = spent so far + the last 7 days' average × the 12 days left + approved requests − applied savings. A team is "at risk" above 90% of budget.</p>
+{{template "foot" .}}

@@ -1,0 +1,17 @@
+{{template "head" .}}
+<h1>{{.F.ID}}</h1>
+{{if .Flash}}<p class="flash" id="flash">{{.Flash}}</p>{{end}}
+<p><strong>{{.F.Title}}</strong> · team {{.F.Team}} · status <strong>{{.F.Status}}</strong></p>
+<p>{{.F.Detail}}.{{if .F.Saving}} Removing it saves <strong>{{usd .F.Saving}}</strong> a month.{{end}}{{if .F.AtRisk}} <strong>{{usd .F.AtRisk}}</strong> a month is unallocated.{{end}}</p>
+<h2>Evidence</h2><p>Resources: {{join .F.Resources ", "}} ({{len .F.Resources}}; one change set may touch at most {{.Max}}).</p>
+<h2>Remediation</h2>
+<p><button id="draft" data-finding="{{.F.ID}}">Draft remediation</button> <span class="muted">The model writes it, then code checks every resource id and dollar figure against this finding.</span></p>
+<div id="narration" hidden class="narr"><pre class="draft" id="narr-text"></pre><p class="muted" id="narr-label"></p></div>
+<h2>Change control</h2>
+<div class="row">
+<form method="post" action="/finding/{{.F.ID}}/approve"><button>Approve</button></form>
+<form method="post" action="/finding/{{.F.ID}}/apply"><button class="secondary">Apply (simulated)</button></form>
+{{if gt (len .F.Resources) .Max}}<form method="post" action="/finding/{{.F.ID}}/split"><button class="secondary">Split into change sets</button></form>{{end}}
+</div>
+<p class="muted">Applying needs an approval first and refuses a change touching more than {{.Max}} resources. Nothing real is changed.</p>
+{{template "foot" .}}
