@@ -168,5 +168,10 @@
     "name": "struct-ft",
     "tag": "Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.",
     "url": "https://struct-ft.onrender.com"
+  },
+  {
+    "name": "synthetic-market-research-agents",
+    "tag": "Agents run a small market-research study end to end: panel, interviews, coded answers, market simulation and a report whose figures and citations are verified.",
+    "url": "https://synthetic-market-research-agents.demo.tanglement.ai"
   }
 ]

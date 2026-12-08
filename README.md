@@ -49,6 +49,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [agent-evals](https://agent-evals.onrender.com) — Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.
 - [llm-trace](https://llm-trace.onrender.com) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
 - [struct-ft](https://struct-ft.onrender.com) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
+- [synthetic-market-research-agents](https://synthetic-market-research-agents.demo.tanglement.ai) — Agents run a small market-research study end to end: panel, interviews, coded answers, market simulation and a report whose figures and citations are verified.
 
 All 34 projects are listed in the [table below](#live-demos).
 
@@ -117,6 +118,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 32 | **agent-evals** | Agent trajectory evaluation — 30 tasks, a 12-config leaderboard, per-task diff against the gold path | FastAPI · Pydantic · LLM | [open ↗](https://agent-evals.onrender.com) | [README](projects/agent-evals/README.md) |
 | 33 | **llm-trace** | LLM observability — OpenTelemetry GenAI spans, waterfall, token and cost per span, prompt v1 vs v2 comparison | FastAPI · Pydantic · LLM | [open ↗](https://llm-trace.onrender.com) | [README](projects/llm-trace/README.md) |
 | 34 | **struct-ft** | Schema-constrained extraction with a validate-and-repair loop, fine-tune dataset builder and before/after eval | FastAPI · Pydantic · LLM | [open ↗](https://struct-ft.onrender.com) | [README](projects/struct-ft/README.md) |
+| 35 | **synthetic-market-research-agents** | Market-research agents: panel, interviews, coding, simulation, verified report | FastAPI · SQLite · LLM | [open ↗](https://synthetic-market-research-agents.demo.tanglement.ai) | [README](projects/synthetic-market-research-agents/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
