@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agentic-dev-adoption-planner</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:110px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.tryit-b{background:#1f6feb}.bar{display:inline-block;height:9px;background:var(--acc);border-radius:2px;vertical-align:middle}
+</style></head><body>
+<header><h1>agentic-dev-adoption-planner</h1>
+<p>For the engineer who takes a customer from contract to governed agentic development: environment notes in; reference architecture, validated Terraform, onboarding plan, weekly adoption health and reusable patterns out. Synthetic customers.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Larch Bank: a clean rollout</button>
+<button class="tryit-b" data-run="2">2. Tern Logistics: the pilot is failing</button>
+<button class="tryit-b" data-run="3">3. Quill Games: adoption stalled</button>
+<button class="tryit-b" data-run="4">4. Patterns across customers</button>
+<button class="tryit-b" data-run="5">5. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the recommendation and the diagnosis (code still validates it)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Discovery notes</h2>
+<div class="row"><select id="cust"></select><span id="tag" class="dim"></span></div>
+<div id="notes" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 · Architecture, onboarding plan and risks, each with its source</h2><div class="row"><button id="b-analyze">Analyze</button></div><div id="plan" class="dim">Press Analyze.</div></div>
+
+<div class="card"><h2>2 · Terraform and validation against recorded agent sessions</h2>
+<div class="row"><button id="b-gen">Generate</button></div><div id="art" class="dim">Press Generate.</div></div>
+
+<div class="card"><h2>3 · Diagnose failing agent calls</h2>
+<div class="row"><button id="b-diag">Diagnose</button><button class="sec" id="b-load">Load recorded log</button></div>
+<textarea id="log" spellcheck="false" placeholder="Agent and gateway log lines; edit to try your own."></textarea>
+<div id="diag" class="dim">Press Diagnose.</div></div>
+
+<div class="card"><h2>4 · Adoption over eight weeks</h2><div class="row"><button id="b-adopt">Show adoption</button></div><div id="adopt" class="dim">Press Show adoption.</div></div>
+
+<div class="card"><h2>5 · Patterns mined from all customers</h2><div class="row"><button id="b-pb" class="sec">Show patterns</button></div><div id="pb" class="dim"></div></div>
+
+<div class="card"><h2>6 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All customers, notes and logs are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let cdata=null;
+async function loadCustomer(id){cdata=await api('/api/customers/'+id);$('cust').value=id;$('tag').textContent=cdata.tagline+' · teams: '+cdata.teams.map(t=>t.name+' '+t.devs).join(', ');
+  $('notes').innerHTML='<table>'+cdata.notes.map(n=>`<tr><td><b>${esc(n.id)}</b></td><td class="dim">${esc(n.date)}<br>${esc(n.who)}</td><td>${esc(n.text)}</td></tr>`).join('')+'</table>';
+  $('plan').textContent='Press Analyze.';$('art').textContent='Press Generate.';$('diag').textContent='Press Diagnose.';$('adopt').textContent='Press Show adoption.';$('log').value=''}
+function sev(s){return s==='high'?'bad':s==='medium'?'warn':'dim'}
+async function analyze(){$('plan').textContent='Working...';try{const d=await api('/api/analyze',{customer:cdata.id,use_llm:llm()});const a=d.architecture;
+  let h=`<p>Recommended: <span class="pill ok">${esc(a.mode)}</span> on ${a.cloud==='azure'?'Azure AKS':'AWS EKS'}</p><p>${esc(d.narrative.text)} <span class="dim">[${esc(d.narrative.source)}]</span></p>`;
+  h+='<table><tr><th>Reason</th><th>From</th></tr>'+a.reasons.map(r=>`<tr><td>${esc(r.why)}${r.quote?`<br><span class="dim">"${esc(r.quote)}"</span>`:""}</td><td class="dim">${esc(r.source)}</td></tr>`).join('')+'</table>';
+  h+='<p><b>Workspace-local agent tooling vs a central harness</b></p><table><tr><th></th><th>Central harness</th><th>Workspace-local</th><th>This customer today</th></tr>'+a.axes.map(x=>`<tr><td><b>${esc(x.axis)}</b></td><td>${esc(x.central)}</td><td>${esc(x.local)}</td><td class="warn">${esc(x.customer_today)}</td></tr>`).join('')+'</table>';
+  h+='<p><b>Rollout waves</b></p><table><tr><th>Wave</th><th>Team</th><th>Developers</th><th>Starts week</th></tr>'+d.waves.map(w=>`<tr><td>${w.wave}</td><td>${esc(w.team)}</td><td>${w.devs}</td><td>${w.start_week}</td></tr>`).join('')+'</table>';
+  h+='<p><b>Onboarding plan</b></p><table><tr><th>Week</th><th>Owner</th><th>Task</th><th>From</th></tr>'+d.tasks.map(t=>`<tr><td>${t.week}</td><td>${esc(t.owner)}</td><td>${esc(t.title)}</td><td class="dim">${esc(t.source)}</td></tr>`).join('')+'</table>';
+  h+='<p><b>Risks</b></p><table><tr><th>Severity</th><th>Risk</th><th>Owner</th><th>Derived from</th></tr>'+d.risks.map(r=>`<tr><td class="${sev(r.severity)}">${esc(r.severity)}</td><td>${esc(r.risk)}<br><span class="dim">"${esc(r.quote)}"</span></td><td>${esc(r.owner)}</td><td class="dim">${esc(r.source)}</td></tr>`).join('')+'</table>';
+  if(d.product_feedback.length)h+='<p><b>Product feedback to send back</b></p><ul>'+d.product_feedback.map(f=>`<li>${esc(f.feedback)} <span class="dim">(${esc(f.source)})</span></li>`).join('')+'</ul>';
+  $('plan').innerHTML=h}catch(e){$('plan').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function generate(){$('art').textContent='Working...';try{const d=await api('/api/generate',{customer:cdata.id});const v=d.validation;
+  let h=`<p>Status: <span class="pill ${d.status==='ready'?'ok':'bad'}">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">${v.checks.length} checks, including a replay of ${cdata.sessions} recorded agent sessions</span></p><pre>${esc(d.terraform)}</pre>`;
+  h+='<table style="margin-top:8px"><tr><th>Check</th><th>Result</th><th>Detail</th><th>From</th></tr>'+v.checks.map(k=>`<tr><td>${esc(k.check)}</td><td class="${k.ok?'ok':'bad'}">${k.ok?'pass':'fail'}</td><td class="dim">${esc(k.detail)}</td><td class="dim">${esc(k.source)}</td></tr>`).join('')+'</table>';
+  if(d.status!=='ready')h+='<p class="warn">Next: press Diagnose in step 3 to see why the replay failed.</p>';
+  $('art').innerHTML=h}catch(e){$('art').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function loadLog(){const d=await api('/api/diagnose',{customer:cdata.id});$('log').value=d.log}
+async function diag(){try{const body={customer:cdata.id,use_llm:llm()};if($('log').value.trim())body.log=$('log').value;
+  const d=await api('/api/diagnose',body);if(!$('log').value.trim())$('log').value=d.log;
+  const cls=d.cause==='inconclusive'?'warn':'bad';
+  $('diag').innerHTML=`<p>Cause: <span class="pill ${cls}">${esc(d.cause)}</span> ${d.also_seen.length?'<span class="dim">(also seen: '+esc(d.also_seen.join(', '))+')</span>':''} ${d.workaround_lines?`<span class="warn">${d.workaround_lines} line(s) show a direct provider call with a key from the environment: a workaround</span>`:''}</p>
+  <p>${esc(d.explain.text)} <span class="dim">[${esc(d.explain.source)}]</span></p><p><b>Fix proposal:</b> ${esc(d.fix)}</p>`+
+  (d.note?`<p>Matches discovery note <b>${esc(d.note.id)}</b>: <i>"${esc(d.note.quote)}"</i></p>`:'')+
+  (d.evidence.length?'<p class="dim">Evidence (log line numbers):</p><pre>'+d.evidence.map(e=>esc(e.n+': '+e.line)).join('\n')+'</pre>':'')}
+  catch(e){$('diag').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function adoption(){try{const d=await api('/api/adoption/'+cdata.id);const mx=Math.max(...d.series.map(r=>r.sessions));
+  $('adopt').innerHTML=`<p>Health: <span class="pill ${d.status==='healthy'?'ok':'bad'}">${esc(d.status)}</span> cause: <b>${esc(d.cause)}</b> · sessions grew ${d.growth_x}x in 8 weeks${d.evidence_weeks.length?' · evidence weeks '+esc(d.evidence_weeks.join(', ')):''}</p><p><b>Action:</b> ${esc(d.action)}</p>
+  <table><tr><th>Week</th><th>Workspaces</th><th>Agent sessions</th><th></th><th>Via gateway %</th><th>Policy denials</th><th>Approval wait (h)</th></tr>${d.series.map(r=>`<tr><td>${r.week}</td><td>${r.workspaces}</td><td>${r.sessions}</td><td><span class="bar" style="width:${Math.round(r.sessions/mx*120)}px"></span></td><td class="${r.via_gateway<60?'bad':''}">${r.via_gateway}</td><td>${r.denials}</td><td class="${r.approval_wait_h>=18?'bad':''}">${r.approval_wait_h}</td></tr>`).join('')}</table>`}
+  catch(e){$('adopt').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function patterns(){const d=await api('/api/patterns');
+  $('pb').innerHTML='<p class="dim">A pattern is a fact that came up with two or more customers.</p>'+d.patterns.map(p=>`<p><b>${esc(p.tag)}</b> <span class="dim">seen with ${esc(p.seen_in.join(', '))}</span></p><ul>${p.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`).join('')+
+  '<p class="dim">Seen once so far (not yet a pattern): '+esc(d.emerging.map(e=>e.tag+' ('+e.seen_in[0]+')').join(', '))+'</p>'}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const e=d.extraction,g=d.diagnosis,v=d.validator,a=d.adoption;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> · fact extraction F1 ${e.f1} (precision ${e.precision}, recall ${e.recall}) on ${e.cases} labelled sentences · diagnosis ${g.accuracy} on ${g.cases} logs · validator ${v.passed}/${v.cases}, artefacts wrongly marked ready: ${v.false_ready} · adoption calls ${a.passed}/${a.cases} · patterns ${d.patterns_ok?'match':'differ'} · ungrounded items ${d.grounding.ungrounded}/${d.grounding.items}</p>
+  <table><tr><th>Fact</th><th>tp</th><th>fp</th><th>fn</th><th>recall</th></tr>${Object.entries(e.per_tag).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${x.tp}</td><td>${x.fp}</td><td>${x.fn}</td><td>${x.recall??'-'}</td></tr>`).join('')}</table>
+  <p class="dim">Known misses: ${e.wrong.map(w=>esc(w.text)+' (rules found '+esc(JSON.stringify(w.got))+')').join('; ')||'none'}. ${esc(d.note)}</p>
+  <table><tr><th>Validator case</th><th>result</th></tr>${v.rows.map(r=>`<tr><td>${esc(r.case)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'as expected ('+(r.ready?'ready':'blocked')+')':'mismatch'}</td></tr>`).join('')}</table>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='4')return patterns();
+  if(n==='5')return evalRun();
+  const map={1:'larch',2:'tern',3:'quill'};await loadCustomer(map[n]);
+  await analyze();await generate();
+  if(n==='2'){await loadLog();await diag()}
+  if(n==='3')await adoption()}
+$('cust').onchange=()=>loadCustomer($('cust').value);
+$('b-analyze').onclick=analyze;$('b-gen').onclick=generate;$('b-diag').onclick=diag;$('b-eval').onclick=evalRun;$('b-pb').onclick=patterns;$('b-adopt').onclick=adoption;
+$('b-load').onclick=loadLog;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const cs=await api('/api/customers');$('cust').innerHTML=cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await loadCustomer('larch');await analyze()})();
+</script></body></html>
