@@ -1,5 +1,6 @@
 """JSON Schemas for the three document kinds, plus business rules that run after them."""
 
+import re
 from datetime import date
 
 from jsonschema import Draft202012Validator
@@ -116,12 +117,40 @@ def _rule_errors(kind: str, obj: dict) -> list[dict]:
     return errs
 
 
-def validate(kind: str, obj) -> list[dict]:
-    """Schema errors first; business rules run only once the schema passes."""
+_GROUNDED = {
+    "invoice": ("currency",), "ticket": ("category",), "job": ("employment_type", "currency"),
+}
+_SYMBOL = {"USD": "$", "EUR": "€", "GBP": "£"}
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[\s_-]+", " ", s.lower())
+
+
+def _grounding_errors(kind: str, obj: dict, text: str) -> list[dict]:
+    """Categorical values a schema cannot judge must appear in the source document."""
+    errs = []
+    for key in _GROUNDED[kind]:
+        val = obj.get(key)
+        seen = _norm(text)
+        found = _norm(str(val)) in seen
+        if key == "currency":
+            found = found or _SYMBOL.get(val, "\0") in text
+        if not found:
+            errs.append({"path": key, "keyword": "grounding",
+                         "message": f"value {val!r} is not supported by the document"})
+    return errs
+
+
+def validate(kind: str, obj, text: str | None = None) -> list[dict]:
+    """Schema errors first; business rules and, given the source text, grounding after."""
     errs = _schema_errors(kind, obj)
     if errs:
         return errs
     try:
-        return _rule_errors(kind, obj)
+        errs = _rule_errors(kind, obj)
+        if not errs and text is not None:
+            errs = _grounding_errors(kind, obj, text)
+        return errs
     except (ValueError, TypeError, KeyError):
         return [{"path": "", "keyword": "rule", "message": "values not comparable"}]
