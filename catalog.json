@@ -1173,5 +1173,10 @@
     "name": "robot-recording-ingest-desk",
     "tag": "Messy robot sensor exports (CSV, JSONL, JSON) profiled for timestamp unit, rate, gaps, duplicates and ordering, planned onto one timeline with entity paths and a generated SDK script, dry-run, with model-drafted customer questions that code validates",
     "url": "https://robot-recording-ingest-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pay-app-reconciliation-agent",
+    "tag": "Checks a construction subcontractor's pay application against the budget, approved change orders, the ERP ledger and the lien waiver. Code does every calculation; the model maps vague line names among code-supplied candidates and writes a summary whose figures are checked; releasing over a finding needs a written reason and is audited.",
+    "url": "https://pay-app-reconciliation-agent.demo.tanglement.ai"
   }
 ]
