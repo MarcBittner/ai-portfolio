@@ -60,6 +60,7 @@ jobs:
           - vector-search-poc-benchmarker
           - gpu-node-qualifier
           - agent-deployment-architecture-review
+          - key-service-design-review
           - facility-telemetry-copilot
           - gpu-fabric-network-monitor
           - flow-abuse-detection-platform

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>key-service-design-review</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+select{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px;max-height:260px;overflow:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;border:1px solid currentColor;font-weight:600}
+.big{font-size:28px;font-weight:600}#tryit .tryit-b{background:#1f6feb}
+.quote{border-left:3px solid var(--warn);padding-left:8px;margin-top:4px;color:var(--warn)}
+</style></head><body>
+<header><h1>key-service-design-review</h1>
+<p>The design-review gate for a key-management or signing service RFC: 18 weighted checks, a verdict, the sign-offs it needs, and the questions to put to the author. Fictional RFCs.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. A sound RFC with two process gaps</button>
+<button class="tryit-b" data-run="2">2. The RFC whose prose promises more than its design</button>
+<button class="tryit-b" data-run="3">3. Backup rework that was never restored</button>
+<button class="tryit-b" data-run="4">4. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the review note (code still decides the verdict)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>RFC</h2>
+<div class="row"><select id="rfc"></select><span id="sum" class="dim"></span></div>
+<div id="notes" style="margin-top:8px"></div>
+<details style="margin-top:8px"><summary class="dim">Structured design facts the checks read</summary><pre id="design"></pre></details></div>
+
+<div class="card"><h2>Review</h2><div class="row"><button id="b-review">Review this RFC</button></div><div id="out" class="dim">Press Review.</div></div>
+
+<div class="card"><h2>Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Every RFC and design here is fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const sev=s=>s==='critical'?'bad':s==='high'?'warn':'dim';
+const vcol=v=>v==='SHIP'?'ok':v==='HOLD'?'bad':'warn';
+let cur=null;
+async function load(id){cur=await api('/api/rfcs/'+id);$('rfc').value=id;$('sum').textContent=cur.summary;
+  $('notes').innerHTML='<b>RFC prose:</b><ul style="margin:4px 0">'+cur.notes.map(n=>`<li>[${esc(n.id)}] ${esc(n.text)}</li>`).join('')+'</ul>';
+  $('design').textContent=JSON.stringify(cur.design,null,1);$('out').textContent='Press Review.'}
+async function doReview(){try{const d=await api('/api/review',{rfc:cur.id,use_llm:$('llm').checked});
+  let h=`<div><span class="pill ${vcol(d.verdict)}" id="verdict">${esc(d.verdict)}</span> <span class="big" id="score">${d.score}</span><span class="dim"> / 100</span> · ${d.failed.length} findings · ${d.contradictions} claim(s) the design contradicts</div>`+
+  `<p>${esc(d.summary.text)} <span class="dim">[${esc(d.summary.source)}]</span></p>`;
+  if(d.findings.length)h+='<table><tr><th>Finding</th><th>Severity</th><th>Evidence in the design</th></tr>'+d.findings.map(f=>`<tr><td>${esc(f.title)}<br><span class="dim">${esc(f.detail)}</span>`+
+    f.contradicts.map(n=>`<div class="quote">RFC says [${esc(n.id)}]: “${esc(n.text)}”</div>`).join('')+
+    `</td><td class="${sev(f.severity)}">${esc(f.severity)}</td><td class="dim">${esc(f.evidence.join(', '))}</td></tr>`).join('')+'</table>';
+  else h+='<p class="ok">No findings.</p>';
+  h+='<h2 style="margin-top:12px">Sign-offs required before this ships</h2><table>'+d.signoffs.map(s=>`<tr><td>${esc(s.who)}</td><td class="dim">${esc(s.why)}</td></tr>`).join('')+'</table>';
+  if(d.questions.length)h+='<h2 style="margin-top:12px">Questions for the author</h2><ol>'+d.questions.map(q=>`<li>${esc(q.text)} <span class="dim">(${esc(q.check)})</span></li>`).join('')+'</ol>';
+  h+=`<p class="dim">Passed: ${d.passed.length} of 18 checks.</p>`;
+  $('out').innerHTML=h}catch(e){$('out').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_passed?'ok':'bad'}" id="gate">${d.gate_passed?'PASS':'FAIL'}</span> · ${d.cases} cases, ${d.seeded_defects} seeded defects · precision ${d.precision} · recall ${d.recall} · verdict accuracy ${d.verdict_accuracy}</p>
+  <table><tr><th>Check</th><th>seeded</th><th>precision</th><th>recall</th></tr>${d.per_check.map(r=>`<tr><td>${esc(r.check)}</td><td>${r.seeded}</td><td>${r.precision}</td><td>${r.recall}</td></tr>`).join('')}</table>
+  <p class="dim">Misses: ${d.wrong.map(w=>esc(JSON.stringify(w))).join('; ')||'none'}. Labels come from the defects seeded into each case, not from the rubric.</p>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){if(n==='4')return evalRun();await load({1:'enclave-signer',2:'tx-signer-v2',3:'key-backup-rework'}[n]);await doReview()}
+$('rfc').onchange=()=>load($('rfc').value);$('b-review').onclick=doReview;$('b-eval').onclick=evalRun;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const l=await api('/api/rfcs');$('rfc').innerHTML=l.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;await load('enclave-signer')})();
+</script></body></html>
