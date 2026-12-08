@@ -137,7 +137,7 @@
   {
     "name": "vigil",
     "tag": "Observability + SOC monitor — probes every demo (and itself) for uptime/latency/error-rate, with control-mapped (SOC2/HIPAA/NIST) security findings, alerting, and an LLM incident summarizer",
-    "url": "https://vigil-ov4i.onrender.com"
+    "url": "https://vigil.demo.tanglement.ai"
   },
   {
     "name": "counsel",

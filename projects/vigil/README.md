@@ -9,7 +9,7 @@
 
 Public observability and SOC monitoring for the whole ai-portfolio fleet and for itself: scheduled health probes, rolling availability/latency, security posture against six frameworks, alerts, and an LLM incident narrative.
 
-**Live:** https://vigil-ov4i.onrender.com (free instance; the first load can take ~30–50 s to wake). Synthetic sample data; also runs on your own data.
+**Live:** https://vigil.demo.tanglement.ai (always-on instance, probes the fleet every 60 s and keeps history on a persistent volume). Synthetic sample data; also runs on your own data.
 
 > **Optional integrations.** OAuth sign-in, SMTP email and Twilio SMS are dormant until configured. Without credentials, verification links and alerts go to the console and the OAuth buttons stay hidden. See [What's stubbed / needs credentials](docs/DETAILS.md#whats-stubbed--needs-credentials).
 
