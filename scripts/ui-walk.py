@@ -19,7 +19,6 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 URLS = json.load(open(os.path.join(HERE, "live-urls.json")))
-URLS.update(json.loads(os.environ.get("UI_WALK_URLS", "{}")))
 STEP_MS = 60_000
 
 BAD = re.compile(
