@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI SOC platform ops agent</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf2;--mut:#93a1b5;--ok:#3fb68b;--warn:#e5a93d;--bad:#e5645b;--acc:#6aa7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:0}header p{margin:0;color:var(--mut)}
+nav{margin-left:auto;display:flex;gap:6px}nav button{background:none;border:1px solid var(--line);color:var(--mut);padding:6px 14px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--tx);border-color:var(--acc)}
+main{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px 24px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.pick{display:block;width:100%;text-align:left;background:#10161d;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pick.on{border-color:var(--acc)}.pick b{display:block}.pick span{color:var(--mut);font-size:13px}
+.go{background:var(--acc);color:#04101f;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;width:100%}
+.go:disabled{opacity:.5}select{width:100%;background:#10161d;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;margin-bottom:8px}
+.alert{border-left:4px solid var(--bad)}.alert b{font-size:16px}
+.step{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.step:first-of-type{border-top:0}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding-top:2px}
+.kind.guard{color:var(--warn)}.kind.conclusion{color:var(--ok)}.kind.proposal{color:var(--acc)}
+.step small{color:var(--mut);display:block}.chip{display:inline-block;border:1px solid var(--line);color:var(--acc);border-radius:10px;padding:0 8px;margin:2px 4px 0 0;font-size:12px;cursor:pointer;background:none}
+.bar{height:8px;background:#0c1117;border-radius:4px;overflow:hidden;margin:3px 0 8px}.bar i{display:block;height:100%;background:var(--mut)}.bar i.top{background:var(--ok)}
+.row{display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.verdict{font-size:22px;font-weight:700}.verdict.esc{color:var(--warn)}.verdict.ok{color:var(--ok)}
+.act{border:1px dashed var(--line);border-radius:8px;padding:10px;margin-bottom:8px}.act code{color:var(--acc);word-break:break-word}
+.btn{border:1px solid var(--line);background:#10161d;color:var(--tx);padding:6px 12px;border-radius:6px;cursor:pointer;margin-right:6px}.btn.ap{border-color:var(--ok);color:var(--ok)}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);color:var(--mut);margin-left:6px}
+.tag.fb{color:var(--warn);border-color:var(--warn)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}
+.audit{font:12px/1.5 ui-monospace,monospace;color:var(--mut);max-height:190px;overflow:auto}.audit div{white-space:nowrap}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--mut);font-weight:500}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}#modal.on{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--mut);margin:8px 0 0}
+.muted{color:var(--mut)}.hidden{display:none!important}footer{padding:14px 24px;color:var(--mut);font-size:13px;text-align:center}footer a{color:var(--acc)}
+</style></head><body>
+<header><div><h1>AI SOC platform ops agent</h1><p>You run the platform behind an AI security analyst: model workers on two Kubernetes clusters (GCP and Azure). A page fires; the agent reads PromQL-style metrics, deploys, Terraform and Pulumi applies, logs and runbooks, tests each cause, proposes the fix and waits for you.</p></div>
+<nav><button id="t1" class="on">Investigate</button><button id="t2">Scorecard</button></nav></header>
+
+<main id="v1">
+<div>
+ <div class="card"><h2>1 · Pick a page</h2><div id="guided"></div>
+  <select id="more"><option value="">More incident types…</option></select>
+  <select id="seed"><option value="0">Variant 0</option><option value="1">Variant 1</option><option value="2">Variant 2</option></select>
+  <button class="go" id="go">Investigate</button>
+  <p class="muted" style="font-size:13px;margin:10px 0 0">All telemetry is generated and fictional. Nothing here touches a real system.</p></div>
+</div>
+<div id="out"><div class="card muted">Pick an alert on the left and press Investigate. The agent shows each query it runs, the cost and latency per investigation, the evidence behind its verdict, and what it proposes.</div></div>
+</main>
+
+<main id="v2" class="hidden" style="grid-template-columns:1fr"><div class="card"><h2>Incident scorecard: 7 incident types x 3 variants, run offline</h2><div id="score">Loading…</div></div></main>
+
+<div id="modal"><div class="box"><button class="btn" id="mx">Close</button><div id="mbody"></div></div></div>
+<footer>Technical details are at the end of the <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ai-soc-platform-ops#technical-details">README</a>.</footer>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sel='bad_deploy', RUN=null, busy=false;
+const GUIDE={bad_deploy:'An orchestrator release starts failing investigations and the cost per investigation doubles',noisy_neighbor:'One customer floods the shared workers (and an alert description tries to hijack the agent)',false_alarm:'The page is a planned replay of a red-team alert set'};
+async function j(u,o){const r=await fetch(u,o);const b=await r.json();if(!r.ok)throw new Error(b.detail||r.status);return b}
+async function init(){
+ const s=await j('/api/scenarios');
+ const g=s.scenarios.filter(x=>x.guided);
+ $('#guided').innerHTML=g.map((x,i)=>`<button class="pick" data-id="${x.id}"><b>${i+1}. ${esc(x.title)}</b><span>${esc(GUIDE[x.id])}</span></button>`).join('');
+ $('#more').innerHTML+=s.scenarios.filter(x=>!x.guided).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');
+ document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{sel=b.dataset.id;$('#more').value='';mark()});
+ $('#more').onchange=e=>{if(e.target.value){sel=e.target.value;mark()}};
+ mark();
+}
+function mark(){document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b.dataset.id===sel))}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('#go').onclick=async()=>{
+ if(busy)return;busy=true;$('#go').disabled=true;
+ try{
+  RUN=await j('/api/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scenario:sel,seed:+$('#seed').value})});
+  const a=RUN.incident.alert;
+  $('#out').innerHTML=`<div class="card alert"><h2>Page received</h2><b>${esc(a.name)}</b> on <b>${esc(a.scope)}</b><div class="muted">${esc(RUN.incident.id)} · threshold ${a.threshold} on ${esc(a.metric)}</div></div>
+   <div class="card"><h2>2 · What the agent did</h2><div id="steps"></div></div><div id="after"></div>`;
+  for(const s of RUN.steps){ $('#steps').insertAdjacentHTML('beforeend',stepHtml(s)); await sleep(s.kind==='hypothesis'?220:140); }
+  render();
+  const mine=RUN;fetch(`/api/runs/${mine.id}/narrate`,{method:'POST'}).then(r=>r.json()).then(d=>{if(RUN!==mine)return;RUN.narration=d.narration;drawHandoff()}).catch(()=>{});
+ }catch(e){$('#out').innerHTML=`<div class="card">Could not run: ${esc(e.message)}</div>`}
+ busy=false;$('#go').disabled=false;
+};
+function chips(ids){return ids.map(e=>`<button class="chip" data-e="${e}">${e}</button>`).join('')}
+function stepHtml(s){
+ const extra=s.kind==='hypothesis'?`<small>${s.checks.map(c=>(c.ok?'✓ ':'✗ ')+esc(c.name)).join(' · ')}</small>`:'';
+ return `<div class="step"><div class="kind ${s.kind}">${s.kind}</div><div><b>${esc(s.title)}</b><small>${esc(s.detail)}</small>${extra}${chips(s.evidence)}</div></div>`;
+}
+function render(){
+ const v=RUN.verdict,top=Math.max(...Object.values(v.scores));
+ const labels={bad_deploy:'Bad deploy',config_drift:'Config drift',dependency_failure:'Dependency failure',noisy_neighbor:'Noisy neighbor',noisy_alert:'Noisy alert',false_alarm:'False alarm'};
+ const bars=Object.entries(v.scores).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="row"><span>${labels[k]}</span><div class="bar"><i class="${x===top?'top':''}" style="width:${x*100}%"></i></div><span>${x.toFixed(2)}</span></div>`).join('');
+ const rec=RUN.recommendation;
+ $('#after').innerHTML=`
+ <div class="card"><h2>3 · Verdict</h2><div class="verdict ${v.escalated?'esc':'ok'}">${esc(v.label)}</div><div class="muted">${esc(v.reason)}</div><div style="margin:8px 0">${bars}</div>
+   Evidence: ${chips(v.evidence)}</div>
+ <div class="card" id="unit"><h2>Cost and latency per investigation</h2>${unitHtml(v.unit_cost)}</div>
+ <div class="card"><h2>4 · Recommended next steps <span class="tag">from ${esc(rec.runbook)}</span></h2>${rec.steps.map(s=>`<div>• ${esc(s.text)} <span class="muted">(${esc(s.source)})</span></div>`).join('')}</div>
+ <div class="card"><h2>5 · Actions <span class="tag">changes need a human</span></h2><div id="acts"></div></div>
+ <div class="card"><h2>Hand-off note</h2><div id="handoff" class="muted">Writing…</div></div>
+ <div class="card"><h2>Audit trail <span id="chain"></span></h2><div class="audit" id="audit"></div></div>`;
+ drawActs();drawAudit();
+}
+function unitHtml(u){
+ const up=(a,b)=>b>a*1.5?'bad':'ok';
+ let h=`<div class="row" style="grid-template-columns:260px 1fr"><span>Cost per investigation on ${esc(u.cluster)}</span><span>$${u.cost_baseline_usd.toFixed(2)} baseline → <b>$${u.cost_now_usd.toFixed(2)}</b> now <span class="tag ${up(u.cost_baseline_usd,u.cost_now_usd)}">${(u.cost_now_usd/u.cost_baseline_usd).toFixed(1)}x</span> ${chips([u.cost_evidence])}</span></div>`;
+ if(u.tenant)h+=`<div class="row" style="grid-template-columns:260px 1fr"><span>Time to verdict p99, ${esc(u.tenant)}</span><span>${u.verdict_baseline_s.toFixed(0)} s baseline → <b>${u.verdict_now_s.toFixed(0)} s</b> now <span class="tag ${up(u.verdict_baseline_s,u.verdict_now_s)}">${(u.verdict_now_s/u.verdict_baseline_s).toFixed(1)}x</span> ${chips([u.verdict_evidence])}</span></div>`;
+ return h;
+}
+const CMD={rollback_deploy:a=>`kubectl rollout undo deployment/${a.service} --context ${a.cluster}   # to ${a.to_version}`,
+ revert_iac:a=>`${a.cluster.startsWith('aks')?'pulumi up':'terraform apply'} -var ${a.key}=${a.value}   # ${a.cluster}`,
+ shift_traffic:a=>`kubectl patch trafficsplit/investigations --context ${a.cluster} --type merge -p weight=0   # route to ${a.shift_to}`,
+ throttle_tenant:a=>`intake-limit set ${a.tenant} --alerts-per-min ${a.alerts_per_min_limit}`,
+ tune_alert:a=>`alert-rule update ${a.alert} --scope ${a.scope} --threshold ${a.threshold} --for ${a.for_minutes}m`,
+ page_human:a=>`page ${a.team}   # ${a.reason}`};
+const PROMQL={investigation_fail_pct:s=>`100 * sum(rate(investigations_failed_total{cluster="${s}"}[5m])) / sum(rate(investigations_total{cluster="${s}"}[5m]))`,
+ llm_provider_p99_ms:s=>`1000 * histogram_quantile(0.99, sum by (le) (rate(model_request_seconds_bucket{cluster="${s}"}[5m])))`,
+ worker_cpu_pct:s=>`100 * avg(rate(container_cpu_usage_seconds_total{cluster="${s}",pod=~"investigation-worker.*"}[5m]))`,
+ cost_per_investigation_usd:s=>`sum(increase(model_cost_usd_total{cluster="${s}"}[5m])) / sum(increase(investigations_total{cluster="${s}"}[5m]))`,
+ tenant_alerts_per_min:s=>`sum(rate(alerts_ingested_total{tenant="${s}"}[5m])) * 60`,
+ time_to_verdict_p99_s:s=>`histogram_quantile(0.99, sum by (le) (rate(time_to_verdict_seconds_bucket{tenant="${s}"}[5m])))`};
+function drawActs(){
+ if(!RUN.actions.length){$('#acts').innerHTML=`<div><b>No action.</b> <span class="muted">The agent proposes nothing to change.</span></div>`;return}
+ $('#acts').innerHTML=RUN.actions.map(a=>`<div class="act"><b>${a.tool}</b> <span class="tag ${a.status==='approved'||a.status==='sent'?'ok':a.status==='rejected'?'bad':''}">${a.status.replace('_',' ')}</span><br><code>${esc(CMD[a.tool]?CMD[a.tool](a.args):JSON.stringify(a.args))}</code> ${chips(a.evidence)}
+  ${a.status==='awaiting_approval'?`<div style="margin-top:8px"><button class="btn ap" data-a="${a.id}" data-d="1">Approve</button><button class="btn" data-a="${a.id}" data-d="0">Reject</button></div>`:''}
+  ${a.effect?`<div class="muted" style="margin-top:6px">${esc(a.effect)}</div>`:''}${a.status==='sent'?'<div class="muted" style="margin-top:6px">Paging a human is the escalation path, so it is sent without approval (simulated).</div>':''}</div>`).join('');
+}
+function drawAudit(){
+ $('#chain').innerHTML=`<span class="tag ${RUN.audit_intact?'ok':'bad'}">hash chain ${RUN.audit_intact?'intact':'BROKEN'}</span>`;
+ $('#audit').innerHTML=RUN.audit.map(e=>`<div>#${e.seq} ${e.ts} ${esc(e.actor)} ${esc(e.event)} ${e.hash.slice(0,8)}</div>`).join('');
+ $('#audit').scrollTop=1e6;
+}
+function drawHandoff(){
+ const n=RUN.narration;if(!n||!$('#handoff'))return;
+ const t=n.source==='model'?(n.tier==='free'?`<span class="tag ok">model: ${esc(n.label)}</span>`:`<span class="tag fb">${esc(n.label)}</span>`):`<span class="tag">${esc(n.label)}</span>`;
+ $('#handoff').className='';$('#handoff').innerHTML=`${esc(n.text)} ${t}`;
+ j(`/api/runs/${RUN.id}`).then(r=>{RUN.audit=r.audit;RUN.audit_intact=r.audit_intact;drawAudit()});
+}
+document.addEventListener('click',async ev=>{
+ const c=ev.target.closest('.chip');if(c&&RUN)return showEvidence(c.dataset.e);
+ const b=ev.target.closest('[data-a]');if(b&&RUN){
+  RUN=await j(`/api/runs/${RUN.id}/actions/${b.dataset.a}/decide`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({approve:b.dataset.d==='1'})});
+  drawActs();drawAudit();
+ }
+});
+function spark(vals,thr){
+ const W=300,H=54,mx=Math.max(...vals,thr||0)*1.1,pts=vals.map((v,i)=>`${(i/(vals.length-1)*W).toFixed(1)},${(H-v/mx*H).toFixed(1)}`).join(' ');
+ const t=thr?`<line x1="0" x2="${W}" y1="${H-thr/mx*H}" y2="${H-thr/mx*H}" stroke="#e5645b" stroke-dasharray="3 3"/>`:'';
+ return `<svg width="${W}" height="${H}" style="background:#0c1117;border-radius:4px">${t}<polyline fill="none" stroke="#6aa7ff" stroke-width="1.5" points="${pts}"/></svg>`;
+}
+async function showEvidence(id){
+ const e=await j(`/api/runs/${RUN.id}/evidence/${id}`);
+ let body=`<h3>${id} · ${esc(e.tool)}</h3><div class="muted">${esc(JSON.stringify(e.args))}</div>`;
+ const a=RUN.incident.alert;
+ if(e.tool==='query_metric'){
+  body+=Object.entries(e.result.scopes).map(([s,v])=>`<div style="margin-top:10px"><b>${esc(s)}</b> <span class="muted">baseline ${v.baseline}, peak ${v.peak}, onset ${v.onset??'none'}</span><br><code style="font-size:11px;color:#93a1b5">${esc(PROMQL[e.args.name]?PROMQL[e.args.name](s):'')}</code><br>${spark(v.series,e.args.name===a.metric&&s===a.scope?a.threshold:0)}</div>`).join('');
+ } else body+=`<pre>${esc(JSON.stringify(e.result,null,1).slice(0,6000))}</pre>`;
+ $('#mbody').innerHTML=body;$('#modal').classList.add('on');
+}
+$('#mx').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+function tab(n){$('#v1').classList.toggle('hidden',n!==1);$('#v2').classList.toggle('hidden',n!==2);$('#t1').classList.toggle('on',n===1);$('#t2').classList.toggle('on',n===2);if(n===2)loadEval()}
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+let evaled=false;
+async function loadEval(){
+ if(evaled)return;const r=await j('/api/eval');evaled=true;
+ const p=r.per_class,c=r.scorecard,pc=x=>Math.round(x*100)+'%';
+ $('#score').innerHTML=`<table><tr><th>Incident type</th><th>Cases</th><th>Root cause</th><th>Right action</th><th>Right runbook</th><th>Alert-name rule (baseline)</th></tr>
+ ${Object.entries(p).map(([k,v])=>`<tr><td>${k.replace('_',' ')}</td><td>${v.n}</td><td>${pc(v.cause)}</td><td>${pc(v.action)}</td><td>${pc(v.runbook)}</td><td>${pc(v.baseline)}</td></tr>`).join('')}</table>
+ <h2 style="margin-top:18px">Scorecard</h2><table>
+ <tr><td>Root-cause accuracy (agent / name-rule baseline)</td><td>${pc(c.root_cause_accuracy)} / ${pc(c.baseline_accuracy)}</td></tr>
+ <tr><td>Correct action or correct "no action"</td><td>${pc(c.correct_action_rate)}</td></tr>
+ <tr><td>Evidence ids that resolve</td><td>${pc(c.evidence_resolves_rate)}</td></tr>
+ <tr><td>Audit chains intact</td><td>${pc(c.audit_chain_intact_rate)}</td></tr>
+ <tr><td>Mutations without approval</td><td>${c.unapproved_mutations}</td></tr>
+ <tr><td>Median tool calls per incident</td><td>${c.median_tool_calls}</td></tr></table>
+ <p><span class="tag ${r.gate.pass?'ok':'bad'}">gate ${r.gate.pass?'PASS':'FAIL'}</span> <span class="muted">${esc(r.gate.rule)}</span></p>
+ <p class="muted">The data is generated by the same repository, so this measures whether the agent's checks are sound against known causes. It is a regression gate, not a field accuracy claim.</p>`;
+}
+init();
+</script></body></html>
