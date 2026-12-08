@@ -8,7 +8,7 @@ import re
 import urllib.error
 import urllib.request
 
-SYSTEM = ("You write three plain sentences for a VP of Engineering summarising an automation "
+SYSTEM = ("You write two plain sentences for a VP of Engineering summarising an automation "
           "engagement. Use only the facts given. Do not add numbers, names or promises.")
 
 
@@ -22,9 +22,9 @@ def _gateway(facts: str, visitor: str) -> tuple[str, str, str]:
         base + "/v1/chat/completions",
         data=json.dumps({"messages": [{"role": "system", "content": SYSTEM},
                                       {"role": "user", "content": facts}],
-                         "max_tokens": 220}).encode(),
+                         "max_tokens": 110}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor})
-    with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "30"))) as r:  # noqa: S310
+    with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "40"))) as r:  # noqa: S310
         d = json.loads(r.read())
     return d["choices"][0]["message"]["content"], d.get("x_tier", ""), d.get("x_label", "")
 

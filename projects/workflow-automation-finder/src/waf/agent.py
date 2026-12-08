@@ -15,7 +15,6 @@ from mcp import ClientSession
 from waf import llm
 from waf.client import list_tool_specs, open_session
 from waf.models import Turn
-from waf.narrate import narrate
 from waf.planner import customer_of
 from waf.tools import mask_secrets
 from waf.view import build_view
@@ -61,7 +60,7 @@ def _tokens(turn: Turn) -> dict:
 
 async def run_agent(task: str, *, provider: str | None = "auto",
                     transport: str | None = None, url: str | None = None,
-                    visitor: str = "", max_calls: int = MAX_TOOL_CALLS) -> dict:
+                    max_calls: int = MAX_TOOL_CALLS) -> dict:
     max_calls = min(max_calls, MAX_TOOL_CALLS)
     task = mask_secrets(task)
     started = time.monotonic()
@@ -117,8 +116,8 @@ async def run_agent(task: str, *, provider: str | None = "auto",
             answer = f"Stopped: reached the {max_calls}-call tool budget."
 
     view = build_view(customer_of(task), steps)
-    narration = await asyncio.to_thread(narrate, view["facts"], visitor) if steps else {
-        "text": answer, "source": "template", "label": "Computed summary."}
+    narration = {"text": view["facts"] if steps else answer, "source": "template",
+                 "label": "Computed summary."}
     return {
         "task": task, "answer": _mask(answer), "view": view, "narration": narration, "steps": steps,
         "tool_calls": calls_made, "provider": last.provider if last else "offline",

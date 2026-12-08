@@ -103,3 +103,18 @@ def test_mcp_path_is_mounted():
     headers = {"accept": "application/json, text/event-stream"}
     with TestClient(create_app()) as fresh:
         assert fresh.post("/mcp", json={}, headers=headers).status_code != 404
+
+
+def test_narrate_endpoint_uses_stored_facts_only(monkeypatch):
+    body = run("Measure the payoff for northbound.")
+    assert body["facts_id"]
+    seen = {}
+
+    def fake(text, visitor=""):
+        seen["text"] = text
+        return {"text": "ok", "source": "gateway:free", "label": "free model"}
+
+    monkeypatch.setattr("waf.api.narrate", fake)
+    r = client.post(f"/narrate/{body['facts_id']}")
+    assert r.status_code == 200 and seen["text"] == body["view"]["facts"]
+    assert client.post("/narrate/nope").status_code == 404

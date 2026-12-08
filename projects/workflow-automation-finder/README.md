@@ -35,7 +35,7 @@ the support desk and press **Diagnose failures**, then **Measure payoff**.
 
 - **Code decides, the model phrases.** Ranking, validation, diagnosis and payoff are plain tested
   code. A model (through a shared free gateway, when configured) only writes the closing
-  summary, and any number in its text has to appear in the computed facts or the text is replaced
+  summary (it arrives a few seconds after the computed one, which is already final), and any number in its text has to appear in the computed facts or the text is replaced
   by the computed summary. The page says which one you are reading.
 - **The agent calls tools over real MCP.** The seven tools are an MCP server (stdio, streamable
   HTTP at `/mcp`, or in memory); the agent lists them and calls them through an MCP client.

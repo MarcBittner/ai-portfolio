@@ -5,12 +5,16 @@
   GET  /providers  model routing / availability (never exposes keys)
   GET  /tools      live tool list fetched from the MCP server
   POST /run        task -> agent trace + view (plan, artefact, validation, payoff)
+  POST /narrate/{id}  model-phrased summary of a run (gateway), computed summary otherwise
   GET  /eval       offline eval table (candidates, diagnosis, risks)
   ANY  /mcp        MCP streamable HTTP endpoint (connect your own client)
 """
 
+import asyncio
+import hashlib
 import json
 import os
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -24,6 +28,7 @@ from waf.agent import MAX_TOOL_CALLS, run_agent
 from waf.client import default_transport, list_tool_specs, open_session
 from waf.data import CUSTOMERS, process_log, samples
 from waf.examples import EXAMPLES, STAGE_TASKS
+from waf.narrate import narrate
 from waf.server import MAX_BODY, build_server
 
 _STATIC = Path(__file__).parent / "static"
@@ -74,9 +79,12 @@ def create_app() -> _BodyLimit:
 
     app = FastAPI(title="workflow-automation-finder", version=__version__, lifespan=lifespan)
 
+    facts: OrderedDict[str, str] = OrderedDict()
+
     @app.get("/health")
     def health() -> dict:
         return {"status": "ok", "version": __version__,
+                "gateway": bool(os.environ.get("LLM_GATEWAY_URL")),
                 "transport": default_transport(), "provider": llm.resolve_order()[0]}
 
     @app.get("/providers")
@@ -103,14 +111,28 @@ def create_app() -> _BodyLimit:
         return evalrun.run()
 
     @app.post("/run")
-    async def run(req: RunRequest, request: Request) -> dict:
-        visitor = (request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-                   or (request.client.host if request.client else ""))
+    async def run(req: RunRequest) -> dict:
         try:
-            return await run_agent(req.task, provider=req.provider, visitor=visitor,
-                                   transport=default_transport(), url=_self_url())
+            result = await run_agent(req.task, provider=req.provider,
+                                     transport=default_transport(), url=_self_url())
         except Exception as exc:
             raise HTTPException(502, f"agent run failed: {type(exc).__name__}") from exc
+        text = result["view"]["facts"]
+        fid = hashlib.sha256(text.encode()).hexdigest()[:16]
+        facts[fid] = text
+        while len(facts) > 200:
+            facts.popitem(last=False)
+        result["facts_id"] = fid
+        return result
+
+    @app.post("/narrate/{facts_id}")
+    async def narrate_run(facts_id: str, request: Request) -> dict:
+        text = facts.get(facts_id)
+        if text is None:
+            raise HTTPException(404, "unknown run")
+        visitor = (request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+                   or (request.client.host if request.client else ""))
+        return await asyncio.to_thread(narrate, text, visitor)
 
     @app.get("/limits")
     def limits() -> dict:
