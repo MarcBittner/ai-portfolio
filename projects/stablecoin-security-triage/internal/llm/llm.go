@@ -66,6 +66,9 @@ func (c *Client) Ask(ctx context.Context, system, prompt, facts, fallback, visit
 		req.Header.Set("x-visitor-id", visitor)
 		resp, err := c.HTTP.Do(req)
 		if err != nil {
+			if ctx.Err() != nil {
+				return template(fallback, "shared model is busy, timed out")
+			}
 			return template(fallback, "gateway unreachable")
 		}
 		raw, _ = io.ReadAll(io.LimitReader(resp.Body, 1<<20))
