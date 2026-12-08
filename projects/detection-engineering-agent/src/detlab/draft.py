@@ -3,7 +3,7 @@
 import re
 
 from detlab import model, rules
-from detlab.telemetry import THREATS
+from detlab.telemetry import THREATS, replay
 
 TEMPLATES = {
     "credential_stuffing": {"source": "auth", "where": [{"field": "outcome", "op": "eq", "value": "failure"},
@@ -34,8 +34,6 @@ FILTER = re.compile(r"^\s*(\w+)\s*(!=|>=|<=|=)\s*(.+?)\s*$")
 
 
 def vocab(source: str) -> str:
-    from detlab.telemetry import replay
-
     con = replay(1).con
     parts = []
     for col in ("action", "outcome", "role", "asn"):
@@ -120,6 +118,12 @@ def draft(threat_id: str | None, text: str, use_model: bool, visitor: str = "") 
             if cand is not None and not problems and cand["source"] != THREATS[tid]["source"]:
                 problems = [f"source {cand['source']!r} does not carry the telemetry for this threat "
                             f"({THREATS[tid]['source']})"]
+            if not problems:
+                bt = rules.backtest(rules.normalise(cand), replay(1), tid)
+                if bt["found"] == 0:
+                    problems = [f"smoke test: the rule finds none of the {bt['incidents']} incidents on the training replay"]
+                elif bt["alerts"] > rules.MAX_ALERTS_PER_DAY:
+                    problems = [f"smoke test: the rule raises {bt['alerts']} alerts in a day (cap {rules.MAX_ALERTS_PER_DAY})"]
             if not problems:
                 out["answer_source"], out["rule"] = "model", rules.normalise(cand)
             else:
