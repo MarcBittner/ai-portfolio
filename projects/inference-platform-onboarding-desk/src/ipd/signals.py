@@ -67,10 +67,19 @@ def rule_signals(a: Application) -> list[Signal]:
     return out
 
 
+CORROBORATE = {
+    "crypto_mining": re.compile(r"hash|proof|chain|token|coin|wallet|nonce|validator|rig|pool|full load|24/7", re.I),
+    "resale": re.compile(r"resell|rent|lease|clients?|customers?|agenc|brand|spare|capacity|white", re.I),
+}
+
+
 def model_signal(a: Application, category: str, quote: str) -> Signal | None:
-    """A model category counts only if its quote is really in the text and the rules have not already said the same."""
+    """A model category counts only if its short quote is really in the text, is not the whole text, and
+    contains a word that independently fits the category: a small model will otherwise flag anything."""
     q = quote.strip()
-    if category not in ("crypto_mining", "resale") or len(q) < 8 or q.lower() not in a.use_case.lower():
+    if category not in CORROBORATE or not 8 <= len(q) <= 90 or len(q.split()) > 12 or q.lower() not in a.use_case.lower():
+        return None
+    if len(q) > 0.8 * len(a.use_case.strip()) or not CORROBORATE[category].search(q):
         return None
     name = "mining_text" if category == "crypto_mining" else "resale_text"
     if any(s.name == name for s in rule_signals(a)):

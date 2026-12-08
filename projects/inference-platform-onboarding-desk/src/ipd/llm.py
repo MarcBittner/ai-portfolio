@@ -18,7 +18,7 @@ from .signals import CATEGORIES
 TIMEOUT = 110
 
 CLASSIFY_SYSTEM = (f"You read the use-case sentence of a GPU platform signup. Reply with one JSON object only: "
-                   f'{{"category": one of {list(CATEGORIES)}, "quote": exact words copied from the text that justify it}}.')
+                   f'{{"category": one of {list(CATEGORIES)}, "quote": at most 10 exact words copied from the text that justify it}}.')
 NARRATE_SYSTEM = ("You write for the on-call reviewer of a GPU inference platform. In at most three short sentences, say what to do with "
                   "this signup and why. Use only the facts given. Do not add numbers that are not in the facts.")
 NODE_SYSTEM = ("You write for a platform engineer onboarding a customer's GPU host. In at most three short sentences, say what to fix first "
