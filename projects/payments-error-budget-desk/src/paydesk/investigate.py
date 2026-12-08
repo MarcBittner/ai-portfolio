@@ -45,6 +45,8 @@ def parse(text: str, known: set[str]) -> dict:
         raise ValueError(f"model named an unlisted cause: {cause!r}")
     if not isinstance(cited, list) or not cited or not all(isinstance(c, str) for c in cited):
         raise ValueError("model cited no evidence")
+    # Small models often cite the whole line ("E2 14:00 ...") where the id was asked for.
+    cited = list(dict.fromkeys(re.sub(r"^\[?(E\d+)\b.*", r"\1", c, flags=re.S) for c in cited))
     invented = [c for c in cited if c not in known]
     if invented:
         raise ValueError(f"model cited evidence that does not exist: {', '.join(invented)}")

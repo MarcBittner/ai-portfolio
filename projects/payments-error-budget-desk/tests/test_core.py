@@ -44,6 +44,10 @@ def test_bad_model_replies_are_rejected(reply):
         parse(reply, {"E1"})
 
 
+def test_cited_lines_are_reduced_to_ids():
+    assert parse('{"cause":"capacity","evidence":["E1 14:00 pool full","E1"]}', {"E1"})["evidence"] == ["E1"]
+
+
 def test_model_disagreement_does_not_change_the_verdict(monkeypatch):
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Answer('{"cause":"bad_release","evidence":["E1"]}', "free", "m", 1, 1))
     result = investigate(sim.build("processor-outage"))
