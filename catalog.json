@@ -1448,5 +1448,10 @@
     "name": "legacy-cfml-strangler-planner",
     "tag": "Scans ColdFusion and SQL Server modules for card and health data, ports one slice to Node/TypeScript on Postgres with the card columns replaced by a processor token, and schedules cutovers around the Open Enrollment freeze; a model writes the query statement and a readiness note, and code rejects unsafe SQL, sensitive fields, invented ids or numbers",
     "url": "https://legacy-cfml-strangler-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-platform-sdk",
+    "tag": "Small agent platform with two agents on it (pharmacy support, clinical decision support): every action passes one gate (role, replay, validation, hash-chained audit), the model only labels and rewords and code checks it, 44-case eval gate, production-incident-to-eval loop, model routing with cost",
+    "url": "https://agent-platform-sdk.demo.tanglement.ai"
   }
 ]
