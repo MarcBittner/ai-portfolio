@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reasoning step tutor</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#15181d;--mut:#5b6573;--card:#fff;--line:#d9dee5;--ok:#17703a;--bad:#b3261e;--warn:#8a5a00;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:18px 24px;background:#10151c;color:#fff}header h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:#b8c2d0;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}
+h2{margin:0 0 4px;font-size:17px}.sub,.mut{color:var(--mut)}.sub{margin:0 0 12px}
+button{font:inherit;padding:6px 11px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button.on{outline:2px solid var(--acc)}
+textarea,select,input[type=text]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}
+textarea{width:100%;font-family:ui-monospace,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;background:#e8ecf2}
+.pill.ok{background:#dcf2e4;color:var(--ok)}.pill.bad{background:#fbe0de;color:var(--bad)}.pill.warn{background:#fcefd2;color:var(--warn)}
+.step{border-left:3px solid var(--line);padding:3px 0 3px 10px;margin:6px 0}.step.ok{border-color:var(--ok)}.step.wrong,.step.unreadable{border-color:var(--bad)}.step.ok_given_error{border-color:var(--warn)}
+code,pre{font:12.5px ui-monospace,monospace}pre{background:#f1f3f6;padding:8px;border-radius:6px;overflow:auto;margin:4px 0}
+.hint{background:#f1f6ff;border:1px solid #c9d8f7;border-radius:6px;padding:10px;margin:8px 0}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.bar{display:inline-block;height:10px;background:var(--acc);border-radius:5px;vertical-align:middle}.barbg{display:inline-block;width:120px;background:#e8ecf2;border-radius:5px}
+</style></head><body>
+<header><h1>Reasoning step tutor</h1>
+<p>A student writes a worked solution, one line per step. Code checks every line exactly and names the first misconception; the language model only asks the guiding question, and code decides whether that question may be shown. Practice progress comes from an event log you can replay.</p></header>
+<main>
+<section id="s0"><h2>1. Sign in</h2>
+<p class="sub">Demo sign-in, no password: pick a name and a role. The server signs a token and every endpoint checks the role.</p>
+<div class="row"><input id="name" type="text" value="Ana" size="10"><button id="asStudent" class="primary">Sign in as student</button><button id="asTeacher">Sign in as teacher</button><span id="who" class="pill">signed out</span></div></section>
+
+<section id="s1" hidden><h2>2. Work a problem</h2>
+<p class="sub">Pick a problem, load a sample (or type your own lines, one equation per line), press Check.</p>
+<div class="row"><select id="prob"></select><span id="samples"></span></div>
+<textarea id="steps" rows="5" placeholder="3x - 6 + 4 = 2x + 9"></textarea>
+<div class="row"><button class="primary" id="check">Check my steps</button><label class="mut"><input type="checkbox" id="useModel" checked> let the language model write the hint</label></div>
+<div id="result"></div></section>
+
+<section id="s2" hidden><h2>3. My mastery</h2><div id="me"></div></section>
+
+<section id="s3" hidden><h2>Teacher view</h2>
+<p class="sub">Class board, built from the event log by a consumer. Rebuild drops it and replays the log; the result must match.</p>
+<div class="row"><button class="primary" id="loadClass">Class board</button><button id="rebuild">Rebuild from event log</button><button id="tryStudent">Call teacher endpoint as a student</button></div>
+<div id="teacher"></div></section>
+<p class="mut">Design notes, how to run it and the checks: README, "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let TOKEN=null,ROLE=null,DATA=null;
+function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}
+ for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(String(c)));return e}
+async function api(path,opt={},token=TOKEN){const r=await fetch(path,{...opt,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})}});
+ let j=null;try{j=await r.json()}catch(e){}return{status:r.status,body:j}}
+async function login(role){const r=await api('/api/login',{method:'POST',body:JSON.stringify({name:$('name').value.trim(),role})},null);
+ if(r.status!==200){$('who').textContent='sign-in failed: '+(r.body&&r.body.detail);return}
+ TOKEN=r.body.token;ROLE=role;$('who').textContent=r.body.name+' ('+role+')';$('who').className='pill ok';
+ $('s1').hidden=$('s2').hidden=role!=='student';$('s3').hidden=role!=='teacher';
+ if(role==='student'){await loadProblems();await loadMe()}}
+$('asStudent').onclick=()=>login('student');$('asTeacher').onclick=()=>login('teacher');
+async function loadProblems(){const r=await api('/api/problems');DATA=r.body;const sel=$('prob');sel.innerHTML='';
+ for(const p of DATA.problems)sel.append(h('option',{value:p.id},p.text));sel.onchange=showSamples;showSamples()}
+function showSamples(){const p=DATA.problems.find(x=>x.id===$('prob').value);const box=$('samples');box.innerHTML='';
+ p.samples.forEach((s,i)=>box.append(h('button',{id:'sample'+i,onclick:()=>{$('steps').value=s.steps.join('\n')}},s.label)));
+ $('steps').value='';$('result').innerHTML=''}
+$('check').onclick=async()=>{const steps=$('steps').value.split('\n').filter(s=>s.trim());
+ $('result').innerHTML='';$('result').append(h('p',{class:'mut'},'checking…'));
+ const r=await api('/api/check',{method:'POST',body:JSON.stringify({problem_id:$('prob').value,steps,use_model:$('useModel').checked})});
+ const out=$('result');out.innerHTML='';
+ if(r.status!==200){out.append(h('p',{class:'pill bad'},JSON.stringify(r.body)));return}
+ const d=r.body;
+ for(const s of d.steps)out.append(h('div',{class:'step '+s.status},h('code',{},s.n+'. '+s.text),' ',
+   h('span',{class:'pill '+(s.status==='ok'?'ok':s.status==='ok_given_error'?'warn':'bad')},s.status==='ok'?'ok':s.status==='ok_given_error'?'carried slip':s.status),h('div',{class:'mut'},s.note)));
+ if(d.solved)out.append(h('p',{class:'pill ok',id:'verdict'},'Solved: x = '+d.solution));
+ else if(d.first_error)out.append(h('p',{class:'pill bad',id:'verdict'},'First problem on line '+d.first_error.n+(d.first_error.misconception?' ('+d.first_error.misconception+')':'')));
+ else out.append(h('p',{class:'pill warn',id:'verdict'},'Every line so far is correct, but you have not reached x = a number yet'));
+ if(d.hint){const t=d.hint;let tag=t.source==='model'?'Written by the language model ('+t.tier+(t.label?': '+t.label:'')+'), passed the answer-leak check':'Built-in question';
+  out.append(h('div',{class:'hint',id:'hint'},h('div',{},t.text),h('div',{class:'mut'},tag+(t.note?'. '+t.note:''))))}
+ if(d.next)out.append(h('p',{class:'mut'},'Suggested next: '+d.next.because+' → ',h('button',{onclick:()=>{$('prob').value=d.next.problem_id;showSamples()}},'open it')));
+ out.append(h('details',{},h('summary',{},'Request trace and event'),h('pre',{},'event offset '+d.event_offset+'\n'+d.trace.map(s=>s.name.padEnd(16)+' +'+s.start_ms+'ms  '+s.ms+'ms').join('\n'))));
+ loadMe()};
+async function loadMe(){const r=await api('/api/me');const d=r.body,box=$('me');box.innerHTML='';
+ const t=h('table',{},h('tr',{},h('th',{},'Skill'),h('th',{},'Mastery')));
+ for(const[k,v]of Object.entries(d.skills)){const m=d.mastery[k];t.append(h('tr',{},h('td',{},v),h('td',{},m===undefined?'not tried yet':h('span',{},h('span',{class:'barbg'},h('span',{class:'bar',style:'width:'+Math.round(m*120)+'px'})),' '+m.toFixed(2)))))}
+ box.append(t,h('p',{class:'mut'},d.attempts+' checks so far, '+d.solved+' problems solved.'))}
+$('loadClass').onclick=async()=>{const r=await api('/api/class'),e=await api('/api/events');const box=$('teacher');box.innerHTML='';
+ const t=h('table',{id:'board'},h('tr',{},h('th',{},'Learner'),h('th',{},'Solved'),h('th',{},'Checks'),h('th',{},'Weakest skill'),h('th',{},'Misconceptions')));
+ for(const l of r.body.learners)t.append(h('tr',{},h('td',{},l.learner),h('td',{},l.solved),h('td',{},l.attempts),h('td',{},l.weakest?r.body.skills[l.weakest]+' ('+l.mastery[l.weakest].toFixed(2)+')':'-'),h('td',{},Object.entries(l.misconceptions).map(([k,v])=>k+' ×'+v).join(', ')||'-')));
+ box.append(t,h('pre',{},'event log head: '+e.body.head+'   schema version: '+e.body.schema+'\n'+Object.entries(e.body.consumers).map(([k,v])=>k+': next offset '+v.next+', lag '+v.lag).join('\n')))};
+$('rebuild').onclick=async()=>{const r=await api('/api/rebuild',{method:'POST'});$('teacher').prepend(h('p',{class:'pill '+(r.body.identical?'ok':'bad'),id:'rebuildOut'},'Replayed '+r.body.replayed+' consumer deliveries; rebuilt board identical: '+r.body.identical))};
+$('tryStudent').onclick=async()=>{const l=await api('/api/login',{method:'POST',body:JSON.stringify({name:'Ana',role:'student'})},null);
+ const r=await api('/api/class',{},l.body.token);$('teacher').prepend(h('p',{class:'pill warn',id:'denied'},'As student "Ana": HTTP '+r.status+' '+(r.body&&r.body.detail)))};
+</script></body></html>
