@@ -51,11 +51,13 @@ def test_trend_is_consistent_with_rows():
 
 def test_verifiers():
     c = engine.clusters(1)[0]
-    good = "Four buckets lost encryption or public blocking after CHG-418 [C03]. Platform should re-apply the module settings."
-    assert draft.verify_note(good, c)[0]
-    assert not draft.verify_note("Buckets drifted [C03]. Platform fixes it.", c)[0]
-    assert not draft.verify_note("Buckets drifted after CHG-418 [C09]. Platform fixes it.", c)[0]
-    assert not draft.verify_note("Buckets drifted after CHG-418 [C03] for 99 days. Platform fixes it.", c)[0]
+    assert "[C03, C04]" in draft.note_facts(c) and "CHG-418" in draft.note_facts(c)
+    assert draft.verify_note("Platform should re-enable encryption on the buckets this week.", c)[0]
+    assert draft.verify_note("Platform should re-apply the storage settings to audit-archive-2.", c)[0]
+    assert not draft.verify_note("Platform should re-apply the settings within 99 days.", c)[0]
+    assert not draft.verify_note("Platform should decrypt the buckets.", c)[0]
+    assert not draft.verify_note("Security should look at it.", c)[0]
+    assert not draft.verify_note("Platform should fix it [C03]. Then report back.", c)[0]
     plan = engine.request_plan(3, "Show evidence that customer data in S3 is encrypted at rest")
     cid = plan["tests"][0]
     assert draft.verify_answer(f"One bucket fails encryption [{cid}]. Platform owns the fix.", plan)[0]
