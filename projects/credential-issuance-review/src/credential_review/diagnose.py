@@ -11,18 +11,18 @@ from . import build
 from .data import BASE_MAPPING
 
 CAUSES: dict[str, dict[str, Any]] = {
-    "meta.https": {"knob": "issuer_url", "cause": "The issuer is configured with a plain http URL", "log": r"http"},
-    "offer.tx_code": {"knob": "tx_code", "cause": "The pre-authorized offer is sent without a one-time code", "log": r"tx_code"},
-    "map.parse": {"knob": "date_format", "cause": "The export's date format does not match the mapping", "log": r"time data|does not match format"},
-    "status.present": {"knob": "status_list_url", "cause": "No status list URL is configured, so credentials cannot be revoked", "log": r"STATUS_LIST"},
-    "vc.pii": {"knob": "include_ssn", "cause": "A sensitive identifier is copied from the legacy record into the credential", "log": r"ssn"},
-    "key.cover": {"knob": "dsc_not_after", "cause": "The signing certificate ends before the credentials it signs", "log": r"certificate|expire"},
-    "sig.alg": {"knob": "alg", "cause": "A signature algorithm outside the allowed set is configured", "log": r"alg|signed with"},
-    "mdoc.digest": {"knob": "digest_alg", "cause": "A weak digest algorithm is configured", "log": r"digest"},
-    "mdoc.doctype": {"knob": "doctype", "cause": "The mdoc docType is mistyped", "log": r"docType"},
-    "mdoc.mso_validity": {"knob": "validity_days", "cause": "Credential validity exceeds the policy limit", "log": r"validity"},
-    "vc.validity": {"knob": "date_format", "cause": "Dates are read in the wrong order, so validFrom lands after validUntil", "log": r"time data|date"},
-    "vc.expiry": {"knob": "validity_days", "cause": "Credentials are issued without an expiry", "log": r"expir"},
+    "meta.https": {"plain": "Serve the issuer over https.", "knob": "issuer_url", "cause": "The issuer is configured with a plain http URL", "log": r"http"},
+    "offer.tx_code": {"plain": "Require a one-time code on the offer.", "knob": "tx_code", "cause": "The pre-authorized offer is sent without a one-time code", "log": r"tx_code"},
+    "map.parse": {"plain": "Read the export dates as month/day/year.", "knob": "date_format", "cause": "The export's date format does not match the mapping", "log": r"time data|does not match format"},
+    "status.present": {"plain": "Configure a revocation status list.", "knob": "status_list_url", "cause": "No status list URL is configured, so credentials cannot be revoked", "log": r"STATUS_LIST"},
+    "vc.pii": {"plain": "Stop copying the social security number into the credential.", "knob": "include_ssn", "cause": "A sensitive identifier is copied from the legacy record into the credential", "log": r"ssn"},
+    "key.cover": {"plain": "Replace the signing certificate with one that outlasts every credential.", "knob": "dsc_not_after", "cause": "The signing certificate ends before the credentials it signs", "log": r"certificate|expire"},
+    "sig.alg": {"plain": "Sign with ES256.", "knob": "alg", "cause": "A signature algorithm outside the allowed set is configured", "log": r"alg|signed with"},
+    "mdoc.digest": {"plain": "Use SHA-256 digests.", "knob": "digest_alg", "cause": "A weak digest algorithm is configured", "log": r"digest"},
+    "mdoc.doctype": {"plain": "Correct the document type.", "knob": "doctype", "cause": "The mdoc docType is mistyped", "log": r"docType"},
+    "mdoc.mso_validity": {"plain": "Shorten the credential validity.", "knob": "validity_days", "cause": "Credential validity exceeds the policy limit", "log": r"validity"},
+    "vc.validity": {"plain": "Read the export dates in the right order.", "knob": "date_format", "cause": "Dates are read in the wrong order, so validFrom lands after validUntil", "log": r"time data|date"},
+    "vc.expiry": {"plain": "Give every credential an expiry.", "knob": "validity_days", "cause": "Credentials are issued without an expiry", "log": r"expir"},
 }
 
 
@@ -102,7 +102,7 @@ def diagnose(c: dict[str, Any], violations: list[dict[str, str]]) -> list[dict[s
             "rule": rule, "cause": meta["cause"] + ".", "knob": knob, "was": c["mapping"][knob],
             "patch": {knob: value}, "count": len(group), "evidence": _evidence(rule, group, c),
             "note": extra.strip(),
-            "fix": f"Set {knob} to {value!r}.",
+            "fix": f"Set {knob} to {value!r}.", "plain": meta["plain"],
         })
     order = ["map.parse", "meta.https", "offer.tx_code", "vc.pii", "status.present", "key.cover"]
     return sorted(out, key=lambda x: order.index(x["rule"]) if x["rule"] in order else 99)

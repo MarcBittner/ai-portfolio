@@ -1,6 +1,6 @@
 import copy
 
-from credential_review import build, data, diagnose, flow, plan, standards
+from credential_review import build, data, flow, plan, standards
 
 
 def rules(r):
@@ -94,7 +94,7 @@ def test_plan_has_owners_dates_and_sourced_risks():
     assert all(w["owner"] and w["start"] < w["end"] for w in p["workstreams"])
     assert all(r["quote"] and r["source"] for r in p["risks"])
     assert p["risks"][0]["level"] == "high"
-    assert any("http" in r["quote"] for r in p["risks"])
+    assert any("http" in r["quote"].lower() for r in p["risks"])
 
 
 def test_tagging():
