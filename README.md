@@ -48,6 +48,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [mcp-forge](https://mcp-forge-d280.onrender.com) — MCP server plus a tool-using agent over four deterministic JSON-schema tools.
 - [agent-evals](https://agent-evals.onrender.com) — Agent trajectory evaluation: 30 tasks, a 12-config leaderboard, and a per-task diff against the gold path.
 - [llm-trace](https://llm-trace.onrender.com) — LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.
+- [struct-ft](https://struct-ft.onrender.com) — Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.
 
 All 29 projects are listed in the [table below](#live-demos).
 

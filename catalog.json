@@ -163,5 +163,10 @@
     "name": "llm-trace",
     "tag": "LLM observability: OpenTelemetry GenAI spans, a waterfall, token and cost per span, and v1 vs v2 prompt comparison.",
     "url": "https://llm-trace.onrender.com"
+  },
+  {
+    "name": "struct-ft",
+    "tag": "Schema-constrained extraction with a validate-and-repair loop, plus a fine-tune dataset builder and before/after eval harness.",
+    "url": "https://struct-ft.onrender.com"
   }
 ]

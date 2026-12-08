@@ -48,6 +48,7 @@ DEMOS = {
     "rag-lab": {"kind": "rag-lab"},
     "agent-evals": {"kind": "agent-evals"},
     "llm-trace": {"kind": "llm-trace"},
+    "struct-ft": {"kind": "struct-ft"},
 }
 
 
@@ -176,6 +177,18 @@ def llm_trace_runner(page):
     return ["#cmp", "#stats", "#status"], {"#cmp": "", "#stats": "", "#status": ""}, done, "#status"
 
 
+def struct_ft_runner(i):
+    def run(page):
+        page.wait_for_selector("#examples button")
+        page.locator("#examples button").nth(i).click()
+        def done():
+            page.wait_for_function(
+                "()=>{const s=document.querySelector('#status');return s&&!s.hidden&&(s.textContent==='done'||s.textContent.startsWith('error'))}",
+                timeout=STEP_MS)
+        return ["#timeline", "#summary"], {"#timeline": "", "#summary": ""}, done, "#status"
+    return run
+
+
 def main(argv):
     out = "ui-walk-out"
     args = list(argv)
@@ -207,6 +220,8 @@ def main(argv):
                 items = [(0, "12-config comparison", agent_evals_runner)]
             elif cfg["kind"] == "llm-trace":
                 items = [(0, "guided tour", llm_trace_runner)]
+            elif cfg["kind"] == "struct-ft":
+                items = [(i, f"sample {i + 1}", struct_ft_runner(i)) for i in range(3)]
             else:
                 items = [(0, "default sweep", rag_runner)]
             for i, label, run in items:
