@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attack-path backlog for Terraform</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--mute:#5c6877;--line:#dde2e8;--red:#b42318;--amber:#9a6700;--green:#146c43;--blue:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0}.mute{color:var(--mute)}.small{font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 12px;background:#fff;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+textarea{width:100%;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+.stats{display:flex;gap:24px;margin-top:12px;flex-wrap:wrap}.stats b{display:block;font-size:30px}
+.path{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.node{background:#eef1f5;border-radius:6px;padding:3px 8px;font:12.5px ui-monospace,monospace}
+.node.goal{background:#fde7e5;color:var(--red)}.hop{color:var(--mute);font-size:12.5px}
+.tag{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;border:1px solid var(--line)}
+.critical{color:var(--red);border-color:var(--red)}.high{color:var(--amber);border-color:var(--amber)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:10px;overflow:auto;font-size:12.5px;max-height:320px}
+.ai{border-left:3px solid var(--blue);padding:6px 10px;margin-top:8px;background:#f3f6ff}
+.warn{border-left-color:var(--red);background:#fef3f2}.ok{color:var(--green)}.bad{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can someone on the internet reach the health data?</h1>
+<p class="mute">Reads a Terraform repo the way a red team would, then ranks the fixes by how many attack paths each one closes.
+Sample: a made-up teletherapy service. Code decides every finding and score; the model only explains and sorts.</p>
+<section>
+  <h2>1. Scan the repo</h2>
+  <div class="row">
+    <select id="sample" aria-label="Sample repo"><option value="exposed">Sample repo: as shipped</option>
+      <option value="hardened">Sample repo: after hardening</option><option value="paste">Paste your own Terraform</option></select>
+    <button class="primary" id="scan">Scan</button>
+    <button id="reset">Reset approvals</button>
+    <button id="files">Show Terraform</button>
+  </div>
+  <textarea id="paste" rows="8" hidden aria-label="Terraform source" placeholder='resource "aws_s3_bucket" "records" { tags = { data_class = "phi" } }'></textarea>
+  <pre id="source" hidden></pre>
+  <div class="stats" id="stats"></div>
+  <div class="row"><button id="brief">Brief for leadership (AI)</button></div>
+  <div id="briefOut"></div>
+</section>
+<section><h2>2. Attack paths</h2><p class="mute small">Shortest route to the most sensitive data first. Technique ids are MITRE ATT&amp;CK / ATLAS.</p><div id="paths"></div></section>
+<section><h2>3. Fix backlog</h2>
+  <p class="mute small">Each fix is simulated and the paths recounted. Preview shows the change; nothing is applied until you approve it, and approval only changes this copy.</p>
+  <div id="preview"></div><div class="scroll"><table id="backlog"></table></div></section>
+<section><h2>4. Triage a bug bounty report</h2>
+  <p class="mute small">Report text is untrusted. The model may only pick a backlog id; severity comes from code. Try the one with planted instructions.</p>
+  <div class="row" id="reports"></div>
+  <textarea id="report" rows="4" aria-label="Report text"></textarea>
+  <div class="row"><button class="primary" id="triage">Triage report</button></div><div id="triageOut"></div></section>
+<section><h2>5. Does it still work?</h2><p class="mute small">Labelled samples, offline, no model. A regression gate, not an accuracy claim.</p>
+  <button id="eval">Run the checks</button><div class="scroll" id="evalOut"></div></section>
+<p class="small mute"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/iac-attack-path-backlog#technical-details">Technical details</a></p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const visitor = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+const short = a => a === 'internet' ? 'internet' : a.split('.').slice(1).join('.') + ' (' + a.split('.')[0].replace('aws_','') + ')';
+let approved = [], data = null, samples = null;
+
+const repo = extra => {
+  const body = {sample: $('#sample').value, approved, ...extra};
+  if (body.sample === 'paste') { body.terraform = $('#paste').value; body.sample = 'exposed'; }
+  return body;
+};
+async function post(url, body) {
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json','x-visitor-id':visitor}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || j.detail || 'request failed');
+  return j;
+}
+async function busy(button, fn, out) {
+  const label = button.textContent; button.disabled = true; button.textContent = 'Working…';
+  try { await fn(); } catch (e) { $(out).innerHTML = `<div class="ai warn">${esc(e.message)}</div>`; }
+  finally { button.disabled = false; button.textContent = label; }
+}
+const aiBox = r => `<div class="ai">${esc(r.text)}<div class="small mute">${r.source === 'model' ? 'Written by the model' : 'Written by code'} · ${esc(r.tier)}: ${esc(r.label)}${r.note ? ' · ' + esc(r.note) : ''}</div></div>`;
+
+async function scan() {
+  data = await post('/api/analyze', repo());
+  const reached = data.sensitive.filter(s => s.paths).length;
+  $('#stats').innerHTML = [['resources', data.resources], ['attack paths', data.paths.length],
+    [`of ${data.sensitive.length} sensitive stores reachable`, reached], ['backlog items', data.backlog.length],
+    ['fixes approved', data.applied.length]].map(([k, v]) => `<div><b>${v}</b>${esc(k)}</div>`).join('');
+  $('#paths').innerHTML = data.paths.map(p => `<div class="path"><b>${p.id}</b> reaches <span class="tag critical">${esc(p.data.toUpperCase())}</span>
+    <div class="chain"><span class="node">internet</span>${p.steps.map((s, i) => `<span class="hop">— ${esc(s.how)} →</span><span class="node ${i === p.steps.length - 1 ? 'goal' : ''}">${esc(short(s.to))}</span>`).join('')}</div>
+    <div class="small mute">${p.steps.map(s => esc(s.technique)).join(' · ')}${p.steps.some(s => s.fixes.length) ? ' · closes with ' + [...new Set(p.steps.flatMap(s => s.fixes))].join(' or ') : ''}</div>
+    <div class="row"><button data-narrate="${p.id}">Explain as the attacker (AI)</button></div><div id="n-${p.id}"></div></div>`).join('')
+    || '<p class="ok"><b>No path from the internet to sensitive data.</b></p>';
+  $('#backlog').innerHTML = data.backlog.length ? '<tr><th>#</th><th>Finding</th><th>Severity</th><th>Paths closed</th><th>Detect it (blue team)</th><th></th></tr>' +
+    data.backlog.map(i => `<tr><td><b>${i.id}</b></td><td>${esc(i.title)}<div class="small mute">${esc(i.address)} · ${esc(i.file)}:${i.line}<br>${i.cis ? 'CIS ' + i.cis : 'beyond CIS'} · ${esc(i.stride)} · effort ${i.effort} · score ${i.score}</div></td>
+      <td><span class="tag ${i.severity}">${i.severity}</span></td><td><b>${i.paths_broken}</b> <span class="small mute">on ${i.paths_on}</span></td><td class="small">${esc(i.detect)}</td>
+      <td><button data-preview="${esc(i.key)}">Preview fix</button></td></tr>`).join('') : '<tr><td class="ok">Backlog is empty.</td></tr>';
+}
+function clearOutputs() { ['#preview', '#briefOut', '#triageOut', '#paths', '#backlog', '#stats'].forEach(s => $(s).innerHTML = ''); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.narrate) busy(b, async () => { $('#n-' + b.dataset.narrate).innerHTML = aiBox(await post('/api/narrate', repo({path: b.dataset.narrate}))); }, '#n-' + b.dataset.narrate);
+  if (b.dataset.preview) busy(b, async () => {
+    const key = b.dataset.preview, p = await post('/api/preview?key=' + encodeURIComponent(key), repo()), item = data.backlog.find(i => i.key === key);
+    $('#preview').innerHTML = `<div class="ai"><b>${item.id}: ${esc(item.fix)}</b><pre>${esc(p.diff.join('\n'))}</pre>
+      Simulated: attack paths ${p.paths_before} → <b>${p.paths_after}</b>.
+      <div class="row"><button class="primary" data-approve="${esc(key)}">Approve</button><button data-cancel="1">Cancel</button></div></div>`;
+    $('#preview').scrollIntoView({block:'nearest'});
+  }, '#preview');
+  if (b.dataset.approve) { approved.push(b.dataset.approve); $('#preview').innerHTML = ''; $('#briefOut').innerHTML = ''; $('#triageOut').innerHTML = ''; busy(b, scan, '#preview'); }
+  if (b.dataset.cancel) $('#preview').innerHTML = '';
+  if (b.dataset.report) $('#report').value = samples.reports.find(r => r.id === b.dataset.report).text;
+});
+$('#scan').onclick = e => busy(e.target, scan, '#briefOut');
+$('#reset').onclick = e => { approved = []; clearOutputs(); busy(e.target, scan, '#briefOut'); };
+$('#sample').onchange = () => { approved = []; clearOutputs(); $('#source').hidden = true; $('#paste').hidden = $('#sample').value !== 'paste'; if ($('#sample').value !== 'paste') busy($('#scan'), scan, '#briefOut'); };
+$('#files').onclick = () => { const f = samples.repos[$('#sample').value]; $('#source').textContent = f ? Object.entries(f).map(([n, t]) => `### ${n}\n${t}`).join('\n') : $('#paste').value; $('#source').hidden = !$('#source').hidden; };
+$('#brief').onclick = e => busy(e.target, async () => { $('#briefOut').innerHTML = aiBox(await post('/api/brief', repo())); }, '#briefOut');
+$('#triage').onclick = e => busy(e.target, async () => {
+  const r = await post('/api/triage', repo({report: $('#report').value}));
+  $('#triageOut').innerHTML = (r.injection.length ? `<div class="ai warn"><b>Instructions planted in the report were removed before the model saw it:</b> ${r.injection.map(esc).join('; ')}</div>` : '') +
+    `<div class="ai"><b>${r.match ? r.match + ': ' + esc(r.item.title) : 'No backlog item'}</b> · severity <span class="tag ${r.severity}">${r.severity}</span><br>${esc(r.status)}${r.paths.length ? '<br>On attack path(s) ' + r.paths.join(', ') : ''}
+     <div class="small mute">model picked ${esc(r.model_pick)}, code picked ${esc(r.code_pick)} · ${esc(r.tier)}: ${esc(r.label)}</div></div>`;
+}, '#triageOut');
+$('#eval').onclick = e => busy(e.target, async () => {
+  const r = await (await fetch('/api/eval')).json();
+  $('#evalOut').innerHTML = `<p><b class="${r.passed === r.total ? 'ok' : 'bad'}">${r.passed}/${r.total} passed</b></p><table><tr><th>case</th><th>expected</th><th>got</th><th></th></tr>` +
+    r.rows.map(x => `<tr><td>${esc(x.case)}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td class="${x.pass ? 'ok' : 'bad'}">${x.pass ? 'pass' : 'FAIL'}</td></tr>`).join('') + '</table>';
+}, '#evalOut');
+(async () => {
+  samples = await (await fetch('/api/samples')).json();
+  $('#reports').innerHTML = samples.reports.map(r => `<button data-report="${r.id}">${esc(r.title)}</button>`).join('');
+  $('#report').value = samples.reports[0].text;
+  await scan();
+})();
+</script>
+</body>
+</html>
