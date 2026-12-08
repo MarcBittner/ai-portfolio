@@ -13,9 +13,9 @@ def test_template_passes_its_own_validator():
     assert validate(inc, template(inc)["body"]) is None
 
 
-def test_validator_rejects_wrong_equipment_numbers_and_missing_names():
+def test_validator_rejects_numbers_foreign_equipment_and_empty():
     inc = _ups()
-    assert "does not name" in validate(inc, "Something is wrong at iad1.")
-    assert "number" in validate(inc, "iad1 ups-a down, 47 racks hot.")
-    assert "not part of this incident" in validate(inc, "iad1 ups-a down; check pdu-c1.")
-    assert "does not name site" in validate(inc, "ups-a on battery.")
+    assert validate(inc, "Mains power is out and the UPS is carrying the load.") is None
+    assert "number" in validate(inc, "47 racks are hot.")
+    assert "not part of this incident" in validate(inc, "Check pdu-c1 as well.")
+    assert validate(inc, "  ") == "empty or too long"

@@ -8,7 +8,7 @@ An alarm desk for a network of remotely operated data centers. Five sites raise 
 
 1. Press **1. Replay the storm**. The queue delivers about 55 messages: some are redelivered duplicates, two are malformed and go to a dead-letter list. What is left, 48 alarms, becomes 9 tickets.
 2. Press **2. Open the Ashburn power ticket**. One UPS fault explains the PDU undervoltage, the hot rack and a silent sensor. Five alarms, one ticket, raised to P1 because a rack is heating up. The tree shows which alarm is the root and which are consequences.
-3. Press **3. Draft its text with AI**. A model words the ticket. The page says which model answered, and says so when its text was thrown away because it named the wrong equipment or invented a number.
+3. Press **3. Draft its text with AI**. A model adds one plain sentence to the ticket text. The page says which model answered, and says so when its text was thrown away because it named other equipment or invented a number.
 4. Press **4. Planned test at Dallas**. A UPS battery test is inside a change window, so its three alarms open no ticket. A door forced open in the same window still does, at P1: security alarms are never suppressed.
 5. Press **5. Let 30 minutes pass**. Unacknowledged tickets past their SLA page their on-call lead once. Acknowledge a ticket first and it is left alone.
 6. Press **6. Show the eval**: 8 generated storms scored against known root causes, and the cases it gets wrong.
@@ -17,8 +17,8 @@ You can also edit the alarm lines in the box and press **Replay this feed**.
 
 ## Why it is built this way
 
-- **The code decides what the root cause is; the model only words the ticket.** Grouping uses the site's dependency tree (UPS feeds PDUs feed racks; a gateway carries its sensors) and a 10-minute causal window. A model never chooses the root cause or the priority.
-- **Model text is checked.** It is kept only if it names the site and the root equipment, mentions no other equipment, and adds no number the facts do not contain. Otherwise the template text is shown and the page says why.
+- **The code decides what the root cause is; the model only adds one sentence to the ticket.** Grouping uses the site's dependency tree (UPS feeds PDUs feed racks; a gateway carries its sensors) and a 10-minute causal window. A model never chooses the root cause or the priority.
+- **Model text is checked.** Code writes the facts line and the routing line; the model adds one sentence between them, kept only if it mentions no other equipment and adds no number the facts do not contain. Otherwise the template text is shown and the page says why.
 - **Delivery is at-least-once, so ingestion is idempotent.** Re-sending the storm opens no second ticket. Bad messages are kept with the reason instead of vanishing.
 - **Safety floors.** A door forced open cannot be suppressed by a maintenance window. Every state change is written to a hash-chained audit log.
 - **It shows its misses.** A child alarm that arrives after the causal window opens its own ticket. The eval reports that case rather than hiding it.

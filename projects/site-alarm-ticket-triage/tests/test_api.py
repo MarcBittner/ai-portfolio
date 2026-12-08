@@ -45,12 +45,12 @@ def test_draft_offline_and_with_model(monkeypatch):
     out = c.post(f"/api/tickets/{t['id']}/draft", json={"use_llm": True}, headers=H).json()
     assert "offline" in out["source"] and "ups-a" in out["body"]
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
-    at = t["incident"]["root"]["t"]
-    ok = f"iad1 ups-a is on battery since 02:00:{at:02d} with 4 dependent alarms; P1, facilities."
+    ok = "The UPS has lost mains power and is carrying the load."
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply(ok, "fallback", "small fallback model"))
     out = c.post(f"/api/tickets/{t['id']}/draft", json={"use_llm": True}, headers=H).json()
-    assert out["body"].startswith(ok) and "Route: facilities" in out["body"] and "fallback" in out["source"]
-    bad = "ups-a failed and pdu-c1 is overloaded 99 times."
+    assert ok in out["body"] and out["body"].startswith("ups-a:") and "Route: facilities" in out["body"]
+    assert "fallback" in out["source"]
+    bad = "pdu-c1 is overloaded 99 times."
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply(bad, "free", "m"))
     out = c.post(f"/api/tickets/{t['id']}/draft", json={"use_llm": True}, headers=H).json()
     assert bad not in out["body"] and "rejected" in out["source"] and out["rejected"]
