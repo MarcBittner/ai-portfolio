@@ -238,3 +238,9 @@ def test_model_triage_text_is_used_only_if_its_numbers_are_in_the_facts(gateway)
     assert out["answer_source"] == "template" and out["tier"] == "simulated"
     gateway.tier = "offline"
     assert triage.explain(al, rp, "signup_abuse", True, False, "")["answer_source"] == "template"
+
+
+def test_offline_gateway_tier_is_not_parsed_as_a_model_rule(gateway):
+    gateway.reply, gateway.tier = GOOD, "offline"
+    d = draft.draft("credential_stuffing", "", True)
+    assert d["answer_source"] == "rules" and d["tier"] == "offline" and not d["rejected"]

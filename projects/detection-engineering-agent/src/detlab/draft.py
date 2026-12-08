@@ -64,6 +64,11 @@ def draft(threat_id: str | None, text: str, use_model: bool, visitor: str = "") 
             out["tier"], out["model_error"] = "error", res["error"]
         else:
             out.update(tier=res["tier"], model=res["model"], label=res["label"], model_text=res["text"])
+            if res["tier"] == "offline":
+                out["rule"] = rule_based(tid)
+                out["sql"] = rules.show_sql(out["rule"])
+                out["violations"] = []
+                return out
             cand = rules.parse(res["text"])
             problems = rules.validate(cand) if cand is not None else ["the reply contained no JSON object"]
             if cand is not None and not problems and cand["source"] != THREATS[tid]["source"]:
