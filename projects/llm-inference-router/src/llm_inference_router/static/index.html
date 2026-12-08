@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llm-inference-router</title>
+<style>
+:root{--bg:#0b0f17;--card:#141a27;--line:#252f45;--ink:#e8edf6;--dim:#8f9bb3;--acc:#6aa1ff;--ok:#43c98a;--bad:#f15b6c;--warn:#e6ad52;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--dim);max-width:900px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:16px;padding:16px 24px;max-width:1500px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+h2{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}h2 b{color:var(--acc);margin-right:6px}
+button,select{background:#1d2740;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}button.go{background:var(--acc);color:#06101f;border-color:var(--acc);font-weight:600}
+textarea{width:100%;height:70px;background:#0e1420;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}.pill{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}.mono{font-family:var(--mono);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.card{background:#0e1420;border:1px solid var(--line);border-radius:8px;padding:8px}
+.card b{display:block;font-size:20px}pre{background:#0e1420;border:1px solid var(--line);border-radius:8px;padding:8px;overflow:auto;max-height:240px;margin:6px 0 0;font:12px/1.4 var(--mono);white-space:pre-wrap}
+#result{margin-top:8px}.wide{grid-column:1/-1}footer{padding:12px 24px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>llm-inference-router</h1>
+<p>Every request is checked by policy, ranked across five providers on measured quality, cost and latency, then executed with fallback. Every decision is logged with enough data to replay it. Provider prices, speeds and benchmark scores are a synthetic simulation; answer text comes from the shared free LLM gateway and is labelled with the tier that wrote it.</p>
+</header>
+<main>
+<section>
+<h2><b>1</b>Send a request</h2>
+<div class="row" id="samples"></div>
+<textarea id="prompt"></textarea>
+<div class="row"><label class="dim">Optimize for</label><select id="objective"></select>
+<button class="go" id="send">Send through router</button><span id="busy" class="dim"></span></div>
+<div id="result" class="dim">Pick a sample above, then send. The first live answer can take several seconds.</div>
+</section>
+<section>
+<h2><b>2</b>Break a provider</h2>
+<p class="dim" style="margin:0 0 6px">Fail a provider, then resend the same request with a different objective: the router tries it, records the failure, and falls back to the next ranked one. After two failures the circuit opens.</p>
+<table id="providers"></table>
+</section>
+<section class="wide">
+<h2><b>3</b>Decision log</h2>
+<table id="log"><thead><tr><th>#</th><th>Task</th><th>Outcome</th><th>Provider</th><th>Cost</th><th>Latency</th><th>Why</th><th></th></tr></thead><tbody></tbody></table>
+<pre id="explain" hidden></pre>
+</section>
+<section>
+<h2><b>4</b>Savings analytics</h2>
+<div class="row"><button id="stream">Replay 40 synthetic requests</button><button id="reset">Reset</button><span class="dim">Baseline = every request on the largest model, no caching.</span></div>
+<div class="cards" id="cards"></div>
+<table id="byprov" style="margin-top:8px"></table>
+</section>
+<section>
+<h2><b>5</b>Benchmark</h2>
+<div class="row"><button id="bench0">Run seed 0</button><button id="bench7">Run seed 7</button><span class="dim">Router quality scores come from this table.</span></div>
+<table id="bench"></table>
+</section>
+<section class="wide">
+<h2><b>6</b>MCP tool server (POST /mcp)</h2>
+<div class="row" id="mcpbtns"></div>
+<pre id="mcpout">Click a tool to call it over JSON-RPC.</pre>
+</section>
+</main>
+<footer>Technical details: README in the project folder of the repository.</footer>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);return r.json()}, post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});
+const usd=v=>'$'+(v<0.01?v.toFixed(6):v.toFixed(4)); let SYS='';
+async function init(){
+  const s=await j('/api/samples'); SYS=s.system;
+  $('#samples').innerHTML=s.samples.map((x,i)=>`<button data-i="${i}">${esc(x.label)}</button>`).join('');
+  $('#samples').onclick=e=>{const i=e.target.dataset.i; if(i!==undefined) $('#prompt').value=s.samples[i].prompt};
+  $('#prompt').value=s.samples[0].prompt;
+  $('#objective').innerHTML=s.objectives.map(o=>`<option>${o}</option>`).join('');
+  $('#mcpbtns').innerHTML=['get_routing_stats','list_providers','explain_decision','route_preview'].map(t=>`<button data-t="${t}">${t}</button>`).join('');
+  refresh();
+}
+async function send(){
+  $('#send').disabled=true;$('#busy').textContent='routing…';
+  const r=await post('/v1/chat/completions',{messages:[{role:'system',content:SYS},{role:'user',content:$('#prompt').value}],objective:$('#objective').value});
+  $('#send').disabled=false;$('#busy').textContent='';
+  const m=r.x_router||{}; let h='';
+  if(r.error) h=`<div class="bad"><b>${r.error.type==='policy_violation'?'Blocked before any provider call':'Error'}</b>: ${esc(r.error.message)} <span class="mono">(rule ${esc(r.error.code||'')})</span></div>`;
+  else{
+    const fb=(m.attempts||[]).filter(a=>!a.ok).map(a=>a.provider);
+    h=`<div><b class="ok">${esc(m.provider)}</b> ${m.cached?'<span class="pill warn">response cache hit, $0</span>':''}${fb.length?`<span class="pill bad">fallback after ${esc(fb.join(', '))} failed</span>`:''}</div>
+    <div class="dim">task ${esc(m.task)} · simulated cost ${usd(m.cost_usd)} · simulated provider latency ${m.latency_ms} ms</div>
+    <div style="margin-top:6px">${esc(r.choices[0].message.content)}</div>
+    <div class="dim mono">answer tier: ${esc(r.x_answer_tier)} ${r.x_answer_label?'· '+esc(r.x_answer_label):''}</div>`;
+  }
+  $('#result').innerHTML=h;refresh();
+}
+async function refresh(){
+  const [st,lg,bn]=await Promise.all([j('/api/stats'),j('/api/log'),j('/api/benchmark')]);
+  $('#providers').innerHTML='<tr><th>Provider</th><th>State</th><th></th></tr>'+st.providers.map(p=>`<tr><td class="mono">${p.id}</td><td>${p.breaker_open?'<span class="bad">circuit open</span>':p.failing?'<span class="warn">failing</span>':'<span class="ok">healthy</span>'}</td><td><button data-p="${p.id}" data-f="${p.failing?0:1}">${p.failing?'Restore':'Break'}</button></td></tr>`).join('');
+  $('#log tbody').innerHTML=lg.log.slice(0,25).map(r=>{
+    const cls=r.outcome==='blocked'||r.outcome==='failed'?'bad':r.outcome==='cache_hit'?'warn':'ok';
+    const why=r.outcome==='blocked'?`policy ${esc(r.policy.rule)}`:(r.attempts||[]).map(a=>a.ok?'ok':'failed').length>1?'fallback: '+r.attempts.map(a=>a.provider.split('/')[1]+(a.ok?' ok':' failed')).join(' → '):r.outcome==='cache_hit'?'same request seen before':'top ranked';
+    return `<tr><td>${r.id}</td><td>${r.task}</td><td class="${cls}">${r.outcome}</td><td class="mono">${r.provider||'-'}</td><td>${usd(r.cost_usd)}</td><td>${r.latency_ms} ms</td><td>${why}</td><td><button data-d="${r.id}">Explain + replay</button></td></tr>`}).join('');
+  const c=(l,v)=>`<div class="card"><span class="dim">${l}</span><b>${v}</b></div>`;
+  $('#cards').innerHTML=c('Requests',st.requests)+c('Spent',usd(st.actual_cost_usd))+c('Baseline',usd(st.baseline_cost_usd))+c('Saved',st.saved_pct.toFixed(1)+'%')+c('Cache hits',st.cache_hits)+c('Fallbacks',st.fallbacks)+c('Blocked',st.blocked)+c('Prefix-cached tokens',st.prefix_cached_pct.toFixed(1)+'%')+c('Mean latency',Math.round(st.mean_latency_ms)+' ms');
+  $('#byprov').innerHTML='<tr><th>Provider</th><th>Requests</th><th>Cost</th></tr>'+Object.entries(st.by_provider).map(([k,v])=>`<tr><td class="mono">${k}</td><td>${v.requests}</td><td>${usd(v.cost_usd)}</td></tr>`).join('');
+  const T=['classify','extract','summarize','codegen','reason'];
+  $('#bench').innerHTML='<tr><th>Provider</th>'+T.map(t=>`<th>${t}</th>`).join('')+'<th>ms</th><th>$/1k req</th></tr>'+bn.rows.map(r=>`<tr><td class="mono">${r.provider}</td>${T.map(t=>`<td>${r.quality[t].toFixed(2)}</td>`).join('')}<td>${r.latency_ms}</td><td>${r.cost_per_1k_requests_usd}</td></tr>`).join('')+`<tr><td colspan="8" class="dim">seed ${bn.seed}, ${bn.items_per_task} labelled items per task per provider</td></tr>`;
+}
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.dataset.p){await post('/api/failure',{provider:t.dataset.p,failing:t.dataset.f==='1'});refresh()}
+  if(t.dataset.d){const r=await j('/api/decision/'+t.dataset.d);const d=r.decision;
+    $('#explain').hidden=false;$('#explain').textContent=`decision ${d.id}: ${d.outcome}\nreplay reproduced: ${r.replay.reproduced}  (${JSON.stringify(r.replay)})\n\nranking (quality / cost / latency / utility):\n`+(d.ranking||[]).map(c=>`${c.eligible?'*':' '} ${c.provider.padEnd(22)} q=${c.quality} $${c.cost_usd} ${c.latency_ms}ms u=${c.utility}  ${c.note}`).join('\n')+'\n\nattempts: '+JSON.stringify(d.attempts)}
+  if(t.dataset.t){const a={get_routing_stats:{},list_providers:{},explain_decision:{id:1},route_preview:{prompt:$('#prompt').value}}[t.dataset.t];
+    const r=await post('/mcp',{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:t.dataset.t,arguments:a}});
+    $('#mcpout').textContent='→ tools/call '+t.dataset.t+' '+JSON.stringify(a)+'\n'+r.result.content[0].text}
+});
+$('#send').onclick=send;
+$('#stream').onclick=async()=>{$('#stream').disabled=true;await post('/api/replay-stream');$('#stream').disabled=false;refresh()};
+$('#reset').onclick=async()=>{await post('/api/reset');$('#result').textContent='Reset.';refresh()};
+$('#bench0').onclick=async()=>{await post('/api/benchmark/run?seed=0');refresh()};
+$('#bench7').onclick=async()=>{await post('/api/benchmark/run?seed=7');refresh()};
+init();
+</script>
+</body>
+</html>

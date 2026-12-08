@@ -67,6 +67,7 @@ jobs:
           - security-questionnaire-agent
           - eligibility-classifier-lab
           - voice-agent-rl-environment
+          - llm-inference-router
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
