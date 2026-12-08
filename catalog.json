@@ -1268,5 +1268,10 @@
     "name": "prototype-ab-significance-lab",
     "tag": "Compares two working prototypes of the same job on the same labelled cases: paired significance test, interval on the gap, cases needed to be sure, a model variant labelled by the tier that answered, and an A/A check on the test itself.",
     "url": "https://prototype-ab-significance-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "ssai-manifest-lab",
+    "tag": "Per-session live HLS playlists with server-side ad insertion, a linter for the defects that break playback, a goroutine load run, an encode-ladder cost analysis and an incident triage note whose numbers and cited ids are checked by code (Go).",
+    "url": "https://ssai-manifest-lab.demo.tanglement.ai"
   }
 ]
