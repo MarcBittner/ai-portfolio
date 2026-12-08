@@ -60,7 +60,7 @@ function render(a){
  h+="</table>";
  h+=a.leftovers.length?`<div class="note warn">Rules missed ${a.leftovers.map(esc).join(", ")} although the sheet mentions them: that is all a model would be asked (one call, not one per field).</div>`:`<div class="note">Nothing left for a model: 0 calls instead of 1.</div>`;
  const l=a.llm;
- if(l.used){h+=`<div class="note ${l.simulated?"err":"warn"}">Model tier: <b>${esc(l.tier)}</b> ${esc(l.label)} ${l.simulated?"(a deliberately wrong answer was injected)":"- a small shared model answered; expect slips, which the check below catches."}</div>`}
+ if(l.used){h+=`<div class="note ${l.simulated?"err":"warn"}">Model tier: <b>${esc(l.tier)}</b>: ${l.simulated?"a deliberately wrong answer was injected, no model was called.":esc(l.label)+". Expect slips from a small model; the check below catches them."}</div>`}
  if(l.error)h+=`<div class="note err">${esc(l.error)}</div>`;
  if(a.checked.length){h+="<h3>Model answers checked</h3><table><tr><th>Field</th><th>Said</th><th>Quote</th><th>Verdict</th></tr>"+a.checked.map(c=>`<tr><td>${c.field}</td><td>${esc(c.value)}</td><td>${esc(c.quote)}</td><td><span class="tag ${c.ok?"ok":"no"}">${c.ok?"kept":"rejected"}</span> ${esc(c.reason)}</td></tr>`).join("")+"</table>"}
  $("#res").innerHTML=h;
