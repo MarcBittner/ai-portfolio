@@ -64,3 +64,9 @@ def test_eval_gates():
     inc = evaluate.incidents()
     assert inc["correct"] == inc["total"]
     assert all(f["incident"] is (f["fault"] != "none") and f["after_patch"] == "completed" for f in inc["patch_reruns"])
+
+
+def test_facts_name_where_each_branch_goes():
+    m = parse("A claim is received. If the claim amount is above 5000, an adjuster reviews the claim. Pay the claim.")
+    (gw,) = bpmn.facts(bpmn.build_graph(m))["gateways"]
+    assert "claim_amount > 5000 go to An adjuster reviews the claim" in gw and "otherwise go to" in gw
