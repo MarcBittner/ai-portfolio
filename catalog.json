@@ -308,5 +308,10 @@
     "name": "loyalty-ledger-engine-advisor",
     "tag": "Append-only points ledger in Go: replay finds 5 seeded faults, blast-radius gate, storage-layout model, checked model explanations, eval",
     "url": "https://loyalty-ledger-engine-advisor.demo.tanglement.ai"
+  },
+  {
+    "name": "dependency-risk-scanner-platform-ops",
+    "tag": "On-call agent for a package-scan pipeline: SLO burn, queue backlog, blast-radius-checked capacity change, approval gate",
+    "url": "https://dependency-risk-scanner-platform-ops.demo.tanglement.ai"
   }
 ]
