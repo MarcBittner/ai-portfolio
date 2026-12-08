@@ -26,6 +26,7 @@ jobs:
           - forecast
           - attribution-pipeline-ops
           - metrics-support-expert-agent
+          - gcp-foundation-review
           - multimodal-ocr
           - reconcile
           - llm-gateway
