@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT investment assistant</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--acc:#1f4fa8;--bad:#b3261e;--warn:#8a5a00;--ok:#0b6b5c;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+p.sub{color:var(--mut);margin:0 0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;overflow-x:auto}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+input[type=text],input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e7eefb;color:var(--acc)}
+.tag.replace{background:#fbe4e2;color:var(--bad)}.tag.invest,.tag.consolidate{background:#fdf0d5;color:var(--warn)}.tag.retire{background:#e4e7eb;color:var(--ink)}.tag.keep{background:#e8f1ef;color:var(--ok)}
+.answer{font-size:17px;margin:10px 0 4px}code,pre,textarea{font:12.5px ui-monospace,monospace}
+pre{background:#14181f;color:#dbe3ee;padding:10px;border-radius:6px;overflow:auto;margin:6px 0 0}textarea{width:100%;height:130px}
+</style></head><body><main>
+<h1>IT investment assistant</h1>
+<p class="sub">Config exports go in and become a dependency graph. Ask in plain words, get advice with the rules behind it, and see spend against business objectives. Code computes every fact; the language model only phrases it, and its reply is rejected if it adds anything.</p>
+
+<div class="card"><h2>1. Ingested exports</h2><div id="ingest" class="mut">reading exports...</div>
+<details><summary>View or edit the exports (inventory CSV, settings file, infrastructure state)</summary>
+<h3>Inventory CSV</h3><textarea id="inv"></textarea><h3>Settings export</h3><textarea id="set"></textarea><h3>State JSON</h3><textarea id="st"></textarea>
+<button id="reingest">Re-ingest</button></details></div>
+
+<div class="card"><h2>2. Ask the assistant</h2>
+<div class="row"><button class="alt q">What depends on the orders database?</button><button class="alt q">What breaks if the thing that charges credit cards goes down?</button><button class="alt q">Should we replace the finance ledger system?</button><button class="alt q">What is the weather in Lisbon tomorrow?</button></div>
+<div class="row" style="margin-top:8px"><input type="text" id="question" size="60" placeholder="or type your own question"><button id="ask">Ask</button><label><input type="checkbox" id="usemodel" checked> let the model phrase the answer</label></div>
+<div id="answer"></div></div>
+
+<div class="card"><h2>3. Where to spend</h2>
+<div class="row">Change budget (USD) <input type="number" id="budget" value="250000" step="25000" min="0"><button id="advise">Recommend</button></div>
+<div id="funding"></div><div id="recs"></div></div>
+
+<div class="card"><h2>4. Act, behind a gate</h2>
+<div class="row"><button class="alt" id="p1">Propose retiring the orders database</button><button class="alt" id="p2">Propose retiring the fax server</button></div>
+<div id="gate"></div></div>
+
+<div class="card"><h2>5. Spend analytics (column store, SQL shown)</h2><div id="analytics" class="mut">Press Recommend above.</div></div>
+
+<div class="card"><h2>6. Eval (hand-labelled, per class)</h2><button class="alt" id="evalgo">Run eval</button><div id="eval"></div></div>
+<p class="mut">Synthetic, fictional company data, dated as of 1 December 2026. Technical details are in the project README.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>typeof n==='number'?n.toLocaleString('en-US'):esc(n);
+let custom=null;
+async function call(u,b){const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+ const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:j.error||'request failed ('+r.status+')');return j}
+const body=o=>Object.assign({exports:custom},o);
+const table=(head,rows)=>'<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+async function ingest(){
+ try{const g=await call('/api/ingest',body({}));
+ $('ingest').className='';$('ingest').innerHTML='<b>'+g.assets.length+'</b> systems, <b>'+g.edges.length+'</b> dependencies recovered, each with its source line. Retrieval: '+esc(g.backend)+'.'+(g.unresolved.length?' <span class="bad">'+g.unresolved.length+' unresolved: '+g.unresolved.map(esc).join('; ')+'</span>':'')}
+ catch(e){$('ingest').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+$('reingest').onclick=()=>{custom={inventory_csv:$('inv').value,settings:$('set').value,state_json:$('st').value};['answer','funding','recs','gate'].forEach(i=>$(i).innerHTML='');$('analytics').textContent='Press Recommend above.';ingest()};
+async function ask(q){
+ $('question').value=q;$('ask').disabled=true;$('answer').innerHTML='<p class="mut">working (the model runs on a small CPU, this can take half a minute)...</p>';
+ try{const a=await call('/api/ask',body({question:q,use_model:$('usemodel').checked}));
+  let h='<p class="answer" id="answertext">'+esc(a.answer)+'</p><p><span class="tag">'+esc(a.tier)+'</span> <span class="mut">'+esc(a.label)+'</span></p>';
+  if(a.rejected&&a.rejected.length)h+='<p class="bad">Model reply rejected ('+a.rejected.map(esc).join('; ')+'). Showing the computed answer instead.<br><span class="mut">Rejected reply: '+esc(a.model_reply)+'</span></p>';
+  else if(a.tier!=='offline'&&a.tier!=='none')h+='<p class="ok">Reply checked: only systems and numbers from the computed facts. Facts: <span class="mut">'+esc(a.facts)+'</span></p>';
+  h+='<p class="mut">Closest systems by embedding: '+a.retrieval.candidates.map(c=>esc(c.id)+' '+c.score).join(', ')+' (answers need '+a.retrieval.floor+'). Question type: '+a.intent+'.</p>';
+  if(a.paths.length)h+=table(['System','Chain','Evidence'],a.paths.map(p=>['<b>'+esc(p.id)+'</b>',p.path.map(esc).join(' &rarr; '),'<code>'+esc(p.evidence)+'</code>']));
+  $('answer').innerHTML=h}
+ catch(e){$('answer').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}$('ask').disabled=false}
+document.querySelectorAll('.q').forEach(b=>b.onclick=()=>ask(b.textContent));
+$('ask').onclick=()=>ask($('question').value);
+$('question').onkeydown=e=>{if(e.key==='Enter')ask($('question').value)};
+$('advise').onclick=async()=>{
+ try{const r=await call('/api/advise',body({budget:Number($('budget').value)||0})),f=r.funding;
+ $('funding').innerHTML='<p id="fundtext">Within '+money(f.budget)+' USD: fund <b>'+(f.chosen.map(esc).join(', ')||'nothing')+'</b> ('+money(f.spent)+' USD), covering <b>'+f.risk_covered_pct+'%</b> of the risk score. Deferred: '+(f.deferred.map(esc).join(', ')||'none')+'.</p>';
+ $('recs').innerHTML=table(['System','Advice','Why','Rules that fired','USD a year'],r.recommendations.map(x=>['<b>'+esc(x.id)+'</b><br><span class="mut">'+esc(x.name)+'</span>','<span class="tag '+x.action+'">'+x.action+'</span>',esc(x.because),x.fired.map(y=>'<code>'+y.rule+'</code> '+esc(y.why)).join('<br>')||'<span class="mut">none</span>',money(x.annual_cost)]));
+ $('analytics').className='';$('analytics').innerHTML=r.analytics.map(q=>'<h3>'+esc(q.title)+'</h3>'+table(q.columns.map(esc),q.rows.map(row=>row.map(money)))+'<details><summary>SQL</summary><pre>'+esc(q.sql)+'</pre></details>').join('')}
+ catch(e){$('recs').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}};
+function card(p){return '<p><b>#'+p.id+' '+esc(p.action)+' '+esc(p.asset)+'</b>: <span class="'+(p.status==='blocked'?'bad':'ok')+'">'+esc(p.status)+'</span>. '+esc(p.note)+
+ (p.status==='awaiting approval'?' <button data-id="'+p.id+'" data-ok="1">Approve</button> <button class="alt" data-id="'+p.id+'" data-ok="">Reject</button>':'')+'</p>'}
+async function propose(asset){try{const p=await call('/api/propose',body({asset,action:'retire'}));const d=document.createElement('div');d.innerHTML=card(p);$('gate').prepend(d)}catch(e){$('gate').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}}
+$('p1').onclick=()=>propose('orders-db');$('p2').onclick=()=>propose('fax-server');
+$('gate').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;const d=b.closest('div');
+ try{d.innerHTML=card(await call('/api/decide/'+b.dataset.id,{approve:!!b.dataset.ok}))}catch(x){d.innerHTML='<p class="bad">'+esc(x.message)+'</p>'}};
+$('evalgo').onclick=async()=>{$('eval').innerHTML='<p class="mut">running...</p>';const r=await call('/api/eval');
+ $('eval').innerHTML='<p id="evaltext">Embeddings: '+esc(r.backend)+'. Regression gate <b class="'+(r.gate?'ok':'bad')+'">'+(r.gate?'PASS':'FAIL')+'</b></p>'+table(['Class','Correct','Floor','Misses'],Object.entries(r.classes).map(([k,c])=>[esc(k),c.correct+'/'+c.total,Math.round(r.floors[k]*100)+'%',c.misses.map(esc).join('; ')||'none']))};
+call('/api/sample').then(s=>{$('inv').value=s.inventory_csv;$('set').value=s.settings;$('st').value=s.state_json});
+ingest();
+</script></body></html>
