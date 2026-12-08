@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ai-usage-sensor-risk-pipeline</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.tryit-b{background:#1f6feb}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+input,select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.form label{display:flex;flex-direction:column;font-size:12px;color:var(--dim)}
+.form .w2{grid-column:span 2}.form .w4{grid-column:span 4}@media(max-width:800px){.form{grid-template-columns:1fr 1fr}}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;border:1px solid currentColor;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.col{border:1px solid #2b3540;border-radius:8px;padding:10px;background:#0f1419}
+code{background:#0f1419;padding:1px 5px;border-radius:4px}
+</style></head><body>
+<header><h1>ai-usage-sensor-risk-pipeline</h1>
+<p>Endpoint sensors report AI use. An event-driven pipeline turns each event into an AI application inventory, a risk score and a real-time allow, coach or block, per tenant. Synthetic data only.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" id="s1">1. A clean prompt to an approved app</button>
+<button class="tryit-b" id="s2">2. A credential pasted into an unapproved tool</button>
+<button class="tryit-b" id="s3">3. The same paste under the other tenant's policy</button>
+<button class="tryit-b" id="s4">4. An AI app nobody listed</button>
+<button class="tryit-b" id="s5">5. Traffic it cannot judge</button>
+<button class="tryit-b" id="s6">6. Replay all 14 events: inventory</button>
+<button class="tryit-b" id="s7">7. Eval</button>
+<button class="tryit-b" id="s8">8. Throughput</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model help (judge ambiguous traffic, word the coaching note). The real-time decision never waits on it.</label></p></div>
+
+<div class="card"><h2>One sensor event</h2>
+<div class="form">
+<label>tenant<select id="f-tenant"><option>finco</option><option>devshop</option></select></label>
+<label>surface<select id="f-surface"><option>browser</option><option>desktop</option></select></label>
+<label>action<select id="f-action"><option>prompt</option><option>paste</option><option>upload</option><option>visit</option></select></label>
+<label>user<input id="f-user" value="u-demo"></label>
+<label>host<input id="f-host"></label><label>path<input id="f-path"></label>
+<label>desktop process<input id="f-process"></label><label>request fields (comma)<input id="f-shape"></label>
+<label>page title<input id="f-title"></label><label class="w2">payload excerpt<input id="f-text" maxlength="600"></label>
+</div>
+<div class="row" style="margin-top:8px"><button id="b-send">Send event</button><button class="sec" id="b-coach">Coaching note</button><button class="sec" id="b-reset">Reset both tenants</button></div>
+<div id="result" class="dim" style="margin-top:10px">Press a try-this button or Send.</div></div>
+
+<div class="card"><h2>Tenants: inventory and risk picture</h2>
+<div class="cols"><div class="col" id="t-finco">finco</div><div class="col" id="t-devshop">devshop</div></div></div>
+
+<div class="card"><h2>Eval and throughput (offline, reproducible)</h2><div id="evalr" class="dim">Press 7 or 8.</div></div>
+<p class="dim">Details: README "Technical details". Every company, person and number here is fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{method:'GET'});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const IDS=['tenant','surface','action','user','host','path','process','shape','title','text'];
+let SAMPLES=[];
+function fill(e){for(const k of IDS){const v=k==='shape'?(e.shape||[]).join(','):(e[k]||'');$('f-'+k).value=v}}
+function read(){const o={id:'ui'};for(const k of IDS)o[k]=$('f-'+k).value;o.shape=o.shape.split(',').map(s=>s.trim()).filter(Boolean);o.use_llm=$('llm').checked;return o}
+const DEC={allow:'ok',coach:'warn',block:'bad',review:'warn'};
+function show(d,title){return `<div class="col"><b>${esc(title||d.tenant)}</b><div style="margin:6px 0"><span class="pill ${DEC[d.decision]}" id="decision-${esc(d.tenant)}">${esc(d.decision)}</span> <span class="pill dim">risk ${d.score}/100</span> <span class="dim">pipeline ${d.pipeline_ms} ms${d.model_ms?` + model wait ${Math.round(d.model_ms/1000)} s (outside the decision path)`:''}</span></div>
+<div>${d.ai===null?'<b>Could not tell if this is AI.</b> Sent to a human reviewer.':d.ai?`AI app: <b>${esc(d.app||'unlisted ('+d.host+')')}</b> · ${esc(d.category)}`:'Not AI traffic.'} <span class="dim">via ${esc(d.source)}${d.model_label?' ('+esc(d.model_label)+')':''}</span></div>
+<div class="dim">evidence: ${esc(d.evidence.join('; ')||'none')}</div>
+<div>stored payload: <code>${esc(d.excerpt)}</code> ${d.findings.length?'<span class="bad">found: '+esc(d.findings.join(', '))+'</span>':''}</div>
+<div class="dim">score: ${esc(d.score_parts.join('; ')||'no risk factors')}</div>
+${d.coach?`<div class="warn">Shown to the user: ${esc(d.coach)}</div>`:''}
+<table><tr><th>stage</th><th>µs</th><th>note</th></tr>${d.trace.map(t=>`<tr><td>${esc(t.stage)}</td><td>${t.us}</td><td class="dim">${esc(t.note)}</td></tr>`).join('')}</table></div>`}
+async function send(extra){const b=$('b-send');b.disabled=true;$('result').textContent='Working… (a model call can take up to a minute on the free tier)';try{const d=await api('/api/event',read());$('result').innerHTML=`<div class="cols">${show(d)}</div>`;await tenants();return d}
+  catch(e){$('result').textContent=e.message}finally{b.disabled=false}}
+async function tenants(){for(const t of ['finco','devshop']){const d=await api('/api/tenant/'+t);
+  $('t-'+t).innerHTML=`<b>${esc(t)}</b> <span class="dim">${d.events} events · ${d.apps} AI apps · ${d.unsanctioned} unapproved · decisions ${esc(JSON.stringify(d.decisions))}</span>`+
+  (d.inventory.length?`<table class="inv"><tr><th>app</th><th>category</th><th>users</th><th>events</th><th>max risk</th><th>approved</th><th>found by</th></tr>`+d.inventory.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td>${r.users}</td><td>${r.events}</td><td class="${r.max_risk>=60?'bad':r.max_risk>=25?'warn':'ok'}">${r.max_risk}</td><td>${r.sanctioned?'yes':'<span class="bad">no</span>'}</td><td class="dim">${esc(r.source)}</td></tr>`).join('')+'</table>':'<div class="dim">No AI use observed yet.</div>')}}
+const S=id=>SAMPLES.find(e=>e.id===id);
+async function guided(id,tenant){const e={...S(id)};if(tenant)e.tenant=tenant;fill(e);return send()}
+$('s1').onclick=()=>guided('e02');
+$('s2').onclick=()=>guided('e04');
+$('s3').onclick=async()=>{const e=S('e04');const dev={...e,tenant:'devshop',process:'pairpilot-agent',surface:'desktop'};
+  const a=await api('/api/event',{...e,use_llm:false});const b=await api('/api/event',{...dev,id:'e04b',use_llm:false});fill(dev);
+  $('result').innerHTML=`<div class="cols">${show(a,'finco (strict): unapproved tool')}${show(b,'devshop (lenient): approved tool')}</div><p class="dim">Same secret, same app, different policy: the decision follows the tenant.</p>`;await tenants()};
+$('s4').onclick=()=>guided('e09');
+$('s5').onclick=()=>guided('e14');
+$('s6').onclick=async()=>{await api('/api/reset',{});for(const e of SAMPLES)await api('/api/event',{...e,use_llm:false});await tenants();
+  $('result').innerHTML='<p class="ok" id="replayed">Replayed 14 events across both tenants. See the inventories below.</p>'};
+$('b-send').onclick=()=>send();
+$('b-reset').onclick=async()=>{await api('/api/reset',{});await tenants();$('result').textContent='Reset.'};
+$('b-coach').onclick=async()=>{const d=await api('/api/coach',read());
+  $('result').innerHTML=`<div class="col"><b>Coaching note</b> <span class="pill ${DEC[d.decision]}">${esc(d.decision)}</span><p id="coach-text">${esc(d.text||'No coaching needed for an allowed event.')}</p><div class="dim">wording: ${esc(d.source)}</div></div>`};
+const pct=x=>Math.round(x*100)+'%';
+$('s7').onclick=async()=>{const d=await api('/api/eval');const ks=Object.keys(d.gate);
+  let h=`<table id="evaltable"><tr><th>Check</th><th>Bar</th><th>Pipeline</th><th>Host-list only</th></tr>`+ks.map(k=>`<tr><td>${esc(k.replaceAll('_',' '))}</td><td>${pct(d.gate[k])}</td><td class="${d.pipeline[k]>=d.gate[k]?'ok':'bad'}">${pct(d.pipeline[k])}</td><td class="${d.baseline[k]>=d.gate[k]?'ok':'bad'}">${pct(d.baseline[k])}</td></tr>`).join('')+
+  `<tr><th>Verdict</th><td></td><td class="${d.pipeline.passed?'ok':'bad'}">${d.pipeline.passed?'PASS':'FAIL'}</td><td class="${d.baseline.passed?'ok':'bad'}">${d.baseline.passed?'PASS':'FAIL'}</td></tr></table>`+
+  `<p class="dim">${d.cases} labelled events. Decisions by class (pipeline): ${Object.entries(d.pipeline.by_decision).map(([k,v])=>k+' '+v.correct+'/'+v.cases).join(', ')}. The baseline only knows the host list: it misses unlisted apps, never blocks and never inspects payloads.</p>`;
+  $('evalr').innerHTML=h};
+$('s8').onclick=async()=>{$('evalr').textContent='running…';const d=await api('/api/bench?n=3000');
+  $('evalr').innerHTML=`<p id="bench">${d.events} events in ${d.seconds} s = <b>${d.events_per_second} events/s</b>, p95 ${d.p95_ms} ms per event (one Python process on a small shared CPU, no queue, no network). A real deployment scales out by partitioning tenants across workers.</p>`};
+api('/api/setup').then(s=>{SAMPLES=s.samples;fill(S('e02'))});tenants();
+</script></body></html>
