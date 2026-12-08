@@ -276,6 +276,12 @@ class Run:
             return self.events[-1]
         st = self.steps[self.cursor]
         state = self.screen.state
+        if self.reperceive and st["intent"] == "type" and self.cursor > 0:
+            prev = self.steps[self.cursor - 1]
+            if prev["intent"] == "click" and when_ok(state, prev.get("when")) and not check_expect(state, prev.get("expect")):
+                self.cursor -= 1
+                self._ev("redo", f"the human changed the screen; redoing step {self.cursor + 1}", step=self.cursor + 1)
+                return self.events[-1]
         if not when_ok(state, st.get("when")):
             self.cursor += 1
             return self._ev("skip", f"skip step {self.cursor}: already past {st['when']}", step=self.cursor)
