@@ -127,6 +127,7 @@ jobs:
           - multi-tenant-ai-platform-ops
           - gpu-cluster-incident-assistant
           - terraform-policy-review-agent
+          - paved-road-service-scaffolder
           - network-config-review-agent
           - zero-trust-access-explainer
           - helm-deployment-debug-agent
