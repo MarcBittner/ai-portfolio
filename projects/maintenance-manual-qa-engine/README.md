@@ -12,7 +12,7 @@ Ask a question about a machine, get the answer from the manual with the page it 
 4. Press **What is the warranty period?** It refuses and says why: the question's words are not in the retrieved text. The closest passages are listed for a person to check.
 5. Switch **Chunking** to *fixed windows* and ask the filter question again. The procedure is cut in two, the warning is gone from the answer and the wrong passage ranks first.
 6. Open **How it reads the manuals** to see the same pages cut both ways, then **Eval** and press **Run eval**: four setups side by side with a pass/fail gate.
-7. Tick **phrase the answer with the model** and ask again. The shared free model rewrites the answer; the page names which model answered. Its numbers and citations are checked by code, and if they do not match the sources the plain passage is used and the page says the model answer was rejected.
+7. Tick **phrase the answer with the model** and ask again. The shared free model rewrites the answer; the page names which model answered. Its numbers and citations are checked by code, and if they do not match the sources the plain passage is used and the page says the model answer was rejected. The model runs on a small CPU model, so a question nobody has asked before can take up to a minute; the guided questions are already cached.
 
 ## Why it is built this way
 
