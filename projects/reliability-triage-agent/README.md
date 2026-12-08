@@ -1,5 +1,7 @@
 # reliability-triage-agent
 
+![triage board](docs/screenshot.png)
+
 An on-call agent for a multi-cell workflow-engine cloud. A paging alert comes in; the agent pulls metrics, deploys, config, logs, past incidents and runbooks, tests six possible causes one by one, picks the one the evidence supports (or says it cannot and pages a human), proposes the fix from the runbook, and waits for approval before anything changes.
 
 **Live:** https://reliability-triage-agent.demo.tanglement.ai · all telemetry is generated and fictional; nothing touches a real system.
