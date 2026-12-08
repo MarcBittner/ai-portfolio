@@ -1593,5 +1593,10 @@
     "name": "health-center-equity-analytics",
     "tag": "Answers plain-English quality-measure questions for a community health center (diabetes A1c control, blood pressure, cancer screening) by race, language and insurance: a model only turns the question into a validated query, code computes rates with confidence intervals, suppresses small groups and flags equity gaps, refuses patient-level requests, rejects invented numbers in the summary, eval.",
     "url": "https://health-center-equity-analytics.demo.tanglement.ai"
+  },
+  {
+    "name": "playback-incident-triage",
+    "tag": "Video-playback incident triage: an idempotent event ingest drops duplicate deliveries and keeps late events; code searches slices (platform, SDK version, edge, rendition, codec, customer) for what explains slow first frames, rebuffering and decoder errors, ties each to the release that lines up, and picks focused vs durable fix; a model drafts the customer note, labelled by tier (Python/FastAPI).",
+    "url": "https://playback-incident-triage.demo.tanglement.ai"
   }
 ]
