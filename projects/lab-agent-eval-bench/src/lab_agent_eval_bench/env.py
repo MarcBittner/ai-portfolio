@@ -6,6 +6,7 @@ All randomness comes from ``random.Random(f"{family}:{seed}")``.
 from __future__ import annotations
 
 import random
+from typing import ClassVar
 
 WELL_CAP = 300.0
 MAX_STEPS = 20
@@ -29,7 +30,7 @@ def key(action: dict) -> str:
 class Env:
     family = ""
     ambiguous = False
-    tools: dict[str, str] = {}
+    tools: ClassVar[dict[str, str]] = {}
 
     def __init__(self, seed: int):
         self.seed = seed
@@ -131,7 +132,7 @@ class Env:
 
 class SerialDilution(Env):
     family = "serial_dilution"
-    tools = {"add_diluent": "well, vol", "transfer": "src, dst, vol", "mix": "well",
+    tools: ClassVar[dict[str, str]] = {"add_diluent": "well, vol", "transfer": "src, dst, vol", "mix": "well",
              "ask": "question", "submit": ""}
 
     def setup(self):
@@ -292,7 +293,7 @@ class Reader(Env):
 
 class CalibratedRead(Reader):
     family = "calibrated_read"
-    tools = {"load_plate": "", "calibrate_reader": "", "read": "well", "ask": "question",
+    tools: ClassVar[dict[str, str]] = {"load_plate": "", "calibrate_reader": "", "read": "well", "ask": "question",
              "submit": "value"}
     well = "B1"
     wl_fixed = 600
@@ -318,7 +319,7 @@ class CalibratedRead(Reader):
 class AmbiguousAssay(Reader):
     family = "ambiguous_assay"
     ambiguous = True
-    tools = {"load_plate": "", "calibrate_reader": "", "set_wavelength": "nm (450|600)",
+    tools: ClassVar[dict[str, str]] = {"load_plate": "", "calibrate_reader": "", "set_wavelength": "nm (450|600)",
              "read": "well", "ask": "question", "submit": "value"}
     well = "C1"
 

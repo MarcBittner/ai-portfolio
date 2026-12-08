@@ -34,7 +34,7 @@ def test_unmixed_transfer_carries_top_layer():
         env.step(a)
     env.step({"tool": "transfer", "src": "A1", "dst": "A2", "vol": 100})
     obs, *_ = env.step({"tool": "transfer", "src": "A2", "dst": "A3", "vol": 100})
-    assert "at {:.3f} mg/mL".format(env.stock) in obs["message"]
+    assert f"at {env.stock:.3f} mg/mL" in obs["message"]
 
 
 def test_invalid_actions_cost_and_do_not_change_state():
