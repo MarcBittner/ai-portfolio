@@ -61,9 +61,11 @@ def case(fault: str, seed: int) -> tuple[fleet.Fleet, set[tuple[str, str]]]:
 
 
 BAD_BRIEFS = {
-    "unknown citation": "Impact: x [E9]\nLikely cause: x [E9]\nNext actions: x [E9]",
-    "invented number": "Impact: 12000 objects lost [E1]\nLikely cause: x [E1]\nNext actions: x [E1]",
-    "no citation": "Impact: bad\nLikely cause: power\nNext actions: wait",
+    "unknown citation": "Likely cause: the rack lost its power [E9]\nNext actions: restore the rack power first [E9]",
+    "invented number": "Likely cause: 12000 objects were lost here [E1]\nNext actions: restore the rack power first [E1]",
+    "no citation": "Likely cause: the rack lost its power\nNext actions: wait for the power to return",
+    "bare ids": "Likely cause: E1, E2.\nNext actions: E2, E3.",
+    "vague cause": "Likely cause: high load across the whole fleet [E1]\nNext actions: restore the rack power first [E1]",
     "wrong shape": "Everything is probably fine [E1].",
 }
 
