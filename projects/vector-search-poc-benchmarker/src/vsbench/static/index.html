@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vector-search-poc-benchmarker</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:12px 0 4px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:wait}
+select{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr.pick td{background:#12301c}tr.feas td:first-child{color:var(--ok)}tr.base td{background:#1c2733}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.kv span{display:inline-block;min-width:150px;color:var(--dim)}
+</style></head><body>
+<header><h1>vector-search-poc-benchmarker</h1>
+<p>A prospect's sample corpus and call notes go in. Out come measured index designs (recall against exact search, latency, cost per query) and a recommendation that code validates before it is called ready. Synthetic data.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" id="t1">1. Support knowledge base: analyze</button>
+<button class="try" id="t2">2. Generate the recommendation</button>
+<button class="try" id="t3">3. Retail catalog: why is it not ready?</button>
+<button class="try" id="t4">4. Apply the fix and re-run</button>
+<button class="try" id="t5">5. Show the eval</button>
+</div>
+<div class="row" style="margin-top:8px"><label><input type="checkbox" id="llm"> let the shared free model read the notes and pick between valid designs (code rejects anything it cannot verify)</label>
+<span class="dim" id="llmnote"></span></div>
+</div>
+<div class="card"><div class="row"><label>Prospect <select id="pros"></select></label>
+<button id="bAn">Analyze</button><button id="bGen">Generate recommendation</button><button class="sec" id="bEval">Eval</button></div>
+<p class="dim" id="summary" style="margin:8px 0 0"></p><pre id="notes" style="margin-top:6px"></pre></div>
+<div id="out"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let P={};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+function busy(on,msg){document.querySelectorAll('button').forEach(b=>b.disabled=on);if(msg)$('out').innerHTML='<div class="card dim">'+esc(msg)+'</div>'}
+async function init(){
+  const d=await api('/prospects');
+  d.prospects.forEach(p=>{P[p.id]=p;$('pros').add(new Option(p.title+' ('+p.id+')',p.id))});
+  $('llm').checked=d.gateway;$('llm').disabled=!d.gateway;
+  $('llmnote').textContent=d.gateway?'':'no model gateway configured: offline rules only';
+  show();
+}
+function show(){const p=P[$('pros').value];$('summary').textContent=p.summary+' '+p.docs+' sample documents, '+p.queries+' labelled queries.';$('notes').textContent=p.notes}
+$('pros').onchange=()=>{show();$('out').innerHTML=''};
+const body=()=>({prospect:$('pros').value,use_model:$('llm').checked});
+const money=x=>'$'+Number(x).toLocaleString(undefined,{maximumFractionDigits:x>=100?0:2});
+function req(a){const r=a.requirements;return '<h3>Requirements read from the call notes</h3><div class="kv">'+
+ '<div><span>recall vs exact</span>&ge; '+r.recall_min+'</div><div><span>p95 latency</span>&le; '+r.p95_ms+' ms (measured on the sample)</div>'+
+ '<div><span>monthly budget</span>'+(r.monthly_budget_usd?money(r.monthly_budget_usd):'none')+' at '+Number(r.monthly_queries).toLocaleString()+' queries</div>'+
+ '<div><span>filter field</span>'+esc(r.filter_field)+'</div><div><span>read by</span><b>'+esc(r.source)+'</b></div></div>'}
+function risks(a){return '<h3>Risks derived from the input, with sources</h3><table><tr><th>level</th><th>risk</th><th>source</th></tr>'+
+ a.risks.map(x=>'<tr><td class="'+(x.level==='blocker'||x.level==='high'?'bad':'warn')+'">'+x.level+'</td><td>'+esc(x.text)+'</td><td class="dim">'+esc(x.source)+'</td></tr>').join('')+'</table>'}
+function prof(a){const q=a.profile;return '<h3>Corpus profile</h3><div class="kv"><div><span>documents</span>'+q.docs+' (words p50 '+q.words_p50+', p90 '+q.words_p90+', max '+q.words_max+')</div>'+
+ '<div><span>'+esc(q.filter_field)+' values</span>'+esc(JSON.stringify(q.filter_values_seen))+'</div><div><span>duplicate documents</span>'+q.duplicate_docs+'</div></div>'}
+function findings(a){if(!a.findings.length)return '<p class="ok">No blocking ingestion defect found.</p>';
+ return a.findings.map(f=>'<div class="card" style="border-color:var(--bad)"><h2 class="bad">'+esc(f.title)+'</h2><p>'+esc(f.cause)+'</p>'+
+ '<div class="dim">Evidence: '+esc(JSON.stringify(f.evidence))+'</div><p><b>Proposed fix:</b> '+esc(f.fix)+'</p></div>').join('')}
+function analysis(a){return '<div class="card"><h2>Analysis: '+esc(a.title)+'</h2>'+req(a)+prof(a)+findings(a)+risks(a)+'</div>'}
+function chart(rows,pick,feas){const W=520,H=230,m=40;const xs=rows.map(r=>Math.log10(r.monthly_usd+1)),ys=rows.map(r=>r.hit5);
+ const x0=Math.min(...xs),x1=Math.max(...xs),sx=v=>m+(v-x0)/(x1-x0||1)*(W-m-10),sy=v=>H-m-(v)*(H-m-10);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="hit rate against monthly cost"><rect width="'+W+'" height="'+H+'" fill="#0f1419"/>';
+ rows.forEach((r,i)=>{const c=r.id===pick?'#3fb950':feas.includes(r.id)?'#58a6ff':'#6e7681';s+='<circle cx="'+sx(xs[i])+'" cy="'+sy(r.hit5)+'" r="'+(r.id===pick?7:4)+'" fill="'+c+'"><title>'+r.id+'</title></circle>'});
+ return s+'<text x="'+m+'" y="'+(H-8)+'" fill="#8b98a5" font-size="11">monthly cost (log scale) &rarr;</text><text x="4" y="14" fill="#8b98a5" font-size="11">hit@5</text></svg>'}
+function bench(r){const pick=r.plan?r.plan.design.id:null;const rows=r.benchmark.designs.slice().sort((a,b)=>a.monthly_usd-b.monthly_usd);
+ return '<div class="card"><h2>Benchmark: '+rows.length+' designs on '+r.benchmark.queries+' labelled queries</h2>'+
+ '<p class="dim">Recall is against an exact scan of the same chunks. Cost projects the sample to production size using an illustrative price card ('+esc(JSON.stringify(r.benchmark.price_card))+'). Green = chosen, blue = meets every target, grey = does not.</p>'+
+ '<div class="grid"><div>'+chart(rows,pick,r.feasible_ids)+'</div><div><table><tr><th>design</th><th>recall</th><th>hit@5</th><th>p95 ms</th><th>scanned</th><th>$/1k q</th><th>$/month</th></tr>'+
+ rows.map(x=>'<tr class="'+(x.id===pick?'pick':r.feasible_ids.includes(x.id)?'feas':x.id===r.benchmark.baseline?'base':'')+'"><td>'+x.id+(x.id===r.benchmark.baseline?' (baseline)':'')+'</td><td>'+x.ann_recall+'</td><td>'+x.hit5+'</td><td>'+x.p95_ms+'</td><td>'+x.scanned_pct+'%</td><td>'+x.cost_per_1k_queries+'</td><td>'+money(x.monthly_usd)+'</td></tr>').join('')+'</table></div></div></div>'}
+function plan(r){const ok=r.status==='READY';let h='<div class="card"><h2>Recommendation <span class="pill '+(ok?'ok':'bad')+'">'+r.status+'</span></h2>';
+ if(r.plan){const d=r.plan.design,v=r.plan.vs_baseline;
+  h+='<p><b>'+d.id+'</b>: '+d.chunk_words+'-word chunks, '+d.index+' index, '+d.filter+'-filter. recall '+d.ann_recall+', hit@5 '+d.hit5+', '+money(d.monthly_usd)+' a month; against the baseline '+v.baseline+' it saves '+money(v.monthly_usd_saved)+' a month with hit@5 change '+v.hit5_delta+'.</p>'+
+  '<p>Chosen by: <b>'+esc(r.plan.source)+'</b>'+(r.plan.reason?'<br><i>'+esc(r.plan.reason)+'</i>':'')+(r.plan.rejected?'<br><span class="warn">'+esc(r.plan.rejected)+'</span>':'')+'</p>'}
+ h+='<h3>Validator (replays the choice on the recorded queries)</h3><table>'+r.checks.map(c=>'<tr><td class="'+(c.pass?'ok':'bad')+'">'+(c.pass?'PASS':'FAIL')+'</td><td>'+esc(c.check)+'</td><td class="dim">'+esc(c.detail)+'</td></tr>').join('')+'</table>';
+ if(!ok)h+='<p class="bad">Not marked ready: a plan is only ready when every check passes.</p>';
+ if(r.plan)h+='<h3>Generated POC script'+(ok?'':' (provisional)')+'</h3><pre>'+esc(r.plan.script)+'</pre>';return h+'</div>'}
+async function analyze(){busy(true,'Analyzing...');try{const a=await api('/analyze',body());$('out').innerHTML=analysis(a)}finally{busy(false)}}
+async function generate(){busy(true,'Benchmarking 24 designs'+($('llm').checked?' and asking the model (a few seconds on the small CPU model)':'')+'...');
+ try{const r=await api('/recommend',body());$('out').innerHTML=analysis(r.analysis)+bench(r)+plan(r);
+  r.analysis.findings.forEach(f=>{$('out').insertAdjacentHTML('beforeend','<div class="card"><button id="fixbtn" data-code="'+f.code+'">Apply the proposed fix and re-run</button></div>');$('fixbtn').onclick=()=>fix(f.code)})}finally{busy(false)}}
+async function fix(code){busy(true,'Applying the fix and re-running...');try{const f=await api('/fix',{...body(),code});const r=f.result;
+ $('out').innerHTML='<div class="card"><h2>Before and after the fix ('+esc(code)+')</h2><table><tr><th></th><th>status</th><th>baseline hit@5</th><th>vectors</th><th>chosen design</th></tr>'+
+ ['before','after'].map(k=>'<tr><td>'+k+'</td><td class="'+(f[k].status==='READY'?'ok':'bad')+'">'+f[k].status+'</td><td>'+f[k].baseline_hit5+'</td><td>'+f[k].baseline_vectors+'</td><td>'+(f[k].pick||'none')+'</td></tr>').join('')+'</table></div>'+bench(r)+plan(r)}finally{busy(false)}}
+async function evalTab(){busy(true,'Running the eval (first run takes a few seconds)...');try{const e=await api('/eval');
+ $('out').innerHTML='<div class="card"><h2>Eval <span class="pill '+(e.passed?'ok':'bad')+'">'+(e.passed?'ALL GATES PASS':'GATE FAILED')+'</span></h2>'+
+ '<h3>Gates</h3><table>'+e.gates.map(g=>'<tr><td class="'+(g.pass?'ok':'bad')+'">'+(g.pass?'PASS':'FAIL')+'</td><td>'+esc(g.gate)+'</td><td class="dim">'+esc(g.detail)+'</td></tr>').join('')+'</table>'+
+ '<h3>Diagnosis per defect class</h3><table><tr><th>class</th><th>cases</th><th>recall</th><th>precision</th><th>false alarms</th></tr>'+e.classes.map(c=>'<tr><td>'+c.class+'</td><td>'+c.cases+'</td><td>'+c.recall+'</td><td>'+c.precision+'</td><td>'+c.false_alarms+'</td></tr>').join('')+'</table>'+
+ '<h3>Every case</h3><table><tr><th>prospect</th><th>injected</th><th>found</th><th>status</th></tr>'+e.cases.map(c=>'<tr><td>'+c.prospect+'</td><td>'+c.defect+'</td><td class="'+(c.correct?'ok':'bad')+'">'+(c.found.join(', ')||'nothing')+'</td><td>'+c.status+'</td></tr>').join('')+'</table><p class="dim">'+esc(e.note)+'</p></div>'}finally{busy(false)}}
+function pick(id){$('pros').value=id;show()}
+$('bAn').onclick=analyze;$('bGen').onclick=generate;$('bEval').onclick=evalTab;
+$('t1').onclick=()=>{pick('helpdesk-kb');analyze()};$('t2').onclick=()=>{pick('helpdesk-kb');generate()};
+$('t3').onclick=()=>{pick('retail-catalog');generate()};$('t4').onclick=()=>{pick('retail-catalog');fix('metadata_drift')};$('t5').onclick=evalTab;
+init();
+</script></body></html>

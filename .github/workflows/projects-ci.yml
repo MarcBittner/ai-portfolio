@@ -53,6 +53,7 @@ jobs:
           - agent-evals
           - struct-ft
           - datacenter-integration-copilot
+          - vector-search-poc-benchmarker
           - gpu-node-qualifier
           - agent-deployment-architecture-review
           - facility-telemetry-copilot
