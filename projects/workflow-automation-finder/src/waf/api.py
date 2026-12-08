@@ -19,10 +19,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from waf import __version__, llm
+from waf import __version__, evalrun, llm
 from waf.agent import MAX_TOOL_CALLS, run_agent
 from waf.client import default_transport, list_tool_specs, open_session
-from waf import evalrun
 from waf.data import CUSTOMERS, process_log, samples
 from waf.examples import EXAMPLES, STAGE_TASKS
 from waf.server import MAX_BODY, build_server
