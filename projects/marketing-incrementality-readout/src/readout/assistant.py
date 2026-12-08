@@ -5,10 +5,12 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
-TIMEOUT = 60
+TIMEOUT = 75
+BUSY_RETRIES = 3
 METHODS = ("geo_holdout", "mmm", "before_after")
 NUM = re.compile(r"\d[\d,]*\.?\d*")
 
@@ -24,16 +26,35 @@ def chat(system: str, user: str, max_tokens: int, visitor: str = "") -> dict:
                          "max_tokens": max_tokens}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310 - operator-set URL
-            body = json.loads(resp.read())
-    except urllib.error.HTTPError as exc:
-        return {"ok": False, "text": "", "tier": f"http{exc.code}", "label": "", "why": "free model quota used up for now" if exc.code == 429 else f"gateway answered {exc.code}"}
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError):
-        return {"ok": False, "text": "", "tier": "unreachable", "label": "", "why": "gateway unreachable"}
+    body = None
+    for attempt in range(BUSY_RETRIES):
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310 - operator-set URL
+                body = json.loads(resp.read())
+            break
+        except urllib.error.HTTPError as exc:
+            err = _error_body(exc)
+            if exc.code == 429 and attempt < BUSY_RETRIES - 1 and err.get("retryable"):
+                time.sleep(min(12.0, float(err.get("retry_after", 10))))
+                continue
+            why = f"gateway answered {exc.code}"
+            if exc.code == 429:
+                why = "model busy right now" if err.get("limit") == "busy" else "free model quota used up for now"
+            return {"ok": False, "text": "", "tier": f"http{exc.code}", "label": "", "why": why}
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+            return {"ok": False, "text": "", "tier": "unreachable", "label": "", "why": "gateway unreachable or too slow"}
+    if body is None:
+        return {"ok": False, "text": "", "tier": "unreachable", "label": "", "why": "gateway unreachable or too slow"}
     tier = str(body.get("x_tier", ""))
     return {"ok": tier != "offline", "text": body["choices"][0]["message"]["content"].strip(), "tier": tier,
             "label": str(body.get("x_label", "")), "why": "offline tier answered" if tier == "offline" else ""}
+
+
+def _error_body(exc: urllib.error.HTTPError) -> dict:
+    try:
+        return json.loads(exc.read()).get("error", {})
+    except (ValueError, OSError, AttributeError):
+        return {}
 
 
 def numbers(text: str) -> list[float]:
@@ -114,6 +135,10 @@ def readout(facts: str, fallback: str, visitor: str = "") -> dict:
     return {"text": ans["text"], "source": "model", "tier": ans["tier"], "label": ans["label"], "note": ""}
 
 
+DESIGN_SYSTEM = ("Pick the right method for a marketing measurement question. Options: geo_holdout (did one channel "
+                 "cause extra sales), mmm (how to split budget across channels), before_after (compare time periods). "
+                 "Reply with exactly one option name.")
+
 RULES = (
     ("before_after", r"\b(last month|last quarter|since we|before and after|before/after|after we (ran|launched))\b"),
     ("mmm", r"\b(move|shift|reallocate|allocate|split|budget|mix|across channels|where should)\b"),
@@ -139,10 +164,7 @@ def rules_method(question: str) -> str:
 
 def design(question: str, visitor: str = "") -> dict:
     rule = rules_method(question)
-    system = ("Pick the right method for a marketing measurement question. Options: geo_holdout (did one channel "
-              "cause extra sales), mmm (how to split budget across channels), before_after (compare time periods). "
-              "Reply with exactly one option name.")
-    ans = chat(system, question, 8, visitor)
+    ans = chat(DESIGN_SYSTEM, question, 8, visitor)
     picks = {m for m in METHODS if m in ans["text"].lower()} if ans["ok"] else set()
     model = next(iter(picks)) if len(picks) == 1 else None
     if model:
