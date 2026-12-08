@@ -6,7 +6,10 @@ example it loads a fresh page, clicks the button, waits for the run to finish,
 and fails if a result area stays empty/unchanged, shows an error text, or the
 page raises a pageerror. One screenshot per example plus report.json.
 
-Usage: python3 scripts/ui-walk.py [--out DIR] [demo ...]
+--require-live additionally fails an example whose result or provider text shows the
+mock / offline / stub tier (without it the tier is only reported as MOCK).
+
+Usage: python3 scripts/ui-walk.py [--out DIR] [--require-live] [demo ...]
 """
 from __future__ import annotations
 
@@ -23,13 +26,24 @@ STEP_MS = 60_000
 
 BAD = re.compile(
     r"could not run|\bfailed\b|traceback|internal server error|\bundefined\b|\bNaN\b|"
-    r"\berror:|\bHTTP [45]\d\d\b|\[object Object\]",
+    r"\berror:|\bHTTP [45]\d\d\b|\b[45]\d\d: |\[object Object\]",
     re.I,
 )
 
 PLACEHOLDER = re.compile(r"run a simulation to populate|no opportunities yet", re.I)
 
 TRYIT = "#tryit .tryit-b"
+
+MOCK = re.compile(r"\b(mock|offline|stub)\b", re.I)
+PROVIDER_SELS = ["#routing", "#servedby", "#providerState", "#metaProvider", "#narrprov", "#llmstat",
+                 "#dgprov", "#rptext", "#modepill", "#p-backend"]
+REQUIRE_LIVE = False
+NO_BAD = {"#advOut"}
+MUST = {("vigil", "#statusGrid"): re.compile(r"\bup\b", re.I)}
+
+def generic_tryit(labels, results):
+    return {"kind": "tryit", "labels": labels, "results": results}
+
 
 DEMOS = {
     "agent-factory": {"kind": "tryit", "labels": ["Count days between dates", "Explain the ReAct loop", "Try a prompt injection"],
@@ -71,6 +85,35 @@ DEMOS = {
                                          "results": [["#headline"]] * 3},
     "agent-harness-bench": {"kind": "harness"},
     "lab-agent-eval-bench": {"kind": "lab-bench"},
+    "pii-redactor": generic_tryit(["Tokens", "Partial mask", "Hash"], [["#redacted", "#counts"]] * 3),
+    "doc-extract": generic_tryit(["Invoice", "Resume", "Contact card"], [["#fields", "#json"]] * 3),
+    "agent-sandbox": generic_tryit(["Chain two tools", "Unit conversion", "Knowledge lookup"], [["#answer", "#trace"]] * 3),
+    "promptguard": generic_tryit(["Prompt injection", "Jailbreak", "PII leak in a reply"], [["#verdict", "#findings"]] * 3),
+    "synth-data": generic_tryit(["Users, 10 rows", "Transactions, 25 rows", "Support tickets"], [["#table"]] * 3),
+    "forecast": generic_tryit(["Steady trend", "Seasonal pattern", "Spike anomaly"], [["#summary", "#out"]] * 3),
+    "multimodal-ocr": generic_tryit(["Receipt", "Patient intake form", "Receipt, rules only"], [["#findings", "#rtext"]] * 3),
+    "reconcile": generic_tryit(["Overcharged change order", "Clean change order", "Ambiguous change order"], [["#cards", "#lines"]] * 3),
+    "field-vault": generic_tryit(["Analyst reads a code", "Analyst re-identifies (denied)", "Care coordinator, treatment"], [["#result"]] * 3),
+    "rtc-guard": generic_tryit(["Mint + verify", "Wrong room", "Audit a wildcard grant"],
+                               [["#claims", "#vresult"], ["#vresult"], ["#auditres"]]),
+    "rate-atlas": generic_tryit(["Office visit (99213)", "ER visit (99285)", "Unknown-format file"],
+                                [["#cards", "#quotes"], ["#cards", "#quotes"], ["#amapout"]]),
+    "attack-surface": generic_tryit(["Scan stripe.com", "Scan github.com", "Scan python.org"], [["#grade", "#findings"]] * 3),
+    "txn-ledger": generic_tryit(["Total raised in 2024", "Top 5 committees", "Surge: 1,000 queries"],
+                                [["#rollup"], ["#rollup"], ["#surge"]]),
+    "postureline": generic_tryit(["Warehouse scan", "Exposure scan", "HIPAA crosswalk"], [["#findings", "#controls"]] * 3),
+    "burnrate": generic_tryit(["Healthy traffic", "Fast burn: 8% errors", "Slow burn + summary"],
+                              [["#avail", "#burn"], ["#avail", "#burn"], ["#out"]]),
+    "baseplate": generic_tryit(["Python API + Postgres", "Go batch worker", "Data-quality check"],
+                               [["#files"], ["#files"], ["#dq"]]),
+    "counsel": generic_tryit(["Net worth", "Unusual charges", "Guardrail: stock tip"], [["#result"]] * 3),
+    "vigil": generic_tryit(["Fleet status", "Dashboard (needs sign-in)", "About"],
+                           [["#statusGrid"], ["#tab-dashboard"], ["#tab-about"]]),
+    "persona-twin": {"kind": "persona"},
+    "trueline": {"kind": "trueline"},
+    "relaytoken": {"kind": "relaytoken"},
+    "cycleledger": {"kind": "json-api"},
+    "tanglement-showcase": {"kind": "marketing"},
 }
 
 
@@ -115,13 +158,25 @@ def walk_example(browser, demo, url, idx, label, run, out):
                 t = ""
             if not t:
                 rec["problems"].append(f"{s} empty")
-            elif BAD.search(t):
+            elif BAD.search(t) and s not in NO_BAD:
                 rec["problems"].append(f"{s} error text: {BAD.search(t).group(0)}")
+            elif (demo, s) in MUST and not MUST[(demo, s)].search(t):
+                rec["problems"].append(f"{s} lacks {MUST[(demo, s)].pattern!r}")
+            elif s == "#advOut" and "BLOCKED" not in t:
+                rec["problems"].append("breaker suite shows no BLOCKED case")
         if status_sel:
             st = page.inner_text(status_sel).strip()
             if BAD.search(st):
                 rec["problems"].append(f"{status_sel} says: {st[:100]}")
         rec["excerpt"] = {s: after[s][:160] for s in sels}
+        prov = texts(page, PROVIDER_SELS)
+        hay = " | ".join([t for t in after.values()] + [t for t in prov.values() if t])
+        m = MOCK.search(hay)
+        rec["mock"] = bool(m)
+        if m:
+            rec["mock_hit"] = hay[max(0, m.start() - 40):m.end() + 40]
+            if REQUIRE_LIVE:
+                rec["problems"].append(f"not live: {rec['mock_hit']!r}")
     except Exception as e:  # noqa: BLE001
         rec["problems"].append(f"exception: {type(e).__name__}: {str(e)[:200]}")
     if errs:
@@ -305,6 +360,71 @@ def harness_runner(i):
     return run
 
 
+def persona_runner(i):
+    qs = ["What is your role?", "What do you do on a normal day?", "What is your take on gadgets?"]
+    def run(page):
+        page.wait_for_selector("main textarea")
+        cards = page.locator("main button:has-text('HO')")
+        cards.nth(i).click()
+        base = page.inner_text("main")
+        page.fill("main textarea", qs[i])
+        page.locator("main button", has_text=re.compile(r"^Ask ")).click()
+        def done():
+            page.wait_for_function(
+                "(n)=>document.querySelector('main').innerText.length>n+20&&"
+                "![...document.querySelectorAll('main button')].some(b=>/^(Ask .*)\\.\\.\\.$|asking/i.test(b.innerText))",
+                arg=len(base), timeout=STEP_MS)
+        return ["main"], {"main": base}, done, None
+    return run
+
+
+def trueline_runner(i):
+    def run(page):
+        page.wait_for_selector("a[href='/demo']")
+        page.click("a[href='/demo']")
+        def done():
+            page.wait_for_function("()=>/Recoverable/.test(document.body.innerText)&&/red|amber/i.test(document.body.innerText)",
+                                   timeout=STEP_MS)
+        return ["body"], {"body": ""}, done, None
+    return run
+
+
+def relaytoken_runner(i):
+    def run(page):
+        page.wait_for_selector("#mintBtn")
+        if i == 0:
+            page.click("#mintBtn")
+            page.wait_for_function("()=>document.querySelector('#mintOut').innerText.trim().length>20", timeout=STEP_MS)
+            return ["#mintOut"], {}, lambda: None, None
+        page.click("#mintBtn")
+        page.wait_for_function("()=>document.querySelector('#mintOut').innerText.trim().length>20", timeout=STEP_MS)
+        if i == 1:
+            page.click("#vfBtn")
+            page.wait_for_function("()=>document.querySelector('#vfOut').innerText.trim().length>5", timeout=STEP_MS)
+            return ["#vfOut"], {}, lambda: None, None
+        page.click("#advBtn")
+        page.wait_for_function("()=>document.querySelector('#advOut').innerText.trim().length>20", timeout=STEP_MS)
+        return ["#advOut"], {}, lambda: None, None
+    return run
+
+
+def json_api_runner(i):
+    def run(page):
+        path = ["/rollups", "/plan", "/health"][i]
+        page.goto(page.url.rstrip("/") + path, wait_until="load")
+        return ["body"], {}, lambda: None, None
+    return run
+
+
+def marketing_runner(i):
+    def run(page):
+        page.wait_for_selector("button:has-text('What is Tanglement.ai?')")
+        for q in ["What is Tanglement.ai?", "How much can I save?", "Is my data private?"][: i + 1]:
+            page.click(f"button:has-text('{q}')")
+        return ["body"], {}, lambda: None, None
+    return run
+
+
 def main(argv):
     out = "ui-walk-out"
     args = list(argv)
@@ -312,6 +432,10 @@ def main(argv):
         j = args.index("--out")
         out = args[j + 1]
         del args[j:j + 2]
+    global REQUIRE_LIVE
+    if "--require-live" in args:
+        REQUIRE_LIVE = True
+        args.remove("--require-live")
     names = args or [d for d in DEMOS if d in URLS]
     os.makedirs(out, exist_ok=True)
     from playwright.sync_api import sync_playwright
@@ -342,6 +466,16 @@ def main(argv):
                          enumerate(["preloaded run + benchmark", "shortcut scenario flagged", "failure export"])]
             elif cfg["kind"] == "harness":
                 items = [(i, l, harness_runner(i)) for i, l in enumerate(HARNESS_LABELS)]
+            elif cfg["kind"] == "persona":
+                items = [(i, f"persona {i + 1}", persona_runner(i)) for i in range(3)]
+            elif cfg["kind"] == "trueline":
+                items = [(0, "guest demo", trueline_runner(0))]
+            elif cfg["kind"] == "relaytoken":
+                items = [(i, l, relaytoken_runner(i)) for i, l in enumerate(["mint", "verify", "breaker suite"])]
+            elif cfg["kind"] == "json-api":
+                items = [(i, l, json_api_runner(i)) for i, l in enumerate(["rollups", "plan", "health"])]
+            elif cfg["kind"] == "marketing":
+                items = [(i, f"faq {i + 1}", marketing_runner(i)) for i in range(3)]
             elif cfg["kind"] == "struct-ft":
                 items = [(i, f"sample {i + 1}", struct_ft_runner(i)) for i in range(3)]
             else:
@@ -349,7 +483,7 @@ def main(argv):
             for i, label, run in items:
                 rec = walk_example(browser, demo, url, i, label, run, out)
                 report.append(rec)
-                print(f"{'PASS' if rec['ok'] else 'FAIL'} {demo} / {label}"
+                print(f"{'PASS' if rec['ok'] else 'FAIL'}{' MOCK' if rec.get('mock') else ''} {demo} / {label}"
                       + ("" if rec["ok"] else f" -- {rec['problems']}"), flush=True)
         browser.close()
     json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=1)

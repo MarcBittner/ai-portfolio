@@ -26,6 +26,9 @@ from persona_twin.observability.metrics import observe_llm
 logger = get_logger("llm.router")
 
 
+STRUCTURED_ATTEMPTS = 4
+
+
 class AllProvidersFailedError(RuntimeError):
     pass
 
@@ -114,9 +117,12 @@ class LLMRouter:
         request: LLMRequest,
         objective: RouteObjective | None = None,
         task: str | None = None,
+        only_provider: str | None = None,
     ) -> tuple[LLMResponse, RoutingDecision]:
         objective = objective or self.policy.resolve_objective(task)
         plan = self.plan(objective, task)
+        if only_provider:
+            plan = [s for s in plan if s.provider == only_provider]
         fallbacks: list[str] = []
         skipped: list[str] = []
         # pass 1: skip circuits that are cooling down
@@ -255,13 +261,19 @@ class LLMRouter:
             }
         )
         last_error: Exception | None = None
-        for attempt in range(2):
-            response, decision = await self.complete(request, objective, task)
+        for attempt in range(STRUCTURED_ATTEMPTS):
+            last_try = attempt == STRUCTURED_ATTEMPTS - 1 and "mock" in self.providers
+            response, decision = await self.complete(
+                request, objective, task, only_provider="mock" if last_try else None
+            )
             try:
                 parsed = output_model.model_validate(json.loads(response.text))
                 return parsed, response, decision
             except (json.JSONDecodeError, ValidationError) as exc:
                 last_error = exc
+                key = f"{decision.provider}:{decision.model}"
+                for _ in range(self.breaker.failure_threshold):
+                    self.breaker.record_failure(key)
                 logger.warning(
                     "structured output invalid %s",
                     kv(attempt=attempt, model=decision.model, error=type(exc).__name__),
