@@ -170,7 +170,8 @@ def export_failures(agent: str, family: str | None = None) -> Response:
         _family(family)
     lines = [json.dumps(to_record(e).model_dump()) for e in bench.failures(agent, family)]
     return Response("\n".join(lines) + ("\n" if lines else ""), media_type="application/x-ndjson",
-                    headers={"content-disposition": f'attachment; filename="{agent}-failures.jsonl"'})
+                    headers={"content-disposition":
+                             f'attachment; filename="{agent}-failures.jsonl"'})
 
 
 @app.get("/")

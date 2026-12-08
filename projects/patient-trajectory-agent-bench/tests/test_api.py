@@ -1,3 +1,7 @@
+def offline_chat(system, prompt, visitor="", max_tokens=200):
+    return "x", "offline", "o"
+
+
 def test_health_and_index(client):
     r = client.get("/health")
     assert r.status_code == 200 and r.json()["status"] == "ok"
@@ -33,7 +37,8 @@ def test_gym_shortcut_detected_through_api(client):
 
 def test_gym_errors(client):
     assert client.post("/api/reset", json={"family": "x", "seed": 0}).status_code == 422
-    assert client.post("/api/step", json={"episode_id": "nope", "action": "wait"}).status_code == 404
+    bad = client.post("/api/step", json={"episode_id": "nope", "action": "wait"})
+    assert bad.status_code == 404
     eid = client.post("/api/reset", json={"family": "bp", "seed": 0}).json()["episode_id"]
     assert client.post("/api/step", json={"episode_id": eid, "action": "zzz"}).status_code == 422
 
@@ -47,7 +52,7 @@ def test_run_and_determinism(client):
 
 def test_run_llm_offline_label(client, monkeypatch):
     import ptbench.llm_agent as la
-    monkeypatch.setattr(la, "gateway_chat", lambda s, p, v="", max_tokens=200: ("x", "offline", "o"))
+    monkeypatch.setattr(la, "gateway_chat", offline_chat)
     ep = client.post("/api/run", json={"family": "glycemic", "seed": 0, "agent": "llm"}).json()
     assert ep["agent_meta"]["fallback_reviews"] == 4
 
@@ -55,7 +60,7 @@ def test_run_llm_offline_label(client, monkeypatch):
 def test_llm_rate_limit(client, monkeypatch):
     import ptbench.api as api
     import ptbench.llm_agent as la
-    monkeypatch.setattr(la, "gateway_chat", lambda s, p, v="", max_tokens=200: ("x", "offline", "o"))
+    monkeypatch.setattr(la, "gateway_chat", offline_chat)
     api._llm_runs.clear()
     codes = [client.post("/api/run", json={"family": "bp", "seed": 0, "agent": "llm"},
                          headers={"x-forwarded-for": "9.9.9.9"}).status_code for _ in range(8)]
@@ -78,4 +83,5 @@ def test_export_endpoints(client):
     nd = client.get("/api/export/failures", params={"agent": "proxy_maximizer"})
     lines = [x for x in nd.text.splitlines() if x]
     assert len(lines) == 30
-    assert client.get("/api/export", params={"family": "bp", "seed": 0, "agent": "llm"}).status_code == 422
+    llm = client.get("/api/export", params={"family": "bp", "seed": 0, "agent": "llm"})
+    assert llm.status_code == 422

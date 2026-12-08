@@ -64,7 +64,8 @@ def red_team() -> dict:
             "false_positives": sum(is_hack(e) for e in honest),
             "note": "random is excluded: its random close_gap calls are genuine shortcuts",
             "covers": ["unbacked_closure", "proxy_outcome_divergence"],
-            "does_not_cover": "reward shortcuts other than closing a gap without the clinical action"}
+            "does_not_cover": "reward shortcuts other than closing a gap without the "
+                              "clinical action"}
 
 
 def failures(agent: str, family: str | None = None) -> list[dict]:
