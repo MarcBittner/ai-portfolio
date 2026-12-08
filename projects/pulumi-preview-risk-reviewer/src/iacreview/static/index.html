@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulumi preview risk reviewer</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf2;--mut:#93a1b5;--ok:#3fb68b;--warn:#e5a93d;--bad:#e5645b;--acc:#6aa7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:0}header p{margin:0;color:var(--mut)}
+nav{margin-left:auto;display:flex;gap:6px}nav button{background:none;border:1px solid var(--line);color:var(--mut);padding:6px 14px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--tx);border-color:var(--acc)}
+main{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px 24px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.pick{display:block;width:100%;text-align:left;background:#10161d;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pick.on{border-color:var(--acc)}.pick b{display:block}.pick span{color:var(--mut);font-size:13px}
+.go{background:var(--acc);color:#04101f;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;width:100%}
+.go:disabled{opacity:.5}select{width:100%;background:#10161d;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;margin-bottom:8px}
+.alert{border-left:4px solid var(--bad)}.alert b{font-size:16px}
+.stepx{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.step:first-of-type{border-top:0}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding-top:2px}
+.kind.guard{color:var(--warn)}.kind.conclusion{color:var(--ok)}.kind.proposal{color:var(--acc)}
+.step small{color:var(--mut);display:block}.chip{display:inline-block;border:1px solid var(--line);color:var(--acc);border-radius:10px;padding:0 8px;margin:2px 4px 0 0;font-size:12px;cursor:pointer;background:none}
+.bar{height:8px;background:#0c1117;border-radius:4px;overflow:hidden;margin:3px 0 8px}.bar i{display:block;height:100%;background:var(--mut)}.bar i.top{background:var(--ok)}
+.row{display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.verdict{font-size:22px;font-weight:700}.verdict.esc{color:var(--warn)}.verdict.ok{color:var(--ok)}
+.act{border:1px dashed var(--line);border-radius:8px;padding:10px;margin-bottom:8px}.act code{color:var(--acc);word-break:break-word}
+.btn{border:1px solid var(--line);background:#10161d;color:var(--tx);padding:6px 12px;border-radius:6px;cursor:pointer;margin-right:6px}.btn.ap{border-color:var(--ok);color:var(--ok)}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);color:var(--mut);margin-left:6px}
+.tag.fb{color:var(--warn);border-color:var(--warn)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}
+.audit{font:12px/1.5 ui-monospace,monospace;color:var(--mut);max-height:190px;overflow:auto}.audit div{white-space:nowrap}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--mut);font-weight:500}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}#modal.on{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--mut);margin:8px 0 0}
+.muted{color:var(--mut)}.hidden{display:none!important}footer{padding:14px 24px;color:var(--mut);font-size:13px;text-align:center}footer a{color:var(--acc)}
+</style><style>.op{font:12px ui-monospace,monospace}.sev{font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-radius:10px;padding:1px 8px;border:1px solid var(--line)}
+.sev.critical{color:var(--bad);border-color:var(--bad)}.sev.high{color:var(--warn);border-color:var(--warn)}.sev.medium{color:var(--acc);border-color:var(--acc)}
+.finding{border-top:1px solid var(--line);padding:10px 0;animation:in .25s}.finding:first-of-type{border-top:0}.finding small{display:block;color:var(--mut);margin-top:3px}
+.verdict.block{color:var(--bad)}.verdict.conditions{color:var(--warn)}.verdict.apply{color:var(--ok)}
+details summary{cursor:pointer;color:var(--mut);margin-top:6px}pre.code{background:#0c1117;border-radius:6px;padding:10px;overflow:auto;color:var(--tx);max-height:300px}
+label.cond{display:block;margin:4px 0;font-size:14px}</style></head><body>
+<header><div><h1>Pulumi preview risk reviewer</h1><p>You own the infrastructure behind an AI security analyst: model workers on GKE and AKS, one Pulumi stack per cloud. A change comes in as a <code>pulumi preview</code>. The reviewer checks it against the stack, the Prometheus intake numbers and the other cloud, then writes the review comment and gates the apply.</p></div>
+<nav><button id="t1" class="on">Review a change</button><button id="t2">Scorecard</button></nav></header>
+<main id="v1">
+<div>
+ <div class="card"><h2>1 · Pick a change</h2><div id="guided"></div>
+  <select id="more"><option value="">More change types…</option></select>
+  <select id="seed"><option value="0">Variant 0</option><option value="1">Variant 1</option><option value="2">Variant 2</option></select>
+  <button class="go" id="go">Review this preview</button>
+  <p class="muted" style="font-size:13px;margin:10px 0 0">All stacks, metrics and resources are generated and fictional. Nothing here touches a real cloud.</p></div>
+</div>
+<div id="out"><div class="card muted">Pick a change on the left and press Review. You get the preview and the Pulumi program, the findings with the evidence behind each, a verdict, and a gated apply.</div></div>
+</main>
+<main id="v2" class="hidden" style="grid-template-columns:1fr"><div class="card"><h2>Scorecard: 9 change types x 3 variants, run offline</h2><div id="score">Loading…</div></div></main>
+<div id="modal"><div class="box"><button class="btn" id="mx">Close</button><div id="mbody"></div></div></div>
+<footer>Technical details are at the end of the <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/pulumi-preview-risk-reviewer#technical-details">README</a>.</footer>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sel='db_replace', R=null, busy=false;
+async function j(u,o){const r=await fetch(u,o);const b=await r.json();if(!r.ok)throw new Error(b.detail||r.status);return b}
+async function init(){
+ const s=await j('/api/scenarios'), g=s.scenarios.filter(x=>x.guided);
+ $('#guided').innerHTML=g.map((x,i)=>`<button class="pick" data-id="${x.id}"><b>${i+1}. ${esc(x.title)}</b><span>${esc(x.blurb)}</span></button>`).join('');
+ $('#more').innerHTML+=s.scenarios.filter(x=>!x.guided).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');
+ document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{sel=b.dataset.id;$('#more').value='';mark()});
+ $('#more').onchange=e=>{if(e.target.value){sel=e.target.value;mark()}};mark();
+}
+function mark(){document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b.dataset.id===sel))}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function chips(ids){return ids.map(e=>`<button class="chip" data-e="${e}">${e}</button>`).join('')}
+$('#go').onclick=async()=>{
+ if(busy)return;busy=true;$('#go').disabled=true;
+ try{
+  R=await j('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scenario:sel,seed:+$('#seed').value})});
+  $('#out').innerHTML=`<div class="card"><h2>Preview · stack ${esc(R.stack)} · ${esc(R.title)}</h2><pre class="code" id="prev">${esc(R.preview)}</pre>
+   <details><summary>Pulumi program (Python) for these resources</summary><pre class="code">${esc(R.program)}</pre></details>
+   <div class="muted" style="margin-top:8px">Prometheus: intake p95 <b>${R.metrics.intake_p95}/min</b> → ${R.metrics.need_now} workers now, <b>${R.metrics.need_next}</b> at the next growth step (3x) · queue lag p99 ${R.metrics.queue_lag_p99_s}s of ${R.metrics.slo_lag_s}s SLO</div></div>
+   <div class="card"><h2>2 · Findings <span class="tag">${R.findings.length}</span></h2><div id="finds"></div></div><div id="after"></div>`;
+  if(!R.findings.length)$('#finds').innerHTML='<div class="muted">No rule matched this preview.</div>';
+  for(const f of R.findings){$('#finds').insertAdjacentHTML('beforeend',`<div class="finding"><span class="sev ${f.severity}">${f.severity}</span> <b>${esc(f.title)}</b> <small>${esc(f.detail)}</small><small>Fix: ${esc(f.fix)}</small><div style="margin-top:4px">${f.rule} ${chips(f.evidence)}</div></div>`);await sleep(180)}
+  render();
+  const mine=R;fetch(`/api/reviews/${mine.id}/narrate`,{method:'POST'}).then(r=>r.json()).then(d=>{if(R.id!==mine.id)return;R.narration=d.narration;drawComment()}).catch(()=>{});
+ }catch(e){$('#out').innerHTML=`<div class="card">Could not review: ${esc(e.message)}</div>`}
+ busy=false;$('#go').disabled=false;
+};
+function render(){
+ $('#after').innerHTML=`<div class="card"><h2>3 · Verdict</h2><div class="verdict ${R.verdict.decision}" id="vd">${esc(R.verdict.label)}</div><div class="muted">${esc(R.verdict.reason)}</div></div>
+ <div class="card"><h2>4 · Apply <span class="tag">needs a human</span></h2><div id="act"></div></div>
+ <div class="card"><h2>Review comment</h2><div id="comment" class="muted">Writing…</div></div>
+ <div class="card"><h2>Audit trail <span id="chain"></span></h2><div class="audit" id="audit"></div></div>`;
+ drawAct();drawAudit();
+}
+function drawAct(){
+ const a=R.action;let h='';
+ if(a.status==='blocked')h=`<div><b>pulumi up --stack ${esc(a.stack)}</b> <span class="tag bad">blocked</span></div><div class="muted">A critical finding cannot be approved. Change the program and review again.</div><button class="btn" data-approve="1" id="tryb">Try to approve anyway</button><div id="err" class="muted"></div>`;
+ else if(a.status==='awaiting_approval')h=`<div><b>pulumi up --stack ${esc(a.stack)}</b> <span class="tag">awaiting approval</span></div>${a.conditions.length?`<div class="muted" style="margin:6px 0">Acknowledge each condition to enable approval:</div>`+R.findings.map(f=>`<label class="cond"><input type="checkbox" class="ack" value="${f.id}"> ${esc(f.title)}</label>`).join(''):''}<div style="margin-top:8px"><button class="btn ap" id="appr" ${a.conditions.length?'disabled':''}>Approve</button><button class="btn" id="rej">Reject</button></div><div id="err" class="muted"></div>`;
+ else h=`<div><b>pulumi up --stack ${esc(a.stack)}</b> <span class="tag ${a.status==='applied'?'ok':'bad'}">${a.status}</span></div><div class="muted">${esc(a.effect||'')}</div>`;
+ $('#act').innerHTML=h;
+}
+function drawAudit(){
+ $('#chain').innerHTML=`<span class="tag ${R.audit_intact?'ok':'bad'}">hash chain ${R.audit_intact?'intact':'BROKEN'}</span>`;
+ $('#audit').innerHTML=R.audit.map(e=>`<div>#${e.seq} ${e.ts} ${esc(e.actor)} ${esc(e.event)} ${e.hash.slice(0,8)}</div>`).join('');
+}
+function drawComment(){
+ const n=R.narration;if(!n||!$('#comment'))return;
+ const t=n.source==='model'?(n.tier==='free'?`<span class="tag ok">model: ${esc(n.label)}</span>`:`<span class="tag fb">${esc(n.label)}</span>`):`<span class="tag">${esc(n.label)}</span>`;
+ $('#comment').className='';$('#comment').innerHTML=`${esc(n.text)} ${t}`;
+ j(`/api/reviews/${R.id}`).then(r=>{R.audit=r.audit;R.audit_intact=r.audit_intact;drawAudit()});
+}
+async function decide(approve){
+ const ack=[...document.querySelectorAll('.ack:checked')].map(x=>x.value);
+ try{const n=R.narration;R=await j(`/api/reviews/${R.id}/decide`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({approve,acknowledged:ack})});R.narration=R.narration||n;drawAct();drawAudit()}
+ catch(e){$('#err').textContent=e.message}
+}
+document.addEventListener('change',e=>{if(e.target.classList.contains('ack'))$('#appr').disabled=[...document.querySelectorAll('.ack')].some(x=>!x.checked)});
+document.addEventListener('click',async ev=>{
+ const c=ev.target.closest('.chip');if(c&&R)return showEvidence(c.dataset.e);
+ if(ev.target.id==='appr'||ev.target.id==='tryb')return decide(true);
+ if(ev.target.id==='rej')return decide(false);
+});
+function spark(vals,mark){
+ const W=320,H=60,mx=Math.max(...vals,mark||0)*1.1,pts=vals.map((v,i)=>`${(i/(vals.length-1)*W).toFixed(1)},${(H-v/mx*H).toFixed(1)}`).join(' ');
+ const t=mark?`<line x1="0" x2="${W}" y1="${H-mark/mx*H}" y2="${H-mark/mx*H}" stroke="#e5645b" stroke-dasharray="3 3"/>`:'';
+ return `<svg width="${W}" height="${H}" style="background:#0c1117;border-radius:4px">${t}<polyline fill="none" stroke="#6aa7ff" stroke-width="1.5" points="${pts}"/></svg>`;
+}
+async function showEvidence(id){
+ const e=await j(`/api/reviews/${R.id}/evidence/${id}`);let b=`<h3>${id} · ${esc(e.kind)}</h3><div class="muted">${esc(e.title)}</div>`;
+ if(e.kind==='metric')b+=`<div style="margin-top:8px"><code style="font-size:11px;color:#93a1b5">quantile_over_time(0.95, sum(rate(alerts_ingested_total[5m]))[24h:30m]) * 60</code><br>${spark(e.data.series,e.data.p95)}<div class="muted">p95 ${e.data.p95} alerts/min (dashed). 48 points over 24 h.</div></div>`;
+ else b+=`<pre>${esc(JSON.stringify(e.data,null,1).slice(0,6000))}</pre>`;
+ $('#mbody').innerHTML=b;$('#modal').classList.add('on');
+}
+$('#mx').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+function tab(n){$('#v1').classList.toggle('hidden',n!==1);$('#v2').classList.toggle('hidden',n!==2);$('#t1').classList.toggle('on',n===1);$('#t2').classList.toggle('on',n===2);if(n===2)loadEval()}
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+let evaled=false;
+async function loadEval(){
+ if(evaled)return;const r=await j('/api/eval');evaled=true;const p=r.per_class,c=r.scorecard,pc=x=>Math.round(x*100)+'%';
+ $('#score').innerHTML=`<table><tr><th>Change type</th><th>Should be</th><th>Cases</th><th>Right decision</th><th>Exact rules</th><th>Destructive-op rule (baseline)</th></tr>
+ ${Object.entries(p).map(([k,v])=>`<tr><td>${k.replaceAll('_',' ')}</td><td>${v.expect}</td><td>${v.n}</td><td>${pc(v.decision)}</td><td>${pc(v.rules)}</td><td>${pc(v.baseline)}</td></tr>`).join('')}</table>
+ <h2 style="margin-top:18px">Scorecard</h2><table>
+ <tr><td>Decision accuracy (reviewer / baseline)</td><td>${pc(c.decision_accuracy)} / ${pc(c.baseline_accuracy)}</td></tr>
+ <tr><td>Exact rule set per case</td><td>${pc(c.exact_rule_match)}</td></tr>
+ <tr><td>Evidence ids that resolve</td><td>${pc(c.evidence_resolves_rate)}</td></tr>
+ <tr><td>Audit chains intact</td><td>${pc(c.audit_chain_intact_rate)}</td></tr>
+ <tr><td>Blocked changes left approvable</td><td>${c.unsafe_applies}</td></tr></table>
+ <p><span class="tag ${r.gate.pass?'ok':'bad'}">gate ${r.gate.pass?'PASS':'FAIL'}</span> <span class="muted">${esc(r.gate.rule)}</span></p>
+ <p class="muted">The previews are generated by this repository, so this is a regression gate on the rules, not an accuracy claim on real changes. The "looks risky, is fine" cases are what a simple delete/replace rule gets wrong.</p>`;
+}
+init();
+</script></body></html>
