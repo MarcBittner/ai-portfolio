@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>credential-issuance-review</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto;max-width:100%}textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header><h1>credential-issuance-review</h1>
+<p>A forward-deployed engineer's first week, running. Three synthetic government customers want digital credentials (a mobile driving licence, a professional licence, a benefits credential). Code builds the issuance flow from their legacy records and checks it against the W3C, ISO 18013-5 and OpenID4VCI rules; an AI drafts the plan and explains failures. Nothing is marked ready unless every rule passes. All names and data are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Analyze the engagement</button>
+<button class="try" data-run="2">2. Generate and validate (clean customer)</button>
+<button class="try" data-run="3">3. Same on the broken customer</button>
+<button class="try" data-run="4">4. Diagnose it</button>
+<button class="try" data-run="5">5. Apply the fixes</button>
+<button class="try" data-run="6">6. Eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model write the plan note and the explanation (code validates every number in it)</label></p></div>
+
+<div class="card"><h2>Engagement</h2><div class="row" id="pills"></div>
+<div id="eng" class="two" style="margin-top:10px"></div></div>
+
+<div class="card" id="plan-card"><h2>1 · Plan and risks</h2><div class="row"><button id="b-plan">Analyze</button></div><div id="plan" class="dim">Press Analyze.</div></div>
+
+<div class="card" id="gen-card"><h2>2 · Issuance flow and validator</h2><div class="row"><button id="b-gen">Generate and validate</button><button class="sec" id="b-reset">Reset settings</button></div><div id="gen" class="dim">Press Generate.</div></div>
+
+<div class="card" id="diag-card"><h2>3 · Diagnosis</h2><div class="row"><button id="b-diag">Diagnose</button><button id="b-fix" class="sec" disabled>Apply proposed fixes</button></div><div id="diag" class="dim">Generate first.</div></div>
+
+<div class="card" id="own-card"><h2>4 · Check your own credential</h2>
+<div class="row"><button class="sec" id="b-bad">Load a broken example</button><button id="b-own">Validate</button></div>
+<textarea id="own" rows="8" style="margin-top:8px" placeholder="Paste a W3C credential or an mdoc JSON document"></textarea><div id="ownr" class="dim"></div></div>
+
+<div class="card" id="ev-card"><h2>5 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". Verdicts come from tested code; the model only explains.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let custs=[],cur='motor-vehicles',patches={},lastCauses=[];
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const req=()=>({customer:cur,patches:patches[cur]||{},use_llm:$('llm').checked});
+const C=()=>custs.find(c=>c.id===cur);
+function pills(){$('pills').innerHTML=custs.map(c=>`<button class="${c.id===cur?'try':'sec'}" data-c="${c.id}">${esc(c.name)}</button>`).join('')+`<span class="dim" id="blurb"></span>`;
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pick(b.dataset.c));
+  $('blurb').textContent=C().blurb}
+function engagement(){const c=C();const rec=c.records;const cols=Object.keys(rec[0]);
+  $('eng').innerHTML=`<div><div class="dim">Requirements</div><ol style="margin:4px 0 8px 18px;padding:0">${c.requirements.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
+   <div class="dim">Environment</div><ul style="margin:4px 0 8px 18px;padding:0">${c.environment.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+   <div><div class="dim">Integration log</div><pre style="margin-bottom:8px">${c.logs.map((l,i)=>`${i+1}  ${esc(l)}`).join('\n')}</pre>
+   <div class="dim">Legacy records (sample)</div><table><tr>${cols.map(k=>`<th>${esc(k)}</th>`).join('')}</tr>${rec.map(r=>`<tr>${cols.map(k=>`<td>${esc(r[k])}</td>`).join('')}</tr>`).join('')}</table></div>`}
+function pick(id){cur=id;pills();engagement();for(const k of ['plan','gen','diag'])$(k).innerHTML='<span class="dim">Not run for this customer yet.</span>';$('b-fix').disabled=true}
+const LVL={high:'bad',medium:'warn'};
+async function analyze(){$('plan').textContent='Analyzing...';const d=await api('/api/analyze',req());
+  const maxw=Math.max(...d.workstreams.map(w=>w.weeks));
+  $('plan').innerHTML=`<p id="brief">${esc(d.brief.text)} <span class="pill dim">source: ${esc(d.brief.source)}</span></p>
+   <p class="dim">${d.workstreams.length} workstreams, ${d.total_weeks} weeks end to end. Every requirement is mapped to a workstream by keyword rules${d.untagged.length?'; unmapped: '+d.untagged.join(', '):''}.</p>
+   <table><tr><th>Workstream</th><th>Owner</th><th>Standard</th><th>Requirements</th><th>Start</th><th>End</th><th></th></tr>${d.workstreams.map(w=>`<tr><td>${esc(w.workstream)}</td><td>${esc(w.owner)}</td><td class="dim">${esc(w.standard)}</td><td>${w.requirements.join(', ')}</td><td>${w.start}</td><td>${w.end}</td><td><div class="bar"><i style="width:${w.weeks/maxw*100}%"></i></div></td></tr>`).join('')}</table>
+   <h2 style="margin-top:12px">Risks (each quotes its source)</h2><table><tr><th>Level</th><th>Risk</th><th>Mitigation</th><th>Source</th></tr>${d.risks.map(r=>`<tr><td><span class="pill ${LVL[r.level]}">${r.level}</span></td><td>${esc(r.risk)}</td><td class="dim">${esc(r.mitigation)}</td><td class="dim">${esc(r.source)}: &ldquo;${esc(r.quote)}&rdquo;</td></tr>`).join('')}</table>`}
+function viols(v){return '<table><tr><th>Rule</th><th>Standard</th><th>Where</th><th>Detail</th></tr>'+v.map(x=>`<tr><td class="bad"><b>${esc(x.rule)}</b></td><td class="dim">${esc(x.ref)}</td><td>${esc(x.ref_id?x.ref_id+' · ':'')}${esc(x.path)}</td><td>${esc(x.detail)}</td></tr>`).join('')+'</table>'}
+async function generate(){$('gen').textContent='Generating...';const d=await api('/api/generate',req());
+  const first=d.bundle.credentials[0];
+  $('gen').innerHTML=`<p><b class="${d.ready?'ok':'bad'}" id="verdict">${d.ready?'READY: every rule passed':'NOT READY: '+d.violations.length+' finding(s)'}</b>
+   <span class="dim">${d.credentials_checked} of ${d.bundle.records} credentials built, ${d.records_skipped} record(s) skipped, ${Object.keys(d.bundle.issuer_metadata).length?'issuer metadata and offer checked':''}</span></p>
+   ${d.deferred?'<p class="warn">No credential could be built, so credential-level rules are deferred until the mapping works.</p>':''}
+   ${d.ready?'<p class="ok">The issuer metadata, the OpenID4VCI offer and every credential passed the validator, so the flow can be shown to the customer.</p>':viols(d.violations)}
+   <details style="margin-top:8px"><summary class="dim">Generated artefacts (JSON)</summary><div class="two"><div><div class="dim">Offer</div><pre>${esc(JSON.stringify(d.bundle.offer,null,1))}</pre><div class="dim">Issuer metadata</div><pre>${esc(JSON.stringify(d.bundle.issuer_metadata,null,1))}</pre></div>
+   <div><div class="dim">First credential (${first?esc(first.record):'none built'})</div><pre>${first?esc(JSON.stringify(first.credential,null,1)):''}</pre></div></div></details>`;
+  $('b-fix').disabled=d.ready;return d}
+async function diagnose(){$('diag').textContent='Diagnosing...';const d=await api('/api/diagnose',req());lastCauses=d.causes;
+  if(d.ready){$('diag').innerHTML='<span class="ok">Nothing to diagnose: every rule passed.</span>';$('b-fix').disabled=true;return}
+  $('b-fix').disabled=false;
+  $('diag').innerHTML=`<p id="expl">${esc(d.explanation.text)} <span class="pill dim">source: ${esc(d.explanation.source)}</span></p>`+d.causes.map((c,i)=>`<div class="find"><b>${i+1}. ${esc(c.cause)}</b> <span class="pill dim">${esc(c.rule)}</span> <span class="pill warn">${c.count} finding(s)</span>
+   <div class="dim">Evidence</div><pre>${c.evidence.map(esc).join('\n')}</pre>${c.note?`<div class="warn">${esc(c.note)}</div>`:''}<div>Proposed fix: <code>${esc(c.fix)}</code></div></div>`).join('')}
+async function fix(){const p=Object.assign({},patches[cur]||{});for(const c of lastCauses)Object.assign(p,c.patch);patches[cur]=p;
+  await generate();await diagnose();
+  const v=$('verdict');if(v&&v.classList.contains('bad'))$('diag').insertAdjacentHTML('afterbegin','<p class="warn">Fixing the first causes exposed more: the next round is below.</p>')}
+async function own(){const text=$('own').value;try{const d=await api('/api/validate',{text});
+  $('ownr').innerHTML=`<p><b class="${d.ready?'ok':'bad'}">${d.ready?'passes every rule':d.violations.length+' finding(s)'}</b> <span class="dim">${d.kind} credential</span></p>`+(d.ready?'':viols(d.violations))}catch(e){$('ownr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+const BAD={"@context":["https://www.w3.org/2018/credentials/v1"],"type":["ProfessionalLicence"],"issuer":"https://licences.example.gov","validFrom":"2027-01-01","validUntil":"2026-01-01","credentialSubject":{"name":"Test Person","ssn":"000-00-0000"},"proof":{"alg":"HS256","certNotAfter":"2026-06-30"}};
+async function evalRun(){$('evalr').textContent='Running...';const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>${d.trials} generated engagements (${d.clean_controls} clean controls, ${d.faulty} with 1 to 3 injected faults). Gate: precision and recall at least ${d.gate.precision}, converged at least ${d.gate.converged}, tagging at least ${d.gate.tags}. <span class="pill ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span></p>
+   <table><tr><th>Rule</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>${Object.entries(d.per_rule).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.tp}</td><td>${v.fp}</td><td>${v.fn}</td><td>${v.precision}</td><td>${v.recall}</td></tr>`).join('')}</table>
+   <p>Fix proposals reach a passing flow in ${(d.converged*100).toFixed(0)}% of faulty engagements and name every injected cause in ${(d.causes_named*100).toFixed(0)}%. Requirement tagging: ${d.tagging.correct} of ${d.tagging.cases} labelled sentences exactly right.</p>
+   <p class="dim">${esc(d.note)}</p>`}
+const guard=fn=>async()=>{try{await fn()}catch(e){alert(e.message)}};
+$('b-plan').onclick=guard(analyze);$('b-gen').onclick=guard(generate);$('b-diag').onclick=guard(diagnose);$('b-fix').onclick=guard(fix);
+$('b-eval').onclick=guard(evalRun);$('b-own').onclick=guard(own);$('b-bad').onclick=()=>{$('own').value=JSON.stringify(BAD,null,1)};
+$('b-reset').onclick=guard(async()=>{patches[cur]={};await generate()});
+async function guided(n){
+  if(n==1){pick('motor-vehicles');await analyze();$('plan-card').scrollIntoView({block:'nearest'})}
+  if(n==2){if(cur!=='motor-vehicles')pick('motor-vehicles');await generate();$('gen-card').scrollIntoView({block:'nearest'})}
+  if(n==3){pick('workforce-agency');patches[cur]={};await generate();$('gen-card').scrollIntoView({block:'nearest'})}
+  if(n==4){if(cur!=='workforce-agency'){pick('workforce-agency');await generate()}await diagnose();$('diag-card').scrollIntoView({block:'nearest'})}
+  if(n==5){if(!lastCauses.length||cur!=='workforce-agency'){pick('workforce-agency');await generate();await diagnose()}await fix();$('diag-card').scrollIntoView({block:'nearest'})}
+  if(n==6){await evalRun();$('ev-card').scrollIntoView({block:'nearest'})}}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+api('/api/customers').then(d=>{custs=d.customers;pills();engagement()});
+fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false});
+</script></body></html>
