@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cycleledger</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--acc:#4da3ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{margin:0 0 4px;font-size:24px}p.sub{color:var(--dim);margin:0 0 20px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 4px;font-size:16px}p.hint{margin:0 0 12px;color:var(--dim);font-size:13px}
+select,input,button{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+input[type=text]{width:100%}button{background:var(--acc);color:#04111f;border:0;font-weight:600;cursor:pointer}
+button.chip{background:var(--bg);color:var(--fg);border:1px solid var(--line);font-weight:400;font-size:13px;margin:0 6px 6px 0}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}th{color:var(--dim)}td.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px;margin:12px 0 0;white-space:pre-wrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.meta{color:var(--dim);font-size:12px;margin-top:8px}.err{color:#ff7b72}
+.card{display:inline-block;margin:10px 16px 0 0}.card b{display:block;font-size:20px}.card span{color:var(--dim);font-size:12px}
+</style></head><body><main>
+<h1>cycleledger</h1>
+<p class="sub">Campaign contributions in Postgres, partitioned by election cycle. Pick a cycle and everything below runs against it. Synthetic sample data.</p>
+<section><div class="row"><label for="cycle"><b>Election cycle</b></label>
+<select id="cycle"><option>2024</option><option>2022</option><option>2026</option></select></div></section>
+
+<section id="rollups"><h2>1. Who raised what</h2>
+<p class="hint">Total raised per committee, split by the $200 rule: a donor counts as itemized once their giving to one committee in the cycle goes over $200.</p>
+<div id="r-out">Loading…</div></section>
+
+<section id="plan"><h2>2. How the database ran it</h2>
+<p class="hint">The query plan for the query above. Because the table is partitioned by cycle, only the chosen cycle's partition should be read.</p>
+<div id="p-out">Loading…</div></section>
+
+<section id="ask"><h2>3. Ask a question</h2>
+<p class="hint">Plain English becomes one read-only SQL statement, checked by a guard before it runs. Try a suggestion or type your own.</p>
+<div id="chips"></div>
+<form id="ask-form" class="row"><input type="text" id="q" value="top committees by money raised" aria-label="question"><button>Ask</button></form>
+<div id="a-out"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=v=>typeof v==="number"||(/^-?\d+(\.\d+)?$/.test(String(v)))?Number(v).toLocaleString(undefined,{maximumFractionDigits:2}):esc(v);
+const money=v=>"$"+Number(v||0).toLocaleString(undefined,{maximumFractionDigits:0});
+function table(rows){if(!rows||!rows.length)return"<p class=hint>No rows.</p>";const cols=Object.keys(rows[0]);
+return"<div style='overflow:auto'><table><tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>"+
+rows.map(r=>"<tr>"+cols.map(c=>`<td class=${typeof r[c]==="number"||/^-?\d+(\.\d+)?$/.test(String(r[c]))?"n":""}>${fmt(r[c])}</td>`).join("")+"</tr>").join("")+"</table></div>"}
+async function j(url,opt){const r=await fetch(url,opt);const b=await r.json().catch(()=>({}));return{ok:r.ok,status:r.status,body:b}}
+async function rollups(){const c=$("cycle").value;$("r-out").textContent="Loading…";
+const {ok,body}=await j("/rollups?cycle="+c);if(!ok){$("r-out").innerHTML=`<span class=err>${esc(body.error||"failed")}</span>`;return}
+const t=body.totals||{};
+const cards=Object.entries(t).slice(0,4).map(([k,v])=>`<div class=card><b>${/amount|raised|total/.test(k)?money(v):fmt(v)}</b><span>${esc(k.replace(/_/g," "))}</span></div>`).join("");
+const rows=(body.committees||[]).map(x=>({committee:x.committee_name,type:x.committee_type,party:x.party,raised:money(x.total_raised),donors:x.distinct_donors,itemized:money(x.itemized_amount),unitemized:money(x.unitemized_amount)}));
+$("r-out").innerHTML=cards+table(rows)+`<div class=meta>query took ${body.elapsed_ms} ms</div>`}
+async function plan(){const c=$("cycle").value;$("p-out").textContent="Loading…";
+const {ok,body}=await j("/plan?cycle="+c);if(!ok){$("p-out").innerHTML=`<span class=err>${esc(body.error||"failed")}</span>`;return}
+const sm=body.summary||{};
+const yes=v=>v?"yes":"no";
+const cards=[[sm.partition_pruning?"yes":"no","partition pruning"],[(sm.partitions_scanned||[]).join(", "),"partitions read"],[sm.execution_time_ms+" ms","execution time"],[(sm.indexes_used||[]).join(", ")||"none","indexes used"]]
+ .map(([v,l])=>`<div class=card><b style="font-size:15px">${esc(v)}</b><span>${l}</span></div>`).join("");
+$("p-out").innerHTML=cards+(sm.note?`<p class=meta>${esc(sm.note)}</p>`:"")+`<details><summary class=meta>SQL that was explained</summary><pre>${esc(body.query)}</pre></details>`+(body.plan?`<details><summary class=meta>Raw plan JSON</summary><pre>${esc(JSON.stringify(body.plan,null,1))}</pre></details>`:"")}
+async function ask(q){$("a-out").textContent="Running…";if(!/\b20\d\d\b/.test(q)&&!/^\s*(select|with|drop)/i.test(q))q+=" in "+$("cycle").value;
+const {ok,status,body}=await j("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+let h=`<pre>${esc(body.sql||"")}</pre>`;
+if(body.rejected||!ok)h+=`<p class=err>Rejected by the guard: ${esc(body.reason||body.error||status)}</p>`;
+else h+=table(body.rows)+`<div class=meta>${body.row_count} rows · ${body.elapsed_ms} ms · answered by ${esc((body.routing||{}).provider||(body.routing||{}).mode||"offline mapper")}</div>`;
+$("a-out").innerHTML=h}
+["top committees by money raised","how many donors are itemized over $200","where do donors live by state","top occupations","DROP TABLE contributions"].forEach(q=>{
+const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=q;b.onclick=()=>{$("q").value=q;ask(q)};$("chips").appendChild(b)});
+$("ask-form").onsubmit=e=>{e.preventDefault();ask($("q").value)};
+$("cycle").onchange=()=>{rollups();plan()};
+rollups();plan();ask($("q").value);
+</script></body></html>
