@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading signer rotation desk</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1a1d21}
+main{max-width:940px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 6px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:14px}
+button{font:inherit;padding:6px 12px;border:1px solid #b8bfc8;border-radius:6px;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.go{background:#1f4fd1;border-color:#1f4fd1;color:#fff}button:disabled{opacity:.5;cursor:default}
+.muted{color:#5b636e;font-size:13px}.out{margin-top:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e9ed;padding:4px 8px;text-align:left;vertical-align:top}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600;background:#e8ebef}
+.bad{background:#fde3e1;color:#8d1b12}.ok{background:#dff3e4;color:#11602a}.mid{background:#fdf0d2;color:#7a5200}
+code,pre{font:12px ui-monospace,monospace}pre{background:#f1f3f5;padding:8px;border-radius:6px;max-height:260px;overflow:auto}
+</style></head><body><main>
+<h1>Trading signer rotation desk</h1>
+<p class="muted">The delivery and key-handling baseline for a trading API: AWS, Kubernetes, Terraform, CI. A model reviews changes and triages incidents; fixed rules decide; a person approves. Everything here is fictional, no chain is contacted and no funds exist. Steps 1 to 5 take about three minutes.</p>
+
+<section><h2>1. Review an infrastructure change</h2>
+<div class="muted">Rules scan the changed file. The model compares the author's description with the added lines.</div>
+<div id="changes"></div><div class="out" id="review"></div></section>
+
+<section><h2>2. Sign a withdrawal</h2>
+<div class="muted">Real ECDSA on secp256k1, behind an allowlist, limits, two-person approval, nonce and chain id checks.</div>
+<button class="go" data-sign="ok">$4,000 to cold storage</button><button data-sign="replay">Replay that request</button>
+<button data-sign="big">$60,000, one approver</button><button data-sign="big2">$60,000, two approvers</button>
+<button data-sign="unknown">Unlisted address</button><button data-sign="chain">Wrong chain id</button>
+<div class="out" id="sign"></div></section>
+
+<section><h2>3. Rotate without dropping traffic</h2>
+<button class="go" id="rk">Rotate signing key</button><button id="rkf">Rotate, new key fails its probe</button><button id="retire">End overlap</button>
+<button id="rs">Rotate API secret</button><button id="rsf">Rotate secret, test step fails</button>
+<div class="out" id="keys"></div><div class="out" id="rot"></div></section>
+
+<section><h2>4. Triage a key-use incident</h2>
+<div class="muted">Detectors set the minimum action. The model may argue for more, never less. Nothing runs until you approve.</div>
+<div id="incidents"></div><div class="out" id="triage"></div></section>
+
+<section><h2>5. Evidence</h2>
+<button class="go" id="eval">Run the eval</button><button id="audit">Check the audit chain</button><button id="tamper">Edit a copy of entry 1</button>
+<button id="base">Scan the shipped baseline</button><button id="reset">Reset my session</button>
+<div class="out" id="evidence"></div></section>
+<p class="muted">Source and README, including Technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/trading-signer-rotation-desk#technical-details">trading-signer-rotation-desk</a></p>
+</main><script>
+const sid = sessionStorage.sid || (sessionStorage.sid = Math.random().toString(36).slice(2));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path, body, method) {
+  const r = await fetch(path, {method: method || (body ? 'POST' : 'GET'), headers: {'content-type': 'application/json', 'x-session': sid}, body: body ? JSON.stringify(body) : undefined});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.detail || r.status);
+  return d;
+}
+const tag = (text, cls) => `<span class="tag ${cls}">${esc(text)}</span>`;
+const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const model = m => `<div class="muted">Model: ${tag(m.answered ? m.label : m.tier === 'offline' ? m.label : m.label + ' (reply unreadable, ignored)', m.tier === 'offline' || !m.answered ? 'mid' : '')}</div>`;
+function keys(s) {
+  $('keys').innerHTML = table(['Key', 'State', 'Public key'], s.keys.map(k => ['v' + k.version, tag(k.state, k.state === 'active' ? 'ok' : k.state === 'revoked' ? 'bad' : ''), `<code>${k.fingerprint}</code>`])) +
+    `<div class="muted">API secret (hashes): ${Object.entries(s.secret).map(([k, v]) => k + ' ' + (v || '-')).join(' · ')}${s.frozen ? ' · ' + tag('SIGNING FROZEN', 'bad') : ''}</div>`;
+}
+async function busy(el, out, fn) {
+  el.disabled = true; $(out).innerHTML = '<span class="muted">Working… the small CPU model can take a few seconds.</span>';
+  try { await fn(); } catch (e) { $(out).textContent = e.message; } finally { el.disabled = false; }
+}
+let last = null;
+document.querySelectorAll('[data-sign]').forEach(b => b.onclick = () => busy(b, 'sign', async () => {
+  const kind = b.dataset.sign;
+  const body = {to: '0xA11CE', amount_usd: 4000, approvals: []};
+  if (kind === 'replay') { if (!last) throw new Error('Sign the $4,000 withdrawal first.'); Object.assign(body, last); }
+  if (kind === 'big') Object.assign(body, {amount_usd: 60000, approvals: ['ops-lead']});
+  if (kind === 'big2') Object.assign(body, {amount_usd: 60000, approvals: ['ops-lead', 'security-oncall']});
+  if (kind === 'unknown') body.to = '0xD00D';
+  if (kind === 'chain') body.chain_id = 1;
+  const d = await api('/api/sign', body);
+  if (d.signed && kind === 'ok') last = {nonce: d.request.nonce};
+  $('sign').innerHTML = d.signed
+    ? `${tag('signed', 'ok')} nonce ${d.request.nonce}, key v${d.key_version}, signature verified: ${d.verified}<br><code>${d.signature.slice(0, 64)}…</code>`
+    : `${tag('refused: ' + d.code, 'bad')} ${esc(d.reason)}`;
+  keys(d.state);
+}));
+async function rotate(el, path, fail, col, key) {
+  await busy(el, 'rot', async () => {
+    const d = await api(path, {fail});
+    $('rot').innerHTML = table(['Step', 'Result', 'What happened', col], d.steps.map(s => [s.step, tag(s.ok ? 'ok' : 'stopped', s.ok ? 'ok' : 'bad'), esc(s.note), s[key] ? 'yes' : 'NO']));
+    keys(d.state);
+  });
+}
+$('rk').onclick = e => rotate(e.target, '/api/rotate/key', false, 'In-flight signature accepted', 'inflight_accepted');
+$('rkf').onclick = e => rotate(e.target, '/api/rotate/key', true, 'In-flight signature accepted', 'inflight_accepted');
+$('rs').onclick = e => rotate(e.target, '/api/rotate/secret', false, 'Clients still authenticate', 'client_ok');
+$('rsf').onclick = e => rotate(e.target, '/api/rotate/secret', true, 'Clients still authenticate', 'client_ok');
+$('retire').onclick = e => busy(e.target, 'rot', async () => {
+  const d = await api('/api/rotate/retire', null, 'POST');
+  $('rot').textContent = d.retired.length ? 'Old key removed from the signer set: v' + d.retired.join(', v') : 'No overlap open.';
+  keys(d.state);
+});
+async function runReview(el, name) {
+  await busy(el, 'review', async () => {
+    const d = await api('/api/review/' + name, null, 'POST');
+    $('review').innerHTML = tag(d.verdict, d.verdict === 'blocked' ? 'bad' : d.verdict === 'rules pass' ? 'ok' : 'mid') +
+      (d.findings.length ? table(['Rule', 'Where', 'Why'], d.findings.map(f => [esc(f.rule), esc(f.path), esc(f.detail)])) : '<div>Rules found nothing.</div>') +
+      (d.model_note ? `<div>${tag('model: description does not match', 'mid')} <code>${esc(d.model_note.line)}</code> ${esc(d.model_note.why)}</div>` : '') +
+      (d.dropped ? `<div class="muted">Dropped: ${esc(d.dropped)}.</div>` : '') + model(d.model) +
+      `<details><summary class="muted">Added lines</summary><pre>${esc(d.added.join('\n'))}</pre></details>`;
+  });
+}
+async function runIncident(el, name, events) {
+  await busy(el, 'triage', async () => {
+    const d = await api('/api/incident/' + name, null, 'POST');
+    $('triage').innerHTML = `<pre>${esc(events.map(e => Object.entries(e).map(([k, v]) => k + '=' + v).join(' ')).join('\n'))}</pre>` +
+      `<div>Proposed: ${tag(d.action, d.action === 'no_action' ? 'ok' : 'bad')} · detectors: ${esc(d.rules_action)} · model: ${esc(d.model_action || 'none')}</div>` +
+      `<div>${esc(d.summary)}</div>` + (d.hits.length ? table(['Detector', 'Needs', 'Events'], d.hits.map(h => [esc(h.rule), h.action, h.events.join(', ')])) : '') +
+      (d.rejected ? `<div class="muted">Overruled: ${esc(d.rejected)}.</div>` : '') + model(d.model) +
+      '<button class="go" id="approve">Approve and run</button><span id="done"></span>';
+    $('approve').onclick = async () => {
+      $('approve').disabled = true;
+      try { const r = await api('/api/approve', null, 'POST'); $('done').textContent = r.done; keys(r.state); }
+      catch (e) { $('done').textContent = e.message; }
+    };
+  });
+}
+$('eval').onclick = e => busy(e.target, 'evidence', async () => {
+  const d = await api('/api/eval');
+  $('evidence').innerHTML = `Regression gate: ${tag(d.gate, d.gate === 'pass' ? 'ok' : 'bad')} <span class="muted">deterministic layers only; the model is not scored here</span>` + table(['Layer', 'Class', 'Passed'], d.rows.map(r => [r.group, r.class, r.passed + '/' + r.total]));
+});
+async function audit(el, tamper) {
+  await busy(el, 'evidence', async () => {
+    const d = await api('/api/audit?tamper=' + tamper);
+    $('evidence').innerHTML = (d.broken_at ? tag('chain broken at entry ' + d.broken_at, 'bad') : tag('chain intact', 'ok')) + ` ${d.total} entries` +
+      table(['#', 'Event', 'Detail', 'Hash'], d.entries.map(x => [x.seq, x.kind, `<code>${esc(JSON.stringify(x.detail))}</code>`, `<code>${x.hash.slice(0, 10)}</code>`]));
+  });
+}
+$('audit').onclick = e => audit(e.target, false);
+$('tamper').onclick = e => audit(e.target, true);
+$('base').onclick = e => busy(e.target, 'evidence', async () => {
+  const d = await api('/api/baseline');
+  $('evidence').innerHTML = (d.findings.length ? tag(d.findings.length + ' findings', 'bad') : tag('baseline passes its own scanner', 'ok')) +
+    Object.entries(d.files).map(([n, t]) => `<details><summary>${esc(n)}</summary><pre>${esc(t)}</pre></details>`).join('');
+});
+$('reset').onclick = async () => { await api('/api/reset', null, 'POST'); location.reload(); };
+(async () => {
+  const s = await api('/api/samples');
+  for (const [name, c] of Object.entries(s.changes)) {
+    const b = document.createElement('button'); b.textContent = c.title; b.title = c.description; b.dataset.change = name;
+    b.onclick = () => runReview(b, name); $('changes').append(b);
+  }
+  for (const [name, c] of Object.entries(s.incidents)) {
+    const b = document.createElement('button'); b.textContent = c.title; b.dataset.incident = name;
+    b.onclick = () => runIncident(b, name, c.events); $('incidents').append(b);
+  }
+  keys(await api('/api/state'));
+})();
+</script></body></html>
