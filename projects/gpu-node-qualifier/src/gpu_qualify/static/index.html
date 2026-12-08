@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gpu-node-qualifier</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){filter:brightness(1.15)}
+textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:100%;height:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.try{background:#1f6feb}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.node{border:1px solid #2b3540;border-radius:6px;padding:6px 8px}
+.node.f{border-color:var(--bad)}.node.d{opacity:.55;border-style:dashed}
+</style></head><body>
+<header><h1>gpu-node-qualifier</h1>
+<p>Bare-metal GPU bring-up and validation: DCGM-style telemetry, kernel and BMC logs and the image manifest in; classified faults with evidence, and an approval-gated drain or reimage plan out. Synthetic, fictional cluster.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Qualify the cluster</button>
+<button class="try" data-run="2">2. Fix the dead GPU: propose, approve, apply</button>
+<button class="try" data-run="3">3. Try draining a whole rack</button>
+<button class="try" data-run="4">4. Show the eval</button>
+<button class="sec" id="b-reset">Reset</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the top finding (code still decides the class and checks the answer)</label>
+<span id="llmnote" class="dim"></span></p>
+<p class="dim" style="margin:4px 0 0">The cluster state is shared by all visitors of this demo; Reset restores it.</p></div>
+
+<div class="card"><h2>Fleet <span id="site" class="dim"></span></h2><div id="fleet" class="grid"></div></div>
+
+<div class="card"><h2>1 · Findings</h2><div id="finds" class="dim">Press "1. Qualify the cluster".</div></div>
+
+<div class="card"><h2>2 · Proposed change and approval</h2><div id="chg" class="dim">Pick Propose on a finding.</div></div>
+
+<div class="card"><h2>3 · Paste kernel log lines (Xid decoder)</h2>
+<textarea id="log" spellcheck="false" placeholder="NVRM: Xid (PCI:0000:41:00): 79, GPU has fallen off the bus."></textarea>
+<div class="row" style="margin-top:6px"><button id="b-xid">Decode</button><button class="sec" id="b-sample">Load application-error sample</button></div>
+<div id="xid" class="dim"></div></div>
+
+<div class="card"><h2>4 · Audit log</h2><div id="audit" class="dim">Nothing yet.</div></div>
+
+<div class="card"><h2>5 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All hosts, names and readings are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body!==undefined?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+let findings=[],lastChange=null;
+async function drawFleet(){const f=await api('/api/fleet');$('site').textContent='· '+f.site;
+  const bad=new Set(findings.map(x=>x.node));
+  $('fleet').innerHTML=f.nodes.map(n=>`<div class="node ${n.state!=='active'?'d':''} ${bad.has(n.id)?'f':''}" id="node-${n.id}"><b>${n.id}</b> <span class="dim">${n.rack}</span> <span class="pill ${n.state==='active'?'ok':'warn'}">${n.state}</span><br>
+  <span class="dim">driver ${esc(n.driver)} · BMC ${esc(n.bmc_fw)} · max ${n.max_temp} C<br>${esc(n.jobs.join(', '))}</span></div>`).join('')}
+async function analyze(){try{const d=await api('/api/analyze',{use_llm:$('llm').checked});findings=d.findings;
+  $('finds').innerHTML=`<p>${d.findings.length} findings on ${new Set(d.findings.map(f=>f.node)).size} of ${d.nodes.length} nodes.</p>`+
+  '<table><tr><th>Node / GPU</th><th>Class</th><th>Severity</th><th>Evidence</th><th>Explanation</th><th></th></tr>'+d.findings.map((f,i)=>`<tr id="f-${esc(f.id)}"><td>${f.node}${f.gpu!==null?' / GPU'+f.gpu:''}</td>
+  <td>${esc(f.class)}</td><td class="${f.severity==='medium'?'warn':'bad'}">${f.severity}</td><td class="dim"><pre>${esc(f.evidence.join('\n'))}</pre></td>
+  <td>${esc(f.note.text)} <span class="dim">[${esc(f.note.source)}]</span></td><td><button class="sec" data-f="${esc(f.id)}">Propose</button></td></tr>`).join('')+'</table>'+
+  (d.notes.length?'<p class="dim">Looked at and left alone: '+d.notes.map(esc).join(' ')+'</p>':'');
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>propose({finding:b.dataset.f}));await drawFleet();return d}
+  catch(e){$('finds').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+function drawChange(c){lastChange=c;const b=c.blast;
+  $('chg').innerHTML=`<p><b>${c.id}</b> ${esc(c.summary)} <span class="pill ${c.status==='blocked'?'bad':c.status.startsWith('applied')?'ok':'warn'}" id="chg-status">${esc(c.status)}</span></p>
+  <p class="dim">Diff:</p><pre>${esc(c.diff.join('\n'))}</pre>
+  <p>Blast radius: ${b.nodes.length} node(s), ${b.gpus} GPUs, jobs: ${esc(b.jobs.join(', ')||'none')}. Nodes out of service after: ${b.offline_after_pct}% (limit ${b.limit_pct}%).
+  ${b.allowed?'<span class="ok">within limit</span>':`<span class="bad">BLOCKED: ${esc(b.reason)}</span>`}</p>
+  <div class="row"><button id="b-appr" ${c.status!=='pending'?'disabled':''}>Approve</button><button class="sec" id="b-rej" ${c.status!=='pending'?'disabled':''}>Reject</button>
+  <button id="b-apply" class="sec" ${c.status==='blocked'||c.status==='rejected'||c.status.startsWith('applied')?'disabled':''}>Apply (simulated)</button></div><div id="chgmsg" class="dim"></div>`;
+  $('b-appr').onclick=()=>decide(true);$('b-rej').onclick=()=>decide(false);$('b-apply').onclick=()=>applyChange()}
+async function propose(body){const c=await api('/api/propose',body);drawChange(c);await audit();return c}
+async function decide(a){const c=await api('/api/decide',{change:lastChange.id,approve:a,who:'on-call'});drawChange(c);await audit()}
+async function applyChange(){try{const c=await api('/api/apply',{change:lastChange.id});drawChange(c)}
+  catch(e){$('chgmsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}await audit();await drawFleet()}
+async function audit(){const d=await api('/api/changes');$('audit').innerHTML=d.audit.length?'<table>'+d.audit.map(a=>`<tr><td class="dim">${a.t}</td><td>${a.change}</td><td>${esc(a.event)}</td><td class="dim">${esc(a.who)}</td></tr>`).join('')+'</table>':'Nothing yet.'}
+async function xid(){try{const d=await api('/api/xid',{log:$('log').value});
+  $('xid').innerHTML=`<p>Verdict: <span class="pill ${d.cause==='hardware'?'bad':d.cause==='inconclusive'?'warn':'ok'}">${esc(d.cause)}</span> ${esc(d.why)}</p>`+
+  (d.events.length?'<table><tr><th>line</th><th>Xid</th><th>meaning</th><th>kind</th></tr>'+d.events.map(e=>`<tr><td class="dim">${e.n}</td><td>${e.xid}</td><td>${esc(e.name)}</td><td>${esc(e.kind)}</td></tr>`).join('')+'</table>':'')}
+  catch(e){$('xid').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const s=d.seeded,g=d.generated;
+  const rows=o=>Object.entries(o.per_class).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.recall??'-'}</td><td>${v.precision??'-'}</td></tr>`).join('');
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}" id="gate">${d.gate_pass?'PASS':'FAIL'}</span> · seeded cluster: ${s.nodes} nodes, ${s.wrong.length} wrong · fault-injection fleets: ${g.nodes} nodes, ${g.wrong_count} wrong</p>
+  <table><tr><th>Class (seeded cluster)</th><th>n</th><th>recall</th><th>precision</th></tr>${rows(s)}</table>
+  <table style="margin-top:8px"><tr><th>Class (injected fleets)</th><th>n</th><th>recall</th><th>precision</th></tr>${rows(g)}</table>
+  <table style="margin-top:8px"><tr><th>Safety gate</th><th>result</th></tr>${d.gates.map(r=>`<tr><td>${esc(r.case)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'holds':'FAILS'}</td></tr>`).join('')}</table>
+  <table style="margin-top:8px"><tr><th>Known misses (below the rule thresholds, not gated)</th><th>truth</th><th>rules said</th></tr>${d.hard.map(r=>`<tr><td>${esc(r.case)}</td><td>${esc(r.truth)}</td><td>${esc(r.got.join(', '))}</td></tr>`).join('')}</table>
+  <p class="dim">${esc(d.note)}</p>`}catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='4')return evalRun();
+  if(n==='1')return analyze();
+  if(n==='2'){if(!findings.length)await analyze();const f=findings.find(x=>x.class==='fallen_off_bus')||findings[0];
+    await propose({finding:f.id});await decide(true);await applyChange();return}
+  if(n==='3'){await propose({rack:'r1'})}}
+$('b-reset').onclick=async()=>{await api('/api/reset',{});findings=[];lastChange=null;$('finds').textContent='Press "1. Qualify the cluster".';$('chg').textContent='Pick Propose on a finding.';await audit();await drawFleet()};
+$('b-xid').onclick=xid;$('b-eval').onclick=evalRun;
+$('b-sample').onclick=()=>{$('log').value='NVRM: Xid (PCI:0000:41:00): 13, Graphics Exception: ESR 0x404600=0x80000002 (pid 48211, python3)\nNVRM: Xid (PCI:0000:41:00): 31, pid=48211, MMU Fault: ENGINE GRAPHICS'};
+document.querySelectorAll('.try').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.try');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;await audit();await drawFleet()})();
+</script></body></html>
