@@ -1403,5 +1403,10 @@
     "name": "point-of-injury-data-relay",
     "tag": "Point-of-injury vitals relay: devices sign and hash-chain readings, keep alerting through a link outage, hub quarantines altered, lost or repeated records, FHIR export, role-scoped audit, LLM handoff checked against computed facts; eval gate on false alerts (Python, FastAPI).",
     "url": "https://point-of-injury-data-relay.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-red-team-arena",
+    "tag": "Red-team console for a tool-using AI support agent: SvelteKit UI, FastAPI, MongoDB run log; layered defences toggled one at a time, deterministic breach judge, adaptive attacker, per-class eval with regression gate and named open findings",
+    "url": "https://llm-red-team-arena.demo.tanglement.ai"
   }
 ]
