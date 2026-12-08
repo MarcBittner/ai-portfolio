@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -8,11 +9,28 @@ from pydantic import BaseModel, Field
 
 from . import __version__, ai, assets, evaluate
 from .desk import Desk
+from .llm import gateway_url
 from .samples import SAMPLES
 
 STATIC = Path(__file__).parent / "static"
 app = FastAPI(title="jsm-service-desk-agent", version=__version__)
 DESK = Desk()
+
+
+def _warm() -> None:
+    """Identical guided prompts are cached by the gateway, so replaying them once makes the first visitor's clicks instant."""
+    d = Desk()
+    for i, smp in enumerate(SAMPLES):
+        v = f"warmup-{i // 3}"
+        det = d.add(smp["text"], smp["reporter"])
+        ai.second_opinion(det["summary"], det["triage"]["type"], v)
+        ai.reply(det, v)
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    if gateway_url():
+        threading.Thread(target=_warm, daemon=True).start()
 
 
 class TriageReq(BaseModel):
