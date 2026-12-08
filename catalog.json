@@ -1563,5 +1563,10 @@
     "name": "usage-invoice-reconciliation-desk",
     "tag": "Recomputes each tenant's invoice from raw usage events and explains why the wrong ones are wrong (a second pass drops look-alikes), checks an autonomous agent's requests against plan entitlements, and computes who pays more in a pricing change; a model explains and proposes, code checks its words.",
     "url": "https://usage-invoice-reconciliation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "eng-org-handoff-readiness",
+    "tag": "Readiness board for handing over an engineering org that handles medical records: who holds each credential, runbook exit tests, release gates with a labelled LLM eval set and data reconciliation, interviewer calibration, and drafts a model words but code checks.",
+    "url": "https://eng-org-handoff-readiness.demo.tanglement.ai"
   }
 ]
