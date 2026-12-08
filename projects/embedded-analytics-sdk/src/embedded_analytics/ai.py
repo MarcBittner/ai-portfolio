@@ -13,27 +13,40 @@ from embedded_analytics.spec import DIMS, METRICS, Spec, SpecError, describe, va
 
 PLAN_SYSTEM = (
     "Turn a question about payment transfers into one JSON object and nothing else. Keys: "
-    f"metric (one of {', '.join(METRICS)}), group_by (null or one of {', '.join(DIMS)}), "
-    f"filters (object; keys status {'/'.join(STATUSES)}, rail {'/'.join(RAILS)}, region "
-    f"{'/'.join(REGIONS)}), days (null or integer), order (null, asc or desc), limit (null or "
-    "integer). Example: {\"metric\":\"count\",\"group_by\":\"rail\",\"filters\":{\"status\":"
-    "\"failed\"},\"days\":30,\"order\":null,\"limit\":null}")
+    f"metric ({'|'.join(METRICS)}), group_by (null|{'|'.join(DIMS)}), filters (object, "
+    f"{{}} unless the question names a status {'/'.join(STATUSES)}, rail {'/'.join(RAILS)} or "
+    f"region {'/'.join(REGIONS)}), days (null unless the question gives a period), order "
+    "(null|asc|desc), limit (null or integer). Example for 'transfers per region': "
+    '{"metric":"count","group_by":"region","filters":{},"days":null,"order":null,"limit":null}')
 SUMMARY_SYSTEM = ("Write one short sentence for a business user about the report below. Name "
                   "the top item and its number. Use only numbers that appear in the report.")
 _NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
 
 
+def _normalize(raw: object) -> object:
+    if not isinstance(raw, dict):
+        return raw
+    out = {}
+    for k, v in raw.items():
+        if isinstance(v, str) and v.strip().lower() in ("null", "none", ""):
+            v = None
+        elif k in ("days", "limit") and isinstance(v, str) and v.strip().isdigit():
+            v = int(v)
+        out[k] = v
+    return out
+
+
 def model_plan(question: str, visitor: str) -> tuple[Spec | None, dict]:
     info = {"tier": None, "label": "", "error": None}
     try:
-        r = llm.chat(PLAN_SYSTEM, question, visitor, max_tokens=90)
+        r = llm.chat(PLAN_SYSTEM, question, visitor, max_tokens=60)
     except llm.GatewayUnavailable as exc:
         info["error"] = f"no model answered ({exc})"
         return None, info
     info.update(tier=r["tier"], label=r["label"])
     m = re.search(r"\{.*\}", r["text"], re.S)
     try:
-        return validate(json.loads(m.group(0)) if m else None), info
+        return validate(_normalize(json.loads(m.group(0)) if m else None)), info
     except (SpecError, json.JSONDecodeError) as exc:
         info["error"] = f"the model's plan was rejected: {exc}"
         return None, info
