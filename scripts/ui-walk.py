@@ -40,7 +40,8 @@ PROVIDER_SELS = ["#routing", "#servedby", "#providerState", "#metaProvider", "#n
 REQUIRE_LIVE = False
 NO_BAD = {"#advOut"}
 NO_BAD_DEMO = {("patient-trajectory-agent-bench", x) for x in ("#result", "#summary", "#timeline")} | {
-    ("fde-deployment-tracker", x) for x in ("#art", "#diag")}
+    ("fde-deployment-tracker", x) for x in ("#art", "#diag")} | {
+    ("compliance-integration-poc-assistant", x) for x in ("#art", "#diag", "#plan")}
 MUST = {("vigil", "#statusGrid"): re.compile(r"\bup\b", re.I)}
 
 def generic_tryit(labels, results):
@@ -70,6 +71,10 @@ DEMOS = {
         "kind": "tryit",
         "labels": ["Build the integration (clean site)", "Diagnose silent PDUs", "Unknown device model", "Show the eval"],
         "results": [["#plan", "#art"], ["#art", "#diag"], ["#art"], ["#evalr"]]},
+    "compliance-integration-poc-assistant": {
+        "kind": "tryit",
+        "labels": ["Clean evaluation", "What can not be automated", "Blocked evaluation, diagnosed", "Show the eval"],
+        "results": [["#plan", "#art"], ["#art"], ["#art", "#diag"], ["#evalr"]]},
     "fde-deployment-tracker": {
         "kind": "tryit",
         "labels": ["Alder: a clean rollout", "Cinder: deliveries are failing", "Brightwave: what has drifted?",

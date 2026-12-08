@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>compliance-integration-poc-assistant</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}
+select,textarea{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:110px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+#tryit .tryit-b{background:#1f6feb}
+</style></head><body>
+<header><h1>compliance-integration-poc-assistant</h1>
+<p>Pre-sales assistant for compliance automation: a prospect's stack in; automatable checks, framework coverage and a validated read-only integration design out. Synthetic prospects.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="1">1. Meridian: a clean evaluation</button>
+<button class="tryit-b" data-run="2">2. Tallgrass: what can not be automated</button>
+<button class="tryit-b" data-run="3">3. Harborview: the evaluation is blocked</button>
+<button class="tryit-b" data-run="4">4. Show the eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> let a free hosted model word the summary, the access request and the diagnosis (code still checks it)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Prospect</h2>
+<div class="row"><select id="cust"></select><span id="site" class="dim"></span></div>
+<div id="stack" style="margin-top:8px"></div>
+<div id="notes" class="dim" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>1 · Discovery: steps, risks and framework coverage</h2><div class="row"><button id="b-analyze">Analyze</button></div><div id="plan" class="dim">Press Analyze.</div></div>
+
+<div class="card"><h2>2 · Integration design and validation</h2>
+<div class="row"><button id="b-gen">Generate</button></div><div id="art" class="dim">Press Generate.</div></div>
+
+<div class="card"><h2>3 · Diagnose a failing connector from its call log</h2>
+<div class="row"><select id="dev"></select><button id="b-diag">Diagnose</button><button class="sec" id="b-load">Load log</button></div>
+<textarea id="log" spellcheck="false" placeholder="Connector call log; edit or paste your own."></textarea>
+<div id="diag" class="dim">Pick a connector and press Diagnose.</div></div>
+
+<div class="card"><h2>4 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". All companies, systems and records are fictional.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const llm=()=>$('llm').checked;
+let customers=[],cdata=null;
+async function loadCustomer(id){cdata=await api('/api/customers/'+id);$('cust').value=id;$('site').textContent=cdata.profile;
+  $('stack').innerHTML='<b>Stack:</b> '+cdata.systems.map(s=>`<span class="pill ${s.connector?'ok':'warn'}" title="${esc(s.id)}">${esc(s.connector||'no connector')}</span> <span class="dim">${esc(s.detail)}</span>`).join(' · ');
+  $('notes').innerHTML='<b>Discovery notes:</b> '+cdata.notes.map(n=>`<span title="${esc(n.id)}">[${n.id}] ${esc(n.text)}</span>`).join(' ');
+  const conns=Object.keys(cdata.logs);$('dev').innerHTML=conns.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  $('plan').textContent='Press Analyze.';$('art').textContent='Press Generate.';$('diag').textContent='Pick a connector and press Diagnose.';
+  $('log').value=''}
+function sev(s){return s==='high'?'bad':s==='medium'?'warn':'dim'}
+function covTable(c,label){return `<p><b>${esc(c.name)}</b> <span class="pill ${c.pct>=70?'ok':c.pct>=50?'warn':'bad'}">${c.pct}% ${label}</span> <span class="dim">${c.automated} of ${c.total} controls</span></p>
+  <table><tr><th>Control</th><th>Status</th><th>Checks / what would unlock it</th></tr>`+c.controls.map(r=>`<tr><td>${esc(r.control)} <span class="dim">${esc(r.title)}</span></td>
+  <td class="${r.status==='automated'?'ok':'warn'}">${r.status}</td><td class="dim">${r.status==='automated'?esc(r.tests.join(', ')):(r.unlock.length?'connect '+esc(r.unlock.join(' or ')):'manual evidence upload')}</td></tr>`).join('')+'</table>'}
+async function analyze(){try{const d=await api('/api/analyze',{customer:cdata.id,use_llm:llm()});
+  $('plan').innerHTML=(d.summary.text?`<p>${esc(d.summary.text)} <span class="dim">[${esc(d.summary.source)}]</span></p>`:'')+
+  '<table><tr><th>Step</th><th>Owner</th></tr>'+d.tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.owner)}</td></tr>`).join('')+'</table>'+
+  '<table style="margin-top:10px"><tr><th>Risk</th><th>Severity</th><th>Derived from</th></tr>'+
+  d.risks.map(r=>`<tr><td>${esc(r.text)}</td><td class="${sev(r.severity)}">${esc(r.severity)}</td><td class="dim">${esc(r.sources.slice(0,5).join(', '))}</td></tr>`).join('')+'</table>'+
+  '<div id="cov">'+d.coverage.map(c=>covTable(c,'automatable')).join('')+'</div>'}
+  catch(e){$('plan').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function generate(){$('art').textContent='Working...';try{const d=await api('/api/generate',{customer:cdata.id,use_llm:llm()});
+  const v=d.validation,a=d.draft;
+  let h=`<p>Status: <span class="pill ${d.status==='ready'?'ok':'bad'}">${d.status==='ready'?'READY':'BLOCKED: not marked ready'}</span> <span class="dim">validator ran ${v.connectors.reduce((n,x)=>n+x.checks.length,0)} checks: read-only permissions, customer approval, and every automated check on the recorded API responses</span></p>`;
+  h+='<table><tr><th>Connector</th><th>Auth and permissions requested</th><th>Validator</th></tr>'+a.connectors.map(k=>{
+   const r=v.connectors.find(x=>x.connector===k.connector);
+   return `<tr><td>${esc(k.connector)}</td><td>${esc(k.auth)}<br><span class="dim">${k.permissions.map(esc).join(', ')}</span></td>
+   <td>${r.checks.map(x=>`<span class="${x.ok?'ok':'bad'}">${x.ok?'pass':'fail'}</span> ${esc(x.check)}${x.test?' <span class="dim">'+esc(x.test)+'</span>':''}<br><span class="dim">${esc(x.detail)}</span>`).join('<br>')}</td></tr>`}).join('')+'</table>';
+  h+=`<p style="margin-top:10px"><b>Access request to the customer's admin</b> <span class="dim">[${esc(a.access_request.source)}]</span></p><pre id="req">${esc(a.access_request.text)}</pre>`;
+  if(v.findings.length)h+='<p><b>What the first read-only scan already found</b></p><table>'+v.findings.map(f=>`<tr><td class="warn">${esc(f.finding)}</td><td class="dim">${esc(f.title)}</td></tr>`).join('')+'</table>';
+  else h+='<p class="dim">The recorded responses show no failing records.</p>';
+  h+='<div id="vcov">'+v.coverage.map(c=>covTable(c,'validated coverage')).join('')+'</div>';
+  if(d.status!=='ready')h+='<p class="warn">Next: pick the failing connector in step 3 and press Diagnose to see why.</p>';
+  $('art').innerHTML=h;
+  if(d.status!=='ready'){const f=v.failing[0];if(f)$('dev').value=f.connector}}
+  catch(e){$('art').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function loadLog(){const d=await api('/api/diagnose',{customer:cdata.id,connector:$('dev').value});$('log').value=d.log;return d}
+async function diag(){try{const body={customer:cdata.id,use_llm:llm()};
+  if($('log').value.trim())body.log=$('log').value;else body.connector=$('dev').value;
+  const d=await api('/api/diagnose',body);if(!$('log').value.trim())$('log').value=d.log;
+  const cls=d.cause==='healthy'?'ok':d.cause==='inconclusive'?'warn':'bad';
+  $('diag').innerHTML=`<p>Cause: <span class="pill ${cls}">${esc(d.cause)}</span> confidence ${esc(d.confidence)}${d.also_seen.length?' <span class="dim">(also seen: '+esc(d.also_seen.join(', '))+')</span>':''}</p>
+  <p>${esc(d.note.text)} <span class="dim">[${esc(d.note.source)}]</span></p>
+  <p><b>Fix:</b> ${esc(d.fix)}</p>`+(d.evidence.length?'<p class="dim">Evidence (log line numbers):</p><pre>'+d.evidence.map(e=>esc(e.n+': '+e.line)).join('\n')+'</pre>':'')}
+  catch(e){$('diag').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');const g=d.diagnosis;
+  $('evalr').innerHTML=`<p>Gate: <span class="pill ${d.gate_pass?'ok':'bad'}">${d.gate_pass?'PASS':'FAIL'}</span> · diagnosis accuracy ${g.accuracy} on ${g.cases} labelled logs · validator ${d.validator.passed}/${d.validator.cases} · designs wrongly marked ready: ${d.validator.false_ready} · coverage numbers ${d.coverage.passed}/${d.coverage.cases} · unsourced risks: ${d.risks.unsourced}</p>
+  <table><tr><th>Cause</th><th>n</th><th>recall</th><th>precision</th></tr>${Object.entries(g.per_cause).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.recall??'-'}</td><td>${v.precision??'-'}</td></tr>`).join('')}</table>
+  <p class="dim">Known misses: ${g.wrong.map(w=>`${esc(w.truth)} read as ${esc(w.got)}`).join('; ')||'none'} (the rules abstain rather than guess). ${esc(d.note)}</p>
+  <table><tr><th>Validator case</th><th>result</th></tr>${d.validator.rows.map(r=>`<tr><td>${esc(r.case)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'as expected ('+(r.expected_ready?'ready':'blocked')+')':'mismatch'}</td></tr>`).join('')}</table>`}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){
+  if(n==='4'){return evalRun()}
+  const map={1:'meridian',2:'tallgrass',3:'harborview'};await loadCustomer(map[n]);
+  await analyze();await generate();
+  if(n==='3'){await loadLog();await diag()}}
+$('cust').onchange=()=>loadCustomer($('cust').value);
+$('b-analyze').onclick=analyze;$('b-gen').onclick=generate;$('b-diag').onclick=diag;$('b-eval').onclick=evalRun;
+$('b-load').onclick=loadLog;$('dev').onchange=()=>{$('log').value=''};
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{customers=await api('/api/customers');$('cust').innerHTML=customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here: offline rules)';
+  if(!h.llm_gateway)$('llm').disabled=true;
+  await loadCustomer('meridian');await analyze()})();
+</script></body></html>
