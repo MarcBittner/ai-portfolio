@@ -146,11 +146,11 @@ def plan(query: str, provider: str, visitor: str = "") -> dict:
                            "Gateway unreachable; rule-based planner used."}
         return res
     obj = gateway.parse_json(r["text"])
-    qsl = obj.get("queries") if obj else None
-    ok = [x.strip() for x in qsl if isinstance(x, str) and 3 <= len(x.strip()) <= 80
-          and len(x.split()) <= 8] if isinstance(qsl, list) else []
+    qsl = obj.get("queries") if obj else re.split(r"[\n?.]+", r["text"])
+    ok = [x.strip(" \"-*") for x in qsl if isinstance(x, str) and 2 <= len(x.strip(" \"-*").split()) <= 8
+          and len(x.strip()) <= 80] if isinstance(qsl, list) else []
     if not ok:
-        res["provider"] = {"tier": r["tier"], "label": "Model plan was not valid JSON; "
+        res["provider"] = {"tier": r["tier"], "label": "Model plan was unusable; "
                            "rule-based planner used."}
         return res
     res["queries"] = list(dict.fromkeys([query, *ok[:2], res["queries"][1]]))
