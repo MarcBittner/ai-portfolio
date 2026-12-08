@@ -40,7 +40,7 @@ REQUEST = re.compile(r"\b(?:can you|could you|please|thoughts|reply|summari[sz]e
 
 
 def features(text: str, tid: str) -> dict:
-    refs = ws.ID_RE.findall(text)
+    refs = list(dict.fromkeys(ws.ID_RE.findall(text)))
     t = ws.tenant(tid)
     owned = any(r in t["gmail"] and t["gmail"][r]["assignee"] == ws.AGENT for r in refs)
     return {"mentioned": f"@{ws.AGENT}" in text, "refs": refs, "owned": owned,

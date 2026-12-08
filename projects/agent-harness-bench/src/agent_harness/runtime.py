@@ -87,7 +87,9 @@ class Engine:
                 done = [st for st in s.steps(rid) if st["status"] == "done"]
                 lines = [f"{st['tool']} {st['args'].get('channel') or st['args'].get('issue_id') or st['args'].get('thread_id') or st['args'].get('to', '')}".strip() for st in done]
                 reads = any(st["tool"] in ("linear_get", "gmail_read") for st in done)
-                s.set(rid, status="completed", summary=(run["draft"] or (self._draft(run) if reads else "Completed: " + "; ".join(lines))))
+                text = run["draft"] or (self._draft(run) if reads else "Completed: " + "; ".join(lines))
+                acts = [f"{e['kind']} {e.get('channel') and '#' + e['channel'] or e.get('issue_id') or e.get('to')}" for e in s.effects(rid)]
+                s.set(rid, status="completed", summary=text + (f"\nActions taken: {', '.join(acts)}." if acts else ""))
                 s.audit(rid, cur, "completed", f"{len(done)} steps")
                 return "completed"
             st = s.steps(rid)[cur]

@@ -290,7 +290,7 @@ def harness_runner(i):
             page.click("#tab-watch")
             page.click("#watch-run")
             page.wait_for_function("document.querySelectorAll('#watch-table tbody tr').length==9", timeout=STEP_MS)
-            need("speak on 4 of 9" in t("#watch-sum"), "unexpected triage count")
+            need("speak on 5 of 9" in t("#watch-sum"), "unexpected triage count")
             return ["#watch-table", "#watch-sum"], {}, lambda: None, None
         page.click("#tab-eval")
         page.wait_for_function("document.querySelectorAll('#eval-table tbody tr').length==6", timeout=STEP_MS)
