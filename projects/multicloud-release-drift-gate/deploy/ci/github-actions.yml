@@ -1,0 +1,18 @@
+# Template: copy to .github/workflows/. Cloud credentials come from OIDC, never stored keys.
+name: release
+on:
+  push: { branches: [main] }
+permissions: { contents: read, id-token: write }
+jobs:
+  gate:
+    strategy:
+      matrix: { env: [aws, gcp, azure, onprem] }
+    runs-on: ubuntu-latest
+    environment: ${{ matrix.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      # add the cloud's OIDC login step for this environment here
+      - run: ./deploy/ci/gate.sh ${{ matrix.env }}
+        env:
+          GATE_URL: ${{ vars.GATE_URL }}

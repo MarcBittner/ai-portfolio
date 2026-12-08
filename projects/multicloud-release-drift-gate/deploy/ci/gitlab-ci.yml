@@ -1,0 +1,9 @@
+# Template: copy to .gitlab-ci.yml. Same script as the GitHub pipeline, so the two cannot differ.
+gate:
+  image: { name: hashicorp/terraform:1.9, entrypoint: [""] }
+  parallel:
+    matrix:
+      - ENV: [aws, gcp, azure, onprem]
+  environment: { name: $ENV }
+  before_script: [apk add --no-cache bash curl jq]
+  script: [./deploy/ci/gate.sh $ENV]

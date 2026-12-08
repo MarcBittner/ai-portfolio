@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multicloud release drift gate</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0f1216;color:#e6e9ee}
+main{max-width:960px;margin:0 auto;padding:20px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+p.sub{color:#9aa4b2;margin:0 0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;background:#1b212a;color:inherit;border:1px solid #333d4b;border-radius:6px;padding:8px 12px;cursor:pointer}
+button.on{border-color:#5b9dff;background:#16263f}
+button.go{background:#2563eb;border-color:#2563eb}
+.card{background:#161b22;border:1px solid #2a323e;border-radius:8px;padding:14px;margin-top:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2a323e;padding:5px 8px;text-align:left;vertical-align:top}
+code{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+.HOLD,.block,.page{color:#ff7b72}.PROMOTE,.ok{color:#56d364}.review,.ticket{color:#e3b341}
+.verdict{font-size:24px;font-weight:700}
+.tag{display:inline-block;font-size:12px;border:1px solid #333d4b;border-radius:99px;padding:1px 8px;color:#9aa4b2}
+tr.cause{background:#3a2a12}
+textarea,input{font:13px ui-monospace,monospace;background:#0b0e12;color:inherit;border:1px solid #333d4b;border-radius:6px;padding:8px;box-sizing:border-box}
+textarea{width:100%;height:120px}
+a{color:#5b9dff}
+</style></head><body><main>
+<h1>Multicloud release drift gate</h1>
+<p class="sub">One release, four places it runs. Pick an environment: code reads the Terraform plan, error budget and backup drill and decides whether to promote; a model says which hand-edit explains the logs. All data is synthetic.</p>
+<div class="tabs" id="tabs"></div>
+<div id="out"></div>
+<h2>Your own plan</h2>
+<div class="card">
+<p>Paste the output of <code>terraform show -json tfplan</code>. <button id="sample">Fill with the on-prem sample</button></p>
+<textarea id="plan" aria-label="plan JSON"></textarea>
+<p><textarea id="logs" aria-label="log lines" style="height:60px" placeholder="log lines, one per line (optional)"></textarea></p>
+<button class="go" id="run">Check this plan</button>
+<div id="own"></div>
+</div>
+<h2>Change record</h2><div class="card" id="audit">No decisions yet.</div>
+<h2>How good is the model at this?</h2><div class="card" id="eval">loading</div>
+<p class="sub"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/multicloud-release-drift-gate#technical-details">Technical details</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=v=>v===null?'(unset)':esc(JSON.stringify(v));
+async function api(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({detail:'HTTP '+r.status}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'HTTP '+r.status);
+  return d;
+}
+function render(d,scenario,t){
+  const dec=d.decision, cause=t&&t.cause;
+  const rows=d.findings.map(f=>`<tr class="${f.id===cause?'cause':''}"><td>${f.id}</td><td class="${f.severity}">${f.severity}</td><td>${esc(f.class)}</td><td><code>${esc(f.address)}<br>${esc(f.path)}</code></td><td><code>${val(f.code)}</code></td><td><code>${val(f.live)}</code></td></tr>`).join('');
+  let h=`<div class="card"><div class="verdict ${dec.verdict}">${dec.verdict}</div>
+  <div>${dec.reasons.map(esc).join('<br>')||'No blocking drift, error budget healthy, restore drill in date.'}</div>
+  <p><b>Next step:</b> ${esc(dec.action_text)}</p>
+  <span class="tag">SLO ${d.slo.target}%: <span class="${d.slo.alert}">${d.slo.alert}</span>, burn 1h ${d.slo.burn['1h']}x / 6h ${d.slo.burn['6h']}x</span>
+  <span class="tag">restore tested ${d.restore_age_days} days ago</span></div>`;
+  if(dec.verdict==='HOLD'&&d.logs.length){
+    h+=`<div class="card" id="ai"><b>Likely cause</b> `;
+    h+=t?`<span class="tag">${t.source==='model'?'model: '+esc(t.label):'no model answer, keyword rules used ('+esc(t.label)+')'}</span><p><b>${esc(t.cause)}</b>: ${esc(t.why)}</p>`:'<p class="sub">asking the model (a small CPU model can take half a minute)…</p>';
+    h+=`<code>${d.logs.map((l,i)=>`<div${t&&t.logs.includes('L'+(i+1))?' style="color:#e3b341"':''}>L${i+1} ${esc(l)}</div>`).join('')}</code></div>`;
+  }
+  h+=`<div class="card"><table><tr><th>id</th><th>severity</th><th>class</th><th>setting</th><th>in git</th><th>live</th></tr>${rows||'<tr><td colspan=6>No drift.</td></tr>'}</table></div>`;
+  if(scenario)h+=`<div class="card">Approver <input id="who" value="on-call engineer" maxlength="40">
+  <button class="go" data-ok="1">Approve: ${esc(dec.action)}</button> <button data-ok="0">Reject</button> <span class="sub">nothing is executed in this demo</span></div>`;
+  return h;
+}
+let current;
+async function show(id){
+  current=id;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const out=$('out');
+  try{
+    const quick=await api('/api/analyze',{scenario:id,explain:false});
+    if(current!==id)return;
+    out.innerHTML=render(quick,id,null);wire(id);
+    if(quick.decision.verdict==='HOLD'){
+      const full=await api('/api/analyze',{scenario:id});
+      if(current!==id)return;
+      out.innerHTML=render(full,id,full.triage);wire(id);
+    }
+  }catch(e){out.innerHTML=`<div class="card HOLD">${esc(e.message)}</div>`}
+}
+function wire(id){
+  document.querySelectorAll('#out button[data-ok]').forEach(b=>b.onclick=async()=>{
+    await api('/api/decide',{scenario:id,approve:b.dataset.ok==='1',approver:$('who').value||'anonymous'});
+    loadAudit();
+  });
+}
+async function loadAudit(){
+  const a=await api('/api/audit');
+  if(!a.entries.length)return;
+  $('audit').innerHTML=`<table><tr><th>#</th><th>when (UTC)</th><th>environment</th><th>action</th><th>approved</th><th>by</th><th>hash</th></tr>${a.entries.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.at.slice(0,19))}</td><td>${esc(e.environment)}</td><td>${esc(e.action)}</td><td>${e.approved?'yes (simulated)':'no'}</td><td>${esc(e.approver)}</td><td><code>${e.hash.slice(0,12)}</code></td></tr>`).join('')}</table>
+  <p class="${a.chain_ok?'ok':'HOLD'}">hash chain ${a.chain_ok?'verified':'BROKEN'}</p>`;
+}
+async function loadEval(){
+  const e=await api('/api/eval'), m=e.model_recorded;
+  const rows=Object.entries(e.rules_now).map(([k,v])=>{const r=m&&m.classes[k];return `<tr><td>${esc(k)}</td><td>${v.cases}</td><td>${v.rules}/${v.cases}</td><td>${r?r.model+'/'+r.cases+(r.unanswered?` (${r.unanswered} unanswered)`:''):'not run'}</td></tr>`}).join('');
+  $('eval').innerHTML=`<p>Twelve labelled incidents. "Paraphrase" cases describe the symptom without the usual keywords.</p><table><tr><th>case type</th><th>cases</th><th>keyword rules (now)</th><th>model (recorded)</th></tr>${rows}</table>${m?`<p class="sub">Model run ${esc(m.date)}: ${m.tiers.map(esc).join('; ')}</p>`:''}`;
+}
+$('sample').onclick=async()=>{$('plan').value=JSON.stringify(await api('/api/scenarios/on-prem/plan'));$('logs').value='no healthy upstream for api, queue depth 412'};
+$('run').onclick=async()=>{
+  const own=$('own');own.innerHTML='<p class="sub">checking…</p>';
+  try{
+    const plan=JSON.parse($('plan').value);
+    const d=await api('/api/analyze',{plan,logs:$('logs').value.split('\n').filter(Boolean)});
+    own.innerHTML=render(d,null,d.triage);
+  }catch(e){own.innerHTML=`<p class="HOLD">${esc(e.message)}</p>`}
+};
+(async()=>{
+  const list=await api('/api/scenarios');
+  $('tabs').innerHTML=list.map(s=>`<button data-id="${s.id}"><b>${esc(s.title)}</b> <span class="${s.verdict}">${s.verdict}</span><br><small>${esc(s.note)}</small></button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.id));
+  show('gcp-saas');loadAudit();loadEval();
+})();
+</script></body></html>
