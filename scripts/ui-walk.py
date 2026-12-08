@@ -62,6 +62,8 @@ DEMOS = {
                "results": [["#pipe", "#risks"], ["#pipe", "#risks"], ["#qares"]]},
     "slo-kit": {"kind": "tryit", "labels": ["Healthy traffic", "Inject an incident", "Incident + summary"],
                 "results": [["#m-total", "#a-status"], ["#m-total", "#a-status"], ["#m-total", "#summres"]]},
+    "multi-tenant-platform-security-review": {"kind": "tryit", "labels": ["Run the platform review", "Try an out-of-scope request", "Press the kill switch mid-scan"],
+                                   "results": [["#trace", "#findings", "#threats"], ["#guardres"], ["#trace"]]},
     "pentest-agent-orchestrator": {"kind": "tryit", "labels": ["Scan the shop", "Try an out-of-scope request", "Press the kill switch mid-scan"],
                                    "results": [["#trace", "#findings", "#summary"], ["#guardres"], ["#trace"]]},
     "datacenter-integration-copilot": {
