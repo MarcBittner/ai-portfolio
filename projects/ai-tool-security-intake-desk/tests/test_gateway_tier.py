@@ -45,7 +45,8 @@ def test_fallback_tier_is_labelled(gateway):
     assert out["text"] == "gateway says hi" and out["tier"] == "fallback" and out["label"] == "small CPU model"
 
 
-def test_rate_limit_uses_template(gateway):
+def test_rate_limit_uses_template(gateway, monkeypatch):
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
     gateway.status = 429
     out = llm.chat("s", "p", "template")
     assert out["text"] == "template" and "rate limit" in out["label"]
@@ -70,3 +71,11 @@ def _heading_post(self):
     self.send_header("content-type", "application/json")
     self.end_headers()
     self.wfile.write(body)
+
+
+def test_busy_gateway_is_retried_once(gateway, monkeypatch):
+    waits = []
+    monkeypatch.setattr(llm.time, "sleep", waits.append)
+    gateway.status = 429
+    llm.chat("s", "p", "template")
+    assert waits == [3.0]
