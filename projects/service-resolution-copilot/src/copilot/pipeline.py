@@ -46,6 +46,8 @@ def numbers(text: str) -> set[str]:
 
 
 def validate(reply: str, allowed: list[str], ticket: str) -> tuple[bool, str]:
+    if re.search(r"\[(?:NAME|EMAIL|PHONE|ACCOUNT)\]", reply):
+        return False, "reply repeats a redaction placeholder"
     cited = set(re.findall(r"\[(C-\d+)\]", reply))
     if not cited:
         return False, "no case cited"
