@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permit plan review agents</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/plan.css"></head><body><main>
+<h1>Permit plan review agents</h1>
+<p class="sub">A building plan is checked against a sample code by three specialist agents that run in parallel. Code measures and decides; a model only words the comment, and its sentence is thrown away if it gets a number wrong. Every finding points at the element on the plan. The project, the code and the numbers are invented.</p>
+<div class="card"><h2>Try this (about 3 minutes)</h2><ol>
+<li>Press <b>Run review</b> on Rev A. Three agents run at once; the findings list is sorted by severity. Click a finding and the element lights up on the plan.</li>
+<li>Tick <b>Agents crash and retry</b> and run again from scratch: the timeline shows retries, the findings do not change. Then tick <b>Egress agent is down</b>: the review says INCOMPLETE and names what nobody checked. It never reads a dead agent as "nothing found".</li>
+<li>Untick it and press <b>Resume or replay</b>: only the egress step runs and the other steps come back as cached. Pressing it again on a finished run executes nothing at all.</li>
+<li>Switch to Rev B and run it. The project remembers Rev A: what the designer fixed, what was ignored, what is new, and one finding softened to a judgment call for a human.</li>
+<li>Click a finding and press <b>Word this with the model</b>. The sentence is labelled with the tier that answered, and a sentence with a wrong or invented number is rejected in favour of the template. A small CPU model takes several seconds.</li></ol></div>
+<div class="card"><h2>1. Submission</h2>
+<div class="row"><select id="rev" class="grow"></select><button id="run">Run review</button><button id="resume" class="sec" disabled>Resume or replay</button></div>
+<div class="row small"><label><input type="checkbox" id="flaky"> Agents crash and retry</label><label><input type="checkbox" id="down"> Egress agent is down</label><span id="status" class="mut"></span></div>
+<p class="small mut" id="story"></p>
+<div class="plans"><div><h3>Site</h3><svg id="site" viewBox="0 0 240 360" role="img" aria-label="site plan"></svg></div><div><h3>Floor plan</h3><svg id="floor" viewBox="-6 -6 72 52" role="img" aria-label="floor plan"></svg></div></div></div>
+<div class="card" id="result" hidden><h2>2. Review</h2><p id="verdict"></p>
+<h3>Agent timeline</h3><table id="timeline"><thead><tr><th>Step</th><th>Attempt</th><th>State</th><th class="n">Start ms</th><th class="n">End ms</th><th>Note</th></tr></thead><tbody></tbody></table>
+<h3>Findings</h3><table id="findings"><thead><tr><th>Rule</th><th>Finding</th><th>Result</th><th>Agent</th></tr></thead><tbody></tbody></table>
+<div id="detail" class="detail" hidden></div></div>
+<div class="card" id="diffcard" hidden><h2>3. What changed since Rev A</h2><div id="diff" class="small"></div></div>
+<div class="card"><h2>Evaluation (runs offline, no model)</h2><p class="small mut">Expected values are worked out by hand from the code text. <span id="evsum"></span></p>
+<table id="evt"><thead><tr><th>Check</th><th class="n">Passed</th><th>What it covers</th></tr></thead><tbody></tbody></table></div>
+<p class="small mut">Design notes, tests and the stack: see the README, "Technical details".</p>
+</main><script src="/app.js"></script></body></html>
