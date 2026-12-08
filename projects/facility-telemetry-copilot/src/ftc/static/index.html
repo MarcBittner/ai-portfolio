@@ -86,18 +86,20 @@ async function loadIncident(id,seed=0){cur={id,seed};inc=await api(`/api/inciden
   ['c-steps','c-ev','c-hyp','c-concl','c-audit'].forEach(i=>$(i).classList.add('hide'));res=null}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function investigate(){$('b-inv').disabled=true;$('inv-note').textContent='investigating...';
-  try{res=await api('/api/investigate',{incident:cur.id,seed:cur.seed,use_llm:$('llm').checked});
+  try{res=await api('/api/investigate',{incident:cur.id,seed:cur.seed});
     $('c-steps').classList.remove('hide');$('steps').innerHTML='';
     for(const s of res.steps){$('steps').insertAdjacentHTML('beforeend',`<div class="step"><div class="t">${s.n}. <code>${esc(s.tool)}</code> <span class="dim">${esc(JSON.stringify(s.args).slice(0,90))}</span></div><div>${esc(s.summary)}</div><div>${chips(s.evidence.slice(0,8))}</div></div>`);await sleep(180)}
     $('c-hyp').classList.remove('hide');
     $('hyps').innerHTML=res.hypotheses.map(h=>`<div class="hyp ${h.supported?'sup':''}"><b>${esc(h.name)}</b> <span class="pill ${h.supported?'ok':'dim'}">${h.supported?'supported':'rejected'}</span> <span class="dim">runbook ${esc(h.manual)}</span>`+h.criteria.map(c=>`<div class="crit"><span class="${c.ok?'ok':'bad'}">${c.ok?'&#10003;':'&#10007;'}</span> ${esc(c.text)}${c.required?'':' <span class="dim">(supporting)</span>'} ${chips(c.evidence.slice(0,4))}</div>`).join('')+'</div>').join('');
     renderConcl();$('inv-note').textContent='';
   }catch(e){$('inv-note').textContent='Error: '+e.message}$('b-inv').disabled=false}
-function renderConcl(){const c=res.conclusion,r=res.recommendation;$('c-concl').classList.remove('hide');
-  $('concl').innerHTML=`<div class="concl ${c.cause==='inconclusive'?'none':''}"><b>${esc(c.label)}</b> <span class="pill">confidence ${esc(c.confidence)}</span><div style="margin-top:6px">${esc(res.summary.text)}</div><div class="dim" style="margin-top:4px">Wording by: ${esc(res.summary.source)}</div><div style="margin-top:6px">Evidence: ${chips(c.evidence)}</div></div>`;
+function renderConcl(keep){const c=res.conclusion,r=res.recommendation;$('c-concl').classList.remove('hide');
+  $('concl').innerHTML=`<div class="concl ${c.cause==='inconclusive'?'none':''}"><b>${esc(c.label)}</b> <span class="pill">confidence ${esc(c.confidence)}</span><div style="margin-top:6px">${esc(res.summary.text)}</div><div class="dim" style="margin-top:4px">Wording by: <span id="wsrc">${esc(res.summary.source)}</span></div><div style="margin-top:6px">Evidence: ${chips(c.evidence)}</div></div>`;
   if(r.no_action)$('recs').innerHTML=`<div class="concl" style="margin-top:10px"><b>No action.</b> ${esc(r.text)} ${r.section?chips(['man:'+r.section]):''}</div>`;
   else $('recs').innerHTML=`<h3>Recommended actions from ${chips(['man:'+r.section])}</h3><div id="actlist"></div>`;
-  refreshActions()}
+  refreshActions();if(!keep&&$('llm').checked)modelWording()}
+async function modelWording(){const my=res;$('wsrc').textContent='asking the shared free model (can take up to a minute on the CPU tier)...';
+  try{const d=await api('/api/summary',{incident:cur.id,seed:cur.seed});if(res!==my)return;res.summary=d;renderConcl(true)}catch(e){$('wsrc').textContent='model call failed: '+e.message}}
 async function refreshActions(){const st=await api('/api/actions/state');$('c-audit').classList.remove('hide');
   $('audit').innerHTML=st.audit.length?`<table><tr><th>#</th><th>action</th><th>event</th><th>by</th><th>hash</th></tr>${st.audit.map(a=>`<tr><td>${a.seq}</td><td>${esc(a.action)}</td><td>${esc(a.event)}</td><td>${esc(a.by)}</td><td class="dim">${a.hash.slice(0,10)}</td></tr>`).join('')}</table><p class="${st.chain_ok?'ok':'bad'}">hash chain ${st.chain_ok?'verified':'BROKEN'}</p>`:'No actions yet.';
   const L=$('actlist');if(!L||!res)return;
