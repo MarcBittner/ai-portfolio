@@ -1418,5 +1418,10 @@
     "name": "ar-cash-application-agent",
     "tag": "Applies incoming contractor payments to open invoices for a building-materials supplier. Code matches by invoice number, PO or amount, checks discount windows and decides what posts; the model only breaks ties between candidate invoices and drafts the customer note, with its figures checked. Eval gate with checks that can be switched off. React front end, SQL ledger.",
     "url": "https://ar-cash-application-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "hiring-leader-twin-qa-desk",
+    "tag": "Acceptance desk for an AI version of a hiring leader: a guarded and a naive build answer side by side. Code routes, refuses confidential and protected-characteristic questions, discloses it is an AI and remembers the candidate; the model only rewords, and its text is checked. Scored eval and a ranked review of the build.",
+    "url": "https://hiring-leader-twin-qa-desk.demo.tanglement.ai"
   }
 ]
