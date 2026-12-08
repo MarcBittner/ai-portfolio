@@ -52,6 +52,7 @@ jobs:
           - clinical-ai-eval-harness
           - bom-carbon-footprint-agent
           - fragmented-data-entity-resolver
+          - design-to-code-agent
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
