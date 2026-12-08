@@ -1,0 +1,88 @@
+customer: Kestrel Logistics (synthetic)
+cloud: azure
+notes: |
+  Freight operator with a fleet-tracking platform.
+  A vendor team of contractors integrates carrier feeds.
+  The identity provider does not enforce a second factor yet.
+  Production admin rights must go through an approval, but the first pilot shows people with admin all the time.
+idp:
+  type: saml
+  name: ops
+  emits_claim: groups
+  mfa: false
+  groups: [fleet-eng, sre, vendor-integrators]
+policy:
+  max_ttl_hours: 8
+  prod_admin: request
+resources:
+  - {id: fleet-prod, kind: ssh, env: prod, count: 90, auth: static-keys, owner: fleet-eng}
+  - {id: feeds-stg, kind: ssh, env: staging, count: 12, auth: static-keys, owner: fleet-eng}
+  - {id: fleet-db, kind: database, env: prod, auth: shared-password, owner: sre}
+teams:
+  - group: fleet-eng
+    needs: [{resource: fleet-prod, level: write}, {resource: feeds-stg, level: admin}]
+  - group: sre
+    needs: [{resource: fleet-prod, level: admin}, {resource: fleet-db, level: admin}]
+  - group: vendor-integrators
+    needs: [{resource: feeds-stg, level: write}]
+samples:
+  - {id: s1, who: nia, groups: [fleet-eng], resource: fleet-prod, level: write, expect: allow}
+  - {id: s2, who: bo, groups: [sre], resource: fleet-db, level: admin, expect: deny, note: no approved request}
+  - {id: s3, who: bo, groups: [sre], resource: fleet-db, level: admin, request: true, expect: allow}
+  - {id: s4, who: vik, groups: [vendor-integrators], resource: feeds-stg, level: write, expect: allow}
+  - {id: s5, who: vik, groups: [vendor-integrators], resource: fleet-prod, level: read, expect: deny, note: vendors are staging only}
+deployed:
+  version: 1
+  sso:
+    connector: ops-saml
+    type: saml
+    claim: groups
+    mappings:
+      fleet-eng:
+      - fleet-eng
+      sre:
+      - sre
+      vendor-integrators:
+      - vendor-integrators
+  roles:
+  - name: fleet-eng
+    max_ttl: 8h
+    require_mfa: true
+    access:
+    - resource: fleet-prod
+      level: write
+      principal: deploy
+    - resource: feeds-stg
+      level: admin
+      principal: ops
+  - name: sre
+    max_ttl: 8h
+    require_mfa: false
+    access:
+    - resource: fleet-prod
+      level: admin
+      principal: ops
+    - resource: fleet-db
+      level: admin
+      principal: dba
+  - name: vendor-integrators
+    max_ttl: 8h
+    require_mfa: false
+    access:
+    - resource: feeds-stg
+      level: write
+      principal: deploy
+    - resource: '*'
+      level: read
+      principal: ops-ro
+  machines: []
+  agents:
+  - resource: fleet-prod
+    join: azure
+    mode: direct
+  - resource: feeds-stg
+    join: azure
+    mode: direct
+  - resource: fleet-db
+    join: azure
+    mode: direct
