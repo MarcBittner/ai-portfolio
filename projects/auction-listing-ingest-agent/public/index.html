@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing feed onboarding agent</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Listing feed onboarding agent</h1>
+  <p>Three synthetic vehicle feeds flow into one catalog. When a feed changes shape, the agent notices, proposes a mapping fix, checks it in code, and waits for your approval.</p>
+  <nav>
+    <button class="tab on" data-tab="pipeline">Pipeline</button>
+    <button class="tab" data-tab="eval">Eval</button>
+    <button id="reset" class="ghost">Reset demo</button>
+  </nav>
+</header>
+
+<main id="pipeline">
+  <section>
+    <h2>1. Feeds <small>all healthy at start</small></h2>
+    <div id="feeds" class="cards"></div>
+  </section>
+
+  <section>
+    <h2>2. Try this: break a feed</h2>
+    <p class="hint">Pick a change a real partner might ship, then press <b>Receive feed</b>.</p>
+    <div id="scenarios"></div>
+    <pre id="preview" hidden></pre>
+    <div id="receiveReport"></div>
+  </section>
+
+  <section id="healSection" hidden>
+    <h2>3. Ask the agent for a fix</h2>
+    <label class="check"><input type="checkbox" id="useModel" checked> Let the model propose fields that code cannot resolve (shared free model, shown below with its tier)</label>
+    <button id="heal" class="primary">Propose a fix</button>
+    <div id="proposal"></div>
+  </section>
+
+  <section>
+    <h2>Catalog <small id="catalogCount"></small></h2>
+    <div class="tablewrap"><table id="catalog"></table></div>
+  </section>
+
+  <section>
+    <h2>Audit log</h2>
+    <ul id="audit"></ul>
+  </section>
+</main>
+
+<main id="eval" hidden>
+  <section>
+    <h2>Does the healer ever guess wrong?</h2>
+    <p class="hint">Every drift class is applied to every feed with a known right answer. “Healed” means the mapping matches it exactly. “Wrong” means a confident wrong fix, and must stay at zero. This table runs offline with no model, so it reproduces exactly.</p>
+    <div class="tablewrap"><table id="evalTable"></table></div>
+    <p id="evalTotal"></p>
+  </section>
+</main>
+
+<footer>Synthetic data only. Technical details are in the project README.</footer>
+<script src="app.js"></script>
+</body>
+</html>
