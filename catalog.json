@@ -768,5 +768,10 @@
     "name": "enterprise-network-design-sizer",
     "tag": "Discovery notes and floor plans to a validated AP/switch BOM, EVPN-VXLAN sketch and quote summary; validators block an overlapping-subnet design until the fix is applied",
     "url": "https://enterprise-network-design-sizer.demo.tanglement.ai"
+  },
+  {
+    "name": "security-program-assessment-assistant",
+    "tag": "Customer intake and Terraform/Kubernetes config to a scored security posture (claimed versus evidenced) across SOC 2, ISO 27001, HIPAA, NIST CSF and CMMC, a prioritised program scheduled by owner capacity, and progress credited only with an evidence link; a config scan finds where the customer's answers are wrong and a model explains findings, checked against the computed facts.",
+    "url": "https://security-program-assessment-assistant.demo.tanglement.ai"
   }
 ]
