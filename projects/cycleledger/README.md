@@ -217,3 +217,7 @@ generated, LLM keys set in the dashboard). Health check: `/up`.
 ./run.sh demo      # offline end-to-end walkthrough
 ./run.sh doctor    # ruby / postgres / redis / LLM status
 ```
+
+## Live database
+
+The Render demo uses a free Render Postgres (`cycleledger-db`, acct3). Free Render Postgres expires 2027-01-07; recreate it and set `DATABASE_URL` on the service before then (the entrypoint reseeds an empty database).
