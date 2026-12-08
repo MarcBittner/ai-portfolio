@@ -1,5 +1,6 @@
 """Device policy as code: closed vocabulary, guards, dry run against the fleet, ringed rollout with a health gate and rollback."""
 
+import json
 import re
 
 from eptriage import model
@@ -122,7 +123,8 @@ def draft(text: str, use_model: bool, visitor: str, fl: Fleet) -> dict:
     res = model.chat("You write one device policy as a flat JSON object. Reply with the JSON object only.",
                      'Fields: name, platform (any|macos|windows), depts ("all"), mode (audit|block), block_unsigned (list from downloads, home_bin, temp, '
                      'launchagent), require (list from disk_encryption, sensor_current), rings (["canary","early","broad"]).\n'
-                     f"Request: {text}\nJSON:", 150, visitor)
+                     f"Example, request 'block unsigned startup entries': {json.dumps(SAMPLES[0]['policy'], separators=(',', ':'))}\n"
+                     f"Request: {text}\nJSON:", 170, visitor)
     if res is None:
         out["tier"] = "unconfigured"
         return out
@@ -132,7 +134,6 @@ def draft(text: str, use_model: bool, visitor: str, fl: Fleet) -> dict:
     out.update(tier=res["tier"], model=res["model"], label=res["label"], model_text=res["text"])
     if res["tier"] == "offline":
         return out
-    import json
     m = re.search(r"\{.*\}", res["text"], re.S)
     try:
         cand = json.loads(m.group(0)) if m else None
