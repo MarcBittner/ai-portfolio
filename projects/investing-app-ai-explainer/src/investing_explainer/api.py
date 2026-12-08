@@ -101,7 +101,8 @@ def create_app(path: str = ":memory:") -> FastAPI:
             else:
                 visitor = request.headers.get("x-forwarded-for", request.client.host)
                 try:
-                    r = llm.chat(explain.SYSTEM, "\n".join(explain.facts(f)), visitor)
+                    r = llm.chat(explain.SYSTEM, explain.template(f), visitor)
+                    r["text"] = explain.tidy(r["text"])
                     ok, why = explain.validate(r["text"], f)
                     if ok:
                         text, source = r["text"], "model"
