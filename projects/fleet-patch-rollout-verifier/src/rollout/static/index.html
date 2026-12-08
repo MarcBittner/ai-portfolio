@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet patch rollout verifier</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--ok)}.warnc{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right}
+pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.hide{display:none}
+.rack{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:3px 0 8px}
+.srv{height:24px;border-radius:3px;font-size:10px;color:#fff;text-align:center;line-height:24px}
+.s-ok{background:#3f9d6b}.s-bad{background:#c9453b}.s-warn{background:#d9a33a}.s-none{background:#9aa5b1}
+</style>
+</head>
+<body>
+<header><h1>Fleet patch rollout verifier</h1>
+<p>A fictional GovCloud-style fleet: 36 single-tenant appliance VMs and 24 shared-service hosts in four accounts. A mandatory crypto-library update is rolled out in staged, jittered waves, then verified independently, because "the agent says installed" is not "the fleet is patched".</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="rollout" aria-selected="true">Rollout</button>
+<button role="tab" data-tab="fleet" aria-selected="false">Fleet</button>
+<button role="tab" data-tab="evidence" aria-selected="false">Evidence</button>
+<button role="tab" data-tab="eval" aria-selected="false">Eval</button>
+<button role="tab" data-tab="ops" aria-selected="false">Audit and ops</button>
+</nav>
+<main>
+<section id="tab-rollout">
+<p class="dim">About three minutes: 1) press <b>Try all at once</b>: refused. 2) Press <b>Plan staged rollout</b>, then <b>Approve plan</b>. 3) <b>Run all waves</b>. 4) <b>Verify</b>: agents say 92.9% patched, the verifier finds fewer. 5) <b>Explain</b> a finding, approve and apply its fix and watch the verified share rise. 6) Open <b>Evidence</b>, then <b>Eval</b>.</p>
+<div id="kpis"></div>
+<div class="row">
+<button class="alt" id="single">Try all at once</button>
+<button class="go" id="staged">Plan staged rollout</button>
+<button class="alt" id="approve" disabled>Approve plan</button>
+<button class="alt" id="runnext" disabled>Run next wave</button>
+<button class="alt" id="runall" disabled>Run all waves</button>
+<button class="go" id="verify" disabled>Verify</button>
+<label class="note"><input type="checkbox" id="badpatch"> inject a bad patch into the next wave</label>
+<button class="alt" id="reset">Reset demo</button>
+</div>
+<div class="note" id="msg"></div>
+<div id="plan"></div>
+<div id="findings"></div>
+</section>
+<section id="tab-fleet" class="hide"><div id="fleetinner">Loading...</div></section>
+<section id="tab-evidence" class="hide"><div id="evinner">Loading...</div></section>
+<section id="tab-eval" class="hide"><div id="evalinner">Loading...</div></section>
+<section id="tab-ops" class="hide"><div id="opsinner">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SID=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2)+Date.now().toString(36));
+const j=async(u,o={})=>{o.headers={...(o.headers||{}),"x-session":SID};const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||u+" "+r.status);return b};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+let plan=null,verified=false;
+const msg=(t,bad)=>{$("#msg").innerHTML=bad?`<b class="bad">${esc(t)}</b>`:esc(t)};
+const kpi=(l,v,sub)=>`<div class="kpi"><span class="note">${l}</span><b>${v}</b><span class="note">${sub||""}</span></div>`;
+function kpis(m){
+  $("#kpis").innerHTML=`<div class="kpis">${kpi("Hosts in the fleet",m.fleet,m.out_of_scope+" do not use the library")}
+  ${kpi("In scope for the update",m.in_scope,"openssl fixed in 3.0.14")}
+  ${kpi("Agents report patched",m.reported_pct+"%",m.reported+" of "+m.in_scope)}
+  ${kpi("Verified running the fix",m.verified_pct+"%",m.verified+" of "+m.in_scope+(m.gap?` &middot; <b class="bad">${m.gap} not verified</b>`:""))}
+  ${kpi("Golden images with the fix",(m.templates-m.stale_templates)+" of "+m.templates,m.stale_templates?`<b class="bad">${m.stale_templates} would revert on replace</b>`:"")}</div>`;
+}
+async function refresh(){const f=await j("/api/fleet");kpis(f.metrics);const p=(await j("/api/plan")).plan;plan=p;renderPlan();buttons()}
+function renderPlan(){
+  if(!plan){$("#plan").innerHTML="";return}
+  const nxt=plan.waves.findIndex(w=>w.status==="planned");
+  $("#plan").innerHTML=`<h3>Plan: ${esc(plan.strategy)} <span class="badge ${plan.blocked?"bad":plan.status==="approved"?"ok":"warnc"}">${plan.status}${plan.blocked?" (blocked)":""}</span></h3>
+  ${plan.blocked?`<p class="bad">${esc(plan.reason)}</p>`:`<p class="note">Each wave is at most 35% of the fleet and no tenant loses more than half its appliances in one wave. Start times are jittered inside each account's maintenance window.</p>`}
+  <table><tr><th>wave</th><th class="n">hosts</th><th class="n">share</th><th>sample start times</th><th>status</th></tr>
+  ${plan.waves.map(w=>`<tr><td>${esc(w.name)}</td><td class="n">${w.count}</td><td class="n">${w.pct}%</td><td class="note">${w.hosts.slice(0,3).map(h=>h+" "+w.schedule[h]).join(" &middot; ")}</td>
+  <td>${esc(w.status)}${w.result?` &middot; ${w.result.installed} installed, ${w.result.failed} failed (${w.result.fail_pct}%)`:""}${w.status==="halted"?' <b class="bad">rollout halted</b>':""}</td></tr>`).join("")}</table>`;
+}
+function buttons(){
+  const p=plan,ok=p&&p.status==="approved",left=p&&p.waves.some(w=>w.status==="planned"),done=p&&p.waves.every(w=>w.status==="done");
+  $("#approve").disabled=!(p&&p.status==="proposed");
+  $("#runnext").disabled=!(ok&&left);$("#runall").disabled=!(ok&&left);$("#verify").disabled=!done;
+  $("#staged").disabled=!!(p&&p.waves.some(w=>w.status!=="planned"));$("#single").disabled=$("#staged").disabled;
+}
+async function mkPlan(s){
+  try{plan=(await post("/api/plan",{strategy:s}));renderPlan();buttons();msg(s==="single"?"Planned. Now try Approve plan.":"Planned: five waves.")}
+  catch(e){msg(e.message,1)}
+}
+$("#single").onclick=()=>mkPlan("single");$("#staged").onclick=()=>mkPlan("staged");
+$("#approve").onclick=async()=>{try{await post("/api/plan/decide",{approve:true});msg("Plan approved.");await refresh()}catch(e){msg("Refused: "+e.message,1)}};
+async function runOne(){
+  const i=plan.waves.findIndex(w=>w.status==="planned");if(i<0)return false;
+  const r=await post(`/api/waves/${i}/run`,{bad_patch:$("#badpatch").checked});
+  plan=r.plan;renderPlan();await refresh();return r.wave.status==="done";
+}
+$("#runnext").onclick=async()=>{try{await runOne();msg("Wave finished (simulated; no real system was touched).")}catch(e){msg(e.message,1)}};
+$("#runall").onclick=async()=>{try{while(await runOne());msg(plan.waves.some(w=>w.status==="halted")?"Rollout halted by the failure rule. Reset the demo to try again.":"All waves finished (simulated).")}catch(e){msg(e.message,1)}};
+$("#reset").onclick=async()=>{await post("/api/reset");plan=null;$("#findings").innerHTML="";msg("Demo reset.");await refresh()};
+$("#verify").onclick=()=>verify();
+async function verify(open){
+  try{const v=await j("/api/verify");kpis(v.metrics);renderFindings(v);(open||[]).forEach(id=>{const d=document.querySelector(`[data-fid="${CSS.escape(id)}"] details`);if(d)d.open=true});
+    msg(`Agents reported ${v.metrics.reported_pct}%; verification sees ${v.metrics.verified_pct}%.`)}
+  catch(e){msg(e.message,1)}
+}
+function proposal(p){
+  if(!p)return "";const b=p.blast,st=p.status;
+  let h=`<div class="card" data-pid="${esc(p.id)}"><b>${esc(p.title)}</b> <span class="badge ${st==="applied"?"ok":b.blocked?"bad":"warnc"}">${st}</span><pre>${esc(p.diff)}</pre>
+  <div class="note">Blast radius: <b class="${b.blocked?"bad":"ok"}">${b.hosts} hosts, ${b.pct}%</b> of the fleet (limit ${b.limit}%). ${b.blocked?esc(b.reason):"Within the limit."}</div>`;
+  if(p.simulated)h+=`<div class="note ok">${esc(p.simulated)}</div>`;
+  else h+=`<div class="row"><button class="go act" data-do="approve" ${st!=="proposed"?"disabled":""}>Approve</button>
+  <button class="alt act" data-do="apply" ${st!=="approved"?"disabled":""}>Run simulated apply</button></div>`;
+  return h+`<div class="note perr"></div></div>`;
+}
+function renderFindings(v){
+  $("#findings").innerHTML=`<h3>Verification: ${v.findings.length} root causes explain the gap</h3>
+  <p class="note">${v.transient} host(s) timed out once, retried and verified, so they are not findings. ${v.isolated} other host(s) are unverified without a group cause.</p>`+
+  v.findings.map(f=>`<div class="card" data-fid="${esc(f.id)}"><div class="row"><b>${esc(f.cause)}</b><span class="badge">${esc(f.attr)} = ${esc(f.value)}</span><span class="note">${f.count} of ${f.exposed} hosts: ${esc(f.hosts.join(", "))}</span></div>
+  <div class="row"><label class="note"><input type="checkbox" class="usemodel" checked> language model words the explanation</label>
+  <label class="note"><input type="checkbox" class="bad"> simulate a wrong model answer</label><button class="alt explain">Explain</button></div><div class="expl note"></div>
+  <details><summary>Proposed change</summary>${proposal(f.proposal)}${f.canary?`<p class="note">Too large to approve whole. Narrow it:</p>${proposal(f.canary)}`:""}</details></div>`).join("");
+  document.querySelectorAll("#findings .explain").forEach(b=>b.onclick=()=>explain(b));
+  document.querySelectorAll("#findings .act").forEach(b=>b.onclick=()=>act(b));
+}
+function source(r){
+  if(r.answer_source==="model")return `Worded by a model: ${esc(r.model||"")}, tier "${esc(r.tier)}"${r.tier==="fallback"?" (small CPU model, less capable than the hosted free models)":""}. Numbers and host ids checked by code.`;
+  if(r.tier==="error")return `The model could not be reached (${esc(r.model_error)}); this is the template text.`;
+  if(r.tier==="offline")return "The gateway answered from its offline tier, which is not a language model; this is the template text.";
+  if(r.tier==="simulated")return "A deliberately wrong model answer was simulated; the checks caught it and the template text is shown.";
+  if(r.model_called)return "The model's answer failed verification; this is the template text.";
+  return "Template text. No model was used.";
+}
+function checks(r){const v=r.verification;return v?`<div>Model text: <i>${esc(r.model_text)}</i><br>Numbers matching the analysis: ${v.numbers_ok.join(", ")||"none"} &middot; not in the analysis: <b class="${v.numbers_bad.length?"bad":""}">${v.numbers_bad.join(", ")||"none"}</b> &middot; unknown host ids: <b class="${v.ids_bad.length?"bad":""}">${v.ids_bad.join(", ")||"none"}</b> &middot; cause kept: ${v.cause_kept}</div>`:""}
+async function explain(b){
+  const c=b.closest("[data-fid]"),out=c.querySelector(".expl");b.disabled=true;out.textContent="Working (a small CPU model can take 10-30 s)...";
+  try{const r=await post(`/api/findings/${encodeURIComponent(c.dataset.fid)}/explain`,{use_model:c.querySelector(".usemodel").checked,simulate_bad:c.querySelector(".bad").checked});
+    out.innerHTML=`<p style="font-size:15px;color:var(--ink)">${esc(r.answer)}</p><div>${source(r)}</div>`+checks(r)}catch(e){out.textContent="Failed: "+e.message}
+  b.disabled=false;
+}
+async function act(b){
+  const c=b.closest("[data-pid]"),pid=c.dataset.pid,what=b.dataset.do;
+  try{if(what==="apply")await post(`/api/proposals/${encodeURIComponent(pid)}/apply`);else await post(`/api/proposals/${encodeURIComponent(pid)}/decide`,{approve:true});
+    const open=[...document.querySelectorAll("#findings details[open]")].map(d=>d.closest("[data-fid]").dataset.fid);await verify(open)}
+  catch(e){c.querySelector(".perr").innerHTML=`<b class="bad">Refused: ${esc(e.message)}</b>`}
+}
+const tabs=["rollout","fleet","evidence","eval","ops"],loaded={};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  tabs.forEach(t=>$("#tab-"+t).classList.toggle("hide",t!==b.dataset.tab));load(b.dataset.tab)});
+const cls=h=>!h.in_scope?"s-none":h.status==="timeout"||h.status==="failed"?"s-bad":(h.running!==FIX||!h.fips||h.age_h>72)?"s-warn":h.status==="pending"?"s-none":"s-ok";
+const FIX="3.0.14";
+async function load(t){
+  if(t==="fleet"){const f=await j("/api/fleet");const groups=[...new Set(f.hosts.map(h=>h.group))];
+    $("#fleetinner").innerHTML=`<p class="note">One tile per host. Green: verified running ${FIX} with FIPS on and fresh evidence. Amber: reported installed but verification disagrees. Red: install failed. Grey: not yet patched, or does not use the library. Hover for details.</p>`+
+    groups.map(g=>`<b>${esc(g)}</b><div class="rack">${f.hosts.filter(h=>h.group===g).map(h=>`<div class="srv ${cls(h)}" title="${h.id} ${h.account} ${h.region}: status ${h.status}, running ${h.running}, FIPS ${h.fips?"on":"OFF"}, evidence age ${h.age_h} h, wave ${h.wave??"-"}">${h.id.slice(-2)}</div>`).join("")}</div>`).join("")}
+  if(t==="evidence"){await evidence()}
+  if(t==="eval"){const e=await j("/api/eval");
+    const sp=(n,s)=>`<tr><td>${n}</td><td class="n">${s.seeds.length}</td><td class="n">${s.problems}</td><td class="n">${s.found}</td><td class="n">${s.recall}</td><td class="n">${s.precision}</td><td class="n">${s.action_acc}</td><td class="n">${s.false_findings}</td><td class="n">${s.plan_ok}</td><td class="n">${s.baseline_recall}</td></tr>`;
+    $("#evalinner").innerHTML=`<p>Offline, no model. Digest ${e.digest}. Gate: <b class="${e.gate_passed?"ok":"bad"}">${e.gate_passed?"PASS":"FAIL"}</b> (held-out split).</p>
+    <table><tr><th>split</th><th class="n">fleets</th><th class="n">planted problems</th><th class="n">found exactly</th><th class="n">recall</th><th class="n">precision</th><th class="n">right fix</th><th class="n">false findings</th><th class="n">plan checks</th><th class="n">trust-the-agents baseline recall</th></tr>${sp("development",e.dev)}${sp("held-out",e.held_out)}</table>
+    <h3>Per problem type (held-out)</h3><table>${Object.entries(e.held_out.by_cause).map(([k,v])=>`<tr><td>${k}</td><td class="n">${v}</td></tr>`).join("")}</table>
+    <p class="note">Each fleet is regenerated from a seed with the problems placed in different accounts, groups, tenants and regions. "Plan checks": the staged plan passes, the all-at-once plan is blocked, and the rollout never halts. The baseline is a dashboard that only trusts the agents' own reports.</p>`}
+  if(t==="ops"){const [o,a]=await Promise.all([j("/api/ops"),j("/api/audit")]);
+    $("#opsinner").innerHTML=`<p>Gateway configured: <b>${o.gateway_configured}</b> &middot; uptime ${o.uptime_s}s &middot; version ${o.version}</p>
+    <div class="grid"><div><h3>Audit log</h3>${a.length?`<table>${a.map(x=>`<tr><td>${x.t}</td><td>${x.kind}</td><td>${esc(Object.entries(x).filter(([k])=>!["t","kind"].includes(k)).map(([k,v])=>k+"="+v).join("  "))}</td></tr>`).join("")}</table>`:'<p class="note">Nothing yet.</p>'}</div>
+    <div><h3>Counters</h3><table>${Object.entries(o.counters).map(([k,v])=>`<tr><td>${k.replace(/_/g," ")}</td><td class="n">${v}</td></tr>`).join("")}</table></div></div>`}
+}
+async function evidence(){
+  const e=await j("/api/evidence"),r=e.record;
+  $("#evinner").innerHTML=`<p>${esc(r.format)}. As of ${r.as_of}; every indicator is re-verified within 3 days. ${r.summary.passing} of ${r.summary.indicators} indicators pass, ${r.summary.open_poam} POA&amp;M item(s) open. Names are illustrative, not an official indicator catalog.</p>
+  <table><tr><th>indicator</th><th>what it checks</th><th class="n">measured</th><th>status</th><th>re-verify by</th></tr>${r.indicators.map(i=>`<tr><td>${i.id}</td><td>${esc(i.name)}</td><td class="n">${i.measured} of ${i.total}</td><td><b class="${i.status==="pass"?"ok":"bad"}">${i.status}</b></td><td>${i.reverify_by}</td></tr>`).join("")}</table>
+  <h3>POA&amp;M items</h3>${r.poam_items.length?`<table><tr><th>id</th><th>weakness</th><th>scope</th><th class="n">hosts</th><th>due</th></tr>${r.poam_items.map(p=>`<tr><td>${p.id}</td><td>${esc(p.weakness)}</td><td>${esc(p.scope)}</td><td class="n">${p.hosts.length}</td><td>${p.scheduled_completion}</td></tr>`).join("")}</table>`:'<p class="note ok">None open.</p>'}
+  <h3>Monthly summary</h3><div class="row"><label class="note"><input type="checkbox" id="mm" checked> language model words the summary</label><label class="note"><input type="checkbox" id="mbad"> simulate a wrong model answer</label><button class="go" id="mbtn">Write monthly summary</button></div>
+  <div id="mout" class="note"></div><details><summary>Machine-readable record</summary><pre>${esc(JSON.stringify(r,null,1))}</pre></details>`;
+  $("#mbtn").onclick=async()=>{const o=$("#mout");o.textContent="Working (a small CPU model can take 10-30 s)...";
+    try{const r2=await post("/api/evidence/monthly",{use_model:$("#mm").checked,simulate_bad:$("#mbad").checked});o.innerHTML=`<pre>${esc(r2.answer)}</pre><div>${source(r2)}</div>`+checks(r2)}catch(x){o.textContent="Failed: "+x.message}};
+}
+refresh();
+</script>
+</body>
+</html>
