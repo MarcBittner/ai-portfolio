@@ -52,7 +52,8 @@ def alerts(f: Fleet) -> list[dict[str, Any]]:
         v = row["vault"]
         if row["margin"] <= 0:
             add("durability_critical", "page", v,
-                f"{v} has {max(row['margin'], 0)} spare shards ({row['pods_down']} pods down)",
+                f"{v} has " + ("unreadable data" if row["margin"] < 0 else "no spare shards")
+                + f" ({row['pods_down']} pods down, parity is {PARITY})",
                 "Freeze maintenance on this vault, stop writes to it, rebuild first.")
         elif row["margin"] == 1:
             add("durability_at_risk", "page", v, f"{v} has 1 spare shard left",
