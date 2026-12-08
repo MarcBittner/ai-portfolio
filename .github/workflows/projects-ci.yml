@@ -130,6 +130,7 @@ jobs:
           - code-evaluation-dataset-builder
           - cad-agent-mcp-service
           - multicloud-cell-provisioning-planner
+          - asset-custody-ledger
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}
