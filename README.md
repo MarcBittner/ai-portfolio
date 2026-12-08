@@ -55,6 +55,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [case-evidence-search-assistant](https://case-evidence-search-assistant.demo.tanglement.ai) — Cited evidence search over a synthetic case file: every answer quotes its source, missing answers go to a review queue, PII is redacted first, actions land in a hash-chained audit log.
 - [patient-trajectory-agent-bench](https://patient-trajectory-agent-bench.demo.tanglement.ai) — Outcome-graded agent environment over simulated patient trajectories: a verifier, a reward-hack detector, a reproducible benchmark and an LLM planner.
 - [fde-deployment-tracker](https://deployment-tracker.demo.tanglement.ai) — Customer call notes to a sourced deployment plan, an intake configuration validated against recorded samples, drift flags, delivery-failure diagnosis and playbooks mined across customers.
+- [clinical-ai-eval-harness](https://clinical-ai-eval-harness.demo.tanglement.ai) — Independent scoring of triage candidates on synthetic multimodal patient records: doctor-panel credit, de-cuing of leaked answers, an audited grader with a measured error rate, failure clusters and a regression gate that names the slice.
 
 All 34 projects are listed in the [table below](#live-demos).
 
