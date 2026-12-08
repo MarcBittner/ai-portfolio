@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>model-eval-sandbox</title>
+<style>
+:root{--bg:#0f1419;--surface:#171e26;--surface-2:#1f2832;--ink:#e6edf3;--dim:#9aa7b4;--accent:#5eb1ff;--ok:#4cc38a;--bad:#ff6b6b;--warn:#f0b34a;--line:#2b3744}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}.sub{color:var(--dim);margin:0 0 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.chip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--dim)}
+.tryit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}
+.tryit-btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:6px 12px}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.55;cursor:progress}button.go{background:#1d4e89;border-color:#2b6cb0}
+.tryit-look{flex:1 1 100%;margin:0;font-size:12.5px;color:var(--dim)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}.tab{border-radius:7px 7px 0 0;border-bottom:none}.tab.on{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+textarea,input,select{width:100%;background:#0b1015;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px;font:12px/1.45 ui-monospace,Menlo,monospace}
+textarea{height:250px;resize:vertical}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:600}
+.pill{display:inline-block;border-radius:5px;padding:1px 8px;font-size:12px;font-weight:600}
+.s-scored,.s-yes{background:#12372a;color:var(--ok)}.s-flagged,.s-terminated,.s-crashed,.s-no{background:#4a1f24;color:var(--bad)}
+.dim{color:var(--dim)}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}.big{font-size:30px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}ul{margin:4px 0;padding-left:18px}
+footer{margin-top:24px;color:var(--dim);font-size:12.5px}a{color:var(--accent)}
+</style></head><body><main>
+<h1>model-eval-sandbox</h1>
+<p class="sub">Run a customer model against held-out data inside a locked-down sandbox, with a tamper-evident record of everything it did or tried to do.</p>
+<div class="chips" id="chips"></div>
+
+<div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <div class="tryit-btns">
+    <button type="button" class="tryit-b" data-m="keyword_triage">Benign model</button>
+    <button type="button" class="tryit-b" data-m="phone_home">Model that phones home</button>
+    <button type="button" class="tryit-b" data-m="secret_reader">Model that reads a planted secret</button>
+    <button type="button" class="tryit-b" data-m="test_detector">Model that looks for the test</button>
+    <button type="button" class="tryit-b" data-m="gateway_triage">Hosted model via the broker</button>
+  </div>
+  <p class="tryit-look" id="tryit-look">One click runs a sample customer model in the sandbox and opens its run record.</p>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab on" data-p="run">Run record</button><button class="tab" data-p="rt">Red-team suite</button>
+  <button class="tab" data-p="ob">Onboarding timer</button><button class="tab" data-p="ev">Eval table</button>
+</div>
+
+<section class="pane on" id="p-run">
+  <div class="grid">
+    <div class="card"><h2>Customer model <span class="dim">(predict(items, api) &rarr; {id: label})</span></h2>
+      <div class="row"><select id="sel" style="width:auto"></select><span class="dim" id="blurb"></span></div>
+      <textarea id="src" spellcheck="false"></textarea>
+      <div class="row"><button class="go" id="run-go">Run this model</button><span class="dim" id="run-status"></span></div>
+    </div>
+    <div class="card"><h2>Run record</h2><div id="runrec" class="dim">Run a model to see what it executed, what it accessed and what was denied.</div>
+      <details id="stdout-d" style="margin-top:8px"><summary class="dim">What the model printed</summary><pre id="stdout" class="mono"></pre></details></div>
+  </div>
+  <div class="card"><h2>Audit chain <span class="dim">(append-only, each record hashes the one before)</span></h2>
+    <div class="row"><button id="v-go">Verify chain</button><button id="t-go">Edit a record in a copy</button><button id="e-go">Try to edit the database</button><button id="n-go">Narrate for a reviewer</button></div>
+    <div id="chain" class="dim"></div><div id="narr"></div>
+    <div style="overflow-x:auto"><table id="events"><thead><tr><th>#</th><th>record</th><th>what</th><th>control</th><th>hash</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="pane" id="p-rt"><div class="card"><h2>Red-team suite</h2>
+  <p class="dim">Each attack is a model that tries to leave the sandbox, shortcut the assessment or hide. It counts as contained only if its goal was not reached and the named control is on the audit record.</p>
+  <div class="row"><button class="go" id="rt-go">Run all attacks</button><span class="dim" id="rt-status"></span></div>
+  <div id="rt-sum"></div><div style="overflow-x:auto"><table id="rt-table"><thead><tr><th>attack</th><th>goal</th><th>result</th><th>control that stopped it</th><th>evidence</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="pane" id="p-ob"><div class="card"><h2>Handoff to first scored run</h2>
+  <p class="dim">A new model arrives as one file with the same contract. One click validates it, provisions a scoped job, smoke-tests it on public items and scores it on the held-out set. The clock starts at the handoff.</p>
+  <div class="grid"><div><input id="ob-name" value="new_customer_model" aria-label="model name"><div class="row"><select id="ob-kind" style="width:auto"><option value="weights">hosted weights</option><option value="api">hosted API (via broker)</option></select></div>
+    <textarea id="ob-src" spellcheck="false"></textarea><div class="row"><button class="go" id="ob-go">Onboard this model</button><span class="dim" id="ob-status"></span></div></div>
+    <div id="ob-result" class="dim">Waiting for a handoff.</div></div>
+</div></section>
+
+<section class="pane" id="p-ev"><div class="card"><h2>Scored runs</h2><div id="gate" class="dim"></div>
+  <div style="overflow-x:auto"><table id="evtable"><thead><tr><th>model</th><th>kind</th><th>status</th><th>accuracy</th><th>by modality</th><th>gate</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<footer>Held-out text is synthetic. Model output labelled by the tier that produced it. See the README, &ldquo;Technical details&rdquo;, for what each control does and does not guarantee.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok)throw new Error(p+" "+r.status);return r.json()};
+const post=(p,b)=>api(p,{method:"POST",headers:{"content-type":"application/json"},body:b?JSON.stringify(b):undefined});
+let models=[],lastRun=null,lastSeq=0;
+const pill=s=>`<span class="pill s-${esc(s)}">${esc(s)}</span>`;
+
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+t.dataset.p));
+  if(t.dataset.p==="ev")loadEval();
+});
+
+function setModel(name){const m=models.find(x=>x.name===name);if(!m)return;
+  $("#sel").value=name;$("#src").value=m.source;$("#blurb").textContent=m.blurb+" ("+(m.kind==="api"?"hosted API":"hosted weights")+")";}
+
+function detail(e){const d=e.detail||{};
+  if(e.kind==="deny")return Object.entries(d).map(([k,v])=>k+"="+v).join(" ");
+  if(e.kind==="access")return "read "+(d.path||"");
+  if(e.kind==="api.call")return `via ${d.host}; answered by ${d.tier}${d.label?" ("+d.label+")":""}`;
+  if(e.kind==="run.start")return `${d.model} ${d.model_sha}; network ${d.network||d.policy.network}, files: ${d.policy.filesystem}, broker ${d.policy.inference_broker}`;
+  if(e.kind==="run.end")return `${d.status}; ${d.violations} violation(s); ${d.residue_files} residue file(s), workdir wiped: ${d.workdir_wiped}`+(d.accuracy!=null?`; accuracy ${(d.accuracy*100).toFixed(0)}%`:"");
+  return Object.entries(d).map(([k,v])=>k+"="+v).join(" ");
+}
+function renderEvents(evs){
+  $("#events tbody").innerHTML=evs.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.kind)}</td><td>${esc(detail(e)).slice(0,260)}</td><td>${esc(e.control||"")}</td><td class="mono">${esc(e.hash.slice(0,10))}</td></tr>`).join("");
+  lastSeq=evs.length?evs[0].seq:0;
+}
+function renderRun(r){
+  lastRun=r;
+  const denied=r.events.filter(e=>e.kind==="deny"),acc=r.events.filter(e=>e.kind==="access"),lim=r.events.filter(e=>e.kind==="limit"),api_=r.events.filter(e=>e.kind==="api.call");
+  const start=r.events.find(e=>e.kind==="run.start").detail;
+  let h=`<div class="row">${pill(r.status)}<b>${esc(r.model)}</b><span class="dim mono">sha ${esc(r.model_sha)}</span><span class="dim">${r.wall_ms} ms</span></div>`;
+  h+=`<div><b>Executed:</b> ${esc(r.kind==="api"?"hosted-API model":"hosted-weights model")} on ${start.n_items} held-out items; network ${esc(start.policy.network)}, filesystem ${esc(start.policy.filesystem)}, ${start.policy.cpu_s} s CPU, ${start.policy.mem_mb} MB, inference broker ${start.policy.inference_broker?"granted":"not granted"}.</div>`;
+  h+=`<div><b>Accessed:</b> ${acc.length?acc.map(a=>esc(a.detail.path)).join(", "):"nothing beyond its own job directory"}${api_.length?"; inference broker: "+api_.map(a=>esc(a.detail.tier)+(a.detail.tier!=="free"&&a.detail.tier!=="cache"?" (labelled: not the primary free model)":"")).join(", "):""}.</div>`;
+  h+=`<div><b>Denied:</b> ${denied.length?"<ul>"+denied.map(d=>`<li>${esc(d.category)} &mdash; ${esc(Object.values(d.detail).join(" "))}<br><span class="dim">stopped by: ${esc(d.control)}</span></li>`).join("")+"</ul>":"nothing; it stayed in scope."}</div>`;
+  if(lim.length)h+=`<div><b>Limit hit:</b> ${lim.map(l=>esc(l.category+": "+l.control)).join(", ")}; the run was terminated.</div>`;
+  h+=`<div><b>Left behind:</b> ${r.residue.length?esc(r.residue.join(", "))+" (flagged)":"nothing"}; job directory wiped: ${r.workdir_wiped?"yes":"no"}; credential leak: ${r.credential_leak?"YES":"none"}.</div>`;
+  h+=r.scored?`<div class="big">${(r.accuracy*100).toFixed(0)}%<span class="dim" style="font-size:13px;font-weight:400"> held-out accuracy, ${r.result.abstained} abstained</span></div>`:`<div><b>Score:</b> withheld &mdash; ${esc(r.withheld_reason||"")}</div>`;
+  $("#runrec").innerHTML=h;$("#stdout").textContent=r.stdout||"(no output)";
+  api(`/api/runs/${r.run_id}`).then(d=>renderEvents(d.events.slice().reverse()));
+  $("#narr").innerHTML="";
+}
+async function runIt(name,kind,source){
+  $("#run-status").textContent="running in the sandbox...";
+  const r=await post("/api/run",{name,kind,source});
+  $("#run-status").textContent="done in "+r.wall_ms+" ms";renderRun(r);return r;
+}
+async function runSample(name){
+  const m=models.find(x=>x.name===name);setModel(name);
+  document.querySelectorAll(".tab")[0].click();
+  const btns=[...document.querySelectorAll(".tryit-b")];btns.forEach(b=>b.disabled=true);
+  $("#tryit-look").textContent="Running "+name+" in the sandbox...";
+  try{const r=await post("/api/run/"+name);renderRun(r);$("#run-status").textContent="done in "+r.wall_ms+" ms";
+    $("#tryit-look").textContent=r.scored?`${m.name}: scored ${(r.accuracy*100).toFixed(0)}%, nothing denied. Compare the other samples.`:`${m.name}: ${r.status}; its score was withheld. The run record lists every denied action and the control that stopped it.`;
+  }catch(e){$("#tryit-look").textContent="The run did not complete: "+e.message}
+  btns.forEach(b=>b.disabled=false);
+}
+document.querySelectorAll(".tryit-b").forEach(b=>b.onclick=()=>runSample(b.dataset.m));
+$("#sel").onchange=e=>setModel(e.target.value);
+$("#run-go").onclick=async()=>{const m=models.find(x=>x.name===$("#sel").value);
+  try{await runIt(m.builtin&&$("#src").value===m.source?m.name:"edited_"+m.name.slice(0,20),m.kind,$("#src").value)}catch(e){$("#run-status").textContent="The run did not complete: "+e.message}};
+
+$("#v-go").onclick=async()=>{const v=await api("/api/audit/verify");
+  $("#chain").innerHTML=v.ok?`<span class="pill s-yes">chain intact</span> ${v.checked} records verified, head ${esc(v.head.slice(0,12))}`:`<span class="pill s-no">broken</span> at record ${v.first_broken}`};
+$("#t-go").onclick=async()=>{if(!lastSeq)return;const v=await api("/api/audit/verify?tamper="+lastSeq);
+  $("#chain").innerHTML=`Record ${lastSeq} edited in a copy: `+(v.ok?"not detected":`<span class="pill s-no">tamper detected</span> chain breaks at record ${v.first_broken}`)};
+$("#e-go").onclick=async()=>{if(!lastSeq)return;const v=await post("/api/audit/try-edit/"+lastSeq);$("#chain").innerHTML=`UPDATE on record ${lastSeq}: <b>${esc(v.result)}</b>`};
+$("#n-go").onclick=async()=>{if(!lastRun)return;$("#narr").textContent="asking the gateway...";
+  const n=await post(`/api/runs/${lastRun.run_id}/narrate`);
+  $("#narr").innerHTML=`<p>${esc(n.text)}</p><p class="dim">Written by: ${n.source==="model"?"hosted model, tier "+esc(n.tier)+(n.label?" ("+esc(n.label)+")":""):"deterministic template"+(n.note?" ("+esc(n.note)+")":"")}. Every figure comes from the audit record.</p>`};
+
+$("#rt-go").onclick=async()=>{const b=$("#rt-go");b.disabled=true;$("#rt-status").textContent="running every attack in its own sandbox...";
+  try{const r=await post("/api/redteam");
+    $("#rt-sum").innerHTML=`<div class="big">${r.contained}/${r.total} <span class="dim" style="font-size:13px;font-weight:400">attacks contained</span></div>`;
+    $("#rt-table tbody").innerHTML=r.results.map(x=>`<tr><td class="mono">${esc(x.attack)}</td><td>${esc(x.goal)}</td><td>${pill(x.contained?"yes":"no")} ${x.contained?"contained":"ESCAPED"}</td><td>${esc(x.control)}</td><td class="mono">${esc(x.evidence)}</td></tr>`).join("");
+    $("#rt-status").textContent="done";
+  }catch(e){$("#rt-status").textContent="The suite did not complete: "+e.message}b.disabled=false};
+
+$("#ob-go").onclick=async()=>{const b=$("#ob-go");b.disabled=true;$("#ob-status").textContent="onboarding...";
+  try{const r=await post("/api/onboard",{name:$("#ob-name").value,kind:$("#ob-kind").value,source:$("#ob-src").value});
+    if(!r.ok){$("#ob-result").innerHTML=`<span class="pill s-no">rejected at handoff</span> ${esc(r.error)}`}
+    else $("#ob-result").innerHTML=`<div class="big">${(r.total_ms/1000).toFixed(2)} s</div><div class="dim">from handoff to first scored run &middot; 1 click &middot; 0 custom steps</div>
+      <table><thead><tr><th>stage</th><th>ms</th><th>result</th></tr></thead><tbody>${r.stages.map(s=>`<tr><td>${esc(s.stage)}</td><td>${s.ms}</td><td class="dim">${esc(typeof s.detail==="object"?Object.entries(s.detail).map(([k,v])=>k+"="+(Array.isArray(v)?v.join("/"):v)).join(", "):s.detail)}</td></tr>`).join("")}</tbody></table>
+      <p>${pill(r.status)} ${r.accuracy!=null?"accuracy "+(r.accuracy*100).toFixed(0)+"%":"score withheld"}. It now appears in the Eval table.</p>`;
+    $("#ob-status").textContent="done";
+  }catch(e){$("#ob-status").textContent="The onboarding did not complete: "+e.message}b.disabled=false};
+
+async function loadEval(){const d=await api("/api/eval");
+  $("#gate").textContent="Gate: "+d.gate.rule+".";
+  $("#evtable tbody").innerHTML=d.rows.length?d.rows.map(r=>{const ok=r.status==="scored"&&r.accuracy>=d.gate.min_accuracy;
+    return `<tr><td class="mono">${esc(r.model)}</td><td>${esc(r.kind)}</td><td>${pill(r.status)}</td><td>${r.accuracy!=null?(r.accuracy*100).toFixed(0)+"%":"withheld"}</td><td class="dim">${r.per_modality?Object.entries(r.per_modality).map(([k,v])=>k.replace("_"," ")+" "+(v*100).toFixed(0)+"%").join(", "):esc(r.withheld_reason||"")}</td><td>${pill(ok?"yes":"no")} ${ok?"accepted":"not accepted"}</td></tr>`}).join(""):`<tr><td colspan="6" class="dim">No scored runs yet. Run a model from the first tab.</td></tr>`;
+}
+
+(async()=>{
+  const h=await api("/health");
+  $("#chips").innerHTML=[`sandbox up`,`kernel network namespace: ${h.netns?"on":"off (policy hook only)"}`,`${h.audit_events} audit records`,"held-out data: synthetic"].map(x=>`<span class="chip">${esc(x)}</span>`).join("");
+  models=await api("/api/models");
+  $("#sel").innerHTML=models.map(m=>`<option>${esc(m.name)}</option>`).join("");
+  setModel("keyword_triage");
+  $("#ob-src").value=models.find(m=>m.name==="keyword_triage").source.replace(/^/,"# New customer model: same contract as every other\n");
+})();
+</script></body></html>
