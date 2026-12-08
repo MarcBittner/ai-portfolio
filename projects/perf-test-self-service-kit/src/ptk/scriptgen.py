@@ -1,7 +1,6 @@
 """Plain-English service description -> validated profile -> k6 script and CI job."""
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
 
@@ -125,13 +124,3 @@ def render(p: dict[str, Any]) -> dict[str, Any]:
     script = k6_script(p)
     return {"profile": p, "script": script, "ci": ci_job(p), "lint": lint(script, p)}
 
-
-def from_model_json(text: str, source: str) -> dict[str, Any] | None:
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
-        return None
-    try:
-        p = json.loads(m.group(0))
-    except ValueError:
-        return None
-    return p if isinstance(p, dict) and not validate(p, source) else None

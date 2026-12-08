@@ -26,7 +26,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,m
 <button class="try" data-go="3">3. Noisy baseline: should it fail?</button>
 <button class="try" data-go="4">4. Generate a k6 test from plain English</button>
 <button class="try" data-go="5">5. Show the eval</button></div>
-<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm"> let a free hosted model word the notes and read the description (checked by code; the page names the model)</label></p></div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm"> let a free hosted model word the notes and answers (checked by code; the page names the model)</label></p></div>
 <div class="tabs"><button class="on" data-tab="run">Analyze a run</button><button data-tab="gen">Generate a test</button><button data-tab="ask">Ask the paved road</button><button data-tab="eval">Eval</button></div>
 
 <section id="tab-run"><div class="card"><h2>Run</h2><div class="row" id="scn"></div>
@@ -75,7 +75,7 @@ async function analyze(id){const r=await j('/api/analyze',{scenario:id,seed:0,us
  $('#ramp').innerHTML='<tr><th>VUs</th><th>rps</th><th>p95 ms</th></tr>'+run.ramp.map(s=>`<tr><td>${s.vus}</td><td>${s.rps}</td><td>${s.p95_ms}</td></tr>`).join('')+
   `<tr><td colspan="3">${a.knee?`last good step ${a.knee.rps} rps; target ${run.target_rps} rps; headroom ${a.headroom}x`:'no saturation inside the tested range'}</td></tr>`;
  $('#note').textContent=r.note;$('#nsrc').textContent='Note wording: '+r.source}
-async function gen(text){const r=await j('/api/generate',{text,use_llm:llm()});let h='';
+async function gen(text){const r=await j('/api/generate',{text});let h='';
  if(r.errors.length){h=`<div class="fail"><b>Not generated.</b> The description is missing or inconsistent:<ul>${r.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`}
  else{h=`<h3>Profile read from the description</h3><pre>${esc(JSON.stringify(r.profile,null,1))}</pre><h3>Lint of the generated test</h3><table>${r.lint.map(l=>`<tr><td>${l.rule}</td><td class="${l.ok?'pass':'fail'}">${l.ok?'ok':'missing'}</td></tr>`).join('')}</table>
  <h3>k6 script</h3><pre>${esc(r.script)}</pre><h3>CI job</h3><pre>${esc(r.ci)}</pre>`}

@@ -13,13 +13,13 @@ Performance testing that a service team can run on its own. Describe a service i
 5. Press **5. Show the eval**: five run classes, 20 generated runs each, per-class accuracy beside the threshold-only baseline, and the gate. The routine-change class misses 1 of 20.
 6. **Ask the paved road** answers questions from eight short guidance sections and shows which section it used.
 
-Tick the optional box to let a free hosted model word the notes and read the description. The page names the model, and says so when its output was rejected.
+Tick the optional box to let a free hosted model word the notes and the guidance answers. The page names the model, and says so when its output was rejected.
 
 ## Why it is built this way
 
 - **Code decides, the model words.** Verdicts come from tested statistics. A model only phrases the note, and its text is kept only if it names the service and adds no number the code did not produce.
 - **A threshold alone is not evidence.** It catches a breach, not a quiet regression, and it fails on noise. Runs are compared with the median of recent runs using robust statistics.
-- **The generator refuses.** A description without endpoints, a rate or an objective is not guessed at. A model-proposed profile must pass the same validator and its endpoints must appear in the text.
+- **The generator refuses.** A description without endpoints, a rate or an objective is not guessed at. It is read by a deterministic parser; a 3B CPU model needed over a minute for the same extraction, so the model is not in that path.
 - **Self-service.** The output is a file a team owns: thresholds live in the test, the CI job runs only when the service source changes, and the summary is published as an artifact.
 - **Works offline.** No key is needed; the model switch is optional.
 
