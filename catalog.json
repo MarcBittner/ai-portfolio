@@ -1648,5 +1648,10 @@
     "name": "repeat-incident-review-desk",
     "tag": "Replays an incident history to tell a repeat that is a process failure (earlier fix never verified) from a recurrence despite a verified fix and from a new failure mode, checks SOC 2 incident evidence and agent-change review, and has a model word the decision line that code rejects if it blames, invents a figure or skips the evidence.",
     "url": "https://repeat-incident-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "sprinkler-hydraulic-design-checker",
+    "tag": "Sprinkler piping layout checker: a plain-English description becomes a plan-view layout, code runs the hydraulic calculation (pressure, flow, velocity, supply margin), a fix search resizes pipes, DXF round trip, and a model words the review with every number checked against the computed ones.",
+    "url": "https://sprinkler-hydraulic-design-checker.demo.tanglement.ai"
   }
 ]

@@ -207,5 +207,6 @@
  "playback-incident-triage": "https://playback-incident-triage.demo.tanglement.ai",
  "street-condition-map": "https://street-condition-map.demo.tanglement.ai",
  "dataroom-claim-checker": "https://dataroom-claim-checker.demo.tanglement.ai",
- "repeat-incident-review-desk": "https://repeat-incident-review-desk.demo.tanglement.ai"
+ "repeat-incident-review-desk": "https://repeat-incident-review-desk.demo.tanglement.ai",
+ "sprinkler-hydraulic-design-checker": "https://sprinkler-hydraulic-design-checker.demo.tanglement.ai"
 }
