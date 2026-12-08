@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jenkins pipeline migration assistant</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{outline:2px solid var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.high,.bad{color:var(--bad);border-color:var(--bad)}.medium,.warnc{color:var(--warn);border-color:var(--warn)}.low,.ok{color:var(--ok);border-color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+pre,textarea{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font:12.5px/1.45 ui-monospace,monospace;margin:6px 0;border:1px solid var(--line)}
+textarea{width:100%;height:170px;white-space:pre}
+.step{font-weight:600;margin-top:14px}
+.hide{display:none}
+.verdict{font-size:17px;font-weight:600;margin:8px 0}
+</style>
+</head>
+<body>
+<header><h1>Jenkins pipeline migration assistant</h1>
+<p>Turns a Jenkinsfile into pipeline YAML, then proves what changed: every behaviour is listed as kept, changed, left for a person, or lost. Synthetic pipelines only.</p></header>
+<nav>
+<button data-tab="conv" aria-selected="true">1. Convert and diff</button>
+<button data-tab="fleet" aria-selected="false">2. Fleet plan</button>
+<button data-tab="eval" aria-selected="false">3. Eval</button>
+</nav>
+<main>
+<section id="t-conv">
+<div class="step">Pick a sample or paste a declarative Jenkinsfile.</div>
+<div class="row" id="samples"></div>
+<textarea id="jf" style="height:230px" placeholder="paste a Jenkinsfile"></textarea>
+<div class="row"><button class="go" id="go">Convert</button>
+<label><input type="checkbox" id="scans" checked> add security scan steps when the file has none</label>
+<label><input type="checkbox" id="usemodel" checked> use the language model to pick what to fix first</label></div>
+<div id="out"></div>
+</section>
+<section id="t-fleet" class="hide"><div id="fleet-out" class="note">Loading...</div></section>
+<section id="t-eval" class="hide"><div id="eval-out" class="note">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const api=async(p,b)=>{const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()};
+function table(head,rows){const t=E('table');const h=E('tr');head.forEach(x=>h.append(E('th','',x)));t.append(h);
+ rows.forEach(r=>{const tr=E('tr');r.forEach(c=>{const td=E('td');if(c instanceof Node)td.append(c);else td.textContent=c;tr.append(td)});t.append(tr)});return t}
+const CLS={lost:'bad',manual:'warnc',changed:'medium',added:'low',preserved:'ok',high:'high',medium:'medium',low:'low'};
+const badge=s=>E('span','badge '+(CLS[s]||''),s);
+function tab(n){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));
+ for(const k of['conv','fleet','eval'])$('#t-'+k).classList.toggle('hide',k!==n);if(n==='fleet')loadFleet();if(n==='eval')loadEval()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+let current={};
+function show(r){const o=$('#out');o.replaceChildren();
+ if(!r.ok){o.append(E('div','bad','Could not read this file: '+r.error));return}
+ o.append(E('div','verdict '+(r.equivalent?(r.manual.length?'warnc':'ok'):'bad'),r.verdict));
+ o.append(E('div','note','Behaviours: '+['lost','manual','changed','added','preserved'].map(k=>r.counts[k]+' '+k).join(', ')+'. Lost means present in the Jenkinsfile and absent from the YAML.'));
+ if(r.first_item){const f=r.first_item,c=E('div','card');c.append(E('b','','Fix first ('+f.source+')'),E('div','',f.first?f.first+(f.why?': '+f.why:''):''));
+  if(f.note)c.append(E('div','note',f.note));
+  if(f.tier)c.append(E('div','note',f.tier==='fallback'||f.tier==='offline'?'Answered by a small model ('+(f.label||f.model||f.tier)+'), not a frontier model.':'Model tier: '+f.tier+'.'));o.append(c)}
+ if(r.findings.length){o.append(E('div','step','Security findings'));o.append(table(['severity','id','where','what'],r.findings.map(f=>[badge(f.severity),f.id,f.where,f.text])));
+  if(r.scans_added)o.append(E('div','note','SAST and dependency scan steps were added to the YAML below; they are marked "added" in the diff.'))}
+ o.append(E('div','step','Behaviour diff'));
+ o.append(table(['status','stage','aspect','Jenkinsfile','YAML','note'],r.rows.map(x=>[badge(x.status),x.stage,x.aspect,x.jenkins,x.harness,x.note])));
+ o.append(E('div','step','Generated pipeline YAML'));o.append(E('pre','',r.yaml));
+ if(r.trigger_yaml){o.append(E('div','step','Generated trigger'));o.append(E('pre','',r.trigger_yaml))}
+ o.append(E('div','note','Step types follow the public pipeline schema but this YAML has not been imported into a live account in this demo.'))}
+async function convert(body){const o=$('#out');o.replaceChildren(E('p','note','Converting...'));
+ try{show(await api('/api/convert',{...body,add_scans:$('#scans').checked,use_model:$('#usemodel').checked}))}catch(e){o.replaceChildren(E('div','bad',String(e.message)))}}
+$('#go').onclick=()=>convert({text:$('#jf').value});
+async function init(){
+ const ov=await api('/api/overview');
+ ov.samples.forEach(s=>{const b=E('button','alt',s.title);b.dataset.id=s.id;b.onclick=async()=>{document.querySelectorAll('#samples button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#jf').value=(await api('/api/samples/'+s.id)).text;convert({sample:s.id})};$('#samples').append(b)});
+ $('#samples button').click()}
+async function loadFleet(){const o=$('#fleet-out');if(o.dataset.done)return;const r=await api('/api/fleet');o.dataset.done=1;o.replaceChildren();const s=r.summary;
+ o.append(E('div','verdict',`${s.jobs} Jenkinsfiles: ${s.classes.auto||0} convert on their own, ${s.classes.assisted||0} need a few items resolved, ${s.classes.manual||0} need redesign. Average ${s.avg_converted_pct}% of steps convert; ${s.lost_total} behaviours lost.`));
+ o.append(E('div','note',`${s.jobs_without_scan} jobs have no security scan at all; ${s.jobs_with_security_findings} have a high or medium rule finding other than that.`));
+ o.append(E('div','step','Migration waves'));o.append(table(['wave','what','jobs','assumed hours'],s.waves.map(w=>[w.wave,w.title,w.jobs,w.hours])));
+ o.append(E('div','step','What blocks automatic conversion'));o.append(table(['blocker','jobs'],s.top_blockers));
+ o.append(E('div','step','Jobs (click one to open it in the converter)'));
+ o.append(table(['job','tool','steps converted','class','blockers'],r.jobs.slice().sort((a,b)=>a.converted_pct-b.converted_pct).slice(0,25).map(j=>{const b=E('button','alt',j.name);b.onclick=async()=>{tab('conv');$('#jf').value=(await api('/api/fleet/'+j.id)).text;convert({fleet_id:j.id})};return[b,j.tool,j.converted_pct+'%',j.class,j.blockers.join(', ')||'-']})));
+ o.append(E('div','note',r.note+' Showing the 25 lowest-converting jobs.'))}
+async function loadEval(){const o=$('#eval-out');if(o.dataset.done)return;const r=await api('/api/eval');o.dataset.done=1;o.replaceChildren();
+ o.append(E('div','verdict '+(r.passed?'ok':'bad'),'Regression gate: '+(r.passed?'pass':'FAIL')+' '+Object.entries(r.summary).map(([k,v])=>k.replaceAll('_',' ')+' '+v).join(', ')));
+ o.append(E('div','step','Labelled Jenkinsfiles'));o.append(table(['case','expected','got','lost','ok'],r.cases.map(x=>[x.case,x.expected.join(', ')||'(nothing)',x.got.join(', ')||'(nothing)',x.lost,x.ok?'yes':'NO'])));
+ o.append(E('div','step','Per class, generated fleet'));o.append(table(['class','tp','fp','fn','precision','recall'],Object.entries(r.fleet_classes).map(([k,v])=>[k,v.tp,v.fp,v.fn,v.precision,v.recall])));
+ o.append(E('div','note',r.note))}
+init();
+</script>
+</body>
+</html>
