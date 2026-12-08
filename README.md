@@ -44,6 +44,8 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [forecast](https://forecast-4m5u.onrender.com) — Classic-ML forecasting and anomaly detection, no LLM.
 - [synth-data](https://synth-data-w82w.onrender.com) — Deterministic PII-free synthetic data generation.
 - [multimodal-ocr](https://multimodal-ocr-3pfq.onrender.com) — OCR to PII detection to box-level redaction.
+- [rag-lab](https://rag-lab-abu9.onrender.com) — RAG experiment bench: labelled corpus, a grid of pipeline choices, and a retrieval-quality leaderboard.
+- [mcp-forge](https://mcp-forge-d280.onrender.com) — MCP server plus a tool-using agent over four deterministic JSON-schema tools.
 
 All 29 projects are listed in the [table below](#live-demos).
 
