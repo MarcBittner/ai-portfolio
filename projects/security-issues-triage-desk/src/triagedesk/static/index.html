@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security issues triage desk</title>
+<style>
+:root{--ink:#1b2430;--mut:#5b6775;--line:#d9dee5;--bg:#f5f7fa;--ac:#1f5fbf;--crit:#b3261e;--high:#c25b00;--med:#8a6d00;--low:#2e7d32}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px}h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--mut)}
+nav{display:flex;gap:4px;padding:0 22px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:10px 14px;cursor:pointer;font:inherit;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+main{max-width:1050px;margin:0 auto;padding:18px 22px}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-size:12px;text-transform:uppercase}
+tr.row{cursor:pointer}tr.row:hover{background:#eef3fb}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;color:#fff;font-size:12px}.Critical{background:var(--crit)}.High{background:var(--high)}.Medium{background:var(--med)}.Low{background:var(--low)}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}.kpi{flex:1;min-width:130px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}.kpi b{font-size:24px;display:block}
+button.go{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}button.go:disabled{opacity:.5}
+select,input{font:inherit;padding:4px;border:1px solid var(--line);border-radius:5px}label{display:inline-block;margin:4px 12px 4px 0}
+.ok{color:var(--low)}.bad{color:var(--crit)}.mut{color:var(--mut)}.tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--mut)}
+.bar{display:inline-block;height:10px;background:var(--ac);border-radius:2px;vertical-align:middle}
+.msg{background:#f0f5ff;border-left:4px solid var(--ac);padding:8px 12px;margin-top:8px;white-space:pre-wrap}
+</style></head><body>
+<header><h1>Security issues triage desk</h1><p>A synthetic security issues board. Rubric triage, the analysis gate, escalation, hygiene, guardrails and the monthly rollup. Board date <span id="today"></span>. <span id="gw" class="tag"></span></p></header>
+<nav id="nav"></nav>
+<main>
+<section id="s-board" class="on"><div class="kpis" id="kpis"></div><div class="card"><table id="tbl"><thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Rubric</th><th>Reporter said</th><th>Due</th></tr></thead><tbody></tbody></table></div><div id="detail"></div></section>
+<section id="s-triage"><div class="card"><p class="mut">Pick a sample finding, or change the facts. The rubric turns the facts into five scores, a tier and a due date. Press the model button for a plain-language defence of the priority.</p>
+<select id="sample"></select> <div id="form" style="margin-top:8px"></div>
+<p><button class="go" id="t-run">Triage (code only)</button> <button class="go" id="t-model">Triage and draft rationale (model)</button></p><div id="t-out"></div></div></section>
+<section id="s-gate"><div class="card"><p class="mut">A ticket is handoff-ready only when it documents root cause, a specific remediation, named systems and teams, and verifiable acceptance criteria. Choose a ticket.</p>
+<select id="g-sel"></select> <button class="go" id="g-run">Check the gate</button> <button class="go" id="g-model">Check and draft the note (model)</button><div id="g-out"></div></div></section>
+<section id="s-esc"><div class="card"><h3>Escalations</h3><div id="esc"></div></div><div class="card"><h3>Board hygiene</h3><div id="hyg"></div></div></section>
+<section id="s-guard"><div class="card"><p class="mut">Cloud-scoped findings whose fix is a rule that a policy can enforce for good.</p><div id="guard"></div></div></section>
+<section id="s-roll"><div class="card"><p class="mut">Figures come from the board. A model may phrase the narrative; any figure it adds that is not on the board gets the draft rejected.</p>
+<button class="go" id="r-run">Build rollup (code only)</button> <button class="go" id="r-model">Build and phrase (model)</button><div id="r-out"></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pill=t=>`<span class="pill ${t}">${t}</span>`;
+const J=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error(r.status);return r.json()};
+const tabs=[['board','1 Board'],['triage','2 Triage a finding'],['gate','3 Analysis gate'],['esc','4 Escalation and hygiene'],['guard','5 Guardrails'],['roll','6 Monthly rollup']];
+$('#nav').innerHTML=tabs.map(([k,v])=>`<button data-k="${k}" id="tab-${k}">${v}</button>`).join('');
+function show(k){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));if(k==='esc')loadEsc();if(k==='guard')loadGuard()}
+$('#nav').onclick=e=>{if(e.target.dataset.k)show(e.target.dataset.k)};
+function msg(m){if(!m)return'';const t=m.model?`<div class="mut">Drafted by: ${E(m.drafted_by)}${m.model.label?' · '+E(m.model.label):''} · ${m.model.ms} ms</div>`:`<div class="mut">Drafted by: ${E(m.drafted_by)}</div>`;
+return `<div class="msg">${E(m.text)}</div>${t}${m.note?`<div class="bad">${E(m.note)}</div>`:''}${m.rejected_draft?`<details><summary>Rejected draft</summary>${E(m.rejected_draft)}</details>`:''}`}
+let B,samples;
+async function loadBoard(){B=await J('/api/board');samples=B.samples;$('#today').textContent=B.today;$('#gw').textContent=B.gateway?'model gateway connected':'no model gateway: code-only';
+const m=B.metrics,o=m.open_by_tier;
+$('#kpis').innerHTML=[['Open',m.open],['Closed',m.closed],['Overdue',m.overdue],['Not accepted',m.not_accepted],['Due date moved',m.slipped_due_dates],['Closed on time',m.closed_on_time_pct+'%']].map(([a,b])=>`<div class="kpi"><b>${b}</b>${a}</div>`).join('')+
+`<div class="kpi">Open by tier${['Critical','High','Medium','Low'].map(t=>`<div>${pill(t)} <span class="bar" style="width:${o[t]*14}px"></span> ${o[t]}</div>`).join('')}</div>`;
+$('#tbl tbody').innerHTML=B.issues.map(i=>`<tr class="row" data-id="${i.id}"><td>${i.id}</td><td>${E(i.title)}</td><td>${i.status}</td><td>${pill(i.tier)} ${i.score}</td><td>${i.reporter_priority}</td><td>${i.due||'<span class="bad">none</span>'}</td></tr>`).join('');
+$('#g-sel').innerHTML=B.issues.filter(i=>i.status!=='Closed').map(i=>`<option value="${i.id}">${i.id} ${E(i.title)}</option>`).join('');
+$('#sample').innerHTML=samples.map((s,k)=>`<option value="${k}">${E(s.label)}</option>`).join('');fillForm(0)}
+$('#tbl').onclick=async e=>{const tr=e.target.closest('tr.row');if(!tr)return;const i=await J('/api/issue/'+tr.dataset.id);
+$('#detail').innerHTML=`<div class="card"><h3>${i.id} ${E(i.title)}</h3><p>${E(i.description)}</p><table>${['root_cause','remediation','impacted','acceptance'].map(k=>`<tr><th>${k.replace('_',' ')}</th><td>${E(i[k])||'<span class="bad">missing</span>'}</td></tr>`).join('')}<tr><th>owner</th><td>${E(i.assignee)||'<span class="bad">none</span>'}</td></tr></table><p>Gate: ${i.gate.ready?'<span class="ok">handoff-ready</span>':'<span class="bad">fails: '+i.gate.missing.join(', ')+'</span>'}</p></div>`;$('#detail').scrollIntoView()};
+const FIELDS=[['exposure',['internet','internal','isolated']],['exploit',['public','known','theoretical']],['data',['regulated','confidential','internal']],['audit',['true','false']],['compensating',['none','partial','strong']],['blast',['multi','single']],['reporter_priority',['Critical','High','Medium','Low']]];
+function fillForm(k){const s=samples[k];$('#form').innerHTML=`<div><b>${E(s.title)}</b><div class="mut">${E(s.text)}</div></div>`+FIELDS.map(([f,opts])=>`<label>${f.replace('_',' ')} <select id="f-${f}">${opts.map(o=>`<option ${String(s[f])===o?'selected':''}>${o}</option>`).join('')}</select></label>`).join('')}
+$('#sample').onchange=e=>fillForm(+e.target.value);
+async function triage(model){const s=samples[+$('#sample').value];const b={title:s.title,text:s.text,cloud:s.cloud,use_model:model};FIELDS.forEach(([f])=>{const v=$('#f-'+f).value;b[f]=f==='audit'?v==='true':v});
+const btn=model?$('#t-model'):$('#t-run');btn.disabled=true;$('#t-out').innerHTML='<p class="mut">Working… (the model buttons use a small CPU model and can take up to a minute)</p>';
+try{const t=await J('/api/triage',b);const d=t.dimensions;$('#t-out').innerHTML=`<h3>${pill(t.tier)} ${t.score}/100 · reporter said ${t.reporter_priority}: <b>${t.action}</b> · due ${t.due} (${t.sla_days} days)</h3><table><tr><th>dimension</th><th>score</th><th>weight</th></tr>${Object.keys(d).map(k=>`<tr><td>${k.replace('_',' ')}</td><td>${d[k]}/3</td><td>×${t.weights[k]}</td></tr>`).join('')}</table>${t.escalate_now?'<p class="bad"><b>Critical: notify the executive sponsor today.</b></p>':''}${msg(t.rationale)}`}catch(e){$('#t-out').innerHTML='<p class="bad">Failed: '+e.message+'</p>'}btn.disabled=false}
+$('#t-run').onclick=()=>triage(false);$('#t-model').onclick=()=>triage(true);
+async function gate(model){const id=$('#g-sel').value;const btn=model?$('#g-model'):$('#g-run');btn.disabled=true;$('#g-out').innerHTML='<p class="mut">Working… (the model buttons use a small CPU model and can take up to a minute)</p>';
+try{const g=await J('/api/gate/'+id,{use_model:model});$('#g-out').innerHTML=`<h3>${g.ready?'<span class="ok">Handoff-ready</span>':'<span class="bad">Not ready for handoff</span>'}</h3><table>${g.checks.map(c=>`<tr><td>${c.field.replace('_',' ')}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</td><td>${E(c.note)}</td></tr>`).join('')}</table>${msg(g.message)}`}catch(e){$('#g-out').innerHTML='<p class="bad">Failed: '+e.message+'</p>'}btn.disabled=false}
+$('#g-run').onclick=()=>gate(false);$('#g-model').onclick=()=>gate(true);
+async function loadEsc(){const [e,h]=await Promise.all([J('/api/escalations'),J('/api/hygiene')]);
+$('#esc').innerHTML=`<table><tr><th>Ticket</th><th>Trigger</th><th>Escalate to</th><th>Detail</th></tr>${e.map(x=>`<tr><td>${x.id} ${pill(x.tier)}</td><td>${x.trigger}</td><td>${E(x.to)}</td><td>${E(x.why)}</td></tr>`).join('')}</table>`;
+$('#hyg').innerHTML=`<h4>Possible duplicates</h4>${h.duplicates.map(d=>`<p>${d.a} and ${d.b}: ${d.similarity} similar (shared: ${d.shared.join(', ')})</p>`).join('')||'none'}<h4>Missing fields</h4>${h.missing_fields.map(m=>`<p>${m.id}: no ${m.missing.join(', no ')}</p>`).join('')||'none'}`}
+async function loadGuard(){const g=await J('/api/guardrails');$('#guard').innerHTML=`<table><tr><th>Ticket</th><th>Guardrail</th><th>Why</th></tr>${g.map(x=>`<tr><td>${x.id}</td><td>${x.guardrail?E(x.guardrail):'<span class="mut">needs a person</span>'}</td><td>${E(x.why)}</td></tr>`).join('')}</table>`}
+async function roll(model){const btn=model?$('#r-model'):$('#r-run');btn.disabled=true;$('#r-out').innerHTML='<p class="mut">Working… (the model buttons use a small CPU model and can take up to a minute)</p>';
+try{const r=await J('/api/rollup',{use_model:model});$('#r-out').innerHTML=`<h3>Monthly rollup</h3>${msg(r.narrative)}`}catch(e){$('#r-out').innerHTML='<p class="bad">Failed: '+e.message+'</p>'}btn.disabled=false}
+$('#r-run').onclick=()=>roll(false);$('#r-model').onclick=()=>roll(true);
+show('board');loadBoard();
+</script></body></html>
