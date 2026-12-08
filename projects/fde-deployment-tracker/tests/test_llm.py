@@ -14,7 +14,8 @@ def test_model_items_kept_only_if_the_quote_is_verbatim(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
     notes = [{"id": "X1", "date": "2026-12-01", "side": "customer", "who": "IT",
               "text": "Our legal team has not yet approved the vendor paperwork. Lunch is at noon."}]
-    good = {"note": "X1", "tag": "security_review", "quote": "Our legal team has not yet approved the vendor paperwork."}
+    quote = "Our legal team has not yet approved the vendor paperwork."
+    good = {"note": "X1", "tag": "security_review", "quote": quote}
     invented = {"note": "X1", "tag": "sla", "quote": "We need 99.99% uptime."}
     bad_tag = {"note": "X1", "tag": "weather", "quote": "Lunch is at noon."}
     monkeypatch.setattr(llm, "chat", _fake("Sure: " + json.dumps([good, invented, bad_tag])))
