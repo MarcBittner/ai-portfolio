@@ -171,5 +171,6 @@
  "paved-road-service-scaffolder": "https://paved-road-service-scaffolder.demo.tanglement.ai",
  "selfhost-trace-stack-doctor": "https://selfhost-trace-stack-doctor.demo.tanglement.ai",
  "soc-pilot-deployment-desk": "https://soc-pilot-deployment-desk.demo.tanglement.ai",
- "aws-console-walkthrough-lab": "https://aws-console-walkthrough-lab.demo.tanglement.ai"
+ "aws-console-walkthrough-lab": "https://aws-console-walkthrough-lab.demo.tanglement.ai",
+ "gateway-account-rollout-desk": "https://gateway-account-rollout-desk.demo.tanglement.ai"
 }
