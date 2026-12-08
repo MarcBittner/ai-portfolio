@@ -29,6 +29,7 @@ jobs:
           - metrics-support-expert-agent
           - gcp-foundation-review
           - permission-service-reliability
+          - cyber-range-cloud-reliability-planner
           - multimodal-ocr
           - reconcile
           - llm-gateway
