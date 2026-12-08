@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS posture fix-PR bot</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>AWS posture bot that opens fix PRs</h1>
+  <p>A scanner reads a Terraform repo, finds IAM, S3, network, key and GuardDuty problems, and drafts a small fix PR for each. Code decides and checks every change; the model only writes the reviewer note. Nothing here touches a real AWS account or repository.</p>
+</header>
+<main>
+  <section id="guide">
+    <h2>Try this (3 minutes)</h2>
+    <ol>
+      <li>Pick <b>IAM-001 ci_deployer</b> in the list, then <b>Open fix PR</b>. Read the diff and the checks.</li>
+      <li>Click <b>Approve and merge</b>. The finding disappears and the score goes up.</li>
+      <li>Pick the <b>S3-001 site</b> bucket. The bot declines to auto-fix it and files an exception request. Its tag holds an injected instruction; the finding stays.</li>
+      <li>Pick <b>IAM-001 legacy_batch</b>: no usage evidence, so no guess.</li>
+      <li>Reset, pick IAM-001 ci_deployer, and try <b>Simulate a bad proposal (s3:*)</b>: the gate blocks it.</li>
+      <li>Try <b>Let the model propose the actions</b>: the model's list is checked against the usage log.</li>
+      <li>Open <b>Eval</b> at the bottom for per-rule numbers.</li>
+    </ol>
+    <p id="modelnote" class="small"></p>
+  </section>
+  <section id="board">
+    <div class="bar"><div>Posture score <b id="score">-</b> / 100</div><button id="reset">Reset repo</button></div>
+    <div id="findings"></div>
+  </section>
+  <section id="detail"><p class="small">Select a finding.</p></section>
+</main>
+<section id="files"><h2>Repo files</h2><div id="filelist"></div><pre id="filebody"></pre></section>
+<section id="evalbox"><h2>Eval</h2><p class="small">Labelled corpus, offline, the same scanner and gate the page uses.</p><pre id="evaltext">loading</pre></section>
+<footer>Technical details: see the project README.</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "aws-posture-fix-pr-bot",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/src/server.js",
+    "test": "tsc && node --test dist/tests/",
+    "eval": "tsc && node dist/src/cli-eval.js"
+  },
+  "devDependencies": { "@types/node": "^20.11.0", "typescript": "^5.4.0" }
+}
