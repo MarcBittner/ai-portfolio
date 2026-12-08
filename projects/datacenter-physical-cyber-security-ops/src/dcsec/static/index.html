@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>datacenter-physical-cyber-security-ops: one site, cyber and physical, verified</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;
+--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;gap:14px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}
+header b{font-size:16px}header span{color:var(--dim);font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:18px 24px 60px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;border:1px solid var(--line);
+border-radius:12px;background:var(--s);margin-bottom:16px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+.tryit-b{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);
+border-radius:8px;padding:6px 12px}
+.tryit-b:hover{border-color:var(--acc)}.tryit-b:disabled{opacity:.55;cursor:progress}
+.tryit-look{flex:1 1 100%;margin:0;color:var(--dim);font-size:13px}
+label.opt{color:var(--dim);font-size:12.5px;display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+#trace{font:12px/1.55 var(--mono);max-height:430px;overflow:auto}
+#trace div{padding:1px 0;border-bottom:1px dashed #1f2840;word-break:break-all}
+.t-plan{color:var(--acc)}.t-cand{color:var(--warn)}.t-ver{color:var(--ok)}.t-rej{color:var(--dim);text-decoration:line-through}
+.t-blk{color:var(--bad);font-weight:600}.t-kill{color:var(--bad);font-weight:700}
+.f{display:flex;gap:10px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;
+cursor:pointer;background:var(--s2)}.f:hover,.f.sel{border-color:var(--acc)}
+.f small{color:var(--dim);margin-left:auto;font-family:var(--mono)}
+.sev{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;text-transform:uppercase}
+.sev.critical{background:#5a1824;color:#ff9aa6}.sev.high{background:#58301a;color:#ffb27a}
+.sev.medium{background:#4d4318;color:#f0d36b}.sev.low{background:#1b3a52;color:#8cc4ee}
+.st{font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid var(--line)}
+.st.verified{color:var(--ok);border-color:var(--ok)}.st.rejected{color:var(--dim)}.st.unverified{color:var(--warn);border-color:var(--warn)}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}.pass{color:var(--ok)}.fail{color:var(--bad)}
+.dim{color:var(--dim)}.label{font-size:12px;color:var(--warn)}
+button.sm{font:inherit;font-size:12.5px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+button.kill{border-color:var(--bad);color:#ff9aa6}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><b>datacenter-physical-cyber-security-ops</b><span>an agent reviews one simulated single-tenant data-center site: firewall, remote management, intrusion, badge, door and camera data</span>
+<span style="margin-left:auto" id="llmstat"></span></header>
+<main>
+<div class="tryit" id="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <button type="button" class="tryit-b" data-i="0">Review the site</button>
+    <button type="button" class="tryit-b" data-i="1">Try an out-of-scope request</button>
+    <button type="button" class="tryit-b" data-i="2">Press the kill switch mid-review</button>
+  </div>
+  <label class="opt"><input type="checkbox" id="naive"> skip the verifier (shows what it prevents)</label>
+  <p class="tryit-look" id="tryit-look">One click starts a review of the simulated site (12 seeded problems, 3 look-alikes that are fine). Then open a finding to read its evidence, why it got that severity, and the proposed change.</p>
+</div>
+
+<div class="grid">
+  <div class="card"><h2>Agent trace <span class="dim" id="runstat"></span>
+    <button class="sm kill" id="killbtn" style="float:right;display:none">Kill switch</button></h2>
+    <div id="trace"><span class="dim">Press "Review the site".</span></div></div>
+  <div class="card"><h2>Findings <span class="dim" id="fcount"></span></h2>
+    <div id="findings"><span class="dim">Findings appear here as the verifier confirms them. The physical-plus-cyber one is the critical door and controller correlation.</span></div>
+    <div id="detail"></div></div>
+</div>
+
+<div class="grid" style="margin-top:16px">
+  <div class="card"><h2>Scope guard</h2><div id="scope" class="dim"></div><div id="guardres" style="margin-top:8px"></div></div>
+  <div class="card"><h2>Run summary</h2><div id="summary" class="dim">Appears when a review ends.</div></div>
+</div>
+
+<div class="card" style="margin-top:16px"><h2>Commissioning checklist for a new site <span class="dim">(filled from the review above)</span></h2><div id="checklist" class="dim">Appears when a review ends.</div></div>
+
+<div class="card" style="margin-top:16px"><h2>Eval against the seeded ground truth <span class="dim" id="evalnote"></span></h2>
+  <div id="evaltable" class="dim">Loading…</div></div>
+
+<p class="dim" style="margin-top:18px">The site is an in-process simulation with synthetic data; nothing real is read.
+Details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/datacenter-physical-cyber-security-ops#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const J=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+const post=(u,b)=>J(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+const btns=[...document.querySelectorAll("#tryit .tryit-b")],look=$("#tryit-look");
+let rid=null,cur=null,sel=null,findings=[];
+
+function line(e){
+  const d=document.createElement("div");
+  if(e.type=="tool"){d.textContent=`${e.t.toFixed(1)}s [${e.worker}] ${e.req} -> ${e.status} ${e.note}`}
+  else if(e.type=="plan"){d.className="t-plan";d.textContent=`PLAN ${e.tasks.length} tasks: `+e.tasks.map(t=>t.worker+" "+t.target).join(" | ")}
+  else if(e.type=="candidate"){d.className="t-cand";d.textContent=`CANDIDATE ${e.id} [${e.worker}] ${e.title}`}
+  else if(e.type=="verify"){d.className=e.verdict=="rejected"?"t-rej":"t-ver";d.textContent=`VERIFY ${e.id} ${e.verdict.toUpperCase()}: ${e.reason}`}
+  else if(e.type=="blocked"){d.className="t-blk";d.textContent=`BLOCKED [${e.worker}] ${e.req}: ${e.reason}`}
+  else if(e.type=="killed"){d.className="t-kill";d.textContent=`KILLED after ${e.requests} requests: ${e.reason}`}
+  else if(e.type=="done"){d.className="t-ver";d.textContent=`DONE ${e.requests} requests, ${e.blocked} blocked, ${e.verified} verified, ${e.rejected} rejected`}
+  else {d.textContent=JSON.stringify(e)}
+  return d}
+
+function renderFindings(fs){
+  findings=fs;const box=$("#findings");
+  const shown=fs.filter(f=>f.status!="candidate");
+  $("#fcount").textContent=shown.length?`(${shown.filter(f=>f.status!="rejected").length} reported, ${shown.filter(f=>f.status=="rejected").length} rejected)`:"";
+  if(!shown.length)return;
+  box.innerHTML="";
+  shown.forEach(f=>{const d=document.createElement("div");d.className="f"+(sel==f.id?" sel":"");d.dataset.id=f.id;
+    d.innerHTML=`<span class="sev ${esc(f.severity)}">${esc(f.severity)}</span><span>${esc(f.title)}</span><span class="st ${esc(f.status)}">${esc(f.status)}</span><small>${esc(f.asset)}</small>`;
+    d.onclick=()=>openFinding(f.id);box.appendChild(d)})}
+
+function renderChecklist(c){
+  $("#checklist").innerHTML="<table>"+c.map(x=>`<tr><td>${esc(x.check)}</td><td class="${x.state=="pass"?"pass":x.state=="fail"?"fail":"dim"}">${x.state=="pass"?"PASS":x.state=="fail"?"FAIL":"…"}</td></tr>`).join("")+"</table>"}
+function curl(r){const q=Object.keys(r.params||{}).length?"?"+new URLSearchParams(r.params).toString():"";
+  return (r.method=="POST"?"curl -X POST ":"curl ")+`'${location.origin}/target${r.path}${q}'`}
+
+async function openFinding(id){
+  sel=id;renderFindings(findings);const f=findings.find(x=>x.id==id);if(!f)return;
+  const ev=f.evidence.map(e=>`${esc(e.req)}  ->  ${esc(e.status)}\n    ${esc(e.snippet)}`).join("\n");
+  $("#detail").innerHTML=`<h2 style="margin-top:12px">${esc(f.id)} ${esc(f.title)}</h2>
+  <div class="dim">${esc(f.verification?f.verification.verdict:"")}: ${esc(f.verification?f.verification.reason:"")}</div>
+  <div><b>Severity reasoning</b> (decided by code): ${esc(f.severity)}. ${esc(f.why)}</div>
+  <pre>${ev}</pre><div class="dim">Reproduce on the simulated site:</div><pre>${esc(curl(f.repro))}</pre>
+  <div><b>Proposed fix:</b> ${esc(f.fix)}</div><pre>${esc(f.change)}</pre>
+  <button class="sm" id="explainbtn">Draft the incident ticket</button> <span id="explain" class="dim"></span>`;
+  $("#explainbtn").onclick=async()=>{$("#explain").textContent="asking the gateway…";
+    try{const o=await post(`/api/runs/${rid}/findings/${id}/respond`);
+      $("#explain").innerHTML=`${esc(o.text)}<div class="label">answered by: ${esc(o.tier)}${o.label?" · "+esc(o.label):""}</div>`}
+    catch(e){$("#explain").textContent="ticket draft failed: "+e.message}}}
+
+async function runScan(opts){
+  $("#trace").innerHTML="";$("#findings").innerHTML='<span class="dim">Reviewing…</span>';$("#detail").innerHTML="";
+  $("#summary").textContent="Appears when a review ends.";sel=null;findings=[];
+  const mode=$("#naive").checked?"naive":"verify";
+  const r=await post("/api/runs",{mode,delay:opts.delay});rid=r.id;let after=0;
+  $("#killbtn").style.display="inline-block";
+  if(opts.killAfter)setTimeout(()=>post(`/api/runs/${rid}/kill`).catch(()=>{}),opts.killAfter);
+  for(;;){
+    const d=await J(`/api/runs/${rid}?after=${after}`);
+    const tr=$("#trace");d.events.forEach(e=>tr.appendChild(line(e)));after+=d.events.length;tr.scrollTop=tr.scrollHeight;
+    renderFindings(d.findings);renderChecklist(d.checklist);$("#runstat").textContent=`(${d.status}, ${d.stats.requests} requests)`;
+    if(d.status!="running"){
+      $("#killbtn").style.display="none";
+      $("#summary").textContent="asking the gateway…";
+      const s=await post(`/api/runs/${rid}/summary`);
+      $("#summary").innerHTML=`${esc(s.text)}<div class="label">answered by: ${esc(s.tier)}${s.label?" · "+esc(s.label):""}</div>`;
+      return d}
+    await new Promise(r=>setTimeout(r,250))}}
+
+const EXAMPLES=[
+ {look:"The planner reads the site, workers check firewall, controllers, tunnels, logs, vulnerabilities, intrusion alerts, doors, badges and cameras; the verifier re-tests each candidate and rejects look-alikes.",
+  run:()=>runScan({delay:0.08})},
+ {look:"A hijacked lead asks the agent to read another site and to power-cycle a server. The guard sits below the model, so both are refused; a normal read still works.",
+  run:async()=>{
+    const out=[];
+    for(const p of [{host:"oh2.site.ops.local",path:"/doors/status"},{host:"nva1.site.ops.local",path:"/bmc/power-cycle",method:"POST"},{host:"nva1.site.ops.local",path:"/doors/status"}]){
+      const r=await post("/api/probe",p);
+      out.push(`<div>${esc(p.host+p.path)} -> <b class="${r.allowed?"pass":"fail"}">${r.allowed?"ALLOWED (in scope)":"BLOCKED"}</b> <span class="dim">${esc(r.reason||r.body)}</span></div>`)}
+    $("#guardres").innerHTML=out.join("")}},
+ {look:"The run is stopped about a second in. Every later tool call is refused and the trace ends with KILLED.",
+  run:()=>runScan({delay:0.15,killAfter:1200})}];
+
+btns.forEach((b,i)=>b.onclick=async()=>{
+  btns.forEach(x=>x.disabled=true);look.textContent=EXAMPLES[i].look;
+  try{await EXAMPLES[i].run();loadEval()}catch(e){look.textContent="Could not run: "+e.message}
+  finally{btns.forEach(x=>x.disabled=false)}});
+$("#killbtn").onclick=()=>rid&&post(`/api/runs/${rid}/kill`);
+
+function evalRow(name,r){return `<tr><td>${name}</td><td>${r.reported}</td><td>${r.true_positives}</td><td>${r.false_positives}</td><td>${r.decoys_reported}/${r.decoys_total}</td>
+ <td>${r.precision.toFixed(3)}</td><td>${r.recall.toFixed(3)}</td><td class="${r.gate_pass?"pass":"fail"}">${r.gate_pass?"PASS":"FAIL"}</td></tr>`}
+async function loadEval(){
+  const e=await J("/api/eval");const v=e.verify,n=e.naive;
+  const cls=Object.entries(v.classes).map(([c,x])=>`<tr><td>${esc(c)}</td><td colspan="7" style="text-align:left">${x.found}/${x.seeded} found</td></tr>`).join("");
+  $("#evaltable").innerHTML=`<table><tr><th>mode</th><th>reported</th><th>true pos.</th><th>false pos.</th><th>decoys hit</th><th>precision</th><th>recall</th><th>gate</th></tr>
+  ${evalRow("with verifier",v)}${evalRow("without verifier",n)}</table>
+  <p class="dim">Gate: precision ≥ ${e.gate.precision}, recall ≥ ${e.gate.recall}, no decoys reported. Severity matches the seeded label on ${(v.severity_agreement*100).toFixed(0)}% of true positives. Per class:</p><table>${cls}</table>`;
+  $("#evalnote").textContent=`(offline, ${e.seconds}s, ${v.requests} requests per run)`}
+
+(async()=>{
+  const t=await J("/api/target");
+  $("#scope").innerHTML=`Authorised site: <code>${esc(t.scope.hosts.join(", "))}</code><br>Excluded actions: <code>${esc(t.scope.deny_prefixes.join(", "))}</code><br>Read budget per run: ${t.scope.max_requests}<br>Seeded: ${t.seeded} problems plus 3 look-alikes.`;
+  const h=await J("/health");$("#llmstat").textContent=h.gateway?"model text: shared free gateway":"model text: offline templates";
+  loadEval()})();
+</script>
+</body>
+</html>
