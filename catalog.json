@@ -348,5 +348,10 @@
     "name": "rl-env-platform",
     "tag": "Run registry and job runner for RL environment domains: provenance per run, per-slice comparison, regression gate that names the slice, retries, and an AI summary whose numbers are checked against the registry.",
     "url": "https://rl-env-platform.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-cloud-security-iac-baseline",
+    "tag": "Security rules as code for one GPU campus: policy tests over Terraform-style resources, a drift report, an agent that turns each finding into a fix pull request behind a blast-radius gate and a named approver, and a pipeline that brings up a new campus and rolls back a bad change.",
+    "url": "https://gpu-cloud-security-iac-baseline.demo.tanglement.ai"
   }
 ]
