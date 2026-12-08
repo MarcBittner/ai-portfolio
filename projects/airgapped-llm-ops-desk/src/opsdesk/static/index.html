@@ -72,7 +72,7 @@ function show(d,target,final){
 }
 async function ask(question,principal,target,simulate){
   target=target||$('#out');principal=principal||$('#who').value;
-  target.replaceChildren(el('p','mute','Calling tools through the MCP client…'));$('#go').disabled=true;
+  target.dataset.final='0';target.replaceChildren(el('p','mute','Calling tools through the MCP client…'));$('#go').disabled=true;
   try{
     const d=await post('/ask',{question,principal,narrate:false});
     show(d,target,!d.ask_id);
