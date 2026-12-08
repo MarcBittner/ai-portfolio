@@ -167,15 +167,15 @@ SIEM_EVENTS = {"exec-tenant-a": "pods.exec", "anon-login": "auth.anon_login",
 EXPECTED_DETECTIONS = ["auth.failed_login", "auth.anon_login", "rbac.clusterrolebinding_create", "pods.exec"]
 
 INVENTORY = [
-    {"name": "checkout-api", "ns": "tenant-a", "public": True, "tenant_data": True, "untrusted_code": False,
+    {"assets": ["checkout-api", "base-python"], "name": "checkout-api", "ns": "tenant-a", "public": True, "tenant_data": True, "untrusted_code": False,
      "image": "base-python", "secrets": ["DB_PASSWORD"]},
-    {"name": "build-agent", "ns": "tenant-a", "public": False, "tenant_data": False, "untrusted_code": True,
+    {"assets": ["build-agent", "tenant-runner"], "name": "build-agent", "ns": "tenant-a", "public": False, "tenant_data": False, "untrusted_code": True,
      "image": "tenant-runner", "secrets": []},
-    {"name": "orders-db", "ns": "tenant-b", "public": False, "tenant_data": True, "untrusted_code": False,
+    {"assets": ["orders", "tenant-b", "base-python"], "name": "orders-db", "ns": "tenant-b", "public": False, "tenant_data": True, "untrusted_code": False,
      "image": "base-python", "secrets": ["tenant-db-credentials"]},
-    {"name": "image-registry", "ns": "platform", "public": False, "tenant_data": False, "untrusted_code": False,
+    {"assets": ["registry"], "name": "image-registry", "ns": "platform", "public": False, "tenant_data": False, "untrusted_code": False,
      "image": "base-python", "secrets": ["registry-signing-key"]},
-    {"name": "node-pool-b", "ns": "platform", "public": False, "tenant_data": False, "untrusted_code": True,
+    {"assets": ["node-pool-b"], "name": "node-pool-b", "ns": "platform", "public": False, "tenant_data": False, "untrusted_code": True,
      "image": "-", "secrets": []},
 ]
 
