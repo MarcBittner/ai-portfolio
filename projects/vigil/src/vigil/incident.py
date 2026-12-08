@@ -166,7 +166,7 @@ def summarize(*, mode: str | None = None, client_summary: str | None = None) -> 
     """
     state = collect_state()
     classification = classify(state)
-    user = json.dumps({"state": state, "classification": classification})
+    user = _prompt(state, classification)
 
     if client_summary is not None:
         result = _parse(client_summary, classification, state)
@@ -180,6 +180,16 @@ def summarize(*, mode: str | None = None, client_summary: str | None = None) -> 
                    "latency_ms": r.latency_ms, "cost_usd": r.cost_usd,
                    "fallbacks": r.fallbacks})
     return result
+
+
+def _prompt(state: dict, classification: dict) -> str:
+    """Compact model input: the gateway rejects prompts over 8000 chars, and the full 38-app table is 14 KB.
+    Healthy apps are summarised by the rollup; only impacted apps are listed."""
+    keep = ("slug", "status", "availability", "p95_ms", "error_rate")
+    impacted = [{k: a.get(k) for k in keep if k in a} for a in state["apps"]
+                if a["status"] in ("down", "degraded")][:8]
+    return json.dumps({"rollup": state["rollup"], "impacted_apps": impacted, "classification": classification},
+                      separators=(",", ":"))
 
 
 def evaluate() -> dict:

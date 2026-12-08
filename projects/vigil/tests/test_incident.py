@@ -52,3 +52,12 @@ def test_client_summary_used_but_severity_is_code_decided():
     assert out["summary"] == "hi"
     # client claimed "none" but code computed the real severity from the fleet
     assert out["severity"] != "none"
+
+
+def test_model_prompt_fits_the_gateway_limit():
+    _fresh()
+    for t in store.list_targets():
+        store.record_probe(t.slug, True, 200, 30.0, None)
+    state = incident.collect_state()
+    prompt = incident._prompt(state, incident.classify(state))
+    assert len(incident.SYSTEM) + len(prompt) < 8000
