@@ -1,5 +1,7 @@
 name: audit-landing
-on: workflow_dispatch
+on:
+  push:
+    branches: [dcd/aip-audit]
 jobs:
   shots:
     runs-on: ubuntu-latest
