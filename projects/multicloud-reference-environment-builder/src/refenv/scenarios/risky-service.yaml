@@ -1,5 +1,5 @@
-title: Inherited service with five problems
-blurb: One replica, root, a password in the env, no limits, no health path, on a 99.9% promise.
+title: Inherited service with seven problems
+blurb: One replica, root, a password in the env, no limits, no health path, an unpinned tag, on a 99.9% promise.
 guided: true
 spec:
   name: legacy-portal
