@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master schedule repair desk</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut);max-width:980px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide,.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.guide ol{margin:6px 0 0;padding-left:20px}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.committed,.hire,.pass{background:var(--ok)}.deferred,.no{background:#6b7785}.late{background:var(--warn)}.BLOCK,.fail{background:var(--bad)}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.bad{background:#fdecea;border:1px solid #f3b8b3;border-radius:6px;padding:6px 10px;margin:6px 0}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.gx{position:relative;height:14px;background:#eef1f4;border-radius:3px;min-width:160px}
+.gantt i{position:absolute;top:0;bottom:0;background:var(--ok);border-radius:3px}.gantt b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad)}
+textarea{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}
+td.c{padding:3px 5px;border:1px solid var(--line);font-size:12px;min-width:84px}td.c.v{background:#fdecea;border-color:#f3b8b3}td.c.ch{background:#e8f6ee}td.c.cl{background:#eee;color:#888}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Master schedule repair desk</h1>
+<p>A fictional high school: 28 course sections in 7 rooms and 7 periods, 96 students asking for 576 seats, 8 teachers. A rule checker finds what a disruption breaks and ranks repairs by how many students lose a seat. The model chooses among the ranked repairs and words the notice to teachers; code checks every answer.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>Schedule and repair</b> the base schedule has no conflicts and seats every request. Tick <b>Lab 2 is closed</b>: three sections lose their room and the seat count drops.</li>
+<li>Press <b>Suggest a repair</b>. Code lists legal moves ranked by students left without a seat; the model picks one and the page says whether it matches the solver. Press <b>Apply the model's pick</b> (or the solver's), and repeat until the problems are gone.</li>
+<li>Untick it and tick <b>Ms Green is on leave</b>, then <b>Suggest a repair</b>: no certified substitute exists, so the desk makes no suggestion and says a person must decide.</li>
+<li>After a repair, open <b>Notice to teachers</b> for a two-sentence note; code rejects invented rooms, numbers or promises.</li>
+<li>Open <b>Check the checks</b> for the rule tests, the ranked-versus-naive repair table across six disruptions, and the answer guards.</li>
+</ol></div>
+<nav id="tabs"><button data-t="sch" class="on" data-testid="tab-sch">Schedule and repair</button><button data-t="note" data-testid="tab-note">Notice to teachers</button><button data-t="chk" data-testid="tab-chk">Check the checks</button></nav>
+<div id="v"></div>
+<footer>All data is fictional. Technical details are in the project README.</footer>
+</main>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==='class'?e.className=y:e.setAttribute(x,y);for(const c of k)e.append(c);return e};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const get=u=>fetch(u).then(r=>r.json());
+const chip=(c,t)=>el('span',{class:'chip '+c},t);
+const scn=new Set();let applied=[],state=null,base=null;
+const body=()=>({scenarios:[...scn],applied});
+async function poll(job,box){
+  box.replaceChildren(el('div',{class:'note'},'Model working through the shared gateway; the first call on the CPU model can take up to a minute.'));
+  for(let i=0;i<200;i++){const d=await get('/api/job/'+job);if(d.state!=='pending')return d;await new Promise(r=>setTimeout(r,1500))}
+  return {ok:false,note:'Timed out waiting for the model.'}
+}
+function tier(d){return d.model?el('div',{class:'small mut','data-testid':'tier'},`Answered by tier "${d.model.tier}" (${d.model.label||d.model.model}), ${d.model.ms} ms`):''}
+function gridTable(w){
+  const bad=new Set(w.violations.map(v=>v.sec));
+  const at={};for(const g of w.grid)at[g.room+'|'+g.period]=g;
+  const bg={};for(const g of base.grid)bg[g.id]=g;
+  const closed=new Set(Object.entries(state.scenarios).filter(([k])=>scn.has(k)).map(([k])=>({lab2_closed:'LAB2',gym_closed:'GYM'})[k]).filter(Boolean));
+  const rows=Object.keys(state.rooms).map(r=>el('tr',{},el('th',{},r+(closed.has(r)?' (closed)':'')),...state.periods.map(p=>{
+    const g=at[r+'|'+p];
+    if(!g)return el('td',{class:'c'+(closed.has(r)?' cl':'')},'');
+    const o=bg[g.id];const moved=o.period!==g.period||o.room!==g.room||o.teacher!==g.teacher;
+    return el('td',{class:'c'+(bad.has(g.id)?' v':moved?' ch':''),'data-sec':g.id},el('b',{},g.id+' '+g.name),el('div',{class:'mut'},g.teacher_name))})));
+  return el('table',{'data-testid':'grid'},el('tr',{},el('th',{},'Room'),...state.periods.map(p=>el('th',{},'P'+p))),...rows);
+}
+async function schView(){
+  const v=$('#v');
+  const w=await post('/api/world',body());
+  const sc=el('div',{class:'card','data-testid':'scenarios'},el('strong',{},'What if '),...Object.entries(state.scenarios).map(([k,t])=>
+    el('label',{style:'margin-right:14px;white-space:nowrap'},Object.assign(el('input',{type:'checkbox','data-testid':'sc-'+k}),{checked:scn.has(k),onchange:e=>{e.target.checked?scn.add(k):scn.delete(k);applied=[];schView()}}),' '+t)));
+  const top=el('div',{class:'card'},el('div',{class:'row'},
+    chip(w.open?'BLOCK':'pass',w.open?w.open+' PROBLEM(S) OPEN':'NO CONFLICTS'),
+    el('div',{'data-testid':'seats'},`${w.met} of ${w.total} course requests seated (${w.pct}%); ${w.unmet} without a seat`+(Object.keys(w.short).length?': '+Object.entries(w.short).map(([c,n])=>state.courses[c]+' '+n).join(', '):'')),
+    el('span',{class:'mut small'},applied.length?applied.length+' repair(s) applied':'')));
+  const vl=w.violations.map(x=>el('div',{class:'bad','data-testid':'violation'},x.text));
+  const out=el('div',{'data-testid':'repair-out'});
+  const go=Object.assign(el('button',{class:'pri','data-testid':'suggest'},'Suggest a repair'),{onclick:()=>suggest(go,out)});
+  const undo=Object.assign(el('button',{class:'sec','data-testid':'undo'},'Undo last repair'),{disabled:!applied.length,onclick:()=>{applied.pop();schView()}});
+  v.replaceChildren(sc,top,...vl,el('div',{class:'row',style:'margin:8px 0'},go,undo,el('span',{class:'small mut'},'Red = breaks a rule. Green = moved by a repair.')),out,el('div',{class:'card',style:'overflow-x:auto'},gridTable(w)));
+}
+async function suggest(btn,out){
+  btn.disabled=true;
+  const r=await post('/api/options',body());
+  if(r.detail){out.replaceChildren(el('div',{class:'bad'},JSON.stringify(r.detail)));btn.disabled=false;return}
+  if(!r.options.length){out.replaceChildren(el('div',{class:'note','data-testid':'abstain'},r.message));btn.disabled=false;return}
+  const pickBtn=el('button',{class:'pri','data-testid':'apply-model',disabled:'true'},"Apply the model's pick");
+  const box=el('div',{'data-testid':'model-box'});
+  const rows=r.options.map(o=>el('tr',{'data-opt':o.label},el('td',{},o.label),el('td',{},o.text),el('td',{},o.unmet),el('td',{},o.final_unmet??'-'),el('td',{},o.changes),
+    el('td',{},Object.assign(el('button',{class:'sec','data-testid':'apply-'+o.label},'Apply'),{onclick:()=>{applied.push({sec:o.sec,period:o.period,room:o.room,teacher:o.teacher});schView()}}))));
+  out.replaceChildren(el('div',{class:'card'},el('strong',{},'Problem: '),r.problem,el('div',{class:'small mut'},`${r.candidates} legal moves found; the five best are listed (A is the solver's first choice).`),
+    el('table',{'data-testid':'options'},el('tr',{},...['','Move','Unmet now','Unmet when finished','Changes',''].map(h=>el('th',{},h))),...rows)),
+    el('div',{class:'row'},pickBtn),box);
+  const d=await poll(r.job,box);
+  const p=[tier(d)];
+  if(d.text)p.push(el('div',{'data-testid':'draft'},(d.ok?'Model chose: ':'Rejected: ')+d.text));
+  if(d.ok)p.push(el('div',{class:'small','data-testid':'agree'},d.agrees?'Same as the solver\'s first choice.':(d.gap>0?`Valid, but leaves ${d.gap} more request(s) unmet than the solver's first choice.`:'Valid and as good as the solver\'s first choice.')));
+  if(d.note)p.push(el('div',{class:'note','data-testid':'note'},d.note));
+  box.replaceChildren(el('div',{class:'model'},...p));
+  if(d.ok){pickBtn.disabled=false;pickBtn.onclick=()=>{applied.push(d.move);schView()}}
+  btn.disabled=false;
+}
+async function noteView(){
+  const v=$('#v');const out=el('div',{'data-testid':'note-out'});
+  const go=Object.assign(el('button',{class:'pri','data-testid':'note-go'},'Draft notice'),{onclick:async()=>{
+    go.disabled=true;const r=await post('/api/notice',body());
+    if(r.detail){out.replaceChildren(el('div',{class:'bad'},typeof r.detail==='string'?r.detail+'. Go to Schedule and repair, tick a disruption and apply a repair first.':JSON.stringify(r.detail)));go.disabled=false;return}
+    out.replaceChildren(el('div',{class:'card','data-testid':'facts'},el('strong',{},'Facts from the repair: '),r.facts));
+    const box=el('div');out.append(box);const d=await poll(r.job,box);
+    const p=[tier(d)];if(d.text)p.push(el('div',{'data-testid':'draft'},(d.ok?'Accepted: ':'Rejected: ')+d.text));if(d.note)p.push(el('div',{class:'note','data-testid':'note'},d.note));
+    box.replaceChildren(el('div',{class:'model'},...p));go.disabled=false}});
+  v.replaceChildren(el('div',{class:'card'},`Drafts two sentences to the affected teachers from the repairs applied so far (${applied.length}). The draft is rejected if it names a room, section, teacher or number that is not in the facts, makes a promise, or names nothing.`,el('div',{},go)),out);
+}
+async function chkView(){
+  const v=$('#v');const c=await get('/api/check');const ev=c.eval;
+  const tbl=(rows,cols)=>el('table',{},el('tr',{},...cols.map(x=>el('th',{},x[0]))),...rows.map(r=>el('tr',{},...cols.map(x=>el('td',{},x[1](r))))));
+  v.replaceChildren(
+    el('div',{class:'card','data-testid':'selftest'},el('strong',{},'Rule checker cases '),chip(c.selftest_ok?'pass':'fail',c.selftest_ok?'all pass':'failing'),tbl(c.selftest,[['Case',r=>r.case],['Result',r=>chip(r.ok?'pass':'fail',r.ok?'pass':'fail')]])),
+    el('div',{class:'card','data-testid':'eval'},el('strong',{},'Repair ranking versus a naive repair '),chip(ev.gate_ok?'pass':'fail',ev.gate_ok?'gate passes':'gate fails'),
+      el('p',{class:'small mut'},`Six disruptions, each repaired to the end two ways: always the solver's first choice, or the first legal move in room order. Base schedule: ${ev.base.unmet} requests unmet. Mean seated: ranked ${ev.mean_pct_ranked}%, naive ${ev.mean_pct_naive}%. Repairable cases must reach zero open problems; cases with no certified substitute must stop without a move.`),
+      tbl(ev.rows,[['Disruption',r=>r.case],['Class',r=>r.class],['Open before',r=>r.open_before],['Unmet before',r=>r.unmet_before],['Open after (ranked / naive)',r=>r.ranked_open+' / '+r.naive_open],['Unmet after (ranked / naive)',r=>r.ranked_unmet+' / '+r.naive_unmet]])),
+    el('div',{class:'card','data-testid':'guards'},el('strong',{},'Answer guards '),tbl(c.guards,[['Case',r=>r.case],['Accepted',r=>r.accepted?'yes':'no'],['Result',r=>chip(r.ok?'pass':'fail',r.ok?'as expected':'WRONG')]])));
+}
+const views={sch:schView,note:noteView,chk:chkView};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));views[b.dataset.t]()});
+get('/api/state').then(async s=>{state=s;base=await post('/api/world',{});schView()});
+</script></body></html>
