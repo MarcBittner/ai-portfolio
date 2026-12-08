@@ -35,7 +35,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
-        with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "45"))) as r:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "100"))) as r:  # noqa: S310
             d = json.loads(r.read())
         if d.get("x_tier") == "offline":
             return None

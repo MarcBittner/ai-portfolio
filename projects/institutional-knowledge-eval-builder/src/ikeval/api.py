@@ -19,7 +19,6 @@ from .workflows import WORKFLOWS
 
 app = FastAPI(title="institutional-knowledge-eval-builder", version="0.1.0")
 STATIC = Path(__file__).parent / "static"
-MODEL_ITEMS = 3
 
 
 def _visitor(req: Request) -> str:
@@ -35,6 +34,11 @@ def _cust(cid: str) -> dict[str, Any]:
 
 class CustomerReq(BaseModel):
     customer: str
+
+
+class ModelReq(BaseModel):
+    customer: str
+    item_id: str
 
 
 class ProposeReq(BaseModel):
@@ -82,19 +86,16 @@ def platform() -> list[dict[str, Any]]:
 
 
 @app.post("/api/model-run")
-def model_run(req: CustomerReq, request: Request) -> dict[str, Any]:
+def model_run(req: ModelReq, request: Request) -> dict[str, Any]:
     c = _cust(req.customer)
-    it = iterate(req.customer)
-    failed = {r["id"] for r in it["rows"]["v2"] if not r["pass"]}
-    items = [i for i in it["built"]["items"] if i["id"] in failed][:MODEL_ITEMS]
-    results = []
+    built = build(c)
+    item = next((i for i in built["items"] if i["id"] == req.item_id and i["gating"]), None)
+    if item is None:
+        raise HTTPException(404, "unknown item")
     try:
-        results = [answer_with_model(c, i, _visitor(request)) for i in items]
-        limited = False
+        return {"result": answer_with_model(c, item, _visitor(request)), "limited": False, "gateway": llm.enabled()}
     except llm.LimitReached:
-        limited = True
-    return {"results": results, "limited": limited, "gateway": llm.enabled(),
-            "note": "Items that workflow v2 got wrong, answered by a model from retrieved excerpts, then validated by code."}
+        return {"result": None, "limited": True, "gateway": llm.enabled()}
 
 
 @app.post("/api/propose")
