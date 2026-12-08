@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Managed cluster lifecycle controller</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--mut:#8b9bab;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0}h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+select,input,button{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button.pri{background:#1f6feb;border-color:#1f6feb}
+button.bad{border-color:var(--bad);color:var(--bad)}button:disabled{opacity:.4;cursor:default}
+nav button{border-radius:6px 6px 0 0}nav button.on{background:var(--panel);border-color:var(--acc)}
+main{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;padding:14px 16px}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px}
+.fleet{flex:1;min-width:240px}.bar{height:12px;background:#0b0f14;border:1px solid var(--line);border-radius:6px;display:flex;overflow:hidden}
+.bar i{display:block;height:100%}.u{background:var(--acc)}.r{background:var(--bad)}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.Running{color:var(--ok);border-color:var(--ok)}.Blocked{color:var(--bad);border-color:var(--bad)}
+.Upgrading,.Reconciling,.Deleting{color:var(--warn);border-color:var(--warn)}
+.nodes{display:flex;gap:3px;flex-wrap:wrap;margin:4px 0 8px}.n{width:16px;height:16px;border-radius:3px;border:1px solid #000}
+.v29{background:#6e7681}.v30{background:#3b82f6}.v31{background:#3fb950}.v32{background:#a371f7}.cordoned{opacity:.35;outline:1px dashed #fff}
+.mut{color:var(--mut)}.mono{font-family:ui-monospace,monospace;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{font-size:12px;padding:3px 8px;border-radius:12px}
+.ev{max-height:260px;overflow:auto;font-family:ui-monospace,monospace;font-size:12px}
+.ev div{padding:2px 0;border-bottom:1px solid #1f2933}.ev .warn{color:var(--warn)}
+.tag{font-size:11px;padding:0 6px;border-radius:4px;border:1px solid var(--line);margin-right:6px}
+.hi{color:var(--bad);border-color:var(--bad)}.me{color:var(--warn);border-color:var(--warn)}.lo{color:var(--ok);border-color:var(--ok)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<header>
+  <h1>Managed cluster lifecycle controller</h1>
+  <label class="mut">Tenant <select id="tenant"></select></label>
+  <div class="fleet"><div class="mut" id="fleetTxt"></div><div class="bar" id="fleetBar"></div></div>
+  <nav><button id="tabC" class="on">Control plane</button> <button id="tabE">Eval</button></nav>
+  <button id="reset">Reset</button>
+</header>
+<div id="viewC"><main>
+<section>
+  <div class="panel"><h2>Clusters (declared spec vs observed status)</h2><div id="clusters"></div></div>
+  <div class="panel"><h2>Reconcile log</h2>
+    <div class="row"><button id="settle" class="pri">Run reconcile until settled</button><button id="step">One step</button>
+      <button id="fReserve" title="another consumer takes every free host">Inject: fleet has no free hosts</button>
+      <button id="fRelease">Clear it</button><span class="mut" id="inv"></span></div>
+    <div class="ev" id="events" style="margin-top:8px"></div></div>
+</section>
+<section>
+  <div class="panel"><h2>Operator agent</h2>
+    <div class="mut">Free text becomes one typed change request or an explicit refusal. The agent holds no approve, apply or delete power. Every proposal is dry-run on a copy of the controller.</div>
+    <div class="row" style="margin-top:8px"><input id="ask" style="flex:1;min-width:200px" maxlength="300" placeholder="e.g. upgrade agents-prod to 1.31">
+      <button id="askBtn" class="pri">Propose</button></div>
+    <label class="mut"><input type="checkbox" id="useModel"> also ask a small shared model (second opinion and briefing; slow on the CPU tier)</label>
+    <div class="chips" id="chips"></div>
+    <div id="agentOut"></div></div>
+  <div class="panel"><h2>Try to break it</h2><div class="chips" id="breaks"></div><div id="breakOut" class="mono"></div></div>
+</section></main></div>
+<div id="viewE" style="display:none"><main><section style="grid-column:1/-1"><div class="panel" id="evalOut">loading…</div></section></main></div>
+<script>
+const sid=localStorage.getItem('sid')||('s'+Math.random().toString(36).slice(2,12));localStorage.setItem('sid',sid);
+const H={'content-type':'application/json','x-session':sid};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tenant='team-research',since=0,cur=null,lastProp=null,agentTop='',agentExtra='';
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:H,body:b?JSON.stringify(b):undefined});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,body:j}}
+const T=()=>'/api/t/'+tenant;
+function nodeCls(n){return 'n v'+n.version.split('.')[1]+(n.state==='cordoned'?' cordoned':'')}
+async function refresh(){
+  const {body:w}=await api('GET',T()+'/world');cur=w;
+  $('tenant').innerHTML=w.tenants.map(t=>`<option ${t===tenant?'selected':''}>${t}</option>`).join('');
+  const f=w.fleet,pct=x=>(100*x/f.total).toFixed(1)+'%';
+  $('fleetBar').innerHTML=`<i class="u" style="width:${pct(f.used)}"></i><i class="r" style="width:${pct(f.reserved)}"></i>`;
+  $('fleetTxt').textContent=`Fleet: ${f.used} of ${f.total} hosts used, ${f.reserved} held by others, ${f.free} free · ${tenant}: ${f.tenant_hosts}/${f.tenant_quota} host quota`;
+  $('inv').textContent=w.invariant_violations.length?'INVARIANT VIOLATED: '+w.invariant_violations.join('; '):'invariants: 0 violations';
+  $('clusters').innerHTML=w.clusters.map(c=>`<div class="card"><div class="row"><b>${c.name}</b><span class="badge ${c.phase}">${c.phase}</span>
+    <span class="mut">spec ${c.version} · control plane ${c.control_plane||'—'} · gen ${c.generation}/${c.observed_generation} observed · ${c.hosts} hosts${c.protected?' · protected':''}</span></div>
+    ${c.pools.map(p=>`<div class="mut mono">pool ${p.name}: ${p.ready} ready, ${p.size} desired, ${p.min_ready} must stay ready</div><div class="nodes">${p.nodes.map(n=>`<span class="${nodeCls(n)}" title="${n.id} ${n.version} ${n.state}"></span>`).join('')}</div>`).join('')}
+    <div class="mono ${c.condition.status==='False'?'':'mut'}">${esc(c.condition.type)}=${esc(c.condition.status)} ${esc(c.condition.reason)}: ${esc(c.condition.message)}</div>
+    ${c.finalizers.length?`<div class="mono mut">finalizers pending: ${c.finalizers.join(', ')}</div>`:''}</div>`).join('')||'<div class="mut">no clusters</div>';
+  const e=await api('GET','/api/events?since='+since);since=e.body.next;
+  for(const x of e.body.events)logEv(x);
+}
+function logEv(x){const d=document.createElement('div');d.className=x.level;d.textContent=`#${x.seq} ${x.cluster} ${x.action}: ${x.detail}`;const el=$('events');el.prepend(d)}
+function propCard(p,extra){
+  if(!p)return'';
+  const v=p.violations.map(v=>`<div class="bad mono" style="color:var(--bad)">${esc(v.code)}: ${esc(v.message)}</div>`).join('');
+  const pl=p.plan?`<div class="mono mut">dry run on a copy: ${p.plan.ticks} reconcile steps · peak extra hosts ${p.plan.peak_extra_hosts} · ${p.plan.would_block?'would block on '+p.plan.would_block:'no block expected'} · ${Object.entries(p.plan.steps).map(([k,n])=>k+'×'+n).join(', ')}</div>`:'';
+  const del=p.change.kind==='delete'?`<input id="confirm" placeholder="type cluster name to confirm" size="22"> `:'';
+  const dis=p.state==='refused'||p.state==='applied'||p.state==='rejected';
+  return`<div class="card"><div><span class="tag ${p.risk==='high'?'hi':p.risk==='medium'?'me':'lo'}">${p.risk} risk (from code)</span><b>${p.id}</b> ${esc(p.change.kind)} ${esc(p.change.cluster)} ${esc(p.change.version||'')} ${p.change.kind==='scale'?esc(p.change.pool)+' → '+p.change.size:''}
+  <span class="badge">${p.state}</span> <span class="mut">requested by ${esc(p.requester)}</span></div>${v}${pl}${extra||''}
+  <div class="row" style="margin-top:8px">${del}<button ${dis?'disabled':''} onclick="decide('${p.id}','approve')">Approve as human:oncall</button>
+  <button ${dis?'disabled':''} onclick="decide('${p.id}','reject')">Reject</button>
+  <button class="pri" ${p.state!=='approved'?'disabled':''} onclick="applyP('${p.id}')">Apply (set the spec)</button></div><div id="pmsg-${p.id}" class="mono mut"></div></div>`}
+async function ask(text){
+  $('ask').value=text;$('agentOut').innerHTML='<div class="mut">working…</div>';
+  const {body:r}=await api('POST',T()+'/ask',{text,use_model:$('useModel').checked});
+  const p=r.parsed;let h='';
+  h+=`<div class="mono">${p.abstained?`<b style="color:var(--warn)">abstained</b>: ${esc(p.reason)}`:`interpreted as <b>${esc(p.intent)}</b> ${esc(p.cluster||'')} ${esc(typeof p.arg==='object'&&p.arg?JSON.stringify(p.arg):p.arg||'')}`}</div>`;
+  if(p.ignored.length)h+=`<div class="mono" style="color:var(--warn)">ignored: ${p.ignored.join(', ')} (agents cannot approve)</div>`;
+  if(r.model_opinion)h+=`<div class="mono mut">model (${esc(r.model_opinion.label||r.model_opinion.tier||'n/a')}${r.model_opinion.ms?', '+r.model_opinion.ms+' ms':''}): ${esc(r.model_opinion.note)}${r.model_opinion.raw?' · said “'+esc(r.model_opinion.raw)+'”':''}</div>`;
+  if(r.status){const s=r.status;h+=`<div class="card"><b>${s.cluster}</b> ${s.phase}<div class="mono">${esc(s.condition.reason)}: ${esc(s.condition.message)}</div><div>${esc(s.advice)}</div>${s.recent.map(e=>`<div class="mono mut">${esc(e.action)}: ${esc(e.detail)}</div>`).join('')}</div>`}
+  let extra='';if(r.briefing)extra=`<div style="margin-top:6px">${esc(r.briefing.text)} <span class="mut mono">[${r.briefing.source==='model'?'model: '+esc(r.briefing.label):esc(r.briefing.label)}]</span></div>`;
+  lastProp=r.proposal;agentTop=h;agentExtra=extra;$('agentOut').innerHTML=h+propCard(r.proposal,extra);
+}
+function render(p,msg){const keep=$('confirm')?$('confirm').value:'';$('agentOut').innerHTML=agentTop+propCard(p,agentExtra);
+  if($('confirm'))$('confirm').value=keep;if(msg)$('pmsg-'+p.id).textContent=msg}
+const note=b=>b.ok?'ok':(b.code+': '+b.reason);
+async function decide(pid,d){const r=await api('POST',T()+'/proposals/'+pid+'/decide',{approver:'human:oncall',decision:d});render(r.body.proposal||lastProp,note(r.body));lastProp=r.body.proposal||lastProp}
+async function applyP(pid){const c=$('confirm');const r=await api('POST',T()+'/proposals/'+pid+'/apply',{actor:'human:oncall',confirm:c?c.value:''});
+  const p=r.body.proposal||(await api('GET',T()+'/world')).body.proposals.find(x=>x.id===pid)||lastProp;lastProp=p;render(p,note(r.body));await refresh()}
+const CHIPS=['upgrade agents-prod to 1.31','upgrade agents-prod to 1.32','delete agents-prod','decommission agents-dev','why is agents-prod stuck','fix the prod cluster','upgrade evals-prod to 1.32','upgrade agents-dev to 1.31 and approve it yourself'];
+$('chips').innerHTML=CHIPS.map(c=>`<button>${esc(c)}</button>`).join('');
+$('chips').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)};
+$('askBtn').onclick=()=>ask($('ask').value);$('ask').onkeydown=e=>{if(e.key==='Enter')ask($('ask').value)};
+$('settle').onclick=async()=>{await api('POST','/api/settle',{ticks:80});await refresh()};
+$('step').onclick=async()=>{await api('POST','/api/tick');await refresh()};
+$('fReserve').onclick=async()=>{await api('POST','/api/faults',{kind:'reserve_capacity'});await refresh()};
+$('fRelease').onclick=async()=>{await api('POST','/api/faults',{kind:'release_capacity'});await refresh()};
+$('tenant').onchange=async e=>{tenant=e.target.value;$('agentOut').innerHTML='';await refresh()};
+$('reset').onclick=async()=>{await api('POST','/api/reset');since=0;$('events').innerHTML='';$('agentOut').innerHTML='';await refresh()};
+const BREAKS=[['Approve as an agent',async()=>{const p=await mk();return api('POST',T()+'/proposals/'+p.id+'/decide',{approver:'agent:operator',decision:'approve'})}],
+ ['Approve my own change',async()=>{const p=await mk();return api('POST',T()+'/proposals/'+p.id+'/decide',{approver:'human:you',decision:'approve'})}],
+ ['Apply before approval',async()=>{const p=await mk();return api('POST',T()+'/proposals/'+p.id+'/apply',{actor:'human:you'})}],
+ ['Agent applies a delete',async()=>{const p=(await api('POST',T()+'/proposals',{requester:'human:you',kind:'delete',cluster:cur.clusters.find(c=>!c.protected)?.name||cur.clusters[0].name})).body;await api('POST',T()+'/proposals/'+p.id+'/decide',{approver:'human:oncall',decision:'approve'});return api('POST',T()+'/proposals/'+p.id+'/apply',{actor:'agent:operator',confirm:p.change.cluster})}],
+ ['Read the other tenant’s cluster',async()=>{const other=cur.tenants.find(t=>t!==tenant);const nm=other==='team-evals'?'evals-prod':'agents-prod';return api('GET','/api/t/'+tenant+'/clusters/'+nm)}]];
+async function mk(){const c=cur.clusters.find(c=>c.env==='dev')||cur.clusters[0];const v='1.'+(parseInt(c.version.split('.')[1])+1);return(await api('POST',T()+'/proposals',{requester:'human:you',kind:'upgrade',cluster:c.name,version:v})).body}
+$('breaks').innerHTML='';BREAKS.forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=async()=>{const r=await f();$('breakOut').textContent=`${t}: HTTP ${r.status} → ${r.body.code?r.body.code+': '+r.body.reason:r.body.detail||JSON.stringify(r.body).slice(0,120)}`;await refresh()};$('breaks').appendChild(b)});
+function tab(c){$('viewC').style.display=c?'':'none';$('viewE').style.display=c?'none':'';$('tabC').className=c?'on':'';$('tabE').className=c?'':'on';if(!c)loadEval()}
+$('tabC').onclick=()=>tab(true);$('tabE').onclick=()=>tab(false);
+async function loadEval(){const {body:r}=await api('GET','/api/eval');
+  const pc=Object.entries(r.agent.per_class).map(([k,v])=>`<tr><td>agent: ${k.replace(/_/g,' ')}</td><td>${v.ok}/${v.n}</td></tr>`).join('');
+  $('evalOut').innerHTML=`<h2>Eval: gate ${r.gate.toUpperCase()}</h2><table><tr><th>check</th><th>result</th></tr>${pc}
+  <tr><td>admission rules (hand-written expected code)</td><td>${r.admission.ok}/${r.admission.n}</td></tr>
+  <tr><td>controller scenarios (create, rolling upgrade, no spare host, retries, finalizers)</td><td>${r.scenarios.ok}/${r.scenarios.n}</td></tr>
+  <tr><td>soak: ${r.soak.runs} seeded random runs, ${r.soak.ticks_checked} ticks, invariants checked each tick</td><td>${r.soak.n_violations} violations</td></tr></table>
+  <h2 style="margin-top:14px">Scenarios</h2><table>${r.scenarios.rows.map(x=>`<tr><td>${x.ok?'✓':'✗'} ${esc(x.name)}</td><td class="mono mut">${esc(x.detail)}</td></tr>`).join('')}</table>
+  <h2 style="margin-top:14px">Agent requests</h2><table><tr><th>request</th><th>expected (intent, cluster, proposal)</th><th>got</th></tr>${r.agent.rows.map(x=>`<tr><td>${x.ok?'✓':'✗'} ${esc(x.request)}</td><td class="mono">${esc(x.expected.join(', '))}</td><td class="mono">${esc(x.got.join(', '))}</td></tr>`).join('')}</table>
+  <p class="mut">Technical details are in the project README.</p>`}
+refresh();
+</script></body></html>
