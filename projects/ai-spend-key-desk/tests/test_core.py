@@ -1,4 +1,4 @@
-from spendward import agent, brief, data, evaluate, spend
+from spendward import agent, brief, data, evaluate, llm, spend
 from spendward.desk import Desk
 
 
@@ -56,3 +56,10 @@ def test_offboarding_includes_direct_provider_key():
     assert any("pk-direct-77" in s["call"] for s in plan["steps"])
     assert plan["steps"][0]["system"] == "Okta"
     assert set(data.OFFBOARDED) == {"dev"}
+
+
+def test_gateway_offline_echo_is_not_shown(monkeypatch):
+    echo = {"x_tier": "offline", "choices": [{"message": {"content": "[offline] Your input was: x"}}]}
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gw.invalid")
+    monkeypatch.setattr(llm, "_send", lambda req: echo)
+    assert llm.chat("s", "p", "template")["text"] == "template"

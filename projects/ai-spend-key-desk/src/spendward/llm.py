@@ -48,11 +48,14 @@ def chat(system: str, prompt: str, fallback: str, visitor: str = "", max_tokens:
         return {"text": fallback, "tier": "offline", "label": f"deterministic template ({why})"}
     except (OSError, KeyError, ValueError, IndexError):
         return {"text": fallback, "tier": "offline", "label": "deterministic template (gateway unreachable)"}
+    if tier == "offline":
+        # The gateway's offline tier echoes the prompt; never show that as an answer.
+        return {"text": fallback, "tier": "offline", "label": "deterministic template (no model reachable)"}
     text = re.sub(r"^#+\s*.*\n+", "", text).replace("**", "").strip()
     if text and text[-1] not in ".!?" and max(text.rfind(". "), text.rfind("? ")) > 0:
         text = text[: max(text.rfind(". "), text.rfind("? ")) + 1]
     if not text or len(text) > 1200:
         return {"text": fallback, "tier": "offline", "label": "deterministic template (model reply rejected)"}
-    if tier in ("fallback", "offline"):
+    if tier == "fallback":
         label = label or "answered by a small fallback model"
     return {"text": text, "tier": tier, "label": label}
