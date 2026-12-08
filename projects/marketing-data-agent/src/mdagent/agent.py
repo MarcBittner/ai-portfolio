@@ -1,7 +1,8 @@
 """The agent loop: refuse -> understand -> write SQL -> guard -> run -> verify -> narrate -> trace.
 
-Code owns every number. A model, when the gateway is configured, proposes the SQL and the
-narration; both are checked and replaced by the code-written versions when they drift.
+Code owns every number. When the model path is switched on, a model proposes the SQL; it is
+guarded and compared with an independent recomputation, and replaced when it drifts. Narration is
+code-written; a simulated faulty model shows the narration check.
 """
 
 from __future__ import annotations
@@ -178,16 +179,6 @@ class Agent:
         if inject == "bad_narration":
             text, run.narration_source = BAD_NARRATION.format(first=keys[0] if keys else "x"), \
                 "simulated faulty model"
-        elif use_model:
-            try:
-                rep = llm.chat(llm.NARRATE_SYSTEM,
-                               f"Question: {question}\nResult: {got}", visitor, 90)
-                text, run.narration_source = rep.text, f"model via gateway ({rep.tier})"
-                self._provider(run, rep)
-                self._step(run, "model narrates", t, rep.tier, rep.tokens_in, rep.tokens_out)
-            except llm.GatewayUnavailable as e:
-                self._step(run, "model narrates", t, f"unavailable: {e}")
-                self._down(run, e)
         t = time.perf_counter()
         chk = verify.check_narration(text, keys, vals, own)
         self._step(run, "verify narration", t,
