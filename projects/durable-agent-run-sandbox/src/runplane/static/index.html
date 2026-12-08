@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>durable-agent-run-sandbox</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#2a2f3a;--text:#e6e8ee;--dim:#98a1b3;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--acc:#7aa2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+p{margin:4px 0 10px;color:var(--dim)}button,select{font:inherit;background:#232838;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer}
+button.primary{background:var(--acc);color:#0b0d12;border-color:var(--acc);font-weight:600}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+pre{background:#0b0d12;border:1px solid var(--line);border-radius:7px;padding:10px;overflow:auto;max-height:260px;font-size:12.5px;white-space:pre-wrap;margin:8px 0 0}
+textarea{width:100%;min-height:90px;background:#0b0d12;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font:13px ui-monospace,monospace;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.tag{display:inline-block;border-radius:20px;border:1px solid var(--line);padding:1px 9px;font-size:12px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.bar{height:8px;background:var(--acc);border-radius:3px;min-width:2px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}a{color:var(--acc)}
+</style></head><body><main>
+<h1>Durable, sandboxed agent runs</h1>
+<p>Pydantic AI agents on a small runner: every model and tool call is checkpointed, untrusted code runs behind kernel policy, every run is traced. All data is synthetic.</p>
+
+<section><h2>1. Run an agent, then kill its pod</h2>
+<p>The second button kills the worker process (SIGKILL) right after the issue is filed and before that step is saved. Another worker takes the run over. The shared model runs on a small CPU, so a first run can take a minute or two; the page shows each step as it is saved.</p>
+<div class="row"><select id="kind"></select><select id="tenant"></select>
+<button class="primary" id="go">Run agent</button><button id="gokill">Run and kill the pod mid-way</button></div>
+<div id="run"></div></section>
+
+<section><h2>2. Try to break out of the sandbox</h2>
+<p>Pick a hostile program, or edit it. It runs in a fresh process with seccomp, Landlock and resource limits, and holds no credentials.</p>
+<div class="row" id="samples"></div><textarea id="code" spellcheck="false" aria-label="code"></textarea>
+<div class="row"><button class="primary" id="exec">Run in sandbox</button></div><div id="sbx"></div></section>
+
+<section><h2>3. What a run's credential can do</h2>
+<p>Each run gets a signed token for one tenant, a few scopes and ten minutes.</p>
+<div class="row">agent <select id="akind"></select> of <select id="aten"></select> asks for <select id="ascope"></select> on <select id="atarget"></select><button id="check">Check</button></div>
+<div id="access"></div></section>
+
+<section><h2>4. One noisy tenant, one quiet one</h2>
+<p>Simulation of the runner's own pick function: 4 slots, tenant "noisy" queues 16 runs of 10 s, then "quiet" queues 2.</p>
+<button id="fair">Compare schedulers</button><div id="fairout"></div></section>
+
+<section><h2>5. Eval gate</h2>
+<p>Labelled cases per class, run on this host without a model.</p>
+<button id="eval">Run the eval</button><div id="evalout"></div></section>
+<p style="margin-top:16px">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/durable-agent-run-sandbox#technical-details">README, technical details</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||r.status);return d}
+const opts=(el,list)=>el.innerHTML=list.map(v=>`<option>${esc(v)}</option>`).join('');
+let info,timer;
+async function init(){
+  info=await api('/api/info');
+  opts($('kind'),Object.keys(info.kinds));opts($('akind'),Object.keys(info.kinds));
+  for(const id of ['tenant','aten','atarget'])opts($(id),info.tenants);
+  opts($('ascope'),[...new Set(Object.values(info.scopes).flat())]);$('ascope').value='issues:write';
+  $('samples').innerHTML=Object.entries(info.samples).map(([k,s])=>`<button data-k="${k}">${esc(s.title)}</button>`).join('');
+  $('samples').onclick=e=>{const k=e.target.dataset.k;if(k){$('code').value=info.samples[k].code;execute()}};
+  $('code').value=info.samples.exfiltrate.code;
+}
+async function start(kill){
+  clearInterval(timer);$('go').disabled=$('gokill').disabled=true;$('run').innerHTML='<p>submitting…</p>';
+  try{
+    const {id}=await api('/api/runs',{kind:$('kind').value,tenant:$('tenant').value,kill});
+    $('run').innerHTML='<p>queued…</p>';let busy=false;
+    timer=setInterval(async()=>{if(busy)return;busy=true;try{const r=await api('/api/runs/'+id);draw(r);if(['succeeded','failed'].includes(r.state)){clearInterval(timer);$('go').disabled=$('gokill').disabled=false}}finally{busy=false}},900);
+  }catch(e){$('run').innerHTML=`<p class="bad">${esc(e.message)}</p>`;$('go').disabled=$('gokill').disabled=false}
+}
+function draw(r){
+  const open=[...document.querySelectorAll('#run details')].map(d=>d.open);
+  const t0=r.events.length?r.events[0].at:r.now;
+  const steps=r.steps.map(s=>{const x=s.result;let what,detail='';
+    if(s.kind==='model'){const m=x.llm;what=`model → ${esc(x.calls)}`;
+      if(m)detail=`<span class="tag ${m.tier==='offline'?'warn':''}">${esc(m.tier)}</span> <span class="dim">${esc(m.label)}</span><br><span class="${/rejected|missed/.test(m.check)?'warn':'ok'}">${esc(m.check)}</span>${m.proposed?`<pre>model wrote: ${esc(m.proposed)}</pre>`:''}`}
+    else{what=`tool ${esc(x.tool)}`;let o=x.output;
+      if(x.tool==='run_in_sandbox'){const j=JSON.parse(o);o=`${j.verdict}  (seccomp ${j.layers.seccomp}, landlock ${j.layers.landlock}, ${j.ms} ms)\n${j.output}`}
+      detail=`${x.tool==='query_telemetry'?`<pre>${esc(x.args.sql)}</pre>`:''}<pre>${esc(o).slice(0,900)}</pre>`}
+    return `<tr><td>${esc(s.key)}</td><td>${what}<br>${detail}</td><td>${esc(s.owner)}</td></tr>`}).join('');
+  const spanStart=r.spans.length?r.spans[0].start_ns:0;
+  const total=Math.max(1,...r.spans.map(s=>s.end_ns-spanStart));
+  const spans=r.spans.map(s=>`<tr><td>${esc(s.name)}</td><td style="width:50%"><div class="bar" style="margin-left:${(s.start_ns-spanStart)/total*100}%;width:${(s.end_ns-s.start_ns)/total*100}%"></div></td><td>${((s.end_ns-s.start_ns)/1e6).toFixed(0)} ms</td></tr>`).join('');
+  $('run').innerHTML=`<p style="margin-top:10px"><span class="tag ${r.state==='succeeded'?'ok':r.state==='failed'?'bad':'warn'}" id="state">${esc(r.state)}</span> run ${esc(r.id)} · attempt ${r.attempts} · live pods ${esc(r.pods.alive.join(', '))}</p>
+  <pre>${r.events.map(e=>`+${(e.at-t0).toFixed(1)}s  ${esc(e.text)}`).join('\n')||'waiting for a free pod'}</pre>
+  <table><tr><th>checkpoint</th><th>what happened</th><th>saved by</th></tr>${steps}</table>
+  ${r.effects.map(e=>`<p class="ok" style="margin-top:10px">${r.effects.length} ${esc(e.kind)} on record: <b>${esc(e.title)}</b></p><pre>${esc(e.body)}${e.tests?'\n'+esc(e.tests):''}</pre>`).join('')}
+  ${r.result&&r.result.error?`<p class="bad">${esc(r.result.error)}</p>`:''}
+  <details><summary>Trace (${r.spans.length} OpenTelemetry spans)</summary><table>${spans}</table></details>
+  <details><summary>Kubernetes Job and NetworkPolicy for this run (rendered, not applied: this host has no cluster)</summary><pre>${esc(JSON.stringify(r.manifest,null,1))}</pre></details>`;
+  document.querySelectorAll('#run details').forEach((d,i)=>d.open=!!open[i]);
+}
+async function execute(){
+  $('exec').disabled=true;$('sbx').innerHTML='<p>running…</p>';
+  try{const r=await api('/api/sandbox',{code:$('code').value});
+    $('sbx').innerHTML=`<p style="margin-top:10px"><span class="tag ${r.verdict==='ok'?'ok':'bad'}" id="verdict">${esc(r.verdict)}</span> seccomp ${esc(r.layers.seccomp||'?')} · landlock ${esc(r.layers.landlock||'?')} · ${r.ms} ms · limits: ${r.limits.cpu_seconds}s cpu, ${r.limits.memory_mb} MB, ${r.limits.wall_seconds}s wall</p><pre>${esc(r.output)||'(no output)'}</pre>`}
+  catch(e){$('sbx').innerHTML=`<p class="bad">${esc(e.message)}</p>`}
+  $('exec').disabled=false;
+}
+$('go').onclick=()=>start(null);$('gokill').onclick=()=>start('effect');$('exec').onclick=execute;
+$('check').onclick=async()=>{const r=await api('/api/access',{kind:$('akind').value,tenant:$('aten').value,scope:$('ascope').value,target_tenant:$('atarget').value});$('access').innerHTML=`<p style="margin-top:10px"><span class="tag ${r.allowed?'ok':'bad'}">${r.allowed?'allowed':'denied'}</span> ${esc(r.reason)}</p>`};
+$('fair').onclick=async()=>{const r=await api('/api/fairness');$('fairout').innerHTML=`<table><tr><th>scheduler</th><th>noisy mean wait</th><th>quiet mean wait</th></tr>${Object.entries(r).map(([k,v])=>`<tr><td>${k}</td><td>${v.noisy} s</td><td>${v.quiet} s</td></tr>`).join('')}</table>`};
+$('eval').onclick=async()=>{$('eval').disabled=true;$('evalout').innerHTML='<p>running… about 20 s</p>';try{const r=await api('/api/eval');$('evalout').innerHTML=`<table><tr><th>class</th><th>passed</th><th>failed cases</th></tr>${r.table.map(x=>`<tr><td>${x.class}</td><td class="${x.passed===x.total?'ok':'bad'}">${x.passed}/${x.total}${x.skipped?` (${x.skipped} skipped)`:''}</td><td>${esc(x.failed.join(', '))||'none'}</td></tr>`).join('')}</table><p>gate: <b class="${r.gate==='pass'?'ok':'bad'}" id="gate">${r.gate}</b></p>`}catch(e){$('evalout').innerHTML=`<p class="bad">${esc(e.message)}</p>`}$('eval').disabled=false};
+init();
+</script></body></html>
