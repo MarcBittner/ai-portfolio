@@ -41,6 +41,7 @@ jobs:
           - agent-evals
           - struct-ft
           - datacenter-integration-copilot
+          - agent-deployment-architecture-review
           - facility-telemetry-copilot
           - fde-deployment-tracker
           - msp-ai-agent-platform
