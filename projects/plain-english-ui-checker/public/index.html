@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plain-English UI Checker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Plain-English UI Checker</h1>
+  <p>Write what should work in plain English. An agent opens the page in a real headless browser, does it like a user, remembers the plan, and repairs the plan when the page changes.</p>
+</header>
+<nav id="tabs">
+  <button class="tab on" data-tab="run">Run</button>
+  <button class="tab" data-tab="cache">Plan cache</button>
+  <button class="tab" data-tab="eval">Eval</button>
+  <button class="tab" data-tab="about">How it works</button>
+</nav>
+
+<section id="tab-run">
+  <div id="tryit" class="panel">
+    <h2>Try this (about 3 minutes)</h2>
+    <p class="hint">The goal below is checked against a small bundled shop. Each button runs it; the screenshots show what the browser saw.</p>
+    <div class="goalbox"><b>Goal:</b> <span id="goaltext"></span></div>
+    <div class="btns">
+      <button class="tryit-b" data-i="0">1. Run it on the original page</button>
+      <button class="tryit-b" data-i="1">2. Run it again (plan from cache)</button>
+      <button class="tryit-b" data-i="2">3. Labels renamed: watch it heal</button>
+      <button class="tryit-b" data-i="3">4. Controls moved into a menu</button>
+    </div>
+    <p class="hint">Then try <b>Pause</b> during a run, open the <b>Plan cache</b> tab, and run the <b>Eval</b>.</p>
+  </div>
+
+  <details class="panel" id="custom">
+    <summary>Choose your own goal, page version and options</summary>
+    <label>Sample goal <select id="goalsel"></select></label>
+    <label>Goal text (plain English; steps: add X to the cart, open Y, type "v" into Z, search for "v", submit the form, check that ...)
+      <textarea id="goal" rows="3" maxlength="400"></textarea></label>
+    <label>Page version <select id="variant"></select></label>
+    <label><input type="checkbox" id="usecache" checked> use the plan cache</label>
+    <label><input type="checkbox" id="heal" checked> repair the plan when the page changed</label>
+    <label>Who picks the control <select id="planner"><option value="rules">offline rules (default)</option></select></label>
+    <button id="runbtn">Run</button>
+    <a id="targetlink" href="/target/?v=original" target="_blank" rel="noopener">open the sample shop</a>
+  </details>
+
+  <div id="runpanel" class="panel" hidden>
+    <div class="top"><span id="status" class="badge">idle</span>
+      <span id="controls">
+        <button id="pausebtn">Pause (take over)</button>
+        <button id="stepbtn">Step</button>
+        <button id="resumebtn">Resume</button>
+        <button id="stopbtn">Stop</button>
+      </span>
+    </div>
+    <p id="runinfo"></p>
+    <p id="plannerlabel" class="hint"></p>
+    <div id="metrics"></div>
+    <ol id="steps"></ol>
+    <div id="repairs"></div>
+  </div>
+</section>
+
+<section id="tab-cache" hidden>
+  <div class="panel">
+    <h2>Plan cache</h2>
+    <p class="hint">Each entry is the steps the agent learned for a goal: what to do and how to find the control. A cache hit skips page reading and decisions.</p>
+    <button id="cachereset">Clear cache</button>
+    <div id="cachelist"></div>
+  </div>
+</section>
+
+<section id="tab-eval" hidden>
+  <div class="panel">
+    <h2>Eval: 3 goals x 4 page versions</h2>
+    <p class="hint">Offline rules, so it reproduces to the digit. The cache is recorded on the original page and replayed on each version, with and without healing. Controls check that a wrong expectation fails.</p>
+    <button id="evalbtn">Run the eval</button> <span id="evalstatus"></span>
+    <div id="evaltable"></div>
+    <p id="gate"></p>
+  </div>
+</section>
+
+<section id="tab-about" hidden>
+  <div class="panel">
+    <h2>How it works</h2>
+    <ul>
+      <li>The goal is split into steps. For each step the agent reads the page, picks a control, acts, then verifies.</li>
+      <li>The first run records a plan with, for every control, its role, name and a stable selector.</li>
+      <li>Later runs replay the plan with no page reading and no decisions. If a control is not where the plan says, it heals: same control with a drifted selector, then the renamed control, then a rebuilt plan.</li>
+      <li>Assertions are checked by code against the page text, never by the model. A wrong expectation fails.</li>
+      <li>The agent can only open the bundled shop. Every other address is blocked.</li>
+    </ul>
+    <p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/plain-english-ui-checker#technical-details" target="_blank" rel="noopener">Technical details in the README</a></p>
+  </div>
+</section>
+<script src="app.js"></script>
+</body>
+</html>
