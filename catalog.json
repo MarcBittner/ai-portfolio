@@ -1288,5 +1288,10 @@
     "name": "mcp-fleet-control-plane",
     "tag": "Places tenant MCP servers across nodes in three zones, recovers from node and zone loss moving only what it must, and has a model propose one fix that code simulates and approves before it is applied; exports Nomad jobs and Terraform (Go).",
     "url": "https://mcp-fleet-control-plane.demo.tanglement.ai"
+  },
+  {
+    "name": "biotech-filing-alert-desk",
+    "tag": "Therapeutics news pipeline: dated entity resolution that abstains when ambiguous, span-verified trial fields, folded duplicate filings, live alert stream, eval gate and an MCP endpoint.",
+    "url": "https://biotech-filing-alert-desk.demo.tanglement.ai"
   }
 ]
