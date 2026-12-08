@@ -67,6 +67,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [clinical-ai-eval-harness](https://clinical-ai-eval-harness.demo.tanglement.ai) — Independent scoring of triage candidates on synthetic multimodal patient records: doctor-panel credit, de-cuing of leaked answers, an audited grader with a measured error rate, failure clusters and a regression gate that names the slice.
 - [agent-harness-bench](https://agent-harness-bench.demo.tanglement.ai) — A workplace agent harness: act, ask or stay quiet, approval gates, injection and tenant checks, crash-safe resume, and a regression gate that blocks a bad prompt.
 - [agent-fleet-enterprise-controls](https://agent-fleet-enterprise-controls.demo.tanglement.ai) — Enterprise controls for coding-agent fleets: SSO role mapping, per-action policy, secret redaction, hash-chained audit, kill switch and a model-drafted policy checked by a simulator gate.
+- [llm-gateway-detection-pipeline](https://llm-gateway-detection-pipeline.demo.tanglement.ai) — Detection and response for an LLM gateway: versioned detections over synthetic gateway, identity, GitHub and CI logs, a runbook per alert, a computed log-coverage report, guarded response, measured precision, recall and time to detect.
 
 All 34 projects are listed in the [table below](#live-demos).
 
