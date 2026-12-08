@@ -75,6 +75,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", srv.index)
 	mux.HandleFunc("/healthz", srv.healthz)
+	mux.HandleFunc("/health", srv.healthz)
 	mux.HandleFunc("/llm", srv.llmStatus)
 	mux.HandleFunc("/token/mint", srv.mint)
 	mux.HandleFunc("/token/verify", srv.verify)
