@@ -38,7 +38,9 @@ def test_model_reply_is_validated_before_use(monkeypatch):
     def fake(reply, tier="free"):
         return lambda *a, **k: gateway.Reply(reply, tier, "label")
 
-    monkeypatch.setattr(gateway, "chat", fake('sure! {"ops":[{"kind":"set_prop","node":"cta","prop":"size","value":"lg"}]}'))
+    monkeypatch.setattr(
+        gateway, "chat", fake('sure! {"ops":[{"kind":"set_prop","node":"cta","prop":"size","value":"lg"}]}')
+    )
     plan = planner.plan_model(ROOT, "anything", "v")
     assert plan.kind == "model" and plan.tier == "free" and plan.ops[0]["node"] == "cta"
 
@@ -74,8 +76,12 @@ def test_injection_in_model_output_still_hits_the_boundary(monkeypatch):
 
 def test_one_repair_round_feeds_validator_errors_back(monkeypatch):
     calls = []
-    bad = '{"ops":[{"kind":"insert","parent":"plan-pro","tag":"Badge","props":{"tone":["info"]},"text":"Hot"}]}'
-    good = '{"ops":[{"kind":"insert","parent":"plan-pro","tag":"Badge","props":{"tone":"info"},"text":"Hot"}]}'
+    bad = (
+        '{"ops":[{"kind":"insert","parent":"plan-pro","tag":"Badge","props":{"tone":["info"]},"text":"Hot"}]}'
+    )
+    good = (
+        '{"ops":[{"kind":"insert","parent":"plan-pro","tag":"Badge","props":{"tone":"info"},"text":"Hot"}]}'
+    )
 
     def chat(system, prompt, visitor, **kw):
         calls.append(prompt)

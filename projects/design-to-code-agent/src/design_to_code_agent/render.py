@@ -43,17 +43,17 @@ def _render(n: Node, changed: set[str], locked: bool) -> str:
     here = locked or n.props.get("owner") == "engineering"
     base = _cls("locked" if here else "", "changed" if n.id in changed else "")
     attr = f' data-node="{escape(n.id)}"' + (' title="owned by engineering"' if here else "")
-    inner = "".join(
-        escape(c) if isinstance(c, str) else _render(c, changed, here) for c in n.children
-    )
+    inner = "".join(escape(c) if isinstance(c, str) else _render(c, changed, here) for c in n.children)
     p = n.props
     tone = str(p.get("tone", ""))
     tone = "" if tone == "default" else tone
     if n.tag == "Page":
         return f'<div class="{_cls("page", base)}"{attr}>{inner}</div>'
     if n.tag == "Navbar":
-        return (f'<header class="{_cls("navbar", base)}"{attr}><b>{escape(str(p.get("brand", "")))}</b>'
-                f"<span>{inner}</span></header>")
+        return (
+            f'<header class="{_cls("navbar", base)}"{attr}><b>{escape(str(p.get("brand", "")))}</b>'
+            f"<span>{inner}</span></header>"
+        )
     if n.tag == "Hero":
         return f'<section class="{_cls("hero", base)}"{attr}>{inner}</section>'
     if n.tag == "Row":

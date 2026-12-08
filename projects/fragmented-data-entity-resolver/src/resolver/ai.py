@@ -1,5 +1,6 @@
 """AI proposer for grey-zone pairs. It sees a masked match card, never raw fields; its
 cited fields are checked against the computed features before the proposal is kept."""
+
 from __future__ import annotations
 
 import json
@@ -43,8 +44,10 @@ def card(pair: Pair, x: Tokens, y: Tokens) -> str:
             return "missing"
         return ("agree" if v == 1.0 else "differ") if k in EXACT else f"{v:.2f}"
 
-    lines = [f"A: {x.mask['name']} | {x.mask['email']} | {x.mask['phone']} | {x.mask['dob']}",
-             f"B: {y.mask['name']} | {y.mask['email']} | {y.mask['phone']} | {y.mask['dob']}"]
+    lines = [
+        f"A: {x.mask['name']} | {x.mask['email']} | {x.mask['phone']} | {x.mask['dob']}",
+        f"B: {y.mask['name']} | {y.mask['email']} | {y.mask['phone']} | {y.mask['dob']}",
+    ]
     lines += [f"{k}: {sim(k)}" for k in FIELDS]
     return "\n".join(lines)
 
@@ -78,21 +81,32 @@ def validate(raw: object, pair: Pair) -> tuple[Proposal, str] | None:
     cited = [f for f in fields if f in FIELDS] if isinstance(fields, list) else []
     reason = str(raw.get("reason", ""))[:160]
     if raw["verdict"] == "merge" and (not cited or not set(cited) <= set(agreeing(pair))):
-        return (Proposal("unsure", cited, reason, "", ""),
-                "merge cited evidence that is not in the match card, downgraded to unsure")
+        return (
+            Proposal("unsure", cited, reason, "", ""),
+            "merge cited evidence that is not in the match card, downgraded to unsure",
+        )
     return Proposal(raw["verdict"], cited, reason, "", ""), ""
 
 
 def _gateway(prompt: str) -> tuple[str, str, str]:
     req = urllib.request.Request(
         gateway_url() + "/v1/chat/completions",
-        data=json.dumps({"messages": [{"role": "system", "content": SYSTEM},
-                                      {"role": "user", "content": prompt}],
-                         "max_tokens": 70}).encode(),
-        headers={"content-type": "application/json"}, method="POST")
+        data=json.dumps(
+            {
+                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
+                "max_tokens": 70,
+            }
+        ).encode(),
+        headers={"content-type": "application/json"},
+        method="POST",
+    )
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310 - operator-set URL
         d = json.loads(r.read().decode())
-    return d["choices"][0]["message"]["content"], d.get("x_tier", "unknown"), d.get("x_label") or d.get("model", "")
+    return (
+        d["choices"][0]["message"]["content"],
+        d.get("x_tier", "unknown"),
+        d.get("x_label") or d.get("model", ""),
+    )
 
 
 def propose(pair: Pair, x: Tokens, y: Tokens) -> Proposal:

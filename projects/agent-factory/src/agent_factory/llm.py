@@ -35,16 +35,19 @@ OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 # Default to a *free* model. Verified reliable on the free tier (Jun 2026).
 OPENROUTER_MODEL = os.environ.get(
-    "OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
+    "OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"
+)
 # Tried in order when the primary free model is rate-limited (OpenRouter `models`).
 # OpenRouter caps the `models` fallback array at 3 entries.
 OPENROUTER_FREE_FALLBACKS = [
-    m.strip() for m in os.environ.get(
+    m.strip()
+    for m in os.environ.get(
         "OPENROUTER_FREE_FALLBACKS",
         "nvidia/nemotron-3.5-lightning:free,"
         "nvidia/nemotron-3-ultra-550b-a55b:free,"
         "google/gemma-4-26b-a4b-it:free",
-    ).split(",") if m.strip()
+    ).split(",")
+    if m.strip()
 ][:3]
 LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "45"))
 
@@ -61,45 +64,68 @@ class LLMResult:
     fallbacks: list[str] = field(default_factory=list)
 
 
-def _post(url: str, payload: dict, headers: dict | None = None,
-          timeout: float = LLM_TIMEOUT) -> dict:
+def _post(
+    url: str, payload: dict, headers: dict | None = None, timeout: float = LLM_TIMEOUT
+) -> dict:
     req = urllib.request.Request(
-        url, data=json.dumps(payload).encode(),
-        headers={"content-type": "application/json", **(headers or {})}, method="POST",
+        url,
+        data=json.dumps(payload).encode(),
+        headers={"content-type": "application/json", **(headers or {})},
+        method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed hosts
         return json.loads(resp.read().decode())
 
 
 def _ollama(system: str, prompt: str, model: str) -> str:
-    data = _post(f"{OLLAMA_BASE_URL}/api/chat", {
-        "model": model, "stream": False,
-        "messages": [{"role": "system", "content": system},
-                     {"role": "user", "content": prompt}],
-    })
+    data = _post(
+        f"{OLLAMA_BASE_URL}/api/chat",
+        {
+            "model": model,
+            "stream": False,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": prompt},
+            ],
+        },
+    )
     return data["message"]["content"]
 
 
 def _anthropic(system: str, prompt: str, model: str) -> str:
-    data = _post("https://api.anthropic.com/v1/messages", {
-        "model": model, "max_tokens": 2048, "system": system,
-        "messages": [{"role": "user", "content": prompt}],
-    }, headers={"x-api-key": ANTHROPIC_API_KEY or "",
-                "anthropic-version": "2023-06-01"})
+    data = _post(
+        "https://api.anthropic.com/v1/messages",
+        {
+            "model": model,
+            "max_tokens": 2048,
+            "system": system,
+            "messages": [{"role": "user", "content": prompt}],
+        },
+        headers={"x-api-key": ANTHROPIC_API_KEY or "", "anthropic-version": "2023-06-01"},
+    )
     return data["content"][0]["text"]
 
 
-def _openai_compatible(base: str, key: str, model: str, system: str, prompt: str,
-                       models: list[str] | None = None) -> str:
+def _openai_compatible(
+    base: str,
+    key: str,
+    model: str,
+    system: str,
+    prompt: str,
+    models: list[str] | None = None,
+) -> str:
     payload = {
         "model": model,
-        "messages": [{"role": "system", "content": system},
-                     {"role": "user", "content": prompt}],
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
     }
     if models:  # OpenRouter: try these in order if `model` is unavailable/limited
         payload["models"] = models
-    data = _post(f"{base}/chat/completions", payload,
-                 headers={"authorization": f"Bearer {key}"})
+    data = _post(
+        f"{base}/chat/completions", payload, headers={"authorization": f"Bearer {key}"}
+    )
     return data["choices"][0]["message"]["content"]
 
 
@@ -108,19 +134,30 @@ def _gateway(system: str, prompt: str, max_tokens: int = 1024) -> tuple[str, str
     text and a model string naming the tier that answered, so UIs can label it."""
     req = urllib.request.Request(
         LLM_GATEWAY_URL + "/v1/chat/completions",
-        data=json.dumps({"messages": [{"role": "system", "content": system},
-                                      {"role": "user", "content": prompt}],
-                         "max_tokens": max_tokens}).encode(),
-        headers={"content-type": "application/json",
-                 "x-visitor-id": os.environ.get("LLM_VISITOR_ID", "")},
-        method="POST")
+        data=json.dumps(
+            {
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                "max_tokens": max_tokens,
+            }
+        ).encode(),
+        headers={
+            "content-type": "application/json",
+            "x-visitor-id": os.environ.get("LLM_VISITOR_ID", ""),
+        },
+        method="POST",
+    )
     with urllib.request.urlopen(req, timeout=LLM_TIMEOUT) as resp:  # noqa: S310 - operator-set URL
         data = json.loads(resp.read().decode())
     tier = data.get("x_tier", "unknown")
     if tier == "offline":
         raise ValueError("gateway answered from its offline tier")
     label = f" ({data['x_label']})" if tier == "fallback" and data.get("x_label") else ""
-    return data["choices"][0]["message"]["content"], f"{tier}: {data.get('model', '')}{label}"
+    return data["choices"][0]["message"][
+        "content"
+    ], f"{tier}: {data.get('model', '')}{label}"
 
 
 def _with_gateway(order: list[str], provider: str | None) -> list[str]:
@@ -149,6 +186,7 @@ _reach_cache: dict[str, tuple[float, bool]] = {}
 def _ollama_up() -> bool:
     """Reachability of the configured Ollama, cached for ``_REACH_TTL`` seconds."""
     import time
+
     url = OLLAMA_BASE_URL
     hit = _reach_cache.get(url)
     now = time.monotonic()
@@ -199,12 +237,21 @@ def _resolve_order(provider: str | None) -> list[str]:
 def _model_for(provider: str, override: str | None) -> str:
     if override:
         return override
-    return {"ollama": OLLAMA_MODEL, "anthropic": ANTHROPIC_MODEL, "openai": OPENAI_MODEL,
-            "openrouter": OPENROUTER_MODEL, "mock": "mock"}.get(provider, "mock")
+    return {
+        "ollama": OLLAMA_MODEL,
+        "anthropic": ANTHROPIC_MODEL,
+        "openai": OPENAI_MODEL,
+        "openrouter": OPENROUTER_MODEL,
+        "mock": "mock",
+    }.get(provider, "mock")
 
 
-def complete(prompt: str, system: str = "You are a precise assistant.",
-             provider: str | None = "auto", model: str | None = None) -> LLMResult:
+def complete(
+    prompt: str,
+    system: str = "You are a precise assistant.",
+    provider: str | None = "auto",
+    model: str | None = None,
+) -> LLMResult:
     """Run the prompt through the resolved provider chain; mock is terminal so this
     never raises. ``provider`` pins a provider or selects a mode (free/paid/offline);
     ``model`` overrides the per-provider default."""
@@ -217,13 +264,20 @@ def complete(prompt: str, system: str = "You are a precise assistant.",
             elif p == "anthropic" and ANTHROPIC_API_KEY:
                 text = _anthropic(system, prompt, m)
             elif p == "openai" and OPENAI_API_KEY:
-                text = _openai_compatible("https://api.openai.com/v1",
-                                          OPENAI_API_KEY, m, system, prompt)
+                text = _openai_compatible(
+                    "https://api.openai.com/v1", OPENAI_API_KEY, m, system, prompt
+                )
             elif p == "openrouter" and OPENROUTER_API_KEY:
                 # carry the free-model fallback list only when running a free model
                 models = OPENROUTER_FREE_FALLBACKS if m.endswith(":free") else None
-                text = _openai_compatible("https://openrouter.ai/api/v1",
-                                          OPENROUTER_API_KEY, m, system, prompt, models)
+                text = _openai_compatible(
+                    "https://openrouter.ai/api/v1",
+                    OPENROUTER_API_KEY,
+                    m,
+                    system,
+                    prompt,
+                    models,
+                )
             elif p == "gateway":
                 text, m = _gateway(system, prompt)
             elif p == "mock":
@@ -231,16 +285,26 @@ def complete(prompt: str, system: str = "You are a precise assistant.",
             else:
                 continue
             return LLMResult(text=text, provider=p, model=m, fallbacks=fallbacks)
-        except (urllib.error.URLError, OSError, KeyError, ValueError,
-                TimeoutError) as exc:
+        except (
+            urllib.error.URLError,
+            OSError,
+            KeyError,
+            ValueError,
+            TimeoutError,
+        ) as exc:
             fallbacks.append(f"{p}: {type(exc).__name__}")
             continue
-    return LLMResult(text=_mock(system, prompt, "mock"), provider="mock",
-                     model="mock", fallbacks=fallbacks)
+    return LLMResult(
+        text=_mock(system, prompt, "mock"),
+        provider="mock",
+        model="mock",
+        fallbacks=fallbacks,
+    )
 
 
-def complete_json(prompt: str, system: str, provider: str | None = "auto",
-                  model: str | None = None) -> tuple[object | None, LLMResult]:
+def complete_json(
+    prompt: str, system: str, provider: str | None = "auto", model: str | None = None
+) -> tuple[object | None, LLMResult]:
     """Like ``complete`` but extracts a JSON value from the response (handles code
     fences / surrounding prose). Returns ``(parsed_or_None, result)`` — parse
     failure (or the mock provider) yields ``None`` so callers fall back."""
@@ -255,14 +319,17 @@ def complete_json(prompt: str, system: str, provider: str | None = "auto",
         return None, result
     end = max(raw.rfind("}"), raw.rfind("]"))
     try:
-        return json.loads(raw[start:end + 1]), result
+        return json.loads(raw[start : end + 1]), result
     except (ValueError, json.JSONDecodeError):
         return None, result
 
 
-def complete_tools(messages: list[dict], tools: list[dict],
-                   provider: str | None = "auto", model: str | None = None,
-                   ) -> tuple[dict | None, LLMResult]:
+def complete_tools(
+    messages: list[dict],
+    tools: list[dict],
+    provider: str | None = "auto",
+    model: str | None = None,
+) -> tuple[dict | None, LLMResult]:
     """One OpenAI-compatible ``tools`` chat turn over the same provider chain.
 
     Returns ``(assistant_message, result)``; the message may carry ``tool_calls``.
@@ -283,16 +350,25 @@ def complete_tools(messages: list[dict], tools: list[dict],
         if p == "openrouter" and m.endswith(":free"):
             payload["models"] = OPENROUTER_FREE_FALLBACKS
         try:
-            data = _post(f"{base}/chat/completions", payload,
-                         headers={"authorization": f"Bearer {key}"})
+            data = _post(
+                f"{base}/chat/completions",
+                payload,
+                headers={"authorization": f"Bearer {key}"},
+            )
             msg = data["choices"][0]["message"]
-            return msg, LLMResult(text=msg.get("content") or "", provider=p,
-                                  model=m, fallbacks=fallbacks)
-        except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError,
-                TimeoutError) as exc:
+            return msg, LLMResult(
+                text=msg.get("content") or "", provider=p, model=m, fallbacks=fallbacks
+            )
+        except (
+            urllib.error.URLError,
+            OSError,
+            KeyError,
+            IndexError,
+            ValueError,
+            TimeoutError,
+        ) as exc:
             fallbacks.append(f"{p}: {type(exc).__name__}")
-    return None, LLMResult(text="", provider="mock", model="mock",
-                           fallbacks=fallbacks)
+    return None, LLMResult(text="", provider="mock", model="mock", fallbacks=fallbacks)
 
 
 def reachable(timeout: float = 1.5) -> bool:
@@ -335,8 +411,11 @@ def providers_status() -> dict:
             "mock": True,
         },
         "models": {
-            "ollama": OLLAMA_MODEL, "anthropic": ANTHROPIC_MODEL,
-            "openrouter": OPENROUTER_MODEL, "openai": OPENAI_MODEL, "mock": "mock",
+            "ollama": OLLAMA_MODEL,
+            "anthropic": ANTHROPIC_MODEL,
+            "openrouter": OPENROUTER_MODEL,
+            "openai": OPENAI_MODEL,
+            "mock": "mock",
         },
         "free_models": OPENROUTER_FREE_FALLBACKS,
     }
