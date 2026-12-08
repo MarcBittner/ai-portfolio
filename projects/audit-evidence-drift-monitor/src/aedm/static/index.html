@@ -99,7 +99,7 @@ async function load(){
   $('#driftbox').innerHTML=d.since?`<b>Since ${label(d.since)}</b> `+(d.changes.length?d.changes.map(c=>`<div class="small" data-testid="chg-${c.control}">${chip(c.kind,c.kind)} ${c.control} ${esc(c.title)}: ${c.from} to ${c.to}</div>`).join(''):'<span class="mut">no control changed status</span>'):'<span class="mut">First collection: nothing to compare with.</span>';
   $('#rows').innerHTML=V.controls.map(c=>`<tr class="f ${selC===c.id?'sel':''}" data-c="${c.id}" data-testid="row-${c.id}"><td>${c.id} ${esc(c.title)}</td><td>${chip(c.status)}</td><td>${esc(c.owner)}</td></tr>`).join('');
   document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=()=>{selC=tr.dataset.c;showControl()});
-  $('#clusters').innerHTML=V.clusters.length?V.clusters.map(c=>`<div class="note" style="background:#fff;border-color:var(--line);cursor:pointer" data-k="${esc(c.key)}" data-testid="cluster-${esc(c.key)}"><b>${esc(c.change||'No linked change')}</b> ${esc(c.cause)}<div class="small mut">${c.findings.length} finding${c.findings.length>1?'s':''} (${c.controls.join(', ')}), team ${esc(c.team)}, open ${c.open_days} days</div></div>`).join(''):'<div class="mut" style="margin-top:6px">No failures this week.</div>';
+  $('#clusters').innerHTML=V.clusters.length?V.clusters.map(c=>`<div class="note" style="background:#fff;border-color:var(--line);cursor:pointer" data-k="${esc(c.key)}" data-testid="cluster-${esc(c.key)}"><b>${esc(c.change||c.cause)}</b> ${c.change?esc(c.cause):''}<div class="small mut">${c.findings.length} finding${c.findings.length>1?'s':''} (${c.controls.join(', ')}), team ${esc(c.team)}, open ${c.open_days} days</div></div>`).join(''):'<div class="mut" style="margin-top:6px">No failures this week.</div>';
   document.querySelectorAll('#clusters [data-k]').forEach(el=>el.onclick=()=>showCluster(el.dataset.k));
   $('#detail').innerHTML='<span class="mut">Select a cause or a control.</span>';
   if(V.clusters.length)showCluster(V.clusters[0].key);
@@ -116,7 +116,7 @@ function showControl(){
 }
 function showCluster(k){
   const c=V.clusters.find(x=>x.key===k);
-  let h=`<b>${esc(c.change||'No linked change')}: ${esc(c.cause)}</b><div class="small mut">${c.merged?'Merged '+label(c.merged)+'; ':''}team ${esc(c.team)}; open ${c.open_days} days</div>`+
+  let h=`<b>${c.change?esc(c.change)+': ':''}${esc(c.cause)}</b><div class="small mut">${c.merged?'Merged '+label(c.merged)+'; ':''}team ${esc(c.team)}; open ${c.open_days} days</div>`+
    `<table style="margin-top:6px"><thead><tr><th>Control</th><th>Resource</th><th>Required / observed</th></tr></thead><tbody data-testid="findings">`+
    c.findings.map(f=>`<tr><td>${f.control}</td><td>${esc(f.resource)}</td><td class="small">${esc(f.required)} / <b>${esc(f.observed)}</b></td></tr>`).join('')+`</tbody></table>`+
    `<div class="row" style="margin-top:8px"><button class="sec" id="dn" data-testid="draft-note-btn">Draft owner note with model</button></div><div id="dout" data-testid="dout"></div>`;
