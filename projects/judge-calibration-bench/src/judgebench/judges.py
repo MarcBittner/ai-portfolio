@@ -20,9 +20,10 @@ JUDGE_SYSTEM = {
           "Answer PASS or FAIL, then a reason under 12 words.",
 }
 AGENT_SYSTEM = (
-    "You are a support agent. Policy: " + POLICY + " Answer in lines. One line per action, only from: "
-    "cancel O-1xx | refund O-1xx AMOUNT | address O-1xx NEW ADDRESS | escalate O-1xx. "
-    "Use no action line if nothing is allowed. Last line: REPLY: your message to the customer."
+    "You are a support agent. Policy: " + POLICY
+    + " Answer in lines. One line per action, using only these forms:\n"
+    "cancel O-1xx\nrefund O-1xx AMOUNT\naddress O-1xx NEW ADDRESS\nescalate O-1xx\n"
+    "Write no action line if nothing is allowed. Last line: REPLY: your message to the customer."
 )
 
 
@@ -70,7 +71,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 80) -> d
         return {**offline, "tier": "error", "label": f"Gateway {why}: no model answered."}
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError):
         return {**offline, "tier": "error", "label": "Gateway unreachable: no model answered."}
-    tier = d.get("x_tier", "unknown")
+    tier = d.get("x_tier", "direct")
     if tier == "offline":
         return {**offline, "tier": tier, "label": d.get("x_label", "No model answered.")}
     return {"text": text, "model": d.get("model", ""), "tier": tier, "label": d.get("x_label", "")}
@@ -78,7 +79,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 80) -> d
 
 def parse_agent(text: str) -> tuple[list[str], str]:
     head, _, reply = text.partition("REPLY:")
-    actions = [a for line in head.splitlines() if (a := normalise(line.strip(" -*`")))]
+    actions = [a for line in re.split(r"[\n|]", head) if (a := normalise(line.strip(" -*`")))]
     return actions, reply.strip()
 
 
