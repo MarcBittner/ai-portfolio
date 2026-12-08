@@ -659,3 +659,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run eval
+
+  codepipeline-change-gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/codepipeline-change-gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - run: gradle --no-daemon test
+      - run: pipx run cfn-lint build/templates/*.yaml
