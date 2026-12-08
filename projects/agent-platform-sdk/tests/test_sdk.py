@@ -177,3 +177,8 @@ def test_router_fallback_and_cost():
     rows = router.table(100000, set())
     assert all(x["monthly_usd"] is not None for x in rows)
     assert sum(x["monthly_usd"] for x in rows) < router.all_frontier(100000)
+
+
+def test_partial_run_gate_ignores_classes_not_run():
+    rep = evals.run_suite("strict", only_agent="support")
+    assert rep["gate"]["ok"] and "eligibility" not in rep["classes"]

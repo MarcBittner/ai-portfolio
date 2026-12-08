@@ -93,15 +93,16 @@ def run_suite(variant: str = "strict", extra: list[dict] | None = None,
         classes[r["cls"]]["passed"] += r["passed"]
     return {"variant": variant, "classes": dict(classes), "cases": results,
             "passed": sum(r["passed"] for r in results), "total": len(results),
-            "gate": gate({k: v["passed"] for k, v in classes.items()}, results)}
+            "gate": gate({k: v["passed"] for k, v in classes.items()}, results, bool(only_agent))}
 
 
-def gate(per_class: dict[str, int], results: list[dict]) -> dict:
+def gate(per_class: dict[str, int], results: list[dict], partial: bool = False) -> dict:
     if not BASELINE.exists():
         return {"ok": True, "failures": [], "note": "no baseline"}
     base = json.loads(BASELINE.read_text())
     fails = [f"{c}: {per_class.get(c, 0)} passing, baseline {n}"
-             for c, n in base["classes"].items() if per_class.get(c, 0) < n]
+             for c, n in base["classes"].items()
+             if per_class.get(c, 0) < n and not (partial and c not in per_class)]
     broke = [r["id"] for r in results if not r["passed"] and r["id"] in base["passing_ids"]]
     return {"ok": not fails and not broke, "failures": fails, "broke": broke}
 
