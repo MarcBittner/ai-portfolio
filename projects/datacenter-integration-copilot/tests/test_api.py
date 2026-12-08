@@ -20,13 +20,17 @@ def test_generate_clean_and_broken():
 def test_diagnose_device_and_pasted_log():
     d = client.post("/api/diagnose", json={"customer": "northfield", "device": "pdu-n1"}).json()
     assert d["cause"] == "firewall_block" and d["note"]["source"].startswith("offline")
-    p = client.post("/api/diagnose", json={"customer": "northfield", "log": "collector poll timeout"}).json()
+    p = client.post(
+        "/api/diagnose", json={"customer": "northfield", "log": "collector poll timeout"}
+    ).json()
     assert p["cause"] == "inconclusive"
 
 
 def test_unknown_customer_and_device():
     assert client.post("/api/analyze", json={"customer": "nope"}).status_code == 404
-    assert client.post("/api/diagnose", json={"customer": "harbor", "device": "zz"}).status_code == 404
+    assert (
+        client.post("/api/diagnose", json={"customer": "harbor", "device": "zz"}).status_code == 404
+    )
 
 
 def test_analyze_and_eval():

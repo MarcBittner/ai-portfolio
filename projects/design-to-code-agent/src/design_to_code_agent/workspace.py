@@ -58,8 +58,14 @@ class Workspace:
 
     def log(self, kind: str, role: str, **data: object) -> None:
         prev = self.audit[-1]["hash"] if self.audit else "genesis"
-        entry = {"seq": len(self.audit) + 1, "at": time.strftime("%H:%M:%S", time.gmtime()), "kind": kind,
-                 "role": role, **data, "prev": prev}
+        entry = {
+            "seq": len(self.audit) + 1,
+            "at": time.strftime("%H:%M:%S", time.gmtime()),
+            "kind": kind,
+            "role": role,
+            **data,
+            "prev": prev,
+        }
         entry["hash"] = digest(prev + repr(sorted((k, repr(v)) for k, v in entry.items() if k != "at")))
         self.audit.append(entry)
 
@@ -89,8 +95,16 @@ class Workspace:
         self.proposals[pid] = prop
         while len(self.proposals) > 20:
             self.proposals.popitem(last=False)
-        self.log("propose", role, prompt=prompt, planner=plan.kind, tier=plan.tier, proposal=pid,
-                 ops=[f"{it.status}:{it.code}:{it.summary}" for it in items], notes=plan.notes)
+        self.log(
+            "propose",
+            role,
+            prompt=prompt,
+            planner=plan.kind,
+            tier=plan.tier,
+            proposal=pid,
+            ops=[f"{it.status}:{it.code}:{it.summary}" for it in items],
+            notes=plan.notes,
+        )
         return prop
 
     def preview(self, prop: Proposal, accept: list[int]) -> tuple[Node, list[dict], set[str]]:
@@ -106,7 +120,9 @@ class Workspace:
                 continue
             res = ops.apply(tree, it.op, prop.role)
             if not res.ok:
-                skipped.append({"index": it.index, "reason": f"depends on a change you did not accept: {res.reason}"})
+                skipped.append(
+                    {"index": it.index, "reason": f"depends on a change you did not accept: {res.reason}"}
+                )
                 continue
             tree = res.root  # type: ignore[assignment]
             touched.add(res.touched)
@@ -116,14 +132,24 @@ class Workspace:
         tree, skipped, _ = self.preview(prop, accept)
         before = self.source
         after = dumps(tree)
-        applied = [it.index for it in prop.items if it.index in accept and it.status == "ok"
-                   and it.index not in {s["index"] for s in skipped}]
+        applied = [
+            it.index
+            for it in prop.items
+            if it.index in accept and it.status == "ok" and it.index not in {s["index"] for s in skipped}
+        ]
         prop.decided = True
         if after != before:
             self.stack.append(after)
-        self.log("accept" if applied else "reject", prop.role, proposal=prop.id, prompt=prop.prompt,
-                 applied=applied, rejected=[it.index for it in prop.items if it.index not in applied],
-                 before=digest(before), after=digest(self.source))
+        self.log(
+            "accept" if applied else "reject",
+            prop.role,
+            proposal=prop.id,
+            prompt=prop.prompt,
+            applied=applied,
+            rejected=[it.index for it in prop.items if it.index not in applied],
+            before=digest(before),
+            after=digest(self.source),
+        )
         return {"applied": applied, "skipped": skipped}
 
     def undo(self, role: str) -> bool:
@@ -141,7 +167,9 @@ class Workspace:
 
 
 def diff_lines(before: str, after: str) -> list[str]:
-    return list(difflib.unified_diff(before.splitlines(), after.splitlines(), "before", "after", lineterm="", n=2))
+    return list(
+        difflib.unified_diff(before.splitlines(), after.splitlines(), "before", "after", lineterm="", n=2)
+    )
 
 
 def view(root: Node, changed: set[str] | None = None) -> str:

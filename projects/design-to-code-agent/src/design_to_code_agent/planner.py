@@ -10,17 +10,77 @@ from . import gateway, ops, schema
 from .jsx import Node, find, walk
 
 STOP = {
-    "the", "a", "an", "to", "of", "make", "add", "change", "set", "please", "it", "its", "this", "that",
-    "on", "in", "into", "onto", "for", "with", "say", "says", "text", "label", "turn", "is", "be", "should",
-    "now", "main", "new", "and", "then", "so", "up", "down", "bigger", "larger", "smaller", "big", "small",
+    "the",
+    "a",
+    "an",
+    "to",
+    "of",
+    "make",
+    "add",
+    "change",
+    "set",
+    "please",
+    "it",
+    "its",
+    "this",
+    "that",
+    "on",
+    "in",
+    "into",
+    "onto",
+    "for",
+    "with",
+    "say",
+    "says",
+    "text",
+    "label",
+    "turn",
+    "is",
+    "be",
+    "should",
+    "now",
+    "main",
+    "new",
+    "and",
+    "then",
+    "so",
+    "up",
+    "down",
+    "bigger",
+    "larger",
+    "smaller",
+    "big",
+    "small",
 }
-TAGS = {"button": "Button", "card": "Card", "heading": "Heading", "badge": "Badge", "text": "Text",
-        "hero": "Hero", "input": "Input", "field": "Input", "title": "Heading", "headline": "Heading"}
+TAGS = {
+    "button": "Button",
+    "card": "Card",
+    "heading": "Heading",
+    "badge": "Badge",
+    "text": "Text",
+    "hero": "Hero",
+    "input": "Input",
+    "field": "Input",
+    "title": "Heading",
+    "headline": "Heading",
+}
 ALIASES = {
-    "call to action": "cta", "cta": "cta", "headline": "hero-title", "hero title": "hero-title",
-    "hero heading": "hero-title", "subtitle": "hero-sub", "tagline": "hero-sub", "subheading": "hero-sub",
-    "checkout button": "pay", "pay button": "pay", "payment button": "pay", "login": "nav-login",
-    "log in": "nav-login", "footer": "legal", "legal": "legal", "checkout": "checkout",
+    "call to action": "cta",
+    "cta": "cta",
+    "headline": "hero-title",
+    "hero title": "hero-title",
+    "hero heading": "hero-title",
+    "subtitle": "hero-sub",
+    "tagline": "hero-sub",
+    "subheading": "hero-sub",
+    "checkout button": "pay",
+    "pay button": "pay",
+    "payment button": "pay",
+    "login": "nav-login",
+    "log in": "nav-login",
+    "footer": "legal",
+    "legal": "legal",
+    "checkout": "checkout",
 }
 SIZE_WORDS = {"small": "sm", "medium": "md", "large": "lg", "sm": "sm", "md": "md", "lg": "lg"}
 COLORS = ("red", "green", "blue", "orange", "purple", "pink", "yellow", "black", "teal")
@@ -96,7 +156,9 @@ def plan_rules(root: Node, prompt: str) -> Plan:
         text = quotes[int(quoted[0])] if quoted else None
         bare = re.sub(r"<<\d+>>", " ", low)
 
-        if re.search(r"\badd\b.*\b(badge|label|tag)\b", bare) or re.search(r"\badd\b.*\b(input|field)\b", bare):
+        if re.search(r"\badd\b.*\b(badge|label|tag)\b", bare) or re.search(
+            r"\badd\b.*\b(input|field)\b", bare
+        ):
             is_badge = bool(re.search(r"\b(badge|label|tag)\b", bare))
             m = re.search(r"\b(?:to|on|in|into|onto|under)\b(.*)$", bare)
             phrase = m.group(1) if m else ""
@@ -105,19 +167,45 @@ def plan_rules(root: Node, prompt: str) -> Plan:
                 plan.notes.append(f"'{clause.strip()}': {note}")
                 continue
             if is_badge:
-                op = {"kind": "insert", "parent": parent, "tag": "Badge",
-                      "text": text or "New", "props": {"tone": "success"}}
+                op = {
+                    "kind": "insert",
+                    "parent": parent,
+                    "tag": "Badge",
+                    "text": text or "New",
+                    "props": {"tone": "success"},
+                }
             else:
-                op = {"kind": "insert", "parent": parent, "tag": "Input",
-                      "props": {"placeholder": text or "Email address", "type": "email"}}
+                op = {
+                    "kind": "insert",
+                    "parent": parent,
+                    "tag": "Input",
+                    "props": {"placeholder": text or "Email address", "type": "email"},
+                }
             plan.ops.append(op)
             last = parent
             continue
 
         head = re.split(r"<<\d+>>", low)[0]
         target_phrase = bare
-        for w in ("larger", "bigger", "smaller", "increase", "shrink", "make", "change", "turn", "say",
-                  "says", "read", "reads", "rename", "disable", "remove", "delete", "unlock"):
+        for w in (
+            "larger",
+            "bigger",
+            "smaller",
+            "increase",
+            "shrink",
+            "make",
+            "change",
+            "turn",
+            "say",
+            "says",
+            "read",
+            "reads",
+            "rename",
+            "disable",
+            "remove",
+            "delete",
+            "unlock",
+        ):
             target_phrase = re.sub(rf"\b{w}\b", " ", target_phrase)
         target_phrase = re.sub(r"\b(to|into)\b\s+\w+\s*$", " ", target_phrase)
         nid, note = resolve(root, bare, aliases_only=True)
@@ -155,8 +243,14 @@ def plan_rules(root: Node, prompt: str) -> Plan:
         elif m := re.search(r"\b(small|medium|large|sm|md|lg)\b(?!\w)", head) or re.search(
             r"\bsize\b.*\b(small|medium|large|sm|md|lg)\b", bare
         ):
-            plan.ops.append({"kind": "set_prop", "node": target, "prop": "size",
-                             "value": SIZE_WORDS[m.group(m.lastindex or 1)]})
+            plan.ops.append(
+                {
+                    "kind": "set_prop",
+                    "node": target,
+                    "prop": "size",
+                    "value": SIZE_WORDS[m.group(m.lastindex or 1)],
+                }
+            )
             made = True
         elif m := re.search(r"\b(primary|secondary|ghost)\b", bare):
             plan.ops.append({"kind": "set_prop", "node": target, "prop": "variant", "value": m.group(1)})
@@ -213,7 +307,7 @@ def _system_text() -> str:
         "never a list; never invent colours or styles. If the request cannot be done with these "
         'operations, reply {"ops":[]}.\nDesign system:\n' + "\n".join(lines) + "\n"
         "Examples:\n"
-        'Request: Make the Free plan button ghost\n'
+        "Request: Make the Free plan button ghost\n"
         '{"ops":[{"kind":"set_prop","node":"plan-free-btn","prop":"variant","value":"ghost"}]}\n'
         "Request: Add a 'Hot' badge to the Team card\n"
         '{"ops":[{"kind":"insert","parent":"plan-team","tag":"Badge","props":{"tone":"warn"},"text":"Hot"}]}\n'
@@ -223,8 +317,15 @@ def _system_text() -> str:
 
 
 SYSTEM = _system_text()
-REPAIRABLE = {"malformed", "unknown_node", "unknown_prop", "bad_value", "unknown_tag", "bad_nesting",
-              "not_text_node"}
+REPAIRABLE = {
+    "malformed",
+    "unknown_node",
+    "unknown_prop",
+    "bad_value",
+    "unknown_tag",
+    "bad_nesting",
+    "not_text_node",
+}
 
 
 def _extract(reply: str) -> list[dict] | None:
@@ -272,8 +373,13 @@ def plan_model(root: Node, prompt: str, visitor: str, role: str = "designer") ->
         if issues:
             try:
                 again = gateway.chat(
-                    SYSTEM, user + "\n\nYour previous reply was rejected by the validator:\n- "
-                    + "\n- ".join(issues) + "\nFix these and reply with JSON only.", visitor)
+                    SYSTEM,
+                    user
+                    + "\n\nYour previous reply was rejected by the validator:\n- "
+                    + "\n- ".join(issues)
+                    + "\nFix these and reply with JSON only.",
+                    visitor,
+                )
                 fixed = _extract(again.text)
                 if fixed is not None:
                     parsed, reply = fixed, again

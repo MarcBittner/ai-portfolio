@@ -1,4 +1,5 @@
 """Shared free LLM gateway client. Offline (no LLM_GATEWAY_URL or a failed call) returns None."""
+
 from __future__ import annotations
 
 import json
@@ -29,9 +30,15 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
         return None
     req = urllib.request.Request(
         base + "/v1/chat/completions",
-        data=json.dumps({"messages": [{"role": "system", "content": system},
-                                      {"role": "user", "content": prompt}],
-                         "max_tokens": max_tokens}).encode(),
+        data=json.dumps(
+            {
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                "max_tokens": max_tokens,
+            }
+        ).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
@@ -39,7 +46,11 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
             d = json.loads(r.read())
         if d.get("x_tier") == "offline":
             return None
-        return Reply(d["choices"][0]["message"]["content"].strip(), d.get("x_tier", "?"), d.get("x_label", ""))
+        return Reply(
+            d["choices"][0]["message"]["content"].strip(),
+            d.get("x_tier", "?"),
+            d.get("x_label", ""),
+        )
     except urllib.error.HTTPError as e:
         if e.code == 429:
             raise LimitReached from e
@@ -50,7 +61,11 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
 
 def source_label(reply: Reply | None, used_fallback: bool = False) -> str:
     if reply is None:
-        return "offline rules (no model answered)" if not used_fallback else "offline rules (model output rejected by validator)"
+        return (
+            "offline rules (no model answered)"
+            if not used_fallback
+            else "offline rules (model output rejected by validator)"
+        )
     if reply.tier in ("fallback", "offline"):
         return reply.label or "small fallback model"
     return reply.label or "free hosted model"

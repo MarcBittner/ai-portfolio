@@ -1,4 +1,5 @@
 """Offline eval: diagnosis per cause, validator catches, plan risks. Cases are hand-authored regression cases."""
+
 from __future__ import annotations
 
 import copy
@@ -51,15 +52,34 @@ LOGS = {
         "collector poll timeout after 3 attempts",
     ],
 }
-HARD = [("snmp_auth", "0.0 UDP 10.20.0.5:5009 > 10.50.2.9:161 SNMP get-request community=ops\n5.0 collector poll timeout"),
-        ("vlan_mismatch", "0.0 ARP who-has 10.30.4.77 tell 10.30.4.5\n3.0 collector poll timeout")]
-MULTI = [("dns_failure", "0.0 DNS query pdu-9.site.local A > 10.20.0.2 NXDOMAIN\n0.1 FW drop rule=default-deny 10.20.0.5 > 10.30.4.9:502/tcp"),
-         ("firewall_block", "0.0 FW drop rule=default-deny 10.20.0.5 > 10.30.4.9:502/tcp\n0.1 MODBUS resp unit=1 fc=83 exception=02")]
+HARD = [
+    (
+        "snmp_auth",
+        "0.0 UDP 10.20.0.5:5009 > 10.50.2.9:161 SNMP get-request community=ops\n5.0 collector poll timeout",
+    ),
+    ("vlan_mismatch", "0.0 ARP who-has 10.30.4.77 tell 10.30.4.5\n3.0 collector poll timeout"),
+]
+MULTI = [
+    (
+        "dns_failure",
+        "0.0 DNS query pdu-9.site.local A > 10.20.0.2 NXDOMAIN\n0.1 FW drop rule=default-deny 10.20.0.5 > 10.30.4.9:502/tcp",
+    ),
+    (
+        "firewall_block",
+        "0.0 FW drop rule=default-deny 10.20.0.5 > 10.30.4.9:502/tcp\n0.1 MODBUS resp unit=1 fc=83 exception=02",
+    ),
+]
 
 EXPECTED_RISKS = {
     "harbor": {"maintenance-window", "modbus-no-auth", "dns-single-resolver"},
     "northfield": {"change-lead-time", "modbus-no-auth", "path-blocked"},
-    "lakeside": {"read-only", "missing-docs", "unknown-model", "modbus-no-auth", "dns-single-resolver"},
+    "lakeside": {
+        "read-only",
+        "missing-docs",
+        "unknown-model",
+        "modbus-no-auth",
+        "dns-single-resolver",
+    },
 }
 
 
@@ -73,11 +93,18 @@ def eval_diagnosis() -> dict:
         tp = conf[(c, c)]
         fn = sum(v for (t, p), v in conf.items() if t == c and p != c)
         fp = sum(v for (t, p), v in conf.items() if p == c and t != c)
-        per[c] = {"n": tp + fn, "recall": round(tp / (tp + fn), 3) if tp + fn else None,
-                  "precision": round(tp / (tp + fp), 3) if tp + fp else None}
+        per[c] = {
+            "n": tp + fn,
+            "recall": round(tp / (tp + fn), 3) if tp + fn else None,
+            "precision": round(tp / (tp + fp), 3) if tp + fp else None,
+        }
     correct = sum(v for (t, p), v in conf.items() if t == p)
-    return {"cases": len(cases), "accuracy": round(correct / len(cases), 3), "per_cause": per,
-            "wrong": [{"truth": t, "got": p, "n": v} for (t, p), v in conf.items() if t != p]}
+    return {
+        "cases": len(cases),
+        "accuracy": round(correct / len(cases), 3),
+        "per_cause": per,
+        "wrong": [{"truth": t, "got": p, "n": v} for (t, p), v in conf.items() if t != p],
+    }
 
 
 def _mutations():
@@ -101,14 +128,31 @@ def _mutations():
 
     def few_samples(c):
         c = copy.deepcopy(c)
-        c["samples"] = [s for s in c["samples"] if not (s["device"] == "pdu-a1" and s["point"] == "power")][:]
+        c["samples"] = [
+            s for s in c["samples"] if not (s["device"] == "pdu-a1" and s["point"] == "power")
+        ][:]
         return c
 
     return [
         ("clean artefact passes", base, art, True, None),
-        ("pdu current scale x10 too large", *with_art(lambda a: a["devices"][2]["points"][0].update(scale=1.0)), False, "range"),
-        ("voltage scale too small", *with_art(lambda a: a["devices"][2]["points"][1].update(scale=0.001)), False, "range"),
-        ("temperature unit scale wrong", *with_art(lambda a: a["devices"][0]["points"][0].update(scale=10.0)), False, "range"),
+        (
+            "pdu current scale x10 too large",
+            *with_art(lambda a: a["devices"][2]["points"][0].update(scale=1.0)),
+            False,
+            "range",
+        ),
+        (
+            "voltage scale too small",
+            *with_art(lambda a: a["devices"][2]["points"][1].update(scale=0.001)),
+            False,
+            "range",
+        ),
+        (
+            "temperature unit scale wrong",
+            *with_art(lambda a: a["devices"][0]["points"][0].update(scale=10.0)),
+            False,
+            "range",
+        ),
         ("firewall rule 502 removed", drop_fw(base), art, False, "path"),
         ("dns record missing", del_record(base), art, False, "path"),
         ("point without samples", few_samples(base), art, False, "samples"),
@@ -119,35 +163,72 @@ def eval_validator() -> dict:
     rows, false_ready = [], 0
     for name, c, a, want_ready, want_check in _mutations():
         v = validate(c, a)
-        ok = v["ready"] == want_ready and (want_ready or any(f["check"] == want_check for f in v["failing"]))
+        ok = v["ready"] == want_ready and (
+            want_ready or any(f["check"] == want_check for f in v["failing"])
+        )
         false_ready += int(v["ready"] and not want_ready)
         rows.append({"case": name, "expected_ready": want_ready, "got_ready": v["ready"], "ok": ok})
     for cid in ("harbor", "lakeside"):
         c = get_customer(cid)
         v = validate(c, build_artifact(c))
-        rows.append({"case": f"{cid} generated artefact ready", "expected_ready": True, "got_ready": v["ready"], "ok": v["ready"]})
+        rows.append(
+            {
+                "case": f"{cid} generated artefact ready",
+                "expected_ready": True,
+                "got_ready": v["ready"],
+                "ok": v["ready"],
+            }
+        )
     c = get_customer("northfield")
     v = validate(c, build_artifact(c))
-    rows.append({"case": "northfield generated artefact blocked", "expected_ready": False, "got_ready": v["ready"],
-                 "ok": not v["ready"] and any(f["check"] == "path" and f["cause"] == "firewall_block" for f in v["failing"])})
-    return {"cases": len(rows), "passed": sum(r["ok"] for r in rows), "false_ready": false_ready, "rows": rows}
+    rows.append(
+        {
+            "case": "northfield generated artefact blocked",
+            "expected_ready": False,
+            "got_ready": v["ready"],
+            "ok": not v["ready"]
+            and any(f["check"] == "path" and f["cause"] == "firewall_block" for f in v["failing"]),
+        }
+    )
+    return {
+        "cases": len(rows),
+        "passed": sum(r["ok"] for r in rows),
+        "false_ready": false_ready,
+        "rows": rows,
+    }
 
 
 def eval_risks() -> dict:
     rows = []
     for cid, want in EXPECTED_RISKS.items():
         got = {r["id"] for r in derive_risks(get_customer(cid))}
-        rows.append({"customer": cid, "missing": sorted(want - got), "extra": sorted(got - want), "ok": want == got,
-                     "all_sourced": all(r["sources"] for r in derive_risks(get_customer(cid)))})
+        rows.append(
+            {
+                "customer": cid,
+                "missing": sorted(want - got),
+                "extra": sorted(got - want),
+                "ok": want == got,
+                "all_sourced": all(r["sources"] for r in derive_risks(get_customer(cid))),
+            }
+        )
     return {"rows": rows}
 
 
 def run() -> dict:
     d, v, r = eval_diagnosis(), eval_validator(), eval_risks()
-    gate = d["accuracy"] >= 0.9 and v["false_ready"] == 0 and v["passed"] == v["cases"] and all(
-        x["ok"] and x["all_sourced"] for x in r["rows"])
-    return {"diagnosis": d, "validator": v, "risks": r, "gate_pass": gate,
-            "note": "Regression cases authored with the rules; they guard behaviour, they are not a benchmark."}
+    gate = (
+        d["accuracy"] >= 0.9
+        and v["false_ready"] == 0
+        and v["passed"] == v["cases"]
+        and all(x["ok"] and x["all_sourced"] for x in r["rows"])
+    )
+    return {
+        "diagnosis": d,
+        "validator": v,
+        "risks": r,
+        "gate_pass": gate,
+        "note": "Regression cases authored with the rules; they guard behaviour, they are not a benchmark.",
+    }
 
 
 if __name__ == "__main__":

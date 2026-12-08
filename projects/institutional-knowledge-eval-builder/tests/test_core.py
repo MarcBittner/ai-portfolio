@@ -45,7 +45,12 @@ def test_validator_rejects_bad_items():
     assert validate_item({**base, "answer": "999 hours"}, c["docs"])
     assert validate_item({**base, "quote": base["quote"] + " Extra."}, c["docs"])
     assert validate_item({**base, "sources": ["NOPE.9"]}, c["docs"])
-    old = {**base, "sources": ["SA.2"], "quote": "Haemolysed samples must be recollected within 48 hours.", "answer": "48 hours"}
+    old = {
+        **base,
+        "sources": ["SA.2"],
+        "quote": "Haemolysed samples must be recollected within 48 hours.",
+        "answer": "48 hours",
+    }
     assert "superseded" in " ".join(validate_item(old, c["docs"]))
 
 
@@ -91,7 +96,9 @@ def test_risks_carry_sources_and_platform_feedback_recurs():
     c = CUSTOMERS["labs"]
     rs = risks(c, build(c))
     assert any(r["sources"] == ["SA"] for r in rs) and any(r["sources"] == ["SB.1", "QM.1"] for r in rs)
-    fb = platform_feedback({"a": {"causes": {"wrong_value": 1}}, "b": {"causes": {"wrong_value": 2, "stale_revision": 1}}})
+    fb = platform_feedback(
+        {"a": {"causes": {"wrong_value": 1}}, "b": {"causes": {"wrong_value": 2, "stale_revision": 1}}}
+    )
     assert fb[0]["cause"] == "wrong_value" and fb[0]["recurring"] and not fb[1]["recurring"]
 
 

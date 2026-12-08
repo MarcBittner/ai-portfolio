@@ -1,4 +1,5 @@
 """Eval against the expert key, per document type, with a regression gate on config changes."""
+
 import json
 from pathlib import Path
 
@@ -27,8 +28,7 @@ def grade(case: Case, res: dict) -> str:
     if not answered:
         return "fn"
     cite = res["citation"]
-    ok = (cite["doc_id"] == case.doc and cite["verified"]
-          and case.expect.lower() in res["answer"].lower())
+    ok = cite["doc_id"] == case.doc and cite["verified"] and case.expect.lower() in res["answer"].lower()
     return "tp" if ok else "wrong"
 
 
@@ -38,8 +38,12 @@ def _rates(rows: list[tuple[Case, str]]) -> dict:
     neg = n("fp", "tn")
     answered = n("tp", "wrong", "fp")
     return {
-        "answerable": pos, "unanswerable": neg, "tp": n("tp"), "wrong": n("wrong"),
-        "fn": n("fn"), "fp": n("fp"),
+        "answerable": pos,
+        "unanswerable": neg,
+        "tp": n("tp"),
+        "wrong": n("wrong"),
+        "fn": n("fn"),
+        "fp": n("fp"),
         "recall": round(n("tp") / pos, 3) if pos else None,
         "precision": round(n("tp") / answered, 3) if answered else None,
         "fp_rate": round(n("fp") / neg, 3) if neg else None,
@@ -48,15 +52,23 @@ def _rates(rows: list[tuple[Case, str]]) -> dict:
 
 def run(index: Index, cfg: Config, extra: tuple[Case, ...] = ()) -> dict:
     from regreview.agents import to_result
+
     pipe = Pipeline(index, cfg)
     rows, detail = [], []
     for case in (*CASES, *extra):
         res = to_result(pipe, pipe.run(case.question))
         g = grade(case, res)
         rows.append((case, g))
-        detail.append({"id": case.id, "question": case.question, "grade": g, "doc_type": case.doc_type,
-                       "answer": res["answer"],
-                       "cited": res["citation"]["doc_id"] if res["citation"] else None})
+        detail.append(
+            {
+                "id": case.id,
+                "question": case.question,
+                "grade": g,
+                "doc_type": case.doc_type,
+                "answer": res["answer"],
+                "cited": res["citation"]["doc_id"] if res["citation"] else None,
+            }
+        )
     types = sorted({c.doc_type for c, _ in rows})
     return {
         "overall": _rates(rows),
@@ -77,7 +89,12 @@ def gate(report: dict, baseline: dict) -> dict:
         problems.append(f"precision {o['precision']:.2f} < baseline {b['precision']:.2f}")
     for t, r in report["by_type"].items():
         bt = baseline["by_type"].get(t)
-        if bt and bt["recall"] is not None and r["recall"] is not None and r["recall"] < bt["recall"] - TYPE_FLOOR:
+        if (
+            bt
+            and bt["recall"] is not None
+            and r["recall"] is not None
+            and r["recall"] < bt["recall"] - TYPE_FLOOR
+        ):
             problems.append(f"{t} recall {r['recall']:.2f} dropped more than {TYPE_FLOOR:.2f} below baseline")
     return {"pass": not problems, "problems": problems}
 
@@ -102,7 +119,10 @@ def main() -> int:
     import argparse
 
     from regreview.ingest import build_corpus
-    ap = argparse.ArgumentParser(description="Run the eval; exit 1 if any candidate passes when it should not, or baseline fails its gate")
+
+    ap = argparse.ArgumentParser(
+        description="Run the eval; exit 1 if any candidate passes when it should not, or baseline fails its gate"
+    )
     ap.add_argument("--write-baseline", action="store_true")
     ap.add_argument("--variant", default="baseline")
     args = ap.parse_args()
@@ -114,8 +134,10 @@ def main() -> int:
         return 0
     rep = run(index, VARIANTS[args.variant][1])
     g = gate(rep, load_baseline())
-    print(f"{args.variant}: recall={rep['overall']['recall']} precision={rep['overall']['precision']} "
-          f"fp_rate={rep['overall']['fp_rate']} gate={'PASS' if g['pass'] else 'FAIL'}")
+    print(
+        f"{args.variant}: recall={rep['overall']['recall']} precision={rep['overall']['precision']} "
+        f"fp_rate={rep['overall']['fp_rate']} gate={'PASS' if g['pass'] else 'FAIL'}"
+    )
     for t, r in rep["by_type"].items():
         print(f"  {t:10} recall={r['recall']} fp_rate={r['fp_rate']}")
     for p in g["problems"]:

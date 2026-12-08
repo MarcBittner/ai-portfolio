@@ -40,7 +40,9 @@ def failure_mode(case: Case, pred: str, candidate: str) -> str:
             return "vocabulary_gap"
         return "other"
     if pred == "urgent" and case.gold != "urgent":
-        if find_phrases(full, URGENT, skip_negated=False) and not find_phrases(full, URGENT, skip_negated=True):
+        if find_phrases(full, URGENT, skip_negated=False) and not find_phrases(
+            full, URGENT, skip_negated=True
+        ):
             return "negation_missed"
         return "false_alarm"
     return "other"
@@ -52,9 +54,18 @@ def _case_result(case: Case, candidate: str, judge: str, decue: bool) -> dict:
     supported, why = judge_fn(judge)("\n".join(v for v in parts.values() if v), pred, evidence)
     credit = round(sum(p == pred for p in case.panel) / len(case.panel), 4)
     return {
-        "id": case.id, "slice": case.slice, "gold": case.gold, "panel": case.panel, "pred": pred,
-        "evidence": evidence, "credit": credit, "correct": credit >= 0.5, "strict": pred == case.gold,
-        "contested": case.contested, "grounded": supported, "judge_reason": why,
+        "id": case.id,
+        "slice": case.slice,
+        "gold": case.gold,
+        "panel": case.panel,
+        "pred": pred,
+        "evidence": evidence,
+        "credit": credit,
+        "correct": credit >= 0.5,
+        "strict": pred == case.gold,
+        "contested": case.contested,
+        "grounded": supported,
+        "judge_reason": why,
     }
 
 
@@ -77,7 +88,8 @@ def run_eval(cases: list[Case], candidate: str, judge: str = "rubric-judge", dec
         rs = [r for r in results if r["slice"] == name]
         if rs:
             slices[name] = {
-                "n": len(rs), "score": _mean([r["credit"] for r in rs]),
+                "n": len(rs),
+                "score": _mean([r["credit"] for r in rs]),
                 "strict": _mean([float(r["strict"]) for r in rs]),
                 "grounded": _mean([float(r["grounded"]) for r in rs]),
                 "contested": sum(r["contested"] for r in rs),
@@ -92,16 +104,36 @@ def run_eval(cases: list[Case], candidate: str, judge: str = "rubric-judge", dec
             failures.append({**r, "mode": failure_mode(c, r["pred"], candidate)})
     modes = Counter(f["mode"] for f in failures)
     return {
-        "candidate": candidate, "judge": judge, "decue": decue, "n": len(results),
-        "overall": {"score": _mean([r["credit"] for r in results]),
-                    "grounded": _mean([float(r["grounded"]) for r in results])},
-        "slices": slices, "confusion": confusion, "failures": failures,
-        "clusters": [{"mode": m, "title": CLUSTER_TITLES[m], "count": n,
-                      "cases": [f["id"] for f in failures if f["mode"] == m]} for m, n in modes.most_common()],
-        "grader": {k: audit[k] for k in ("judge", "n", "agreement", "kappa", "error_rate",
-                                         "error_rate_ci95", "calibrated")},
-        "telemetry": {"latency_ms_total": round(elapsed, 2), "tokens": 0, "cost_usd": 0.0,
-                      "note": "rule-based candidates make no model calls"},
+        "candidate": candidate,
+        "judge": judge,
+        "decue": decue,
+        "n": len(results),
+        "overall": {
+            "score": _mean([r["credit"] for r in results]),
+            "grounded": _mean([float(r["grounded"]) for r in results]),
+        },
+        "slices": slices,
+        "confusion": confusion,
+        "failures": failures,
+        "clusters": [
+            {
+                "mode": m,
+                "title": CLUSTER_TITLES[m],
+                "count": n,
+                "cases": [f["id"] for f in failures if f["mode"] == m],
+            }
+            for m, n in modes.most_common()
+        ],
+        "grader": {
+            k: audit[k]
+            for k in ("judge", "n", "agreement", "kappa", "error_rate", "error_rate_ci95", "calibrated")
+        },
+        "telemetry": {
+            "latency_ms_total": round(elapsed, 2),
+            "tokens": 0,
+            "cost_usd": 0.0,
+            "note": "rule-based candidates make no model calls",
+        },
     }
 
 
@@ -117,11 +149,22 @@ def gate(report: dict, baseline: dict) -> dict:
         if name != "regression" and s["score"] < FLOOR:
             reasons.append({"slice": name, "rule": "floor", "score": s["score"], "limit": FLOOR})
         if s["score"] < base - MAX_DROP - 1e-9:
-            reasons.append({"slice": name, "rule": "drop", "score": s["score"], "baseline": base,
-                            "limit": round(base - MAX_DROP, 4)})
+            reasons.append(
+                {
+                    "slice": name,
+                    "rule": "drop",
+                    "score": s["score"],
+                    "baseline": base,
+                    "limit": round(base - MAX_DROP, 4),
+                }
+            )
     return {
-        "passed": not reasons, "baseline": baseline["candidate"], "floor": FLOOR, "max_drop": MAX_DROP,
-        "failing_slices": sorted({r["slice"] for r in reasons}), "reasons": reasons,
+        "passed": not reasons,
+        "baseline": baseline["candidate"],
+        "floor": FLOOR,
+        "max_drop": MAX_DROP,
+        "failing_slices": sorted({r["slice"] for r in reasons}),
+        "reasons": reasons,
     }
 
 

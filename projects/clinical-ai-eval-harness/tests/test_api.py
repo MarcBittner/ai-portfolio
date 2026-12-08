@@ -46,7 +46,9 @@ def test_cluster_becomes_persistent_test_case(client):
     run = client.post("/api/run", json={"candidate": "v3-audio-light"}).json()
     r = client.post("/api/clusters/add", json={"run_id": run["run_id"], "mode": "ignored_modality"}).json()
     assert len(r["added"]) == 20 and r["cases_now"] == 100
-    again = client.post("/api/clusters/add", json={"run_id": run["run_id"], "mode": "ignored_modality"}).json()
+    again = client.post(
+        "/api/clusters/add", json={"run_id": run["run_id"], "mode": "ignored_modality"}
+    ).json()
     assert again["added"] == []
     nxt = client.post("/api/run", json={"candidate": "v2-negation-aware"}).json()
     assert nxt["slices"]["regression"]["n"] == 20

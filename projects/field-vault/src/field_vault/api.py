@@ -37,8 +37,13 @@ async def add_security_headers(request: Request, call_next) -> Response:
 
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
-    return HealthResponse(status="ok", version=__version__, records=len(store.records()),
-                          roles=len(policy.roles()), audit_entries=len(audit.log))
+    return HealthResponse(
+        status="ok",
+        version=__version__,
+        records=len(store.records()),
+        roles=len(policy.roles()),
+        audit_entries=len(audit.log),
+    )
 
 
 @app.get("/roles")
@@ -61,8 +66,9 @@ def record(record_id: str) -> JSONResponse:
 
 @app.post("/access")
 def access(req: AccessRequest) -> JSONResponse:
-    result = store.access_field(req.role, req.record_id, req.field,
-                                req.purpose, req.reidentify)
+    result = store.access_field(
+        req.role, req.record_id, req.field, req.purpose, req.reidentify
+    )
     return JSONResponse(result, status_code=result.get("status", 200))
 
 
@@ -81,12 +87,19 @@ def notes_detect(req: NoteRequest) -> JSONResponse:
     if note is None and req.record_id is not None:
         note = store.intake_note(req.record_id)
     if not note:
-        return JSONResponse({"error": "provide 'note' or a known 'record_id'"},
-                            status_code=400)
-    client_spans = ([s.model_dump() for s in req.client_spans]
-                    if req.client_spans is not None else None)
-    return JSONResponse(notes.detect(note, mode=req.mode, client_spans=client_spans,
-                                     audit_log=req.audit_log))
+        return JSONResponse(
+            {"error": "provide 'note' or a known 'record_id'"}, status_code=400
+        )
+    client_spans = (
+        [s.model_dump() for s in req.client_spans]
+        if req.client_spans is not None
+        else None
+    )
+    return JSONResponse(
+        notes.detect(
+            note, mode=req.mode, client_spans=client_spans, audit_log=req.audit_log
+        )
+    )
 
 
 @app.get("/privacy")
