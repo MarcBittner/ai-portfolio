@@ -90,10 +90,12 @@ public static class Endpoints
                 return Results.Problem("kind must be 'delete' or 'tamper'", statusCode: StatusCodes.Status400BadRequest);
             var target = (await ledger.Entries(ct)).LastOrDefault(e => e.EntryType == EntryTypes.Sale);
             if (target is null) return Results.Json(new { message = "No journals in the ERP yet" }, statusCode: 409);
-            if (r.Kind == "delete") await sandbox.Remove(target.ExternalRef, ct);
+            // A constant, not the request string, so nothing a caller typed reaches the log.
+            var kind = r.Kind == "delete" ? "delete" : "tamper";
+            if (kind == "delete") await sandbox.Remove(target.ExternalRef, ct);
             else await sandbox.Tamper(target.ExternalRef, DriftCents, ct);
-            logs.CreateLogger("Demo").LogWarning("Demo drift {Kind} applied to {ExternalRef}", r.Kind, target.ExternalRef);
-            return Results.Ok(new { externalRef = target.ExternalRef, kind = r.Kind });
+            logs.CreateLogger("Demo").LogWarning("Demo drift {Kind} applied to {ExternalRef}", kind, target.ExternalRef);
+            return Results.Ok(new { externalRef = target.ExternalRef, kind });
         });
 
         api.MapPost("/demo/reset", async (IOrderStore store, ErpFaults faults, OutboxProcessor processor, ILoggerFactory logs, CancellationToken ct) =>
