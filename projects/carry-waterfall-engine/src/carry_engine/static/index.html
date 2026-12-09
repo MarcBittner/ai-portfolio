@@ -60,7 +60,7 @@ on("run","result",async()=>{const r=await call("/api/run");
   `<details><summary>Journal entries (${r.journal.length}), each balances to zero</summary>${r.journal.map(j=>`<p><b>${j.on} ${esc(j.deal)}</b> · balance ${usd(j.balance)}</p>`+table(["Account","Debit","Credit"],j.lines.map(([a,v])=>[esc(a),v>0?usd(v):"",v<0?usd(-v):""]),[1,2])).join("")}</details>`});
 on("explain","why",async()=>{const e=await call("/api/explain",{member:$("member").value});
   $("why").innerHTML=`<p>${esc(e.text)}</p><p>Written by: <span class="tag">${esc(e.source)}</span></p>`+
-  (e.invented.length?`<div class="bad">The model used figures the engine never computed (${esc(e.invented.join(", "))}), so its answer was thrown away.</div>`:e.misstated?`<div class="bad">The model's wording dropped, moved or added dollar amounts, so its answer was thrown away. The text above is computed.</div>`:`<div class="good">Every figure above comes from the engine.</div>`)+
+  (e.invented.length?`<div class="bad">The model used figures the engine never computed (${esc(e.invented.join(", "))}), so its answer was thrown away.</div>`:e.misstated?`<div class="bad">The model's wording changed the dollar amounts or the waterfall basis, so its answer was thrown away. The text above is computed.</div>`:`<div class="good">Every figure above comes from the engine.</div>`)+
   `<details><summary>Facts given to the model</summary>${e.facts.map(esc).join("<br>")}</details>`});
 on("audit","log",async()=>{const a=await call("/api/audit",null,"GET");
   $("log").innerHTML=`<div class="${a.chain.ok?'good':'bad'}">Hash chain ${a.chain.ok?"intact":"broken"}: ${a.chain.entries} entries.</div>`+
