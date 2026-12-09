@@ -34,7 +34,7 @@ def _generate(con: duckdb.DuckDBPyConnection) -> None:
           round(random(), 4) AS score,
           {feats}
         FROM range(1, {ROWS + 1}) t(i)
-    """)  # noqa: E501
+    """)
 
 
 class Tiers:

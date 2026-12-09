@@ -28,7 +28,8 @@ def check(text: str, report: dict, rows: list[dict]) -> list[str]:
     allowed = evidence_numbers(report, rows)
     problems = []
     nums = {float(t) for t in NUM.findall(text)}
-    missing = [r["name"] for r in rows if not any(abs(n - r["chosen"]["p95"]) < 0.006 for n in nums)]
+    missing = [r["name"] for r in rows
+               if not any(abs(n - r["chosen"]["p95"]) < 0.006 for n in nums)]
     if missing:
         problems.append(f"no p95 figure cited for {len(missing)} workload(s)")
     for tok in NUM.findall(text):
