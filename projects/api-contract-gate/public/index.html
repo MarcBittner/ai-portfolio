@@ -45,11 +45,11 @@ function showResult(r){const box=$("#result");box.replaceChildren(verdictLine(r)
  const n=$("#notice");n.hidden=!r.breaking;n.replaceChildren();
  if(r.breaking){n.append(el("h2","4 · Tell the affected teams"));const b=el("button","Draft the migration notice","go");b.id="draft";b.onclick=()=>draft(b);n.append(b)}}
 function showArtifact(k){const a=last.artifacts[k];$("#artifact").textContent=typeof a==="string"?a:JSON.stringify(a,null,2);document.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===k))}
-async function busy(button,fn){const label=button.textContent;button.disabled=true;button.textContent="Working… (a small CPU model can take 30 s)";
+async function busy(button,fn){const label=button.textContent;button.disabled=true;button.textContent="Working… (a small CPU model; up to 2 minutes when busy)";
  try{await fn()}catch(e){button.after(el("div",e.message,"breaking"))}finally{button.disabled=false;button.textContent=label}}
 const modelTag=m=>el("span",m.tier==="off"||m.tier==="unavailable"?m.label:`model tier: ${m.tier} · ${m.label}`,"tag");
 const fix=b=>busy(b,async()=>{const d=await post("/api/repair",lastSpec);const box=$("#repair");box.querySelectorAll(".out").forEach(n=>n.remove());const o=el("div",undefined,"out");
- o.append(modelTag(d.model),table(["Change","Repair","Chosen by"],d.steps.map(s=>[s.message,s.strategy,s.chosenBy==="model"?"model":"rule (no valid model choice)"])),el("div","Same gate, run again on the repaired spec:","dim"),verdictLine(d.after));
+ if(d.model)o.append(modelTag(d.model));o.append(table(["Change","Repair","Chosen by"],d.steps.map(s=>[s.message,s.strategy,{model:"model","only option":"code (only safe repair)",rule:"rule (no valid model choice)"}[s.chosenBy]])),el("div","Same gate, run again on the repaired spec:","dim"),verdictLine(d.after));
  d.after.changes.filter(c=>c.severity!=="safe").forEach(c=>o.append(el("div",c.message,c.severity)));
  const u=el("button","Load the repaired spec into the editor");u.id="use";u.onclick=()=>{$("#spec").value=d.spec;run()};o.append(u);box.append(o)});
 const draft=b=>busy(b,async()=>{const d=await post("/api/notice",lastSpec);const box=$("#notice");box.querySelectorAll(".out").forEach(n=>n.remove());const o=el("div",undefined,"out");

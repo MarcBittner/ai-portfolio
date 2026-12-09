@@ -18,7 +18,7 @@ export function allowed(c: Change): Strategy[] {
   return ["restore"];
 }
 
-export type Step = { change: string; message: string; strategy: Strategy; chosenBy: "model" | "rule" };
+export type Step = { change: string; message: string; strategy: Strategy; chosenBy: "model" | "rule" | "only option" };
 
 // Walks a field path through a raw document, following $ref so edits land in the shared schema.
 function node(doc: any, start: any, path: string[]): any {
@@ -37,7 +37,9 @@ function operation(doc: any, id: string): { path: string; method: string; op: an
 }
 
 export function sunsetDate(from = new Date()): string {
-  return new Date(from.getTime() + 90 * 86_400_000).toISOString().slice(0, 10);
+  // First of the month at least 90 days out, so identical requests stay cacheable from day to day.
+  const d = new Date(from.getTime() + 90 * 86_400_000);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString().slice(0, 10);
 }
 
 export function applyStep(base: any, head: any, c: Change, strategy: Strategy): void {
@@ -100,23 +102,26 @@ export async function repair(baseText: string, headText: string, chat: Chat, vis
   const before = runGate(baseText, headText);
   const targets = before.changes.filter((c) => c.severity === "breaking").slice(0, 12);
   if (!targets.length) return { steps: [] as Step[], spec: headText, before, after: before, model: null };
-  const reply = await chat(
-    "You are an API platform reviewer. For each breaking change pick one repair from its allowed list so existing clients keep working. Prefer deprecate over restore when the author clearly meant to replace something. Answer only lines like: c1: deprecate",
-    targets.map((c) => `${c.id}: ${c.message} (allowed: ${allowed(c).join(", ")})`).join("\n"),
-    visitor,
-    10 * targets.length + 20,
-  );
-  const picked = parseChoices(reply.text, targets);
+  const open = targets.filter((c) => allowed(c).length > 1);
+  const reply = open.length
+    ? await chat(
+        "You choose how to keep old API clients working. Reply with one line per id, nothing else: the id, a colon, one word (deprecate or restore). Choose deprecate when something was replaced or retired. Example:\nc7: deprecate",
+        `${open.map((c) => `${c.id}: ${c.message}`).join("\n")}\n\nReply for ${open.map((c) => c.id).join(", ")}. One word each.`,
+        visitor,
+        Math.min(8 * open.length + 12, 60),
+      )
+    : null;
+  const picked = parseChoices(reply?.text ?? "", open);
   const base = parseDoc(baseText);
   const head = parseDoc(headText);
   const steps: Step[] = targets.map((c) => {
     const strategy = picked.get(c.id) ?? allowed(c)[0];
     applyStep(base, head, c, strategy);
-    return { change: c.id, message: c.message, strategy, chosenBy: picked.has(c.id) ? "model" : "rule" };
+    return { change: c.id, message: c.message, strategy, chosenBy: allowed(c).length === 1 ? "only option" : picked.has(c.id) ? "model" : "rule" };
   });
   const spec = stringify(head, { aliasDuplicateObjects: false });
   const after: GateResult = runGate(baseText, spec);
-  return { steps, spec, before, after, model: { tier: reply.tier, label: reply.label } };
+  return { steps, spec, before, after, model: reply && { tier: reply.tier, label: reply.label } };
 }
 
 export function templateNotice(r: GateResult): string {
@@ -134,16 +139,18 @@ export function noticeProblem(text: string, r: GateResult, allTeams: string[]): 
   const missed = r.brokenTeams.find((t) => !lower.includes(t));
   if (missed) return `leaves out ${missed}`;
   const dates = text.match(/\d{4}-\d{2}-\d{2}/g) ?? [];
+  const written = text.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2},? \d{4}/g) ?? [];
+  dates.push(...written.map((d) => new Date(`${d.replace(",", "")} UTC`).toISOString().slice(0, 10)));
   if (dates.some((d) => d !== sunsetDate())) return "states a date the plan does not have";
   return null;
 }
 
 export async function notice(r: GateResult, allTeams: string[], chat: Chat, visitor = "") {
   const reply = await chat(
-    "Write a short migration notice, under 90 words, from a platform team to the listed teams. Name every listed team. Use only the facts given. No greeting fluff.",
+    "Write a short migration notice, under 70 words, from a platform team to the listed teams. Name every listed team. Use only the facts given. No greeting fluff.",
     `Teams: ${r.brokenTeams.join(", ") || "all API consumers"}\nRemoval date for the old shape: ${sunsetDate()}\nChanges:\n${r.changes.filter((c) => c.severity === "breaking").slice(0, 5).map((c) => c.message).join("\n")}`,
     visitor,
-    170,
+    130,
   );
   const problem = reply.text ? noticeProblem(reply.text, r, allTeams) : "no model answer";
   return {

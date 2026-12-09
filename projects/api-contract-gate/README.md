@@ -9,8 +9,8 @@ Live: https://api-contract-gate.demo.tanglement.ai (fictional database-service A
 
 1. The page opens on a proposed change that renames a field and makes another required. It is blocked: you see each
    contract change and the exact line in two teams' TypeScript that no longer compiles.
-2. Press **Ask the model for a repair plan**. For each breaking change the model picks a way to keep old callers
-   working. The same gate then runs on the repaired spec. Load it into the editor to see it pass.
+2. Press **Ask the model for a repair plan**. Where there is more than one safe way to keep old callers working, the
+   model picks one. The same gate then runs on the repaired spec. Load it into the editor to see it pass.
 3. Press **Draft the migration notice** for the message to the affected teams.
 4. Look at what is generated from the spec: a typed client, a gateway route table and tool definitions for AI agents.
 5. Try the other two samples, or edit the spec yourself.
