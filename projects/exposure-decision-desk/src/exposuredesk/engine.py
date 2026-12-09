@@ -132,6 +132,18 @@ def evidence(f: dict) -> str:
             f"Attack path: {path}. Decision: {LABEL[f['verdict']]}, score {f['score']} of 100, because {f['rule']}.")
 
 
+def prompt_facts(f: dict) -> str:
+    """What the model sees: no score or severity, which small models restate as claims of their own."""
+    path = " then ".join(f["path_names"][1:])
+    reach = f"From there an attacker can reach {path}." if path else "No route onward to another critical system is known."
+    tested = f"We tested it: {f['evidence']}" if f["evidence"] else "It has not been exploit-tested."
+    return (f"The weakness is still open: {f['title']} on {f['asset_name']}, used for {f['service']}. {tested} {reach} "
+            f"Our decision: {LABEL[f['verdict']]}.")
+
+
+FALSE_STATE = r"\b(?:mitigated|resolved|remediated|patched|has been fixed|is fixed|not applicable|improve\w* the (?:security )?score)\b"
+
+
 def template_memo(f: dict) -> str:
     action = {"fix_now": f"{f['owner']} should fix this now.", "schedule": f"{f['owner']} should schedule this fix.",
               "accept": "This can wait; record the acceptance and review it next quarter."}[f["verdict"]]
@@ -156,6 +168,9 @@ def check_draft(text: str, f: dict) -> str | None:
     bad = [n for n in NUM.findall(IDS.sub("", text)) if n not in set(NUM.findall(src))]
     if bad:
         return f"states the figure {bad[0]}, which is not in the evidence"
+    m = re.search(FALSE_STATE, text, re.I)
+    if m:
+        return f"claims '{m.group(0)}', which the evidence does not show"
     m = re.search(CONTRADICT[f["verdict"]], text, re.I)
     if m:
         return f"says '{m.group(0)}', which contradicts the decision '{LABEL[f['verdict']]}'"
