@@ -127,6 +127,8 @@ def apply(inp: dict, prop: dict) -> dict:
 
 def parse(obj: dict, inp: dict, strict: bool = True) -> dict | None:
     prop = {}
+    if isinstance(obj.get("redaction"), bool):
+        obj = {**obj, "redaction": "on" if obj["redaction"] else "off"}
     for k in KEYS:
         if k in obj:
             prop[k] = obj[k]
