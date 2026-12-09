@@ -30,6 +30,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - **[counsel](https://counsel.demo.tanglement.ai)** — Trust-gated LLM agent: code decides every number, citations are validated, actions need human approval.
 - **[agent-platform-sdk](https://agent-platform-sdk.demo.tanglement.ai)** — Shared agent runtime with a support agent and a clinical decision-support agent: one action gate (roles, replay protection, validation, tamper-evident audit), model output checked by code, eval gate and incident-to-eval loop.
 - **[evalkit](https://evalkit.demo.tanglement.ai)** — LLM evaluation toolkit with an LLM judge and a CI regression gate.
+- **[agent-platform-front-door](https://agent-platform-front-door.demo.tanglement.ai)** — One front door for company agents: identity, MCP tool grants, model routing by data class, budgets, a gate for routing changes and cost per finished task.
 - **[ai-document-review-rubric](https://ai-document-review-rubric.demo.tanglement.ai)** — Rubric reviewer for AI-written design docs, API specs, migration plans and runbooks, calibrated against human labels, with a regression gate.
 - **[agent-factory](https://agent-factory.demo.tanglement.ai)** — Declarative tool-using agent builder with guardrails and a swappable planner.
 - **[quorum](https://quorum.demo.tanglement.ai)** — Multi-agent workflow DAG with parallel fan-out, PII redaction and tamper-evident audit.
