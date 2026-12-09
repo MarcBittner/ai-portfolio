@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>booking-change-safety-gate: is this production change safe for patient booking?</title>
+<style>
+:root{--bg:#0d1117;--s:#161b22;--s2:#1f2630;--line:#2d3644;--ink:#e6edf3;--dim:#8d99a8;--acc:#58a6ff;--ok:#3fb980;--warn:#e3a947;--bad:#f0586a;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:16px}header span{color:var(--dim);font-size:13px;margin-left:10px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 60px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--s);margin-bottom:14px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.55;cursor:progress}button.on{border-color:var(--acc);background:#16293f}
+.look{flex:1 1 100%;margin:0;color:var(--dim);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;margin-bottom:14px}.grid .card{margin-bottom:0}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;text-transform:uppercase}
+.page{background:#5a1824;color:#ff9aa6}.ticket{background:#4d4318;color:#f0d36b}.none{background:#1c3a2c;color:#7fe0ae}
+.blamed{background:#5a1824;color:#ff9aa6}.not{background:#26303d;color:var(--dim)}
+.rollback,.revert{background:#5a1824;color:#ff9aa6}.hold{background:#4d4318;color:#f0d36b}.promote{background:#1c3a2c;color:#7fe0ae}
+.dim{color:var(--dim)}.small{font-size:12.5px}.pass{color:var(--ok)}.fail{color:var(--bad)}.mono{font-family:var(--mono)}
+.banner{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:8px 0}
+.review{white-space:pre-wrap;background:#0a0e13;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tabs{display:flex;gap:4px;margin:0 0 12px}.hide{display:none}
+svg{width:100%;height:auto;display:block}
+.hit{outline:2px solid var(--acc);border-radius:6px}
+</style>
+</head>
+<body>
+<header><b>booking-change-safety-gate</b><span>Synthetic telemetry for a fictional appointment-booking service. Nothing here touches a real cluster.</span></header>
+<main>
+<p style="margin:0 0 12px">A change just shipped and patients may be failing to book. This desk decides from the SLO error budget whether to page, which change did it and whether the rollout may continue. AI drafts the incident review, and code rejects any number or change it did not compute.</p>
+<div class="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <button id="b1">1. Bad booking canary: page and roll back</button>
+  <button id="b2">2. Approve the rollback</button>
+  <button id="b3">3. Patching blip: no page</button>
+  <button id="b4">4. Edge config leak: a ticket, not a page</button>
+  <button id="b5">5. Write the review</button>
+  <p class="look" id="look">Pick a scenario above (1, 3 or 4). Each one loads the last 3 days of per-minute request counts and the change history.</p>
+</div>
+<div class="tabs"><button class="on" id="tab-a">Incident desk</button><button id="tab-e">Eval</button></div>
+
+<section id="desk">
+ <div class="card"><h2>Scenario</h2><div id="scen" class="small dim">Loading…</div></div>
+ <div class="grid">
+  <div class="card"><h2>Error ratio, last 90 minutes <span class="dim small" id="legend"></span></h2><div id="c1"></div></div>
+  <div class="card"><h2>Error ratio per hour, 3 days</h2><div id="c2"></div></div>
+ </div>
+ <div class="card"><h2>Burn rate by alert rule <span id="sevpill"></span></h2><div id="burn"><span class="dim">Select a scenario.</span></div></div>
+ <div class="card"><h2>Which change? <span class="dim small" id="onset"></span></h2><div id="cands"><span class="dim">Select a scenario.</span></div></div>
+ <div class="grid">
+  <div class="card"><h2>Rollout gate</h2><div id="gate"><span class="dim">Select a scenario.</span></div></div>
+  <div class="card"><h2>Proposed action (needs approval)</h2><div id="act"><span class="dim">Select a scenario.</span></div><div id="auditout" class="small" style="margin-top:8px"></div></div>
+ </div>
+ <div class="card"><h2>Blameless review <span class="dim small" id="rlabel"></span></h2><div id="rev" class="dim">Press 5, or "Write the review" below.</div>
+  <p><button id="b-rev">Write the review</button></p><div id="fu"></div></div>
+</section>
+
+<section id="evalsec" class="hide"><div class="card"><h2>Evaluation: 19 generated cases with known answers</h2><div id="evalout" class="small">Loading…</div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let cur=null,data=null;
+async function j(u,o){const r=await fetch(u,o);if(!r.ok){throw new Error((await r.text())||r.status)}return r.json()}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function spark(vals,evIdx,opts={}){
+ const W=560,H=150,p=26,mx=Math.max(opts.min||0.5,...vals.flat())*1.1,n=vals[0].length;
+ const x=i=>p+(W-p-6)*i/(n-1),y=v=>H-18-(H-30)*v/mx;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label||'chart'}"><rect width="${W}" height="${H}" fill="none"/>`;
+ [0,.5,1].forEach(f=>{const v=mx*f;s+=`<line x1="${p}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="#2d3644"/><text x="2" y="${y(v)+4}" fill="#8d99a8" font-size="10">${v.toFixed(v<1?2:1)}%</text>`});
+ const cols=['#58a6ff','#f0586a','#3fb980'];
+ vals.forEach((a,k)=>{s+=`<polyline fill="none" stroke="${cols[k]}" stroke-width="1.6" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`});
+ Object.entries(evIdx).forEach(([id,i])=>{s+=`<line x1="${x(i)}" x2="${x(i)}" y1="6" y2="${H-18}" stroke="#e3a947" stroke-dasharray="3 3"/><text x="${x(i)+3}" y="14" fill="#e3a947" font-size="10">${id}</text>`});
+ return s+'</svg>'}
+
+function pill(c,t){return `<span class="pill ${c}">${esc(t||c)}</span>`}
+
+function render(a){
+ data=a;
+ $('scen').innerHTML=`<b>${esc(a.title)}</b><br>${esc(a.blurb)}<br><span class="dim">Service <span class="mono">${esc(a.service)}</span>, SLO ${(a.slo*100).toFixed(1)}% over 30 days. Events: ${a.events.map(e=>`<span class="mono">${e.id}</span> ${esc(e.title)} <span class="dim">(${a.eventClock[e.id]}, ${e.scope})</span>`).join(' · ')}</span>`;
+ const ch=a.chart,series=[ch.recentErrPct];
+ if(ch.recentCanaryErrPct){series.push(ch.recentCanaryErrPct,ch.recentBaselineErrPct)}
+ $('c1').innerHTML=spark(series,ch.eventRecentIndex,{label:'last 90 minutes'});
+ $('legend').textContent=ch.recentCanaryErrPct?'blue all pods · red canary pods · green baseline pods':'blue all pods';
+ $('c2').innerHTML=spark([ch.hourlyErrPct],ch.eventHourIndex,{label:'3 days hourly',min:0.5});
+ $('sevpill').innerHTML=pill(a.burn.severity,a.burn.severity==='none'?'no alert':a.burn.severity);
+ $('burn').innerHTML=`<table><tr><th>Rule</th><th>Long window</th><th>Short window</th><th>Limit</th><th>Result</th></tr>${a.burn.rules.map(r=>`<tr><td>${r.name} (${r.severity})</td><td class="mono">${r.longMin} min: ${r.longBurn}x</td><td class="mono">${r.shortMin} min: ${r.shortBurn}x</td><td class="mono">${r.rate}x on both</td><td>${r.fires?pill(r.severity==='page'?'page':'ticket','fires'):(r.shortBurn>=r.rate?'<span class="dim">short window over, long window not: no alert</span>':'<span class="dim">clear</span>')}</td></tr>`).join('')}</table><p class="small dim">Burn 1x spends the 30-day budget exactly in 30 days. Both windows must be over the limit, so a brief spike does not page. Budget spent in these 3 days: ${a.burn.budgetPct}% of the 30-day budget.</p>`;
+ $('onset').textContent=a.onset?`degradation began ${a.onset}`:'no degradation found';
+ $('cands').innerHTML=a.candidates?`<table><tr><th>Change</th><th>Lag before onset</th><th>Score</th><th>Verdict</th><th>Why</th></tr>${a.candidates.map(c=>`<tr><td><span class="mono">${c.id}</span> ${esc(c.title)}<br><span class="dim small">${esc(c.service)}, ${c.kind}, ${c.scope}</span></td><td class="mono">${c.lag<0?'after':c.lag+' min'}</td><td class="mono">${c.score.toFixed(2)}</td><td>${pill(c.verdict==='blamed'?'blamed':'not','' +c.verdict)}</td><td class="small">${esc(c.why)}</td></tr>`).join('')}</table><p class="small dim">Score = time fit, service fit and change kind. A change made after the degradation began is never blamed. Threshold 0.60.</p>`:'<span class="dim">Nothing to correlate: the error ratio never left baseline.</span>';
+ const g=a.gate;
+ $('gate').innerHTML=`${pill(g.action)} <span class="small">${esc(g.reason)}</span>`+(g.canaryRequests?`<table style="margin-top:8px"><tr><th>Canary errors</th><th>Baseline errors</th><th>z</th><th>Canary requests</th></tr><tr class="mono"><td>${g.canaryErrPct}%</td><td>${g.baselineErrPct}%</td><td>${g.z}</td><td>${g.canaryRequests}</td></tr></table>`:'');
+ const p=a.proposedAction;
+ $('act').innerHTML=p.kind==='none'?`<span class="dim">${esc(p.detail)}</span>`:`${pill(a.burn.severity==='page'?'page':'ticket',p.kind)} <span class="small">${esc(p.detail)}</span><p><button id="b-appr">Approve (simulated)</button></p>`;
+ const ab=$('b-appr');if(ab)ab.onclick=approve;
+ $('auditout').innerHTML='';
+ $('rev').textContent='Press 5, or "Write the review" below.';$('rev').className='dim';$('rlabel').textContent='';$('fu').innerHTML='';
+}
+
+async function load(id,btn){
+ cur=id;document.querySelectorAll('.tryit button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');
+ render(await j('/api/analysis/'+id));$('look').textContent='Loaded: '+data.title+'. Read the burn table for the alert, then the change table for the blame.';
+}
+async function approve(){
+ const r=await j('/api/approve/'+cur,{method:'POST'});
+ $('auditout').innerHTML=`<div class="banner" style="border-color:var(--ok);color:var(--ok)">Approved by a human. ${esc(r.simulated)}<br><span class="dim">Audit: ${r.at} · ${r.action} · ${r.target}</span></div>`;
+}
+async function review(){
+ if(!cur)await load('canary-bad-image',$('b1'));
+ const b=$('b-rev');b.disabled=true;$('b5').disabled=true;$('rev').className='dim';$('rev').textContent='Asking the shared model… (a small CPU model; it can take a few seconds)';
+ try{
+  const r=await j('/api/review/'+cur,{method:'POST'});
+  $('rev').className='review';$('rev').textContent=r.text;
+  $('rlabel').innerHTML=r.source==='model'?`written by a model, tier <b>${esc(r.tier)}</b> (${esc(r.label)}); citations and numbers checked against the computed facts`:`<span style="color:var(--warn)">deterministic template, not a model: ${esc(r.label)}</span>`;
+  $('fu').innerHTML=r.followUps&&r.followUps.length?`<h2>Follow-ups that remove toil</h2><table><tr><th>Change to automation or process</th><th>Why</th><th>Manual minutes per quarter</th></tr>${r.followUps.map(f=>`<tr><td>${esc(f.title)}</td><td class="small">${esc(f.why)}</td><td class="mono">${f.toilMinutesPerQuarter}</td></tr>`).join('')}</table>`:'<span class="dim small">No follow-up: no change was blamed.</span>';
+ }catch(e){$('rev').textContent='Review failed: '+e.message}
+ b.disabled=false;$('b5').disabled=false;
+}
+async function loadEval(){
+ const e=await j('/api/eval');
+ $('evalout').innerHTML=`<table><tr><th>Alert class</th><th>Cases</th><th>Precision</th><th>Recall</th></tr>${e.classes.map(c=>`<tr><td>${c.class}</td><td>${c.support}</td><td class="mono">${c.precision.toFixed(3)}</td><td class="mono">${c.recall.toFixed(3)}</td></tr>`).join('')}</table>
+ <p>Culprit named correctly: <b>${e.culpritCorrect}/${e.total}</b> · rollout-gate decision correct: <b>${e.gateCorrect}/${e.total}</b> · decoy changes blamed: <b>${e.decoysBlamed}</b> · gate <b class="${e.pass?'pass':'fail'}">${e.pass?'PASS':'FAIL'}</b></p>
+ <p class="dim">The 19 cases are generated with known answers: bad canaries, full rollouts, slow leaks, short blips and healthy controls, each with decoy changes placed before, after and on other services. They are small and built with clear margins, so 1.000 shows the rules do what they claim, not that they would on production data. Run <span class="mono">go run ./cmd/rolloutgate eval</span> to reproduce.</p>
+ <table><tr><th>Case</th><th>Severity</th><th>Culprit</th><th>Gate</th><th></th></tr>${e.cases.map(c=>`<tr><td class="mono">${c.id}</td><td>${c.gotSeverity} <span class="dim">(want ${c.wantSeverity})</span></td><td>${c.gotCulprit||'-'} <span class="dim">(want ${c.wantCulprit||'-'})</span></td><td>${c.gotGate} <span class="dim">(want ${c.wantGate})</span></td><td class="${c.ok?'pass':'fail'}">${c.ok?'ok':'FAIL'}</td></tr>`).join('')}</table>`;
+}
+$('b1').onclick=()=>load('canary-bad-image',$('b1'));
+$('b3').onclick=()=>load('node-drain-blip',$('b3'));
+$('b4').onclick=()=>load('slow-config-leak',$('b4'));
+$('b2').onclick=async()=>{if(cur!=='canary-bad-image')await load('canary-bad-image',$('b1'));await approve();$('b2').classList.add('on')};
+$('b5').onclick=review;$('b-rev').onclick=review;
+$('tab-a').onclick=()=>{$('desk').classList.remove('hide');$('evalsec').classList.add('hide');$('tab-a').classList.add('on');$('tab-e').classList.remove('on')};
+$('tab-e').onclick=()=>{$('desk').classList.add('hide');$('evalsec').classList.remove('hide');$('tab-e').classList.add('on');$('tab-a').classList.remove('on');loadEval()};
+load('canary-bad-image',$('b1'));
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
