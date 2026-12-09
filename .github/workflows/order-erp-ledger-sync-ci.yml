@@ -25,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/OrderLedger.Api -c Release -warnaserror
       - name: Build the shared contracts library for .NET Framework 4.8 and .NET Standard 2.0
@@ -55,6 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - name: Run the contracts library on the real .NET Framework 4.8 runtime
         run: dotnet run -c Release --project tests/OrderLedger.Framework.Smoke
@@ -70,6 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - name: NuGet vulnerabilities (direct and transitive), fail on high or critical
         run: |
@@ -98,6 +101,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - uses: github/codeql-action/init@v3
         with:
