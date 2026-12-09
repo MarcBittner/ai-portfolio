@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FEATURES } from "@/lib/catalog";
 import type { runEval } from "@/lib/eval";
 import type { isolationReport } from "@/lib/db";
-import { DEFAULTS, type plan, type Scenario } from "@/lib/router";
+import { DEFAULTS, savingReason, type plan, type Proposal, type Scenario } from "@/lib/router";
 import type { runRequest } from "@/lib/run";
 
 type Plan = ReturnType<typeof plan>;
@@ -39,9 +39,10 @@ export default function Page() {
       if (!r.error) { setRun(r); if (rls) loadRls(rls.district); }
     } finally { setBusy(false); }
   };
-  const approve = (id: Scenario["actions"][number], title: string, saves: number) => {
-    setS({ ...s, actions: [...s.actions, id] });
-    setAudit([`${new Date().toLocaleTimeString()} approved by you: ${title} (projected saving ${usd(saves)}/month)`, ...audit]);
+  const approve = (x: Proposal) => {
+    const why = savingReason(x);
+    setS({ ...s, actions: [...s.actions, x.id] });
+    setAudit([`${new Date().toLocaleTimeString()} approved by you: ${x.title} (projected saving ${usd(x.saves)}/month${why ? `; ${why}` : ""})`, ...audit]);
   };
 
   return (
@@ -87,9 +88,9 @@ export default function Page() {
           </div>
         )}
         {p && p.level !== "ok" && p.proposals.length > 0 && (<>
-          <p className="mut">Proposed changes. Nothing is applied until a person approves it, and none of them lowers the quality floor.</p>
+          <p className="mut">Proposed changes. Nothing is applied until a person approves it, and none of them lowers the quality floor. Savings can overlap, so each one is recalculated after every approval.</p>
           <div className="scroll"><table><tbody>{p.proposals.map((x) => (
-            <tr key={x.id}><td>{x.title}</td><td className="n">saves {usd(x.saves)}</td><td className="n"><button className="alt" onClick={() => approve(x.id, x.title, x.saves)}>Approve</button></td></tr>
+            <tr key={x.id}><td>{x.title}{savingReason(x) && <div className="mut">{savingReason(x)}</div>}</td><td className="n">saves {usd(x.saves)}</td><td className="n"><button className="alt" onClick={() => approve(x)}>Approve</button></td></tr>
           ))}</tbody></table></div>
         </>)}
         {audit.length > 0 && <pre data-testid="audit">{audit.join("\n")}</pre>}
