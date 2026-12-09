@@ -9,8 +9,8 @@ from .bench import WORKLOADS
 from .place import evidence_numbers
 
 NUM = re.compile(r"(?<![A-Za-z])\d+(?:\.\d+)?")
-SYSTEM = ("You are a data architect. Write at most 90 words of plain prose recommending where each "
-          "workload runs, using only the figures in the table. Do not invent numbers.")
+SYSTEM = ("You are a data architect. Write one short sentence per workload in the table: its tier "
+          "and its p95 in ms, copied exactly. Add no other figures and no claims beyond the table.")
 
 
 def table_text(rows: list[dict]) -> str:
@@ -27,6 +27,10 @@ def deterministic(rows: list[dict]) -> str:
 def check(text: str, report: dict, rows: list[dict]) -> list[str]:
     allowed = evidence_numbers(report, rows)
     problems = []
+    nums = {float(t) for t in NUM.findall(text)}
+    missing = [r["name"] for r in rows if not any(abs(n - r["chosen"]["p95"]) < 0.006 for n in nums)]
+    if missing:
+        problems.append(f"no p95 figure cited for {len(missing)} workload(s)")
     for tok in NUM.findall(text):
         v = float(tok)
         if v <= 12 and v == int(v):

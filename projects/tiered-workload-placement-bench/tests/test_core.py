@@ -62,8 +62,9 @@ def test_cost_rises_with_rate():
 def test_memo_rejects_invented_numbers():
     rep = fake()
     rows = place(rep)
-    good = f"Dashboards go on the serving tier at {rows[2]['chosen']['p95']} ms."
+    good = " ".join(f"{r['name']} p95 {r['chosen']['p95']} ms." for r in rows)
     assert memo.check(good, rep, rows) == []
+    assert any("no p95" in p for p in memo.check("Everything is fast.", rep, rows))
     assert memo.check("Dashboards run in 4242.5 ms.", rep, rows)
 
 
