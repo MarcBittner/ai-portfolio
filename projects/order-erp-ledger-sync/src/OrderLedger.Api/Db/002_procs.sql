@@ -71,7 +71,7 @@ BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     DECLARE @claimed TABLE (OrderId bigint NOT NULL PRIMARY KEY, Attempts int NOT NULL);
     ;WITH due AS (
-        SELECT TOP (@Batch) OrderId, Status, DueAt, Attempts
+        SELECT TOP (@Batch) OrderId, Status, DueAt, Attempts, UpdatedAt
         FROM dbo.Outbox WITH (UPDLOCK, READPAST, ROWLOCK)
         WHERE Status IN ('Pending','InFlight') AND DueAt <= @Now
         ORDER BY DueAt, OrderId
