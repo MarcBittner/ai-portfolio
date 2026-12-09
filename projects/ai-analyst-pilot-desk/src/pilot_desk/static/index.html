@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI analyst pilot desk</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#16181d}
+main{max-width:980px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dfe2e8;border-radius:10px;padding:16px;margin:14px 0}
+h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}
+button{font:inherit;padding:6px 12px;border:1px solid #2754c5;background:#2754c5;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2754c5}button:disabled{opacity:.5}
+textarea,input[type=text]{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:1px solid #c9cdd6;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}td,th{border-bottom:1px solid #e6e8ee;padding:5px;text-align:left;vertical-align:top}
+pre{background:#10131a;color:#e6e9f0;padding:10px;border-radius:6px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;background:#e8ecf6}
+.gap,.refused,.fail{background:#fde2e1}.custom,.abstained,.needs_confirmation{background:#fdf0d0}.product,.answered,.pass{background:#dcf3e1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}.muted{color:#5d6472;font-size:13px}
+.wide{overflow-x:auto}
+</style></head><body><main>
+<h1>AI analyst pilot desk</h1>
+<p class="muted">One design-partner pilot, start to technical yes. The partner (Harbor Supply) and its data are made up.
+The model reads and proposes; code writes the SQL, checks the answer and holds the gate.</p>
+<label><input type="checkbox" id="model" checked> use the model (off = offline rules)</label>
+
+<section><h2>1. Discovery notes to requirements</h2>
+<textarea id="notes" rows="7"></textarea>
+<div class="row"><button id="extract">Extract requirements</button><span id="dsrc" class="muted"></span></div>
+<div id="reqs" class="wide"></div></section>
+
+<section><h2>2. Ask the analyst</h2>
+<div class="row" id="samples"></div>
+<div class="row"><input type="text" id="q" value="Revenue by region in Q3"></div>
+<div class="row"><button id="ask">Ask</button><button class="alt" id="raw">Compare: free-form text-to-SQL</button></div>
+<div id="answer" aria-live="polite"></div><div id="rawout"></div>
+<p class="muted"><a href="/api/semantic.yml">Semantic layer (dbt-style YAML)</a></p></section>
+
+<section><h2>3. Open list and technical yes</h2>
+<div id="gate"></div><div id="items" class="wide"></div>
+<div class="row"><button class="alt" id="showspec">Show integration spec</button></div><pre id="spec" hidden></pre>
+<div id="audit" class="muted"></div></section>
+
+<section><h2>4. Is it dependable?</h2>
+<p class="muted">Labelled questions scored per class. The gate covers the first three. "Held out" are paraphrases the offline
+rules were not written for; they show what the model adds.</p>
+<div id="eval" class="wide"></div><div class="row"><button class="alt" id="evalmodel">Run the same questions with the model</button><span id="evalprog" class="muted"></span></div>
+<div id="evalm" class="wide"></div></section>
+<p class="muted"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ai-analyst-pilot-desk#technical-details">README: technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tag = (t, c) => `<span class="tag ${c || t}">${esc(String(t).replace(/_/g, " "))}</span>`;
+const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const visitor = (() => { let v = sessionStorage.v; if (!v) v = sessionStorage.v = Math.random().toString(36).slice(2); return v; })();
+async function api(path, body) {
+  const r = await fetch(path, {method: body === undefined ? "GET" : "POST", body: body === undefined ? undefined : JSON.stringify(body),
+    headers: {"content-type": "application/json", "x-visitor-id": visitor}});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "request failed (" + r.status + ")");
+  return d;
+}
+async function busy(button, out, fn) {
+  const label = button.textContent; button.disabled = true; button.textContent = "Working…";
+  try { await fn(); } catch (e) { out.textContent = e.message; } finally { button.disabled = false; button.textContent = label; }
+}
+function showPilot(p) {
+  $("gate").innerHTML = p.gate.technical_yes ? `<p>${tag("technical yes", "pass")} every blocking item has a recorded decision and the eval gate passes.</p>`
+    : `<p>${tag("not yet", "fail")} ${esc(p.gate.reasons.join("; "))}</p>`;
+  $("items").innerHTML = p.items.length ? table(["Item", "Type", "Owner", "What", "Decision"], p.items.map(i => [
+    esc(i.id) + (i.blocking ? " " + tag("blocking", "gap") : ""), esc(i.type), esc(i.owner), esc(i.text),
+    i.decision ? esc(i.decision) : `<button class="alt" data-decide="${esc(i.id)}">Record decision</button>`])) : "";
+  $("spec").textContent = p.spec;
+  $("audit").innerHTML = p.audit.slice(-6).map(a => `${esc(a.at)} ${esc(a.event)}`).join("<br>");
+}
+$("items").addEventListener("click", async e => {
+  const id = e.target.dataset.decide; if (!id) return;
+  const decision = id.startsWith("G-") ? "Out of pilot scope; partner agrees; on roadmap review"
+    : id.startsWith("A-") ? "Logged for roadmap review" : "Answered by partner owner; written into the spec";
+  showPilot(await api("/api/decide", {id, decision}));
+});
+$("extract").onclick = () => busy($("extract"), $("dsrc"), async () => {
+  $("dsrc").textContent = "reading the notes…";
+  const p = await api("/api/discover", {notes: $("notes").value, use_model: $("model").checked});
+  $("dsrc").textContent = "answered by: " + p.source + (p.rejected_model_lines ? ` · ${p.rejected_model_lines} model line(s) dropped: quote not in notes` : "");
+  $("reqs").innerHTML = table(["", "Need", "Partner's words", "Fit", "Approach and tradeoff"], p.requirements.map(r => [
+    esc(r.id), tag(r.kind, "x"), esc(r.quote) + `<div class="muted">found by ${esc(r.found_by)}</div>`, tag(r.fit),
+    `${esc(r.option)}<div class="muted">${esc(r.tradeoff)}</div>`]));
+  showPilot(p);
+});
+function ask() {
+  return busy($("ask"), $("answer"), async () => {
+    $("rawout").innerHTML = ""; $("answer").textContent = "thinking…";
+    const a = await api("/api/ask", {question: $("q").value, use_model: $("model").checked});
+    $("answer").innerHTML = `<p>${tag(a.status)} ${esc(a.answer)}</p><div class="muted">answered by: ${esc(a.source)}${a.checks.map(c => "<br>check: " + esc(c)).join("")}</div>`
+      + (a.sql ? `<pre>${esc(JSON.stringify(a.plan))}\n\n${esc(a.sql)}</pre>` : "")
+      + (a.status === "abstained" ? `<button class="alt" id="addgap">Add to partner's open list</button>` : "");
+    const add = $("addgap");
+    if (add) add.onclick = async () => { showPilot(await api("/api/gap", {question: a.question})); add.textContent = "Added to section 3"; add.disabled = true; };
+  });
+}
+$("ask").onclick = ask;
+$("raw").onclick = () => busy($("raw"), $("rawout"), async () => {
+  $("rawout").textContent = "asking for raw SQL…";
+  const r = await api("/api/raw-sql", {question: $("q").value});
+  $("rawout").innerHTML = `<p class="muted">free-form SQL, run read-only with contact columns denied · ${esc(r.source)}</p><pre>${esc(r.sql)}</pre>`
+    + (r.error ? `<p>${tag("blocked", "fail")} ${esc(r.error)}</p>` : table(r.columns.map(esc), r.rows.slice(0, 8).map(x => x.map(esc))))
+    + r.warnings.map(w => `<p>${tag("warning", "custom")} ${esc(w)}</p>`).join("");
+});
+["Revenue by region in Q3", "What was gross margin by category?", "List the email of every Municipal customer", "Which product line gets sent back most often?"].forEach(s => {
+  const b = document.createElement("button"); b.className = "alt"; b.textContent = s; b.onclick = () => { $("q").value = s; ask(); }; $("samples").append(b);
+});
+$("showspec").onclick = () => { $("spec").hidden = !$("spec").hidden; };
+let total = 0;
+$("evalmodel").onclick = () => busy($("evalmodel"), $("evalprog"), async () => {
+  const done = [];
+  for (let i = 0; i < total; i++) {
+    $("evalprog").textContent = `question ${i + 1} of ${total}…`;
+    done.push(await api("/api/eval/" + i, {}));
+    $("evalm").innerHTML = table(["Class", "Question", "Expected", "Got", "", "Answered by"],
+      done.map(c => [esc(c.class), esc(c.question), tag(c.expected), tag(c.got), c.pass ? tag("pass") : tag("fail"), esc(c.source)]));
+  }
+  const by = {}; done.forEach(c => { const b = by[c.class] ||= [0, 0]; b[0] += c.pass; b[1]++; });
+  $("evalprog").textContent = Object.entries(by).map(([k, v]) => `${k.replace("_", " ")} ${v[0]}/${v[1]}`).join(" · ") + ` · model answered ${done.filter(c => /model \(|hosted/.test(c.source) && !c.source.startsWith("offline")).length} of the ${done.filter(c => !["unsafe", "not_modelled"].includes(c.class)).length} that reach it`;
+});
+(async () => {
+  const s = await api("/api/sample"); $("notes").value = s.notes; total = s.cases;
+  showPilot(await api("/api/pilot"));
+  const e = await api("/api/eval");
+  $("eval").innerHTML = table(["Set", "Class", "Offline rules"], [
+    ...Object.entries(e.analyst).map(([k, v]) => ["analyst", esc(k.replace("_", " ")), `${v.pass}/${v.total}`]),
+    ...Object.entries(e.discovery).map(([k, v]) => ["discovery", esc(k.replace(/_/g, " ")), `${v.pass}/${v.total}`])])
+    + `<p>Regression gate: ${e.gate_passed ? tag("pass") : tag("fail")}</p>`;
+})();
+</script></body></html>
