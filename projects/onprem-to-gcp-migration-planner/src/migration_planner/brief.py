@@ -1,4 +1,4 @@
-"""Customer-facing wave briefing. The model rewrites computed facts; a figure it invents or a "do nothing" step rejects it."""
+"""Customer-facing wave briefing. The model rewrites computed facts; a figure it invents or a "do nothing" or numbered step rejects it."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def numbers_ok(text: str, source: str) -> bool:
     return nums(text) <= nums(source)
 
 
-IDLE = re.compile(r"\b(?:do|fix|change|prepare) nothing\b|\b(?:first|firstly),? nothing\b", re.I)
+UNGROUNDED = re.compile(r"\b(?:do|fix|change|prepare) nothing\b|\b(?:first|firstly),? nothing\b|\bsteps? \d", re.I)
 
 
 def write(wave: dict[str, Any], blockers: list[dict[str, str]], use_llm: bool, visitor: str) -> dict[str, str]:
@@ -38,6 +38,6 @@ def write(wave: dict[str, Any], blockers: list[dict[str, str]], use_llm: bool, v
         return {"text": f, "source": "offline rules (free model limit reached)"}
     if reply is None:
         return {"text": f, "source": llm.source_label(None)}
-    if not numbers_ok(reply.text, f) or IDLE.search(reply.text):
+    if not numbers_ok(reply.text, f) or UNGROUNDED.search(reply.text):
         return {"text": f, "source": llm.source_label(reply, used_fallback=True)}
     return {"text": reply.text, "source": llm.source_label(reply)}
