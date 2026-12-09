@@ -35,7 +35,7 @@ Set `LLM_GATEWAY_URL` to any OpenAI-compatible chat endpoint to add the model pa
 ## Technical details
 
 - Python 3.11, FastAPI, one static page, no database.
-- `extract.py`: typed patterns and a model each propose values. A model line is kept only if its quote appears in the document and supports the value. Agreement or a rules match is accepted, a model-only value needs review, different values are a conflict.
+- `extract.py`: typed patterns and a model each propose values. A model line is kept only if its quote appears in the document and supports the value, or the rules found the same value in the document (the rules' quote is then shown and labelled). Agreement or a rules match is accepted, a model-only value needs review, different values are a conflict.
 - `quotes.py`: gaps against the requirement are computed in code. The model note is rejected if it states an unknown dollar amount, drops the recommended carrier or recommends another.
 - `appetite.py`: cosine similarity over character n-gram TF-IDF vectors, then state, revenue and loss rules. These are lexical vectors, not a learned embedding model; swapping one in changes only `_vec`.
 - `evaluate.py`: scores the rules path on six small labelled documents and fails below the gate. It does not measure the model path, and six documents written for the demo say nothing about accuracy on real submissions.

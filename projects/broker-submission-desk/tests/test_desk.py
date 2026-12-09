@@ -1,6 +1,8 @@
+import io
+
 from fastapi.testclient import TestClient
 
-from submission_desk import appetite, data, evaluate, extract, quotes
+from submission_desk import appetite, data, evaluate, extract, llm, quotes
 from submission_desk.api import app
 
 BAKERY = data.SUBMISSIONS["bakery"]["text"]
@@ -20,7 +22,7 @@ def test_guided_samples_match_gold():
 
 def test_model_claims_need_a_real_supporting_quote():
     reply = ("revenue | 9,000,000 | ANNUAL GROSS SALES: $3,850,000\n"
-             "employees | 38 | we employ thirty eight\n"
+             "employees | 40 | we employ forty\n"
              "state | WA | STATE: WA\n")
     ok, rejected = extract.parse_model(reply, BAKERY)
     assert list(ok) == ["state"]
@@ -60,3 +62,34 @@ def test_eval_gate_and_api():
     out = client.post("/api/extract", json={"text": BAKERY}).json()
     assert out["model_answered"] is False and "offline" in out["model"]
     assert client.post("/api/export", json={"fields": out["fields"], "decisions": {"revenue": "3850000"}}).json()["ok"]
+
+
+def test_right_values_with_bad_model_quotes_are_kept_on_the_documents_evidence():
+    reply = """insured_name | Harbor Lane Bakery LLC | From: Dana (producer)
+state | WA | From: Dana (producer)
+revenue | $3,850,000 | From: Dana (producer)
+employees | 38 | From: Harbor Lane Bakery LLC
+occurrence_limit | $1M per occurrence | From: Harbor Lane Bakery LLC
+aggregate_limit | $2M aggregate | From: Harbor Lane Bakery LLC
+effective_date | 01/15/2027 | From: Harbor Lane Bakery LLC
+loss_count | 1 | From: Harbor Lane Bakery LLC
+loss_incurred | $12,500 | From: Harbor Lane Bakery LLC"""
+    ok, rejected = extract.parse_model(reply, BAKERY)
+    assert not rejected and len(ok) == 9
+    assert all(c["quote_by"] == "code" and c["quote"] in BAKERY for cs in ok.values() for c in cs)
+    assert rows(BAKERY, ok)["revenue"]["status"] == "conflict"
+    assert extract.parse_model("employees | 83 | From: Harbor Lane Bakery LLC", BAKERY)[1]
+
+
+def test_client_outwaits_a_slow_first_answer(monkeypatch):
+    body = b'{"x_tier":"fallback","x_label":"small","choices":[{"message":{"content":"hi"}}]}'
+
+    def slow(req, timeout):
+        if timeout < 170:
+            raise TimeoutError
+        return io.BytesIO(body)
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway")
+    monkeypatch.delenv("LLM_TIMEOUT", raising=False)
+    monkeypatch.setattr(llm.urllib.request, "urlopen", slow)
+    assert llm.chat("s", "p").text == "hi"
