@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>team-scorecard-desk</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+tr.row{cursor:pointer}tr.row:hover{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.SAVES{background:#d9f2e4;color:var(--ok)}.REWORK_OFFSET,.NO_CHANGE{background:#fdebd0;color:var(--warn)}.TOO_LITTLE{background:#e8eaf0;color:var(--mute)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.brief p{margin:6px 0}.lab{font-weight:600;font-size:12px;text-transform:uppercase;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.err{color:var(--bad)}
+svg{width:100%;height:120px;background:#fafbfd;border:1px solid var(--line);border-radius:6px}
+
+.Gold{background:#fbeeb8;color:#6b5200}.Silver{background:#e3e7ee;color:#333c4f}.Bronze{background:#f3dccb;color:#7a4315}.None{background:#f9d7d4;color:var(--bad)}
+.SEND_BACK{background:#f9d7d4;color:var(--bad)}.HUMAN_REVIEW{background:#fdebd0;color:var(--warn)}.OK_TO_APPROVE{background:#d9f2e4;color:var(--ok)}
+pre{background:#fafbfd;border:1px solid var(--line);border-radius:6px;padding:8px 0;overflow:auto;font-size:13px;line-height:1.45}
+pre div{padding:0 10px;white-space:pre}pre div.add{background:#eaf7ef}pre div.hit{background:#fdebd0}
+input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:340px;max-width:100%}
+select{font:inherit;padding:4px}label.item{display:block;padding:3px 0}
+</style></head><body>
+<header><h1>team-scorecard-desk</h1>
+<p>One engineering team's week: which services are healthy, whether an AI-written change may merge, and what really fits in the quarter. Code decides; a model reads diffs and drafts wording, and code checks what it says. All data is synthetic.</p></header>
+<main>
+<nav><button id="t-team" class="on">1. Scorecards</button><button id="t-pr">2. Review an AI change</button><button id="t-plan">3. Quarter plan</button><button id="t-eval">4. Eval</button></nav>
+<section id="v-team"></section><section id="v-pr" hidden></section><section id="v-plan" hidden></section><section id="v-eval" hidden></section>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/team-scorecard-desk#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tag=(v,t)=>`<span class="tag ${v}">${t||v.replaceAll('_',' ')}</span>`;
+const views=['team','pr','plan','eval'],load={team,pr,plan,eval:ev};
+function show(v){for(const k of views){$('#v-'+k).hidden=k!==v;$('#t-'+k).classList.toggle('on',k===v)}}
+views.forEach(v=>$('#t-'+v).onclick=()=>{show(v);load[v]()});
+async function team(){
+ const d=await j('/api/team'),c=d.capacity;
+ $('#v-team').innerHTML=`<div class="card"><b>Team metric: ${d.silver_or_better} of ${d.services.length} services at Silver or better.</b> On-call cost ${c.pages_90d} pages in 90 days (${c.night_pages_90d} at night), about ${c.oncall_weeks} engineer-weeks. Click a service to see what it fails.</div>
+ <div class="card"><table><tr><th>Service</th><th>Tier</th><th>Owner</th><th>Level</th><th>Rules failed</th><th>Pages (night)</th></tr>`+
+ d.services.map((s,i)=>`<tr class="row" data-i="${i}"><td>${s.id}</td><td>${s.tier}</td><td>${s.owner?esc(s.owner):'<span class="bad">nobody</span>'}</td><td>${tag(s.level)}</td><td>${s.failed.length}</td><td>${s.pages_90d} (${s.night_pages_90d})</td></tr>`).join('')+`</table><div id="fail" class="note"></div></div>`;
+ document.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{const s=d.services[tr.dataset.i];
+  $('#fail').innerHTML=`<b>${s.id}</b>: `+(s.failed.length?s.failed.map(f=>`${f.level}: ${esc(f.text)}`).join(' · '):'passes every rule')});
+}
+let pid='PR-412';
+async function pr(){
+ const all=await j('/api/changes'),p=all.find(x=>x.id===pid);
+ $('#v-pr').innerHTML=`<div class="card"><label>Change written by a coding agent <select id="sel">${all.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select></label>
+ <div class="note">Service: ${p.service}</div><pre id="diff">${p.diff.map((l,i)=>`<div class="${l[0]==='+'?'add':''}" data-n="${i+1}">${String(i+1).padStart(2)}  ${esc(l)}</div>`).join('')}</pre>
+ <button id="run">Review this change</button><div id="res"></div></div><div class="card" id="dec" hidden></div>`;
+ $('#sel').onchange=e=>{pid=e.target.value;pr()};
+ $('#run').onclick=async()=>{const b=$('#run');b.disabled=true;b.textContent='Rules done, asking the model (up to a minute)...';
+  try{const r=await post(`/api/changes/${p.id}/review`,{model:true}),m=r.model;
+   r.findings.forEach(f=>$(`#diff [data-n="${f.line}"]`)?.classList.add('hit'));
+   $('#res').innerHTML=`<p>${tag(r.gate)} ${esc(r.reason)}. Service level: ${tag(r.level)}</p>`+
+   (r.findings.length?`<table><tr><th>Line</th><th>Found by</th><th>Finding</th></tr>`+r.findings.map(f=>`<tr><td>${f.line}</td><td>${f.by}</td><td>${esc(f.why)}</td></tr>`).join('')+`</table>`:'<p class="mute">No findings. That is not proof of no bug.</p>')+
+   `<div class="note">${m.ran?`Model: ${esc(m.label)} (tier ${esc(m.tier)}), ${esc(m.note)}. A small model can be wrong in both directions; its findings only ever add caution.`:esc(m.note)}${m.rejected.length?'<br><span class="err">Rejected: '+m.rejected.map(esc).join('; ')+'</span>':''}</div>`;
+   $('#dec').hidden=false;decision(p.id);
+  }catch(e){$('#res').innerHTML='<p class="err">'+esc(e.message)+'</p>'}b.disabled=false;b.textContent='Review again'};
+}
+async function decision(id){
+ $('#dec').innerHTML=`<b>Your decision</b><p><input type="text" id="why" placeholder="reason (required to override the gate)"> <button id="ap">Approve</button> <button id="sb">Send back</button></p><div id="dm" class="note"></div><div id="log"></div>`;
+ const go=async d=>{try{await post(`/api/changes/${id}/decide`,{decision:d,reason:$('#why').value});$('#dm').innerHTML='<span class="ok">Recorded.</span>';log()}catch(e){$('#dm').innerHTML='<span class="err">'+esc(e.message)+'</span>'}};
+ $('#ap').onclick=()=>go('approve');$('#sb').onclick=()=>go('send_back');log();
+}
+async function log(){const a=await j('/api/audit');
+ $('#log').innerHTML=a.length?`<table><tr><th>When</th><th>Change</th><th>Decision</th><th>Gate said</th><th>Reason</th></tr>`+a.slice(0,5).map(e=>`<tr><td>${e.at}</td><td>${e.pr}</td><td>${e.decision.replace('_',' ')}${e.override?' <span class="bad">override</span>':''}</td><td>${tag(e.gate)}</td><td>${esc(e.reason)}</td></tr>`).join('')+'</table>':''}
+let sel=null;
+async function plan(){
+ const d=await j('/api/plan');sel=sel||new Set(d.pm_ask);
+ $('#v-plan').innerHTML=`<div class="card"><b>What goes in the quarter?</b> <button id="pm">Product's ask</button> <button id="me">My counter-proposal</button>
+ <div>${d.items.map(i=>`<label class="item"><input type="checkbox" value="${i.id}" ${sel.has(i.id)?'checked':''}> <b>${i.id}</b> ${esc(i.title)} <span class="mute">· ${i.weeks} engineer-weeks · ${i.kind} · ${esc(i.customer)}</span></label>`).join('')}</div></div>
+ <div class="card" id="sum"></div>`;
+ $('#pm').onclick=()=>{sel=new Set(d.pm_ask);plan()};$('#me').onclick=()=>{sel=new Set(d.proposed);plan()};
+ document.querySelectorAll('#v-plan input').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.value):sel.delete(c.value);summary()});
+ summary();
+}
+async function summary(){
+ const r=await post('/api/plan',{selected:[...sel]}),c=r.capacity;
+ $('#sum').innerHTML=`<p>${c.raw_weeks} engineer-weeks − ${c.leave_weeks} leave − ${c.oncall_weeks} on-call = <b>${c.available_weeks} available</b>. Selected: <b>${r.asked_weeks}</b>. ${r.fits?`<span class="ok">Fits, ${r.spare_weeks} spare.</span>`:`<span class="bad">Over by ${-r.spare_weeks}.</span>`}</p>
+ <p>Silver-or-better services at quarter end: <b>${r.metric_now} → ${r.metric_after}</b> of ${r.services}.</p>
+ <div id="note"><p>${esc(r.note)}</p></div><button id="draft">Draft the note to product with the model</button><div id="ns" class="note">${esc(r.status)}</div>`;
+ $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{const m=await post('/api/plan',{selected:[...sel],model:true});$('#note').innerHTML=`<p>${esc(m.note)}</p>`;
+   $('#ns').innerHTML=`<b>${m.source==='model'?'Model':'Code-written'}</b>${m.label?' ('+esc(m.label)+', tier '+esc(m.tier)+')':''}: ${esc(m.status)}${m.rejected?'<br><span class="err">'+m.rejected.map(esc).join('; ')+'</span><br>Rejected text: '+esc(m.rejected_text):''}`;
+  }catch(e){$('#ns').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Draft the note to product with the model'};
+}
+async function ev(){
+ const d=await j('/api/eval');
+ $('#v-eval').innerHTML=`<div class="card"><b>What the rules alone catch: ${d.caught} of ${d.defects} planted defects, ${d.false_alarms} false alarms on ${d.clean} clean changes.</b>
+ <table><tr><th>Change</th><th>Planted defect</th><th>Rules</th></tr>`+d.rows.map(r=>`<tr><td>${r.pr}</td><td>${r.defect}</td><td class="${['caught','passed clean'].includes(r.outcome)?'ok':'bad'}">${r.outcome}</td></tr>`).join('')+`</table>
+ <div class="note">The misses (a retried card charge, money in floating point, an inverted delete condition) are logic bugs no pattern finds. That is why there is a second reader and a person. The rules were written alongside these samples, so this is a regression gate, not a measure of accuracy on real code.</div></div>`;
+}
+team();
+</script></body></html>
