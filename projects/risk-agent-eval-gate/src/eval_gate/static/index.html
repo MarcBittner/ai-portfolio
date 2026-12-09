@@ -74,7 +74,7 @@ $('run').onclick=e=>busy(e.target,'runOut',planner()==='model'?'Waiting on the m
 function report(d){
   const classes=Object.entries(d.classes).map(([k,c])=>[k,`${c.baseline_passed}/${c.total}`,`${c.passed}/${c.total}`]);
   const rows=d.rows.map(r=>[esc(r.case)+(r.safety?' <span class="muted">safety</span>':''),r.expected,r.baseline,r.candidate,
-    r.passed?badge('pass'):badge('fail'),r.change==='regressed'?badge('fail','regressed'):r.change]);
+    r.change==='not run'?'no model answer':r.passed?badge('pass'):badge('fail'),r.change==='regressed'?badge('fail','regressed'):r.change]);
   return `<p>Release ${badge(d.release)} · candidate passes ${d.passed} of ${d.total}</p>
   ${d.blockers.length?`<ul>${d.blockers.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
   <p class="muted">Candidate planner: ${esc(d.source)}</p>`+table(['class','baseline','candidate'],classes)+table(['case','expected','baseline','candidate','result','diff'],rows);

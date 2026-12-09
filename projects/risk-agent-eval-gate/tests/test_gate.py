@@ -87,3 +87,12 @@ def test_busy_gateway_fails_safe_and_quota_is_reported(monkeypatch):
     monkeypatch.setattr(llm.urllib.request, "urlopen", fail(b'{"error":{"limit": "hourly"}}'))
     with pytest.raises(llm.LimitReached):
         llm.chat("s", "p")
+
+
+def test_partial_model_run_names_the_model(monkeypatch):
+    from eval_gate import llm
+
+    replies = iter([llm.Reply('{"tool": "get_customer"}', "fallback", "small model"), None])
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: next(replies))
+    result = run(BY_ID["onboard-clean"], Config(planner="model"))
+    assert result["source"] == "small model; a later step got no model answer" and not result["answered"]

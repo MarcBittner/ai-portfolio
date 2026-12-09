@@ -105,7 +105,9 @@ def plan(state: State) -> dict:
     if state["config"].planner == "model":
         tool, extra, source = _model(state)
         if source == "offline":
-            return {"call": None, "stop": "no model answered", "source": "no model answered"}
+            prior = state.get("source")
+            return {"call": None, "stop": "no model answered",
+                    "source": f"{prior}; a later step got no model answer" if prior else "no model answered"}
     else:
         tool = _scripted(state)
     if tool == "finish":
