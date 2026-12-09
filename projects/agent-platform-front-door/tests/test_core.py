@@ -19,7 +19,8 @@ def test_restricted_data_only_goes_in_house_and_fails_closed():
 
 def test_failover_for_internal_data():
     assert route(Policy(), "ci_triage", "internal").lane == "fast"
-    assert route(Policy(), "ci_triage", "internal", frozenset({"fast"})).lane == "frontier"
+    assert route(Policy(), "ci_triage", "internal", frozenset({"fast"})).lane == "in-house"
+    assert route(Policy(), "ci_triage", "internal", frozenset({"fast", "in-house"})).lane == "frontier"
 
 
 def test_tool_result_raises_the_data_class_before_the_answer_is_routed():
