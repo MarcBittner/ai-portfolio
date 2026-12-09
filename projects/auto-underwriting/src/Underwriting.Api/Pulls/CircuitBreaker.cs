@@ -1,9 +1,5 @@
 namespace Underwriting.Api.Pulls;
 
-/// <summary>
-/// Closed until <see cref="PullOptions.BreakerFailures"/> calls in a row fail; then open, refusing calls; after
-/// <see cref="PullOptions.BreakerOpenSeconds"/> half-open, admitting exactly one probe whose result closes or reopens it.
-/// </summary>
 public sealed class CircuitBreaker(int failureThreshold, TimeSpan openFor, TimeProvider time)
 {
     public readonly record struct Permit(long Generation, bool IsProbe);
@@ -47,7 +43,7 @@ public sealed class CircuitBreaker(int failureThreshold, TimeSpan openFor, TimeP
         }
     }
 
-    /// <summary>The caller gave up before there was a result; a probe slot is handed back.</summary>
+    /// <summary>No verdict on the source (the caller gave up, or the failure was not the source's); a probe slot is handed back.</summary>
     public void Abandoned(Permit permit)
     {
         lock (_gate)
@@ -70,7 +66,6 @@ public sealed class CircuitBreaker(int failureThreshold, TimeSpan openFor, TimeP
     }
 }
 
-/// <summary>One breaker per source.</summary>
 public sealed class CircuitBreakers(Microsoft.Extensions.Options.IOptions<PullOptions> options, TimeProvider time)
 {
     private readonly Dictionary<string, CircuitBreaker> _bySource = Sources.All.ToDictionary(

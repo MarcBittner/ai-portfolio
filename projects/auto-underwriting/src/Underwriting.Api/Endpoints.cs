@@ -23,9 +23,9 @@ public static class Endpoints
             presets = options.Demo ? Presets.All : [],
         }));
 
-        app.MapGet("/api/rules", async (IUnderwritingStore store, TimeProvider time, CancellationToken ct) =>
+        app.MapGet("/api/rules", async (RuleSetCache ruleSets, TimeProvider time, CancellationToken ct) =>
         {
-            var sets = await store.RuleSets(ct);
+            var sets = await ruleSets.All(ct);
             return Results.Ok(new
             {
                 current = RuleSet.InEffect(sets, time.GetUtcNow()),
@@ -62,7 +62,9 @@ public static class Endpoints
             var saved = await decisions.Submit(key, submission, ct);
             return Results.Json(new { application = await views.Detail(saved.Application, ct), duplicate = saved.Duplicate },
                 statusCode: saved.Duplicate ? StatusCodes.Status200OK : StatusCodes.Status201Created);
-        });
+        })
+            // The reply carries the credit file for whatever SSN was sent.
+            .AddEndpointFilter(ReviewerUnlessDemo);
 
         api.MapPost("/applications/{id:long}/replay", async (long id, DecisionService decisions, CancellationToken ct) =>
             await decisions.Replay(id, ct) is { } replay ? Results.Ok(replay) : Results.NotFound())

@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -149,7 +150,53 @@ public class PullTests
 
         Assert.Equal((PullStatus.Failed, 1, "The source returned an error."), (pull.Status, pull.Attempts, pull.Detail));
         Assert.NotEmpty(logs.Lines);
+        Assert.Contains(logs.Lines, l => l.Contains(nameof(InvalidOperationException)));
+        Assert.DoesNotContain(logs.Lines, l => l.Contains("rejected"));
         Assert.DoesNotContain(logs.Lines, l => l.Contains("900") || l.Contains("Jordan") || l.Contains("700000"));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest, 1)]
+    [InlineData(HttpStatusCode.Unauthorized, 1)]
+    [InlineData(HttpStatusCode.Forbidden, 1)]
+    [InlineData(HttpStatusCode.RequestTimeout, 3)]
+    [InlineData(HttpStatusCode.TooManyRequests, 3)]
+    [InlineData(HttpStatusCode.InternalServerError, 3)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, 3)]
+    [InlineData(null, 3)]
+    public async Task Only_http_errors_that_can_pass_are_retried_and_counted(HttpStatusCode? code, int attempts)
+    {
+        var time = new ManualTime();
+        var adapter = new Scripted(_ => throw new HttpRequestException("x", null, code));
+        using var p = Services(time, s => s.AddSingleton<ICreditBureau>(adapter), ("BreakerFailures", "1"));
+
+        Assert.Equal(attempts, Of(await time.Run(Pull(p)), Sources.CreditBureau).Attempts);
+        var next = Of(await time.Run(Pull(p)), Sources.CreditBureau).Status;
+
+        Assert.Equal(attempts == 1 ? PullStatus.Failed : PullStatus.CircuitOpen, next);
+    }
+
+    [Fact]
+    public async Task A_timeout_exception_from_an_adapter_is_retried()
+    {
+        var time = new ManualTime();
+        var adapter = new Scripted(_ => throw new TimeoutException());
+        using var p = Services(time, s => s.AddSingleton<ICreditBureau>(adapter));
+
+        Assert.Equal(3, Of(await time.Run(Pull(p)), Sources.CreditBureau).Attempts);
+    }
+
+    [Fact]
+    public async Task One_applicants_failing_file_does_not_pause_the_source_for_everyone()
+    {
+        var time = new ManualTime();
+        using var p = Services(time);
+        for (var i = 0; i < 6; i++)
+            Assert.Equal(PullStatus.Failed, Of(await time.Run(Pull(p, "900-00-0004")), Sources.CreditBureau).Status);
+
+        var clean = await time.Run(Pull(p));
+
+        Assert.Equal(Outcome.Approve, Decide(clean).Outcome);
     }
 
     [Fact]
@@ -290,6 +337,9 @@ public class PullTests
 
     [Theory]
     [InlineData("TimeoutMs", "0")]
+    [InlineData("TimeoutMs", "5001")]
+    [InlineData("MaxAttempts", "6")]
+    [InlineData("BackoffMs", "1001")]
     [InlineData("MaxAttempts", "0")]
     [InlineData("BackoffMs", "-1")]
     [InlineData("BreakerFailures", "0")]
