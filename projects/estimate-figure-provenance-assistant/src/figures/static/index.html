@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estimate figure provenance assistant</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px}
+.sub{color:#556;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{border:1px solid #2a4d8f;background:#fff;color:#2a4d8f;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+button.primary{background:#2a4d8f;color:#fff}button:disabled{opacity:.5}
+input[type=text]{flex:1;min-width:260px;padding:7px;font:inherit;border:1px solid #bbc;border-radius:6px}
+.card{background:#fff;border:1px solid #dde;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{border-bottom:1px solid #eee;padding:3px 5px;text-align:left;vertical-align:top}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.ok{background:#d9f3df;color:#17632a}.withheld,.refused{background:#fde2e2;color:#9b1c1c}.proposal{background:#fff1cc;color:#7a5200}
+.src{font-size:12px;color:#556}.err{color:#9b1c1c}.fig{background:#eef3ff;border-radius:4px;padding:0 3px;font-weight:600}
+.ans{font-size:15px;margin:6px 0}
+</style></head><body><main>
+<h1>Estimate figure provenance assistant</h1>
+<div class="sub">Ask about past construction estimates (synthetic data). Every number in an answer is a registered figure with its source lines, and an answer is withheld if the tool's figure disagrees with the number the estimate grid shows. The model picks the tool; code computes and writes the answer.</div>
+<div class="card">
+ <div class="row" id="samples"></div>
+ <div class="row"><input type="text" id="q" maxlength="300" placeholder="Ask about an estimate"><button class="primary" id="ask">Ask</button></div>
+ <div class="row"><label><input type="checkbox" id="usemodel" checked> model routes the question and adds a checked one-line takeaway</label>
+ <label><input type="checkbox" id="drift"> simulate a tool that defines "total" differently (drops overhead and contingency)</label></div>
+ <div class="err" id="err"></div>
+</div>
+<div class="card" id="out"><i>Pick a question above and press Ask. First answers can take up to a minute on the small CPU model.</i></div>
+<h2>Eval and gate</h2>
+<div class="card"><div class="row"><button id="ev">Run eval</button>
+ <label><input type="checkbox" id="evdrift"> with the differing definition</label>
+ <label><input type="checkbox" id="evnoagree"> with the agreement check switched off</label></div><div id="evout"></div></div>
+<h2>The estimate grid (what the app shows)</h2>
+<div class="card"><div class="row"><select id="est"></select></div><div id="grid"></div></div>
+<h2>Which parts are code and which are the model</h2>
+<div class="card"><table>
+<tr><th>Step</th><th>Done by</th><th>Why</th></tr>
+<tr><td>Choose the tool and arguments</td><td>model, rules as fallback</td><td>output must be one of five tools with allowed arguments, else the rule router answers and the page says so</td></tr>
+<tr><td>Compute every figure</td><td>code, one registry</td><td>tools and the grid share definitions; integer cents</td></tr>
+<tr><td>Check tool figure against the grid</td><td>code</td><td>a disagreement withholds the answer</td></tr>
+<tr><td>Write the answer</td><td>code, from registered figures</td><td>no number can appear without a source</td></tr>
+<tr><td>One-line takeaway</td><td>model, then checked</td><td>any number outside the registry drops the sentence</td></tr>
+<tr><td>Change an estimate</td><td>person only</td><td>the tool proposes; approval is audited</td></tr></table></div>
+<script>
+const $=s=>document.querySelector(s);let LINES={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+async function j(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+async function load(){const d=await j('api/samples');
+ $('#samples').innerHTML=d.samples.map(s=>`<button class="s">${esc(s)}</button>`).join('');
+ document.querySelectorAll('.s').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;ask()});
+ $('#est').innerHTML=d.estimates.flatMap(e=>e.version>1?[`<option value="${e.id}|${e.version}">${esc(e.name)} v${e.version}</option>`,`<option value="${e.id}|1">${esc(e.name)} v1</option>`]:[`<option value="${e.id}|1">${esc(e.name)}</option>`]).join('');
+ for(const o of document.querySelectorAll('#est option')){const [id,v]=o.value.split('|');const g=await j(`api/estimate/${id}?v=${v}`);g.rows.forEach(r=>LINES[r.id]=r);o.g=g}
+ $('#est').onchange=showGrid;showGrid()}
+function showGrid(){const o=$('#est').selectedOptions[0];const g=o.g;
+ $('#grid').innerHTML=`<table><tr><th>Line</th><th>Description</th><th>Qty</th><th>Unit cost</th><th>Extended</th><th>Priced</th></tr>`+g.rows.map(r=>`<tr><td>${r.id}</td><td>${esc(r.desc)}</td><td>${r.qty.toLocaleString()} ${r.unit}</td><td>${usd(r.unit_cents)}</td><td>${usd(r.extended_cents)}</td><td>${r.priced}</td></tr>`).join('')+`<tr><td colspan=4>Direct cost</td><td>${usd(g.direct_cents)}</td><td></td></tr><tr><td colspan=4>Overhead and profit 11%</td><td>${usd(g.markup_cents)}</td><td></td></tr><tr><td colspan=4>Contingency 3%</td><td>${usd(g.contingency_cents)}</td><td></td></tr><tr><td colspan=4><b>Total</b></td><td><b>${usd(g.total_cents)}</b></td><td></td></tr></table>`}
+async function ask(){$('#err').textContent='';$('#ask').disabled=true;$('#out').innerHTML='<i>Working...</i>';
+ try{const d=await j('api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:$('#q').value,use_model:$('#usemodel').checked,drift:$('#drift').checked})});show(d)}
+ catch(e){$('#err').textContent=String(e.message);$('#out').innerHTML=''}finally{$('#ask').disabled=false}}
+function show(d){const p=d.plan;
+ let h=`<span class="badge ${d.status}" id="status">${d.status.toUpperCase()}</span> <span class="src">tool: ${esc(p.tool)} ${esc(JSON.stringify(p.args))} · chosen by ${p.by} · ${esc(p.note)} · ${d.seconds}s</span><div class="ans" id="answer">${esc(d.answer)}</div>`;
+ if(d.summary&&d.summary.text)h+=`<div class="src">Model takeaway (every number checked): ${esc(d.summary.text)} <i>[${esc(d.summary.note)}]</i></div>`;
+ else if(d.summary)h+=`<div class="src">No model takeaway: ${esc(d.summary.note)}</div>`;
+ if(d.rows.length)h+=`<table><tr>${Object.keys(d.rows[0]).map(k=>`<th>${esc(k)}</th>`).join('')}</tr>`+d.rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')+`</table>`;
+ if(d.figures.length){h+=`<h2>Figures behind this answer</h2><table><tr><th>Figure</th><th>Value</th><th>Definition</th><th>Source lines</th><th>Grid check</th></tr>`+d.figures.map(f=>{
+  const c=f.check;const chk=c.app===null?'recomputed from sources':(c.agrees?`grid shows ${usd(c.app)}: agrees`:`<span class="err">grid shows ${usd(c.app)}: DISAGREES</span>`);
+  const src=f.sources.slice(0,6).map(i=>{const r=LINES[i];return r?`${i} (${esc(r.desc)}: ${r.qty.toLocaleString()} ${r.unit} x ${usd(r.unit_cents)})`:i}).join('<br>')+(f.sources.length>6?`<br>+${f.sources.length-6} more`:'');
+  return `<tr><td>${f.id} ${esc(f.name)}</td><td><span class="fig">${esc(f.shown)}</span></td><td>${esc(f.definition)}</td><td class="src">${src}</td><td>${chk}</td></tr>`}).join('')+'</table>'}
+ if(d.proposal)h+=`<div class="row"><button id="approve" class="primary">Approve as the estimator</button><span class="src" id="appr"></span></div>`;
+ $('#out').innerHTML=h;
+ if(d.proposal)$('#approve').onclick=async()=>{try{const a=await j('api/approve',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:d.proposal.id})});$('#appr').textContent='Recorded in the audit line: '+JSON.stringify(a.entry)}catch(e){$('#appr').textContent=e.message}}}
+$('#ask').onclick=ask;$('#q').onkeydown=e=>{if(e.key==='Enter')ask()};
+$('#ev').onclick=async()=>{const d=await j(`api/eval?drift=${$('#evdrift').checked}&agreement=${!$('#evnoagree').checked}`);
+ $('#evout').innerHTML=`<p><span class="badge ${d.gate?'ok':'withheld'}" id="gate">GATE ${d.gate?'PASSES':'FAILS'}</span> ${d.passed}/${d.total} cases</p><table><tr><th>Question</th><th>Result</th><th>Detail</th></tr>`+d.rows.map(r=>`<tr><td>${esc(r.q)}</td><td>${r.pass?'pass':'FAIL'}</td><td>${esc(r.problems.join('; ')||r.status)}</td></tr>`).join('')+'</table>'};
+load();
+</script></main></body></html>
