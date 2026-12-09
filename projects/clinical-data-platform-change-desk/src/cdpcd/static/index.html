@@ -69,4 +69,5 @@ $('apply').onclick=async()=>{try{const r=await api('/api/apply',{scenario:cur.id
   pick(M.scenarios[0].id);
   const e=await api('/api/eval');const k=Object.keys(e.rows[0]);
   $('eval').innerHTML='<div style="overflow:auto"><table><tr>'+k.map(x=>`<th>${x.replace(/_/g,' ')}</th>`).join('')+'</tr>'+e.rows.map(r=>'<tr>'+k.map(x=>`<td>${r[x]===true?'yes':r[x]===false?'NO':r[x]}</td>`).join('')+'</tr>').join('')+`</table></div><p class="${e.gate==='pass'?'ok':'bad'}">regression gate: ${e.gate}</p>`})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
