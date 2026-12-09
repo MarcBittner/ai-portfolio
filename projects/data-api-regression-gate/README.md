@@ -48,7 +48,7 @@ Without `LLM_GATEWAY_URL` the gate works the same and the page shows only the ru
   refused caller gets data; **breaking** on a new error status, a missing field or different rows;
   **latency** when p50 doubles, or p99 doubles with p50 up by half (at least 2 ms either way). On a
   small shared host p99 alone is too noisy to block a change; p50 and p99 are both reported.
-- 80 timed requests per workload entry after three warm-ups, one client, on a shared small host.
+- 100 timed requests per workload entry after 15 warm-ups, one client, on a shared small host.
   The numbers show direction and size of a regression; they are not a load test.
 - After each run the change is reverted and the schema compared with its starting fingerprint; any
   difference rebuilds the schema. Runs are serialised.
