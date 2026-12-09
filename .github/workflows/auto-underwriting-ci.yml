@@ -1,0 +1,132 @@
+name: auto-underwriting-ci
+on:
+  workflow_dispatch:
+  push:
+    paths: ['projects/auto-underwriting/**', '.github/workflows/auto-underwriting-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 15
+    concurrency: { group: auto-underwriting-sql-port, cancel-in-progress: false }
+    defaults:
+      run:
+        working-directory: projects/auto-underwriting
+    services:
+      mssql:
+        # 2022-latest fails to start on the PARADOX WSL 6.6 kernel ("sqlservr.sfp is invalid"); CU16 runs.
+        image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
+        # Not 1433: other jobs on the same machine publish it.
+        ports: ["14339:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
+          --health-interval 5s --health-timeout 5s --health-retries 24
+    env:
+      UNDERWRITING_SQL: Server=localhost,14339;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
+        with: { dotnet-version: "8.0.x" }
+      - run: dotnet build src/Underwriting.Api -c Release -warnaserror
+      - name: Build the shared contracts library for .NET Framework 4.8 and .NET Standard 2.0
+        run: dotnet build src/Underwriting.Contracts -c Release -warnaserror
+      - run: dotnet test tests/Underwriting.Tests --logger "console;verbosity=normal"
+      - run: dotnet build benchmarks/Underwriting.Bench -c Release -warnaserror
+      - run: docker build -t auto-underwriting .
+
+  web:
+    runs-on: [self-hosted, paradox]
+    defaults:
+      run:
+        working-directory: projects/auto-underwriting/web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - name: Production dependencies have no known high or critical vulnerability
+        run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+      - name: The content security policy blocks inline handlers, so the built page must have none
+        run: "! grep -q 'onload=' dist/web/browser/index.html"
+
+  framework48:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: projects/auto-underwriting
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
+        with: { dotnet-version: "8.0.x" }
+      - name: Run the contracts library on the real .NET Framework 4.8 runtime
+        run: dotnet run -c Release --project tests/Underwriting.Framework.Smoke
+      - name: IIS deploy script, publish and web.config (IIS site step skipped on a hosted runner)
+        shell: pwsh
+        run: ./deploy/onprem/deploy-iis.ps1 -SkipIis -SqlConnection 'Server=sql;Database=Underwriting;Integrated Security=True'
+
+  security:
+    runs-on: [self-hosted, paradox]
+    defaults:
+      run:
+        working-directory: projects/auto-underwriting
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
+        with: { dotnet-version: "8.0.x" }
+      - name: NuGet vulnerabilities (direct and transitive), fail on high or critical
+        run: |
+          set -euo pipefail
+          for p in src/Underwriting.Api src/Underwriting.Contracts tests/Underwriting.Tests benchmarks/Underwriting.Bench; do
+            dotnet restore "$p" >/dev/null
+            dotnet list "$p" package --vulnerable --include-transitive | tee -a vuln.txt
+          done
+          if grep -E '^\s+>.*\s(High|Critical)\s' vuln.txt; then echo "high or critical NuGet vulnerability"; exit 1; fi
+      - name: Secret, dependency and misconfiguration scan (Trivy), fail on high or critical
+        working-directory: .
+        run: |
+          docker run --rm -v "$PWD/projects/auto-underwriting:/src:ro" aquasec/trivy:0.57.1 fs \
+            --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
+      - run: docker build -t auto-underwriting:scan .
+      - name: Container image scan (Trivy), fail on fixed high or critical
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 auto-underwriting:scan
+
+  codeql:
+    runs-on: [self-hosted, paradox]
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { language: csharp, build-mode: manual }
+          - { language: javascript-typescript, build-mode: none }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        if: matrix.language == 'csharp'
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
+        with: { dotnet-version: "8.0.x" }
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          config: |
+            paths: [projects/auto-underwriting]
+      - run: dotnet build src/Underwriting.Api -c Release
+        if: matrix.language == 'csharp'
+        working-directory: projects/auto-underwriting
+      - uses: github/codeql-action/analyze@v4
+        with: { category: "/language:${{ matrix.language }}" }
