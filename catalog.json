@@ -1678,5 +1678,10 @@
     "name": "intake-handoff-redaction-desk",
     "tag": "Intake notes to operations tickets: identifiers masked and clinical text withheld before the model, approval, retries, privacy eval, usage tracking",
     "url": "https://intake-handoff-redaction-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "selfserve-stateful-db-platform",
+    "tag": "Plain-English database request to guarded GitOps plan and gated rollout",
+    "url": "https://selfserve-stateful-db-platform.demo.tanglement.ai"
   }
 ]
