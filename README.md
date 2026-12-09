@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 501 demos run as free
+environment variables. All 503 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -160,7 +160,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 501 demos run as **free live demos on Render**. The LLM-backed demos route
+All 503 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -678,6 +678,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 496 | **overnight-run-slo-watch** | Overnight batch pipelines make a decision for every animal on every farm and must land those decisions in the farm's own software by a deadline. | FastAPI · UI · LLM | [open ↗](https://overnight-run-slo-watch.demo.tanglement.ai) | [README](projects/overnight-run-slo-watch/README.md) |
 | 497 | **sandbox-warm-pool-scheduler** | Development tools run as cloud services that AI agents call. An agent asks for a sandbox in one line ("browser for acme allow pypi.org"). | Go · UI · LLM | [open ↗](https://sandbox-warm-pool-scheduler.demo.tanglement.ai) | [README](projects/sandbox-warm-pool-scheduler/README.md) |
 | 498 | **specialty-surgical-intake-agent-desk** | An AI intake agent for a specialty surgery practice, with a nurse or surgeon in the loop and an evaluation gate in front of every release. | FastAPI · UI · LLM | [open ↗](https://specialty-surgical-intake-agent-desk.demo.tanglement.ai) | [README](projects/specialty-surgical-intake-agent-desk/README.md) |
+| 499 | **hermetic-build-replay-checker** | A checker for the question "can this build be replayed exactly?" It takes a recorded build (every action's pinned inputs, toolchain digest and output digest), replays it from those pins on a fresh worker, and reports any action whose output is not byte-identical, with the cause named and the fix stated. | FastAPI · UI · LLM | [open ↗](https://hermetic-build-replay-checker.demo.tanglement.ai) | [README](projects/hermetic-build-replay-checker/README.md) |
+| 500 | **recruiting-workflow-run-triage** | An AI recruiting platform runs long, multi-step workflows per customer: source candidates, enrich profiles, sync to the customer's ATS, send outreach, screen. | FastAPI · UI · LLM | [open ↗](https://recruiting-workflow-run-triage.demo.tanglement.ai) | [README](projects/recruiting-workflow-run-triage/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

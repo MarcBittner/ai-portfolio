@@ -499,5 +499,7 @@
  "participant-contact-consent-gate": "https://participant-contact-consent-gate.demo.tanglement.ai",
  "overnight-run-slo-watch": "https://overnight-run-slo-watch.demo.tanglement.ai",
  "sandbox-warm-pool-scheduler": "https://sandbox-warm-pool-scheduler.demo.tanglement.ai",
- "specialty-surgical-intake-agent-desk": "https://specialty-surgical-intake-agent-desk.demo.tanglement.ai"
+ "specialty-surgical-intake-agent-desk": "https://specialty-surgical-intake-agent-desk.demo.tanglement.ai",
+ "hermetic-build-replay-checker": "https://hermetic-build-replay-checker.demo.tanglement.ai",
+ "recruiting-workflow-run-triage": "https://recruiting-workflow-run-triage.demo.tanglement.ai"
 }
