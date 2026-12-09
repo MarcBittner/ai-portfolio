@@ -88,24 +88,26 @@ def read_terms(terms: str, visitor: str = "") -> tuple[dict, str, str]:
     return parsed, tier, label
 
 
-NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
-
-
-def check_memo(text: str, plan: dict) -> list[str]:
-    allowed = {plan[k] for k in ("pilots", "waiting", "controls", "refused", "hours")}
-    problems = [f"number {n} is not in the computed plan"
-                for n in NUMBER.findall(text.replace(",", "")) if float(n) not in allowed]
-    if str(plan["hours"]) not in text.replace(",", ""):
-        problems.append("does not state the hours estimate")
-    if not re.search(r"assum|estimat|measur", text, re.I):
-        problems.append("presents the estimate as a result")
+def check_ask(text: str) -> list[str]:
+    """The model words the ask only: figures stay in the code-written summary."""
+    problems = []
+    if re.search(r"\d", text):
+        problems.append("states a number; figures come only from code")
+    if not 20 <= len(text) <= 600:
+        problems.append("empty or too long")
+    if re.search(r"guarantee|will save|proven", text, re.I):
+        problems.append("promises a result")
     return problems
 
 
-def write_memo(facts: str, plan: dict, visitor: str = "") -> dict:
+def write_ask(plan: dict, visitor: str = "") -> dict:
+    steps = "; ".join(s for s in plan["days_30"] if not re.match(r"U\d", s)) or "run the first pilots"
+    pilots = "; ".join(re.sub(r"^U\d+ ", "", s) for s in plan["days_30"] if re.match(r"U\d", s))
     prompt = (
-        "Rewrite these facts as a short note from an AI lead to the managing partner, four "
-        f"sentences at most. Keep every number exactly; add no numbers.\nFacts: {facts}"
+        "You are the AI lead. In two plain sentences, ask the managing partner to approve this "
+        "month's work and say what risk it reduces. Use no numbers and promise no savings.\n"
+        f"Work: {steps}. Pilots: {pilots or 'none until the controls exist'}."
     )
-    text, tier, label = chat("You write plain business notes. No greeting.", prompt, visitor, 160)
-    return {"text": text.strip(), "problems": check_memo(text, plan), "tier": tier, "label": label}
+    text, tier, label = chat("You write plain business notes. No greeting.", prompt, visitor, 120)
+    text = text.strip().strip('"')
+    return {"text": text, "problems": check_ask(text), "tier": tier, "label": label}
