@@ -8,7 +8,7 @@ Replay a production outage through a root-cause agent, check every piece of evid
 
 1. Open the page. The first outage, orders timing out after a release, and a profile for a payments company on Kubernetes are already selected. Press **Play replay**.
 2. Watch the agent go through four points in time. It starts unsure and says so. Once enough new error patterns have appeared after a change, it names that change and lists the log lines, the slow trace span and the change record behind it. Decoy changes (a docs deploy, a log-level tweak, an autoscaler event) are listed as ruled out.
-3. Press **Write the RCA**. A model drafts two sentences. Code keeps the draft only if every id it cites is in the evidence and every number is one it was given; otherwise you see the deterministic text and the reason. The label says which model answered.
+3. Press **Write the RCA**. A model names the cause and the evidence ids. Code keeps the draft only if it cites the causing change, every id it cites is in the evidence, every number is one it was given and the direction of the change is right; otherwise you see the deterministic text and the reason. The label says which model answered.
 4. Switch the profile to **Marketplace on a log platform** and pick **Payments cannot reach the database**. This customer has no infrastructure-as-code change feed, so the agent abstains and says which feed is missing. The scorecard shows the miss.
 5. Open **Pilot plan**: read-only connectors for the chosen tools, which incident classes that setup can and cannot diagnose, success criteria, a four-week plan, a security and procurement checklist, and a drafted follow-up note.
 6. Open **Eval** for accuracy over 32 seeded outages and a table that removes one signal at a time.
