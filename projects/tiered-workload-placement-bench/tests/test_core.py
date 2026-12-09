@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from tierbench import api, memo
 from tierbench.bench import WORKLOADS, interference, measure
-from tierbench.place import cost_per_1k, place
+from tierbench.place import cost_per_1m, place
 from tierbench.tiers import Tiers
 
 
@@ -56,7 +56,7 @@ def test_tight_target_moves_choice_and_unmet_is_flagged():
 
 
 def test_cost_rises_with_rate():
-    assert cost_per_1k(10, "serving") > cost_per_1k(10, "batch")
+    assert cost_per_1m(10, "serving") > cost_per_1m(10, "batch")
 
 
 def test_memo_rejects_invented_numbers():

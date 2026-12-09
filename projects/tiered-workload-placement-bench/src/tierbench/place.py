@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+import re
+
 from .bench import TIER_NAMES, WORKLOADS
 
 RATES = {"sor": 2.0, "serving": 3.5, "batch": 0.6}
-HEAVY_P50_MS = 150.0
+HEAVY_P50_MS = 150.0  # a workload that takes this long on any tier is a scan, not a lookup
 MAX_PENALTY = 1.5
 SHARED = ("sor", "serving")
 
 
-def cost_per_1k(p50_ms: float, tier: str) -> float:
-    return round(p50_ms / 1000 * 1000 * RATES[tier] / 3600, 3)
+def cost_per_1m(p50_ms: float, tier: str) -> float:
+    return round(p50_ms / 1000 * 1_000_000 * RATES[tier] / 3600, 2)
 
 
 def place(report: dict, slo: dict[str, float] | None = None) -> list[dict]:
@@ -19,7 +21,7 @@ def place(report: dict, slo: dict[str, float] | None = None) -> list[dict]:
     for w in WORKLOADS:
         target = float((slo or {}).get(w.key, w.slo_ms))
         lat = report["latency"][w.key]
-        heavy = min(lat[t]["p50"] for t in lat) > HEAVY_P50_MS
+        heavy = max(lat[t]["p50"] for t in lat) > HEAVY_P50_MS
         options = []
         for tier, m in lat.items():
             why = []
@@ -29,11 +31,11 @@ def place(report: dict, slo: dict[str, float] | None = None) -> list[dict]:
             if heavy and tier in SHARED and pen >= MAX_PENALTY:
                 why.append(f"a heavy scan here slows light queries {pen}x")
             options.append({"tier": tier, "p50": m["p50"], "p95": m["p95"],
-                            "cost_per_1k": cost_per_1k(m["p50"], tier),
+                            "cost_per_1m": cost_per_1m(m["p50"], tier),
                             "ok": not why, "why_not": "; ".join(why)})
         ok = [o for o in options if o["ok"]]
         if ok:
-            best = min(ok, key=lambda o: (o["cost_per_1k"], o["p95"]))
+            best = min(ok, key=lambda o: (o["cost_per_1m"], o["p95"]))
             verdict = "meets target"
         else:
             best = min(options, key=lambda o: o["p95"])
@@ -48,8 +50,9 @@ def evidence_numbers(report: dict, rows: list[dict]) -> set[float]:
     nums: set[float] = set()
     for r in rows:
         nums.add(r["target_ms"])
+        nums.update(float(n) for n in re.findall(r"\d+", r["name"]))
         for o in r["options"]:
-            nums.update((o["p50"], o["p95"], o["cost_per_1k"]))
+            nums.update((o["p50"], o["p95"], o["cost_per_1m"]))
     for iso in report["isolation"].values():
         nums.update((iso["alone_p95"], iso["loaded_p95"], iso["penalty"]))
     return nums
