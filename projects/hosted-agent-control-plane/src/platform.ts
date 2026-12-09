@@ -254,7 +254,7 @@ const CLAIMS = {
   scaled: /autoscal|added/i,
   pending: /pending/i,
 };
-const ids = (s: string, re: RegExp): string[] => [...new Set(s.toLowerCase().match(re) ?? [])];
+const ids = (s: string, re: RegExp) => [...new Set(s.toLowerCase().match(re) ?? [])];
 
 // Models cite either before or after a sentence; the draft's first character says which.
 function sentences(text: string): string[] {
@@ -270,7 +270,7 @@ export function checkCitations(text: string, evidence: { id: string; msg: string
   if (unknown.length) return { ok: false, reason: `cites ${unknown.join(", ")} which is not in the evidence` };
   const failed = ids(evidence[0]?.msg ?? "", /node-\d+/g);
   for (const s of sentences(text)) {
-    const cites = s.match(/\be\d+\b/g) ?? [];
+    const cites: string[] = s.match(/\be\d+\b/g) ?? [];
     const cited = evidence.filter((e) => cites.includes(e.id));
     const agents = ids(s, /agt-\d+/g);
     const nodes = ids(s, /node-\d+/g);
