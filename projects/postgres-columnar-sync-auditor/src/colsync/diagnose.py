@@ -27,6 +27,14 @@ _BLAME = re.compile(
 _SAMPLES = re.compile(r" \[[\d, ]*\]")
 
 
+def findings(items: list[dict]) -> list[dict]:
+    """The evidence that shows a symptom. A small model reads zero counts, log lines and
+    sample row keys as signals, so they stay on the page and out of the prompt."""
+    return [{"id": i["id"], "text": _SAMPLES.sub("", i["text"])} for i in items
+            if not i["text"].startswith("sync log")
+            and not i["text"].endswith((": none", ": 0 []"))]
+
+
 def verdict(report: dict) -> str:
     if report["clean"]:
         return "healthy"
@@ -57,8 +65,7 @@ def diagnose(report: dict, items: list[dict], visitor: str = "", chat=None) -> d
               '{"cause": <one key>, "evidence": ["E1"], "why": <one sentence>}. "evidence" lists '
               "the labels (E1, E2, ...) of the lines that show the cause. Causes: "
               + "; ".join(f"{k} = {v}" for k, v in CAUSES.items()))
-    # Sample row keys are left out: a small model cites them as if they were line labels.
-    prompt = "\n".join(f"{i['id']} {_SAMPLES.sub('', i['text'])}" for i in items)
+    prompt = "\n".join(f"{i['id']} {i['text']}" for i in findings(items))
     try:
         reply = (chat or llm.chat)(system, prompt, visitor=visitor, max_tokens=110)
     except llm.GatewayUnavailable as exc:
@@ -123,7 +130,7 @@ def review(cause: str, report: dict, items: list[dict], visitor: str = "", chat=
               "contributing factor in the system, the follow-up. Use only numbers from the "
               "evidence. Never blame a person.")
     prompt = (f"Cause: {CAUSES.get(cause, cause)}\nFix: {REPAIRS.get(cause, '')}\n"
-              + "\n".join(_SAMPLES.sub("", i["text"]) for i in items))
+              + "\n".join(i["text"] for i in findings(items)))
     fallback = template_review(cause, report)
     try:
         reply = (chat or llm.chat)(system, prompt, visitor=visitor, max_tokens=140)
