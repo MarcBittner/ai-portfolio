@@ -88,6 +88,14 @@ public class ShopifyWebhookTests(WebApplicationFactory<Program> factory) : IClas
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await http.SendAsync(Hook(junk, Sign(junk)))).StatusCode);
     }
 
+    [Fact]
+    public async Task Oversized_body_is_413_before_any_signature_work()
+    {
+        var json = new string(' ', ShopifyIntake.MaxBodyBytes + 1);
+        var r = await factory.CreateClient().SendAsync(Hook(json, Sign(json)));
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, r.StatusCode);
+    }
+
     [Theory]
     [InlineData("new", 201)]
     [InlineData("replay", 200)]
