@@ -65,7 +65,7 @@ func Verify(f policy.File, proposal string) (policy.Report, []string) {
 }
 
 func Propose(ctx context.Context, chat llm.Chat, visitor, about string, f policy.File) Result {
-	reply, err := chat(ctx, visitor, system, Prompt(f, about, policy.Lint([]policy.File{f})), 450)
+	reply, err := chat(ctx, visitor, system, Prompt(f, about, policy.Lint([]policy.File{f})), 280)
 	if err != nil {
 		return Result{Reasons: []string{err.Error()}, After: policy.Report{Findings: []policy.Finding{}}}
 	}
