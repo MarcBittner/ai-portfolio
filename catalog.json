@@ -1683,5 +1683,10 @@
     "name": "selfserve-stateful-db-platform",
     "tag": "Plain-English database request to guarded GitOps plan and gated rollout",
     "url": "https://selfserve-stateful-db-platform.demo.tanglement.ai"
+  },
+  {
+    "name": "campaign-data-health",
+    "tag": "Is this number real? Data tests and cross-system checks decide whether a client report publishes; a model writes the note and code checks it.",
+    "url": "https://campaign-data-health.demo.tanglement.ai"
   }
 ]
