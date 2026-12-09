@@ -58,6 +58,12 @@ def test_a_third_party_sending_files_is_not_software_acting():
     assert triage.classify("Companies send monthly KPI packs that finance retypes.")["action"] != "act"
 
 
+def test_model_only_act_reading_asks_instead_of_refusing():
+    cases, _ = cases_for("hedge", {"cases": [{"n": 4, "action": "act"}]})
+    assert cases[3]["lane"] == "ASK_FIRST" and cases[4]["lane"] == "NOT_NOW"
+    assert roadmap.build(cases)["to_confirm"] == 1
+
+
 def test_parse_survives_a_cut_off_reply():
     assert llm.parse_list('Sure:\n{"n":1}\n{"n":2}\n{"n":', "cases") == {"cases": [{"n": 1}, {"n": 2}]}
     assert llm.parse_list("no", "cases") is None
