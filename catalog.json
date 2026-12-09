@@ -1913,5 +1913,10 @@
     "name": "fund-ai-readiness-triage",
     "tag": "An investment firm's first AI week: readiness score, request triage where the model can only tighten the reading, vendor terms checked sentence by sentence, and a 90-day plan.",
     "url": "https://fund-ai-readiness-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "classroom-ai-cost-router",
+    "tag": "LLM spend per classroom AI tool: code redacts student data and blocks jailbreaks, routes by a quality floor, and a person approves budget fixes; districts isolated by Postgres row security.",
+    "url": "https://classroom-ai-cost-router.demo.tanglement.ai"
   }
 ]
