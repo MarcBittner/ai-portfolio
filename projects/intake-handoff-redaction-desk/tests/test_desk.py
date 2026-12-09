@@ -60,3 +60,8 @@ def test_guided_flow_over_http():
     assert client.post("/api/approve", json={"run_id": r["run_id"]}).json()["ok"]
     assert client.get("/api/usage").json()["live"]["sent"] >= 1
     assert client.get("/health").status_code == 200 and "Intake handoff desk" in client.get("/").text
+
+
+def test_code_overrides_model_actions_it_can_check():
+    out, changed = ticket.enforce({"actions": ["collect_member_id", "call_back"]}, "id [MEMBER_ID_1]")
+    assert changed and out["actions"] == ["call_back", "schedule_first_visit"]

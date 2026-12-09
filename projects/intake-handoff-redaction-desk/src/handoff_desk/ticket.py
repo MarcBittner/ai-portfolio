@@ -69,6 +69,14 @@ def parse(text: str, fallback: dict) -> tuple[dict, list[str]]:
     return out, rejected
 
 
+def enforce(result: dict, masked: str) -> tuple[dict, bool]:
+    """Facts code can check override the model: no asking for an ID the note has, and every ticket schedules."""
+    actions = [a for a in result["actions"] if not (a == "collect_member_id" and "[MEMBER_ID" in masked)]
+    if "schedule_first_visit" not in actions:
+        actions.append("schedule_first_visit")
+    return {**result, "actions": actions}, actions != result["actions"]
+
+
 def gate(note: str, outbound: str) -> list[str]:
     """Last check on the exact bytes leaving for the operations system."""
     problems = []
