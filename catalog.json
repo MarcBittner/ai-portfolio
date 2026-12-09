@@ -1923,5 +1923,10 @@
     "name": "judge-calibration-bench",
     "tag": "Can an LLM judge be trusted to score an agent: a code grader, two judge prompts calibrated on labelled runs, and a gate that blocks the weak judge.",
     "url": "https://judge-calibration-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "broker-submission-desk",
+    "tag": "Insurance submissions: code accepts only fields it can quote from the document, a person settles conflicts, quotes are compared on coverage, and carrier appetite is searched.",
+    "url": "https://broker-submission-desk.demo.tanglement.ai"
   }
 ]
