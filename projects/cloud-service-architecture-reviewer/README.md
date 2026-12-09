@@ -8,7 +8,7 @@ A reviewer for the service inventory of a cloud platform on AWS. It reads one ro
 
 ## Try it in three minutes
 
-1. Press **Analyze the sample**. Eight services load and nine problems appear, ranked by a computed priority. Press **Explain** on any card: the label says which model wrote the sentence.
+1. Press **Analyze the sample**. Eight services load and eight problems appear, ranked by a computed priority. Press **Explain** on any card: the label says which model wrote the sentence.
 2. Open the **single-zone database** finding on `agreements-api`. Type a name, press **Approve**, then **Apply (simulated)**. The finding disappears and the Audit tab shows two hash-chained entries. Press Apply before Approve on another card: it is refused.
 3. Pick the **edge cases** sample and look at the single-zone ledger: making it multi-AZ would add $11,000 a month, above the $2,000 per-change limit, so approval is blocked with the reason shown.
 4. In the same sample the shared catalog database is read by three other services: blocked until there is a migration plan. The two-service case is not blocked.
