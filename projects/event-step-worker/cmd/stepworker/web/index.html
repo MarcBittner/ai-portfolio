@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event step worker</title>
+<link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px;color:#1c2128;background:#fafbfc}
+h1{margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #d8dee4;border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:7px 12px;margin:3px 4px 3px 0;border:1px solid #0969da;border-radius:6px;background:#fff;color:#0969da;cursor:pointer}
+button.main{background:#0969da;color:#fff}button.kill{border-color:#cf222e;color:#cf222e}button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eaeef2;padding:3px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;background:#eaeef2;font-size:13px}
+.completed,.PASS,.agrees{background:#dafbe1}.failed,.FAIL,.rejected{background:#ffebe9}.retrying,.queued,.running{background:#fff8c5}
+tr.worker_lost,tr.crash_injected,tr.step_failed,tr.run_failed{background:#ffebe9}tr.replayed,tr.effect_deduplicated{background:#ddf4ff}
+.muted{color:#656d76;font-size:13px}.stats b{font-size:20px;display:block}.stats{display:flex;gap:24px;flex-wrap:wrap;margin:8px 0}
+</style>
+</head>
+<body>
+<h1>Event step worker</h1>
+<p>An event starts an AI support agent: classify, draft, send. Each step is saved as it finishes. Kill the worker process and the run picks up where it stopped, without sending the email twice.</p>
+<p class="muted">Worker process: pid <b id="pid">…</b> · workers lost so far: <b id="crashes">…</b></p>
+
+<section>
+<h2>1. Send an event</h2>
+<textarea id="text" rows="2" maxlength="400">Checkout has been returning error 500 for all our customers since this morning.</textarea>
+<div>
+<button class="main" data-chaos='{"step":"send-reply","kind":"crash"}'>Run, and kill the worker after the email leaves</button>
+<button data-chaos='{}'>Clean run</button>
+<button data-chaos='{"step":"draft-reply","kind":"flaky","n":2}'>Model step fails twice</button>
+<button data-chaos='{"step":"send-reply","kind":"fatal"}'>Bad recipient (no retry)</button>
+<button id="dup">Deliver the same event twice</button>
+<button class="kill" id="kill">Kill the worker now (SIGKILL)</button>
+</div>
+<p id="msg" class="muted"></p>
+</section>
+
+<section id="runbox" hidden>
+<h2><span id="rid"></span> <span id="status" class="tag"></span></h2>
+<div class="stats">
+<div><b id="execs">0</b>step bodies executed</div>
+<div><b id="replays">0</b>replays from journal</div>
+<div><b id="emails">0</b>emails sent</div>
+<div><b id="dups">0</b>duplicate sends blocked</div>
+</div>
+<div id="outputs"></div>
+<table><thead><tr><th>#</th><th>ms</th><th>journal entry</th><th>step</th><th>detail</th></tr></thead><tbody id="journal"></tbody></table>
+<p><button class="main" id="inv" disabled>2. Ask the model what happened</button></p>
+<div id="invout"></div>
+</section>
+
+<section>
+<h2>3. One tenant floods the queue</h2>
+<p class="muted">16 jobs from a noisy tenant, then 3 from a quiet one, on 4 worker slots. Measured live.</p>
+<button id="burst">Compare FIFO with fair scheduling</button>
+<table id="burstout"></table>
+</section>
+
+<section>
+<h2>4. Check the guarantees</h2>
+<p class="muted">Seven failure cases run against real worker processes. The model is left out so the result repeats.</p>
+<button id="eval">Run the eval</button>
+<table id="evalout"></table>
+</section>
+
+<p class="muted">All data is made up. "Email" is a recorded line in this service; nothing is sent.</p>
+
+<script>
+const $ = id => document.getElementById(id);
+let current = null, timer = null;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = (cells, cls, tag = 'td') => { const tr = el('tr', undefined, cls); cells.forEach(c => tr.append(el(tag, c))); return tr; };
+async function api(path, body, method) {
+  const r = await fetch(path, {method: method || (body ? 'POST' : 'GET'), body: body && JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+async function worker() {
+  try { const w = await api('/api/worker'); $('pid').textContent = w.pid; $('crashes').textContent = w.crashes; } catch {}
+}
+function watch(id) {
+  current = id; clearTimeout(timer);
+  $('runbox').hidden = false; $('invout').replaceChildren(); $('inv').disabled = true;
+  poll(id);
+}
+async function poll(id) {
+  if (id !== current) return;
+  let done = false;
+  try {
+    const {run, effects} = await api('/api/runs/' + id);
+    if (id !== current) return;
+    done = run.status === 'completed' || run.status === 'failed';
+    $('rid').textContent = run.id + ' · ' + run.event.name;
+    $('status').textContent = run.status; $('status').className = 'tag ' + run.status;
+    $('execs').textContent = Object.values(run.executions).reduce((a, b) => a + b, 0);
+    $('replays').textContent = run.replays;
+    $('emails').textContent = effects.length;
+    $('dups').textContent = effects.reduce((a, e) => a + e.duplicates_blocked, 0);
+    const out = [];
+    for (const e of run.journal) if (e.type === 'step_completed' && e.result.source) {
+      const p = el('p'); p.append(el('b', e.step + ': '), e.result.text + ' ', el('span', e.result.source, 'tag')); out.push(p);
+    }
+    $('outputs').replaceChildren(...out);
+    $('journal').replaceChildren(...run.journal.map(e => row([e.seq, e.ms, e.type.replaceAll('_', ' '), e.step || '', (e.attempt > 1 ? 'attempt ' + e.attempt + '. ' : '') + (e.note || '')], e.type)));
+    $('inv').disabled = !done;
+  } catch (e) { $('msg').textContent = e.message; done = true; }
+  worker();
+  if (!done) timer = setTimeout(() => poll(id), 400);
+}
+async function send(chaos, id) {
+  return api('/api/events', {id, name: 'ticket.created', text: $('text').value, chaos});
+}
+document.querySelectorAll('[data-chaos]').forEach(b => b.onclick = async () => {
+  $('msg').textContent = '';
+  try { watch((await send(JSON.parse(b.dataset.chaos))).run); } catch (e) { $('msg').textContent = e.message; }
+});
+$('dup').onclick = async () => {
+  try {
+    const id = 'evt-' + Math.random().toString(36).slice(2, 8);
+    const a = await send({}, id), b = await send({}, id);
+    $('msg').textContent = `Event ${id} delivered twice: first started ${a.run}, second returned ${b.run} (duplicate: ${b.duplicate}). One run only.`;
+    watch(a.run);
+  } catch (e) { $('msg').textContent = e.message; }
+};
+$('kill').onclick = async () => {
+  try { $('msg').textContent = 'Killed worker pid ' + (await api('/api/worker/kill', null, 'POST')).killed_pid + '. A new one is starting.'; } catch (e) { $('msg').textContent = e.message; }
+  setTimeout(() => { worker(); if (current) { clearTimeout(timer); poll(current); } }, 300);
+};
+$('inv').onclick = async () => {
+  $('inv').disabled = true;
+  $('invout').replaceChildren(el('p', 'Reading the journal… a shared CPU model can take up to a minute.', 'muted'));
+  try {
+    const r = await api(`/api/runs/${current}/investigate`, null, 'POST');
+    const code = el('p'); code.append(el('b', 'Code verdict: '), r.code.verdict + '. ' + r.code.why + (r.code.cites ? ' (lines ' + r.code.cites.map(n => '#' + n).join(', ') + ')' : ''));
+    const model = el('p'); model.append(el('b', 'Model says: '), r.model_text || 'nothing', ' ', el('span', r.model_source, 'tag'));
+    const verdict = {agrees: 'Accepted: same verdict as the code, and every cited line exists.',
+      rejected: 'Rejected: ' + (r.invented_cites ? 'it cites lines that do not exist (' + r.invented_cites.join(', ') + ').' : 'its verdict does not match the journal. Trust the code verdict.'),
+      unavailable: 'No model answer. The code verdict stands on its own.'}[r.check];
+    const check = el('p'); check.append(el('span', verdict, 'tag ' + r.check));
+    $('invout').replaceChildren(code, model, check);
+  } catch (e) { $('invout').replaceChildren(el('p', e.message)); }
+  $('inv').disabled = false;
+};
+$('burst').onclick = async () => {
+  $('burst').disabled = true;
+  $('burstout').replaceChildren(row(['running…']));
+  try {
+    const rs = await api('/api/burst', null, 'POST');
+    $('burstout').replaceChildren(row(['scheduler', 'noisy tenant: longest wait', 'quiet tenant: longest wait'], '', 'th'), ...rs.map(r => row([r.mode, r.noisy_max_wait_ms + ' ms', r.quiet_max_wait_ms + ' ms'])));
+  } catch (e) { $('burstout').replaceChildren(row([e.message])); }
+  $('burst').disabled = false;
+};
+$('eval').onclick = async () => {
+  $('eval').disabled = true;
+  $('evalout').replaceChildren(row(['running…']));
+  try {
+    const rs = await api('/api/eval');
+    $('evalout').replaceChildren(...rs.map(r => row([r.pass ? 'PASS' : 'FAIL', r.scenario, (r.failures || []).join('; ')], r.pass ? 'PASS' : 'FAIL')));
+  } catch (e) { $('evalout').replaceChildren(row([e.message])); }
+  $('eval').disabled = false;
+};
+worker();
+</script>
+</body>
+</html>
