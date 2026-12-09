@@ -114,4 +114,6 @@ def triage(name: str, visitor: str = "") -> dict:
     return {"verdict": d["verdict"], "change": d.get("change"), "why": str(d.get("why", ""))[:300],
             "source": "model", "report_action": report["action"], "model": reply["model"],
             "tier": reply["tier"], "tier_label": reply["label"],
-            "model_note": "verdict and change id checked by code"}
+            "model_note": "verdict and change id checked by code" + (
+                f"; the rules point to {rule['change']}" if d.get("change") != rule["change"]
+                else "")}
