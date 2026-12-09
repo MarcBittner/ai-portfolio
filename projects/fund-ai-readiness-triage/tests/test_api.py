@@ -44,4 +44,4 @@ def test_vendor_and_eval():
 def test_gate_enforces_a_model_raise():
     body = {**HEDGE, "case_id": "U1", "decision": "approve",
             "cases": [{"data": "mnpi", "action": "act"}]}
-    assert client.post("/api/decide", json=body).status_code == 409
+    assert "ask first" in client.post("/api/decide", json=body).json()["detail"]
