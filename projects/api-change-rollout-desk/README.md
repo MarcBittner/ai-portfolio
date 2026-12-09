@@ -24,7 +24,7 @@ You can also open the proposed document, edit it and review your own change.
 
 ## Limits
 
-The diff covers a practical subset of OpenAPI 3 (JSON bodies, local references, no `oneOf`/`allOf`). Publishing, the rollout and its error rates are simulated. The audit trail lives in memory. The model is a small free one on a CPU, so a new draft can take a minute or two, and when it is busy you get the template.
+The check on the model covers teams, numbers, safety claims and cut-off text, not which endpoint it ties to which team; the findings table is the source of truth. The diff covers a practical subset of OpenAPI 3 (JSON bodies, local references, no `oneOf`/`allOf`). Publishing, the rollout and its error rates are simulated. The audit trail lives in memory. The model is a small free one on a CPU, so a new draft can take a minute or two, and when it is busy you get the template.
 
 ## Technical details
 

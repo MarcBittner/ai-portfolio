@@ -1703,5 +1703,10 @@
     "name": "api-contract-gate",
     "tag": "An API change gate: diffs two OpenAPI specs, compiles each team's TypeScript against the regenerated client, and checks the model's non-breaking repair plan before accepting it.",
     "url": "https://api-contract-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "api-change-rollout-desk",
+    "tag": "A shared-API change desk: breaking changes and gateway standards decided by code, affected teams and their traffic, a model-drafted notice that is fact-checked, an approval gate, a regional canary and agent tool definitions. TypeScript.",
+    "url": "https://api-change-rollout-desk.demo.tanglement.ai"
   }
 ]
