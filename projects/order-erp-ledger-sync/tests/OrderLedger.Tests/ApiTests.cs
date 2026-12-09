@@ -1,0 +1,56 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Xunit;
+
+namespace OrderLedger.Tests;
+
+public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+{
+    HttpClient Client() => factory.CreateClient();
+
+    static HttpRequestMessage Post(string key, object body)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/orders") { Content = JsonContent.Create(body) };
+        if (key != "") req.Headers.Add("Idempotency-Key", key);
+        return req;
+    }
+
+    [Fact]
+    public async Task Health_is_ok() => Assert.Equal(HttpStatusCode.OK, (await Client().GetAsync("/health")).StatusCode);
+
+    [Fact]
+    public async Task Missing_idempotency_key_is_400()
+    {
+        var r = await Client().SendAsync(Post("", new { customerRef = "c", lines = new[] { new { sku = "WATER-BTL-1L", qty = 1 } } }));
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+    }
+
+    [Fact]
+    public async Task Order_is_created_once_posts_to_the_ledger_and_replay_is_200()
+    {
+        var http = Client();
+        await http.PostAsync("/api/demo/reset", null);
+        var body = new { customerRef = "api-test", lines = new[] { new { sku = "WATER-BTL-1L", qty = 2 } } };
+        var first = await http.SendAsync(Post("api-1", body));
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        var again = await http.SendAsync(Post("api-1", body));
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+
+        await http.PostAsync("/api/sync/run", null);
+        var ledger = await http.GetFromJsonAsync<List<System.Text.Json.JsonElement>>("/api/ledger");
+        Assert.Single(ledger!);
+        var rec = await http.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/reconciliation");
+        Assert.Equal(0, rec.GetProperty("findings").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Unknown_sku_is_409_with_a_code()
+    {
+        var http = Client();
+        await http.PostAsync("/api/demo/reset", null);
+        var r = await http.SendAsync(Post("api-2", new { customerRef = "c", lines = new[] { new { sku = "NOPE", qty = 1 } } }));
+        Assert.Equal(HttpStatusCode.Conflict, r.StatusCode);
+        Assert.Contains("unknown_sku", await r.Content.ReadAsStringAsync());
+    }
+}

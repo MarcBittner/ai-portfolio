@@ -94,6 +94,35 @@ jobs:
       - run: npm run build
       - run: npm test
 
+  order-erp-ledger-sync:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/order-erp-ledger-sync
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
+        ports: ["1433:1433"]
+    env:
+      ORDERLEDGER_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: dotnet build src/OrderLedger.Api -c Release -warnaserror
+      - run: dotnet test tests/OrderLedger.Tests --logger "console;verbosity=normal"
+      - run: cat tests/OrderLedger.Tests/bin/Debug/net8.0/perf-results.md
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-audit --no-fund
+        working-directory: projects/order-erp-ledger-sync/web
+      - run: npm run build
+        working-directory: projects/order-erp-ledger-sync/web
+      - run: docker build -t order-ledger-sync .
+
   prediction-market-feed-lab:
     runs-on: ubuntu-latest
     defaults:
