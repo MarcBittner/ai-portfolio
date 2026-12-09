@@ -48,7 +48,7 @@ function show(r){runId=r.run_id;$("resultCard").hidden=false;$("status").textCon
  r.steps.forEach(st=>{s.append(el("h3",st.title));if(st.results)s.append(el("p",st.results.filter(x=>x.ok).length+" of "+st.results.length+" existing tests pass today, so CI would not catch a problem here.","mute"));
   (st.attempts||[]).forEach(a=>{s.append(el("span",a.source,"tag"),el("pre",a.code),checks(a.checks))});if(st.diff)s.append(el("pre",st.diff))});
  if(r.status==="no_defect")s.append(el("p","No test could be made to fail without contradicting the rule, so the agent changes nothing.","ok"));
- $("approve").hidden=r.status!=="awaiting_approval";$("approveMsg").textContent=""}
+ $("approve").hidden=r.status!=="awaiting_approval";$("approveMsg").textContent="";$("who").value="priya"}
 $("run").onclick=async()=>{const b=$("run");b.disabled=true;b.textContent="Running… (a small model can take 30 s)";try{show(await api("/api/run",{case:$("case").value,use_model:$("model").checked}))}catch(e){alert(e.message)}b.disabled=false;b.textContent="Run agent";side()};
 $("ok").onclick=async()=>{const r=await api("/api/runs/"+runId+"/approve",{approver:$("who").value});$("status").textContent=r.status.replaceAll("_"," ");const m=$("approveMsg");m.className=r.ok?"ok":"no";
  m.textContent=r.ok?(r.status.startsWith("merged")?"Approved by "+r.approvers.join(" and ")+". Merge is simulated.":"Recorded. A second, different person must approve."):r.reason;if(r.ok&&r.status==="partially_approved")$("who").value="sam";side()};
