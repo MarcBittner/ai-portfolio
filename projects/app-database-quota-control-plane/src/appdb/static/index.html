@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL database as a service for developer apps</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16191d;--dim:#626b76;--line:#dde1e6;--acc:#1d5bd8;--bad:#b3261e;--good:#157347}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px}.dim{color:var(--dim)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;background:#fff}
+textarea{font-family:ui-monospace,monospace;font-size:13px}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:7px 13px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:14px}
+.app{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}.app.on{border-color:var(--acc)}
+.bar{height:8px;background:#e8ebef;border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}.bar i.full{background:var(--bad)}
+pre{background:#10151c;color:#e6edf3;border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+.out{margin-top:10px}.tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:12.5px;font-weight:600;background:#e7f3ec;color:var(--good)}.tag.bad{background:#fbeaea;color:var(--bad)}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>SQL database as a service for developer apps</h1>
+<p class="dim">Third-party developers build apps on your platform and each app wants a database. The platform has to give it one in seconds and make sure no app can hurt another. Everything here runs for real, one isolated database per app.</p>
+
+<section>
+<h2>1. Describe your app, get a database</h2>
+<input id="name" value="trivia-night" aria-label="app name">
+<div class="row"><input id="desc" value="A trivia game for a community: players answer questions and climb a leaderboard." aria-label="description"></div>
+<div class="row"><button id="create">Create database</button><span class="dim" id="wait"></span></div>
+<div class="out" id="schema"></div>
+</section>
+
+<div class="apps" id="apps"></div>
+
+<section>
+<h2>2. Query it <span class="dim" id="which"></span></h2>
+<textarea id="sql" rows="3">SELECT name, type FROM sqlite_master ORDER BY type DESC, name</textarea>
+<div class="row"><button id="run">Run</button><span id="samples" class="row" style="margin:0"></span></div>
+<div class="out scroll" id="result"></div>
+</section>
+
+<section>
+<h2>3. Be a bad neighbour</h2>
+<p class="dim">Each button misbehaves as the selected app. The platform stops it, then checks that the other app still answers.</p>
+<div class="row">
+<button class="alt" data-drill="runaway">Run an endless query</button>
+<button class="alt" data-drill="fill_disk">Fill the disk</button>
+<button class="alt" data-drill="cross_tenant">Open another app's database</button>
+<button class="alt" data-drill="burst">Send 60 requests at once</button>
+</div>
+<div class="out" id="drill"></div>
+</section>
+
+<section>
+<h2>4. Change the plan</h2>
+<p class="dim">Fill the disk on <b>free</b>, move the app to <b>pro</b>, and the same write succeeds. No restart, no migration.</p>
+<div class="row"><button class="alt" data-plan="free">free</button><button class="alt" data-plan="pro">pro</button></div>
+<div class="scroll"><table id="plans"></table></div>
+<div class="out" id="planmsg"></div>
+</section>
+</main>
+<script>
+const sid=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2));
+let apps=[],selected=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function call(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':sid},body:body&&JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok&&!d.result)throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+'). App names use lower case letters, digits and dashes.');
+  return d;
+}
+function card(a){
+  const pct=Math.min(100,Math.round(a.used_kb/a.plan.storage_kb*100));
+  return `<div class="app ${a.id===selected?'on':''}" data-id="${a.id}"><b>${esc(a.name)}</b> <span class="tag">${a.plan.name}</span>
+  <div class="bar"><i class="${pct>=90?'full':''}" style="width:${pct}%"></i></div>
+  <div class="dim">${a.used_kb} of ${a.plan.storage_kb} KB · ${a.plan.per_second} req/s<br>${a.served} served · ${a.refused} refused<br>tables: ${esc(a.tables.join(', ')||'none')}</div></div>`;
+}
+function draw(){
+  $('apps').innerHTML=apps.map(card).join('');
+  const a=apps.find(x=>x.id===selected);
+  $('which').textContent=a?'as '+a.name:'';
+  $('samples').innerHTML=a?a.tables.slice(0,3).map(t=>`<button class="alt" data-table="${esc(t)}">${esc(t)}</button>`).join(''):'';
+}
+function update(a){apps=apps.map(x=>x.id===a.id?a:x);draw()}
+async function load(){
+  const d=await call('/api/state');apps=d.apps;
+  if(!apps.some(a=>a.id===selected))selected=apps[apps.length-1].id;
+  $('plans').innerHTML='<tr><th>plan</th><th>storage</th><th>requests/s</th><th>burst</th><th>time per query</th><th>rows per query</th></tr>'+d.plans.map(p=>`<tr><td>${p.name}</td><td>${p.storage_kb} KB</td><td>${p.per_second}</td><td>${p.burst}</td><td>${p.query_ms} ms</td><td>${p.max_rows}</td></tr>`).join('');
+  draw();
+}
+async function busy(btn,box,fn){btn.disabled=true;try{await fn()}catch(e){$(box).innerHTML=`<span class="tag bad">${esc(e.message)}</span>`}finally{btn.disabled=false}}
+$('create').onclick=e=>busy(e.target,'schema',async()=>{
+  $('wait').textContent='A model is drafting the tables…';
+  try{
+    const d=await call('/api/apps',{name:$('name').value.trim(),description:$('desc').value});
+    selected=d.app.id;await load();
+    $('schema').innerHTML=`<span class="tag">${d.schema.source==='model'?'schema written by a model':'schema from template'}</span> <span class="dim">${esc(d.schema.label)}</span><pre>${esc(d.schema.statements.join(';\n'))};</pre>`;
+  }finally{$('wait').textContent=''}
+});
+$('run').onclick=e=>busy(e.target,'result',async()=>{
+  const d=await call(`/api/apps/${selected}/query`,{sql:$('sql').value}),r=d.result;update(d.app);
+  let h=`<span class="tag ${r.ok?'':'bad'}">${r.ok?'ok':r.code}</span> <span class="dim">${esc(r.message)}${r.ok?' · '+r.ms+' ms':''}</span>`;
+  if(r.columns.length)h+='<table><tr>'+r.columns.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>'+r.rows.map(row=>'<tr>'+row.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')+'</table>';
+  $('result').innerHTML=h;
+});
+document.addEventListener('click',e=>{
+  const t=e.target,c=t.closest('.app');
+  if(c){selected=c.dataset.id;draw()}
+  if(t.dataset.table){$('sql').value=`SELECT * FROM "${t.dataset.table}" LIMIT 10`;$('run').click()}
+  if(t.dataset.drill)busy(t,'drill',async()=>{
+    const d=await call(`/api/apps/${selected}/drill`,{kind:t.dataset.drill});update(d.app);await load();
+    $('drill').innerHTML=`<pre>${esc(d.sql)}</pre><span class="tag bad">${esc(d.code)}</span> ${esc(d.summary)}<br><span class="tag ${d.neighbour.ok?'':'bad'}">${esc(d.neighbour.name)} ${d.neighbour.ok?'unaffected':'affected'}</span> <span class="dim">its query answered in ${d.neighbour.ms} ms</span>`;
+  });
+  if(t.dataset.plan)busy(t,'planmsg',async()=>{
+    const d=await call(`/api/apps/${selected}/plan`,{plan:t.dataset.plan});update(d.app);
+    $('planmsg').innerHTML=`<span class="tag">${esc(d.app.name)} is on ${d.app.plan.name}</span>`;
+  });
+});
+load();
+</script>
+</body>
+</html>
