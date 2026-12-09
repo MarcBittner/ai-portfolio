@@ -96,4 +96,12 @@ def test_model_is_handed_the_whole_dependant_list(graph, monkeypatch):
     monkeypatch.setattr(assistant, "_call", lambda user, visitor: sent.append(user) or (bad, "fallback", "small model"))
     out = assistant.ask(graph, "what depends on payment-gw")
     assert out["rejected"] == ["leaves out order-api"] and out["answer"] == out["facts"]
-    assert sent[0].endswith("through another one: order-api, mobile-app, web-store")
+    assert sent[0].endswith("of this form: If payment-gw fails, it affects order-api, mobile-app, web-store.")
+
+
+def test_indirect_dependants_called_direct_are_rejected(graph, monkeypatch):
+    bad = "The payment connector (payment-gw) breaking affects the order-api, mobile-app, and web-store systems directly."
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway")
+    monkeypatch.setattr(assistant, "_call", lambda *a: (bad, "fallback", "small model"))
+    out = assistant.ask(graph, "what depends on payment-gw")
+    assert out["rejected"] == ["calls indirect links direct"] and out["answer"] == out["facts"]
