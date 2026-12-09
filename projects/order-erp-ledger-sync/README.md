@@ -66,7 +66,7 @@ cd web && npm install && npm run build
 
 ## What the live demo uses
 
-The live demo runs the in-memory store, not SQL Server. The demo hosts are ARM machines and SQL Server 2022 images are x86 only (Azure SQL Edge, the ARM option, is retired). Both stores implement the same two interfaces and run the **same 12 contract tests**: the memory store everywhere, the SQL Server store in CI and locally against a real SQL Server 2022 container. The schema, procedures and index above are exercised by those runs, not by the live page. The ERP is simulated in the same process and its faults are injected from the buttons.
+The live demo runs the in-memory store, not SQL Server. The demo hosts are ARM machines and SQL Server 2022 images are x86 only (Azure SQL Edge, the ARM option, is retired). Both stores implement the same two interfaces and run the **same 11 contract test cases**: the memory store everywhere, the SQL Server store in CI and locally against a real SQL Server 2022 container. The schema, procedures and index above are exercised by those runs, not by the live page. The ERP is simulated in the same process and its faults are injected from the buttons.
 
 ## Deploy to Azure
 
