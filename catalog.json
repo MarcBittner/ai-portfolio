@@ -1763,5 +1763,10 @@
     "name": "fhir-feed-onboarding-gate",
     "tag": "Taking a new health plan's feed live: a model proposes FHIR fields, code checks them against the values, a person approves, and tenant-isolation attacks gate the release.",
     "url": "https://fhir-feed-onboarding-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "signed-image-release-desk",
+    "tag": "Is this image safe to ship? Reproducible multi-arch build, signed provenance checked at delivery, retention that spares what customers run, model triage of build failures.",
+    "url": "https://signed-image-release-desk.demo.tanglement.ai"
   }
 ]

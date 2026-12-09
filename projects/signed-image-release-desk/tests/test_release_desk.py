@@ -46,7 +46,8 @@ def test_next_version():
 def test_model_answer_is_checked_against_the_log():
     log = "#1 ERROR: no space left on device"
     ok = '{"class":"disk","step":"x","evidence":"no space left on device","fix":"prune"}'
-    assert triage.validate(ok, log)[0]["class"] == "disk"
+    checked = triage.validate(ok, log)[0]
+    assert checked["fix"] == triage.CLASSES["disk"] and checked["suggestion"] == "prune"
     assert triage.validate(ok.replace("no space left on device", "invented line"), log)[0] is None
     assert triage.validate("not json", log)[0] is None
 
