@@ -2608,5 +2608,10 @@
     "name": "vuln-sla-escalation-desk",
     "tag": "A small security team gets findings from everywhere: cloud, container images, code dependencies, company laptops and the product's own connected device.",
     "url": "https://vuln-sla-escalation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "group-health-quote-engine",
+    "tag": "A broker sends an employee census and wants a price today. This prices it on three health plans, shows how every person's premium was worked out, and holds the quote when the census has a problem a person needs to fix.",
+    "url": "https://group-health-quote-engine.demo.tanglement.ai"
   }
 ]
