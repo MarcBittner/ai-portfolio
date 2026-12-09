@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intake handoff desk</title><link rel="icon" href="data:,"><style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f5f2;color:#1d2327}
+main{max-width:980px;margin:auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #e2dfd8;border-radius:8px;padding:16px;margin:14px 0}
+textarea{width:100%;box-sizing:border-box;min-height:130px;font:13px/1.5 ui-monospace,monospace;padding:8px}
+button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #2b5c4f;background:#fff;color:#2b5c4f;cursor:pointer;margin:0 6px 6px 0}
+button.primary{background:#2b5c4f;color:#fff}button[aria-pressed=true]{background:#dcebe6}button:disabled{opacity:.45;cursor:default}
+pre{white-space:pre-wrap;background:#f3f2ee;padding:10px;border-radius:6px;font-size:12.5px;margin:6px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.two{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e8e5de;padding:4px 8px;text-align:left}
+.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;background:#e8e5de}
+.ok{background:#d8efdc}.bad{background:#f9dcd6}small{color:#666}
+</style></head><body><main>
+<h1>Intake handoff desk</h1>
+<p>Turns a referral or intake note into a scheduling ticket. Identifiers are masked and clinical sentences held back <b>before</b> any model sees the note. A person approves before anything is sent. All data here is invented; do not paste real patient information.</p>
+<section><h2>1. Pick a note and run it</h2><div id="samples"></div>
+<textarea id="note" aria-label="intake note"></textarea>
+<p><label><input type="checkbox" id="model" checked> use the model (off = deterministic rules only)</label></p>
+<button class="primary" id="run">Run</button> <span id="status" role="status"></span></section>
+<div id="result" hidden>
+<div class="two"><section><h2>What left the privacy boundary</h2><small id="counts"></small><pre id="masked"></pre></section>
+<section><h2>Held back (clinical, never sent)</h2><pre id="withheld"></pre></section></div>
+<section><h2>2. Proposed operations ticket <span class="tag" id="source"></span></h2><table id="ticket"></table>
+<p id="rejected"></p><p id="gate"></p>
+<button class="primary" id="approve">Approve and send to scheduling</button><pre id="sendlog" hidden></pre></section></div>
+<section><h2>3. Does the privacy filter work? <button id="evalbtn">Run the eval</button></h2><div id="eval"></div></section>
+<section><h2>4. Is anyone using it? <button id="usagebtn">Show usage</button></h2><div id="usage"></div></section>
+<p><small><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/intake-handoff-redaction-desk#technical-details">README: technical details</a></small></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const d=await r.json();if(!r.ok)throw new Error(d.detail&&typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');return d}
+let runId=null;
+api('/api/samples').then(list=>{list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.title;b.onclick=()=>pick(s,b);$('samples').append(b);if(!i)pick(s,b)})});
+function pick(s,b){$('note').value=s.note;$('result').hidden=true;[...$('samples').children].forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$('run').onclick=async()=>{$('run').disabled=true;$('result').hidden=true;$('status').textContent=$('model').checked?'Running. A small shared model can take up to 40 seconds.':'Running.';
+ try{const d=await api('/api/run',{note:$('note').value,use_model:$('model').checked});runId=d.run_id;
+ $('masked').textContent=d.model_saw||('(no model call)\n'+d.masked);
+ $('counts').textContent='masked: '+(Object.entries(d.masked_counts).map(([k,v])=>v+' '+k).join(', ')||'nothing');
+ $('withheld').textContent=d.withheld.join('\n')||'(none)';
+ $('source').textContent='source: '+d.source;
+ $('ticket').innerHTML=Object.entries(d.ticket).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc([].concat(v).join(', ')||'not stated')+'</td></tr>').join('');
+ $('rejected').textContent=d.rejected_fields.length?'Model values rejected by the schema, rules used for: '+d.rejected_fields.join(', '):'';
+ $('gate').innerHTML=d.blocked.length?'<span class="tag bad">BLOCKED</span> '+d.blocked.map(esc).join('; '):'<span class="tag ok">gate passed</span> no identifier or clinical term in the outbound ticket';
+ $('approve').disabled=d.blocked.length>0;$('sendlog').hidden=true;$('result').hidden=false;$('status').textContent='Done in '+(d.ms/1000).toFixed(1)+' s'}
+ catch(e){$('status').textContent=e.message}$('run').disabled=false};
+$('approve').onclick=async()=>{try{const d=await api('/api/approve',{run_id:runId});
+ $('sendlog').textContent=d.log.join('\n')+'\nrecords created for this request: '+d.records_for_key+(d.already_sent?' (already sent earlier; nothing duplicated)':'')}
+ catch(e){$('sendlog').textContent=e.message}$('sendlog').hidden=false};
+$('evalbtn').onclick=async()=>{const d=await api('/api/eval');
+ const t=(name,s)=>'<h2>'+name+' ('+s.notes+' notes)</h2><table><tr><th>identifier class</th><th>caught</th><th>missed</th></tr>'+Object.entries(s.classes).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v.caught+'/'+v.total+'</td><td>'+(v.total-v.caught)+'</td></tr>').join('')+'<tr><td>clinical phrases</td><td>'+(s.clinical_phrases-s.clinical_leaks.length)+'/'+s.clinical_phrases+'</td><td>'+s.clinical_leaks.length+'</td></tr></table>';
+ $('eval').innerHTML='<p><span class="tag '+(d.gate==='pass'?'ok':'bad')+'">release gate: '+d.gate+'</span> gated on the core set</p>'+t('Core set',d.core)+t('Hard set, written to break the filter (reported, not gated)',d.hard)
+ +'<p>Known misses: '+d.hard.misses.map(m=>esc(m.kind+' "'+m.value+'"')).concat(d.hard.clinical_leaks.map(p=>esc('clinical "'+p+'"'))).join('; ')+'. This is why a person approves every ticket.</p>'};
+$('usagebtn').onclick=async()=>{const d=await api('/api/usage'),l=d.live,a=d.assumptions;
+ $('usage').innerHTML='<p>Since this server started: '+l.runs+' runs, '+l.sent+' sent, '+l.blocked+' blocked, about '+l.tokens_est+' model tokens ($'+l.cost_usd_est+' at an assumed $'+a.usd_per_1k_tokens+'/1k), '+l.hours_saved+' hours saved.</p>'
+ +'<p><small>Hours saved assume '+a.manual_minutes_per_note+' minutes by hand against '+a.review_minutes_per_note+' minutes of review per sent ticket. The table below is invented sample history showing the adoption view, not real usage.</small></p>'
+ +'<table><tr><th>week (sample)</th><th>active users</th><th>runs</th><th>sent</th><th>hours saved</th></tr>'+d.seeded_history.map(w=>'<tr><td>'+w.week+'</td><td>'+w.active_users+'</td><td>'+w.runs+'</td><td>'+w.sent+'</td><td>'+w.hours_saved+'</td></tr>').join('')+'</table>'};
+</script></body></html>
