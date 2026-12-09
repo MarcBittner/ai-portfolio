@@ -2103,5 +2103,10 @@
     "name": "platform-rationalization-desk",
     "tag": "An enterprise platform portfolio held to 99.9% availability and a 15% change-failure target: AI-change approver policy per platform and a retirement plan whose savings, migration cost and blockers are computed by code, with the executive note checked.",
     "url": "https://platform-rationalization-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "team-slo-rollout-planner",
+    "tag": "One reliability standard rolled out to teams that run differently: the stack's real availability ceiling, matching burn-rate alerts and a rollout wave, proposed by a model and checked in code.",
+    "url": "https://team-slo-rollout-planner.demo.tanglement.ai"
   }
 ]
