@@ -1873,5 +1873,10 @@
     "name": "mysql-rds-cutover-rehearsal",
     "tag": "Rehearses an on-prem MySQL to RDS cutover on two real database servers under live writes: GO only if the switch and the way back lose nothing; a model reads the worry and the log.",
     "url": "https://mysql-rds-cutover-rehearsal.demo.tanglement.ai"
+  },
+  {
+    "name": "team-scorecard-desk",
+    "tag": "One team's week: service Scorecards, a gate for AI-written changes where a model can only add caution, and a quarter plan after on-call load, with the pushback note checked by code.",
+    "url": "https://team-scorecard-desk.demo.tanglement.ai"
   }
 ]
