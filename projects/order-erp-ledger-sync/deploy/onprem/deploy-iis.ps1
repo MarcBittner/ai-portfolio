@@ -47,6 +47,9 @@ if (Get-Website -Name $SiteName -ErrorAction SilentlyContinue) { Stop-Website -N
 if (-not (Test-Path "IIS:\AppPools\$SiteName")) { New-WebAppPool -Name $SiteName | Out-Null }
 Set-ItemProperty "IIS:\AppPools\$SiteName" -Name managedRuntimeVersion -Value ''
 robocopy $publish $Path /MIR /NFL /NDL /NJH /NJS | Out-Null
+# web.config holds the connection string: readable by administrators and the app pool only.
+icacls (Join-Path $Path 'web.config') /inheritance:r /grant:r 'BUILTIN\Administrators:F' 'NT AUTHORITY\SYSTEM:F' "IIS AppPool\${SiteName}:R" | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'could not restrict web.config' }
 if (-not (Get-Website -Name $SiteName -ErrorAction SilentlyContinue)) {
   New-Website -Name $SiteName -PhysicalPath $Path -ApplicationPool $SiteName -Port $Port | Out-Null
 }

@@ -28,8 +28,8 @@ jobs:
     env:
       ORDERLEDGER_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/OrderLedger.Api -c Release -warnaserror
@@ -45,10 +45,12 @@ jobs:
       run:
         working-directory: projects/order-erp-ledger-sync/web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: "22" }
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - name: Production dependencies have no known high or critical vulnerability
+        run: npm audit --omit=dev --audit-level=high
       - run: npm run build
       - name: The content security policy blocks inline handlers, so the built page must have none
         run: "! grep -q 'onload=' dist/web/browser/index.html"
@@ -59,8 +61,8 @@ jobs:
       run:
         working-directory: projects/order-erp-ledger-sync
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - name: Run the contracts library on the real .NET Framework 4.8 runtime
@@ -75,8 +77,8 @@ jobs:
       run:
         working-directory: projects/order-erp-ledger-sync
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - name: NuGet vulnerabilities (direct and transitive), fail on high or critical
@@ -103,15 +105,25 @@ jobs:
     permissions:
       contents: read
       security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { language: csharp, build-mode: manual }
+          - { language: javascript-typescript, build-mode: none }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        if: matrix.language == 'csharp'
         env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
-          languages: csharp
-          build-mode: manual
-      - run: dotnet build projects/order-erp-ledger-sync/src/OrderLedger.Api -c Release
-      - uses: github/codeql-action/analyze@v3
-        with: { category: /language:csharp }
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          source-root: projects/order-erp-ledger-sync
+      - run: dotnet build src/OrderLedger.Api -c Release
+        if: matrix.language == 'csharp'
+        working-directory: projects/order-erp-ledger-sync
+      - uses: github/codeql-action/analyze@v4
+        with: { category: "/language:${{ matrix.language }}" }
