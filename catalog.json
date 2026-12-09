@@ -2503,5 +2503,15 @@
     "name": "specialty-surgical-intake-agent-desk",
     "tag": "An AI intake agent for a specialty surgery practice, with a nurse or surgeon in the loop and an evaluation gate in front of every release.",
     "url": "https://specialty-surgical-intake-agent-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "hermetic-build-replay-checker",
+    "tag": "A checker for the question \"can this build be replayed exactly?\" It takes a recorded build (every action's pinned inputs, toolchain digest and output digest), replays it from those pins on a fresh worker, and reports any action whose output is not byte-identical, with the cause named and the fix stated.",
+    "url": "https://hermetic-build-replay-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "recruiting-workflow-run-triage",
+    "tag": "An AI recruiting platform runs long, multi-step workflows per customer: source candidates, enrich profiles, sync to the customer's ATS, send outreach, screen.",
+    "url": "https://recruiting-workflow-run-triage.demo.tanglement.ai"
   }
 ]
