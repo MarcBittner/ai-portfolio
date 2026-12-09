@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 503 demos run as free
+environment variables. All 509 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -160,7 +160,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 503 demos run as **free live demos on Render**. The LLM-backed demos route
+All 509 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -680,6 +680,12 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 498 | **specialty-surgical-intake-agent-desk** | An AI intake agent for a specialty surgery practice, with a nurse or surgeon in the loop and an evaluation gate in front of every release. | FastAPI · UI · LLM | [open ↗](https://specialty-surgical-intake-agent-desk.demo.tanglement.ai) | [README](projects/specialty-surgical-intake-agent-desk/README.md) |
 | 499 | **hermetic-build-replay-checker** | A checker for the question "can this build be replayed exactly?" It takes a recorded build (every action's pinned inputs, toolchain digest and output digest), replays it from those pins on a fresh worker, and reports any action whose output is not byte-identical, with the cause named and the fix stated. | FastAPI · UI · LLM | [open ↗](https://hermetic-build-replay-checker.demo.tanglement.ai) | [README](projects/hermetic-build-replay-checker/README.md) |
 | 500 | **recruiting-workflow-run-triage** | An AI recruiting platform runs long, multi-step workflows per customer: source candidates, enrich profiles, sync to the customer's ATS, send outreach, screen. | FastAPI · UI · LLM | [open ↗](https://recruiting-workflow-run-triage.demo.tanglement.ai) | [README](projects/recruiting-workflow-run-triage/README.md) |
+| 501 | **autonomous-research-cockpit** | Autonomous research agents are only useful if you can trust what they report. This is a small cockpit for a fleet of agents that hypothesize, run experiments and claim wins, with a reviewer that replays every claim on fresh data before it reaches the leaderboard. | FastAPI · UI · LLM | [open ↗](https://autonomous-research-cockpit.demo.tanglement.ai) | [README](projects/autonomous-research-cockpit/README.md) |
+| 502 | **biomarker-report-fact-gate** | An AI writes a plain-language summary of a blood panel. Before the member sees it, code checks every number and claim in that summary against the panel it came from. | FastAPI · UI · LLM | [open ↗](https://biomarker-report-fact-gate.demo.tanglement.ai) | [README](projects/biomarker-report-fact-gate/README.md) |
+| 503 | **care-platform-agent-front-door** | One front door for every AI agent at a company that builds software for long-term care homes. | FastAPI · UI · LLM | [open ↗](https://care-platform-agent-front-door.demo.tanglement.ai) | [README](projects/care-platform-agent-front-door/README.md) |
+| 504 | **ehr-visit-sync-sandbox** | A practice ground for the engineer who connects a scheduling platform to a home-health agency's EHR. | FastAPI · UI · LLM | [open ↗](https://ehr-visit-sync-sandbox.demo.tanglement.ai) | [README](projects/ehr-visit-sync-sandbox/README.md) |
+| 505 | **estimate-figure-provenance-assistant** | A question-answering assistant for construction estimators, built around one rule: an estimator signs the final number, so every number in an answer must show where it came from and must match what the estimate grid shows. | FastAPI · UI · LLM | [open ↗](https://estimate-figure-provenance-assistant.demo.tanglement.ai) | [README](projects/estimate-figure-provenance-assistant/README.md) |
+| 506 | **multi-location-daily-playbook** | Every business with many locations already has systems that record what happened yesterday. | FastAPI · UI · LLM | [open ↗](https://multi-location-daily-playbook.demo.tanglement.ai) | [README](projects/multi-location-daily-playbook/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
