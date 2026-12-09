@@ -1,0 +1,11 @@
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/bin/Release/netstandard2.0/OrderLedger.Contracts.deps.json
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/bin/Release/netstandard2.0/OrderLedger.Contracts.dll
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/bin/Release/netstandard2.0/OrderLedger.Contracts.pdb
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/obj/Release/netstandard2.0/OrderLedger.Contracts.csproj.AssemblyReference.cache
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/obj/Release/netstandard2.0/OrderLedger.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/obj/Release/netstandard2.0/OrderLedger.Contracts.AssemblyInfoInputs.cache
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/obj/Release/netstandard2.0/OrderLedger.Contracts.AssemblyInfo.cs
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/obj/Release/netstandard2.0/OrderLedger.Contracts.csproj.CoreCompileInputs.cache
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/obj/Release/netstandard2.0/OrderLedger.Contracts.sourcelink.json
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/obj/Release/netstandard2.0/OrderLedger.Contracts.dll
+/data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/obj/Release/netstandard2.0/OrderLedger.Contracts.pdb

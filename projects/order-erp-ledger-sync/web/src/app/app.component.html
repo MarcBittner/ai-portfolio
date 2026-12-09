@@ -1,5 +1,6 @@
 <header>
   <h1>Order to ERP ledger sync</h1>
+  <p class="links"><a id="code-link" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/order-erp-ledger-sync" target="_blank" rel="noopener">Code on GitHub</a></p>
   <p class="lead">An e-commerce order is saved in the shop database, then posted to a financial ledger by a background worker. Break the ERP on purpose and watch the retry, the dead-letter queue and the nightly reconciliation catch up, with no lost and no double-posted orders. The shop store is SQL Server (stored procedures) in tests and on Azure; this public demo runs the same code on an in-memory store.</p>
   @if (status(); as s) {
     <p class="meta">API: ASP.NET Core 8 · store: <b>{{ s.store }}</b> · tax {{ s.taxBasisPoints / 100 }}% ·
@@ -18,6 +19,8 @@
     <li>Press <b>Resend same request</b>: the idempotency key returns the same order instead of a second one.</li>
     <li>Press <b>ERP outage on</b>, place two orders, watch attempts and backoff climb. Press <b>ERP back</b>: they post.</li>
     <li>Press <b>Lose next reply</b> and place an order: the ERP wrote the journal but the reply was lost. The retry does not double-post.</li>
+    <li>In <b>Shop webhook</b> press <b>Send sample order webhook</b>: a signed Shopify <code>orders/create</code> payload is verified (HMAC-SHA256) and becomes an order. <b>Replay</b> returns the same order; <b>Bad signature</b> is rejected with 401.</li>
+    <li>Look at <b>JD Edwards F0911 batch</b>: each posted journal as general-ledger Z-file rows.</li>
     <li>Press <b>Delete newest ERP journal</b> or <b>Change newest ERP amount</b>: <b>Reconciliation</b> flags it. Press <b>Repair</b> to re-post.</li>
   </ol>
 </section>
@@ -60,6 +63,21 @@
     <p class="hint">The worker runs every half second. Failures back off 2 s, 4 s, 8 s … capped at 30 s, and after 5 attempts the order goes to the dead-letter state until someone repairs it.</p>
   </section>
 </div>
+
+<section class="card" id="webhook-card">
+  <h2>Shop webhook (Shopify orders/create)</h2>
+  <div class="buttons">
+    <button id="hook-new" (click)="sendWebhook('new')">Send sample order webhook</button>
+    <button id="hook-replay" (click)="sendWebhook('replay')">Replay same webhook</button>
+    <button id="hook-bad" (click)="sendWebhook('bad-signature')">Send with bad signature</button>
+  </div>
+  <p class="hint">The real endpoint is <code>POST /api/webhooks/shopify/orders-create</code>. It checks the <code>X-Shopify-Hmac-Sha256</code> header against the raw body, uses the Shopify order id as the idempotency key, and answers 201 (created), 200 (already had it), 401 (bad signature) or 422 (permanent failure, so Shopify stops retrying).</p>
+  @if (hook(); as h) {
+    <p id="hook-result"><b>HTTP {{ h.status }}</b> {{ h.response.message ?? (h.response.duplicate ? 'duplicate: same order returned' : 'order ' + h.response.order?.externalRef + ' created') }}<br>
+      <small>{{ h.header }}: {{ h.signature }}</small></p>
+    <pre class="payload">{{ h.payload | json }}</pre>
+  }
+</section>
 
 <section class="card">
   <h2>3. Orders (shop database)</h2>
@@ -112,3 +130,22 @@
     }
   </section>
 </div>
+
+<section class="card" id="jde-card">
+  <h2>6. JD Edwards F0911 batch (general ledger Z-file)</h2>
+  @if (jde(); as b) {
+    <p>Batch <b>{{ b.batchNumber }}</b> (type {{ b.batchType }}) · {{ b.rowCount }} rows · debits {{ b.debitTotal }} · credits {{ b.creditTotal }} ·
+      <a href="/api/jde/f0911.csv">CSV</a></p>
+    <table>
+      <thead><tr><th>VNEDTN</th><th class="n">VNEDLN</th><th>VNDCT</th><th class="n">VNDOC</th><th class="n">VNDGJ</th><th>VNLT</th><th>VNANI</th><th class="n">VNAA</th></tr></thead>
+      <tbody>
+        @for (r of b.rows; track r.VNEDTN + r.VNEDLN) {
+          <tr><td>{{ r.VNEDTN }}</td><td class="n">{{ r.VNEDLN }}</td><td>{{ r.VNDCT }}</td><td class="n">{{ r.VNDOC }}</td><td class="n">{{ r.VNDGJ }}</td><td>{{ r.VNLT }}</td><td>{{ r.VNANI }}</td><td class="n">{{ r.VNAA }}</td></tr>
+        } @empty {
+          <tr><td colspan="8">No posted journals yet.</td></tr>
+        }
+      </tbody>
+    </table>
+    <p class="hint">Shop accounts are mapped to JD Edwards business unit.object accounts (1200 to 100.1200 and so on); credits are negative, dates are JD Edwards Julian (1000 x years since 1900 + day of year). An account with no mapping fails the batch instead of posting to a wrong account.</p>
+  }
+</section>

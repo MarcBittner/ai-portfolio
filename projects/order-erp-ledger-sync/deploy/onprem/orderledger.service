@@ -1,0 +1,17 @@
+[Unit]
+Description=Order to ERP ledger sync
+After=network-online.target
+
+[Service]
+WorkingDirectory=@PREFIX@
+ExecStart=/usr/bin/dotnet @PREFIX@/OrderLedger.Api.dll
+EnvironmentFile=/etc/orderledger/orderledger.env
+User=orderledger
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

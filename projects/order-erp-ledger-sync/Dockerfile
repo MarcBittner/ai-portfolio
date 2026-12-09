@@ -7,8 +7,8 @@ RUN npx ng build --configuration production
 
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS api
 WORKDIR /src
-COPY src/OrderLedger.Api/ ./
-RUN dotnet publish OrderLedger.Api.csproj -c Release -o /out
+COPY src/ ./src/
+RUN dotnet publish src/OrderLedger.Api/OrderLedger.Api.csproj -c Release -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
