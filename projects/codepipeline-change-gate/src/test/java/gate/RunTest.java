@@ -34,6 +34,13 @@ class RunTest {
     }
 
     @Test
+    void securityFindingStopsAtCheckmarxEvenWithARaisedFloor() {
+        Pipeline.Run r = pipeline.start(Spec.parse("Ship payments-api to production with 85% coverage."), "security-finding");
+        assertEquals("Checkmarx", r.steps.getLast().stage());
+        assertEquals("failed", r.status);
+    }
+
+    @Test
     void failedGatesNeverOpenAChange() {
         for (String scenario : new String[] {"coverage-drop", "security-finding"}) {
             Pipeline.Run r = pipeline.start(prod, scenario);

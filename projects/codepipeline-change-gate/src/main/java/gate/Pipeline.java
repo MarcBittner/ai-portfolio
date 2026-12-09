@@ -35,7 +35,7 @@ public class Pipeline {
     static {
         SCENARIOS.put("healthy", new Scan(86.4, 0, 0, 0.2));
         SCENARIOS.put("coverage-drop", new Scan(61.5, 0, 0, 0.2));
-        SCENARIOS.put("security-finding", new Scan(84.0, 0, 2, 0.2));
+        SCENARIOS.put("security-finding", new Scan(87.2, 0, 2, 0.2));
         SCENARIOS.put("bad-canary", new Scan(88.1, 0, 0, 4.7));
     }
     public static final double ERROR_LIMIT_PERCENT = 1.0;
