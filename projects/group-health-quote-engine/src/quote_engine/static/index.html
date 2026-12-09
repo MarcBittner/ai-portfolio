@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Group health quote engine</title>
+<link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:18px;margin:0 0 8px}section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:14px 0}
+button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #1f5fbf;background:#1f5fbf;color:#fff;cursor:pointer}button.alt{background:#fff;color:#1f5fbf}button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;height:190px;margin:8px 0}input,select{font:inherit;padding:5px}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}td,th{border-bottom:1px solid #e5e8ec;padding:6px;text-align:left;vertical-align:top}
+.wide{overflow-x:auto}.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;background:#eef}.good{background:#d9f2e1}.bad{background:#fbdada}tr.sel{background:#eef4ff}
+small,.muted{color:#5c6773}.src{white-space:pre-wrap;font:12px ui-monospace,monospace;color:#444}label{margin-right:12px;display:inline-block;max-width:100%}select{max-width:100%}#sample{max-width:min(340px,calc(100vw - 150px))}summary{overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Group health quote engine</h1>
+<div class="muted">An employee census goes in, three plan prices come out, and every dollar can be traced to a rule. A language model writes the opening of the reply to the broker; code writes every figure and rejects an opening that states one. All companies, people and rates are fictional.</div>
+
+<section><h2>1. Quote a group</h2>
+<label>Census <select id="sample"></select></label><label>Employer pays <select id="contrib"><option>50</option><option selected>70</option><option>80</option><option>100</option></select>%</label>
+<label>Plan <select id="plan"><option value="bronze">Bronze HSA</option><option value="silver" selected>Silver PPO</option><option value="gold">Gold PPO</option></select></label>
+<textarea id="census" aria-label="employee census" spellcheck="false"></textarea>
+<button id="run">Price it</button> <span id="status" class="muted"></span>
+<div id="out" aria-live="polite"></div></section>
+
+<section id="notebox"><h2>2. Write to the broker</h2>
+<div class="muted">The model answers what the broker said. Code adds the figures from the quote above.</div>
+<textarea id="msg" aria-label="what the broker said" maxlength="400" style="height:64px">My client runs a family bakery. The owner is worried about what her staff will have to pay.</textarea>
+<p><button id="note">Draft the note</button> <button id="tamper" class="alt">Show a bad draft being rejected</button></p>
+<div id="noteout" aria-live="polite"></div></section>
+
+<section><h2>3. What will this visit cost me?</h2>
+<label>Plan <select id="eplan"><option value="bronze">Bronze HSA</option><option value="silver" selected>Silver PPO</option><option value="gold">Gold PPO</option></select></label>
+<label>Visit <select id="service"><option value="primary">Primary care</option><option value="specialist">Specialist</option><option value="mri" selected>MRI scan</option><option value="er">Emergency room</option></select></label>
+<label>Already paid this year $<input id="paid" type="number" min="0" value="2800" style="width:6em"></label>
+<button id="est">Estimate</button><div id="estout" aria-live="polite"></div></section>
+
+<section><h2>4. Does it get the right answers?</h2>
+<div class="muted">Premiums worked out by hand, censuses that should or should not be held, and drafts that should or should not be sent.</div>
+<p><button id="evalbtn">Run the checks</button></p><div id="eval"></div></section>
+
+<p class="muted">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/group-health-quote-engine">README</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error('request failed ('+r.status+')');return r.json()};
+const tag=(t,good)=>`<span class="tag ${good?'good':'bad'}">${esc(t)}</span>`;
+const input=()=>({census:$('census').value,contribution:Number($('contrib').value),plan:$('plan').value});
+const guard=(btn,target,fn)=>async()=>{btn.disabled=true;try{await fn()}catch(e){$(target).textContent=e.message}btn.disabled=false};
+let samples={};
+const stale=()=>{$('out').innerHTML='';$('noteout').innerHTML='';$('status').textContent=''};
+api('/api/samples').then(s=>{samples=s;$('sample').innerHTML=Object.entries(s).map(([k,v])=>`<option value="${k}">${esc(v.title)}</option>`).join('');$('census').value=s.bakery.census;price()});
+$('sample').onchange=e=>{$('census').value=samples[e.target.value].census;stale();price()};
+$('contrib').onchange=$('plan').onchange=()=>{stale();price()};
+$('census').oninput=stale;
+const price=guard($('run'),'status',async()=>{const q=await api('/api/quote',input());
+ $('status').innerHTML=`${tag(q.status==='ready'?'ready to review':'on hold',q.status==='ready')} ${esc(q.quote_id)} · rate book ${esc(q.rules_version)} · ${q.enrolled} enrolled, ${q.waived} waived`;
+ let h=q.holds.length?`<p><b>Fix these before this quote can go out:</b></p><ul>${q.holds.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ if(q.plans.length)h+=(q.holds.length?'<p class="muted">Provisional prices, readable rows only:</p>':'')+`<div class="wide"><table><tr><th>Plan</th><th>Monthly premium</th><th>Employer pays</th><th>Average employee pays</th><th>Deductible</th></tr>${q.plans.map(p=>`<tr class="${p.key===q.selected?'sel':''}"><td>${esc(p.name)}</td><td><b>${p.monthly}</b></td><td>${p.employer}</td><td>${p.avg_employee}</td><td>${p.deductible}</td></tr>`).join('')}</table></div>`;
+ if(q.detail.length)h+='<p><b>Audit trail</b> <small>(open a row to see how each person was priced)</small></p>'+q.detail.map(r=>`<details><summary>${esc(r.employee)}: ${r.total} a month, employer pays ${r.employer_pays}</summary><div class="src">${r.members.map(m=>esc(`${m.relation}, ${m.age}: ${m.math}`)).join('\n')}</div></details>`).join('');
+ h+='<p><label>Approved by <input id="approver" value="" placeholder="your name" size="14"></label><button id="release">Release the quote</button></p><div id="rel"></div>';
+ $('out').innerHTML=h;
+ $('release').onclick=async()=>{const x=await api('/api/release',{...input(),approver:$('approver').value});
+  $('rel').innerHTML=x.released?`<p>${tag('released',true)}</p><div class="src">${esc(JSON.stringify(x.record,null,2))}</div>`:`<p>${tag('blocked',false)}</p><ul>${x.blockers.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`}});
+$('run').onclick=price;
+$('note').onclick=guard($('note'),'noteout',async()=>{$('noteout').textContent='Drafting… a shared CPU model can take a minute.';const n=await api('/api/note',{...input(),broker_message:$('msg').value});
+ $('noteout').innerHTML=n.blocked?`<p>${tag('blocked',false)} ${esc(n.reason)}</p>`:`<p>${esc(n.opening)}</p><small>Opening written by: ${esc(n.source)}</small><p class="src">${esc(n.figures)}</p><small>Figures written by code.</small>`+(n.rejected?`<p>${tag('model draft rejected',false)} ${esc(n.rejected.problems.join('; '))}</p><div class="src">${esc(n.rejected.draft)}</div>`:'')});
+$('tamper').onclick=guard($('tamper'),'noteout',async()=>{const n=await api('/api/note/tampered',input());
+ $('noteout').innerHTML=n.blocked?`<p>${tag('blocked',false)} ${esc(n.reason)}</p>`:`<p class="muted">A draft written to be wrong:</p><div class="src">${esc(n.draft)}</div><p>${tag('rejected',false)}</p><ul>${n.problems.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`});
+$('est').onclick=guard($('est'),'estout',async()=>{const e=await api('/api/estimate',{plan:$('eplan').value,service:$('service').value,paid_so_far:Math.max(0,Math.round(Number($('paid').value)||0))});
+ $('estout').innerHTML=`<p>You pay <b>${e.you_pay}</b>. The plan pays ${e.plan_pays}.</p><ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`});
+$('evalbtn').onclick=guard($('evalbtn'),'eval',async()=>{const e=await api('/api/eval');
+ $('eval').innerHTML=`<p>${tag(e.passed?'all checks passed':'a check failed',e.passed)} ${e.sets.map(s=>`${esc(s.name)} ${s.correct}/${s.total}`).join(' · ')}</p><div class="wide"><table><tr><th>Set</th><th>Case</th><th>Expected</th><th>Got</th></tr>${e.sets.flatMap(s=>s.rows.map(r=>`<tr><td>${esc(s.name)}</td><td>${esc(r.case)}</td><td>${esc(r.expected)}</td><td>${tag(r.got??'nothing',r.ok)}</td></tr>`)).join('')}</table></div>`});
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
