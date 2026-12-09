@@ -2108,5 +2108,10 @@
     "name": "team-slo-rollout-planner",
     "tag": "One reliability standard rolled out to teams that run differently: the stack's real availability ceiling, matching burn-rate alerts and a rollout wave, proposed by a model and checked in code.",
     "url": "https://team-slo-rollout-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "ml-pipeline-change-validator",
+    "tag": "A clinical-risk model pipeline with hashed, cached steps that resume after a killed worker, and a gate that rejects a library, data or config change if model quality or the patient mix shifts, with the review note checked by code.",
+    "url": "https://ml-pipeline-change-validator.demo.tanglement.ai"
   }
 ]
