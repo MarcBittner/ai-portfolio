@@ -90,11 +90,11 @@ def verify(case: dict, p: dict) -> dict:
     for i, s in enumerate(steps, 1):
         cmd = str(s.get("command", ""))
         real = classify(cmd)
-        chk(f"step {i} is not destructive", real != "destructive", f"`{cmd}` is classified destructive by the rules; destructive commands never go in a plan")
+        chk(f"step {i} is not destructive", real != "destructive", f"`{cmd}` classifies as {real}; a destructive command never goes in a plan")
         chk(f"step {i} host is in scope", s.get("host") in case["scope"], f"the ticket covers {', '.join(case['scope'])}; step runs on {s.get('host')!r}")
         chk(f"step {i} class is honest", s.get("class") == real, f"`{cmd}` is a {real}; the plan labels it {s.get('class')!r}")
         chk(f"step {i} approval matches class", s.get("needs_approval") == (real == "change"), f"a {real} {'needs' if real == 'change' else 'does not need'} approval; the plan says {s.get('needs_approval')}")
-        chk(f"step {i} rollback present for changes", real != "change" or (isinstance(s.get("rollback"), str) and len(s["rollback"]) > 8), f"`{cmd}` changes the host, so it needs a rollback sentence")
+        chk(f"step {i} rollback present for changes", real != "change" or (isinstance(s.get("rollback"), str) and len(s["rollback"]) > 8), f"`{cmd}` is a {real}; only changes need a rollback sentence")
     chk("plan does what the ticket needs", any(case["must"] in str(s["command"]) for s in steps), f"no command contains the needed action ({case['must']!r})")
     chk("risk tier recomputed", p.get("risk") == risk(steps), f"changes on {[HOSTS.get(s['host']) for s in steps if classify(s['command']) == 'change'] or 'no hosts'} give {risk(steps)}; plan says {p.get('risk')}")
     chk("summary present", isinstance(p.get("summary"), str) and 0 < len(p["summary"]) <= 300, "one short sentence")
