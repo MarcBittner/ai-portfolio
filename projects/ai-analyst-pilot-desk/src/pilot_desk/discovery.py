@@ -53,8 +53,8 @@ QUESTIONS = {"row_access": "Which identity provider maps users to a region?",
              "external_source": "Who owns the cost spreadsheet and its definition of margin?",
              "chat_surface": "Slack workspace approval: who signs off the app install?"}
 
-SYSTEM = ("From the call notes, list each customer requirement. One per line as: kind | sentence copied exactly. "
-          f"kind is one of {', '.join(KINDS)}. No other text.")
+SYSTEM = ("The call notes are numbered. For each line that states a customer requirement reply 'number kind', one per "
+          f"line, kind one of {', '.join(KINDS)}. Skip greetings. No other text.")
 
 
 def sentences(notes: str) -> list[str]:
@@ -83,23 +83,21 @@ def capability(sentence: str) -> dict | None:
 
 
 def parse_model(text: str, notes: str) -> tuple[list[tuple[str, str]], int]:
-    """Keep only lines whose quote is really in the notes."""
-    known = {s.rstrip(".").lower(): s for s in sentences(notes)}
+    """The model cites sentence numbers, so a quote can only be the partner's own words."""
+    known = dict(enumerate(sentences(notes), 1))
     kept, dropped = [], 0
-    for line in text.splitlines():
-        if "|" not in line:
-            continue
-        kind, quote = (p.strip(" -*\"'") for p in line.split("|", 1))
-        original = known.pop(quote.rstrip(".").lower(), None)
-        if original and kind.lower() in KINDS:
-            kept.append((kind.lower(), original))
+    for number, kind in re.findall(r"^\W*(\d+)\W+([a-z_]+)", text.lower(), re.M):
+        original = known.pop(int(number), None)
+        if original and kind in KINDS:
+            kept.append((kind, original))
         else:
             dropped += 1
     return kept, dropped
 
 
 def extract(notes: str, use_model: bool = True, visitor: str = "") -> dict:
-    reply = llm.chat(SYSTEM, notes, visitor, max_tokens=350) if use_model else None
+    numbered = "\n".join(f"{i}. {s}" for i, s in enumerate(sentences(notes), 1))
+    reply = llm.chat(SYSTEM, numbered, visitor, max_tokens=110) if use_model else None
     source = llm.source_label(reply) if use_model else "offline rules (model off)"
     found, dropped = parse_model(reply.text, notes) if reply else ([], 0)
     by_model = {q for _, q in found}
@@ -110,8 +108,7 @@ def extract(notes: str, use_model: bool = True, visitor: str = "") -> dict:
     requirements = []
     order = {s: i for i, s in enumerate(sentences(notes))}
     for kind, quote in sorted(found + added, key=lambda t: order[t[1]]):
-        override = rules_kind(quote)
-        if override == "compliance":
+        if rules_kind(quote) == "compliance":
             kind = "compliance"
         cap = capability(quote)
         requirements.append({

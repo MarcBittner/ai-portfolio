@@ -25,8 +25,8 @@ def test_revenue_excludes_returns():
 
 @pytest.mark.parametrize("text", [
     '{"metric": "profit"}',
-    '{"metric": "revenue", "filters": {"region": "North"}}',
-    '{"metric": "revenue"}',
+    '{"metric": "orders"}',
+    '{"metric": "revenue", "group_by": "q3"}',
     "I think revenue is up",
 ])
 def test_bad_model_plan_is_rejected_and_rules_answer(monkeypatch, text):
@@ -36,11 +36,17 @@ def test_bad_model_plan_is_rejected_and_rules_answer(monkeypatch, text):
     assert "rejected" in got["source"]
 
 
+def test_model_cannot_add_or_drop_filters(monkeypatch):
+    monkeypatch.setattr(llm, "chat", reply('{"metric": "revenue", "group_by": null, "filters": {"region": "East"}}'))
+    assert analyst.ask("Revenue in the West in Q2")["plan"] == {
+        "metric": "revenue", "group_by": None, "filters": {"region": "West"}, "period": "q2"}
+
+
 def test_paraphrase_needs_confirmation(monkeypatch):
-    plan = '{"metric": "revenue", "filters": {"segment": "Contractor"}, "period": "q1"}'
-    monkeypatch.setattr(llm, "chat", reply(plan))
+    monkeypatch.setattr(llm, "chat", reply('{"metric": "revenue"}'))
     got = analyst.ask("How much did contractors buy from us in Q1?")
     assert got["status"] == "needs_confirmation" and got["rows"]
+    assert got["plan"]["filters"] == {"segment": "Contractor"}
 
 
 def test_unmodelled_never_reaches_model(monkeypatch):
@@ -62,8 +68,7 @@ def test_untrusted_sql_is_blocked(monkeypatch, sql):
 
 
 def test_invented_quote_is_dropped(monkeypatch):
-    first = discovery.sentences(discovery.SAMPLE_NOTES)[1]
-    monkeypatch.setattr(llm, "chat", reply(f"launch_blocker | {first}\nscale | We need ten million users."))
+    monkeypatch.setattr(llm, "chat", reply("2 launch_blocker\n99 scale"))
     got = discovery.extract(discovery.SAMPLE_NOTES)
     assert got["rejected_model_lines"] == 1
     assert all(r["quote"] in discovery.SAMPLE_NOTES for r in got["requirements"])
