@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>platform-rationalization-desk</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+tr.row{cursor:pointer}tr.row:hover{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.PASS{background:#d9f2e4;color:var(--ok)}.MISS{background:#f9d7d4;color:var(--bad)}.FREEZE{background:#fdebd0;color:var(--warn)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.err{color:var(--bad)}
+label.item{display:block;padding:3px 0}
+</style></head><body>
+<header><h1>platform-rationalization-desk</h1>
+<p>An enterprise platform portfolio (CRM, ERP, HR, web, data, integration) held to 99.9% availability and a 15% change failure rate: which platforms to retire, what that saves and costs, and how many people must approve an AI-written change on each. Code decides; a model words the note and code checks every number in it. All data is synthetic.</p></header>
+<main>
+<nav><button id="t-pf" class="on">1. Portfolio</button><button id="t-ai">2. AI change policy</button><button id="t-plan">3. Retirement plan</button></nav>
+<section id="v-pf"></section><section id="v-ai" hidden></section><section id="v-plan" hidden></section>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/platform-rationalization-desk#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const views=['pf','ai','plan'],load={pf,ai,plan};
+function show(v){for(const k of views){$('#v-'+k).hidden=k!==v;$('#t-'+k).classList.toggle('on',k===v)}}
+views.forEach(v=>$('#t-'+v).onclick=()=>{show(v);load[v]()});
+let data=null;
+async function get(){return data=data||await j('/api/portfolio')}
+async function pf(){
+ const d=await get();
+ $('#v-pf').innerHTML=`<div class="card"><b>${d.meeting} of ${d.platforms.length} platforms meet the targets</b> (availability at least ${d.targets.availability}%, change failure rate at most ${d.targets.cfr}%, vendor support not ending within a year). Annual run cost ${d.spend_k}k. Click a platform to see what it misses.</div>
+ <div class="card"><table><tr><th>Platform</th><th>Area</th><th>Cost (k/yr)</th><th>Availability</th><th>Change failure</th><th>Support ends</th><th>Targets</th></tr>`+
+ d.platforms.map((p,i)=>`<tr class="row" data-i="${i}"><td>${p.id} ${esc(p.name)}</td><td>${p.group}</td><td>${p.cost_k}</td><td>${p.availability}%</td><td>${p.cfr}%</td><td>${p.eol}</td><td>${p.meets_targets?tag('PASS','met'):tag('MISS',p.breaches.length+' missed')}</td></tr>`).join('')+`</table><div id="why" class="note"></div></div>`;
+ document.querySelectorAll('#v-pf tr.row').forEach(tr=>tr.onclick=()=>{const p=d.platforms[tr.dataset.i];
+  $('#why').innerHTML=`<b>${p.id}</b>: `+(p.breaches.length?p.breaches.map(esc).join(' · '):'meets every target')});
+}
+async function ai(){
+ const d=await get();
+ $('#v-ai').innerHTML=`<div class="card"><b>Who must approve an AI-written change, per platform.</b> A platform meeting its targets needs one human approver; one that misses them needs two. A platform that is over the failure target and already has more than 20% AI-written changes is frozen to human-only changes until it recovers.</div>
+ <div class="card"><table><tr><th>Platform</th><th>AI-written changes</th><th>Approvers</th><th>Policy</th></tr>`+
+ d.ai_policy.map(p=>`<tr><td>${p.id}</td><td>${p.ai_changes_pct}%</td><td>${p.approvers}</td><td>${p.freeze?tag('FREEZE','AI changes frozen'):tag('PASS','open')}</td></tr>`).join('')+`</table></div>`;
+}
+let sel=null;
+async function plan(){
+ const d=await get(),df=await j('/api/plan');sel=sel||new Set(df.proposed);
+ $('#v-plan').innerHTML=`<div class="card"><b>What do we retire?</b> <button id="pr">Proposed plan</button> <button id="cf">Finance's ask</button>
+ <div>${d.platforms.map(p=>`<label class="item"><input type="checkbox" value="${p.id}" ${sel.has(p.id)?'checked':''}> <b>${p.id}</b> ${esc(p.name)} <span class="mute">· ${p.cost_k}k/yr · ${p.links} integrations · ${p.users} users</span></label>`).join('')}</div></div>
+ <div class="card" id="sum"></div>`;
+ $('#pr').onclick=()=>{sel=new Set(df.proposed);plan()};$('#cf').onclick=()=>{sel=new Set(df.cfo_ask);plan()};
+ document.querySelectorAll('#v-plan input').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.value):sel.delete(c.value);summary()});
+ summary();
+}
+async function summary(){
+ const r=await post('/api/plan',{retire:[...sel]});
+ $('#sum').innerHTML=`<p>Saves <b>${r.saving_k}k</b> a year. Migration: ${r.links} integrations re-pointed, <b>${r.migration_k}k</b> of a ${r.budget_k}k budget, ${r.weeks} engineer-weeks. ${r.blocked.length?'<span class="bad">Blocked: '+esc(r.blocked[0].why)+'.</span>':r.within_budget?'<span class="ok">Within budget.</span>':'<span class="bad">Over budget.</span>'}</p>
+ ${r.retiring_healthy.length?`<p class="bad">Warning: ${r.retiring_healthy.join(', ')} meets all its targets today.</p>`:''}
+ <div id="note"><p>${esc(r.note)}</p></div><button id="draft"${r.retire.length?'':' disabled'}>Draft the note to the executive team with the model</button><div id="ns" class="note">${esc(r.status)}</div>`;
+ $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{const m=await post('/api/plan',{retire:[...sel],model:true});$('#note').innerHTML=`<p>${esc(m.note)}</p>`;
+   $('#ns').innerHTML=`<b>${m.source==='model'?'Model':'Code-written'}</b>${m.label?' ('+esc(m.label)+', tier '+esc(m.tier)+')':''}: ${esc(m.status)}${m.rejected?'<br><span class="err">'+m.rejected.map(esc).join('; ')+'</span><br>Rejected text: '+esc(m.rejected_text):''}`;
+  }catch(e){$('#ns').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Draft the note to the executive team with the model'};
+}
+pf();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
