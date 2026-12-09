@@ -48,6 +48,7 @@ public static class DbBootstrap
 
 public sealed class SqlStore(string connectionString) : IOrderStore, IErpLedger
 {
+    const int DeadlockVictim = 1205;
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public string ConnectionString { get; } = connectionString;
@@ -91,14 +92,22 @@ public sealed class SqlStore(string connectionString) : IOrderStore, IErpLedger
         bool duplicate;
         try
         {
-            await using var c = await Open();
-            await using var cmd = Proc(c, "dbo.usp_PlaceOrder", ("@IdempotencyKey", idempotencyKey), ("@CustomerRef", request.CustomerRef), ("@Now", now), ("@LinesJson", lines));
-            await using var r = await cmd.ExecuteReaderAsync();
-            await r.ReadAsync();
-            id = r.GetInt64(0);
-            duplicate = r.GetBoolean(1);
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    await using var c = await Open();
+                    await using var cmd = Proc(c, "dbo.usp_PlaceOrder", ("@IdempotencyKey", idempotencyKey), ("@CustomerRef", request.CustomerRef), ("@Now", now), ("@LinesJson", lines));
+                    await using var r = await cmd.ExecuteReaderAsync();
+                    await r.ReadAsync();
+                    id = r.GetInt64(0);
+                    duplicate = r.GetBoolean(1);
+                    break;
+                }
+                catch (SqlException e) when (e.Number == DeadlockVictim && attempt < 3) { }
+            }
         }
-        catch (SqlException e) when (e.Number is >= 50001 and <= 50003)
+        catch (SqlException e) when (e.Number is >= 50001 and <= 50004)
         {
             var parts = e.Message.Split('|', 2);
             throw new OrderRejectedException(parts[0], parts.Length > 1 ? parts[1] : e.Message);
@@ -142,6 +151,13 @@ FROM dbo.Orders o JOIN dbo.Outbox b ON b.OrderId = o.Id {where} ORDER BY o.Id DE
     public async Task<IReadOnlyList<OrderView>> Orders(int top) =>
         await LoadOrders("", $"TOP ({Math.Clamp(top, 1, 1000)})", _ => { });
 
+    public async Task<int> OrderCount()
+    {
+        await using var c = await Open();
+        await using var cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.Orders", c);
+        return (int)(await cmd.ExecuteScalarAsync())!;
+    }
+
     public async Task<OrderView?> Order(long id) =>
         (await LoadOrders("WHERE o.Id = @id", "", c => c.Parameters.AddWithValue("@id", id))).FirstOrDefault();
 
@@ -164,14 +180,14 @@ FROM dbo.Orders o JOIN dbo.Outbox b ON b.OrderId = o.Id {where} ORDER BY o.Id DE
     public async Task MarkPosted(long orderId, string erpDocId, DateTimeOffset now)
     {
         await using var c = await Open();
-        await using var cmd = Proc(c, "dbo.usp_MarkPosted", ("@OrderId", orderId), ("@ErpDocId", erpDocId));
+        await using var cmd = Proc(c, "dbo.usp_MarkPosted", ("@OrderId", orderId), ("@ErpDocId", erpDocId), ("@Now", now));
         await cmd.ExecuteNonQueryAsync();
     }
 
-    public async Task MarkFailed(long orderId, string error, DateTimeOffset nextAttemptAt, int maxAttempts)
+    public async Task MarkFailed(long orderId, string error, DateTimeOffset nextAttemptAt, int maxAttempts, DateTimeOffset now)
     {
         await using var c = await Open();
-        await using var cmd = Proc(c, "dbo.usp_MarkFailed", ("@OrderId", orderId), ("@Error", error), ("@NextAttemptAt", nextAttemptAt), ("@MaxAttempts", maxAttempts));
+        await using var cmd = Proc(c, "dbo.usp_MarkFailed", ("@OrderId", orderId), ("@Error", error), ("@NextAttemptAt", nextAttemptAt), ("@MaxAttempts", maxAttempts), ("@Now", now));
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -194,8 +210,11 @@ FROM dbo.Orders o JOIN dbo.Outbox b ON b.OrderId = o.Id {where} ORDER BY o.Id DE
 
     public async Task<ReconciliationReport> Reconcile(DateTimeOffset now, int staleSeconds)
     {
-        var orders = await LoadOrders("", "", _ => { });
-        var rows = orders.Select(o => (o.Id, o.TotalCents, o.SyncStatus, o.CreatedAt)).ToList();
+        var rows = new List<(long OrderId, long TotalCents, string SyncStatus, DateTimeOffset CreatedAt)>();
+        await using (var c = await Open())
+        await using (var cmd = new SqlCommand("SELECT o.Id, o.SubtotalCents + o.TaxCents, b.Status, o.CreatedAt FROM dbo.Orders o JOIN dbo.Outbox b ON b.OrderId = o.Id", c))
+        await using (var r = await cmd.ExecuteReaderAsync())
+            while (await r.ReadAsync()) rows.Add((r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetDateTimeOffset(3)));
         return Reconciler.Compute(rows, (await Entries()).ToList(), now, staleSeconds);
     }
 
@@ -237,10 +256,12 @@ ORDER BY j.DocId, l.LineSeq", c);
     {
         await using var c = await Open();
         await using var cmd = new SqlCommand(@"
+SET XACT_ABORT ON; BEGIN TRAN;
 DECLARE @d varchar(20) = (SELECT DocId FROM dbo.ErpJournal WHERE ExternalRef = @x);
 DELETE FROM dbo.ErpJournalLines WHERE DocId = @d;
-DELETE FROM dbo.ErpJournal WHERE DocId = @d;", c);
-        cmd.Parameters.AddWithValue("@x", externalRef);
+DELETE FROM dbo.ErpJournal WHERE DocId = @d;
+COMMIT;", c);
+        cmd.Parameters.Add("@x", SqlDbType.VarChar, 40).Value = externalRef;
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -251,8 +272,8 @@ DELETE FROM dbo.ErpJournal WHERE DocId = @d;", c);
 UPDATE l SET DebitCents = CASE WHEN l.Account = '1200' THEN l.DebitCents + @d ELSE l.DebitCents END,
              CreditCents = CASE WHEN l.Account = '4000' THEN l.CreditCents + @d ELSE l.CreditCents END
 FROM dbo.ErpJournalLines l JOIN dbo.ErpJournal j ON j.DocId = l.DocId WHERE j.ExternalRef = @x", c);
-        cmd.Parameters.AddWithValue("@x", externalRef);
-        cmd.Parameters.AddWithValue("@d", deltaCents);
+        cmd.Parameters.Add("@x", SqlDbType.VarChar, 40).Value = externalRef;
+        cmd.Parameters.Add("@d", SqlDbType.BigInt).Value = deltaCents;
         await cmd.ExecuteNonQueryAsync();
     }
 }

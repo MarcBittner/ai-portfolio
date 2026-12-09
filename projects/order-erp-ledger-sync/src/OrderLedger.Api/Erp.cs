@@ -84,7 +84,7 @@ public sealed class OutboxProcessor(IOrderStore store, IErpLedger ledger, TimePr
                 }
                 catch (ErpUnavailableException e)
                 {
-                    await store.MarkFailed(item.OrderId, e.Message, time.GetUtcNow() + Backoff(options, item.Attempts), options.MaxAttempts);
+                    await store.MarkFailed(item.OrderId, e.Message, time.GetUtcNow() + Backoff(options, item.Attempts), options.MaxAttempts, time.GetUtcNow());
                 }
             }
             return posted;
@@ -100,11 +100,16 @@ public sealed class SyncWorker(OutboxProcessor processor, ILogger<SyncWorker> lo
 {
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        while (!ct.IsCancellationRequested)
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(500));
+        try
         {
-            try { await processor.RunOnce(); }
-            catch (Exception e) when (e is not OperationCanceledException) { log.LogError(e, "outbox run failed"); }
-            await Task.Delay(500, ct).ContinueWith(_ => { });
+            do
+            {
+                try { await processor.RunOnce(); }
+                catch (Exception e) when (e is not OperationCanceledException) { log.LogError(e, "outbox run failed"); }
+            }
+            while (await timer.WaitForNextTickAsync(ct));
         }
+        catch (OperationCanceledException) { }
     }
 }

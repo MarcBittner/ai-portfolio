@@ -15,9 +15,13 @@ BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     BEGIN TRAN;
 
-    DECLARE @id bigint = (SELECT Id FROM dbo.Orders WITH (UPDLOCK, HOLDLOCK) WHERE IdempotencyKey = @IdempotencyKey);
+    DECLARE @hash binary(32) = HASHBYTES('SHA2_256', CONCAT(@CustomerRef, N'|', @LinesJson));
+    DECLARE @id bigint, @prior binary(32);
+    SELECT @id = Id, @prior = RequestHash FROM dbo.Orders WITH (UPDLOCK, HOLDLOCK) WHERE IdempotencyKey = @IdempotencyKey;
     IF @id IS NOT NULL
     BEGIN
+        IF @prior IS NOT NULL AND @prior <> @hash
+            THROW 50004, N'idempotency_key_reuse|This Idempotency-Key was already used with a different request', 1;
         COMMIT;
         SELECT @id AS OrderId, CAST(1 AS bit) AS Duplicate;
         RETURN;
@@ -38,25 +42,24 @@ BEGIN
     DECLARE @need TABLE (Sku nvarchar(40) NOT NULL PRIMARY KEY, Qty int NOT NULL);
     INSERT @need SELECT Sku, SUM(Qty) FROM @req GROUP BY Sku;
 
-    SET @bad = (SELECT TOP (1) n.Sku FROM @need n JOIN dbo.Products p WITH (UPDLOCK, ROWLOCK) ON p.Sku = n.Sku WHERE p.Stock < n.Qty ORDER BY n.Sku);
-    IF @bad IS NOT NULL
+    UPDATE p SET Stock = p.Stock - n.Qty FROM dbo.Products p WITH (ROWLOCK) JOIN @need n ON n.Sku = p.Sku WHERE p.Stock >= n.Qty;
+    IF @@ROWCOUNT <> (SELECT COUNT(*) FROM @need)
     BEGIN
-        DECLARE @msg nvarchar(200) = N'insufficient_stock|Not enough stock for ' + @bad;
+        SET @bad = (SELECT TOP (1) n.Sku FROM @need n JOIN dbo.Products p ON p.Sku = n.Sku WHERE p.Stock < n.Qty ORDER BY n.Sku);
+        DECLARE @msg nvarchar(200) = N'insufficient_stock|Not enough stock for ' + ISNULL(@bad, N'an item');
         THROW 50003, @msg, 1;
     END
-
-    UPDATE p SET Stock = p.Stock - n.Qty FROM dbo.Products p JOIN @need n ON n.Sku = p.Sku;
 
     DECLARE @sub bigint = (SELECT SUM(CAST(r.Qty AS bigint) * p.PriceCents) FROM @req r JOIN dbo.Products p ON p.Sku = r.Sku);
     DECLARE @tax bigint = (@sub * 825 + 5000) / 10000;
 
-    INSERT dbo.Orders (IdempotencyKey, CustomerRef, SubtotalCents, TaxCents, CreatedAt) VALUES (@IdempotencyKey, @CustomerRef, @sub, @tax, @Now);
+    INSERT dbo.Orders (IdempotencyKey, CustomerRef, SubtotalCents, TaxCents, CreatedAt, RequestHash) VALUES (@IdempotencyKey, @CustomerRef, @sub, @tax, @Now, @hash);
     SET @id = SCOPE_IDENTITY();
 
     INSERT dbo.OrderLines (OrderId, LineSeq, Sku, Qty, UnitPriceCents)
     SELECT @id, r.LineSeq, r.Sku, r.Qty, p.PriceCents FROM @req r JOIN dbo.Products p ON p.Sku = r.Sku;
 
-    INSERT dbo.Outbox (OrderId, Status, Attempts, DueAt) VALUES (@id, 'Pending', 0, @Now);
+    INSERT dbo.Outbox (OrderId, Status, Attempts, DueAt, UpdatedAt) VALUES (@id, 'Pending', 0, @Now, @Now);
 
     COMMIT;
     SELECT @id AS OrderId, CAST(0 AS bit) AS Duplicate;
@@ -73,7 +76,7 @@ BEGIN
         WHERE Status IN ('Pending','InFlight') AND DueAt <= @Now
         ORDER BY DueAt, OrderId
     )
-    UPDATE due SET Status = 'InFlight', DueAt = DATEADD(SECOND, @LockSeconds, @Now)
+    UPDATE due SET Status = 'InFlight', DueAt = DATEADD(SECOND, @LockSeconds, @Now), UpdatedAt = @Now
     OUTPUT inserted.OrderId, inserted.Attempts INTO @claimed (OrderId, Attempts);
 
     SELECT o.Id AS OrderId, o.CustomerRef, o.SubtotalCents, o.TaxCents, c.Attempts
@@ -81,14 +84,15 @@ BEGIN
     ORDER BY o.Id;
 END
 GO
-CREATE OR ALTER PROCEDURE dbo.usp_MarkPosted @OrderId bigint, @ErpDocId varchar(20)
+CREATE OR ALTER PROCEDURE dbo.usp_MarkPosted @OrderId bigint, @ErpDocId varchar(20), @Now datetimeoffset(3)
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE dbo.Outbox SET Status = 'Posted', ErpDocId = @ErpDocId, LastError = NULL WHERE OrderId = @OrderId;
+    UPDATE dbo.Outbox SET Status = 'Posted', ErpDocId = @ErpDocId, LastError = NULL, UpdatedAt = @Now
+    WHERE OrderId = @OrderId AND Status IN ('InFlight','Pending');
 END
 GO
-CREATE OR ALTER PROCEDURE dbo.usp_MarkFailed @OrderId bigint, @Error nvarchar(max), @NextAttemptAt datetimeoffset(3), @MaxAttempts int
+CREATE OR ALTER PROCEDURE dbo.usp_MarkFailed @OrderId bigint, @Error nvarchar(max), @NextAttemptAt datetimeoffset(3), @MaxAttempts int, @Now datetimeoffset(3)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -96,15 +100,16 @@ BEGIN
     SET Attempts = Attempts + 1,
         LastError = LEFT(@Error, 400),
         Status = CASE WHEN Attempts + 1 >= @MaxAttempts THEN 'DeadLetter' ELSE 'Pending' END,
-        DueAt = @NextAttemptAt
-    WHERE OrderId = @OrderId;
+        DueAt = @NextAttemptAt,
+        UpdatedAt = @Now
+    WHERE OrderId = @OrderId AND Status IN ('InFlight','Pending');
 END
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_Requeue @OrderId bigint, @Now datetimeoffset(3)
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE dbo.Outbox SET Status = 'Pending', Attempts = 0, DueAt = @Now, ErpDocId = NULL
+    UPDATE dbo.Outbox SET Status = 'Pending', Attempts = 0, DueAt = @Now, ErpDocId = NULL, UpdatedAt = @Now
     WHERE (@OrderId IS NULL AND Status = 'DeadLetter') OR OrderId = @OrderId;
     SELECT @@ROWCOUNT AS Requeued;
 END
@@ -113,6 +118,8 @@ CREATE OR ALTER PROCEDURE dbo.usp_PostJournal @ExternalRef varchar(40), @Subtota
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
+    IF @SubtotalCents < 0 OR @TaxCents < 0
+        THROW 50005, N'invalid_amount|Journal amounts must not be negative', 1;
     BEGIN TRAN;
     DECLARE @doc varchar(20) = (SELECT DocId FROM dbo.ErpJournal WITH (UPDLOCK, HOLDLOCK) WHERE ExternalRef = @ExternalRef);
     IF @doc IS NOT NULL
@@ -121,7 +128,8 @@ BEGIN
         SELECT @doc AS DocId, CAST(1 AS bit) AS Duplicate;
         RETURN;
     END
-    SET @doc = 'JE-' + RIGHT('000000' + CAST(NEXT VALUE FOR dbo.JournalSeq AS varchar(10)), 6);
+    DECLARE @n int = NEXT VALUE FOR dbo.JournalSeq;
+    SET @doc = 'JE-' + CASE WHEN @n < 1000000 THEN RIGHT('000000' + CAST(@n AS varchar(10)), 6) ELSE CAST(@n AS varchar(10)) END;
     INSERT dbo.ErpJournal (DocId, ExternalRef, PostedAt) VALUES (@doc, @ExternalRef, @Now);
     INSERT dbo.ErpJournalLines (DocId, LineSeq, Account, DebitCents, CreditCents) VALUES
         (@doc, 1, '1200', @SubtotalCents + @TaxCents, 0),
