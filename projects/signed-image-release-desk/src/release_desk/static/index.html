@@ -74,7 +74,7 @@ document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>run(b,$("del"),as
  return `<div class="verdict ${d.admitted?"ok":"bad"}">${d.admitted?"Admitted":"Refused"}: ${esc(b.textContent)}</div>`+table(["check","result","detail"],d.checks.map(c=>[c.name,mark(c.ok),esc(c.detail)]))}));
 
 $("triage").onclick=e=>{run(e.target,$("tri"),async()=>{const d=await api("/api/triage",{log:$("log").value});
- return `<div class="verdict">Cause: ${esc(d.class.replace("_"," "))}</div>`+table(["",""],[["failing step",`<code>${esc(d.step||"not shown")}</code>`],["evidence",`<code>${esc(d.evidence||"none")}</code>`],["next action",esc(d.fix)]])+`<p class="mute">${d.source==="model"?"Model answer":"Rules answer"}: ${esc(d.note)}</p>`});
+ return `<div class="verdict">Cause: ${esc(d.class.replace("_"," "))}</div>`+table(["",""],[["failing step",`<code>${esc(d.step||"not shown")}</code>`],["evidence",`<code>${esc(d.evidence||"none")}</code>`],["next action",esc(d.fix)],...(d.suggestion?[["model's idea (unchecked)",esc(d.suggestion)]]:[])])+`<p class="mute">${d.source==="model"?"Model answer":"Rules answer"}: ${esc(d.note)}</p>`});
  $("tri").innerHTML='<p class="mute">Asking the model (a small CPU model can take 30 seconds)…</p>'};
 
 $("plan").onclick=e=>run(e.target,$("ret"),async()=>{const d=await api("/api/retention",{keep_releases:+$("keep").value});
