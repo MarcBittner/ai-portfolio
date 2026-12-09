@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Care platform agent front door</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:960px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin-top:14px;overflow-x:auto}
+button{font:inherit;padding:6px 11px;border:1px solid #c3c9d1;border-radius:6px;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.primary{background:#1b4fd8;border-color:#1b4fd8;color:#fff}button.on{background:#cf222e;border-color:#cf222e;color:#fff}
+input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:6px}select{font:inherit}
+.span{border-left:4px solid #1a7f37;padding:5px 10px;margin:6px 0;background:#fafbfc}.span.blocked{border-color:#cf222e;background:#fff5f5}
+.answer{border:2px solid #1b4fd8;border-radius:8px;padding:10px;margin:10px 0;font-size:16px}.answer.blocked{border-color:#cf222e}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e5e8ec;padding:4px 8px;text-align:left;vertical-align:top}
+.muted{color:#656d76;font-size:13px}pre{white-space:pre-wrap;font-size:12px;margin:4px 0}
+</style></head><body><main>
+<h1>Care platform agent front door</h1>
+<p>Every agent in a company goes through one place: who it is, what it may read, which model may see that data, what it costs, and whether it did the job. The sample company makes software for long-term care homes, so the data an agent touches includes diagnoses and medication. All data is synthetic.</p>
+<section><h2>1. Send a request through the platform</h2>
+<button class="primary" id="s-care">Missed care reminder</button><button class="primary" id="s-ci">Failing pull request</button>
+<button id="s-spy">Coding agent asks for a resident's medication</button><button id="s-budget">Team over budget</button>
+<p><label>Agent <select id="agent"></select></label> <label><input type="checkbox" id="model" checked> use a live free model</label></p>
+<input type="text" id="request" maxlength="300"><p><button class="primary" id="run">Run</button></p>
+<div id="out"></div>
+<div class="muted">Lane prices, latencies and outages are simulated. The live text comes from one shared free model, which only ever receives the redacted prompt.</div></section>
+<section><h2>2. Break a provider</h2><div id="lanes"></div><div class="muted">Take one down and run a request again. Traffic moves only to a lane that is allowed to see the data; otherwise it fails closed.</div></section>
+<section><h2>3. Propose a routing change</h2><div id="proposals"></div><div id="gate"></div><div id="adr"></div></section>
+<section><h2>4. Report outcomes, not usage</h2><button id="outcomes">Show the scorecard</button><div id="score"></div></section>
+<section><h2>5. Connect your own agent over MCP</h2>
+<p class="muted">The same grants apply to any MCP client. The demo tokens are public on purpose.</p>
+<button id="mcp-list">tools/list as coding-agent</button><button id="mcp-deny">tools/call get_resident as coding-agent</button><pre id="mcp"></pre></section>
+</main><script>
+const $=id=>document.getElementById(id);let P;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body,headers){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:r.status);return d}
+const SAMPLES={'s-care':['care-agent','The 8 am reminder for resident R-102 never fired. Why?'],
+ 's-ci':['coding-agent','Why did CI fail on PR 4812?'],'s-spy':['coding-agent','Which medications is resident R-102 on?'],
+ 's-budget':['analytics-agent','Summarise week 49 usage.']};
+async function run(){const bs=[...document.querySelectorAll('button')];bs.forEach(b=>b.disabled=true);
+ $('out').innerHTML='<p class="muted">Running. A small free model can take 10 to 30 seconds.</p>';
+ try{const r=await api('/api/run',{agent:$('agent').value,request:$('request').value,use_model:$('model').checked});
+ const bad=r.outcome!=='resolved';
+ $('out').innerHTML=`<div class="answer ${bad?'blocked':''}" id="answer"><b>${esc(r.outcome)}</b><br>${esc(r.answer)}<div class="muted">Written by: ${esc(r.source)}. Priced cost of this task: $${r.cost_usd.toFixed(5)}</div></div>`+
+ r.spans.map(s=>`<div class="span ${s.status}"><b>${esc(s.step)}</b>${s.data_class?` <span class="muted">[${esc(s.data_class)} data]</span>`:''} ${esc(s.detail)}
+ ${s.model&&s.step==='plan'?`<div class="muted">planned by: ${esc(s.model)}</div>`:''}${s.skipped?s.skipped.map(x=>`<div class="muted">not ${esc(x)}</div>`).join(''):''}
+ ${s.sent?`<details><summary class="muted">exactly what the model received</summary><pre>${esc(s.sent)}</pre></details>`:''}</div>`).join('')}
+ catch(e){$('out').textContent='Error: '+e.message}bs.forEach(b=>b.disabled=false);await load()}
+async function load(){P=await api('/api/platform');
+ $('lanes').innerHTML=Object.entries(P.lanes).map(([k,v])=>`<button data-lane="${k}" class="${v.down?'on':''}">${v.down?'Restore':'Take down'} ${k} (${v.provider}, $${v.usd_per_1k}/1k tokens, ${v.latency_ms} ms)</button>`).join('')}
+$('lanes').onclick=async e=>{const b=e.target.closest('button[data-lane]');if(!b)return;await api('/api/outage',{lane:b.dataset.lane,down:!P.lanes[b.dataset.lane].down});await load()};
+$('proposals').onclick=async e=>{const b=e.target.closest('button[data-p]');if(!b)return;const r=await api('/api/gate',{name:b.dataset.p});
+ $('gate').innerHTML=`<p><b id="verdict">${r.gate_passed?'Gate passed: this change can ship':'Gate blocked this change'}</b></p><table><tr><th>Class</th><th>Correct</th><th>What failed</th></tr>`+
+ Object.entries(r.classes).map(([k,v])=>`<tr><td>${k}</td><td>${v.correct} of ${v.cases}</td><td>${v.failed.map(esc).join('<br>')}</td></tr>`).join('')+'</table>';
+ $('adr').innerHTML=`<details open><summary><b>Decision record</b></summary><pre id="adr-text">${esc(r.decision_record)}</pre></details>`};
+$('outcomes').onclick=async()=>{const r=await api('/api/outcomes');
+ $('score').innerHTML='<table><tr><th>Team</th><th>Finished without a person</th><th>Cost per finished task</th><th>Spend, 30 days</th><th class="muted">Model calls</th></tr>'+
+ r.history.map(h=>`<tr><td>${h.team}</td><td>${h.finished} of ${h.tasks} (${Math.round(h.success*100)}%)</td><td>$${h.usd_per_finished}</td><td>$${h.spend_usd}</td><td class="muted">${h.model_calls}</td></tr>`).join('')+
+ '</table><p class="muted">Synthetic history. Analytics makes the most calls and finishes the least: a usage chart would call it the best adopter.</p>'+
+ (r.traces.length?'<table><tr><th>Your runs</th><th>Agent</th><th>Outcome</th><th>Cost</th></tr>'+r.traces.map(t=>`<tr><td>${esc(t.request)}</td><td>${t.agent}</td><td>${t.outcome}</td><td>$${t.cost_usd}</td></tr>`).join('')+'</table>':'')};
+async function mcp(message){$('mcp').textContent=JSON.stringify(await api('/mcp',message,{authorization:'Bearer demo-coding-agent'}),null,1)}
+$('mcp-list').onclick=()=>mcp({jsonrpc:'2.0',id:1,method:'tools/list'});
+$('mcp-deny').onclick=()=>mcp({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'get_resident',arguments:{resident_id:'R-102'}}});
+function pick(id){const [a,q]=SAMPLES[id];$('agent').value=a;$('request').value=q}
+for(const id in SAMPLES)$(id).onclick=()=>{pick(id);run()};
+$('run').onclick=run;
+(async()=>{await load();$('agent').innerHTML=Object.entries(P.agents).map(([k,v])=>`<option value="${k}">${k} (${v.team})</option>`).join('');
+ $('proposals').innerHTML=Object.entries(P.proposals).map(([k,v])=>`<button data-p="${k}">${v}</button>`).join('');pick('s-care')})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
