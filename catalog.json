@@ -2083,5 +2083,10 @@
     "name": "pipeline-hardening-agent",
     "tag": "An agent hardens CI workflows and Dockerfiles: a model writes the judgement edits and code refuses any that change what the pipeline does.",
     "url": "https://pipeline-hardening-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "postgres-columnar-sync-auditor",
+    "tag": "Postgres changes streamed into Parquet and queried with DuckDB: reconciliation catches four sync defects, a model explains the break and code checks it.",
+    "url": "https://postgres-columnar-sync-auditor.demo.tanglement.ai"
   }
 ]
