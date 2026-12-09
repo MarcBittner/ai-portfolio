@@ -2098,5 +2098,10 @@
     "name": "plugin-pr-security-reviewer",
     "tag": "A plugin pull request is scanned for five defect classes: a model picks one fix per finding, code applies it, re-scans and refuses silencing or collateral edits.",
     "url": "https://plugin-pr-security-reviewer.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-rationalization-desk",
+    "tag": "An enterprise platform portfolio held to 99.9% availability and a 15% change-failure target: AI-change approver policy per platform and a retirement plan whose savings, migration cost and blockers are computed by code, with the executive note checked.",
+    "url": "https://platform-rationalization-desk.demo.tanglement.ai"
   }
 ]
