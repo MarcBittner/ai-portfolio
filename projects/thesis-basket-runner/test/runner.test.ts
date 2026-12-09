@@ -98,6 +98,7 @@ test("a model note may not invent numbers or tickers", () => {
   assert.ok(noteIsGrounded("GRDL drifted 2.5 points.", "GRDL drift 2.5"));
   assert.ok(!noteIsGrounded("It fell 40%.", "drift 2.5"));
   assert.ok(!noteIsGrounded("Buy ZZZZ.", "drift 2.5"));
+  assert.ok(!noteIsGrounded("A 3.8 point decline in operations.", "Largest drift 3.8 percentage points."));
 });
 
 test("eval gate passes", async () => {
