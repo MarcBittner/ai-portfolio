@@ -91,4 +91,5 @@ async function ev(){const d=await j('/api/eval'),g=d.gate;
  <div class="card"><div class="lab">Labelled scripts</div><table><tr><th>Script</th><th>Expected</th><th>Got</th><th>Rules fired</th></tr>${g.cases.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.expected}</td><td class="${c.ok?'ok':c.known_gap?'mute':'err'}">${c.got}${c.known_gap?' (known gap)':''}</td><td>${esc(c.rules_got.join(', '))}</td></tr>`).join('')}</table></div>
  <div class="card"><div class="lab">Hostile model replies, checked offline</div><table><tr><th>Kind</th><th>Case</th><th>Accepted</th><th>Why rejected</th></tr>${d.model_checks.map(m=>`<tr><td>${m.kind}</td><td>${esc(m.name)}</td><td class="${m.ok?'ok':'err'}">${m.accepted?'yes':'no'}</td><td>${esc(m.why.join('; '))}</td></tr>`).join('')}</table></div>`}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

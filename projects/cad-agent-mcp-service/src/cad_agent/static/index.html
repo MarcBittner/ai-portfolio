@@ -94,4 +94,5 @@ $('runeval').onclick=async()=>{$('runeval').disabled=true;const r=await post('/a
 async function loadAudit(){const a=await J('/api/audit?limit=40');$('chain').innerHTML=badge(a.chain.ok,`${a.chain.records} records, chain ${a.chain.ok?'intact':'BROKEN'}`);
  $('auditout').innerHTML='<table><tr><th>#</th><th>Actor</th><th>Action</th><th>Outcome</th><th>Detail</th><th>Hash</th></tr>'+a.rows.map(r=>`<tr><td>${r.seq}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td><td>${esc(r.outcome)}</td><td class="mut">${esc(JSON.stringify(r.detail).slice(0,110))}</td><td><code>${r.hash.slice(0,10)}</code></td></tr>`).join('')+'</table>'}
 $('refresh').onclick=loadAudit;init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

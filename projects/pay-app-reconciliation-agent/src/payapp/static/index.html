@@ -71,4 +71,5 @@ $('#ev').onclick=async()=>{const d=await (await fetch('api/eval?disable='+$('#di
  <table><tr><th>metric</th><th>value</th><th>gate</th></tr>${Object.entries(d.metrics).map(([k,v])=>`<tr><td>${k}</td><td>${v.toFixed(3)}</td><td>${d.gate[k]}</td></tr>`).join('')}</table>
  <table><tr><th>seeded defect</th><th>expected</th><th>found</th></tr>${d.detection.cases.map(c=>`<tr><td>${c.case}</td><td>${c.expected.join(', ')||'-'}</td><td class="${c.ok?'':'err'}">${c.found.join(', ')||'-'}</td></tr>`).join('')}</table>`};
 load();
-</script></main></body></html>
+</script></main><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

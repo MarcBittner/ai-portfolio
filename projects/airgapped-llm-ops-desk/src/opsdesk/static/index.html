@@ -101,4 +101,5 @@ async function evalTable(){const r=await j('/eval');const t=el('table');t.innerH
   const h=r.retrieval.hit_at_1;$('#eval').replaceChildren(t,el('p','mute',
    'Retrieval hit@1 by class: '+Object.entries(h).map(([k,v])=>k+' '+v.toFixed(2)).join(', ')+'. Documents leaked across projects: '+r.access.leaks+'. GPU diagnosis precision '+r.gpu.precision.toFixed(2)+', recall '+r.gpu.recall.toFixed(2)+'. Sizing accuracy '+r.quant.accuracy.toFixed(2)+'. Validator: '+r.validator.cases+' answers, accuracy '+r.validator.accuracy.toFixed(2)+'.'))}
 loadExamples();fleet();evalTable();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

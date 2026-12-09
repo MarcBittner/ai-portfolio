@@ -81,4 +81,5 @@ async function evalRun(model){$("eval").textContent="Running…";const r=await a
   `<table><tr><th>class</th><th>cases</th><th>right</th><th>said unknown</th></tr>${Object.entries(r.classes).map(([k,c])=>`<tr><td>${k}</td><td>${c.cases}</td><td>${c.right}</td><td>${c.abstained}</td></tr>`).join("")}</table>
   <p>Wrong picks (would rehearse the wrong thing): <b>${r.wrong_picks}</b></p>`}
 $("evk").onclick=()=>evalRun(false);$("evm").onclick=()=>evalRun(true);
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
