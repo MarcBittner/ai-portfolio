@@ -487,6 +487,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 307 | **batch-control-plane-scale-planner** | Which part of a job control plane breaks first at 10x, which fix is safe, and whether a small team can land it in time. | Python · FastAPI · Terraform · UI · LLM | [open ↗](https://batch-control-plane-scale-planner.demo.tanglement.ai) | [README](projects/batch-control-plane-scale-planner/README.md) |
 | 308 | **event-step-worker** | Event-triggered multi-step AI agent jobs in Go that survive a real worker kill: journaled steps, retries, one email, fair multi-tenant scheduling. | Go · UI · LLM | [open ↗](https://event-step-worker.demo.tanglement.ai) | [README](projects/event-step-worker/README.md) |
 | 309 | **ai-spend-key-desk** | One owner for model API keys, spend, vendors and offboarding: a model reads the request, policy code decides. | FastAPI · UI · LLM | [open ↗](https://ai-spend-key-desk.demo.tanglement.ai) | [README](projects/ai-spend-key-desk/README.md) |
+| 310 | **onprem-to-gcp-migration-planner** | Plan a data-center to Google Cloud move: code places each server and gates each cutover, a model reads owner notes for blockers, Terraform and runbook included. | Python · FastAPI · Terraform · UI · LLM | [open ↗](https://onprem-to-gcp-migration-planner.demo.tanglement.ai) | [README](projects/onprem-to-gcp-migration-planner/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
