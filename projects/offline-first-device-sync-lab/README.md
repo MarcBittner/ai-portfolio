@@ -7,7 +7,7 @@ The fleet, links and failures are synthetic and seeded, so a run is repeatable.
 ## What to try (about three minutes)
 
 1. Choose **set_capture_profile**, target **all**, and press **Queue command**. Press **Tick +5**: online devices acknowledge, the rest keep the command waiting.
-2. Press **Cut link** on `apac`, queue **rotate_access_policy** to `all`, and press **Tick +20**. The `apac` backlog grows and nothing is lost.
+2. Press **Cut link** on `apac`, queue **rotate_access_policy** to `all` with **valid for 60 ticks**, and press **Tick +20**. The `apac` backlog grows and nothing is lost. (Leave the default 12 and the cut-off devices dead-letter it as `ttl_expired` instead.)
 3. Press **Restore link** on `apac`, then **Tick +20**. The backlog drains and "Metadata events replayed" rises as devices upload what they recorded while offline.
 4. Read **Failures grouped by root cause**: link drops after the device ran the command but before the ack arrived, expired credentials, firmware too old for the command, and commands that outlived their validity window.
 5. Untick **idempotent delivery**, repeat steps 1 and 4, and watch "Applied twice" go above zero on flaky links. With the box ticked it stays at zero and "Duplicates suppressed" counts the saves.
