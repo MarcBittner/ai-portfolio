@@ -169,4 +169,5 @@ async function loadAudit(){const a=await j("/api/audit");
   <h3>Actions that ran in the sandbox</h3><table>${a.executed.map(x=>`<tr><td>${x.id}</td><td>${esc(x.action)}</td><td>${esc(x.target)}</td><td>${esc(x.by)}</td></tr>`).join("")||"<tr><td>None.</td></tr>"}</table>`;}
 (async()=>{await loadAlerts();killState();queue();const first=alerts.find(a=>a.rule==="GW-002")||alerts[0];if(first)open(first.id)})();
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body></html>

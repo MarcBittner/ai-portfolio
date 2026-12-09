@@ -87,4 +87,5 @@ $('go').onclick=go;
 $('aud').onclick=async()=>{const r=await j('/api/audit');const s=r.summary;$('audit').innerHTML=`<p>${s.total} findings: ${Object.entries(s.by_severity).map(([k,v])=>k+' '+v).join(', ')}</p><table>`+r.findings.map(f=>`<tr><td><span class="tag ${f.severity}">${f.severity}</span></td><td><b>${esc(f.subject)}</b> ${esc(f.check.replace('_',' '))}<br><span class="mut">${esc(f.detail)}<br>${f.controls.map(esc).join(', ')}</span></td></tr>`).join('')+'</table>'};
 $('ev').onclick=async()=>{const r=await j('/api/eval');$('eval').innerHTML=`<p>kind ${(r.classified*100).toFixed(0)}% - kind+state ${(r.routed*100).toFixed(0)}% (n=${r.n}); audit ${r.audit.pass?'matches':'DIFFERS'}; incidents ${r.incidents.every(i=>i.pass)?'match':'DIFFER'}</p><table>`+r.rows.map(x=>`<tr><td>${x.pass?'pass':'FAIL'}</td><td>${esc(x.text.slice(0,44))}</td><td class="mut">${esc(x.got[0])}</td></tr>`).join('')+'</table>'};
 loadSamples();queue();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -73,4 +73,5 @@ $('eval').onclick=e=>busy(e.target,async()=>{const d=await api('/api/eval');
  $('evalout').innerHTML=`<p class="${d.passed?'ok':'bad'}">Gate ${d.passed?'passed':'failed'}</p>`+table(['Canary case','Right'],d.canary_gate.map(r=>[r.class,r.right+'/'+r.of]))
  +table(['Rollback-plan element (rules)','Right','Passed when absent'],d.plan_rules.map(r=>[r.class,r.right+'/'+r.of,r.false_pass]))+'<p class="mute">'+esc(d.gates)+'</p>'});
 api('/api/releases').then(d=>{d.releases.forEach(r=>{const b=document.createElement('button');b.textContent=r.title;b.dataset.id=r.id;b.onclick=()=>pick(r);$('releases').appendChild(b)});pick(d.releases[0])});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

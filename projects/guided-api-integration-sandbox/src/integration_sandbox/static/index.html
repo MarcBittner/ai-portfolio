@@ -81,4 +81,5 @@ async function k5(){$('#view').innerHTML='<div class="card mut">running eval...<
  ${e.wrong.map(w=>`<p class="bad">${esc(w.case)}: expected ${w.expected}, got ${w.got}</p>`).join('')}</div>`}
 (async()=>{S.customers=await fetch('/api/customers').then(r=>r.json());S.modes=await fetch('/api/modes').then(r=>r.json());
  fetch('/health').then(r=>r.json()).then(h=>$('#llmstate').textContent=h.llm_gateway?'shared free gateway connected (optional)':'offline rules only');show()})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

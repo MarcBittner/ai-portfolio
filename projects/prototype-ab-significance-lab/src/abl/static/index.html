@@ -84,5 +84,6 @@ $('runeval').onclick=async()=>{const o=$('eval');o.textContent='Running…';cons
  j.rows.forEach(x=>{const tr=el('tr');tr.append(el('td','',x.title),el('td','',pct(x.aa_false_positive_rate)+' (limit '+pct(j.floors.aa_false_positive_rate)+')'),el('td','',pct(x.ab_detect_rate)+' (floor '+pct(j.floors.ab_detect_rate)+')'));t.append(tr)});o.append(t);
  o.append(el('p','dim','Over '+j.seeds+' fresh datasets per idea. A/A trains two equal classifiers on different data: the test only sees test-set luck, not training-set luck, so it calls a winner somewhat more often than 5%; the gate allows 15%. The second column is how often B is correctly called better at 200 cases.'))};
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>

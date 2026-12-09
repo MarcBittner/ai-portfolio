@@ -49,4 +49,5 @@ $('pm').onclick=async()=>{const g=gen;$('pm').disabled=true;$('pmout').innerHTML
  catch(e){$('pmout').textContent=e.message}finally{$('pm').disabled=false}};
 $('ev').onclick=async()=>{const d=await api('/api/eval');$('evout').innerHTML=`<table><tr><th>Class</th><th>Cause</th><th>Page or not</th><th>Unsafe actions blocked</th></tr>${d.rows.map(r=>`<tr><td>${r.class.replace('_',' ')}</td><td>${r.cause_correct}/${r.variants}</td><td>${r.page_decision_correct}/${r.variants}</td><td>${r.unsafe_blocked}/${r.unsafe_tried}</td></tr>`).join('')}</table><p class="${d.passed?'ok':'no'}">${d.passed?'Regression gate passes':'Regression gate FAILS'}</p><p class="m">${esc(d.note)}</p>`};
 api('/api/scenarios').then(list=>{list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.title;b.dataset.k=s.key;b.onclick=()=>open_(s,b);$('scen').append(b);if(!i)open_(s,b)})});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -113,4 +113,5 @@ async function showEval(){const e=await api('/api/eval');const s=e.summary;
  <table><tr><th>goal</th><th>layout</th><th>old extractor flagged</th><th>healed output exact</th><th>steps</th></tr>${e.cases.map(c=>`<tr><td>${c.goal}</td><td>${c.variant}</td><td>${c.variant==='base'?'no (correct)':(c.stale_detected?'yes':'<span class="bad">missed</span>')}</td><td>${c.healed_exact?'yes':'<span class="bad">no</span>'}</td><td>${c.steps}</td></tr>`).join('')}</table>
  <p class="mut">Same table from the command line: <code>python -m scraper_agent.eval</code>. This eval uses the deterministic writer only, so it reproduces to the digit.</p>`}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

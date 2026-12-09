@@ -81,4 +81,5 @@ async function gate(w){const r=await api('/api/eval?weaken='+w);$('verdict').tex
 $('gate').onclick=()=>gate(false);$('weak').onclick=()=>gate(true);
 for(const b of document.querySelectorAll('[data-doc]'))b.onclick=async()=>{const t=await (await fetch('/doc/'+b.dataset.doc)).text();$('doc').textContent=t;$('doc').hidden=false};
 gate(false);meter();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -123,5 +123,6 @@ $('#ev').onclick=async()=>{const r=await j('/api/eval'),cl=Object.entries(r.tria
  '<h2>Roadmap invariants</h2><ul>'+r.invariants.map(i=>`<li>${bd(i.ok?'ok':'FAIL',i.ok?'pass':'fail')} ${esc(i.name)}</li>`).join('')+'</ul><h2>Citation checker on corrupted drafts</h2><ul>'+r.checker.map(i=>`<li>${bd(i.rejected?'ok':'FAIL',i.rejected?'pass':'fail')} ${esc(i.name)}</li>`).join('')+'</ul>'};
 fleet();road();loadCases();
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>

@@ -87,4 +87,5 @@ async function evalr(){$('evalr').textContent='Running…';const e=await api('/a
 const runs={1:()=>qualify('lot-a'),2:async()=>{if(curLot!=='lot-a'||!$('verdict'))await qualify('lot-a');await ticket('lot-a','g15')},3:()=>qualify('lot-b'),4:scan,5:evalr};
 document.querySelectorAll('[data-run]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await runs[b.dataset.run]()}catch(e){alert(e.message)}b.disabled=false});
 baseline();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -85,4 +85,5 @@ async function ev(){busy(true,"Running the eval...");const d=await (await fetch(
   `<p><b>Rules category proposer: ${d.category.passed}/${d.category.total}</b> labelled items.</p>`+
   `<p><b>Whole pipeline, no model:</b> held items ${esc(d.pipeline.held.join(", "))}; expected ${esc(d.pipeline.expected_held.join(", "))}: <span class="chip ${d.pipeline.pass?"pass":"held"}">${d.pipeline.pass?"ok":"FAIL"}</span></p>`}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

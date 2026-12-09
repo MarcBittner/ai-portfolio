@@ -88,4 +88,5 @@ $('loadClass').onclick=async()=>{const r=await api('/api/class'),e=await api('/a
 $('rebuild').onclick=async()=>{const r=await api('/api/rebuild',{method:'POST'});$('teacher').prepend(h('p',{class:'pill '+(r.body.identical?'ok':'bad'),id:'rebuildOut'},'Replayed '+r.body.replayed+' consumer deliveries; rebuilt board identical: '+r.body.identical))};
 $('tryStudent').onclick=async()=>{const l=await api('/api/login',{method:'POST',body:JSON.stringify({name:'Ana',role:'student'})},null);
  const r=await api('/api/class',{},l.body.token);$('teacher').prepend(h('p',{class:'pill warn',id:'denied'},'As student "Ana": HTTP '+r.status+' '+(r.body&&r.body.detail)))};
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

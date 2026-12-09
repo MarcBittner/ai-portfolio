@@ -88,4 +88,5 @@ async function src(){
  $("#main").innerHTML=`<p class="dim">Left: what each source holds (synthetic). Right: all the linker receives. First 40 records.</p><table><tr><th>id</th><th>name</th><th>email</th><th>phone</th><th>dob</th><th>linker: email / phone / dob tokens</th></tr>
  ${r.slice(0,40).map(x=>`<tr><td><code>${x.raw.id}</code></td><td>${esc(x.raw.first+" "+x.raw.last)}</td><td>${esc(x.raw.email)}</td><td>${esc(x.raw.phone)}</td><td>${esc(x.raw.dob)}</td><td><code>${x.linker.email||"–"} / ${x.linker.phone||"–"} / ${x.linker.dob[0]||"–"}</code></td></tr>`).join("")}</table>`}
 show();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
