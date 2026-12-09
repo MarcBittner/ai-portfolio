@@ -24,7 +24,7 @@ def enabled() -> bool:
     return bool(os.environ.get("LLM_GATEWAY_URL"))
 
 
-def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400, retries: int = 1) -> Reply | None:
+def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400, retries: int = 2) -> Reply | None:
     base = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
     if not base:
         return None
