@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title id="t">Loading</title><style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:18px}h1{font-size:22px;margin:0 0 4px}p.sub{margin:0 0 14px;color:#555}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:7px 13px;border-radius:6px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1f6feb}select,textarea{font:inherit;padding:6px;border:1px solid #bbb;border-radius:6px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eceef1;padding:5px 7px;text-align:left;vertical-align:top}
+.v{display:inline-block;padding:3px 12px;border-radius:12px;font-weight:700;color:#fff}.block{background:#c62828}.review{background:#e08a00}.pass{background:#2e7d32}.needs-info{background:#6a4fb3}
+.fail{color:#c62828;font-weight:600}.ok{color:#2e7d32}.unknown{color:#6a4fb3;font-weight:600}.mono{font-family:ui-monospace,monospace;font-size:13px}
+.tag{font-size:12px;background:#eef2f7;border-radius:4px;padding:1px 6px;margin-left:4px}textarea{width:100%;height:110px;font-family:ui-monospace,monospace;font-size:13px}
+</style></head><body><main>
+<h1 id="h"></h1><p class="sub" id="sub"></p><div class="card" id="intro"></div>
+<div class="card"><b>1. Pick a case</b> <select id="sel"></select>
+<span id="guided"></span></div>
+<div class="card"><b>Facts</b> (editable JSON, re-run after changing one)<textarea id="facts" spellcheck="false"></textarea>
+<p><button id="run">Run the check</button> <label><input type="checkbox" id="llm"> also ask the shared free model to explain (labelled, verified)</label></p></div>
+<div class="card" id="out" hidden></div>
+<div class="card"><b>Eval</b> <button class="alt" id="ev">Run the labelled-case eval</button><div id="evout"></div></div>
+<p class="sub">Technical details: see the README in the project folder. Synthetic data only.</p>
+</main><script>
+const $=id=>document.getElementById(id);let cases=[],cfg={};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+function load(id){const c=cases.find(x=>x.id==id);$("sel").value=id;$("facts").value=JSON.stringify(c.facts,null,1)}
+async function run(){let facts;try{facts=JSON.parse($("facts").value)}catch(e){alert("facts is not valid JSON");return}
+$("out").hidden=false;$("out").innerHTML="Checking...";
+const d=await j("/api/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({facts,engine:$("llm").checked?"llm":"offline"})});
+let h=`<span class="v ${d.verdict}">${d.verdict.toUpperCase()}</span> <span class="tag">decided by code</span><table><tr><th>Rule</th><th>Status</th><th>Evidence</th></tr>`;
+for(const r of d.results)h+=`<tr><td><b>${r.id}</b> ${esc(r.title)} <span class="tag">${r.sev}</span></td><td class="${r.status=="pass"?"ok":r.status}">${r.status}</td><td class="mono">${esc(r.evidence)}</td></tr>`;
+h+=`</table><p><b>Explanation (offline, deterministic):</b> ${esc(d.narrative.text)}</p>`;
+if(d.llm){h+=d.llm.ok?`<p><b>Model explanation</b> <span class="tag">tier: ${esc(d.llm.tier)} ${esc(d.llm.label)}</span><br><span class="mono">${esc(d.llm.text)}</span><br><span class="${d.llm.valid?"ok":"fail"}">${d.llm.valid?"verified":"rejected"}: ${esc(d.llm.reason)}</span></p>`:`<p class="unknown">Model not used: ${esc(d.llm.error)}</p>`}
+$("out").innerHTML=h}
+async function ev(){const d=await j("/api/eval");let h=`<p>Overall ${d.overall} (regression gate baseline ${d.baseline})</p><table><tr><th>Class</th><th>Cases</th><th>Recall</th><th>Precision</th></tr>`;
+for(const[k,v]of Object.entries(d.per_class))h+=`<tr><td>${k}</td><td>${v.cases}</td><td>${v.recall}</td><td>${v.precision}</td></tr>`;
+h+=`</table><p class="mono">${d.rows.map(r=>`${r.id}: ${r.expected}${r.ok?" ok":" MISS got "+r.got}`).join(" | ")}</p>`;$("evout").innerHTML=h}
+(async()=>{cfg=await j("/api/config");cases=await j("/api/cases");$("t").textContent=cfg.title;$("h").textContent=cfg.title;$("sub").textContent=cfg.tagline;$("intro").innerHTML=esc(cfg.intro);
+$("sel").innerHTML=cases.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join("");
+$("guided").innerHTML=cfg.guided.map(g=>` <button class="alt" data-id="${g.id}">${esc(g.label)}</button>`).join("");
+document.querySelectorAll("#guided button").forEach(b=>b.onclick=()=>{load(b.dataset.id);run()});
+$("sel").onchange=()=>load($("sel").value);$("run").onclick=run;$("ev").onclick=ev;
+if(!cfg.llm_gateway)$("llm").disabled=true;load(cfg.guided[0].id);run()})();
+</script></body></html>
