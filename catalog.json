@@ -1718,5 +1718,10 @@
   "name": "access-change-pr-gate",
   "tag": "Merge gate for IAM, Kubernetes RBAC and workload changes: rules block, model-proposed fixes are re-checked, admission webhook, approved just-in-time access (Go).",
   "url": "https://access-change-pr-gate.demo.tanglement.ai"
- }
+ },
+  {
+    "name": "phone-request-concierge",
+    "tag": "A phoned-in request from an older adult becomes a booked service: rules and a grounded model read it, the dispatcher retries and fails over, emergencies go to a person.",
+    "url": "https://phone-request-concierge.demo.tanglement.ai"
+  }
 ]
