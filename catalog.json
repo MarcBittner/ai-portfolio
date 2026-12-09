@@ -1733,5 +1733,10 @@
     "name": "incident-command-desk",
     "tag": "An incident commander's desk: an agent gathers hashed evidence, a person approves every containment step, and the same record becomes the timeline, postmortem and board report.",
     "url": "https://incident-command-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "fund-tech-diligence-scorecard",
+    "tag": "Technology diligence for a fund or portfolio company: findings quote the evidence, code scores, model readings wait for review, and a person approves the 100-day plan.",
+    "url": "https://fund-tech-diligence-scorecard.demo.tanglement.ai"
   }
 ]
