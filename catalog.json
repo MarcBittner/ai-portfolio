@@ -1708,5 +1708,10 @@
     "name": "api-change-rollout-desk",
     "tag": "A shared-API change desk: breaking changes and gateway standards decided by code, affected teams and their traffic, a model-drafted notice that is fact-checked, an approval gate, a regional canary and agent tool definitions. TypeScript.",
     "url": "https://api-change-rollout-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "risk-agent-eval-gate",
+    "tag": "Release gate for a tool-calling risk agent: LangGraph, MCP tools, guardrails, 12 labelled cases and a regression diff",
+    "url": "https://risk-agent-eval-gate.demo.tanglement.ai"
   }
 ]
