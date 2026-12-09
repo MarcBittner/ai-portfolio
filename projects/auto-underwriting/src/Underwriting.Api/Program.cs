@@ -8,7 +8,8 @@ var kind = config["Store:Kind"] ?? "memory";
 if (kind is not ("memory" or "sqlserver"))
     throw new InvalidOperationException("Store:Kind must be 'memory' or 'sqlserver'");
 var options = ApiOptions.From(config, kind);
-var pii = PiiHasher.From(config["Pii:Pepper"], options.Demo);
+// A database outlives the process, so its SSN hashes need a pepper that does too.
+var pii = PiiHasher.From(config["Pii:Pepper"], options.Demo && kind == "memory");
 // Only the demo is capped: it is open to anyone and can be reset.
 var cap = options.Demo ? config.GetValue("Applications:Cap", MemoryStore.DefaultCap) : int.MaxValue;
 
