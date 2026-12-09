@@ -57,6 +57,8 @@ def check_note(text: str, facts: list[str], audience: str, result: dict) -> str 
         return "empty draft"
     if not text.rstrip().endswith((".", "!", "?", '"')):
         return "it was cut off mid-sentence"
+    if "attach" in text.lower():
+        return "it mentions an attachment, and there is none"
     unknown = _numbers(text) - _numbers("\n".join(facts))
     if unknown:
         return f"it states a number that is not in the evidence: {sorted(unknown)[0]:g}"
