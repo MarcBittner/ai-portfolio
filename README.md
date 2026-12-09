@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 498 demos run as free
+environment variables. All 501 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -160,7 +160,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 498 demos run as **free live demos on Render**. The LLM-backed demos route
+All 501 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -675,6 +675,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 493 | **workforce-access-lifecycle-desk** | IT desk for a remote company: joiner, mover and leaver plans across SSO, Google Workspace, Slack, Zoom, Atlassian, cloud and device management with shipping lead times and an approval gate; SOC 2 / ISO 27001 access audit; incident root cause by time and cohort with an abstain case and a post-incident review; model text is checked against the evidence. | FastAPI · UI · LLM | [open ↗](https://workforce-access-lifecycle-desk.demo.tanglement.ai) | [README](projects/workforce-access-lifecycle-desk/README.md) |
 | 494 | **tiered-workload-placement-bench** | An analytics store has to stay fast for customer-facing queries while a larger platform is built behind it. | FastAPI · UI · LLM | [open ↗](https://tiered-workload-placement-bench.demo.tanglement.ai) | [README](projects/tiered-workload-placement-bench/README.md) |
 | 495 | **participant-contact-consent-gate** | When AI agents run outreach for a research team, the hard part is not writing the message. | FastAPI · UI · LLM | [open ↗](https://participant-contact-consent-gate.demo.tanglement.ai) | [README](projects/participant-contact-consent-gate/README.md) |
+| 496 | **overnight-run-slo-watch** | Overnight batch pipelines make a decision for every animal on every farm and must land those decisions in the farm's own software by a deadline. | FastAPI · UI · LLM | [open ↗](https://overnight-run-slo-watch.demo.tanglement.ai) | [README](projects/overnight-run-slo-watch/README.md) |
+| 497 | **sandbox-warm-pool-scheduler** | Development tools run as cloud services that AI agents call. An agent asks for a sandbox in one line ("browser for acme allow pypi.org"). | Go · UI · LLM | [open ↗](https://sandbox-warm-pool-scheduler.demo.tanglement.ai) | [README](projects/sandbox-warm-pool-scheduler/README.md) |
+| 498 | **specialty-surgical-intake-agent-desk** | An AI intake agent for a specialty surgery practice, with a nurse or surgeon in the loop and an evaluation gate in front of every release. | FastAPI · UI · LLM | [open ↗](https://specialty-surgical-intake-agent-desk.demo.tanglement.ai) | [README](projects/specialty-surgical-intake-agent-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

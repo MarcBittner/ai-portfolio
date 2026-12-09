@@ -2488,5 +2488,20 @@
     "name": "participant-contact-consent-gate",
     "tag": "When AI agents run outreach for a research team, the hard part is not writing the message.",
     "url": "https://participant-contact-consent-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "overnight-run-slo-watch",
+    "tag": "Overnight batch pipelines make a decision for every animal on every farm and must land those decisions in the farm's own software by a deadline.",
+    "url": "https://overnight-run-slo-watch.demo.tanglement.ai"
+  },
+  {
+    "name": "sandbox-warm-pool-scheduler",
+    "tag": "Development tools run as cloud services that AI agents call. An agent asks for a sandbox in one line (\"browser for acme allow pypi.org\").",
+    "url": "https://sandbox-warm-pool-scheduler.demo.tanglement.ai"
+  },
+  {
+    "name": "specialty-surgical-intake-agent-desk",
+    "tag": "An AI intake agent for a specialty surgery practice, with a nurse or surgeon in the loop and an evaluation gate in front of every release.",
+    "url": "https://specialty-surgical-intake-agent-desk.demo.tanglement.ai"
   }
 ]
