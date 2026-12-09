@@ -1968,5 +1968,10 @@
     "name": "thesis-basket-runner",
     "tag": "Type a belief: a model proposes a basket, code enforces the limits, you approve, and paper orders survive timeouts and crashes without duplicates.",
     "url": "https://thesis-basket-runner.demo.tanglement.ai"
+  },
+  {
+    "name": "durable-agent-run-sandbox",
+    "tag": "Checkpointed Pydantic AI agents that survive a killed worker, behind seccomp and Landlock, with scoped credentials and an eval gate",
+    "url": "https://durable-agent-run-sandbox.demo.tanglement.ai"
   }
 ]
