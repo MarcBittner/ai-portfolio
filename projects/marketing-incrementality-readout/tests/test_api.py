@@ -57,3 +57,16 @@ def test_design_model_pick_validated(client, monkeypatch):
 def test_eval_passes(client):
     assert client.get("/api/eval").json()["passed"] is True
     json.dumps(client.get("/api/mmm").json())
+
+
+def test_readout_advising_more_spend_against_the_verdict_is_rejected(client, monkeypatch):
+    draft = ("The revenue lift in streaming video test regions was 3.9% compared to held-out regions. There's a 0.007 "
+             "chance of this lift occurring by random chance. To proceed, allocate more resources to this ad platform "
+             "to achieve the expected extra revenue of $589,496 with a return of 1.64.")
+    monkeypatch.setattr(assistant, "chat", lambda *a, **k: {"ok": True, "text": draft, "tier": "fallback",
+                                                            "label": "small", "why": ""})
+    assert client.get("/api/geotest?scenario=video").json()["verdict"] == "lift_unproven_payback"
+    out = client.post("/api/geotest/readout", json={"scenario": "video"}).json()
+    assert out["source"] == "template" and out["rejected_draft"] == draft
+    assert out["rejected_reason"] == "contradicts the finding"
+    assert "range includes returns below break-even" in out["text"]
