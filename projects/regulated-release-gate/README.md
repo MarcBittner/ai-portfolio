@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://regulated-release-gate.demo.tanglement.ai
+
 ![release gate screen](docs/screenshot.png)
 
 A promotion gate for infrastructure changes on a platform that holds patient data. It reads a Terraform plan and the change request, checks them against policy, has an AI ops agent write the risk summary and pick a game-day drill, and moves the change from dev to staging to production only with the right approvals. Everything is recorded in an audit trail you can hand to an auditor.

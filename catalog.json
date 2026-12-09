@@ -1773,5 +1773,10 @@
     "name": "llm-gateway-surge-lab",
     "tag": "A 10x agent surge plus a vendor outage on one LLM gateway: a model proposes the routing fix, a simulator and guard rules judge it, a person approves.",
     "url": "https://llm-gateway-surge-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "regulated-release-gate",
+    "tag": "Infrastructure changes to patient-data systems promoted under change control: code decides, a model narrates, a non-author approves, and a failed soak rolls back.",
+    "url": "https://regulated-release-gate.demo.tanglement.ai"
   }
 ]
