@@ -50,7 +50,7 @@ LLM_GATEWAY_URL=<gateway url> uvicorn pr_gate.api:app --app-dir src --port 8080
 |---|---|
 | `src/pr_gate/gates.py` | suite selection, blocking gates, review reasons, model spend router |
 | `src/pr_gate/review.py` | model prompt, citation validator, rule fallback |
-| `src/pr_gate/delivery.py` | seeded delivery month, decision record, number check |
+| `src/pr_gate/delivery.py` | seeded delivery month, decision record, number and effect-claim checks |
 | `src/pr_gate/samples.py` | the queued and labelled pull requests |
 | `src/pr_gate/llm.py` | client for the shared free model gateway |
 

@@ -78,6 +78,18 @@ def check_numbers(text: str, source: list[str]) -> list[str]:
     return sorted(numbers(text) - numbers(" ".join(source)))
 
 
+# The facts measure cost and today's waits only, so any asserted effect on these outcomes is unsupported.
+_VERB = r"(?:increase|decrease|reduce|lower|raise|shorten|lengthen|improve|worsen|extend|add|cut|slow|speed)"
+_ASSERTED = (rf"(?:\b{_VERB}(?:s|d|es|ed)\b|\b(?:increasing|decreasing|reducing|lowering|raising|shortening|lengthening|improving|worsening|extending|adding|cutting|slowing|speeding)\b"
+             rf"|\b(?:will|would|may|might|can|could)\s+(?:\w+ly\s+)?{_VERB}\b|\b(?:leads?|leading|led) to\b|\bresult(?:s|ed|ing)? in\b|\bcaus(?:es?|ed|ing)\b|\b(?:longer|shorter|faster|slower)\b)")
+_OUTCOME = r"\b(?:wait\w*|time|hours|delays?|defects?|quality|satisfaction|morale|throughput|velocity|risk)\b"
+CLAIM = re.compile(rf"{_ASSERTED}[^.!?;]{{0,80}}?{_OUTCOME}|{_OUTCOME}[^.!?;]{{0,60}}?{_ASSERTED}", re.I)
+
+
+def check_claims(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if CLAIM.search(s)]
+
+
 def record(visitor: str = "", use_llm: bool = True, review_factor: float = 1.0) -> dict[str, Any]:
     r = report(review_factor)
     fx = facts(r)
@@ -86,14 +98,17 @@ def record(visitor: str = "", use_llm: bool = True, review_factor: float = 1.0) 
     text, source, rejected = template, "offline template", None
     if use_llm:
         try:
-            reply = llm.chat("You write the Recommendation paragraph of an engineering decision record. Two sentences. Use only the facts given; invent no numbers.",
+            reply = llm.chat("You write the Recommendation paragraph of an engineering decision record. Two sentences. Use only the facts given; invent no numbers. The facts do not say how any change affects waiting time, quality, risk or satisfaction, so do not claim that it does.",
                              "\n".join(fx), visitor, max_tokens=130)
         except llm.LimitReached:
             reply, source = None, "offline template (visitor model limit reached)"
         if reply:
             unknown = check_numbers(reply.text, fx)
-            if unknown:
-                rejected = {"why": f"states numbers that are not in the facts: {', '.join(unknown)}", "text": reply.text[:500]}
+            claims = check_claims(reply.text)
+            if unknown or claims:
+                why = (f"states numbers that are not in the facts: {', '.join(unknown)}" if unknown
+                       else f"claims an effect the facts do not show: \"{claims[0]}\"")
+                rejected = {"why": why, "text": reply.text[:500]}
                 source = llm.source_label(reply, True)
             else:
                 text, source = reply.text, llm.source_label(reply)

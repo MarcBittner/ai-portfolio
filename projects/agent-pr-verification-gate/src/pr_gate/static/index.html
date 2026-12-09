@@ -73,7 +73,7 @@ async function deliveryView(){sel=null;drawQ();const n=wait('Computing...');cons
  $('#rf').onchange=ev=>{factor=ev.target.value/100;deliveryView()}}
 async function recordView(){sel=null;drawQ();const llm=$('#usellm').checked;const n=wait(llm?'Drafting (the free model can take 30 seconds)...':'Drafting...');
  try{const r=await api('/api/record',{use_llm:llm,review_factor:factor});if(n!==seq)return;$('#detail').className='panel';
- $('#detail').innerHTML=`<h2>Decision record</h2><pre style="white-space:pre-wrap">${esc(r.markdown)}</pre><div class="mut">Recommendation written by: ${esc(r.source)}. Numbers in model text are checked against the computed facts.</div>${r.rejected?`<div class="no">Rejected: ${esc(r.rejected.why)}</div><pre style="white-space:pre-wrap">${esc(r.rejected.text)}</pre>`:''}`}catch(e){fail(e)}}
+ $('#detail').innerHTML=`<h2>Decision record</h2><pre style="white-space:pre-wrap">${esc(r.markdown)}</pre><div class="mut">Recommendation written by: ${esc(r.source)}. Model text is rejected if it states a number that is not in the computed facts, or claims an effect on waits, quality or risk.</div>${r.rejected?`<div class="no">Rejected: ${esc(r.rejected.why)}</div><pre style="white-space:pre-wrap">${esc(r.rejected.text)}</pre>`:''}`}catch(e){fail(e)}}
 const STEPS={1:()=>show('PR-102'),2:()=>show('PR-104'),3:()=>show('PR-101'),4:()=>show('PR-107'),5:()=>show('PR-105',{spent_usd:4.99,cap_usd:5}),6:evalView,7:deliveryView,8:recordView};
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>STEPS[b.dataset.s]());
 api('/api/queue').then(q=>{Q=q;drawQ();show('PR-102')});
