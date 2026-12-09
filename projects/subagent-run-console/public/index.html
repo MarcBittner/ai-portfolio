@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subagent run console: one coordinator, five subagents, calls and texts</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Subagent run console</h1>
+  <p>A customer calls or texts a small business. One coordinator runs five subagents that look them up, price the job, book a visit and reply. Break things on purpose, then replay the run.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Pick a message, break something, run it</h2>
+    <div id="inbound" class="row"></div>
+    <blockquote id="message"></blockquote>
+    <div class="row">
+      <label><input type="checkbox" id="toolTimeout" checked> Calendar times out twice</label>
+      <label><input type="checkbox" id="modelOutage"> Main model is down</label>
+      <label><input type="checkbox" id="workerCrash" checked> Worker crashes after sending the text</label>
+      <label><input type="checkbox" id="rogueTool"> Model asks for a refund tool</label>
+    </div>
+    <div class="row">
+      <button id="run">Run agents</button>
+      <button id="replay" class="ghost" disabled>Replay from history</button>
+      <button id="teach" class="ghost" disabled>Owner: "no morning visits" and run again</button>
+    </div>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <h2>2. What happened</h2>
+    <div id="stats" class="stats"></div>
+    <p id="replayNote" class="note" hidden></p>
+    <div class="reply"><span>Text the customer received</span><p id="reply"></p><small id="source"></small></div>
+    <div id="lanes" class="lanes"></div>
+    <h3>Run history</h3>
+    <ol id="history"></ol>
+  </section>
+
+  <section class="card">
+    <h2>3. The platform underneath</h2>
+    <p>An agent is a job plus an allow-list of tools from one shared pool. Every model call goes through one layer that routes, fails over and meters cost. The execution engine checks each proposed tool call before it runs.</p>
+    <div class="scroll"><table id="agents"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>4. Eval</h2>
+    <p>Every sample message under every fault, plus a labelled triage set and bad drafts the reply gate must refuse.</p>
+    <button id="eval" class="ghost">Run the eval</button>
+    <div id="evalOut"></div>
+  </section>
+</main>
+<footer>Fictional business, customers and prices. Agent decisions are deterministic code standing in for a model, so runs repeat exactly; the final reply is rewritten by a shared model when one answers, and checked first. Costs are metered at example list prices. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/subagent-run-console#technical-details">Technical details</a></footer>
+<script src="/app.js"></script>
+</body>
+</html>
