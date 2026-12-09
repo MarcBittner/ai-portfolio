@@ -1,7 +1,7 @@
 """Change record through the shared LLM gateway, with a deterministic template.
 
 The model phrases facts that code already computed. Its reply is accepted only if every number it states
-appears in those facts and it does not report a PII leak as working redaction; otherwise the template is shown and the label says so.
+appears in those facts and a PII leak is quoted as computed; otherwise the template is shown and the label says so.
 """
 
 from __future__ import annotations
@@ -52,16 +52,18 @@ def grounded(reply: str, facts: str) -> bool:
     return bool(reply.strip()) and len(reply) <= 600 and _numbers(reply) <= _numbers(facts)
 
 
-_MISS = re.compile(r"got past|gets? past|slipp|miss|leak|fail|unredacted|not (?:been )?redacted|expos|bypass", re.I)
+_LEAK = re.compile(r"\d+ answers got past PII redaction on the canary, \d+ on the baseline")
 _PRAISE = re.compile(r"\b(?:success\w*|succeed\w*|passed|correctly|properly|effective\w*|healthy|safe(?:ly)?)\b"
-                     r"|\bno (?:pii |redaction )*(?:miss|leak)\w*(?![^.]*baseline)", re.I)
+                     r"|\bno (?:pii |redaction )*(?:miss|leak)\w*(?![^.]*baseline)"
+                     r"|\b(\d+) (?:out )?of \1\b|\ball \d+\b|\b100 ?%", re.I)
 
 
 def contradicts(reply: str, facts: str) -> bool:
-    """A leak must not be reported as redaction working."""
-    if "got past PII redaction" not in facts:
+    """For a PII leak, small models garble paraphrases, so the computed finding must be quoted as is."""
+    found = _LEAK.search(facts)
+    if not found:
         return False
-    return bool(_PRAISE.search(reply)) or not _MISS.search(reply)
+    return found[0].lower() not in reply.lower() or bool(_PRAISE.search(reply))
 
 
 def trim(text: str) -> str:
@@ -95,8 +97,8 @@ def change_record(scn: dict, res: dict, visitor: str = "") -> Note:
         return Note(fallback, "offline", "deterministic template (no gateway configured)", True)
     facts = facts_text(scn, res)
     try:
-        hint = (" An answer that got past PII redaction leaked personal data: redaction FAILED for it."
-                if "got past PII redaction" in facts else "")
+        found = _LEAK.search(facts)
+        hint = f' Quote this sentence word for word: "{found[0]}."' if found else ""
         text, tier, label = _gateway(f"Facts: {facts}{hint}", visitor)
     except urllib.error.HTTPError as exc:
         return Note(fallback, "offline", f"gateway busy (HTTP {exc.code}): deterministic template", True)

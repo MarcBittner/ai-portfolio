@@ -92,6 +92,8 @@ LEAK = {"verdict": "rollback", "reasons": ["14 answers got past PII redaction on
     "Verdict: rollback. Reason: The 14 canary redactions were successful, but the baseline had zero, indicating a critical security issue.",
     "Roll back: the canary made 14 redactions and the baseline 0.",
     "Roll back: there were no PII leaks on the canary.",
+    "rollback. Security gate did not override, but a document parser failing redaction on 14 out of 14 answers leaked "
+    "personal data, indicating the change should be rolled back.",
 ])
 def test_leak_reported_as_redaction_is_rejected(monkeypatch, reply):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
@@ -101,7 +103,7 @@ def test_leak_reported_as_redaction_is_rejected(monkeypatch, reply):
 
 
 def test_correct_leak_record_is_kept(monkeypatch):
-    reply = "Roll back: 14 canary answers got past PII redaction, against 0 on the baseline."
+    reply = "Roll back: 14 answers got past PII redaction on the canary, 0 on the baseline."
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
     monkeypatch.setattr(llm, "_gateway", lambda p, v: (reply, "fallback", "Qwen"))
     assert llm.change_record(SCN, LEAK).text == reply
