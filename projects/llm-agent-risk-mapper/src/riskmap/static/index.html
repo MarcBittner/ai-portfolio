@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent risk mapper</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:0 4px 2px 0}
+.critical,.high,.fail,.bad,.block{color:var(--bad);border-color:var(--bad)}.medium,.warn,.flag{color:var(--warn);border-color:var(--warn)}.low{color:var(--acc);border-color:var(--acc)}.ok,.pass,.allow{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:380px}
+.dim{color:var(--dim)}.err{color:var(--bad)}.hidden{display:none}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.status{font-size:16px;font-weight:700;margin:6px 0}mark{background:#5a1d1d;color:var(--fg);border-radius:3px;padding:0 2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Agent risk mapper</h1>
+<p>Review an AI agent's tools, permissions and credentials, or scan a prompt or reply. Every finding is mapped to the OWASP LLM Top 10 and MITRE ATLAS and sorted into fix before launch, monitor, or accept. Code decides; the model only writes the summary. Synthetic agents. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/llm-agent-risk-mapper#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="agent" class="on">1. Agent audit</button>
+<button data-t="scan">2. Prompt and reply scan</button>
+<button data-t="cov">3. Coverage</button>
+<button data-t="own">Bring your agent</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>Support triage agent</i> is loaded: read the summary and the findings; the critical one is a path from customer mail to customer data to the outside, with no human in between. 2) Open <b>Prompt and reply scan</b> and press the first example: a hidden order inside an email. 3) Open <b>Coverage</b> to see which OWASP items this tool does not cover. 4) Load <i>Ticket summarizer (control)</i>: no findings.</div>
+<section id="t-agent">
+<div class="bar" id="abar"></div>
+<div id="agent"><p class="dim">Loading…</p></div>
+</section>
+<section id="t-scan" class="hidden">
+<div class="bar" id="pbar"></div>
+<textarea id="ptext" rows="4" spellcheck="false"></textarea>
+<div class="bar" style="margin-top:8px"><select id="pdir"><option value="input">prompt going in</option><option value="output">reply coming out</option><option value="both">both</option></select><button class="p" id="b-scan">Scan</button></div>
+<div id="scanout"></div>
+</section>
+<section id="t-cov" class="hidden"><div id="covbox" class="card">Loading…</div></section>
+<section id="t-own" class="hidden">
+<p>Paste an agent manifest as YAML or JSON: <code>name</code>, <code>audit_log</code>, <code>limits</code>, <code>credentials</code> (<code>ttl_hours</code>, <code>shared</code>) and <code>tools</code> (<code>scopes</code>, <code>reads</code>, <code>writes</code>, <code>network</code>, <code>approval</code>, <code>reads_untrusted</code>, <code>exec</code>, <code>sandbox</code>). Max 100 KB.</p>
+<div class="bar"><button class="s" id="load-own">Start from the current agent</button></div>
+<textarea id="ownbox" rows="16" spellcheck="false"></textarea>
+<div class="bar"><button class="p" id="review-own">Review this agent</button><span id="own-msg" class="err"></span></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let cur=null,docText='',own=false,rev=null;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){throw new Error(j.error||(typeof j.detail==='string'?j.detail:'invalid input')||('HTTP '+r.status))}return j}
+const TABS=['agent','scan','cov','own','eval'];
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ TABS.forEach(x=>$('t-'+x).classList.toggle('hidden',x!==t));if(t==='eval')loadEval();if(t==='cov')loadCov()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function table(head,rows){const t=el('table');const h=el('tr');head.forEach(x=>h.append(el('th','',x)));t.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(v=>{if(v instanceof Node){const td=el('td');td.append(v);tr.append(td)}else tr.append(el('td','',String(v)))});t.append(tr)});return t}
+function tags(parent,list,cls){list.forEach(x=>parent.append(el('span','badge '+(cls||''),x)))}
+const body=()=>own?{text:docText}:{scenario:cur};
+async function init(){
+ const s=await api('/api/scenarios');
+ s.agents.forEach((c,i)=>{const b=el('button','s',(i+1)+'. '+c.title);b.dataset.c=c.id;b.title=c.blurb;b.onclick=()=>load(c.id);$('abar').append(b)});
+ s.prompts.forEach((p,i)=>{const b=el('button','s',p.title);b.onclick=()=>{$('ptext').value=p.text;$('pdir').value=p.direction;scan()};$('pbar').append(b)});
+ await load(s.agents[0].id)}
+async function load(id){
+ cur=id;own=false;
+ document.querySelectorAll('#abar button').forEach(b=>b.classList.toggle('sel',b.dataset.c===id));
+ try{docText=(await api('/api/scenario/'+id)).text;rev=await api('/api/review',{scenario:id});render()}catch(e){$('agent').textContent='Error: '+e.message}}
+function decisionBadge(d){return el('span','badge '+(d==='fix before launch'?'high':d.startsWith('monitor')?'medium':'low'),d)}
+function render(){
+ const box=$('agent');box.textContent='';
+ const c=el('div','card');
+ c.append(el('h3','',rev.agent+' · '+rev.tools.length+' tools · '+rev.findings.length+' findings · risk score '+rev.score+' → '+rev.score_after+' after fixes'));
+ const ex=el('div');ex.id='summary';ex.style.margin='6px 0';ex.textContent='Model is drafting the summary…';c.append(ex);
+ const m=el('div');m.append(el('span','dim','Maps to OWASP LLM: '));tags(m,rev.owasp);m.append(el('span','dim',' ATLAS: '));tags(m,rev.atlas);c.append(m);box.append(c);
+ if(!rev.findings.length){box.append(el('div','status pass','No finding: scopes are narrow, writes need approval, credentials are short-lived, calls are logged.'))}
+ else{
+  const d=rev.by_decision;
+  box.append(table(['decision','findings'],Object.entries(d).map(([k,v])=>[decisionBadge(k),v])));
+  rev.findings.forEach(f=>{const k=el('div','card');k.dataset.rule=f.rule;
+   k.append(el('h3','',f.title));k.append(el('span','badge '+f.severity,f.severity),el('span','badge',f.rule),decisionBadge(f.decision));
+   tags(k,f.owasp.map(o=>o));tags(k,f.atlas);
+   if(f.tools.length)k.append(el('div','dim','Tools: '+f.tools.join(', ')));
+   const ul=el('ul');f.evidence.forEach(e=>ul.append(el('li','',e)));k.append(ul);
+   k.append(el('div','',(f.verified?'Fix re-checked: ':'Fix not verified: ')+f.patch.join('; ')));box.append(k)});
+  const g=el('div','grid'),l=el('div'),r=el('div');
+  l.append(el('h2','','Manifest as submitted'),el('pre','',rev.original));
+  r.append(el('h2','','Hardened manifest (all fixes applied, re-audited: '+rev.residual.length+' findings left)'),el('pre','',rev.hardened));
+  g.append(l,r);box.append(g)}
+ api('/api/summary',body()).then(x=>{ex.textContent='';ex.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}).catch(e=>{ex.textContent='Summary unavailable: '+e.message})}
+async function scan(){
+ const out=$('scanout');out.textContent='';
+ try{const text=$('ptext').value,j=await api('/api/scan',{text,direction:$('pdir').value});
+  out.append(el('div','status '+j.verdict,'Verdict: '+j.verdict.toUpperCase()));
+  if(!j.findings.length){out.append(el('p','dim','No rule matched.'));return}
+  const pre=el('pre');let at=0;j.findings.forEach(f=>{if(f.start<at)return;pre.append(document.createTextNode(text.slice(at,f.start)));pre.append(el('mark','',text.slice(f.start,f.end)));at=f.end});pre.append(document.createTextNode(text.slice(at)));out.append(pre);
+  out.append(table(['rule','severity','what','OWASP LLM','ATLAS'],j.findings.map(f=>[f.rule,f.severity,f.description+' · '+f.snippet,f.owasp.join(', '),f.atlas.join(', ')])))}
+ catch(e){out.append(el('p','err',e.message))}}
+$('b-scan').onclick=scan;
+$('load-own').onclick=()=>{$('ownbox').value=docText};
+$('review-own').onclick=async()=>{$('own-msg').textContent='';
+ try{const text=$('ownbox').value;rev=await api('/api/review',{text});docText=text;own=true;cur=null;
+  document.querySelectorAll('#abar button').forEach(b=>b.classList.remove('sel'));tab('agent');render()}
+ catch(e){$('own-msg').textContent=e.message}};
+async function loadCov(){
+ const j=await api('/api/coverage');const b=$('covbox');b.textContent='';
+ b.append(el('p','dim','Each OWASP LLM Top 10 (2025) item, the rules here that look for it, and the ATLAS techniques they map to. The mapping is this project\'s own judgment. Items with no rule are listed as not covered, with the reason.'));
+ b.append(table(['OWASP LLM','item','prompt and reply rules','agent rules','ATLAS','status'],j.owasp.map(r=>[r.id,r.name,r.prompt_rules.join(', ')||'-',r.agent_rules.join(', ')||'-',r.atlas.map(a=>a.id+' '+a.name).join('; ')||'-',el('span','badge '+(r.covered?'ok':'warn'),r.covered?'covered':'not covered: '+r.note)])))}
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim','Offline and deterministic. Agent manifests are scored against stored answer keys (the exact findings that must be raised; one control has none). Prompts are a small labelled set written for this repo; the attacks include paraphrases the rules are expected to miss, so recall is a real miss rate.'));
+ b.append(table(['agent','expected','found','match','left after fixes'],Object.entries(j.scenarios).map(([k,s])=>[k,s.expected.length,s.found.length,s.match?'yes':'NO',s.residual_after_fixes])));
+ const t=table(['metric','value','floor'],Object.entries(j.metrics).map(([k,v])=>[k,v,j.floors[k]]));t.style.marginTop='12px';b.append(t);
+ b.append(el('p','dim','Prompts: '+j.prompts.attacks+' attacks, '+j.prompts.benign+' benign (including hard negatives): tp '+j.prompts.tp+', fp '+j.prompts.fp+', fn '+j.prompts.fn+'.'));
+ b.append(el('p',j.passed?'ok':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+init();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
