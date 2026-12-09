@@ -86,3 +86,10 @@ def test_model_plan_is_parsed_strictly():
     assert planner.parse('[{"tool":"rm","path":"x"}]') is None
     assert planner.parse('[{"tool":"write_file","path":"docs/a.md"}]') is None
     assert planner.parse('ok [{"tool":"write_file","path":"docs/a.md","content":"x"}]')[0]["path"] == "docs/a.md"
+
+
+def test_unknown_document_is_not_reported_as_restricted():
+    plan = {"calls": [{"tool": "read_context", "path": "docs/runbook.md"}], "source": "test"}
+    r = runs.Run("docs", "dana", plan)
+    r.advance()
+    assert (r.steps[0]["outcome"], r.steps[0]["rule"]) == ("deny", "unknown document")
