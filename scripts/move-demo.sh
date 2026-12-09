@@ -47,6 +47,7 @@ PY
 
 box_ssh A1 "cat /opt/demos/env/$P.env 2>/dev/null || true" | box_ssh "$BOX" "umask 077; cat > /opt/demos/env/$P.env"
 box_ssh "$BOX" "umask 077; cat > /opt/demos/env/$P.run.env" < "$TMP/env"
+ensure_gateway "$BOX"
 ghcr_login "$BOX"
 box_ssh "$BOX" "sudo docker pull -q $IMG >/dev/null"
 ghcr_logout "$BOX"

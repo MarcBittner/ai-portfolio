@@ -35,6 +35,7 @@ PREV=$(box_of "$P")
 BOX=${ORACLE_TARGET:-$PREV}
 SSH="box_ssh $BOX"
 DOCKER=$(box_docker "$BOX")
+ensure_gateway "$BOX"
 ghcr_login "$BOX"
 $SSH bash -s <<REMOTE
 set -euo pipefail
