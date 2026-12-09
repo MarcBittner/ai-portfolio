@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CI failure repair agent</title>
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a3340;--ink:#e8edf3;--mute:#9aa7b6;--ok:#4cc38a;--no:#f2726f;--acc:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 10px}
+p{margin:4px 0 10px}.mute{color:var(--mute)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+button,select,input{font:inherit;color:var(--ink);background:#222b36;border:1px solid var(--line);border-radius:7px;padding:7px 12px}
+button{cursor:pointer}button.primary{background:var(--acc);color:#08111f;border-color:var(--acc);font-weight:600}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:7px;padding:10px;overflow:auto;font:13px/1.45 ui-monospace,monospace;margin:6px 0}
+.ok{color:var(--ok)}.no{color:var(--no)}.tag{border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;color:var(--mute)}
+ul{margin:4px 0;padding-left:0;list-style:none}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+a{color:var(--acc)}
+</style></head><body><main>
+<h1>CI failure repair agent</h1>
+<p>A build went red. The agent finds out <b>why</b> from evidence, repairs real regressions in a sandbox, and asks a person before anything merges. Flaky tests and broken runners get no code change.</p>
+<p class="mute">Try it: press <b>Triage and repair</b>, approve the fix, then pick the other jobs. The app, repositories and code are invented.</p>
+
+<section class="card"><h2>1. Pick a failed CI job</h2>
+<div class="row"><select id="job" aria-label="failed job"></select>
+<button class="primary" id="run">Triage and repair</button>
+<label class="mute"><input type="checkbox" id="model" checked> use the language model</label></div>
+<p id="meta" class="mute"></p><pre id="log"></pre></section>
+
+<section class="card" id="resultCard" hidden><h2>2. Verdict <span class="tag" id="status"></span></h2>
+<p><b id="cause"></b> <span id="reason"></span></p><p id="action"></p><p class="mute" id="note"></p>
+<h3>Evidence</h3><table id="evidence"></table><div id="repair"></div>
+<div id="approve" hidden><div class="row"><input id="who" value="priya" aria-label="approver name"><button id="ok" class="primary">Approve</button><span id="approveMsg"></span></div></div></section>
+
+<section class="card" id="badCard"><h2>3. Try to get a bad fix past the gate</h2><div class="row" id="bad"></div><div id="badOut"></div></section>
+
+<section class="card"><h2>Evaluation <span class="tag" id="evalTag"></span></h2>
+<p class="mute">Labelled failures (including look-alikes) and labelled good and bad fixes, run through the same code.</p><table id="eval"></table></section>
+<section class="card"><h2>Pipeline health</h2><p class="mute">Counted from runs since this server started.</p><table id="health"></table></section>
+<section class="card"><h2>Evidence log <span class="tag" id="chain"></span></h2><div style="overflow:auto"><table id="audit"></table></div></section>
+<p class="mute">How it is built: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ci-failure-repair-agent">code and README</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let jobs=[],runId=null;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const api=async(path,body)=>{const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error("request failed: "+r.status);return r.json()};
+function checks(list){const u=el("ul");for(const c of list){u.append(el("li",(c.ok?"✓ ":"✗ ")+c.check+(c.detail&&!c.ok?": "+c.detail:""),c.ok?"ok":"no"))}return u}
+function table(id,head,rows){const t=$(id);t.textContent="";const h=el("tr");head.forEach(x=>h.append(el("th",x)));t.append(h);rows.forEach(r=>{const tr=el("tr");r.forEach(x=>{const d=el("td",String(x));d.style.whiteSpace="pre-wrap";tr.append(d)});t.append(tr)})}
+function pick(){const j=jobs.find(j=>j.id===$("job").value);$("meta").textContent=j.repo+" · commit \""+j.commit+"\" · "+j.risk+" risk · rule: "+j.rule;$("log").textContent=j.log;
+ const b=$("bad");b.textContent="";$("badOut").textContent="";$("badCard").hidden=!j.bad.length;j.bad.forEach(k=>{const x=el("button","Planted fix: "+k);x.onclick=async()=>{const r=await api("/api/bad-patch",{job:j.id,kind:k});const o=$("badOut");o.textContent="";o.append(el("pre",r.code),el("b",r.ok?"Accepted":"Blocked",r.ok?"ok":"no"),checks(r.checks));side()};b.append(x)});
+ $("resultCard").hidden=true}
+function show(r){runId=r.run_id;$("resultCard").hidden=false;$("status").textContent=r.status.replaceAll("_"," ");$("cause").textContent="Cause: "+r.cause.replaceAll("_"," ")+".";$("reason").textContent=r.reason;$("action").textContent="Next: "+r.action;$("note").textContent=r.note;
+ table("evidence",["id","what was checked","result"],r.evidence.map(e=>[e.id,e.what,e.result]));
+ const s=$("repair");s.textContent="";if(r.attempts.length)s.append(el("h3","Proposed repair"));r.attempts.forEach(a=>{s.append(el("span",a.source,"tag"),el("pre",a.code),checks(a.checks))});if(r.diff)s.append(el("h3","Diff to approve ("+r.approvals_needed+(r.approvals_needed>1?" different people":" person")+")"),el("pre",r.diff));
+ $("approve").hidden=r.status!=="awaiting_approval";$("approveMsg").textContent="";$("who").value="priya"}
+$("run").onclick=async()=>{const b=$("run");b.disabled=true;b.textContent="Running… (a small model can take 30 s)";try{show(await api("/api/run",{job:$("job").value,use_model:$("model").checked}))}catch(e){alert(e.message)}b.disabled=false;b.textContent="Triage and repair";side()};
+$("ok").onclick=async()=>{const r=await api("/api/runs/"+runId+"/approve",{approver:$("who").value});$("status").textContent=r.status.replaceAll("_"," ");const m=$("approveMsg");m.className=r.ok?"ok":"no";
+ m.textContent=r.ok?(r.status.startsWith("merged")?"Approved by "+r.approvers.join(" and ")+". Merge is simulated.":"Recorded. A second, different person must approve."):r.reason;if(r.ok&&r.status==="partially_approved")$("who").value="sam";side()};
+async function side(){const [e,h,a]=await Promise.all([api("/api/eval"),api("/api/health-board"),api("/api/log")]);
+ $("evalTag").textContent=e.passed?"regression gate passes":"regression gate FAILS";table("eval",["class","handled correctly"],e.classes.map(c=>[c.class,c.correct+" / "+c.total]));
+ const causes=Object.entries(h.by_cause).map(([k,v])=>k.replaceAll("_"," ")+": "+v).join("; ")||"none yet";
+ table("health",["measure","value"],[["failed jobs triaged",h.jobs_triaged],["by cause",causes],["repairs verified",h.repairs_verified],["repairs merged after approval",h.repairs_merged],["proposals rejected by the gate",h.proposals_rejected_by_gate],["median seconds to a verdict",h.median_seconds_to_signal??"-"]]);
+ $("chain").textContent=a.chain_ok?"hash chain intact":"hash chain BROKEN";table("audit",["#","time","who","action","subject","detail","hash"],a.entries.slice().reverse().map(x=>[x.seq,x.at,x.actor,x.action,x.subject,x.detail,x.hash.slice(0,10)]))}
+(async()=>{jobs=await api("/api/jobs");jobs.forEach(j=>{const o=el("option",j.title);o.value=j.id;$("job").append(o)});$("job").onchange=pick;pick();side()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
