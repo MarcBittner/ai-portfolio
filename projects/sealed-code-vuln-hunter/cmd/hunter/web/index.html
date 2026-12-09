@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sealed code vulnerability hunter</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#0f1216;color:#e6e8eb}
+main{max-width:920px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+p{margin:6px 0;color:#aab2bd}
+section,details.f{background:#171b21;border:1px solid #2a3038;border-radius:8px;padding:12px;margin:8px 0}
+button{background:#2f6fed;color:#fff;border:0;border-radius:6px;padding:7px 12px;margin:4px 4px 4px 0;cursor:pointer;font:inherit}
+button.alt{background:#333b46}button:disabled{opacity:.45;cursor:default}
+pre{background:#0b0d10;padding:8px;border-radius:6px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-size:12px}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;font-weight:600}
+.confirmed,.bad{background:#7f1d1d}.dismissed{background:#4b5563}.clean,.good{background:#14532d}
+summary{cursor:pointer;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2a3038;padding:3px 6px;text-align:left;overflow-wrap:anywhere}
+input,select{background:#0b0d10;color:#e6e8eb;border:1px solid #2a3038;border-radius:6px;padding:6px;font:inherit;max-width:100%}
+a{color:#7aa7ff}
+</style></head><body><main>
+<h1>Sealed code vulnerability hunter</h1>
+<p>A model reads a sample service and proposes exploits. Code runs each one against the real function in a sandbox, and only what actually works is reported. The source stays encrypted, and every access is logged.</p>
+
+<h2>1. Hunt</h2>
+<section>
+<button id="run">Run hunt</button><button id="air" class="alt">Run air-gapped (no model)</button>
+<div id="status" role="status"></div>
+</section>
+<div id="findings"></div>
+
+<h2>2. Signed report</h2>
+<section>
+<p>Confirmed findings only, deduplicated, as OSV records signed with Ed25519.</p>
+<button id="report" disabled>Build report</button><button id="verify" class="alt" disabled>Verify signature</button><button id="forge" class="alt" disabled>Alter one byte and verify</button>
+<div id="vres" role="status"></div><pre id="doc" hidden></pre>
+</section>
+
+<h2>3. Customer code stays sealed</h2>
+<section>
+<p>One data key per job, wrapped by a versioned master key. Only the hunter's capability for this job can decrypt.</p>
+<button id="oread" class="alt" disabled>Operator tries to read source</button><button id="rotate" class="alt" disabled>Rotate master key</button><button id="shred" class="alt" disabled>Destroy job key</button>
+<div id="sres" role="status"></div><pre id="rest" hidden></pre>
+<button id="log" class="alt" disabled>Show audit log</button><button id="tamper" class="alt" disabled>Edit a copy of the log</button>
+<div id="ares" role="status"></div><div id="atable"></div>
+</section>
+
+<h2>4. Attack it yourself</h2>
+<section>
+<select id="unit" aria-label="function"><option value="webhook">TestWebhook</option><option value="avatar">DownloadAvatar</option><option value="report">DownloadReport</option><option value="users">FindUser</option><option value="orders">FindOwner</option><option value="ping">PingHost</option><option value="lookup">LookupHost</option><option value="invoice">GetInvoice</option></select>
+<input id="input" aria-label="argument" size="40" value="http://metadata.internal/">
+<button id="prove">Run it</button><div id="pres" role="status"></div>
+</section>
+
+<h2>5. Does proof remove noise?</h2>
+<section><p>Labelled sample set, offline tier, recomputed on request.</p><button id="eval">Run eval</button><div id="eres"></div></section>
+<p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/sealed-code-vuln-hunter#technical-details">Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const say=(id,tag,cls,text)=>{$(id).replaceChildren(el('span',tag,'tag '+cls),document.createTextNode(text))};
+const api=async(path,body)=>{const r=await fetch(path,body===undefined?{}:{method:'POST',body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
+let job=null,rep=null,timer=null;
+const buttons=['report','oread','rotate','shred','log','tamper'];
+
+async function start(air){
+  clearTimeout(timer);rep=null;
+  ['run','air',...buttons,'verify','forge'].forEach(b=>$(b).disabled=true);
+  ['findings','vres','sres','ares','atable'].forEach(i=>$(i).replaceChildren());$('doc').hidden=$('rest').hidden=true;
+  $('status').textContent='Sealing source…';
+  try{job=(await api('/api/jobs',{air_gapped:air})).id;poll()}
+  catch(e){$('status').textContent=e.message;$('run').disabled=$('air').disabled=false}
+}
+async function poll(){
+  let v;try{v=await api('/api/jobs/'+job)}catch(e){$('status').textContent=e.message;$('run').disabled=$('air').disabled=false;return}
+  draw(v);
+  if(!v.done){timer=setTimeout(poll,1000);return}
+  ['run','air',...buttons].forEach(b=>$(b).disabled=false);
+}
+function draw(v){
+  const n=k=>v.findings.filter(f=>f.verdict===k).length, u=v.usage;
+  let tier='air-gapped: no model was called';
+  if(!v.air_gapped)tier=u.Tier?'model tier: '+u.Tier+(u.Label?' ('+u.Label+')':'')+', '+u.Calls+' calls, '+(u.PromptTokens+u.CompletionTokens)+' tokens':(v.done?'no model answered: results are from the rules tier':'asking the model…');
+  $('status').textContent=(v.done?'Done. ':'Hunting '+v.findings.length+'/'+v.total+'. ')+n('confirmed')+' confirmed, '+n('dismissed')+' dismissed as noise, '+n('clean')+' clean. '+tier;
+  v.findings.slice($('findings').children.length).forEach(f=>{
+    const d=el('details',null,'f'),s=el('summary');
+    s.append(el('span',f.verdict,'tag '+f.verdict),document.createTextNode(f.function+(f.verdict==='confirmed'?': '+f.summary+' ('+f.class+', exploit by '+f.proved_by+')':f.verdict==='dismissed'?': suspected '+f.class+', did not reproduce':'')));
+    d.append(s,el('pre',f.source||'(source destroyed)'),el('p','Model said: '+f.model_said));
+    if(f.input)d.append(el('p','Input run: '+f.input),el('pre',(f.trace||[]).join('\n')+(f.output?'\n=> '+f.output:'')));
+    if(f.fix)d.append(el('p','Fix: '+f.fix),el('p','Replayed against the patched code: '+f.fix_check));
+    if(f.verdict==='confirmed'&&!$('findings').querySelector('[open]'))d.open=true;
+    $('findings').append(d);
+  });
+}
+const check=async doc=>{const r=await api('/api/verify',{document:doc,signature:rep.signature});say('vres',r.valid?'valid':'rejected',r.valid?'good':'bad',r.valid?'The report is exactly what was signed.':'The signature does not match this document.')};
+const act=(id,fn)=>$(id).onclick=()=>fn().catch(e=>{const o=$(id).parentElement.querySelector('[role=status]');o.textContent=e.message});
+$('run').onclick=()=>start(false);$('air').onclick=()=>start(true);
+act('report',async()=>{rep=await api('/api/jobs/'+job+'/report');$('doc').textContent=rep.document;$('doc').hidden=false;$('verify').disabled=$('forge').disabled=false;$('vres').textContent=JSON.parse(rep.document).length+' records signed.'});
+act('verify',()=>check(rep.document));
+act('forge',()=>check(rep.document.replace('LOCAL-','LOCAl-')));
+act('oread',async()=>{const r=await api('/api/jobs/'+job+'/operator-read',{});say('sres',r.result,r.result==='denied'?'good':'bad','Operators hold no capability to decrypt customer source. The attempt is in the audit log.');const v=await api('/api/jobs/'+job);$('rest').textContent='What is stored (first bytes):\n'+Object.entries(v.at_rest).map(([k,b])=>k+'  '+b).join('\n');$('rest').hidden=false});
+act('rotate',async()=>{const r=await api('/api/jobs/'+job+'/rotate',{});say('sres','rotated','good','Data key rewrapped under master key version '+r.key_version+'. File ciphertext unchanged.')});
+act('shred',async()=>{const r=await api('/api/jobs/'+job+'/shred',{});say('sres','destroyed','good','Hunter read afterwards: '+r.hunter_read_after);$('findings').querySelectorAll('details > pre:first-of-type').forEach(p=>p.textContent='(source destroyed)')});
+const showLog=async tamper=>{const r=await api('/api/jobs/'+job+'/audit'+(tamper?'?tamper=1':''));say('ares',r.broken_at?'broken':'intact',r.broken_at?'bad':'good',r.broken_at?'Hash chain fails at entry '+r.broken_at+' of the edited copy.':r.entries.length+' entries, hash chain verifies.');const t=el('table');r.entries.forEach(e=>{const tr=el('tr');[e.seq,e.actor,e.action,e.result,e.hash.slice(0,10)].forEach(c=>tr.append(el('td',c)));t.append(tr)});$('atable').replaceChildren(t)};
+act('log',()=>showLog(false));act('tamper',()=>showLog(true));
+const samples={webhook:'http://metadata.internal/',avatar:'../../../etc/secrets/db',report:'../../../etc/secrets/db',users:"x' OR '1'='1",orders:"x' OR '1'='1",ping:'x; cat /etc/secrets/db',lookup:'x; cat /etc/secrets/db',invoice:'inv-900'};
+$('unit').onchange=()=>{$('input').value=samples[$('unit').value];$('pres').textContent=''};
+act('prove',async()=>{const r=await api('/api/prove',{unit:$('unit').value,input:$('input').value});say('pres',r.exploited?'exploited':'held',r.exploited?'bad':'good',(r.exploited||'no oracle fired')+'. Saw: '+((r.trace||[]).join(' ; ')||'nothing reached a sink'))});
+act('eval',async()=>{const s=await api('/api/eval'),t=el('table'),h=el('tr');['function','truth','matcher flags','confirmed','ok'].forEach(c=>h.append(el('th',c)));t.append(h);s.rows.forEach(r=>{const tr=el('tr');[r.unit,r.truth||'safe',r.sink_matcher_flags?'yes':'no',r.confirmed||'-',r.ok?'ok':'FAIL'].forEach(c=>tr.append(el('td',c)));t.append(tr)});$('eres').replaceChildren(t,el('p','Sink matcher precision '+s.matcher_precision.toFixed(2)+'. After running the code: precision '+s.proved_precision.toFixed(2)+', recall '+s.proved_recall.toFixed(2)+'. Gate '+(s.pass?'passes':'FAILS')+'.'))});
+</script></body></html>
