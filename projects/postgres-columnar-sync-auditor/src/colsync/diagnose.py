@@ -14,6 +14,13 @@ CAUSES = {
     "toast_nulled": "unchanged large values in UPDATEs were written as NULL",
     "column_not_replicated": "a column added in Postgres is not carried by the loader",
 }
+SYMPTOMS = {
+    "healthy": "everything agrees",
+    "deletes_dropped": "ids only in warehouse",
+    "replay_duplicated": "ids appearing twice",
+    "toast_nulled": "rows of an existing column are NULL in the warehouse",
+    "column_not_replicated": "a whole column is absent from the warehouse",
+}
 REPAIRS = {
     "deletes_dropped": "Apply DELETE changes as tombstones, then recopy the table",
     "replay_duplicated": "Merge by key and skip changes at or below the watermark, then recopy",
@@ -50,10 +57,11 @@ def verdict(report: dict) -> str:
 
 
 def _json(text: str) -> dict:
-    match = re.search(r"\{.*\}", text, re.S)
-    if not match:
+    start = text.find("{")
+    if start < 0:
         raise ValueError("no JSON object in the model reply")
-    return json.loads(match[0])
+    # Small models often trail an extra brace or a remark after the object.
+    return json.JSONDecoder().raw_decode(text[start:])[0]
 
 
 def diagnose(report: dict, items: list[dict], visitor: str = "", chat=None) -> dict:
@@ -64,7 +72,7 @@ def diagnose(report: dict, items: list[dict], visitor: str = "", chat=None) -> d
     system = ("You debug a Postgres to Parquet sync. Reply with one JSON object only: "
               '{"cause": <one key>, "evidence": ["E1"], "why": <one sentence>}. "evidence" lists '
               "the labels (E1, E2, ...) of the lines that show the cause. Causes: "
-              + "; ".join(f"{k} = {v}" for k, v in CAUSES.items()))
+              + "; ".join(f"{k} = {v}. Symptom: {SYMPTOMS[k]}" for k, v in CAUSES.items()))
     prompt = "\n".join(f"{i['id']} {i['text']}" for i in findings(items))
     try:
         reply = (chat or llm.chat)(system, prompt, visitor=visitor, max_tokens=110)
@@ -126,11 +134,12 @@ def template_review(cause: str, report: dict) -> str:
 
 
 def review(cause: str, report: dict, items: list[dict], visitor: str = "", chat=None) -> dict:
-    system = ("Write a blameless post-incident review in 3 short sentences: what happened, the "
-              "contributing factor in the system, the follow-up. Use only numbers from the "
-              "evidence. Never blame a person.")
-    prompt = (f"Cause: {CAUSES.get(cause, cause)}\nFix: {REPAIRS.get(cause, '')}\n"
-              + "\n".join(i["text"] for i in findings(items)))
+    system = ("You write blameless post-incident reviews. Answer with one plain paragraph of "
+              "three sentences: what was observed, which system behaviour caused it, and what "
+              "we will change. No lists, headings or numbering. Never blame a person.")
+    seen = "; ".join(i["text"] for i in findings(items))
+    prompt = (f"Observed: {seen}. System behaviour: {CAUSES.get(cause, cause)}. "
+              f"Change: {REPAIRS.get(cause, '')}.")
     fallback = template_review(cause, report)
     try:
         reply = (chat or llm.chat)(system, prompt, visitor=visitor, max_tokens=140)
