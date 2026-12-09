@@ -23,6 +23,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body className="h-full bg-background text-foreground antialiased">
         {children}
+        <p className="free-model-note mx-auto max-w-3xl px-4 py-6 text-center text-xs text-muted-foreground">
+          AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.
+        </p>
         <ScrollRestoration />
         <Scripts />
       </body>
