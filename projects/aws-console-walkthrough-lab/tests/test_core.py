@@ -132,7 +132,18 @@ def test_live_stray_counter_notes_are_grounded(monkeypatch, sid, raw):
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Answer(raw, "fallback", "fallback model", "qwen", 1))
     narrate._cache.clear()
     n = narrate.trainer_note(diagnose(s), s.account)
-    assert n["tier"] == "fallback" and n["text"] == raw.split(" ", 1)[1]
+    assert n["tier"] == "fallback" and n["text"] == narrate.clean(raw) and not n["text"][0].isdigit()
+
+
+def test_prompt_labels_are_removed():
+    assert narrate.clean("Word: Review\nTrainer note: Review the route table.") == "Review the route table."
+    assert narrate.clean("Understood. Check the setting. Habit: Review it.") == "Check the setting. Review it."
+
+
+def test_note_contradicting_the_nacl_fix_is_rejected():
+    s = build("ssh_unreachable", 2)
+    raw = "Fix: Lower the number of deny rule to bypass later allow rules."
+    assert narrate.check(narrate.clean(raw), diagnose(s), s.account)
 
 
 @pytest.mark.parametrize("raw", ["765", "305 fails because rule 90 deny is first.",
