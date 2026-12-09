@@ -86,4 +86,5 @@ async function evalTable(){const e=await (await fetch('/api/eval')).json();
  <table><tr><th>class</th><th>n</th><th>precision</th><th>recall</th></tr>${e.classes.map(c=>`<tr><td>${c.class}</td><td>${c.n}</td><td>${c.precision.toFixed(2)}</td><td>${c.recall.toFixed(2)}</td></tr>`).join('')}</table>
  <table style="margin-top:8px"><tr><th>agent</th><th>expected</th><th>got</th><th></th></tr>${e.rows.map(r=>`<tr><td>${r.id}</td><td>${r.expected}</td><td>${r.got}</td><td class="${r.ok?'pass':'fail'}">${r.ok?'ok':(r.known_gap?'known gap: '+esc(r.known_gap):'MISS')}</td></tr>`).join('')}</table>`}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
