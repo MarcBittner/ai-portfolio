@@ -1,5 +1,0 @@
-is_global = true
-build_property.RootNamespace = OrderLedger.Contracts
-build_property.ProjectDir = /data/home/phaedrus/wt-local/aip-tfs/projects/order-erp-ledger-sync/src/OrderLedger.Contracts/
-build_property.EnableComHosting = 
-build_property.EnableGeneratedComInterfaceComImportInterop = 
