@@ -45,17 +45,18 @@ func Diagnose(r Run) Finding {
 	return Finding{"healthy", "every step succeeded on its first attempt", nil}
 }
 
-// Brief renders the journal for a model, without step payloads.
+// Brief renders only the journal lines that say something went wrong or ended
+// the run. Ids and pids are left out so the same failure gives the same prompt,
+// which the gateway caches.
 func Brief(r Run) string {
 	var b strings.Builder
 	for _, e := range r.Journal {
-		note := e.Note
-		// Ids and pids are dropped so the same failure gives the same prompt, which the gateway caches.
 		switch e.Type {
-		case "effect_applied", "effect_deduplicated", "worker_lost":
-			note = ""
+		case "step_failed", "run_failed", "retry_scheduled":
+			fmt.Fprintf(&b, "#%d %s %s: %s\n", e.Seq, e.Type, e.Step, e.Note)
+		case "worker_lost", "crash_injected", "run_completed":
+			fmt.Fprintf(&b, "#%d %s %s\n", e.Seq, e.Type, e.Step)
 		}
-		fmt.Fprintf(&b, "%d %s %s %s\n", e.Seq, e.Type, e.Step, note)
 	}
 	return b.String()
 }
