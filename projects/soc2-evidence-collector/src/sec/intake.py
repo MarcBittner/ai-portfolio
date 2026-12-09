@@ -107,6 +107,9 @@ def gate(fields: dict, found: list[dict], ticked: set[str]) -> dict:
 PROMPT = ("Read the legal request. Reply with only one line of JSON with keys type, reference, accounts, deadline. "
           f"type is one of: {', '.join(TYPES)}. accounts is a list. Copy values exactly as written; use \"\" if absent.")
 
+REF_PREFIX = re.compile(r"^(?:(?:subpoena|search warrant|warrant|court order|preservation request|case|docket|reference|ref)\b[\s:]*)?"
+                        r"(?:(?:no\.|no(?=\s)|number\b|#)[\s:]*)?", re.I)
+
 
 def verify_reading(reply: str, text: str) -> tuple[dict, list[str]]:
     """Keeps only the model's values that the request text supports."""
@@ -125,6 +128,8 @@ def verify_reading(reply: str, text: str) -> tuple[dict, list[str]]:
         rejected.append(f"type '{kind}' is not supported by the text")
     for key in ("reference", "deadline"):
         value = str(raw.get(key) or "").strip()
+        if key == "reference":
+            value = REF_PREFIX.sub("", value).rstrip(".,;")
         if value and value in text:
             kept[key] = value
         elif value:

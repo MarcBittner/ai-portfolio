@@ -39,7 +39,7 @@ footer{margin:24px 0;color:var(--mut);font-size:12px}
 <header><h1>SOC 2 evidence collector</h1>
 <p>Identity, mail, code, cloud and laptop settings are turned into a pass/fail control matrix an auditor can take away. Legal data requests are logged, checked and held until they are safe to answer. Code decides; the model drafts and reads, and code checks what it says.</p></header>
 <main>
-<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes; no need to wait for the model, whose answers can take over a minute)</strong>
 <ol>
 <li>Press <b>Collect evidence</b>. A sample company's settings become 13 checks across 9 SOC 2 criteria.</li>
 <li>Open the failing check <b>IAM-2</b> (a leaver who can still sign in). Press <b>Draft ticket</b>, then <b>Approve fix</b>: the change is simulated, evidence is collected again and the difference is shown.</li>
@@ -71,7 +71,7 @@ let S=null,run=null,sel=null,kase=null;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const chip=(c,t)=>`<span class="chip ${c}">${esc(t||c)}</span>`;
 async function waitJob(id,into){
-  into.innerHTML='<span class="mut">Asking the shared model (a CPU model can take up to a minute)...</span>';
+  into.innerHTML='<span class="mut">Asking the shared model. A CPU model often takes over a minute; nothing else on this page waits for it.</span>';
   for(let i=0;i<150;i++){const d=await j('/api/job/'+id);if(d.state!=='pending')return d;await pause(1500)}
   return {ok:false,note:'The model did not answer in time.'};
 }
