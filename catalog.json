@@ -1978,5 +1978,10 @@
     "name": "agent-capability-harness",
     "tag": "Six reusable Pydantic AI capabilities for long-running agents: watch a bare agent fail and the same loop finish, with traces and an ablation gate.",
     "url": "https://agent-capability-harness.demo.tanglement.ai"
+  },
+  {
+    "name": "batch-control-plane-scale-planner",
+    "tag": "Which part of a job control plane breaks first at 10x, which fix is safe, and whether a small team can land it in time.",
+    "url": "https://batch-control-plane-scale-planner.demo.tanglement.ai"
   }
 ]
