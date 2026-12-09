@@ -20,15 +20,15 @@ Submit each preset applicant and open its decision.
 | Preset | What happens |
 |---|---|
 | Clean file | Approved, with a risk tier and rate range. |
-| Thin file | Too little credit history. Sent to review. |
-| High debt | Declined, with the reason. |
-| Bureau outage | The credit report cannot be fetched. Sent to review, never guessed. |
-| Identity mismatch | Sent to review. |
+| Thin credit file | Too little credit history. Sent to review. |
+| Too much debt | Declined, with the reason. |
+| Credit bureau down | The credit report cannot be fetched. Sent to review, never guessed. |
+| Identity mismatch | Sent to review, never declined automatically. |
 
 Then:
 
 1. In the review queue, pick a reviewer, claim a case, and approve or decline it with a reason.
-2. On the declined application, request an override as one reviewer. A different reviewer has to approve it.
+2. On the declined application (Too much debt), request an override as one reviewer. A different reviewer has to approve it.
 3. Press **Replay** on any decision. The same inputs and rules give the same answer.
 4. Read the audit log: who did what, and when.
 
@@ -38,13 +38,13 @@ Needs the .NET 8 SDK and Node 22.
 
 ```
 # no database: in-memory store
-cd web && npm ci && npm run build && cp -r dist/web/browser ../src/Underwriting.Api/wwwroot && cd ..
+cd web && npm ci && npm run build && rm -rf ../src/Underwriting.Api/wwwroot && cp -r dist/web/browser ../src/Underwriting.Api/wwwroot && cd ..
 Demo__Enabled=true dotnet run --project src/Underwriting.Api
 
 # SQL Server
 docker run -d -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='Your-Passw0rd!' -p 1433:1433 mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
 export SQL='Server=localhost,1433;Database=master;User Id=sa;Password=Your-Passw0rd!;TrustServerCertificate=True'
-Demo__Enabled=true Store__Kind=sqlserver ConnectionStrings__Sql="$SQL" Pii__Pepper='local-dev-only-pepper-change-me' dotnet run --project src/Underwriting.Api
+Demo__Enabled=true Store__Kind=sqlserver ConnectionStrings__Sql="$SQL" Pii__Pepper='local-dev-only-pepper-not-a-real-secret' dotnet run --project src/Underwriting.Api
 
 # tests, including the SQL Server ones
 UNDERWRITING_SQL="$SQL" dotnet test tests/Underwriting.Tests
@@ -58,6 +58,8 @@ docker build -t auto-underwriting . && docker run -p 8080:8080 -e Demo__Enabled=
 - **Live demo:** a Docker container on an Oracle Cloud server (`scripts/deploy-oracle.sh auto-underwriting` from the repository root). The database is SQL Server on MonsterASP.NET's free plan, in its own `uw` schema. No uptime guarantee, no backups.
 - **Windows and IIS:** `deploy/onprem/deploy-iis.ps1`. CI runs its publish step.
 - **Linux and systemd:** `deploy/onprem/deploy-systemd.sh`. Written, not run in production.
+
+Both on-premises scripts turn the demo off, so nobody can submit as a reviewer until real sign-in exists. A redeploy keeps the connection string and the SSN hash key. For the restricted database login: deploy once as the database owner, run `deploy/sql/least-privilege.sql`, then redeploy with that login and `--no-migrate` (`-NoMigrate` on Windows).
 
 The data providers are fakes. Picking a reviewer name stands in for single sign-on.
 
@@ -85,15 +87,16 @@ Each decision stores its inputs, every data-pull result, the rule-set version, e
 
 - No prohibited-basis attribute is a rule input. A test pins the exact list of inputs.
 - A decline carries up to four principal reason codes, ranked by impact (12 CFR 1002.9). A reviewer's decline must name them too.
-- Identity and fraud rules never decline on their own; they refer to a person.
+- An identity mismatch or fraud alert always goes to a person, even when another rule would decline: the credit and income data may be someone else's.
 - This is a demonstration, not a compliance review. It sends no adverse-action notices.
 
 **Review queue**
 
 - Claiming takes a lease (`Review__LeaseSeconds`); an abandoned case becomes claimable again. In SQL, `UPDLOCK, READPAST, ROWLOCK` give concurrent reviewers different cases.
 - Service levels: 4 hours for a failed pull, 8 for conflicting data, 24 otherwise.
-- Four-eyes: overriding a system decline needs a second, different reviewer.
-- Writes are guarded by a row version and an idempotency key. The audit trail is append-only.
+- Four-eyes: overriding a system decline, or approving a referral in which a rule failed outright, needs two different reviewers.
+- Changes to a case are guarded by a row version. Review actions also carry an `Idempotency-Key`: a retry changes nothing, and the same key with a different action is refused.
+- The audit trail is append-only; only the demo reset clears it.
 - Reviewer identity is the `X-Reviewer` header, honoured only with `Demo__Enabled=true`. A real deployment needs SSO before anyone can review.
 
 **Resilience**
@@ -106,7 +109,7 @@ The SSN is stored as its last four digits and an HMAC-SHA256 keyed with `Pii__Pe
 
 **SQL design**
 
-All access is through stored procedures in schema `uw`, so the app can run with an EXECUTE-only login (`deploy/sql/least-privilege.sql`). Submission is idempotent on `Idempotency-Key`, and application, decision, review case and audit rows commit together. The free demo database has a single owner login, so it does not use the restricted one.
+All access is through stored procedures in schema `uw`, so the app can run with an EXECUTE-only login (`deploy/sql/least-privilege.sql`). Submission is idempotent on `Idempotency-Key` (the same key with a different body is refused), and application, decision, review case and audit rows commit together. The free demo database has a single owner login, so it does not use the restricted one.
 
 **Benchmarks**
 
