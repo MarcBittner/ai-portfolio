@@ -72,6 +72,11 @@ def grounded(reply: str, fact_text: str) -> bool:
     return bool(reply.strip()) and len(reply) <= 500 and _numbers(reply) <= _numbers(fact_text)
 
 
+def consistent(reply: str, verdict: str) -> bool:
+    negative = bool(re.search(r"\b(not|no|reject\w*|fail\w*|does ?n.t|unsupported)\b", reply, re.I))
+    return negative if verdict == "rejected" else not negative
+
+
 def analyst_note(claim: dict, visitor: str = "") -> Reply:
     f = facts(claim)
     fallback = template(f)
@@ -81,4 +86,6 @@ def analyst_note(claim: dict, visitor: str = "") -> Reply:
         return Reply(fallback, r.tier, r.label, False)
     if not grounded(r.text, fact_text):
         return Reply(fallback, r.tier, f"{r.label}: reply rejected (stated a number not in the evidence), template shown", False)
+    if not consistent(r.text, claim["verdict"]):
+        return Reply(fallback, r.tier, f"{r.label}: reply rejected (contradicts the reviewer's verdict), template shown", False)
     return r
