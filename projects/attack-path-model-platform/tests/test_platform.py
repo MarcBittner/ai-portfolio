@@ -52,6 +52,7 @@ def test_valid_model_answer_is_labelled_with_its_tier(monkeypatch):
 
 @pytest.mark.parametrize("reply", ['{"verdict": "real_shift", "change": "CHG-101"}',
                                    '{"verdict": "pipeline_fault", "change": "CHG-999"}',
+                                   '{"verdict": "pipeline_fault", "change": "CHG-102"}',
                                    "not json"])
 def test_triage_rejects_bad_model_output(monkeypatch, reply):
     monkeypatch.setattr(llm, "chat", _reply(reply))
