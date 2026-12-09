@@ -47,6 +47,9 @@ export default function App() {
         {tab === "eval" && <EvalPanel />}
         {tab === "audit" && <AuditPanel />}
       </Container>
+      <Typography className="free-model-note" variant="body2" sx={{ fontSize: 12, color: "text.secondary", textAlign: "center", px: 2, pb: 3 }}>
+        AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.
+      </Typography>
     </Box>
   );
 }

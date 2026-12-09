@@ -178,6 +178,7 @@ export default function App() {
         )}
       </div>
       <p className="small">Synthetic data only. The ledger is a SQL schema in memory; amounts are integer cents.</p>
+      <p className="small free-model-note" style={{ fontSize: 12, textAlign: "center", marginTop: 24 }}>AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
     </main>
   );
 }
