@@ -55,9 +55,13 @@ const EXPECTED: Record<string, string> = {
           <small>Simulates a network retry. It must not create a second application.</small>
         </p>
       }
-      <p class="notice" role="status" [class.bad]="failed()" [hidden]="!message()">{{ message() }}
-        @if (!failed() && last() && !busy()) { <a href="#trace">See the decision trace</a> }
-      </p>
+      <div role="status">
+        @if (message()) {
+          <p class="notice" [class.bad]="failed()">{{ message() }}
+            @if (!failed() && last() && !busy()) { <a href="#trace">See the decision trace</a> }
+          </p>
+        }
+      </div>
     </section>
   `,
 })
@@ -77,11 +81,13 @@ export class SubmitComponent {
   protected term = '60';
   protected collateral = '22,000.00';
   protected income = '7,000.00';
+  /** Keys of submissions whose outcome is unknown, by body, so a retry cannot create a second application. */
+  private readonly unanswered = new Map<string, string>();
 
   constructor() {
     effect(() => {
       this.state.generation();
-      untracked(() => { this.last.set(null); this.message.set(''); });
+      untracked(() => { this.unanswered.clear(); this.last.set(null); this.message.set(''); });
     });
   }
 
@@ -93,7 +99,7 @@ export class SubmitComponent {
     this.term = String(a.termMonths);
     this.collateral = centsToInput(a.collateralValueCents);
     this.income = centsToInput(a.statedMonthlyIncomeCents);
-    this.send(newKey(), a);
+    this.submit(a);
   }
 
   protected custom(): void {
@@ -102,10 +108,13 @@ export class SubmitComponent {
     const statedMonthlyIncomeCents = parseDollars(this.income);
     const term = this.term.trim();
     if (loanAmountCents === null || collateralValueCents === null || statedMonthlyIncomeCents === null) {
-      return this.fail('Enter money as dollars, for example 18,000.00 (at most two decimal places).');
+      return this.fail('Enter every amount as dollars, for example 18,000.00 (at most two decimal places).');
     }
-    if (!/^\d{1,4}$/.test(term)) return this.fail('Enter the term as a whole number of months.');
-    this.send(newKey(), {
+    if (loanAmountCents < 1) return this.fail('The loan amount must be at least $0.01.');
+    if (collateralValueCents < 1) return this.fail('The collateral value must be at least $0.01.');
+    if (statedMonthlyIncomeCents < 100) return this.fail('The stated monthly income must be at least $1.00.');
+    if (!/^\d{1,4}$/.test(term) || Number(term) < 1) return this.fail('Enter the term as a whole number of months, 1 or more.');
+    this.submit({
       applicantName: this.name.trim(), ssn: this.ssn.trim(), loanAmountCents, termMonths: Number(term),
       collateralValueCents, statedMonthlyIncomeCents,
     });
@@ -116,6 +125,13 @@ export class SubmitComponent {
     if (last) this.send(last.key, last.body);
   }
 
+  private submit(body: SubmitRequest): void {
+    const signature = JSON.stringify(body);
+    const key = this.unanswered.get(signature) ?? newKey();
+    this.unanswered.set(signature, key);
+    this.send(key, body);
+  }
+
   private send(key: string, body: SubmitRequest): void {
     this.busy.set(true);
     this.failed.set(false);
@@ -124,6 +140,7 @@ export class SubmitComponent {
       next: response => {
         const { application: a, duplicate } = response.body!;
         this.busy.set(false);
+        this.unanswered.delete(JSON.stringify(body));
         this.last.set({ key, body });
         this.message.set(duplicate
           ? `HTTP ${response.status}, duplicate: true. The server recognised the key and returned application #${a.id} again. Nothing new was created.`
@@ -132,6 +149,7 @@ export class SubmitComponent {
       },
       error: (e: HttpErrorResponse) => {
         this.busy.set(false);
+        if (e.status !== 0 && e.status < 500) this.unanswered.delete(JSON.stringify(body));
         this.fail(errorText(e));
       },
     });
