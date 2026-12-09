@@ -40,6 +40,8 @@ def decide(s: State, tool: str, args: dict, lines: int = 0, doc_class: str = "in
     if tool not in dev["grants"]:
         return Verdict("deny", f"{s.developer} does not hold '{tool}', so the agent does not either")
     if tool == "read_context":
+        if not doc_class:
+            return Verdict("deny", "unknown document")
         if doc_class not in dev["clearance"]:
             return Verdict("deny", f"document is {doc_class}; {s.developer} is not cleared")
         return Verdict("allow", "within the developer's clearance")
