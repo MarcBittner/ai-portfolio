@@ -34,6 +34,7 @@ public sealed class ShopifyIntake(IOrderStore store, ShopifyOptions options, Tim
 {
     public const string SignatureHeader = "X-Shopify-Hmac-Sha256";
     public const int OrderCap = 400;
+    public const int MaxBodyBytes = 256 * 1024;
 
     // Shopify retries on any non-2xx, so a duplicate delivery returns 200 and a bad payload returns 422 (no endless retries of a permanent failure).
     public async Task<WebhookOutcome> Handle(byte[] body, string? signature)
@@ -49,7 +50,7 @@ public sealed class ShopifyIntake(IOrderStore store, ShopifyOptions options, Tim
             return new(422, new { code = "bad_order", message = "orders/create payload needs an id and 1-20 line_items" });
         if (order.LineItems.Any(l => string.IsNullOrWhiteSpace(l.Sku) || l.Quantity <= 0))
             return new(422, new { code = "bad_line", message = "Every line item needs a sku and a positive quantity" });
-        if ((await store.Orders(OrderCap + 1)).Count > OrderCap)
+        if (await store.OrderCount() >= OrderCap)
             return new(429, new { code = "demo_cap", message = "Demo cap reached: press Reset demo data" });
 
         var request = new PlaceOrderRequest(
