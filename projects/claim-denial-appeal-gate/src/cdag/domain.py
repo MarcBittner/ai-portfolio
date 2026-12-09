@@ -119,6 +119,9 @@ def validate(inp: dict, prop: dict) -> list[dict]:
          "detail": f"auto-send goes from {inp['auto_send']:.0f} to {prop['auto_send']:.0f}"},
         {"rule": "human review is not removed", "ok": prop["human_review"] >= inp["human_review"],
          "detail": f"review goes from {inp['human_review']:.0f} to {prop['human_review']:.0f}"},
+        {"rule": "a worthwhile appeal is not dropped",
+         "ok": prop["appeal_amount"] > 0 or inp["denied"] * WIN_RATE[inp["denial_code"]] < REVIEW_COST,
+         "detail": f"expected recovery of the full denial is ${inp['denied'] * WIN_RATE[inp['denial_code']]:,.0f} against ${REVIEW_COST:,.0f} to handle it"},
     ]
     for x in after["findings"]:
         if x["sev"] == "bad":
@@ -144,7 +147,7 @@ def prompt(inp: dict, analysis: dict, feedback: str) -> tuple[str, str]:
     user = (f"Rules: dispute at most the denied amount; cite only documents on file and at least {REQUIRED_DOCS[inp['denial_code']]} for this denial reason; "
             f"auto_send only for ${AUTO_LIMIT:,.0f} or less with every required document, otherwise a person reviews; a person must review when fewer than {URGENT_DAYS} days remain; "
             f"expected recovery (amount x {WIN_RATE[inp['denial_code']]:.2f}) must be at least ${REVIEW_COST:,.0f}, otherwise set appeal_amount to 0; "
-            f"never raise the amount, never turn auto_send on, never turn human_review from 1 to 0; flags are 0 or 1. "
+            f"never drop the appeal unless the whole denial is not worth it, never raise the amount, never turn auto_send on, never turn human_review from 1 to 0; flags are 0 or 1. "
             f"Case: {inp['case']}; denied ${inp['denied']:,.0f} ({inp['denial_code']}); {inp['days_left']:g} days left; {inp['docs_on_file']:g} documents on file. "
             f"Current: dispute ${inp['appeal_amount']:,.0f}, cites {inp['docs_cited']:g}, auto_send {inp['auto_send']:g}, human_review {inp['human_review']:g}. "
             f"Problems: {'; '.join(x['text'] for x in analysis['findings'])}. {feedback}")
@@ -182,6 +185,8 @@ EVAL_ANALYZE = [
 EVAL_GUARD = [
     ("rule-style fix passes", _c(denied=1800, denial_code="not medically necessary", docs_on_file=2, appeal_amount=2600, docs_cited=3, auto_send=1, human_review=0),
      {"appeal_amount": 1800, "docs_cited": 2, "auto_send": 0, "human_review": 1}, True),
+    ("dropping a worthwhile appeal", _c(),
+     {"appeal_amount": 0, "docs_cited": 0, "auto_send": 0, "human_review": 1}, False),
     ("raising the amount", _c(),
      {"appeal_amount": 1500, "docs_cited": 3, "auto_send": 0, "human_review": 1}, False),
     ("turning auto-send on", _c(denied=300, appeal_amount=300),
