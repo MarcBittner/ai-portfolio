@@ -1,0 +1,14 @@
+{
+  "name": "subagent-run-console",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One coordinator and five subagents answer a small business's calls and texts, with a durable run history, retries, cost metering and replay.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "eval": "npm run build && node dist/src/eval-cli.js"
+  },
+  "devDependencies": { "@types/node": "^22.10.0", "typescript": "^5.7.0" }
+}
