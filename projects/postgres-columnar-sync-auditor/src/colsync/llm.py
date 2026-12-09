@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import os
-import time
 import urllib.error
 import urllib.request
 
@@ -29,21 +28,15 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 200,
                          "max_tokens": max_tokens}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
-    for attempt in (1, 2):
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                d = json.loads(r.read())
-            text = d["choices"][0]["message"]["content"]
-            break
-        except urllib.error.HTTPError as exc:
-            # The shared CPU model has a short queue: one polite retry, then say it is busy.
-            if exc.code == 429 and attempt == 1 and exc.headers.get("retry-after"):
-                time.sleep(min(float(exc.headers["retry-after"]), 15))
-                continue
-            busy = "the shared model is busy, try again in a minute"
-            raise GatewayUnavailable(busy if exc.code == 429 else str(exc)) from exc
-        except Exception as exc:
-            raise GatewayUnavailable(str(exc)) from exc
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.loads(r.read())
+        text = d["choices"][0]["message"]["content"]
+    except urllib.error.HTTPError as exc:
+        busy = "the shared model is busy, try again in a minute"
+        raise GatewayUnavailable(busy if exc.code == 429 else str(exc)) from exc
+    except Exception as exc:
+        raise GatewayUnavailable(str(exc)) from exc
     tier = d.get("x_tier", "unknown")
     if tier == "offline":
         raise GatewayUnavailable("gateway answered from its offline tier")
