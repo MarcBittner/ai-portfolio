@@ -1688,5 +1688,10 @@
     "name": "campaign-data-health",
     "tag": "Is this number real? Data tests and cross-system checks decide whether a client report publishes; a model writes the note and code checks it.",
     "url": "https://campaign-data-health.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-platform-front-door",
+    "tag": "One front door for company agents: identity, MCP tool grants, data-aware model routing, budgets, a routing gate and cost per finished task",
+    "url": "https://agent-platform-front-door.demo.tanglement.ai"
   }
 ]
