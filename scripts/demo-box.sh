@@ -51,6 +51,12 @@ public_ok() { # <hostname>
   return 1
 }
 
+# A/B hold no gateway of their own: the llm-gateway alias there forwards to A1's warm cache and local model.
+ensure_gateway() { # <box>
+  [ "$1" = A1 ] && return 0
+  box_ssh "$1" "sudo docker start demo-llm-gateway >/dev/null 2>&1 || sudo docker run -d --name demo-llm-gateway --network demos --network-alias llm-gateway --restart unless-stopped --label aip.demo=1 --memory 128m caddy:2 caddy reverse-proxy --from :8080 --to https://llm-gateway.$DOMAIN --change-host-header >/dev/null"
+}
+
 box_docker() { [ "$1" = A1 ] && echo docker || echo "sudo docker"; }
 ghcr_login() { gh auth token | box_ssh "$1" "$(box_docker "$1") login ghcr.io -u MarcBittner --password-stdin >/dev/null 2>&1"; }
 ghcr_logout() { box_ssh "$1" "$(box_docker "$1") logout ghcr.io >/dev/null 2>&1" || true; }
