@@ -23,8 +23,8 @@ BEGIN
         RETURN;
     END
 
-    DECLARE @req TABLE (LineNo int NOT NULL, Sku nvarchar(40) NOT NULL, Qty int NOT NULL);
-    INSERT @req (LineNo, Sku, Qty)
+    DECLARE @req TABLE (LineSeq int NOT NULL, Sku nvarchar(40) NOT NULL, Qty int NOT NULL);
+    INSERT @req (LineSeq, Sku, Qty)
     SELECT ROW_NUMBER() OVER (ORDER BY (SELECT NULL)), Sku, Qty
     FROM OPENJSON(@LinesJson) WITH (Sku nvarchar(40) '$.sku', Qty int '$.qty');
 
@@ -53,8 +53,8 @@ BEGIN
     INSERT dbo.Orders (IdempotencyKey, CustomerRef, SubtotalCents, TaxCents, CreatedAt) VALUES (@IdempotencyKey, @CustomerRef, @sub, @tax, @Now);
     SET @id = SCOPE_IDENTITY();
 
-    INSERT dbo.OrderLines (OrderId, LineNo, Sku, Qty, UnitPriceCents)
-    SELECT @id, r.LineNo, r.Sku, r.Qty, p.PriceCents FROM @req r JOIN dbo.Products p ON p.Sku = r.Sku;
+    INSERT dbo.OrderLines (OrderId, LineSeq, Sku, Qty, UnitPriceCents)
+    SELECT @id, r.LineSeq, r.Sku, r.Qty, p.PriceCents FROM @req r JOIN dbo.Products p ON p.Sku = r.Sku;
 
     INSERT dbo.Outbox (OrderId, Status, Attempts, DueAt) VALUES (@id, 'Pending', 0, @Now);
 
@@ -123,7 +123,7 @@ BEGIN
     END
     SET @doc = 'JE-' + RIGHT('000000' + CAST(NEXT VALUE FOR dbo.JournalSeq AS varchar(10)), 6);
     INSERT dbo.ErpJournal (DocId, ExternalRef, PostedAt) VALUES (@doc, @ExternalRef, @Now);
-    INSERT dbo.ErpJournalLines (DocId, LineNo, Account, DebitCents, CreditCents) VALUES
+    INSERT dbo.ErpJournalLines (DocId, LineSeq, Account, DebitCents, CreditCents) VALUES
         (@doc, 1, '1200', @SubtotalCents + @TaxCents, 0),
         (@doc, 2, '4000', 0, @SubtotalCents),
         (@doc, 3, '2200', 0, @TaxCents);

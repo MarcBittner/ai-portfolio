@@ -123,7 +123,7 @@ FROM dbo.Orders o JOIN dbo.Outbox b ON b.OrderId = o.Id {where} ORDER BY o.Id DE
         var min = heads.Min(h => h.Id);
         var max = heads.Max(h => h.Id);
         var lines = new Dictionary<long, List<OrderLineView>>();
-        await using (var lc = new SqlCommand("SELECT OrderId, Sku, Qty, UnitPriceCents FROM dbo.OrderLines WHERE OrderId BETWEEN @a AND @b ORDER BY OrderId, LineNo", c))
+        await using (var lc = new SqlCommand("SELECT OrderId, Sku, Qty, UnitPriceCents FROM dbo.OrderLines WHERE OrderId BETWEEN @a AND @b ORDER BY OrderId, LineSeq", c))
         {
             lc.Parameters.AddWithValue("@a", min);
             lc.Parameters.AddWithValue("@b", max);
@@ -221,7 +221,7 @@ FROM dbo.Orders o JOIN dbo.Outbox b ON b.OrderId = o.Id {where} ORDER BY o.Id DE
         await using var cmd = new SqlCommand(@"
 SELECT j.DocId, j.ExternalRef, j.PostedAt, l.Account, l.DebitCents, l.CreditCents
 FROM dbo.ErpJournal j JOIN dbo.ErpJournalLines l ON l.DocId = j.DocId
-ORDER BY j.DocId, l.LineNo", c);
+ORDER BY j.DocId, l.LineSeq", c);
         await using var r = await cmd.ExecuteReaderAsync();
         var map = new Dictionary<string, JournalEntry>();
         while (await r.ReadAsync())

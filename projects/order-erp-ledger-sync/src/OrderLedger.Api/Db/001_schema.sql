@@ -20,11 +20,11 @@ GO
 IF OBJECT_ID('dbo.OrderLines') IS NULL
 CREATE TABLE dbo.OrderLines (
     OrderId bigint NOT NULL CONSTRAINT FK_OrderLines_Orders REFERENCES dbo.Orders(Id),
-    LineNo int NOT NULL,
+    LineSeq int NOT NULL,
     Sku nvarchar(40) NOT NULL CONSTRAINT FK_OrderLines_Products REFERENCES dbo.Products(Sku),
     Qty int NOT NULL CONSTRAINT CK_OrderLines_Qty CHECK (Qty > 0),
     UnitPriceCents bigint NOT NULL,
-    CONSTRAINT PK_OrderLines PRIMARY KEY (OrderId, LineNo)
+    CONSTRAINT PK_OrderLines PRIMARY KEY (OrderId, LineSeq)
 );
 GO
 IF OBJECT_ID('dbo.Outbox') IS NULL
@@ -51,11 +51,11 @@ GO
 IF OBJECT_ID('dbo.ErpJournalLines') IS NULL
 CREATE TABLE dbo.ErpJournalLines (
     DocId varchar(20) NOT NULL CONSTRAINT FK_ErpJournalLines_ErpJournal REFERENCES dbo.ErpJournal(DocId),
-    LineNo int NOT NULL,
+    LineSeq int NOT NULL,
     Account varchar(8) NOT NULL,
     DebitCents bigint NOT NULL,
     CreditCents bigint NOT NULL,
-    CONSTRAINT PK_ErpJournalLines PRIMARY KEY (DocId, LineNo)
+    CONSTRAINT PK_ErpJournalLines PRIMARY KEY (DocId, LineSeq)
 );
 GO
 IF OBJECT_ID('dbo.JournalSeq') IS NULL
