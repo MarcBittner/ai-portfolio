@@ -1823,5 +1823,10 @@
     "name": "platform-change-adoption-desk",
     "tag": "One platform change across 16 clusters: code plans waves and halts on errors, a model reads team replies and drafts notes, a person approves.",
     "url": "https://platform-change-adoption-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "sealed-code-vuln-hunter",
+    "tag": "Finds exploitable bugs in a sample service and proves each by running it: signed findings with fixes, sealed source, hash-chained audit; a model writes exploit inputs.",
+    "url": "https://sealed-code-vuln-hunter.demo.tanglement.ai"
   }
 ]
