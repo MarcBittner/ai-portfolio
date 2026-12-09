@@ -1,6 +1,6 @@
 # Source control: Git, and moving from TFS or TFVC
 
-This project lives in Git. Branches are short-lived, `main` is protected by the CI workflow `order-erp-ledger-sync-ci.yml`, and every push builds, tests against SQL Server, scans and builds the container.
+This project lives in Git. The CI workflow `order-erp-ledger-sync-ci.yml` runs on every push that touches it: build, tests against SQL Server, security scans and a container build.
 
 The commands below are the usual way to move a TFVC (Team Foundation Version Control) repository to Git. They are the documented procedure, not something this demo has run against a TFS server.
 
