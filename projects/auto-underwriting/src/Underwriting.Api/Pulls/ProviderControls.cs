@@ -39,7 +39,6 @@ public sealed class ProviderControls(CircuitBreakers breakers, TimeProvider time
         breakers.Reset();
     }
 
-    /// <summary>What a fake provider does before answering: waits, then fails if told to.</summary>
     internal async Task Simulate(string source, CancellationToken ct)
     {
         int latencyMs;

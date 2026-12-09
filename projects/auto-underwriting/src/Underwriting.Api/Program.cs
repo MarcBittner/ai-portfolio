@@ -9,7 +9,8 @@ if (kind is not ("memory" or "sqlserver"))
     throw new InvalidOperationException("Store:Kind must be 'memory' or 'sqlserver'");
 var options = ApiOptions.From(config, kind);
 var pii = PiiHasher.From(config["Pii:Pepper"], options.Demo);
-var cap = config.GetValue("Applications:Cap", MemoryStore.DefaultCap);
+// Only the demo is capped: it is open to anyone and can be reset.
+var cap = options.Demo ? config.GetValue("Applications:Cap", MemoryStore.DefaultCap) : int.MaxValue;
 
 builder.WebHost.ConfigureKestrel(k =>
 {
@@ -32,6 +33,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(options);
 builder.Services.AddSingleton(pii);
 builder.Services.AddDataPulls(config);
+builder.Services.AddSingleton<RuleSetCache>();
 builder.Services.AddSingleton<DecisionService>();
 builder.Services.AddSingleton<ReviewService>();
 builder.Services.AddSingleton<Views>();

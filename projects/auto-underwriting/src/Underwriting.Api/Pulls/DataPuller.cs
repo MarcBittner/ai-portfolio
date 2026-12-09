@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.Options;
 
 namespace Underwriting.Api.Pulls;
@@ -38,7 +39,7 @@ public sealed class DataPuller(
         var breaker = breakers.For(source);
         if (breaker.TryEnter() is not { } permit)
         {
-            Log(source, 0, PullStatus.CircuitOpen);
+            Log(source, 0, PullStatus.CircuitOpen, null);
             return (null, Result(PullStatus.CircuitOpen, 0));
         }
 
@@ -49,18 +50,22 @@ public sealed class DataPuller(
         {
             for (var attempt = 1; ; attempt++)
             {
-                var (report, status, transient) = await Attempt(fetch, ct);
-                Log(source, attempt, status);
+                var (report, status, failure, error) = await Attempt(fetch, ct);
+                Log(source, attempt, status, error);
                 if (report is not null)
                 {
                     breaker.Succeeded(permit);
                     reported = true;
                     return (report, Result(status, attempt));
                 }
-                if (!transient || attempt >= maxAttempts)
+                if (failure == Failure.Permanent || attempt >= maxAttempts)
                 {
-                    breaker.Failed(permit);
-                    reported = true;
+                    // Anything else says nothing about the source's health, and one applicant must not pause it for all.
+                    if (failure == Failure.Source)
+                    {
+                        breaker.Failed(permit);
+                        reported = true;
+                    }
                     return (null, Result(status, attempt));
                 }
                 await Task.Delay(Backoff(attempt), time, ct);
@@ -72,7 +77,10 @@ public sealed class DataPuller(
         }
     }
 
-    private async Task<(T? Report, PullStatus Status, bool Transient)> Attempt<T>(Func<CancellationToken, Task<T>> fetch, CancellationToken ct)
+    /// <summary>Permanent is not retried. Applicant is retried but, unlike Source, does not count against the breaker.</summary>
+    private enum Failure { Permanent, Applicant, Source }
+
+    private async Task<(T? Report, PullStatus Status, Failure Failure, string? Error)> Attempt<T>(Func<CancellationToken, Task<T>> fetch, CancellationToken ct)
         where T : class
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(_options.TimeoutMs), time);
@@ -81,7 +89,7 @@ public sealed class DataPuller(
         {
             // WaitAsync enforces the timeout even on an adapter that ignores its token.
             var report = await fetch(linked.Token).WaitAsync(linked.Token);
-            return (report, report is null ? PullStatus.Failed : PullStatus.Ok, false);
+            return (report, report is null ? PullStatus.Failed : PullStatus.Ok, Failure.Permanent, null);
         }
         catch (Exception) when (ct.IsCancellationRequested)
         {
@@ -89,22 +97,30 @@ public sealed class DataPuller(
         }
         catch (Exception) when (timeout.IsCancellationRequested)
         {
-            return (null, PullStatus.TimedOut, true);
+            return (null, PullStatus.TimedOut, Failure.Source, null);
         }
         catch (Exception e)
         {
-            // The exception is dropped on purpose: a vendor's message can echo the SSN or name back.
-            return (null, PullStatus.Failed, e is TransientProviderException or HttpRequestException or IOException or OperationCanceledException);
+            // Only the type is kept: a vendor's message can echo the SSN or name back.
+            return (null, PullStatus.Failed, Classify(e), e.GetType().Name);
         }
     }
+
+    private static Failure Classify(Exception e) => e switch
+    {
+        TransientProviderException { ApplicantOnly: true } => Failure.Applicant,
+        TransientProviderException or IOException or TimeoutException or OperationCanceledException => Failure.Source,
+        HttpRequestException { StatusCode: null or HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests or >= HttpStatusCode.InternalServerError } => Failure.Source,
+        _ => Failure.Permanent,
+    };
 
     // Exponential, with the upper half randomised so that concurrent callers do not retry in step.
     private TimeSpan Backoff(int attempt) =>
         TimeSpan.FromMilliseconds(_options.BackoffMs * (1 << (attempt - 1)) * (0.5 + Random.Shared.NextDouble() / 2));
 
-    private void Log(string source, int attempt, PullStatus status) =>
+    private void Log(string source, int attempt, PullStatus status, string? error) =>
         log.Log(status == PullStatus.Ok ? LogLevel.Information : LogLevel.Warning,
-            "Pull {Source} attempt {Attempt}: {Status}", source, attempt, status);
+            "Pull {Source} attempt {Attempt}: {Status} {Error}", source, attempt, status, error);
 
     private static string? Detail(PullStatus status) => status switch
     {
