@@ -6,6 +6,8 @@ The job in the demo is an AI support agent: classify a ticket, draft a reply, se
 
 Live: https://event-step-worker.demo.tanglement.ai
 
+![A run whose worker was killed](docs/screenshot.png)
+
 ## Try it (3 minutes)
 
 1. Press **Run, and kill the worker after the email leaves**. The worker process is really killed (the pid changes). The journal shows the lease released, the earlier steps replayed, and the second send blocked.
