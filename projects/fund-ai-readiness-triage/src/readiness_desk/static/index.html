@@ -29,7 +29,7 @@ select{font:inherit;padding:4px}label.item{display:block;padding:3px 0}
 .PILOT_NOW,.PASS,.met{background:#d9f2e4;color:var(--ok)}.PILOT_GUARDED,.CONTROLS_FIRST,.ASK_FIRST,.LEGAL_REVIEW,.check{background:#fdebd0;color:var(--warn)}.NOT_NOW,.FAIL,.not_met,.silent{background:#f9d7d4;color:var(--bad)}
 textarea{font:inherit;width:100%;min-height:110px;padding:8px;border:1px solid var(--line);border-radius:6px}
 td select{padding:2px}.bar{display:inline-block;height:10px;background:#4a5a8a;border-radius:5px;vertical-align:middle}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto}nav{flex-wrap:wrap}
 </style></head><body>
 <header><h1>fund-ai-readiness-triage</h1>
 <p>The first week of an AI lead at an investment firm: is the firm ready, which of the requests should be piloted, do the vendors' terms hold up, and what goes in the next 90 days. A model reads the free text; code decides, and checks what the model says. All firms, vendors and data are fictional.</p></header>
@@ -78,7 +78,7 @@ function cases(){
  $('#res').innerHTML=`<div class="card note">${ml(r.model)}${r.rejected.length?'<br><span class="err">Rejected: '+r.rejected.map(esc).join('; ')+'</span>':''}</div>`+
  r.cases.map(c=>`<div class="card"><b>${c.id} ${esc(c.title)}</b> ${tag(c.lane)}<div class="note">"${esc(c.quote)}"</div>
  <div>${c.function.replace('_',' ')} · data: <b>${c.data.replace('_',' ')}</b> · ${c.action} · ${c.hours_saved_year===null?'no hours stated':'about '+c.hours_saved_year+' hours a year (assumed)'} · read by ${c.by}</div>
- <div>${esc(c.why)}${c.controls.length?': '+c.controls.map(esc).join('; '):''}</div>${c.notes.length?`<div class="note">${c.notes.map(esc).join('; ')}</div>`:''}
+ <div>${esc(c.why)}${c.lane==='CONTROLS_FIRST'&&c.controls.length?': '+c.controls.map(esc).join('; '):''}</div>${c.notes.length?`<div class="note">${c.notes.map(esc).join('; ')}</div>`:''}
  <p><input type="text" data-why="${c.id}" placeholder="reason (required to override)"> <button data-d="approve" data-c="${c.id}">Approve pilot</button> <button data-d="park" data-c="${c.id}">Park</button> <span class="note" data-m="${c.id}"></span></p></div>`).join('')+'<div class="card scroll"><b>Decision log</b><div id="log"></div></div>';
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const id=b.dataset.c,m=$(`[data-m="${id}"]`);
   try{await post('/api/decide',{...body(),cases:raised(),case_id:id,decision:b.dataset.d,reason:$(`[data-why="${id}"]`).value});m.innerHTML='<span class="ok">Recorded.</span>';log()}catch(e){m.innerHTML='<span class="err">'+esc(e.message)+'</span>'}});
