@@ -12,7 +12,8 @@ from dataclasses import asdict, dataclass
 
 from .scenarios import Policy, Scenario
 
-TIMEOUT = 50
+# the gateway may queue 35 s and then generate for 90 s
+TIMEOUT = 150
 ADVISOR_SYSTEM = ("You tune a worker autoscaler. Reply with one JSON object and nothing else: only the fields to change, plus \"why\" (under 20 words). "
                   "Fields: min_workers, max_workers, backlog_per_worker, warm_pool, spot_share (0 to 1), isolation (container|sandbox|microvm), "
                   "sharing (none|partition|timeslice), tenant_cap (0.1 to 1), checkpoint (true|false).")
@@ -46,14 +47,18 @@ def chat(system: str, prompt: str, visitor: str, max_tokens: int) -> Reply:
                 time.sleep(10)
                 continue
             return Reply("", "offline", f"gateway busy or limited (HTTP {exc.code})")
-        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, OSError):
+        except TimeoutError:
+            return Reply("", "offline", f"model too slow (no answer in {TIMEOUT} s)")
+        except (urllib.error.URLError, ValueError, KeyError, OSError):
             return Reply("", "offline", "gateway unreachable")
 
 
 def advisor_prompt(sc: Scenario, current: Policy, result: dict, goal: str) -> str:
     waits = "; ".join(f"{t['name']} p95 wait {t['p95_wait']}s, SLO {t['slo']}s, {'trusted' if t['trusted'] else 'UNTRUSTED'}" for t in result["tenants"])
     return (f"Pool: {sc.kind}, quota {sc.quota}, budget ${sc.budget_per_hour}/h.\nCurrent: {json.dumps(asdict(current))}\n"
-            f"Observed: {waits}. Utilization {result['utilization_pct']}%, retried {result['retried']}.\nOperator goal: {goal}")
+            f"Observed: {waits}. Utilization {result['utilization_pct']}%, retried {result['retried']}.\nOperator goal: {goal}\n"
+            "isolation is never \"none\": use container, sandbox or microvm."
+            + (" This pool has no accelerator: leave sharing out." if sc.kind == "cpu" else ""))
 
 
 def parse_changes(text: str) -> tuple[dict, str]:
