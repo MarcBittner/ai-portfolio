@@ -20,6 +20,8 @@ SYSTEM = (
     "NOTE: two plain sentences for the weekly update: impact and next step."
 )
 
+MAX_TOKENS = 180
+
 # Only statement shapes that can repair a gate finding; anything else is not run.
 ALLOWED = re.compile(
     r"^(CREATE (UNIQUE )?INDEX|ALTER VIEW|ALTER POLICY|ALTER TABLE \w+ RENAME COLUMN|"
@@ -29,13 +31,13 @@ FORBIDDEN = re.compile(r"pg_|dblink|\bcopy\b|\bgrant\b|\brole\b|set_config|disab
 
 
 def prompt(change: Change, gate: dict) -> str:
-    findings = "\n".join(
-        f"- {f['kind']} on request {f['request']}: {f['detail']}" for f in gate["findings"]
-        # Timings differ run to run; leaving them out keeps the prompt cacheable.
-        if f["kind"] != "latency")
-    slow = sorted({f["request"] for f in gate["findings"] if f["kind"] == "latency"})
-    if slow:
-        findings += "\n- latency: p99 more than doubled on " + ", ".join(slow)
+    # Timings and which reads crossed the threshold vary run to run; leaving them out keeps
+    # each change's prompt identical, so the gateway can serve it from cache.
+    findings = "\n".join(sorted(
+        f"- {f['kind']} on request {f['request']}: {f['detail']}"
+        for f in gate["findings"] if f["kind"] != "latency"))
+    if any(f["kind"] == "latency" for f in gate["findings"]):
+        findings += "\n- latency: reads of an organisation's tickets became several times slower"
     return (
         "Schema: tickets(id, org_id, status, priority, subject, created_at); view ticket_report "
         "over tickets. Policy own_tickets: org_id = (SELECT current_org()). Inbox queries filter "
@@ -72,7 +74,7 @@ def runnable(fix: str) -> str:
 
 def ask(change: Change, gate: dict, visitor: str) -> dict:
     try:
-        reply = llm.chat(SYSTEM, prompt(change, gate), visitor=visitor, max_tokens=180)
+        reply = llm.chat(SYSTEM, prompt(change, gate), visitor=visitor, max_tokens=MAX_TOKENS)
     except llm.GatewayUnavailable as exc:
         return {"available": False, "reason": str(exc)[:200], "cause": "", "fix": "", "note": ""}
     return {"available": True, "tier": reply["tier"], "model": reply["model"],
