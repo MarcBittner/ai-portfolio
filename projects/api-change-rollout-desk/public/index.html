@@ -46,7 +46,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;border-bottom:1p
 </div>
 
 <section><h2>Checks on the checker</h2><button id="eval">Run evaluation</button><div id="evalout" class="dim">Labelled changes and bad model notices, run through the same code. A regression gate, not a benchmark.</div></section>
-<p class="dim">Verdicts, impact and plans come from code. The model only writes the notice, never sees the author's description, and is replaced by a template if it states anything the code did not compute.</p>
+<p class="dim">Verdicts, impact and plans come from code. The model only writes the notice, never sees the author's description, and is replaced by a template if it gets numbers or teams wrong or calls a breaking change safe. Check the findings table for which change hits whom.</p>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
