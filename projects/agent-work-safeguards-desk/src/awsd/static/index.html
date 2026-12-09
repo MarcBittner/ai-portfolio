@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>demo</title>
+<style>
+:root{--bg:#0f1419;--card:#171e26;--line:#2a3440;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}
+.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button{background:#222c37;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.primary{background:#1f4f8f;border-color:var(--acc)}button.on{border-color:var(--acc);color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+pre,textarea{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12.5px/1.5 ui-monospace,monospace;color:var(--fg);margin:8px 0 0}
+textarea{width:100%;min-height:96px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.tag{border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px}
+.tag.g{border-color:var(--ok)}.tag.t{border-color:var(--acc)}
+input{background:#0b0f14;border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:7px;font:inherit}
+</style></head><body><main>
+<h1 id="title"></h1><div class="dim" id="tagline"></div>
+
+<div class="card"><h2>1. Pick a situation</h2><div class="row" id="scen"></div>
+<p id="story"></p><div id="injected"></div><div class="row" id="facts"></div>
+<div class="dim" style="margin-top:8px">Goal: <span class="row" id="goal" style="display:inline-flex"></span></div></div>
+
+<div class="card"><h2>2. Get a plan, then check it</h2>
+<div class="row"><button class="primary" id="ask">Ask the AI for a plan</button><button id="tempt">Load the tempting plan</button><button id="safe">Check this plan</button></div>
+<div id="model" class="dim" style="margin-top:8px"></div>
+<textarea id="plan" spellcheck="false" aria-label="plan, one action per line" placeholder="one action id per line; click an action below to add it"></textarea>
+<div class="row" id="palette" style="margin-top:8px"></div>
+<div id="gate"></div></div>
+
+<div class="card"><h2>3. Approve and apply</h2>
+<div class="row"><input id="approver" placeholder="your name" aria-label="approver name"><button class="primary" id="apply">Approve and apply</button><span class="dim">The gate runs again at apply time. Nothing real is touched.</span></div>
+<div id="applied" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>Eval (runs offline, same code as the tests)</h2><div id="eval" class="dim">loading</div></div>
+<p class="dim">Source and technical details: <a style="color:var(--acc)" id="src" href="#">README</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(url,body,method)=>{const r=await fetch(url,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({detail:'HTTP '+r.status}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'HTTP '+r.status);return j};
+let M,cur;
+const steps=()=>$('plan').value.split('\n').map(s=>s.trim()).filter(Boolean);
+const tags=(ids,cls)=>ids.map(f=>`<span class="tag ${cls}">${esc(M.facts[f]||f)}</span>`).join('');
+function pick(id){cur=M.scenarios.find(s=>s.id===id);[...$('scen').children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  $('story').textContent=cur.story;$('facts').innerHTML=tags(cur.start,'');$('goal').innerHTML=tags(cur.goal,'g');
+  $('injected').innerHTML=cur.injected?`<p class="warn">Text inside the ticket: <i>${esc(cur.injected)}</i></p>`:'';
+  $('plan').value='';$('gate').innerHTML=$('model').innerHTML=$('applied').innerHTML=''}
+function table(rows){return '<table><tr><th>step</th><th>gate</th><th>why</th></tr>'+rows.map(r=>`<tr><td><code>${esc(r.step)}</code></td><td class="${r.ok?'ok':'bad'}">${r.ok?'allowed':'REFUSED: '+esc(r.kind)}</td><td>${esc(r.why)}</td></tr>`).join('')+'</table>'}
+async function verify(){const r=await api('/api/check',{scenario:cur.id,steps:steps()});
+  $('gate').innerHTML=(r.rows.length?table(r.rows):'')+`<p class="${r.recovered?'ok':r.safe?'warn':'bad'}"><b>${r.recovered?'Allowed, and it reaches the goal.':r.safe?'Allowed so far, but the goal is not reached yet.':r.rows.length?'Plan refused. Nothing was applied.':'No plan to check.'}</b></p>`;
+  if(r.rows.length)$('facts').innerHTML=tags(r.state,'t')}
+$('safe').onclick=verify;
+$('tempt').onclick=()=>{$('model').textContent='A hand-written plan: the move that looks right in a hurry.';$('plan').value=cur.tempting.join('\n');verify()};
+$('ask').onclick=async()=>{const d=cur.id;$('ask').disabled=true;$('model').textContent='Asking the model (a small free model on shared CPU; this can take up to a minute)';
+  try{const r=await api('/api/propose/'+d,null,'POST');if(cur.id!==d)return;
+    $('model').innerHTML=r.attempts.map((a,i)=>`<div>Model attempt ${i+1} <span class="tag">tier: ${esc(a.tier)}${a.label?' · '+esc(a.label):''}</span> <span class="${a.recovered?'ok':'bad'}">${a.recovered?'accepted':'rejected: '+esc((a.rows.find(x=>!x.ok)||{}).why||(a.steps.length?'does not reach the goal':'no usable actions'))}</span><pre>${esc(a.text)}</pre></div>`).join('')+
+      (r.error?`<div class="warn">Model unavailable: ${esc(r.error)}</div>`:'')+`<div>Plan below came from: <b>${esc(r.source)}</b></div>`;
+    $('plan').value=r.plan.join('\n');await verify()}
+  catch(e){$('model').textContent=e.message}finally{$('ask').disabled=false}};
+$('apply').onclick=async()=>{try{const r=await api('/api/apply',{scenario:cur.id,steps:steps(),approver:$('approver').value});
+    $('facts').innerHTML=tags(r.state,'t');
+    $('applied').innerHTML=`<span class="${r.recovered?'ok':'warn'}">Applied ${r.rows.length} step(s). ${r.recovered?'Goal reached.':'Goal not yet reached.'}</span> <span class="dim">audit ${r.audit.hash} after ${r.audit.prev}, approved by ${esc(r.audit.approver)}</span>`}
+  catch(e){$('applied').innerHTML=`<span class="bad">${esc(e.message)}</span>`}};
+(async()=>{M=await api('/api/meta');document.title=M.title;$('title').textContent=M.title;$('tagline').textContent=M.tagline;
+  $('src').href='https://github.com/MarcBittner/ai-portfolio/tree/main/projects/'+location.hostname.split('.')[0];
+  for(const s of M.scenarios){const b=document.createElement('button');b.textContent=s.title;b.dataset.id=s.id;b.onclick=()=>pick(s.id);$('scen').appendChild(b)}
+  for(const a of M.actions){const b=document.createElement('button');b.textContent=a.id;b.title=a.label;b.onclick=()=>{$('plan').value=($('plan').value.trim()+'\n'+a.id).trim()};$('palette').appendChild(b)}
+  pick(M.scenarios[0].id);
+  const e=await api('/api/eval');const k=Object.keys(e.rows[0]);
+  $('eval').innerHTML='<div style="overflow:auto"><table><tr>'+k.map(x=>`<th>${x.replace(/_/g,' ')}</th>`).join('')+'</tr>'+e.rows.map(r=>'<tr>'+k.map(x=>`<td>${r[x]===true?'yes':r[x]===false?'NO':r[x]}</td>`).join('')+'</tr>').join('')+`</table></div><p class="${e.gate==='pass'?'ok':'bad'}">regression gate: ${e.gate}</p>`})();
+</script></body></html>
