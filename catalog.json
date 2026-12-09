@@ -1908,5 +1908,10 @@
     "name": "agent-pr-verification-gate",
     "tag": "Agent-written pull requests: code selects the tests and blocks unsafe changes, a model proposes checks that must quote the line, a person approves risky ones.",
     "url": "https://agent-pr-verification-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "fund-ai-readiness-triage",
+    "tag": "An investment firm's first AI week: readiness score, request triage where the model can only tighten the reading, vendor terms checked sentence by sentence, and a 90-day plan.",
+    "url": "https://fund-ai-readiness-triage.demo.tanglement.ai"
   }
 ]

@@ -53,6 +53,7 @@ LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn readiness_desk.ap
 Limits:
 
 - The rules are keyword patterns written alongside most of the samples. On those 16 requests they get both labels right on 12 and read 4 labels as safer than they are. The eval is a regression gate, not an accuracy claim.
+- One run with the model reading too (qwen2.5-3b on CPU): labels read as safer than they are fell from 4 to 1, but both labels were exactly right on only 9 of 16, because the model over-reads. It is a second pair of eyes, not a better classifier.
 - The server rebuilds every lane from the memo. Model readings are sent back by the page and can only tighten; a caller that leaves them out gets the rules-only lane.
 - Hours saved are the stated weekly hours x 46 weeks x an assumed 40%. Measure before believing it.
 - The shared gateway runs a small model that can be wrong. That is why it can only tighten a reading.
