@@ -2068,5 +2068,10 @@
     "name": "multicloud-release-drift-gate",
     "tag": "One release across four environments: Terraform plan drift, error budget and restore-drill age decide promote or hold, and a model picks the hand-edit behind the logs.",
     "url": "https://multicloud-release-drift-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "infra-operating-review-desk",
+    "tag": "Infrastructure operating review: a model reads incident writeups, code builds a funded roadmap with owners and blocks approval while a critical risk is unanswered.",
+    "url": "https://infra-operating-review-desk.demo.tanglement.ai"
   }
 ]
