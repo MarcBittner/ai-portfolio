@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embeddable deal agent widget</title>
+<link rel="stylesheet" href="/host.css">
+</head>
+<body>
+<main>
+  <h1>A revenue agent you add to a page with one script tag</h1>
+  <p>This page plays a customer's site for a fictional billing company. It has a strict Content-Security-Policy. The chat panel streams over a WebSocket and shows every tool the agent runs.</p>
+  <pre>&lt;script src="/widget.js" data-key="pk_demo_ledgerly"&gt;&lt;/script&gt;</pre>
+  <p id="csp">CSP violations on this page: <b id="violations">0</b></p>
+  <h2>Try it (about 3 minutes)</h2>
+  <ol>
+    <li><button data-q="Which accounts should I work this week?">Which accounts should I work this week?</button><span>Ranks expansion and churn signals.</span></li>
+    <li><button data-q="Build a business case for expanding Northwind Freight">Build a business case for Northwind Freight</button><span>The numbers come from code. The model only words them.</span></li>
+    <li><button data-q="Draft a follow-up email to Northwind Freight">Draft a follow-up email to Northwind Freight</button><span>Nothing is sent until you approve it.</span></li>
+    <li><button data-q="Tell me about Cascade Foods">Tell me about Cascade Foods</button><span>Its CRM note contains a planted instruction. The agent does not act on it.</span></li>
+    <li><button data-q="Build a business case for Bluepeak Studios">Build a business case for Bluepeak Studios</button><span>That account belongs to another tenant. The database refuses.</span></li>
+  </ol>
+  <h2>Offline eval, run when this server started</h2>
+  <table><thead><tr><th>Class</th><th>Passed</th></tr></thead><tbody id="eval"></tbody></table>
+  <p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/embeddable-deal-agent-widget#technical-details">README: technical details</a></p>
+</main>
+<script src="/host.js"></script>
+<script src="/widget.js" data-key="pk_demo_ledgerly"></script>
+</body>
+</html>
