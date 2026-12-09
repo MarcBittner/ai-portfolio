@@ -513,6 +513,21 @@ jobs:
       - run: go test -race ./...
       - run: go run . eval
 
+  sandbox-warm-pool-scheduler:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/sandbox-warm-pool-scheduler
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/sandbox-warm-pool-scheduler/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run . eval
+
   vpc-intent-reconciler:
     runs-on: ubuntu-latest
     defaults:
