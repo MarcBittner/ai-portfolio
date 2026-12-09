@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sandbox-warm-pool-scheduler</title>
+<style>
+:root{--bg:#0f1419;--card:#171d24;--line:#2a333d;--fg:#e6ebf0;--mut:#8b98a5;--ok:#3fb27f;--warn:#e0a526;--bad:#e5534b;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:18px}h1{font-size:20px;margin:0 0 4px}h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+p.lead{color:var(--mut);margin:0 0 14px;max-width:84ch}.grid{display:grid;grid-template-columns:400px 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+input[type=text]{width:100%;background:#0b0f13;color:var(--fg);border:1px solid var(--line);border-radius:6px;font:13px ui-monospace,monospace;padding:8px}
+select{background:#0b0f13;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+button{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;margin:0 6px 6px 0}button.chip{background:#22303d;color:var(--fg);font-weight:500;font-size:12px}button.ghost{background:#22303d;color:var(--fg)}button.danger{background:#5b2320;color:#ffd7d3}
+.steps{margin:0 0 10px;padding-left:18px;color:var(--mut)}.steps b{color:var(--fg)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+.host{display:inline-block;width:23%;min-width:130px;margin-right:1%;vertical-align:top;border:1px solid var(--line);border-radius:6px;padding:6px;font-size:12px}.host.down{opacity:.45;border-color:var(--bad)}
+.meter{height:8px;background:#0b0f13;border-radius:4px;overflow:hidden;margin:4px 0}.meter i{display:block;height:100%;background:var(--acc)}
+.bar{display:inline-block;height:10px;background:var(--acc);border-radius:3px;vertical-align:middle}.bar.pull{background:var(--warn)}
+.big{font-size:20px;font-weight:700;padding:8px 12px;border-radius:6px;margin-bottom:8px}.warm{background:#12352a;color:var(--ok)}.cold{background:#3b2f0d;color:var(--warn)}.err{background:#3d1613;color:var(--bad)}
+pre{background:#0b0f13;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:0;white-space:pre-wrap}
+.mut{color:var(--mut)}.pass{color:var(--ok)}.fail{color:var(--bad)}.tag{border-radius:10px;padding:1px 8px;font-size:11px;background:#22303d}
+</style></head><body><main>
+<h1>sandbox-warm-pool-scheduler</h1>
+<p class="lead">An agent asks for a sandbox in one line. The scheduler starts it from a warm pool in tens of milliseconds, or cold-boots it and shows where the seconds went. Every tenant gets its own network namespace and a default-deny egress list, and a controller keeps the pools full, replaces a failed host's sandboxes and refills. The cluster is a simulation with a virtual clock; the numbers come from stated constants.</p>
+<div class="card"><h2>Try this, about three minutes</h2><ol class="steps">
+<li>Press <b>Start</b> on the example line: a warm hit, 70 ms. Read the trace.</li>
+<li>Press <b>Burst of 10</b>: the three warm sandboxes go first, the rest cold-boot. Compare p50 and p95. Press <b>Advance 20 s</b> and burst again: the pool refilled.</li>
+<li>Press <b>Fail host</b> on a busy host: its sandboxes are rescheduled and the pools refill.</li>
+<li>Press <b>Check all tenant pairs</b>: no leaks. Turn <b>isolation control</b> off and check again: the same check finds the leak.</li>
+<li>Click a running sandbox's <b>probe</b> buttons to test egress; scroll to the eval.</li></ol></div>
+<div class="grid"><div>
+<div class="card"><h2>One-line request</h2>
+<input type="text" id="line" value="browser for acme allow pypi.org">
+<p style="margin:8px 0 4px"><button id="go">Start</button>
+<button class="chip" data-l="linux for acme">linux for acme</button><button class="chip" data-l="build for globex allow github.com">build for globex</button><button class="chip" data-l="windows for acme">windows for acme (refused)</button></p>
+<h2 style="margin-top:8px">Load and failures</h2>
+<button class="ghost" id="burst">Burst of 10 linux</button><button class="ghost" id="adv">Advance 20 s</button>
+<p style="margin:0"><select id="hostsel"></select> <button class="danger" id="fail">Fail host</button></p>
+<h2 style="margin-top:8px">Isolation</h2>
+<button class="ghost" id="matrix">Check all tenant pairs</button><label><input type="checkbox" id="iso" checked> isolation control on</label>
+<div id="matrixout" class="mut" style="margin-top:6px"></div></div>
+<div class="card"><h2>Model constants (assumptions)</h2><p class="mut" style="margin:0">Image pull 250 MB/s; boot 1.8 s (linux), 2.6 s (browser), 3.4 s (build); claim 30 ms; network attach 40 ms; four hosts of 16 CPU in two zones; pools of 3, 2 and 2; 6 sandboxes per tenant. Not benchmarks.</p></div></div>
+<div><div class="card"><h2>Cluster <span id="clock" class="mut"></span></h2><div id="hosts"></div><div id="pools" class="mut" style="margin-top:6px"></div></div>
+<div class="card" id="res"><h2>Result</h2><div class="mut">Press Start.</div></div>
+<div class="card"><h2>Running sandboxes</h2><div id="run" class="mut">none yet</div><div id="probeout" style="margin-top:6px"></div></div></div></div>
+<div class="card"><h2>Eval: scenarios on a fresh cluster each</h2><div id="eval" class="mut">loading</div></div>
+<p class="mut">Technical details: <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/blob/main/projects/sandbox-warm-pool-scheduler/README.md">README</a>. Simulated hosts only; nothing here starts a real VM.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let C='',S=null,last=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,b){const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({c:C},b||{}))});return r.json()}
+function drawState(){
+ $('clock').textContent='virtual clock '+(S.now_ms/1000).toFixed(1)+' s';
+ $('hosts').innerHTML=S.hosts.map(h=>`<div class="host ${h.healthy?'':'down'}"><b>${h.id}</b> <span class="mut">${h.zone}${h.healthy?'':' DOWN'}</span><div class="meter"><i style="width:${100*h.used/h.cpu}%"></i></div>${h.used}/${h.cpu} CPU<br><span class="mut">images: ${Object.keys(h.cached).join(', ')||'none'}</span></div>`).join('');
+ $('pools').innerHTML='warm pools: '+S.pools.map(p=>`<b>${p.profile}</b> ${p.ready} ready${p.filling?' + '+p.filling+' filling':''} of ${p.target}`).join(' · ');
+ const sel=$('hostsel'),cur=sel.value;sel.innerHTML=S.hosts.filter(h=>h.healthy).map(h=>`<option>${h.id}</option>`).join('');if(cur)sel.value=cur;
+ $('iso').checked=S.isolation;
+ $('run').innerHTML=S.running.length?`<table><tr><th>id</th><th>tenant</th><th>type</th><th>host</th><th>ip</th><th>from</th><th>start</th><th>probe</th></tr>`+S.running.map(s=>`<tr><td>${s.id}</td><td>${esc(s.tenant)}</td><td>${s.profile}</td><td>${s.host}</td><td>${s.ip}</td><td>${s.from}</td><td>${s.start_ms} ms</td><td><button class="chip" data-p="${s.id}|pypi.org">pypi.org</button><button class="chip" data-p="${s.id}|169.254.169.254">metadata</button><button class="chip" data-p="${s.id}|OTHER">other tenant</button></td></tr>`).join('')+'</table>':'none yet';
+}
+function drawResult(r){
+ let h='<h2>Result</h2>';
+ if(!r.ok)h+=`<div class="big err">Refused: ${esc(r.error)}</div>`;
+ else{const w=r.source==='warm pool';h+=`<div class="big ${w?'warm':'cold'}">${r.sandbox.id} ready in ${r.start_ms} ms (${r.source})</div><table>`+r.parts.map(p=>`<tr><td>${esc(p.name)}</td><td style="width:50%"><span class="bar ${p.name.startsWith('pull')?'pull':''}" style="width:${Math.max(2,100*p.ms/Math.max(r.start_ms,1))}%"></span></td><td>${p.ms} ms</td></tr>`).join('')+'</table>'}
+ h+='<pre style="margin-top:8px">'+esc((r.trace||[]).join('\n'))+'</pre><div id="note" class="mut" style="margin-top:6px"></div>';
+ $('res').innerHTML=h;
+ if(r.ok){const f=`${r.sandbox.profile} for tenant ${r.sandbox.tenant} started from ${r.source} in ${r.start_ms} ms on host ${r.sandbox.host}, address ${r.sandbox.ip}, egress default-deny with ${r.sandbox.egress.length} allowed hosts`;
+  $('note').textContent='asking the model (small CPU model, up to a minute)';
+  api('/api/explain',{facts:f}).then(x=>{if(x.note&&last===r)$('note').innerHTML=`<span class="tag">${esc(x.note.tier)}</span> ${esc(x.note.text)} <span class="mut">${esc(x.note.label||'')}</span>`}).catch(()=>{$('note').textContent=''})}
+}
+async function start(l){const x=await api('/api/start',{line:l||$('line').value});S=x.state;last=x.result;drawState();drawResult(x.result)}
+async function init(){const x=await api0('/api/cluster');C=x.c;S=x.state;drawState();evalTable();start()}
+async function api0(p){return (await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).json()}
+$('go').onclick=()=>start();
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{$('line').value=b.dataset.l;start()});
+$('burst').onclick=async()=>{const x=await api('/api/burst',{n:10,profile:'linux-dev'});S=x.state;drawState();const b=x.burst;
+ $('res').innerHTML=`<h2>Burst of 10</h2><div class="big ${b.warm_hits>=b.cold_starts?'warm':'cold'}">${b.warm_hits} warm hits, ${b.cold_starts} cold starts, ${b.failed} failed</div><p>start time p50 <b>${b.p50_ms} ms</b>, p95 <b>${b.p95_ms} ms</b></p><table><tr><th>sandbox</th><th>from</th><th>ms</th></tr>`+b.results.map(r=>`<tr><td>${r.ok?r.sandbox.id:'refused'}</td><td>${r.ok?r.source:esc(r.error)}</td><td>${r.ok?r.start_ms:''}</td></tr>`).join('')+'</table>';last=null};
+$('adv').onclick=async()=>{S=(await api('/api/advance',{ms:20000})).state;drawState()};
+$('fail').onclick=async()=>{const h=$('hostsel').value;if(!h)return;const x=await api('/api/fail-host',{host:h});if(x.error){alert(x.error);return}S=x.state;drawState();const r=x.report;last=null;
+ $('res').innerHTML=`<h2>Host ${h} failed</h2><p>${r.warm_lost} warm sandboxes lost, ${r.recovered.length} running sandboxes rescheduled.</p><table><tr><th>old</th><th>tenant</th><th>new</th><th>host</th><th>from</th><th>ms</th></tr>`+r.recovered.map(c=>`<tr><td>${c.old}</td><td>${esc(c.tenant)}</td><td>${c.new||c.error}</td><td>${c.host||''}</td><td>${c.source||''}</td><td>${c.start_ms||''}</td></tr>`).join('')+'</table><pre style="margin-top:8px">'+esc(r.trace.join('\n'))+'</pre>'};
+$('matrix').onclick=async()=>{const m=(await api('/api/matrix')).matrix;$('matrixout').innerHTML=m.cross_tenant_pairs?`${m.cross_tenant_pairs} cross-tenant pairs: <b class="${m.leaks?'fail':'pass'}">${m.denied} denied, ${m.leaks} leaks</b>${m.example?'<br>'+esc(m.example):''}`:'Start sandboxes for two different tenants first.'};
+$('iso').onchange=async()=>{S=(await api('/api/isolation',{on:$('iso').checked})).state;drawState();$('matrixout').textContent='control '+(S.isolation?'on':'removed')+'; run the check again'};
+$('run').onclick=async e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p)return;let [from,to]=p.split('|');
+ if(to==='OTHER'){const o=S.running.find(s=>s.tenant!==S.running.find(q=>q.id===from).tenant);if(!o){$('probeout').textContent='Start a sandbox for a second tenant first.';return}to=o.id}
+ const x=await api('/api/probe',{from,to});$('probeout').innerHTML=x.error?esc(x.error):`${from} to ${esc(to)}: <b class="${x.probe.allowed?(x.probe.leak?'fail':'pass'):'pass'}">${x.probe.allowed?'allowed':'denied'}</b> <span class="mut">${esc(x.probe.rule)}</span>`};
+async function evalTable(){const r=await (await fetch('/api/eval')).json();
+ $('eval').innerHTML='<table><tr><th></th><th>case</th><th>detail</th></tr>'+r.cases.map(c=>`<tr><td class="${c.pass?'pass':'fail'}">${c.pass?'pass':'FAIL'}</td><td>${esc(c.name)}</td><td class="mut">${esc(c.detail)}</td></tr>`).join('')+`</table><p>gate: <b class="${r.gate?'pass':'fail'}">${r.gate?'pass':'FAIL'}</b></p><p class="mut">${esc(r.note)}</p>`}
+init();
+</script></body></html>
