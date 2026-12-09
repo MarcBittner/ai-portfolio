@@ -53,7 +53,8 @@ QUESTIONS = {"row_access": "Which identity provider maps users to a region?",
              "external_source": "Who owns the cost spreadsheet and its definition of margin?",
              "chat_surface": "Slack workspace approval: who signs off the app install?"}
 
-SYSTEM = ("Label the numbered call-note lines that state a customer requirement. Each output line is the line number, a "
+SYSTEM = ("Label the numbered call-note lines that state a customer requirement. Each output line is the line "
+          "number, a "
           f"space, then one of {', '.join(KINDS)}. Example output:\n3 compliance\n5 scale\n6 launch_blocker\n"
           "Output only such lines.")
 
