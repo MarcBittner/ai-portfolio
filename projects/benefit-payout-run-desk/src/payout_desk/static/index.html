@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>benefit-payout-run-desk</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+tr.row{cursor:pointer}tr.row:hover{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.settled{background:#d9f2e4;color:var(--ok)}.rejected,.unknown{background:#f9d7d4;color:var(--bad)}.created{background:#e3e7ee;color:#333c4f}.X{background:#fdebd0;color:var(--warn)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.err{color:var(--bad)}
+label.item{display:block;padding:3px 0}
+</style></head><body>
+<header><h1>benefit-payout-run-desk</h1>
+<p>A government-benefit payout run, end to end: 24 recipients on ACH, instant and push-to-card rails, three held for identity checks. Each payment carries an idempotency key, retries are bounded, every movement is a double-entry ledger line, and the run is reconciled against the bank's return file. A model drafts the operations note; code rejects it if it invents a number or a payment. All data is synthetic.</p></header>
+<main>
+<div class="card"><b>1. Run the batch</b>
+<label class="item"><input type="checkbox" id="flaky" checked> The rail times out on some first attempts</label>
+<label class="item"><input type="checkbox" id="dbl" checked> The job is submitted twice (a crashed worker restarts)</label>
+<label class="item"><input type="checkbox" id="idem" checked> Idempotency keys on</label>
+<button id="go">Run the payout batch</button></div>
+<div id="run"></div>
+<div class="card" id="recon" hidden><b>2. Reconcile against the bank return file</b> <button id="clean">Clean file</button> <button id="messy">File with problems</button><div id="rec"></div></div>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/benefit-payout-run-desk#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const usd=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2});
+$('#go').onclick=async()=>{
+ const r=await post('/api/run',{flaky:$('#flaky').checked,double_submit:$('#dbl').checked,idempotent:$('#idem').checked}),s=r.summary;
+ $('#run').innerHTML=`<div class="card"><p><b>${s.payments} payments created</b>: ${s.paid} paid, ${s.rejected} rejected by the bank (bad account), ${s.held.length} held for identity checks (${s.held.join(', ')}). ${s.retried} needed a retry after a timeout; ${s.rail_calls} rail calls in all.</p>
+ <p>Duplicate submissions blocked: <b>${s.replays_blocked}</b>. Paid out: <b>${usd(s.paid_cents)}</b>. ${s.double_paid_cents?`<span class="bad">Paid twice: ${usd(s.double_paid_cents)}.</span>`:'<span class="ok">Nobody paid twice.</span>'} Ledger: ${s.ledger_ok?'<span class="ok">funded = paid out + in flight, nothing stuck in flight.</span>':'<span class="bad">does not balance</span>'}</p>
+ <table><tr><th>Payment</th><th>Recipient</th><th>Rail</th><th>Amount</th><th>Attempts</th><th>Status</th></tr>`+r.payments.map(p=>`<tr><td>${p.id}</td><td>${p.recipient}</td><td>${p.rail.replace('_',' ')}</td><td>${usd(p.cents)}</td><td>${p.attempts}</td><td>${tag(p.status,p.status)}</td></tr>`).join('')+`</table></div>`;
+ $('#recon').hidden=false;$('#rec').innerHTML='';
+};
+async function rec(file,model){
+ $('#rec').innerHTML='<p>Reconciling...</p>';
+ const r=await post('/api/reconcile',{file,model});
+ $('#rec').innerHTML=`<p>Bank file: ${r.bank_rows} rows. ${r.breaks.length?`<span class="bad">${r.breaks.length} breaks.</span>`:'<span class="ok">No breaks.</span>'}</p>`+
+ (r.breaks.length?`<table><tr><th>Type</th><th>Payment</th><th>Ours</th><th>Bank</th></tr>`+r.breaks.map(b=>`<tr><td>${b.type.replaceAll('_',' ')}</td><td>${esc(b.pay)}</td><td>${usd(b.ours)}</td><td>${usd(b.bank)}</td></tr>`).join('')+`</table>`:'')+
+ `<div id="note"><p>${esc(r.note)}</p></div><button id="draft">Draft the operations note with the model</button><div id="ns" class="note">${esc(r.status)}</div>`;
+ $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{const m=await post('/api/reconcile',{file,model:true});$('#note').innerHTML=`<p>${esc(m.note)}</p>`;
+   $('#ns').innerHTML=`<b>${m.source==='model'?'Model':'Code-written'}</b>${m.label?' ('+esc(m.label)+', tier '+esc(m.tier)+')':''}: ${esc(m.status)}${m.rejected?'<br><span class="err">'+m.rejected.map(esc).join('; ')+'</span><br>Rejected text: '+esc(m.rejected_text):''}`;
+  }catch(e){$('#ns').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Draft the operations note with the model'};
+}
+$('#clean').onclick=()=>rec('clean');$('#messy').onclick=()=>rec('messy');
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
