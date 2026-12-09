@@ -1768,5 +1768,10 @@
     "name": "signed-image-release-desk",
     "tag": "Is this image safe to ship? Reproducible multi-arch build, signed provenance checked at delivery, retention that spares what customers run, model triage of build failures.",
     "url": "https://signed-image-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-gateway-surge-lab",
+    "tag": "A 10x agent surge plus a vendor outage on one LLM gateway: a model proposes the routing fix, a simulator and guard rules judge it, a person approves.",
+    "url": "https://llm-gateway-surge-lab.demo.tanglement.ai"
   }
 ]
