@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signed image release desk</title>
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a333f;--text:#e6eaf0;--mute:#93a0b1;--ok:#4cc38a;--bad:#ff7369;--accent:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:20px 14px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+p{margin:4px 0 10px}.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+button,select{background:#222b36;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 12px;font:inherit;cursor:pointer;max-width:100%}
+button.go{background:var(--accent);color:#08111f;border-color:var(--accent);font-weight:600}button:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+code,pre,textarea{font:12.5px/1.45 ui-monospace,monospace}code{word-break:break-all}
+table{table-layout:auto}td,th{overflow-wrap:anywhere}label{max-width:100%}
+pre,textarea{width:100%;background:#0b0f14;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--text);overflow:auto;white-space:pre-wrap;word-break:break-word}
+textarea{min-height:120px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.verdict{font-size:18px;font-weight:700;margin:10px 0 6px}a{color:var(--accent)}
+</style>
+<main>
+<h1>Signed image release desk</h1>
+<p class="mute">A container product that ships to customer sites. Code decides what may be published, delivered and deleted; a model reads failed build logs. All data is synthetic.</p>
+
+<section><h2>1 · Release</h2>
+<p class="mute">Builds amd64 and arm64 twice, lints, scans, then signs. Pick case 2 or 3 to see it refuse.</p>
+<div class="row"><select id="scenario"></select><button class="go" id="release">Run release</button></div>
+<div id="rel"></div></section>
+
+<section><h2>2 · Delivery check at the customer site</h2>
+<p class="mute">What the site verifies before it runs an update.</p>
+<div class="row">
+<button class="go" data-a="none">Deliver the release</button>
+<button data-a="swapped-layer">Swap a layer</button><button data-a="moved-tag">Move the tag</button>
+<button data-a="laptop-build">Sign a laptop build</button><button data-a="wrong-key">Use another key</button></div>
+<div id="del"></div></section>
+
+<section><h2>3 · A build failed: ask the model</h2>
+<p class="mute">The model must quote a line from the log. A quote that is not there throws the answer away.</p>
+<div class="row"><select id="logs"></select><button class="go" id="triage">Triage this failure</button></div>
+<textarea id="log" aria-label="build log"></textarea><div id="tri"></div></section>
+
+<section><h2>4 · Registry retention</h2>
+<p class="mute">Dry run. Nothing is removed until you approve.</p>
+<div class="row"><label>releases to keep <select id="keep"><option>1</option><option selected>3</option><option>5</option></select></label>
+<button class="go" id="plan">Plan the cleanup</button></div><div id="ret"></div></section>
+
+<section><h2>5 · Evaluation</h2>
+<p class="mute">Pattern rules on labelled logs, per class, plus two safety invariants. The last three logs were worded so the rules miss them.</p>
+<button id="eval">Run the evaluation</button><div id="ev"></div></section>
+<p class="mute">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/signed-image-release-desk#technical-details">README, Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short=d=>d.slice(0,19);
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+ if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||r.status);return r.json()}
+async function run(btn,out,fn){btn.disabled=true;out.innerHTML='<p class="mute">Working…</p>';
+ try{out.innerHTML=await fn()}catch(e){out.innerHTML=`<p class="bad">${esc(e.message)}</p>`}btn.disabled=false}
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const mark=ok=>ok?'<span class="ok">pass</span>':'<span class="bad">fail</span>';
+
+$("release").onclick=e=>run(e.target,$("rel"),async()=>{const d=await api("/api/release",{scenario:$("scenario").value});
+ let h=`<div class="verdict ${d.published?"ok":"bad"}">${d.published?`Published ${d.version} (tags ${d.tags.join(", ")}) and signed`:`Not published: ${d.version} is blocked`}</div>`;
+ h+=table(["gate","result","detail"],d.gates.map(g=>[g.name,mark(g.ok),esc(g.detail)]));
+ h+=`<p>Build 1 <code>${short(d.digests[0])}</code><br>Build 2 <code>${short(d.digests[1])}</code><br>${Object.entries(d.arches).map(([a,x])=>`${a} <code>${short(x)}</code>`).join(" · ")}</p>`;
+ if(d.diffs.length)h+="<p>Layers that changed between two builds of the same source (timestamps and file order were not fixed):</p>"+table(["arch","step","same files?"],d.diffs.map(x=>[x.arch,`<code>${esc(x.instruction)}</code>`,x.same_file_list?"yes, only metadata":"no"]));
+ if(d.findings.length)h+=table(["lint rule","line","why"],d.findings.map(f=>[f.rule+(f.blocks?"":" (warning)"),f.line||"-",esc(f.why)]));
+ if(d.vulns.length)h+=table(["advisory (synthetic)","package","installed","fixed in","severity"],d.vulns.map(v=>[v.id,v.package,v.installed,v.below,v.severity]));
+ h+=`<details><summary>Dockerfile, software list and provenance</summary><pre>${esc(d.dockerfile)}</pre><pre>${esc(JSON.stringify(d.sbom,null,1))}</pre>${d.provenance?`<pre>${esc(atob(d.provenance.payload))}\n\nsignature ${esc(d.provenance.signatures[0].sig)}</pre>`:""}</details>`;
+ return h});
+
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>run(b,$("del"),async()=>{const d=await api("/api/deliver",{attack:b.dataset.a});
+ return `<div class="verdict ${d.admitted?"ok":"bad"}">${d.admitted?"Admitted":"Refused"}: ${esc(b.textContent)}</div>`+table(["check","result","detail"],d.checks.map(c=>[c.name,mark(c.ok),esc(c.detail)]))}));
+
+$("triage").onclick=e=>{run(e.target,$("tri"),async()=>{const d=await api("/api/triage",{log:$("log").value});
+ return `<div class="verdict">Cause: ${esc(d.class.replace("_"," "))}</div>`+table(["",""],[["failing step",`<code>${esc(d.step||"not shown")}</code>`],["evidence",`<code>${esc(d.evidence||"none")}</code>`],["next action",esc(d.fix)]])+`<p class="mute">${d.source==="model"?"Model answer":"Rules answer"}: ${esc(d.note)}</p>`});
+ $("tri").innerHTML='<p class="mute">Asking the model (a small CPU model can take 30 seconds)…</p>'};
+
+$("plan").onclick=e=>run(e.target,$("ret"),async()=>{const d=await api("/api/retention",{keep_releases:+$("keep").value});
+ const bad=d.naive.broken.length?`<span class="bad">breaks ${esc(d.naive.broken.join(", "))}</span>`:"breaks nothing";
+ return `<div class="verdict">Delete ${d.delete} manifests, keep ${d.keep}. ${d.broken.length?`<span class="bad">Breaks ${esc(d.broken.join(", "))}</span>`:'<span class="ok">No customer site loses its image.</span>'}</div><p>The common rule "expire untagged images" would delete ${d.naive.delete} and ${bad}, because per-arch images carry no tag.</p>`+
+ table(["image","tag","age","action","reason"],d.plan.map(p=>[`<code>${p.digest.slice(7,19)}</code>`,esc(p.tags.join(" ")||"(arch)"),p.age_days+"d",p.action==="delete"?'<span class="bad">delete</span>':'<span class="ok">keep</span>',esc(p.reason)]))+
+ `<div class="row"><button id="approve">Approve this plan</button></div><p id="appr" class="mute"></p>`});
+$("ret").addEventListener("click",e=>{if(e.target.id==="approve"){e.target.disabled=true;$("appr").textContent="Approved and recorded at "+new Date().toLocaleTimeString()+". This demo registry is synthetic, so nothing is removed."}});
+
+$("eval").onclick=e=>run(e.target,$("ev"),async()=>{const d=await api("/api/eval");
+ return `<div class="verdict ${d.gate?"ok":"bad"}">Regression gate: ${d.gate?"pass":"fail"}</div>`+table(["class","correct"],Object.entries(d.per_class).map(([c,[a,b]])=>[c,`${a} of ${b}`]))+table(["log","expected","got",""],d.rows.map(r=>[esc(r.case)+(r.held_out?" (held out)":""),r.expected,r.got,mark(r.ok)]))+table(["invariant","result"],Object.entries(d.invariants).map(([n,ok])=>[n,mark(ok)]))});
+
+api("/api/options").then(o=>{
+ $("scenario").innerHTML=Object.entries(o.scenarios).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+ $("logs").innerHTML=o.logs.map((l,i)=>`<option value="${i}">${esc(l.title)}</option>`).join("");
+ const pick=()=>{$("log").value=o.logs[$("logs").value].log;$("tri").innerHTML=""};$("logs").onchange=pick;pick();
+ $("release").click()});
+</script>
+</html>
