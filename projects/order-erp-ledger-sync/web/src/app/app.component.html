@@ -1,9 +1,9 @@
 <header>
   <h1>Order to ERP ledger sync</h1>
   <p class="links"><a id="code-link" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/order-erp-ledger-sync" target="_blank" rel="noopener">Code on GitHub</a></p>
-  <p class="lead">An e-commerce order is saved in the shop database, then posted to a financial ledger by a background worker. Break the ERP on purpose and watch the retry, the dead-letter queue and the nightly reconciliation catch up, with no lost and no double-posted orders. The shop store is SQL Server (stored procedures) in tests and on Azure; this public demo runs the same code on an in-memory store.</p>
+  <p class="lead">An e-commerce order is saved in the shop database, then posted to a financial ledger by a background worker. Break the ERP on purpose and watch the retry, the dead-letter queue and reconciliation catch up, with no lost and no double-posted orders. @if (status()?.store === 'sqlserver') { This demo runs on a hosted SQL Server database. }</p>
   @if (status(); as s) {
-    <p class="meta">API: ASP.NET Core 8 · store: <b>{{ s.store }}</b> · tax {{ s.taxBasisPoints / 100 }}% ·
+    <p class="meta">API: ASP.NET Core 8 · store: <b>{{ s.store === 'sqlserver' ? 'SQL Server' : 'in memory' }}</b> · tax {{ s.taxBasisPoints / 100 }}% ·
       outbox: {{ s.outbox.pending }} pending, {{ s.outbox.inFlight }} in flight, {{ s.outbox.posted }} posted, {{ s.outbox.deadLetter }} dead-letter ·
       ERP: <b [class]="s.erp.outage ? 'bad' : 'ok'" id="erp-state">{{ s.erp.outage ? 'DOWN' : 'up' }}</b>
       @if (s.erp.failNext) { · next {{ s.erp.failNext }} posts fail }
@@ -21,11 +21,12 @@
     <li>Press <b>Lose next reply</b> and place an order: the ERP wrote the journal but the reply was lost. The retry does not double-post.</li>
     <li>In <b>Shop webhook</b> press <b>Send sample order webhook</b>: a signed Shopify <code>orders/create</code> payload is verified (HMAC-SHA256) and becomes an order. <b>Replay</b> returns the same order; <b>Bad signature</b> is rejected with 401.</li>
     <li>Look at <b>JD Edwards F0911 batch</b>: each posted journal as general-ledger Z-file rows.</li>
-    <li>Press <b>Delete newest ERP journal</b> or <b>Change newest ERP amount</b>: <b>Reconciliation</b> flags it. Press <b>Repair</b> to re-post.</li>
+    <li>Press <b>Delete newest ERP journal</b> or <b>Change newest ERP amount</b>: <b>Reconciliation</b> flags it. Press <b>Repair</b>: a wrong amount gets an adjusting journal, a missing one is posted again. Posted journals are never edited.</li>
   </ol>
 </section>
 
-@if (message()) { <p class="notice" id="message">{{ message() }}</p> }
+@if (offline()) { <p class="notice bad" role="alert">Cannot reach the API. Retrying…</p> }
+<p class="notice" id="message" role="status" [hidden]="!message()">{{ message() }}</p>
 
 <div class="grid">
   <section class="card">
@@ -34,21 +35,22 @@
     <table>
       <thead><tr><th>Item</th><th class="n">Price</th><th class="n">Stock</th><th class="n">Qty</th></tr></thead>
       <tbody>
-        @for (p of products(); track p.sku) {
+        @for (p of data()?.products; track p.sku) {
           <tr>
             <td>{{ p.name }}<br><small>{{ p.sku }}</small></td>
             <td class="n">{{ money(p.priceCents) }}</td>
             <td class="n">{{ p.stock }}</td>
-            <td class="n"><input type="number" min="0" [max]="p.stock" [(ngModel)]="qty[p.sku]" [attr.data-sku]="p.sku" class="qty"></td>
+            <td class="n"><input type="number" min="0" [max]="p.stock" [(ngModel)]="qty[p.sku]" [attr.data-sku]="p.sku" [attr.aria-label]="'Quantity of ' + p.name" class="qty"></td>
           </tr>
         }
       </tbody>
     </table>
     <button id="place" (click)="place()" [disabled]="cart().length === 0">Place order</button>
-    <button id="resend" (click)="resend()" [disabled]="!lastBody">Resend same request</button>
-    <button (click)="reset()">Reset demo data</button>
+    <button id="resend" (click)="resend()" [disabled]="!lastRequest">Resend same request</button>
+    @if (status()?.demo) { <button (click)="reset()">Reset demo data</button> }
   </section>
 
+  @if (status()?.demo) {
   <section class="card">
     <h2>2. Break the ERP</h2>
     <div class="buttons">
@@ -60,10 +62,12 @@
       <button id="drift-tamper" (click)="drift('tamper')">Change newest ERP amount</button>
       <button (click)="runSync()">Run sync now</button>
     </div>
-    <p class="hint">The worker runs every half second. Failures back off 2 s, 4 s, 8 s … capped at 30 s, and after 5 attempts the order goes to the dead-letter state until someone repairs it.</p>
+    <p class="hint">The worker posts as soon as an order arrives. Failures back off 2 s, 4 s, 8 s … capped at 30 s, and after 5 attempts the order goes to the dead-letter state until someone repairs it.</p>
   </section>
+  }
 </div>
 
+@if (status()?.demo) {
 <section class="card" id="webhook-card">
   <h2>Shop webhook (Shopify orders/create)</h2>
   <div class="buttons">
@@ -78,13 +82,14 @@
     <pre class="payload">{{ h.payload | json }}</pre>
   }
 </section>
+}
 
 <section class="card">
   <h2>3. Orders (shop database)</h2>
   <table id="orders">
     <thead><tr><th>Order</th><th>Customer</th><th class="n">Subtotal</th><th class="n">Tax</th><th class="n">Total</th><th>Sync</th><th class="n">Attempts</th><th>ERP doc</th><th>Last error</th></tr></thead>
     <tbody>
-      @for (o of orders(); track o.id) {
+      @for (o of data()?.orders; track o.id) {
         <tr>
           <td>{{ o.externalRef }}</td><td>{{ o.customerRef }}</td>
           <td class="n">{{ money(o.subtotalCents) }}</td><td class="n">{{ money(o.taxCents) }}</td><td class="n">{{ money(o.totalCents) }}</td>
@@ -101,11 +106,11 @@
 <div class="grid">
   <section class="card">
     <h2>4. ERP ledger (general ledger journals)</h2>
-    @for (j of ledger(); track j.docId) {
+    @for (j of data()?.ledger; track j.docId) {
       <div class="journal">
-        <b>{{ j.docId }}</b> for {{ j.externalRef }}
+        <b>{{ j.docId }}</b> for {{ j.externalRef }}@if (j.entryType === 'Adjustment') { <span class="badge">adjustment</span> }
         <table>
-          @for (l of j.lines; track l.account) {
+          @for (l of j.lines; track $index) {
             <tr><td>{{ account(l.account) }}</td><td class="n">{{ l.debitCents ? money(l.debitCents) : '' }}</td><td class="n">{{ l.creditCents ? money(l.creditCents) : '' }}</td></tr>
           }
         </table>
@@ -117,30 +122,30 @@
 
   <section class="card">
     <h2>5. Reconciliation</h2>
-    @if (rec(); as r) {
+    @if (data()?.reconciliation; as r) {
       <p id="rec-summary">
-        <b>{{ r.matched }}</b> orders match the ERP · posted orders {{ money(r.ordersPostedCents) }} · ERP receivable {{ money(r.erpDebitCents) }}
+        <b>{{ r.matched }}</b> orders match the ERP · posted orders {{ money(r.ordersPostedCents) }} · ERP receivable {{ money(r.erpReceivableCents) }}
         @if (r.findings.length === 0) { · <b class="ok">no differences</b> }
       </p>
       @for (f of r.findings; track f.externalRef + f.kind) {
         <p [class]="'finding ' + findingClass(f)"><b>{{ f.kind }}</b> {{ f.externalRef }}: {{ f.detail }}
           @if (f.expectedCents || f.erpCents) { (order {{ money(f.expectedCents) }}, ERP {{ money(f.erpCents) }}) }</p>
       }
-      <button id="repair" (click)="repair()" [disabled]="r.findings.length === 0">Repair</button>
+      @if (status()?.demo) { <button id="repair" (click)="repair()" [disabled]="r.findings.length === 0">Repair</button> }
     }
   </section>
 </div>
 
 <section class="card" id="jde-card">
   <h2>6. JD Edwards F0911 batch (general ledger Z-file)</h2>
-  @if (jde(); as b) {
+  @if (data()?.jde; as b) {
     <p>Batch <b>{{ b.batchNumber }}</b> (type {{ b.batchType }}) · {{ b.rowCount }} rows · debits {{ b.debitTotal }} · credits {{ b.creditTotal }} ·
       <a href="/api/jde/f0911.csv">CSV</a></p>
     <table>
       <thead><tr><th>VNEDTN</th><th class="n">VNEDLN</th><th>VNDCT</th><th class="n">VNDOC</th><th class="n">VNDGJ</th><th>VNLT</th><th>VNANI</th><th class="n">VNAA</th></tr></thead>
       <tbody>
-        @for (r of b.rows; track r.VNEDTN + r.VNEDLN) {
-          <tr><td>{{ r.VNEDTN }}</td><td class="n">{{ r.VNEDLN }}</td><td>{{ r.VNDCT }}</td><td class="n">{{ r.VNDOC }}</td><td class="n">{{ r.VNDGJ }}</td><td>{{ r.VNLT }}</td><td>{{ r.VNANI }}</td><td class="n">{{ r.VNAA }}</td></tr>
+        @for (r of b.rows; track r.vnedtn + '/' + r.vnedln) {
+          <tr><td>{{ r.vnedtn }}</td><td class="n">{{ r.vnedln }}</td><td>{{ r.vndct }}</td><td class="n">{{ r.vndoc }}</td><td class="n">{{ r.vndgj }}</td><td>{{ r.vnlt }}</td><td>{{ r.vnani }}</td><td class="n">{{ r.vnaa }}</td></tr>
         } @empty {
           <tr><td colspan="8">No posted journals yet.</td></tr>
         }
