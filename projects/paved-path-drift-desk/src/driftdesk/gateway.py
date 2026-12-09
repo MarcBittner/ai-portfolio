@@ -9,6 +9,13 @@ class GatewayError(Exception):
     pass
 
 
+def _refusal(e: urllib.error.HTTPError) -> str:
+    try:
+        return str(json.loads(e.read())["error"]["message"])[:160]
+    except (OSError, KeyError, TypeError, ValueError):
+        return "shared free gateway is busy or rate-limited"
+
+
 def configured() -> bool:
     return bool(os.environ.get("LLM_GATEWAY_URL"))
 
@@ -31,6 +38,6 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 300) -> 
             raise GatewayError("no model reachable right now")
         return d["choices"][0]["message"]["content"], d.get("x_tier", "unknown"), d.get("x_label", "")
     except urllib.error.HTTPError as e:
-        raise GatewayError("rate-limited or busy (shared free gateway, 10 calls per visitor per hour)" if e.code == 429 else f"HTTP {e.code}") from e
+        raise GatewayError(_refusal(e) if e.code == 429 else f"HTTP {e.code}") from e
     except (urllib.error.URLError, OSError, KeyError, ValueError, TimeoutError) as e:
         raise GatewayError(type(e).__name__) from e
