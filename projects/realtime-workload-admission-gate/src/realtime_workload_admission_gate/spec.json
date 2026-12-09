@@ -1,0 +1,368 @@
+{
+ "name": "realtime-workload-admission-gate",
+ "title": "Real-time workload admission gate",
+ "tagline": "Checks a multi-cluster Kubernetes service against the paved-path rules before it ships, and explains the verdict with verified citations.",
+ "intro": "A platform team gives every real-time AI service the same paved path: replicas across zones, a disruption budget, limits, signed images, secrets from a store, latency-based autoscaling, canary rollouts and a p99 SLO. Paste or pick a service description and the gate answers block, review, pass or needs-info, showing which rule failed and why. Services described here are fictional.",
+ "fields": [],
+ "guided": [
+  {
+   "id": "avatar-stream-ok",
+   "label": "Healthy service"
+  },
+  {
+   "id": "single-zone",
+   "label": "Single-zone failure"
+  },
+  {
+   "id": "two-reviews",
+   "label": "Two review items"
+  },
+  {
+   "id": "missing-slo",
+   "label": "Missing SLO: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "At least 3 replicas",
+   "field": "replicas",
+   "op": "ge",
+   "value": 3,
+   "sev": "block",
+   "why": "a real-time service with fewer than 3 replicas loses capacity on a single node drain",
+   "fix": "raise replicas to 3 or more"
+  },
+  {
+   "id": "R2",
+   "title": "Spread across 3 zones",
+   "field": "zones",
+   "op": "ge",
+   "value": 3,
+   "sev": "block",
+   "why": "a single-zone service goes down with the zone",
+   "fix": "add a topology spread constraint over 3 zones"
+  },
+  {
+   "id": "R3",
+   "title": "PodDisruptionBudget keeps 2 up",
+   "field": "pdb_min_available",
+   "op": "ge",
+   "value": 2,
+   "sev": "block",
+   "why": "without a budget a cluster upgrade can evict every pod at once",
+   "fix": "add a PodDisruptionBudget with minAvailable 2"
+  },
+  {
+   "id": "R4",
+   "title": "CPU and memory limits set",
+   "field": "limits_set",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "unbounded pods starve neighbours on shared nodes",
+   "fix": "set requests and limits for CPU and memory"
+  },
+  {
+   "id": "R5",
+   "title": "Not running as root",
+   "field": "run_as_root",
+   "op": "eq",
+   "value": false,
+   "sev": "block",
+   "why": "root containers break the isolation policy",
+   "fix": "set runAsNonRoot and a numeric user"
+  },
+  {
+   "id": "R6",
+   "title": "Image is signed",
+   "field": "image_signed",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "unsigned images are refused by policy as code in production",
+   "fix": "sign the image in CI and verify at admission"
+  },
+  {
+   "id": "R7",
+   "title": "Secrets from the secret store",
+   "field": "secrets_source",
+   "op": "eq",
+   "value": "external-store",
+   "sev": "block",
+   "why": "secrets in env vars or manifests leak through logs and git",
+   "fix": "mount secrets from the external secret store"
+  },
+  {
+   "id": "R8",
+   "title": "Autoscale on latency or queue depth",
+   "field": "autoscale_signal",
+   "op": "in",
+   "value": [
+    "p99_latency",
+    "queue_depth",
+    "concurrent_sessions"
+   ],
+   "sev": "review",
+   "why": "CPU-only scaling reacts after latency already broke the SLO",
+   "fix": "scale on a request-level signal"
+  },
+  {
+   "id": "R9",
+   "title": "Canary rollout",
+   "field": "rollout",
+   "op": "eq",
+   "value": "canary",
+   "sev": "review",
+   "why": "rolling updates on real-time sessions drop live connections without a bake step",
+   "fix": "switch to a canary with automatic rollback"
+  },
+  {
+   "id": "R10",
+   "title": "p99 SLO of 300 ms or better defined",
+   "field": "slo_p99_ms",
+   "op": "le",
+   "value": 300,
+   "sev": "review",
+   "why": "an unset or loose SLO means alerts cannot protect the experience",
+   "fix": "define the SLI and burn-rate alert at 300 ms"
+  }
+ ],
+ "cases": [
+  {
+   "id": "avatar-stream-ok",
+   "title": "Avatar streaming service, fully on the paved path",
+   "expected": "pass",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "single-zone",
+   "title": "Voice relay deployed to one zone",
+   "expected": "block",
+   "facts": {
+    "replicas": 4,
+    "zones": 1,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "two-replicas",
+   "title": "Retrieval API with 2 replicas",
+   "expected": "block",
+   "facts": {
+    "replicas": 2,
+    "zones": 3,
+    "pdb_min_available": 1,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "root-unsigned",
+   "title": "Demo renderer: root user, unsigned image",
+   "expected": "block",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": true,
+    "image_signed": false,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "env-secret",
+   "title": "Tool-call worker with API key in env",
+   "expected": "block",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "env-var",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "no-limits",
+   "title": "Memory service without limits",
+   "expected": "block",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": false,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "cpu-only-scale",
+   "title": "Session gateway scaling on CPU only",
+   "expected": "review",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "cpu",
+    "rollout": "canary",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "rolling-update",
+   "title": "Speech service using rolling update",
+   "expected": "review",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "rolling",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "loose-slo",
+   "title": "Embedding service with 900 ms p99 target",
+   "expected": "review",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 900
+   }
+  },
+  {
+   "id": "two-reviews",
+   "title": "Rolling update plus CPU-only scaling",
+   "expected": "review",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "cpu",
+    "rollout": "rolling",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "block-and-review",
+   "title": "Single zone and rolling update",
+   "expected": "block",
+   "facts": {
+    "replicas": 4,
+    "zones": 1,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "rolling",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "missing-slo",
+   "title": "New service, SLO not declared yet",
+   "expected": "needs-info",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary"
+   }
+  },
+  {
+   "id": "missing-signing",
+   "title": "Image signing status unknown",
+   "expected": "needs-info",
+   "facts": {
+    "replicas": 4,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 250
+   }
+  },
+  {
+   "id": "edge-three-replicas",
+   "title": "Exactly 3 replicas, 3 zones, PDB 2",
+   "expected": "pass",
+   "facts": {
+    "replicas": 3,
+    "zones": 3,
+    "pdb_min_available": 2,
+    "limits_set": true,
+    "run_as_root": false,
+    "image_signed": true,
+    "secrets_source": "external-store",
+    "autoscale_signal": "p99_latency",
+    "rollout": "canary",
+    "slo_p99_ms": 300
+   }
+  }
+ ]
+}
