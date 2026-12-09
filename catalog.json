@@ -2148,5 +2148,335 @@
     "name": "knowledge-graph-access-guard",
     "tag": "An agent answers from a labelled knowledge graph: a model proposes which facts to cite, code verifies every citation against the asker's role, freshness and retrieval before release.",
     "url": "https://knowledge-graph-access-guard.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-reply-failure-explainer",
+    "tag": "A developer building on an email API for agents writes in: \"my agent didn't respond to this email.\" This page takes the message's delivery timeline (receive, authentication, policy, webhook, send) and returns the one stage that stopped it, the exact events that prove it, the fix, and the sentence support would send.",
+    "url": "https://agent-reply-failure-explainer.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-runtime-isolation-reviewer",
+    "tag": "A reviewer for the compute layer of a platform that hosts and deploys AI agents.",
+    "url": "https://agent-runtime-isolation-reviewer.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-work-safeguards-desk",
+    "tag": "People direct AI agents; the platform decides whether agent work may reach customers.",
+    "url": "https://agent-work-safeguards-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-workflow-compliance-gate",
+    "tag": "A compliance gate for AI agents and automation workflows in a consumer fintech.",
+    "url": "https://agent-workflow-compliance-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-workflow-pii-audit-gate",
+    "tag": "An AI agent that touches customer records is only shippable if it keeps PII where policy says and leaves an audit trail.",
+    "url": "https://agent-workflow-pii-audit-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-adoption-roi-scorecard",
+    "tag": "A scorecard for a lean engineering team that is adopting coding agents and wants the gains measured instead of assumed.",
+    "url": "https://ai-adoption-roi-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-assisted-code-change-bar",
+    "tag": "Checks a code change written with AI assistance against a platform team's quality and safety bar before it merges, and explains the verdict with verified citations.",
+    "url": "https://ai-assisted-code-change-bar.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-delivery-governance-board",
+    "tag": "An engineering executive has to decide how fast each program may adopt AI-assisted coding without losing control of quality, security or budget.",
+    "url": "https://ai-delivery-governance-board.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-practice-delivery-gate",
+    "tag": "A release gate for an applied-AI consulting practice that builds dashboards, automations and AI agents inside its clients' cloud environments.",
+    "url": "https://ai-practice-delivery-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-tooling-roi-review",
+    "tag": "Leading an engineering org through AI adoption means measuring where coding agents earn their keep and retiring the rest.",
+    "url": "https://ai-tooling-roi-review.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-workload-readiness-assessor",
+    "tag": "Getting AI to run in production on AWS is mostly platform work: GPU pods that land on the right nodes, autoscaling on a signal that means something for a model server, metrics for inference latency and token throughput, Bedrock access scoped to the models actually used, an encrypted vector store, safe rollouts, a cap on spend per request, and a human in the loop for any agent that touches production.",
+    "url": "https://ai-workload-readiness-assessor.demo.tanglement.ai"
+  },
+  {
+    "name": "api-usage-credit-reconciler",
+    "tag": "A metered API turns requests into credits, and customers dispute the bill.",
+    "url": "https://api-usage-credit-reconciler.demo.tanglement.ai"
+  },
+  {
+    "name": "architecture-change-board-gate",
+    "tag": "A principal architect holds sign-off on high-level designs and can block a release that breaks the standards.",
+    "url": "https://architecture-change-board-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "architecture-review-board-gate",
+    "tag": "A gate for architecture decisions on a program that is built with AI coding agents.",
+    "url": "https://architecture-review-board-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "bridge-trust-assumption-checker",
+    "tag": "A cross-chain bridge is only as safe as the assumptions behind it: who can sign, how long it waits for finality, whether a message can be replayed, how fast value can leave, and how long users have to exit before an upgrade.",
+    "url": "https://bridge-trust-assumption-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "browser-agent-change-review-gate",
+    "tag": "A coding agent wrote a change to a small browser-side signal-collection agent (device signals for bot and fraud detection).",
+    "url": "https://browser-agent-change-review-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "business-still-open-verifier",
+    "tag": "An AI assistant that tells you a restaurant is open when it closed in the spring is the failure that a places API exists to prevent.",
+    "url": "https://business-still-open-verifier.demo.tanglement.ai"
+  },
+  {
+    "name": "campaign-send-plan-gate",
+    "tag": "An AI agent can draft a campaign in a minute; what makes email reach inboxes is how much goes out, when, and from which domain.",
+    "url": "https://campaign-send-plan-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "claim-denial-appeal-gate",
+    "tag": "An insurer denied part of a patient's medical bill and an agent drafts the appeal.",
+    "url": "https://claim-denial-appeal-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "claims-agent-autonomy-gate",
+    "tag": "A claims agent is only useful in production if it is clear what it may do alone.",
+    "url": "https://claims-agent-autonomy-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-data-platform-change-desk",
+    "tag": "An AI proposes the change on a regulated data platform (event streams, warehouse, replicas, agent access).",
+    "url": "https://clinical-data-platform-change-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-error-budget-release-desk",
+    "tag": "A cloud platform team turns reliability into a release decision.",
+    "url": "https://cloud-error-budget-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-service-architecture-reviewer",
+    "tag": "A reviewer for the service inventory of a cloud platform on AWS.",
+    "url": "https://cloud-service-architecture-reviewer.demo.tanglement.ai"
+  },
+  {
+    "name": "couple-shared-memory-privacy-gate",
+    "tag": "A product that remembers a couple's whole money life has two hard problems: what each partner is allowed to see, and which of several remembered numbers is the current one.",
+    "url": "https://couple-shared-memory-privacy-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "creator-sample-approval-gate",
+    "tag": "Brands that sell through creators get a steady stream of requests for free samples, and every approval costs a product and a commission promise.",
+    "url": "https://creator-sample-approval-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "customer-cluster-incident-triage",
+    "tag": "An on-call engineer for single-tenant customer clusters gets an alert and a pile of evidence from one environment: pod states, events, node conditions, a Terraform plan.",
+    "url": "https://customer-cluster-incident-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "customer-hosted-vuln-triage",
+    "tag": "A DevSecOps engineer receives findings from SAST, SCA, secrets and container scans on every build, and the score alone does not say what to fix first.",
+    "url": "https://customer-hosted-vuln-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "data-api-incident-commander-desk",
+    "tag": "A developer-facing REST API sits in front of customers' own Postgres databases.",
+    "url": "https://data-api-incident-commander-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "data-pipeline-paved-road-gate",
+    "tag": "A data platform works when teams can ship their own pipelines without filing tickets, and the platform still keeps the basics true: encrypted storage, role-based access to PHI, cost tags, an owner, an SLO, alerts that reach that owner, a data contract, backups, and no new work on systems that are being retired.",
+    "url": "https://data-pipeline-paved-road-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "delivery-bottleneck-finder",
+    "tag": "A director of engineering is asked to raise delivery speed and predictability across many teams, and the first question is always the same: where does the time go?",
+    "url": "https://delivery-bottleneck-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "deployment-model-rollout-planner",
+    "tag": "An enterprise AI platform ships the same release to three kinds of installs: a shared multi-tenant cluster, dedicated single-tenant clusters, and clusters the customer runs (BYOC).",
+    "url": "https://deployment-model-rollout-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "devsecops-operating-gate",
+    "tag": "An AI proposes the fix for a reliability, supply-chain or agent-security problem.",
+    "url": "https://devsecops-operating-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "dr-drill-rto-rpo-scorecard",
+    "tag": "Disaster-recovery automation is only worth having if every drill produces a number someone can trust.",
+    "url": "https://dr-drill-rto-rpo-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "eligibility-271-plain-english-desk",
+    "tag": "A dental clinic's eligibility check comes back from the payer as X12 271 segments, which nobody at a front desk can read and a language model reads wrongly in a quiet way: the percentage on a coinsurance segment is what the patient pays, not what the plan pays.",
+    "url": "https://eligibility-271-plain-english-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "engineering-org-delivery-health-review",
+    "tag": "Reviews a team's delivery metrics, AI-assisted development standards and capacity split against an engineering operating bar, and explains the verdict with verified citations.",
+    "url": "https://engineering-org-delivery-health-review.demo.tanglement.ai"
+  },
+  {
+    "name": "enrichment-run-recovery-gate",
+    "tag": "An agentic research run fills a spreadsheet: per row it finds a contact, verifies an email, enriches the company, sends outreach and charges credits.",
+    "url": "https://enrichment-run-recovery-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "exploit-proving-code-audit",
+    "tag": "Source-code audits drown in findings that are not exploitable and fixes that only block the first payload tried.",
+    "url": "https://exploit-proving-code-audit.demo.tanglement.ai"
+  },
+  {
+    "name": "export-controlled-mcp-access-guard",
+    "tag": "An internal AI agent reaches company data through MCP tools: maintenance manuals, supplier contracts, crew records, flight-test telemetry.",
+    "url": "https://export-controlled-mcp-access-guard.demo.tanglement.ai"
+  },
+  {
+    "name": "franchise-it-incident-desk",
+    "tag": "The IT desk of a franchise network gets tickets from hundreds of locations.",
+    "url": "https://franchise-it-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "g2p-payout-reliability-gate",
+    "tag": "A reliability gate for a digital-payments team that sends government-to-person payments (benefits, refunds, instant pay) over ACH, push-to-card, RTP and FedNow.",
+    "url": "https://g2p-payout-reliability-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "genai-solution-architecture-review-gate",
+    "tag": "Reviews an enterprise GenAI solution design against architecture standards (gateway, residency, PII, access control, approval, eval, monitoring, resilience) and explains the verdict with verified citations.",
+    "url": "https://genai-solution-architecture-review-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "golden-path-mcp-desk",
+    "tag": "A platform team's \"golden path\" is only useful if engineers, and now their coding agents, actually take it.",
+    "url": "https://golden-path-mcp-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "host-sensor-triage-inbox",
+    "tag": "Host sensors (eBPF-style: process starts, outbound connections, module loads) produce a stream of raw events.",
+    "url": "https://host-sensor-triage-inbox.demo.tanglement.ai"
+  },
+  {
+    "name": "infra-lifecycle-modernization-gate",
+    "tag": "An AI drafts the delivery plan for a migration, consolidation, upgrade or decommission across on-premise and cloud estates.",
+    "url": "https://infra-lifecycle-modernization-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "ledger-ai-change-guardrail",
+    "tag": "When coding agents write a growing share of the pull requests into a payments backend, the platform team owns the guardrails that keep that change safe.",
+    "url": "https://ledger-ai-change-guardrail.demo.tanglement.ai"
+  },
+  {
+    "name": "loan-income-extraction-abstain-gate",
+    "tag": "When income is pulled from a few hundred pages of pay stubs for a loan file, a missing number sends the file to a person, but a wrong number approves or denies a loan on bad data.",
+    "url": "https://loan-income-extraction-abstain-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "macos-hunt-verifier",
+    "tag": "A threat-hunting desk for a Mac fleet that does not take the model's word for anything.",
+    "url": "https://macos-hunt-verifier.demo.tanglement.ai"
+  },
+  {
+    "name": "patient-record-assembly-gate",
+    "tag": "A patient authorizes access to their records at several providers, and the platform assembles them into one longitudinal record and a research dataset.",
+    "url": "https://patient-record-assembly-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "pe-portfolio-ai-opportunity-ranker",
+    "tag": "An applied AI practice for private equity firms starts by choosing the first thing to build in a portfolio company.",
+    "url": "https://pe-portfolio-ai-opportunity-ranker.demo.tanglement.ai"
+  },
+  {
+    "name": "petition-evidence-criteria-mapper",
+    "tag": "An extraordinary-ability visa petition is won on its exhibits: the attorney has to show that the client meets enough of eight legal criteria, and every claim has to point at a document.",
+    "url": "https://petition-evidence-criteria-mapper.demo.tanglement.ai"
+  },
+  {
+    "name": "prior-auth-access-planner",
+    "tag": "A specialty prescription is stuck behind three problems at once: the insurer wants a prior authorization (and may already have denied one), the monthly copay is more than the patient can pay, and the next dose is only days away.",
+    "url": "https://prior-auth-access-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "quarterly-capacity-commitment-planner",
+    "tag": "A director of engineering runs several teams on a SaaS product: a roadmap, work carried over from last quarter, escalations that eat capacity, new hires who are not productive yet, and a hiring budget.",
+    "url": "https://quarterly-capacity-commitment-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "quorum-safe-storage-operator",
+    "tag": "A replicated store keeps your data on three servers. When one of them, or a whole data center, fails, the quick fix is often the one that destroys data.",
+    "url": "https://quorum-safe-storage-operator.demo.tanglement.ai"
+  },
+  {
+    "name": "realtime-workload-admission-gate",
+    "tag": "Checks a multi-cluster Kubernetes service against the paved-path rules before it ships, and explains the verdict with verified citations.",
+    "url": "https://realtime-workload-admission-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "renewal-design-failure-mode-gate",
+    "tag": "A design doc for a subscription-renewal service gets a failure-mode review before anyone builds it.",
+    "url": "https://renewal-design-failure-mode-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "robot-fleet-ota-rollout-gate",
+    "tag": "Field robots are often offline and a bricked one costs a truck roll, so a firmware rollout has to be sized against the fleet's error budget, not by habit.",
+    "url": "https://robot-fleet-ota-rollout-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "screening-call-scorecard-auditor",
+    "tag": "A staffing agency's AI phone agent has just screened a candidate.",
+    "url": "https://screening-call-scorecard-auditor.demo.tanglement.ai"
+  },
+  {
+    "name": "search-change-gate",
+    "tag": "A review desk for changes to a search ranker. A change goes in as a small config patch.",
+    "url": "https://search-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "self-hosted-data-platform-sizing-advisor",
+    "tag": "A data platform that runs inside the customer's own network (on premises or in their own cloud account) is cheaper than a SaaS platform for some workloads and not for others.",
+    "url": "https://self-hosted-data-platform-sizing-advisor.demo.tanglement.ai"
+  },
+  {
+    "name": "spec-to-agent-task-planner",
+    "tag": "Teams that let coding agents build real parts of a product start from a written spec.",
+    "url": "https://spec-to-agent-task-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "ssh-agent-change-approval-gate",
+    "tag": "An AI agent that connects to servers over SSH can fix a full disk at 3 a.m., and it can also erase the wrong volume.",
+    "url": "https://ssh-agent-change-approval-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "supply-chain-schema-change-reviewer",
+    "tag": "When coding agents write most of the code, the review of a database migration is the part that has to stay sharp.",
+    "url": "https://supply-chain-schema-change-reviewer.demo.tanglement.ai"
+  },
+  {
+    "name": "tool-call-policy-interceptor",
+    "tag": "Agents fail where they act: a tool call that deletes rows, reads outside its sandbox or mails a confidential file.",
+    "url": "https://tool-call-policy-interceptor.demo.tanglement.ai"
+  },
+  {
+    "name": "trade-export-reconciliation-runs",
+    "tag": "Two systems should list the same trades. One is your own blotter; the other is a broker's CSV with different column names, $1,234.50 prices, sales written as (300) and tickers in three spellings.",
+    "url": "https://trade-export-reconciliation-runs.demo.tanglement.ai"
+  },
+  {
+    "name": "vision-workflow-spec-builder",
+    "tag": "A customer says what they want to inspect and gives a handful of example parts, each with a detector score and a human label.",
+    "url": "https://vision-workflow-spec-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "voice-agent-release-rollback-gate",
+    "tag": "A voice AI agent is released to a small share of calls first.",
+    "url": "https://voice-agent-release-rollback-gate.demo.tanglement.ai"
   }
 ]
