@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSIRT desk: researcher report to advisory</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--fg:#e8eaf0;--mut:#9aa3b2;--acc:#ff6b4a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:20px 24px 8px}h1{margin:0 0 4px;font-size:22px}p{margin:6px 0}.mut{color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;padding:12px 24px 40px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:12px}dl{grid-template-columns:100px minmax(0,1fr)}}
+code,dd,p{overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;min-width:0}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--fg);padding:9px 4px;cursor:pointer;font:inherit}
+.row[aria-current=true]{background:#232834}
+.chip{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;border:1px solid var(--line);margin-right:6px}
+.Critical{background:#7a1f1f}.High{background:#8a4b12}.Medium{background:#6d6215}.None{background:#333}
+pre{white-space:pre-wrap;background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-wrap:anywhere;font-size:13px}
+button.go{background:var(--acc);border:0;border-radius:8px;color:#140a07;font:600 14px system-ui;padding:8px 14px;cursor:pointer}
+input[type=text],textarea{width:100%;background:#0b0d11;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit}
+label{display:block;margin:6px 0}h2{font-size:16px;margin:0 0 8px}dl{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.bad{color:#ff9c8a}.ok{color:#7ee2a0}
+</style></head><body>
+<header><h1>A researcher just reported a bug in your broker. What happens next?</h1>
+<p class="mut">Product security response for a streaming data platform: C++ engine, Go control plane, web console, Rust/Go transforms. Each report gets a CVSS score, an owner, a fix for the whole bug class, and an advisory that cannot publish early. All data is synthetic.</p>
+<p>Try it: <b>1.</b> open VR-101 · <b>2.</b> draft the advisory with the model · <b>3.</b> try to publish, then add the fix version · <b>4.</b> open VR-107 and VR-108.</p></header>
+<main>
+<section><div class="card"><h2>Disclosure inbox</h2><div id="inbox"></div></div>
+<div class="card"><h2>Paste a report</h2><label>Title<input type="text" id="nt" value="Unauthenticated client can overflow the broker decoder"></label>
+<label>Report<textarea id="nx" rows="5">No credentials needed. A crafted produce request makes the broker read out of bounds. Steps to reproduce: send the frame to port 9092.</textarea></label>
+<button class="go" id="paste">Triage it</button></div>
+<div class="card"><h2>Does the triage hold up?</h2><button class="go" id="evalbtn">Run against labelled reports</button><div id="eval"></div></div></section>
+<section id="detail"><div class="card mut">Pick a report.</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:undefined);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+const chip=t=>`<span class="chip ${esc(t.severity)}">${esc(t.severity)}${t.score?' '+t.score:''}</span><span class="chip">${esc(t.status)}</span>`;
+async function load(){const l=await api('/api/inbox');$('#inbox').innerHTML=l.map(t=>`<button class="row" data-id="${t.id}"><b>${t.id}</b> ${chip(t)}<br>${esc(t.title)}</button>`).join('');
+document.querySelectorAll('.row').forEach(b=>b.onclick=()=>open_(b.dataset.id))}
+function triageHtml(t){let h=`<div class="card"><h2>Triage ${chip(t)}</h2><dl><dt>Class</dt><dd>${esc(t.class_name)} ${esc(t.cwe||'')}</dd><dt>Component</dt><dd>${esc(t.component_name)}</dd><dt>Fix owner</dt><dd>${esc(t.owner)}</dd>`;
+if(t.vector)h+=`<dt>CVSS 3.1</dt><dd><code>${esc(t.vector)}</code></dd><dt>Fix due</dt><dd>day ${t.fix_due_day}; public disclosure by day ${t.disclosure_day}</dd>`;
+if(t.duplicate_of)h+=`<dt>Duplicate of</dt><dd>${esc(t.duplicate_of)}: link the reporter to it, no second advisory</dd>`;
+if(t.missing.length)h+=`<dt>Ask reporter for</dt><dd class="bad">${t.missing.map(esc).join('; ')}</dd>`;
+h+='</dl>'+(t.why.length?'<p class="mut">Why the score moved:</p>'+t.why.map(w=>`<p><code>${esc(w.metric)}</code> “${esc(w.quote)}”</p>`).join(''):'')+'</div>';
+if(t.status==='triaged')h+=`<div class="card"><h2>Kill the whole class, not one bug</h2><p><b>Paved road:</b> ${esc(t.paved)}</p><p><b>CI gate:</b> ${esc(t.gate)}</p>${t.fuzz?`<p class="mut">Fuzz harness to start from:</p><pre>${esc(t.fuzz)}</pre>`:''}</div>`;return h}
+async function open_(id){document.querySelectorAll('.row').forEach(b=>b.setAttribute('aria-current',b.dataset.id===id));
+const d=await api('/api/report/'+id),r=d.report,t=d.triage;
+let h=`<div class="card"><h2>${r.id}: ${esc(r.title)}</h2><p>${esc(r.text)}</p><p class="mut">From ${esc(r.researcher)}, day ${r.day}</p></div>`+triageHtml(t);
+if(t.status==='triaged')h+=`<div class="card"><h2>Advisory</h2><label>Fixed in version<input type="text" id="fv" placeholder="e.g. 24.2.7"></label>
+<label><input type="checkbox" id="rt"> Regression test or fuzz corpus entry added</label><label><input type="checkbox" id="sr"> Second reviewer signed off</label>
+<p><button class="go" id="draft">Draft with model</button> <button class="go" id="pub">Check publish gate</button></p><div id="adv"></div></div>`;
+$('#detail').innerHTML=h;if(t.status!=='triaged')return;
+const run=async m=>{const box=$('#adv');box.innerHTML='<p class="mut">'+(m?'Asking the model (small shared model, can take half a minute)…':'Checking…')+'</p>';
+try{const a=await api('/api/advisory/'+id,{fixed_version:$('#fv').value,regression_test:$('#rt').checked,second_reviewer:$('#sr').checked,use_model:m});
+box.innerHTML=(a.gate.ready?'<p class="ok" id="gate">Ready to publish (publishing is simulated).</p>':`<p class="bad" id="gate">Blocked: ${a.gate.blockers.map(esc).join('; ')}</p>`)+`<p class="mut">Impact text by: ${esc(a.drafted_by)}</p>`+(a.note?`<p class="mut">${esc(a.note)}</p>`:'')+(a.rejected_draft?`<p class="mut"><s>${esc(a.rejected_draft)}</s></p>`:'')+`<pre>${esc(a.advisory)}</pre>`}catch(e){box.innerHTML=`<p class="bad">${esc(e.message)}</p>`}};
+$('#draft').onclick=()=>run(true);$('#pub').onclick=()=>run(false)}
+$('#paste').onclick=async()=>{try{const t=await api('/api/triage',{title:$('#nt').value,text:$('#nx').value});$('#detail').innerHTML=`<div class="card"><h2>Your report: ${esc(t.title)}</h2></div>`+triageHtml(t)}catch(e){$('#detail').innerHTML='<div class="card bad">Title needs 5+ characters and the report 10+.</div>'}};
+$('#evalbtn').onclick=async()=>{const e=await api('/api/eval');$('#eval').innerHTML=`<p>${e.checks-e.misses.length} of ${e.checks} labelled fields match across ${e.reports} reports.</p>`+e.misses.map(m=>`<p class="bad">${m.id} ${m.field}: expected ${esc(m.expected)}, got ${esc(m.got)}</p>`).join('')+'<p class="mut">The rules were written alongside these reports, so this catches regressions; it is not an accuracy claim.</p>'};
+load().then(()=>open_('VR-101'));
+</script></body></html>
