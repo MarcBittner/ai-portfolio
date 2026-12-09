@@ -19,6 +19,7 @@
  "ai-tool-security-intake-desk": "A",
  "ai-usage-sensor-risk-pipeline": "A",
  "airgapped-llm-ops-desk": "A",
+ "app-database-quota-control-plane": "A",
  "ar-cash-application-agent": "B",
  "attack-surface": "B",
  "auction-listing-ingest-agent": "A",

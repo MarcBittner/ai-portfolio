@@ -2583,5 +2583,10 @@
     "name": "soc-investigation-agent",
     "tag": "An agent that takes a security signal and investigates it end to end. It gathers telemetry with tools, rebuilds the timeline, says which machines and accounts are affected, and gives a verdict where every claim points at an event.",
     "url": "https://soc-investigation-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "app-database-quota-control-plane",
+    "tag": "SQL database as a service for developer apps: a model drafts the schema, and each app gets an isolated database with enforced storage, query-time, row and request-rate limits.",
+    "url": "https://app-database-quota-control-plane.demo.tanglement.ai"
   }
 ]
