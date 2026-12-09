@@ -2013,5 +2013,10 @@
     "name": "region-failover-budget-drill",
     "tag": "Multi-region failover drills for an identity service: a model proposes the plan, code gates it, a person approves, and each tenant's error budget is reported.",
     "url": "https://region-failover-budget-drill.demo.tanglement.ai"
+  },
+  {
+    "name": "member-care-action-desk",
+    "tag": "An agent finds a health-plan member's care gaps and proposes the next action: code decides what is true and allowed, a model drafts the message, a person approves.",
+    "url": "https://member-care-action-desk.demo.tanglement.ai"
   }
 ]
