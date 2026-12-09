@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autonomous research cockpit</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+main{max-width:1040px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}.cols{display:flex;flex-wrap:wrap;gap:12px}.cols>div{flex:1 1 440px}
+button{font:inherit;padding:8px 12px;border:1px solid #2a5bd7;background:#fff;color:#2a5bd7;border-radius:6px;cursor:pointer}
+button.go{background:#2a5bd7;color:#fff}button:disabled{opacity:.5}
+.m{flex:1 1 130px;border:1px solid #dde1e7;border-radius:6px;padding:8px;background:#fafbfc}.m b{display:block;font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e9ee;padding:5px 6px;text-align:right;vertical-align:top}td:first-child,th:first-child,td.l,th.l{text-align:left}
+tr.pick{cursor:pointer}tr.pick:hover{background:#eef3ff}tr.sel{background:#e3ebff}
+.bad{color:#b3261e}.good{color:#1c7c3a}.lab{font-size:12px;color:#5a6575}code{background:#eef0f4;padding:1px 4px;border-radius:3px}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;background:#fff3cd}.tag.v{background:#d9f2e0}.tag.r{background:#fbdcd9}
+label{display:inline-block;margin:2px 10px 2px 0}
+</style></head><body><main>
+<h1>Autonomous research cockpit</h1>
+<div class="lab">A fleet of research agents hypothesizes, runs experiments and claims wins on a small ML problem (predict a noisy target from three inputs). A reviewer then replays every claim on fresh data the claimant never saw. Only claims that replicate reach the verified leaderboard, and every claim is traceable to its evidence. Data is synthetic; the agents are simulated and the experiments are real computations. The analyst note in step 3 is a real model.</div>
+<div class="card" id="top"><i>loading…</i></div>
+
+<h2>1. The fleet's leaderboard, before and after review</h2>
+<div class="cols"><div class="card"><b>What the agents claimed</b><div class="lab">ranked by the gain each agent measured on its own seeds</div><div id="cb"></div></div>
+<div class="card"><b>After replication on fresh data</b><div class="lab">ranked by the gain measured by the reviewer on 24 unseen seeds</div><div id="vb"></div></div></div>
+<div class="lab">Click any row to open its evidence trace.</div>
+
+<h2>2. Every attempt the fleet made</h2>
+<div class="card" id="att"></div>
+
+<h2>3. Evidence trace for one claim</h2>
+<div class="card" id="ev"><i>Pick a claim above.</i></div>
+
+<h2>4. Be the scientist</h2>
+<div class="card"><div class="lab">Choose a hypothesis: which feature groups to add on top of the baseline (<span id="base"></span>), and how strongly to regularise. You run it on your own seeds; the reviewer replicates it.</div>
+<div id="blocks"></div>
+<div style="margin:8px 0">ridge alpha <select id="alpha"></select> &nbsp; seeds you run <select id="nseeds"><option>1</option><option selected>3</option><option>5</option></select> &nbsp; <button class="go" id="runx">Run my experiment</button></div>
+<div id="xres"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function g(u){const r=await fetch(u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+async function p(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+const pp=x=>(x>=0?"+":"")+(x*100).toFixed(1)+"pp";
+const m=(k,v)=>`<div class="m">${k}<b>${v}</b></div>`;
+const tag=v=>`<span class="tag ${v=="verified"?"v":v=="rejected"?"r":""}">${v}</span>`;
+function board(rows){return `<table><tr><th>claim</th><th class="l">hypothesis</th><th>gain</th><th>seeds</th><th>verdict</th></tr>${rows.map(r=>`<tr class="pick" data-c="${r.claim_id}"><td>${r.claim_id}<br><span class="lab">${esc(r.agent)}</span></td><td class="l">${esc(r.text)}</td><td>${pp(r.gain)}</td><td>${r.seeds}</td><td>${tag(r.verdict)}</td></tr>`).join("")}</table>`}
+async function open(id){document.querySelectorAll("tr.pick").forEach(t=>t.classList.toggle("sel",t.dataset.c==id));show(await g("/api/claim/"+id),true);$("ev").scrollIntoView({behavior:"smooth"})}
+function show(c,noteBtn){const e=c.evidence,r=c.review;
+ $("ev").innerHTML=`<b>${c.claim_id ? c.claim_id+": ":""}${esc(c.text)}</b> ${tag(c.verdict)}<div class="lab">by ${esc(c.agent)}${c.round?", round "+c.round:""} · evidence id <code>${c.evidence_id}</code> · compared with the baseline (${esc($("base").textContent)}) on the same data</div>
+ <div class="row" style="margin:10px 0">${m("gain the agent measured",pp(e.delta))}${m("seeds the agent used",e.seeds.length)}${m("gain on fresh data",pp(r.delta))}${m("95% interval",pp(r.ci_low)+" to "+pp(r.ci_high))}${m("fresh seeds",r.seeds.length)}</div>
+ <table><tr><th>agent's own run</th><th>seed</th><th>candidate R²</th><th>baseline R²</th></tr>${e.seeds.map((s,i)=>`<tr><td></td><td>${s}</td><td>${e.candidate[i]}</td><td>${e.baseline[i]}</td></tr>`).join("")}</table>
+ <div class="lab" style="margin-top:6px">${c.verdict=="verified"?"The interval on fresh data stays above zero: the claim replicates.":c.verdict=="rejected"?"The interval on fresh data reaches zero or below: the claimed gain does not replicate.":"No claim made: the gain on the agent's own seeds was not above the baseline."}</div>
+ ${noteBtn?`<div style="margin-top:8px"><button id="nb">Ask the analyst (real model)</button> <span id="note"></span></div>`:""}`;
+ if(noteBtn)$("nb").onclick=async()=>{$("note").innerHTML="<i>asking the model (a small CPU model can take a minute)…</i>";const n=await p("/api/note",{claim_id:c.claim_id});$("note").innerHTML=`${esc(n.text)} <span class="lab">(${n.model_written?"written by tier "+esc(n.tier):"template: "+esc(n.label)})</span>`}}
+async function init(){
+ const [pr,r]=await Promise.all([g("/api/problem"),g("/api/run")]);
+ $("base").textContent=pr.baseline;
+ const c=r.counts;
+ $("top").innerHTML=`<div class="row">${m("agents",pr.agents.length+" scientists")}${m("attempts",c.attempts)}${m("claimed a win",c.claims)}${m("replicated",`<span class="good">${c.verified}</span>`)}${m("rejected",`<span class="bad">${c.rejected}</span>`)}</div>
+ <div class="lab" style="margin-top:8px">${r.single_seed_rejected} of ${r.single_seed_claims} claims made from a single seed were rejected on replication. Without the reviewer, the claimed leaderboard would have shipped all ${c.claims}.</div>`;
+ $("cb").innerHTML=board(r.claimed_board);$("vb").innerHTML=r.verified_board.length?board(r.verified_board):"<i>nothing replicated</i>";
+ $("att").innerHTML=`<table><tr><th>round</th><th>agent</th><th class="l">hypothesis tried</th><th>gain on own seeds</th><th>outcome</th></tr>${r.attempts.map(a=>`<tr class="${a.claim_id?"pick":""}" data-c="${a.claim_id||""}"><td>${a.round}</td><td>${esc(a.agent)}</td><td class="l">${esc(a.text)}</td><td>${pp(a.delta)}</td><td>${a.claim_id?a.claim_id+" "+tag(a.verdict):'<span class="lab">no claim</span>'}</td></tr>`).join("")}</table>`;
+ document.querySelectorAll("tr.pick").forEach(t=>t.onclick=()=>open(t.dataset.c));
+ $("blocks").innerHTML=pr.blocks.map(b=>`<label><input type="checkbox" value="${b.key}" ${b.key=="lin"||b.key=="x2x3"?"checked":""}> ${esc(b.text)}</label>`).join("");
+ $("alpha").innerHTML=pr.alphas.map(a=>`<option ${a==1?"selected":""}>${a}</option>`).join("");
+ $("runx").onclick=async()=>{const blocks=[...document.querySelectorAll("#blocks input:checked")].map(i=>i.value);if(!blocks.length){$("xres").textContent="pick at least one feature group";return}
+  $("xres").innerHTML="<i>running…</i>";const a=await p("/api/experiment",{blocks,alpha:parseFloat($("alpha").value),seeds:parseInt($("nseeds").value)});
+  $("xres").innerHTML="";show(a,false);$("ev").scrollIntoView({behavior:"smooth"})};
+ const first=r.claimed_board.find(x=>x.verdict=="rejected");if(first)open(first.claim_id);
+}
+init();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
