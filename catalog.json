@@ -1858,5 +1858,15 @@
     "name": "soc2-evidence-collector",
     "tag": "Provider settings become a SOC 2 pass/fail control matrix with a hashed evidence pack, and legal data requests are held until verified: code decides, a model reads and drafts, and code checks what it says.",
     "url": "https://soc2-evidence-collector.demo.tanglement.ai"
+  },
+  {
+    "name": "hosted-agent-control-plane",
+    "tag": "Hosted AI agents for several customers: a model plans each step, code gates it, isolates tenants, recovers lost nodes and rolls back bad releases.",
+    "url": "https://hosted-agent-control-plane.demo.tanglement.ai"
+  },
+  {
+    "name": "graphql-kafka-load-review",
+    "tag": "Design review for a loan-offer GraphQL gateway on Kafka: load-test it, let a model propose a change, and let the same load test and change-control gates decide.",
+    "url": "https://graphql-kafka-load-review.demo.tanglement.ai"
   }
 ]
