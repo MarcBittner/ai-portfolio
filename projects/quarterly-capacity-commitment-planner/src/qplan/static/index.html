@@ -56,4 +56,5 @@ $('ev').onclick=()=>busy($('ev'),async()=>{const r=await api('/api/eval');$('evr
 api('/api/meta').then(m=>{M=m;document.title=m.title;$('h').textContent=m.title;$('sub').textContent=m.blurb;$('foot').textContent=m.foot;
  $('sc').innerHTML=m.scenarios.map((s,i)=>`<button data-i="${i}">${E(s.label)}</button>`).join('');
  $('sc').querySelectorAll('button').forEach(b=>b.onclick=()=>{fill(m.scenarios[b.dataset.i].inp);analyze()});fill(m.scenarios[0].inp)});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
