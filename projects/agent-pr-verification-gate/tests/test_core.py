@@ -53,6 +53,23 @@ def test_record_rejects_invented_numbers(monkeypatch):
     assert "9999" not in out["markdown"]
 
 
+def test_record_rejects_effect_the_facts_do_not_show(monkeypatch):
+    bad = ("Given the high number of pull requests (360) in the simulated month, running all suites would be prohibitively expensive, "
+           "leading to the decision to focus on affected suites to reduce costs. However, this prioritization increases the waiting time "
+           "for the web team in QA, which is now 9.1 hours on average, highlighting the trade-off between resource allocation and team satisfaction.")
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply(bad, "fallback", "m"))
+    out = delivery.record()
+    assert "increases the waiting time" in out["rejected"]["why"]
+    assert "increases the waiting time" not in out["markdown"]
+    assert "rejected" in out["source"]
+
+
+def test_record_keeps_supported_recommendation(monkeypatch):
+    good = "Run the affected suites to cut cost from $769 to $246. Start with the mobile team, which waits longest in QA, to reduce that wait."
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply(good, "free", "m"))
+    assert delivery.record()["rejected"] is None
+
+
 def test_delivery_has_teams_and_no_people():
     r = delivery.report()
     assert set(r["teams"]) == set(delivery.TEAMS)
