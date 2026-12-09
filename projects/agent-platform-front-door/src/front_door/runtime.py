@@ -12,6 +12,10 @@ ANSWER_SYSTEM = ("You are an assistant inside a company. Using only the tool res
                  "in at most two short sentences. Do not invent numbers.")
 
 
+# Shared skills: evidence a task always needs, whatever the model remembered to ask for.
+SKILLS = {"get_ci_run": "get_diff"}
+
+
 def rule_plan(request: str) -> list[str]:
     q = request.lower()
     if re.search(r"where is|location right now|precise location", q):
@@ -101,7 +105,10 @@ def run(agent: str, request: str, state: dict, use_model: bool, visitor: str, po
     picked = picked or rule_plan(request)
     plan_cost = cost(lane, PLAN_SYSTEM, prompt, ", ".join(picked))
     out["cost_usd"] += plan_cost
-    span("plan", "ok", f"asked for: {', '.join(picked)}", model=planner, model_ms=ms, cost_usd=plan_cost, sent=prompt)
+    added = [extra for name, extra in SKILLS.items() if name in picked and extra not in picked]
+    picked += added
+    span("plan", "ok", f"asked for: {', '.join(picked)}" + (f" ({', '.join(added)} added by the shared CI triage skill)" if added else ""),
+         model=planner, model_ms=ms, cost_usd=plan_cost, sent=prompt)
 
     results: list[tuple[str, str]] = []
     for i, name in enumerate(picked):
