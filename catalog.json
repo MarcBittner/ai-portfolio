@@ -2073,5 +2073,10 @@
     "name": "infra-operating-review-desk",
     "tag": "Infrastructure operating review: a model reads incident writeups, code builds a funded roadmap with owners and blocks approval while a critical risk is unanswered.",
     "url": "https://infra-operating-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pipeline-hardening-agent",
+    "tag": "An agent hardens CI workflows and Dockerfiles: a model writes the judgement edits and code refuses any that change what the pipeline does.",
+    "url": "https://pipeline-hardening-agent.demo.tanglement.ai"
   }
 ]
