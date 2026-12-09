@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ml-pipeline-change-validator</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+tr.row{cursor:pointer}tr.row:hover{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.ACCEPT{background:#d9f2e4;color:var(--ok)}.REJECT,.NO_RESULT{background:#f9d7d4;color:var(--bad)}.ran{background:#e3e7ee;color:#333c4f}.cached{background:#d9f2e4;color:var(--ok)}.failed{background:#f9d7d4;color:var(--bad)}.X{background:#fdebd0;color:var(--warn)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.err{color:var(--bad)}
+label.item{display:block;padding:3px 0}
+</style></head><body>
+<header><h1>ml-pipeline-change-validator</h1>
+<p>A clinical-risk model's train-and-evaluate pipeline: every step's output is cached under a hash of its inputs, a killed run resumes where it died, and a gate decides whether a library, data or config change preserved model quality, including for patients over 55. The model only words the review; code checks every number in it. All data is synthetic; the training runs live.</p></header>
+<main>
+<div class="card"><b>Pick a change to the pipeline</b> <div id="sc" style="margin-top:8px"></div></div>
+<div id="out"></div>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ml-pipeline-change-validator#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const logTable=l=>`<table><tr><th>Step</th><th>Artifact hash</th><th>Status</th></tr>`+l.map(s=>`<tr><td>${s.step}</td><td><code>${s.hash}</code></td><td>${tag(s.status,s.status)} ${s.why?esc(s.why):''}</td></tr>`).join('')+`</table>`;
+let cur=null,scs=[];
+async function init(){
+ scs=await j('/api/scenarios');
+ $('#sc').innerHTML=scs.map(s=>`<button data-id="${s.id}" title="${esc(s.blurb)}">${esc(s.title)}</button>`).join(' ');
+ document.querySelectorAll('#sc button').forEach(b=>b.onclick=()=>go(b.dataset.id,false,false));
+}
+async function go(id,resume,model){
+ cur=id;document.querySelectorAll('#sc button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ $('#out').innerHTML='<div class="card">Running the pipeline...</div>';
+ const r=await post('/api/run',{scenario:id,resume,model}),g=r.gate,s=scs.find(x=>x.id===id);
+ $('#out').innerHTML=`<div class="card"><p><b>${esc(s.title)}</b>: ${esc(s.blurb)}</p><p>Gate: ${tag(g.verdict,g.verdict.replace('_',' '))}</p>${logTable(r.log)}
+ ${!r.ok?`<p><button id="res">Re-run (resume)</button> <span class="note">The earlier steps will be reused from the cache.</span></p>`:''}</div>
+ ${r.ok?`<div class="card"><table><tr><th>Group</th><th>Test patients</th><th>AUC (base → new)</th><th>Accuracy</th><th>Brier</th></tr>`+g.groups.map(x=>`<tr><td>${x.group.replace('_',' ')}</td><td>${x.n}</td><td>${x.auc[0]} → ${x.auc[1]}</td><td>${x.accuracy[0]} → ${x.accuracy[1]}</td><td>${x.brier[0]} → ${x.brier[1]}</td></tr>`).join('')+`</table>
+ ${g.reasons.length?'<p class="bad">'+g.reasons.map(esc).join('<br>')+'</p>':'<p class="ok">Every check is within its limit.</p>'}${r.dropped?`<div class="note">${r.dropped} rows dropped before training.</div>`:''}</div>`:''}
+ <div class="card"><div id="note"><p>${esc(r.note)}</p></div><button id="draft"${r.ok?'':' disabled'}>Draft the review note with the model</button><div id="ns" class="note">${esc(r.status)}</div></div>`;
+ if(!r.ok)$('#res').onclick=()=>go(id,true,false);
+ $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{const m=await post('/api/run',{scenario:id,resume,model:true});$('#note').innerHTML=`<p>${esc(m.note)}</p>`;
+   $('#ns').innerHTML=`<b>${m.source==='model'?'Model':'Code-written'}</b>${m.label?' ('+esc(m.label)+', tier '+esc(m.tier)+')':''}: ${esc(m.status)}${m.rejected?'<br><span class="err">'+m.rejected.map(esc).join('; ')+'</span><br>Rejected text: '+esc(m.rejected_text):''}`;
+  }catch(e){$('#ns').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Draft the review note with the model'};
+}
+init().then(()=>go('baseline',false,false));
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
