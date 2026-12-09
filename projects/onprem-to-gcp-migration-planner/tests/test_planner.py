@@ -90,3 +90,6 @@ def test_briefing_rejects_do_nothing(monkeypatch):
     got = brief.write(wave, [], True, "")
     assert "rejected" in got["source"] and "do nothing" not in got["text"]
     assert "no open blockers" in got["text"]
+    bad = ("Copy data from weeks 4 to 6 for hosts web-01, web-02, wiki-01, track-api, track-db. "
+           "Start with step 1 immediately.")
+    assert "rejected" in brief.write(wave, [], True, "")["source"]
