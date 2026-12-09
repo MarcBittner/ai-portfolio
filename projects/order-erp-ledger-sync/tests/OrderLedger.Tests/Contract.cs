@@ -44,6 +44,37 @@ public abstract class StoreContract
     }
 
     [Fact]
+    public async Task Reusing_a_key_with_a_different_request_is_rejected_and_takes_no_stock()
+    {
+        if (await Create() is not { } rig) return;
+        await rig.Place("reuse", ("HEADLAMP-350", 1));
+        var e = await Assert.ThrowsAsync<OrderRejectedException>(() => rig.Place("reuse", ("HEADLAMP-350", 2)));
+        Assert.Equal("idempotency_key_reuse", e.Code);
+        Assert.Equal(1, await rig.Store.OrderCount());
+        Assert.Equal(7, (await rig.Store.Products()).Single(p => p.Sku == "HEADLAMP-350").Stock);
+    }
+
+    [Fact]
+    public async Task A_late_failure_report_cannot_reopen_a_posted_order()
+    {
+        if (await Create() is not { } rig) return;
+        var o = await rig.Place("late", ("MERINO-TEE-L", 1));
+        await rig.Processor.RunOnce();
+        await rig.Store.MarkFailed(o.Order.Id, "stale", rig.Time.GetUtcNow(), rig.Options.MaxAttempts, rig.Time.GetUtcNow());
+        var after = (await rig.Store.Order(o.Order.Id))!;
+        Assert.Equal("Posted", after.SyncStatus);
+        Assert.Equal(0, after.Attempts);
+    }
+
+    [Fact]
+    public async Task Negative_journal_amounts_are_refused()
+    {
+        if (await Create() is not { } rig) return;
+        await Assert.ThrowsAnyAsync<Exception>(() => rig.Ledger.PostJournal("ORD-99", -100, 0, rig.Time.GetUtcNow()));
+        Assert.Empty(await rig.Ledger.Entries());
+    }
+
+    [Fact]
     public async Task Concurrent_orders_never_oversell()
     {
         if (await Create() is not { } rig) return;
