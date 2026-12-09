@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attack-path model platform</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+<h1>Attack-path model platform</h1>
+<p>Turns raw network findings into model features, releases a path-scoring model only if it holds up the way it will be served, and stops bad data before it reaches the scores. All data is synthetic.</p>
+</header>
+<main>
+<section>
+<h2>1. Classify an asset</h2>
+<p>Retrieval over a labelled inventory, then a language model. Code checks the model's cited example before accepting it.</p>
+<div class="row" id="samples"></div>
+<textarea id="banner" rows="2">kerberos 88 and ldap 389 open; forest root; smb 445</textarea>
+<button id="classify">Classify</button>
+<div id="classified" aria-live="polite"></div>
+</section>
+<section>
+<h2>2. Release a model</h2>
+<p>v3 looks best offline. It was trained on today's values instead of the values known on the scoring day.</p>
+<button id="registry">Run the release gates</button>
+<div id="models"></div>
+<p>Send 25% of traffic to a candidate and compare it with v1 once outcomes arrive.</p>
+<button data-canary="v2">Canary v2</button> <button data-canary="v3">Force a canary of v3</button>
+<div id="canary" aria-live="polite"></div>
+</section>
+<section>
+<h2>3. Tonight's scoring batch</h2>
+<p>Range and freshness contracts decide whether scores are published. The model explains which change caused the alert.</p>
+<div class="row">
+<button data-night="quiet">Quiet night</button>
+<button data-night="scanner">Scanner upgrade</button>
+<button data-night="collector">Collector stopped</button>
+<button data-night="cloud">New cloud account</button>
+</div>
+<div id="night" aria-live="polite"></div>
+<div id="triage" aria-live="polite"></div>
+</section>
+<section>
+<h2>4. Evaluation</h2>
+<button id="eval">Show the eval</button>
+<div id="evalout"></div>
+</section>
+<footer>Details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/attack-path-model-platform#technical-details">README, technical details</a></footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
