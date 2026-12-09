@@ -415,5 +415,6 @@
  "test-first-fix-agent": "https://test-first-fix-agent.demo.tanglement.ai",
  "multicloud-release-drift-gate": "https://multicloud-release-drift-gate.demo.tanglement.ai",
  "infra-operating-review-desk": "https://infra-operating-review-desk.demo.tanglement.ai",
- "pipeline-hardening-agent": "https://pipeline-hardening-agent.demo.tanglement.ai"
+ "pipeline-hardening-agent": "https://pipeline-hardening-agent.demo.tanglement.ai",
+ "postgres-columnar-sync-auditor": "https://postgres-columnar-sync-auditor.demo.tanglement.ai"
 }
