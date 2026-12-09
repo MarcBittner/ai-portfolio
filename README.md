@@ -154,6 +154,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [health-center-equity-analytics](https://health-center-equity-analytics.demo.tanglement.ai) — Answers plain-English quality-measure questions for a community health center (diabetes A1c control, blood pressure, cancer screening) by race, language and insurance: a model only turns the question into a validated query, code computes rates with confidence intervals, suppresses small groups and flags equity gaps, refuses patient-level requests, rejects invented numbers in the summary, eval.
 - [single-tenant-change-control](https://single-tenant-change-control.demo.tanglement.ai) — Plain-English tenant changes for a single-tenant SaaS fleet: a model reads the request, code enforces residency and isolation rules, a person approves, and a failed health gate rolls back.
 - [soc2-evidence-collector](https://soc2-evidence-collector.demo.tanglement.ai) — Provider settings become a SOC 2 pass/fail control matrix with a hashed evidence pack, and legal data requests are held until verified: code decides, a model reads and drafts, and code checks what it says.
+- [durable-agent-run-sandbox](https://durable-agent-run-sandbox.demo.tanglement.ai) — Pydantic AI agents with every model and tool call checkpointed, so a run survives a SIGKILL of its worker without repeating its side effect; untrusted code behind seccomp, Landlock and resource limits; per-run scoped credentials, fair-share scheduling, traces and an eval gate.
 
 ## Live demos
 
