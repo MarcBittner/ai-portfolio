@@ -11,7 +11,7 @@ Live: https://tiered-workload-placement-bench.demo.tanglement.ai
 
 1. Read the **Placement** table. Each row shows the tier chosen and the reason every other tier
    lost (over the latency target, or a heavy scan that slows light queries there).
-2. Change the dashboard target to `5` and press **Re-place**. If no tier can meet it, the row turns
+2. Change the dashboard target to `0.5` and press **Re-place**. If no tier can meet it, the row turns
    amber and says so; it does not pretend.
 3. Read **Isolation**: the dashboard query's p95 alone, then while two full-table scans run on the
    same tier. This is why a heavy workload is kept off a tier that serves customers.
