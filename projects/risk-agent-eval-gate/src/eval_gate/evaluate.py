@@ -13,6 +13,7 @@ def suite(config: Config, case_ids: list[str] | None = None, visitor: str = "") 
 
 def compare(base: list[dict], cand: list[dict]) -> dict:
     before = {r["case"]: r for r in base}
+    cand = [{**r, "passed": r["passed"] and r["answered"]} for r in cand]
     rows = []
     for r in cand:
         b = before[r["case"]]
