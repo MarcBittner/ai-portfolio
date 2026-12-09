@@ -494,5 +494,6 @@
  "tool-call-policy-interceptor": "https://tool-call-policy-interceptor.demo.tanglement.ai",
  "trade-export-reconciliation-runs": "https://trade-export-reconciliation-runs.demo.tanglement.ai",
  "vision-workflow-spec-builder": "https://vision-workflow-spec-builder.demo.tanglement.ai",
- "voice-agent-release-rollback-gate": "https://voice-agent-release-rollback-gate.demo.tanglement.ai"
+ "voice-agent-release-rollback-gate": "https://voice-agent-release-rollback-gate.demo.tanglement.ai",
+ "tiered-workload-placement-bench": "https://tiered-workload-placement-bench.demo.tanglement.ai"
 }

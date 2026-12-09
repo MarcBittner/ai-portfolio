@@ -2478,5 +2478,10 @@
     "name": "voice-agent-release-rollback-gate",
     "tag": "A voice AI agent is released to a small share of calls first.",
     "url": "https://voice-agent-release-rollback-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "tiered-workload-placement-bench",
+    "tag": "An analytics store has to stay fast for customer-facing queries while a larger platform is built behind it.",
+    "url": "https://tiered-workload-placement-bench.demo.tanglement.ai"
   }
 ]
