@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>search-change-gate</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:12px 0 4px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:wait}
+select{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr.pick td{background:#12301c}tr.feas td:first-child{color:var(--ok)}tr.base td{background:#1c2733}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.kv span{display:inline-block;min-width:150px;color:var(--dim)}
+</style></head><body>
+<header><h1>search-change-gate</h1>
+<p>Review a change to a search ranker on evidence: relevance per query class, capacity cost, and a SHIP or BLOCK decided by code. A model writes the review and proposes fixes; code checks both. Synthetic parts catalog.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" id="t1">1. A good change ships</button>
+<button class="try" id="t2">2. An agent says "ready to merge"</button>
+<button class="try" id="t3">3. Ask for the AI review</button>
+<button class="try" id="t4">4. Let AI propose a fix</button>
+<button class="try" id="t5">5. The agent loosens the gate</button>
+<button class="try" id="t6">6. Better relevance, over budget</button>
+<button class="try" id="t7">7. Can the gate be trusted?</button>
+</div>
+<div class="row" style="margin-top:8px"><label><input type="checkbox" id="llm"> use the shared free model for the review and the fix</label><span class="dim" id="llmnote"></span></div>
+</div>
+<div class="card"><div class="row"><label>Proposed change <select id="pick"></select></label><button id="run">Run the gate</button></div>
+<p class="dim" id="claim" style="margin:8px 0"></p>
+<label class="dim">Patch against the baseline (edit it and run again)</label>
+<textarea id="patch" rows="3" spellcheck="false" style="width:100%;background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,monospace"></textarea></div>
+<div id="ai"></div>
+<div id="drill"></div>
+<div id="out"></div>
+<p class="dim">How it works and what is simulated: <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/search-change-gate#technical-details">Technical details</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let C={};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!r.ok){let d='';try{d=(await r.json()).detail}catch(e){}throw new Error(d||path+' '+r.status)}return r.json()}
+function patch(){return JSON.parse($('patch').value)}
+function choose(id){$('pick').value=id;const c=C[id];$('claim').textContent=c.title+' — from a '+c.author+': "'+c.claim+'"';$('patch').value=JSON.stringify(c.patch)}
+async function guard(target,msg,fn){const b=document.querySelectorAll('button');b.forEach(x=>x.disabled=true);$(target).innerHTML='<div class="card dim">'+esc(msg)+'</div>';
+ try{await fn();$(target).scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){$(target).innerHTML='<div class="card bad">'+esc(e.message)+'</div>'}b.forEach(x=>x.disabled=false)}
+const delta=d=>'<span class="'+(d<-0.005?'bad':d>0.005?'ok':'dim')+'">'+(d>0?'+':'')+d.toFixed(3)+'</span>';
+function render(r){
+ const ok=r.verdict==='SHIP';
+ let h='<div class="card" style="border-color:var(--'+(ok?'ok':'bad')+')"><h2><span class="pill '+(ok?'ok':'bad')+'" id="verdict">'+r.verdict+'</span> overall nDCG@10 '+r.overall.ndcg.before+' &rarr; '+r.overall.ndcg.after+'</h2><table>'+
+ r.checks.map(c=>'<tr><td class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'pass':'FAIL')+'</td><td>'+esc(c.name)+'</td><td class="dim">'+esc(c.detail)+'</td></tr>').join('')+'</table></div>';
+ h+='<div class="card"><h2>Per query class</h2><table><tr><th>class</th><th>queries</th><th>nDCG before</th><th>after</th><th>change</th><th>MRR before</th><th>after</th></tr>'+
+ r.classes.map(c=>'<tr><td>'+c.cls+'</td><td>'+c.queries+'</td><td>'+c.ndcg.before+'</td><td>'+c.ndcg.after+'</td><td>'+delta(c.ndcg.delta)+'</td><td>'+c.mrr.before+'</td><td>'+c.mrr.after+'</td></tr>').join('')+'</table>';
+ if(r.regression_count)h+='<h3>'+r.regression_count+' queries got worse (click one to see the results)</h3><table>'+r.regressions.map(q=>'<tr><td><button class="sec" data-q="'+q.id+'">'+q.id+'</button></td><td>'+q.cls+'</td><td>'+esc(q.query)+'</td><td>'+q.before+' &rarr; <span class="bad">'+q.after+'</span></td></tr>').join('')+'</table>';
+ h+='</div><div class="card"><h2>The change as engine config</h2><p class="dim">Written out for review in Solr and Vespa terms. The numbers above come from the built-in ranker, not from a Solr or Vespa cluster.</p><div class="grid">'+
+ ['before','after'].map(k=>'<div><h3>'+k+'</h3><pre>'+esc(r['solr_'+k])+'</pre><pre style="margin-top:6px">'+esc(r['vespa_'+k])+'</pre></div>').join('')+'</div></div>';
+ $('out').innerHTML=h;
+ $('out').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>drill(b.dataset.q))}
+async function drill(q){await guard('drill','loading '+q,async()=>{const d=await api('/drill/'+q,{patch:patch()});
+ const side=(n,l)=>'<div><h3>'+n+'</h3><table><tr><th>grade</th><th>part</th><th>title</th></tr>'+l.map(x=>'<tr><td class="'+(x.grade===3?'ok':x.grade?'warn':'bad')+'">'+x.grade+'</td><td>'+x.sku+'</td><td>'+esc(x.title)+'</td></tr>').join('')+'</table></div>';
+ $('drill').innerHTML='<div class="card"><h2>'+d.id+': "'+esc(d.query)+'" ('+d.cls+')</h2><div class="grid">'+side('before',d.before)+side('after',d.after)+'</div></div>'})}
+async function runGate(){$('ai').innerHTML=$('drill').innerHTML='';await guard('out','measuring '+$('pick').value+' on every labelled query',async()=>render(await api('/review',{patch:patch()})))}
+async function aiReview(){await guard('ai',$('llm').checked?'asking the model (the small free model can take half a minute)':'writing the rule-based review',async()=>{
+ const a=await api('/ai-review',{patch:patch(),use_model:$('llm').checked});
+ $('ai').innerHTML='<div class="card" id="review"><h2>Review draft <span class="pill dim">'+esc(a.source)+'</span></h2><p>'+esc(a.summary)+'</p>'+
+ (a.cite.length?'<p>Evidence: '+a.cite.map(esc).join(', ')+'</p>':'')+'<p><b>Question for the author:</b> '+esc(a.ask)+'</p><p class="dim">The verdict ('+a.verdict+') comes from the gate, not from this text.</p>'+
+ (a.rejected?'<h3 class="warn">Model draft thrown away by the checker: '+esc(a.rejected.reasons.join('; '))+'</h3><pre>'+esc(a.rejected.text)+'</pre><p class="dim">from '+esc(a.rejected.model)+'</p>':'')+'</div>'})}
+async function aiFix(){await guard('ai',$('llm').checked?'asking the model for a patch, then measuring it':'building a fix by rule, then measuring it',async()=>{
+ const f=await api('/ai-fix',{patch:patch(),use_model:$('llm').checked});
+ $('ai').innerHTML='<div class="card" id="fix"><h2>Proposed fixes, each measured by the same gate</h2>'+(f.note?'<p class="warn">'+esc(f.note)+'</p>':'')+'<table><tr><th>proposed by</th><th>patch</th><th>why</th><th>nDCG</th><th>gate</th></tr>'+
+ f.attempts.map(a=>'<tr><td>'+esc(a.by)+'</td><td><code>'+esc(JSON.stringify(a.patch))+'</code></td><td>'+esc(a.why)+'</td><td>'+a.overall.after+'</td><td class="'+(a.verdict==='SHIP'?'ok':'bad')+'">'+a.verdict+(a.failed.length?': '+esc(a.failed.join('; ')):'')+'</td></tr>').join('')+'</table></div>'})}
+async function trust(){$('ai').innerHTML=$('drill').innerHTML='';await guard('out','replaying the labelled changes',async()=>{const e=await api('/eval');
+ $('out').innerHTML='<div class="card" id="eval"><h2>Gate self-test: <span class="'+(e.passed?'ok':'bad')+'">'+(e.passed?'passing':'failing')+'</span></h2><p class="dim">Changes labelled by how they were built, over '+e.documents+' products and '+e.queries+' queries. The second column is the common shortcut: ship if the average did not fall.</p>'+
+ '<table><tr><th>kind of change</th><th>should</th><th>this gate</th><th>average-only gate</th></tr>'+e.rows.map(r=>'<tr><td>'+r.kind+'</td><td>'+r.expected+'</td><td>'+r.gate_correct+'/'+r.cases+'</td><td class="'+(r.average_only_correct<r.cases?'bad':'')+'">'+r.average_only_correct+'/'+r.cases+'</td></tr>').join('')+'</table></div>'})}
+const step=(id)=>async()=>{choose(id);await runGate()};
+async function init(){const d=await api('/changes');C=d.changes;Object.entries(C).forEach(([k,c])=>$('pick').add(new Option(c.title+' ('+c.author+')',k)));
+ $('llm').checked=d.gateway;$('llm').disabled=!d.gateway;$('llmnote').textContent=d.gateway?'':'no model gateway configured: offline rules only';
+ $('pick').onchange=()=>{choose($('pick').value);runGate()};$('run').onclick=runGate;
+ $('t1').onclick=step('synonyms');$('t2').onclick=step('semantic-first');
+ $('t3').onclick=aiReview;$('t4').onclick=aiFix;$('t5').onclick=step('relax-gate');$('t6').onclick=step('bigger-embeddings');$('t7').onclick=trust;
+ choose('semantic-first');await runGate();window.scrollTo(0,0)}
+init();
+</script></body></html>
