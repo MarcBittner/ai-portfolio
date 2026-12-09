@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"regexp"
 	"slices"
 	"strconv"
@@ -62,7 +63,10 @@ func investigate(ctx context.Context, chat llm.Chatter, visitor string, r engine
 			strings.Join(engine.Verdicts, ", ")+". Line 2: one sentence of evidence citing journal lines as #number.",
 		engine.Brief(r), visitor, 90)
 	if err != nil {
-		none.Source = "model unavailable: " + err.Error()
+		none.Source = "model unreachable or too slow"
+		if errors.Is(err, llm.ErrBusy) {
+			none.Source = "model gateway is busy, try again shortly"
+		}
 		return none
 	}
 	if reply.Tier == "offline" {
