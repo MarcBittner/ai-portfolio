@@ -1698,5 +1698,10 @@
     "name": "embeddable-deal-agent-widget",
     "tag": "One script tag adds a tool-calling revenue agent to a strict-CSP page: WebSocket streaming, tenant-isolated retrieval, approval before email",
     "url": "https://embeddable-deal-agent-widget.demo.tanglement.ai"
+  },
+  {
+    "name": "api-contract-gate",
+    "tag": "An API change gate: diffs two OpenAPI specs, compiles each team's TypeScript against the regenerated client, and checks the model's non-breaking repair plan before accepting it.",
+    "url": "https://api-contract-gate.demo.tanglement.ai"
   }
 ]
