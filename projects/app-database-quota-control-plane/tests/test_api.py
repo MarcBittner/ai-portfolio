@@ -1,7 +1,8 @@
 import pytest
+from fastapi.testclient import TestClient
+
 from appdb import llm
 from appdb.api import app
-from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
