@@ -2543,5 +2543,10 @@
     "name": "multi-location-daily-playbook",
     "tag": "Every business with many locations already has systems that record what happened yesterday.",
     "url": "https://multi-location-daily-playbook.demo.tanglement.ai"
+  },
+  {
+    "name": "offline-first-device-sync-lab",
+    "tag": "A control plane for thousands of devices that are often offline. This lab simulates 120 of them in five regions on good, thin and flaky links.",
+    "url": "https://offline-first-device-sync-lab.demo.tanglement.ai"
   }
 ]
