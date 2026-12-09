@@ -36,8 +36,10 @@ PATTERNS = {
     "l2_dependency": r"multicast|broadcast|same vlan|layer 2",
     "shared_storage": r"\bnfs\b|\bsmb\b|shared (?:drive|folder|disk|volume)",
     "db_extension": r"\budf\b|custom plugin|compiled .*extension",
-    "ip_allowlist": r"(?:whitelist|allow-?list)[^.]*\bip\b|\bip\b[^.]*(?:whitelist|allow-?list)",
-    "session_state": r"sessions? [^.]*(?:local )?memory|sticky session",
+    "ip_allowlist": r"(?:whitelist|allow-?list)[^.]*\bip\b|\bip\b[^.]*(?:whitelist|allow-?list)"
+                    r"|only (?:accepts?|allows?|trusts?)\b[^.]*\bpublic (?:ip )?address",
+    "session_state": r"sessions? [^.]*(?:local )?memory|sticky session"
+                     r"|(?:log|sign) ?(?:in|on) again",
     "manual_step": r"by hand|manually",
     "unknown_owner": r"nobody (?:knows|remembers)|no owner|owner left",
 }

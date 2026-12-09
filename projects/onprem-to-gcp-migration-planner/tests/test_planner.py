@@ -71,3 +71,22 @@ def test_firewall_and_eval():
     fw = plan.firewall()
     assert {r["id"] for r in fw["legacy"] if r["verdict"] == "drop"} == {"acl-30", "acl-40"}
     assert evaluate.run()["passed"]
+
+
+def test_offline_reader_catches_paraphrased_allow_list_and_session_state():
+    note = ("Carriers only accept calls from our current public address. "
+            "If the node restarts everyone has to log in again.")
+    got = {f["flag"]: f["blocks"] for f in notes.read(note)["flags"]}
+    assert got == {"ip_allowlist": True, "session_state": False}
+    page = client.get("/").text
+    assert "No migration blocker found" not in page and "may still hold a migration risk" in page
+
+
+def test_briefing_rejects_do_nothing(monkeypatch):
+    wave = plan.waves(plan.assess())[0]
+    bad = ("Start by copying data from Wave 1 hosts web-01, web-02, wiki-01, track-api, track-db, totaling "
+           "680 GB in 4.3 hours. First, do nothing as no immediate fixes are needed.")
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply(bad, "fallback", "small"))
+    got = brief.write(wave, [], True, "")
+    assert "rejected" in got["source"] and "do nothing" not in got["text"]
+    assert "no open blockers" in got["text"]
