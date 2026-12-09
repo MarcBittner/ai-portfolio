@@ -21,7 +21,8 @@ def fake(point=(1, 2, 3), heavy_p50=(300, 80, 400), pen=2.0):
             p = (w.slo_ms / 2, w.slo_ms / 4, w.slo_ms / 3) if w.key != "point" else point
         names = ("sor", "serving", "batch")
         lat[w.key] = {t: {"p50": v, "p95": v * 1.2, "n": 5} for t, v in zip(names, p, strict=True)}
-    iso = {t: {"alone_p95": 1.0, "loaded_p95": pen, "penalty": pen} for t in ("sor", "serving", "batch")}
+    iso = {t: {"alone_p95": 1.0, "loaded_p95": pen, "penalty": pen}
+           for t in ("sor", "serving", "batch")}
     iso["batch"]["penalty"] = 1.0
     return {"rows": 10, "latency": lat, "isolation": iso}
 
