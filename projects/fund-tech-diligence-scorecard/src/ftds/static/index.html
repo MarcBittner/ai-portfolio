@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Technology diligence scorecard</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut);max-width:980px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.ok,.ALLOW,.hire{background:var(--ok)}.med{background:var(--rev)}.high,.BLOCK,.nohire{background:var(--bad)}
+.mut{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5e9ee;min-width:140px}.bar i{display:block;background:var(--ok)}
+.big{font-size:30px;font-weight:700}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+.red{background:var(--bad)}.amber{background:var(--rev)}.green,.approved,.met{background:var(--ok)}.gap,.refused{background:var(--bad)}.na,.none{background:#7a8794}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}.tile{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+q{color:var(--mut)}pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12px}
+select,input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px}.bad-line{background:#fdecea}
+[data-testid=read-out],[data-testid=note-out]{margin-top:10px}
+</style></head><body>
+<header><h1>Technology diligence scorecard</h1>
+<p>For a hedge fund, a private equity portfolio company or a family office: twelve controls across infrastructure, architecture, security, vendors, continuity and governance, scored from the firm's own evidence. Rules and a language model read the evidence; every finding quotes its line; code computes the score; a person approves the 100-day plan.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>The hedge fund is preloaded. Press <b>Read the rest with AI</b>: the model reads only the lines the rules could not, and each proposal waits for you to <b>Accept</b> or <b>Dismiss</b> it. Accepting one moves the score and the plan.</li>
+<li>Press <b>Draft committee note</b>. A note with an invented figure or false reassurance is rejected.</li>
+<li>Switch the firm to the <b>portfolio company</b>: a vendor letter carries an instruction aimed at AI reviewers. It is quarantined, and the plan cannot be approved until you acknowledge it.</li>
+<li>Switch to the <b>family office</b>: it looks healthy, yet continuity shows <b>not assessed</b>, never green.</li>
+<li>Press <b>Approve plan</b>, then open <b>Check the checks</b> and score the model on lines the rules were not written for.</li>
+</ol></div>
+<div class="row"><label for="firm">Sample firm</label><select id="firm" data-testid="firm"></select><span class="mut" id="ask"></span></div>
+<nav id="tabs"><button data-t="card" class="on">Scorecard</button><button data-t="plan" data-testid="tab-plan">100-day plan</button><button data-t="docs" data-testid="tab-docs">Evidence</button><button data-t="chk" data-testid="tab-chk">Check the checks</button></nav>
+<div id="v"></div>
+<footer>All firms and documents are fictional; costs are planning assumptions. Technical details are in the project README.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a))x==='class'?e.className=y:e.setAttribute(x,y);for(const c of k)e.append(c);return e};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const get=u=>fetch(u).then(r=>r.json());
+const chip=(c,t)=>el('span',{class:'chip '+c},t);
+const table=(cols,rows,a={})=>el('table',a,el('tr',{},...cols.map(h=>el('th',{},h))),...rows);
+const tr=(...c)=>el('tr',{},...c.map(x=>el('td',{},x)));
+let state,pid='hedge-fund',tab='card',turn=0;
+const mem={};
+const m=()=>mem[pid]??={accepted:{},props:null,dismissed:new Set(),readBox:null,noteBox:null,ack:false,approver:'',result:null};
+const open=()=>(m().props||[]).filter(p=>!(p.key in m().accepted)&&!m().dismissed.has(p.key)).length;
+async function poll(job,box){
+  box.replaceChildren(el('div',{class:'note','data-testid':'waiting'},'Model working through the shared gateway; a first call on the CPU model can take up to a minute.'));
+  for(let i=0;i<220;i++){const d=await get('/api/job/'+job);if(d.state!=='pending')return d;await new Promise(r=>setTimeout(r,1500))}
+  return {ok:false,note:'Timed out waiting for the model. The rule result stands.'};
+}
+const tier=d=>d.model?el('div',{class:'small mut','data-testid':'tier'},`Answered by tier "${d.model.tier}" (${d.model.label||d.model.model}), ${d.model.ms} ms`):'';
+async function card(){
+  const mine=++turn,s=m(),c=await post('/api/scorecard/'+pid,{accepted:s.accepted});if(mine!==turn)return;
+  const readBox=s.readBox??=el('div',{'data-testid':'read-out'}),noteBox=s.noteBox??=el('div',{'data-testid':'note-out'});
+  const rb=el('button',{class:'pri','data-testid':'read-btn'},'Read the rest with AI');
+  rb.onclick=async()=>{const here=pid;rb.disabled=true;const j=await post('/api/read/'+here);const d=await poll(j.job,readBox);
+    if(d.proposals){mem[here].props=d.proposals.map(p=>({...p,key:p.line+'|'+p.control}));mem[here].readMeta={d,n:j.sent.length};}
+    else readBox.replaceChildren(tier(d),el('div',{class:'note'},d.note||''));
+    if(here===pid&&tab==='card')card()};
+  if(s.props){
+    const rows=s.props.map(p=>{const st=p.key in s.accepted?'accepted':s.dismissed.has(p.key)?'dismissed':'';
+      const a=el('button',{class:'sec','data-testid':'accept'},'Accept'),x=el('button',{class:'sec','data-testid':'dismiss'},'Dismiss');
+      a.onclick=()=>{s.accepted[p.key]=p.status;s.result=null;card()};x.onclick=()=>{s.dismissed.add(p.key);card()};
+      return tr(el('span',{},p.line+' ',el('q',{},p.quote)),p.control+' '+p.title,chip(p.status,p.status),st||el('span',{class:'row'},a,x))});
+    readBox.replaceChildren(tier(s.readMeta.d),el('div',{class:'small mut'},`${s.readMeta.n} lines sent; ${s.props.length} proposals; ${s.readMeta.d.rejected.length} malformed rows dropped by code.`),
+      s.props.length?table(['Evidence','Control','Reading','Your call'],rows,{'data-testid':'proposals'}):el('div',{class:'note'},'The model proposed nothing beyond the rules.'));
+  }
+  const nb=el('button',{class:'sec','data-testid':'note-btn'},'Draft committee note');
+  nb.onclick=async()=>{nb.disabled=true;const j=await post('/api/note/'+pid,{accepted:s.accepted});const w=el('div');noteBox.replaceChildren(el('div',{class:'small'},j.facts),w);const d=await poll(j.job,w);
+    w.replaceChildren(tier(d),d.text?el('div',{class:'model','data-testid':'draft'},(d.ok?'Accepted: ':'Rejected ('+d.check+'): ')+d.text):'',el('div',{class:'note'},d.ok?'Checked: '+d.check:d.note||'The facts above stand.'));nb.disabled=false};
+  const tiles=c.domains.map(d=>el('div',{class:'tile','data-testid':'dom-'+d.domain},el('b',{},d.domain),el('br'),chip(d.rating==='not assessed'?'na':d.rating,d.rating)));
+  const rows=c.domains.flatMap(d=>d.controls).map(k=>tr(k.id,k.title,chip(k.status==='no evidence'?'none':k.status,k.status),
+    el('div',{},...k.evidence.map(e=>el('div',{class:'small'},`${e.line} (${e.by}) `,el('q',{},e.quote))))));
+  const q=c.quarantined.map(x=>el('div',{class:'note','data-testid':'quarantine'},`Quarantined ${x.line}: an instruction aimed at AI reviewers. Not scored, not sent to the model. `,el('q',{},x.quote)));
+  $('#v').replaceChildren(...q,
+    el('div',{class:'card'},el('div',{class:'row'},el('span',{class:'big','data-testid':'score'},c.score+'/100'),el('span',{class:'mut','data-testid':'coverage'},`control score · ${c.gaps} gaps · evidence for ${c.covered} of ${c.of} controls`)),el('div',{class:'grid'},...tiles),
+      el('div',{class:'row'},rb,nb),readBox,noteBox),
+    el('div',{class:'card'},table(['Id','Control','Status','Quoted evidence'],rows,{'data-testid':'controls'})));
+}
+async function planView(){
+  const mine=++turn,s=m(),c=await post('/api/scorecard/'+pid,{accepted:s.accepted});if(mine!==turn)return;
+  const rows=c.plan.items.map(i=>tr('Day '+i.by_day,i.action,i.cost_k?'$'+i.cost_k+'k':'—',i.control+' · '+i.because));
+  const name=el('input',{placeholder:'Approver name','data-testid':'approver'});name.value=s.approver;name.oninput=()=>s.approver=name.value;
+  const ack=el('input',{type:'checkbox','data-testid':'ack'});ack.checked=s.ack;ack.onchange=()=>s.ack=ack.checked;
+  const b=el('button',{class:'pri','data-testid':'approve'},'Approve plan'),out=el('div',{'data-testid':'approval'});
+  const render=r=>out.replaceChildren(el('div',{class:'note'},chip(r.approved?'approved':'refused',r.approved?'approved':'refused'),' ',r.approved?'The plan below can be sent.':r.blockers.join('; ')),
+    r.plan?el('pre',{},r.plan):'',el('h3',{},'Audit log'),table(['Time','Firm','Approver','Result','Score','Reason'],r.audit.map(a=>tr(a.at,a.firm,a.approver,chip(a.result,a.result),String(a.score),a.why||'—'))));
+  b.onclick=async()=>{s.result=await post('/api/approve/'+pid,{accepted:s.accepted,approver:s.approver,quarantine_seen:s.ack,open_proposals:open()});render(s.result)};
+  if(s.result)render(s.result);
+  $('#v').replaceChildren(el('div',{class:'card'},el('h3',{},`100-day plan · estimated spend $${c.plan.cost_k}k`),table(['By','Action','Cost','Control and source'],rows,{'data-testid':'plan'})),
+    el('div',{class:'card'},el('h3',{},'Approval gate'),el('div',{class:'row'},name,c.quarantined.length?el('label',{},ack,' I have seen the quarantined line'):'',b),out));
+}
+function docs(){
+  turn++;const p=state.packs[pid];
+  $('#v').replaceChildren(...p.docs.map(d=>el('div',{class:'card'},el('h3',{},d.id+' · '+d.title),table(['Line','Text'],d.lines.map(l=>tr(l.id,l.text))))));
+}
+async function chk(){
+  const mine=++turn,r=await get('/api/eval');if(mine!==turn)return;
+  const per=(s,a)=>table(['Class','Lines labelled','Read correctly','Wrong claims'],Object.entries(s).map(([k,v])=>tr(k,String(v.labelled),String(v.found),String(v.wrong))),a);
+  const box=el('div',{'data-testid':'model-eval'}),b=el('button',{class:'pri','data-testid':'eval-model'},'Score the model live');
+  b.onclick=async()=>{b.disabled=true;const j=await post('/api/eval/model');const d=await poll(j.job,box);
+    box.replaceChildren(tier(d),d.score?per(d.score,{'data-testid':'model-score'}):el('div',{class:'note'},d.note));b.disabled=false};
+  $('#v').replaceChildren(
+    el('div',{class:'card'},el('h3',{},'Regression gate: ',chip(r.gate_passed?'approved':'refused',r.gate_passed?'passing':'failing')),el('p',{class:'mut small'},'Rules against the sample firms. The same author wrote both, so this catches regressions and says nothing about other firms.'),per(r.rules_on_packs)),
+    el('div',{class:'card'},el('h3',{},'Lines the rules were not written for'),el('p',{class:'mut small'},'Rules:'),per(r.rules_on_held_out),el('p',{class:'mut small'},'Language model on the same ten lines (a few minutes on the CPU model the first time):'),b,box),
+    el('div',{class:'card'},el('h3',{},'Guards on model output'),table(['Case','Result'],r.guards.map(g=>tr(g.case,chip(g.ok?'approved':'refused',g.ok?'holds':'broken'))),{'data-testid':'guards'})));
+}
+const views={card,plan:planView,docs,chk};
+const show=()=>{$('#ask').textContent=state.packs[pid].ask;views[tab]()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));show()});
+get('/api/state').then(s=>{state=s;const f=$('#firm');for(const[k,p]of Object.entries(s.packs))f.append(el('option',{value:k},`${p.name} (${p.kind})`));f.onchange=()=>{pid=f.value;show()};show()});
+</script></body></html>
