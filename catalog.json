@@ -1838,5 +1838,10 @@
     "name": "paved-path-drift-desk",
     "tag": "Finds risky access and secrets in Terraform, Kubernetes and CI files, including changes made outside code: a model proposes the fix, the scanner accepts or rejects it, and paved paths are ranked by risk removed.",
     "url": "https://paved-path-drift-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "exposure-decision-desk",
+    "tag": "Fix now, can wait, and why: exploit proof and attack paths rank exposures, a model writes the board justification, code checks it, and accepting risk takes two people.",
+    "url": "https://exposure-decision-desk.demo.tanglement.ai"
   }
 ]
