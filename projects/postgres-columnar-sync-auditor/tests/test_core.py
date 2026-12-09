@@ -64,7 +64,7 @@ def reply(text):
 def test_model_diagnosis_is_checked():
     report, items = broken()
     ok = diagnose.diagnose(report, items, chat=reply(
-        '{"cause":"deletes_dropped","evidence":["E2"],"why":"x"}'))
+        '{"cause":"deletes_dropped","evidence":["E2"],"why":"x"}}'))
     assert ok["model"]["status"] == "verified"
     for text in ('{"cause":"toast_nulled","evidence":["E2"]}',
                  '{"cause":"deletes_dropped","evidence":["E99"]}', "no idea"):
