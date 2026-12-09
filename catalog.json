@@ -1958,5 +1958,10 @@
     "name": "hybrid-failover-drill-agent",
     "tag": "Drill an on-prem to AWS failover: a model proposes the runbook steps, tested code gates each one, a person approves, and the Terraform, Ansible and CI code is included.",
     "url": "https://hybrid-failover-drill-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "oncall-first-responder-agent",
+    "tag": "A page fires: the agent picks read-only checks, proves a root cause or says it cannot, and rolls back only if the team has earned that.",
+    "url": "https://oncall-first-responder-agent.demo.tanglement.ai"
   }
 ]
