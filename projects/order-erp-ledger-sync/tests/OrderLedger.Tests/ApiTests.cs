@@ -45,6 +45,38 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
     }
 
     [Fact]
+    public async Task Responses_carry_security_headers_and_api_responses_are_not_cached()
+    {
+        var r = await Client().GetAsync("/api/status");
+        Assert.Equal("nosniff", r.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", r.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Contains("default-src 'self'", r.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Contains("no-store", r.Headers.GetValues("Cache-Control").Single());
+    }
+
+    [Theory]
+    [InlineData("""{"customerRef":"c","lines":[]}""")]
+    [InlineData("""{"customerRef":"c","lines":[null]}""")]
+    [InlineData("""{"customerRef":"c","lines":[{"sku":"","qty":1}]}""")]
+    public async Task Malformed_lines_are_400_not_500(string json)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/orders") { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") };
+        req.Headers.Add("Idempotency-Key", "bad-lines");
+        Assert.Equal(HttpStatusCode.BadRequest, (await Client().SendAsync(req)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Reusing_a_key_with_a_different_body_is_409()
+    {
+        var http = Client();
+        await http.PostAsync("/api/demo/reset", null);
+        await http.SendAsync(Post("api-reuse", new { customerRef = "c", lines = new[] { new { sku = "WATER-BTL-1L", qty = 1 } } }));
+        var r = await http.SendAsync(Post("api-reuse", new { customerRef = "c", lines = new[] { new { sku = "WATER-BTL-1L", qty = 2 } } }));
+        Assert.Equal(HttpStatusCode.Conflict, r.StatusCode);
+        Assert.Contains("idempotency_key_reuse", await r.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Unknown_sku_is_409_with_a_code()
     {
         var http = Client();

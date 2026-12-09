@@ -1,3 +1,5 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using OrderLedger.Api;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,7 +25,19 @@ else
     builder.Services.AddSingleton<IErpLedger>(sp => new FaultInjectingLedger(sp.GetRequiredService<MemoryStore>(), sp.GetRequiredService<ErpFaults>()));
 }
 
-builder.Services.AddSingleton(new ShopifyOptions { WebhookSecret = builder.Configuration["Shopify:WebhookSecret"] ?? new ShopifyOptions().WebhookSecret });
+var webhookSecret = builder.Configuration["Shopify:WebhookSecret"];
+builder.Services.AddSingleton(new ShopifyOptions { WebhookSecret = webhookSecret ?? new ShopifyOptions().WebhookSecret });
+builder.Services.AddProblemDetails();
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    var perMinute = builder.Configuration.GetValue("RateLimit:PerMinute", 120);
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        ctx.Request.Method == HttpMethods.Post
+            ? RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = perMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })
+            : RateLimitPartition.GetNoLimiter("read"));
+});
 builder.Services.AddSingleton<ShopifyIntake>();
 builder.Services.AddSingleton<SampleWebhooks>();
 builder.Services.AddSingleton(GlAccountMap.Default());
@@ -31,6 +45,30 @@ builder.Services.AddSingleton<OutboxProcessor>();
 builder.Services.AddHostedService<SyncWorker>();
 
 var app = builder.Build();
+
+if (webhookSecret is null)
+    app.Logger.LogWarning("Shopify:WebhookSecret is not set; using the public demo secret. Set it before exposing real webhooks.");
+
+if (app.Configuration.GetValue("Proxy:Trusted", false))
+{
+    var fwd = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto };
+    fwd.KnownNetworks.Clear();
+    fwd.KnownProxies.Clear();
+    app.UseForwardedHeaders(fwd);
+}
+
+app.UseExceptionHandler();
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";
+    h["X-Frame-Options"] = "DENY";
+    h["Referrer-Policy"] = "no-referrer";
+    h["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+    if (ctx.Request.Path.StartsWithSegments("/api")) h["Cache-Control"] = "no-store";
+    await next();
+});
+app.UseRateLimiter();
 
 if (kind == "sqlserver") await DbBootstrap.Apply(app.Services.GetRequiredService<SqlStore>().ConnectionString);
 
@@ -70,9 +108,10 @@ app.MapPost("/api/orders", async (HttpRequest http, PlaceOrderRequest body) =>
     var key = http.Headers["Idempotency-Key"].ToString();
     if (string.IsNullOrWhiteSpace(key) || key.Length > 64)
         return Results.Problem("Idempotency-Key header (1-64 chars) is required", statusCode: 400);
-    if (string.IsNullOrWhiteSpace(body.CustomerRef) || body.CustomerRef.Length > 40 || body.Lines is null || body.Lines.Count > 20)
-        return Results.Problem("customerRef and 1-20 lines are required", statusCode: 400);
-    if ((await store.Orders(OrderCap + 1)).Count > OrderCap)
+    if (string.IsNullOrWhiteSpace(body.CustomerRef) || body.CustomerRef.Length > 40 || body.Lines is not { Count: >= 1 and <= 20 }
+        || body.Lines.Any(l => l is null || string.IsNullOrWhiteSpace(l.Sku) || l.Sku.Length > 40))
+        return Results.Problem("customerRef and 1-20 lines, each with a sku, are required", statusCode: 400);
+    if (await store.OrderCount() >= OrderCap)
         return Results.Problem("Demo cap reached: press Reset demo data", statusCode: 429);
     try
     {
@@ -87,8 +126,17 @@ app.MapPost("/api/orders", async (HttpRequest http, PlaceOrderRequest body) =>
 
 app.MapPost("/api/webhooks/shopify/orders-create", async (HttpRequest http, ShopifyIntake intake) =>
 {
+    if (http.ContentLength > ShopifyIntake.MaxBodyBytes)
+        return Results.Json(new { code = "too_large", message = "Body exceeds the webhook size limit" }, statusCode: 413);
     using var ms = new MemoryStream();
-    await http.Body.CopyToAsync(ms);
+    var buffer = new byte[8192];
+    int read;
+    while ((read = await http.Body.ReadAsync(buffer)) > 0)
+    {
+        if (ms.Length + read > ShopifyIntake.MaxBodyBytes)
+            return Results.Json(new { code = "too_large", message = "Body exceeds the webhook size limit" }, statusCode: 413);
+        ms.Write(buffer, 0, read);
+    }
     var o = await intake.Handle(ms.ToArray(), http.Headers[ShopifyIntake.SignatureHeader].ToString());
     return Results.Json(o.Body, statusCode: o.Status);
 });
@@ -115,7 +163,7 @@ app.MapPost("/api/reconciliation/repair", async () =>
     foreach (var f in report.Findings.Where(f => f.Kind is "MissingInErp" or "AmountMismatch" or "Stuck" && f.OrderId is not null))
     {
         if (f.Kind == "AmountMismatch") await ledger.Remove(f.ExternalRef);
-        repaired += await store.Requeue(f.OrderId, time.GetUtcNow());
+        repaired += await store.Requeue(f.OrderId!.Value, time.GetUtcNow());
     }
     return Results.Ok(new { requeued = repaired });
 });
