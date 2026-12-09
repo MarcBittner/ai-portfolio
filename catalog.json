@@ -2113,5 +2113,10 @@
     "name": "ml-pipeline-change-validator",
     "tag": "A clinical-risk model pipeline with hashed, cached steps that resume after a killed worker, and a gate that rejects a library, data or config change if model quality or the patient mix shifts, with the review note checked by code.",
     "url": "https://ml-pipeline-change-validator.demo.tanglement.ai"
+  },
+  {
+    "name": "mailroom-triage-router",
+    "tag": "Scanned business mail is classified and routed: a model proposes, code checks the class, check amount and payee against the scan and the workflow rules, a person approves.",
+    "url": "https://mailroom-triage-router.demo.tanglement.ai"
   }
 ]
