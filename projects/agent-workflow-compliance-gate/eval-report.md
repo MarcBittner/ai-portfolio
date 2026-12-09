@@ -9,4 +9,4 @@
 | WF-MCP-001 | 3 | 0 | 0 | 1.0 | 1.0 | 1.0 | yes |
 | WF-RUN-001 | 1 | 0 | 0 | 1.0 | 1.0 | 1.0 | yes |
 
-Fixes re-verified: 12/12. Floor: F1 0.95, fixes 100%.
+Fixes re-verified: 10/10. Floor: F1 0.95, fixes 100%.

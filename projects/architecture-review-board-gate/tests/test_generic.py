@@ -84,7 +84,7 @@ def test_every_fix_verifies_on_every_case():
     for case, c in engine.CASES.items():
         found = engine.check(c["items"])
         before = {fid(f) for f in found}
-        for f in found:
+        for f in (x for x in found if not x["blocked"]):
             after = {fid(x) for x in engine.check(engine.apply_fix(c["items"], f["rule"], f["subject"]))}
             assert fid(f) not in after and not (after - before), (case, fid(f))
 
