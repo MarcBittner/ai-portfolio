@@ -133,14 +133,14 @@ def analyze(inp: dict) -> dict:
         add("bad", f"the patient would still pay ${oop:,.0f} a month; above ${OOP_LIMIT} abandonment becomes likely")
     gap = uncovered_days(inp)
     if gap:
-        add("bad", f"the decision takes up to {wait_days(inp)} days but the patient runs out in {inp['days_to_dose']:g}: {gap} days without medicine and no bridge supply")
+        add("bad", f"the decision takes up to {wait_days(inp)} days but the patient runs out in {inp['days_to_dose']:g}: {gap:g} days without medicine and no bridge supply")
     if not f:
         add("ok", "every access rule passes")
     bad = [x for x in f if x["sev"] == "bad"]
     return {"metrics": [
         {"label": "Decision wait", "value": f"{wait_days(inp)} days", "flag": "bad" if wait_days(inp) > inp["days_to_dose"] and inp["bridge_supply"] != "yes" else "ok"},
         {"label": "Patient pays / month", "value": f"${oop:,.0f}", "flag": "bad" if oop > OOP_LIMIT else "ok"},
-        {"label": "Days without medicine", "value": gap, "flag": "bad" if gap else "ok"},
+        {"label": "Days without medicine", "value": f"{gap:g}", "flag": "bad" if gap else "ok"},
         {"label": "Blocking findings", "value": len(bad), "flag": "bad" if bad else "ok"},
     ], "findings": f, "ok": not bad}
 
