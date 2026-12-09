@@ -63,7 +63,7 @@ def validate(reply: str, log: str) -> tuple[dict | None, str]:
     if d["class"] != "unknown" and not quoted:
         return None, "the quoted evidence is not in the log"
     return {"class": d["class"], "step": str(d.get("step", ""))[:200], "evidence": evidence[:300],
-            "fix": str(d.get("fix", ""))[:300] or CLASSES[d["class"]]}, ""
+            "fix": CLASSES[d["class"]], "suggestion": str(d.get("fix", ""))[:300]}, ""
 
 
 def triage(log: str, visitor: str = "", use_model: bool = True) -> dict:
