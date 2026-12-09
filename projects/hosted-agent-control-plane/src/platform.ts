@@ -254,7 +254,7 @@ const CLAIMS = {
   scaled: /autoscal|added/i,
   pending: /pending/i,
 };
-const ids = (s: string, re: RegExp) => [...new Set(s.toLowerCase().match(re) ?? [])];
+const ids = (s: string, re: RegExp): string[] => [...new Set(s.toLowerCase().match(re) ?? [])];
 
 // Models cite either before or after a sentence; the draft's first character says which.
 function sentences(text: string): string[] {
