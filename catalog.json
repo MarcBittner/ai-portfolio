@@ -1953,5 +1953,10 @@
     "name": "trading-signer-rotation-desk",
     "tag": "The key and delivery baseline for a trading API: rules gate infrastructure changes and withdrawal signing, keys and secrets rotate without dropping traffic, and a model triages key-use incidents.",
     "url": "https://trading-signer-rotation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "hybrid-failover-drill-agent",
+    "tag": "Drill an on-prem to AWS failover: a model proposes the runbook steps, tested code gates each one, a person approves, and the Terraform, Ansible and CI code is included.",
+    "url": "https://hybrid-failover-drill-agent.demo.tanglement.ai"
   }
 ]
