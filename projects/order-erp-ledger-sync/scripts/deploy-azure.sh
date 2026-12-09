@@ -13,7 +13,13 @@ az account show --query '{subscription:name,state:state}' -o tsv >/dev/null || {
 SUFFIX=$(printf '%s' "$(az account show --query id -o tsv)$RG" | sha1sum | cut -c1-8)
 SQL=orderledger-sql-$SUFFIX APP=orderledger-api-$SUFFIX PLAN=orderledger-plan
 ADMIN=orderledgeradmin
-if [ -f "$SECRETS" ]; then . "$SECRETS"; else PW="Ol-$(openssl rand -hex 12)-9aA"; fi
+if [ -f "$SECRETS" ]; then
+  . "$SECRETS"
+else
+  PW="Ol-$(openssl rand -hex 12)-9aA"
+  # Saved before any resource exists, so a failed run does not lose the password of a server it created.
+  (umask 077; printf 'PW=%s\n' "$PW" > "$SECRETS")
+fi
 
 az group create -n "$RG" -l "$LOC" -o none
 az sql server create -g "$RG" -n "$SQL" -l "$LOC" -u "$ADMIN" -p "$PW" --minimal-tls-version 1.2 -o none
@@ -23,6 +29,8 @@ az sql server firewall-rule create -g "$RG" -s "$SQL" -n AllowAzureServices --st
 
 az appservice plan create -g "$RG" -n "$PLAN" --is-linux --sku F1 -o none
 az webapp create -g "$RG" -p "$PLAN" -n "$APP" --runtime "DOTNETCORE:8.0" -o none
+az webapp update -g "$RG" -n "$APP" --https-only true -o none
+az webapp config set -g "$RG" -n "$APP" --min-tls-version 1.2 --ftps-state Disabled -o none
 CONN="Server=tcp:$SQL.database.windows.net,1433;Database=orders;User ID=$ADMIN;Password=$PW;Encrypt=True;TrustServerCertificate=False;"
 az webapp config appsettings set -g "$RG" -n "$APP" --settings Store__Kind=sqlserver "ConnectionStrings__Sql=$CONN" -o none
 umask 077
