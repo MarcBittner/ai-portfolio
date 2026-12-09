@@ -1,0 +1,384 @@
+{
+ "name": "devsecops-pipeline-stage-gate",
+ "title": "DevSecOps pipeline stage gate",
+ "tagline": "Audits a CI/CD pipeline and its cloud deploy role for required security stages (SAST, SCA, image and IaC scans, secrets, least privilege, DAST, vulnerability SLAs) and explains the verdict with verified citations.",
+ "intro": "Security is built into every stage of the delivery pipeline: code scanning, dependency scanning, container and Terraform scanning, secrets management, a least-privilege deploy role, runtime scanning and a remediation SLA. Pick a pipeline or edit its facts; the gate answers block, review, pass or needs-info, showing which control is missing and why. Pipelines shown are fictional.",
+ "fields": [],
+ "guided": [
+  {
+   "id": "jenkins-eks-ok",
+   "label": "Complete pipeline"
+  },
+  {
+   "id": "wildcard-role",
+   "label": "Wildcard deploy role"
+  },
+  {
+   "id": "blocks-and-reviews",
+   "label": "Blocks plus reviews"
+  },
+  {
+   "id": "unknown-scanners",
+   "label": "Missing config: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "SAST stage in the pipeline",
+   "field": "sast",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "code flaws reach production if nothing scans the source",
+   "fix": "add a static analysis stage that fails on high severity"
+  },
+  {
+   "id": "R2",
+   "title": "SCA dependency scan in the pipeline",
+   "field": "sca",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "known-vulnerable libraries ship unnoticed",
+   "fix": "add a software composition scan"
+  },
+  {
+   "id": "R3",
+   "title": "Container image scan (Trivy or Grype)",
+   "field": "image_scanner",
+   "op": "in",
+   "value": [
+    "trivy",
+    "grype"
+   ],
+   "sev": "block",
+   "why": "base image CVEs are the most common finding in ECS and EKS workloads",
+   "fix": "scan every image before push"
+  },
+  {
+   "id": "R4",
+   "title": "IaC scan (Checkov) on Terraform",
+   "field": "iac_scanner",
+   "op": "eq",
+   "value": "checkov",
+   "sev": "block",
+   "why": "misconfigured buckets and open security groups come from IaC",
+   "fix": "run Checkov on every Terraform change"
+  },
+  {
+   "id": "R5",
+   "title": "Secrets from a secrets manager",
+   "field": "secrets_in_manager",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "secrets in pipeline variables or repos leak",
+   "fix": "move secrets to the secrets manager and rotate"
+  },
+  {
+   "id": "R6",
+   "title": "Least-privilege deploy role",
+   "field": "deploy_role_wildcards",
+   "op": "eq",
+   "value": 0,
+   "sev": "block",
+   "why": "a wildcard deploy role turns any pipeline compromise into account takeover",
+   "fix": "replace wildcard actions with scoped permissions"
+  },
+  {
+   "id": "R7",
+   "title": "DAST against staging",
+   "field": "dast",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "runtime flaws are invisible to static tools",
+   "fix": "schedule an authenticated DAST scan on staging"
+  },
+  {
+   "id": "R8",
+   "title": "Critical findings fixed within 7 days",
+   "field": "critical_sla_days",
+   "op": "le",
+   "value": 7,
+   "sev": "review",
+   "why": "long-lived critical findings are the ones that get exploited",
+   "fix": "enforce the SLA and track resolution time"
+  },
+  {
+   "id": "R9",
+   "title": "Known-exploited vulnerabilities blocked",
+   "field": "kev_blocking",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "actively exploited CVEs should block a release, not queue",
+   "fix": "block on known-exploited entries"
+  },
+  {
+   "id": "R10",
+   "title": "Alerts on pipeline and runtime security signals",
+   "field": "security_alerting",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "scan results nobody sees do not reduce incident response time",
+   "fix": "send findings to the monitoring and paging stack"
+  }
+ ],
+ "cases": [
+  {
+   "id": "jenkins-eks-ok",
+   "title": "Jenkins pipeline to EKS with every control",
+   "expected": "pass",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "no-sast",
+   "title": "Pipeline with no static analysis",
+   "expected": "block",
+   "facts": {
+    "sast": false,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "no-sca",
+   "title": "No dependency scanning",
+   "expected": "block",
+   "facts": {
+    "sast": true,
+    "sca": false,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "no-image-scan",
+   "title": "Images pushed to ECR unscanned",
+   "expected": "block",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "none",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "no-iac-scan",
+   "title": "Terraform applied without scanning",
+   "expected": "block",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "none",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "plain-secrets",
+   "title": "Secrets in pipeline variables",
+   "expected": "block",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": false,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "wildcard-role",
+   "title": "Deploy role with 3 wildcard policies",
+   "expected": "block",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 3,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "no-dast",
+   "title": "No runtime scan",
+   "expected": "review",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": false,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "slow-fixes",
+   "title": "Criticals open for 30 days",
+   "expected": "review",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 30,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "kev-not-blocking",
+   "title": "Known-exploited CVEs only warn",
+   "expected": "review",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": false,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "silent-findings",
+   "title": "Findings not routed to alerting",
+   "expected": "review",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": false
+   }
+  },
+  {
+   "id": "grype-ok",
+   "title": "Grype instead of Trivy",
+   "expected": "pass",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "grype",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "blocks-and-reviews",
+   "title": "No SCA, no DAST",
+   "expected": "block",
+   "facts": {
+    "sast": true,
+    "sca": false,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": false,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "unknown-scanners",
+   "title": "Scanner config not provided",
+   "expected": "needs-info",
+   "facts": {
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "deploy_role_wildcards": 0,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  },
+  {
+   "id": "unknown-role",
+   "title": "Deploy role not exported",
+   "expected": "needs-info",
+   "facts": {
+    "sast": true,
+    "sca": true,
+    "image_scanner": "trivy",
+    "iac_scanner": "checkov",
+    "secrets_in_manager": true,
+    "dast": true,
+    "critical_sla_days": 5,
+    "kev_blocking": true,
+    "security_alerting": true
+   }
+  }
+ ]
+}
