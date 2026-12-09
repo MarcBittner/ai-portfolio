@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 517 demos run as free
+environment variables. All 522 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -161,7 +161,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 517 demos run as **free live demos on Render**. The LLM-backed demos route
+All 522 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -697,6 +697,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 514 | **soc-investigation-agent** | An agent that takes a security signal and investigates it end to end. It gathers telemetry with tools, rebuilds the timeline, says which machines and accounts are affected, and gives a verdict where every claim points at an event. | FastAPI · UI · LLM | [open ↗](https://soc-investigation-agent.demo.tanglement.ai) | [README](projects/soc-investigation-agent/README.md) |
 | 515 | **app-database-quota-control-plane** | SQL database as a service for developer apps: a model drafts the schema, and each app gets an isolated database with enforced storage, query-time, row and request-rate limits. | FastAPI · UI · LLM | [open ↗](https://app-database-quota-control-plane.demo.tanglement.ai) | [README](projects/app-database-quota-control-plane/README.md) |
 | 516 | **redteam-finding-review-desk** | Replays an AI red team's findings against a payments API, cuts false positives, grades the rest from evidence, writes the ticket and gates the PR. | TypeScript · UI · LLM | [open ↗](https://redteam-finding-review-desk.demo.tanglement.ai) | [README](projects/redteam-finding-review-desk/README.md) |
+| 517 | **marketplace-security-agent-desk** | A security agent for a consumer marketplace that sells live-event tickets, where AI agents write code, move money and talk to customers. | FastAPI · UI · LLM | [open ↗](https://marketplace-security-agent-desk.demo.tanglement.ai) | [README](projects/marketplace-security-agent-desk/README.md) |
+| 518 | **pcb-netclass-review-desk** | Reviewing an auto-routed circuit board. Every net belongs to a class (power, differential pair, high voltage, signal) with rules for width, spacing, via count and length matching. | FastAPI · UI · LLM | [open ↗](https://pcb-netclass-review-desk.demo.tanglement.ai) | [README](projects/pcb-netclass-review-desk/README.md) |
+| 519 | **vuln-sla-escalation-desk** | A small security team gets findings from everywhere: cloud, container images, code dependencies, company laptops and the product's own connected device. | FastAPI · UI · LLM | [open ↗](https://vuln-sla-escalation-desk.demo.tanglement.ai) | [README](projects/vuln-sla-escalation-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
