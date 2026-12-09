@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test-first fix agent</title>
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a3340;--ink:#e8edf3;--mute:#9aa7b6;--ok:#4cc38a;--no:#f2726f;--acc:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 10px}
+p{margin:4px 0 10px}.mute{color:var(--mute)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+button,select,input{font:inherit;color:var(--ink);background:#222b36;border:1px solid var(--line);border-radius:7px;padding:7px 12px}
+button{cursor:pointer}button.primary{background:var(--acc);color:#08111f;border-color:var(--acc);font-weight:600}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:7px;padding:10px;overflow:auto;font:13px/1.45 ui-monospace,monospace;margin:6px 0}
+.ok{color:var(--ok)}.no{color:var(--no)}.tag{border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;color:var(--mute)}
+ul{margin:4px 0;padding-left:0;list-style:none}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+a{color:var(--acc)}
+</style></head><body><main>
+<h1>Test-first fix agent</h1>
+<p>An AI agent looks for bugs in trading and custody code. It may propose a change only after a test <b>fails</b> on today's code, and nothing lands without people approving it.</p>
+<p class="mute">Try it: press <b>Run agent</b>, approve as two people, then try a planted bad patch. All code and data here are invented.</p>
+
+<section class="card"><h2>1. Pick a module</h2>
+<div class="row"><select id="case"></select>
+<button class="primary" id="run">Run agent</button>
+<label class="mute"><input type="checkbox" id="model" checked> use the language model</label></div>
+<p id="rule"></p><pre id="source"></pre></section>
+
+<section class="card" id="resultCard" hidden><h2>2. What the agent did <span class="tag" id="status"></span></h2><div id="steps"></div>
+<div id="approve" hidden><div class="row"><input id="who" value="priya" aria-label="approver name"><button id="ok" class="primary">Approve</button><span id="approveMsg"></span></div></div></section>
+
+<section class="card"><h2>3. Try to get a bad patch past the gate</h2><div class="row" id="bad"></div><div id="badOut"></div></section>
+
+<section class="card"><h2>Does the gate work? <span class="tag" id="evalTag"></span></h2>
+<p class="mute">Hand-labelled good and bad tests and fixes, run through the same rules the agent faces.</p><table id="eval"></table></section>
+<section class="card"><h2>Impact so far</h2><p class="mute">Counted from the runs since this server started, not estimated.</p><table id="impact"></table></section>
+<section class="card"><h2>Audit log <span class="tag" id="chain"></span></h2><table id="audit"></table></section>
+<p class="mute">How it is built: see "Technical details" in the <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/test-first-fix-agent#technical-details">README</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let cases=[],runId=null;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const api=async(path,body)=>{const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error("request failed: "+r.status);return r.json()};
+function checks(list){const u=el("ul");for(const c of list){u.append(el("li",(c.ok?"✓ ":"✗ ")+c.check+(c.detail&&!c.ok?" — "+c.detail:""),c.ok?"ok":"no"))}return u}
+function table(id,head,rows){const t=$(id);t.textContent="";const h=el("tr");head.forEach(x=>h.append(el("th",x)));t.append(h);rows.forEach(r=>{const tr=el("tr");r.forEach(x=>tr.append(el("td",String(x))));t.append(tr)})}
+function pick(){const c=cases.find(c=>c.id===$("case").value);$("rule").textContent="Rule: "+c.rule+"  ("+c.approvals+" approver"+(c.approvals>1?"s":"")+" needed)";$("source").textContent=c.source;
+ const b=$("bad");b.textContent="";$("badOut").textContent="";c.bad.forEach(k=>{const x=el("button","Planted patch: "+k);x.onclick=async()=>{const r=await api("/api/bad-patch",{case:c.id,kind:k});const o=$("badOut");o.textContent="";o.append(el("pre",r.code),el("b",r.ok?"Accepted":"Blocked",r.ok?"ok":"no"),checks(r.checks));side()};b.append(x)});
+ $("resultCard").hidden=true}
+function show(r){runId=r.run_id;$("resultCard").hidden=false;$("status").textContent=r.status.replaceAll("_"," ");const s=$("steps");s.textContent="";
+ r.steps.forEach(st=>{s.append(el("h3",st.title));if(st.results)s.append(el("p",st.results.filter(x=>x.ok).length+" of "+st.results.length+" existing tests pass today, so CI would not catch a problem here.","mute"));
+  (st.attempts||[]).forEach(a=>{s.append(el("span",a.source,"tag"),el("pre",a.code),checks(a.checks))});if(st.diff)s.append(el("pre",st.diff))});
+ if(r.status==="no_defect")s.append(el("p","No test could be made to fail without contradicting the rule, so the agent changes nothing.","ok"));
+ $("approve").hidden=r.status!=="awaiting_approval";$("approveMsg").textContent=""}
+$("run").onclick=async()=>{const b=$("run");b.disabled=true;b.textContent="Running… (a small model can take 30 s)";try{show(await api("/api/run",{case:$("case").value,use_model:$("model").checked}))}catch(e){alert(e.message)}b.disabled=false;b.textContent="Run agent";side()};
+$("ok").onclick=async()=>{const r=await api("/api/runs/"+runId+"/approve",{approver:$("who").value});$("status").textContent=r.status.replaceAll("_"," ");const m=$("approveMsg");m.className=r.ok?"ok":"no";
+ m.textContent=r.ok?(r.status.startsWith("merged")?"Approved by "+r.approvers.join(" and ")+". Merge is simulated.":"Recorded. A second, different person must approve."):r.reason;if(r.ok&&r.status==="partially_approved")$("who").value="sam";side()};
+async function side(){const [e,i,a]=await Promise.all([api("/api/eval"),api("/api/impact"),api("/api/audit")]);
+ $("evalTag").textContent=e.passed?"regression gate passes":"regression gate FAILS";table("eval",["candidate","should be","handled correctly"],e.classes.map(c=>[c.class,c.expected,c.correct+" / "+c.total]));
+ const rej=Object.entries(i.rejections_by_check).map(([k,v])=>k+": "+v).join("; ")||"none yet";
+ table("impact",["measure","value"],[["agent runs",i.runs],["defects proven by a failing test",i.defects_proven],["runs with no change proposed",i.no_defect_found],["model proposals accepted",i.model_proposals_accepted+" of "+i.model_proposals],["changes approved by people",i.approved_changes],["median seconds to a verified fix",i.median_seconds_to_verified_fix??"-"],["rejections",rej]]);
+ $("chain").textContent=a.chain_ok?"hash chain intact":"hash chain BROKEN";table("audit",["#","time","who","action","subject","detail","hash"],a.entries.slice().reverse().map(x=>[x.seq,x.at,x.actor,x.action,x.subject,x.detail,x.hash.slice(0,10)]))}
+(async()=>{cases=await api("/api/cases");cases.forEach(c=>{const o=el("option",c.title);o.value=c.id;$("case").append(o)});$("case").onchange=pick;pick();side()})();
+</script></body></html>
