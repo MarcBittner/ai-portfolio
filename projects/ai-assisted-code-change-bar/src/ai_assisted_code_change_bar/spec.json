@@ -1,0 +1,381 @@
+{
+ "name": "ai-assisted-code-change-bar",
+ "title": "AI-assisted code change bar",
+ "tagline": "Checks a code change written with AI assistance against a platform team's quality and safety bar before it merges, and explains the verdict with verified citations.",
+ "intro": "AI-assisted development changes the volume and shape of code reaching a backend platform. The team's bar is explicit: a spec, tests on the changed paths, an independent reviewer, safe migrations, scanned dependencies, flags and a rollback. Pick a change or edit its facts; the gate answers block, review, pass or needs-info. Changes shown are fictional.",
+ "fields": [],
+ "guided": [
+  {
+   "id": "ledger-fix-ok",
+   "label": "Meets the bar"
+  },
+  {
+   "id": "single-reviewer-money",
+   "label": "Money path, one reviewer"
+  },
+  {
+   "id": "block-plus-review",
+   "label": "Block plus review item"
+  },
+  {
+   "id": "unknown-coverage",
+   "label": "Missing coverage: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "Written spec linked to the change",
+   "field": "spec_linked",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "AI-assisted code without a spec has no definition of correct to verify against",
+   "fix": "link the spec or ticket with acceptance criteria"
+  },
+  {
+   "id": "R2",
+   "title": "Tests cover the changed paths",
+   "field": "test_coverage_changed",
+   "op": "ge",
+   "value": 80,
+   "sev": "block",
+   "why": "generated code often passes by skipping the hard branches",
+   "fix": "raise changed-line coverage to 80 percent or more"
+  },
+  {
+   "id": "R3",
+   "title": "Human reviewer who did not prompt it",
+   "field": "independent_reviewer",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "the author reviewing their own generated diff is not a review",
+   "fix": "assign a reviewer who did not write the prompt"
+  },
+  {
+   "id": "R4",
+   "title": "Money-path changes need 2 reviewers",
+   "field": "reviewers",
+   "op": "ge",
+   "value": 2,
+   "sev": "block",
+   "why": "ledger and payment code carries the highest blast radius",
+   "fix": "add a second reviewer from the payments owners"
+  },
+  {
+   "id": "R5",
+   "title": "Migration is backward compatible",
+   "field": "migration_compatible",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "a schema change that old pods cannot read breaks rollouts",
+   "fix": "split into expand then contract migrations"
+  },
+  {
+   "id": "R6",
+   "title": "No new dependency without security scan",
+   "field": "new_deps_scanned",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "generated code is prone to inventing or pulling unvetted packages",
+   "fix": "run the dependency and licence scan"
+  },
+  {
+   "id": "R7",
+   "title": "Behind a feature flag",
+   "field": "feature_flag",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "flags let the team switch a bad change off without a deploy",
+   "fix": "wrap the change in a flag"
+  },
+  {
+   "id": "R8",
+   "title": "Rollback plan stated",
+   "field": "rollback_plan",
+   "op": "ne",
+   "value": "none",
+   "sev": "review",
+   "why": "on-call needs the undo before the incident",
+   "fix": "write the rollback step in the change"
+  },
+  {
+   "id": "R9",
+   "title": "Diff small enough to review (400 lines)",
+   "field": "diff_lines",
+   "op": "le",
+   "value": 400,
+   "sev": "review",
+   "why": "large generated diffs are skimmed, not reviewed",
+   "fix": "split the change"
+  },
+  {
+   "id": "R10",
+   "title": "Author can explain the change",
+   "field": "author_explained",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "verified understanding is the explicit bar for AI-assisted work",
+   "fix": "author adds the design note and walk-through"
+  }
+ ],
+ "cases": [
+  {
+   "id": "ledger-fix-ok",
+   "title": "Ledger rounding fix with spec, tests and two reviewers",
+   "expected": "pass",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "no-spec",
+   "title": "Generated endpoint with no spec",
+   "expected": "block",
+   "facts": {
+    "spec_linked": false,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "thin-tests",
+   "title": "Generated service at 41 percent changed-line coverage",
+   "expected": "block",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 41,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "self-reviewed",
+   "title": "Author approved their own generated diff",
+   "expected": "block",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": false,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "single-reviewer-money",
+   "title": "Payout change with one reviewer",
+   "expected": "block",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 1,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "breaking-migration",
+   "title": "Column rename in one step",
+   "expected": "block",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": false,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "unscanned-dep",
+   "title": "New package added without scan",
+   "expected": "block",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": false,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "no-flag",
+   "title": "Change with no feature flag",
+   "expected": "review",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": false,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "no-rollback",
+   "title": "No rollback plan",
+   "expected": "review",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "none",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "huge-diff",
+   "title": "1,900 line generated diff",
+   "expected": "review",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 1900,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "not-explained",
+   "title": "Author cannot walk through the change",
+   "expected": "review",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": false
+   }
+  },
+  {
+   "id": "block-plus-review",
+   "title": "No spec and no flag",
+   "expected": "block",
+   "facts": {
+    "spec_linked": false,
+    "test_coverage_changed": 88,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": false,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "unknown-coverage",
+   "title": "Coverage report missing",
+   "expected": "needs-info",
+   "facts": {
+    "spec_linked": true,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "unknown-reviewers",
+   "title": "Review state not recorded",
+   "expected": "needs-info",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 88,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 210,
+    "author_explained": true
+   }
+  },
+  {
+   "id": "edge-coverage",
+   "title": "Exactly 80 percent coverage, 400 line diff",
+   "expected": "pass",
+   "facts": {
+    "spec_linked": true,
+    "test_coverage_changed": 80,
+    "independent_reviewer": true,
+    "reviewers": 2,
+    "migration_compatible": true,
+    "new_deps_scanned": true,
+    "feature_flag": true,
+    "rollback_plan": "flag-off",
+    "diff_lines": 400,
+    "author_explained": true
+   }
+  }
+ ]
+}
