@@ -429,6 +429,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 252 | **intake-handoff-redaction-desk** | Intake notes to operations tickets: identifiers masked and clinical text withheld before the model, approval, retries, privacy eval, usage tracking | FastAPI · UI · LLM | [open ↗](https://intake-handoff-redaction-desk.demo.tanglement.ai) | [README](projects/intake-handoff-redaction-desk/README.md) |
 | 253 | **selfserve-stateful-db-platform** | Ask for a database cluster in plain English; guardrails decide, GitOps files are generated, and the rollout stops itself if latency breaks the limit. | FastAPI · Terraform · Helm · Argo CD · LLM | [open ↗](https://selfserve-stateful-db-platform.demo.tanglement.ai) | [README](projects/selfserve-stateful-db-platform/README.md) |
 | 254 | **campaign-data-health** | Is this number real? Data tests and cross-system checks decide whether a client report publishes; a model writes the note and code checks it. | Django · React · LLM | [open ↗](https://campaign-data-health.demo.tanglement.ai) | [README](projects/campaign-data-health/README.md) |
+| 255 | **risk-agent-eval-gate** | A risk agent picks tools, code decides, and a change to the agent ships only if it passes the same labelled cases. | FastAPI · LangGraph · MCP · LLM | [open ↗](https://risk-agent-eval-gate.demo.tanglement.ai) | [README](projects/risk-agent-eval-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
