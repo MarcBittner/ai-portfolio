@@ -60,7 +60,7 @@ def read_request(text: str) -> dict:
     """Only fields the text states; everything else is left to the model or the defaults."""
     t = text.lower()
     out: dict = {}
-    if m := re.search(r"team[ -]([a-z][a-z0-9-]{1,20})", t) or re.search(r"\b(?:for|the) ([a-z][a-z0-9-]{1,20}) team", t):
+    if m := re.search(r"team[ -]([a-z][a-z0-9-]{1,20})", t) or re.search(r"\b(?:for|the) ([a-z][a-z0-9-]{1,20}) (?:team|folks)\b", t):
         out["team"] = m.group(1).strip("-")
     for cloud, pat in (("gcp", r"\b(gcp|google|gke)\b"), ("azure", r"\b(azure|aks)\b"), ("aws", r"\b(aws|eks|amazon)\b")):
         if re.search(pat, t):

@@ -20,6 +20,7 @@ AUDIT_KEEP = 50
 
 class RequestIn(BaseModel):
     text: str = Field(min_length=3, max_length=600)
+    use_model: bool = True
 
 
 class SpecIn(BaseModel):
@@ -66,7 +67,8 @@ def samples() -> dict:
 
 @app.post("/api/propose")
 def propose(body: RequestIn, request: Request) -> dict:
-    model = llm.extract(body.text, _visitor(request))
+    model = (llm.extract(body.text, _visitor(request)) if body.use_model
+             else {"fields": {}, "tier": "rules", "label": "rules only", "raw": ""})
     spec, rows = merge(read_request(body.text), model["fields"])
     return {"rows": rows, "model": {k: model[k] for k in ("tier", "label", "raw")}, **_plan(spec, "none")}
 
