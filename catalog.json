@@ -2143,5 +2143,10 @@
     "name": "multi-model-reliability-desk",
     "tag": "A reliability review for a multi-model AI backend: error-budget burn, a failover chain checked against the request deadline, and per-organization usage limits, with a model-written status note checked by code.",
     "url": "https://multi-model-reliability-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "knowledge-graph-access-guard",
+    "tag": "An agent answers from a labelled knowledge graph: a model proposes which facts to cite, code verifies every citation against the asker's role, freshness and retrieval before release.",
+    "url": "https://knowledge-graph-access-guard.demo.tanglement.ai"
   }
 ]
