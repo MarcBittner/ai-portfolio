@@ -37,6 +37,8 @@ jobs:
         working-directory: projects/order-erp-ledger-sync/web
       - run: npm run build
         working-directory: projects/order-erp-ledger-sync/web
+      - name: The content security policy blocks inline handlers, so the built page must have none
+        run: "! grep -q 'onload=' web/dist/web/browser/index.html"
       - run: docker build -t order-ledger-sync .
 
   framework48:

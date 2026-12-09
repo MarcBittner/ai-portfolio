@@ -23,7 +23,8 @@
           "configurations": {
             "production": {
               "budgets": [{ "type": "initial", "maximumWarning": "1mb", "maximumError": "2mb" }],
-              "outputHashing": "none"
+              "outputHashing": "none",
+              "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": true }
             }
           },
           "defaultConfiguration": "production"
