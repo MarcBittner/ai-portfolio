@@ -1,0 +1,88 @@
+"""Agent identities and the MCP (JSON-RPC 2.0) tool server. Grants are enforced here, never by the model. All data is synthetic."""
+from __future__ import annotations
+
+import json
+import re
+
+AGENTS = {
+    "member-care-agent": {"team": "Member Care", "task": "member_support", "budget": 50.00, "spent": 31.20,
+                          "tools": ("get_alert_history", "get_family")},
+    "coding-agent": {"team": "Mobile Engineering", "task": "ci_triage", "budget": 200.00, "spent": 114.00,
+                     "tools": ("get_ci_run", "get_diff")},
+    "growth-agent": {"team": "Growth", "task": "ci_triage", "budget": 20.00, "spent": 20.00,
+                     "tools": ("get_usage_stats",)},
+}
+
+TOOLS = {
+    "get_alert_history": ("Why a family's place alerts did or did not fire", "family_id", r"F-\d{3}"),
+    "get_family": ("Members, ages and last precise location of a family", "family_id", r"F-\d{3}"),
+    "get_ci_run": ("Failing tests and log tail of a pull request", "pr", r"\d{4}"),
+    "get_diff": ("Changed lines of a pull request", "pr", r"\d{4}"),
+    "get_usage_stats": ("Aggregate product usage", "week", r"\d{1,2}"),
+}
+
+DATA = {
+    ("get_alert_history", "F-102"): "Place 'School', member Rowan Quill (age 13). Arrival alert expected 08:05, not sent. "
+    "At 07:41 the phone turned on battery saver and location permission changed from Always to While Using. "
+    "Next location fix 09:12 at 34.05223,-118.24368.",
+    ("get_family", "F-102"): "Avery Quill (parent, 555-201-7788, avery@example.test), Rowan Quill (age 13, minor), last fix 34.05223,-118.24368.",
+    ("get_ci_run", "4812"): "PR 4812: GeofenceDebounceTest.arrivalAlertWithinTwoMinutes FAILED, alert not emitted after 120 s. 214 other tests passed.",
+    ("get_diff", "4812"): "PR 4812 GeofenceConfig.kt: -const val DEBOUNCE_SECONDS = 60  +const val DEBOUNCE_SECONDS = 600",
+    ("get_usage_stats", "49"): "Week 49: place alerts opened by 61% of recipients.",
+}
+
+
+def agent_for(authorization: str) -> str | None:
+    name = authorization.removeprefix("Bearer ").removeprefix("demo-")
+    return name if authorization.startswith("Bearer demo-") and name in AGENTS else None
+
+
+class Denied(Exception):
+    pass
+
+
+def call(agent: str, tool: str, args: dict) -> str:
+    if tool not in TOOLS:
+        raise Denied(f"unknown tool {tool}")
+    if tool not in AGENTS[agent]["tools"]:
+        raise Denied(f"{agent} has no grant for {tool}")
+    _, key, pattern = TOOLS[tool]
+    value = str(args.get(key, ""))
+    if not re.fullmatch(pattern, value):
+        raise Denied(f"argument {key} is missing or malformed")
+    return DATA.get((tool, value), "No record.")
+
+
+def args_from(tool: str, request: str) -> dict:
+    _, key, pattern = TOOLS[tool]
+    found = re.search(rf"\b{pattern}\b", request)
+    return {key: found.group(0) if found else ""}
+
+
+def _schema(name: str) -> dict:
+    description, key, pattern = TOOLS[name]
+    return {"name": name, "description": description,
+            "inputSchema": {"type": "object", "properties": {key: {"type": "string", "pattern": pattern}}, "required": [key]}}
+
+
+def mcp(agent: str, message: dict) -> dict | None:
+    method, rid = message.get("method"), message.get("id")
+    params = message.get("params") or {}
+    if rid is None:
+        return None
+
+    def ok(result: dict) -> dict:
+        return {"jsonrpc": "2.0", "id": rid, "result": result}
+
+    if method == "initialize":
+        return ok({"protocolVersion": "2025-03-26", "capabilities": {"tools": {}},
+                   "serverInfo": {"name": "agent-platform-front-door", "version": "0.1.0"}})
+    if method == "tools/list":
+        return ok({"tools": [_schema(n) for n in AGENTS[agent]["tools"]]})
+    if method == "tools/call":
+        try:
+            text = call(agent, str(params.get("name")), params.get("arguments") or {})
+        except Denied as e:
+            return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32001, "message": str(e)}}
+        return ok({"content": [{"type": "text", "text": text}], "isError": False})
+    return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"unknown method {json.dumps(method)}"}}
