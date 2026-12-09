@@ -489,6 +489,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 309 | **ai-spend-key-desk** | One owner for model API keys, spend, vendors and offboarding: a model reads the request, policy code decides. | FastAPI · UI · LLM | [open ↗](https://ai-spend-key-desk.demo.tanglement.ai) | [README](projects/ai-spend-key-desk/README.md) |
 | 310 | **onprem-to-gcp-migration-planner** | Plan a data-center to Google Cloud move: code places each server and gates each cutover, a model reads owner notes for blockers, Terraform and runbook included. | Python · FastAPI · Terraform · UI · LLM | [open ↗](https://onprem-to-gcp-migration-planner.demo.tanglement.ai) | [README](projects/onprem-to-gcp-migration-planner/README.md) |
 | 311 | **multi-brand-landing-zone** | Describe a new storefront brand in plain words and get gated Terraform, Argo CD and burn-rate alert files; a model reads the request and code decides. | FastAPI · Terraform · UI · LLM | [open ↗](https://multi-brand-landing-zone.demo.tanglement.ai) | [README](projects/multi-brand-landing-zone/README.md) |
+| 312 | **worker-autoscaler-goodput-desk** | Multi-tenant worker autoscaling and goodput: a model proposes a policy, code gates and re-simulates it, a person approves. | Python · FastAPI · UI · LLM | [open ↗](https://worker-autoscaler-goodput-desk.demo.tanglement.ai) | [README](projects/worker-autoscaler-goodput-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
