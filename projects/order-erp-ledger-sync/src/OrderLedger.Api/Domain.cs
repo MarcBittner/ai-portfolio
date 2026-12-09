@@ -24,74 +24,93 @@ public record OrderView(
 
 public record PlaceResult(OrderView Order, bool Duplicate);
 
-public record OutboxItem(long OrderId, string ExternalRef, string CustomerRef, long SubtotalCents, long TaxCents, long TotalCents, int Attempts);
+public record OutboxItem(long OrderId, string ExternalRef, long SubtotalCents, long TaxCents, int Attempts);
+
+/// <param name="NextDueAt">Earliest due time among unfinished rows that were not claimed; null when there is nothing to wait for.</param>
+public record Claim(IReadOnlyList<OutboxItem> Items, DateTimeOffset? NextDueAt);
 
 public record OutboxSummary(int Pending, int InFlight, int Posted, int DeadLetter);
 
-public record JournalEntry(string DocId, string ExternalRef, DateTimeOffset PostedAt, List<JournalLine> Lines);
+public record JournalEntry(string DocId, string ExternalRef, DateTimeOffset PostedAt, string EntryType, List<JournalLine> Lines);
 
 public record PostResult(string DocId, bool Duplicate);
 
+public record OrderState(long OrderId, long TotalCents, string SyncStatus, DateTimeOffset CreatedAt);
+
+/// <summary>Everything the read endpoints need, loaded in one database round trip.</summary>
+public record StoreSnapshot(
+    IReadOnlyList<Product> Products,
+    IReadOnlyList<OrderView> RecentOrders,
+    IReadOnlyList<OrderState> OrderStates,
+    IReadOnlyList<JournalEntry> Journals)
+{
+    public OutboxSummary Summary => new(
+        OrderStates.Count(o => o.SyncStatus == SyncStatus.Pending),
+        OrderStates.Count(o => o.SyncStatus == SyncStatus.InFlight),
+        OrderStates.Count(o => o.SyncStatus == SyncStatus.Posted),
+        OrderStates.Count(o => o.SyncStatus == SyncStatus.DeadLetter));
+}
+
 public record Finding(string Kind, long? OrderId, string ExternalRef, long ExpectedCents, long ErpCents, string Detail);
 
-public record ReconciliationReport(int Matched, long OrdersPostedCents, long ErpDebitCents, List<Finding> Findings);
+public record ReconciliationReport(int Matched, long OrdersPostedCents, long ErpReceivableCents, List<Finding> Findings);
+
+public static class SyncStatus
+{
+    public const string Pending = "Pending";
+    public const string InFlight = "InFlight";
+    public const string Posted = "Posted";
+    public const string DeadLetter = "DeadLetter";
+}
+
+public static class EntryTypes
+{
+    public const string Sale = "Sale";
+    public const string Adjustment = "Adjustment";
+}
+
+public static class FindingKinds
+{
+    public const string MissingInErp = "MissingInErp";
+    public const string AmountMismatch = "AmountMismatch";
+    public const string Stuck = "Stuck";
+    public const string Lagging = "Lagging";
+    public const string Orphan = "Orphan";
+    public const string Unbalanced = "Unbalanced";
+}
 
 public class OrderRejectedException(string code, string message) : Exception(message)
 {
+    public const string DemoCap = "demo_cap";
+
     public string Code { get; } = code;
 }
 
 public class ErpUnavailableException(string message) : Exception(message);
 
-public static class Reconciler
+public static class OrderRules
 {
-    public static ReconciliationReport Compute(
-        IReadOnlyList<(long OrderId, long TotalCents, string SyncStatus, DateTimeOffset CreatedAt)> orders,
-        IReadOnlyList<JournalEntry> journals,
-        DateTimeOffset now,
-        int staleSeconds)
+    public const int MaxLines = 20;
+    public const int MaxQty = 1000;
+    public const int MaxSkuLength = 40;
+    public const int MaxCustomerRefLength = 40;
+    public const int MaxKeyLength = 64;
+    public const string ShopifyKeyPrefix = "shopify-";
+
+    public static string? Validate(string idempotencyKey, PlaceOrderRequest request)
     {
-        var findings = new List<Finding>();
-        var byRef = journals.ToDictionary(j => j.ExternalRef);
-        var matched = 0;
-        long ordersPosted = 0;
-        var known = new HashSet<string>();
-
-        foreach (var o in orders.OrderBy(o => o.OrderId))
-        {
-            var xref = OrderMath.ExternalRef(o.OrderId);
-            known.Add(xref);
-            if (o.SyncStatus == "Posted")
-            {
-                ordersPosted += o.TotalCents;
-                if (!byRef.TryGetValue(xref, out var j))
-                    findings.Add(new Finding("MissingInErp", o.OrderId, xref, o.TotalCents, 0, "Order is marked posted but the ERP has no journal for it"));
-                else
-                {
-                    var debit = j.Lines.Sum(l => l.DebitCents);
-                    if (debit != o.TotalCents)
-                        findings.Add(new Finding("AmountMismatch", o.OrderId, xref, o.TotalCents, debit, "ERP receivable differs from the order total"));
-                    else
-                        matched++;
-                }
-            }
-            else if (o.SyncStatus == "DeadLetter")
-                findings.Add(new Finding("Stuck", o.OrderId, xref, o.TotalCents, 0, "Posting failed repeatedly and is parked in the dead-letter state"));
-            else if ((now - o.CreatedAt).TotalSeconds > staleSeconds)
-                findings.Add(new Finding("Lagging", o.OrderId, xref, o.TotalCents, 0, "Order has waited longer than the sync window"));
-        }
-
-        foreach (var j in journals.OrderBy(j => j.ExternalRef, StringComparer.Ordinal))
-        {
-            var debit = j.Lines.Sum(l => l.DebitCents);
-            var credit = j.Lines.Sum(l => l.CreditCents);
-            if (!known.Contains(j.ExternalRef))
-                findings.Add(new Finding("Orphan", null, j.ExternalRef, 0, debit, "ERP journal has no matching order"));
-            if (debit != credit)
-                findings.Add(new Finding("Unbalanced", OrderMath.OrderIdOf(j.ExternalRef), j.ExternalRef, credit, debit, "Journal debits and credits differ"));
-        }
-
-        var erpDebit = journals.Sum(j => j.Lines.Sum(l => l.DebitCents));
-        return new ReconciliationReport(matched, ordersPosted, erpDebit, findings);
+        if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > MaxKeyLength || idempotencyKey.Any(c => c is < ' ' or > '~'))
+            return $"Idempotency-Key header (1-{MaxKeyLength} printable ASCII characters) is required";
+        // Reserved so an anonymous API caller cannot claim the key of a Shopify order before its webhook arrives.
+        if (idempotencyKey.StartsWith(ShopifyKeyPrefix, StringComparison.OrdinalIgnoreCase))
+            return $"Idempotency-Key must not start with '{ShopifyKeyPrefix}'";
+        if (string.IsNullOrWhiteSpace(request.CustomerRef) || request.CustomerRef.Length > MaxCustomerRefLength || request.CustomerRef.Any(char.IsControl))
+            return $"customerRef (1-{MaxCustomerRefLength} characters) is required";
+        if (request.Lines is not { Count: >= 1 and <= MaxLines } || !request.Lines.All(IsValidLine))
+            return $"1-{MaxLines} lines are required, each with a sku and a qty from 1 to {MaxQty}";
+        return null;
     }
+
+    public static bool IsValidLine(OrderLineIn? line) =>
+        line is not null && !string.IsNullOrWhiteSpace(line.Sku) && line.Sku.Length <= MaxSkuLength && line.Qty is >= 1 and <= MaxQty;
 }

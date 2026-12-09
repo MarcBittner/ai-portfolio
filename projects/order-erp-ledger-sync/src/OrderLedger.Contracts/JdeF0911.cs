@@ -59,9 +59,12 @@ namespace OrderLedger.Contracts
         {
             var rows = new List<F0911Z1Row>();
             long debit = 0, credit = 0;
-            foreach (var j in journals.OrderBy(j => j.ExternalRef, StringComparer.Ordinal))
+            var line = 0;
+            string? transaction = null;
+            // An adjustment shares its sale's transaction number, so line numbers continue across both.
+            foreach (var j in journals.OrderBy(j => j.ExternalRef, StringComparer.Ordinal).ThenBy(j => j.DocId, StringComparer.Ordinal))
             {
-                var line = 0;
+                if (j.ExternalRef != transaction) { transaction = j.ExternalRef; line = 0; }
                 var docNo = OrderMath.OrderIdOf(j.ExternalRef) ?? 0;
                 foreach (var l in j.Lines)
                 {
