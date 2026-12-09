@@ -41,7 +41,7 @@ def rule_answer(results: list[tuple[str, str]]) -> str:
     text = " ".join(r for _, r in results)
     if "While Using" in text:
         return "The phone switched location permission to While Using and turned on battery saver before arrival. Ask the family to set location back to Always."
-    if "DEBOUNCE_SECONDS = 600" in text:
+    if "to 600 (new value)" in text:
         return "The change raised the debounce from 60 to 600 seconds, so the alert misses the 120 second test window. Restore the 60 second value."
     return redact(text)[:300] or "No record."
 

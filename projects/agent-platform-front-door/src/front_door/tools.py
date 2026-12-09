@@ -27,7 +27,8 @@ DATA = {
     "Next location fix 09:12 at 34.05223,-118.24368.",
     ("get_family", "F-102"): "Avery Quill (parent, 555-201-7788, avery@example.test), Rowan Quill (age 13, minor), last fix 34.05223,-118.24368.",
     ("get_ci_run", "4812"): "PR 4812: GeofenceDebounceTest.arrivalAlertWithinTwoMinutes FAILED, alert not emitted after 120 s. 214 other tests passed.",
-    ("get_diff", "4812"): "PR 4812 GeofenceConfig.kt: -const val DEBOUNCE_SECONDS = 60  +const val DEBOUNCE_SECONDS = 600",
+    ("get_diff", "4812"): "PR 4812 caused this: it raised DEBOUNCE_SECONDS from 60 (old value, passing) to 600 (new value), "
+    "so an alert now waits 600 s while the test allows 120 s. File GeofenceConfig.kt.",
     ("get_usage_stats", "49"): "Week 49: place alerts opened by 61% of recipients.",
 }
 
