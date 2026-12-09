@@ -2553,5 +2553,10 @@
     "name": "offline-first-device-sync-lab",
     "tag": "A control plane for thousands of devices that are often offline. This lab simulates 120 of them in five regions on good, thin and flaky links.",
     "url": "https://offline-first-device-sync-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "psirt-advisory-desk",
+    "tag": "A researcher's bug report becomes a CVSS score, a fix owner, a class-wide fix with a fuzz harness skeleton, and an advisory that cannot publish before the fix.",
+    "url": "https://psirt-advisory-desk.demo.tanglement.ai"
   }
 ]
