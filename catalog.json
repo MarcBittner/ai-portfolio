@@ -2588,5 +2588,10 @@
     "name": "app-database-quota-control-plane",
     "tag": "SQL database as a service for developer apps: a model drafts the schema, and each app gets an isolated database with enforced storage, query-time, row and request-rate limits.",
     "url": "https://app-database-quota-control-plane.demo.tanglement.ai"
+  },
+  {
+    "name": "redteam-finding-review-desk",
+    "tag": "Replays an AI red team's findings against a payments API, cuts false positives, grades the rest from evidence, writes the ticket and gates the PR.",
+    "url": "https://redteam-finding-review-desk.demo.tanglement.ai"
   }
 ]
