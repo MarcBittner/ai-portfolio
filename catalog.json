@@ -1918,5 +1918,10 @@
     "name": "classroom-ai-cost-router",
     "tag": "LLM spend per classroom AI tool: code redacts student data and blocks jailbreaks, routes by a quality floor, and a person approves budget fixes; districts isolated by Postgres row security.",
     "url": "https://classroom-ai-cost-router.demo.tanglement.ai"
+  },
+  {
+    "name": "judge-calibration-bench",
+    "tag": "Can an LLM judge be trusted to score an agent: a code grader, two judge prompts calibrated on labelled runs, and a gate that blocks the weak judge.",
+    "url": "https://judge-calibration-bench.demo.tanglement.ai"
   }
 ]
