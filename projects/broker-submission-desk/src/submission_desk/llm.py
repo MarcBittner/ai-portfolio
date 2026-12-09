@@ -20,6 +20,10 @@ class LimitReached(Exception):
     pass
 
 
+# Above the gateway's worst case: free-tier attempt, 35 s queue, 90 s generation.
+TIMEOUT_S = 180
+
+
 def enabled() -> bool:
     return bool(os.environ.get("LLM_GATEWAY_URL"))
 
@@ -37,7 +41,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
     )
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "90"))) as r:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", TIMEOUT_S))) as r:  # noqa: S310
                 d = json.loads(r.read())
             if d.get("x_tier") == "offline":
                 return None

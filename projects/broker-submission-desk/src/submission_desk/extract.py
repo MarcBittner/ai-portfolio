@@ -91,10 +91,11 @@ def _squash(s: str) -> str:
 
 
 def parse_model(reply: str, doc: str) -> tuple[dict[str, list[dict]], list[dict]]:
-    """Accept a model line only if its quote is in the document and the value is supported by that quote."""
+    """Accept a model line if its quote supports the value, or the rules found the same value; then the rules' quote is the evidence."""
     ok: dict[str, list[dict]] = {}
     rejected: list[dict] = []
     hay = _squash(doc)
+    known = rules_extract(doc)
     for line in reply.splitlines():
         parts = [p.strip().strip('"`*') for p in line.strip().lstrip("-* ").split("|")]
         if len(parts) != 3 or parts[0] not in LABELS:
@@ -108,7 +109,10 @@ def parse_model(reply: str, doc: str) -> tuple[dict[str, list[dict]], list[dict]
             reason = "value is not a valid " + LABELS[field].lower()
         elif not _supported(field, value, quote):
             reason = "quote does not contain that value"
-        if reason:
+        found = next((c for c in known.get(field, []) if c["value"] == value), None) if reason else None
+        if found:
+            ok.setdefault(field, []).append({**found, "by": "model", "quote_by": "code"})
+        elif reason:
             rejected.append({"field": field, "value": raw, "reason": reason})
         else:
             ok.setdefault(field, []).append({"value": value, "quote": quote, "by": "model"})
