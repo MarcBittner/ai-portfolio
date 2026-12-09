@@ -1,0 +1,25 @@
+{
+ "overall": 1.0,
+ "per_class": {
+  "block": {
+   "cases": 5,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "review": {
+   "cases": 6,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "pass": {
+   "cases": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "needs-info": {
+   "cases": 2,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ }
+}

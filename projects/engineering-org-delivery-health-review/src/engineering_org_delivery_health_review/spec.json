@@ -1,0 +1,387 @@
+{
+ "name": "engineering-org-delivery-health-review",
+ "title": "Engineering org delivery health review",
+ "tagline": "Reviews a team's delivery metrics, AI-assisted development standards and capacity split against an engineering operating bar, and explains the verdict with verified citations.",
+ "intro": "A director of engineering reads the same few signals every week: DORA metrics, CI speed, AI leverage with eval and cost standards, reserved platform capacity, manager span and SLOs. Pick a team or edit its numbers; the review answers block, review, pass or needs-info, showing which standard failed and why. Missing data is flagged, not guessed. Teams shown are fictional.",
+ "fields": [],
+ "guided": [
+  {
+   "id": "squad-healthy",
+   "label": "Healthy team"
+  },
+  {
+   "id": "fragile-releases",
+   "label": "High failure rate"
+  },
+  {
+   "id": "fragile-and-slow",
+   "label": "Failure plus slow CI"
+  },
+  {
+   "id": "unknown-dora",
+   "label": "No DORA data: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "Deploy frequency at least weekly per service",
+   "field": "deploys_per_week",
+   "op": "ge",
+   "value": 1,
+   "sev": "block",
+   "why": "slower than weekly means batches are large and risk is concentrated",
+   "fix": "shrink batch size and automate the release path"
+  },
+  {
+   "id": "R2",
+   "title": "Change failure rate at most 15 percent",
+   "field": "change_failure_pct",
+   "op": "le",
+   "value": 15,
+   "sev": "block",
+   "why": "a high failure rate means speed is being bought with incidents",
+   "fix": "add pre-merge checks on the services that fail most"
+  },
+  {
+   "id": "R3",
+   "title": "Time to restore under 4 hours",
+   "field": "mttr_hours",
+   "op": "lt",
+   "value": 4,
+   "sev": "block",
+   "why": "long recovery shows weak rollback and on-call practice",
+   "fix": "invest in rollback automation and runbooks"
+  },
+  {
+   "id": "R4",
+   "title": "Lead time for changes under 3 days",
+   "field": "lead_time_days",
+   "op": "lt",
+   "value": 3,
+   "sev": "review",
+   "why": "long lead time hides queues in review and CI",
+   "fix": "measure queue time per stage and cut the largest"
+  },
+  {
+   "id": "R5",
+   "title": "CI pipeline under 15 minutes",
+   "field": "ci_minutes",
+   "op": "le",
+   "value": 15,
+   "sev": "review",
+   "why": "slow pipelines push engineers to batch changes",
+   "fix": "parallelize and cache the slowest stages"
+  },
+  {
+   "id": "R6",
+   "title": "AI-assisted PRs are evaluated",
+   "field": "ai_pr_eval",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "AI leverage without eval, cost and security standards is unmeasured risk",
+   "fix": "add an eval and cost report for AI-assisted work"
+  },
+  {
+   "id": "R7",
+   "title": "Capacity reserved for platform and debt (20 percent)",
+   "field": "platform_debt_pct",
+   "op": "ge",
+   "value": 20,
+   "sev": "review",
+   "why": "no reserved capacity means the roadmap eats the foundations",
+   "fix": "allocate 20 percent explicitly each quarter"
+  },
+  {
+   "id": "R8",
+   "title": "Manager span between 4 and 8",
+   "field": "manager_span",
+   "op": "in",
+   "value": [
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "sev": "review",
+   "why": "spans outside this range starve coaching or add layers",
+   "fix": "rebalance teams"
+  },
+  {
+   "id": "R9",
+   "title": "Metrics used in a weekly review",
+   "field": "metrics_reviewed_weekly",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "dashboards nobody reviews do not change behavior",
+   "fix": "put the four delivery metrics in the weekly staff review"
+  },
+  {
+   "id": "R10",
+   "title": "Reliability SLOs exist per team",
+   "field": "slos_defined",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "without SLOs the reliability trade-off is argued by opinion",
+   "fix": "define one SLO per owning team"
+  }
+ ],
+ "cases": [
+  {
+   "id": "squad-healthy",
+   "title": "Squad with elite delivery metrics",
+   "expected": "pass",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "monthly-releases",
+   "title": "Team releasing once a month",
+   "expected": "block",
+   "facts": {
+    "deploys_per_week": 0.25,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "fragile-releases",
+   "title": "Team with 28 percent change failure",
+   "expected": "block",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 28,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "slow-recovery",
+   "title": "Team with 9 hour recovery",
+   "expected": "block",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 9,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "ai-unmeasured",
+   "title": "AI-assisted PRs with no eval or cost report",
+   "expected": "block",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": false,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "slow-lead",
+   "title": "Lead time of 8 days",
+   "expected": "review",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "slow-ci",
+   "title": "40 minute CI pipeline",
+   "expected": "review",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 40,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "no-debt-capacity",
+   "title": "Zero reserved platform capacity",
+   "expected": "review",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 0,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "wide-span",
+   "title": "Manager with 14 reports",
+   "expected": "review",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 14,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "dashboard-only",
+   "title": "Metrics exist but nobody reviews them",
+   "expected": "review",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": false,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "no-slos",
+   "title": "No SLOs defined",
+   "expected": "review",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": false
+   }
+  },
+  {
+   "id": "fragile-and-slow",
+   "title": "28 percent failures and 40 minute CI",
+   "expected": "block",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 28,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 40,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "unknown-dora",
+   "title": "DORA data not collected yet",
+   "expected": "needs-info",
+   "facts": {
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "unknown-ai",
+   "title": "AI usage not tracked",
+   "expected": "needs-info",
+   "facts": {
+    "deploys_per_week": 5,
+    "change_failure_pct": 9,
+    "mttr_hours": 1.5,
+    "lead_time_days": 1.8,
+    "ci_minutes": 11,
+    "platform_debt_pct": 22,
+    "manager_span": 6,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  },
+  {
+   "id": "edge-values",
+   "title": "Exactly at every threshold",
+   "expected": "pass",
+   "facts": {
+    "deploys_per_week": 1,
+    "change_failure_pct": 15,
+    "mttr_hours": 3.9,
+    "lead_time_days": 2.9,
+    "ci_minutes": 15,
+    "ai_pr_eval": true,
+    "platform_debt_pct": 20,
+    "manager_span": 8,
+    "metrics_reviewed_weekly": true,
+    "slos_defined": true
+   }
+  }
+ ]
+}
