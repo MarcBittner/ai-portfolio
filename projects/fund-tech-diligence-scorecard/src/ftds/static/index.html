@@ -80,8 +80,9 @@ async function card(){
       const a=el('button',{class:'sec','data-testid':'accept'},'Accept'),x=el('button',{class:'sec','data-testid':'dismiss'},'Dismiss');
       a.onclick=()=>{s.accepted[p.key]=p.status;s.result=null;card()};x.onclick=()=>{s.dismissed.add(p.key);card()};
       return tr(el('span',{},p.line+' ',el('q',{},p.quote)),p.control+' '+p.title,chip(p.status,p.status),st||el('span',{class:'row'},a,x))});
-    readBox.replaceChildren(tier(s.readMeta.d),el('div',{class:'small mut'},`${s.readMeta.n} lines sent; ${s.props.length} proposals; ${s.readMeta.d.rejected.length} malformed rows dropped by code.`),
-      s.props.length?table(['Evidence','Control','Reading','Your call'],rows,{'data-testid':'proposals'}):el('div',{class:'note'},'The model proposed nothing beyond the rules.'));
+    readBox.replaceChildren(tier(s.readMeta.d),el('div',{class:'small mut'},`${s.readMeta.n} lines sent; ${s.props.length} proposals; ${s.readMeta.d.rejected.length} rows rejected by code.`),
+      ...s.readMeta.d.rejected.map(r=>el('div',{class:'small mut','data-testid':'rejected'},'Rejected: '+r)),
+      s.props.length?table(['Evidence','Control','Reading','Your call'],rows,{'data-testid':'proposals'}):el('div',{class:'note'},'No model reading to review. The rule result stands.'));
   }
   const nb=el('button',{class:'sec','data-testid':'note-btn'},'Draft committee note');
   nb.onclick=async()=>{nb.disabled=true;const j=await post('/api/note/'+pid,{accepted:s.accepted});const w=el('div');noteBox.replaceChildren(el('div',{class:'small'},j.facts),w);const d=await poll(j.job,w);

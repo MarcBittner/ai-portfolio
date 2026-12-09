@@ -18,6 +18,7 @@ All firms and documents in it are fictional.
 ## Why it is built this way
 
 - **The model proposes, a person accepts, code scores.** A score that goes to an investment committee has to be reproducible and traceable to a document.
+- **A reading has to be about its line.** Code drops a model reading when the line uses none of that control's vocabulary, and lists what it dropped. This is a word check: it cannot catch a wrong gap/met call on a line that is on topic, which is why a person still accepts.
 - **Silence is not a pass.** A control with no evidence is reported as unknown and put in the first 30 days of the plan.
 - **Evidence is untrusted input.** Third-party documents can carry instructions; those lines are neither scored nor sent to the model.
 - **The model is optional.** Without it the rules, scoring, plan and approval all still work, and the page says which tier answered.

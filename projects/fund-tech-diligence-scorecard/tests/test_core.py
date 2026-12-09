@@ -52,6 +52,22 @@ def test_bad_input():
     assert client.post("/api/scorecard/hedge-fund", json={"accepted": {"ZZ.9|S1": "gap"}}).status_code == 422
 
 
+def test_off_topic_model_reading_is_rejected():
+    sent = model.unread(lines("hedge-fund"))
+    assert sent[0]["text"] == "Email and files are in a hosted suite."
+    proposals, rejected = model.parse_read("1 S2 GAP\n2 S2 GAP\n3 S2 GAP\n4 C2 GAP", sent)
+    assert [p["line"] for p in proposals] == ["INT.2", "INT.4", "CON.4"]
+    assert len(rejected) == 1 and rejected[0].startswith("INV.2 read as S2")
+    assert not model.parse_read("1 S1 GAP", sent)[0]
+
+
+def test_topic_check_keeps_every_labelled_reading():
+    labelled = [ln for pid in PACKS for ln in lines(pid)] + evalrun.held_out_lines()
+    for ln in labelled:
+        if ln["truth"]:
+            assert model.parse_read(f"1 {ln['truth'][0]} GAP", [ln])[0], ln["text"]
+
+
 def _wait(job):
     for _ in range(200):
         d = client.get(f"/api/job/{job}").json()
@@ -62,7 +78,7 @@ def _wait(job):
 
 @pytest.mark.parametrize("tier,used", [("free", True), ("offline", False)])
 def test_model_read_is_labelled_and_offline_is_not_used(monkeypatch, tier, used):
-    monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "1 I1 MET", "tier": tier, "label": "x", "model": "m", "ms": 1})
+    monkeypatch.setattr(gateway, "chat", lambda *a, **k: {"text": "1 S2 GAP\n2 S2 GAP", "tier": tier, "label": "x", "model": "m", "ms": 1})
     d = _wait(client.post("/api/read/hedge-fund").json()["job"])
     assert d["model"]["tier"] == tier
     assert d["ok"] is used and ("proposals" in d) is used
