@@ -63,7 +63,7 @@ function render(r){
   ${r.findings.map(f=>`<div class="card"><b class="${f.severity}">${f.severity}</b> <b>${esc(f.title)}</b><br><span class="dim">${esc(f.evidence)}</span><br>Fix: ${esc(f.fix)}</div>`).join('')||'<div class="card ok">Nothing to change.</div>'}
   <div class="bar"><button id="exp">Explain with model</button></div><div id="expl"></div>
   ${r.changes.length?'<h2>Approve</h2><div class="bar"><input id="who" placeholder="Your name" maxlength="80"><button class="p" id="ok">Approve and get patch</button></div><div id="appr"></div>':''}`;
-  $('exp').onclick=async()=>{const n=seq,el=$('expl');el.innerHTML='<p class="dim">Asking the model (can take 30 seconds)…</p>';
+  $('exp').onclick=async()=>{const n=seq,el=$('expl');el.innerHTML='<p class="dim">Asking the model (can take a minute)…</p>';
     try{const e=await post('/api/explain',{yaml:analyzed});if(n===seq)el.innerHTML=`<div class="card">${esc(e.text)}<br><span class="dim">${esc(e.label)}</span></div>`}catch(x){el.innerHTML=`<p class="high">${esc(x.message)}</p>`}};
   if($('ok'))$('ok').onclick=async()=>{try{const j=await post('/api/approve',{yaml:analyzed,approver:$('who').value,plan_hash:current.plan_hash});$('appr').innerHTML=`<div class="card ok">Approved by ${esc(j.approved_by)}, plan ${esc(j.plan_hash)} (${esc(j.note)})</div><pre>${esc(j.patch)}</pre>`}catch(x){$('appr').innerHTML=`<p class="high">${esc(x.message)}</p>`}};
 }

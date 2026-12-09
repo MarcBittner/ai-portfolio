@@ -107,6 +107,7 @@
  "msp-ai-agent-platform": "A",
  "msp-service-offer-builder": "B",
  "multi-brand-landing-zone": "B",
+ "node-pool-autoscaling-planner": "A",
  "onprem-to-gcp-migration-planner": "B",
  "operator-run-console": "B",
  "outage-replay-pilot-workbench": "A",
