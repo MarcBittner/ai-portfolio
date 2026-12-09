@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { SAMPLES } from "../src/data";
 import { extract, extractRules, grounded, missing } from "../src/extract";
 import { Breaker, dispatch, eligible } from "../src/dispatch";
@@ -132,4 +134,16 @@ test("graphql mutation and queries", async () => {
   const q = await runGraphql(`{ calls{ callId status } reliability(policy:"single"){ policy reliability } }`, undefined);
   assert.equal((q.data as any).calls.length, 1);
   assert.equal((q.data as any).reliability.policy, "single");
+});
+
+test("the no-model-call note matches the fields shown", async () => {
+  clearStore();
+  const bad = "The rules found everything, or the model was off, so no model call was made.";
+  const never = async () => { throw new Error("model must not be called"); };
+  const fall = await submitCall("skip-fall", sample("emergency"), [], never);
+  assert.notEqual(fall.modelSkipped, bad);
+  assert.equal(fall.modelSkipped, "Possible emergency, so no model call was made and a person takes over. Still missing: address / pickup.");
+  assert.equal((await submitCall("skip-full", sample("ride-wheelchair"), [], never)).modelSkipped, "The rules found every required field, so no model call was made.");
+  assert.equal((await submitCall("skip-off", sample("ride-no-time"), [])).modelSkipped, "The model was off, so no model call was made. Still missing: time.");
+  assert.ok(!readFileSync(join(__dirname, "..", "..", "public", "app.js"), "utf8").includes("rules found everything"));
 });

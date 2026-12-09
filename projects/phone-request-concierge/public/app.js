@@ -39,7 +39,7 @@ $("run").onclick = async () => {
     Object.keys(NAMES).map((f) => `<tr><td>${NAMES[f]}</td><td>${e[f] ? esc(e[f]) : '<span class="bad">missing</span>'}</td><td>${e[f] ? `<span class="tag ${e.sources[f] === "model" ? "model" : ""}">${e.sources[f]}</span>` : ""}</td></tr>`).join("") +
     `<tr><td>Needs</td><td>${e.needs.length ? esc(e.needs.join(", ")) : '<span class="mut">none stated</span>'}</td><td><span class="tag">rules</span></td></tr>`;
   const m = r.model;
-  $("modelnote").innerHTML = !m ? '<p class="mut">The rules found everything, or the model was off, so no model call was made.</p>' :
+  $("modelnote").innerHTML = !m ? `<p class="mut">${esc(r.modelSkipped || "")}</p>` :
     `<p>${tierTag(m.tier, m.label)} accepted: ${m.accepted.length ? esc(m.accepted.join(", ")) : "nothing"}.` +
     m.rejected.map((x) => ` <span class="bad">Rejected ${esc(x.field)} "${esc(x.value)}": ${esc(x.why)}.</span>`).join("") + (m.error ? ` <span class="bad">${esc(m.error)}</span>` : "") + "</p>";
   $("questions").innerHTML = r.questions.length ? '<div class="flag"><b>The caller is asked:</b><ul>' + r.questions.map((q) => `<li>${esc(q.text)}</li>`).join("") + "</ul>No provider is booked until these are answered.</div>" : "";
