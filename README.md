@@ -153,6 +153,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [aba-session-note-claim-desk](https://aba-session-note-claim-desk.demo.tanglement.ai) — Therapy session note to claim: a model codes messy timed note lines, code counts 15-minute units and checks who may bill what and the authorization left, staff confirm, idempotent submit; labelled eval gate.
 - [health-center-equity-analytics](https://health-center-equity-analytics.demo.tanglement.ai) — Answers plain-English quality-measure questions for a community health center (diabetes A1c control, blood pressure, cancer screening) by race, language and insurance: a model only turns the question into a validated query, code computes rates with confidence intervals, suppresses small groups and flags equity gaps, refuses patient-level requests, rejects invented numbers in the summary, eval.
 - [single-tenant-change-control](https://single-tenant-change-control.demo.tanglement.ai) — Plain-English tenant changes for a single-tenant SaaS fleet: a model reads the request, code enforces residency and isolation rules, a person approves, and a failed health gate rolls back.
+- [soc2-evidence-collector](https://soc2-evidence-collector.demo.tanglement.ai) — Provider settings become a SOC 2 pass/fail control matrix with a hashed evidence pack, and legal data requests are held until verified: code decides, a model reads and drafts, and code checks what it says.
 
 ## Live demos
 
@@ -458,6 +459,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 280 | **exposure-decision-desk** | Which findings to fix now, which can wait, and how to defend that: exploit proof, attack paths, checked AI justifications, two-person risk acceptance. | FastAPI · UI · LLM | [open ↗](https://exposure-decision-desk.demo.tanglement.ai) | [README](projects/exposure-decision-desk/README.md) |
 | 281 | **contract-variance-agent** | Money lost between contracts and payments, proved from the clause text: code computes every dollar, a model reads awkward clauses and drafts the memo, design changes are scored in dollars. | FastAPI · UI · LLM | [open ↗](https://contract-variance-agent.demo.tanglement.ai) | [README](projects/contract-variance-agent/README.md) |
 | 282 | **carry-waterfall-engine** | Carried interest per team member, explained: AI-read plan terms with quotes, two-person approval, exact-cents waterfall, audit log. | FastAPI · UI · LLM | [open ↗](https://carry-waterfall-engine.demo.tanglement.ai) | [README](projects/carry-waterfall-engine/README.md) |
+| 283 | **soc2-evidence-collector** | Provider settings become a SOC 2 pass/fail control matrix with a hashed evidence pack, and legal data requests are held until verified: code decides, a model reads and drafts, and code checks what it says. | FastAPI · SOC 2 · UI · LLM | [open ↗](https://soc2-evidence-collector.demo.tanglement.ai) | [README](projects/soc2-evidence-collector/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
