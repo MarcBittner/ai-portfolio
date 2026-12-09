@@ -520,5 +520,6 @@
  "pcb-netclass-review-desk": "https://pcb-netclass-review-desk.demo.tanglement.ai",
  "redteam-finding-review-desk": "https://redteam-finding-review-desk.demo.tanglement.ai",
  "vuln-sla-escalation-desk": "https://vuln-sla-escalation-desk.demo.tanglement.ai",
- "group-health-quote-engine": "https://group-health-quote-engine.demo.tanglement.ai"
+ "group-health-quote-engine": "https://group-health-quote-engine.demo.tanglement.ai",
+ "subagent-run-console": "https://subagent-run-console.demo.tanglement.ai"
 }
