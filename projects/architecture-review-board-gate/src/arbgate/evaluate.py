@@ -20,7 +20,7 @@ def run() -> dict:
         for key in got | expected:
             rule = key.split(":", 1)[0]
             per[rule]["tp" if key in got and key in expected else "fp" if key in got else "fn"] += 1
-        for f in found:
+        for f in (x for x in found if not x["blocked"]):
             fixes_total += 1
             patched = engine.apply_fix(engine.CASES[case]["items"], f["rule"], f["subject"])
             after = {fid(x) for x in engine.check(patched)}
