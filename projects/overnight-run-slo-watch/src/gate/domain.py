@@ -52,9 +52,10 @@ def _run(prefix, herd, now, upto=None, extra=()):
     for s in ORDER:
         if s == upto:
             break
-        ev.append(_e(f"{prefix}{n}", t, s, "stage.start", f"{s} started")); n += 1
+        ev.append(_e(f"{prefix}{n}", t, s, "stage.start", f"{s} started"))
         t += TYPICAL[s]
-        ev.append(_e(f"{prefix}{n}", t, s, "stage.ok", f"{s} finished")); n += 1
+        ev.append(_e(f"{prefix}{n + 1}", t, s, "stage.ok", f"{s} finished"))
+        n += 2
     return ev + list(extra)
 
 
