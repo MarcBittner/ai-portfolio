@@ -80,7 +80,7 @@ $("items").addEventListener("click", async e => {
 $("extract").onclick = () => busy($("extract"), $("dsrc"), async () => {
   $("dsrc").textContent = "reading the notes…";
   const p = await api("/api/discover", {notes: $("notes").value, use_model: $("model").checked});
-  $("dsrc").textContent = "answered by: " + p.source + (p.rejected_model_lines ? ` · ${p.rejected_model_lines} model line(s) dropped: quote not in notes` : "");
+  $("dsrc").textContent = "answered by: " + p.source + (p.rejected_model_lines ? ` · ${p.rejected_model_lines} model line(s) dropped: no such sentence in the notes` : "");
   $("reqs").innerHTML = table(["", "Need", "Partner's words", "Fit", "Approach and tradeoff"], p.requirements.map(r => [
     esc(r.id), tag(r.kind, "x"), esc(r.quote) + `<div class="muted">found by ${esc(r.found_by)}</div>`, tag(r.fit),
     `${esc(r.option)}<div class="muted">${esc(r.tradeoff)}</div>`]));
