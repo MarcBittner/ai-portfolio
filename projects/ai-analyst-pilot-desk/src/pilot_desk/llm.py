@@ -38,15 +38,17 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
                          "max_tokens": max_tokens, "temperature": 0}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
+    # One overall budget: a visitor should get the rules answer rather than watch a queue.
+    deadline = time.monotonic() + float(os.environ.get("LLM_TIMEOUT", "40"))
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "75"))) as r:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=max(1.0, deadline - time.monotonic())) as r:  # noqa: S310
                 d = json.loads(r.read())
             if d.get("x_tier") == "offline":
                 return None
             return Reply(d["choices"][0]["message"]["content"].strip(), d.get("x_tier", "?"), d.get("x_label", ""))
         except urllib.error.HTTPError as e:
-            if e.code != 429 or attempt == 2 or not _retryable(e):
+            if e.code != 429 or attempt == 2 or time.monotonic() + 8 > deadline or not _retryable(e):
                 return None
             time.sleep(float(os.environ.get("LLM_RETRY_WAIT", "6")))
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError, OSError):
