@@ -31,6 +31,9 @@ def summary() -> dict:
             "teams": sorted(teams.values(), key=lambda t: -t["risk"]), "roadmap": roadmap}
 
 
+LIST_OR_FIELDS = re.compile(r"(?m)^\s*(?:\d+[.)]|[-*•])\s|\b\d\.\s+\d\.\s|\b[a-z]+_[a-z]+=")
+
+
 def _numbers(text):
     return set(re.findall(r"\d+(?:\.\d+)?", text))
 
@@ -48,8 +51,8 @@ def memo(use_model: bool, visitor: str = "") -> dict:
     if not use_model:
         return out
     facts = f"open={s['open']} critical={s['critical']} past_deadline={s['overdue']}\n" + "\n".join(
-        f"{i}. {r['title']}: risk_points={r['risk']} effort_weeks={r['effort_weeks']} teams={r['teams']}"
-        for i, r in enumerate(s["roadmap"][:3], 1))
+        f"{rank}: {r['title']}: risk_points={r['risk']} effort_weeks={r['effort_weeks']} teams={r['teams']}"
+        for rank, r in zip(("first", "second", "third"), s["roadmap"], strict=False))
     try:
         reply, tier, label = gateway.chat(
             "Write a roadmap note to engineering leadership in at most 90 words. Plain prose, no list. Use only the "
@@ -60,9 +63,11 @@ def memo(use_model: bool, visitor: str = "") -> dict:
     invented = sorted(_numbers(reply) - _numbers(facts) - {"1", "2", "3"})
     out["model"] = {"used": True, "tier": tier, "label": label, "invented_numbers": invented}
     first = s["roadmap"][0]["title"].split()[0].lower()
-    if reply.strip() and not invented and first in reply.lower():
+    listed = bool(LIST_OR_FIELDS.search(reply))
+    if reply.strip() and not invented and not listed and first in reply.lower():
         out |= {"text": reply.strip(), "by": "model"}
     else:
-        out["model"]["rejected"] = ("states numbers that were not computed: " + ", ".join(invented) if invented
+        out["model"]["rejected"] = ("copies the input as a list instead of writing a note" if listed and not invented else
+                                    "states numbers that were not computed: " + ", ".join(invented) if invented
                                     else "does not lead with the top-ranked path")
     return out
