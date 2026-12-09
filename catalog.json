@@ -1888,5 +1888,10 @@
     "name": "metered-llm-queue-slice",
     "tag": "A family learning app's AI request path: filtered, queued, answered by a model, checked and priced, with a dead-letter queue, an eval gate and AWS Terraform (validated, not applied).",
     "url": "https://metered-llm-queue-slice.demo.tanglement.ai"
+  },
+  {
+    "name": "prometheus-burn-pager",
+    "tag": "Burn-rate paging evaluated by a real Prometheus, a checked AI root cause, and fixes gated by the evidence",
+    "url": "https://prometheus-burn-pager.demo.tanglement.ai"
   }
 ]
