@@ -138,7 +138,7 @@ export function noticeProblem(text: string, r: GateResult, allTeams: string[]): 
   if (wrong) return `names ${wrong}, which is not affected`;
   const missed = r.brokenTeams.find((t) => !lower.includes(t));
   if (missed) return `leaves out ${missed}`;
-  const dates = text.match(/\d{4}-\d{2}-\d{2}/g) ?? [];
+  const dates: string[] = text.match(/\d{4}-\d{2}-\d{2}/g) ?? [];
   const written = text.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2},? \d{4}/g) ?? [];
   dates.push(...written.map((d) => new Date(`${d.replace(",", "")} UTC`).toISOString().slice(0, 10)));
   if (dates.some((d) => d !== sunsetDate())) return "states a date the plan does not have";
