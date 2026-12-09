@@ -216,6 +216,7 @@
       {/if}
     </section>
   {/if}
+  <p class="free-model-note">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </main>
 
 <style>
@@ -260,4 +261,5 @@
   td.bad { color: #ffb3bb; font-weight: 600; }
   .err { color: #ffb3bb; }
   .gate { background: #17202b; border-radius: 6px; padding: 8px 10px; }
+  .free-model-note { margin: 24px 0 0; color: #7f8a99; font-size: 12px; text-align: center; }
 </style>
