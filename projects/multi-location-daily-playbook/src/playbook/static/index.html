@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>multi-location-daily-playbook: what each manager should do tomorrow, and what it earned</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:16px}header span{display:block;color:var(--dim);font-size:13px}
+main{max-width:1150px;margin:0 auto;padding:18px 24px 60px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:2px 4px 2px 0}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.b{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#2a3350}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+select,textarea,input{font:inherit;font-size:13px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+textarea{width:100%;min-height:70px}
+.note{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--s2)}
+.label{font-size:12px;color:var(--warn)}.hint{color:var(--dim);font-size:13px;margin:0 0 8px}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;max-height:240px}
+</style>
+</head>
+<body>
+<header><b>multi-location-daily-playbook</b><span>Six fictional restaurant locations. It is the evening of <span id="asof" style="display:inline"></span>; this is what each manager sees for tomorrow. Code forecasts, staffs, orders and audits invoices; the model only phrases the brief. Synthetic data.</span></header>
+<main>
+<div class="card" id="s1"><h2>1. How busy will tomorrow be?</h2>
+<p class="hint">Covers per location: the last four same weekdays (with past events stripped out), a one-week trend, then the events on the calendar. The backtest replays the last 14 days and compares with "same as last week".</p>
+<div id="fc"></div><div id="bt" class="dim"></div></div>
+
+<div class="card" id="s2"><h2>2. A morning brief a manager can read in ten seconds</h2>
+<p class="hint">The model writes four sentences from the computed facts. Code rejects the reply if it uses a number that was not computed or names another location.</p>
+<select id="who"></select> <button id="brief">Write the brief</button>
+<div id="briefout"></div></div>
+
+<div class="card" id="s3"><h2>3. Which vendor invoices overcharged you?</h2>
+<p class="hint">A loose scanner raises every line that looks wrong. A second pass reads the evidence (amended price schedule, credit memos, receiving log) and drops the look-alikes.</p>
+<button id="scan1">Scan without second pass</button><button id="scan2">Scan with second pass</button>
+<div id="scanout"></div></div>
+
+<div class="card" id="s4"><h2>4. Decide, then see what each decision earned</h2>
+<p class="hint">Accept or decline each recommendation. Then close the day: actual covers come in and every accepted decision is priced against what really happened, including the ones that cost money.</p>
+<div id="dec"></div>
+<button id="acceptall">Accept all</button> <button id="close">Close the day</button> <button id="reset">Start over</button>
+<div id="closeout"></div></div>
+
+<div class="card" id="s5"><h2>5. Eval and audit</h2>
+<button id="eval">Run the offline eval</button> <button id="audit">Show the audit chain</button>
+<div id="evalout"></div></div>
+</main>
+<script>
+const SID=Math.random().toString(36).slice(2,12);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};}
+function lab(o){return o.tier==='offline'||o.tier==='fallback'?`<div class="label">${esc(o.label)} (tier: ${esc(o.tier)})</div>`:`<div class="dim">tier: ${esc(o.tier)} ${esc(o.label)}</div>`;}
+let ST;
+async function decisions(){ST=(await api('/api/state')).j;
+  $('dec').innerHTML='<table><tr><th>Recommendation</th><th>Worth</th><th></th></tr>'+ST.decisions.map(d=>`<tr><td>${esc(d.text)}</td><td>${d.cents?usd(d.cents):''}</td><td>${ST.taken[d.id]?`<span class="b ${ST.taken[d.id]==='accept'?'ok':'dim'}">${ST.taken[d.id]}</span>`:`<button class="ac" data-i="${d.id}">Accept</button><button class="dc" data-i="${d.id}">Decline</button>`}</td></tr>`).join('')+'</table>';
+  document.querySelectorAll('.ac').forEach(b=>b.onclick=()=>take(b.dataset.i,'accept'));
+  document.querySelectorAll('.dc').forEach(b=>b.onclick=()=>take(b.dataset.i,'decline'));}
+async function take(i,v){await api('/api/decide',{id:i,verdict:v});decisions();}
+async function init(){const s=(await api('/api/state')).j;ST=s;$('asof').textContent=s.as_of+' (tomorrow is '+s.tomorrow+')';
+  $('who').innerHTML=Object.entries(s.locations).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('who').value='campus';
+  const f=(await api('/api/forecast')).j;
+  $('fc').innerHTML='<table><tr><th>Location</th><th>Covers</th><th>Why</th><th>Labor hours needed / scheduled</th><th>Staffing</th></tr>'+f.rows.map(r=>`<tr><td>${esc(r.name)}</td><td><b>${r.covers}</b></td><td>${r.base} usual${r.events.map(e=>`, ${esc(e.name)} ${e.uplift>0?'+':''}${Math.round(e.uplift*100)}%`).join('')}</td><td>${r.staffing.needed_hours} / ${r.staffing.scheduled_hours}</td><td class="${r.staffing.action==='hold'?'ok':'warn'}">${r.staffing.action==='hold'?'hold':r.staffing.action+' '+r.staffing.hours+' h ('+usd(r.staffing.cents)+')'}</td></tr>`).join('')+'</table>';
+  $('bt').innerHTML=`Backtest, last ${f.backtest.days} days x 6 locations (${f.backtest.points} forecasts): this model ${f.backtest.model_mape}% average error; "same as last week" ${f.backtest.naive_mape}%.`;
+  decisions();}
+$('brief').onclick=async()=>{$('brief').disabled=true;$('briefout').innerHTML='<p class="dim">asking the model…</p>';
+  const r=(await api('/api/brief',{loc:$('who').value})).j;
+  $('briefout').innerHTML=`<div class="note" id="brieftext">${esc(r.text)}${lab(r)}</div>`;$('brief').disabled=false;};
+$('scan1').onclick=()=>scan(false);$('scan2').onclick=()=>scan(true);
+async function scan(v){const r=(await api('/api/invoices?second_pass='+v)).j;
+  $('scanout').innerHTML=`<p>${v?`${r.lines.length} real problems (from ${r.raised} raised)`:`${r.raised} raised, ${r.real} real: the rest are look-alikes`}.</p><table><tr><th>Invoice</th><th>Location</th><th>Item</th><th>Kind</th><th>Overcharge</th>${v?'':'<th>Second pass</th>'}</tr>`
+   +r.lines.map(c=>`<tr><td>${c.inv} line ${c.line}</td><td>${esc(ST.locations[c.loc])}</td><td>${esc(c.item)}</td><td><span class="b">${c.kind}</span></td><td>${usd(c.verdict==='dropped'?c.cents_over:c.cents)}</td>${v?'':`<td class="${c.verdict==='real'?'bad':'ok'}">${c.verdict==='real'?'real':'dropped: '+esc(c.why)}</td>`}</tr>`).join('')+'</table>';}
+$('acceptall').onclick=async()=>{for(const d of ST.decisions){if(!ST.taken[d.id])await api('/api/decide',{id:d.id,verdict:'accept'});}decisions();};
+$('close').onclick=async()=>{const r=await api('/api/close-day',{});const j=r.j;
+  $('closeout').innerHTML=`<p class="${j.total_cents>=0?'ok':'bad'}" id="total"><b>Accepted decisions earned ${usd(j.total_cents)} on ${esc(j.date)}.</b></p><table><tr><th>Decision</th><th>Taken</th><th>Earned</th><th>What happened</th></tr>`
+   +j.rows.map(x=>`<tr><td>${esc(x.text)}</td><td>${x.verdict}</td><td class="${x.cents<0?'bad':''}">${x.verdict==='accept'?usd(x.cents):''}</td><td>${esc(x.note)}</td></tr>`).join('')+'</table>';decisions();};
+$('reset').onclick=async()=>{await api('/api/reset',{});$('closeout').innerHTML='';decisions();};
+$('eval').onclick=async()=>{const r=(await api('/api/eval')).j;$('evalout').innerHTML=`<pre id="evaljson">${esc(JSON.stringify(r,null,1))}</pre>`;};
+$('audit').onclick=async()=>{const r=(await api('/api/audit')).j;$('evalout').innerHTML=`<p class="${r.chain_ok?'ok':'bad'}">chain ${r.chain_ok?'verifies':'BROKEN'}, ${r.entries.length} entries</p><pre>${esc(r.entries.map(e=>`${e.n} ${e.action} ${e.detail} ${e.hash.slice(0,12)}`).join('\n'))}</pre>`;};
+init();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
