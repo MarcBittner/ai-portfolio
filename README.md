@@ -431,6 +431,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 254 | **campaign-data-health** | Is this number real? Data tests and cross-system checks decide whether a client report publishes; a model writes the note and code checks it. | Django · React · LLM | [open ↗](https://campaign-data-health.demo.tanglement.ai) | [README](projects/campaign-data-health/README.md) |
 | 255 | **risk-agent-eval-gate** | A risk agent picks tools, code decides, and a change to the agent ships only if it passes the same labelled cases. | FastAPI · LangGraph · MCP · LLM | [open ↗](https://risk-agent-eval-gate.demo.tanglement.ai) | [README](projects/risk-agent-eval-gate/README.md) |
 | 256 | **access-change-pr-gate** | Merge gate for IAM, Kubernetes RBAC and workload changes: rules block, model-proposed fixes are re-checked, admission webhook, approved just-in-time access. | Go · UI · LLM | [open ↗](https://access-change-pr-gate.demo.tanglement.ai) | [README](projects/access-change-pr-gate/README.md) |
+| 257 | **phone-request-concierge** | A phoned-in request from an older adult becomes a booked service: rules and a grounded model read it, the dispatcher retries and fails over, emergencies go to a person. | TypeScript · GraphQL · REST · LLM | [open ↗](https://phone-request-concierge.demo.tanglement.ai) | [README](projects/phone-request-concierge/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
