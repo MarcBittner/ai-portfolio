@@ -1758,5 +1758,10 @@
     "name": "agent-least-privilege-analyzer",
     "tag": "AI agent cloud roles shrunk to what they actually use: reviewable IAM diffs, replay proof, cross-tenant alerts and drift; code gates the model's suggestions.",
     "url": "https://agent-least-privilege-analyzer.demo.tanglement.ai"
+  },
+  {
+    "name": "fhir-feed-onboarding-gate",
+    "tag": "Taking a new health plan's feed live: a model proposes FHIR fields, code checks them against the values, a person approves, and tenant-isolation attacks gate the release.",
+    "url": "https://fhir-feed-onboarding-gate.demo.tanglement.ai"
   }
 ]
