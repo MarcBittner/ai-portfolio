@@ -40,6 +40,15 @@ public class JdeF0911Tests
     }
 
     [Fact]
+    public void An_adjustment_continues_the_line_numbers_of_its_sale()
+    {
+        var b = Build(("JE-000002", "ORD-1", new[] { new JournalLine("1200", 0, 500), new JournalLine("4000", 500, 0) }),
+                      ("JE-000001", "ORD-1", OrderMath.Journal(100, 8)));
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, b.Rows.Select(r => r.VNEDLN));
+        Assert.Equal("-5.00", b.Rows[3].VNAA);
+    }
+
+    [Fact]
     public void An_unmapped_account_fails_the_batch_instead_of_posting_to_a_wrong_account()
     {
         var ex = Assert.Throws<UnmappedAccountException>(() => Build(("D", "ORD-1", new[] { new JournalLine("9999", 100, 0) })));

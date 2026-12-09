@@ -35,7 +35,7 @@ public class Bench
         var store = new MemoryStore();
         var faults = new ErpFaults();
         var ledger = new FaultInjectingLedger(store, faults);
-        var proc = new OutboxProcessor(store, ledger, TimeProvider.System, new SyncOptions());
+        using var proc = new OutboxProcessor(store, ledger, TimeProvider.System, new SyncOptions());
         for (var i = 0; i < 20; i++)
             await store.PlaceOrder("k" + i, new PlaceOrderRequest("c", [new OrderLineIn("WATER-BTL-1L", 1)]), DateTimeOffset.UtcNow);
         return await proc.RunOnce();

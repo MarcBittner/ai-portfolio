@@ -1,279 +1,217 @@
 using System.Data;
-using System.Reflection;
 using System.Text.Json;
 using Microsoft.Data.SqlClient;
 
 namespace OrderLedger.Api;
 
-public static class DbBootstrap
+/// <summary>SQL Server store. All access is through stored procedures, so the app login needs EXECUTE only.</summary>
+public sealed class SqlStore(string connectionString, int orderCap = MemoryStore.DefaultOrderCap) : IOrderStore, IErpLedger, IErpSandbox
 {
-    public static async Task Apply(string connectionString)
-    {
-        var deadline = DateTime.UtcNow.AddSeconds(90);
-        while (true)
-        {
-            try
-            {
-                await using var probe = new SqlConnection(connectionString);
-                await probe.OpenAsync();
-                break;
-            }
-            catch (SqlException) when (DateTime.UtcNow < deadline)
-            {
-                await Task.Delay(2000);
-            }
-        }
+    const int FirstBusinessError = 50001;
+    const int LastBusinessError = 50004;
+    const int DemoCapError = 50008;
+    const int CommandTimeoutSeconds = 15;
 
-        var asm = Assembly.GetExecutingAssembly();
-        foreach (var name in asm.GetManifestResourceNames().Where(n => n.EndsWith(".sql", StringComparison.Ordinal)).OrderBy(n => n, StringComparer.Ordinal))
-        {
-            using var reader = new StreamReader(asm.GetManifestResourceStream(name)!);
-            var script = await reader.ReadToEndAsync();
-            await using var conn = new SqlConnection(connectionString);
-            await conn.OpenAsync();
-            foreach (var batch in System.Text.RegularExpressions.Regex.Split(script, @"^\s*GO\s*$", System.Text.RegularExpressions.RegexOptions.Multiline | System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-            {
-                if (string.IsNullOrWhiteSpace(batch)) continue;
-                await using var cmd = new SqlCommand(batch, conn);
-                await cmd.ExecuteNonQueryAsync();
-            }
-        }
-
-        await using var c = new SqlConnection(connectionString);
-        await c.OpenAsync();
-        await using var count = new SqlCommand("SELECT COUNT(*) FROM dbo.Products", c);
-        if ((int)(await count.ExecuteScalarAsync())! == 0) await SqlStore.SeedCatalog(c);
-    }
-}
-
-public sealed class SqlStore(string connectionString) : IOrderStore, IErpLedger
-{
-    const int DeadlockVictim = 1205;
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public string ConnectionString { get; } = connectionString;
+    // Retries deadlock victims and dropped connections. Safe because every procedure is idempotent.
+    static readonly SqlRetryLogicBaseProvider Retry = SqlConfigurableRetryFactory.CreateExponentialRetryProvider(new SqlRetryLogicOption
+    {
+        NumberOfTries = 4,
+        DeltaTime = TimeSpan.FromMilliseconds(200),
+        MaxTimeInterval = TimeSpan.FromSeconds(3),
+    });
+
     public string Kind => "sqlserver";
 
-    async Task<SqlConnection> Open()
+    async Task<SqlConnection> Open(CancellationToken ct)
     {
-        var c = new SqlConnection(ConnectionString);
-        await c.OpenAsync();
-        return c;
+        var c = new SqlConnection(connectionString) { RetryLogicProvider = Retry };
+        try
+        {
+            await c.OpenAsync(ct);
+            return c;
+        }
+        catch
+        {
+            await c.DisposeAsync();
+            throw;
+        }
     }
 
-    static SqlCommand Proc(SqlConnection c, string name, params (string, object?)[] args)
+    static SqlCommand Proc(SqlConnection c, string name, params SqlParameter[] parameters)
     {
-        var cmd = new SqlCommand(name, c) { CommandType = CommandType.StoredProcedure };
-        foreach (var (n, v) in args) cmd.Parameters.AddWithValue(n, v ?? DBNull.Value);
+        var cmd = new SqlCommand(name, c) { CommandType = CommandType.StoredProcedure, CommandTimeout = CommandTimeoutSeconds, RetryLogicProvider = Retry };
+        cmd.Parameters.AddRange(parameters);
         return cmd;
     }
 
-    public static async Task SeedCatalog(SqlConnection c)
+    static SqlParameter BigInt(string name, long value) => new(name, SqlDbType.BigInt) { Value = value };
+    static SqlParameter Int(string name, int value) => new(name, SqlDbType.Int) { Value = value };
+    static SqlParameter Time(string name, DateTimeOffset value) => new(name, SqlDbType.DateTimeOffset) { Value = value, Scale = 3 };
+    static SqlParameter NVarChar(string name, int size, string value) => new(name, SqlDbType.NVarChar, size) { Value = value };
+    static SqlParameter VarChar(string name, int size, string value) => new(name, SqlDbType.VarChar, size) { Value = value };
+    static SqlParameter ExternalRef(string value) => VarChar("@ExternalRef", 40, value);
+    static string CatalogJson => JsonSerializer.Serialize(Catalog.Seed, Json);
+
+    async Task Execute(string proc, CancellationToken ct, params SqlParameter[] parameters)
     {
-        var json = JsonSerializer.Serialize(Catalog.Seed, Json);
-        await using var cmd = Proc(c, "dbo.usp_SeedProducts", ("@Json", json));
-        await cmd.ExecuteNonQueryAsync();
+        await using var c = await Open(ct);
+        await using var cmd = Proc(c, proc, parameters);
+        await cmd.ExecuteNonQueryAsync(ct);
     }
 
-    public async Task<IReadOnlyList<Product>> Products()
+    internal static async Task SeedCatalogIfEmpty(SqlConnection c, CancellationToken ct)
     {
-        await using var c = await Open();
-        await using var cmd = new SqlCommand("SELECT Sku, Name, PriceCents, Stock FROM dbo.Products ORDER BY Sku COLLATE Latin1_General_BIN2", c);
-        await using var r = await cmd.ExecuteReaderAsync();
-        var list = new List<Product>();
-        while (await r.ReadAsync()) list.Add(new Product(r.GetString(0), r.GetString(1), r.GetInt64(2), r.GetInt32(3)));
-        return list;
+        await using var cmd = Proc(c, "dbo.usp_SeedProductsIfEmpty", NVarChar("@Json", -1, CatalogJson));
+        await cmd.ExecuteNonQueryAsync(ct);
     }
 
-    public async Task<PlaceResult> PlaceOrder(string idempotencyKey, PlaceOrderRequest request, DateTimeOffset now)
+    public async Task<PlaceResult> PlaceOrder(string idempotencyKey, PlaceOrderRequest request, DateTimeOffset now, CancellationToken ct = default)
     {
-        var lines = JsonSerializer.Serialize(request.Lines.Select(l => new { sku = l.Sku, qty = l.Qty }), Json);
-        long id;
-        bool duplicate;
+        var lines = JsonSerializer.Serialize(request.Lines, Json);
         try
         {
-            for (var attempt = 1; ; attempt++)
-            {
-                try
-                {
-                    await using var c = await Open();
-                    await using var cmd = Proc(c, "dbo.usp_PlaceOrder", ("@IdempotencyKey", idempotencyKey), ("@CustomerRef", request.CustomerRef), ("@Now", now), ("@LinesJson", lines));
-                    await using var r = await cmd.ExecuteReaderAsync();
-                    await r.ReadAsync();
-                    id = r.GetInt64(0);
-                    duplicate = r.GetBoolean(1);
-                    break;
-                }
-                catch (SqlException e) when (e.Number == DeadlockVictim && attempt < 3) { }
-            }
+            await using var c = await Open(ct);
+            await using var cmd = Proc(c, "dbo.usp_PlaceOrder",
+                NVarChar("@IdempotencyKey", OrderRules.MaxKeyLength, idempotencyKey),
+                NVarChar("@CustomerRef", OrderRules.MaxCustomerRefLength, request.CustomerRef),
+                Time("@Now", now),
+                NVarChar("@LinesJson", -1, lines),
+                Int("@OrderCap", orderCap));
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            await r.ReadAsync(ct);
+            var duplicate = r.GetBoolean(1);
+            await r.NextResultAsync(ct);
+            var heads = await ReadOrders(r, ct);
+            return new PlaceResult(heads.Single(), duplicate);
         }
-        catch (SqlException e) when (e.Number is >= 50001 and <= 50004)
+        catch (SqlException e) when (e.Number is >= FirstBusinessError and <= LastBusinessError or DemoCapError)
         {
             var parts = e.Message.Split('|', 2);
-            throw new OrderRejectedException(parts[0], parts.Length > 1 ? parts[1] : e.Message);
+            throw new OrderRejectedException(parts[0], parts.Length > 1 ? parts[1] : parts[0]);
         }
-        return new PlaceResult((await Order(id))!, duplicate);
     }
 
-    async Task<List<OrderView>> LoadOrders(string where, string top, Action<SqlCommand> bind)
+    /// <summary>Reads an order-header result set followed by its order-line result set.</summary>
+    static async Task<List<OrderView>> ReadOrders(SqlDataReader r, CancellationToken ct)
     {
-        await using var c = await Open();
-        await using var cmd = new SqlCommand($@"
-SELECT {top} o.Id, o.CustomerRef, o.SubtotalCents, o.TaxCents, o.CreatedAt, b.Status, b.Attempts, b.LastError, b.ErpDocId
-FROM dbo.Orders o JOIN dbo.Outbox b ON b.OrderId = o.Id {where} ORDER BY o.Id DESC", c);
-        bind(cmd);
-        var heads = new List<(long Id, string Cust, long Sub, long Tax, DateTimeOffset At, string St, int Att, string? Err, string? Doc)>();
-        await using (var r = await cmd.ExecuteReaderAsync())
-            while (await r.ReadAsync())
-                heads.Add((r.GetInt64(0), r.GetString(1), r.GetInt64(2), r.GetInt64(3), r.GetDateTimeOffset(4), r.GetString(5), r.GetInt32(6),
-                    r.IsDBNull(7) ? null : r.GetString(7), r.IsDBNull(8) ? null : r.GetString(8)));
-        if (heads.Count == 0) return [];
-
-        var min = heads.Min(h => h.Id);
-        var max = heads.Max(h => h.Id);
-        var lines = new Dictionary<long, List<OrderLineView>>();
-        await using (var lc = new SqlCommand("SELECT OrderId, Sku, Qty, UnitPriceCents FROM dbo.OrderLines WHERE OrderId BETWEEN @a AND @b ORDER BY OrderId, LineSeq", c))
-        {
-            lc.Parameters.AddWithValue("@a", min);
-            lc.Parameters.AddWithValue("@b", max);
-            await using var r = await lc.ExecuteReaderAsync();
-            while (await r.ReadAsync())
-            {
-                var oid = r.GetInt64(0);
-                if (!lines.TryGetValue(oid, out var l)) lines[oid] = l = [];
-                l.Add(new OrderLineView(r.GetString(1), r.GetInt32(2), r.GetInt64(3)));
-            }
-        }
-        return heads.Select(h => new OrderView(h.Id, OrderMath.ExternalRef(h.Id), h.Cust, h.Sub, h.Tax, h.Sub + h.Tax, h.At, h.St, h.Att, h.Err, h.Doc,
-            lines.GetValueOrDefault(h.Id) ?? [])).ToList();
-    }
-
-    public async Task<IReadOnlyList<OrderView>> Orders(int top) =>
-        await LoadOrders("", $"TOP ({Math.Clamp(top, 1, 1000)})", _ => { });
-
-    public async Task<int> OrderCount()
-    {
-        await using var c = await Open();
-        await using var cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.Orders", c);
-        return (int)(await cmd.ExecuteScalarAsync())!;
-    }
-
-    public async Task<OrderView?> Order(long id) =>
-        (await LoadOrders("WHERE o.Id = @id", "", c => c.Parameters.AddWithValue("@id", id))).FirstOrDefault();
-
-    public async Task<IReadOnlyList<OutboxItem>> ClaimDue(int batch, DateTimeOffset now, int lockSeconds)
-    {
-        await using var c = await Open();
-        await using var cmd = Proc(c, "dbo.usp_ClaimDue", ("@Batch", batch), ("@Now", now), ("@LockSeconds", lockSeconds));
-        await using var r = await cmd.ExecuteReaderAsync();
-        var items = new List<OutboxItem>();
-        while (await r.ReadAsync())
+        var heads = new List<OrderView>();
+        while (await r.ReadAsync(ct))
         {
             var id = r.GetInt64(0);
             var sub = r.GetInt64(2);
             var tax = r.GetInt64(3);
-            items.Add(new OutboxItem(id, OrderMath.ExternalRef(id), r.GetString(1), sub, tax, sub + tax, r.GetInt32(4)));
+            heads.Add(new OrderView(id, OrderMath.ExternalRef(id), r.GetString(1), sub, tax, sub + tax, r.GetDateTimeOffset(4),
+                r.GetString(5), r.GetInt32(6), r.IsDBNull(7) ? null : r.GetString(7), r.IsDBNull(8) ? null : r.GetString(8), []));
         }
-        return items;
+        var byId = heads.ToDictionary(h => h.Id);
+        await r.NextResultAsync(ct);
+        while (await r.ReadAsync(ct))
+            if (byId.TryGetValue(r.GetInt64(0), out var order))
+                order.Lines.Add(new OrderLineView(r.GetString(1), r.GetInt32(2), r.GetInt64(3)));
+        return heads;
     }
 
-    public async Task MarkPosted(long orderId, string erpDocId, DateTimeOffset now)
+    static async Task<List<JournalEntry>> ReadJournals(SqlDataReader r, CancellationToken ct)
     {
-        await using var c = await Open();
-        await using var cmd = Proc(c, "dbo.usp_MarkPosted", ("@OrderId", orderId), ("@ErpDocId", erpDocId), ("@Now", now));
-        await cmd.ExecuteNonQueryAsync();
+        var journals = new List<JournalEntry>();
+        while (await r.ReadAsync(ct))
+        {
+            var doc = r.GetString(0);
+            if (journals.Count == 0 || journals[^1].DocId != doc)
+                journals.Add(new JournalEntry(doc, r.GetString(1), r.GetDateTimeOffset(2), r.GetString(3), []));
+            journals[^1].Lines.Add(new JournalLine(r.GetString(4), r.GetInt64(5), r.GetInt64(6)));
+        }
+        return journals;
     }
 
-    public async Task MarkFailed(long orderId, string error, DateTimeOffset nextAttemptAt, int maxAttempts, DateTimeOffset now)
+    public async Task<OrderView?> Order(long id, CancellationToken ct = default)
     {
-        await using var c = await Open();
-        await using var cmd = Proc(c, "dbo.usp_MarkFailed", ("@OrderId", orderId), ("@Error", error), ("@NextAttemptAt", nextAttemptAt), ("@MaxAttempts", maxAttempts), ("@Now", now));
-        await cmd.ExecuteNonQueryAsync();
+        await using var c = await Open(ct);
+        await using var cmd = Proc(c, "dbo.usp_GetOrder", BigInt("@OrderId", id));
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        return (await ReadOrders(r, ct)).SingleOrDefault();
     }
 
-    public async Task<int> Requeue(long? orderId, DateTimeOffset now)
+    public async Task<StoreSnapshot> Snapshot(int recentOrders, CancellationToken ct = default)
     {
-        await using var c = await Open();
-        await using var cmd = Proc(c, "dbo.usp_Requeue", ("@OrderId", orderId), ("@Now", now));
-        return (int)(await cmd.ExecuteScalarAsync())!;
+        await using var c = await Open(ct);
+        await using var cmd = Proc(c, "dbo.usp_Snapshot", Int("@RecentOrders", recentOrders));
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+
+        var products = new List<Product>();
+        while (await r.ReadAsync(ct)) products.Add(new Product(r.GetString(0), r.GetString(1), r.GetInt64(2), r.GetInt32(3)));
+
+        await r.NextResultAsync(ct);
+        var states = new List<OrderState>();
+        while (await r.ReadAsync(ct)) states.Add(new OrderState(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetDateTimeOffset(3)));
+
+        await r.NextResultAsync(ct);
+        var recent = await ReadOrders(r, ct);
+
+        await r.NextResultAsync(ct);
+        return new StoreSnapshot(products, recent, states, await ReadJournals(r, ct));
     }
 
-    public async Task<OutboxSummary> Summary()
+    public async Task<Claim> ClaimDue(int batch, DateTimeOffset now, int lockSeconds, CancellationToken ct = default)
     {
-        await using var c = await Open();
-        await using var cmd = new SqlCommand("SELECT Status, COUNT(*) FROM dbo.Outbox GROUP BY Status", c);
-        await using var r = await cmd.ExecuteReaderAsync();
-        var d = new Dictionary<string, int>();
-        while (await r.ReadAsync()) d[r.GetString(0)] = r.GetInt32(1);
-        return new OutboxSummary(d.GetValueOrDefault("Pending"), d.GetValueOrDefault("InFlight"), d.GetValueOrDefault("Posted"), d.GetValueOrDefault("DeadLetter"));
+        await using var c = await Open(ct);
+        await using var cmd = Proc(c, "dbo.usp_ClaimDue", Int("@Batch", batch), Time("@Now", now), Int("@LockSeconds", lockSeconds));
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        var items = new List<OutboxItem>();
+        while (await r.ReadAsync(ct))
+        {
+            var id = r.GetInt64(0);
+            items.Add(new OutboxItem(id, OrderMath.ExternalRef(id), r.GetInt64(1), r.GetInt64(2), r.GetInt32(3)));
+        }
+        await r.NextResultAsync(ct);
+        await r.ReadAsync(ct);
+        return new Claim(items, r.IsDBNull(0) ? null : r.GetDateTimeOffset(0));
     }
 
-    public async Task<ReconciliationReport> Reconcile(DateTimeOffset now, int staleSeconds)
+    public Task MarkPosted(long orderId, string erpDocId, DateTimeOffset now, CancellationToken ct = default) =>
+        Execute("dbo.usp_MarkPosted", ct, BigInt("@OrderId", orderId), VarChar("@ErpDocId", 20, erpDocId), Time("@Now", now));
+
+    public Task MarkFailed(long orderId, int attemptsSoFar, string error, DateTimeOffset nextAttemptAt, int maxAttempts, DateTimeOffset now, CancellationToken ct = default) =>
+        Execute("dbo.usp_MarkFailed", ct, BigInt("@OrderId", orderId), Int("@AttemptsSoFar", attemptsSoFar), NVarChar("@Error", -1, error),
+            Time("@NextAttemptAt", nextAttemptAt), Int("@MaxAttempts", maxAttempts), Time("@Now", now));
+
+    public async Task<int> Requeue(long orderId, DateTimeOffset now, CancellationToken ct = default)
     {
-        var rows = new List<(long OrderId, long TotalCents, string SyncStatus, DateTimeOffset CreatedAt)>();
-        await using (var c = await Open())
-        await using (var cmd = new SqlCommand("SELECT o.Id, o.SubtotalCents + o.TaxCents, b.Status, o.CreatedAt FROM dbo.Orders o JOIN dbo.Outbox b ON b.OrderId = o.Id", c))
-        await using (var r = await cmd.ExecuteReaderAsync())
-            while (await r.ReadAsync()) rows.Add((r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetDateTimeOffset(3)));
-        return Reconciler.Compute(rows, (await Entries()).ToList(), now, staleSeconds);
+        await using var c = await Open(ct);
+        await using var cmd = Proc(c, "dbo.usp_Requeue", BigInt("@OrderId", orderId), Time("@Now", now));
+        return (int)(await cmd.ExecuteScalarAsync(ct))!;
     }
 
-    public async Task Reset()
-    {
-        await using var c = await Open();
-        await using var cmd = Proc(c, "dbo.usp_Reset", ("@CatalogJson", JsonSerializer.Serialize(Catalog.Seed, Json)));
-        await cmd.ExecuteNonQueryAsync();
-    }
+    public Task Reset(CancellationToken ct = default) => Execute("dbo.usp_Reset", ct, NVarChar("@CatalogJson", -1, CatalogJson));
 
-    public async Task<PostResult> PostJournal(string externalRef, long subtotalCents, long taxCents, DateTimeOffset now)
+    public async Task<PostResult> PostJournal(string externalRef, long subtotalCents, long taxCents, DateTimeOffset now, CancellationToken ct = default)
     {
-        await using var c = await Open();
-        await using var cmd = Proc(c, "dbo.usp_PostJournal", ("@ExternalRef", externalRef), ("@SubtotalCents", subtotalCents), ("@TaxCents", taxCents), ("@Now", now));
-        await using var r = await cmd.ExecuteReaderAsync();
-        await r.ReadAsync();
+        await using var c = await Open(ct);
+        await using var cmd = Proc(c, "dbo.usp_PostJournal", ExternalRef(externalRef), BigInt("@SubtotalCents", subtotalCents), BigInt("@TaxCents", taxCents), Time("@Now", now));
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        await r.ReadAsync(ct);
         return new PostResult(r.GetString(0), r.GetBoolean(1));
     }
 
-    public async Task<IReadOnlyList<JournalEntry>> Entries()
+    public async Task<PostResult?> PostAdjustment(string externalRef, long subtotalCents, long taxCents, DateTimeOffset now, CancellationToken ct = default)
     {
-        await using var c = await Open();
-        await using var cmd = new SqlCommand(@"
-SELECT j.DocId, j.ExternalRef, j.PostedAt, l.Account, l.DebitCents, l.CreditCents
-FROM dbo.ErpJournal j JOIN dbo.ErpJournalLines l ON l.DocId = j.DocId
-ORDER BY j.DocId, l.LineSeq", c);
-        await using var r = await cmd.ExecuteReaderAsync();
-        var map = new Dictionary<string, JournalEntry>();
-        while (await r.ReadAsync())
-        {
-            var doc = r.GetString(0);
-            if (!map.TryGetValue(doc, out var e)) map[doc] = e = new JournalEntry(doc, r.GetString(1), r.GetDateTimeOffset(2), []);
-            e.Lines.Add(new JournalLine(r.GetString(3), r.GetInt64(4), r.GetInt64(5)));
-        }
-        return map.Values.ToList();
+        await using var c = await Open(ct);
+        await using var cmd = Proc(c, "dbo.usp_PostAdjustment", ExternalRef(externalRef), BigInt("@SubtotalCents", subtotalCents), BigInt("@TaxCents", taxCents), Time("@Now", now));
+        return await cmd.ExecuteScalarAsync(ct) is string doc ? new PostResult(doc, false) : null;
     }
 
-    public async Task Remove(string externalRef)
+    public async Task<IReadOnlyList<JournalEntry>> Entries(CancellationToken ct = default)
     {
-        await using var c = await Open();
-        await using var cmd = new SqlCommand(@"
-SET XACT_ABORT ON; BEGIN TRAN;
-DECLARE @d varchar(20) = (SELECT DocId FROM dbo.ErpJournal WHERE ExternalRef = @x);
-DELETE FROM dbo.ErpJournalLines WHERE DocId = @d;
-DELETE FROM dbo.ErpJournal WHERE DocId = @d;
-COMMIT;", c);
-        cmd.Parameters.Add("@x", SqlDbType.VarChar, 40).Value = externalRef;
-        await cmd.ExecuteNonQueryAsync();
+        await using var c = await Open(ct);
+        await using var cmd = Proc(c, "dbo.usp_Journals");
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        return await ReadJournals(r, ct);
     }
 
-    public async Task Tamper(string externalRef, long deltaCents)
-    {
-        await using var c = await Open();
-        await using var cmd = new SqlCommand(@"
-UPDATE l SET DebitCents = CASE WHEN l.Account = '1200' THEN l.DebitCents + @d ELSE l.DebitCents END,
-             CreditCents = CASE WHEN l.Account = '4000' THEN l.CreditCents + @d ELSE l.CreditCents END
-FROM dbo.ErpJournalLines l JOIN dbo.ErpJournal j ON j.DocId = l.DocId WHERE j.ExternalRef = @x", c);
-        cmd.Parameters.Add("@x", SqlDbType.VarChar, 40).Value = externalRef;
-        cmd.Parameters.Add("@d", SqlDbType.BigInt).Value = deltaCents;
-        await cmd.ExecuteNonQueryAsync();
-    }
+    public Task Remove(string externalRef, CancellationToken ct = default) => Execute("dbo.usp_DemoRemoveJournals", ct, ExternalRef(externalRef));
+
+    public Task Tamper(string externalRef, long deltaCents, CancellationToken ct = default) =>
+        Execute("dbo.usp_DemoTamperJournal", ct, ExternalRef(externalRef), BigInt("@DeltaCents", deltaCents));
 }

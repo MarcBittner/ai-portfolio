@@ -9,6 +9,8 @@ public class OrderMathTests
     [InlineData(0, 0)]
     [InlineData(1, 0)]
     [InlineData(61, 5)]
+    [InlineData(199, 16)]
+    [InlineData(200, 17)] // exactly 16.5 cents: the half rounds up
     [InlineData(6500, 536)]
     [InlineData(12900, 1064)]
     public void Tax_is_integer_half_up_at_8_25_percent(long subtotal, long tax) => Assert.Equal(tax, OrderMath.Tax(subtotal));
@@ -32,15 +34,15 @@ public class ReconcilerTests
     static readonly DateTimeOffset T = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
 
     static JournalEntry J(string xref, long debit, long credit) =>
-        new("JE-1", xref, T, [new("1200", debit, 0), new("4000", 0, credit)]);
+        new("JE-1", xref, T, EntryTypes.Sale, [new("1200", debit, 0), new("4000", 0, credit)]);
 
     [Fact]
     public void Reports_each_finding_kind()
     {
-        var orders = new List<(long, long, string, DateTimeOffset)>
+        var orders = new List<OrderState>
         {
-            (1, 100, "Posted", T), (2, 200, "Posted", T), (3, 300, "Posted", T),
-            (4, 400, "DeadLetter", T), (5, 500, "Pending", T.AddSeconds(-60)), (6, 600, "Pending", T),
+            new(1, 100, "Posted", T), new(2, 200, "Posted", T), new(3, 300, "Posted", T),
+            new(4, 400, "DeadLetter", T), new(5, 500, "Pending", T.AddSeconds(-60)), new(6, 600, "Pending", T),
         };
         var journals = new List<JournalEntry> { J("ORD-1", 100, 100), J("ORD-2", 250, 250), J("ORD-99", 70, 70), J("ORD-6", 5, 9) };
         var r = Reconciler.Compute(orders, journals, T, 20);
