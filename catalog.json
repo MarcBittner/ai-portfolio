@@ -1928,5 +1928,10 @@
     "name": "broker-submission-desk",
     "tag": "Insurance submissions: code accepts only fields it can quote from the document, a person settles conflicts, quotes are compared on coverage, and carrier appetite is searched.",
     "url": "https://broker-submission-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-taint-firewall",
+    "tag": "A firewall for an AI security agent's tool calls: code checks identity, grants, secrets and egress on every call, so a poisoned document cannot make it act.",
+    "url": "https://agent-taint-firewall.demo.tanglement.ai"
   }
 ]
