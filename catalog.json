@@ -1868,5 +1868,10 @@
     "name": "graphql-kafka-load-review",
     "tag": "Design review for a loan-offer GraphQL gateway on Kafka: load-test it, let a model propose a change, and let the same load test and change-control gates decide.",
     "url": "https://graphql-kafka-load-review.demo.tanglement.ai"
+  },
+  {
+    "name": "mysql-rds-cutover-rehearsal",
+    "tag": "Rehearses an on-prem MySQL to RDS cutover on two real database servers under live writes: GO only if the switch and the way back lose nothing; a model reads the worry and the log.",
+    "url": "https://mysql-rds-cutover-rehearsal.demo.tanglement.ai"
   }
 ]
