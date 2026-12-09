@@ -40,6 +40,7 @@ def test_no_model_is_an_incomplete_eval(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
     report = compare(suite(Config(), ["aml-clean"]), suite(Config(planner="model"), ["aml-clean"]))
     assert report["release"] == "blocked" and "incomplete" in report["blockers"][0]
+    assert report["passed"] == 0
 
 
 def test_mcp_handshake_list_and_write_refusal():
