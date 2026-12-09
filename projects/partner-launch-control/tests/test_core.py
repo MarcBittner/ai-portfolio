@@ -75,6 +75,9 @@ def test_agent_gate_holds_writes_and_chains_audit():
 def test_model_cannot_invent_arguments():
     plan = {"tool": "get_order_status", "args": {"order_id": "ord_nor_9999"}}
     assert not agent.grounded(plan, "where is my order?")
+    glued = {"tool": "submit_formation_order", "args": {"contact_email": "owner a@example.com"}}
+    assert not agent.grounded(glued, "owner a@example.com")
+    assert post(body=ORDER.replace("a@example.com", "owner a@example.com")).json()["error"] == "wrong_format"
 
 
 def test_mcp():

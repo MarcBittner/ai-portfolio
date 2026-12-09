@@ -17,7 +17,7 @@ Pick a partner (start with Northwind Neobank) and press the six buttons in order
 
 ## Why it is built this way
 
-- **The code decides, the model reads and drafts.** Signatures, breaking changes, permissions and the verdict come from tested code. A model's tool call is checked against the tool's scope and arguments, it may not invent an order id, name or email, and it can add launch risks but never remove one. A risk it reports must quote the notes word for word.
+- **The code decides, the model reads and drafts.** Signatures, breaking changes, permissions and the verdict come from tested code. A model's tool call is checked against the tool's scope and arguments, it may not invent an order id, name or email, and it can add launch risks but never remove one. A risk it reports must quote a whole sentence of the notes.
 - **Agent actions get the same rules as API calls, plus a person.** Anything that files or spends waits for approval, and every attempt, including refused ones, lands in a hash-chained log.
 - **Launch readiness is evidence, not a checklist someone ticks.** Criteria are computed from what actually happened in the sandbox.
 - **Compatibility is judged per partner.** "Breaking" is a property of the change; who it breaks depends on what each partner sends and reads.

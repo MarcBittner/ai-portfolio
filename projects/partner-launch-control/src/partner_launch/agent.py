@@ -141,6 +141,9 @@ def rules_plan(text: str) -> dict:
 
 def grounded(plan: dict, text: str) -> bool:
     """A model may not invent an order id, email or business name."""
+    email = plan["args"].get("contact_email")
+    if email and not re.fullmatch(r"\S+@\S+", str(email)):
+        return False
     return all(
         str(v).lower() in text.lower()
         for k, v in plan["args"].items()
