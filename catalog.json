@@ -1673,5 +1673,10 @@
     "name": "permission-aware-rag-connector",
     "tag": "RAG connector for a company's own data: model maps an unknown export, permissions filter before search, cited answers checked, audit chain, acceptance run, Helm/Terraform.",
     "url": "https://permission-aware-rag-connector.demo.tanglement.ai"
+  },
+  {
+    "name": "intake-handoff-redaction-desk",
+    "tag": "Intake notes to operations tickets: identifiers masked and clinical text withheld before the model, approval, retries, privacy eval, usage tracking",
+    "url": "https://intake-handoff-redaction-desk.demo.tanglement.ai"
   }
 ]
