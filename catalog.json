@@ -1998,5 +1998,10 @@
     "name": "onprem-to-gcp-migration-planner",
     "tag": "Plan a data-center to Google Cloud move: code places each server and gates each cutover, a model reads owner notes for blockers, Terraform and runbook included.",
     "url": "https://onprem-to-gcp-migration-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-brand-landing-zone",
+    "tag": "Describe a new storefront brand in plain words and get gated Terraform, Argo CD and burn-rate alert files; a model reads the request and code decides.",
+    "url": "https://multi-brand-landing-zone.demo.tanglement.ai"
   }
 ]
