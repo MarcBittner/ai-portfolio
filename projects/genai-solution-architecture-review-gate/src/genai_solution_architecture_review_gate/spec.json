@@ -1,0 +1,439 @@
+{
+ "name": "genai-solution-architecture-review-gate",
+ "title": "GenAI solution architecture review gate",
+ "tagline": "Reviews an enterprise GenAI solution design against architecture standards (gateway, residency, PII, access control, approval, eval, monitoring, resilience) and explains the verdict with verified citations.",
+ "intro": "An architecture board reviews many GenAI designs against the same standards. Pick a design or edit its facts: the gate answers block, review, pass or needs-info, showing which standard failed and why. A missing fact is never guessed. Designs shown are fictional.",
+ "fields": [],
+ "guided": [
+  {
+   "id": "claims-assistant-ok",
+   "label": "Compliant design"
+  },
+  {
+   "id": "wrong-region",
+   "label": "Residency breach"
+  },
+  {
+   "id": "review-pair",
+   "label": "Two review items"
+  },
+  {
+   "id": "unknown-region",
+   "label": "Unknown fact: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "Model access through the approved gateway",
+   "field": "model_access",
+   "op": "eq",
+   "value": "gateway",
+   "sev": "block",
+   "why": "direct provider keys bypass logging, quotas and the model allow-list",
+   "fix": "route every model call through the approved gateway"
+  },
+  {
+   "id": "R2",
+   "title": "Data residency matches the data class",
+   "field": "region_ok",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "regulated data processed outside its approved region is a compliance breach",
+   "fix": "pin the deployment and the model endpoint to the approved region"
+  },
+  {
+   "id": "R3",
+   "title": "PII is redacted before the prompt",
+   "field": "pii_redaction",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "raw personal data in prompts ends up in provider logs",
+   "fix": "add a redaction stage before any model call"
+  },
+  {
+   "id": "R4",
+   "title": "Retrieval respects caller permissions",
+   "field": "rag_acl",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "a shared index without access filtering leaks documents across teams",
+   "fix": "filter retrieval by the caller's entitlements"
+  },
+  {
+   "id": "R5",
+   "title": "Human approval on write actions",
+   "field": "write_approval",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "an agent that writes to systems of record without approval cannot be audited",
+   "fix": "require approval for every write tool call"
+  },
+  {
+   "id": "R6",
+   "title": "Offline eval gate in the release path",
+   "field": "eval_gate",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "a model or prompt change with no eval ships regressions silently",
+   "fix": "add a labelled eval as a required pipeline step"
+  },
+  {
+   "id": "R7",
+   "title": "Monitoring covers quality and cost",
+   "field": "monitoring",
+   "op": "has",
+   "value": "drift",
+   "sev": "review",
+   "why": "latency alone misses quality drift and runaway spend",
+   "fix": "add drift and per-tenant cost alerts"
+  },
+  {
+   "id": "R8",
+   "title": "Fallback model or degraded mode",
+   "field": "fallback",
+   "op": "ne",
+   "value": "none",
+   "sev": "review",
+   "why": "a single provider outage becomes a full outage",
+   "fix": "define a secondary model or a graceful degraded mode"
+  },
+  {
+   "id": "R9",
+   "title": "Availability target of 99.9 percent or higher",
+   "field": "availability_target",
+   "op": "ge",
+   "value": 99.9,
+   "sev": "review",
+   "why": "enterprise AI workloads need an explicit HA target to size against",
+   "fix": "set the target and design multi-zone"
+  },
+  {
+   "id": "R10",
+   "title": "Event-driven integration is idempotent",
+   "field": "idempotent_consumers",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "redelivered events duplicate side effects",
+   "fix": "add idempotency keys on every consumer"
+  }
+ ],
+ "cases": [
+  {
+   "id": "claims-assistant-ok",
+   "title": "Claims assistant, fully compliant design",
+   "expected": "pass",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "direct-keys",
+   "title": "Support bot calling a provider SDK directly",
+   "expected": "block",
+   "facts": {
+    "model_access": "direct-sdk",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "wrong-region",
+   "title": "EU customer data sent to a US model endpoint",
+   "expected": "block",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": false,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "raw-pii",
+   "title": "Underwriting summarizer sending raw PII",
+   "expected": "block",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": false,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "shared-index",
+   "title": "Knowledge search over one shared vector index",
+   "expected": "block",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": false,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "auto-writes",
+   "title": "Agent updating the CRM without approval",
+   "expected": "block",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": false,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "no-eval",
+   "title": "Prompt changes shipping without an eval",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": false,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "latency-only",
+   "title": "Monitoring limited to latency",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "single-provider",
+   "title": "One provider, no fallback",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "none",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "low-availability",
+   "title": "99.5 percent target for a core workflow",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.5,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "two-blocks",
+   "title": "Direct SDK plus no PII redaction",
+   "expected": "block",
+   "facts": {
+    "model_access": "direct-sdk",
+    "region_ok": true,
+    "pii_redaction": false,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "review-pair",
+   "title": "No eval and no fallback",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": false,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "none",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "unknown-region",
+   "title": "Residency not yet confirmed",
+   "expected": "needs-info",
+   "facts": {
+    "model_access": "gateway",
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "unknown-acl",
+   "title": "Retrieval design not documented",
+   "expected": "needs-info",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.95,
+    "idempotent_consumers": true
+   }
+  },
+  {
+   "id": "edge-availability",
+   "title": "Exactly 99.9 percent, all else compliant",
+   "expected": "pass",
+   "facts": {
+    "model_access": "gateway",
+    "region_ok": true,
+    "pii_redaction": true,
+    "rag_acl": true,
+    "write_approval": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "fallback": "secondary-model",
+    "availability_target": 99.9,
+    "idempotent_consumers": true
+   }
+  }
+ ]
+}
