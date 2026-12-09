@@ -19,8 +19,13 @@ resource db 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   parent: sql
   name: 'orders'
   location: location
-  sku: { name: 'GP_S_Gen5_1', tier: 'GeneralPurpose' }
-  properties: { autoPauseDelay: 60, minCapacity: json('0.5') }
+  sku: { name: 'GP_S_Gen5_2', tier: 'GeneralPurpose', family: 'Gen5', capacity: 2 }
+  properties: {
+    autoPauseDelay: 60
+    minCapacity: json('0.5')
+    useFreeLimit: true
+    freeLimitExhaustionBehavior: 'AutoPause'
+  }
 }
 
 resource allowAzure 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = {
@@ -32,7 +37,7 @@ resource allowAzure 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = {
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: '${name}-plan'
   location: location
-  sku: { name: 'B1', tier: 'Basic' }
+  sku: { name: 'F1', tier: 'Free' }
   kind: 'linux'
   properties: { reserved: true }
 }
@@ -46,7 +51,7 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|8.0'
       healthCheckPath: '/health'
-      alwaysOn: true
+      alwaysOn: false
       appSettings: [
         { name: 'Store__Kind', value: 'sqlserver' }
       ]

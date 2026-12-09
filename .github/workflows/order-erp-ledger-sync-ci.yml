@@ -2,10 +2,13 @@ name: order-erp-ledger-sync-ci
 on:
   workflow_dispatch:
   push:
-    paths: ['projects/order-erp-ledger-sync/**']
+    paths: ['projects/order-erp-ledger-sync/**', '.github/workflows/order-erp-ledger-sync-ci.yml']
+
+permissions:
+  contents: read
 
 jobs:
-  order-erp-ledger-sync:
+  build-test:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -24,6 +27,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/OrderLedger.Api -c Release -warnaserror
+      - name: Build the shared contracts library for .NET Framework 4.8 and .NET Standard 2.0
+        run: dotnet build src/OrderLedger.Contracts -c Release -warnaserror
       - run: dotnet test tests/OrderLedger.Tests --logger "console;verbosity=normal"
       - run: cat tests/OrderLedger.Tests/bin/Debug/net8.0/perf-results.md
       - uses: actions/setup-node@v4
@@ -33,3 +38,70 @@ jobs:
       - run: npm run build
         working-directory: projects/order-erp-ledger-sync/web
       - run: docker build -t order-ledger-sync .
+
+  framework48:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: projects/order-erp-ledger-sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: Run the contracts library on the real .NET Framework 4.8 runtime
+        run: dotnet run -c Release --project tests/OrderLedger.Framework.Smoke
+      - name: IIS deploy script, publish and web.config (IIS site step skipped on a hosted runner)
+        shell: pwsh
+        run: ./deploy/onprem/deploy-iis.ps1 -SkipIis -SqlConnection 'Server=sql;Database=OrderLedger;Integrated Security=True'
+
+  security:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/order-erp-ledger-sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: NuGet vulnerabilities (direct and transitive), fail on high or critical
+        run: |
+          set -euo pipefail
+          for p in src/OrderLedger.Api src/OrderLedger.Contracts tests/OrderLedger.Tests benchmarks/OrderLedger.Bench; do
+            dotnet restore "$p" >/dev/null
+            dotnet list "$p" package --vulnerable --include-transitive | tee -a vuln.txt
+          done
+          if grep -E '^\s+>.*\s(High|Critical)\s' vuln.txt; then echo "high or critical NuGet vulnerability"; exit 1; fi
+      - name: Secret scan, filesystem misconfiguration and dependency scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: projects/order-erp-ledger-sync
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - run: docker build -t order-ledger-sync:scan .
+      - name: Container image scan (Trivy), fail on fixed high or critical
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: order-ledger-sync:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: csharp
+          build-mode: manual
+      - run: dotnet build projects/order-erp-ledger-sync/src/OrderLedger.Api -c Release
+      - uses: github/codeql-action/analyze@v3
+        with: { category: /language:csharp }

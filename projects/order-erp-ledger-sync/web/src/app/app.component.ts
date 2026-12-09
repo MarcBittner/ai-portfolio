@@ -1,14 +1,15 @@
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Finding, JournalEntry, Order, Product, Reconciliation, Status } from './models';
+import { F0911Batch, Finding, JournalEntry, Order, Product, Reconciliation, Status, WebhookResult } from './models';
 
 const ACCOUNT_NAMES: Record<string, string> = { '1200': 'Accounts receivable', '4000': 'Sales revenue', '2200': 'Sales tax payable' };
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, JsonPipe],
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit, OnDestroy {
@@ -17,6 +18,8 @@ export class AppComponent implements OnInit, OnDestroy {
   ledger = signal<JournalEntry[]>([]);
   rec = signal<Reconciliation | null>(null);
   status = signal<Status | null>(null);
+  jde = signal<F0911Batch | null>(null);
+  hook = signal<WebhookResult | null>(null);
   message = signal('');
   qty: Record<string, number> = {};
   customer = 'acme-outdoor-0042';
@@ -41,6 +44,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.http.get<JournalEntry[]>('/api/ledger').subscribe(v => this.ledger.set(v));
     this.http.get<Reconciliation>('/api/reconciliation').subscribe(v => this.rec.set(v));
     this.http.get<Status>('/api/status').subscribe(v => this.status.set(v));
+    this.http.get<F0911Batch>('/api/jde/f0911').subscribe(v => this.jde.set(v));
   }
 
   money(cents: number): string {
@@ -93,6 +97,12 @@ export class AppComponent implements OnInit, OnDestroy {
   loseReply(): void { this.post('/api/erp/lose-reply', { count: 1 }, 'The next post will be written by the ERP but the reply is lost.'); }
   drift(kind: 'tamper' | 'delete'): void {
     this.post('/api/erp/drift', { kind }, kind === 'delete' ? 'Deleted the newest journal inside the ERP.' : 'Changed the newest journal amount inside the ERP by $5.00.');
+  }
+  sendWebhook(mode: 'new' | 'replay' | 'bad-signature'): void {
+    this.http.post<WebhookResult>('/api/webhooks/shopify/sample?mode=' + mode, {}).subscribe({
+      next: r => { this.hook.set(r); this.refresh(); },
+      error: (e: HttpErrorResponse) => this.message.set(e.error?.message ?? e.message),
+    });
   }
   runSync(): void { this.post('/api/sync/run'); }
   repair(): void { this.post('/api/reconciliation/repair', {}, 'Repair re-queued the affected orders; the worker re-posts them.'); }
