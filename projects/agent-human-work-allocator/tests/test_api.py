@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from ahwa import api, gateway
 
 client = TestClient(api.app)
+ALL = ["phi_workspace", "lose_engineer", "reviewer_agent", "audit_freeze"]
 
 
 def _wait(job):
@@ -78,3 +79,26 @@ def test_intake_merge_keeps_cautious_values(fake_gateway):
     r = client.post("/api/intake", json={"text": "Adjusters read uploaded medical bills for treatment dates on the claim file"}).json()
     d = _wait(r["job"])
     assert d["applied"] == {"initiative": "claims", "cls": "phi", "blast": "medium"} and d["raised"]
+
+
+@pytest.mark.parametrize("text", [
+    "The bottleneck in our engineering plan is clearly the engineer hours, as we are using 222.2 out of a possible 225 hours. "
+    "With only 3 deferred engineer hours left, we need to optimize our usage to avoid delays.",
+    "Engineer hours are the limit: 3 items committed and 11 deferred.",
+    "Engineer hours are the limit, with 225 hours left.",
+])
+def test_board_rejects_number_given_the_wrong_meaning(fake_gateway, text):
+    fake_gateway(text)
+    d = _wait(client.post("/api/board", json={"scenarios": ALL}).json()["job"])
+    assert d["facts"]["deferred"] == 3 and d["facts"]["hours_used"] == 222.2
+    assert d["ok"] is False and d["check"]
+
+
+@pytest.mark.parametrize("text", [
+    "We committed 11 items and deferred 3 because engineer hours are the limit.",
+    "Engineer hours are the bottleneck: 222.2 of 225 engineer hours are used, 11 work items are committed and 3 are deferred.",
+    "11 committed, 3 deferred; engineer hours limit us, and agents saved 169.8 hours after review and rework.",
+])
+def test_board_keeps_faithful_wordings(text):
+    from ahwa import draft, engine
+    assert draft.verify_board(text, engine.plan(frozenset(ALL))) == (True, "")
