@@ -31,9 +31,10 @@ if [ "${2:-}" != "--no-build" ]; then
   echo "built run $RUN"
 fi
 
-BOX=${ORACLE_TARGET:-$(box_of "$P")}
+PREV=$(box_of "$P")
+BOX=${ORACLE_TARGET:-$PREV}
 SSH="box_ssh $BOX"
-DOCKER=docker; [ "$BOX" = A1 ] || DOCKER="sudo docker"
+DOCKER=$(box_docker "$BOX")
 ghcr_login "$BOX"
 $SSH bash -s <<REMOTE
 set -euo pipefail
@@ -61,6 +62,7 @@ else
   point_a1 "$BOX" "$P" "$HOSTNAME_.$DOMAIN"
   box_ssh A1 "docker rm -f demo-$P >/dev/null 2>&1 || true"
 fi
+[ "$PREV" = "$BOX" ] || [ "$PREV" = A1 ] || box_ssh "$PREV" "sudo docker rm -f demo-$P >/dev/null 2>&1 || true"
 record_box "$ROOT/scripts/demo-hosts.json" "$P" "$BOX"
 
 if public_ok "$HOSTNAME_.$DOMAIN"; then

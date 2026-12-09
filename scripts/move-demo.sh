@@ -10,7 +10,7 @@ ROOT=$(git rev-parse --show-toplevel)
 . "$ROOT/scripts/demo-box.sh"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 
-box_ssh A1 "docker inspect demo-$P && docker image inspect \$(docker inspect -f '{{.Image}}' demo-$P) && echo '[\"'\$(sed -n 's/^@[^ ]* host \([^ ]*\).*/\1/p' /opt/demos/wild/$P.caddy)'\"]'" > "$TMP/inspect"
+box_ssh A1 "docker inspect demo-$P && { x=\$(docker image inspect \$(docker inspect -f '{{.Image}}' demo-$P) 2>/dev/null) || x=\$(docker image inspect \$(docker inspect -f '{{.Config.Image}}' demo-$P)); } && echo \"\$x\" && echo '[\"'\$(sed -n 's/^@[^ ]* host \([^ ]*\).*/\1/p' /opt/demos/wild/$P.caddy)'\"]'" > "$TMP/inspect"
 python3 - "$P" "$TMP" <<'PY'
 import json, shlex, sys
 p, tmp = sys.argv[1:]
