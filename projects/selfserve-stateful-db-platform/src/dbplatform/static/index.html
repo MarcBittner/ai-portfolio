@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-service database platform</title>
+<style>
+:root{--bg:#0f1216;--card:#181d23;--line:#2b333d;--fg:#e6e9ee;--mute:#94a0ae;--acc:#5aa9ff;--bad:#ff6b6b;--warn:#ffc14d;--ok:#4fd18b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+textarea,input,select{width:100%;background:#0c0f12;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+input,select{width:auto}button{background:var(--acc);color:#04121f;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;margin:6px 6px 0 0}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+pre{background:#0c0f12;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:240px;font-size:12px;white-space:pre-wrap}
+.mute{color:var(--mute)}.block{color:var(--bad);font-weight:600}.warn{color:var(--warn)}.ok{color:var(--ok)}
+.tier{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}svg{width:100%;height:200px;background:#0c0f12;border-radius:6px}
+[hidden]{display:none}
+</style></head><body><main>
+<h1>Self-service database platform</h1>
+<div class="mute">Ask for a cluster in plain English. A model reads the request; tested code decides what is allowed, renders the GitOps files and gates the rollout. Everything is synthetic and the apply is simulated.</div>
+
+<section><h2>1. Ask</h2>
+<div id="samples"></div>
+<textarea id="text" rows="3" aria-label="request"></textarea>
+<button id="propose">Propose a cluster</button> <span id="busy" class="mute"></span></section>
+
+<section id="specbox" hidden><h2>2. What was understood <span id="tier" class="tier"></span></h2>
+<table><thead><tr><th>Field</th><th>Value</th><th>Source</th><th>Note</th></tr></thead><tbody id="rows"></tbody></table></section>
+
+<section id="planbox" hidden><h2>3. Guardrails and plan</h2><div id="verdict"></div><ul id="findings"></ul>
+<button id="fix" class="ghost" hidden>Apply the suggested fixes</button><div class="grid" id="files"></div></section>
+
+<section id="applybox" hidden><h2>4. Roll out under load</h2>
+<label>Inject <select id="fault"></select></label> <input id="approver" placeholder="approver name (prod)" aria-label="approver">
+<button id="apply">Approve and roll out</button><div id="result"></div>
+<div id="chartbox" hidden><svg id="chart" viewBox="0 0 1000 200" preserveAspectRatio="none"></svg>
+<div class="mute">p99 latency per tick under generated load; dashed line is the SLO gate.</div><pre id="events"></pre></div>
+<div id="diag" hidden><h2>Why it stopped</h2><div id="cause"></div><button id="explain" class="ghost">Explain to the team (model)</button><div id="explained"></div></div>
+<div id="audit"></div></section>
+
+<section><h2>5. How good is the reader?</h2><button id="evalbtn" class="ghost">Run the eval</button><div id="evalout"></div></section>
+<p class="mute">Source and technical details: <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/selfserve-stateful-db-platform#technical-details">README</a></p>
+</main><script>
+const $=id=>document.getElementById(id);let plan=null,samples=[];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request failed');return d}
+function table(head,rows){const t=el('table'),h=el('tr');head.forEach(x=>h.append(el('th',x)));t.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(c=>tr.append(el('td',String(c??''))));t.append(tr)});return t}
+function showPlan(p){plan=p;$('planbox').hidden=$('applybox').hidden=false;$('result').textContent='';$('chartbox').hidden=$('diag').hidden=true;
+ $('verdict').replaceChildren(el('span',p.blocked?'BLOCKED':'ALLOWED',p.blocked?'block':'ok'),
+  el('span',`  ${p.spec.name} on ${p.spec.cloud} ${p.spec.region}: about $${p.monthly_usd}/month, ${p.capacity_qps} QPS capacity, plan ${p.plan_id}`));
+ $('findings').replaceChildren(...p.findings.map(f=>{const li=el('li');li.append(el('span',`${f.level} · ${f.rule}: `,f.level),el('span',f.why));return li}));
+ $('fix').hidden=!p.findings.some(f=>Object.keys(f.fix).length);
+ $('files').replaceChildren(...Object.entries(p.files).map(([n,c])=>{const d=el('div');d.append(el('div',n,'mute'),el('pre',c));return d}));
+ $('apply').disabled=p.blocked}
+async function replan(spec){showPlan(await api('/api/plan',{spec,fault:$('fault').value}))}
+function guard(fn){return async()=>{try{await fn()}catch(e){$('busy').textContent='';$('result').replaceChildren(el('div',e.message,'block'));if($('applybox').hidden)$('busy').textContent=e.message}}}
+$('propose').onclick=guard(async()=>{$('propose').disabled=true;$('busy').textContent='reading the request (a free CPU model can take a little while)…';
+ try{$('fault').value='none';const p=await api('/api/propose',{text:$('text').value});
+  $('specbox').hidden=false;$('tier').textContent=`${p.model.tier}: ${p.model.label}`;
+  $('rows').replaceChildren(...p.rows.map(r=>{const tr=el('tr');[r.field,r.value,r.source,r.note].forEach(c=>tr.append(el('td',String(c))));return tr}));
+  showPlan(p);$('busy').textContent=''}finally{$('propose').disabled=false}});
+$('fix').onclick=guard(async()=>{const s={...plan.spec};plan.findings.forEach(f=>Object.assign(s,f.fix));await replan(s)});
+$('fault').onchange=guard(async()=>{if(plan)await replan(plan.spec)});
+function chart(r){const max=Math.max(r.peak_p99,r.slo_ms)*1.1,x=i=>i/Math.max(r.series.length-1,1)*1000,y=v=>200-v/max*190;
+ const ns='http://www.w3.org/2000/svg',mk=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+ $('chart').replaceChildren(mk('line',{x1:0,x2:1000,y1:y(r.slo_ms),y2:y(r.slo_ms),stroke:'#ffc14d','stroke-dasharray':'8 6'}),
+  mk('polyline',{points:r.series.map((p,i)=>x(i)+','+y(p.p99)).join(' '),fill:'none',stroke:r.status==='succeeded'?'#4fd18b':'#ff6b6b','stroke-width':3,'vector-effect':'non-scaling-stroke'}))}
+$('apply').onclick=guard(async()=>{const r=await api('/api/apply',{spec:plan.spec,fault:$('fault').value,plan_id:plan.plan_id,approver:$('approver').value});
+ $('result').replaceChildren(el('div',`${r.status.toUpperCase()}: ${r.upgraded} of ${r.total} replicas, peak p99 ${r.peak_p99} ms (gate ${r.slo_ms} ms)`,r.status==='succeeded'?'ok':'block'));
+ $('chartbox').hidden=false;chart(r);$('events').textContent=r.events.join('\n');$('diag').hidden=!r.diagnosis;$('explained').textContent='';
+ if(r.diagnosis)$('cause').replaceChildren(el('div',`${r.diagnosis.cause}: ${r.diagnosis.action}`),el('pre',r.diagnosis.evidence.join('\n')));
+ $('audit').replaceChildren(el('h2','Audit trail (hash chained)'),table(['time','cluster','plan','approver','outcome','hash'],r.audit.map(a=>[a.at,a.cluster,a.plan_id,a.approver,a.outcome,a.hash])))});
+$('explain').onclick=guard(async()=>{$('explained').textContent='asking the model…';const e=await api('/api/explain',{spec:plan.spec,fault:$('fault').value,plan_id:plan.plan_id});
+ $('explained').replaceChildren(el('p',e.text),el('span',`${e.tier}: ${e.label}`,'tier'))});
+$('evalbtn').onclick=guard(async()=>{const r=await api('/api/eval');
+ $('evalout').replaceChildren(el('p',`Rules alone: ${r.correct}/${r.total} stated fields read correctly; gate ${Math.round(r.floor*100)}%: ${r.passed?'PASS':'FAIL'}. This measures the offline reader only, not the model.`,r.passed?'ok':'block'),
+  table(['field','correct','cases'],Object.entries(r.fields).map(([k,v])=>[k,v.correct,v.total])),el('p','Misses, shown rather than hidden:','mute'),
+  table(['request','field','expected','got'],r.misses.map(m=>[m.request,m.field,m.want??'—',m.got??'—'])))});
+api('/api/samples').then(d=>{samples=d.samples;$('samples').replaceChildren(...samples.map(s=>{const b=el('button',s.name,'ghost');b.onclick=()=>{$('text').value=s.text};return b}));
+ $('text').value=samples[0].text;$('fault').replaceChildren(...Object.entries(d.faults).map(([k,v])=>{const o=el('option',v);o.value=k;return o}))});
+</script></body></html>

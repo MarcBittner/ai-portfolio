@@ -1,0 +1,43 @@
+{{- range $shard := until (int .Values.shards) }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $.Release.Name }}-s{{ add1 $shard }}
+spec:
+  serviceName: {{ $.Release.Name }}
+  replicas: {{ $.Values.replicasPerShard }}
+  updateStrategy: {type: OnDelete}
+  selector:
+    matchLabels: {app: {{ $.Release.Name }}, shard: "{{ add1 $shard }}"}
+  template:
+    metadata:
+      labels: {app: {{ $.Release.Name }}, shard: "{{ add1 $shard }}"}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 101, fsGroup: 101}
+      tolerations:
+        - {key: dedicated, value: database, effect: NoSchedule}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels: {app: {{ $.Release.Name }}, shard: "{{ add1 $shard }}"}
+      containers:
+        - name: server
+          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          env:
+            - {name: CACHE_SIZE_GI, value: "{{ $.Values.server.cacheSizeGi }}"}
+            - {name: RETENTION_DAYS, value: "{{ $.Values.server.retentionDays }}"}
+          resources:
+            requests: {memory: {{ $.Values.resources.memoryRequestGi }}Gi}
+            limits: {memory: {{ $.Values.resources.memoryLimitGi }}Gi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/db}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: {{ $.Values.storage.sizeGi }}Gi}}
+{{- end }}

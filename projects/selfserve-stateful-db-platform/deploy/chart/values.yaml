@@ -1,0 +1,8 @@
+image: {repository: registry.internal.example/columnar-db, tag: "24.8"}
+shards: 1
+replicasPerShard: 1
+resources: {memoryRequestGi: 24, memoryLimitGi: 27}
+server: {cacheSizeGi: 8, retentionDays: 30}
+storage: {sizeGi: 500}
+service: {internalOnly: true}
+podDisruptionBudget: {maxUnavailable: 1}
