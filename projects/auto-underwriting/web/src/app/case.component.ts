@@ -17,21 +17,23 @@ const MAX_CODES = 4;
     <article class="case" [class.mine]="mine()" [attr.data-case]="c.id">
       <h3>Case #{{ c.id }}: {{ c.applicantName }}, {{ money(c.loanAmountCents) }} <span class="badge {{ c.status }}">{{ statusLabel[c.status] }}</span></h3>
       <p>{{ kindLabel[c.kind] }}.
-        @for (reason of c.reasons; track $index) { <span class="chip">{{ state.reasonText(reason) }}</span> }
+        @for (reason of c.reasons; track $index) { <span class="chip">{{ state.caseReason(reason) }}</span> }
       </p>
       @if (c.resolvedBy) {
         <p>{{ statusLabel[c.status] }} by {{ c.resolvedBy }}@if (c.resolvedAt) {, {{ when(c.resolvedAt) }}}.</p>
       } @else {
         <p>
-          @if (sla() < 0) { <b class="bad-text">Overdue by {{ duration(sla()) }}</b> } @else { Due in {{ duration(sla()) }} }
+          @if (c.overdue) { <b class="bad-text">Overdue@if (sla() < 0) { by {{ duration(sla()) }}}</b> }
+          @else if (sla() > 0) { Due in {{ duration(sla()) }} }
+          @else { Due now }
           @if (c.firstReviewer) { · first step by <b>{{ c.firstReviewer }}</b>, someone else must finish }
           @else if (c.requiresSecondReviewer) { · approval needs two reviewers }
           @if (c.claimed) { · held by <b>{{ c.claimedBy }}</b> for <span class="n">{{ duration(lease()) }}</span> more }
         </p>
       }
-      <button type="button" class="secondary" (click)="view()">View decision</button>
+      <button type="button" class="secondary" (click)="view()" [attr.aria-label]="'View decision for case #' + c.id">View decision</button>
       @if (!c.resolvedBy && !mine()) {
-        <button type="button" class="claim" (click)="claim()" [disabled]="busy()">Claim as {{ state.reviewer() }}</button>
+        <button type="button" class="claim" (click)="claim()" [disabled]="busy()" [attr.aria-label]="'Claim as ' + state.reviewer() + ', case #' + c.id">Claim as {{ state.reviewer() }}</button>
       }
       @if (mine()) {
         <div class="stack">
@@ -50,13 +52,13 @@ const MAX_CODES = 4;
             </div>
           </fieldset>
           <div>
-            <button type="button" class="approve" (click)="act('Approve')" [disabled]="busy() || !reasonOk()">Approve</button>
-            <button type="button" class="decline" (click)="act('Decline')" [disabled]="busy() || !reasonOk() || !codes().length">Decline</button>
-            <button type="button" class="secondary info" (click)="act('RequestInfo')" [disabled]="busy() || !reasonOk()">Request information</button>
+            <button type="button" class="approve" (click)="act('Approve')" [attr.aria-label]="'Approve case #' + c.id" [disabled]="busy() || !reasonOk()">Approve</button>
+            <button type="button" class="decline" (click)="act('Decline')" [attr.aria-label]="'Decline case #' + c.id" [disabled]="busy() || !reasonOk() || !codes().length">Decline</button>
+            <button type="button" class="secondary info" (click)="act('RequestInfo')" [attr.aria-label]="'Request information on case #' + c.id" [disabled]="busy() || !reasonOk()">Request information</button>
           </div>
         </div>
       }
-      <p class="notice bad" role="alert" [hidden]="!error()">{{ error() }}</p>
+      <div role="alert">@if (error()) { <p class="notice bad">{{ error() }}</p> }</div>
     </article>
   `,
 })

@@ -1,7 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, exhaustMap, filter, forkJoin, interval, of, retry, startWith, switchMap, tap, timer } from 'rxjs';
-import { Api } from './api';
+import { Api, errorText } from './api';
+import { ruleName, sourceLabel } from './format';
 import { ApplicationDetail, ApplicationSummary, AuditEntry, Config, ProviderSettings, ReviewView, Rules } from './models';
 
 const POLL_MS = 3000;
@@ -26,7 +28,7 @@ export class State {
     return d && d.id === this.selectedId() ? d : null;
   });
   readonly reviewer = signal('');
-  readonly offline = signal(false);
+  readonly problem = signal('');
   readonly now = signal(Date.now());
   /** Bumped by a demo reset so that components drop what they remember about deleted records. */
   readonly generation = signal(0);
@@ -38,6 +40,13 @@ export class State {
     return this.reasonTexts().get(code) ?? code;
   }
 
+  /** A case reason is a rule id, "unavailable:<source>", or the text a reviewer typed when asking for an override. */
+  caseReason(reason: string): string {
+    if (reason.startsWith('unavailable:')) return `${sourceLabel(reason.slice('unavailable:'.length))} did not answer`;
+    const rule = this.rule(reason);
+    return rule ? ruleName(rule.name) : reason;
+  }
+
   rule(id: string) {
     return this.metrics().get(id);
   }
@@ -46,7 +55,7 @@ export class State {
     interval(1000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.now.set(Date.now()));
 
     forkJoin({ config: this.api.config(), rules: this.api.rules() }).pipe(
-      retry({ delay: () => { this.offline.set(true); return timer(POLL_MS); } }),
+      retry({ delay: (e: HttpErrorResponse) => { this.problem.set(errorText(e)); return timer(POLL_MS); } }),
       tap(({ config, rules }) => {
         this.config.set(config);
         this.rules.set(rules);
@@ -60,7 +69,7 @@ export class State {
       )),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(data => {
-      this.offline.set(false);
+      this.problem.set('');
       this.applications.set(data.applications);
       this.reviews.set(data.reviews);
       this.audit.set(data.audit);
@@ -106,6 +115,6 @@ export class State {
           return of(null);
         }),
       ),
-    }).pipe(catchError(() => { this.offline.set(true); return EMPTY; }));
+    }).pipe(catchError((e: HttpErrorResponse) => { this.problem.set(errorText(e)); return EMPTY; }));
   }
 }

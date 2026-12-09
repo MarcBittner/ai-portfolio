@@ -21,14 +21,14 @@ import { TraceComponent } from './trace.component';
         @if (state.config(); as c) { · ASP.NET Core 8, {{ c.store === 'sqlserver' ? 'SQL Server' : 'in-memory store' }}, Angular }
       </p>
     </header>
-    @if (state.offline()) { <p class="notice bad" role="alert">Cannot reach the server. Retrying…</p> }
+    <div role="alert">@if (state.problem()) { <p class="notice bad">{{ state.problem() }} Retrying…</p> }</div>
     <main>
       <section class="card">
         <h2>Try this (about 3 minutes)</h2>
         <ol>
-          <li>Press <b>the clean applicant</b>: it is approved, and the trace shows every step.</li>
-          <li>Try the <b>high debt</b> one: declined, with the reasons the applicant would be told.</li>
-          <li>Try the <b>bureau outage</b> or <b>identity mismatch</b>: nothing is guessed, a case lands in the review queue.</li>
+          <li>Press <b>Clean file</b>: it is approved, and the trace shows every step.</li>
+          <li>Try <b>Too much debt</b>: declined, with the reasons the applicant would be told.</li>
+          <li>Try <b>Credit bureau down</b> or <b>Identity mismatch</b>: nothing is guessed, a case lands in the review queue.</li>
           <li><b>Claim</b> that case and decide it. Then check the audit log.</li>
           <li>On the declined application, <b>request an override</b>, then try to approve it yourself: a second person has to.</li>
         </ol>
