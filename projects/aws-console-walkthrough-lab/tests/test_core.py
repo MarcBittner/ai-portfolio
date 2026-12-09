@@ -119,3 +119,26 @@ def test_api_flow():
     assert len(lines) >= 12 and all('"steps"' in ln for ln in lines)
     assert c.get("/api/eval").json()["passed"]
     assert "Console walkthrough" in c.get("/").text
+
+
+@pytest.mark.parametrize("sid,raw", [
+    (("ssh_unreachable", 0), "4 Fix: Ensure tcp/22 rule in sg-ff84bca7 covers your IP range. Habit: Verify your security group rules."),
+    (("private_s3_path", 0), "3 Fix: Associate rtb-db87aa19 with vpce-3a86d4da. Habit: Always check the association."),
+    (("s3_access_denied", 1), "4 Fix: Update bucket policy to replace vpce-22ca6e5a with vpce-ec04f962. Remember to update endpoint IDs."),
+])
+def test_live_stray_counter_notes_are_grounded(monkeypatch, sid, raw):
+    s = build(*sid)
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Answer(raw, "fallback", "fallback model", "qwen", 1))
+    narrate._cache.clear()
+    n = narrate.trainer_note(diagnose(s), s.account)
+    assert n["tier"] == "fallback" and n["text"] == raw.split(" ", 1)[1]
+
+
+@pytest.mark.parametrize("raw", ["765", "305 fails because rule 90 deny is first.",
+                                 "Three settings are enabled; turn off the last one to allow public policies."])
+def test_ungrounded_notes_stay_rejected(raw):
+    kind = ("ssh_unreachable", 2) if "rule 90" in raw else ("public_bucket_audit", 2)
+    s = build(*kind)
+    r = diagnose(s)
+    assert narrate.check(narrate.clean(raw), r, s.account)
