@@ -42,6 +42,7 @@ def test_draft_checks():
     assert "contradicts" in engine.check_draft("This one can wait.", f)
     assert "claims" in engine.check_draft("The finding is mitigated.", f)
     assert "score" not in engine.prompt_facts(f)
+    assert "risky" in engine.check_draft("Waiting is risky.", ITEMS["F09"])
 
 
 def test_model_draft_is_checked(monkeypatch):

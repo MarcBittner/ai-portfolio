@@ -44,7 +44,7 @@ const row=c=>'<tr>'+c.map(x=>`<td>${x}</td>`).join('')+'</tr>';
 const th=c=>'<tr>'+c.map(x=>`<th>${x}</th>`).join('')+'</tr>';
 async function load(){D=await api('/api/exposures');const n=v=>D.items.filter(f=>f.verdict===v).length,e=D.eval;
  const now=D.items.filter(f=>f.verdict==='fix_now'),sev=e.severity_only_fix_now;
- $('head').innerHTML=`<b>${n('fix_now')} fix now</b>, ${n('schedule')} to schedule, ${n('accept')} can wait. Sorting by severity alone would send teams after ${sev.length} others first: only ${now.filter(f=>sev.includes(f.id)).length} of the ${now.length} urgent ones are in that list.`;
+ $('head').innerHTML=`<b>${n('fix_now')} fix now</b>, ${n('schedule')} to schedule, ${n('accept')} can wait. Sorting by severity alone gives a different “urgent” list of ${sev.length}, containing ${now.filter(f=>sev.includes(f.id)).length} of those ${now.length}.`;
  $('ing').textContent=`Three feeds (inventory, scanner, exploit tests): ${D.ingest.received} events received, ${D.ingest.applied} applied, ${D.ingest.duplicates} redeliveries ignored.`;
  $('q').innerHTML=th(['Decision','Finding','System','Severity','Exploit test','Score'])+D.items.map(f=>`<tr class="pick" tabindex="0" data-id="${f.id}">`+[tag(f.verdict),`${f.id} ${esc(f.title)}`,esc(f.asset_name),f.cvss,f.outcome||'not tested',f.score].map(x=>`<td>${x}</td>`).join('')+'</tr>').join('');
  $('q').querySelectorAll('tr.pick').forEach(t=>{t.onclick=()=>pick(t.dataset.id);t.onkeydown=ev=>{if(ev.key==='Enter')pick(t.dataset.id)}});
