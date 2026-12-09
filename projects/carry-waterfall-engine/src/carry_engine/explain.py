@@ -1,5 +1,5 @@
 """Plain-language payout explanation. The model only rewords the engine's explanation; an invented
-figure, or dollar amounts that differ from it in content or order, reject the whole answer."""
+figure, or dollar amounts that differ from it in content or order or a lost waterfall basis, reject the whole answer."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from decimal import Decimal
 from . import llm
 
 SYSTEM = (
-    "Rewrite this explanation of a fund team member's carry in plain words, in at most three "
-    "short sentences. Keep every dollar amount, in the same order, describing the same thing. "
-    "Do not add figures. Do not calculate."
+    "Lightly reword the three sentences for a fund team member. Return exactly three sentences. "
+    "Every dollar amount in the input must appear in your answer, unchanged and in the same order. "
+    "Keep the term whole-fund or deal-by-deal as written."
 )
 
 
@@ -49,9 +49,9 @@ def amounts(text: str) -> list[Decimal]:
 def template(facts: list[str]) -> str:
     v = dict(f.split(": ", 1) for f in facts)
     return (
-        f"The fund distributed {v['Total distributed']}. After investors took back capital and "
+        f"The fund distributed {v['Total distributed']}.\nAfter investors took back capital and "
         f"their {v['Preferred return to investors']} preferred return on a {v['Waterfall']} basis, "
-        f"carry came to {v['Total carry to the general partner']}. {v['Member']}'s share is "
+        f"carry came to {v['Total carry to the general partner']}.\n{v['Member']}'s share is "
         f"{v[SHARE]}: "
         f"{v['Vested and payable']} vested and {v['Held unvested']} still held."
     )
@@ -65,7 +65,8 @@ def explain(result: dict, alloc: dict, member: str, visitor: str = "") -> dict:
     misstated = False
     if reply:
         invented = sorted(str(n) for n in figures(reply.text) - figures("\n".join(facts)))
-        misstated = amounts(reply.text) != amounts(computed)
+        misstated = (amounts(reply.text) != amounts(computed)
+                     or result["terms"]["structure"] not in reply.text.lower())
     rejected = bool(invented) or misstated
     return {"text": reply.text if reply and not rejected else computed, "facts": facts,
             "invented": invented, "misstated": misstated,
