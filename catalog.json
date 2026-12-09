@@ -1853,5 +1853,10 @@
     "name": "carry-waterfall-engine",
     "tag": "Who gets how much carried interest and why: a model reads the plan memo into quoted terms, a second person approves, tested code computes the money to the cent.",
     "url": "https://carry-waterfall-engine.demo.tanglement.ai"
+  },
+  {
+    "name": "soc2-evidence-collector",
+    "tag": "Provider settings become a SOC 2 pass/fail control matrix with a hashed evidence pack, and legal data requests are held until verified: code decides, a model reads and drafts, and code checks what it says.",
+    "url": "https://soc2-evidence-collector.demo.tanglement.ai"
   }
 ]
