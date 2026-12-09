@@ -81,7 +81,7 @@ function show(src,r){
       const box=el('div');box.append(el('span',e.landed?'landed':'not applied','tag '+(e.landed?'good':'bad')),el('span',e.rules.join(', ')));
       e.attempts.forEach(t=>{
         const line=el('div',null);line.style.marginLeft='16px';
-        const who=t.by==='rule'?'rule fix':'model'+(t.label?' ('+t.label+')':t.tier?' ('+t.tier+')':'')+' · '+(t.ms/1000).toFixed(1)+' s';
+        const who=t.by==='rule'?'rule fix':'model'+(t.label?' ('+t.label+')':t.tier?' ('+t.tier+')':'')+' · '+(t.ms<1000?'cached answer':(t.ms/1000).toFixed(1)+' s');
         line.append(el('span',who+': '+(t.rejected?'rejected — '+t.rejected.join('; '):'passed the gate')));
         if(t.reply){const d=el('details');d.append(el('summary','model answer'),el('pre',t.reply));line.append(d)}
         box.append(line);
