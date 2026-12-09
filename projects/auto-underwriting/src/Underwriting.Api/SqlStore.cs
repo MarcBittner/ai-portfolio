@@ -226,6 +226,7 @@ public sealed class SqlStore(string connectionString, int applicationCap = Memor
 
     public async Task<ReviewCase> OpenOverride(long applicationId, string reviewer, string reason, DateTimeOffset now, CancellationToken ct = default)
     {
+        reason = ReviewWorkflow.RequireReason(reason);
         try
         {
             return await Query("uw.usp_OpenOverride", async r =>

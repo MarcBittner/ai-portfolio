@@ -88,7 +88,7 @@ public interface IUnderwritingStore
 
     /// <summary>
     /// Opens a DeclineOverride case (AwaitingSecondReview, requester as first reviewer) with its audit row.
-    /// Throws <see cref="ReviewRuleException"/>: not_found, not_declined (system outcome is not Decline) or override_exists.
+    /// Throws <see cref="ReviewRuleException"/>: invalid_reason, not_found, not_declined (system outcome is not Decline) or override_exists.
     /// </summary>
     Task<ReviewCase> OpenOverride(long applicationId, string reviewer, string reason, DateTimeOffset now, CancellationToken ct = default);
 

@@ -134,6 +134,7 @@ public sealed class MemoryStore(int applicationCap = MemoryStore.DefaultCap) : I
 
     public Task<ReviewCase> OpenOverride(long applicationId, string reviewer, string reason, DateTimeOffset now, CancellationToken ct = default)
     {
+        reason = ReviewWorkflow.RequireReason(reason);
         lock (gate)
         {
             if (applicationId < 1 || applicationId > applications.Count) throw new ReviewRuleException("not_found", "No such application");
