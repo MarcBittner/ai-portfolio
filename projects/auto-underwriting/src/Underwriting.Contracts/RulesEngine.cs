@@ -11,8 +11,7 @@ namespace Underwriting.Contracts
     {
         public static DecisionResult Evaluate(RuleSet ruleSet, RuleInputs inputs, IReadOnlyList<string> unavailableSources)
         {
-            if (ruleSet.Rules.Count == 0 || ruleSet.Tiers.Count == 0)
-                throw new InvalidOperationException("A rule set needs at least one rule and one risk tier");
+            ruleSet.Validate();
 
             var tier = inputs.CreditScore is int score
                 ? ruleSet.Tiers.Where(t => score >= t.MinScore).OrderByDescending(t => t.MinScore).FirstOrDefault()
@@ -34,9 +33,12 @@ namespace Underwriting.Contracts
             var failed = outcomes.Where(o => o.Verdict == Verdict.Fail).ToList();
             var referred = outcomes.Where(o => o.Verdict == Verdict.Refer).ToList();
 
+            // If identity is in doubt the bureau and income data may be someone else's, so they cannot support a decline.
+            var identityInDoubt = referred.Concat(failed).Any(o => ruleSet.Rules.Any(r => r.Id == o.RuleId && r.Metric is Metric.IdentityScore or Metric.FraudAlertCount));
+
             Outcome outcome;
             // Missing data is never decided automatically, in either direction.
-            if (unavailableSources.Count > 0) outcome = Outcome.Refer;
+            if (unavailableSources.Count > 0 || identityInDoubt) outcome = Outcome.Refer;
             else if (failed.Count > 0) outcome = Outcome.Decline;
             else if (referred.Count > 0 || tier == null) outcome = Outcome.Refer;
             else outcome = conditions.Count > 0 ? Outcome.ApproveWithConditions : Outcome.Approve;

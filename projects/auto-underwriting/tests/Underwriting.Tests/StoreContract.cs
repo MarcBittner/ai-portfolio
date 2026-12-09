@@ -164,6 +164,15 @@ public abstract class StoreContract : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_override_without_a_real_reason_is_refused()
+    {
+        var declined = await Store.Save(Application("no", Declined));
+        var e = await Assert.ThrowsAsync<ReviewRuleException>(() => Store.OpenOverride(declined.Application.Id, "alex", "   ok    ", Now));
+        Assert.Equal(ReviewWorkflow.InvalidReason, e.Code);
+        Assert.Empty(await Store.Queue(10));
+    }
+
+    [Fact]
     public async Task The_demo_cap_holds_and_reset_empties_the_store()
     {
         var small = await Create(2);

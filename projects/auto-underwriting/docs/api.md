@@ -61,7 +61,7 @@ because it is copied into the audit log.
 | `POST /api/applications/{id}/override` + `X-Reviewer`, body `{ reason }` | 201 `ReviewView`; 404; 409 `not_declined` / `override_exists`; 400 `invalid_reason` |
 | `POST /api/reviews/claim-next` + `X-Reviewer` | 200 `ReviewView`, 204 when nothing is claimable |
 | `POST /api/reviews/{id}/claim` + `X-Reviewer` | 200 `ReviewView`; 404; 409 `claimed` / `four_eyes` / `already_resolved` |
-| `POST /api/reviews/{id}/actions` + `X-Reviewer` + `Idempotency-Key`, body `{ action: "Approve"\|"Decline"\|"RequestInfo", reason, reasonCodes: string[] }` | 200 `ReviewView`; 404; 409 `not_claimed` / `four_eyes` / `already_resolved` / `conflict`; 400 `invalid_reason` / `invalid_reason_codes` |
+| `POST /api/reviews/{id}/actions` + `X-Reviewer` + `Idempotency-Key`, body `{ action: "Approve"\|"Decline"\|"RequestInfo", reason, reasonCodes: string[] }` | 200 `ReviewView`; 404; 409 `not_claimed` / `four_eyes` / `already_resolved` / `conflict` / `idempotency_key_reuse`; 400 `invalid_reason` / `invalid_reason_codes` |
 
 ## Demo controls (only when `Demo:Enabled`)
 

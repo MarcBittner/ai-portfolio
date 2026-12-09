@@ -33,6 +33,33 @@ namespace Underwriting.Contracts
 
     public sealed record RuleSet(int Version, DateTimeOffset EffectiveFrom, IReadOnlyList<RuleDefinition> Rules, IReadOnlyList<RiskTier> Tiers)
     {
+        /// <summary>Rules are data, so a bad row must stop decisions rather than skew them.</summary>
+        public void Validate()
+        {
+            Require(Rules.Count > 0 && Tiers.Count > 0, "needs at least one rule and one risk tier");
+            Require(Rules.Select(r => r.Id).Distinct(StringComparer.Ordinal).Count() == Rules.Count, "has two rules with one id");
+            Require(Rules.Select(r => r.Rank).Distinct().Count() == Rules.Count, "has two rules with one rank");
+            foreach (var r in Rules)
+            {
+                Require(ReasonCodes.All.ContainsKey(r.ReasonCode), "has an unknown reason code on rule " + r.Id);
+                Require(r.DeclineBound != null || r.ReferBound != null || r.ConditionBound != null, "has no bound on rule " + r.Id);
+                Require((r.ConditionBound == null) == (r.Condition == null), "has a condition bound without its text, or the reverse, on rule " + r.Id);
+                Require(Ordered(r.Direction, r.DeclineBound, r.ReferBound) && Ordered(r.Direction, r.ReferBound, r.ConditionBound)
+                    && Ordered(r.Direction, r.DeclineBound, r.ConditionBound), "has bounds out of order on rule " + r.Id);
+            }
+            Require(Tiers.Select(t => t.MinScore).Distinct().Count() == Tiers.Count, "has two tiers with one minimum score");
+            Require(Tiers.All(t => t.AprMinBps >= 0 && t.AprMinBps <= t.AprMaxBps && t.AprMaxBps <= 10_000), "has a tier with an impossible rate band");
+        }
+
+        void Require(bool ok, string problem)
+        {
+            if (!ok) throw new InvalidOperationException($"Rule set v{Version} {problem}");
+        }
+
+        // The harsher bound lies further from passing values: lower for a minimum, higher for a maximum.
+        static bool Ordered(Direction d, decimal? harsher, decimal? milder) =>
+            harsher == null || milder == null || (d == Direction.AtLeast ? harsher <= milder : harsher >= milder);
+
         /// <summary>The newest version already in effect at <paramref name="at"/>.</summary>
         public static RuleSet InEffect(IEnumerable<RuleSet> sets, DateTimeOffset at) =>
             sets.Where(s => s.EffectiveFrom <= at).OrderByDescending(s => s.EffectiveFrom).ThenByDescending(s => s.Version).FirstOrDefault()
