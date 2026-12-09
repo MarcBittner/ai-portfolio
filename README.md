@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 509 demos run as free
+environment variables. All 510 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -160,7 +160,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 509 demos run as **free live demos on Render**. The LLM-backed demos route
+All 510 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -686,6 +686,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 504 | **ehr-visit-sync-sandbox** | A practice ground for the engineer who connects a scheduling platform to a home-health agency's EHR. | FastAPI · UI · LLM | [open ↗](https://ehr-visit-sync-sandbox.demo.tanglement.ai) | [README](projects/ehr-visit-sync-sandbox/README.md) |
 | 505 | **estimate-figure-provenance-assistant** | A question-answering assistant for construction estimators, built around one rule: an estimator signs the final number, so every number in an answer must show where it came from and must match what the estimate grid shows. | FastAPI · UI · LLM | [open ↗](https://estimate-figure-provenance-assistant.demo.tanglement.ai) | [README](projects/estimate-figure-provenance-assistant/README.md) |
 | 506 | **multi-location-daily-playbook** | Every business with many locations already has systems that record what happened yesterday. | FastAPI · UI · LLM | [open ↗](https://multi-location-daily-playbook.demo.tanglement.ai) | [README](projects/multi-location-daily-playbook/README.md) |
+| 507 | **offline-first-device-sync-lab** | A control plane for thousands of devices that are often offline. This lab simulates 120 of them in five regions on good, thin and flaky links. | FastAPI · UI | [open ↗](https://offline-first-device-sync-lab.demo.tanglement.ai) | [README](projects/offline-first-device-sync-lab/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
