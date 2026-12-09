@@ -1848,5 +1848,10 @@
     "name": "contract-variance-agent",
     "tag": "Money lost between contracts and payments, proved from the clause text: code computes every dollar, a model reads awkward clauses and drafts the memo, design changes are scored in dollars.",
     "url": "https://contract-variance-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "carry-waterfall-engine",
+    "tag": "Who gets how much carried interest and why: a model reads the plan memo into quoted terms, a second person approves, tested code computes the money to the cent.",
+    "url": "https://carry-waterfall-engine.demo.tanglement.ai"
   }
 ]
