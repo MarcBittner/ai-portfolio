@@ -11,20 +11,20 @@ Live: https://fund-ai-readiness-triage.demo.tanglement.ai
 - **Readiness.** Twelve questions across data, governance, security, workflow, people and vendors give a stage and a list of missing controls.
 - **Triage of requests.** Paste what people asked for in plain words. A model reads each request; code puts it in a lane: pilot now, pilot with a reviewer, controls first, or not now. Software that would trade or move money on its own is refused.
 - **Vendor terms.** Four hard requirements (no training on firm data, 30-day deletion, single sign-on, audit log), each answered with the sentence it rests on. Silence counts as a fail.
-- **90-day plan.** Missing controls first, then pilots by estimated hours, and a note to the managing partner.
+- **90-day plan.** Missing controls first, then pilots by estimated hours, and a note to the managing partner whose figures are written by code.
 
 ## Try it (about 3 minutes)
 
 1. On **Readiness**, keep the fictional hedge fund: no data policy, no approver.
 2. On **Triage requests**, press *Triage these requests*. Earnings transcripts can start now; expert network notes wait on controls; the agent that places orders is refused. Try to approve it, then approve a "controls first" item without a reason.
 3. On **Vendor terms**, review the second tool, then switch to the first.
-4. On **90-day plan**, read the plan and have the model draft the note.
+4. On **90-day plan**, read the plan and have the model add the request for approval.
 5. Go back to **Readiness**, set the two governance answers to *in place*, and triage again: items move.
 6. On **Eval**, see where the keyword rules read a request as safer than it is.
 
 ## Why it is built this way
 
-The expensive mistake in this setting is sensitive data in the wrong tool, or software acting on money with nobody approving. So lanes and gates are plain tested code. The model reads free text and may only make a reading stricter; its vendor claims need a sentence from the terms; its numbers in the note must match the plan. If no model answers, the page says so and shows the rules-only result.
+The expensive mistake in this setting is sensitive data in the wrong tool, or software acting on money with nobody approving. So lanes and gates are plain tested code. The model reads free text and may only make a reading stricter (one exception: it cannot turn a request that says "public" into internal); its vendor claims need a sentence from the terms; in the note it writes only the request for approval, and any number or promise there is rejected. If no model answers, the page says so and shows the rules-only result.
 
 ## Technical details
 
