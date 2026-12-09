@@ -1,0 +1,22 @@
+{{- if not .Values.service.internalOnly }}
+{{- fail "public database services are not allowed by this platform" }}
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector: {app: {{ .Release.Name }}}
+  ports:
+    - {name: native, port: 9000}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
+  selector:
+    matchLabels: {app: {{ .Release.Name }}}
