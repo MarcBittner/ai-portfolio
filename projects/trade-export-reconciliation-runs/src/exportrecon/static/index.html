@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade export reconciliation runs</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:980px;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 8px}
+button{font:inherit;padding:7px 12px;border:1px solid #8a94a0;border-radius:6px;background:#f4f6f8;cursor:pointer}
+button.main{background:#1f6feb;color:#fff;border-color:#1f6feb}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #dde1e6;padding:4px 8px;text-align:left}
+textarea{width:100%;height:110px;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600}
+.clean{background:#dafbe1}.breaks{background:#fff1c2}.blocked{background:#ffd7d5}
+.muted{color:#5b6570;font-size:13px}.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>Trade export reconciliation runs</h1>
+<p>An internal blotter and a messy broker export. A model proposes how the broker's columns map,
+code checks that proposal on every row, and the reconciliation runs twice (pandas and Polars).
+All data is made up.</p>
+<p>
+<button class="main" id="b-sample">1. Run the messy export</button>
+<button id="b-drift">2. Run after the format changed</button>
+<button id="b-eval">3. Show the eval</button>
+<button id="b-bench">4. Time 50,000 rows</button>
+<label><input type="checkbox" id="model" checked> use the model</label>
+</p>
+<div id="status" class="muted" role="status"></div>
+<div id="out"></div>
+<div id="extra"></div>
+<h2>Run history</h2>
+<div class="scroll" id="history"><span class="muted">No runs yet.</span></div>
+<h2>Your own files</h2>
+<p class="muted">Paste two CSV exports (up to 20,000 rows each). Nothing is written to disk.</p>
+<textarea id="blotter" aria-label="blotter CSV" placeholder="trade_id,trade_date,ticker,side,quantity,price"></textarea>
+<textarea id="broker" aria-label="broker CSV" placeholder="Exec Ref,TradeDt,Instrument,B/S,Shares,Px (USD)"></textarea>
+<p><button id="b-own">Run these files</button></p>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${
+  rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `request failed (${r.status})`);
+  return body;
+}
+async function busy(message, fn) {
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  $("status").textContent = message;
+  try { await fn(); $("status").textContent = ""; }
+  catch (e) { $("status").textContent = e.message; }
+  finally { buttons.forEach(b => b.disabled = false); }
+}
+const tier = x => x.label ? `<div class="muted">${esc(x.label)}</div>` : x.tier ? `<div class="muted">answered by tier: ${esc(x.tier)}</div>` : "";
+
+function render(r) {
+  const m = r.mappings.broker;
+  const verdict = {blocked: "BLOCKED: nothing published", breaks: `${r.stats.breaks} breaks found`, clean: "clean"}[r.status];
+  let h = `<h2>Run #${r.id} <span class="pill ${r.status}">${esc(verdict)}</span></h2>`;
+  if (r.failures.length) h += `<ul>${r.failures.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`;
+  h += `<div id="summary" class="muted">Writing the run note...</div>`;
+  h += `<h2>Broker column mapping: ${esc(m.source)}</h2>${tier(m)}`;
+  if (m.note) h += `<div class="muted">${esc(m.note)}</div>`;
+  if (m.rejected.length) h += `<div class="muted">Rejected from the model: ${m.rejected.map(x => esc(`${x.field} (${x.why})`)).join("; ")}</div>`;
+  h += table(["field", "column", "operation", "rows parsed", "check"],
+    m.checks.map(c => [c.field, c.column, c.op, `${(c.parsed * 100).toFixed(1)}%`, c.ok ? "pass" : c.why]));
+  if (r.parity !== null) {
+    h += `<h2>Reconciliation</h2><p>pandas and Polars ${r.parity ? "returned identical breaks" : "DISAGREE"}
+      (${r.timings_ms.pandas} ms and ${r.timings_ms.polars} ms). ${r.stats.matched} trades matched.</p>`;
+    h += table(["break", "count"], Object.entries(r.counts));
+    if (r.status !== "blocked" && r.breaks.length)
+      h += `<p class="muted">First 15 of ${r.breaks.length}</p>` + table(["trade", "kind", "blotter", "broker"],
+        r.breaks.slice(0, 15).map(b => [b.trade_id, b.kind, b.blotter, b.broker]));
+  }
+  $("out").innerHTML = h;
+}
+async function history() {
+  const rows = await api("api/runs");
+  $("history").innerHTML = table(["run", "job", "status", "breaks", "ms", "mapped by", "input hashes"],
+    rows.map(r => [r.id, r.job, r.status, r.status === "blocked" ? "-" : r.stats.breaks, r.duration_ms,
+      r.mapped_by, Object.values(r.inputs).join(" / ")]));
+}
+async function run(job, blotter, broker) {
+  const use_model = $("model").checked;
+  $("extra").innerHTML = "";
+  $("out").innerHTML = "";
+  await busy(use_model ? "Running: the model is proposing the mapping (can take 20 s on the free tier)..." : "Running...", async () => {
+    const r = await api(`api/runs?job=${job}`, {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({blotter, broker, use_model})});
+    render(r);
+    await history();
+    $("status").textContent = "";
+    api(`api/runs/${r.id}/summary?use_model=${use_model}`, {method: "POST"}).then(s => {
+      const el = $("summary");
+      el.className = "";
+      el.innerHTML = `<p><b>Run note (${esc(s.source)}):</b> ${esc(s.text)}</p>${tier(s)}<div class="muted">${esc(s.note)}</div>`;
+    }).catch(e => $("summary").textContent = e.message);
+  });
+}
+async function sample(name) {
+  let s;
+  await busy("Loading sample...", async () => { s = await api(`api/samples/${name}`); });
+  if (!s) return;
+  $("blotter").value = s.blotter; $("broker").value = s.broker;
+  await run(name, s.blotter, s.broker);
+}
+$("b-sample").onclick = () => sample("sample");
+$("b-drift").onclick = () => sample("drift");
+$("b-own").onclick = () => run("adhoc", $("blotter").value, $("broker").value);
+$("b-eval").onclick = () => busy("Scoring...", async () => {
+  const e = await api("api/eval");
+  $("extra").innerHTML = `<h2>Eval on injected breaks <span class="pill ${e.passed ? "clean" : "blocked"}">${e.passed ? "PASS" : "FAIL"}</span></h2>` +
+    table(["break", "injected", "precision", "recall"], e.classes.map(c => [c.kind, c.injected, c.precision, c.recall])) +
+    `<p>Drifted exports blocked: ${esc(e.drifted_exports_blocked)}. Scored without the model.</p>`;
+  $("extra").scrollIntoView();
+});
+$("b-bench").onclick = () => busy("Reconciling 50,000 rows in both engines...", async () => {
+  const b = await api("api/benchmark");
+  $("extra").innerHTML = `<h2>${b.rows.toLocaleString()} rows</h2>` + table(["engine", "ms"], [["pandas", b.pandas_ms], ["Polars", b.polars_ms]]) +
+    `<p>${b.identical ? "Identical" : "DIFFERENT"} results, ${b.breaks} breaks. Measured once on this small shared host.</p>`;
+  $("extra").scrollIntoView();
+});
+history().catch(() => {});
+</script>
+</body>
+</html>
