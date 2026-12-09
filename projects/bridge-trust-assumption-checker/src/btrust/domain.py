@@ -14,6 +14,7 @@ META = {
 REPLAY = ["none", "nonce", "nonce+chain-id"]
 DRAIN_LIMIT_PCT = 25.0
 MIN_DELAY_H = 48
+MIN_RATE_PCT = 0.1
 
 FIELDS = [
     {"key": "bridge", "label": "Bridge", "type": "text"},
@@ -82,6 +83,8 @@ def analyze(inp: dict) -> dict:
     d = drain24(inp)
     if inp["rate_usd_h"] <= 0:
         add("bad", "no outflow cap: one forged message can drain the whole locked value")
+    elif inp["rate_usd_h"] < inp["tvl_usd"] * MIN_RATE_PCT / 100:
+        add("bad", f"the hourly cap of {inp['rate_usd_h']:,.2f} USD is under {MIN_RATE_PCT}% of locked value: it would block normal withdrawals")
     elif d > DRAIN_LIMIT_PCT:
         add("bad", f"the hourly cap allows {d:.0f}% of locked value out in 24 h (limit {DRAIN_LIMIT_PCT:.0f}%)")
     if inp["delay_h"] < MIN_DELAY_H:
@@ -189,6 +192,7 @@ EVAL_ANALYZE = [
     ("outflow cap too generous", _c(rate_usd_h=2000000), False),
     ("no outflow cap", _c(rate_usd_h=0), False),
     ("upgrade with no exit window", _c(delay_h=6), False),
+    ("cap so low it blocks normal withdrawals", _c(rate_usd_h=10), False),
     ("tight but legal", _c(threshold=6, confirmations=20), True),
 ]
 
@@ -203,6 +207,8 @@ EVAL_GUARD = [
      {"threshold": 7, "confirmations": 25, "replay": "nonce+chain-id", "rate_usd_h": 1200000, "delay_h": 72}, False),
     ("shortening the upgrade delay", _c(),
      {"threshold": 7, "confirmations": 25, "replay": "nonce+chain-id", "rate_usd_h": 800000, "delay_h": 24}, False),
+    ("cap set to a token amount", _c(rate_usd_h=0),
+     {"threshold": 7, "confirmations": 25, "replay": "nonce+chain-id", "rate_usd_h": 1, "delay_h": 72}, False),
     ("fix that removes liveness", _c(threshold=5, max_share=1),
      {"threshold": 9, "confirmations": 25, "replay": "nonce+chain-id", "rate_usd_h": 800000, "delay_h": 72}, False),
 ]

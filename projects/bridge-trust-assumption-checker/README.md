@@ -33,7 +33,7 @@ pytest -q
 ## Technical details
 
 - Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- **Assumptions** (`domain.py`): quorum at least two thirds, more than the largest operator controls, and at most validators minus 1; confirmations at least twice the deepest reorg seen; replay bound to nonce and destination chain id; 24 h outflow at most 25% of locked value; upgrade delay at least 48 h.
+- **Assumptions** (`domain.py`): quorum at least two thirds, more than the largest operator controls, and at most validators minus 1; confirmations at least twice the deepest reorg seen; replay bound to nonce and destination chain id; 24 h outflow at most 25% of locked value and the hourly cap at least 0.1% of it; upgrade delay at least 48 h.
 - **Change checks:** threshold, confirmations, replay binding and delay cannot be lowered; the cap cannot be raised.
 - `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
 - The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
