@@ -75,5 +75,6 @@ const r=d.result;$('rout').innerHTML='<div class="kpis"><div><span class="big '+
 j('/api/eval').then(r=>{$('eout').innerHTML='<div class="kpis"><div><span class="big">'+r.replay_correct+'/'+r.replay_cases+'</span><span>replay classes correct</span></div><div><span class="big">'+r.review_correct+'/'+r.review_cases+'</span><span>review verdicts correct</span></div><div><span class="big">'+r.clean_flagged+'</span><span>clean sample flagged</span></div><div><span class="big">'+r.guard_rejected+'/'+r.guard_cases+'</span><span>bad model replies rejected</span></div><div><span class="big '+(r.pass?'pass':'fail')+'">'+(r.pass?'PASS':'FAIL')+'</span><span>gate</span></div></div>'});
 show('replay');
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>
