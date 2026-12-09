@@ -1813,5 +1813,10 @@
     "name": "it-investment-assistant",
     "tag": "Config exports become a dependency graph you can question: code computes impact and invest/replace/retire advice with the rules that fired, a model only words the answer.",
     "url": "https://it-investment-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "claim-model-pipeline",
+    "tag": "Gated release of a claim-note extraction model: IAM scan, per-field eval, canary rollback, two-person approval; a model reads a note and rules check it.",
+    "url": "https://claim-model-pipeline.demo.tanglement.ai"
   }
 ]
