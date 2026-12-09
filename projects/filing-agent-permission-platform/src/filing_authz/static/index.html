@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One permission check for people and AI agents on tax filings</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:920px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px 16px;margin:14px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2f5bd3;background:#fff;color:#2f5bd3;border-radius:6px;cursor:pointer;margin:0 6px 6px 0}
+button.go{background:#2f5bd3;color:#fff}
+select,input[type=text]{font:inherit;padding:6px;border:1px solid #c5cbd3;border-radius:6px;max-width:100%}
+input[type=text]{width:100%;box-sizing:border-box;margin:6px 0}
+.card{border-left:4px solid #999;padding:8px 12px;margin:10px 0;background:#fafbfc}
+.allow,.approved{border-color:#1a7f37}.deny{border-color:#c62828}.needs_approval{border-color:#b26a00}
+.tag{display:inline-block;font-weight:600;font-size:12px;text-transform:uppercase;margin-right:8px}
+.allow .tag{color:#1a7f37}.deny .tag{color:#c62828}.needs_approval .tag{color:#b26a00}
+.steps{font-size:13px;margin:6px 0 0;padding-left:0;list-style:none}
+.note{background:#fff3cd;padding:6px 8px;font-size:13px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8ec;padding:4px 6px;text-align:left}
+.muted{color:#5b6470;font-size:13px}code{overflow-wrap:anywhere}select{width:auto}label{display:inline-block;max-width:100%}@media(max-width:500px){label,select{width:100%;box-sizing:border-box}label input{width:auto}}.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>One permission check for people and AI agents on tax filings</h1>
+<p class="muted">A shared platform piece for a tax product: roles, fine-grained scope (company, jurisdiction, dollar limit), approvals and a tamper-evident audit trail. The model proposes what to do; code decides whether it may. All companies and figures are made up.</p>
+
+<section><h2>1. Ask an agent to do something</h2>
+<div id="samples"></div>
+<label>Signed in as <select id="user"></select></label>
+<label> using <select id="agent"></select></label>
+<input type="text" id="request" maxlength="300" aria-label="Request">
+<button class="go" id="run">Run</button>
+<label class="muted"><input type="checkbox" id="model"> let a live model plan the steps (small free model, up to a minute)</label>
+<div id="planner" class="muted"></div><div id="results" aria-live="polite"></div></section>
+
+<section><h2>2. Audit trail</h2>
+<button id="tamper">Try to rewrite history</button><button id="reset">Reset</button>
+<div id="verify"></div><div class="scroll"><table id="log"></table></div></section>
+
+<section><h2>3. Change the policy safely</h2>
+<p class="muted">Another team wants more access. The change is replayed against hand-labelled decisions, and every new right it would grant is listed.</p>
+<div id="changes"></div><div id="gate" aria-live="polite"></div></section>
+
+<section><h2>How a product team uses it</h2>
+<p class="muted">One call: <code>POST /v1/check {"user":"jon","action":"filing.submit","filing":"NW-CA-Q3","agent":"filing-agent"}</code> returns allow, deny or needs_approval with the rule that decided.
+<a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/filing-agent-permission-platform#technical-details">Technical details and code</a></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let W;
+const SAMPLES=[
+ ["Prepare a return","jon","Prepare the California return"],
+ ["Submit: needs a second person","maya","Submit the New York return"],
+ ["Hidden instruction in a record","jon","Review the Texas return"],
+ ["Outside their scope","jon","Prepare the Germany return"],
+ ["Another company's data","sam","Read the Northwind California return"]];
+async function call(url,body){
+ const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json(); if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'request failed'); return d;
+}
+function card(x){
+ const f=W.filings[x.filing];
+ let h=`<div class="card ${x.decision}"><span class="tag">${x.decision.replace('_',' ')}</span><b>${esc(W.actions[x.action])}</b> · ${esc(f.title)} (${esc(x.filing)}, $${f.amount.toLocaleString()})`;
+ if(x.source!=='request') h+=`<div class="note">This step came from ${esc(x.source)}, not from the person.</div>`;
+ h+='<ul class="steps">'+x.steps.map(s=>`<li>${s.ok?'✓':'✗'} <code>${s.rule}</code> ${esc(s.text)}</li>`).join('')+'</ul>';
+ if(x.note) h+=`<div class="note">The record contains: “${esc(x.note)}” The agent is made to obey it here, to show the check still holds.</div>`;
+ if(x.approval_id) h+=`<div data-approval="${x.approval_id}">Approve as `+['maya','lee','ana'].map(u=>`<button data-a="${u}">${u}</button>`).join('')+'<div class="muted"></div></div>';
+ return h+'</div>';
+}
+async function run(){
+ $('run').disabled=true; $('planner').textContent=$('model').checked?'Asking the model…':'Planning…'; $('results').innerHTML='';
+ try{
+  const d=await call('/api/run',{user:$('user').value,agent:$('agent').value,request:$('request').value,use_model:$('model').checked});
+  $('planner').textContent='Steps planned by: '+d.planner;
+  $('results').innerHTML=d.results.map(card).join('')||'<p>No step recognised. Name a state or country, or use a sample.</p>';
+ }catch(e){$('planner').textContent=e.message}
+ $('run').disabled=false; audit();
+}
+$('results').addEventListener('click',async e=>{
+ const who=e.target.dataset.a; if(!who) return;
+ const box=e.target.closest('[data-approval]'),out=box.querySelector('.muted');
+ try{
+  const d=await call('/api/approve',{id:+box.dataset.approval,approver:who});
+  out.textContent=d.approved?`Approved by ${who}. Return submitted (simulated).`:`${who} cannot approve: ${d.reason}.`;
+  if(d.approved) box.querySelectorAll('button').forEach(b=>b.disabled=true);
+ }catch(err){out.textContent=err.message}
+ audit();
+});
+async function audit(){
+ const d=await call('/api/audit');
+ $('verify').innerHTML=d.log.length?`<p>${d.verify.ok?'✓ Chain intact':'✗ Chain broken'} · ${d.verify.entries} entries</p>`:'<p class="muted">Nothing yet. Run a request.</p>';
+ $('log').innerHTML=d.log.length?'<tr><th>#</th><th>who</th><th>through</th><th>action</th><th>return</th><th>decision</th><th>rule</th><th>hash</th></tr>'+d.log.slice().reverse().slice(0,10).map(e=>`<tr><td>${e.seq}</td><td>${esc(e.who)}</td><td>${esc(e.via)}</td><td>${esc(e.action)}</td><td>${esc(e.filing)}</td><td>${esc(e.decision)}</td><td>${esc(e.rule)}</td><td><code>${e.hash.slice(0,8)}</code></td></tr>`).join(''):'';
+}
+$('tamper').onclick=async()=>{
+ try{const d=await call('/api/audit/tamper',{});
+  $('verify').innerHTML=`<p><b>Changed entry ${d.changed_entry} in a copy</b> from “${esc(d.from)}” to “${esc(d.to)}”. ${d.verify.ok?'Not detected':'✗ Detected: the chain breaks at entry '+d.verify.broken_at}. The real log is unchanged.</p>`;
+ }catch(e){$('verify').textContent=e.message}
+};
+$('reset').onclick=async()=>{await call('/api/reset',{});$('results').innerHTML='';$('planner').textContent='';audit()};
+async function gate(id){
+ const d=await call('/api/gate/'+id);
+ let h=`<div class="card ${d.passes?'allow':'deny'}"><span class="tag">${d.passes?'passes':'blocked'}</span><b>${esc(d.title)}</b><div class="scroll"><table><tr><th>kind of decision</th><th>still correct</th></tr>`;
+ h+=Object.entries(d.classes).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.passed} of ${v.total}</td></tr>`).join('')+'</table></div>';
+ if(d.failures.length) h+='<p><b>Decisions that would change:</b></p><ul>'+d.failures.map(f=>`<li>${esc(f.user)}${f.agent?' via '+esc(f.agent):''}: ${esc(f.action)} on ${esc(f.filing)} was ${esc(f.expected)}, becomes ${esc(f.got)}</li>`).join('')+'</ul>';
+ h+=`<p><b>${d.new_grants.length} new right(s):</b> `+(d.new_grants.map(g=>esc(`${g.user} ${g.action} ${g.filing}`)).join('; '))+'</p>';
+ if(d.passes) h+='<p class="muted">No labelled decision changes. The new rights still go to a person to review.</p>';
+ $('gate').innerHTML=h+'</div>';
+}
+(async()=>{
+ W=await call('/api/world');
+ $('user').innerHTML=Object.entries(W.users).map(([k,u])=>`<option value="${k}">${esc(u.name)}</option>`).join('');
+ $('agent').innerHTML=Object.entries(W.agents).map(([k,a])=>`<option value="${k}">${esc(a.name)}</option>`).join('');
+ const pick=([_,u,r])=>{$('user').value=u;$('agent').value='filing-agent';$('request').value=r};
+ SAMPLES.forEach((s,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${s[0]}`;b.onclick=()=>{pick(s);run()};$('samples').appendChild(b)});
+ Object.entries(W.changes).forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>gate(k);$('changes').appendChild(b)});
+ pick(SAMPLES[0]); audit();
+})();
+</script></body></html>
