@@ -15,7 +15,8 @@ SYSTEM = (
     "A filter plus sort needs a matching composite index.\n"
     "Answer in exactly three lines:\n"
     "CAUSE: one sentence saying why the change caused the findings.\n"
-    "FIX: one SQL statement that repairs it and keeps the change's intent.\n"
+    "FIX: exactly one statement, starting ALTER or CREATE INDEX, that repairs it and keeps "
+    "what the change was for. Never DROP.\n"
     "NOTE: two plain sentences for the weekly update: impact and next step."
 )
 

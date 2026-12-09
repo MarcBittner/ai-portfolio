@@ -46,7 +46,8 @@ Without `LLM_GATEWAY_URL` the gate works the same and the page shows only the ru
   PostgREST switches to the role in the token; policies read the claim.
 - Gate rules (`verdict.py`): **access** when a response gains rows of another organisation or a
   refused caller gets data; **breaking** on a new error status, a missing field or different rows;
-  **latency** when p99 at least doubles, p50 grows 1.8 times and the difference is 3 ms or more.
+  **latency** when p50 doubles, or p99 doubles with p50 up by half (at least 2 ms either way). On a
+  small shared host p99 alone is too noisy to block a change; p50 and p99 are both reported.
 - 80 timed requests per workload entry after three warm-ups, one client, on a shared small host.
   The numbers show direction and size of a regression; they are not a load test.
 - After each run the change is reverted and the schema compared with its starting fingerprint; any
