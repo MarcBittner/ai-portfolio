@@ -42,7 +42,7 @@ $('run').onclick=async()=>{$('run').disabled=true;$('result').hidden=true;$('sta
  $('withheld').textContent=d.withheld.join('\n')||'(none)';
  $('source').textContent='source: '+d.source;
  $('ticket').innerHTML=Object.entries(d.ticket).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc([].concat(v).join(', ')||'not stated')+'</td></tr>').join('');
- $('rejected').textContent=d.rejected_fields.length?'Model values rejected by the schema, rules used for: '+d.rejected_fields.join(', '):'';
+ $('rejected').textContent=[d.rejected_fields.length?'Model values rejected by the schema, rules used for: '+d.rejected_fields.join(', ')+'.':'',d.corrected?'Code corrected the model\'s action list against facts in the note.':''].join(' ');
  $('gate').innerHTML=d.blocked.length?'<span class="tag bad">BLOCKED</span> '+d.blocked.map(esc).join('; '):'<span class="tag ok">gate passed</span> no identifier or clinical term in the outbound ticket';
  $('approve').disabled=d.blocked.length>0;$('sendlog').hidden=true;$('result').hidden=false;$('status').textContent='Done in '+(d.ms/1000).toFixed(1)+' s'}
  catch(e){$('status').textContent=e.message}$('run').disabled=false};
