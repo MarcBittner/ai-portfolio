@@ -45,7 +45,7 @@ async function draw(){
    :r.state==='open'?`<button class="alt" data-f="${r.id}">validate team fix</button>`:'';
   return `<tr><td><b>${r.id}</b><br><span class="mute">${esc(r.team)}, ${r.age_days} d</span></td><td>${esc(r.text)}</td>
   <td class="${r.severity==='critical'?'bad':''}">${r.severity}<br><span class="mute">${r.sla_days} d limit</span>${r.overdue&&r.state!=='closed'?'<br><span class="bad">overdue</span>':''}</td>
-  <td class="mute">model: ${esc(r.model??'not asked')}<br>rules: ${r.rules}${m.model?`<br>${tier(m.model)}`:''}${m.note?`<br>${esc(m.note)}`:''}</td>
+  <td class="mute">model: ${esc(r.model??(m.model||m.note?'no answer':'not asked'))}<br>rules: ${r.rules}${m.model?`<br>${tier(m.model)}`:''}${m.note?`<br>${esc(m.note)}`:''}</td>
   <td><b>${esc(r.state)}</b><br><span class="mute">${esc(r.owner??'')}</span><br><span class="mute">${esc(r.why)}</span></td><td>${act}</td></tr>`}).join('');
  $('find').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const{d,v}=b.dataset;st.decisions[d]=v;record({kind:'triage decision',finding:d,verdict:v,by:'security on-call'});draw()});
  $('find').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{st.fixed.push(b.dataset.f);record({kind:'fix validated',finding:b.dataset.f,by:'security on-call'});draw()});
