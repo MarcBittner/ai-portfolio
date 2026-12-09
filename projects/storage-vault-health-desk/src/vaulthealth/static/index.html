@@ -66,7 +66,7 @@ function show(d){
   $('audit').innerHTML=d.audit.length?'<table><tr><th>#</th><th>Audit</th><th>Detail</th></tr>'+d.audit.map(e=>`<tr><td>${e.n}</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td><td class="dim">${esc(e.detail)}</td></tr>`).join('')+'</table>':''}
 async function load(){show(await api('/api/board',body()))}
 function clear(){$('inc').textContent='';$('plan').textContent=''}
-async function incident(){$('inc').textContent=$('llm').checked?'Drafting; the small free model can take 30 seconds...':'Drafting...';
+async function incident(){$('inc').textContent=$('llm').checked?'Drafting; the small free model can take over a minute (up to about 90 seconds), then the rules brief is shown...':'Drafting...';
   const d=await api('/api/incident',body());
   let h=`<p><span class="pill ${d.declared?'bad':'ok'}">${d.declared?'INCIDENT DECLARED':'no incident'}</span> <span class="pill dim">source: ${esc(d.source)}</span></p><pre>${esc(d.text)}</pre>`;
   if(d.declared)h+='<p class="dim">The Impact line is written by code. The other two lines are accepted only if each is a sentence citing real alerts with no new numbers, and the cause names what the rules found; the wording is not otherwise checked, so a person reads it before it is sent.</p>';
