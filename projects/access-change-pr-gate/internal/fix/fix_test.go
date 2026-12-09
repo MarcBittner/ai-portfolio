@@ -18,9 +18,9 @@ func TestModelOutputIsGated(t *testing.T) {
 		}
 	}
 	for i, f := range bad {
-		ok := fix.Propose(context.Background(), say("```\n"+good[i].Content+"```"), "", f)
-		deleted := fix.Propose(context.Background(), say("```\n# removed\n```"), "", f)
-		same := fix.Propose(context.Background(), say(f.Content), "", f)
+		ok := fix.Propose(context.Background(), say("```\n"+good[i].Content+"```"), "", "", f)
+		deleted := fix.Propose(context.Background(), say("```\n# removed\n```"), "", "", f)
+		same := fix.Propose(context.Background(), say(f.Content), "", "", f)
 		if deleted.Accepted || same.Accepted {
 			t.Errorf("%s: accepted a bad proposal", f.Path)
 		}
