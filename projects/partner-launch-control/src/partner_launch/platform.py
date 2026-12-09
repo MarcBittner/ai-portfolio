@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import math
+import re
 import time
 
 from .data import DEADLINES, ETA_DAYS, EXPEDITE_FEE, PARTNERS, PRICES, SCHEMA, SERVICE_FEE
@@ -72,6 +73,8 @@ def validate_order(body: str) -> dict:
         )
         if not ok:
             raise Refused(422, "wrong_type", f"{name} must be {kind}")
+    if not re.fullmatch(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", data["contact_email"]):
+        raise Refused(422, "wrong_format", "contact_email is not an email address")
     if (data["entity_type"], data["state"]) not in PRICES:
         raise Refused(422, "unsupported_state", "sandbox files in TX, FL, DE and OR")
     return data
