@@ -11,7 +11,7 @@ public sealed class MemoryStore : IOrderStore, IErpLedger
         public string? ErpDocId;
     }
 
-    sealed record OrderRow(long Id, string Key, string CustomerRef, long Subtotal, long Tax, DateTimeOffset CreatedAt, List<OrderLineView> Lines);
+    sealed record OrderRow(long Id, string Key, string RequestHash, string CustomerRef, long Subtotal, long Tax, DateTimeOffset CreatedAt, List<OrderLineView> Lines);
 
     readonly object gate = new();
     readonly Dictionary<string, Product> products = new();
@@ -41,7 +41,13 @@ public sealed class MemoryStore : IOrderStore, IErpLedger
         lock (gate)
         {
             var existing = orders.FirstOrDefault(o => o.Key == idempotencyKey);
-            if (existing is not null) return Task.FromResult(new PlaceResult(View(existing), true));
+            var hash = request.CustomerRef + "|" + string.Join(";", request.Lines.Select(l => l.Sku + ":" + l.Qty));
+            if (existing is not null)
+            {
+                if (existing.RequestHash != hash)
+                    throw new OrderRejectedException("idempotency_key_reuse", "This Idempotency-Key was already used with a different request");
+                return Task.FromResult(new PlaceResult(View(existing), true));
+            }
 
             if (request.Lines.Count == 0 || request.Lines.Any(l => l.Qty <= 0))
                 throw new OrderRejectedException("invalid_lines", "An order needs at least one line with a positive quantity");
@@ -56,7 +62,7 @@ public sealed class MemoryStore : IOrderStore, IErpLedger
 
             var lines = request.Lines.Select(l => new OrderLineView(l.Sku, l.Qty, products[l.Sku].PriceCents)).ToList();
             var subtotal = lines.Sum(l => l.Qty * l.UnitPriceCents);
-            var row = new OrderRow(nextOrder++, idempotencyKey, request.CustomerRef, subtotal, OrderMath.Tax(subtotal), now, lines);
+            var row = new OrderRow(nextOrder++, idempotencyKey, hash, request.CustomerRef, subtotal, OrderMath.Tax(subtotal), now, lines);
             orders.Add(row);
             outbox[row.Id] = new OutboxRow { DueAt = now };
             return Task.FromResult(new PlaceResult(View(row), false));
@@ -73,6 +79,11 @@ public sealed class MemoryStore : IOrderStore, IErpLedger
     public Task<IReadOnlyList<OrderView>> Orders(int top)
     {
         lock (gate) return Task.FromResult<IReadOnlyList<OrderView>>(orders.OrderByDescending(o => o.Id).Take(top).Select(View).ToList());
+    }
+
+    public Task<int> OrderCount()
+    {
+        lock (gate) return Task.FromResult(orders.Count);
     }
 
     public Task<OrderView?> Order(long id)
@@ -109,6 +120,7 @@ public sealed class MemoryStore : IOrderStore, IErpLedger
         lock (gate)
         {
             var b = outbox[orderId];
+            if (b.Status is not ("InFlight" or "Pending")) return Task.CompletedTask;
             b.Status = "Posted";
             b.ErpDocId = erpDocId;
             b.LastError = null;
@@ -116,11 +128,12 @@ public sealed class MemoryStore : IOrderStore, IErpLedger
         return Task.CompletedTask;
     }
 
-    public Task MarkFailed(long orderId, string error, DateTimeOffset nextAttemptAt, int maxAttempts)
+    public Task MarkFailed(long orderId, string error, DateTimeOffset nextAttemptAt, int maxAttempts, DateTimeOffset now)
     {
         lock (gate)
         {
             var b = outbox[orderId];
+            if (b.Status is not ("InFlight" or "Pending")) return Task.CompletedTask;
             b.Attempts++;
             b.LastError = error.Length > 400 ? error[..400] : error;
             b.Status = b.Attempts >= maxAttempts ? "DeadLetter" : "Pending";
@@ -183,6 +196,7 @@ public sealed class MemoryStore : IOrderStore, IErpLedger
     {
         lock (gate)
         {
+            if (subtotalCents < 0 || taxCents < 0) throw new ArgumentOutOfRangeException(nameof(subtotalCents), "Journal amounts must not be negative");
             if (journals.TryGetValue(externalRef, out var existing)) return Task.FromResult(new PostResult(existing.DocId, true));
             var doc = $"JE-{nextDoc++:D6}";
             journals[externalRef] = new JournalEntry(doc, externalRef, now, OrderMath.Journal(subtotalCents, taxCents));
