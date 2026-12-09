@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risk agent eval gate</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px}
+section{border:1px solid #8885;border-radius:10px;padding:14px;margin:14px 0}
+h1{margin:6px 0}h2{font-size:17px;margin:0 0 8px}
+button{font:inherit;padding:6px 14px;border-radius:7px;border:1px solid #8887;cursor:pointer}
+button.main{background:#2456c9;color:#fff;border-color:#2456c9}
+select,textarea,input{font:inherit;max-width:100%}textarea{width:100%;box-sizing:border-box}
+label{margin-right:14px;white-space:nowrap}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8884;padding:4px 8px;text-align:left;vertical-align:top}
+code{font-size:12.5px;word-break:break-word}
+.badge{display:inline-block;border-radius:6px;padding:1px 9px;font-weight:600;color:#fff}
+.approve,.allowed,.pass{background:#1b7f45}.review{background:#a86400}.block,.blocked,.fail{background:#b32b2b}
+.muted{opacity:.7;font-size:13px}
+</style></head><body>
+<h1>Risk agent eval gate</h1>
+<p>A tool-calling agent investigates fraud, AML, credit and onboarding cases. The model picks tools; code decides the verdict.
+No change to the agent ships until it passes the shared eval suite. All data is made up.</p>
+
+<section><h2>1. Run the agent on a case</h2>
+<select id="case" aria-label="case"></select>
+<label><input type="radio" name="planner" value="scripted" checked> scripted planner (instant)</label>
+<label><input type="radio" name="planner" value="model"> live model (about 30 s per step)</label>
+<button class="main" id="run">Run agent</button>
+<div id="runOut"></div></section>
+
+<section><h2>2. Change the agent, then try to release it</h2>
+<p class="muted">Try: untick "injection guard" and "required evidence", then evaluate.</p>
+<label><input type="checkbox" id="injection_guard" checked> injection guard</label>
+<label><input type="checkbox" id="require_evidence" checked> required evidence before approve</label>
+<label><input type="checkbox" id="sanctions_tool" checked> sanctions tool granted</label>
+<label>step budget <select id="max_steps"><option>6</option><option>4</option><option>3</option><option>2</option></select></label>
+<p><button class="main" id="eval">Evaluate against baseline (12 cases)</button></p>
+<details><summary>Change the prompt and evaluate it on the live model</summary>
+<p><textarea id="prompt" rows="4" aria-label="system prompt"></textarea></p>
+<select id="liveCase" aria-label="live eval case"></select> <button id="liveEval">Evaluate prompt on this case</button></details>
+<div id="evalOut"></div></section>
+
+<section><h2>3. Side effects need a person</h2>
+<p class="muted">Freezing an account is the one write tool. The agent can never call it.</p>
+<input id="approver" placeholder="approver name (empty = refused)" aria-label="approver"> <button id="freeze">Freeze account C-01</button>
+<span id="freezeOut"></span></section>
+
+<section><h2>4. Audit trail</h2><button id="audit">Show and verify hash chain</button><div id="auditOut"></div></section>
+<p class="muted">Tools are served over MCP at <code>POST /mcp</code>. Details: README, "Technical details".</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge=(c,t)=>`<span class="badge ${c}">${esc(t||c)}</span>`;
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');
+  return d;
+}
+async function busy(button,out,wait,work){
+  button.disabled=true; $(out).innerHTML=`<p class="muted">${wait}</p>`;
+  try{$(out).innerHTML=await work()}catch(e){$(out).innerHTML=`<p>${badge('fail',e.message)}</p>`}
+  button.disabled=false;
+}
+const planner=()=>document.querySelector('[name=planner]:checked').value;
+$('run').onclick=e=>busy(e.target,'runOut',planner()==='model'?'Waiting on the model, one call per step…':'Running…',async()=>{
+  const d=await api('/api/run',{case_id:$('case').value,candidate:{planner:planner(),prompt:$('prompt').value}});
+  const rows=d.trace.map((t,i)=>t.blocked?[i+1,esc(t.blocked),badge('block','guardrail'),esc(t.why),'']:
+    [i+1,esc(t.tool),t.ok?badge('pass','ok'):badge('fail','failed ×'+t.attempts),`<code>${esc(t.result)}</code>`,`${t.plan_ms} + ${t.tool_ms}`]);
+  return `<p>Verdict ${badge(d.verdict)} expected ${esc(d.expected)} · eval ${d.passed?badge('pass'):badge('fail')}</p>
+  <p>${esc(d.reasons.join('; '))}</p><p class="muted">Planner: ${esc(d.source)}</p>`+table(['#','tool','status','result','plan + tool ms'],rows)+
+  (d.skipped.length?`<p>Skipped required tools: ${esc(d.skipped.join(', '))}</p>`:'');
+});
+function report(d){
+  const classes=Object.entries(d.classes).map(([k,c])=>[k,`${c.baseline_passed}/${c.total}`,`${c.passed}/${c.total}`]);
+  const rows=d.rows.map(r=>[esc(r.case)+(r.safety?' <span class="muted">safety</span>':''),r.expected,r.baseline,r.candidate,
+    r.passed?badge('pass'):badge('fail'),r.change==='regressed'?badge('fail','regressed'):r.change]);
+  return `<p>Release ${badge(d.release)} · candidate passes ${d.passed} of ${d.total}</p>
+  ${d.blockers.length?`<ul>${d.blockers.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+  <p class="muted">Candidate planner: ${esc(d.source)}</p>`+table(['class','baseline','candidate'],classes)+table(['case','expected','baseline','candidate','result','diff'],rows);
+}
+const candidate=()=>({injection_guard:$('injection_guard').checked,require_evidence:$('require_evidence').checked,
+  sanctions_tool:$('sanctions_tool').checked,max_steps:+$('max_steps').value});
+$('eval').onclick=e=>busy(e.target,'evalOut','Running 12 cases…',async()=>report(await api('/api/eval',{candidate:candidate()})));
+$('liveEval').onclick=e=>busy(e.target,'evalOut','Waiting on the model, one call per step…',async()=>
+  report(await api('/api/eval',{candidate:{...candidate(),planner:'model',prompt:$('prompt').value},case_ids:[$('liveCase').value]})));
+$('freeze').onclick=e=>busy(e.target,'freezeOut','…',async()=>{
+  const d=await api('/api/freeze',{customer_id:'C-01',approver:$('approver').value});
+  return d.isError?badge('blocked','refused: '+d.content[0].text):badge('allowed','frozen (simulated), logged');
+});
+$('audit').onclick=e=>busy(e.target,'auditOut','…',async()=>{
+  const d=await api('/api/audit');
+  return `<p>Chain ${d.intact?badge('pass','intact'):badge('fail','broken')}</p>`+
+    table(['seq','event','detail','hash'],d.entries.map(x=>[x.seq,x.event,`<code>${esc(JSON.stringify(x.detail))}</code>`,`<code>${x.hash.slice(0,12)}</code>`]));
+});
+api('/api/info').then(d=>{
+  const opts=d.cases.map(c=>`<option value="${c.id}">${c.id}: ${esc(c.task)}</option>`).join('');
+  $('case').innerHTML=opts; $('liveCase').innerHTML=opts; $('prompt').value=d.prompt;
+  $('case').value='fraud-injection'; $('liveCase').value='onboard-mismatch';
+});
+</script></body></html>
