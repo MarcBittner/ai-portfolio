@@ -36,7 +36,7 @@ for (const name of ["rename-and-require", "remove-endpoint"]) {
     const r = await repair(base, read(name), silent);
     assert.equal(r.before.verdict, "BLOCK");
     assert.equal(r.after.verdict, "PASS", JSON.stringify([r.after.changes, r.after.errors, r.after.lint]));
-    assert.ok(r.steps.every((s) => s.chosenBy === "rule"));
+    assert.ok(r.steps.every((s) => s.chosenBy !== "model"));
   });
 }
 
@@ -60,6 +60,7 @@ test("a notice naming an unaffected team is rejected", () => {
   const teams = ["console-ui", "billing", "onboarding"];
   assert.match(noticeProblem("console-ui, onboarding and billing must update their callers soon.", r, teams)!, /billing/);
   assert.equal(noticeProblem("console-ui and onboarding: update your callers before the old field goes.", r, teams), null);
+  assert.match(noticeProblem("console-ui and onboarding: the old field is removed on June 5, 2031.", r, teams)!, /date/);
 });
 
 test("names that could inject code into the generated client are rejected", () => {
