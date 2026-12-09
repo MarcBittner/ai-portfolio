@@ -71,4 +71,5 @@ on("eval","evalout",async()=>{const r=await call("/api/eval",null,"GET");
   $("evalout").innerHTML=`<div class="${r.gate?'good':'bad'}">Gate ${r.gate?"passed":"failed"}.</div>`+
   table(["Reading "+r.memos+" memos","Precision","Recall"],r.reading.map(x=>[x.check,x.precision.toFixed(3),x.recall.toFixed(3)]),[1,2])+
   table(["Money invariant on random funds","Passed"],r.money.map(x=>[x.check,`${x.passed} / ${x.cases}`]),[1])+`<p><small>${esc(r.note)}</small></p>`});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

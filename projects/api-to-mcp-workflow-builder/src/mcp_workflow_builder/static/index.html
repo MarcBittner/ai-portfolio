@@ -88,4 +88,5 @@ async function k6(){$('#view').innerHTML='<div class="card mut">running the eval
  <h3>Webhook signatures</h3><table>${e.webhook.rows.map(r=>`<tr><td>${r.case}</td><td class="${r.ok?'ok':'bad'}">${r.accepted?'accepted':'rejected'}</td><td class="mut">${esc(r.reason)}</td></tr>`).join('')}</table>
  <h3>Access</h3><table>${e.access.checks.map(c=>`<tr><td>${esc(c.name)}</td><td class="${c.ok?'ok':'bad'}">${c.got}</td><td class="mut">${esc(c.detail)}</td></tr>`).join('')}</table></div>`}
 (async()=>{S.spec=await get('/api/spec');const h=await get('/health');$('#llmstate').textContent=h.llm_gateway?'shared free model available (opt-in)':'offline rules only';show()})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

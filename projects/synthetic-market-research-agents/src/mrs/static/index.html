@@ -105,4 +105,5 @@ async function run(showHead=true){
 function pick(k){const s=SAMPLES[k];$('#brief').value=s.brief;$('#price').value=s.price;$('#n').value=s.n;$('#vag').value=s.vagueness===0?'0':s.vagueness===0.5?'0.5':'';$('#fault').checked=false;$('#tryit-look').textContent=s.label;run()}
 (async()=>{SAMPLES=await (await fetch('/api/samples')).json();tabs();
  document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=()=>pick(b.dataset.k));$('#run').onclick=()=>run();pick('clean')})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

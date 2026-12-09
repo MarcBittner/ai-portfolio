@@ -91,4 +91,5 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=async()=>{const n=b.
  if(n==='1'){tab('run');await analyze('clean')}else if(n==='2'){tab('run');await analyze('quiet-regression')}else if(n==='3'){tab('run');await analyze('noisy-runner')}
  else if(n==='4'){tab('gen');await gen($('#desc').value)}else{tab('eval');await loadEval()}$('#tryit')&&0});
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

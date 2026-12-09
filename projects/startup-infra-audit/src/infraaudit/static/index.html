@@ -128,5 +128,6 @@ $('own-sample').onclick=()=>{$('own-name').value='Dockerfile';$('own-text').valu
 $('own-run').onclick=async()=>{$('own-msg').textContent='';try{await load({files:{[$('own-name').value]:$('own-text').value}});
   document.querySelector('nav button[data-t=audit]').click()}catch(e){$('own-msg').textContent=e.message}};
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>

@@ -65,4 +65,5 @@ j('/options').then(o=>{opts=o;$('task').textContent=o.task;
  for(const [k,v] of Object.entries(o.sites))$('site').add(new Option(v.label,k));
  for(const [k,v] of Object.entries(o.faults))$('fault').add(new Option(v.title,k));
  const show=()=>$('customer').textContent=o.sites[$('site').value].customer;$('site').onchange=show;show()});
-</script></main></body></html>
+</script></main><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

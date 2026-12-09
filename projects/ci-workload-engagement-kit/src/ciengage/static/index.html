@@ -147,5 +147,6 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{
     <div class="card"><table><tr><th>Ask</th><th>Customer</th><th>Expected</th><th>Got</th></tr>`+r.asks.map(a=>`<tr><td>${esc(a.ask)}</td><td>${esc(a.customer)}</td><td>${esc(a.expected)}</td><td><span class="badge ${a.ok?'pass':'fail'}">${esc(a.got)}</span></td></tr>`).join('')+`</table></div>`;}});
 (async()=>{custList=await (await fetch('/api/customers')).json();pick(custList[0].id);})();
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>

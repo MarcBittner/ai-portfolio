@@ -74,4 +74,5 @@ $('evb').onclick=async()=>{const e=await j('/api/eval');
 $('evp').innerHTML=`<div class="card" id="evcard"><h2>Eval <span class="tag ${e.passed?'good':'warn'}">${e.passed?'gate passed':'gate FAILED'}</span></h2><p>Injected-fault answer key, different ids per seed. Gate: ${esc(e.gate)}.</p>
 <table><tr><th>scenario</th><th>cases</th><th>root cause</th><th>fix verified</th><th>record valid</th><th>false alarms</th></tr>${e.rows.map(r=>`<tr><td>${r.kind}</td><td>${r.cases}</td><td>${(r.root_cause_correct*100).toFixed(0)}%</td><td>${(r.fix_verified*100).toFixed(0)}%</td><td>${(r.record_valid*100).toFixed(0)}%</td><td>${r.false_alarms}/${r.healthy_cases}</td></tr>`).join('')}</table></div>`;$('evcard').scrollIntoView()};
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

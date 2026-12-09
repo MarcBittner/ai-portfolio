@@ -133,4 +133,5 @@ async function render(){tabs();let h;
 (async()=>{CAT=await api('/api/catalog');$('#agent').innerHTML=Object.entries(CAT.agents).map(([k,v])=>`<option value="${k}">${k} · ${esc(v.label)}</option>`).join('');
  if(!CAT.llm)$('#useLlm').parentElement.classList.add('dim');
  $('#task').value=CAT.samples[0].text;$('#go').onclick=run;steps();STATE=await api('/api/state');NLTEXT=CAT.nl_sample;render();})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

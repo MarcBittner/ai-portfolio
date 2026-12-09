@@ -58,4 +58,5 @@ async function side(){const [e,i,a]=await Promise.all([api("/api/eval"),api("/ap
  table("impact",["measure","value"],[["agent runs",i.runs],["defects proven by a failing test",i.defects_proven],["runs with no change proposed",i.no_defect_found],["model proposals accepted",i.model_proposals_accepted+" of "+i.model_proposals],["changes approved by people",i.approved_changes],["median seconds to a verified fix",i.median_seconds_to_verified_fix??"-"],["rejections",rej]]);
  $("chain").textContent=a.chain_ok?"hash chain intact":"hash chain BROKEN";table("audit",["#","time","who","action","subject","detail","hash"],a.entries.slice().reverse().map(x=>[x.seq,x.at,x.actor,x.action,x.subject,x.detail,x.hash.slice(0,10)]))}
 (async()=>{cases=await api("/api/cases");cases.forEach(c=>{const o=el("option",c.title);o.value=c.id;$("case").append(o)});$("case").onchange=pick;pick();side()})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

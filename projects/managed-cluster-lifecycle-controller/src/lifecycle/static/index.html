@@ -139,4 +139,5 @@ async function loadEval(){const {body:r}=await api('GET','/api/eval');
   <h2 style="margin-top:14px">Agent requests</h2><table><tr><th>request</th><th>expected (intent, cluster, proposal)</th><th>got</th></tr>${r.agent.rows.map(x=>`<tr><td>${x.ok?'✓':'✗'} ${esc(x.request)}</td><td class="mono">${esc(x.expected.join(', '))}</td><td class="mono">${esc(x.got.join(', '))}</td></tr>`).join('')}</table>
   <p class="mut">Technical details are in the project README.</p>`}
 refresh();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

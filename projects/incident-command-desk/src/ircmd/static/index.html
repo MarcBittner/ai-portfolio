@@ -96,4 +96,5 @@ async function chk(){const d=await api('/api/eval');$('#chk').replaceChildren(el
   table(['Check','Passed'],Object.entries(d.classes).map(([k,c])=>tr([k,`${c.passed}/${c.total}`])))))}
 for(const b of $('#tabs').children)b.onclick=()=>{for(const x of $('#tabs').children){x.classList.toggle('on',x===b);$('#'+x.dataset.t).hidden=x!==b}if(b.dataset.t==='board')board();if(b.dataset.t==='chk')chk()};
 api('/api/state').then(s=>{S=s;$('#scen').replaceChildren(...s.scenarios.map(x=>el('button',{class:'sec','data-id':x.id,'data-testid':'sc-'+x.id,onclick:()=>open_(x.id)},x.title)));open_(s.scenarios[0].id)});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

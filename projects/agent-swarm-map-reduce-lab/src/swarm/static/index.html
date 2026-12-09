@@ -64,4 +64,5 @@ $("adjbtn").onclick=async()=>{$("adj").innerHTML="<i>asking the model (a small C
  $("adj").innerHTML=`<div class="lab">answered by tier <b>${esc(a.tier)}</b>${a.tier!="gateway"&&a.tier!="free"?"":""} · ${esc(a.label||"")}</div><table><tr><th>line</th><th>model</th><th>rule engine</th><th>agree</th></tr>${a.rows.map(r=>`<tr><td>${esc(r.line)}<br><span class="lab">${esc(r.model_text)}</span></td><td>${r.model_says_violation==null?"no answer":r.model_says_violation?"violation":"ok"}</td><td>${r.rule_engine_says_violation?"violation":"ok"}</td><td class="${r.agrees?"good":"bad"}">${r.agrees==null?"-":r.agrees?"yes":"no"}</td></tr>`).join("")}</table><div>${a.answered} answered, ${a.agreed} agree with the rule engine.</div>`};
 $("sumbtn").onclick=async()=>{const s=await j("/api/summary");$("adj").insertAdjacentHTML("beforeend",`<p>${esc(s.text)} <span class="lab">(${s.model_written?"written by tier "+esc(s.tier):"template: "+esc(s.label)})</span></p>`)};
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -100,4 +100,5 @@ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>evalRun(b.dataset
 $('#b-bad').onclick=async()=>{try{await post('/api/sql',{query:ROOM.bad_sql});$('#tools').innerHTML='<p class="err">it ran?!</p>'}catch(e){$('#tools').innerHTML=`<div class="box q"><b>SQL refused:</b> <code>${esc(ROOM.bad_sql)}</code> — ${esc(e.message)}</div>`}};
 $('#b-comp').onclick=async()=>{try{const r=await post('/api/compose',{expr:$('#expr').value});$('#tools').innerHTML=`<div class="box"><b>${esc(r.expr)} = ${esc(r.shown)}</b> <span class="mut">from ${r.inputs.join(', ')||'constants'}</span></div>`}catch(e){$('#tools').innerHTML=`<div class="box q">${esc(e.message)}</div>`}};
 boot();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

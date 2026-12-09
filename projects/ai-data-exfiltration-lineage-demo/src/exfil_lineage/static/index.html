@@ -101,4 +101,5 @@ $("#o-go").onclick=async()=>{const hops=[...$("#o-hops").selectedOptions].map(o=
  try{const r=await j("/api/evaluate",body);
   $("#o-out").innerHTML=`<div class="panel"><h2>Decision</h2><div class="verdict ${r.decision}" id="o-verdict">${r.decision.replace("_"," ")}</div><p>${esc(r.reason)}</p><div>${labs(r.labels)}</div><p class="note">Content-only control says: <b class="${r.baseline.decision}">${r.baseline.decision}</b></p></div><div class="panel"><h2>What to tell the buyer</h2><div id="o-nar" class="note">Writing…</div></div>`;
   const n=await j("/api/narrate",body);$("#o-nar").innerHTML=`<div style="color:var(--fg)">${esc(n.text)}</div><div class="label">${esc(n.label)}</div>`}catch(e){$("#o-out").innerHTML='<div class="panel note">That event could not be evaluated: '+esc(e.message)+"</div>"}};
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

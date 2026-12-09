@@ -77,4 +77,5 @@ $('go').onclick=go;
 $('aud').onclick=async()=>{const r=await j('/api/assets/audit');$('audit').innerHTML=`<p>${r.count} issues</p><table>`+r.issues.map(i=>`<tr><td>${esc(i.asset)}</td><td>${esc(i.check)}</td><td class="mut">${esc(i.detail)}<br><code>${esc(i.aql)}</code></td></tr>`).join('')+'</table>'};
 $('ev').onclick=async()=>{const r=await j('/api/eval');$('eval').innerHTML=`<p>type ${(r.accuracy.type*100).toFixed(0)}% - queue ${(r.accuracy.queue*100).toFixed(0)}% - priority ${(r.accuracy.priority*100).toFixed(0)}% (n=${r.n})</p><table>`+r.rows.map(x=>`<tr><td>${x.pass?'pass':'FAIL'}</td><td>${esc(x.text.slice(0,48))}</td><td class="mut">${x.got.priority}</td></tr>`).join('')+'</table>'};
 loadSamples();queue();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

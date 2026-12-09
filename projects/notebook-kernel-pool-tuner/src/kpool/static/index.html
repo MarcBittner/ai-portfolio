@@ -121,4 +121,5 @@ async function loadEval(){const r=await api('/api/eval');const b=$('#evalbox');b
  b.append(el('h4',null,'Proposal gate (labelled proposals)'));const t2=el('table');t2.innerHTML='<thead><tr><th>workload</th><th>proposal</th><th>expected</th><th>got</th><th></th></tr></thead>';
  const t2b=el('tbody');r.proposal_gate.forEach(x=>{const tr=el('tr');[x.trace,JSON.stringify(x.proposal),x.expected,x.got,x.pass?'pass':'FAIL'].forEach(v=>tr.append(el('td',null,v)));t2b.append(tr)});t2.append(t2b);b.append(t2)}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

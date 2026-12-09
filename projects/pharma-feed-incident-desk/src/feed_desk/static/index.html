@@ -71,4 +71,5 @@ async function metrics(){const m=await j('/api/metrics');
 $('go').onclick=go;$('met').onclick=metrics;
 $('ev').onclick=async()=>{const r=await j('/api/eval');$('eval').innerHTML=`<p>priority ${(r.accuracy.priority*100).toFixed(0)}% - cause ${(r.accuracy.cause*100).toFixed(0)}% - owner ${(r.accuracy.owner*100).toFixed(0)}% (n=${r.n})</p><table>`+r.rows.map(x=>`<tr><td>${x.pass?'pass':'FAIL'}</td><td>${esc(x.feed)}</td><td class="mut">${x.got.priority} ${esc(x.got.cause)}</td></tr>`).join('')+'</table>'};
 loadSamples();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
