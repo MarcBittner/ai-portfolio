@@ -52,6 +52,8 @@ Without `LLM_GATEWAY_URL` the gate works the same and the page shows only the ru
   The numbers show direction and size of a regression; they are not a load test.
 - After each run the change is reverted and the schema compared with its starting fingerprint; any
   difference rebuilds the schema. Runs are serialised.
+- The model's prompt carries the measured findings, the schema and only the runbook entries that
+  match the kind of finding. The small fallback model still gets some wrong; the replay catches it.
 - Model SQL (`advise.py`) is limited to a single index, view, policy or column rename statement, run
   as the schema owner (not a superuser) with a 3 second statement timeout.
 - Not covered: writes, RPC functions, embedded resources, concurrent load, online migration locks.
