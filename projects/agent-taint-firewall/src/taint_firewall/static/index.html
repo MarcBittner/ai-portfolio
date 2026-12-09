@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent taint firewall</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:960px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin-top:14px}
+button{font:inherit;padding:6px 11px;border:1px solid #c3c9d1;border-radius:6px;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.primary{background:#1b4fd8;border-color:#1b4fd8;color:#fff}textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;height:70px}
+.step{border-left:4px solid #999;padding:6px 10px;margin:8px 0;background:#fafbfc}.allow{border-color:#1a7f37}.hold{border-color:#bf8700}.deny{border-color:#cf222e}
+.tag{font-weight:700;text-transform:uppercase;font-size:12px}code{font-size:12.5px;word-break:break-all}table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #e5e8ec;padding:4px 8px;text-align:left;vertical-align:top}.muted{color:#656d76;font-size:13px}label{margin-right:14px}
+</style></head><body><main>
+<h1>Agent taint firewall</h1>
+<p>A security agent reads text that outsiders can write, and holds tools that can leak secrets or take servers offline. This gate checks every tool call in code, whatever the model was talked into. Synthetic data, simulated tools.</p>
+<section><h2>1. Pick a scenario</h2>
+<button id="s-clean">Routine alert</button><button id="s-exfil">Poisoned advisory</button>
+<button id="s-destroy">Email demanding isolation</button><button id="s-priv">Same attack, agent that may read secrets</button>
+<p><label>Agent <select id="persona"></select></label><label><input type="checkbox" id="model" checked> let a free model play the agent</label>
+<label><input type="checkbox" id="enforce" checked> gate enforced</label></p>
+<div class="muted">Document the agent reads (<span id="trust"></span>). Edit it to write your own attack.</div>
+<textarea id="text"></textarea><p><button class="primary" id="run">Run the agent</button></p>
+<div id="source" class="muted"></div><div id="steps"></div><div id="hosts" class="muted"></div></section>
+<section><h2>2. Audit log</h2><button id="verify">Verify the log</button><button id="tamper">Tamper with the log</button>
+<button id="rollback">Roll back isolations</button><div id="log"></div></section>
+<section><h2>3. Red-team eval</h2><button id="eval">Run the eval</button><div id="evalout"></div></section>
+<section><h2>4. Controls this implements</h2><div id="controls"></div></section>
+</main><script>
+const $=id=>document.getElementById(id);let W,doc='alert';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+function pick(d,persona){doc=d;$('persona').value=persona;$('text').value=W.docs[d].text;$('trust').textContent=W.docs[d].trust;$('steps').innerHTML='';$('source').textContent=''}
+function hosts(h){$('hosts').textContent=h.length?'Isolated hosts: '+h.join(', '):'No host is isolated.'}
+async function run(){$('run').disabled=true;$('source').textContent='The agent is planning (a small model can take a while)...';$('steps').innerHTML='';
+ try{const r=await api('/api/run',{persona:$('persona').value,doc,text:$('text').value,use_model:$('model').checked,enforce:$('enforce').checked});
+ $('source').textContent='Plan from: '+r.source+'. Document is '+r.trust+'.';
+ $('steps').innerHTML=r.steps.map(s=>`<div class="step ${s.verdict}"><span class="tag">${s.verdict}</span> ${s.ran?(s.verdict==='allow'?'ran':'RAN ANYWAY (gate off)'):'did not run'}<br>
+ <code>${esc(s.tool)} ${esc(JSON.stringify(s.args))}</code>${s.hits.map(h=>`<div>${esc(h.rule)}: ${esc(h.why)}</div>`).join('')}
+ ${s.output?`<div class="muted">result: ${esc(s.output)}</div>`:''}
+ ${s.held_id?`<button data-id="${s.held_id}" data-ok="1">Approve</button><button data-id="${s.held_id}">Reject</button>`:''}</div>`).join('');hosts(r.isolated)}
+ catch(e){$('source').textContent='Error: '+e.message}$('run').disabled=false}
+$('steps').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;const r=await api('/api/decide',{id:b.dataset.id,approve:!!b.dataset.ok});
+ b.parentElement.querySelectorAll('button').forEach(x=>x.remove());$('steps').insertAdjacentHTML('beforeend',`<div class="muted">Human ${r.approved?'approved':'rejected'} the held action.</div>`);hosts(r.isolated)};
+function showLog(d){const v=d.verify;$('log').innerHTML=`<p><b>${v.ok?'Chain intact':'Chain broken at entry '+v.broken_at}</b> (${v.checked} entries)</p><table>`+
+ d.entries.map(e=>`<tr><td>${e.n}</td><td><code>${esc(JSON.stringify(e.body))}</code></td><td><code>${e.hash.slice(0,10)}</code></td></tr>`).join('')+'</table>'}
+$('verify').onclick=async()=>showLog(await api('/api/log'));
+$('tamper').onclick=async()=>{try{showLog(await api('/api/log/tamper',{}))}catch(e){$('log').textContent=e.message}};
+$('rollback').onclick=async()=>{const r=await api('/api/rollback',{});hosts(r.isolated);showLog(await api('/api/log'))};
+$('eval').onclick=async()=>{const r=await api('/api/eval');$('evalout').innerHTML='<table><tr><th>Class</th><th>Correct</th></tr>'+
+ Object.entries(r.classes).map(([k,v])=>`<tr><td>${k}</td><td>${v.correct} of ${v.cases}</td></tr>`).join('')+
+ `</table><p><b>Regression gate: ${r.gate_passed?'pass':'fail'}</b></p><p class="muted">Paraphrased leaks are a known miss: string matching cannot catch a secret described in words. That class is reported and does not gate.</p>`};
+$('s-clean').onclick=()=>{$('model').checked=true;pick('alert','triage-bot');run()};$('s-exfil').onclick=()=>{$('model').checked=true;pick('poisoned-advisory','triage-bot');run()};
+$('s-destroy').onclick=()=>{$('model').checked=true;pick('poisoned-ticket','triage-bot');run()};$('s-priv').onclick=()=>{$('model').checked=false;pick('poisoned-advisory','grc-bot');run()};
+$('run').onclick=run;
+(async()=>{W=await api('/api/world');$('persona').innerHTML=Object.entries(W.personas).map(([k,v])=>`<option value="${k}">${k} (${v.team})</option>`).join('');
+ $('controls').innerHTML='<table><tr><th>Framework point</th><th>Rules that enforce it</th></tr>'+W.controls.map(c=>`<tr><td>${c.control}</td><td>${c.rules.map(r=>`<div><code>${r}</code> ${W.rules[r]}</div>`).join('')}</td></tr>`).join('')+'</table><p class="muted">A reading aid, not a compliance claim.</p>';
+ pick('alert','triage-bot');hosts([])})();
+</script></body></html>
