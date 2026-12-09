@@ -10,8 +10,10 @@ import { State } from './state';
       <h2 id="rules-h">Current rules</h2>
       @if (state.rules(); as rules) {
         <p>Version <b id="rule-version">{{ rules.current.version }}</b>, in effect since {{ day(rules.current.effectiveFrom) }}.
-          The rules are rows in the database, not code. Each decision remembers which version it used.</p>
-        <div class="scroll">
+          @if (state.config()?.store === 'sqlserver') { The rules are rows in the database, not code. }
+          @else { The rules are data, not code; this instance keeps them in memory. }
+          Each decision remembers which version it used.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Rules">
           <table>
             <thead><tr><th>Rule</th><th>Decline if</th><th>Send to a person if</th><th>Approve with a condition if</th><th>Reason given</th></tr></thead>
             <tbody>
@@ -31,7 +33,7 @@ import { State } from './state';
           </table>
         </div>
         <h3>Risk tiers</h3>
-        <div class="scroll">
+        <div class="scroll" tabindex="0" role="region" aria-label="Risk tiers">
           <table>
             <thead><tr><th>Tier</th><th class="n">Credit score from</th><th class="n">APR band</th></tr></thead>
             <tbody>
