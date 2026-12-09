@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: Managed Database Control API
+  version: 1.4.0
+paths:
+  /v1/services:
+    get:
+      operationId: listServices
+      x-scope: services:read
+      x-ratelimit: 600
+      parameters:
+        - name: region
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Service"
+                  nextCursor:
+                    type: string
+    post:
+      operationId: createService
+      x-scope: services:write
+      x-ratelimit: 60
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - region
+                - tier
+              properties:
+                name:
+                  type: string
+                region:
+                  type: string
+                tier:
+                  type: string
+                  enum:
+                    - development
+                    - production
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+  /v1/services/{serviceId}:
+    get:
+      operationId: getService
+      x-scope: services:read
+      x-ratelimit: 600
+      parameters:
+        - name: serviceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+  /v1/services/{serviceId}/usage:
+    get:
+      operationId: getUsage
+      x-scope: billing:read
+      x-ratelimit: 120
+      parameters:
+        - name: serviceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: month
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - computeUnitHours
+                  - storageGb
+                properties:
+                  computeUnitHours:
+                    type: number
+                  storageGb:
+                    type: number
+components:
+  schemas:
+    Service:
+      type: object
+      required:
+        - id
+        - name
+        - region
+        - state
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        region:
+          type: string
+        state:
+          type: string
+          enum:
+            - provisioning
+            - running
+            - stopped
+            - idle
+        hostname:
+          type: string

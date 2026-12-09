@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>API contract gate</title>
+<style>
+:root{--bg:#0f1216;--card:#171c22;--line:#2a323c;--txt:#e6e9ee;--dim:#8d99a8;--red:#ff6b6b;--green:#4cd08a;--amber:#f0b64a;--blue:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:20px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:15px;margin:0 0 8px}.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;overflow:auto}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px}@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+button{background:#232b35;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit;margin:0 6px 6px 0}
+button.on{border-color:var(--blue)}button.go{background:var(--blue);color:#08101c;border:0;font-weight:600}button:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;height:430px;background:#0b0e12;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.45 ui-monospace,monospace}
+pre{background:#0b0e12;border-radius:8px;padding:10px;font:12px/1.45 ui-monospace,monospace;overflow:auto;max-height:320px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.verdict{font-size:26px;font-weight:700}.BLOCK,.breaking{color:var(--red)}.PASS,.safe,.ok{color:var(--green)}.warning,.warn{color:var(--amber)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tag{border:1px solid var(--line);border-radius:20px;padding:1px 8px;font-size:12px}
+</style></head><body><main>
+<h1>API contract gate</h1>
+<div class="dim">Propose a change to a shared API. Code decides what breaks, by diffing the contract and compiling each team's TypeScript against the regenerated client. A model proposes the repair, and the same gate checks it.</div>
+<div class="card"><h2>1 · Pick a proposed change (or edit the spec)</h2><div id="samples"></div><div class="dim" id="note"></div></div>
+<div class="grid">
+<div class="card"><h2>Proposed OpenAPI spec</h2><textarea id="spec" spellcheck="false" aria-label="Proposed OpenAPI spec"></textarea><button class="go" id="check">2 · Run the gate</button></div>
+<div class="card" id="result"><span class="dim">Run the gate to see the verdict.</span></div>
+</div>
+<div class="card" id="repair" hidden></div>
+<div class="card" id="notice" hidden></div>
+<div class="card" id="artifacts" hidden><h2>Generated from the spec</h2><button data-a="client">TypeScript client</button><button data-a="routes">Gateway route table</button><button data-a="tools">MCP tools for agents</button><pre id="artifact"></pre></div>
+<div class="card"><h2>The teams that call this API</h2><div id="teams"></div></div>
+<div class="card" id="eval"></div>
+<p class="dim">Fictional API and teams. Specs you paste are parsed and type-checked, never executed.</p>
+</main><script>
+const $=s=>document.querySelector(s);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+const table=(head,rows)=>{const t=el("table"),h=t.insertRow();head.forEach(x=>h.append(el("th",x)));rows.forEach(r=>{const tr=t.insertRow();r.forEach(c=>{const td=tr.insertCell();c instanceof Node?td.append(c):td.textContent=c})});return t};
+let last;
+async function post(path,head){const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({head})});const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
+function verdictLine(r){const d=el("div");d.append(el("span",r.verdict==="PASS"?"PASS":"BLOCKED","verdict "+r.verdict),el("span",`  ${r.breaking} breaking change(s) · ${r.brokenTeams.length} team(s) fail to compile`,"dim"));return d}
+function showResult(r){const box=$("#result");box.replaceChildren(verdictLine(r));
+ box.append(el("h2","Contract changes"),r.changes.length?table(["Severity","What changed"],r.changes.map(c=>[el("span",c.severity,c.severity),c.message])):el("div","No changes.","dim"));
+ if(r.lint.length){box.append(el("h2","API standard violations"));r.lint.forEach(l=>box.append(el("div",l,"warn")))}
+ box.append(el("h2","Compiler, per team"));
+ if(!r.errors.length)box.append(el("div","All teams compile against the new client.","ok"));
+ r.errors.forEach(e=>{box.append(el("div",`${e.team} · line ${e.line}`,"breaking"),el("pre",e.source+"\n\n"+e.message))});
+ $("#artifacts").hidden=false;showArtifact("client");
+ const rep=$("#repair");rep.hidden=!r.breaking;rep.replaceChildren();
+ if(r.breaking){rep.append(el("h2","3 · Repair without breaking callers"));const b=el("button","Ask the model for a repair plan","go");b.id="fix";b.onclick=()=>fix(b);rep.append(b)}
+ const n=$("#notice");n.hidden=!r.breaking;n.replaceChildren();
+ if(r.breaking){n.append(el("h2","4 · Tell the affected teams"));const b=el("button","Draft the migration notice","go");b.id="draft";b.onclick=()=>draft(b);n.append(b)}}
+function showArtifact(k){const a=last.artifacts[k];$("#artifact").textContent=typeof a==="string"?a:JSON.stringify(a,null,2);document.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===k))}
+async function busy(button,fn){const label=button.textContent;button.disabled=true;button.textContent="Working… (a small CPU model can take 30 s)";
+ try{await fn()}catch(e){button.after(el("div",e.message,"breaking"))}finally{button.disabled=false;button.textContent=label}}
+const modelTag=m=>el("span",m.tier==="off"||m.tier==="unavailable"?m.label:`model tier: ${m.tier} · ${m.label}`,"tag");
+const fix=b=>busy(b,async()=>{const d=await post("/api/repair",lastSpec);const box=$("#repair");box.querySelectorAll(".out").forEach(n=>n.remove());const o=el("div",undefined,"out");
+ o.append(modelTag(d.model),table(["Change","Repair","Chosen by"],d.steps.map(s=>[s.message,s.strategy,s.chosenBy==="model"?"model":"rule (no valid model choice)"])),el("div","Same gate, run again on the repaired spec:","dim"),verdictLine(d.after));
+ d.after.changes.filter(c=>c.severity!=="safe").forEach(c=>o.append(el("div",c.message,c.severity)));
+ const u=el("button","Load the repaired spec into the editor");u.id="use";u.onclick=()=>{$("#spec").value=d.spec;run()};o.append(u);box.append(o)});
+const draft=b=>busy(b,async()=>{const d=await post("/api/notice",lastSpec);const box=$("#notice");box.querySelectorAll(".out").forEach(n=>n.remove());const o=el("div",undefined,"out");
+ o.append(modelTag(d.model),el("pre",d.text),el("div",d.source==="model"?"Model draft; team names and dates checked against the gate result.":`Template shown${d.rejected?`: the model draft was rejected because it ${d.rejected}`:""}.`,"dim"));box.append(o)});
+let lastSpec="";
+async function run(){const b=$("#check");await busy(b,async()=>{const spec=$("#spec").value;try{last=await post("/api/check",spec)}catch(e){$("#result").replaceChildren(el("div",e.message,"breaking"));["#repair","#notice","#artifacts"].forEach(s=>$(s).hidden=true);return}lastSpec=spec;showResult(last)})}
+$("#check").onclick=run;document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>showArtifact(b.dataset.a));
+fetch("/api/samples").then(r=>r.json()).then(d=>{
+ const pick=(s,btn)=>{$("#spec").value=s.spec;$("#note").textContent=s.note;document.querySelectorAll("#samples button").forEach(x=>x.classList.toggle("on",x===btn));run()};
+ d.samples.forEach((s,i)=>{const b=el("button",s.title);b.onclick=()=>pick(s,b);$("#samples").append(b);if(!i)pick(s,b)});
+ d.consumers.forEach(c=>{const x=el("details");x.append(el("summary",c.team),el("pre",c.code));$("#teams").append(x)});
+ const e=d.eval,box=$("#eval");box.append(el("h2","How well does the gate do? Labelled edits, run at server start"),
+  el("div",`Breaking edits caught: ${e.breaking.correct}/${e.breaking.total} · safe edits passed: ${e.safe.correct}/${e.safe.total} · compiler alone would catch only ${e.compileOnly.caught}/${e.compileOnly.total} of the breaking ones`),
+  table(["Edit","Expected","Gate said","Compiler noticed"],e.rows.map(r=>[r.name,r.expect,el("span",r.got,r.ok?"ok":"breaking"),r.compileCaught?"yes":"no"])));
+});
+</script></body></html>
