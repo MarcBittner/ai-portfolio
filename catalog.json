@@ -1748,5 +1748,10 @@
     "name": "iac-attack-path-backlog",
     "tag": "Can someone on the internet reach the health data? Terraform is read as attack paths, fixes are ranked by paths closed, and a model only explains and sorts.",
     "url": "https://iac-attack-path-backlog.demo.tanglement.ai"
+  },
+  {
+    "name": "delegated-agent-delivery-harness",
+    "tag": "An agent takes a ticket to production with only its developer's permissions: code gates every tool call, risky steps wait for a person, and the audit log is hash-chained.",
+    "url": "https://delegated-agent-delivery-harness.demo.tanglement.ai"
   }
 ]
