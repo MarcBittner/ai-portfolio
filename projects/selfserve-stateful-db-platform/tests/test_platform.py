@@ -73,3 +73,8 @@ def test_apply_gates(client):
 def test_pages(client):
     assert client.get("/health").json() == {"status": "ok"}
     assert "Self-service database platform" in client.get("/").text
+
+
+def test_rules_pass_skips_the_model(client):
+    p = client.post("/api/propose", json={"text": SAMPLES[0]["text"], "use_model": False}).json()
+    assert p["model"]["tier"] == "rules"
