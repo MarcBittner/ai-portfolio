@@ -71,23 +71,16 @@ jobs:
             dotnet list "$p" package --vulnerable --include-transitive | tee -a vuln.txt
           done
           if grep -E '^\s+>.*\s(High|Critical)\s' vuln.txt; then echo "high or critical NuGet vulnerability"; exit 1; fi
-      - name: Secret scan, filesystem misconfiguration and dependency scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scan-ref: projects/order-erp-ledger-sync
-          scanners: vuln,secret,misconfig
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
+      - name: Secret, dependency and misconfiguration scan (Trivy), fail on high or critical
+        working-directory: .
+        run: |
+          docker run --rm -v "$PWD/projects/order-erp-ledger-sync:/src:ro" aquasec/trivy:0.57.1 fs \
+            --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
       - run: docker build -t order-ledger-sync:scan .
       - name: Container image scan (Trivy), fail on fixed high or critical
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: order-ledger-sync:scan
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 order-ledger-sync:scan
 
   codeql:
     runs-on: ubuntu-latest
