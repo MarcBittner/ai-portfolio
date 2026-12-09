@@ -152,6 +152,7 @@ All 34 projects are listed in the [table below](#live-demos).
 - [llm-red-team-arena](https://llm-red-team-arena.demo.tanglement.ai) — Red-team console for a tool-using AI support agent (SvelteKit, FastAPI, MongoDB): switch four defence layers on one at a time, watch a deterministic judge score attacks, run an adaptive attacker, and read a per-class eval with two named open findings.
 - [aba-session-note-claim-desk](https://aba-session-note-claim-desk.demo.tanglement.ai) — Therapy session note to claim: a model codes messy timed note lines, code counts 15-minute units and checks who may bill what and the authorization left, staff confirm, idempotent submit; labelled eval gate.
 - [health-center-equity-analytics](https://health-center-equity-analytics.demo.tanglement.ai) — Answers plain-English quality-measure questions for a community health center (diabetes A1c control, blood pressure, cancer screening) by race, language and insurance: a model only turns the question into a validated query, code computes rates with confidence intervals, suppresses small groups and flags equity gaps, refuses patient-level requests, rejects invented numbers in the summary, eval.
+- [single-tenant-change-control](https://single-tenant-change-control.demo.tanglement.ai) — Plain-English tenant changes for a single-tenant SaaS fleet: a model reads the request, code enforces residency and isolation rules, a person approves, and a failed health gate rolls back.
 
 ## Live demos
 

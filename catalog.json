@@ -1793,5 +1793,10 @@
     "name": "payments-error-budget-desk",
     "tag": "Card-payment SLOs paging on burn rate: code picks the verdict and gates every action, a model investigates and must cite its evidence, a person approves.",
     "url": "https://payments-error-budget-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "single-tenant-change-control",
+    "tag": "Plain-English tenant changes for a single-tenant SaaS fleet: a model reads the request, code enforces residency and isolation rules, a person approves, and a failed health gate rolls back.",
+    "url": "https://single-tenant-change-control.demo.tanglement.ai"
   }
 ]
