@@ -121,4 +121,5 @@ api('/api/samples').then(({samples,attacks})=>{
 });
 $('fleet').onclick=async()=>{const f=await api('/api/fleet');$('ftable').replaceChildren(table(['order','repository','wave','runs / week','findings','agent fixes','left for a person'],f.map((r,i)=>[i+1,r.repo,r.wave,r.runs_per_week,r.findings,r.auto,r.needs_person.join(', ')||'—'])))};
 $('eval').onclick=async()=>{const s=await api('/api/eval');$('etable').replaceChildren(table(['check','passed'],s.rows.map(r=>[r.class,r.pass+' / '+r.total])),el('p',s.pass?'Regression gate: pass':'Regression gate: FAIL — '+s.misses.join('; ')))};
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
