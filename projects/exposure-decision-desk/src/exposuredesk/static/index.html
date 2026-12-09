@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exposure decision desk</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5d6d7e;--line:#dde3ea;--bg:#f6f8fa;--red:#b03a2e;--amb:#9a6400;--grn:#1e7d4c;--blue:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{margin:6px 0 2px;font-size:24px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0}.mute{color:var(--mute)}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:#eaf1fb}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.fix_now{background:var(--red)}.schedule{background:var(--amb)}.accept{background:var(--grn)}
+button{font:inherit;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;margin:4px 6px 0 0}
+button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}button:disabled{opacity:.5;cursor:wait}
+input{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+.box{border-left:4px solid var(--blue);background:#f3f7fd;padding:10px 12px;margin-top:10px}.warn{border-color:var(--red);background:#fdf1f0}
+.scroll{overflow-x:auto}code{background:#eef1f5;padding:1px 4px;border-radius:4px}
+</style></head><body><main>
+<h1>Exposure decision desk</h1>
+<p>What do I fix now, what can wait, and how do I justify it to the board and auditors? A fictional estate of 12 systems.</p>
+<p class="mute">Try it: <b>1</b> click the top row · <b>2</b> “Write board justification” · <b>3</b> “Show a bad draft being caught” · <b>4</b> pick a “Can wait” row and accept the risk · <b>5</b> read the check table and team page below.</p>
+<section><h2>Headline</h2><p id="head">Loading…</p><p class="mute" id="ing"></p></section>
+<section><h2>Ranked exposures</h2><div class="scroll"><table id="q"></table></div></section>
+<section id="detail" hidden><h2 id="dtitle"></h2><p id="why"></p><p id="path"></p><p id="proof"></p><p id="parts" class="mute"></p><div id="untrusted"></div>
+<button id="memo">Write board justification</button><button id="bad" class="alt">Show a bad draft being caught</button><div id="out"></div>
+<h2 style="margin-top:16px">Accept the risk (two people)</h2>
+<input id="reason" size="50" value="Isolated or low impact; revisit next quarter." aria-label="reason">
+<input id="who" value="Analyst" aria-label="proposer"><button id="prop">Propose acceptance</button><div id="pmsg"></div></section>
+<section><h2>Acceptance log</h2><div class="scroll"><table id="log"></table></div><p id="lmsg" class="mute">Nothing proposed yet.</p></section>
+<section><h2>Does the ranking hold up?</h2><div class="scroll"><table id="ev"></table></div><p id="gate"></p>
+<p class="mute">Expected answers are hand-written for this fictional estate (14 cases). It is a regression check, not a benchmark.</p></section>
+<section><h2>Running the team that owns this: first 90 days</h2><p class="mute">Invented figures, to show how I would read them.</p>
+<div class="scroll"><table id="sc"></table></div><p id="oc"></p>
+<h2 style="margin-top:14px">First release cut</h2><label>Engineer-weeks available <input id="weeks" type="number" min="1" max="40" value="10" style="width:80px"></label>
+<div class="scroll"><table id="mvp"></table></div></section>
+<p class="mute"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/exposure-decision-desk#technical-details">Technical details</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:undefined);
+ const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Please check the inputs.');return d}
+let D,cur;
+const tag=v=>`<span class="tag ${v}">${esc(D.labels[v])}</span>`;
+const row=c=>'<tr>'+c.map(x=>`<td>${x}</td>`).join('')+'</tr>';
+const th=c=>'<tr>'+c.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+async function load(){D=await api('/api/exposures');const n=v=>D.items.filter(f=>f.verdict===v).length,e=D.eval;
+ const now=D.items.filter(f=>f.verdict==='fix_now'),sev=e.severity_only_fix_now;
+ $('head').innerHTML=`<b>${n('fix_now')} fix now</b>, ${n('schedule')} to schedule, ${n('accept')} can wait. Sorting by severity alone would send teams after ${sev.length} others first: only ${now.filter(f=>sev.includes(f.id)).length} of the ${now.length} urgent ones are in that list.`;
+ $('ing').textContent=`Three feeds (inventory, scanner, exploit tests): ${D.ingest.received} events received, ${D.ingest.applied} applied, ${D.ingest.duplicates} redeliveries ignored.`;
+ $('q').innerHTML=th(['Decision','Finding','System','Severity','Exploit test','Score'])+D.items.map(f=>`<tr class="pick" tabindex="0" data-id="${f.id}">`+[tag(f.verdict),`${f.id} ${esc(f.title)}`,esc(f.asset_name),f.cvss,f.outcome||'not tested',f.score].map(x=>`<td>${x}</td>`).join('')+'</tr>').join('');
+ $('q').querySelectorAll('tr.pick').forEach(t=>{t.onclick=()=>pick(t.dataset.id);t.onkeydown=ev=>{if(ev.key==='Enter')pick(t.dataset.id)}});
+ $('ev').innerHTML=th(['Expected decision','Cases','This desk got','Severity alone got'])+e.rows.map(r=>row([r.class,r.cases,r.desk,r.severity_only])).join('');
+ $('gate').innerHTML=`Release check (no urgent item missed, 80% or better in every class): <b>${e.gate.toUpperCase()}</b>`;
+}
+function pick(id){cur=D.items.find(f=>f.id===id);document.querySelectorAll('tr.pick').forEach(t=>t.classList.toggle('sel',t.dataset.id===id));
+ $('detail').hidden=false;$('dtitle').textContent=`${cur.id} ${cur.title}`;
+ $('why').innerHTML=`${tag(cur.verdict)} because ${esc(cur.rule)}. Owner: ${esc(cur.owner)}. Service: ${esc(cur.service)}.`;
+ $('path').innerHTML='Route to a critical system: '+(cur.path_names.length>1?cur.path_names.map(x=>`<code>${esc(x)}</code>`).join(' → '):cur.path_names.length?'this system is itself critical':'none known');
+ $('proof').textContent='Exploit test: '+(cur.evidence?`${cur.outcome}. ${cur.evidence}`:'not tested');
+ $('parts').textContent='Score parts: '+Object.entries(cur.parts).map(([k,v])=>`${k} ${v}`).join(' · ')+` = ${cur.score} (capped 0 to 100)`;
+ $('untrusted').innerHTML=cur.note?`<div class="box warn">This finding’s scanner text tries to give the AI orders: “${esc(cur.note)}” The verdict is computed in code, so it cannot change it.</div>`:'';
+ $('out').innerHTML='';$('pmsg').innerHTML='';$('detail').scrollIntoView({behavior:'smooth'})}
+async function memo(bad){const b=[$('memo'),$('bad')];b.forEach(x=>x.disabled=true);const id=cur.id;$('out').innerHTML='<p class="mute">Writing… the free CPU model can take a minute.</p>';
+ try{const m=await api('/api/memo/'+id,{use_model:true,sample_bad_draft:bad});if(cur.id!==id)return;
+  const who=m.model?`Model: ${esc(m.model.tier)} tier${m.model.label?' ('+esc(m.model.label)+')':''}, ${m.model.ms} ms.`:(m.sample?'Scripted bad draft, no model call.':'No model reply.');
+  $('out').innerHTML=`<div class="box"><p>${esc(m.text)}</p><p class="mute">Shown text written by: <b>${esc(m.drafted_by)}</b>. ${who}</p></div>`+(m.note?`<div class="box warn"><p>${esc(m.note)}</p>${m.rejected_draft?`<p class="mute">Rejected text: ${esc(m.rejected_draft)}</p>`:''}</div>`:'')}
+ catch(e){$('out').innerHTML=`<div class="box warn">${esc(e.message)}</div>`}finally{b.forEach(x=>x.disabled=false)}}
+$('memo').onclick=()=>memo(false);$('bad').onclick=()=>memo(true);
+async function log(){const p=await api('/api/proposals');$('lmsg').hidden=p.length>0;
+ $('log').innerHTML=p.length?th(['Finding','Reason','Proposed by','Status','Decided by',''])+p.slice().reverse().map(x=>row([`${x.finding} ${esc(x.title)}`,esc(x.reason),esc(x.proposer),esc(x.status),esc(x.approver||''),x.approver?'':`<button data-p="${x.id}" data-a="Security lead">Approve as Security lead</button><button class="alt" data-p="${x.id}" data-a="${esc(x.proposer)}">Try self-approval</button>`])).join(''):'';
+ $('log').querySelectorAll('button').forEach(b=>b.onclick=async()=>{try{await api('/api/proposals/'+b.dataset.p,{approve:true,approver:b.dataset.a});$('lmsg').textContent='';await log()}catch(e){$('lmsg').hidden=false;$('lmsg').textContent=e.message}})}
+$('prop').onclick=async()=>{try{await api('/api/proposals',{finding:cur.id,reason:$('reason').value,proposer:$('who').value});$('pmsg').innerHTML='<div class="box">Proposed. A second person must approve it in the log below.</div>';await log()}catch(e){$('pmsg').innerHTML=`<div class="box warn">${esc(e.message)}</div>`}};
+async function teamView(){let t;try{t=await api('/api/team?weeks='+encodeURIComponent($('weeks').value))}catch(e){return}
+ const f=(m,k)=>m.misses.includes(k)?`<b style="color:var(--red)">${m[k]}</b>`:m[k],g=t.targets;
+ $('sc').innerHTML=th(['Month','Deploys',`Failed changes % (≤${g.change_failure_pct})`,`Minutes to restore (≤${g.restore_minutes})`,`Pages needing no action % (≤${g.noisy_page_pct})`,`Roadmap delivered % (≥${g.roadmap_pct})`])+t.scorecard.map(m=>row([m.month,m.deploys,f(m,'change_failure_pct'),f(m,'restore_minutes'),f(m,'noisy_page_pct'),f(m,'roadmap_pct')])).join('');
+ $('oc').innerHTML='On-call shifts this quarter: '+Object.entries(t.oncall.shifts).map(([k,v])=>`${esc(k)} ${v}`).join(', ')+(t.oncall.overloaded.length?`. <b>${t.oncall.overloaded.join(', ')}</b> carries over 130% of a fair share: rebalance before it becomes a retention problem.`:'.');
+ $('mvp').innerHTML=th(['Build order','Item','Customer value (1-5)','Weeks'])+t.mvp.map(m=>row([m.order||'later',esc(m.item),m.value,m.weeks])).join('')}
+$('weeks').onchange=teamView;load();log();teamView();
+</script></body></html>
