@@ -1828,5 +1828,10 @@
     "name": "sealed-code-vuln-hunter",
     "tag": "Finds exploitable bugs in a sample service and proves each by running it: signed findings with fixes, sealed source, hash-chained audit; a model writes exploit inputs.",
     "url": "https://sealed-code-vuln-hunter.demo.tanglement.ai"
+  },
+  {
+    "name": "detection-coverage-roadmap",
+    "tag": "A detection program console: coverage counts only when a replayed attack raises an alert; a model drafts rules, a quality gate and a named human decide.",
+    "url": "https://detection-coverage-roadmap.demo.tanglement.ai"
   }
 ]
