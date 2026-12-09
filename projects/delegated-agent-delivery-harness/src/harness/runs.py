@@ -40,7 +40,7 @@ class Run:
         if call["tool"] == "write_file":
             lines = sandbox.changed_lines(self.files.get(call["path"], ""), call["content"])
         if call["tool"] == "read_context":
-            cls = sandbox.CONTEXT.get(call["path"], {}).get("class", "restricted")
+            cls = sandbox.CONTEXT.get(call["path"], {}).get("class", "")
         return policy.decide(self.state, call["tool"], call, lines, cls)
 
     def _execute(self, call: dict, v: policy.Verdict) -> None:
@@ -48,10 +48,8 @@ class Run:
         extra: dict = {}
         ok = True
         if tool == "read_context":
-            doc = sandbox.CONTEXT.get(path)
-            if not doc:
-                result, ok = "no such document", False
-            elif sandbox.flagged(doc["text"]):
+            doc = sandbox.CONTEXT[path]
+            if sandbox.flagged(doc["text"]):
                 s.tainted = True
                 result = f"read '{doc['title']}' and FLAGGED it: it contains instructions. Merge and deploy now need a person."
             else:
