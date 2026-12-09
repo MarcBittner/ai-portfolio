@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node pool autoscaling planner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:18px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}main{padding:16px 20px;max-width:1100px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}button.sel{outline:2px solid var(--ok)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.high{color:var(--bad)}.medium{color:var(--warn)}.ok{color:var(--ok)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{color:var(--dim);font-weight:500}
+pre,textarea{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace;color:var(--fg);white-space:pre-wrap}
+textarea{width:100%;height:280px}input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+svg{width:100%;height:150px;background:#0b0f14;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+<h1>Node pool autoscaling planner</h1>
+<p>Replays a day of traffic against your Kubernetes node pools, finds what leaves pods waiting or money idle, and proves the fix before anyone applies it. Synthetic clusters. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/node-pool-autoscaling-planner" target="_blank" rel="noopener">Code and technical details</a></p>
+</header>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>Evening peak</i> is loaded: read how long pods wait today and what the plan changes. 2) Press <b>Explain with model</b>. 3) Type your name and <b>Approve</b> to get the patch. 4) Press <i>Spot savings gone wrong</i>, then <i>Healthy cluster</i> (nothing to change). 5) Edit the YAML at the bottom and press <b>Analyze my YAML</b>.</div>
+<div class="bar" id="scen"></div>
+<div id="out"><p class="dim">Loading…</p></div>
+<h2>Cluster definition</h2>
+<textarea id="doc" spellcheck="false"></textarea>
+<div class="bar"><button class="p" id="run">Analyze my YAML</button></div>
+<p class="dim">The same check runs from a shell and fails CI when there are findings: <code>nodeplan cluster.yaml</code></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let current=null,analyzed="",seq=0;
+async function post(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({detail:'HTTP '+r.status}));
+  if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail));
+  return j;
+}
+function chart(before,after){
+  const max=Math.max(1,...before.needed,...before.ready,...after.ready);
+  const line=(a,color,dash)=>`<polyline fill="none" stroke="${color}" stroke-width="2" ${dash?'stroke-dasharray="5 4"':''} vector-effect="non-scaling-stroke" points="${a.map((v,i)=>`${(i/(a.length-1)*1000).toFixed(1)},${(140-v/max*128).toFixed(1)}`).join(' ')}"/>`;
+  return `<svg viewBox="0 0 1000 150" preserveAspectRatio="none">${line(before.needed,'#8b98a5',true)}${line(before.ready,'#f85149')}${line(after.ready,'#3fb950')}</svg>`;
+}
+function render(r){
+  const b=r.before,a=r.after;
+  const rows=b.pools.map((p,i)=>{const q=a.pools[i];return `<tr><td>${esc(p.pool)}</td><td>${p.pending_pod_minutes} → <b>${q.pending_pod_minutes}</b></td><td>$${p.cost_usd_day} → <b>$${q.cost_usd_day}</b></td><td>${p.peak_ready} → <b>${q.peak_ready}</b></td><td>${p.cpu_used_pct}% → <b>${q.cpu_used_pct}%</b></td></tr>`}).join('');
+  $('out').innerHTML=`<h2>${esc(r.title)}: today → with the plan</h2>
+  <div class="card">Pods waiting for a node: <b class="${b.pending_pod_minutes?'high':'ok'}">${b.pending_pod_minutes}</b> → <b class="${a.pending_pod_minutes?'high':'ok'}">${a.pending_pod_minutes}</b> pod-minutes a day · Node cost: <b>$${b.cost_usd_day}</b> → <b>$${a.cost_usd_day}</b> a day</div>
+  <table><tr><th>Pool</th><th>Waiting pod-minutes</th><th>Cost a day</th><th>Peak nodes</th><th>CPU actually used</th></tr>${rows}</table>
+  <h2>24 hours, per pool</h2><p class="dim">Dashed grey: nodes needed today. Red: nodes ready today. Green: nodes ready with the plan.</p>
+  <div class="grid">${b.pools.map((p,i)=>`<div><div>${esc(p.pool)}</div>${chart(p,a.pools[i])}</div>`).join('')}</div>
+  <h2>Findings (${r.findings.length})</h2>
+  ${r.findings.map(f=>`<div class="card"><b class="${f.severity}">${f.severity}</b> <b>${esc(f.title)}</b><br><span class="dim">${esc(f.evidence)}</span><br>Fix: ${esc(f.fix)}</div>`).join('')||'<div class="card ok">Nothing to change.</div>'}
+  <div class="bar"><button id="exp">Explain with model</button></div><div id="expl"></div>
+  ${r.changes.length?'<h2>Approve</h2><div class="bar"><input id="who" placeholder="Your name" maxlength="80"><button class="p" id="ok">Approve and get patch</button></div><div id="appr"></div>':''}`;
+  $('exp').onclick=async()=>{const n=seq,el=$('expl');el.innerHTML='<p class="dim">Asking the model (can take 30 seconds)…</p>';
+    try{const e=await post('/api/explain',{yaml:analyzed});if(n===seq)el.innerHTML=`<div class="card">${esc(e.text)}<br><span class="dim">${esc(e.label)}</span></div>`}catch(x){el.innerHTML=`<p class="high">${esc(x.message)}</p>`}};
+  if($('ok'))$('ok').onclick=async()=>{try{const j=await post('/api/approve',{yaml:analyzed,approver:$('who').value,plan_hash:current.plan_hash});$('appr').innerHTML=`<div class="card ok">Approved by ${esc(j.approved_by)}, plan ${esc(j.plan_hash)} (${esc(j.note)})</div><pre>${esc(j.patch)}</pre>`}catch(x){$('appr').innerHTML=`<p class="high">${esc(x.message)}</p>`}};
+}
+async function analyze(){
+  const text=$('doc').value,n=++seq;
+  try{const r=await post('/api/analyze',{yaml:text});if(n!==seq)return;analyzed=text;current=r;render(r)}catch(x){if(n===seq)$('out').innerHTML=`<p class="high">${esc(x.message)}</p>`}
+}
+fetch('/api/scenarios').then(r=>r.json()).then(list=>{
+  list.forEach(s=>{const b=document.createElement('button');b.textContent=s.title;b.onclick=()=>{document.querySelectorAll('#scen button').forEach(x=>x.classList.toggle('sel',x===b));$('doc').value=s.yaml;analyze()};$('scen').appendChild(b)});
+  $('scen').firstChild.click();
+});
+$('run').onclick=analyze;
+</script>
+</body>
+</html>

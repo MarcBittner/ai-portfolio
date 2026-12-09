@@ -1,0 +1,38 @@
+title: Evening peak
+pools:
+- {name: general, vcpu: 16, mem_gb: 64, hourly_usd: 0.77, min: 3, max: 12, boot_minutes: 7, headroom_nodes: 0, spot: false}
+- {name: memory, vcpu: 8, mem_gb: 64, hourly_usd: 0.5, min: 2, max: 2, boot_minutes: 6, headroom_nodes: 0, spot: false}
+workloads:
+- name: search-api
+  pool: general
+  cpu: 4
+  mem_gb: 8
+  cpu_used_p95: 1.2
+  rps_per_pod: 100
+  min_replicas: 4
+  max_replicas: 60
+  pdb_min_available: 4
+  critical: true
+  rps_by_hour: [436, 334, 307, 301, 300, 300, 300, 300, 300, 300, 300, 301, 307, 334, 436, 720, 1306, 2180, 3036, 3400, 3036, 2180, 1306, 720]
+- name: checkout-api
+  pool: general
+  cpu: 2
+  mem_gb: 4
+  cpu_used_p95: 1.4
+  rps_per_pod: 80
+  min_replicas: 4
+  max_replicas: 40
+  pdb_min_available: 2
+  critical: true
+  rps_by_hour: [270, 218, 203, 201, 200, 200, 200, 200, 200, 200, 200, 201, 203, 218, 270, 417, 719, 1170, 1612, 1800, 1612, 1170, 719, 417]
+- name: session-cache
+  pool: memory
+  cpu: 1
+  mem_gb: 14
+  cpu_used_p95: 0.7
+  rps_per_pod: 500
+  min_replicas: 3
+  max_replicas: 20
+  pdb_min_available: 1
+  critical: false
+  rps_by_hour: [1220, 1056, 1011, 1002, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1002, 1011, 1056, 1220, 1677, 2623, 4033, 5412, 6000, 5412, 4033, 2623, 1677]
