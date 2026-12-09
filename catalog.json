@@ -2008,5 +2008,10 @@
     "name": "worker-autoscaler-goodput-desk",
     "tag": "Multi-tenant worker autoscaling and goodput: a model proposes a policy, code gates and re-simulates it, a person approves.",
     "url": "https://worker-autoscaler-goodput-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "region-failover-budget-drill",
+    "tag": "Multi-region failover drills for an identity service: a model proposes the plan, code gates it, a person approves, and each tenant's error budget is reported.",
+    "url": "https://region-failover-budget-drill.demo.tanglement.ai"
   }
 ]
