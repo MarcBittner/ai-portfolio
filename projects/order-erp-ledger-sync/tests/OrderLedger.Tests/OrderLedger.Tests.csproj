@@ -12,6 +12,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.10" />
   </ItemGroup>
   <ItemGroup>
+    <Using Include="OrderLedger.Contracts" />
+    <ProjectReference Include="..\..\src\OrderLedger.Contracts\OrderLedger.Contracts.csproj" />
     <ProjectReference Include="..\..\src\OrderLedger.Api\OrderLedger.Api.csproj" />
   </ItemGroup>
 </Project>
