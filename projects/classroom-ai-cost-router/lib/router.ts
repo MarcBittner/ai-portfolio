@@ -16,6 +16,26 @@ export const ACTIONS = {
 } as const;
 export type ActionId = keyof typeof ACTIONS;
 
+const SHORT: Record<ActionId, string> = {
+  "cache-repeat-prompts": "the response cache",
+  "trim-context": "the context trim",
+  "cap-tutor-output": "the tutor reply cap",
+};
+
+export interface Proposal {
+  id: ActionId;
+  title: string;
+  saves: number;
+  alone: number;
+  overlaps: string[];
+}
+
+export function savingReason(p: Proposal): string | null {
+  if (!p.overlaps.length || Math.round(p.saves) === Math.round(p.alone)) return null;
+  const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+  return `${usd(p.alone)} on its own, ${usd(p.saves)} now because ${p.overlaps.join(" and ")} ${p.overlaps.length > 1 ? "were" : "was"} approved first and the savings overlap`;
+}
+
 export interface Scenario {
   floor: number;
   backToSchool: boolean;
@@ -74,11 +94,14 @@ export function plan(s: Scenario) {
   const allLarge = routes.reduce((n, r) => n + r.allLarge, 0);
   const used = total / s.budget;
   const level = used > 1 ? "breach" : used > 0.8 ? "warn" : "ok";
-  const proposals = (Object.keys(ACTIONS) as ActionId[])
+  const cost = (actions: ActionId[]) => FEATURES.reduce((n, f) => n + route(f, { ...s, actions }).cost, 0);
+  const saving = (a: ActionId, given: ActionId[]) => cost(given) - cost([...given, a]);
+  const proposals: Proposal[] = (Object.keys(ACTIONS) as ActionId[])
     .filter((a) => !s.actions.includes(a))
     .map((a) => {
-      const after = FEATURES.reduce((n, f) => n + route(f, { ...s, actions: [...s.actions, a] }).cost, 0);
-      return { id: a, title: ACTIONS[a], saves: total - after };
+      const alone = saving(a, []);
+      const overlaps = s.actions.filter((b) => Math.round(saving(a, [b])) !== Math.round(alone)).map((b) => SHORT[b]);
+      return { id: a, title: ACTIONS[a], saves: saving(a, s.actions), alone, overlaps };
     })
     .filter((p) => p.saves > 0)
     .sort((a, b) => b.saves - a.saves);

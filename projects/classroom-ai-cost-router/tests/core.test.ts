@@ -4,7 +4,7 @@ import { asDistrict, isolationReport } from "../lib/db";
 import { runEval } from "../lib/eval";
 import { grade } from "../lib/graders";
 import { guard } from "../lib/guard";
-import { DEFAULTS, parseScenario, passRate, plan } from "../lib/router";
+import { DEFAULTS, parseScenario, passRate, plan, savingReason } from "../lib/router";
 import { runRequest } from "../lib/run";
 
 describe("router", () => {
@@ -30,6 +30,16 @@ describe("router", () => {
     const fixed = plan({ ...DEFAULTS, backToSchool: true, actions: peak.proposals.map((p) => p.id) });
     expect(fixed.total).toBeLessThan(peak.total);
     expect(fixed.level).not.toBe("breach");
+  });
+
+  it("explains why the trim saving fell from $6,249 to $5,843 after the cache was approved", () => {
+    const peak = { ...DEFAULTS, backToSchool: true };
+    const before = plan(peak).proposals.find((p) => p.id === "trim-context")!;
+    expect(Math.round(before.saves)).toBe(6249);
+    expect(savingReason(before)).toBeNull();
+    const after = plan({ ...peak, actions: ["cache-repeat-prompts"] }).proposals.find((p) => p.id === "trim-context")!;
+    expect(Math.round(after.saves)).toBe(5843);
+    expect(savingReason(after)).toBe("$6,249 on its own, $5,843 now because the response cache was approved first and the savings overlap");
   });
 
   it("fails over when a provider is down", () => {
