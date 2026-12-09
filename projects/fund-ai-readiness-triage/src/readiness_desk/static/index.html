@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fund-ai-readiness-triage</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+tr.row{cursor:pointer}tr.row:hover{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.SAVES{background:#d9f2e4;color:var(--ok)}.REWORK_OFFSET,.NO_CHANGE{background:#fdebd0;color:var(--warn)}.TOO_LITTLE{background:#e8eaf0;color:var(--mute)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.brief p{margin:6px 0}.lab{font-weight:600;font-size:12px;text-transform:uppercase;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.err{color:var(--bad)}
+svg{width:100%;height:120px;background:#fafbfd;border:1px solid var(--line);border-radius:6px}
+
+.Gold{background:#fbeeb8;color:#6b5200}.Silver{background:#e3e7ee;color:#333c4f}.Bronze{background:#f3dccb;color:#7a4315}.None{background:#f9d7d4;color:var(--bad)}
+.SEND_BACK{background:#f9d7d4;color:var(--bad)}.HUMAN_REVIEW{background:#fdebd0;color:var(--warn)}.OK_TO_APPROVE{background:#d9f2e4;color:var(--ok)}
+pre{background:#fafbfd;border:1px solid var(--line);border-radius:6px;padding:8px 0;overflow:auto;font-size:13px;line-height:1.45}
+pre div{padding:0 10px;white-space:pre}pre div.add{background:#eaf7ef}pre div.hit{background:#fdebd0}
+input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:340px;max-width:100%}
+select{font:inherit;padding:4px}label.item{display:block;padding:3px 0}
+.PILOT_NOW,.PASS,.met{background:#d9f2e4;color:var(--ok)}.PILOT_GUARDED,.CONTROLS_FIRST,.LEGAL_REVIEW,.check{background:#fdebd0;color:var(--warn)}.NOT_NOW,.FAIL,.not_met,.silent{background:#f9d7d4;color:var(--bad)}
+textarea{font:inherit;width:100%;min-height:110px;padding:8px;border:1px solid var(--line);border-radius:6px}
+td select{padding:2px}.bar{display:inline-block;height:10px;background:#4a5a8a;border-radius:5px;vertical-align:middle}
+.scroll{overflow-x:auto}
+</style></head><body>
+<header><h1>fund-ai-readiness-triage</h1>
+<p>The first week of an AI lead at an investment firm: is the firm ready, which of the requests should be piloted, do the vendors' terms hold up, and what goes in the next 90 days. A model reads the free text; code decides, and checks what the model says. All firms, vendors and data are fictional.</p></header>
+<main>
+<nav><button id="t-ready" class="on">1. Readiness</button><button id="t-triage">2. Triage requests</button><button id="t-vendor">3. Vendor terms</button><button id="t-plan">4. 90-day plan</button><button id="t-eval">5. Eval</button></nav>
+<section id="v-ready"></section><section id="v-triage" hidden></section><section id="v-vendor" hidden></section><section id="v-plan" hidden></section><section id="v-eval" hidden></section>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/fund-ai-readiness-triage#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(typeof e.detail==='string'?e.detail:'the input was not accepted')}));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tag=v=>`<span class="tag ${v}">${v.replaceAll('_',' ')}</span>`;
+const ml=m=>m.ran?`Model: ${esc(m.label)} (tier ${esc(m.tier)}). A small model can be wrong; it can only make the result stricter.`:esc(m.note);
+const views=['ready','triage','vendor','plan','eval'],load={ready,triage:tri,vendor,plan,eval:ev};
+function show(v){for(const k of views){$('#v-'+k).hidden=k!==v;$('#t-'+k).classList.toggle('on',k===v)}}
+views.forEach(v=>$('#t-'+v).onclick=()=>{show(v);load[v]()});
+let D,firm='hedge',answers,memo,result=null;
+function pick(id){firm=id;answers={...D.firms[id].answers};memo=D.firms[id].memo;result=null}
+const body=()=>({answers,memo});
+const raised=()=>result?result.cases.map(c=>({data:c.data,action:c.action})):[];
+async function ready(){
+ if(!D){D=await j('/api/firms');pick(firm)}
+ $('#v-ready').innerHTML=`<div class="card"><label>Firm <select id="firm">${Object.entries(D.firms).map(([k,f])=>`<option value="${k}" ${k===firm?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label></div>
+ <div class="card" id="score"></div><div class="card scroll"><b>Assessment</b> <span class="mute">change an answer and the score, the triage and the plan follow</span><table>`+
+ D.questions.map(q=>`<tr><td>${q.dim}</td><td>${esc(q.text)}</td><td><select data-q="${q.id}">${['none','ad hoc','in place','measured'].map((l,i)=>`<option value="${i}" ${answers[q.id]===i?'selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('')+'</table></div>';
+ $('#firm').onchange=e=>{pick(e.target.value);ready()};
+ document.querySelectorAll('[data-q]').forEach(s=>s.onchange=()=>{answers[s.dataset.q]=+s.value;result=null;score()});
+ score();
+}
+async function score(){
+ const r=await post('/api/assess',{answers});
+ $('#score').innerHTML=`<b>${r.stage}</b> · ${r.overall} of 3<table>`+Object.entries(r.scores).map(([k,v])=>`<tr><td style="width:120px">${k}</td><td><span class="bar" style="width:${v*70}px"></span> ${v}</td></tr>`).join('')+'</table>'+
+ (r.missing_text.length?`<p class="lab">Controls missing</p><ul>${r.missing_text.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="ok">All six controls are in place.</p>');
+}
+async function tri(){
+ if(!D)await ready();
+ $('#v-triage').innerHTML=`<div class="card"><b>What people asked for</b> <span class="mute">edit it or type your own, one request per sentence</span><p><textarea id="memo" maxlength="1500">${esc(memo)}</textarea></p><button id="run">Triage these requests</button> <span id="tm" class="note"></span></div><div id="res"></div>`;
+ $('#memo').oninput=e=>{memo=e.target.value;result=null};
+ $('#run').onclick=async()=>{const b=$('#run');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{result=await post('/api/triage',body());cases()}catch(e){$('#tm').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Triage these requests'};
+ if(result)cases();
+}
+function cases(){
+ const r=result;
+ $('#res').innerHTML=`<div class="card note">${ml(r.model)}${r.rejected.length?'<br><span class="err">Rejected: '+r.rejected.map(esc).join('; ')+'</span>':''}</div>`+
+ r.cases.map(c=>`<div class="card"><b>${c.id} ${esc(c.title)}</b> ${tag(c.lane)}<div class="note">"${esc(c.quote)}"</div>
+ <div>${c.function.replace('_',' ')} · data: <b>${c.data.replace('_',' ')}</b> · ${c.action} · ${c.hours_saved_year===null?'no hours stated':'about '+c.hours_saved_year+' hours a year (assumed)'} · read by ${c.by}</div>
+ <div>${esc(c.why)}${c.controls.length?': '+c.controls.map(esc).join('; '):''}</div>${c.notes.length?`<div class="note">${c.notes.map(esc).join('; ')}</div>`:''}
+ <p><input type="text" data-why="${c.id}" placeholder="reason (required to override)"> <button data-d="approve" data-c="${c.id}">Approve pilot</button> <button data-d="park" data-c="${c.id}">Park</button> <span class="note" data-m="${c.id}"></span></p></div>`).join('')+'<div class="card scroll"><b>Decision log</b><div id="log"></div></div>';
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const id=b.dataset.c,m=$(`[data-m="${id}"]`);
+  try{await post('/api/decide',{...body(),cases:raised(),case_id:id,decision:b.dataset.d,reason:$(`[data-why="${id}"]`).value});m.innerHTML='<span class="ok">Recorded.</span>';log()}catch(e){m.innerHTML='<span class="err">'+esc(e.message)+'</span>'}});
+ log();
+}
+async function log(){const a=await j('/api/audit');
+ $('#log').innerHTML=a.length?`<table><tr><th>When</th><th>Case</th><th>Decision</th><th>Gate said</th><th>Reason</th></tr>`+a.slice(0,5).map(e=>`<tr><td>${e.at}</td><td>${e.case} ${esc(e.title)}</td><td>${e.decision}${e.override?' <span class="bad">override</span>':''}</td><td>${tag(e.lane)}</td><td>${esc(e.reason)}</td></tr>`).join('')+'</table>':'<p class="mute">Nothing decided yet.</p>'}
+let vid='deskpilot',V;
+async function vendor(){
+ V=V||await j('/api/vendors');
+ $('#v-vendor').innerHTML=`<div class="card"><label>Tool <select id="vsel">${Object.entries(V).map(([k,v])=>`<option value="${k}" ${k===vid?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
+ <p><textarea id="terms" maxlength="2000">${esc(V[vid].terms)}</textarea></p><button id="vrun">Review these terms</button><div id="vres"></div></div>`;
+ $('#vsel').onchange=e=>{vid=e.target.value;vendor()};
+ $('#vrun').onclick=async()=>{const b=$('#vrun');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{const r=await post('/api/vendors/review',{terms:$('#terms').value});
+   $('#vres').innerHTML=`<p>${tag(r.overall)}</p><div class="scroll"><table><tr><th>Requirement</th><th>Result</th><th>Sentence relied on</th></tr>`+r.rows.map(x=>`<tr><td>${x.label}</td><td>${tag(x.status)}</td><td>${x.quote?esc(x.quote):'<span class="mute">the terms say nothing</span>'}${x.note?`<div class="note">${esc(x.note)}</div>`:''}</td></tr>`).join('')+`</table></div><div class="note">${ml(r.model)}${r.rejected.length?'<br><span class="err">Rejected: '+r.rejected.map(esc).join('; ')+'</span>':''}</div>`;
+  }catch(e){$('#vres').innerHTML='<p class="err">'+esc(e.message)+'</p>'}b.disabled=false;b.textContent='Review these terms'};
+}
+async function plan(){
+ if(!D)await ready();
+ const req={...body(),cases:raised()};
+ let r;try{r=await post('/api/roadmap',{...req,model:false})}catch(e){$('#v-plan').innerHTML='<div class="card err">'+esc(e.message)+'</div>';return}
+ const col=(t,a)=>`<div class="card"><b>${t}</b>${a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p class="mute">nothing</p>'}</div>`;
+ $('#v-plan').innerHTML=col('First 30 days',r.days_30)+col('By day 60',r.days_60)+col('By day 90',r.days_90)+col('Not doing',r.not_now)+
+ `<div class="card"><b>Note to the managing partner</b><div id="note"><p>${esc(r.memo)}</p></div><button id="draft">Draft it with the model</button><div id="ns" class="note">${esc(r.status)}</div></div>`;
+ $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{const m=await post('/api/roadmap',{...req,model:true});$('#note').innerHTML=`<p>${esc(m.memo)}</p>`;
+   $('#ns').innerHTML=`<b>${m.source==='model'?'Model':'Code-written'}</b>${m.label?' ('+esc(m.label)+', tier '+esc(m.tier)+')':''}: ${esc(m.status)}${m.rejected?'<br><span class="err">'+m.rejected.map(esc).join('; ')+'</span><br>Rejected text: '+esc(m.rejected_text):''}`;
+  }catch(e){$('#ns').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Draft it with the model'};
+}
+async function ev(){
+ const d=await j('/api/eval');
+ $('#v-eval').innerHTML=`<div class="card scroll"><b>The rules alone get both labels right on ${d.exact} of ${d.total} requests, and read ${d.too_loose} labels as safer than they are.</b>
+ <table><tr><th>Class</th><th>Exact</th><th>Read too safe</th></tr>${Object.entries(d.classes).map(([k,c])=>`<tr><td>${k.replace('_',' ')}</td><td>${c.exact}/${c.n}</td><td class="${c.too_loose?'bad':'ok'}">${c.too_loose}</td></tr>`).join('')}</table>
+ <table><tr><th>Request</th><th>Should be</th><th>Rules said</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.request)}</td><td>${r.want}</td><td class="${r.ok?'ok':'bad'}">${r.got}</td></tr>`).join('')}</table>
+ <div class="note">The misses are requests that name no keyword ("our biggest bets", "move cash"). That is why a model reads the text too, and why a person approves. The rules were written alongside most of these samples, so this is a regression gate, not an accuracy claim.</div></div>`;
+}
+ready();
+</script></body></html>
