@@ -12,6 +12,7 @@ SYSTEM = ("You write one short note for a cloud trainer who is recording a conso
           "Start with a word, not a number. Do not write labels such as Fix, Lesson or Habit.")
 
 STRAY_RE = re.compile(r"^\s*\d+[.):]?\s+(?=[A-Z])|(?<=[.!?] )\d+\s+(?=[A-Z])")
+LABEL_RE = re.compile(r"(^|(?<=[.!?] ))(?:(?:Word|Rephrased|Trainer note|Train|Learn|Fix|Lesson|Habit):|(?:Understood|Understand)[.,:])\s*")
 
 
 def facts(rec: dict) -> str:
@@ -24,7 +25,8 @@ def facts(rec: dict) -> str:
 
 def clean(text: str) -> str:
     """The small model drops bare counters in front of sentences; they are not claims."""
-    return STRAY_RE.sub("", text).strip()
+    text = LABEL_RE.sub(r"\1", STRAY_RE.sub("", text.split("Trainer note:")[-1].strip())).strip()
+    return text[:1].upper() + text[1:]
 
 
 def offline(rec: dict) -> str:
@@ -44,6 +46,8 @@ def check(text: str, rec: dict, account: dict) -> str:
             return f"invented number {n}"
     if rec["kind"] == "public_bucket_audit" and re.search(r"\b(turn(ing)? off|disabl)", text, re.I):
         return "says to switch the guard off, the computed fix turns it on"
+    if rec["root_cause"] == "nacl_deny" and re.search(r"\b(lower|renumber|bypass|add)", text, re.I):
+        return "changes rule numbers or adds a rule, the computed fix deletes the deny"
     return ""
 
 
