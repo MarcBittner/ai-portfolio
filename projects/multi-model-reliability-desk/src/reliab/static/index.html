@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-model reliability desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:0 4px 2px 0}
+.critical,.high,.fail,.bad,.block{color:var(--bad);border-color:var(--bad)}.medium,.warn,.flag{color:var(--warn);border-color:var(--warn)}.low{color:var(--acc);border-color:var(--acc)}.ok,.pass,.allow{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:380px}
+.dim{color:var(--dim)}.err{color:var(--bad)}.hidden{display:none}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.status{font-size:16px;font-weight:700;margin:6px 0}mark{background:#5a1d1d;color:var(--fg);border-radius:3px;padding:0 2px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:70px;border-bottom:1px solid var(--line);margin:6px 0}.bars i{display:block;flex:1;background:var(--acc);min-height:1px}.bars i.hot{background:var(--bad)}.kv{display:flex;gap:10px;flex-wrap:wrap}.kv .card{flex:1;min-width:150px;margin:0}.big{font-size:22px;font-weight:700}</style>
+</head>
+<body>
+<header>
+<h1>Multi-model reliability desk</h1>
+<p>Reliability review for a backend that sends AI requests to several model providers: how fast the error budget is burning, whether the failover chain can meet the objective inside the request deadline, and which organizations need a usage limit. Code decides; the model only writes the status note. Synthetic service. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/multi-model-reliability-desk#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="rev" class="on">1. Review</button>
+<button data-t="fix">2. After the config fixes</button>
+<button data-t="own">Bring your service</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>Provider outage</i> is loaded: the error rate jumps in the last hours; the page alert fires because the 1 hour and 6 hour burn rates both pass their limits. 2) Read the failover timeline: two providers share a platform and are counted once, and the second fallback would only start after the deadline. 3) Open <b>After the config fixes</b>: tighter timeouts and a limit for the organization that has none, re-checked; what needs an operator stays listed. 4) Load <i>Single provider</i>, then <i>Healthy service (control)</i>: no findings.</div>
+<div class="bar" id="cbar"></div>
+<section id="t-rev"><div id="rev"><p class="dim">Loading…</p></div></section>
+<section id="t-fix" class="hidden"><div id="fix"></div></section>
+<section id="t-own" class="hidden">
+<p>Paste the service as YAML: <code>slo</code> (<code>target</code>, <code>window_days</code>), <code>traffic</code> (<code>requests_per_hour</code>, hourly <code>errors</code>, <code>budget_used_before_pct</code>), <code>providers</code> in the order they are tried (<code>availability</code>, <code>p95_ms</code>, <code>timeout_ms</code>, <code>family</code>), <code>deadline_ms</code>, <code>capacity_rpm</code> and <code>orgs</code> (<code>peak_rpm</code>, <code>limit_rpm</code>). Max 100 KB.</p>
+<div class="bar"><button class="s" id="load-own">Start from the current service</button></div>
+<textarea id="ownbox" rows="18" spellcheck="false"></textarea>
+<div class="bar"><button class="p" id="review-own">Review this service</button><span id="own-msg" class="err"></span></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let cur=null,docText='',own=false,rev=null;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){throw new Error(j.error||(typeof j.detail==='string'?j.detail:'invalid input')||('HTTP '+r.status))}return j}
+const TABS=['rev','fix','own','eval'];
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ TABS.forEach(x=>$('t-'+x).classList.toggle('hidden',x!==t));if(t==='eval')loadEval()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function table(head,rows){const t=el('table');const h=el('tr');head.forEach(x=>h.append(el('th','',x)));t.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(v=>{if(v instanceof Node){const td=el('td');td.append(v);tr.append(td)}else tr.append(el('td','',String(v)))});t.append(tr)});return t}
+const body=()=>own?{text:docText}:{scenario:cur};
+async function init(){
+ const s=await api('/api/scenarios');
+ s.scenarios.forEach((c,i)=>{const b=el('button','s',(i+1)+'. '+c.title);b.dataset.c=c.id;b.title=c.blurb;b.onclick=()=>load(c.id);$('cbar').append(b)});
+ await load(s.scenarios[0].id)}
+async function load(id){
+ cur=id;own=false;
+ document.querySelectorAll('#cbar button').forEach(b=>b.classList.toggle('sel',b.dataset.c===id));
+ try{docText=(await api('/api/scenario/'+id)).text;rev=await api('/api/review',{scenario:id});render()}catch(e){$('rev').textContent='Error: '+e.message}}
+function stat(label,value,cls){const c=el('div','card');c.append(el('div','dim',label),el('div','big '+(cls||''),value));return c}
+function render(){
+ const box=$('rev');box.textContent='';const b=rev.budget;
+ const c=el('div','card');c.append(el('h3','',rev.title+' · '+rev.service+' · objective '+rev.slo.target+'% over '+rev.slo.window_days+' days'));
+ const ex=el('div');ex.id='summary';ex.style.margin='6px 0';ex.textContent='Model is drafting the note…';c.append(ex);box.append(c);
+ const kv=el('div','kv');
+ kv.append(stat('burn rate, 1 hour',b.burn_1h,b.burn_1h>=14.4?'bad':'ok'),stat('burn rate, 6 hours',b.burn_6h,b.burn_6h>=6?'bad':'ok'),stat('budget used',b.used_pct+'%',b.used_pct>=75?'warn':'ok'),stat('days left at this rate',b.days_left),stat('chain availability',rev.chain.effective_pct+'%',rev.chain.effective_pct>=rev.slo.target?'ok':'bad'));
+ box.append(kv);
+ box.append(el('h2','','Error rate per hour (last '+rev.series.length+' hours; red = above the objective)'));
+ const bars=el('div','bars');bars.id='bars';const max=Math.max(...rev.series,0.1);const lim=100-rev.slo.target;
+ rev.series.forEach(v=>{const i=el('i',v>lim?'hot':'');i.style.height=Math.max(1,v/max*100)+'%';i.title=v+'%';bars.append(i)});box.append(bars);
+ box.append(el('h2','','Failover timeline if earlier providers wait out their timeouts (request deadline: '+rev.deadline_ms+' ms)'));
+ box.append(table(['provider','starts at (ms)','finishes at (ms)','inside the deadline'],rev.chain.attempts.map(a=>[a.name,a.starts_ms,a.ends_ms,el('span','badge '+(a.fits?'ok':'high'),a.fits?'yes':'no')])));
+ if(rev.ready){box.append(el('div','status pass','No finding: the budget is healthy, the chain meets the objective inside the deadline, and every organization has a limit.'))}
+ else{
+  box.append(el('div','status fail',rev.findings.length+' findings: '+rev.config+' fixed by a config change, '+rev.actions+' need an operator'));
+  rev.findings.forEach(f=>{const k=el('div','card');k.dataset.code=f.code;
+   k.append(el('h3','',f.title),el('span','badge '+(f.kind==='action'?'medium':'low'),f.code),el('span','badge '+(f.kind==='action'?'warn':'ok'),f.kind==='action'?'operator action':'config change'));
+   k.append(el('div','',f.evidence));
+   k.append(el('div','',(f.kind==='config'?(f.verified?'Fix re-checked: ':'Fix not verified: '):'Do: ')+f.fix));box.append(k)})}
+ renderFix();
+ api('/api/summary',body()).then(x=>{ex.textContent='';ex.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}).catch(e=>{ex.textContent='Note unavailable: '+e.message})}
+function renderFix(){
+ const box=$('fix');box.textContent='';const a=rev.after;
+ box.append(el('div','status '+(a.config_left.length?'fail':'pass'),a.config_left.length?'Config problems still left: '+a.config_left.join(', '):'Every config problem cleared when all config fixes are applied together and re-checked. Chain availability after: '+a.chain.effective_pct+'%.'));
+ box.append(el('p','dim','Operator actions are not config and stay listed on the review tab: paging, a customer conversation, dedicated capacity.'));
+ const g=el('div','grid'),l=el('div'),r=el('div');
+ l.append(el('h2','','Service as submitted'),el('pre','',a.original));r.append(el('h2','','With the config fixes'),el('pre','',a.document));g.append(l,r);box.append(g)}
+$('load-own').onclick=()=>{$('ownbox').value=docText};
+$('review-own').onclick=async()=>{$('own-msg').textContent='';
+ try{const text=$('ownbox').value;rev=await api('/api/review',{text});docText=text;own=true;cur=null;
+  document.querySelectorAll('#cbar button').forEach(b=>b.classList.remove('sel'));tab('rev');render()}
+ catch(e){$('own-msg').textContent=e.message}};
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim','Offline and deterministic: '+Object.keys(j.scenarios).length+' services scored against stored answer keys (the exact findings that must be raised); one is a control with none. The model is not in this loop.'));
+ b.append(table(['service','expected','found','match','config left after fixes'],Object.entries(j.scenarios).map(([k,s])=>[k,s.expected.length,s.found.length,s.match?'yes':'NO',s.config_left_after_fixes])));
+ const t=table(['finding','tp','fp','fn','precision','recall'],Object.entries(j.per_code).map(([k,m])=>[k,m.tp,m.fp,m.fn,m.precision,m.recall]));t.style.marginTop='12px';b.append(t);
+ const t2=table(['metric','value','floor'],Object.entries(j.metrics).map(([k,v])=>[k,v,j.floors[k]]));t2.style.marginTop='12px';b.append(t2);
+ b.append(el('p',j.passed?'ok':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+init();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
