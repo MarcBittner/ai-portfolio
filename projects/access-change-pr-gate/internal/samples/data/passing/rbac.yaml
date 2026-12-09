@@ -1,0 +1,24 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: export-worker
+  namespace: payments
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["export-settings"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: export-worker
+  namespace: payments
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: export-worker
+subjects:
+  - kind: ServiceAccount
+    name: export-worker
+    namespace: payments
