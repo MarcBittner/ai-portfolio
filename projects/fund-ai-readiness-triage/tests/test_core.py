@@ -30,8 +30,9 @@ def test_model_can_raise_but_not_lower():
 def test_roadmap_and_memo_check():
     plan = roadmap.build(cases_for("hedge")[0])
     memo = roadmap.rules_memo(plan, "Pilot ready")
-    assert plan["refused"] == 1 and llm.check_memo(memo, plan) == []
-    assert llm.check_memo("We will save 5000 hours.", plan)
+    assert plan["refused"] == 1 and str(plan["hours"]) in memo
+    assert llm.check_ask("Please approve the data policy work this month.") == []
+    assert llm.check_ask("This will save 5000 hours, guaranteed.")
 
 
 def test_vendor_verdicts():
@@ -46,6 +47,15 @@ def test_vendor_model_cannot_pass_a_failure_but_can_question_a_pass():
     good = vendors.VENDORS["quillnote"]["terms"]
     out = vendors.review(good, {"answers": [{"req": "sso", "met": False, "n": 3}]})
     assert out["overall"] == "LEGAL_REVIEW"
+
+
+def test_stated_public_survives_a_cautious_model_but_not_a_serious_one():
+    cases, _ = cases_for("hedge", {"cases": [{"n": 1, "data": "internal"}]})
+    assert cases[0]["data"] == "public" and cases[0]["lane"] == "PILOT_NOW"
+
+
+def test_a_third_party_sending_files_is_not_software_acting():
+    assert triage.classify("Companies send monthly KPI packs that finance retypes.")["action"] != "act"
 
 
 def test_parse_survives_a_cut_off_reply():

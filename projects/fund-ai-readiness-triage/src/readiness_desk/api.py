@@ -85,7 +85,7 @@ def run_roadmap(req: PlanReq, x_visitor_id: str = Header(default="")):
     out = {**plan, "memo": rules, "source": "rules", "status": "written by code"}
     if req.model:
         try:
-            m = llm.write_memo(rules, plan, x_visitor_id)
+            m = llm.write_ask(plan, x_visitor_id)
         except llm.GatewayUnavailable as e:
             out["status"] = f"model unavailable ({e}); showing the code-written note"
         else:
@@ -94,8 +94,9 @@ def run_roadmap(req: PlanReq, x_visitor_id: str = Header(default="")):
                 out.update(status="model wording rejected by the checks", rejected=m["problems"],
                            rejected_text=m["text"])
             else:
-                out.update(memo=m["text"], source="model",
-                           status="model wording, numbers checked against the plan")
+                out.update(memo=f"{rules} {m['text']}", source="model",
+                           status="figures written by code; the closing request is the model's, "
+                                  "checked to contain no numbers or promises")
     return out
 
 

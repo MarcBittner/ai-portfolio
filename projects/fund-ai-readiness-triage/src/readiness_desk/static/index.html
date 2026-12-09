@@ -103,11 +103,11 @@ async function plan(){
  let r;try{r=await post('/api/roadmap',{...req,model:false})}catch(e){$('#v-plan').innerHTML='<div class="card err">'+esc(e.message)+'</div>';return}
  const col=(t,a)=>`<div class="card"><b>${t}</b>${a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p class="mute">nothing</p>'}</div>`;
  $('#v-plan').innerHTML=col('First 30 days',r.days_30)+col('By day 60',r.days_60)+col('By day 90',r.days_90)+col('Not doing',r.not_now)+
- `<div class="card"><b>Note to the managing partner</b><div id="note"><p>${esc(r.memo)}</p></div><button id="draft">Draft it with the model</button><div id="ns" class="note">${esc(r.status)}</div></div>`;
+ `<div class="card"><b>Note to the managing partner</b><div id="note"><p>${esc(r.memo)}</p></div><button id="draft">Add the request for approval with the model</button><div id="ns" class="note">${esc(r.status)}</div></div>`;
  $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
   try{const m=await post('/api/roadmap',{...req,model:true});$('#note').innerHTML=`<p>${esc(m.memo)}</p>`;
-   $('#ns').innerHTML=`<b>${m.source==='model'?'Model':'Code-written'}</b>${m.label?' ('+esc(m.label)+', tier '+esc(m.tier)+')':''}: ${esc(m.status)}${m.rejected?'<br><span class="err">'+m.rejected.map(esc).join('; ')+'</span><br>Rejected text: '+esc(m.rejected_text):''}`;
-  }catch(e){$('#ns').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Draft it with the model'};
+   $('#ns').innerHTML=`<b>${m.source==='model'?'Code + model':'Code-written'}</b>${m.label?' ('+esc(m.label)+', tier '+esc(m.tier)+')':''}: ${esc(m.status)}${m.rejected?'<br><span class="err">'+m.rejected.map(esc).join('; ')+'</span><br>Rejected text: '+esc(m.rejected_text):''}`;
+  }catch(e){$('#ns').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Add the request for approval with the model'};
 }
 async function ev(){
  const d=await j('/api/eval');
