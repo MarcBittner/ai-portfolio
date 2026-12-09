@@ -61,3 +61,10 @@ def test_model_answer_is_validated(monkeypatch):
 def test_evaluation_passes_offline():
     rep = evaluate.run()
     assert rep["ok"], [r for r in rep["rows"] if not r["pass"]]
+
+
+def test_boolean_redaction_from_a_model_is_accepted():
+    from maccess import domain as d
+    inp = d.normalize(d.SCENARIOS[0]["inp"])
+    obj = {**d.rule_proposal(inp), "redaction": True}
+    assert d.parse(obj, inp)["redaction"] == "on"
