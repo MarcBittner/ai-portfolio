@@ -2053,5 +2053,10 @@
     "name": "rails-kube-cutover-desk",
     "tag": "Moving a payments-style Rails monolith from EC2 to Kubernetes: code hazards by line, rule-built manifests checked against a model review, a batch-cutoff release gate and an SLI rollback.",
     "url": "https://rails-kube-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "security-ownership-router",
+    "tag": "Security findings read first by a model, routed to owning teams by code, with a posture report and a hash-chained decision log.",
+    "url": "https://security-ownership-router.demo.tanglement.ai"
   }
 ]
