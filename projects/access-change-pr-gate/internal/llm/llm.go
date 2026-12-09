@@ -22,26 +22,42 @@ type Reply struct {
 
 type Chat func(ctx context.Context, visitor, system, user string, maxTokens int) (Reply, error)
 
+var retryWait = 10 * time.Second
+
 var ErrOff = errors.New("no model gateway is configured")
 
 func Gateway() Chat {
 	base := strings.TrimRight(os.Getenv("LLM_GATEWAY_URL"), "/")
-	client := &http.Client{Timeout: 150 * time.Second}
+	client := &http.Client{}
 	return func(ctx context.Context, visitor, system, user string, maxTokens int) (Reply, error) {
 		if base == "" {
 			return Reply{}, ErrOff
 		}
 		body, _ := json.Marshal(map[string]any{"max_tokens": maxTokens, "temperature": 0, "messages": []map[string]string{
 			{"role": "system", "content": system}, {"role": "user", "content": user}}})
-		req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/v1/chat/completions", bytes.NewReader(body))
-		if err != nil {
-			return Reply{}, err
-		}
-		req.Header.Set("content-type", "application/json")
-		req.Header.Set("x-visitor-id", visitor)
-		res, err := client.Do(req)
-		if err != nil {
-			return Reply{}, errors.New("the shared free model did not answer in time (it is busy); try again in a minute")
+		// The gateway answers 429 when its queue is full and asks callers to come back.
+		ctx, cancel := context.WithTimeout(ctx, 150*time.Second)
+		defer cancel()
+		var res *http.Response
+		for {
+			req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/v1/chat/completions", bytes.NewReader(body))
+			if err != nil {
+				return Reply{}, err
+			}
+			req.Header.Set("content-type", "application/json")
+			req.Header.Set("x-visitor-id", visitor)
+			if res, err = client.Do(req); err != nil {
+				return Reply{}, errors.New("the shared free model did not answer in time (it is busy); try again in a minute")
+			}
+			if res.StatusCode != http.StatusTooManyRequests || res.Header.Get("Retry-After") != "10" {
+				break
+			}
+			res.Body.Close()
+			select {
+			case <-ctx.Done():
+				return Reply{}, errors.New("the shared free model stayed busy; try again in a minute")
+			case <-time.After(retryWait):
+			}
 		}
 		defer res.Body.Close()
 		if res.StatusCode != http.StatusOK {
