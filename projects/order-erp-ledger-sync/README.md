@@ -66,7 +66,7 @@ dotnet run -c Release --project benchmarks/OrderLedger.Bench -- --filter '*'
 ## Run it
 
 ```
-# live-demo mode, in-memory store
+# no database needed: in-memory store
 dotnet run --project src/OrderLedger.Api
 
 # SQL Server mode
@@ -80,9 +80,17 @@ ORDERLEDGER_SQL='Server=localhost,1433;Database=master;User Id=sa;Password=Your-
 cd web && npm install && npm run build
 ```
 
+## What the live demo uses
+
+- **Database:** Microsoft SQL Server 2025, a free database at MonsterASP.NET (EU, 1 GB, no card). The app creates the tables and stored procedures from `Db/` when it starts.
+- **App:** the Docker image on an Oracle Cloud host, with `Store__Kind=sqlserver`. The connection is encrypted, and the connection string is set only on the host.
+- **Check it:** [`/api/status`](https://order-ledger-sync.demo.tanglement.ai/api/status) reports `"store":"sqlserver"`.
+
+The free database has no uptime guarantee and no automatic backups. It holds demo data only.
+
 ## Hosting
 
-The live demo runs the in-memory store on a Docker host. Both stores implement the same interfaces and pass the same contract tests: the memory store everywhere, the SQL Server store in CI.
+An in-memory store runs the app with no database. Both stores implement the same interfaces and pass the same contract tests: the memory store everywhere, the SQL Server store in CI.
 
 ### Deploy to Azure
 
