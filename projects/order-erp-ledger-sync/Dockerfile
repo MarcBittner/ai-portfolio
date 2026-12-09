@@ -11,6 +11,7 @@ COPY src/ ./src/
 RUN dotnet publish src/OrderLedger.Api/OrderLedger.Api.csproj -c Release -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
+RUN apt-get update && apt-get -y --no-install-recommends upgrade && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=api /out ./
 COPY --from=web /web/dist/web/browser ./wwwroot
