@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiered workload placement bench</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#1b1f24}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:26px 0 6px}.sub{color:#555;margin:4px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d6dae0;padding:5px 8px;text-align:left}
+th{background:#f3f5f8}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{background:#e8f6ec}.no{color:#9a3b1f}.pick{font-weight:600}
+button{font:inherit;padding:6px 12px;border:1px solid #2a5bd7;background:#2a5bd7;color:#fff;border-radius:5px;cursor:pointer}
+button.alt{background:#fff;color:#2a5bd7}input{font:inherit;padding:5px;border:1px solid #bbb;border-radius:4px}
+input.slo{width:70px}#memo,#match{background:#f7f8fa;border:1px solid #d6dae0;padding:10px;border-radius:5px;margin-top:8px;white-space:pre-wrap}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:#e4e9f5}
+.warn{background:#fff3d6}.steps li{margin:2px 0}
+</style></head><body>
+<h1>Tiered workload placement bench</h1>
+<p class="sub">Five analytics workloads, each timed on a row store, a columnar serving tier and a Parquet batch tier. The page places each one by measured latency, cost and isolation.</p>
+<ol class="steps">
+<li>Read the placement table: each row shows the tier chosen and why the others lost.</li>
+<li>Tighten a target (for example dashboard to 5 ms) and press <b>Re-place</b>: the choice moves with the numbers.</li>
+<li>Read the isolation table: what a heavy scan does to a dashboard query on the same tier.</li>
+<li>Press <b>Draft the architecture note</b>: a model writes it; code rejects any number that was not measured.</li>
+<li>Describe a new workload in words and see which measured shape it matches.</li>
+</ol>
+<div><button id="rerun" class="alt">Re-run the benchmark</button> <span id="rows" class="tag"></span></div>
+
+<h2>Placement</h2>
+<table id="place"><thead><tr><th>Workload</th><th>Target ms</th><th>Placed on</th><th>p95 ms</th><th>Cost / 1k runs</th><th>Why the others lost</th></tr></thead><tbody></tbody></table>
+<p><button id="replace">Re-place with these targets</button></p>
+
+<h2>Measured latency (p50 / p95 ms)</h2>
+<table id="lat"><thead></thead><tbody></tbody></table>
+
+<h2>Isolation: dashboard p95 while two rollup scans run on the same tier</h2>
+<table id="iso"><thead><tr><th>Tier</th><th>Alone</th><th>Under scans</th><th>Slowdown</th></tr></thead><tbody></tbody></table>
+
+<h2>Architecture note</h2>
+<button id="memobtn">Draft the architecture note</button>
+<div id="memo" hidden></div>
+
+<h2>Where would a new workload go?</h2>
+<input id="desc" size="60" value="Show each customer their last 7 days of approvals and declines on a dashboard">
+<button id="descbtn">Match</button>
+<div id="match" hidden></div>
+
+<h2 style="margin-top:30px">Limits</h2>
+<p class="sub">One synthetic table of <span id="rows2"></span> decisions on one small container, so absolute times are small and will differ from a production store. Cost uses assumed hourly rates (row store 2.0, serving 3.5, batch 0.6 units), not a price list. The three engines stand in for the three roles; they are not any particular vendor's product.</p>
+<script>
+const $=s=>document.querySelector(s);let T={};
+const j=async(u,b)=>{const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()};
+function slos(){const o={};document.querySelectorAll('input.slo').forEach(i=>o[i.dataset.k]=parseFloat(i.value));return o}
+function draw(d){
+ $('#rows').textContent=d.rows.toLocaleString()+' rows';$('#rows2').textContent=d.rows.toLocaleString();T=d.tiers;
+ const pb=$('#place tbody');pb.innerHTML='';
+ for(const r of d.placement){const lost=r.options.filter(o=>!o.ok).map(o=>T[o.tier].split(' (')[0]+': '+o.why_not).join(' | ')||'none lost';
+  const tr=document.createElement('tr');tr.className=r.verdict==='meets target'?'':'warn';tr.id='row-'+r.key;
+  tr.innerHTML=`<td>${r.name}<br><span class="tag">${r.shape}${r.heavy?' · heavy':''}</span></td><td><input class="slo" data-k="${r.key}" value="${r.target_ms}"></td><td class="pick">${T[r.tier]}<br><small>${r.verdict}</small></td><td class="n">${r.chosen.p95}</td><td class="n">${r.chosen.cost_per_1k}</td><td class="no">${lost}</td>`;pb.appendChild(tr)}
+ const tiers=Object.keys(T);$('#lat thead').innerHTML='<tr><th>Workload</th>'+tiers.map(t=>`<th>${T[t]}</th>`).join('')+'</tr>';
+ $('#lat tbody').innerHTML=d.placement.map(r=>`<tr><td>${r.name}</td>`+tiers.map(t=>{const o=r.options.find(x=>x.tier===t);return `<td class="n ${r.tier===t?'ok':''}">${o.p50} / ${o.p95}</td>`}).join('')+'</tr>').join('');
+ $('#iso tbody').innerHTML=tiers.map(t=>{const i=d.isolation[t];return `<tr><td>${T[t]}</td><td class="n">${i.alone_p95}</td><td class="n">${i.loaded_p95}</td><td class="n">${i.penalty}x</td></tr>`}).join('')}
+async function load(){draw(await j('/api/report'))}
+$('#rerun').onclick=async()=>{$('#rerun').disabled=true;$('#rerun').textContent='Running...';try{draw(await j('/api/benchmark',{}))}finally{$('#rerun').disabled=false;$('#rerun').textContent='Re-run the benchmark'}};
+$('#replace').onclick=async()=>draw(await j('/api/place',{slo:slos()}));
+$('#memobtn').onclick=async()=>{const m=$('#memo');m.hidden=false;m.textContent='Asking the model...';const r=await j('/api/memo',{slo:slos()});
+ m.textContent=r.text+'\n\n['+(r.source==='model'?'written by the model ('+r.tier+' tier, '+r.model+')':'written by code, not the model')+'] '+r.note};
+$('#descbtn').onclick=async()=>{const m=$('#match');m.hidden=false;m.textContent='Matching...';const r=await j('/api/describe',{text:$('#desc').value});
+ const who=r.match.source==='model'?'model ('+r.match.tier+' tier)':'keyword fallback ('+r.match.note+')';
+ m.textContent='Matched shape: '+r.row.name+' [by '+who+']\nPlaced on: '+r.row.tier_name+' at p95 '+r.row.chosen.p95+' ms, '+r.row.chosen.cost_per_1k+' cost per 1000 runs\nThe placement uses the measured numbers for that shape, not the model.'};
+load();
+</script></body></html>
