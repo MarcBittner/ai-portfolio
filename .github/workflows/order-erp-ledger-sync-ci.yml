@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build-test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/order-erp-ledger-sync
@@ -31,15 +31,21 @@ jobs:
         run: dotnet build src/OrderLedger.Contracts -c Release -warnaserror
       - run: dotnet test tests/OrderLedger.Tests --logger "console;verbosity=normal"
       - run: cat tests/OrderLedger.Tests/bin/Debug/net8.0/perf-results.md
+      - run: docker build -t order-ledger-sync .
+
+  web:
+    runs-on: [self-hosted, paradox]
+    defaults:
+      run:
+        working-directory: projects/order-erp-ledger-sync/web
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm install --no-audit --no-fund
-        working-directory: projects/order-erp-ledger-sync/web
       - run: npm run build
-        working-directory: projects/order-erp-ledger-sync/web
       - name: The content security policy blocks inline handlers, so the built page must have none
-        run: "! grep -q 'onload=' web/dist/web/browser/index.html"
-      - run: docker build -t order-ledger-sync .
+        run: "! grep -q 'onload=' dist/web/browser/index.html"
 
   framework48:
     runs-on: windows-latest
@@ -57,7 +63,7 @@ jobs:
         run: ./deploy/onprem/deploy-iis.ps1 -SkipIis -SqlConnection 'Server=sql;Database=OrderLedger;Integrated Security=True'
 
   security:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/order-erp-ledger-sync
@@ -85,7 +91,7 @@ jobs:
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 order-ledger-sync:scan
 
   codeql:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     permissions:
       contents: read
       security-events: write
