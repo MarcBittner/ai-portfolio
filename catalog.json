@@ -2613,5 +2613,10 @@
     "name": "group-health-quote-engine",
     "tag": "A broker sends an employee census and wants a price today. This prices it on three health plans, shows how every person's premium was worked out, and holds the quote when the census has a problem a person needs to fix.",
     "url": "https://group-health-quote-engine.demo.tanglement.ai"
+  },
+  {
+    "name": "subagent-run-console",
+    "tag": "One coordinator and five subagents answer a small business's calls and texts: durable run history, retries, once-only sends, per-agent tool limits, cost metering and replay.",
+    "url": "https://subagent-run-console.demo.tanglement.ai"
   }
 ]
