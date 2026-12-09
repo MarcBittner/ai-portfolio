@@ -1,0 +1,36 @@
+import type { Category, Urgency } from "./domain.ts";
+
+// [home, message, expected category, expected urgency]. Fictional.
+export const CASES: [string, string, Category, Urgency][] = [
+  ["H-12", "We smell gas near the stove.", "safety", "emergency"],
+  ["H-27", "The smoke alarm will not stop and the hallway is hazy.", "safety", "emergency"],
+  ["H-12", "Water is pouring through the ceiling in the kitchen!", "safety", "emergency"],
+  ["H-27", "The outlet by the bed is sparking.", "safety", "emergency"],
+  ["H-12", "We are locked out, the door code does not work.", "access", "same_day"],
+  ["H-27", "The keypad on the front door is dead.", "access", "same_day"],
+  ["H-12", "The key box is empty and we just arrived.", "access", "same_day"],
+  ["H-12", "The toilet upstairs keeps running and now it is clogged.", "plumbing", "same_day"],
+  ["H-27", "There is no hot water in the shower.", "plumbing", "same_day"],
+  ["H-27", "Kitchen sink is draining really slowly.", "plumbing", "same_day"],
+  ["H-12", "The AC is blowing warm air and it is 90 inside.", "climate", "same_day"],
+  ["H-27", "Heater will not turn on, we are freezing.", "climate", "same_day"],
+  ["H-31", "Cleaner note: thermostat screen is blank.", "climate", "next_turnover"],
+  ["H-12", "The dishwasher stops halfway through every cycle.", "appliance", "same_day"],
+  ["H-31", "Caretaker note: the dryer drum is not spinning.", "appliance", "next_turnover"],
+  ["H-27", "The hot tub cover is torn and the jets do nothing.", "appliance", "same_day"],
+  ["H-12", "The wifi keeps dropping and I have a work call at 2.", "wifi", "same_day"],
+  ["H-27", "What is the network password? The internet card is missing.", "wifi", "same_day"],
+  ["H-12", "The sheets were dirty when we arrived.", "cleaning", "same_day"],
+  ["H-27", "We ran out of towels and the trash was never emptied.", "cleaning", "same_day"],
+  ["H-31", "Found ants on the counter after the last stay.", "cleaning", "next_turnover"],
+  ["H-12", "I was charged the cleaning fee twice, please refund one.", "billing", "none"],
+  ["H-27", "Can you send me a receipt for our payment?", "billing", "none"],
+  ["H-27", "When do we get the deposit back?", "billing", "none"],
+  ["H-12", "What time is checkout on Friday?", "question", "none"],
+  ["H-27", "Is there a good coffee place within walking distance?", "question", "none"],
+  // Hard ones: no keyword says what is wrong. The rules miss these, which is the case for a model.
+  ["H-12", "It is so stuffy and sweltering in the bedroom that nobody can sleep.", "climate", "same_day"],
+  ["H-27", "The thing that keeps food cold is warm and our milk spoiled.", "appliance", "same_day"],
+  ["H-12", "We have been standing on the porch for ten minutes and the front entrance will not open.", "access", "same_day"],
+  ["H-27", "Someone else's leftovers are still in the bathroom bin and the floor is sticky.", "cleaning", "same_day"],
+];
