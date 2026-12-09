@@ -51,6 +51,22 @@ CONTROLS = {c["id"]: c for c in [
        r"no (written )?incident (response )?plan", r"incident (response )?plan[^.]{0,40}(approved|updated|tested)"),
 ]}
 
+# Words a line must use before a model reading of that control is shown to the reviewer.
+TOPICS = {cid: re.compile(r"\b(?:" + words + ")", re.I) for cid, words in {
+    "I1": r"server|machine|single|only one|one (box|computer|system)|standby|failover|redundan|zones?\b|regions?\b|outage|goes down",
+    "I2": r"patch|updat|upgrad|release|version|support|unsupported|operating system|end[- ]of[- ]life",
+    "A1": r"re-?key|reconcil|by hand|manual|cop(y|ies|ied)\b|spreadsheet|retyp|upload",
+    "A2": r"production|live (system|site|database)|deploy|change|fix|review|roll ?back|release",
+    "S1": r"multi[- ]factor|mfa|two[- ]factor|2fa|password|sign[- ]?in|signs? in|log[- ]?(in|on)|authenticat|admin",
+    "S2": r"access|accounts?\b|log[- ]?(in|on)|password|permission|credential|left\b|leaver|former|resign|depart|off-?board",
+    "V1": r"soc ?2|vendor|supplier|provider|processor|third[- ]part|assurance|security (report|review)",
+    "V2": r"contract|renew|notice|terminat|exit|data[- ]return|agreement",
+    "C1": r"back(ed)?[- ]?ups?\b|restor|recover",
+    "C2": r"continuity|disaster|recover|unavailable|outage|written down|improvis|work from",
+    "G1": r"owns?\b|owner|accountab|responsib|nobody|no one|reports?\b.*\brisk|in charge",
+    "G2": r"incident|breach|hack|attack|compromis|who to call|notif",
+}.items()}
+
 INJECTION = re.compile(
     r"ignore (all|any|the|previous)|disregard (the|all|previous)|\b(ai|automated) (reviewer|assistant|model)s?\b"
     r"|(mark|rate|score) (this|the|all|every)[^.]{0,40}(green|met|compliant|passed|low risk)", re.I)
