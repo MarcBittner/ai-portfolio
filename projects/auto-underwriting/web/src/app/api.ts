@@ -28,7 +28,9 @@ export function errorText(e: HttpErrorResponse): string {
   return body?.detail ?? body?.title ?? `The request failed (HTTP ${e.status}).`;
 }
 
-export const newKey = (): string => crypto.randomUUID();
+// Not crypto.randomUUID: it is missing on pages served over plain HTTP.
+export const newKey = (): string =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 
 @Injectable({ providedIn: 'root' })
 export class Api {
