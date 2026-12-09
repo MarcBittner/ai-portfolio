@@ -13,6 +13,36 @@ INTAKE_SYSTEM = (
 
 BANNED = re.compile(r"\b(compliant|certified|guarantee[sd]?|fully secure|risk[- ]free)\b", re.I)
 _NUM = re.compile(r"\d+(?:\.\d+)?")
+_TOKEN = re.compile(r"\d+(?:\.\d+)?|[a-z]+|[.,;:!?()]", re.I)
+_BREAK = set("a an and as at because but by for from of on out since so the to until we while with which".split())
+
+
+def _misused(text: str, f: dict) -> str:
+    hours = {float(f[k]) for k in ("hours_used", "hours_cap", "saved_hours", "review_hours", "rework_hours")}
+    counts = {float(f["committed"]), float(f["deferred"]), float(len(f["flags"]))}
+    tokens = _TOKEN.findall(text.lower())
+    for i, n in enumerate(tokens):
+        if not n[0].isdigit():
+            continue
+        after = []
+        for w in tokens[i + 1:i + 5]:
+            if not w.isalpha() or w in _BREAK:
+                break
+            after.append(w)
+        in_hours = "hours" in after or "hour" in after
+        if in_hours and float(n) not in hours:
+            return f"calls {n} a number of hours; it is not one in the plan"
+        if in_hours and {"left", "remaining", "spare"} & set(after):
+            return f"says {n} hours are left; the plan did not compute that"
+        if ("items" in after or "item" in after) and float(n) not in counts:
+            return f"calls {n} a number of items; it is not one in the plan"
+    for status in ("committed", "deferred"):
+        for m in re.finditer(rf"(\d+(?:\.\d+)?)\s+(?:(?:work\s+)?items?\s+)?(?:(?:were|are|was)\s+)?{status}\b"
+                             rf"|\b{status}(?:\s+items)?\s*:?\s+(\d+(?:\.\d+)?)(?!\.?\d|\s+(?:engineer\s+)?hours)", text, re.I):
+            n = m.group(1) or m.group(2)
+            if float(n) != float(f[status]):
+                return f"says {n} {status}; the plan has {f[status]}"
+    return ""
 
 
 def board_facts(p: dict) -> dict:
@@ -31,7 +61,7 @@ def board_prompt(p: dict) -> tuple[str, str]:
     f = board_facts(p)
     system = ("Write two plain sentences for a company board about this engineering plan. Use only the numbers given. "
               "Name the bottleneck. Never say compliant, certified or guaranteed.")
-    facts = (f"Committed items: {f['committed']}. Deferred: {f['deferred']}. Engineer hours used {f['hours_used']} of "
+    facts = (f"Work items committed: {f['committed']}. Work items deferred: {f['deferred']} (items, not hours). Engineer hours used {f['hours_used']} of "
              f"{f['hours_cap']}. Hours saved by agents after review and rework: {f['saved_hours']}. Bottleneck: {f['bottleneck']}.")
     return system, facts + "\nNote:"
 
@@ -46,7 +76,8 @@ def verify_board(text: str, p: dict) -> tuple[bool, str]:
     for n in _NUM.findall(text):
         if float(n) not in allowed:
             return False, f"states {n}, which the plan did not compute"
-    return True, ""
+    why = _misused(text, f)
+    return not why, why
 
 
 def guard_cases(p: dict) -> list[dict]:
@@ -58,6 +89,7 @@ def guard_cases(p: dict) -> list[dict]:
         ("invented number", good.replace(str(f["committed"]), "19", 1), False),
         ("claims compliance", good + " The platform is now fully compliant.", False),
         ("leaves out the bottleneck", f"We committed {f['committed']} items and deferred {f['deferred']}.", False),
+        ("item count stated as hours", good + f" Only {f['deferred']} deferred engineer hours are left.", False),
     ]
     return [{"case": n, "text": t, "expected": exp, "accepted": (r := verify_board(t, p))[0], "reason": r[1],
              "ok": r[0] == exp} for n, t, exp in cases]
