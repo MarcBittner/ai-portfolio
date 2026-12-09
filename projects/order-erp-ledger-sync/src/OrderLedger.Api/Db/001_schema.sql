@@ -61,3 +61,13 @@ GO
 IF OBJECT_ID('dbo.JournalSeq') IS NULL
 CREATE SEQUENCE dbo.JournalSeq AS int START WITH 1 INCREMENT BY 1;
 GO
+IF COL_LENGTH('dbo.Orders', 'RequestHash') IS NULL ALTER TABLE dbo.Orders ADD RequestHash binary(32) NULL;
+GO
+IF COL_LENGTH('dbo.Outbox', 'UpdatedAt') IS NULL ALTER TABLE dbo.Outbox ADD UpdatedAt datetimeoffset(3) NULL;
+GO
+IF OBJECT_ID('dbo.CK_Products_Price') IS NULL ALTER TABLE dbo.Products WITH CHECK ADD CONSTRAINT CK_Products_Price CHECK (PriceCents >= 0);
+GO
+IF OBJECT_ID('dbo.CK_Orders_Amounts') IS NULL ALTER TABLE dbo.Orders WITH CHECK ADD CONSTRAINT CK_Orders_Amounts CHECK (SubtotalCents >= 0 AND TaxCents >= 0);
+GO
+IF OBJECT_ID('dbo.CK_ErpJournalLines_Amounts') IS NULL ALTER TABLE dbo.ErpJournalLines WITH CHECK ADD CONSTRAINT CK_ErpJournalLines_Amounts CHECK (DebitCents >= 0 AND CreditCents >= 0 AND (DebitCents = 0 OR CreditCents = 0));
+GO
