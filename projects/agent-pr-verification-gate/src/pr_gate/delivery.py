@@ -80,7 +80,7 @@ def check_numbers(text: str, source: list[str]) -> list[str]:
 
 # The facts measure cost and today's waits only, so any asserted effect on these outcomes is unsupported.
 _VERB = r"(?:increase|decrease|reduce|lower|raise|shorten|lengthen|improve|worsen|extend|add|cut|slow|speed)"
-_ASSERTED = (rf"(?:\b{_VERB}(?:s|d|es|ed)\b|\b(?:increasing|decreasing|reducing|lowering|raising|shortening|lengthening|improving|worsening|extending|adding|cutting|slowing|speeding)\b"
+_ASSERTED = (rf"(?:\b{_VERB}(?:s|d|es|ed)\b|(?<=\w )(?<!\bto ){_VERB}\b|\b(?:increasing|decreasing|reducing|lowering|raising|shortening|lengthening|improving|worsening|extending|adding|cutting|slowing|speeding)\b"
              rf"|\b(?:will|would|may|might|can|could)\s+(?:\w+ly\s+)?{_VERB}\b|\b(?:leads?|leading|led) to\b|\bresult(?:s|ed|ing)? in\b|\bcaus(?:es?|ed|ing)\b|\b(?:longer|shorter|faster|slower)\b)")
 _OUTCOME = r"\b(?:wait\w*|time|hours|delays?|defects?|quality|satisfaction|morale|throughput|velocity|risk)\b"
 CLAIM = re.compile(rf"{_ASSERTED}[^.!?;]{{0,80}}?{_OUTCOME}|{_OUTCOME}[^.!?;]{{0,60}}?{_ASSERTED}", re.I)
