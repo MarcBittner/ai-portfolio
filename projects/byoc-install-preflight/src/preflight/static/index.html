@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BYOC install preflight</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:0 4px 2px 0}
+.critical,.high,.fail,.bad,.block{color:var(--bad);border-color:var(--bad)}.medium,.warn,.flag{color:var(--warn);border-color:var(--warn)}.low{color:var(--acc);border-color:var(--acc)}.ok,.pass,.allow{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:380px}
+.dim{color:var(--dim)}.err{color:var(--bad)}.hidden{display:none}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.status{font-size:16px;font-weight:700;margin:6px 0}mark{background:#5a1d1d;color:var(--fg);border-radius:3px;padding:0 2px}
+</style>
+</head>
+<body>
+<header>
+<h1>BYOC install preflight</h1>
+<p>Before a control plane is installed into a customer's own AWS account, this checks what would stop it: SCPs, the egress proxy, private networking, version skew, permission boundaries and standing access. Code decides; the model only writes the note. Nothing is changed in the account: the preflight agent holds a read-only credential and every call it makes is logged. Synthetic accounts. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/byoc-install-preflight#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="rep" class="on">1. Preflight report</button>
+<button data-t="req">2. Requests to the customer</button>
+<button data-t="run">3. What the agent did</button>
+<button data-t="own">Bring your account</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <i>Regulated bank</i> is loaded: nine checks, eight fail. Each failure shows the exact SCP statement, domain or version behind it, who has to act (the customer's team or our install plan) and a fix that was re-checked. 2) Open <b>Requests to the customer</b>: sending is off until a named engineer approves; then the five customer-side requests are drafted, not sent. 3) Open <b>What the agent did</b>: a 15 minute read-only credential and a hash-chained log of every call. 4) Load <i>Prepared account (control)</i>: all checks pass.</div>
+<div class="bar" id="cbar"></div>
+<section id="t-rep"><div id="rep"><p class="dim">Loading…</p></div></section>
+<section id="t-req" class="hidden"><div id="req"></div></section>
+<section id="t-run" class="hidden"><div id="run"></div></section>
+<section id="t-own" class="hidden">
+<p>Paste the account document as YAML: <code>install</code> (<code>release</code>, <code>region</code>, <code>k8s_version</code>, <code>installer_role</code>, <code>permission_boundary</code>) and <code>account</code> (<code>scps</code> with <code>deny_actions</code>, <code>except_roles</code> or <code>deny_outside_regions</code>; <code>network</code>; <code>egress_proxy</code>; <code>trust</code>). Max 100 KB.</p>
+<div class="bar"><button class="s" id="load-own">Start from the current account</button></div>
+<textarea id="ownbox" rows="18" spellcheck="false"></textarea>
+<div class="bar"><button class="p" id="review-own">Run preflight on this account</button><span id="own-msg" class="err"></span></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let cur=null,docText='',own=false,rev=null;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(j.error||(typeof j.detail==='string'?j.detail:'invalid input')||('HTTP '+r.status));throw e}return j}
+const TABS=['rep','req','run','own','eval'];
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ TABS.forEach(x=>$('t-'+x).classList.toggle('hidden',x!==t));if(t==='eval')loadEval()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function table(head,rows){const t=el('table');const h=el('tr');head.forEach(x=>h.append(el('th','',x)));t.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(v=>{if(v instanceof Node){const td=el('td');td.append(v);tr.append(td)}else tr.append(el('td','',String(v)))});t.append(tr)});return t}
+const body=()=>own?{text:docText}:{scenario:cur};
+async function init(){
+ const s=await api('/api/scenarios');
+ s.scenarios.forEach((c,i)=>{const b=el('button','s',(i+1)+'. '+c.title);b.dataset.c=c.id;b.title=c.blurb;b.onclick=()=>load(c.id);$('cbar').append(b)});
+ await load(s.scenarios[0].id)}
+async function load(id){
+ cur=id;own=false;
+ document.querySelectorAll('#cbar button').forEach(b=>b.classList.toggle('sel',b.dataset.c===id));
+ try{docText=(await api('/api/scenario/'+id)).text;rev=await api('/api/review',{scenario:id});render()}catch(e){$('rep').textContent='Error: '+e.message}}
+function render(){
+ const box=$('rep');box.textContent='';
+ const c=el('div','card');
+ const failed=rev.checks.filter(x=>x.status==='fail').length;
+ c.append(el('h3','',rev.title+' · release '+rev.install.release+' in '+rev.install.region+' · '+failed+' of '+rev.checks.length+' checks fail'));
+ const ex=el('div');ex.id='summary';ex.style.margin='6px 0';ex.textContent='Model is drafting the note…';c.append(ex);box.append(c);
+ box.append(table(['check','result'],rev.checks.map(x=>[x.name,el('span','badge '+(x.status==='pass'?'ok':'high'),x.status==='pass'?'pass':'fail')])));
+ if(rev.ready){box.append(el('div','status pass','Ready: the install can start. Nothing is needed from the customer.'))}
+ else{
+  box.append(el('div','status fail',rev.findings.length+' problems: '+rev.customer_requests+' need the customer, '+rev.install_changes+' are changes to our own install plan'));
+  rev.findings.forEach(f=>{const k=el('div','card');k.dataset.code=f.code;
+   k.append(el('h3','',f.title),el('span','badge high',f.code),el('span','badge '+(f.owner==='customer action'?'medium':'ok'),f.owner));
+   k.append(el('div','',f.evidence));
+   k.append(el('div','',(f.verified?'Fix re-checked: ':'Fix not verified: ')+f.fix));box.append(k)});
+  const g=el('div','grid'),l=el('div'),r=el('div');
+  l.append(el('h2','','Account and install as submitted'),el('pre','',rev.proposed.original));
+  r.append(el('h2','','With every fix applied (re-checked: '+rev.proposed.findings_left.length+' problems left)'),el('pre','',rev.proposed.document));
+  g.append(l,r);box.append(g)}
+ renderReq();renderRun();
+ api('/api/summary',body()).then(x=>{ex.textContent='';ex.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}).catch(e=>{ex.textContent='Note unavailable: '+e.message})}
+function renderReq(){
+ const box=$('req');box.textContent='';
+ if(!rev.customer_requests){box.append(el('div','status pass','Nothing to request: no finding needs an action by the customer.'));return}
+ box.append(el('p','dim','Five kinds of change only the customer can make. Each is asked for narrowly: one role exempted, one domain allowed, never a removed guardrail. Approval covers this exact plan ('+rev.proposed.hash+'); if anything changes, it must be approved again.'));
+ box.append(table(['code','what we ask','why'],rev.findings.filter(f=>f.owner==='customer action').map(f=>[f.code,f.fix,f.evidence])));
+ const f=el('div','bar');f.style.marginTop='10px';
+ const who=el('input');who.type='text';who.id='who';who.placeholder='approving engineer';who.style.cssText='background:#0b0f14;color:#e6edf3;border:1px solid #2a3541;border-radius:6px;padding:7px;width:200px';
+ const ok=el('input');ok.type='checkbox';ok.id='ack';const lab=el('label','',' I reviewed the evidence and the narrow asks');lab.prepend(ok);
+ const ab=el('button','p','Approve and draft requests');ab.id='b-req';ab.disabled=true;
+ const upd=()=>{ab.disabled=!(who.value.trim()&&ok.checked)};who.oninput=upd;ok.onchange=upd;
+ const out=el('div');out.id='req-out';
+ ab.onclick=async()=>{out.textContent='';
+  try{const x=await api('/api/request-changes',{...body(),approver:who.value,plan_hash:rev.proposed.hash});
+   out.append(el('div','status pass','Approved by '+x.approver+': '+x.requests.length+' change requests drafted, not sent (simulated)'));
+   out.append(table(['#','actor','action','target','outcome','hash'],x.audit.map(e=>[e.seq,e.actor,e.action,e.target,e.outcome,e.hash.slice(0,10)+'… (prev '+e.prev.slice(0,6)+'…)'])))}
+  catch(e){out.append(el('div','status fail',e.message))}};
+ f.append(who,lab,ab);box.append(f,out)}
+function renderRun(){
+ const box=$('run');box.textContent='';const c=rev.credential;
+ const k=el('div','card');k.append(el('h3','','Credential the preflight agent ran with'));
+ k.append(el('div','','Role '+c.role+' · expires after '+c.ttl_minutes+' minutes · writes allowed: '+c.writes_allowed));
+ k.append(el('div','dim','Read actions: '+c.actions.join(', ')));box.append(k);
+ box.append(el('p','dim','Every check is one read-only call. The log is hash-chained: each entry carries the hash of the one before it.'));
+ box.append(table(['#','actor','action','check','outcome','hash'],rev.ledger.map(e=>[e.seq,e.actor,e.action,e.target,e.outcome,e.hash.slice(0,10)+'… (prev '+e.prev.slice(0,6)+'…)'])))}
+$('load-own').onclick=()=>{$('ownbox').value=docText};
+$('review-own').onclick=async()=>{$('own-msg').textContent='';
+ try{const text=$('ownbox').value;rev=await api('/api/review',{text});docText=text;own=true;cur=null;
+  document.querySelectorAll('#cbar button').forEach(b=>b.classList.remove('sel'));tab('rep');render()}
+ catch(e){$('own-msg').textContent=e.message}};
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim','Offline and deterministic: '+Object.keys(j.scenarios).length+' accounts scored against stored answer keys (the exact checks that must fail); one is a control that must pass. The model is not in this loop.'));
+ b.append(table(['account','expected','found','match','left after fixes'],Object.entries(j.scenarios).map(([k,s])=>[k,s.expected.length,s.found.length,s.match?'yes':'NO',s.left_after_fixes])));
+ const t=table(['check','tp','fp','fn','precision','recall'],Object.entries(j.per_code).map(([k,m])=>[k,m.tp,m.fp,m.fn,m.precision,m.recall]));t.style.marginTop='12px';b.append(t);
+ const t2=table(['metric','value','floor'],Object.entries(j.metrics).map(([k,v])=>[k,v,j.floors[k]]));t2.style.marginTop='12px';b.append(t2);
+ b.append(el('p',j.passed?'ok':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+init();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
