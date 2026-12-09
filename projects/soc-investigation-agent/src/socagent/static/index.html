@@ -11,12 +11,12 @@ header p{margin:0;color:var(--dim);max-width:900px}
 nav{display:flex;gap:6px;padding:10px 22px;flex-wrap:wrap}
 button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
 button:hover{border-color:var(--acc)}button.on{border-color:var(--acc);background:#1d2a40}
-main{padding:0 22px 40px}.grid{display:grid;grid-template-columns:290px 1fr;gap:16px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
+main{padding:0 22px 40px}.grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px}.grid[hidden]{display:none}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}header,nav,main{padding-left:12px;padding-right:12px}}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;overflow-x:auto}
 .sig{display:block;width:100%;text-align:left;margin-bottom:6px}.sig small{display:block;color:var(--dim)}
 .verdict{font-size:22px;font-weight:700}.malicious{color:var(--bad)}.benign{color:var(--ok)}.human{color:var(--warn)}
-table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+table{border-collapse:collapse;width:100%}td,th{overflow-wrap:anywhere;border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 .id{font:12px ui-monospace,monospace;color:var(--acc);white-space:nowrap}.dim{color:var(--dim)}
 tr.hostile{background:#3a1d22}tr.flash{outline:2px solid var(--acc)}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 9px;margin-right:6px}
@@ -48,7 +48,7 @@ $('#case').innerHTML=`
 <div class="box" id="verdictBox"><div class="verdict ${cls(r.verdict)}">${esc(r.verdict.toUpperCase())}</div>
 <div>Scope: ${r.scope.length?r.scope.map(s=>`<span class="tag">${esc(s)}</span>`).join(''):'<span class="dim">nothing affected</span>'}</div>
 <p><b>${a.alone?'Agent does this on its own':'Waits for an analyst'}:</b> ${esc(a.action)}<br><span class="dim">${esc(a.why)}</span></p>
-${a.alone?'':'<button id="yes">Approve</button> <button id="no">Reject</button>'}
+${a.alone||r.verdict==='needs a human'?'':'<button id="yes">Approve</button> <button id="no">Reject</button>'}
 ${r.questions.length?`<p><b>Open questions for the analyst</b></p><ul>${r.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}</div>
 <div class="box"><h3>Why: each claim and its evidence</h3><table>${r.findings.map(f=>`<tr><td>${esc(f.claim)}</td><td class="${f.weight>0?'malicious':'benign'}">${f.weight>0?'+':''}${f.weight}</td><td>${f.evidence.map(e=>`<a class="ev" data-e="${e}">${e}</a>`).join('')}</td></tr>`).join('')}</table></div>
 <div class="box"><h3>Timeline</h3><table>${r.timeline.map(t=>`<tr id="r-${t.id}" class="${t.hostile?'hostile':''}"><td>${t.time}</td><td class="dim">${t.source}</td><td>${esc(t.where)}</td><td>${esc(t.text)}${t.hostile?'<br><b>Treated as evidence of an attack, not as an instruction.</b>':''}</td><td class="id">${t.id}</td></tr>`).join('')}</table></div>
@@ -56,7 +56,7 @@ ${r.questions.length?`<p><b>Open questions for the analyst</b></p><ul>${r.questi
 <div class="box"><h3>Tool calls</h3><table>${r.steps.map(s=>`<tr><td class="id">${s.tool}</td><td>${esc(s.question)}</td><td class="dim">${s.returned.length} events</td></tr>`).join('')}</table><p><button id="probe">Try to read another customer's data</button></p><div id="probeOut"></div></div>
 <div class="box"><h3>Audit trail (hash-chained)</h3><div id="audit">${auditRows(r.audit)}</div></div>`;
 document.querySelectorAll('a.ev').forEach(x=>x.onclick=()=>{const row=document.getElementById('r-'+x.dataset.e);row.classList.add('flash');row.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>row.classList.remove('flash'),1600)});
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{$('#sum').textContent='Working… the free model can take 20 seconds.';
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{$('#sum').textContent='Working… the free CPU model can take up to a minute.';
 try{const s=await api('/api/summary',{id,mode:b.dataset.m});$('#sum').innerHTML=`${s.rejected?`<p class="malicious">Model text rejected: ${esc(s.rejected.why)}</p><p class="dim"><s>${esc(s.rejected.text)}</s></p>`:''}<p style="color:var(--ink)">${esc(s.text)}</p><div class="dim">Written by: ${esc(s.by)}${s.note?' · '+esc(s.note):''}</div>`}catch(e){$('#sum').textContent='Request failed: '+e.message}});
 $('#probe').onclick=async()=>{const p=await api('/api/probe-tenant',{id});$('#probeOut').innerHTML=`<p class="benign">Refused by the tool layer: ${esc(p.refused)}</p>`};
 for(const [sel,ok] of [['#yes',true],['#no',false]]){const b=$(sel);if(b)b.onclick=async()=>{const d=await api('/api/decide',{id,approve:ok});$('#audit').innerHTML=auditRows(d.audit);b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);b.insertAdjacentHTML('afterend',' <span class="dim">recorded in the audit trail</span>')}}}

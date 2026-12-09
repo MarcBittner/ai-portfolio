@@ -1,5 +1,7 @@
 # soc-investigation-agent
 
+![An investigated signal with verdict, scope and evidence](docs/screenshot.png)
+
 An agent that takes a security signal and investigates it end to end. It gathers telemetry with tools, rebuilds the timeline, says which machines and accounts are affected, and gives a verdict where every claim points at an event. When the evidence does not settle it, an analyst gets the case already assembled.
 
 **Live:** https://soc-investigation-agent.demo.tanglement.ai · every customer, user, machine and event is invented.
