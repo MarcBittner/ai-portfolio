@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from sec import controls, draft, evals, intake
 from sec.snapshot import baseline
@@ -51,6 +52,19 @@ def test_model_reading_drops_invented_values():
     assert kept == {"reference": "CR-2026-4471", "accounts": ["user_88213"]}
     assert len(rejected) == 3
     assert intake.verify_reading("no json here", text) == ({}, ["reply was not JSON"])
+
+
+def test_reference_prefix_is_not_a_difference():
+    sample = intake.SAMPLES[0]
+    rules = intake.read(sample["text"], sample["from"])["reference"]
+    for said in ("SUBPOENA No. CR-2026-4471", "No. CR-2026-4471.", "CR-2026-4471"):
+        assert intake.verify_reading(json.dumps({"reference": said}), sample["text"])[0]["reference"] == rules
+    assert "reference" not in intake.verify_reading(json.dumps({"reference": "SUBPOENA No. CR-9999-1"}), sample["text"])[0]
+
+
+def test_page_does_not_understate_the_model_wait():
+    page = (Path(intake.__file__).parent / "static" / "index.html").read_text()
+    assert "up to a minute" not in page and "takes over a minute" in page
 
 
 def test_ticket_draft_check():
