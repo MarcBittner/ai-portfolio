@@ -1808,5 +1808,10 @@
     "name": "commission-sync-agent",
     "tag": "Closed-deal webhooks posted to a ledger: when one fails a model proposes one tool call, code gates it, a person approves, and a new connector must match the ledger to the cent.",
     "url": "https://commission-sync-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "it-investment-assistant",
+    "tag": "Config exports become a dependency graph you can question: code computes impact and invest/replace/retire advice with the rules that fired, a model only words the answer.",
+    "url": "https://it-investment-assistant.demo.tanglement.ai"
   }
 ]
