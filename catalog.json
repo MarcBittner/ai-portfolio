@@ -2023,5 +2023,10 @@
     "name": "contract-clause-negotiator",
     "tag": "Finds risky contract clauses, says why, drafts counter-wording, and sends nothing until a person approves it.",
     "url": "https://contract-clause-negotiator.demo.tanglement.ai"
+  },
+  {
+    "name": "game-ccu-forecast-planner",
+    "tag": "Forecasts game players and scales the server fleet ahead of a rush: a model reads the event notice, code checks it, a person approves.",
+    "url": "https://game-ccu-forecast-planner.demo.tanglement.ai"
   }
 ]
