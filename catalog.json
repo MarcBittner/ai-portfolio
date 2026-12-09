@@ -1714,11 +1714,11 @@
     "tag": "Release gate for a tool-calling risk agent: LangGraph, MCP tools, guardrails, 12 labelled cases and a regression diff",
     "url": "https://risk-agent-eval-gate.demo.tanglement.ai"
   },
- {
-  "name": "access-change-pr-gate",
-  "tag": "Merge gate for IAM, Kubernetes RBAC and workload changes: rules block, model-proposed fixes are re-checked, admission webhook, approved just-in-time access (Go).",
-  "url": "https://access-change-pr-gate.demo.tanglement.ai"
- },
+  {
+    "name": "access-change-pr-gate",
+    "tag": "Merge gate for IAM, Kubernetes RBAC and workload changes: rules block, model-proposed fixes are re-checked, admission webhook, approved just-in-time access (Go).",
+    "url": "https://access-change-pr-gate.demo.tanglement.ai"
+  },
   {
     "name": "phone-request-concierge",
     "tag": "A phoned-in request from an older adult becomes a booked service: rules and a grounded model read it, the dispatcher retries and fails over, emergencies go to a person.",
@@ -1798,5 +1798,10 @@
     "name": "single-tenant-change-control",
     "tag": "Plain-English tenant changes for a single-tenant SaaS fleet: a model reads the request, code enforces residency and isolation rules, a person approves, and a failed health gate rolls back.",
     "url": "https://single-tenant-change-control.demo.tanglement.ai"
+  },
+  {
+    "name": "attack-path-model-platform",
+    "tag": "Attack-path scoring platform: point-in-time features, release gate, canary rollback, drift triage",
+    "url": "https://attack-path-model-platform.demo.tanglement.ai"
   }
 ]
