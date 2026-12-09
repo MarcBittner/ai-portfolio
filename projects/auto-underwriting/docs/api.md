@@ -40,6 +40,11 @@ ReviewView = { ...ReviewCase without lastActionKey, applicantName: string, loanA
                claimed: boolean /* lease still live */, overdue: boolean /* unresolved and past slaDueAt */ }
 ```
 
+`ReviewView.reasons` says why a case exists. For a referral each entry is the id of a rule that did not pass (`DTI`,
+`CREDIT_HISTORY`, `IDENTITY`; names are in `GET /api/rules`) or `unavailable:<source>` for a data source that did not answer.
+For a decline override it is the single free-text reason the reviewer gave. These are not adverse-action codes; those are in
+`reasonCodes`.
+
 `DecisionRecord.result` = `{ outcome, riskTier, aprMinBps, aprMaxBps, monthlyPaymentCents, rules: [{ ruleId, name, verdict, observed, limit, reasonCode }], adverseActionReasons: string[], conditions: string[], exception, unavailableSources: string[] }`.
 `pulls[]` = `{ source, status: "Ok"|"Failed"|"TimedOut"|"CircuitOpen", attempts, durationMs, detail }`.
 

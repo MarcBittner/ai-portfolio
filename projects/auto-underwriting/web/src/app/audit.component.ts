@@ -8,7 +8,7 @@ import { State } from './state';
   template: `
     <section class="card" aria-labelledby="audit-h">
       <h2 id="audit-h">Audit log</h2>
-      <p class="hint">Every step, by the system or a person, newest first. Entries are only ever added.</p>
+      <p class="hint">Every step, by the system or a person, newest first. Entries are only ever added@if (state.config()?.demo) { (except demo reset)}.</p>
       <div class="scroll tall" tabindex="0" role="region" aria-label="Audit entries">
         <table id="audit">
           <thead><tr><th>When</th><th>Application</th><th>Case</th><th>Who</th><th>What</th><th>Detail</th></tr></thead>
