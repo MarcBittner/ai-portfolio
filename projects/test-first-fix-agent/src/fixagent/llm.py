@@ -16,7 +16,7 @@ class Reply:
 
 
 class LimitReached(Exception):
-    pass
+    """args[0] is the gateway's limit kind: busy, hourly or daily."""
 
 
 def enabled() -> bool:
@@ -42,17 +42,19 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
         return Reply(d["choices"][0]["message"]["content"].strip(), d.get("x_tier", "?"), d.get("x_label", ""))
     except urllib.error.HTTPError as e:
         if e.code == 429:
-            raise LimitReached from e
+            try:
+                kind = json.loads(e.read())["error"]["limit"]
+            except (ValueError, KeyError, TypeError):
+                kind = "busy"
+            raise LimitReached(kind) from e
         return None
     except (urllib.error.URLError, TimeoutError, KeyError, ValueError, OSError):
         return None
 
 
-def source_label(reply: Reply | None, used_fallback: bool = False) -> str:
-    if used_fallback:
-        return "offline rules (model output rejected by validator)"
+def source_label(reply: Reply | None) -> str:
     if reply is None:
-        return "offline rules (no model answered)"
-    if reply.tier in ("fallback", "offline"):
+        return "offline reference (no model answered)"
+    if reply.tier == "fallback":
         return reply.label or "small fallback model"
     return reply.label or "free hosted model"
