@@ -72,4 +72,5 @@ async function reset(){const j=await api('/api/seed');S={desired:j.desired,obser
 $('plan').onclick=plan;$('apply').onclick=apply;$('reset').onclick=reset;$('explain').onclick=explain;$('evalbtn').onclick=evalrun;$('send').onclick=()=>change($('text').value);$('text').onkeydown=e=>{if(e.key==='Enter')change($('text').value)};
 SAMPLES.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>{$('text').value=t;change(t)};$('chips').appendChild(b)});
 reset();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
