@@ -44,14 +44,15 @@ def _mentions(clause: str, panel: dict[str, Any]) -> list[dict[str, Any]]:
 
 def check(text: str, panel: dict[str, Any]) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
-    allowed = allowed_numbers(panel)
-    for n in NUM.findall(text):
-        if _num(n) not in allowed:
-            findings.append({"kind": "ungrounded_number", "detail": f"{n} is not a value, prior value or reference bound in the panel",
-                             "evidence": n})
     mentioned: set[str] = set()
+    everything = allowed_numbers(panel)
     for clause in _clauses(text):
         ms = _mentions(clause, panel)
+        own = everything if len(ms) != 1 else {float(ms[0][k]) for k in ("value", "prior", "low", "high")}
+        for n in NUM.findall(clause):
+            if _num(n) not in own and _num(n) not in ALLOWED_CONSTANTS:
+                why = "is not a value, prior value or reference bound in the panel" if _num(n) not in everything else f"belongs to a different marker than {ms[0]['name']}"
+                findings.append({"kind": "ungrounded_number", "detail": f"{n} {why}", "evidence": n})
         if len(ms) != 1:
             for m in ms:
                 mentioned.add(m["key"])
