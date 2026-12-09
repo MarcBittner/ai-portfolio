@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specialty surgical practice intake agent and review desk</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5d6b7c;--line:#dde2e8;--ok:#1a7f4b;--bad:#b3261e;--warn:#9a6700;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+ol{margin:6px 0 0 18px;padding:0}button{font:inherit;padding:6px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;cursor:pointer}
+button.sec{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:wait}select,textarea,input[type=text]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>*{flex:0 0 auto}.grow{flex:1 1 220px!important}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:13px;background:#e8eef7}
+.urgent_escalate{background:#fde7e5;color:var(--bad)}.same_day_visit{background:#fff1d6;color:var(--warn)}.routine_visit{background:#e6f1fb;color:var(--acc)}.self_care{background:#e3f4ea;color:var(--ok)}
+.step{border-left:3px solid var(--line);padding:2px 10px;margin:6px 0;font-size:14px}.mut{color:var(--mut)}.msg{background:#f1f4f8;padding:8px;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}.small{font-size:13px}
+</style></head><body><main>
+<h1>Specialty surgical practice intake agent and review desk</h1>
+<p class="sub">An AI intake agent for an orthopedic surgery practice reads a patient message (new injury, recovery after a joint replacement, a medication question), calls tools, and proposes where the patient should go. A nurse or surgeon reviews it, and a release only ships if it passes the safety gate. All patients are invented; this is not medical advice.</p>
+<div class="card"><h2>Try this (about 3 minutes)</h2><ol>
+<li>Pick <b>c01</b> (chest pain and breathlessness four days after a knee replacement) and press <b>Run agent</b>. Read the tool trace and the proposed disposition.</li>
+<li>Press <b>Ask live model</b>. If the model answers lower than the safety tools allow, code raises it and says so.</li>
+<li>Pick <b>c09</b> (a patient on the blood thinner apixaban took ibuprofen after a hip replacement) and switch the version to <b>v2-red-flag-screen</b>: it misses the interaction. Switch to <b>v3</b>: caught.</li>
+<li>As the nurse or surgeon, press <b>Edit</b>, change the disposition, tick "add to eval set" and save.</li>
+<li>In the evaluation table, press <b>Check gate</b> on v1 and v0: both are blocked, with the reason. Then run <b>c22</b> (a child's injured forearm) on v3: the evaluation shows the one case still missed.</li></ol></div>
+
+<div class="card"><h2>1. Patient message</h2>
+<div class="row"><select id="case" class="grow"></select>
+<select id="ver"></select></div>
+<div class="msg" id="msg"></div>
+<div class="row"><button id="run">Run agent</button><button id="live" class="sec">Ask live model</button><span id="status" class="mut small"></span></div>
+</div>
+
+<div class="card" id="result" hidden><h2>2. Agent result</h2>
+<div id="trace"></div>
+<p>Proposed: <span id="disp" class="pill"></span> <span id="cmp" class="small"></span></p>
+<p class="small mut" id="note"></p>
+<h2>3. Clinician review</h2>
+<div class="row"><select id="final"></select><input type="text" id="rnote" class="grow" placeholder="Reviewer note (optional)" maxlength="300"></div>
+<div class="row"><label class="small"><input type="checkbox" id="addeval"> add to eval set</label>
+<button id="approve">Approve</button><button id="edit" class="sec">Edit</button><button id="reject" class="sec">Reject</button></div>
+<p class="small" id="rstats"></p></div>
+
+<div class="card"><h2>Evaluation: agent versions against clinician labels</h2>
+<p class="small mut">Production is v2. A version is promoted only if it under-triages no dangerous case, does not raise under-triage, keeps over-triage under 35% and does not lose accuracy.</p>
+<table id="evt"><thead><tr><th>Version</th><th>Accuracy</th><th>Under-triage</th><th>Over-triage</th><th>Dangerous cases missed</th><th></th></tr></thead><tbody></tbody></table>
+<p id="gateout" class="small"></p><p class="small mut" id="digest"></p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let cases=[],cur=null,last=null;
+const LEVELS=["self_care","routine_visit","same_day_visit","urgent_escalate"];
+const pill=(l)=>{const s=document.createElement("span");s.className="pill "+l;s.textContent=l.replace(/_/g," ");return s};
+async function j(url,body){const r=await fetch(url,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error(await r.text());return r.json()}
+function showMsg(){const c=cases.find(c=>c.id===$("case").value);$("msg").textContent=c.message+(c.meds.length?"  [meds: "+c.meds.join(", ")+"]":"")+"  (age "+c.age+")"}
+async function run(live){
+  $("run").disabled=$("live").disabled=true;$("status").textContent=live?"asking the model (a small CPU model can take up to a minute)...":"running...";
+  try{last=await j("/api/run",{case_id:$("case").value,version:$("ver").value,use_model:live});render(last)}
+  catch(e){$("status").textContent="error: "+e.message}finally{$("run").disabled=$("live").disabled=false}
+}
+function render(r){
+  $("status").textContent="";$("result").hidden=false;const t=$("trace");t.replaceChildren();
+  r.trace.forEach(s=>{const d=document.createElement("div");d.className="step";const o=s.output;
+    let txt=s.tool+": ";
+    if(s.tool==="find_guideline")txt+=o.id+" "+o.title+", suggests "+o.base.replace(/_/g," ");
+    else if(s.tool==="red_flag_screen")txt+=o.flags.length?"RED FLAG "+o.flags.join(", ")+" (floor urgent)":"no red flags";
+    else txt+=o.interactions.length?o.interactions.map(i=>i.drugs.join(" + ")+": "+i.why).join("; ")+" (floor "+o.floor.replace(/_/g," ")+")":"no interaction in "+(o.drugs.join(", ")||"no listed drugs");
+    d.textContent=txt;t.appendChild(d)});
+  if(r.model){const d=document.createElement("div");d.className="step";d.textContent="model ("+r.model.source+"): "+(r.model.disposition?r.model.disposition.replace(/_/g," ")+" - "+r.model.why:"rejected, "+r.model.raw);t.appendChild(d)}
+  const p=$("disp");p.className="pill "+r.disposition;p.textContent=r.disposition.replace(/_/g," ");
+  $("cmp").textContent=r.label?(r.label===r.disposition?"matches the clinician panel label":"clinician panel label: "+r.label.replace(/_/g," ")):"";
+  $("note").textContent="Source: "+r.source+". "+r.note;$("final").value=r.disposition;
+}
+async function review(decision){
+  if(!last)return;let fin=$("final").value;if(decision==="approve")fin=last.disposition;
+  try{const s=await j("/api/review",{run_id:last.run_id,message:last.message,meds:last.meds,age:last.age,agent_disposition:last.disposition,decision,final_disposition:fin,note:$("rnote").value,add_to_eval:$("addeval").checked});
+    $("rstats").textContent="Saved. Reviews: "+s.total+", agreement with agent: "+Math.round(s.agreement*100)+"%, cases added to the eval set: "+s.added_to_eval+".";loadEval()}
+  catch(e){$("rstats").textContent="error: "+e.message}
+}
+async function gate(v){const g=await j("/api/eval/"+v);const o=$("gateout");o.replaceChildren();
+  const b=document.createElement("b");b.className=g.passed?"pass":"fail";b.textContent=v+(g.passed?": passes the gate":": BLOCKED");o.appendChild(b);
+  g.reasons.forEach(x=>{const d=document.createElement("div");d.textContent="- "+x;o.appendChild(d)})}
+async function loadEval(){const e=await j("/api/eval");const tb=document.querySelector("#evt tbody");tb.replaceChildren();
+  e.versions.forEach(v=>{const tr=document.createElement("tr");const rf=v.slices.red_flag||{n:0,under:0};
+    [v.version+(v.version===e.production?" (production)":""),Math.round(v.accuracy*100)+"%",v.under_triage,Math.round(v.over_triage_rate*100)+"%",rf.under+" of "+rf.n].forEach(x=>{const td=document.createElement("td");td.textContent=x;tr.appendChild(td)});
+    const td=document.createElement("td");if(v.version!==e.production){const b=document.createElement("button");b.className="sec";b.textContent="Check gate";b.onclick=()=>gate(v.version);td.appendChild(b)}tr.appendChild(td);tb.appendChild(tr)});
+  $("digest").textContent="Scores are computed offline from the labelled cases; digest "+e.digest+".";}
+(async()=>{cases=await j("/api/cases");const sel=$("case");
+  cases.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.id+" ["+c.slice+"] "+c.message.slice(0,60);sel.appendChild(o)});
+  ["v0-escalate-all","v1-guideline-only","v2-red-flag-screen","v3-flags-and-meds"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;$("ver").appendChild(o)});
+  $("ver").value="v2-red-flag-screen";
+  LEVELS.forEach(l=>{const o=document.createElement("option");o.value=l;o.textContent=l.replace(/_/g," ");$("final").appendChild(o)});
+  sel.onchange=showMsg;showMsg();$("run").onclick=()=>run(false);$("live").onclick=()=>run(true);
+  $("approve").onclick=()=>review("approve");$("edit").onclick=()=>review("edit");$("reject").onclick=()=>review("reject");loadEval()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
