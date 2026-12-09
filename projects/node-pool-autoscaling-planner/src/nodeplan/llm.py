@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 SYSTEM = ("Rewrite these facts about Kubernetes node capacity as two short plain sentences for an on-call channel: first today's problem and its causes, "
           "then what the plan changes. Keep every number exactly. Add nothing that is not in the facts.")
-TIMEOUT = 40
+TIMEOUT = 90
 BUSY_RETRIES = 2
 
 
