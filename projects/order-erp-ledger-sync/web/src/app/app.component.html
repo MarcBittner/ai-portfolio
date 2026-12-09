@@ -1,6 +1,6 @@
 <header>
   <h1>Order to ERP ledger sync</h1>
-  <p class="lead">An e-commerce order is saved in SQL Server, then posted to a financial ledger by a background worker. Break the ERP on purpose and watch the retry, the dead-letter queue and the nightly reconciliation catch up, with no lost and no double-posted orders.</p>
+  <p class="lead">An e-commerce order is saved in the shop database, then posted to a financial ledger by a background worker. Break the ERP on purpose and watch the retry, the dead-letter queue and the nightly reconciliation catch up, with no lost and no double-posted orders. The shop store is SQL Server (stored procedures) in tests and on Azure; this public demo runs the same code on an in-memory store.</p>
   @if (status(); as s) {
     <p class="meta">API: ASP.NET Core 8 · store: <b>{{ s.store }}</b> · tax {{ s.taxBasisPoints / 100 }}% ·
       outbox: {{ s.outbox.pending }} pending, {{ s.outbox.inFlight }} in flight, {{ s.outbox.posted }} posted, {{ s.outbox.deadLetter }} dead-letter ·
