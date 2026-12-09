@@ -62,7 +62,7 @@ async function init(){
  $("cb").innerHTML=board(r.claimed_board);$("vb").innerHTML=r.verified_board.length?board(r.verified_board):"<i>nothing replicated</i>";
  $("att").innerHTML=`<table><tr><th>round</th><th>agent</th><th class="l">hypothesis tried</th><th>gain on own seeds</th><th>outcome</th></tr>${r.attempts.map(a=>`<tr class="${a.claim_id?"pick":""}" data-c="${a.claim_id||""}"><td>${a.round}</td><td>${esc(a.agent)}</td><td class="l">${esc(a.text)}</td><td>${pp(a.delta)}</td><td>${a.claim_id?a.claim_id+" "+tag(a.verdict):'<span class="lab">no claim</span>'}</td></tr>`).join("")}</table>`;
  document.querySelectorAll("tr.pick").forEach(t=>t.onclick=()=>open(t.dataset.c));
- $("blocks").innerHTML=pr.blocks.map(b=>`<label><input type="checkbox" value="${b.key}" ${b.key=="lin"||b.key=="x2x3"?"checked":""}> ${esc(b.text)}</label>`).join("");
+ $("blocks").innerHTML=pr.blocks.map(b=>`<label><input type="checkbox" value="${b.key}" ${b.key=="lin"||b.key=="x2x3"||b.key=="sin"?"checked":""}> ${esc(b.text)}</label>`).join("");
  $("alpha").innerHTML=pr.alphas.map(a=>`<option ${a==1?"selected":""}>${a}</option>`).join("");
  $("runx").onclick=async()=>{const blocks=[...document.querySelectorAll("#blocks input:checked")].map(i=>i.value);if(!blocks.length){$("xres").textContent="pick at least one feature group";return}
   $("xres").innerHTML="<i>running…</i>";const a=await p("/api/experiment",{blocks,alpha:parseFloat($("alpha").value),seeds:parseInt($("nseeds").value)});
