@@ -10,9 +10,10 @@ from langgraph.graph import END, START, StateGraph
 from . import gate, llm, sandbox
 from .cases import Case
 
-TEST_SYSTEM = ("You hunt bugs in Python. Reply with ONE pytest function in a python code block that FAILS on the given code "
-               "because it breaks the rule: call the function with a small input and assert the value the rule requires. "
-               "Do not repeat the function. Use plain assert, no imports. If the code already follows the rule, reply NO BUG.")
+TEST_SYSTEM = ("You review Python for bugs. Check the code against the rule with awkward inputs: repeated items, remainders, "
+               "retries, mixed categories. If one breaks the rule, reply with ONE test function in a python code block that asserts "
+               "the result the RULE requires, so it fails on this code. Do not repeat the function. No imports. "
+               "Only if no input can break the rule, reply NO BUG.")
 PATCH_SYSTEM = ("You fix one Python function that currently breaks its rule, so your answer must differ from it. Reply with ONLY the corrected function in a python code block. "
                 "Same name and parameters, no imports, no comments.")
 
