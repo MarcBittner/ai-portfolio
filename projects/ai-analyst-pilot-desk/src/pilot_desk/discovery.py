@@ -111,8 +111,9 @@ def extract(notes: str, use_model: bool = True, visitor: str = "") -> dict:
     order = {s: i for i, s in enumerate(sentences(notes))}
     for kind, quote in sorted(found + added, key=lambda t: order[t[1]]):
         # Words the partner used outrank the model's reading.
-        if rules_kind(quote) == "compliance":
-            kind = "compliance"
+        stated = rules_kind(quote)
+        if stated in ("compliance", "nice_to_have", "scale"):
+            kind = stated
         elif re.search(r"cannot launch|before go-live|at launch|blocker", quote.lower()):
             kind = "launch_blocker"
         cap = capability(quote)

@@ -106,5 +106,7 @@ def test_busy_gateway_falls_back(monkeypatch):
 
 
 def test_partner_words_outrank_model_kind(monkeypatch):
-    monkeypatch.setattr(llm, "chat", reply("2 compliance"))
+    monkeypatch.setattr(llm, "chat", reply("2 compliance\n9 launch_blocker"))
     assert discovery.extract(discovery.SAMPLE_NOTES)["requirements"][0]["kind"] == "launch_blocker"
+    nice = next(r for r in discovery.extract(discovery.SAMPLE_NOTES)["requirements"] if "nice" in r["quote"])
+    assert nice["kind"] == "nice_to_have"

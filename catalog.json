@@ -1878,5 +1878,10 @@
     "name": "team-scorecard-desk",
     "tag": "One team's week: service Scorecards, a gate for AI-written changes where a model can only add caution, and a quarter plan after on-call load, with the pushback note checked by code.",
     "url": "https://team-scorecard-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-analyst-pilot-desk",
+    "tag": "One AI-analyst pilot from discovery notes to technical yes: requirements quoting the customer, a semantic-layer analyst that declines what it cannot answer, and a gate held by code.",
+    "url": "https://ai-analyst-pilot-desk.demo.tanglement.ai"
   }
 ]
