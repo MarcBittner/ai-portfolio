@@ -36,3 +36,10 @@ def test_template_matches_verdict():
     v = llm.template(llm.facts(res["verified_board"][0]))
     r = llm.template(llm.facts(next(c for c in res["claims"] if c["verdict"] == "rejected")))
     assert "stands" in v and "rejected" in r
+
+
+def test_note_must_agree_with_verdict():
+    assert llm.consistent("The claim does not replicate.", "rejected")
+    assert not llm.consistent("The evidence supports the claim.", "rejected")
+    assert llm.consistent("The claim replicates and stands.", "verified")
+    assert not llm.consistent("The claim is rejected.", "verified")
