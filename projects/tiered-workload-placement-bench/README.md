@@ -16,7 +16,7 @@ Live: https://tiered-workload-placement-bench.demo.tanglement.ai
 3. Read **Isolation**: the dashboard query's p95 alone, then while two full-table scans run on the
    same tier. This is why a heavy workload is kept off a tier that serves customers.
 4. Press **Draft the architecture note**. A model writes it from the table. Code rejects the draft
-   if it contains a number that was not measured, and the page says who wrote what you see.
+   if it invents a number or leaves out a workload's measured p95, and the page says who wrote what you see.
 5. Describe a new workload in a sentence and press **Match**. The model picks the closest measured
    shape from a closed list; the placement shown is that shape's measured result.
 
