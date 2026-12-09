@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import math
 
-# Both the median and the tail must move, so one slow sample cannot fail a release.
-P99_RATIO, P50_RATIO, MIN_DELTA_MS = 2.0, 1.8, 3.0
+# On a small shared host p99 jumps with scheduling noise while p50 holds, so a doubled median
+# is enough on its own, and a doubled tail counts only when the median moved with it.
+P50_ALONE, P99_RATIO, P50_WITH_P99, MIN_DELTA_MS = 2.0, 2.0, 1.5, 2.0
 
 
 def percentile(samples: list[float], q: float) -> float:
@@ -31,11 +32,14 @@ def compare(base: dict, cand: dict) -> list[dict]:
         elif cand["ids"] != base["ids"] and not found:
             found.append({"kind": "breaking",
                           "detail": f"different rows ({base['rows']} before, {cand['rows']} now)"})
-    if (cand["status"] < 300 and cand["p99"] >= base["p99"] * P99_RATIO
-            and cand["p50"] >= base["p50"] * P50_RATIO
-            and cand["p99"] - base["p99"] >= MIN_DELTA_MS):
-        found.append({"kind": "latency",
-                      "detail": f"p99 {base['p99']:.1f} ms became {cand['p99']:.1f} ms"})
+    median = (cand["p50"] >= base["p50"] * P50_ALONE
+              and cand["p50"] - base["p50"] >= MIN_DELTA_MS)
+    tail = (cand["p99"] >= base["p99"] * P99_RATIO and cand["p50"] >= base["p50"] * P50_WITH_P99
+            and cand["p99"] - base["p99"] >= MIN_DELTA_MS)
+    if cand["status"] < 300 and (median or tail):
+        found.append({"kind": "latency", "detail":
+                      f"p50 {base['p50']:.1f} → {cand['p50']:.1f} ms, "
+                      f"p99 {base['p99']:.1f} → {cand['p99']:.1f} ms"})
     return found
 
 
