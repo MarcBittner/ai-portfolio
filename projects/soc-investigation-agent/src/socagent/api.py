@@ -1,3 +1,4 @@
+from contextlib import suppress
 from functools import lru_cache
 from pathlib import Path
 
@@ -45,7 +46,7 @@ def _autonomy(result: dict) -> dict:
         alone = row["may_act"]
         why = f"{row['name']}: {row['false_action']} false alarms among {row['acted']} actions on labelled cases"
     else:
-        alone, why = False, "The evidence does not settle it"
+        return {"action": action, "alone": False, "why": "The evidence does not settle it, so the case goes over with everything collected"}
     return {"action": action, "alone": alone, "why": f"{why} (needs at least {evaluate.MIN_DECIDED} with none wrong)"}
 
 
@@ -87,10 +88,8 @@ def probe(body: SignalIn) -> dict:
     mine = case["signal"]["tenant"]
     other = next(t for t in world.TENANTS if t != mine)
     box = tools.Toolbox(mine, case["events"])
-    try:
+    with suppress(tools.TenantViolation):
         box.query("identity_events", f"Show sign-ins for {other}", tenant=other)
-    except tools.TenantViolation:
-        pass
     return box.calls[-1]
 
 
