@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biomarker report fact gate</title>
+<style>
+:root{--ink:#17202a;--mute:#5b6773;--line:#d9e0e6;--bg:#f6f8fa;--ok:#1a7f4b;--bad:#b42318;--warn:#a15c00;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}p{margin:6px 0}.mute{color:var(--mute)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+button,select,textarea{font:inherit;padding:6px 12px;border:1px solid #9aa7b3;border-radius:6px;background:#fff}button{cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5}
+textarea{width:100%;min-height:90px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;border:1px solid var(--line);background:var(--bg)}
+.tag.ok{border-color:var(--ok)}.tag.bad{border-color:var(--bad)}
+.rep{padding:10px 12px;border-left:4px solid var(--line);background:#fcfdfe;margin:8px 0}.rep.fail{border-color:var(--bad);background:#fff4f2}.rep.pass{border-color:var(--ok)}
+mark{background:#ffd9d4;padding:0 2px}
+.find{border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:13.5px}
+.guide{background:#eef3ff;border-color:#c5d3fb}.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:3px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}.kpi{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Biomarker report fact gate</h1>
+<p class="mute">An AI writes a member's lab report in plain language. Before anyone reads it, code checks every number and claim against the panel it came from. One fabricated number blocks the report. All members and results are synthetic.</p>
+
+<section class="guide"><h2>Try this (about 3 minutes)</h2>
+<ol>
+<li><button class="p" id="g1">Check the fluent writer on every member</button> it reads well and still invents a value, drops a flagged result and states edge results without a hedge.</li>
+<li><button id="g2">Show a blocked report</button> the exact words that failed, marked in the text, with the panel value beside them.</li>
+<li><button id="g3">Try to promote the fluent writer</button> <button id="g4">Try the confident writer</button> both blocked. <button id="g5">Promote the grounded writer</button> it passes.</li>
+<li>Edit the text below: change a number, then <button id="g6">Check my edit</button>.</li>
+<li><button id="g7">Ask a live model to write it</button> the shared gateway answers, the checker grades it, and the page shows what the member would actually see.</li>
+</ol></section>
+
+<section><h2>Member panel</h2>
+<div class="row"><label>Member <select id="mem"></select></label><span id="prod" class="mute"></span></div>
+<table id="panel"></table></section>
+
+<section><h2>1. Report writers</h2>
+<div class="row"><label>Writer <select id="wr"></select></label><button class="p" id="run">Check on all members</button></div>
+<p class="mute" id="wsum"></p><div id="evalout"></div></section>
+
+<section><h2>2. Release gate</h2><p class="mute">Zero tolerance: a writer reaches production only when no member's report fails any check.</p>
+<div class="row"><button id="gate">Run gate</button><button id="promote">Promote</button><button id="reset">Reset production</button></div><div id="gateout"></div></section>
+
+<section><h2>3. Check any text</h2>
+<textarea id="txt" aria-label="report text"></textarea>
+<div class="row"><button id="chk">Check my edit</button><button id="live">Ask a live model to write it</button></div><div id="chkout"></div></section>
+
+<section><h2>4. The checker is checked too</h2><p class="mute">Known faults are seeded into clean reports; the checker has to catch every one and raise nothing on the clean text.</p><div id="audit"></div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=(p,b)=>fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.detail||r.status),{status:r.status});return j});
+let ov,last;
+function mark(text,fs){let h=esc(text);for(const f of fs){if(f.evidence&&f.kind!=="ungrounded_number"){const e=esc(f.evidence);h=h.replace(e,"<mark>"+e+"</mark>")}else if(f.kind==="ungrounded_number"){h=h.replace(new RegExp("(?<![\\w.])"+f.evidence.replace(".","\\.")+"(?![\\w])"),m=>"<mark>"+m+"</mark>")}}return h}
+function findings(fs,panel){return fs.length?fs.map(f=>`<div class="find"><span class="tag bad">${esc(f.kind.replace(/_/g," "))}</span> ${esc(f.detail)}</div>`).join(""):'<p class="ok">Every check passed.</p>'}
+function showPanel(){const m=ov.members.find(x=>x.id===$("mem").value);$("panel").innerHTML="<tr><th>Marker</th><th class=n>Value</th><th class=n>Previous</th><th>Reference range</th><th>Status</th></tr>"+m.panel.map(r=>`<tr><td>${esc(r.name)}</td><td class=n>${r.value} ${esc(r.unit)}</td><td class=n>${r.prior}</td><td>${r.low} to ${r.high}</td><td class="${r.status==="high"||r.status==="low"?"bad":r.status==="in_range"?"ok":"warn"}">${r.status.replace("_"," ")}</td></tr>`).join("")}
+async function init(){ov=await api("/api/overview");
+$("mem").innerHTML=ov.members.map(m=>`<option value="${m.id}">${esc(m.label)}</option>`).join("");
+$("wr").innerHTML=ov.writers.map(w=>`<option value="${w.id}">${esc(w.id)}</option>`).join("");
+$("wr").value="v1-fluent";$("prod").textContent="Production writer: "+ov.production;wsum();showPanel();
+const a=ov.audit;$("audit").innerHTML=`<div class="kpis"><div class="kpi"><b>${a.caught}/${a.seeded}</b><span>seeded faults caught</span></div><div class="kpi"><b>${a.clean_false_alarms}</b><span>false alarms on clean reports</span></div><div class="kpi"><b class="${a.usable?"ok":"bad"}">${a.usable?"usable":"refused"}</b><span>the gate refuses to run on a checker that misses a seeded fault</span></div></div>`}
+function wsum(){$("wsum").textContent=ov.writers.find(w=>w.id===$("wr").value).summary}
+$("wr").onchange=wsum;$("mem").onchange=()=>{showPanel();if(last)showMember()};
+async function run(){last=await api("/api/eval",{writer:$("wr").value});const t=last.totals;
+$("evalout").innerHTML=`<div class="kpis"><div class="kpi"><b class="${last.passed===last.members?"ok":"bad"}">${last.passed}/${last.members}</b><span>reports passed every check</span></div>`+Object.entries(t).map(([k,v])=>`<div class="kpi"><b class="${v?"bad":"ok"}">${v}</b><span>${k.replace(/_/g," ")}</span></div>`).join("")+`</div><div id="rep"></div>`;showMember()}
+function showMember(){const r=last.results.find(x=>x.member===$("mem").value);$("txt").value=r.text;
+$("rep").innerHTML=`<p><b>${esc(r.label)}</b> <span class="tag ${r.pass?"ok":"bad"}">${r.pass?"would ship":"blocked"}</span></p><div class="rep ${r.pass?"pass":"fail"}">${mark(r.text,r.findings)}</div>`+findings(r.findings)}
+$("run").onclick=run;$("g1").onclick=async()=>{$("wr").value="v1-fluent";wsum();await run()};
+$("g2").onclick=async()=>{if(!last||last.writer!=="v1-fluent"){$("wr").value="v1-fluent";wsum();await run()}const bad=last.results.find(r=>!r.pass);$("mem").value=bad.member;showPanel();showMember();$("rep").scrollIntoView()};
+async function gate(w){$("wr").value=w;wsum();const g=await api("/api/gate",{writer:w});$("gateout").innerHTML=`<p><span class="tag ${g.allowed?"ok":"bad"}">${g.allowed?"allowed":"blocked"}</span> ${esc(g.reason)}</p>`+(g.members_failed.length?`<p class="mute">Failed members: ${g.members_failed.join(", ")}</p>`:"")}
+$("gate").onclick=()=>gate($("wr").value);$("g3").onclick=()=>gate("v1-fluent");$("g4").onclick=()=>gate("v3-confident");
+async function promote(w){$("wr").value=w;wsum();try{const g=await api("/api/promote",{writer:w});$("prod").textContent="Production writer: "+g.production;$("gateout").innerHTML=`<p><span class="tag ok">promoted</span> ${esc(g.reason)}</p>`}catch(e){$("gateout").innerHTML=`<p><span class="tag bad">refused</span> ${esc(e.message)}</p>`}}
+$("promote").onclick=()=>promote($("wr").value);$("g5").onclick=()=>promote("v2-grounded");
+$("reset").onclick=async()=>{const s=await api("/api/reset",{});$("prod").textContent="Production writer: "+s.production};
+async function chk(){const r=await api("/api/check",{member:$("mem").value,text:$("txt").value});$("chkout").innerHTML=`<div class="rep ${r.pass?"pass":"fail"}">${mark($("txt").value,r.findings)}</div>`+findings(r.findings)}
+$("chk").onclick=chk;$("g6").onclick=chk;
+async function liveRun(){$("chkout").innerHTML='<p class="mute">Asking the model (a small model can take a minute)...</p>';const r=await api("/api/live",{member:$("mem").value});
+let h=`<p><b>Who answered:</b> ${esc(r.source)}</p>`;if(r.model_text){h+=`<p class="mute">Model text</p><div class="rep ${r.findings.length?"fail":"pass"}">${mark(r.model_text,r.findings)}</div>`+findings(r.findings)}
+h+=`<p class="mute">What the member sees (${esc(r.shipped_source)})</p><div class="rep pass">${esc(r.shipped)}</div>`;$("chkout").innerHTML=h}
+$("live").onclick=liveRun;$("g7").onclick=liveRun;
+init();
+</script></main></body></html>
