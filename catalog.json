@@ -1728,5 +1728,10 @@
     "name": "storage-vault-health-desk",
     "tag": "Storage-vault health: code computes spare shards, failure-domain alerts and a patch-reboot gate; a model drafts the incident brief and code checks its citations.",
     "url": "https://storage-vault-health-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "incident-command-desk",
+    "tag": "An incident commander's desk: an agent gathers hashed evidence, a person approves every containment step, and the same record becomes the timeline, postmortem and board report.",
+    "url": "https://incident-command-desk.demo.tanglement.ai"
   }
 ]
