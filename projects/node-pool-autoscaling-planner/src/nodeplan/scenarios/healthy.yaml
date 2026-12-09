@@ -1,0 +1,26 @@
+title: Healthy cluster
+pools:
+- {name: general, vcpu: 16, mem_gb: 64, hourly_usd: 0.77, min: 3, max: 30, boot_minutes: 3, headroom_nodes: 2, spot: false}
+workloads:
+- name: catalog-api
+  pool: general
+  cpu: 2
+  mem_gb: 4
+  cpu_used_p95: 1.5
+  rps_per_pod: 100
+  min_replicas: 4
+  max_replicas: 40
+  pdb_min_available: 2
+  critical: true
+  rps_by_hour: [576, 462, 388, 344, 320, 309, 303, 309, 320, 344, 388, 462, 576, 733, 925, 1131, 1319, 1452, 1500, 1452, 1319, 1131, 925, 733]
+- name: worker
+  pool: general
+  cpu: 2
+  mem_gb: 6
+  cpu_used_p95: 1.3
+  rps_per_pod: 50
+  min_replicas: 3
+  max_replicas: 30
+  pdb_min_available: 1
+  critical: false
+  rps_by_hour: [392, 447, 486, 500, 486, 447, 392, 332, 276, 231, 197, 176, 163, 156, 153, 151, 153, 156, 163, 176, 197, 231, 276, 332]

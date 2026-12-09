@@ -1,0 +1,38 @@
+title: Spot savings gone wrong
+pools:
+- {name: general, vcpu: 16, mem_gb: 64, hourly_usd: 0.77, min: 2, max: 20, boot_minutes: 3, headroom_nodes: 1, spot: false}
+- {name: spot, vcpu: 16, mem_gb: 64, hourly_usd: 0.25, min: 0, max: 30, boot_minutes: 3, headroom_nodes: 2, spot: true}
+workloads:
+- name: payments-api
+  pool: spot
+  cpu: 2
+  mem_gb: 4
+  cpu_used_p95: 1.5
+  rps_per_pod: 60
+  min_replicas: 6
+  max_replicas: 30
+  pdb_min_available: 3
+  critical: true
+  rps_by_hour: [250, 250, 250, 250, 250, 251, 256, 269, 303, 379, 514, 712, 940, 1127, 1200, 1127, 940, 712, 514, 379, 303, 269, 256, 251]
+- name: thumbnailer
+  pool: spot
+  cpu: 4
+  mem_gb: 8
+  cpu_used_p95: 3.1
+  rps_per_pod: 40
+  min_replicas: 2
+  max_replicas: 40
+  pdb_min_available: 1
+  critical: false
+  rps_by_hour: [60, 60, 60, 60, 60, 61, 65, 77, 107, 174, 294, 469, 670, 835, 900, 835, 670, 469, 294, 174, 107, 77, 65, 61]
+- name: internal-tools
+  pool: general
+  cpu: 1
+  mem_gb: 2
+  cpu_used_p95: 0.7
+  rps_per_pod: 50
+  min_replicas: 3
+  max_replicas: 10
+  pdb_min_available: 1
+  critical: false
+  rps_by_hour: [50, 50, 50, 50, 50, 50, 51, 55, 64, 84, 120, 172, 232, 281, 300, 281, 232, 172, 120, 84, 64, 55, 51, 50]
