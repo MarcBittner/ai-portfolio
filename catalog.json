@@ -1988,5 +1988,10 @@
     "name": "event-step-worker",
     "tag": "Event-triggered multi-step AI agent jobs in Go that survive a real worker kill: journaled steps, retries, one email, fair multi-tenant scheduling.",
     "url": "https://event-step-worker.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-spend-key-desk",
+    "tag": "One owner for model API keys, spend, vendors and offboarding: a model reads the request, policy code decides.",
+    "url": "https://ai-spend-key-desk.demo.tanglement.ai"
   }
 ]
