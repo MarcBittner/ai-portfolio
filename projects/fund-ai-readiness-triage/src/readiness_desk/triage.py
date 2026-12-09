@@ -1,6 +1,7 @@
 """Use-case triage. Rules read the words; the model may only raise the risk."""
 
 import re
+import textwrap
 
 from readiness_desk.assess import CONTROLS, NEEDS
 
@@ -15,7 +16,7 @@ DATA_RULES = [
     ("public", r"\bpublic\b|published|press release|sec filing|10-k"),
 ]
 ACTION_RULES = [
-    ("act", r"place orders|execute|(on its own|automatically)|\bwire\b|\bsend\b|\bpay\b|move money|"
+    ("act", r"place orders|execute|(on its own|automatically)|\bwire\b|\bsend (the|a|an|out|every|emails?)\b|\bpay\b|move money|"
             r"approve|delete"),
     ("draft", r"draft|rewrite|writ|summar|digest|answer|posts|memo"),
 ]
@@ -37,7 +38,7 @@ def classify(quote: str) -> dict:
     hours = HOURS.search(quote)
     return {
         "quote": quote,
-        "title": quote.rstrip(".")[:70],
+        "title": textwrap.shorten(quote.rstrip("."), 64, placeholder=" ..."),
         "function": first(FUNCTION_RULES, quote, "other"),
         "data": first(DATA_RULES, quote, "internal"),
         "action": first(ACTION_RULES, quote, "read"),
@@ -69,7 +70,10 @@ def merge(memo: str, reply: dict) -> tuple[list[dict], list[str]]:
         case["by"] = "model+rules"
         for key, order in (("data", DATA), ("action", ACTION)):
             said = str(item.get(key, "")).strip().lower()
-            if higher(order, case[key], said) != case[key]:
+            if (case[key], said) == ("public", "internal"):
+                # "public" is only ever read from the request's own words, never defaulted.
+                case["notes"].append("model said internal; the request says it is public")
+            elif higher(order, case[key], said) != case[key]:
                 case["notes"].append(f"model raised {key}: {case[key]} to {said}")
                 case[key] = said
             elif said in order and said != case[key]:
