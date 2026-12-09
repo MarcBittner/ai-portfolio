@@ -1693,5 +1693,10 @@
     "name": "agent-platform-front-door",
     "tag": "One front door for company agents: identity, MCP tool grants, data-aware model routing, budgets, a routing gate and cost per finished task",
     "url": "https://agent-platform-front-door.demo.tanglement.ai"
+  },
+  {
+    "name": "embeddable-deal-agent-widget",
+    "tag": "One script tag adds a tool-calling revenue agent to a strict-CSP page: WebSocket streaming, tenant-isolated retrieval, approval before email",
+    "url": "https://embeddable-deal-agent-widget.demo.tanglement.ai"
   }
 ]
