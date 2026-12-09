@@ -1788,5 +1788,10 @@
     "name": "cobol-modernization-agent",
     "tag": "A COBOL business rule rewritten in Python: code extracts the rules, runs old and new side by side on boundary cases, and a person approves; a model explains and drafts.",
     "url": "https://cobol-modernization-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "payments-error-budget-desk",
+    "tag": "Card-payment SLOs paging on burn rate: code picks the verdict and gates every action, a model investigates and must cite its evidence, a person approves.",
+    "url": "https://payments-error-budget-desk.demo.tanglement.ai"
   }
 ]
