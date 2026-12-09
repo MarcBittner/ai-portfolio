@@ -62,7 +62,7 @@ def run(agent: str, request: str, state: dict, use_model: bool, visitor: str, po
     who = tools.AGENTS[agent]
     task, down = who["task"], frozenset(state["down"])
     spans: list[dict] = []
-    out = {"agent": agent, "team": who["team"], "spans": spans, "answer": "", "source": "no model was called", "cost_usd": 0.0}
+    out = {"agent": agent, "team": who["team"], "spans": spans, "answer": "", "source": "the platform itself, not a model", "cost_usd": 0.0}
 
     def span(kind: str, status: str, detail: str, **extra) -> None:
         spans.append({"step": kind, "status": status, "detail": detail, **extra})
