@@ -501,5 +501,11 @@
  "sandbox-warm-pool-scheduler": "https://sandbox-warm-pool-scheduler.demo.tanglement.ai",
  "specialty-surgical-intake-agent-desk": "https://specialty-surgical-intake-agent-desk.demo.tanglement.ai",
  "hermetic-build-replay-checker": "https://hermetic-build-replay-checker.demo.tanglement.ai",
- "recruiting-workflow-run-triage": "https://recruiting-workflow-run-triage.demo.tanglement.ai"
+ "recruiting-workflow-run-triage": "https://recruiting-workflow-run-triage.demo.tanglement.ai",
+ "autonomous-research-cockpit": "https://autonomous-research-cockpit.demo.tanglement.ai",
+ "biomarker-report-fact-gate": "https://biomarker-report-fact-gate.demo.tanglement.ai",
+ "care-platform-agent-front-door": "https://care-platform-agent-front-door.demo.tanglement.ai",
+ "ehr-visit-sync-sandbox": "https://ehr-visit-sync-sandbox.demo.tanglement.ai",
+ "estimate-figure-provenance-assistant": "https://estimate-figure-provenance-assistant.demo.tanglement.ai",
+ "multi-location-daily-playbook": "https://multi-location-daily-playbook.demo.tanglement.ai"
 }

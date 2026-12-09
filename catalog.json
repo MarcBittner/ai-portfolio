@@ -2513,5 +2513,35 @@
     "name": "recruiting-workflow-run-triage",
     "tag": "An AI recruiting platform runs long, multi-step workflows per customer: source candidates, enrich profiles, sync to the customer's ATS, send outreach, screen.",
     "url": "https://recruiting-workflow-run-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "autonomous-research-cockpit",
+    "tag": "Autonomous research agents are only useful if you can trust what they report. This is a small cockpit for a fleet of agents that hypothesize, run experiments and claim wins, with a reviewer that replays every claim on fresh data before it reaches the leaderboard.",
+    "url": "https://autonomous-research-cockpit.demo.tanglement.ai"
+  },
+  {
+    "name": "biomarker-report-fact-gate",
+    "tag": "An AI writes a plain-language summary of a blood panel. Before the member sees it, code checks every number and claim in that summary against the panel it came from.",
+    "url": "https://biomarker-report-fact-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "care-platform-agent-front-door",
+    "tag": "One front door for every AI agent at a company that builds software for long-term care homes.",
+    "url": "https://care-platform-agent-front-door.demo.tanglement.ai"
+  },
+  {
+    "name": "ehr-visit-sync-sandbox",
+    "tag": "A practice ground for the engineer who connects a scheduling platform to a home-health agency's EHR.",
+    "url": "https://ehr-visit-sync-sandbox.demo.tanglement.ai"
+  },
+  {
+    "name": "estimate-figure-provenance-assistant",
+    "tag": "A question-answering assistant for construction estimators, built around one rule: an estimator signs the final number, so every number in an answer must show where it came from and must match what the estimate grid shows.",
+    "url": "https://estimate-figure-provenance-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-location-daily-playbook",
+    "tag": "Every business with many locations already has systems that record what happened yesterday.",
+    "url": "https://multi-location-daily-playbook.demo.tanglement.ai"
   }
 ]
