@@ -1,0 +1,30 @@
+from practicegate import engine
+from practicegate.session import fid
+
+
+def found(case):
+    return {fid(f): f for f in engine.check(engine.CASES[case]["items"])}
+
+
+def test_autonomy_with_oversight_is_fine():
+    assert "PE-AUTO-001:churn-agent" not in found("holdout")
+
+
+def test_autonomous_finance_agent_needs_client_finance_lead():
+    assert "finance lead" in found("holdout")["PE-AUTO-001:close-checklist"]["blocked"]
+    assert found("main")["PE-AUTO-001:vendor-risk-agent"]["blocked"] is None
+
+
+def test_unapproved_work_needs_no_lead_review_or_security_review_yet():
+    h = found("main")
+    assert "PE-SEC-001:cash-forecast-dashboard" not in h and "PE-REV-001:cash-forecast-dashboard" not in h
+
+
+def test_more_missing_controls_rank_higher():
+    assert found("holdout")["PE-IAM-001:close-checklist"]["priority"] == 21
+    assert found("main")["PE-IAM-001:ops-report-automation"]["priority"] == 21
+
+
+def test_reassigning_agent_work_to_fde_clears_the_delivery_finding():
+    items = engine.apply_fix(engine.CASES["main"]["items"], "PE-DEL-001", "invoice-matching-agent")
+    assert not any(f["rule"] == "PE-DEL-001" for f in engine.check(items))
