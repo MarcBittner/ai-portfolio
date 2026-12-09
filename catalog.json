@@ -1938,5 +1938,10 @@
     "name": "codepipeline-change-gate",
     "tag": "CloudFormation release pipeline from a sentence or Jenkinsfile: ServiceNow change approval, quality gates, blue/green rollback",
     "url": "https://codepipeline-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-queue-ops-desk",
+    "tag": "A GPU cluster desk: plain-words job requests become Kubernetes and Slurm files, three schedulers are compared, node repairs need approval, and the roadmap is simulated.",
+    "url": "https://gpu-queue-ops-desk.demo.tanglement.ai"
   }
 ]
