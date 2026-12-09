@@ -69,6 +69,9 @@ ALTER ROLE order_ledger_app ADD MEMBER ol_least;");
         await using var c = new SqlConnection(new SqlConnectionStringBuilder(Sql.Conn) { UserID = "ol_least", Password = password }.ConnectionString);
         await c.OpenAsync();
         Assert.Equal(229, (await Refused(c, "SELECT * FROM dbo.Orders")).Number);
+        Assert.Equal(229, (await Refused(c, "EXEC dbo.usp_DemoRemoveJournals 'ORD-1'")).Number);
+        Assert.Equal(229, (await Refused(c, "EXEC dbo.usp_DemoTamperJournal 'ORD-1', 1")).Number);
+        Assert.Equal(229, (await Refused(c, "EXEC dbo.usp_Reset N'[]'")).Number);
         await new SqlStore(Sql.Conn!).Reset();
     }
 

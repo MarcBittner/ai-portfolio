@@ -36,7 +36,7 @@ Orders also arrive as signed Shopify webhooks, and posted journals export as a J
 
 ## Performance: outbox claim query
 
-The worker keeps asking which orders are due. With 200,000 outbox rows and 40 pending, average of 50 runs on SQL Server 2022:
+The worker asks the database which orders are due. With 200,000 outbox rows and 40 pending, average of 50 runs on SQL Server 2022:
 
 | | logical reads | avg ms | plan |
 |---|---:|---:|---|
