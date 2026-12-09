@@ -1738,5 +1738,10 @@
     "name": "fund-tech-diligence-scorecard",
     "tag": "Technology diligence for a fund or portfolio company: findings quote the evidence, code scores, model readings wait for review, and a person approves the 100-day plan.",
     "url": "https://fund-tech-diligence-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "collections-agent-golive-desk",
+    "tag": "Taking a loan-collections agent live at a credit union: compliance rules are code, a model words the replies, and a golden-transcript gate blocks risky changes.",
+    "url": "https://collections-agent-golive-desk.demo.tanglement.ai"
   }
 ]
