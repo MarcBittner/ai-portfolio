@@ -39,7 +39,7 @@ def _check(label: str, ok: bool, detail: str = "") -> dict:
 def judge_test(case: Case, test: str) -> dict:
     """A test is evidence only if it fails on today's code by assertion and agrees with the written rule."""
     why = sandbox.unsafe_reason(test) if test else "no test function in the answer"
-    checks = [_check("test is safe to run", why is None, why or "")]
+    checks = [_check("test is safe to run" if test else "the answer contains a test", why is None, why or "")]
     if why is None:
         tree = ast.parse(test)
         only_tests = all(isinstance(n, ast.FunctionDef) and n.name.startswith("test_") for n in tree.body)
