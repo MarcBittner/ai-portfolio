@@ -10,7 +10,6 @@ from .semantic import (
     DIMENSIONS,
     METRICS,
     NOT_MODELLED,
-    PERIODS,
     Plan,
     compile_sql,
     has_word,
@@ -23,10 +22,11 @@ PII_WORDS = ["email", "e-mail", "phone number", "contact name", "address", "ssn"
 
 SYSTEM = (
     "Map a business question to a query plan. Reply with one line of JSON only: "
-    '{"metric": M, "group_by": D or null, "filters": {D: value}, "period": "q1"|"q2"|"q3"|null} '
-    'or {"abstain": "reason"} if no listed metric answers it. Metrics: '
+    '{"metric": M, "group_by": D or null} or {"abstain": "reason"} if no listed metric answers it. '
+    "group_by is the dimension to split by, never a filter value. Metrics: "
     + "; ".join(f"{k} = {v['description']}" for k, v in METRICS.items())
-    + ". Dimensions: " + "; ".join(f"{k} {v['values']}" if v["values"] else k for k, v in DIMENSIONS.items())
+    + ". Dimensions: " + ", ".join(DIMENSIONS)
+    + '. Example: "headcount of buyers for each sales channel" -> {"metric": "active_customers", "group_by": "channel"}'
 )
 
 
@@ -63,43 +63,40 @@ def rules_plan(question: str) -> Plan | None:
     return Plan(metric, group, mentioned_values(question), mentioned_period(question))
 
 
-def parse_plan(text: str) -> tuple[Plan | None, str | None]:
-    """Return (plan, abstain reason). Raises ValueError on anything outside the layer."""
-    match = re.search(r"\{.*\}", text, re.S)
+def parse_choice(text: str) -> tuple[str | None, str | None, str | None]:
+    """Return (metric, group_by, abstain reason). Raises ValueError on anything outside the layer."""
+    match = re.search(r"\{.*?\}", text, re.S)
     if not match:
         raise ValueError("no JSON in reply")
     data = json.loads(match.group(0))
     if data.get("abstain"):
-        return None, str(data["abstain"])[:200]
+        return None, None, str(data["abstain"])[:200]
     metric, group = data.get("metric"), data.get("group_by")
     if metric not in METRICS:
         raise ValueError(f"unknown metric {metric!r}")
-    group = None if group in (None, "", "null") else group
+    group = None if group in (None, "", "null", "none") else group
     if group is not None and group not in DIMENSIONS:
         raise ValueError(f"unknown dimension {group!r}")
-    raw = data.get("filters") or {}
-    if not isinstance(raw, dict):
-        raise ValueError("filters is not an object")
-    filters = {}
-    for dim, value in raw.items():
-        if value in (None, "", [], "null"):
-            continue
-        if dim not in DIMENSIONS or value not in DIMENSIONS[dim]["values"]:
-            raise ValueError(f"unknown filter {dim}={value!r}")
-        filters[dim] = value
-    period = str(data.get("period") or "").lower() or None
-    if period in ("null", "none"):
-        period = None
-    if period and period not in PERIODS:
-        raise ValueError(f"unknown period {period!r}")
-    return Plan(metric, group, filters, period), None
+    return metric, group, None
 
 
-def check_against_question(plan: Plan, question: str) -> None:
-    if plan.filters != mentioned_values(question):
-        raise ValueError("filters do not match the values named in the question")
-    if plan.period != mentioned_period(question):
-        raise ValueError("period does not match the question")
+def model_plan(text: str, question: str) -> tuple[Plan | None, str | None]:
+    """The model picks metric and grouping. Filters and period always come from the question's own words."""
+    metric, group, why = parse_choice(text)
+    named = named_metric(question)
+    if metric is None:
+        if named is None:
+            return None, why
+        raise ValueError(f"model abstained although the question names a metric ({why})")
+    if named and named != metric:
+        raise ValueError(f"model chose {metric}, question names {named}")
+    explicit = rules_plan(question)
+    if explicit and explicit.group_by:
+        group = explicit.group_by
+    filters = mentioned_values(question)
+    if group in filters:
+        group = None
+    return Plan(metric, group, filters, mentioned_period(question)), None
 
 
 def _answer_text(plan: Plan, columns: list[str], rows: list[list]) -> str:
@@ -130,21 +127,14 @@ def ask(question: str, use_model: bool = True, visitor: str = "") -> dict:
 
     plan, reply, rejected = None, None, False
     if use_model:
-        reply = llm.chat(SYSTEM, question, visitor, max_tokens=120)
+        reply = llm.chat(SYSTEM, question, visitor, max_tokens=64)
         out["source"] = llm.source_label(reply)
     if reply is not None:
         try:
-            plan, why = parse_plan(reply.text)
+            plan, why = model_plan(reply.text, question)
             if plan is None:
-                # A model abstaining on a question that names a metric is a miss, not caution.
-                if named_metric(question) is None:
-                    return out | {"status": "abstained", "answer": f"I can't answer this: {why}"}
-                raise ValueError(f"model abstained although the question names a metric ({why})")
-            check_against_question(plan, question)
-            named = named_metric(question)
-            if named and named != plan.metric:
-                raise ValueError(f"model chose {plan.metric}, question names {named}")
-        except (ValueError, TypeError) as e:
+                return out | {"status": "abstained", "answer": f"I can't answer this: {why}"}
+        except (ValueError, TypeError, AttributeError) as e:
             out["checks"].append(f"model plan rejected: {e}")
             plan, rejected = None, True
     if plan is None:
@@ -169,7 +159,7 @@ def ask(question: str, use_model: bool = True, visitor: str = "") -> dict:
 RAW_SYSTEM = (
     "Write one SQLite SELECT for the question. Tables: customers(customer_id, region, segment, contact_name,"
     " contact_email); orders(order_id, customer_id, order_date, category, channel, amount_usd, status)."
-    " status is 'complete' or 'returned'. Reply with SQL only."
+    " status is 'complete' or 'returned'. order_date is 'YYYY-MM-DD' text, data is from 2026. Reply with SQL only."
 )
 RECORDED_RAW = "select region, sum(amount_usd) as revenue from orders join customers using (customer_id) group by 1"
 
@@ -187,6 +177,8 @@ def raw_sql(question: str, visitor: str = "") -> dict:
         out["columns"], out["rows"] = warehouse.run_untrusted(sql)
     except (sqlite3.Error, sqlite3.Warning) as e:
         out["error"] = f"blocked or failed: {e}"
+    if not out["error"] and not out["rows"]:
+        out["warnings"].append("ran without error and returned nothing; a user would read that as no sales")
     if "amount_usd" in sql and "returned" not in sql and "complete" not in sql:
         out["warnings"].append("counts returned orders as revenue; the governed metric excludes them")
     return out

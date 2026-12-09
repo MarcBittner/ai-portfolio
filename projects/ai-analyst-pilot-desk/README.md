@@ -45,9 +45,11 @@ gate sit in the same place as the analyst, and a question it cannot answer becom
 | Eval | `evaluate.py` | Per-class scores; gate on answerable, not modelled and unsafe |
 | API and page | `api.py`, `static/index.html` | FastAPI; per-visitor pilot state in memory, capped |
 
-Checks applied to a model plan: the metric, dimensions and values must exist; filters and period must match those named
-in the question; a metric named in the question must be the one chosen. A failed check falls back to the rules and the
-page says so. If the question names no metric, the reading is shown as "needs confirmation", not as an answer.
+The model chooses only the metric and the grouping. Filters and periods come from the words of the question, so the
+model cannot add or drop one. The metric and grouping must exist, and a metric named in the question must be the one
+chosen; otherwise the rules answer and the page says so. If the question names no metric, the reading is shown as
+"needs confirmation", not as an answer. For discovery the model replies with sentence numbers, so every quote is the
+partner's own text. Each model call has a 40 second budget, after which the rules answer.
 
 Limits. The labelled sets are small and written by the author. The offline rules were written against the first three
 analyst classes and the discovery sentences, so those scores guard against regressions and say nothing about unseen
