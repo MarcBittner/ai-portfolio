@@ -10,7 +10,7 @@ export const gatewayChat: Chat = async (system, prompt, visitor, maxTokens) => {
         method: "POST",
         headers: { "content-type": "application/json", "x-visitor-id": visitor },
         body: JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content: prompt }], max_tokens: maxTokens, temperature: 0 }),
-        signal: AbortSignal.timeout(75_000),
+        signal: AbortSignal.timeout(110_000),
       });
     let res = await call();
     // A full model queue answers 429 with retryable: true; a spent visitor allowance does not.
