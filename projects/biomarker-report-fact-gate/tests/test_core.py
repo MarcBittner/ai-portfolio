@@ -65,3 +65,9 @@ def test_checker_audit_catches_every_seeded_fault():
     a = checker_audit()
     assert a["usable"], a["missed"]
     assert a["seeded"] >= len(FAULTS) * 3
+
+
+def test_real_value_on_the_wrong_marker_is_found():
+    text = "Your ApoB is 131 mg/dL, above the reference range of 40 to 90 mg/dL, up from 104 at your last draw."
+    f = [x for x in check(text, PANELS["m1"]) if x["kind"] == "ungrounded_number"]
+    assert f and "different marker" in f[0]["detail"]
