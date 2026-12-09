@@ -1,0 +1,16 @@
+{
+  "name": "api-contract-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenAPI change gate: breaking-change diff, generated client and gateway routes, consumer compile check, AI-proposed repair.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "eval": "npm run build && node dist/scripts/eval.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "typescript": "~5.7.0", "yaml": "^2.6.0" },
+  "devDependencies": { "@types/node": "^22" }
+}
