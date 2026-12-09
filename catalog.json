@@ -2558,5 +2558,10 @@
     "name": "psirt-advisory-desk",
     "tag": "A researcher's bug report becomes a CVSS score, a fix owner, a class-wide fix with a fuzz harness skeleton, and an advisory that cannot publish before the fix.",
     "url": "https://psirt-advisory-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "identity-threat-model-assistant",
+    "tag": "Threat models identity and privileged access designs, tracks each mitigation to evidence and gates the release. Rules decide; a model suggestion is kept only if it quotes the design.",
+    "url": "https://identity-threat-model-assistant.demo.tanglement.ai"
   }
 ]

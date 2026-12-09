@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identity threat-model assistant</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--warn:#9a5b00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:minmax(280px,4fr) 8fr;gap:12px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+button{font:inherit;border-radius:6px;padding:5px 11px;cursor:pointer;background:#fff;border:1px solid var(--line)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5}
+select,textarea,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+select,textarea{width:100%}textarea{min-height:150px;margin:8px 0}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.high,.open{background:var(--bad)}.medium,.planned,.accepted{background:var(--warn)}.designed,.verified{background:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item{border-left:3px solid var(--line);padding:6px 10px;margin:10px 0;background:#fafbfc}
+.item input{flex:1;min-width:220px}
+.gate{font-size:16px;font-weight:700;padding:8px 12px;border-radius:6px;color:#fff}
+.gate.block{background:var(--bad)}.gate.ship{background:var(--ok)}.gate.risk{background:var(--warn)}
+.mut{color:var(--mut)}.small{font-size:12px}.err{color:var(--bad);font-size:12px}
+pre{white-space:pre-wrap;font-size:12px;background:#fafbfc;border:1px solid var(--line);border-radius:6px;padding:8px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+details summary{cursor:pointer;font-weight:600}ol{margin:6px 0 0;padding-left:20px}
+</style></head><body>
+<header><h1>Identity threat-model assistant</h1>
+<p>Paste the design of an identity or privileged access feature. It drafts the threats, tracks every mitigation to evidence, and blocks the release until the high-severity ones are closed.</p></header>
+<main>
+<div class="card"><b>Try this (about 3 minutes)</b>
+<ol>
+<li><button class="pri" id="first" data-testid="first">Threat model: AI agent asks for production access</button></li>
+<li>On a red threat, type a ticket and owner and press <b>Plan</b>, then paste evidence and press <b>Verify</b>. The release gate updates. <b>Accept risk</b> needs a reason.</li>
+<li><b>Make tickets</b> turns the unfinished items into defect-tracker text. <b>Ask the model for one more threat</b> is kept only if it quotes your design.</li>
+<li>Pick "Just-in-time admin elevation (well designed)": every threat is already covered and the gate says ship.</li>
+</ol></div>
+<div class="cols">
+<div class="card"><select id="sample" data-testid="sample" aria-label="Sample design"></select>
+<textarea id="doc" data-testid="doc" maxlength="4000" aria-label="Design text"></textarea>
+<button class="pri" id="run" data-testid="run">Build threat model</button> <span class="err" id="runerr"></span></div>
+<div><div class="card" id="result" data-testid="result"><span class="mut">Pick a design and build its threat model.</span></div></div>
+</div>
+<div class="card"><details id="ev" data-testid="eval"><summary>How well do the rules do? (labelled designs)</summary><div id="evbody"></div></details></div>
+<div class="card"><details id="lib"><summary>Threat library, mitigations and pipeline checks</summary><div id="libbody"></div></details></div>
+<p class="small mut">Synthetic designs. Rules decide the threats and the gate; the model only suggests, and code checks the suggestion. Free shared models: when they are busy the page says so.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+async function api(p,body){const r=await fetch(p,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');return d}
+let samples=[],cur=null;
+const chip=(c,t)=>el('span',{class:'chip '+c},t||c);
+function itemView(i){
+ const box=el('div',{class:'item','data-testid':'item-'+i.id},
+  el('div',{class:'row'},chip(i.status,i.status==='designed'?'covered by design':i.status),chip(i.severity),el('b',{},i.id+' '+i.title),el('span',{class:'small mut'},i.stride)),
+  el('div',{class:'small mut'},'From the design: "'+i.trigger+'"'));
+ if(i.status==='designed'){box.append(el('div',{class:'small'},'Control stated: "'+i.control+'"'));return box}
+ box.append(el('div',{class:'small'},i.risk),el('div',{class:'small'},el('b',{},'Mitigation: '),i.mitigation),el('div',{class:'small'},el('b',{},'Pipeline check: '),i.pipeline_check));
+ if(i.note)box.append(el('div',{class:'small'},el('b',{},'Note: '),i.note));
+ const note=el('input',{placeholder:'ticket and owner, evidence, or reason','aria-label':'Note for '+i.id,'data-testid':'note-'+i.id});
+ const err=el('span',{class:'err','data-testid':'err-'+i.id});
+ const act=(label,status)=>el('button',{'data-testid':status+'-'+i.id,onclick:async()=>{try{show(await api(`/api/models/${cur.id}/threats/${i.id}`,{status,note:note.value}))}catch(e){err.textContent=e.message}}},label);
+ box.append(el('div',{class:'row',style:'margin-top:5px'},note,act('Plan','planned'),act('Verify','verified'),act('Accept risk','accepted'),err));
+ return box}
+const extra=el('div');
+function show(m){cur=m;const d=$('#result');d.replaceChildren();
+ const g=m.gate.decision;
+ d.append(el('div',{class:'gate '+(g==='BLOCK'?'block':g==='SHIP'?'ship':'risk'),'data-testid':'gate'},'Release gate: '+g),el('div',{class:'small mut'},m.gate.reason));
+ const open=m.items.filter(i=>i.status!=='designed').length;
+ d.append(el('p',{'data-testid':'count'},`${m.items.length} threats apply to this design; ${m.items.length-open} already covered, ${open} to track.`),
+  el('div',{class:'row'},el('button',{'data-testid':'tickets',onclick:tickets},'Make tickets'),el('button',{'data-testid':'draft',onclick:draft},'Ask the model for one more threat')),extra);
+ m.items.forEach(i=>d.append(itemView(i)))}
+async function tickets(){const t=await api(`/api/models/${cur.id}/tickets`);extra.replaceChildren(el('pre',{'data-testid':'ticket-text'},t.length?t.join('\n\n'):'Nothing left to file.'))}
+async function draft(){const box=el('div',{class:'item','data-testid':'model-box'},'Asking the model (can take a minute)...');extra.replaceChildren(box);
+ try{const{job}=await api(`/api/models/${cur.id}/draft`,{});
+  for(let n=0;n<90;n++){await new Promise(r=>setTimeout(r,2000));const j=await api('/api/jobs/'+job);if(j.state!=='done')continue;
+   box.replaceChildren();if(j.tier)box.append(el('div',{class:'small mut'},`Model tier: ${j.tier} · ${j.model} · ${j.ms} ms`));
+   if(j.used)box.append(el('div',{},el('b',{},'Model-suggested threat (needs a reviewer): '),j.threat),el('div',{class:'small'},'Quotes: "'+j.quote+'"'));
+   else if(j.check)box.append(el('div',{},'Suggestion rejected by code: '+j.check+'.'),el('pre',{},j.raw));
+   else box.append(el('div',{},j.note));return}
+  box.textContent='The model did not answer in time. The code-built threat model stands.'}catch(e){box.textContent=e.message}}
+async function run(){$('#runerr').textContent='';extra.replaceChildren();const s=samples.find(x=>x.id===$('#sample').value);const text=$('#doc').value.trim();
+ try{show(await api('/api/models',{feature:s&&s.text===text?s.title:'Pasted design',text}))}catch(e){$('#runerr').textContent=text.length<20?'Write at least one full sentence.':e.message}}
+function pick(){const s=samples.find(x=>x.id===$('#sample').value);$('#doc').value=s.text}
+$('#sample').onchange=()=>{pick();run()};$('#run').onclick=run;
+$('#first').onclick=()=>{$('#sample').value=samples[0].id;pick();run()};
+$('#ev').ontoggle=async()=>{const e=await api('/api/eval');const m=e.metrics;const p=v=>(v*100).toFixed(1)+'%';
+ $('#evbody').replaceChildren(el('p',{'data-testid':'metrics'},`Tuned-on designs: precision ${p(m.dev_precision)}, recall ${p(m.dev_recall)}. Held-out designs (never tuned on): precision ${p(m.holdout_precision)}, recall ${p(m.holdout_recall)}. Small sets: a regression check, not a benchmark.`),
+  el('table',{},el('tr',{},['Design','Set','Open threats found','False alarms'].map(h=>el('th',{},h))),e.designs.map(d=>el('tr',{},el('td',{},d.title),el('td',{},d.split==='dev'?'tuned on':'held out'),el('td',{},d.found+' of '+d.expected),el('td',{},d.extra.join(', ')||'none')))))};
+(async()=>{samples=await api('/api/samples');samples.forEach(s=>$('#sample').append(el('option',{value:s.id},s.title)));pick();
+ const lib=await api('/api/library');$('#libbody').append(el('table',{},el('tr',{},['Threat','Severity','Mitigation','Pipeline check'].map(h=>el('th',{},h))),lib.map(t=>el('tr',{},el('td',{},t.id+' '+t.title),el('td',{},t.severity),el('td',{class:'small'},t.mitigation),el('td',{class:'small'},t.pipeline_check)))))})();
+</script></body></html>

@@ -1,0 +1,108 @@
+[
+ {
+  "id": "agent-jit",
+  "title": "AI agent requests production database access",
+  "split": "dev",
+  "text": "An AI agent investigating an incident requests admin access to the production database. The on-call engineer approves the request in chat. The agent connects with a service account password stored in the vault and runs queries. Every command is logged to the audit trail.",
+  "gold_gaps": [
+   "T01",
+   "T02",
+   "T03",
+   "T04",
+   "T05",
+   "T10",
+   "T11"
+  ]
+ },
+ {
+  "id": "jit-good",
+  "title": "Just-in-time admin elevation (well designed)",
+  "split": "dev",
+  "text": "A user asks for admin access to one server. A second person approves it and the requester is rejected as approver. The grant is time-bound and expires after one hour. Revoking it terminates live sessions within thirty seconds. Events go to an append-only, hash-chained audit trail and secrets are redacted before they are logged.",
+  "gold_gaps": []
+ },
+ {
+  "id": "session-rec",
+  "title": "Privileged session recording",
+  "split": "dev",
+  "text": "Privileged sessions to customer servers are recorded and the recordings are kept for a year. Recordings for all customers sit in a shared database. Administrators can replay any recording to answer who accessed a system.",
+  "gold_gaps": [
+   "T01",
+   "T03",
+   "T07",
+   "T08",
+   "T10"
+  ]
+ },
+ {
+  "id": "sso",
+  "title": "SAML single sign-on onboarding",
+  "split": "dev",
+  "text": "Each customer connects their identity provider over SAML. After sign-in the user lands in the console for their organization. The login page is a public endpoint.",
+  "gold_gaps": [
+   "T06",
+   "T07",
+   "T12"
+  ]
+ },
+ {
+  "id": "breakglass",
+  "title": "Break-glass emergency access",
+  "split": "dev",
+  "text": "During an outage an engineer can use emergency access to bypass approval. The override gives an admin role on all production hosts until someone removes it.",
+  "gold_gaps": [
+   "T01",
+   "T02",
+   "T09"
+  ]
+ },
+ {
+  "id": "secrets-api",
+  "title": "Secrets retrieval API for build pipelines",
+  "split": "dev",
+  "text": "Build pipelines call a public API with an API key to fetch secrets for each customer. Secrets are encrypted in the database. Requests are logged.",
+  "gold_gaps": [
+   "T03",
+   "T04",
+   "T07",
+   "T11",
+   "T12"
+  ]
+ },
+ {
+  "id": "offboard",
+  "title": "Contractor offboarding",
+  "split": "holdout",
+  "text": "When a contractor leaves the company, HR files a ticket and an administrator disables the directory account the next business day. Open sessions are left to time out.",
+  "gold_gaps": [
+   "T08"
+  ]
+ },
+ {
+  "id": "mcp-tools",
+  "title": "Agent tool gateway",
+  "split": "holdout",
+  "text": "A gateway lets agents call internal tools. Each call gets a per-task scope token that is short-lived, and the allowlist of tools is enforced outside the model. Tool inputs and outputs are logged with secrets masked.",
+  "gold_gaps": []
+ },
+ {
+  "id": "rotation",
+  "title": "Password rotation worker",
+  "split": "holdout",
+  "text": "A worker changes the passwords of shared accounts on customer machines every ninety days. New passwords are saved in the vault of each customer, and the worker runs with domain admin rights.",
+  "gold_gaps": [
+   "T01",
+   "T07",
+   "T11"
+  ]
+ },
+ {
+  "id": "push-mfa",
+  "title": "Push approval for sensitive actions",
+  "split": "holdout",
+  "text": "Before a sensitive action the user gets a push notification on their phone and taps approve. There is no limit on how often a prompt can be sent.",
+  "gold_gaps": [
+   "T12"
+  ]
+ }
+]

@@ -1,0 +1,266 @@
+[
+ {
+  "id": "T01",
+  "title": "Standing privilege: elevated access never expires",
+  "stride": "Elevation of privilege",
+  "severity": "high",
+  "triggers": [
+   "admin (role|access|rights|permission)",
+   "(privileged|elevated) (access|role|session)",
+   "grants? .{0,30}(access|role)",
+   "permanent(ly)?"
+  ],
+  "controls": [
+   "expires? (after|in|automatically|at)",
+   "time[- ](boxed|bound|limited)",
+   "just[- ]in[- ]time",
+   "revoked (after|when|automatically)",
+   "ttl"
+  ],
+  "risk": "An old grant is still live months later and a stolen account inherits it.",
+  "mitigation": "Issue every elevated grant with a server-enforced expiry; no grant without an end time.",
+  "pipeline_check": "Policy-as-code test: fail the build if a grant schema allows a null expiry."
+ },
+ {
+  "id": "T02",
+  "title": "Requester can approve their own access",
+  "stride": "Elevation of privilege",
+  "severity": "high",
+  "triggers": [
+   "approv(e|es|al|er)"
+  ],
+  "controls": [
+   "(cannot|can't|may not|must not) approve (their|its|his|her) own",
+   "different (person|user|approver)",
+   "second (person|approver)",
+   "two[- ]person",
+   "requester is (excluded|rejected)"
+  ],
+  "risk": "One compromised account requests and approves its own admin access.",
+  "mitigation": "Reject any approval where approver identity (including delegates and agents acting for them) matches the requester.",
+  "pipeline_check": "API contract test: self-approval returns 403."
+ },
+ {
+  "id": "T03",
+  "title": "Secrets or tokens end up in logs and recordings",
+  "stride": "Information disclosure",
+  "severity": "high",
+  "triggers": [
+   "\\blog(s|ged|ging)?\\b",
+   "record(s|ed|ing)",
+   "audit trail",
+   "transcript"
+  ],
+  "controls": [
+   "redact",
+   "mask(ed|s|ing)?",
+   "never (logged|written|recorded)",
+   "scrub"
+  ],
+  "risk": "A password typed into a recorded session is readable by anyone who can replay it.",
+  "mitigation": "Redact secrets at the capture point, before anything is stored.",
+  "pipeline_check": "Secret scanner over test log output in CI."
+ },
+ {
+  "id": "T04",
+  "title": "Long-lived machine or API credential",
+  "stride": "Spoofing",
+  "severity": "high",
+  "triggers": [
+   "api key",
+   "service account",
+   "(machine|static) credential",
+   "\\bsecrets?\\b",
+   "password(s)? (is |are )?(stored|saved|kept|checked out)"
+  ],
+  "controls": [
+   "rotat",
+   "short[- ]lived",
+   "ephemeral",
+   "workload identity",
+   "expires? (after|in|automatically|at)"
+  ],
+  "risk": "A key copied from a build machine works indefinitely from anywhere.",
+  "mitigation": "Replace static keys with short-lived tokens bound to a workload identity; rotate what must stay static.",
+  "pipeline_check": "Secret scanning plus a max-age check on every issued credential."
+ },
+ {
+  "id": "T05",
+  "title": "AI agent acts with more authority than the task needs",
+  "stride": "Elevation of privilege",
+  "severity": "high",
+  "triggers": [
+   "\\bagents?\\b",
+   "\\bllm\\b",
+   "\\bassistant\\b",
+   "model (calls|can|decides)"
+  ],
+  "controls": [
+   "scoped to (the|a|each|one) (task|tool|action|request)",
+   "per[- ](task|action) (scope|token|authori[sz]ation)",
+   "allow[- ]?list(ed)? (of )?(tools|actions)",
+   "on behalf of .{0,40}(never|not) (more|exceed)",
+   "human approv(es|al) (before|for) (each|any|destructive)"
+  ],
+  "risk": "A prompt-injected agent uses its broad token to delete data or read other secrets.",
+  "mitigation": "Give each agent action its own just-in-time token, limited to that tool and target, checked outside the model.",
+  "pipeline_check": "Replay test: injected instructions must be refused by the authorization layer."
+ },
+ {
+  "id": "T06",
+  "title": "Federated sign-in validated loosely (SAML / OIDC)",
+  "stride": "Spoofing",
+  "severity": "high",
+  "triggers": [
+   "saml",
+   "\\bsso\\b",
+   "oidc",
+   "openid",
+   "identity provider",
+   "federat"
+  ],
+  "controls": [
+   "audience",
+   "signature (is )?(validated|verified|checked)",
+   "nonce",
+   "pkce",
+   "exact redirect",
+   "replay"
+  ],
+  "risk": "An assertion issued for another application signs an attacker in here.",
+  "mitigation": "One reviewed federation library that always checks signature, audience, nonce and exact redirect URI.",
+  "pipeline_check": "Negative tests with wrong-audience and replayed assertions."
+ },
+ {
+  "id": "T07",
+  "title": "Cross-tenant access to vaults, sessions or policies",
+  "stride": "Information disclosure",
+  "severity": "high",
+  "triggers": [
+   "tenant",
+   "(each|every|all|other) customers?",
+   "organi[sz]ations?",
+   "shared (database|table|index|queue)"
+  ],
+  "controls": [
+   "tenant (filter|scope|id is (enforced|applied|checked))",
+   "tenant[- ]scoped",
+   "row[- ]level",
+   "per[- ]tenant (key|schema|database|bucket)",
+   "isolated per tenant"
+  ],
+  "risk": "Changing one id lets a customer read another customer's stored credentials.",
+  "mitigation": "Enforce the tenant predicate and per-tenant keys in the data layer, not in each handler.",
+  "pipeline_check": "Two-tenant test: every endpoint called with the other tenant's ids must return 404."
+ },
+ {
+  "id": "T08",
+  "title": "Revocation does not reach live sessions",
+  "stride": "Elevation of privilege",
+  "severity": "medium",
+  "triggers": [
+   "sessions?\\b",
+   "offboard",
+   "deprovision",
+   "revok",
+   "leaves the company"
+  ],
+  "controls": [
+   "(terminates?|ends?|kills?|closes?) (the |all |any )?(active |live |open )?sessions?",
+   "revocation (is )?(checked|propagat)",
+   "within \\w+ (seconds|minutes)",
+   "on every request"
+  ],
+  "risk": "A removed administrator keeps an open session for hours.",
+  "mitigation": "Check revocation on each privileged action and terminate live sessions when a grant is withdrawn.",
+  "pipeline_check": "Integration test: revoke mid-session, next command fails."
+ },
+ {
+  "id": "T09",
+  "title": "Break-glass path skips controls quietly",
+  "stride": "Repudiation",
+  "severity": "medium",
+  "triggers": [
+   "break[- ]glass",
+   "emergency access",
+   "bypass",
+   "override"
+  ],
+  "controls": [
+   "alert",
+   "page(s|d)? (the )?(security|on-?call)",
+   "reviewed (after|within)",
+   "notif(y|ies|ied)"
+  ],
+  "risk": "The emergency path becomes the everyday path and nobody notices.",
+  "mitigation": "Break-glass always alerts, expires quickly and opens a mandatory review.",
+  "pipeline_check": "Test that break-glass use emits an alert event."
+ },
+ {
+  "id": "T10",
+  "title": "Audit trail can be edited or lost",
+  "stride": "Tampering",
+  "severity": "medium",
+  "triggers": [
+   "audit",
+   "compliance report",
+   "who (approved|accessed|did)"
+  ],
+  "controls": [
+   "append[- ]only",
+   "immutable",
+   "tamper[- ]evident",
+   "hash[- ]chain",
+   "write[- ]once",
+   "signed"
+  ],
+  "risk": "An insider removes the record of what they did.",
+  "mitigation": "Append-only, hash-chained audit events shipped off the host that produced them.",
+  "pipeline_check": "Test that altering one event breaks chain verification."
+ },
+ {
+  "id": "T11",
+  "title": "Encryption keys not separated from the data they protect",
+  "stride": "Information disclosure",
+  "severity": "high",
+  "triggers": [
+   "encrypt",
+   "vault",
+   "key material"
+  ],
+  "controls": [
+   "\\bkms\\b",
+   "\\bhsm\\b",
+   "envelope",
+   "per[- ]tenant key",
+   "key (is )?(held|stored) (separately|outside)"
+  ],
+  "risk": "A database dump includes everything needed to decrypt it.",
+  "mitigation": "Envelope encryption with keys held in a KMS or HSM, separate from the data store.",
+  "pipeline_check": "IaC rule: data stores must reference a managed key."
+ },
+ {
+  "id": "T12",
+  "title": "Authentication endpoint can be brute-forced or flooded",
+  "stride": "Denial of service",
+  "severity": "medium",
+  "triggers": [
+   "log ?in",
+   "sign[- ]in",
+   "\\bmfa\\b",
+   "one[- ]time code",
+   "push (prompt|notification)",
+   "public (api|endpoint)"
+  ],
+  "controls": [
+   "rate[- ]limit",
+   "lock(s|ed)? (out|the account)",
+   "number matching",
+   "throttl",
+   "backoff"
+  ],
+  "risk": "Repeated push prompts until a tired user taps approve.",
+  "mitigation": "Rate limit per account and source; number matching for push approval.",
+  "pipeline_check": "Load test asserting throttling after the limit."
+ }
+]
