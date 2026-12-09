@@ -109,6 +109,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [sre-pairing-copilot](https://sre-pairing-copilot.demo.tanglement.ai) — A reliability desk for a multi-tenant platform: an incident becomes a timeline, burn rate, release decision and postmortem draft; JVM GC logs and thread dumps are triaged; Terraform diffs are reviewed for IAM, alarms and cost. Code computes, the model words, and its output is checked.
 - [threat-hunt-hypothesis-agent](https://threat-hunt-hypothesis-agent.demo.tanglement.ai) — Threat-hunting workbench: a hypothesis becomes bounded queries over synthetic endpoint, identity and network logs; benign look-alikes are dismissed with a reason; a confirmed hunt becomes a detection with a measured false-positive rate. Scope guard, kill switch, seeded eval.
 - [ai-deployment-platform-slo-desk](https://ai-deployment-platform-slo-desk.demo.tanglement.ai) — SRE desk for a GPU AI platform: SLO tiers and burn-rate rules, a triage agent that cites its evidence and correlates deploys with GPU and node signals, approval-gated fixes, a drafted blameless postmortem, on-call load report and a seeded eval.
+- [api-change-rollout-desk](https://api-change-rollout-desk.demo.tanglement.ai) — A shared-API change desk: breaking changes and gateway standards decided by code, affected teams and their traffic, a model-drafted notice that is fact-checked, an approval gate, a regional canary and agent tool definitions. TypeScript.
 
 All 34 projects are listed in the [table below](#live-demos).
 
