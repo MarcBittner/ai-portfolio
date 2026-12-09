@@ -67,3 +67,9 @@ def test_gate_blocks_unsafe_changes_and_passes_a_safe_one():
 def test_page_and_outcomes():
     assert client.get("/health").json() == {"status": "ok"} and "front door" in client.get("/").text
     assert client.get("/api/outcomes").json()["history"][0]["usd_per_finished"] > 0
+
+
+def test_shared_skill_adds_the_diff_when_the_model_forgets(monkeypatch):
+    monkeypatch.setattr(llm, "chat", lambda system, prompt, *a, **k: llm.Reply("get_ci_run", "free", "m") if "Tools:" in prompt else None)
+    spans = runtime.run("coding-agent", "Why did CI fail on PR 4812?", state(), True, "t")["spans"]
+    assert [s["detail"].split(":")[0] for s in spans if s["step"] == "MCP tools/call"] == ["get_ci_run", "get_diff"]
