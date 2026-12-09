@@ -40,6 +40,8 @@ def test_draft_checks():
     assert "figure" in engine.check_draft("This costs 500 dollars a day.", f)
     assert "cites" in engine.check_draft("Same as CVE-2020-1234.", f)
     assert "contradicts" in engine.check_draft("This one can wait.", f)
+    assert "claims" in engine.check_draft("The finding is mitigated.", f)
+    assert "score" not in engine.prompt_facts(f)
 
 
 def test_model_draft_is_checked(monkeypatch):
