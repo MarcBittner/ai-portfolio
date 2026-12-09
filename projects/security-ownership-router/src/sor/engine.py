@@ -57,6 +57,8 @@ def posture(verdicts: dict, decisions: dict, fixed: list[str]) -> dict:
             t |= {"route": f"team:{f['team']}", "owner": TEAMS[f["team"]]}
         elif d == "noise":
             t |= {"route": "closed", "owner": None}
+        if d in ("real", "noise"):
+            t["why"] = f"a person called it {d}"
         state = "closed" if t["route"] == "closed" else "waiting on a person" if t["route"] == "security" else "open"
         if f["id"] in fixed and state == "open":
             state = "fixed and validated"
