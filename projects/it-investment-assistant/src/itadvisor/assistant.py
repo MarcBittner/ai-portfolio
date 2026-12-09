@@ -73,6 +73,12 @@ def reversed_direction(reply: str, kind: str, names: list[str]) -> bool:
     return False
 
 
+def claims_all_direct(reply: str, paths: list[dict]) -> bool:
+    low = reply.lower()
+    return (any(len(p["path"]) > 2 for p in paths) and bool(re.search(r"\bdirect(?:ly)?\b", low))
+            and not re.search(r"\bindirect|\bthrough\b|\bvia\b", low))
+
+
 def violations(reply: str, facts: str, ids: list[str], all_ids) -> list[str]:
     found = []
     low = reply.lower()
@@ -92,9 +98,10 @@ def violations(reply: str, facts: str, ids: list[str], all_ids) -> list[str]:
 def prompt(question: str, kind: str, res: dict) -> str:
     user = f"QUESTION: {question[:300]}\nFACTS: {res['text']}"
     if kind != "advice" and res["ids"][1:]:
-        # The small fallback model drops dependants unless told to copy the whole list.
-        user += ("\nYour answer must contain this complete list, copied exactly, including systems linked only "
-                 "through another one: " + ", ".join(res["ids"][1:]))
+        # The small fallback model drops dependants unless handed the sentence to fill.
+        x, listed = res["ids"][0], ", ".join(res["ids"][1:])
+        form = f"If {x} fails, it affects {listed}." if kind == "impact" else f"{x} depends on {listed}."
+        user += f"\nAnswer with one sentence of this form: {form}"
     return user
 
 
@@ -134,6 +141,8 @@ def ask(g: Graph, question: str, use_model: bool = True, visitor: str = "") -> d
     asset = g.assets[found["asset"]]
     if kind != "advice" and reversed_direction(reply, kind, [asset.id, asset.name]):
         bad.append("turns the dependency the wrong way round")
+    if claims_all_direct(reply, res["paths"]):
+        bad.append("calls indirect links direct")
     left_out = [i for i in res["ids"][1:] if i.lower() not in reply.lower()]
     if left_out:
         bad.append("leaves out " + ", ".join(left_out))
