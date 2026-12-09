@@ -2,7 +2,8 @@
 
 JSON, camelCase. Enums are strings (`"Approve"`, `"PullFailure"`). Money is integer cents. Times are ISO 8601 UTC.
 Errors from business rules are `{ "code": "...", "message": "..." }`; validation and server errors are RFC 7807 problem details
-(`{ "title", "status", "detail" }`).
+(`{ "title", "status", "detail" }`). A 404 for an unknown id on a reviewer write is `not_found`; on a read it is problem details.
+Request bodies over 16 KB get 413; too many requests from one address get 429.
 
 Type names refer to the C# records in `src/Underwriting.Contracts` and `src/Underwriting.Api/Stores.cs`.
 
@@ -44,7 +45,14 @@ ReviewView = { ...ReviewCase without lastActionKey, applicantName: string, loanA
 
 ## Writing
 
-Reviewer requests carry `X-Reviewer: alex` (one of `Config.reviewers`, else 401). This is a demo stand-in for single sign-on.
+Reviewer requests carry `X-Reviewer: alex` (one of `Config.reviewers`, else 401 `unknown_reviewer`). This is a demo stand-in for single sign-on.
+With the demo off the header is not honoured: `reviewers` is empty, and every reviewer request, as well as reading
+applications, reviews, the audit log and replay, is 401 until real sign-in exists.
+
+Submission bounds: name 2-100 characters, no control characters; SSN `ddd-dd-dddd` or nine digits; loan 1 to 100,000,000 cents;
+term 1-600 months; collateral 0 to 1,000,000,000 cents; stated income 100 to 100,000,000 cents a month.
+A reviewer reason is 10-500 characters and may not contain the applicant's name or an SSN-like number (400 `invalid_reason`),
+because it is copied into the audit log.
 
 | Request | Response |
 | --- | --- |
@@ -60,7 +68,7 @@ Reviewer requests carry `X-Reviewer: alex` (one of `Config.reviewers`, else 401)
 | Request | Response |
 | --- | --- |
 | `GET /api/demo/providers` | `[{ source: "credit-bureau"\|"income"\|"identity", outage, failNext, latencyMs }]` |
-| `POST /api/demo/providers/{source}` body `{ outage?, failNext?, latencyMs? }` | 200 the new settings, 404 |
+| `POST /api/demo/providers/{source}` body `{ outage?, failNext?, latencyMs? }` | 200 the new settings, 404; 400 when `failNext` is not 0-20 or `latencyMs` not 0-10000 |
 | `POST /api/demo/reset` | 200; clears applications and provider switches |
 
 ## Presets and the fake providers
