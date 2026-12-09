@@ -2003,5 +2003,10 @@
     "name": "multi-brand-landing-zone",
     "tag": "Describe a new storefront brand in plain words and get gated Terraform, Argo CD and burn-rate alert files; a model reads the request and code decides.",
     "url": "https://multi-brand-landing-zone.demo.tanglement.ai"
+  },
+  {
+    "name": "worker-autoscaler-goodput-desk",
+    "tag": "Multi-tenant worker autoscaling and goodput: a model proposes a policy, code gates and re-simulates it, a person approves.",
+    "url": "https://worker-autoscaler-goodput-desk.demo.tanglement.ai"
   }
 ]
