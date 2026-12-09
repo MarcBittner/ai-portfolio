@@ -19,6 +19,7 @@ async function review(pr) {
   const words = { block: "BLOCKED: cannot merge", review: "NEEDS REVIEW", pass: "PASS: safe to merge" };
   $("#verdict").textContent = `${words[rep.verdict]} (${rep.findings.length} findings)`;
   $("#verdict").className = "verdict " + rep.verdict;
+  $("#about").textContent = "Description: " + pr.about;
   $("#files").replaceChildren(...pr.files.map((f) => {
     const box = el("div"), own = rep.findings.filter((x) => x.file === f.path);
     box.append(el("h3", f.path), el("pre", f.content));
@@ -27,7 +28,7 @@ async function review(pr) {
     box.append(own.length ? ul : el("div", "No findings.", "good"));
     if (own.some((x) => x.severity === "critical" || x.severity === "high")) {
       const b = el("button", "Ask the model for a least-privilege fix"), out = el("div", undefined, "fix");
-      b.onclick = () => busy(b, "Model is writing (can take a minute on the free CPU tier)…", () => propose(f, out));
+      b.onclick = () => busy(b, "Model is writing (can take a minute on the free CPU tier)…", () => propose({ ...f, about: pr.about }, out));
       box.append(b, out);
     }
     return box;

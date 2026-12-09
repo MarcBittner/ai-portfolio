@@ -36,9 +36,15 @@ func New(chat llm.Chat) http.Handler {
 		}
 	})
 	mux.HandleFunc("POST /api/fix", func(w http.ResponseWriter, r *http.Request) {
-		var f policy.File
-		if read(w, r, &f) {
-			reply(w, 200, fix.Propose(r.Context(), chat, visitor(r), f))
+		var in struct {
+			policy.File
+			About string
+		}
+		if read(w, r, &in) {
+			if len(in.About) > 600 {
+				in.About = in.About[:600]
+			}
+			reply(w, 200, fix.Propose(r.Context(), chat, visitor(r), in.About, in.File))
 		}
 	})
 	mux.HandleFunc("POST /admit", func(w http.ResponseWriter, r *http.Request) {

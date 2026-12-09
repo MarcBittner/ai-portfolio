@@ -21,8 +21,11 @@ type Result struct {
 const system = "You fix cloud access config to least privilege. Return only the corrected file in one code block. " +
 	"Keep every resource and its name. Never delete a resource. No explanation."
 
-func Prompt(f policy.File, rep policy.Report) string {
+func Prompt(f policy.File, about string, rep policy.Report) string {
 	var b strings.Builder
+	if about != "" {
+		b.WriteString("What the change needs: " + about + "\n")
+	}
 	b.WriteString("Problems:\n")
 	seen := map[string]bool{}
 	for _, x := range rep.Findings {
@@ -61,8 +64,8 @@ func Verify(f policy.File, proposal string) (policy.Report, []string) {
 	return after, reasons
 }
 
-func Propose(ctx context.Context, chat llm.Chat, visitor string, f policy.File) Result {
-	reply, err := chat(ctx, visitor, system, Prompt(f, policy.Lint([]policy.File{f})), 450)
+func Propose(ctx context.Context, chat llm.Chat, visitor, about string, f policy.File) Result {
+	reply, err := chat(ctx, visitor, system, Prompt(f, about, policy.Lint([]policy.File{f})), 450)
 	if err != nil {
 		return Result{Reasons: []string{err.Error()}, After: policy.Report{Findings: []policy.Finding{}}}
 	}
