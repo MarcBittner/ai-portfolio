@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hermetic build replay checker</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#555;margin:0 0 16px}
+button{font:inherit;padding:6px 12px;border:1px solid #888;border-radius:6px;background:#f4f4f4;cursor:pointer}
+button.on{background:#1b4fd8;color:#fff;border-color:#1b4fd8}
+#scen{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #ccc;padding:5px 8px;text-align:left;font-size:13px}
+code{font:12px ui-monospace,monospace}.ok{color:#0a7a2f;font-weight:600}.bad{color:#b42318;font-weight:600}.warn{color:#9a6700;font-weight:600}
+#verdict{font-size:18px;margin:10px 0}.box{border:1px solid #ccc;border-radius:8px;padding:10px 14px;margin:12px 0;background:#fafafa}
+label{margin-right:12px}
+</style></head><body>
+<h1>Hermetic build replay checker</h1>
+<p class="sub">A build is recorded on one worker, then replayed from pinned inputs on a fresh one. Pick a scenario: each plants one real defect, and the checker has to name it.</p>
+<div id="scen"></div>
+<div id="story" class="sub"></div>
+<div id="verdict"></div>
+<table id="steps" hidden><thead><tr><th>Action</th><th>Recorded</th><th>Replayed</th><th>Served from</th><th>Result</th><th>Cause</th></tr></thead><tbody></tbody></table>
+<div id="finding" class="box" hidden></div>
+<div class="box"><b>Explain</b>
+ <label><input type="checkbox" id="usemodel"> use the language model</label>
+ <label><input type="checkbox" id="bad"> simulate a wrong model answer</label>
+ <button id="explainbtn">Explain this result</button>
+ <div id="exp" style="margin-top:8px"></div></div>
+<div class="box"><b>Eval</b> <button id="evalbtn">Run all scenarios</button><div id="ev"></div></div>
+<script>
+const $=id=>document.getElementById(id);let cur=null;
+const cls={identical:"ok",downstream:"warn"};
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+async function load(){
+ const sc=await j("/api/scenarios");
+ $("scen").innerHTML="";
+ sc.forEach(s=>{const b=document.createElement("button");b.textContent=s.title;b.dataset.id=s.id;b.onclick=()=>run(s.id);$("scen").append(b)});
+}
+async function run(id){
+ cur=id;document.querySelectorAll("#scen button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+ const r=await j("/api/replay/"+id);
+ $("story").textContent=r.scenario.story;
+ $("verdict").innerHTML="Recorded on <code>"+r.recorded_on+"</code>, replayed on <code>"+r.replayed_on+"</code>: <span class='"+(r.verdict.startsWith("NOT")?"bad":"ok")+"'>"+r.verdict+"</span>";
+ const tb=document.querySelector("#steps tbody");tb.innerHTML="";$("steps").hidden=false;
+ let fx="";
+ r.steps.forEach(s=>{const tr=document.createElement("tr");
+  tr.innerHTML="<td><code>"+s.action+"</code></td><td><code>"+s.recorded+"</code></td><td><code>"+s.replayed+"</code></td><td>"+s.source+"</td><td class='"+(cls[s.status]||"bad")+"'>"+s.status+"</td><td>"+(s.cause||"")+"</td>";tb.append(tr);
+  if(s.cause)fx+="<p><b><code>"+s.action+"</code></b>: "+s.why+".<br><b>Fix:</b> "+s.fix+".</p>"});
+ $("finding").hidden=!fx;$("finding").innerHTML=fx;$("exp").textContent="";
+}
+$("explainbtn").onclick=async()=>{
+ if(!cur){$("exp").textContent="Pick a scenario first.";return}
+ $("exp").textContent="working...";
+ const e=await j("/api/explain",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scenario:cur,use_model:$("usemodel").checked,simulate_bad:$("bad").checked})});
+ const lab=e.source==="model"?"model answer ("+(e.tier||"")+")":"template text";
+ $("exp").innerHTML="<b>"+lab+":</b> "+e.text+"<br><small>"+e.note+"</small>"+(e.rejected?"<br><small>Rejected answer: <i>"+e.rejected+"</i></small>":"");
+};
+$("evalbtn").onclick=async()=>{
+ const e=await j("/api/eval");
+ $("ev").innerHTML="<p>"+e.passed+" of "+e.total+" planted defects found with the right cause.</p><table><tr><th>Scenario</th><th>Expected</th><th>Found</th><th></th></tr>"+e.rows.map(r=>"<tr><td>"+r.scenario+"</td><td>"+r.expected+"</td><td>"+r.found+"</td><td class='"+(r.ok?"ok":"bad")+"'>"+(r.ok?"match":"miss")+"</td></tr>").join("")+"</table>";
+};
+load();
+</script></body></html>
