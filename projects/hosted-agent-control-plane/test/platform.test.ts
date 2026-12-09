@@ -71,13 +71,28 @@ test("the memory limit kills only the sandbox", async () => {
 });
 
 test("incident drafts must cite real events", async () => {
-  assert.equal(checkCitations("node died [e9]", ["e1"]).ok, false);
-  assert.equal(checkCitations("node died", ["e1"]).ok, false);
+  assert.equal(checkCitations("node died [e9]", [{ id: "e1", msg: "NodeNotReady: node-1" }]).ok, false);
+  assert.equal(checkCitations("node died", [{ id: "e1", msg: "NodeNotReady: node-1" }]).ok, false);
   const p = new Platform();
   await assert.rejects(p.incident(false), /no incident/);
   p.failNode();
   const i = await p.incident(false);
-  assert.ok(checkCitations(i.summary, i.evidence.map((e) => e.id)).ok);
+  assert.ok(checkCitations(i.summary, i.evidence).ok);
+});
+
+test("a cited event must support the sentence that cites it", async () => {
+  const p = new Platform();
+  p.failNode();
+  const { evidence } = await p.incident(false);
+  const bad =
+    "[e1] Node-1 stopped heartbeating, causing the NodeNotReady state. [e2] And [e3], the agent processes agt-1 and agt-2 " +
+    "both lost connection with node-1. [e4] Following this, agt-3 was reassigned to node-3 by the autoscaler.";
+  assert.match(checkCitations(bad, evidence).reason, /e4 does not show/);
+  assert.equal(checkCitations("agt-3 was rescheduled on node-2 [e8].", evidence).ok, false);
+  assert.equal(checkCitations("node-1 stopped heartbeating [e1]. agt-3 moved to node-3.", evidence).ok, false);
+  const good = "Node-1 stopped heartbeating [e1]. The autoscaler added node-3 [e7]. agt-3 was reassigned to node-3. [e8]";
+  assert.ok(checkCitations(good, evidence).ok);
+  assert.ok(checkCitations((await p.incident(false)).summary, evidence).ok);
 });
 
 test("http surface", async () => {

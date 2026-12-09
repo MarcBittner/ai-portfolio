@@ -161,10 +161,13 @@ export class Platform {
     const reply = useModel
       ? await chat(INCIDENT_SYSTEM, lines, 140, this.visitor)
       : { text: "", tier: "rules", label: "template (offline switch)" };
+    const moves = evidence.filter((e) => /scheduled on/.test(e.msg));
+    const moved = moves.length
+      ? `The scheduler moved the affected agents ${moves.map((e) => `[${e.id}]`).join(" ")}. `
+      : "";
     const template =
-      `${evidence[0].msg} [${evidence[0].id}]. The scheduler moved the affected agents [${evidence[1]?.id}]. ` +
-      `${evidence.at(-1)!.msg} [${evidence.at(-1)!.id}].`;
-    const check = checkCitations(reply.text, evidence.map((e) => e.id));
+      `${evidence[0].msg} [${evidence[0].id}]. ${moved}${evidence.at(-1)!.msg} [${evidence.at(-1)!.id}].`;
+    const check = checkCitations(reply.text, evidence);
     return {
       summary: check.ok ? reply.text.trim() : template,
       tier: reply.tier,
@@ -246,12 +249,48 @@ export class Platform {
   }
 }
 
-export function checkCitations(text: string, ids: string[]): { ok: boolean; reason: string } {
-  const cited = [...text.matchAll(/\be\d+\b/g)].map((m) => m[0]);
-  if (!cited.length) return { ok: false, reason: "no event cited" };
-  const unknown = cited.filter((c) => !ids.includes(c));
+const CLAIMS = {
+  moved: /resched|reassign|re-assign|schedul(?:ed|ing) (?:on|to)|moved|migrat|placed|relocat/i,
+  scaled: /autoscal|added/i,
+  pending: /pending/i,
+};
+const ids = (s: string, re: RegExp) => [...new Set(s.toLowerCase().match(re) ?? [])];
+
+// Models cite either before or after a sentence; the draft's first character says which.
+function sentences(text: string): string[] {
+  let t = text.trim();
+  if (!/^\[?e\d/.test(t)) t = t.replace(/([.!?])((?:\s*\[e\d+(?:\s*,\s*e\d+)*\])+)/g, "$2$1");
+  return t.split(/(?<=[.!?])\s+/).filter(Boolean);
+}
+
+export function checkCitations(text: string, evidence: { id: string; msg: string }[]): { ok: boolean; reason: string } {
+  const all = text.match(/\be\d+\b/g) ?? [];
+  if (!all.length) return { ok: false, reason: "no event cited" };
+  const unknown = all.filter((c) => !evidence.some((e) => e.id === c));
   if (unknown.length) return { ok: false, reason: `cites ${unknown.join(", ")} which is not in the evidence` };
-  return { ok: true, reason: `${new Set(cited).size} cited events all exist` };
+  const failed = ids(evidence[0]?.msg ?? "", /node-\d+/g);
+  for (const s of sentences(text)) {
+    const cites = s.match(/\be\d+\b/g) ?? [];
+    const cited = evidence.filter((e) => cites.includes(e.id));
+    const agents = ids(s, /agt-\d+/g);
+    const nodes = ids(s, /node-\d+/g);
+    const claims = Object.values(CLAIMS).filter((re) => re.test(s));
+    if (!cited.length) {
+      if (agents.length || nodes.length || claims.length) return { ok: false, reason: "a claim has no citation" };
+      continue;
+    }
+    const shown = cited.map((e) => e.msg.toLowerCase()).join("\n");
+    const targets = nodes.filter((n) => !failed.includes(n));
+    const supported =
+      claims.every((re) => cited.some((e) => re.test(e.msg))) &&
+      [...agents, ...targets].every((x) => ids(shown, /(?:agt|node)-\d+/g).includes(x)) &&
+      (!CLAIMS.moved.test(s) ||
+        agents.every((a) =>
+          cited.some((e) => CLAIMS.moved.test(e.msg) && [a, ...(targets.length === 1 ? targets : [])].every((x) => ids(e.msg, /(?:agt|node)-\d+/g).includes(x))),
+        ));
+    if (!supported) return { ok: false, reason: `${cites.join(", ")} does not show what its sentence says` };
+  }
+  return { ok: true, reason: `${new Set(all).size} cited events exist and match their sentences` };
 }
 
 export class HttpError extends Error {
