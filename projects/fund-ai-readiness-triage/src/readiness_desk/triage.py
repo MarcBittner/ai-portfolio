@@ -76,6 +76,7 @@ def merge(memo: str, reply: dict) -> tuple[list[dict], list[str]]:
             elif higher(order, case[key], said) != case[key]:
                 case["notes"].append(f"model raised {key}: {case[key]} to {said}")
                 case[key] = said
+                case["model_act"] = case.get("model_act") or said == "act"
             elif said in order and said != case[key]:
                 case["notes"].append(f"model said {key} {said}; kept the stricter {case[key]}")
     return cases, rejected
@@ -84,7 +85,10 @@ def merge(memo: str, reply: dict) -> tuple[list[dict], list[str]]:
 def decide(case: dict, missing: list[str]) -> dict:
     need = [c for c in NEEDS[case["data"]] if c in missing]
     hours = case["hours"]
-    if case["action"] == "act":
+    if case.get("model_act"):
+        lane, why = "ASK_FIRST", ("only the model reads this as software acting on its own: "
+                                  "confirm with the requester")
+    elif case["action"] == "act":
         lane, why = "NOT_NOW", "it would act on money, orders or records with nobody approving"
     elif need:
         lane, why = "CONTROLS_FIRST", f"{case['data'].replace('_', ' ')} data, controls missing"

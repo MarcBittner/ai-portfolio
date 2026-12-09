@@ -9,7 +9,7 @@ Live: https://fund-ai-readiness-triage.demo.tanglement.ai
 ## What it shows
 
 - **Readiness.** Twelve questions across data, governance, security, workflow, people and vendors give a stage and a list of missing controls.
-- **Triage of requests.** Paste what people asked for in plain words. A model reads each request; code puts it in a lane: pilot now, pilot with a reviewer, controls first, or not now. Software that would trade or move money on its own is refused.
+- **Triage of requests.** Paste what people asked for in plain words. A model reads each request; code puts it in a lane: pilot now, pilot with a reviewer, controls first, ask first (only the model thinks it would act on its own), or not now. Software that would trade or move money on its own is refused.
 - **Vendor terms.** Four hard requirements (no training on firm data, 30-day deletion, single sign-on, audit log), each answered with the sentence it rests on. Silence counts as a fail.
 - **90-day plan.** Missing controls first, then pilots by estimated hours, and a note to the managing partner whose figures are written by code.
 

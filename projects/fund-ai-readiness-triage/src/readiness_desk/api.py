@@ -109,10 +109,10 @@ def decide(req: Decision):
     approve = req.decision == "approve"
     if approve and case["lane"] == "NOT_NOW":
         raise HTTPException(409, "refused: software acting alone cannot be approved here")
-    override = approve and case["lane"] == "CONTROLS_FIRST"
+    override = approve and case["lane"] in ("CONTROLS_FIRST", "ASK_FIRST")
     if override and len(req.reason.strip()) < 10:
-        raise HTTPException(409, "controls are missing: approving needs a written reason "
-                                 "(10 characters or more)")
+        raise HTTPException(409, f"{case['lane'].replace('_', ' ').lower()}: approving needs a written "
+                                 "reason (10 characters or more)")
     entry = {"at": datetime.now(UTC).strftime("%H:%M:%S UTC"), "case": case["id"],
              "title": case["title"], "decision": req.decision, "lane": case["lane"],
              "override": override, "reason": req.reason.strip()}
