@@ -8,7 +8,7 @@ Live: https://exposure-decision-desk.demo.tanglement.ai
 
 1. Open the page. The list is already ranked. Compare it with the severity column: a medium finding that was actually exploited sits above a "critical" one on an isolated machine.
 2. Click the top row to see the route to a critical system and the score, part by part.
-3. Press **Write board justification**. A model writes two sentences from the evidence.
+3. Press **Write board justification**. A model writes two sentences from the evidence (the free CPU model can take a minute or more).
 4. Press **Show a bad draft being caught** to see a made-up figure rejected.
 5. Pick a **Can wait** row, propose accepting the risk, then try to approve your own proposal.
 6. At the bottom: the ranking check, and a 90-day scorecard, on-call load and first-release cut for the team that would own this.
