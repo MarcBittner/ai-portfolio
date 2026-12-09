@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>demo</title><style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{margin:.2em 0}.tag{color:#556;margin-bottom:14px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1 1 440px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9;margin:0 6px 6px 0}button.on{background:#e6edff}
+textarea{width:100%;height:280px;font:12.5px/1.4 ui-monospace,monospace;box-sizing:border-box}
+.f{border-left:4px solid #d9822b;padding:4px 10px;margin:6px 0;background:#fff7ee}.ok{border-color:#2b9d5f;background:#effaf3}
+.code{font:12px ui-monospace,monospace;background:#eef;padding:1px 5px;border-radius:4px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;background:#eef;font-size:12px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e6ec;padding:4px 8px;text-align:left;font-size:13px}
+pre{white-space:pre-wrap;font:12.5px/1.4 ui-monospace,monospace;margin:0}.why{color:#556;font-size:13px}
+</style></head><body><main>
+<h1 id="t"></h1><div class="tag" id="tag"></div>
+<div class="card"><b>1. Pick a sample</b> <span class="why">(or edit the text, it is checked as typed)</span><div id="scn" style="margin-top:8px"></div><div class="why" id="why"></div></div>
+<div class="row"><div class="col"><div class="card"><b id="lab"></b><textarea id="art" spellcheck="false"></textarea>
+<p><button id="go">2. Run the review</button></p></div></div>
+<div class="col"><div class="card" id="out"><span class="why">Result appears here.</span></div></div></div>
+<div class="card"><b>3. Eval on the labelled samples</b> <button class="alt" id="ev">Run eval</button><div id="evo"></div></div>
+</main><script>
+const $=i=>document.getElementById(i);let cur="";
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+fetch("/api/meta").then(r=>r.json()).then(m=>{document.title=m.title;$("t").textContent=m.title;$("tag").textContent=m.tagline;$("lab").textContent=m.input_label;
+m.scenarios.forEach((s,i)=>{const b=document.createElement("button");b.className="alt";b.textContent=s.title;b.id="s-"+s.id;
+b.onclick=()=>{cur=s.id;$("art").value=s.artifact;$("why").textContent=s.why;document.querySelectorAll("#scn button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("out").innerHTML='<span class="why">Press Run.</span>'};
+$("scn").appendChild(b);if(!i)b.click()})});
+$("go").onclick=async()=>{$("out").innerHTML="Running...";$("go").disabled=true;
+try{const r=await fetch("/api/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scenario:"",artifact:$("art").value})});
+const d=await r.json();if(!r.ok){$("out").textContent=d.detail||"error";return}
+let h="<b>Findings from the checker (code decides)</b>";
+if(!d.findings.length)h+='<div class="f ok">No findings.</div>';
+d.findings.forEach(f=>h+=`<div class="f"><span class="code">${esc(f.code)}</span> ${esc(f.detail)}</div>`);
+const a=d.ai;h+="<p><b>Model step</b> ";
+if(a.available){h+=`<span class="badge" id="tier">${esc(a.label||a.tier)} (${esc(a.model)})</span></p><div>Plan: <span class="code">${esc(a.plan||"(none)")}</span></div><div class="why">${esc(a.note)}</div>`;
+if(d.rejected.length)h+=`<div class="f">Rejected by code (not a real finding): ${esc(d.rejected.join(", "))}</div>`}
+else if(d.findings.length)h+=`<span class="badge" id="tier">no model: rule table used</span></p><div class="why">${esc(a.reason||"")}</div>`;else h+="</p>";
+if(d.findings.length){if(d.fallback)h+='<div class="why">The rule table repaired what the model plan left open.</div>';
+h+=`<p><b>After the fix</b>: ${d.after.length?esc(d.after.length+" finding(s) left"):'<span class="badge" style="background:#d8f3e2">clean</span>'}</p><pre>${esc(d.fixed)}</pre>`}
+$("out").innerHTML=h}finally{$("go").disabled=false}};
+$("ev").onclick=async()=>{const d=await (await fetch("/api/eval")).json();
+let h=`<p>Gate: <span class="badge" id="gate">${d.gate}</span> exact match ${d.exact_match}/${d.scenarios}, repaired clean ${d.repaired_clean}/${d.scenarios}</p><table><tr><th>class</th><th>tp</th><th>fp</th><th>fn</th><th>precision</th><th>recall</th></tr>`;
+d.classes.forEach(c=>h+=`<tr><td>${esc(c.class)}</td><td>${c.tp}</td><td>${c.fp}</td><td>${c.fn}</td><td>${c.precision}</td><td>${c.recall}</td></tr>`);$("evo").innerHTML=h+"</table>"};
+</script></body></html>
