@@ -111,6 +111,7 @@ export default function Landing() {
         real data. A portfolio project demonstrating the Next.js · Convex · Clerk · LLM stack and an
         extract → verify → reconcile → review → eval loop.
       </footer>
+      <p className="free-model-note" style={{maxWidth:960,margin:"24px auto",padding:"0 16px",fontSize:12,lineHeight:1.5,opacity:0.75,textAlign:"center"}}>AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
     </main>
   );
 }
