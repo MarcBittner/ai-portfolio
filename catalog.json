@@ -1903,5 +1903,10 @@
     "name": "turnover-desk",
     "tag": "A rental guest's message becomes a dispatched work order: a model reads it, tested code decides urgency and approvals, with an outage drill, evals and an AWS CDK stack (synthesised, not deployed to AWS).",
     "url": "https://turnover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-pr-verification-gate",
+    "tag": "Agent-written pull requests: code selects the tests and blocks unsafe changes, a model proposes checks that must quote the line, a person approves risky ones.",
+    "url": "https://agent-pr-verification-gate.demo.tanglement.ai"
   }
 ]

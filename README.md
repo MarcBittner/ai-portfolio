@@ -469,6 +469,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 290 | **prometheus-burn-pager** | Who gets paged: a real Prometheus evaluates burn-rate rules, a model's root cause is checked against the evidence, and code refuses the wrong fix. | FastAPI · Prometheus · LLM | [open ↗](https://prometheus-burn-pager.demo.tanglement.ai) | [README](projects/prometheus-burn-pager/README.md) |
 | 291 | **realtime-risk-decisioning** | Payments decided by tested rules in code; AI writes a checked analyst note and drafts rules that must pass a backtest and a human approval. | FastAPI · UI · LLM | [open ↗](https://realtime-risk-decisioning.demo.tanglement.ai) | [README](projects/realtime-risk-decisioning/README.md) |
 | 292 | **turnover-desk** | A rental guest's message becomes a dispatched work order: a model reads it, tested code decides urgency, who goes and what needs approval; outage drill and evals. | TypeScript · React · AWS CDK · LLM | [open ↗](https://turnover-desk.demo.tanglement.ai) | [README](projects/turnover-desk/README.md) |
+| 293 | **agent-pr-verification-gate** | Agent-written pull requests: code selects the tests and blocks unsafe changes, a model proposes checks that must quote the line, a person approves risky ones. | FastAPI · CI · UI · LLM | [open ↗](https://agent-pr-verification-gate.demo.tanglement.ai) | [README](projects/agent-pr-verification-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
