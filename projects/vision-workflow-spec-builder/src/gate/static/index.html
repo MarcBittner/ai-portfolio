@@ -64,4 +64,5 @@ async function decide(a){const r=await post("/api/decide",{run:run.id,approve:a}
 async function loadAudit(){const a=await j("/api/audit");if(a.length)$("audit").innerHTML="<table><tr><th>time (UTC)</th><th>case</th><th>decision</th><th>steps</th></tr>"+a.map(x=>`<tr><td>${x.at}</td><td>${esc(x.case)}</td><td>${x.decision}</td><td>${x.steps}</td></tr>`).join("")+"</table>"}
 async function loadEval(){const e=await j("/api/eval");$("eval").innerHTML=`<b class="${e.gate?'ok':'no'}">${e.passed}/${e.total} pass, gate ${e.gate?'passes':'FAILS'}</b><table><tr><th>kind</th><th>id</th><th>want</th><th>got</th></tr>`+e.rows.map(r=>`<tr><td>${r.kind}</td><td>${esc(r.id)}</td><td>${r.want}</td><td class="${r.ok?'ok':'no'}">${r.got}</td></tr>`).join("")+"</table>"}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
