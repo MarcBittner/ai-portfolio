@@ -16,4 +16,8 @@ public interface IIdentityCheck
 }
 
 /// <summary>A failure that may not recur, so the call is worth retrying. Adapters throw this for 5xx, throttling and dropped connections.</summary>
-public sealed class TransientProviderException(string message) : Exception(message);
+public sealed class TransientProviderException(string message) : Exception(message)
+{
+    /// <summary>The failure is about this applicant's record, not the provider.</summary>
+    public bool ApplicantOnly { get; init; }
+}

@@ -46,17 +46,22 @@ ReviewView = { ...ReviewCase without lastActionKey, applicantName: string, loanA
 ## Writing
 
 Reviewer requests carry `X-Reviewer: alex` (one of `Config.reviewers`, else 401 `unknown_reviewer`). This is a demo stand-in for single sign-on.
-With the demo off the header is not honoured: `reviewers` is empty, and every reviewer request, as well as reading
-applications, reviews, the audit log and replay, is 401 until real sign-in exists.
+With the demo off the header is not honoured: `reviewers` is empty, and every reviewer request, as well as submitting,
+reading applications, reviews, the audit log and replay, is 401 until real sign-in exists.
 
-Submission bounds: name 2-100 characters, no control characters; SSN `ddd-dd-dddd` or nine digits; loan 1 to 100,000,000 cents;
-term 1-600 months; collateral 0 to 1,000,000,000 cents; stated income 100 to 100,000,000 cents a month.
-A reviewer reason is 10-500 characters and may not contain the applicant's name or an SSN-like number (400 `invalid_reason`),
-because it is copied into the audit log.
+Every submission field is required. Bounds: name 2-100 characters, no control characters, runs of spaces collapsed to one;
+SSN `ddd-dd-dddd` or nine digits; loan 1 to 100,000,000 cents; term 1-600 months; collateral 1 to 1,000,000,000 cents;
+stated income 100 to 100,000,000 cents a month.
+A reviewer reason is 10-500 characters and may not contain an SSN-like number or, as a whole word in any case, any part
+(two characters or more) of the applicant's name (400 `invalid_reason`), because it is copied into the audit log.
+
+Once a submission has started pulling data it is finished and saved even if the client disconnects (the server gives up
+after 60 seconds). Concurrent submissions with the same key and body share one data pull. A newly published rule set
+takes effect within 30 seconds.
 
 | Request | Response |
 | --- | --- |
-| `POST /api/applications` + header `Idempotency-Key` (8-100 chars of `A-Za-z0-9_-`), body `SubmitRequest` | 201 `{ application: ApplicationDetail, duplicate: false }`; repeat: 200, `duplicate: true`; same key, other body: 409 `idempotency_key_reuse`; 400; 429 `demo_cap` |
+| `POST /api/applications` + header `Idempotency-Key` (8-100 chars of `A-Za-z0-9_-`), body `SubmitRequest` | 201 `{ application: ApplicationDetail, duplicate: false }`; repeat: 200, `duplicate: true`; same key, other body: 409 `idempotency_key_reuse`; 400; 401 `unknown_reviewer` when the demo is off; 429 `demo_cap` (demo only) |
 | `POST /api/applications/{id}/replay` | 200 `{ matches: boolean, ruleSetVersion, recorded: DecisionResult, replayed: DecisionResult }`, 404 |
 | `POST /api/applications/{id}/override` + `X-Reviewer`, body `{ reason }` | 201 `ReviewView`; 404; 409 `not_declined` / `override_exists`; 400 `invalid_reason` |
 | `POST /api/reviews/claim-next` + `X-Reviewer` | 200 `ReviewView`, 204 when nothing is claimable |
@@ -76,6 +81,10 @@ because it is copied into the audit log.
 In demo mode only SSNs starting with 9 are accepted (never issued to people), so a real one cannot be typed in.
 The fake providers are deterministic: the same SSN always gets the same data. These last four digits are fixed;
 any other SSN gets plausible data derived from a hash of it.
+
+A source is paused (`CircuitOpen`) after 5 calls in a row fail because the source is unhealthy: a timeout, a transport
+error, 408, 429 or 5xx. Other errors do not count, and neither does the `bureau-outage` preset, whose failure is
+specific to that applicant; the demo outage switch does count.
 
 All presets ask for 18,000.00 over 60 months, collateral 22,000.00, stated income 7,000.00 a month.
 
