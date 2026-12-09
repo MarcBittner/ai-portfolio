@@ -25,7 +25,7 @@ def apply_changes(base: Policy, changes: dict) -> Policy:
             raise BadPolicy(f"unknown field {str(key)[:40]!r}")
         if key in CHOICES:
             if value not in CHOICES[key]:
-                raise BadPolicy(f"{key} must be one of {', '.join(CHOICES[key])}")
+                raise BadPolicy(f"{key} {str(value)[:20]!r} is not allowed; it must be one of {', '.join(CHOICES[key])}")
         elif key == "checkpoint":
             if not isinstance(value, bool):
                 raise BadPolicy("checkpoint must be true or false")
