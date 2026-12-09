@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB net-class review desk</title>
+<style>
+  :root { --bg:#0f1419; --panel:#182028; --line:#2a3642; --text:#e6edf3; --dim:#93a4b5; --bad:#ff6b6b; --ok:#4fd18b; --accent:#6cb6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, sans-serif; }
+  header { padding:16px 20px 4px; }
+  h1 { margin:0 0 4px; font-size:20px; }
+  h2 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
+  p { margin:4px 0; }
+  .dim { color:var(--dim); }
+  main { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr); gap:14px; padding:12px 20px 24px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:14px; min-width:0; }
+  svg { width:100%; height:auto; background:#0b2a1e; border-radius:6px; display:block; }
+  button { background:#223041; color:var(--text); border:1px solid #3a4b5e; border-radius:6px; padding:6px 12px; cursor:pointer; font:inherit; }
+  button.go { background:#1f6f43; border-color:#2f9a60; }
+  button:disabled { opacity:.5; cursor:default; }
+  .item { border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:6px; cursor:pointer; }
+  .item.sel { border-color:var(--accent); background:#1d2a38; }
+  .tag { display:inline-block; font-size:11px; border-radius:4px; padding:0 6px; margin-right:6px; border:1px solid currentColor; }
+  .fixable { color:var(--ok); } .manual { color:#f2b84b; }
+  pre { background:#0b1015; border-radius:6px; padding:8px; overflow-x:auto; white-space:pre-wrap; font-size:12px; }
+  .minus { color:var(--bad); } .plus { color:var(--ok); }
+  table { border-collapse:collapse; width:100%; }
+  td, th { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1>PCB net-class review desk</h1>
+  <p>An auto-routed board, checked against its net classes. Code finds each violation and only offers a fix it has re-checked. A model helps classify nets and explain risks. You approve.</p>
+  <p class="dim">Invented board. Try: pick a violation → <b>Approve fix</b>, look at the one that is refused, then classify the unlabelled net.</p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2 id="title">Board</h2>
+      <svg id="board" role="img" aria-label="Board with violations circled"></svg>
+      <p class="dim">Red: net with a violation. Blue dashed: bottom layer. With a violation selected, green shows the proposed change.</p>
+    </section>
+    <section>
+      <h2>Selected violation</h2>
+      <div id="detail" class="dim">Pick a violation.</div>
+    </section>
+  </div>
+  <div>
+    <section id="classify"></section>
+    <section>
+      <h2 id="count">Violations</h2>
+      <div id="list"></div>
+    </section>
+    <section>
+      <h2>Approved changes</h2>
+      <ol id="log"></ol>
+      <button id="reset">Reset board</button>
+    </section>
+    <section>
+      <h2>Eval: planted faults</h2>
+      <button id="evalbtn">Run eval</button>
+      <div id="eval"></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+let steps = [], data = null, selected = null;
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? n[k] = v : n.setAttribute(k, v);
+  n.append(...kids);
+  return n;
+}
+function svg(tag, attrs) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  $("board").append(n);
+  return n;
+}
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "request failed");
+  return r.json();
+}
+async function load() {
+  data = await api("/api/review", { steps });
+  if (!data.violations.some(v => v.id === selected)) selected = data.violations[0]?.id ?? null;
+  render();
+}
+function line(t, color, extra = {}) {
+  svg("polyline", { points: t.points.map(p => p.join(",")).join(" "), fill: "none", stroke: color,
+    "stroke-width": Math.max(t.width, 0.14), "stroke-linejoin": "round", ...extra });
+}
+function draw() {
+  const board = data.board, v = data.violations.find(x => x.id === selected);
+  $("board").replaceChildren();
+  $("board").setAttribute("viewBox", `0 0 ${data.size[0]} ${data.size[1]}`);
+  const bad = new Set(data.violations.flatMap(x => x.nets));
+  const labelled = new Set();
+  let lastLabel = -9;
+  for (const t of board.traces) {
+    const color = bad.has(t.net) ? "#ff6b6b" : board.nets[t.net].class ? "#d9a441" : "#c9d1d9";
+    line(t, t.layer === "bottom" ? "#6cb6ff" : color, t.layer === "bottom" ? { "stroke-dasharray": "0.8 0.4" } : {});
+    if (!labelled.has(t.net)) {
+      labelled.add(t.net);
+      const [x, y] = t.points[0];
+      lastLabel = Math.max(y - 0.45, lastLabel + 1.05);
+      svg("text", { x: x - 3.5, y: lastLabel, fill: "#cfe3d8", "font-size": 0.95 }).textContent =
+        t.net + (board.nets[t.net].class ? "" : " (no class)");
+    }
+  }
+  for (const via of board.vias) svg("circle", { cx: via.x, cy: via.y, r: 0.45, fill: "#6cb6ff", stroke: "#fff", "stroke-width": 0.1 });
+  if (v?.fix.ok) for (const c of v.fix.diff) line(c.new, "#4fd18b", { "stroke-dasharray": "0.5 0.2", opacity: 0.95 });
+  for (const x of data.violations) {
+    const c = svg("circle", { cx: x.at[0], cy: x.at[1], r: x.id === selected ? 1.8 : 1.1, fill: "transparent",
+      stroke: x.id === selected ? "#fff" : "#ff6b6b", "stroke-width": 0.2 });
+    c.style.cursor = "pointer";
+    c.onclick = () => { selected = x.id; render(); };
+  }
+}
+function detail() {
+  const box = $("detail"), v = data.violations.find(x => x.id === selected);
+  box.className = v ? "" : "dim";
+  if (!v) { box.textContent = "No violations left on this board."; return; }
+  box.replaceChildren(el("p", {}, v.text));
+  if (v.fix.ok) {
+    box.append(el("p", { class: "fixable" }, `Verified fix: ${v.fix.summary}. All checks re-run: this clears and nothing new appears.`));
+    const pre = el("pre");
+    for (const c of v.fix.diff) {
+      pre.append(`@@ ${c.net} (${c.layer} layer)\n`);
+      for (const l of c.lines) pre.append(el("span", { class: l[0] === "-" ? "minus" : "plus" }, l + "\n"));
+    }
+    box.append(pre, el("button", { class: "go", id: "approve", onclick: () => { steps.push({ kind: "fix", target: v.id }); load(); } }, "Approve fix"));
+  } else {
+    box.append(el("p", { class: "manual" }, `Needs an engineer. ${v.fix.reason}`));
+  }
+  const out = el("p", { id: "why" });
+  const btn = el("button", { id: "explain", onclick: async () => {
+    btn.disabled = true; out.textContent = "Asking the model…";
+    try {
+      const r = await api("/api/explain", { steps, violation: v.id });
+      out.replaceChildren(r.text, el("br"), el("span", { class: "dim" }, r.source === "model"
+        ? `Written by ${r.label || "the model"} (tier: ${r.tier}). Numbers checked against the measurements.`
+        : `Checker's own wording; no model text used: ${r.note}.`));
+    } catch (e) { out.textContent = e.message; }
+    btn.disabled = false;
+  } }, "Explain the risk");
+  box.append(" ", btn, out);
+}
+function classify() {
+  const box = $("classify"), net = data.unclassified[0];
+  box.replaceChildren(el("h2", {}, "Unclassified nets"));
+  if (!net) { box.append(el("p", { class: "dim" }, "Every net has a class, so every rule is being applied.")); return; }
+  const out = el("div", { id: "suggestion" });
+  const btn = el("button", { id: "suggest", onclick: async () => {
+    btn.disabled = true; out.textContent = "Asking the model…";
+    try {
+      const r = await api("/api/suggest", { steps, net });
+      const pick = el("select", { id: "pick" }, ...Object.entries(data.classes).map(([k, c]) => el("option", { value: k }, c.label)));
+      pick.value = r.class;
+      out.replaceChildren(el("p", {}, `Suggested: ${data.classes[r.class].label} (from ${r.source}). ${r.note}`), pick, " ",
+        el("button", { class: "go", id: "assign", onclick: () => {
+          steps.push({ kind: "assign", target: net, value: pick.value }); selected = null; load();
+        } }, "Approve class"));
+    } catch (e) { out.textContent = e.message; btn.disabled = false; }
+  } }, `Suggest a class for ${net}`);
+  box.append(el("p", {}, `${net} has no class, so its spacing rule is not being checked.`), btn, out);
+}
+function render() {
+  $("title").textContent = `Board: ${data.board.name}`;
+  $("count").textContent = `Violations (${data.violations.length})`;
+  $("list").replaceChildren(...data.violations.map(v => el("div",
+    { class: "item" + (v.id === selected ? " sel" : ""), "data-id": v.id, onclick: () => { selected = v.id; render(); } },
+    el("span", { class: "tag " + (v.fix.ok ? "fixable" : "manual") }, v.fix.ok ? "fix ready" : "needs engineer"),
+    el("b", {}, v.rule), " ", v.nets.join(" / "))));
+  $("log").replaceChildren(...(data.log.length ? data.log.map(l => el("li", {}, l)) : [el("li", { class: "dim" }, "nothing yet")]));
+  classify(); draw(); detail();
+}
+$("reset").onclick = () => { steps = []; selected = null; load(); };
+$("evalbtn").onclick = async () => {
+  const r = await api("/api/eval");
+  const row = (cells, tag = "td") => el("tr", {}, ...cells.map(c => el(tag, {}, String(c))));
+  $("eval").replaceChildren(
+    el("table", {}, row(["Rule", "Planted", "Caught", "Auto-fixed"], "th"),
+      ...r.rules.map(x => row([x.rule, x.planted, x.caught, x.auto_fixed]))),
+    el("p", {}, `False alarms on ${r.clean_boards} clean boards: ${r.false_alarms}. Gate: ${r.gate}.`),
+    el("p", { class: "dim" }, `Net-class guess from names alone: ${r.name_rules.right} of ${r.name_rules.of}. That gap is why a person approves the class.`));
+};
+load();
+</script>
+</body>
+</html>
