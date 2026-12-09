@@ -1883,5 +1883,10 @@
     "name": "ai-analyst-pilot-desk",
     "tag": "One AI-analyst pilot from discovery notes to technical yes: requirements quoting the customer, a semantic-layer analyst that declines what it cannot answer, and a gate held by code.",
     "url": "https://ai-analyst-pilot-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "metered-llm-queue-slice",
+    "tag": "A family learning app's AI request path: filtered, queued, answered by a model, checked and priced, with a dead-letter queue, an eval gate and AWS Terraform (validated, not applied).",
+    "url": "https://metered-llm-queue-slice.demo.tanglement.ai"
   }
 ]
