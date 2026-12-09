@@ -11,7 +11,7 @@ from .changes import WORKLOAD, Change, Request
 from .stack import Stack
 from .verdict import compare, percentile, verdict
 
-SAMPLES = 80
+SAMPLES, WARMUP = 100, 15
 
 
 def own_org(caller: str) -> int | None:
@@ -30,12 +30,12 @@ class Gate:
         times: list[float] = []
         status, body = 0, b""
         try:
-            for i in range(SAMPLES + 3):
+            for i in range(SAMPLES + WARMUP):
                 start = time.perf_counter()
                 conn.request("GET", req.path, headers=headers)
                 res = conn.getresponse()
                 body, status = res.read(), res.status
-                if i >= 3:  # warm-up
+                if i >= WARMUP:  # PostgREST was just restarted
                     times.append((time.perf_counter() - start) * 1000)
                 if status >= 300:
                     break

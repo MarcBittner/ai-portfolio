@@ -32,7 +32,7 @@ let current;
 const api=async(path,body)=>{const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
 function pick(c,btn){current=c;document.querySelectorAll('#changes button').forEach(b=>b.classList.toggle('on',b===btn));
 $('why').textContent=c.why;$('sql').textContent=c.sql.replaceAll('; ',';\n');$('gate').innerHTML='';$('advice').innerHTML='';$('ai').hidden=true}
-const cell=r=>`${r.status} · ${r.rows} rows<br>p50 ${r.p50} ms · p99 ${r.p99} ms`;
+const cell=r=>r.status<300?`${r.status} · ${r.rows} rows<br>p50 ${r.p50} ms · p99 ${r.p99} ms`:`${r.status} refused or failed`;
 async function busy(btn,out,msg,fn){btn.disabled=true;out.innerHTML=`<p class="muted">${msg}</p>`;
 try{await fn()}catch(e){out.innerHTML=`<p class="label">Request failed (${esc(e.message)}). Try again.</p>`}btn.disabled=false}
 $('run').onclick=()=>busy($('run'),$('gate'),'Replaying the workload before and after the change…',async()=>{
