@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden path MCP desk</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #c5ccd6;border-radius:6px;background:#fff;cursor:pointer}
+button.go,nav button.on{background:#1f5fd1;color:#fff;border-color:#1f5fd1}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.card{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:12px;margin:10px 0;overflow-x:auto}
+textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace}
+pre{background:#0f1720;color:#e3e9f0;padding:10px;border-radius:6px;overflow:auto;max-height:380px;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e7ec;padding:5px 8px;text-align:left}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-weight:600;font-size:12.5px}
+.block,.bad{background:#fde2e0;color:#97180c}.warn{background:#fff0cf;color:#7a5200}.pass,.good{background:#dcf3e1;color:#155d27}
+.muted{color:#5d6875;font-size:13px}.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}[hidden]{display:none}
+</style></head><body><main>
+<h1>Golden path MCP desk</h1>
+<p>A platform team's golden path, published as tools a coding agent can call. Code decides; the model only proposes and explains, and every answer says who wrote it. All teams and data are made up.</p>
+<nav>
+<button data-tab="ask" class="on">1. Ask the platform</button><button data-tab="rev">2. Review a change</button>
+<button data-tab="score">3. Scorecard</button><button data-tab="mcp">4. Connect an agent</button><button data-tab="eval">5. Eval</button>
+</nav>
+
+<section id="ask">
+<div class="card"><div class="row" id="reqs"></div>
+<textarea id="request" rows="3" aria-label="Request"></textarea>
+<div class="row"><button class="go" id="run">Run</button></div></div>
+<div class="card" id="askout" hidden></div>
+</section>
+
+<section id="rev" hidden>
+<div class="card"><div class="row" id="diffs"></div>
+<textarea id="diff" rows="12" aria-label="Unified diff"></textarea>
+<div class="row"><button class="go" id="check">Run review gate</button></div></div>
+<div class="card" id="revout" hidden></div>
+</section>
+
+<section id="score" hidden>
+<div class="card" id="scoreout">Loading</div>
+<div class="card"><button class="go" id="brief">Write the recommendation</button><div id="briefout"></div></div>
+</section>
+
+<section id="mcp" hidden>
+<div class="card"><p>This server speaks the Model Context Protocol. Add it to Claude Code, then ask it to scaffold a service or review your diff:</p>
+<pre id="addcmd"></pre><div class="row"><button class="go" id="list">Call tools/list now</button></div><pre id="listout" hidden></pre></div>
+</section>
+
+<section id="eval" hidden><div class="card" id="evalout">Loading</div></section>
+<p class="muted">Synthetic data. Nothing is created in any cloud account.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async(path,body)=>{const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error("request failed ("+r.status+")");return r.status===202?null:r.json()};
+const table=(head,rows)=>"<table><tr>"+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")+"</table>";
+async function guard(button,out,fn){button.disabled=true;out.hidden=false;out.innerHTML="Working. A small model on a CPU can take up to a minute.";try{await fn()}catch(e){out.textContent=e.message}button.disabled=false}
+
+function renderScore(s){
+ const row=(n,d)=>[n,d.deploys_per_team_week,d.lead_time_hours+" h",d.change_failure_percent+"%",d.restore_hours+" h"];
+ return "<p><b>Adoption:</b> "+s.adoption.teams_on_path+" of "+s.adoption.teams+" teams, "+s.adoption.developers_percent+"% of developers. Last "+s.weeks+" weeks.</p>"
+ +"<h3>DORA</h3>"+table(["Group","Deploys per team per week","Lead time","Change failures","Time to restore"],[row("On the golden path",s.golden),row("Not yet",s.other)])
+ +"<h3>Teams</h3>"+table(["Team","Golden path","DX score","Hours lost per developer per week","Lead time"],s.teams.map(t=>[t.team,t.golden_path?"yes":"no",t.dx_score,t.hours_lost_per_dev_week,t.lead_time_hours+" h"]))
+ +"<h3>Next platform investment, by payback</h3>"+table(["Work","Hours saved per week","Engineer weeks","Payback (weeks)"],s.investments.map(i=>[esc(i.work),i.hours_saved_per_week,i.engineer_weeks,i.payback_weeks]));
+}
+function showFiles(files){
+ const names=Object.keys(files);
+ return "<div class=row>"+names.map(n=>"<button data-file='"+esc(n)+"'>"+esc(n)+"</button>").join("")+"</div><pre id=filebody></pre>";
+}
+$("run").onclick=()=>guard($("run"),$("askout"),async()=>{
+ const r=await api("/api/agent",{request:$("request").value});
+ let html="<p><span class='badge "+(r.plan.tool==="none"?"block":"pass")+"'>"+esc(r.plan.tool)+"</span> <span class=muted>"+esc(r.plan.note)+"</span></p>";
+ if(!r.call){$("askout").innerHTML=html+"<p>"+esc(r.message)+"</p>";return}
+ html+="<details><summary>MCP call sent</summary><pre>"+esc(JSON.stringify(r.call,null,2))+"</pre></details>";
+ const res=r.response.result;
+ if(res.isError){$("askout").innerHTML=html+"<p class='badge bad'>"+esc(res.content[0].text)+"</p>";return}
+ const data=res.structuredContent;
+ if(r.plan.tool==="delivery_scorecard"){$("askout").innerHTML=html+renderScore(data);return}
+ const s=data.spec;
+ $("askout").innerHTML=html+"<p><b>"+esc(s.name)+"</b>: team "+esc(s.team)+", "+esc(s.exposure)+", storage "+esc(s.store)+", tier "+esc(s.tier)+" ("+data.slo_percent+"% target). "+Object.keys(data.files).length+" files:</p>"+showFiles(data.files);
+ const show=n=>$("filebody").textContent=data.files[n];
+ $("askout").querySelectorAll("[data-file]").forEach(b=>b.onclick=()=>show(b.dataset.file));show("infra/main.tf");
+});
+$("check").onclick=()=>guard($("check"),$("revout"),async()=>{
+ const r=await api("/api/review",{diff:$("diff").value,explain:true});
+ let html="<p>Verdict: <span class='badge "+(r.verdict==="unreadable"?"warn":r.verdict)+"'>"+esc(r.verdict)+"</span> "+r.added+" lines added, "+r.removed+" removed</p>";
+ if(r.findings.length)html+=table(["Severity","Finding","Where","Fix"],r.findings.map(f=>["<span class='badge "+f.severity+"'>"+f.severity+"</span>",esc(f.title),esc(f.file)+":"+f.line,esc(f.fix)]));
+ if(r.comment)html+="<p>"+esc(r.comment.text)+"<br><span class=muted>"+esc(r.comment.label)+"</span></p>";
+ $("revout").innerHTML=html;
+});
+$("brief").onclick=()=>guard($("brief"),$("briefout"),async()=>{const r=await api("/api/brief",{});$("briefout").innerHTML="<p>"+esc(r.text)+"<br><span class=muted>"+esc(r.label)+"</span></p>"});
+$("list").onclick=async()=>{const r=await api("/mcp",{jsonrpc:"2.0",id:1,method:"tools/list"});$("listout").hidden=false;$("listout").textContent=JSON.stringify(r,null,2)};
+$("addcmd").textContent="claude mcp add --transport http golden-path "+location.origin+"/mcp";
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==b.dataset.tab);
+});
+(async()=>{
+ const s=await api("/api/samples");
+ const fill=(box,items,field,key)=>{items.forEach(it=>{const b=document.createElement("button");b.textContent=it.label;b.onclick=()=>{$(field).value=it[key];$(field==="request"?"askout":"revout").hidden=true};$(box).appendChild(b)});$(field).value=items[0][key]};
+ fill("reqs",s.requests,"request","text");fill("diffs",s.diffs,"diff","diff");
+ $("scoreout").innerHTML=renderScore(await api("/api/scorecard"));
+ const e=await api("/api/eval");
+ $("evalout").innerHTML="<p>Offline eval of the built-in planner and review gate: <span class='badge "+(e.passed?"good'>passes its floors":"bad'>below a floor")+"</span></p>"
+ +table(["Suite","Class","Correct","Floor"],e.rows.map(r=>[r.suite,r.class,r.correct+"/"+r.total,r.floor]))
+ +"<h3>Known misses</h3>"+table(["Suite","Case","Expected","Got"],e.misses.map(m=>[m.suite,esc(m.case),m.expected,m.got]));
+})();
+</script></body></html>
