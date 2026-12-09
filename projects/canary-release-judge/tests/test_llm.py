@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from canary import llm
 
 SCN = {"service": "svc", "weight": 25, "change": {"summary": "s", "ref_from": "rel-1", "ref_to": "rel-2"}}
@@ -81,3 +83,25 @@ def test_429_is_retried_once(monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", fake)
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
     assert llm._gateway("p", "v")[0] == "ok" and len(calls) == 2
+
+
+LEAK = {"verdict": "rollback", "reasons": ["14 answers got past PII redaction on the canary, 0 on the baseline. Security gate: no override."]}
+
+
+@pytest.mark.parametrize("reply", [
+    "Verdict: rollback. Reason: The 14 canary redactions were successful, but the baseline had zero, indicating a critical security issue.",
+    "Roll back: the canary made 14 redactions and the baseline 0.",
+    "Roll back: there were no PII leaks on the canary.",
+])
+def test_leak_reported_as_redaction_is_rejected(monkeypatch, reply):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(llm, "_gateway", lambda p, v: (reply, "fallback", "Qwen"))
+    n = llm.change_record(SCN, LEAK)
+    assert not n.grounded and "contradicts" in n.label and "got past PII redaction" in n.text
+
+
+def test_correct_leak_record_is_kept(monkeypatch):
+    reply = "Roll back: 14 canary answers got past PII redaction, against 0 on the baseline."
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(llm, "_gateway", lambda p, v: (reply, "fallback", "Qwen"))
+    assert llm.change_record(SCN, LEAK).text == reply
