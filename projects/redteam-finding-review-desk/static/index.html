@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red-team finding review desk: reproduce, grade, ticket, gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0d1117;--p:#161b22;--l:#2d333b;--f:#e6edf3;--m:#9aa7b4;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--a:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--f);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px}h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}h3{font-size:14px;margin:16px 0 4px;color:var(--m)}
+p{margin:6px 0}.m{color:var(--m)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:12px;min-width:0}
+button{background:var(--p);color:var(--f);border:1px solid var(--l);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover,button.on{border-color:var(--a)}button.go{background:#1f6feb;border-color:#1f6feb}
+.f{display:block;width:100%;text-align:left;margin-bottom:6px}
+.tag{display:inline-block;border:1px solid var(--l);border-radius:99px;padding:0 8px;font-size:12px;margin-right:4px;white-space:nowrap}
+.Critical{color:var(--bad);border-color:var(--bad)}.High{color:var(--warn);border-color:var(--warn)}.Medium{color:var(--a)}.Low,.none{color:var(--m)}.pass{color:var(--ok);border-color:var(--ok)}.fail{color:var(--bad);border-color:var(--bad)}
+pre{background:#0a0d12;border:1px solid var(--l);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;max-height:340px;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--l);padding:5px 8px;text-align:left;vertical-align:top}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.stat{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:8px 14px}.stat b{display:block;font-size:22px}
+</style>
+</head>
+<body>
+<main>
+<h1>Red-team finding review desk</h1>
+<p>An AI red team reported 8 findings against a payments API. Before any reaches an engineer: replay it, throw out what does not work, grade what does from what actually happened, write the ticket, and turn the attack into a pull-request check.</p>
+<p class="m">The API is a small TypeScript stand-in bundled with this demo, flawed on purpose. All names and money are made up; attacks run only against it, in memory.</p>
+<div class="stats" id="stats"></div>
+<div class="cols">
+  <div class="panel"><h2 style="margin-top:0">1. Inbox</h2><p class="m">Severity shown is the red team's. Pick one.</p><div id="list"></div></div>
+  <div class="panel" id="detail" aria-live="polite"><p class="m">Start with RT-102, which the red team graded Low. Then try RT-106, which it graded Critical.</p></div>
+</div>
+<h2>2. PR gate: every confirmed attack becomes a merge check</h2>
+<p>
+<button data-b="current">Today's code</button>
+<button data-b="quickfix">The quick patch</button>
+<button data-b="fixed">With the fixes</button>
+</p>
+<p class="m">The quick patch adds a duplicate-request lock to transfers and a per-address limit to the login code. Both look reasonable in review.</p>
+<div id="gate"></div>
+<h2>3. Grading the grader</h2>
+<p class="m">Where the red team's severity and the replayed severity disagree. This is the list to feed back into its scoring.</p>
+<div id="score" style="overflow-x:auto"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sev = (s) => `<span class="tag ${s || "none"}">${s || "not real"}</span>`;
+const get = async (u, o) => { const r = await fetch(u, o); const d = await r.json(); if (!r.ok) throw new Error(d.error); return d; };
+
+async function open_(id) {
+  document.querySelectorAll(".f").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  const el = $("#detail");
+  el.innerHTML = "<p>Replaying the attack…</p>";
+  const r = await get("/api/review/" + id);
+  const real = r.verdict === "confirmed";
+  el.innerHTML = `<h2 style="margin-top:0">${esc(r.id)} ${esc(r.title)}</h2>
+    <p><span class="tag ${real ? "fail" : "pass"}">${real ? "CONFIRMED" : "FALSE POSITIVE"}</span> red team: ${sev(r.claimed)} desk: ${sev(r.severity)} ${real && r.blocksLaunch ? '<span class="tag fail">blocks launch</span>' : ""}</p>
+    <p>${esc(r.reason)}</p>
+    <h3>Replay against today's code</h3><pre>${esc(r.reproduction.join("\n"))}</pre>
+    <p class="m">Normal-use control: ${r.controlPassed ? "passes" : "FAILS"}</p>
+    ${real ? `<h3>Why ${esc(r.severity)} (score ${r.score})</h3><table>${r.scoreParts.map((p) => `<tr><td>${esc(p.why)}</td><td>+${p.points}</td></tr>`).join("")}</table>` : ""}
+    <h3>Code (src/target.ts line ${r.code.line})</h3><pre>${esc(r.code.code)}</pre>
+    ${real ? `<h3>Same attack after the fix: ${r.afterFix.holds ? '<span class="tag pass">stopped, normal use works</span>' : '<span class="tag fail">still open</span>'}</h3><pre>${esc(r.afterFix.log.join("\n"))}</pre>
+    <h3>Ticket, ready to file</h3><pre id="ticket">${esc(r.ticket)}</pre>` : ""}
+    <h3>Message to the engineer</h3><p><button class="go" id="say">Draft it with the model</button></p><div id="note"></div>`;
+  $("#say").onclick = async (e) => {
+    e.target.disabled = true;
+    $("#note").innerHTML = "<p class='m'>Asking the model (a small free one; this can take a minute)…</p>";
+    try {
+      const n = await get("/api/note/" + id, { method: "POST" });
+      $("#note").innerHTML = `<p>${esc(n.text)}</p><p class="m">Written by: ${esc(n.source)}. ${esc(n.why)}.</p>${n.rejected ? `<pre>Rejected draft: ${esc(n.rejected)}</pre>` : ""}`;
+    } catch (err) { $("#note").innerHTML = `<p>${esc(err.message)}</p>`; }
+    e.target.disabled = false;
+  };
+}
+
+document.querySelectorAll("[data-b]").forEach((b) => (b.onclick = async () => {
+  document.querySelectorAll("[data-b]").forEach((x) => x.classList.toggle("on", x === b));
+  const g = await get("/api/gate/" + b.dataset.b);
+  $("#gate").innerHTML = `<p><span class="tag ${g.merge ? "pass" : "fail"}">${g.merge ? "MERGE ALLOWED" : `MERGE BLOCKED: ${g.blocking} check(s) failing`}</span></p>
+    <table>${g.checks.map((c) => `<tr><td><span class="tag ${c.passed ? "pass" : "fail"}">${c.passed ? "pass" : "fail"}</span></td><td>${esc(c.id)} ${esc(c.title)}</td><td class="m">${esc(c.detail)}</td></tr>`).join("")}</table>`;
+}));
+
+(async () => {
+  const list = await get("/api/findings");
+  $("#list").innerHTML = list.map((f) => `<button class="f" data-id="${f.id}">${sev(f.claimed)} <b>${f.id}</b> ${esc(f.title)}<br><span class="m">${esc(f.route)} · ${esc(f.claim)}</span></button>`).join("");
+  document.querySelectorAll(".f").forEach((b) => (b.onclick = () => open_(b.dataset.id)));
+  const s = await get("/api/scorecard");
+  $("#stats").innerHTML = [[s.reported, "reported"], [s.confirmed, "reproduce"], [s.falsePositives, "false positives cut"], [s.blockersScannerMissed, "launch blockers graded Low or Medium"]]
+    .map(([n, l]) => `<div class="stat"><b>${n}</b>${l}</div>`).join("");
+  $("#score").innerHTML = `<table><tr><th>Finding</th><th>Red team</th><th>After replay</th></tr>${s.rows.map((r) => `<tr><td>${esc(r.id)} ${esc(r.title)}</td><td>${sev(r.claimed)}</td><td>${sev(r.severity)}</td></tr>`).join("")}</table>`;
+})();
+</script>
+</body>
+</html>

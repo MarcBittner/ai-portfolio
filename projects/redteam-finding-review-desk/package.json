@@ -1,0 +1,13 @@
+{
+  "name": "redteam-finding-review-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/desk.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": { "typescript": "^5.8.0", "@types/node": "^22.15.0" }
+}
