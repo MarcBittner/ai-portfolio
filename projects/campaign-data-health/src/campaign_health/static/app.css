@@ -1,0 +1,26 @@
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202c;--mute:#5b6778;--line:#dde2ea;--ok:#157f4f;--bad:#b3261e;--warn:#9a6700;--accent:#2457d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.sub{margin:0 0 14px;color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;overflow-x:auto}
+button,select,input{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.verdict{border-left:6px solid var(--ok)}.verdict.fault{border-left-color:var(--bad)}.verdict.unexplained{border-left-color:var(--warn)}.verdict.real_change{border-left-color:var(--accent)}
+.verdict h2{font-size:20px}
+.graph span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:12px ui-monospace,monospace}
+.graph .ok{border-color:var(--ok);color:var(--ok)}.graph .failed_tests,.graph .held{border-color:var(--bad);color:var(--bad)}.graph .waiting_for_analyst{border-color:var(--warn);color:var(--warn)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+svg{width:100%;height:80px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.pass{color:var(--ok)}.fail{color:var(--bad);font-weight:600}
+code{font-size:12px;color:var(--mute);word-break:break-word}
+.note{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;margin:10px 0 4px}
+.label{font-size:13px;color:var(--mute)}
+input{flex:1;min-width:220px}
+a{color:var(--accent)}
