@@ -65,4 +65,5 @@ fetch("/api/samples").then(r=>r.json()).then(d=>{
   el("div",`Breaking edits caught: ${e.breaking.correct}/${e.breaking.total} · safe edits passed: ${e.safe.correct}/${e.safe.total} · compiler alone would catch only ${e.compileOnly.caught}/${e.compileOnly.total} of the breaking ones`),
   table(["Edit","Expected","Gate said","Compiler noticed"],e.rows.map(r=>[r.name,r.expect,el("span",r.got,r.ok?"ok":"breaking"),r.compileCaught?"yes":"no"])));
 });
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

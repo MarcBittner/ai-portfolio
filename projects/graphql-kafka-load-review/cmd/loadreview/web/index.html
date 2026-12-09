@@ -51,4 +51,5 @@ const a=await api("/api/audit");$("verdict").innerHTML=`<p class="pass">Approved
 catch(e){$("verdict").innerHTML=`<p class="fail">Refused: ${esc(e.message)}</p>`}};
 (async()=>{scenarios=await api("/api/scenarios");$("sc").innerHTML=scenarios.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join("");reset();
 const e=await api("/api/eval");$("eval").innerHTML=`<table><tr><th>Scenario</th><th>Case</th><th>Expected</th><th>Got</th></tr>${e.rows.map(r=>`<tr><td>${r.scenario}</td><td>${r.case}</td><td>${r.want_pass?"pass":"fail"}</td><td class="${r.ok?"pass":"fail"}">${r.got_pass?"pass":"fail"}</td></tr>`).join("")}</table><p class="${e.pass?"pass":"fail"}">Regression gate: ${e.pass?"green":"RED"}</p>`})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
