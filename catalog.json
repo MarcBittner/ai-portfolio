@@ -1723,5 +1723,10 @@
     "name": "phone-request-concierge",
     "tag": "A phoned-in request from an older adult becomes a booked service: rules and a grounded model read it, the dispatcher retries and fails over, emergencies go to a person.",
     "url": "https://phone-request-concierge.demo.tanglement.ai"
+  },
+  {
+    "name": "storage-vault-health-desk",
+    "tag": "Storage-vault health: code computes spare shards, failure-domain alerts and a patch-reboot gate; a model drafts the incident brief and code checks its citations.",
+    "url": "https://storage-vault-health-desk.demo.tanglement.ai"
   }
 ]
