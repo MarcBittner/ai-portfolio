@@ -1943,5 +1943,10 @@
     "name": "gpu-queue-ops-desk",
     "tag": "A GPU cluster desk: plain-words job requests become Kubernetes and Slurm files, three schedulers are compared, node repairs need approval, and the roadmap is simulated.",
     "url": "https://gpu-queue-ops-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-onsite-rollout-desk",
+    "tag": "Install an AI agent into a customer environment, break its sign-in, network or integrations, then diagnose from the trace, fix and rerun; a model proposes each step and code decides.",
+    "url": "https://agent-onsite-rollout-desk.demo.tanglement.ai"
   }
 ]
