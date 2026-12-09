@@ -89,4 +89,5 @@ $('#srch').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;const r=a
   if(!info.gateway)$('.honest').textContent+=' No model gateway is configured on this host: answers are extractive.';
   const ev=(await api('/api/eval')).b,e=ev.rows,ab=ev.abstention;
   $('#eval').innerHTML='<table><tr><th>retrieval mode</th><th>MRR</th><th>recall@3</th><th>top-1</th></tr>'+e.map(r=>`<tr><td>${r.mode}</td><td>${r.mrr.toFixed(3)}</td><td>${r.recall_at_3.toFixed(3)}</td><td>${r.top1.toFixed(3)}</td></tr>`).join('')+'</table><div class="small" style="margin-top:6px">Abstention: the system refused '+ab.FalseAbstain+' of '+ab.InScope+' answerable questions (too cautious) and '+ab.CorrectAbstain+' of '+ab.OutOfScope+' unanswerable ones (the other '+(ab.OutOfScope-ab.CorrectAbstain)+' got an answer from the nearest segment).</div>'})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

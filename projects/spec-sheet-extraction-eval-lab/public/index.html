@@ -83,4 +83,5 @@ async function loadMatch(){const r=await api("/api/resolve"),A=Object.fromEntrie
  $("#doc").innerHTML=docs.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join("");$("#doc").value="r04";
  const vs=Object.entries(cfg.versions).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");$("#ver").innerHTML=vs;$("#ver").value="v2";$("#ev").innerHTML=vs;$("#ev").value="v2";
  $("#text").textContent=docs.find(d=>d.id==="r04").text;if(!cfg.model)$("#b-model").disabled=true})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
