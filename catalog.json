@@ -2048,5 +2048,10 @@
     "name": "partner-launch-control",
     "tag": "One partner launch end to end: signed sandbox API, webhook service levels, a schema change gate, approval-gated agent tools over MCP and an evidence-based go/no-go.",
     "url": "https://partner-launch-control.demo.tanglement.ai"
+  },
+  {
+    "name": "rails-kube-cutover-desk",
+    "tag": "Moving a payments-style Rails monolith from EC2 to Kubernetes: code hazards by line, rule-built manifests checked against a model review, a batch-cutoff release gate and an SLI rollback.",
+    "url": "https://rails-kube-cutover-desk.demo.tanglement.ai"
   }
 ]
