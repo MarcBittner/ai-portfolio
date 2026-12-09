@@ -2033,5 +2033,10 @@
     "name": "windows-fleet-rehydrate-desk",
     "tag": "Windows on EC2 from a plain-words request: CloudFormation from a golden image, guardrail checks, canary-gated rebuilds and post-move troubleshooting.",
     "url": "https://windows-fleet-rehydrate-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "telemetry-cardinality-budget-desk",
+    "tag": "Telemetry series budgets per namespace: a model proposes pipeline rules, code measures the saving and blocks any that would blind an alert or customer chart, and a person approves.",
+    "url": "https://telemetry-cardinality-budget-desk.demo.tanglement.ai"
   }
 ]
