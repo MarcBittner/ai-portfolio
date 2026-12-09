@@ -64,6 +64,11 @@ def test_record_rejects_effect_the_facts_do_not_show(monkeypatch):
     assert "rejected" in out["source"]
 
 
+def test_claim_check_catches_base_form_verbs():
+    assert delivery.check_claims("Running every suite would cost $769 and increase waiting times for all teams.")
+    assert delivery.check_claims("More test suites increase the web team's QA wait.")
+
+
 def test_record_keeps_supported_recommendation(monkeypatch):
     good = "Run the affected suites to cut cost from $769 to $246. Start with the mobile team, which waits longest in QA, to reduce that wait."
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply(good, "free", "m"))
