@@ -1,4 +1,4 @@
-"""Customer-facing wave briefing. The model rewrites computed facts; a figure it invents rejects it."""
+"""Customer-facing wave briefing. The model rewrites computed facts; a figure it invents or a "do nothing" step rejects it."""
 
 from __future__ import annotations
 
@@ -12,9 +12,10 @@ SYSTEM = ("You are a migration engineer briefing the customer's team. In at most
 
 
 def facts(wave: dict[str, Any], blockers: list[dict[str, str]]) -> str:
-    todo = "; ".join(f"{b['host']}: {b['title'].lower()}" for b in blockers) or "nothing"
+    todo = "; ".join(f"{b['host']}: {b['title'].lower()}" for b in blockers)
+    first = f"Fix first: {todo}." if todo else "There are no open blockers to fix before this wave."
     return (f"Wave {wave['id']}, weeks {wave['weeks'][0]} to {wave['weeks'][1]}. Hosts: {', '.join(wave['hosts'])}. "
-            f"Data to copy: {wave['data_gb']} GB, about {wave['sync_hours']} hours. Fix first: {todo}.")
+            f"Data to copy: {wave['data_gb']} GB, about {wave['sync_hours']} hours. {first}")
 
 
 def numbers_ok(text: str, source: str) -> bool:
@@ -22,6 +23,9 @@ def numbers_ok(text: str, source: str) -> bool:
         return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", s)}
 
     return nums(text) <= nums(source)
+
+
+IDLE = re.compile(r"\b(?:do|fix|change|prepare) nothing\b|\b(?:first|firstly),? nothing\b", re.I)
 
 
 def write(wave: dict[str, Any], blockers: list[dict[str, str]], use_llm: bool, visitor: str) -> dict[str, str]:
@@ -34,6 +38,6 @@ def write(wave: dict[str, Any], blockers: list[dict[str, str]], use_llm: bool, v
         return {"text": f, "source": "offline rules (free model limit reached)"}
     if reply is None:
         return {"text": f, "source": llm.source_label(None)}
-    if not numbers_ok(reply.text, f):
+    if not numbers_ok(reply.text, f) or IDLE.search(reply.text):
         return {"text": f, "source": llm.source_label(reply, used_fallback=True)}
     return {"text": reply.text, "source": llm.source_label(reply)}
