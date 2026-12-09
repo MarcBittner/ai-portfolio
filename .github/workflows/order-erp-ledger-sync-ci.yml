@@ -121,7 +121,8 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-          source-root: projects/order-erp-ledger-sync
+          config: |
+            paths: [projects/order-erp-ledger-sync]
       - run: dotnet build src/OrderLedger.Api -c Release
         if: matrix.language == 'csharp'
         working-directory: projects/order-erp-ledger-sync
