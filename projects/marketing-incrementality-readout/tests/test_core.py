@@ -96,3 +96,9 @@ def test_split_decimals_are_joined_before_the_check():
     text = assistant.join_decimals("Lift was 3. 9% with a 0. 007 chance. We ran 2. 4 regions followed.")
     assert text.startswith("Lift was 3.9% with a 0.007 chance.")
     assert assistant.join_decimals("a return of 1. 64.") == "a return of 1.64."
+
+
+def test_verdict_guard():
+    assert assistant.overrules_verdict("Increase the budget next quarter.", "no_lift")
+    assert not assistant.overrules_verdict("Re-run with more regions before deciding.", "underpowered")
+    assert not assistant.overrules_verdict("Allocate more resources here.", "pays_back")

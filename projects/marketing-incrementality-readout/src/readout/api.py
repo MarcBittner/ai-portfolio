@@ -82,7 +82,7 @@ def geo_readout(body: ReadoutIn, request: Request):
     res = geo.analyze(geo.make_panel(scn, body.seed % 10_000))
     facts = assistant.geo_facts(res, scn["platform_roas"], scn["channel"])
     return assistant.readout(facts, assistant.template_readout(res, scn["platform_roas"], scn["channel"]),
-                             _budget(request))
+                             _budget(request), verdict=res["verdict"])
 
 
 @app.get("/api/mmm")
