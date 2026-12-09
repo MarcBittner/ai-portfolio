@@ -31,7 +31,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.refresh();
-    this.timer = setInterval(() => this.refresh(), 1000);
+    this.timer = setInterval(() => { if (!document.hidden) this.refresh(); }, 1000);
   }
 
   ngOnDestroy(): void {
