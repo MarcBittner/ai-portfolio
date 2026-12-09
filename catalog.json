@@ -2118,5 +2118,10 @@
     "name": "mailroom-triage-router",
     "tag": "Scanned business mail is classified and routed: a model proposes, code checks the class, check amount and payee against the scan and the workflow rules, a person approves.",
     "url": "https://mailroom-triage-router.demo.tanglement.ai"
+  },
+  {
+    "name": "benefit-payout-run-desk",
+    "tag": "A government-benefit payout run: idempotent submission with bounded retries, a double-entry ledger, holds before money moves, and bank-file reconciliation, with the operations note checked by code.",
+    "url": "https://benefit-payout-run-desk.demo.tanglement.ai"
   }
 ]
