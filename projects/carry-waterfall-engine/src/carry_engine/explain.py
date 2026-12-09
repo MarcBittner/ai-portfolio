@@ -1,5 +1,5 @@
-"""Plain-language payout explanation. The model only words facts the engine computed; any figure
-that is not among them rejects the whole answer."""
+"""Plain-language payout explanation. The model only rewords the engine's explanation; an invented
+figure, or dollar amounts that differ from it in content or order, reject the whole answer."""
 
 from __future__ import annotations
 
@@ -9,8 +9,9 @@ from decimal import Decimal
 from . import llm
 
 SYSTEM = (
-    "Explain to a fund team member why their carry is this amount, in at most three short "
-    "sentences. Use only the figures given, written exactly as given. Do not calculate."
+    "Rewrite this explanation of a fund team member's carry in plain words, in at most three "
+    "short sentences. Keep every dollar amount, in the same order, describing the same thing. "
+    "Do not add figures. Do not calculate."
 )
 
 
@@ -41,6 +42,10 @@ def figures(text: str) -> set[Decimal]:
     return {Decimal(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
 
 
+def amounts(text: str) -> list[Decimal]:
+    return [Decimal(n.replace(",", "")) for n in re.findall(r"\$(\d[\d,]*(?:\.\d+)?)", text)]
+
+
 def template(facts: list[str]) -> str:
     v = dict(f.split(": ", 1) for f in facts)
     return (
@@ -54,10 +59,14 @@ def template(facts: list[str]) -> str:
 
 def explain(result: dict, alloc: dict, member: str, visitor: str = "") -> dict:
     facts = facts_for(result, alloc, member)
-    reply = llm.chat(SYSTEM, "\n".join(facts), visitor=visitor, max_tokens=140)
+    computed = template(facts)
+    reply = llm.chat(SYSTEM, computed, visitor=visitor, max_tokens=180)
     invented: list[str] = []
+    misstated = False
     if reply:
         invented = sorted(str(n) for n in figures(reply.text) - figures("\n".join(facts)))
-    use_model = bool(reply) and not invented
-    return {"text": reply.text if use_model else template(facts), "facts": facts,
-            "invented": invented, "source": llm.source_label(reply, bool(invented))}
+        misstated = amounts(reply.text) != amounts(computed)
+    rejected = bool(invented) or misstated
+    return {"text": reply.text if reply and not rejected else computed, "facts": facts,
+            "invented": invented, "misstated": misstated,
+            "source": llm.source_label(reply, rejected)}
