@@ -10,16 +10,21 @@ permissions:
 jobs:
   build-test:
     runs-on: [self-hosted, paradox]
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: projects/order-erp-ledger-sync
     services:
       mssql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
+        # 2022-latest fails to start on the PARADOX WSL 6.6 kernel ("sqlservr.sfp is invalid"); CU16 runs.
+        image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
         env:
           ACCEPT_EULA: "Y"
           MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
         ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
+          --health-interval 5s --health-timeout 5s --health-retries 24
     env:
       ORDERLEDGER_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
     steps:
