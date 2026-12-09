@@ -1,0 +1,38 @@
+name: readme-demos
+# Adds every live project under projects/ to the README "Live demos" table,
+# catalog.json and scripts/live-urls.json (scripts/readme-demos.py).
+on:
+  push:
+    branches: [main]
+    paths: ["projects/**", "scripts/not-live-demos.txt", "scripts/readme-demos.py"]
+  schedule:
+    - cron: "30 13 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: readme-demos
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: python3 scripts/readme-demos.py --write --probe
+      - name: commit and push if anything was added
+        run: |
+          if git diff --quiet; then echo "README already lists every live demo"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "README, catalog, live-urls: add new live demos"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull -q --rebase origin main
+          done
+          exit 1
