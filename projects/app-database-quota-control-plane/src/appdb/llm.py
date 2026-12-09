@@ -15,7 +15,7 @@ from .engine import AppDatabase
 SYSTEM = ("You design SQLite schemas for small community apps. Reply with SQL only: two or three CREATE TABLE statements, "
           "each ending with a semicolon. Short column lists. No comments, no explanation.")
 MAX_TOKENS = 220
-TIMEOUT = 45
+TIMEOUT = 60
 MAX_STATEMENTS = 8
 
 TEMPLATES = {

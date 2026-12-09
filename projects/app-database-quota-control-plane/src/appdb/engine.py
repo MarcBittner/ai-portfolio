@@ -88,7 +88,12 @@ class AppDatabase:
         with self.lock, self._admin() as db:
             pages = plan.storage_kb * 1024 // PAGE
             if self._pragma("page_count") > pages:
-                db.execute("VACUUM")
+                # VACUUM attaches a scratch database internally.
+                db.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 1)
+                try:
+                    db.execute("VACUUM")
+                finally:
+                    db.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 0)
             if self._pragma("page_count") > pages:
                 return f"data is larger than the {plan.storage_kb} KB allowed on {name}; delete some first"
             self._apply_plan(plan)
@@ -97,7 +102,7 @@ class AppDatabase:
     def usage(self) -> dict:
         with self.lock, self._admin() as db:
             used = (self._pragma("page_count") - self._pragma("freelist_count")) * PAGE // 1024
-            tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+            tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid")]
         return {"id": self.id, "name": self.name, "plan": self.plan.public(), "used_kb": used, "tables": tables,
                 "tokens": self.bucket.available(), "served": self.served, "refused": self.refused}
 
@@ -172,7 +177,7 @@ class AppDatabase:
 
 def _sample(column: str, kind: str, i: int):
     name, kind = column.lower(), kind.upper()
-    if name.endswith("_id"):
+    if name.endswith("id"):
         return i
     if "INT" in kind or "BOOL" in kind:
         return i * 10

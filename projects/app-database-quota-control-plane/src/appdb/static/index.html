@@ -115,7 +115,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.table){$('sql').value=`SELECT * FROM "${t.dataset.table}" LIMIT 10`;$('run').click()}
   if(t.dataset.drill)busy(t,'drill',async()=>{
     const d=await call(`/api/apps/${selected}/drill`,{kind:t.dataset.drill});update(d.app);await load();
-    $('drill').innerHTML=`<pre>${esc(d.sql)}</pre><span class="tag bad">${esc(d.code)}</span> ${esc(d.summary)}<br><span class="tag ${d.neighbour.ok?'':'bad'}">${esc(d.neighbour.name)} ${d.neighbour.ok?'unaffected':'affected'}</span> <span class="dim">its query answered in ${d.neighbour.ms} ms</span>`;
+    $('drill').innerHTML=`<pre>${esc(d.sql)}</pre><span class="tag bad">${esc(d.code)}</span> ${esc(d.summary)}<br><span class="tag ${d.neighbour.ok?'':'bad'}">${esc(d.neighbour.name)} ${d.neighbour.ok?'unaffected':'affected'}</span> <span class="dim">its query answered in ${d.neighbour.ms<1?'under 1':d.neighbour.ms} ms</span>`;
   });
   if(t.dataset.plan)busy(t,'planmsg',async()=>{
     const d=await call(`/api/apps/${selected}/plan`,{plan:t.dataset.plan});update(d.app);
