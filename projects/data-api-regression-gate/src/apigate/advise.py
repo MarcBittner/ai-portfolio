@@ -8,17 +8,23 @@ from . import llm
 from .changes import Change
 
 SYSTEM = (
-    "You review Postgres changes behind a PostgREST API. Tables have row level security.\n"
-    "Facts: a view ignores the caller's row level security unless it is set with "
-    "(security_invoker = true). A policy should compare the column to (SELECT current_org()) "
-    "with no casts, so an index can be used. Clients break when a column they select is renamed. "
-    "A filter plus sort needs a matching composite index.\n"
-    "Answer in exactly three lines:\n"
-    "CAUSE: one sentence saying why the change caused the findings.\n"
-    "FIX: exactly one statement, starting ALTER or CREATE INDEX, that repairs it and keeps "
-    "what the change was for. Never DROP.\n"
-    "NOTE: two plain sentences for the weekly update: impact and next step."
+    "You repair Postgres changes behind a PostgREST API. Reply with three lines and nothing else.\n"
+    "CAUSE: <why the change caused the findings, one sentence>\n"
+    "FIX: <one SQL statement taken from the repair patterns, with real names>\n"
+    "NOTE: <impact and next step for the weekly update, two sentences>"
 )
+
+# The runbook: only the entries that match the measured findings go into the prompt.
+PLAYBOOK = {
+    "access": ["A view skips row level security unless told otherwise: "
+               "ALTER VIEW view_name SET (security_invoker = true)"],
+    "breaking": ["Clients still select a renamed column, so rename it back: "
+                 "ALTER TABLE table_name RENAME COLUMN new_name TO old_name"],
+    "latency": ["If the change dropped an index, create it again: "
+                "CREATE INDEX index_name ON table_name (first_column, second_column DESC)",
+                "If the change altered a policy, compare the bare column so the index is used: "
+                "ALTER POLICY policy_name ON table_name USING (column = (SELECT current_org()))"],
+}
 
 MAX_TOKENS = 180
 
@@ -38,18 +44,25 @@ def prompt(change: Change, gate: dict) -> str:
         for f in gate["findings"] if f["kind"] != "latency"))
     if any(f["kind"] == "latency" for f in gate["findings"]):
         findings += "\n- latency: reads of an organisation's tickets became several times slower"
+    kinds = {f["kind"] for f in gate["findings"]}
+    # An access leak outranks the rows that changed because of it.
+    first = next((k for k in ("access", "breaking", "latency") if k in kinds), "")
+    patterns = "\n".join(f"- {entry}" for entry in PLAYBOOK.get(first, []))
     return (
-        "Schema: tickets(id, org_id, status, priority, subject, created_at); view ticket_report "
-        "over tickets. Policy own_tickets: org_id = (SELECT current_org()). Inbox queries filter "
-        "by org_id and sort by created_at DESC.\n"
-        f"Change applied:\n{change.up}\nFindings:\n{findings.strip()}"
+        "Schema before the change: tickets(id, org_id, status, priority, subject, created_at); "
+        "indexes tickets_pkey (id) and tickets_org_created (org_id, created_at DESC); view "
+        "ticket_report over tickets; policy own_tickets: org_id = (SELECT current_org()). "
+        "Inbox reads filter by org_id and sort by created_at.\n"
+        f"Change applied:\n{change.up}\nFindings:\n{findings.strip()}\n"
+        f"Repair patterns:\n{patterns}"
     )
 
 
 def parse(text: str) -> dict:
     out = {"cause": "", "fix": "", "note": ""}
-    key = ""
-    for line in text.replace("**", "").splitlines():
+    key = "cause"  # small models often drop the first label
+    text = re.sub(r"\s+(FIX|NOTE):", r"\n\1:", text.replace("**", ""))
+    for line in text.splitlines():
         match = re.match(r"\s*(CAUSE|FIX|NOTE)\s*:\s*(.*)", line, re.IGNORECASE)
         if match:
             key = match.group(1).lower()
