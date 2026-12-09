@@ -934,5 +934,6 @@ boot();
 </script>
 <script>/* POLISH KIT: wrap wordmark text in an inline span so the gradient sheen renders (background-clip:text is unreliable on the flex .brand) — the markup already ships .brandword; this only fixes any stray bare text node */
 (function(){try{document.querySelectorAll('.brand').forEach(function(b){Array.prototype.slice.call(b.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){var s=document.createElement('span');s.className='brandword';s.textContent=n.textContent.trim();b.replaceChild(s,n);}});});}catch(e){}})();</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>
