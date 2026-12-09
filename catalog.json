@@ -2618,5 +2618,10 @@
     "name": "subagent-run-console",
     "tag": "One coordinator and five subagents answer a small business's calls and texts: durable run history, retries, once-only sends, per-agent tool limits, cost metering and replay.",
     "url": "https://subagent-run-console.demo.tanglement.ai"
+  },
+  {
+    "name": "filing-agent-permission-platform",
+    "tag": "One permission check and audit trail shared by people and AI agents on tax filings: roles, jurisdiction and dollar scopes, second-person approval and a policy change gate.",
+    "url": "https://filing-agent-permission-platform.demo.tanglement.ai"
   }
 ]
