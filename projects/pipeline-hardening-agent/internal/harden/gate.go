@@ -153,6 +153,28 @@ func gateWorkflow(before, after string) []string {
 			}
 		}
 		why = append(why, gateWith(at, x.node, y.node, vars)...)
+		why = append(why, gateKept(at, x.node, y.node)...)
+	}
+	return why
+}
+
+// gateKept requires every outside value taken out of a script or prompt to still reach it through env.
+func gateKept(at string, x, y *yaml.Node) []string {
+	text := func(n *yaml.Node) string { return scalar(n, "run") + "\n" + scalar(field(n, "with"), "prompt") }
+	var why []string
+	for _, e := range untrusted(text(x)) {
+		if slices.Contains(untrusted(text(y)), e) {
+			continue
+		}
+		env, kept := field(y, "env"), false
+		for i := 0; env != nil && i+1 < len(env.Content); i += 2 {
+			m := exprs.FindStringSubmatch(env.Content[i+1].Value)
+			name := regexp.MustCompile(`\b` + regexp.QuoteMeta(env.Content[i].Value) + `\b`)
+			kept = kept || m != nil && m[1] == e && name.MatchString(text(y))
+		}
+		if !kept {
+			why = append(why, at+" loses the value of "+e+": it is not passed through env and used")
+		}
 	}
 	return why
 }
@@ -297,7 +319,57 @@ func gateDocker(before, after string) []string {
 			why = append(why, "runs a new command: "+c)
 		}
 	}
+	why = append(why, gatePaths(after)...)
 	sort.Strings(why)
+	return why
+}
+
+// gatePaths follows the binary through a multi-stage Go build: built, copied, then started.
+func gatePaths(src string) []string {
+	workdir, static := "/", false
+	built, shipped := map[string]bool{}, map[string]bool{}
+	var why []string
+	multi := false
+	abs := func(p string) string {
+		if path.IsAbs(p) {
+			return path.Clean(p)
+		}
+		return path.Join(workdir, p)
+	}
+	out := regexp.MustCompile(`go build\b.*? -o (\S+)`)
+	for _, in := range instructions(src) {
+		p := strings.Fields(in.text)
+		switch strings.ToUpper(p[0]) {
+		case "FROM":
+			workdir = "/"
+		case "WORKDIR":
+			if len(p) > 1 {
+				workdir = abs(p[1])
+			}
+		case "RUN":
+			if m := out.FindStringSubmatch(in.text); m != nil {
+				built[abs(m[1])] = true
+				static = strings.Contains(in.text, "CGO_ENABLED=0")
+			}
+		case "COPY":
+			if len(p) == 4 && strings.HasPrefix(p[1], "--from=") {
+				multi = true
+				from := path.Clean("/" + p[2])
+				if !built[from] {
+					why = append(why, "copies "+from+" from the build stage, but nothing builds that path")
+				}
+				shipped[abs(p[3])] = true
+			}
+		case "ENTRYPOINT", "CMD":
+			w := regexp.MustCompile(`[^\s\[\]",]+`).FindString(strings.TrimPrefix(in.text, p[0]))
+			if multi && strings.Contains(w, "/") && !shipped[abs(w)] {
+				why = append(why, "starts "+w+", which is not in the shipped image")
+			}
+		}
+	}
+	if multi && len(built) > 0 && !static {
+		why = append(why, "the Go build needs CGO_ENABLED=0 to run on a static image")
+	}
 	return why
 }
 

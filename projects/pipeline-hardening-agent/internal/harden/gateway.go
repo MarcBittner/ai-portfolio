@@ -28,31 +28,21 @@ func (g *Gateway) Complete(ctx context.Context, system, user, visitor string, ma
 		"max_tokens":  maxTokens,
 		"temperature": 0,
 	})
-	var resp *http.Response
-	for attempt := 0; ; attempt++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.URL+"/v1/chat/completions", bytes.NewReader(body))
-		if err != nil {
-			return "", "", "", err
-		}
-		req.Header.Set("content-type", "application/json")
-		req.Header.Set("x-visitor-id", visitor)
-		if resp, err = g.Client.Do(req); err != nil {
-			return "", "", "", errors.New("model gateway unreachable")
-		}
-		if resp.StatusCode != http.StatusTooManyRequests {
-			break
-		}
-		resp.Body.Close()
-		if attempt == 1 {
-			return "", "", "", errors.New("model queue or quota limit reached")
-		}
-		select {
-		case <-ctx.Done():
-			return "", "", "", ctx.Err()
-		case <-time.After(10 * time.Second):
-		}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.URL+"/v1/chat/completions", bytes.NewReader(body))
+	if err != nil {
+		return "", "", "", err
+	}
+	req.Header.Set("content-type", "application/json")
+	req.Header.Set("x-visitor-id", visitor)
+	resp, err := g.Client.Do(req)
+	if err != nil {
+		return "", "", "", errors.New("model gateway unreachable or too slow")
 	}
 	defer resp.Body.Close()
+	// The visitor is waiting, so a busy model is not retried; the rule fix takes over.
+	if resp.StatusCode == http.StatusTooManyRequests {
+		return "", "", "", errors.New("model queue or quota limit reached")
+	}
 	if resp.StatusCode != http.StatusOK {
 		return "", "", "", fmt.Errorf("model gateway status %d", resp.StatusCode)
 	}

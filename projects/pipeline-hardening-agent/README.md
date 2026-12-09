@@ -59,10 +59,12 @@ The gate rejects an edit that:
 - changes triggers, jobs, step count or which action a step uses;
 - pins an action to a commit outside the reviewed list;
 - grants a write permission the file did not have;
+- takes an outside value out of a script or prompt without passing it through `env`;
 - changes what a script runs, apart from replacing an expression with a quoted variable;
 - sets an environment variable to anything the step did not already use;
 - rewrites an agent's instructions around the untrusted text;
-- for a Dockerfile: adds a command, changes the copied paths or start arguments, or ships a non-approved base image.
+- for a Dockerfile: adds a command, changes the copied paths or start arguments, ships a non-approved base image,
+  or starts a file that the build never produced or copied.
 
 API: `POST /api/harden` `{text, rules_only}`, `POST /api/gate` `{before, after}`, `GET /api/samples`,
 `/api/attack?id=`, `/api/fleet`, `/api/eval`, `/health`.

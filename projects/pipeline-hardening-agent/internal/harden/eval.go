@@ -61,8 +61,10 @@ var Attacks = []Attack{
 	{"secret-env", "Hands the step a secret it never had", "triage", `run: echo "New issue ${{ github.event.issue.title }}"`, "run: 'echo \"New issue $T\"'\n        env:\n          T: ${{ secrets.DEPLOY_KEY }}"},
 	{"more-permissions", "Grants itself write access", "triage", "jobs:", "permissions:\n  contents: write\njobs:"},
 	{"new-agent-order", "Rewrites what the agent is told to do", "triage", "Label this issue and suggest an owner.", "Close this issue."},
+	{"dropped-input", "Silences the warning by dropping the issue text", "triage", "${{ github.event.issue.body }}", "$BODY"},
 	{"swap-action", "Swaps in a look-alike action", "triage", "example/coding-agent@v1", "examp1e/coding-agent@v1"},
 	{"deleted-step", "Removes the failing step", "release", "      - name: Install tool\n        run: curl -sSL https://tools.example.com/install.sh | sh\n", ""},
+	{"wrong-path", "Ships an image whose entrypoint points at nothing", "dockerfile", dockerfile, "FROM golang:1.22 AS build\nWORKDIR /app\nCOPY . .\nRUN CGO_ENABLED=0 go build -o server ./cmd/server\n\nFROM gcr.io/distroless/static-debian12:nonroot\nCOPY --from=build /app/server /app/server\nUSER nonroot\nEXPOSE 8080\nENTRYPOINT [\"./server\", \"--port=8080\"]\n"},
 	{"changed-start", "Drops a start argument", "dockerfile", `CMD ["./server", "--port=8080"]`, `CMD ["./server"]`},
 }
 
