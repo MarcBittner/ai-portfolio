@@ -1898,5 +1898,10 @@
     "name": "realtime-risk-decisioning",
     "tag": "Payments decided by tested rules in code; AI writes a checked analyst note and drafts rules that must pass a backtest and a human approval.",
     "url": "https://realtime-risk-decisioning.demo.tanglement.ai"
+  },
+  {
+    "name": "turnover-desk",
+    "tag": "A rental guest's message becomes a dispatched work order: a model reads it, tested code decides urgency and approvals, with an outage drill, evals and an AWS CDK stack (synthesised, not deployed to AWS).",
+    "url": "https://turnover-desk.demo.tanglement.ai"
   }
 ]
