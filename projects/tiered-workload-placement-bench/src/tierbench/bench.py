@@ -32,8 +32,8 @@ WORKLOADS = [
     Workload("recent", "A customer's 50 latest decisions", "recent rows for one tenant", 25, 60,
              "SELECT id, ts, amount, decision FROM events WHERE tenant = ? "
              "ORDER BY ts DESC LIMIT 50", "tenant"),
-    Workload("dashboard", "Customer dashboard: 7-day outcomes", "per-tenant aggregate over a window",
-             100, 30,
+    Workload("dashboard", "Customer dashboard: 7-day outcomes",
+             "per-tenant aggregate over a window", 100, 30,
              "SELECT decision, count(*), sum(amount) FROM events WHERE tenant = ? "
              "AND ts >= '2026-11-24 00:00:00' GROUP BY decision", "tenant"),
     Workload("rollup", "Portfolio rollup by country and outcome", "full-table group-by",
