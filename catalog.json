@@ -1743,5 +1743,10 @@
     "name": "collections-agent-golive-desk",
     "tag": "Taking a loan-collections agent live at a credit union: compliance rules are code, a model words the replies, and a golden-transcript gate blocks risky changes.",
     "url": "https://collections-agent-golive-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "iac-attack-path-backlog",
+    "tag": "Can someone on the internet reach the health data? Terraform is read as attack paths, fixes are ranked by paths closed, and a model only explains and sorts.",
+    "url": "https://iac-attack-path-backlog.demo.tanglement.ai"
   }
 ]
