@@ -8,12 +8,23 @@ from . import llm
 from .diagnose import ID_RE, known_ids
 
 SYSTEM = ("You write one short note for a cloud trainer who is recording a console walkthrough. Two sentences at most, plain words. "
-          "Only use ids, names and numbers from the FACTS. Rephrase the TEACHING POINT in your own words and end with one habit. Do not start with the word Lesson or Habit.")
+          "Only use ids, names and numbers from the FACTS, copied exactly. Rephrase the TEACHING POINT in your own words and end with one habit. "
+          "Start with a word, not a number. Do not write labels such as Fix, Lesson or Habit.")
+
+STRAY_RE = re.compile(r"^\s*\d+[.):]?\s+(?=[A-Z])|(?<=[.!?] )\d+\s+(?=[A-Z])")
 
 
 def facts(rec: dict) -> str:
     bad = [c for c in rec["checks"] if not c["ok"]]
-    return f"Problem: {rec['title']}. Failed: " + "; ".join(f"{c['title']} ({c['detail']})" for c in bad) + f". Fix: {'; '.join(rec['ops'])}. TEACHING POINT: {rec['lesson']}"
+    return "\n".join([f"Problem: {rec['title']}",
+                      "Failed: " + "; ".join(f"{c['title']} ({c['detail']})" for c in bad),
+                      f"Fix: {'; '.join(rec['ops'])}",
+                      f"TEACHING POINT: {rec['lesson']}"])
+
+
+def clean(text: str) -> str:
+    """The small model drops bare counters in front of sentences; they are not claims."""
+    return STRAY_RE.sub("", text).strip()
 
 
 def offline(rec: dict) -> str:
@@ -23,7 +34,7 @@ def offline(rec: dict) -> str:
 
 
 def check(text: str, rec: dict, account: dict) -> str:
-    allowed_ids = known_ids(account)
+    allowed_ids = known_ids(account) | set(ID_RE.findall(facts(rec)))
     for m in ID_RE.findall(text):
         if m not in allowed_ids:
             return f"invented id {m}"
@@ -31,6 +42,8 @@ def check(text: str, rec: dict, account: dict) -> str:
     for n in re.findall(r"\d+", text):
         if n not in allowed_nums:
             return f"invented number {n}"
+    if rec["kind"] == "public_bucket_audit" and re.search(r"\b(turn(ing)? off|disabl)", text, re.I):
+        return "says to switch the guard off, the computed fix turns it on"
     return ""
 
 
@@ -43,12 +56,13 @@ def trainer_note(rec: dict, account: dict, visitor: str = "") -> dict:
     base = {"text": offline(rec), "tier": "offline", "label": "computed text, no model", "model": "", "rejected": ""}
     if not llm.configured() or rec["root_cause"] == "none":
         return base
-    a = llm.chat(SYSTEM, "FACTS: " + facts(rec), visitor=visitor, max_tokens=70)
+    a = llm.chat(SYSTEM, f"FACTS:\n{facts(rec)}\n\nTrainer note:", visitor=visitor, max_tokens=70)
     if not a.text:
         return {**base, "label": f"model unavailable ({a.label}); computed text shown"}
-    why = check(a.text, rec, account)
+    text = clean(a.text)
+    why = check(text, rec, account) if text else "no sentence"
     if why:
         return {**base, "tier": "offline", "label": f"model text rejected ({why}); computed text shown", "rejected": a.text}
-    out = {"text": a.text, "tier": a.tier, "label": a.label, "model": a.model, "rejected": ""}
+    out = {"text": text, "tier": a.tier, "label": a.label, "model": a.model, "rejected": ""}
     _cache[rec["id"]] = out
     return out
