@@ -72,7 +72,7 @@ def write_test(state: State) -> State:
                 "steps": _step(state, "test", title="Prove the bug with a failing test", attempts=attempts,
                                ok=verdict["ok"])}
     if not attempts:
-        attempts.append({"source": source, "code": "NO BUG", "ok": False, "checks": []})
+        attempts.append({"source": source, "code": "(no failing test)", "ok": False, "checks": []})
     return {"test": "", "status": "no_defect",
             "steps": _step(state, "test", title="No failing test: no change is proposed", attempts=attempts, ok=False)}
 
