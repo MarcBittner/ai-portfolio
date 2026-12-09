@@ -79,4 +79,5 @@ $('eval').innerHTML=`<p>${Object.keys(m).map(k=>`<span class="b ${m[k]>=r.gates[
 <table><tr><th>anomaly case</th><th>expected</th><th>got</th></tr>${Object.entries(r.per_anomaly_case).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v.expected.join(', ')||'none')}</td><td>${esc(v.got.join(', ')||'none')}</td></tr>`).join('')}</table>
 <small>Hand-written sets (${r.sizes.unit} unit, ${r.sizes.anomaly} anomaly, ${r.sizes.semantic} column-name cases), rules only. One planted gap (2 missing samples) is deliberately missed. Columns left for the model: ${esc(r.left_for_model.join(', '))}.</small>`};
 (async()=>{const r=await api('/api/bundle');$('files').innerHTML=r.j.files.map(f=>`<div class="file"><b>${esc(f.name)}</b> <small>${f.bytes} bytes</small><pre>${esc(f.preview)}</pre></div>`).join('')+(r.j.model?'':'<small>No model configured: rules and templates only.</small>')})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

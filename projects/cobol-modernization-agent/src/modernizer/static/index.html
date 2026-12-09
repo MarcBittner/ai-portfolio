@@ -60,4 +60,5 @@ $('check').onclick=async()=>{try{$('verdict').innerHTML=report(await api('/api/r
   $('eval').innerHTML=table(['class','expected','correct'],(await api('/api/eval')).classes.map(r=>[r['class'],r.expected,r.correct+' / '+r.cases]));
   $('mcp').textContent="curl -s "+location.origin+"/mcp -H 'content-type: application/json' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"extract_rules\",\"arguments\":{\"program\":\"late-fee\"}}}'";
 })();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

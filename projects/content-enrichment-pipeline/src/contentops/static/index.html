@@ -93,4 +93,5 @@ $('eval').innerHTML=`<p>${Object.keys(m).map(k=>`<span class="b ${m[k]>=r.gates[
 <small>Hand-written sets: ${r.sizes.tag} tagging, ${r.sizes.claims} claim, ${r.sizes.grounding} grounding cases. Rules only, no model.</small>`};
 $('patbtn').onclick=async()=>{const r=(await api('/api/pattern')).j;$('pattern').innerHTML=`<pre>${esc(JSON.stringify(r,null,1))}</pre>`};
 load();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

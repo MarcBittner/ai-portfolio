@@ -77,4 +77,5 @@ $('#t-eval').onclick=async()=>{$('#v-plan').hidden=true;$('#v-eval').hidden=fals
  <div class="card"><b>Is the planner near the best possible plan?</b> On ${e.instances} random 5-shot films it is compared with an exhaustive search of every model/tier combination.
  <p>Mean quality vs optimum <b>${e.mean_ratio}</b> (gate ${e.gate.mean}); worst case <b>${e.min_ratio}</b> (gate ${e.gate.min}); exactly optimal on <b>${e.optimal}/${e.instances}</b>; over budget on <b>${e.over_budget}</b>. Overall <b class="${e.pass?'ok':'bad'}">${e.pass?'pass':'fail'}</b>.</p></div>`};
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

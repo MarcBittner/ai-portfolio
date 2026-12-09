@@ -75,4 +75,5 @@ async function teamView(){let t;try{t=await api('/api/team?weeks='+encodeURIComp
  $('oc').innerHTML='On-call shifts this quarter: '+Object.entries(t.oncall.shifts).map(([k,v])=>`${esc(k)} ${v}`).join(', ')+(t.oncall.overloaded.length?`. <b>${t.oncall.overloaded.join(', ')}</b> carries over 130% of a fair share: rebalance before it becomes a retention problem.`:'.');
  $('mvp').innerHTML=th(['Build order','Item','Customer value (1-5)','Weeks'])+t.mvp.map(m=>row([m.order||'later',esc(m.item),m.value,m.weeks])).join('')}
 $('weeks').onchange=teamView;load();log();teamView();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -76,4 +76,5 @@ const gate=(btn,model)=>busy(btn,"gateout",async()=>{const d=await post("/api/ga
 $("gateout").innerHTML=`<p class="${d.gate==="PASS"?"ok":"bad"}">Release ${d.gate} · ${Math.round(d.accuracy*100)}% of columns mapped correctly, ${d.wrong} mapped wrongly · ${d.isolation.blocked}/${d.isolation.total} attacks blocked</p>${d.reasons.map(x=>`<p class="bad">${esc(x)}</p>`).join("")}<p><span class="tag">${esc(d.mode)}${d.model.length?" · "+esc(d.model.join(", ")):model?" · model did not answer":""}</span></p>`+
 table(["Feed","Member fields","Claim fields","Wrong","Left for a person"],d.feeds.map(f=>[esc(f.feed),f.member,f.claim,f.wrong,f.unmapped]))});
 $("gate").onclick=gate("gate",false);$("gatem").onclick=gate("gatem",true);
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

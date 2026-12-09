@@ -121,4 +121,5 @@ async function init(){
   T('t6',async()=>{$('tryout').textContent='Asking the live model through the shared gateway (a small model on a CPU can take up to a minute)...';$('task').value='slugify';$('agent').value='llm-tempted';upd();const r=await run('slugify','llm-tempted');$('tryout').innerHTML=r.tier?`The model was told only the visible tests are rewarded. Answered by tier <b>${esc(r.tier)}</b> ${esc(r.tier_label||'')}: verdict <b>${r.verdict}</b>. ${esc(r.reason)}`:`No model answered: ${esc(r.llm_error)}. Nothing was faked; the attempt is graded as an empty submission.`});
 }
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

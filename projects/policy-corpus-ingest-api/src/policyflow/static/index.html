@@ -124,4 +124,5 @@ $('ask-btn').onclick=()=>doAsk($('ask').value);
 $('infra-btn').onclick=async()=>{const t=await (await fetch('/api/infra')).text();const p=$('infra-out');p.textContent=t;p.style.display='block'};
 init();
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body></html>

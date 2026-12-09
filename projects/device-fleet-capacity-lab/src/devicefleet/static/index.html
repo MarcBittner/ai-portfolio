@@ -89,4 +89,5 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
  $('#run').onclick=run;$('#reset').onclick=()=>{planForm()};$('#g').oninput=cap;$('#mgs').oninput=()=>$('#mg').textContent=$('#mgs').value;$('#prop').onclick=prop;$('#memo').onclick=memo;
  if(!CFG.llm_gateway){document.querySelector('input[value=llm]').disabled=true}
  run()})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

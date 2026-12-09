@@ -71,4 +71,5 @@ $('lintgo').onclick=async()=>{try{const r=await post('/api/lint',{text:$('tf').v
  $('lintout').innerHTML=r.findings.length?'<table><tr><th>Rule</th><th>Resource</th><th>Problem</th></tr>'+r.findings.map(f=>'<tr><td><b>'+f.rule+'</b></td><td>'+esc(f.resource)+'</td><td>'+esc(f.title)+': '+esc(f.detail)+'</td></tr>').join('')+'</table>':'<p class="ok">No findings.</p>'}catch(e){$('lintout').textContent=e.message}};
 $('evalgo').onclick=async()=>{const r=await (await fetch('/api/eval')).json();const p=r.placement;
  $('eval').innerHTML='<p>Placement: <b>'+p.correct+'/'+p.total+'</b>; lint rules caught on the hand-built sample: <b>'+r.lint.rules_caught+'/'+r.lint.rules_total+'</b>; gate <b class="'+(r.gate?'ok':'bad')+'">'+(r.gate?'PASS':'FAIL')+'</b></p><table><tr><th>Target</th><th>Correct</th></tr>'+Object.entries(p.per_class).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v.correct+'/'+v.total+'</td></tr>').join('')+'</table>'};
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

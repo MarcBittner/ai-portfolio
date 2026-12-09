@@ -74,4 +74,5 @@ async function ev(){busy(true,"Running the eval...");const d=await (await fetch(
   `<p><b>Fault scenarios: ${d.resilience.passed}/${d.resilience.total}</b> (every merchant still gets a verdict inside 30 s, no approval while a critical source is missing)</p>`+t(d.resilience.rows,[r=>esc(r.scenario),r=>`worst ${(r.worst_ms/1000).toFixed(1)} s, ${r.breaker_skips} calls skipped`,r=>ok(r.pass)])+
   `<p><b>Injection: ${d.injection.passed}/${d.injection.total}</b> ${esc(d.injection.note)}</p>`}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -82,5 +82,6 @@ async function note(){$('notebox').textContent='asking the model...';
 try{const n=await j('/api/narrate',body({policy:sel}));$('notebox').innerHTML=`${esc(n.text)}<div class="dim">tier: ${esc(n.tier)} · ${esc(n.label)} · ${n.grounded?'numbers checked against the run':'model reply rejected'}</div>`}catch(e){$('notebox').textContent='error: '+e.message}}
 init();
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>

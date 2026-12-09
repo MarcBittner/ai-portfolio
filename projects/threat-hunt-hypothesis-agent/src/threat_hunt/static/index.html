@@ -111,4 +111,5 @@ async function loadEval(){const{j}=await api('/api/eval');const o=j.overall;cons
  for(const r of j.per_hunt)t.append(h('tr',{},h('td',{},`${r.hunt} ${r.title}`),h('td',{},r.technique),h('td',{},String(r.truth)),h('td',{},String(r.tp)),h('td',{},String(r.fp)),h('td',{},String(r.fn)),h('td',{},`${(r.draft_fp_rate*100).toFixed(0)}%`),h('td',{},`${(r.tuned_fp_rate*100).toFixed(0)}%`),h('td',{},`${r.grade.score}/${r.grade.of}`)));
  e.append(t,h('p',{class:'dim'},'Hunt-report grade checks: '+j.rubric.map(x=>x.label).join('; ')+'.'))}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

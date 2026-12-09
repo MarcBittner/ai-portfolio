@@ -143,4 +143,5 @@ $('t4').onclick=()=>guard($('t4'),async()=>{$('fr').value=cand().id;await loadFa
 $('t5').onclick=()=>guard($('t5'),async()=>{const job=await queue({domain:'gridworld',preset:'tuned',seed:11,inject_failure:true,force:true});$('tryout').textContent=`${job.id}: ${job.state} after ${job.attempts} attempts. ${job.log.join(' | ')}`});
 $('t6').onclick=()=>guard($('t6'),async()=>{const r=await j(`/api/runs/${cand().id}/reproduce`,{method:'POST'});$('tryout').textContent=`${r.run} re-run: hash ${r.rerun_hash.slice(0,12)} vs stored ${r.stored_hash.slice(0,12)}: ${r.match?'identical':'DIFFERENT'}`});
 load().then(jobs);
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

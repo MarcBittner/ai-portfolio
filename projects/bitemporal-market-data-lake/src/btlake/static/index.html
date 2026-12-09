@@ -98,4 +98,5 @@ $('#go').onclick=run;$('#q').onkeydown=e=>{if(e.key==='Enter')run()};
 (async()=>{const g=await j('/guided');
   $('#tryit').innerHTML=g.map(x=>'<button class="tryit-b">'+esc(x.label)+'<small>'+esc(x.note)+'</small></button>').join('');
   document.querySelectorAll('.tryit-b').forEach((b,i)=>b.onclick=()=>{$('#q').value=g[i].label;$('#role').value=g[i].role;run()})})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

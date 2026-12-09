@@ -145,4 +145,5 @@ j('/api/state').then(s=>{S=s;$('#snap').value=JSON.stringify(s.snapshot,null,1);
   const pick=id=>{const x=s.samples.find(y=>y.id===id);$('#from').value=x.from;$('#text').value=x.text;$('#case').innerHTML='';
     document.querySelectorAll('#samples button').forEach(b=>b.classList.toggle('on',b.dataset.s===id))};
   document.querySelectorAll('#samples button').forEach(b=>b.onclick=()=>pick(b.dataset.s));pick('subpoena')});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

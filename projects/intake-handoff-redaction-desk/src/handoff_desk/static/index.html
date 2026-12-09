@@ -57,4 +57,5 @@ $('usagebtn').onclick=async()=>{const d=await api('/api/usage'),l=d.live,a=d.ass
  $('usage').innerHTML='<p>Since this server started: '+l.runs+' runs, '+l.sent+' sent, '+l.blocked+' blocked, about '+l.tokens_est+' model tokens ($'+l.cost_usd_est+' at an assumed $'+a.usd_per_1k_tokens+'/1k), '+l.hours_saved+' hours saved.</p>'
  +'<p><small>Hours saved assume '+a.manual_minutes_per_note+' minutes by hand against '+a.review_minutes_per_note+' minutes of review per sent ticket. The table below is invented sample history showing the adoption view, not real usage.</small></p>'
  +'<table><tr><th>week (sample)</th><th>active users</th><th>runs</th><th>sent</th><th>hours saved</th></tr>'+d.seeded_history.map(w=>'<tr><td>'+w.week+'</td><td>'+w.active_users+'</td><td>'+w.runs+'</td><td>'+w.sent+'</td><td>'+w.hours_saved+'</td></tr>').join('')+'</table>'};
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

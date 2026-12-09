@@ -94,4 +94,5 @@ $('adopt').onclick=async()=>{const a=await j('/api/adoption');$('adoptcard').sty
 $('evb').onclick=async()=>{const r=await j('/api/eval');$('evcard').style.display='block';
  $('evout').innerHTML=`<p>Tier extraction ${(r.tier_accuracy*100).toFixed(0)}% of ${r.n_tier} runbooks. Review gate ${(r.gate_accuracy*100).toFixed(0)}% of ${r.n_gate} drafts. These cases guard the rules, they do not score a model.</p><table>`+r.rows.map(x=>`<tr><td>${x.kind}</td><td>${esc(x.case.replace(/\n/g,' '))}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td>${x.pass?'<span class="ok">pass</span>':'<span class="bad">FAIL</span>'}</td></tr>`).join('')+'</table>'};
 load();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

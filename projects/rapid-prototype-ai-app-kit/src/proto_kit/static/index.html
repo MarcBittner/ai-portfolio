@@ -124,4 +124,5 @@ $('t4').onclick=async()=>{$('user').value='viewer-a';await $('user').onchange();
 $('t5').onclick=()=>tab('eval');
 (async()=>{health=await api('/health');const us=await api('/api/users');$('user').innerHTML=us.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');
   await $('user').onchange();$('ws').value='invoice-finance';await load()})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -108,4 +108,5 @@ async function evalrun(){busy(true,'Running the eval...');const r=await api('/ev
 $('bPlan').onclick=plan;$('bDrift').onclick=drift;$('bEval').onclick=evalrun;
 $('bReset').onclick=async()=>{await api('/reset',{});$('out').innerHTML='<div class="card dim">Tenant reset to its seed state.</div>'};
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

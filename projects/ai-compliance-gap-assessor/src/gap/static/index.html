@@ -160,4 +160,5 @@ async function loadAudit(){const a=await jget('/api/audit');const s=$('#t-audit'
 
 (async()=>{state=await jget('/api/state');$('#meta').textContent=`${state.controls} controls · ${state.evidence} evidence items · as of ${state.as_of}`;
  state.scenarios.forEach((sc,i)=>{$('#samples').append(el('button',{class:'sec','data-testid':'sample-'+sc.id,onclick:()=>{$('#text').value=sc.text}},sc.title));if(i===0)$('#text').value=sc.text})})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

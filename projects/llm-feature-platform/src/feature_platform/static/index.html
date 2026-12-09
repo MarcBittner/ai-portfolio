@@ -75,4 +75,5 @@ async function readUsage(t,k){const r=await api('/api/tenant/usage?tenant='+t,'G
 $('#own').onclick=()=>readUsage($('#tkey').value,KEYS[$('#tkey').value]);
 $('#other').onclick=()=>{const ts=S.tenants.map(t=>t.tenant),i=ts.indexOf($('#tkey').value);readUsage(ts[(i+1)%ts.length],KEYS[$('#tkey').value])};
 load();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

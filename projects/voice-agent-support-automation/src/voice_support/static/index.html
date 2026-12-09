@@ -111,4 +111,5 @@ async function loadTry(){
     ${r.original.ok?'':`<div class="panel"><h2>Proposed fix</h2><pre>${esc(kv(r.patch))}</pre><div><b>Verified on the same sample:</b> ${r.verified?'<span class="auto">passes</span>':'<span class="human">fails</span>'} — ${esc(r.after.message)}</div>${r.also_found.length?`<div class="note">Also found: ${r.also_found.join(', ')}</div>`:''}</div>`}`};
 }
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

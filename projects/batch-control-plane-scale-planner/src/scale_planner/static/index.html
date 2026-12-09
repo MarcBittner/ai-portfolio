@@ -82,4 +82,5 @@ $('#approve').onclick=async()=>{const a=await api('/api/approve',last);
 $('#evalBtn').onclick=()=>busy($('#evalBtn'),$('#eval'),async()=>{const e=await api('/api/eval');
  $('#eval').innerHTML=`<table><tr><th>Class</th><th>Correct</th></tr>${e.classes.map(c=>`<tr><td>${c.class}</td><td>${c.correct}/${c.total}</td></tr>`).join('')}</table><div class="box ${e.passed?'ok':'bad'}">Gate ${e.passed?'passes':'fails'}. Reader measured: ${e.reader}.</div>`});
 $('#growth').onchange=today;today();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

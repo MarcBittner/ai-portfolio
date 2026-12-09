@@ -121,5 +121,6 @@ $('reset').onclick=()=>{fixes=[];exps();$('result').replaceChildren();$('pmout')
 topo();exps();
 j('/api/eval').then(e=>$('eval').replaceChildren(h('div',{},e.passed+' of '+e.total+' checks pass (seeded weaknesses found, fixes clear them, nothing else regresses).'),h('ul',{},e.cases.map(c=>h('li',{},(c.ok?'pass: ':'FAIL: ')+c.case)))));
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>

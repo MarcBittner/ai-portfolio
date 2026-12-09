@@ -46,4 +46,5 @@ $("evalbtn").onclick=async()=>{const e=await api("/api/eval");
  $("eval").innerHTML=`<table><tr><th>Class</th><th>Passed</th><th>Rate</th></tr>${Object.entries(e.classes).map(([k,c])=>`<tr><td>${{answer:"answerable questions",refuse:"patient or write asks (must refuse)",abstain:"out of scope (must abstain)"}[k]||k}</td><td>${c.passed}/${c.total}</td><td>${(c.rate*100).toFixed(0)}%</td></tr>`).join("")}</table>
  <p>Regression gate (every class at ${(e.gate*100).toFixed(0)}%): <span class="pill ${e.gate_ok?"ok":"bad"}">${e.gate_ok?"pass":"fail"}</span></p>`};
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

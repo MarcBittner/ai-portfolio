@@ -137,4 +137,5 @@ async function renderAnalytics(){const a=await api("/api/analytics");
  <td>${b.real?"not benchmarked (real model, quota)":b.quality+" ("+b.baseline+")"}</td><td>${Math.round(b.latency_ms)} ms</td><td>${b.price_in} / ${b.price_out}</td><td>${usd(b.cost_1k)}</td><td>${(a.by_endpoint[b.name]||{requests:0}).requests}</td></tr>`).join("")+"</table>"}
 $("reset").onclick=async()=>{await api("/api/reset",{});location.reload()};
 load().catch(e=>{$("honest").innerHTML=`<b class="fail">${esc(e.message)}</b>`});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -168,5 +168,6 @@ async function loadEval(){const r=await fetch('/api/eval').then(x=>x.json());$('
 (async()=>{scenarios=await fetch('/api/scenarios').then(r=>r.json());profiles=await fetch('/api/profiles').then(r=>r.json());
   state.tools=[...profiles.presets['fintech-k8s'].tools];drawScenarios();drawProfile();await load()})();
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>

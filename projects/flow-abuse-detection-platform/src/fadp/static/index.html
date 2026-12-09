@@ -138,4 +138,5 @@ async function run(n){tab('q');
 document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>run(+b.dataset.run));
 $('#samp').onchange=$('#reg').onchange=()=>{loadQueue().then(()=>cur&&Q.cases.find(c=>c.host===cur)&&openCase(cur))};
 loadQueue();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

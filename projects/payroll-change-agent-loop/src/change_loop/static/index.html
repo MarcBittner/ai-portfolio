@@ -93,4 +93,5 @@ async function ev(){if(evd)return;evd=true;const e=await j('/api/eval');
  <div class="lab" style="margin-top:12px">Known gap, reported not hidden</div>
  ${e.known_gaps.map(g=>`<div class="chk"><span class="tag w">${g.accepted?'still accepted':'now caught'}</span>${esc(g.case)}. The checks use examples, so a patch that is right at the example points and wrong between them gets through. Reviewers are shown the diff for that reason.</div>`).join('')}</div>`}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

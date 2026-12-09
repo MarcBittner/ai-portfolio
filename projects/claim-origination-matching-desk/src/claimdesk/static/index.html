@@ -105,4 +105,5 @@ async function loadEval(){const r=await J('/eval');const o=r.origination;
  <h3>Gate</h3><p>${Object.entries(r.gate).map(([k,v])=>`${k}: ${v?'<b class="pos">pass</b>':'<b class="neg">FAIL</b>'}`).join(' · ')} → ${r.passed?'<b class="pos">PASS</b>':'<b class="neg">FAIL</b>'}</p>
  <p class="mut">The labelled set was written alongside the rules, so these numbers are a regression gate, not a claim about real notices.</p>`;}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

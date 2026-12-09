@@ -90,4 +90,5 @@ async function evrun(){const d=$('#brk').value;$('#evsum').textContent='running.
  $('#evsum').innerHTML=`<span class="badge tag ${r.gate?'ok':'bad'}">${r.passed}/${r.total} · gate ${r.gate?'PASS':'FAIL'}</span>`+(d?` <span class="mut">with <b>${d}</b> switched off</span>`:'');
  $('#evout').innerHTML='<table><tr><th>Class</th><th>Passed</th></tr>'+r.classes.map(c=>`<tr><td>${c.class}</td><td>${c.passed}/${c.total}</td></tr>`).join('')+'</table><table style="margin-top:10px">'+r.rows.map(x=>`<tr><td>${x.class}</td><td>${esc(x.case)}</td><td><span class="tag ${x.pass?'ok':'bad'}">${x.pass?'pass':'FAIL'}</span></td></tr>`).join('')+'</table>'}
 $('#evbtn').onclick=evrun;init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

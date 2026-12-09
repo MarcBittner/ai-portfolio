@@ -56,4 +56,5 @@ async function loadEval(){const e=await api('/api/eval');if(e.running){setTimeou
 $('eval').className='';$('eval').innerHTML=`<p>${e.correct} of ${e.total} verdicts match their labels (run at start-up on this host).</p><table><tr><th>Change</th><th>Expected</th><th>Gate said</th><th>Rule fix passes</th></tr>${e.rows.map(r=>`<tr><td>${r.change}</td><td>${r.expected}</td><td>${r.got} ${r.ok?'✓':'✗'}</td><td>${r.rule_fix_passes===undefined?'n/a':r.rule_fix_passes?'yes':'no'}</td></tr>`).join('')}</table>`}
 api('/api/changes').then(d=>{d.changes.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.title;b.onclick=()=>pick(c,b);$('changes').appendChild(b);if(!i)pick(c,b)})});
 loadEval();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

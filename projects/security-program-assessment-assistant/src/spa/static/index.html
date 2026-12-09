@@ -92,4 +92,5 @@ async function loadEval(){const r=await api("/api/eval"),s=r.scan,h=r.holdout;
  <h3>Wording checks (the validator that guards the model)</h3><table>${r.narration_checks.map(c=>`<tr><td>${c.pass?"✔":"✘"}</td><td>${E(c.check)}</td><td class="mut">${E(c.detail)}</td></tr>`).join("")}</table>
  <h3>Gate: <span class="pill ${r.pass?"ok":"bad"}">${r.pass?"pass":"FAIL"}</span></h3><div class="mut">${Object.entries(r.gates).map(([k,v])=>(v?"✔ ":"✘ ")+k).join(" · ")}</div><p class="mut">${E(r.note)}</p>`}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

@@ -74,4 +74,5 @@ $('diag').onclick=async()=>{$('diag').disabled=true;$('s2').textContent='working
  catch(e){$('s2').textContent=e.message}$('diag').disabled=false};
 $('evalgo').onclick=async()=>{const r=await (await fetch('/api/eval')).json();
  $('eval').innerHTML='<p>Diagnosis <b>'+r.correct+'/'+r.total+'</b>; guardrail rules caught <b>'+r.rules_caught+'/'+r.rules_total+'</b>; findings on the generated template <b>'+r.generated_findings+'</b>; gate <b class="'+(r.gate?'ok':'bad')+'" id="gate">'+(r.gate?'PASS':'FAIL')+'</b></p><table><tr><th>Case</th><th>Expected</th><th>Got (rules only)</th></tr>'+r.diagnosis.map(x=>'<tr><td>'+x.case+'</td><td>'+x.expected+'</td><td class="'+(x.ok?'ok':'bad')+'">'+x.got+'</td></tr>').join('')+'</table>'};
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

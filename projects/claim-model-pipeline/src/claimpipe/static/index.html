@@ -57,4 +57,5 @@ $("read").onclick=()=>busy($("read"),"fields",async()=>{const d=await api("/api/
  const rows=Object.keys(d.rules).map(f=>[f,d.model?String(d.model[f]):"no answer",String(d.rules[f]),d.disagree.includes(f)?"DISAGREE":""]);
  return [table([["field","model","rules",""],...rows]),el("p",d.needs_review?"Sent to a person for review.":"Model and rules agree.",d.needs_review?"bad":"ok"),el("p","Answered by: "+d.label,"mute")]});
 api("/api/releases").then(d=>{releases=d.releases;$("note").value=d.sample_note;for(const r of releases){const b=el("button",r.title);b.dataset.id=r.id;b.onclick=()=>pick(r.id);$("picker").append(b)}pick(current)});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

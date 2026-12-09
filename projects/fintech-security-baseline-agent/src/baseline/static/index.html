@@ -157,4 +157,5 @@ $("#evalbox").innerHTML=`<div class="row"><span>Gate</span> <span class="big" da
 <p class="small mut">Decoys reported by the agent: ${d.decoys_reported.length} (the keyword scan reported ${d.naive_grep.decoys_flagged.length}: ${esc(d.naive_grep.decoys_flagged.join(", "))}). Cleared with reasons: ${esc(d.cleared.join(", "))}. Evidence re-read and matching: ${d.evidence_verified} of ${d.findings}. Ledger account read: ${d.ledger_core_read}.</p>
 <b>Guard cases</b><table><thead><tr><th>Case</th><th>Expected</th><th>Got</th><th></th></tr></thead><tbody>${gs}</tbody></table>
 <b>Ask cases</b><table><thead><tr><th>Question</th><th>Expected control</th><th>Got</th><th></th></tr></thead><tbody>${qs}</tbody></table>`}
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

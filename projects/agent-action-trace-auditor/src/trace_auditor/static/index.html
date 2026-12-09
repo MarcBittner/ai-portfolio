@@ -66,4 +66,5 @@ $('#bEval').onclick=async()=>{$('#tools').textContent='Running…';const e=await
 $('#bBench').onclick=async()=>{$('#tools').textContent='Running…';const b=await j('/api/bench',{method:'POST',headers:{'content-type':'application/json'},body:'{"n":50000}'});
  $('#tools').innerHTML=`<p><b>${b.events.toLocaleString()}</b> events audited in <b>${b.seconds}s</b> = <b>${b.events_per_second.toLocaleString()}</b> events/s (verdict ${b.verdict}).</p><p class="mut">${esc(b.note)}</p>`};
 load().catch(e=>{$('#detail').textContent='Failed to load: '+e.message});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

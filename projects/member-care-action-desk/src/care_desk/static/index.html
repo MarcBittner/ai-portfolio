@@ -62,4 +62,5 @@ document.querySelectorAll('[data-gate]').forEach(b=>b.onclick=async()=>{const g=
 $('gate').innerHTML=`<p>${tag(g.ship?'good':'bad',g.ship?'SHIP':'BLOCKED')} ${esc(g.note)}</p><table><tr><th>class</th><th>current</th><th>candidate</th><th></th></tr>${g.rows.map(r=>`<tr><td>${esc(r.class)}</td><td>${r.baseline}/${r.total}</td><td>${r.passed}/${r.total}</td><td>${r.regressed?tag('bad','regressed'):''}</td></tr>`).join('')}</table>`});
 (async()=>{tenants=await api('/api/tenants');$('tenant').innerHTML=tenants.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
 $('hour').innerHTML=[...Array(24).keys()].map(h=>`<option ${h===11?'selected':''}>${h}</option>`).join('');$('tenant').onchange=loadTenant;$('member').onchange=loadBundle;await loadTenant()})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

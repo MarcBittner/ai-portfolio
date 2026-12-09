@@ -167,4 +167,5 @@ async function loadScore(){const d=await J('/api/eval');$('#p-score').dataset.do
   ${Object.entries(i.per_class).map(([k,c])=>`<tr><td>${k}</td><td>${pct(c.cause_ok)}</td><td>${pct(c.action_ok)}</td><td>${pct(c.gap_ok)}</td><td>${pct(c.runbook_ok)}</td><td>${pct(c.baseline_ok)}</td></tr>`).join('')}</table>
   <p class="muted" style="font-size:13px">Overall root cause ${pct(i.root_cause_accuracy)} against ${pct(i.baseline_accuracy)} for a rule that goes by the alert name. Unapproved changes: ${i.unapproved_mutations}.</p></div>`}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

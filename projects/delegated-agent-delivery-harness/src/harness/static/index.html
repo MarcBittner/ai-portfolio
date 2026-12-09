@@ -69,4 +69,5 @@ function standard(){const s=SETUP.standard;show(panel('The standard people read 
 async function stopDemo(){$('#dev').value='';await post('/api/runs',{scenario:'auth'}).then(r=>post(`/api/runs/${r.id}/stop`)).then(draw).catch(fail)}
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;({stop:stopDemo,evidence:()=>evidence(false),flow:()=>flow(),eval:evalView,standard}[s]||(()=>start(s)))()});
 get('/api/setup').then(s=>{SETUP=s}).catch(fail);
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

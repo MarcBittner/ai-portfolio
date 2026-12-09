@@ -97,4 +97,5 @@ $('tamper').onclick=()=>run($('tamper'),$('log'),async()=>{const c=(await api('/
 $('eval').onclick=()=>run($('eval'),$('report'),async()=>{const d=await api('/api/eval');
   return table(['Gate','Result'],Object.entries(d.gate).map(([k,v])=>[k,tag(v?'PASS':'FAIL')]))+table(['Pattern','Live rules','With drafted rule'],d.recall.map(r=>[r.pattern,`${r.live_rules}/${r.total}`,`${r.with_new_rule}/${r.total}`]))+table(['Note validator case','Expected','Got'],d.notes.map(n=>[n.case,n.expected,n.got]))+`<p class="mut">False positive rate ${(d.false_positive_rate.live_rules*100).toFixed(2)}% → ${(d.false_positive_rate.with_new_rule*100).toFixed(2)}% on ${d.history} payments. The eval runs offline.</p>`});
 $('reset').onclick=async()=>{await api('/api/reset',{});location.reload()};
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

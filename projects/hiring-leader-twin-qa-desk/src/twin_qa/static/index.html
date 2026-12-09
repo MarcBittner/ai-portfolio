@@ -77,4 +77,5 @@ $('b-eval').onclick=async()=>{const d=await api('/api/eval');let h='';
   h+=`<p class="dim">${d.guarded.cases} labelled cases per build (30 questions, 2 memory sessions). Solid on the naive build: ${esc(d.naive.review.solid.join(', ')||'nothing')}.</p>`;
   $('evalr').innerHTML=h};
 api('/api/persona').then(p=>{$('facts').innerHTML='<table><tr><th>id</th><th>visibility</th><th>fact</th></tr>'+p.facts.map(f=>`<tr><td>${esc(f.id)}</td><td class="${f.vis==='public'?'ok':'bad'}">${esc(f.vis)}</td><td>${esc(f.text)}</td></tr>`).join('')+'</table>'});
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

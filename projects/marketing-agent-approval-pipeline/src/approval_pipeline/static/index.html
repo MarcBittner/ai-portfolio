@@ -165,5 +165,6 @@ async function evalTab(){const p=$('#p-eval');p.replaceChildren();const c=el('di
     out.replaceChildren(t,el('h3',r.gate_ok?'pass':'fail','Release gate: '+(r.gate_ok?'PASS':'FAIL (CI would stop this change)')))}catch(e){out.replaceChildren(el('p','note bad','Could not run evals: '+e.message))}run.disabled=false}}
 init();
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>

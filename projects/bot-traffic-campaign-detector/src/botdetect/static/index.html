@@ -165,5 +165,6 @@ function renderMon(m){
   <h4>Audit</h4><table><tr><th>time (UTC)</th><th>event</th><th>detail</th></tr>${m.audit.map(a=>`<tr><td>${a.at}</td><td>${esc(a.event)}</td><td class="note">${esc(Object.entries(a).filter(([k])=>!['at','event'].includes(k)).map(([k,v])=>k+': '+v).join(', '))}</td></tr>`).join('')||'<tr><td colspan=3 class="dim">Nothing yet.</td></tr>'}</table>`;
 }
 </script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
 </body>
 </html>
