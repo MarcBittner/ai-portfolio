@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>macOS hunt verifier</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:980px;margin:0 auto;padding:14px 20px}
+h1{margin:0;font-size:20px}h2{font-size:16px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button.go{border-color:var(--acc);background:var(--acc);color:#fff}button.sel{border-color:var(--acc);background:#e4edf9}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim{color:var(--dim);font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+textarea{width:100%;min-height:120px;font:13px/1.45 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:6px}
+input,select{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;word-break:break-word}
+code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>macOS hunt verifier</h1>
+<p>A model turns a threat note into a hunt query. Code then proves or refuses it: safe to run, no invented indicators, accurate on a day it was not written against. Only a verified query that a person approved can alert. All data is fictional.</p></header>
+<main>
+<section class="card"><h2>1. Pick the threat</h2><div class="row" id="hunts"></div><p id="intel"></p><p class="dim">Table: <code id="schema"></code></p></section>
+<section class="card"><h2>2. Draft the query</h2>
+<div class="row"><button class="go" id="draft">Draft with the model</button><button id="ref">Use the reviewed reference query</button><button id="repair" disabled>Send failures back to the model</button></div>
+<textarea id="sql" spellcheck="false" aria-label="hunt query"></textarea>
+<p class="dim" id="source">The reviewed reference query is preloaded. Press Verify, or draft one with the model.</p></section>
+<section class="card"><h2>3. Verify</h2>
+<div class="row"><button class="go" id="verify">Verify</button><span class="dim">or load a query that must be refused:</span><select id="bad"><option value="">choose</option></select></div>
+<div id="checks"></div><div id="rows"></div></section>
+<section class="card"><h2>4. Approve and alert</h2>
+<div class="row"><input id="who" value="on-call analyst" aria-label="approver"><button id="approve">Approve</button><button class="go" id="enable">Enable alert (simulated)</button></div>
+<p id="gate" class="dim">Try enabling before you approve.</p><div id="alerts"></div><div id="case"></div></section>
+<section class="card"><h2>Log coverage</h2><p class="dim">Take one source offline and see which hunts go blind.</p><div class="row" id="sources"></div><table id="cov"></table></section>
+<section class="card"><h2>Eval</h2><div class="row"><button id="eval">Run eval on three unseen days</button><button id="audit">Show audit log</button></div><div id="evalout"></div></section>
+<p class="dim">How it works: see Technical details in the <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/macos-hunt-verifier#technical-details">README</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SID=Math.random().toString(36).slice(2);
+let data, hunt, rule='', last=null;
+async function api(path,body,post){
+  const r=await fetch(path,{method:body||post?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:body?JSON.stringify(body):undefined});
+  const j=await r.json(); if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:'request failed'); return j;
+}
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+function reset(){rule='';last=null;$('checks').innerHTML=$('rows').innerHTML=$('alerts').innerHTML=$('case').innerHTML='';$('repair').disabled=true;$('gate').textContent='Try enabling before you approve.';$('gate').className='dim'}
+function pick(id){
+  hunt=data.hunts.find(h=>h.id===id); reset();
+  $('intel').textContent=hunt.intel; $('schema').textContent=hunt.schema; $('sql').value=hunt.sql; $('source').textContent='Reviewed reference query (written by a person, not the model).';
+  document.querySelectorAll('#hunts button').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
+}
+async function draft(repair){
+  const failed=repair&&last?last.checks.filter(c=>!c.ok).map(c=>c.label+': '+c.detail).join('; '):'', previous=repair&&last?last.sql:'', id=hunt.id;
+  $('draft').disabled=$('repair').disabled=true; $('source').textContent='Asking the model (a small CPU model can take 20 seconds or more)...';
+  try{
+    const d=await api('/api/draft',{hunt:id,failed,previous});
+    if(id!==hunt.id) return;
+    reset(); $('sql').value=d.sql;
+    $('source').textContent=d.source==='model'?`Written by the model. Tier: ${d.tier}, model: ${d.model}. ${d.note} Not trusted until verified.`:d.note;
+    await doVerify();
+  }catch(e){$('source').textContent=e.message}
+  finally{$('draft').disabled=false}
+}
+async function doVerify(){
+  const id=hunt.id;
+  let v; try{v=await api('/api/verify',{hunt:id,sql:$('sql').value})}catch(e){$('checks').innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
+  reset(); rule=v.rule; last=v; $('repair').disabled=v.passed;
+  $('checks').innerHTML=`<p class="${v.passed?'ok':'bad'}"><b>${v.passed?'Verified: all checks passed':'Refused'}</b></p>`+
+    table(['','Check','Evidence'],v.checks.map(c=>[`<b class="${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</b>`,esc(c.label),esc(c.detail)]));
+  if(v.rows.length){
+    const cols=Object.keys(v.rows[0]);
+    $('rows').innerHTML=`<p class="dim">Replay: ${v.replay.matched} matches, ${v.replay.true_positives} attack, ${v.replay.false_positives} benign, ${v.replay.missed} attack events missed. Labels come from the answer key, which the query cannot read.</p>`+
+      table(cols,v.rows.slice(0,12).map(r=>cols.map(c=>c==='label'?`<b class="${r[c]==='attack'?'bad':'dim'}">${r[c]}</b>`:esc(r[c]))));
+  }
+}
+function gate(msg,ok){$('gate').textContent=msg;$('gate').className=ok?'ok':'bad'}
+async function approve(){
+  if(!rule||$('sql').value!==last.sql) return gate('Verify this exact query first.');
+  try{const a=await api('/api/approve',{rule,approver:$('who').value});gate('Approved by '+a.approver+'.',true)}catch(e){gate(e.message)}
+}
+async function enable(){
+  if(!rule||$('sql').value!==last.sql) return gate('Verify this exact query first.');
+  try{
+    const a=await api('/api/alerts/'+rule,null,true); gate(`${a.alerts.length} host alerts. Open one for the cross-source timeline.`,true);
+    $('alerts').innerHTML='<div class="row">'+a.alerts.map(x=>`<button data-e="${x.event_id}">${x.host} at ${x.ts}</button>`).join('')+'</div>';
+    $('alerts').querySelectorAll('button').forEach(b=>b.onclick=()=>openCase(b.dataset.e));
+  }catch(e){gate(e.message)}
+}
+async function openCase(eid){
+  $('case').innerHTML='<p class="dim">Building the timeline and asking the model for the note...</p>';
+  try{
+    const c=await api('/api/note',{rule,event_id:eid}), n=c.note;
+    $('case').innerHTML=`<p><b>${esc(n.text)}</b></p><p class="dim">${n.tier==='none'?'Template text: no model answered.':n.rejected?'Template text shown. '+esc(n.rejected):`Worded by the model (tier ${esc(n.tier)}, ${esc(n.model)}); numbers and hosts checked against the facts.`}</p>`+
+      table(['Time','Source','Event','What'],c.timeline.map(e=>[e.ts,esc(e.source),e.event_id,esc(e.what)]));
+  }catch(e){$('case').innerHTML=`<p class="bad">${esc(e.message)}</p>`}
+}
+async function coverage(missing){
+  const c=await api('/api/coverage?missing='+missing);
+  $('sources').innerHTML=[{id:'',name:'All sources on'},...c.sources.map(s=>({id:s.id,name:'Without '+s.name}))].map(s=>`<button data-s="${s.id}" class="${s.id===missing?'sel':''}">${s.name}</button>`).join('');
+  $('sources').querySelectorAll('button').forEach(b=>b.onclick=()=>coverage(b.dataset.s));
+  $('cov').outerHTML=table(['Hunt','Technique','Needs','Recall'],c.hunts.map(h=>[esc(h.title),h.technique,h.source,`<b class="${h.recall?'ok':'bad'}">${h.recall?h.recall:'blind'}</b>`])).replace('<table>','<table id="cov">');
+}
+$('draft').onclick=()=>draft(false); $('repair').onclick=()=>draft(true); $('ref').onclick=()=>pick(hunt.id);
+$('verify').onclick=doVerify; $('approve').onclick=approve; $('enable').onclick=enable;
+$('bad').onchange=async e=>{const b=data.bad[e.target.value]; if(!b) return; pick(b.hunt); $('sql').value=b.sql; $('source').textContent='A deliberately bad query: '+b.name+'.'; await doVerify()};
+$('eval').onclick=async()=>{
+  $('evalout').textContent='Running...';
+  const e=await api('/api/eval');
+  $('evalout').innerHTML=`<p><b class="${e.gate==='pass'?'ok':'bad'}">Regression gate: ${e.gate}</b></p>`+table(['Reference hunt','Worst precision','Worst recall'],e.reference_hunts_worst_case.map(p=>[esc(p.hunt),p.precision,p.recall]))+
+    table(['Bad query','Must fail on','Failed on','Refused'],e.bad_queries.map(r=>[esc(r.case),r.expected,r.failed.join(', '),r.ok?'yes':'NO']));
+};
+$('audit').onclick=async()=>{const a=await api('/api/audit');$('evalout').innerHTML=table(['Audit log (this session)'],a.log.map(l=>[esc(l)]))};
+(async()=>{
+  data=await api('/api/hunts');
+  $('hunts').innerHTML=data.hunts.map(h=>`<button data-id="${h.id}">${esc(h.title)} <span class="dim">${h.technique}</span></button>`).join('');
+  $('hunts').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  $('bad').innerHTML+=data.bad.map((b,i)=>`<option value="${i}">${esc(b.name)}</option>`).join('');
+  pick('persistence'); coverage('');
+})();
+</script>
+</body>
+</html>
