@@ -1963,5 +1963,10 @@
     "name": "oncall-first-responder-agent",
     "tag": "A page fires: the agent picks read-only checks, proves a root cause or says it cannot, and rolls back only if the team has earned that.",
     "url": "https://oncall-first-responder-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "thesis-basket-runner",
+    "tag": "Type a belief: a model proposes a basket, code enforces the limits, you approve, and paper orders survive timeouts and crashes without duplicates.",
+    "url": "https://thesis-basket-runner.demo.tanglement.ai"
   }
 ]
