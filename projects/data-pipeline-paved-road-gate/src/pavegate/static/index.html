@@ -42,4 +42,5 @@ $("out").innerHTML=h}finally{$("go").disabled=false}};
 $("ev").onclick=async()=>{const d=await (await fetch("/api/eval")).json();
 let h=`<p>Gate: <span class="badge" id="gate">${d.gate}</span> exact match ${d.exact_match}/${d.scenarios}, repaired clean ${d.repaired_clean}/${d.scenarios}</p><table><tr><th>class</th><th>tp</th><th>fp</th><th>fn</th><th>precision</th><th>recall</th></tr>`;
 d.classes.forEach(c=>h+=`<tr><td>${esc(c.class)}</td><td>${c.tp}</td><td>${c.fp}</td><td>${c.fn}</td><td>${c.precision}</td><td>${c.recall}</td></tr>`);$("evo").innerHTML=h+"</table>"};
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

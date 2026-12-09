@@ -90,4 +90,5 @@ async function init(){const d=await api('/changes');C=d.changes;Object.entries(C
  $('t3').onclick=aiReview;$('t4').onclick=aiFix;$('t5').onclick=step('relax-gate');$('t6').onclick=step('bigger-embeddings');$('t7').onclick=trust;
  choose('semantic-first');await runGate();window.scrollTo(0,0)}
 init();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
