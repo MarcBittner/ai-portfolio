@@ -1933,5 +1933,10 @@
     "name": "agent-taint-firewall",
     "tag": "A firewall for an AI security agent's tool calls: code checks identity, grants, secrets and egress on every call, so a poisoned document cannot make it act.",
     "url": "https://agent-taint-firewall.demo.tanglement.ai"
+  },
+  {
+    "name": "codepipeline-change-gate",
+    "tag": "CloudFormation release pipeline from a sentence or Jenkinsfile: ServiceNow change approval, quality gates, blue/green rollback",
+    "url": "https://codepipeline-change-gate.demo.tanglement.ai"
   }
 ]
