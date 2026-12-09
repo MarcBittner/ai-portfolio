@@ -358,7 +358,11 @@ func gatePaths(src string) []string {
 				if !built[from] {
 					why = append(why, "copies "+from+" from the build stage, but nothing builds that path")
 				}
-				shipped[abs(p[3])] = true
+				dst := p[3]
+				if dst == "." || strings.HasSuffix(dst, "/") {
+					dst = path.Join(dst, path.Base(from))
+				}
+				shipped[abs(dst)] = true
 			}
 		case "ENTRYPOINT", "CMD":
 			w := regexp.MustCompile(`[^\s\[\]",]+`).FindString(strings.TrimPrefix(in.text, p[0]))
