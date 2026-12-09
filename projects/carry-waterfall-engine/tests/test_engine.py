@@ -129,3 +129,30 @@ def test_chain_catches_edits():
 
 def test_eval_gate():
     assert evaluate.report()["gate"]
+
+
+def test_misstated_amounts_reject_explanation(monkeypatch):
+    side = Terms(Decimal(25), Decimal(7), Decimal(80), DEAL_BY_DEAL)
+    r = run(side, data.FLOWS)
+    a = allocate(r, data.TEAM)
+    bad = ("The member's carry is 25% of their share of the $113,456,789.01 total distributed, "
+           "minus the vested amount, leaving $1,826,901.82 for the unvested share.")
+    monkeypatch.setattr(llm, "chat", lambda *x, **k: llm.Reply(bad, "fallback", "m"))
+    out = explain.explain(r, a, "Principal")
+    assert out["text"] != bad and "rejected" in out["source"]
+    monkeypatch.setattr(llm, "chat", lambda s, p, **k: llm.Reply(p, "fallback", "m"))
+    assert explain.explain(r, a, "Principal")["source"] == "m"
+
+
+def test_client_outwaits_the_gateway(monkeypatch):
+    seen = {}
+
+    def slow(req, timeout):
+        seen["timeout"] = timeout
+        raise TimeoutError
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway")
+    monkeypatch.delenv("LLM_TIMEOUT", raising=False)
+    monkeypatch.setattr(llm.urllib.request, "urlopen", slow)
+    assert llm.chat("s", "p") is None
+    assert seen["timeout"] >= 35 + 90
