@@ -1753,5 +1753,10 @@
     "name": "delegated-agent-delivery-harness",
     "tag": "An agent takes a ticket to production with only its developer's permissions: code gates every tool call, risky steps wait for a person, and the audit log is hash-chained.",
     "url": "https://delegated-agent-delivery-harness.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-least-privilege-analyzer",
+    "tag": "AI agent cloud roles shrunk to what they actually use: reviewable IAM diffs, replay proof, cross-tenant alerts and drift; code gates the model's suggestions.",
+    "url": "https://agent-least-privilege-analyzer.demo.tanglement.ai"
   }
 ]
