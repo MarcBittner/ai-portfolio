@@ -23,6 +23,10 @@ else
     builder.Services.AddSingleton<IErpLedger>(sp => new FaultInjectingLedger(sp.GetRequiredService<MemoryStore>(), sp.GetRequiredService<ErpFaults>()));
 }
 
+builder.Services.AddSingleton(new ShopifyOptions { WebhookSecret = builder.Configuration["Shopify:WebhookSecret"] ?? new ShopifyOptions().WebhookSecret });
+builder.Services.AddSingleton<ShopifyIntake>();
+builder.Services.AddSingleton<SampleWebhooks>();
+builder.Services.AddSingleton(GlAccountMap.Default());
 builder.Services.AddSingleton<OutboxProcessor>();
 builder.Services.AddHostedService<SyncWorker>();
 
@@ -36,7 +40,7 @@ var faults = app.Services.GetRequiredService<ErpFaults>();
 var processor = app.Services.GetRequiredService<OutboxProcessor>();
 var time = app.Services.GetRequiredService<TimeProvider>();
 var options = app.Services.GetRequiredService<SyncOptions>();
-const int OrderCap = 400;
+const int OrderCap = ShopifyIntake.OrderCap;
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -80,6 +84,25 @@ app.MapPost("/api/orders", async (HttpRequest http, PlaceOrderRequest body) =>
         return Results.Json(new { code = e.Code, message = e.Message }, statusCode: 409);
     }
 });
+
+app.MapPost("/api/webhooks/shopify/orders-create", async (HttpRequest http, ShopifyIntake intake) =>
+{
+    using var ms = new MemoryStream();
+    await http.Body.CopyToAsync(ms);
+    var o = await intake.Handle(ms.ToArray(), http.Headers[ShopifyIntake.SignatureHeader].ToString());
+    return Results.Json(o.Body, statusCode: o.Status);
+});
+
+app.MapPost("/api/webhooks/shopify/sample", async (string? mode, SampleWebhooks samples) =>
+    Results.Ok(await samples.Send(mode is "replay" or "bad-signature" ? mode : "new")));
+
+async Task<F0911Batch> JdeBatch() => JdeF0911.Build(
+    (await ledger.Entries()).Select(e => (e.DocId, e.ExternalRef, e.PostedAt.UtcDateTime, (IReadOnlyList<JournalLine>)e.Lines)),
+    app.Services.GetRequiredService<GlAccountMap>(),
+    "B" + time.GetUtcNow().ToString("yyMMdd"));
+
+app.MapGet("/api/jde/f0911", async () => Results.Ok(await JdeBatch()));
+app.MapGet("/api/jde/f0911.csv", async () => Results.Text(JdeF0911.ToCsv(await JdeBatch()), "text/csv"));
 
 app.MapGet("/api/ledger", async () => Results.Ok(await ledger.Entries()));
 

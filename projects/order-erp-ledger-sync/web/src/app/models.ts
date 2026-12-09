@@ -14,3 +14,6 @@ export interface Status {
   erp: { outage: boolean; failNext: number; loseReplyNext: number };
   taxBasisPoints: number;
 }
+export interface F0911Row { VNEDTN: string; VNEDLN: number; VNDCT: string; VNDOC: number; VNDGJ: number; VNLT: string; VNANI: string; VNAA: string; VNEXA: string; }
+export interface F0911Batch { batchNumber: string; batchType: string; rowCount: number; debitTotal: string; creditTotal: string; rows: F0911Row[]; }
+export interface WebhookResult { topic: string; header: string; signature: string; payload: unknown; status: number; response: { message?: string; duplicate?: boolean; order?: { externalRef: string } }; }

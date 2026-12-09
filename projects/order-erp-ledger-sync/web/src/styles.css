@@ -26,3 +26,6 @@ button:disabled { opacity: .45; cursor: default; }
 .finding.warn { background: #fef3c7; padding: 6px 10px; border-radius: 6px; }
 .journal { margin-bottom: 8px; }
 small { color: #64748b; }
+
+.links { margin: 0 0 .5rem; }
+.payload { max-height: 14rem; overflow: auto; background: #f4f6f8; padding: .5rem; font-size: .8rem; }
