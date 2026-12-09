@@ -1973,5 +1973,10 @@
     "name": "durable-agent-run-sandbox",
     "tag": "Checkpointed Pydantic AI agents that survive a killed worker, behind seccomp and Landlock, with scoped credentials and an eval gate",
     "url": "https://durable-agent-run-sandbox.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-capability-harness",
+    "tag": "Six reusable Pydantic AI capabilities for long-running agents: watch a bare agent fail and the same loop finish, with traces and an ablation gate.",
+    "url": "https://agent-capability-harness.demo.tanglement.ai"
   }
 ]
