@@ -38,6 +38,7 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - **[slo-kit](https://slo-kit.demo.tanglement.ai)** — SRE for AI services: RED metrics, SLOs, error budgets and traces.
 - **[payer-call-agent-desk](https://payer-call-agent-desk.demo.tanglement.ai)** — An AI agent that phones health plans for a clinic: works the phone menu from the prompts it hears, gives only the identifiers asked and declines an SSN, redacts patient data before any model call, files the call outcome (claim status, eligibility, prior authorization) with every model value checked against the call, and holds uncertain calls for a person; 12-call eval over 3 plans with an auto-file accuracy gate.
 - **[reasoning-step-tutor](https://reasoning-step-tutor.demo.tanglement.ai)** — Step-by-step maths tutor: code verifies each line and names the first misconception, the model asks one guiding question that code checks for answer leaks, mastery comes from a replayable event log, teacher/student roles.
+- **[embeddable-deal-agent-widget](https://embeddable-deal-agent-widget.demo.tanglement.ai)** — A revenue agent added to a page with one script tag: strict CSP, WebSocket streaming, model-proposed tool calls that code checks, tenant isolation in Postgres, human approval before any email, MCP endpoint.
 
 ## More demos
 
