@@ -57,6 +57,7 @@ public class PerfTests
     public async Task Filtered_index_cuts_the_outbox_claim_query_from_a_scan_to_a_seek()
     {
         if (Sql.Conn is null) return;
+        await Sql.EnsureReachable();
         await DbBootstrap.Apply(Sql.Conn);
         await new SqlStore(Sql.Conn).Reset();
         await using var c = new SqlConnection(Sql.Conn);
