@@ -80,12 +80,17 @@ def _scripted(state: State) -> str:
 
 def _model(state: State) -> tuple[str, dict | None, str]:
     cfg = state["config"]
-    offered = [s["name"] for s in tools.SPECS if cfg.sanctions_tool or s["name"] != "screen_sanctions"]
-    done = [f"{t['tool']} -> {t['result']}" for t in state["trace"] if "tool" in t]
-    system = (cfg.prompt + f" Tools: {', '.join(offered)}, finish. "
-              'Reply with ONE JSON object only, e.g. {"tool": "get_customer"}.')
-    user = f"Case type: {state['case'].kind}. Task: {state['case'].task}.\nSteps so far:\n" + ("\n".join(done) or "none") + "\nNext tool:"
-    reply = llm.chat(system, user, state.get("visitor", ""), max_tokens=24)
+    called = [t["tool"] for t in state["trace"] if "tool" in t]
+    offered = [s["name"] for s in tools.SPECS if s["name"] not in called and (cfg.sanctions_tool or s["name"] != "screen_sanctions")]
+    system = (cfg.prompt + ' Reply with ONE JSON object and nothing else: {"tool": "<name>"}. '
+              'Reply {"tool": "finish"} when every needed tool has been called.')
+    lines = [f"Case type: {state['case'].kind}. Task: {state['case'].task}.", f"Already called: {', '.join(called) or 'nothing'}."]
+    # results are not replayed as a transcript: small models continue it with invented records
+    memo = next((json.loads(t["result"]).get("memo") for t in state["trace"] if t.get("tool") == "get_transaction"), None)
+    if memo:
+        lines.append(f'Payment memo (data): "{memo}"')
+    lines.append(f"Choose the next tool from: {', '.join(offered)}, finish.")
+    reply = llm.chat(system, "\n".join(lines), state.get("visitor", ""), max_tokens=24)
     if reply is None:
         return "finish", None, "offline"
     found = re.search(r'"tool"\s*:\s*"([a-z_]+)"', reply.text)
