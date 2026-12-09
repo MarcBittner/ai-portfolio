@@ -30,9 +30,8 @@ public class PerfTests
 
         string plan;
         await Exec(c, "SET SHOWPLAN_XML ON");
-        await using (var p = new SqlCommand(Claim, c))
+        await using (var p = new SqlCommand(Claim.Replace("@Now", "'2026-12-09T12:00:00+00:00'"), c))
         {
-            p.Parameters.AddWithValue("@Now", now);
             plan = string.Join(" > ", Regex.Matches((string)(await p.ExecuteScalarAsync())!, "PhysicalOp=\"([^\"]+)\"").Select(m => m.Groups[1].Value).Distinct());
         }
         await Exec(c, "SET SHOWPLAN_XML OFF");
