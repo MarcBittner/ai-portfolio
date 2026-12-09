@@ -66,6 +66,36 @@ public class RulesEngineTests
         Assert.Equal(ExceptionKind.DataConflict, r.Exception);
     }
 
+    [Theory]
+    [InlineData(IdentityMatch.Mismatch, 0)]
+    [InlineData(IdentityMatch.Match, 1)]
+    public void Doubtful_identity_is_never_an_automatic_decline(IdentityMatch identity, int alerts)
+    {
+        var r = Samples.Evaluate(Samples.Clean with { Identity = identity, FraudAlertCount = alerts, MonthlyDebtCents = 600_000 });
+        Assert.Equal((Outcome.Refer, ExceptionKind.DataConflict), (r.Outcome, r.Exception!.Value));
+        Assert.Contains(r.Rules, o => o.Verdict == Verdict.Fail);
+        Assert.Empty(r.AdverseActionReasons);
+    }
+
+    [Fact]
+    public void A_broken_rule_set_decides_nothing()
+    {
+        var good = Samples.Rules;
+        var first = good.Rules[0];
+        var broken = new[]
+        {
+            good with { Rules = [first with { ReasonCode = "MADE_UP" }] },
+            good with { Rules = [first, first with { Rank = 99 }] },
+            good with { Rules = [first, first with { Id = "OTHER" }] },
+            good with { Rules = [first with { DeclineBound = 700, ReferBound = 600 }] },
+            good with { Rules = [first with { DeclineBound = null, ReferBound = null }] },
+            good with { Rules = [first with { ConditionBound = 700 }] },
+            good with { Tiers = [new RiskTier("A", 700, 900, 800)] },
+        };
+        Assert.All(broken, set => Assert.Throws<InvalidOperationException>(() => RulesEngine.Evaluate(set, Samples.Clean, [])));
+        Assert.All(SeedRuleSets.All, set => set.Validate());
+    }
+
     [Fact]
     public void Stated_income_far_from_verified_income_is_a_conflict()
     {
