@@ -108,4 +108,5 @@ async function triage(i,btn){btn.disabled=true;const out=document.getElementById
   if(!info.gateway)$('#honest').textContent+=' No model gateway is configured on this host: the copilot shows rule-written text.';
   $('#alerts').innerHTML=info.alerts.map((a,i)=>`<div class="alert"><div>${esc(a.text)}</div><button data-i="${i}">Triage this alert</button><div id="t${i}"></div></div>`).join('');
   document.querySelectorAll('#alerts button').forEach(b=>b.onclick=()=>triage(+b.dataset.i,b))})();
-</script></body></html>
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
