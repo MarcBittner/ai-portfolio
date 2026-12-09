@@ -123,6 +123,37 @@ jobs:
         working-directory: projects/order-erp-ledger-sync/web
       - run: docker build -t order-ledger-sync .
 
+  auto-underwriting:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/auto-underwriting
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
+        ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
+          --health-interval 5s --health-timeout 5s --health-retries 24
+    env:
+      UNDERWRITING_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: dotnet build src/Underwriting.Api -c Release -warnaserror
+      - run: dotnet test tests/Underwriting.Tests --logger "console;verbosity=normal"
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+        working-directory: projects/auto-underwriting/web
+      - run: npm run build
+        working-directory: projects/auto-underwriting/web
+      - run: docker build -t auto-underwriting .
+
   prediction-market-feed-lab:
     runs-on: ubuntu-latest
     defaults:
