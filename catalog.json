@@ -2483,5 +2483,10 @@
     "name": "tiered-workload-placement-bench",
     "tag": "An analytics store has to stay fast for customer-facing queries while a larger platform is built behind it.",
     "url": "https://tiered-workload-placement-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "participant-contact-consent-gate",
+    "tag": "When AI agents run outreach for a research team, the hard part is not writing the message.",
+    "url": "https://participant-contact-consent-gate.demo.tanglement.ai"
   }
 ]
