@@ -2563,5 +2563,25 @@
     "name": "identity-threat-model-assistant",
     "tag": "Threat models identity and privileged access designs, tracks each mitigation to evidence and gates the release. Rules decide; a model suggestion is kept only if it quotes the design.",
     "url": "https://identity-threat-model-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "app-database-quota-control-plane",
+    "tag": "SQL database as a service for third-party developers. A developer describes an app in plain words, a language model drafts the tables, and the platform hands back an isolated database in seconds.",
+    "url": "https://app-database-quota-control-plane.demo.tanglement.ai"
+  },
+  {
+    "name": "ci-failure-repair-agent",
+    "tag": "When hundreds of engineers and their coding agents push all day, a red build is the most common interruption.",
+    "url": "https://ci-failure-repair-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "node-pool-autoscaling-planner",
+    "tag": "An autoscaling and capacity planner for Kubernetes node pools. It replays a day of traffic against your pools and workloads, finds what leaves pods waiting for a node or money sitting idle, proposes a fix, and replays the day again to show what the fix does.",
+    "url": "https://node-pool-autoscaling-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "soc-investigation-agent",
+    "tag": "An agent that takes a security signal and investigates it end to end. It gathers telemetry with tools, rebuilds the timeline, says which machines and accounts are affected, and gives a verdict where every claim points at an event.",
+    "url": "https://soc-investigation-agent.demo.tanglement.ai"
   }
 ]

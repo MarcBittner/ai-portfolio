@@ -509,5 +509,11 @@
  "ehr-visit-sync-sandbox": "https://ehr-visit-sync-sandbox.demo.tanglement.ai",
  "estimate-figure-provenance-assistant": "https://estimate-figure-provenance-assistant.demo.tanglement.ai",
  "multi-location-daily-playbook": "https://multi-location-daily-playbook.demo.tanglement.ai",
- "offline-first-device-sync-lab": "https://offline-first-device-sync-lab.demo.tanglement.ai"
+ "offline-first-device-sync-lab": "https://offline-first-device-sync-lab.demo.tanglement.ai",
+ "app-database-quota-control-plane": "https://app-database-quota-control-plane.demo.tanglement.ai",
+ "booking-change-safety-gate": "https://booking-change-safety-gate.demo.tanglement.ai",
+ "ci-failure-repair-agent": "https://ci-failure-repair-agent.demo.tanglement.ai",
+ "node-pool-autoscaling-planner": "https://node-pool-autoscaling-planner.demo.tanglement.ai",
+ "psirt-advisory-desk": "https://psirt-advisory-desk.demo.tanglement.ai",
+ "soc-investigation-agent": "https://soc-investigation-agent.demo.tanglement.ai"
 }

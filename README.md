@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 510 demos run as free
+environment variables. All 517 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -161,7 +161,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 510 demos run as **free live demos on Render**. The LLM-backed demos route
+All 517 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -691,6 +691,10 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 508 | **booking-change-safety-gate** | Change-safety desk for an appointment-booking service in Go: SLO burn-rate paging, blame for the one deploy, Terraform or config change that fits the onset, a canary rollout gate, human-approved simulated rollback, and a model-written incident review whose citations and numbers are code-checked. | Go · UI · LLM | [open ↗](https://booking-change-safety-gate.demo.tanglement.ai) | [README](projects/booking-change-safety-gate/README.md) |
 | 509 | **psirt-advisory-desk** | A researcher's bug report becomes a CVSS score, a fix owner, a class-wide fix with a fuzz harness skeleton, and an advisory that cannot publish before the fix. | FastAPI · UI · LLM | [open ↗](https://psirt-advisory-desk.demo.tanglement.ai) | [README](projects/psirt-advisory-desk/README.md) |
 | 510 | **identity-threat-model-assistant** | Threat models identity and privileged access designs, tracks each mitigation to evidence and gates the release. Rules decide; a model suggestion is kept only if it quotes the design. | FastAPI · UI · LLM | [open ↗](https://identity-threat-model-assistant.demo.tanglement.ai) | [README](projects/identity-threat-model-assistant/README.md) |
+| 511 | **app-database-quota-control-plane** | SQL database as a service for third-party developers. A developer describes an app in plain words, a language model drafts the tables, and the platform hands back an isolated database in seconds. | FastAPI · UI · LLM | [open ↗](https://app-database-quota-control-plane.demo.tanglement.ai) | [README](projects/app-database-quota-control-plane/README.md) |
+| 512 | **ci-failure-repair-agent** | When hundreds of engineers and their coding agents push all day, a red build is the most common interruption. | FastAPI · UI · LLM | [open ↗](https://ci-failure-repair-agent.demo.tanglement.ai) | [README](projects/ci-failure-repair-agent/README.md) |
+| 513 | **node-pool-autoscaling-planner** | An autoscaling and capacity planner for Kubernetes node pools. It replays a day of traffic against your pools and workloads, finds what leaves pods waiting for a node or money sitting idle, proposes a fix, and replays the day again to show what the fix does. | FastAPI · UI · LLM | [open ↗](https://node-pool-autoscaling-planner.demo.tanglement.ai) | [README](projects/node-pool-autoscaling-planner/README.md) |
+| 514 | **soc-investigation-agent** | An agent that takes a security signal and investigates it end to end. It gathers telemetry with tools, rebuilds the timeline, says which machines and accounts are affected, and gives a verdict where every claim points at an event. | FastAPI · UI · LLM | [open ↗](https://soc-investigation-agent.demo.tanglement.ai) | [README](projects/soc-investigation-agent/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
