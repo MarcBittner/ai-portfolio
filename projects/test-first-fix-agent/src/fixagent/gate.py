@@ -15,6 +15,16 @@ def extract_code(text: str) -> str:
     return body[start.start():].rstrip() + "\n" if start else ""
 
 
+def only_tests(code: str) -> str:
+    """Small models often repeat the module above their test; keep just the test functions."""
+    try:
+        tree = ast.parse(code)
+    except (SyntaxError, ValueError):
+        return code
+    tests = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
+    return "".join(ast.get_source_segment(code, n) + "\n" for n in tests) if tests else code
+
+
 def _signature(code: str, name: str) -> str | None:
     for node in ast.parse(code).body:
         if isinstance(node, ast.FunctionDef) and node.name == name:

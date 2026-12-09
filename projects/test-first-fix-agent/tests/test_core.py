@@ -61,3 +61,7 @@ def test_two_distinct_people_and_audit_chain():
     tampered = [dict(e) for e in ledger.AUDIT]
     tampered[0]["detail"] = "edited"
     assert not ledger.chain_ok(tampered)
+
+
+def test_repeated_module_is_dropped_from_a_test_answer():
+    assert gate.only_tests("def f():\n    pass\n\ndef test_f():\n    assert f() is None\n") == "def test_f():\n    assert f() is None\n"

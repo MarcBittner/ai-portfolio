@@ -11,8 +11,9 @@ from . import gate, llm, sandbox
 from .cases import Case
 
 TEST_SYSTEM = ("You hunt bugs in Python. Reply with ONE pytest function in a python code block that FAILS on the given code "
-               "because it breaks the rule. Use plain assert, no imports. If the code already follows the rule, reply NO BUG.")
-PATCH_SYSTEM = ("You fix one Python function. Reply with ONLY the corrected function in a python code block. "
+               "because it breaks the rule: call the function with a small input and assert the value the rule requires. "
+               "Do not repeat the function. Use plain assert, no imports. If the code already follows the rule, reply NO BUG.")
+PATCH_SYSTEM = ("You fix one Python function that currently breaks its rule, so your answer must differ from it. Reply with ONLY the corrected function in a python code block. "
                 "Same name and parameters, no imports, no comments.")
 
 
@@ -35,8 +36,9 @@ def _ask(state: State, system: str, prompt: str) -> tuple[llm.Reply | None, str]
         return None, "offline reference (model switched off)"
     try:
         reply = llm.chat(system, prompt, state["visitor"], max_tokens=220)
-    except llm.LimitReached:
-        return None, "offline reference (hourly model allowance used up)"
+    except llm.LimitReached as e:
+        why = "model busy, run again shortly" if e.args[0] == "busy" else f"{e.args[0]} model allowance used up"
+        return None, f"offline reference ({why})"
     return reply, llm.source_label(reply)
 
 
@@ -54,7 +56,7 @@ def scan(state: State) -> State:
 def write_test(state: State) -> State:
     case = state["case"]
     reply, source = _ask(state, TEST_SYSTEM, _prompt(case))
-    proposed = gate.extract_code(reply.text) if reply else ""
+    proposed = gate.only_tests(gate.extract_code(reply.text)) if reply else ""
     attempts = []
     if reply:
         verdict = gate.judge_test(case, proposed)
