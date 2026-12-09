@@ -7,7 +7,7 @@ One front door for every AI agent in a company. Each request is checked for who 
 ## Try this (about 3 minutes)
 
 1. Press **Missed arrival alert**. The agent reads the alert history over MCP. The history holds a child's location, so the answer is routed to the in-house lane only. Open **exactly what the model received** to see names and coordinates removed.
-2. Press **Failing pull request**. No personal data, so the cheapest lane that passes the quality floor takes it.
+2. Press **Failing pull request**. The shared CI triage skill makes sure the diff is read as well as the log. No personal data, so the cheapest lane that passes the quality floor takes it.
 3. Press **Coding agent asks where a child is**. The tool call is refused: that agent has no grant for family data.
 4. Press **Team over budget**. Refused before any model is called.
 5. Take the **fast** lane down and run the pull request again: it fails over. Take **in-house** down and run the missed alert: it fails closed, and nothing is sent elsewhere.
