@@ -88,7 +88,9 @@ def read_request(text: str) -> dict:
             out[field] = _num(m.group(1))
     if m := re.search(_N + r"\s?tb (?:of )?(?:disk|storage|ssd|data)", t):
         out["disk_gb"] = _num(m.group(1)) * 1000
-    if re.search(r"\b(public(ly)?|internet[- ]facing|open to the (internet|world)|from anywhere)\b", t):
+    if re.search(r"\b(?:not|no|never|don't)\b[^.;,]{0,25}\b(?:public|internet|expose)", t):
+        out["exposure"] = "private"
+    elif re.search(r"\b(public(ly)?|internet[- ]facing|open to the (internet|world)|from anywhere)\b", t):
         out["exposure"] = "public"
     elif re.search(r"\b(private|internal only|no public)\b", t):
         out["exposure"] = "private"

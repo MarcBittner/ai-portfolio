@@ -12,6 +12,11 @@ def test_reads_the_guided_request():
     assert spec == Spec(team="checkout", env="prod", area="eu", shards=2, replicas=3, memory_gb=64, disk_gb=2000, peak_qps=900, retention_days=90)
 
 
+def test_negated_public_is_private():
+    assert read_request("Do not expose it publicly.")["exposure"] == "private"
+    assert read_request("make it public")["exposure"] == "public"
+
+
 def test_request_beats_model_and_model_cannot_go_public():
     spec, rows = merge({"replicas": 3}, {"replicas": 1, "exposure": "public", "env": "staging", "shards": 999})
     assert (spec.replicas, spec.exposure, spec.env, spec.shards) == (3, "private", "staging", 1)
