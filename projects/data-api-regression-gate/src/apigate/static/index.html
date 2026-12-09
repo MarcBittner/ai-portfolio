@@ -48,8 +48,8 @@ if(d.nothing_to_fix){$('advice').innerHTML='<p>The gate passes on this run; ther
 const a=d.advice;let h='';
 if(!a.available)h+=`<p class="label">No model answered (${esc(a.reason)}). Below is the built-in rule fix, not model output.</p>`;
 else{h+=`<p class="label">Answered by ${esc(a.model)} · tier ${esc(a.tier)}${a.tier==='free'?'':' · '+esc(a.label)}</p>
-<p><b>Cause (model):</b> ${esc(a.cause)}</p><p><b>Proposed fix (model):</b></p><pre>${esc(a.fix||'(none)')}</pre>
-<p>${d.refused?`<span class="badge latency">not run: ${esc(d.refused)}</span>`:proof(d.proof)}</p><p><b>Draft update (model, check before sending):</b> ${esc(a.note)}</p>`}
+<p><b>Cause (model):</b> ${esc(a.cause||'(not given)')}</p><p><b>Proposed fix (model):</b></p><pre>${esc(a.fix||'(none)')}</pre>
+<p>${d.refused?`<span class="badge latency">not run: ${esc(d.refused)}</span>`:proof(d.proof)}</p><p><b>Draft update (model, check before sending):</b> ${esc(a.note||'(not given)')}</p>`}
 if(d.fallback)h+=`<p><b>Rule-based fix (written by hand, not by the model):</b></p><pre>${esc(d.fallback.fix)}</pre><p>${proof(d.fallback)}</p>`;
 $('advice').innerHTML=h});
 async function loadEval(){const e=await api('/api/eval');if(e.running){setTimeout(loadEval,3000);return}

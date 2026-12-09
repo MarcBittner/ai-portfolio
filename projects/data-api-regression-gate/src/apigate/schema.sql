@@ -28,7 +28,7 @@ INSERT INTO organizations SELECT g, 'Example Org ' || g FROM generate_series(1, 
 INSERT INTO tickets
 SELECT g, 1 + g % 20, (ARRAY['open','pending','closed'])[1 + (g / 20) % 3], 1 + (g / 7) % 4,
        'Ticket ' || g, timestamptz '2026-01-01' + g * interval '7 minutes'
-FROM generate_series(1, 30000) g;
+FROM generate_series(1, 90000) g;
 INSERT INTO articles SELECT g, 'Help article ' || g, g % 5 <> 0 FROM generate_series(1, 50) g;
 
 CREATE INDEX tickets_org_created ON tickets (org_id, created_at DESC);

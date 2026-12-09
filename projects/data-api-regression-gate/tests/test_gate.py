@@ -40,10 +40,11 @@ def test_error_missing_field_and_changed_rows_are_breaking():
     assert kinds(result(ids=[1], rows=1)) == ["breaking"]
 
 
-def test_latency_needs_both_median_and_tail():
-    assert kinds(result(p50=8.0, p99=30.0)) == ["latency"]
+def test_latency_rule():
+    assert kinds(result(p50=8.0, p99=6.0)) == ["latency"]
+    assert kinds(result(p50=3.4, p99=30.0)) == ["latency"]
     assert kinds(result(p50=2.1, p99=30.0)) == []
-    assert kinds(result(p50=8.0, p99=6.0)) == []
+    assert kinds(result(p50=3.0, p99=6.0)) == []
 
 
 def test_verdict_ranks_access_first():
