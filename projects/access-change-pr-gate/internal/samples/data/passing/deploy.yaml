@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: export-worker
+  namespace: payments
+spec:
+  selector: {matchLabels: {app: export-worker}}
+  template:
+    metadata: {labels: {app: export-worker}}
+    spec:
+      securityContext: {runAsNonRoot: true}
+      containers:
+        - name: worker
+          image: registry.example.com/export-worker:1.4.2
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          resources:
+            limits: {memory: 256Mi}
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: export-db, key: password}
