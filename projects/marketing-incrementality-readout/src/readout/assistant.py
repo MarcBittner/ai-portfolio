@@ -138,7 +138,20 @@ def wrong_direction(text: str, best: str, worst: str) -> bool:
     return bool(re.search(rf"\b(to|into|toward|increase|more)\s+(\w+\s+){{0,2}}{w}", t))
 
 
-def readout(facts: str, fallback: str, visitor: str = "", direction: tuple[str, str] | None = None) -> dict:
+SCALE_UP = re.compile(
+    r"\b(?:(?:allocat|invest|spend)\w*\s+(?:\w+\s+){0,2}?(?:more|additional|extra|further)"
+    r"|(?:more|additional|extra|further)\s+(?:resources|budget|money|spend|spending|investment|funds|funding)"
+    r"|(?:increas|boost|rais|expand|grow|doubl|scal|ramp)(?:e|es|ed|ing|s)?\s+(?:up\s+)?(?:\w+\s+){0,3}?"
+    r"(?:budget|spend|spending|investment|allocation|campaign|ads|advertising)"
+    r"|scal(?:e|ing)\s+(?:it\s+)?up|(?:keep|continue)\s+(?:investing|spending))\b", re.IGNORECASE)
+
+
+def overrules_verdict(text: str, verdict: str) -> bool:
+    return verdict != "pays_back" and bool(SCALE_UP.search(text))
+
+
+def readout(facts: str, fallback: str, visitor: str = "", direction: tuple[str, str] | None = None,
+            verdict: str | None = None) -> dict:
     ans = chat(READOUT_SYSTEM, facts, 110, visitor)
     if not ans["ok"]:
         return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"], "note": ans["why"]}
@@ -147,7 +160,11 @@ def readout(facts: str, fallback: str, visitor: str = "", direction: tuple[str, 
     if not bad and direction and wrong_direction(ans["text"], *direction):
         return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"],
                 "note": "model draft rejected: it moved money the wrong way",
-                "rejected_draft": ans["text"], "rejected_numbers": []}
+                "rejected_draft": ans["text"], "rejected_numbers": [], "rejected_reason": "wrong direction"}
+    if not bad and verdict and overrules_verdict(ans["text"], verdict):
+        return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"],
+                "note": "model draft rejected: it advised more spend than the finding supports",
+                "rejected_draft": ans["text"], "rejected_numbers": [], "rejected_reason": "contradicts the finding"}
     if bad:
         return {"text": fallback, "source": "template", "tier": ans["tier"], "label": ans["label"],
                 "note": "model draft rejected: it cited numbers not in the analysis",
