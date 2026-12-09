@@ -1843,5 +1843,10 @@
     "name": "exposure-decision-desk",
     "tag": "Fix now, can wait, and why: exploit proof and attack paths rank exposures, a model writes the board justification, code checks it, and accepting risk takes two people.",
     "url": "https://exposure-decision-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "contract-variance-agent",
+    "tag": "Money lost between contracts and payments, proved from the clause text: code computes every dollar, a model reads awkward clauses and drafts the memo, design changes are scored in dollars.",
+    "url": "https://contract-variance-agent.demo.tanglement.ai"
   }
 ]
