@@ -1,0 +1,139 @@
+"""Model proposes a cause and writes the review; code decides whether to believe either."""
+
+from __future__ import annotations
+
+import json
+import re
+
+from . import llm
+
+CAUSES = {
+    "healthy": "no defect: warehouse matches source",
+    "deletes_dropped": "the loader ignores DELETE changes, so removed rows stay in the warehouse",
+    "replay_duplicated": "a redelivered batch was appended again instead of merged by key",
+    "toast_nulled": "unchanged large values in UPDATEs were written as NULL",
+    "column_not_replicated": "a column added in Postgres is not carried by the loader",
+}
+REPAIRS = {
+    "deletes_dropped": "Apply DELETE changes as tombstones, then recopy the table",
+    "replay_duplicated": "Merge by key and skip changes at or below the watermark, then recopy",
+    "toast_nulled": "Carry unchanged values forward from the previous row version, then recopy",
+    "column_not_replicated": "Evolve the warehouse schema from the change stream, then recopy",
+}
+_BLAME = re.compile(
+    r"\b(careless|negligen\w*|blame[ds]?|fault of|human error|should have known|forgot)\b", re.I)
+
+
+_SAMPLES = re.compile(r" \[[\d, ]*\]")
+
+
+def verdict(report: dict) -> str:
+    if report["clean"]:
+        return "healthy"
+    if report["missing_columns"]:
+        return "column_not_replicated"
+    if report["duplicates"]:
+        return "replay_duplicated"
+    if report["extra"]:
+        return "deletes_dropped"
+    if any(c["to_null"] for c in report["columns"]):
+        return "toast_nulled"
+    return "unknown"
+
+
+def _json(text: str) -> dict:
+    match = re.search(r"\{.*\}", text, re.S)
+    if not match:
+        raise ValueError("no JSON object in the model reply")
+    return json.loads(match[0])
+
+
+def diagnose(report: dict, items: list[dict], visitor: str = "", chat=None) -> dict:
+    truth = verdict(report)
+    cited = [i["id"] for i in items if _supports(truth, i["text"])]
+    out = {"cause": truth, "meaning": CAUSES.get(truth, "not a known defect"),
+           "verified_evidence": cited, "repair": REPAIRS.get(truth)}
+    system = ("You debug a Postgres to Parquet sync. Reply with one JSON object only: "
+              '{"cause": <one key>, "evidence": ["E1"], "why": <one sentence>}. "evidence" lists '
+              "the labels (E1, E2, ...) of the lines that show the cause. Causes: "
+              + "; ".join(f"{k} = {v}" for k, v in CAUSES.items()))
+    # Sample row keys are left out: a small model cites them as if they were line labels.
+    prompt = "\n".join(f"{i['id']} {_SAMPLES.sub('', i['text'])}" for i in items)
+    try:
+        reply = (chat or llm.chat)(system, prompt, visitor=visitor, max_tokens=110)
+    except llm.GatewayUnavailable as exc:
+        out["model"] = {"status": "unavailable", "detail": str(exc)}
+        return out
+    model = {"tier": reply["tier"], "name": reply["model"], "label": reply["label"],
+             "raw": reply["text"]}
+    try:
+        data = _json(reply["text"])
+        cause = data.get("cause")
+        ids = [str(e) for e in data.get("evidence") or []]
+        unknown = [e for e in ids if e not in {i["id"] for i in items}]
+        model.update(cause=cause, evidence=ids, why=str(data.get("why", "")))
+        if cause not in CAUSES:
+            model.update(status="rejected", detail="cause is not one of the allowed values")
+        elif unknown:
+            model.update(status="rejected", detail=f"cites evidence that does not exist: {unknown}")
+        elif cause != truth:
+            model.update(status="rejected", detail=f"the checks show {truth}, not {cause}")
+        elif cited and not set(ids) & set(cited):
+            model.update(status="rejected", detail="cites no evidence that supports the cause")
+        else:
+            model.update(status="verified", detail="matches the deterministic checks")
+    except (ValueError, TypeError, AttributeError) as exc:
+        model.update(status="rejected", detail=f"unreadable reply: {exc}")
+    out["model"] = model
+    return out
+
+
+def _supports(cause: str, text: str) -> bool:
+    return {
+        "deletes_dropped": text.startswith(("ids only in warehouse", "row count")),
+        "replay_duplicated": text.startswith(("ids appearing twice", "row count")),
+        "toast_nulled": text.startswith("column ") and "NULL" in text,
+        "column_not_replicated": text.startswith("columns absent"),
+        "healthy": text.startswith("row count"),
+    }.get(cause, False)
+
+
+def check_review(text: str, items: list[dict]) -> list[str]:
+    known = set(re.findall(r"\d+", " ".join(i["text"] for i in items)))
+    problems = []
+    invented = sorted({n for n in re.findall(r"\d+", text) if n not in known})
+    if invented:
+        problems.append(f"numbers not in the evidence: {', '.join(invented)}")
+    blame = sorted({m.lower() for m in _BLAME.findall(text)})
+    if blame:
+        problems.append(f"blaming language: {', '.join(blame)}")
+    return problems
+
+
+def template_review(cause: str, report: dict) -> str:
+    return (f"What happened: the warehouse copy of orders disagreed with Postgres "
+            f"({report['source_rows']} source rows, {report['target_rows']} warehouse rows). "
+            f"Contributing factor: {CAUSES.get(cause, cause)}. "
+            f"Follow-up: {REPAIRS.get(cause, 'investigate')}; keep value checksums in the "
+            "release gate, because row counts alone do not catch every defect.")
+
+
+def review(cause: str, report: dict, items: list[dict], visitor: str = "", chat=None) -> dict:
+    system = ("Write a blameless post-incident review in 3 short sentences: what happened, the "
+              "contributing factor in the system, the follow-up. Use only numbers from the "
+              "evidence. Never blame a person.")
+    prompt = (f"Cause: {CAUSES.get(cause, cause)}\nFix: {REPAIRS.get(cause, '')}\n"
+              + "\n".join(_SAMPLES.sub("", i["text"]) for i in items))
+    fallback = template_review(cause, report)
+    try:
+        reply = (chat or llm.chat)(system, prompt, visitor=visitor, max_tokens=140)
+    except llm.GatewayUnavailable as exc:
+        return {"text": fallback, "source": "template", "detail": f"model unavailable: {exc}"}
+    problems = check_review(reply["text"], items)
+    if problems:
+        return {"text": fallback, "source": "template", "rejected_draft": reply["text"],
+                "detail": "model draft rejected: " + "; ".join(problems),
+                "tier": reply["tier"]}
+    return {"text": reply["text"].strip(), "source": "model", "tier": reply["tier"],
+            "model": reply["model"], "label": reply["label"],
+            "detail": "passed the number and wording checks"}
