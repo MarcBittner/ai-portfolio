@@ -53,8 +53,9 @@ QUESTIONS = {"row_access": "Which identity provider maps users to a region?",
              "external_source": "Who owns the cost spreadsheet and its definition of margin?",
              "chat_surface": "Slack workspace approval: who signs off the app install?"}
 
-SYSTEM = ("The call notes are numbered. For each line that states a customer requirement reply 'number kind', one per "
-          f"line, kind one of {', '.join(KINDS)}. Skip greetings. No other text.")
+SYSTEM = ("Label the numbered call-note lines that state a customer requirement. Each output line is the line number, a "
+          f"space, then one of {', '.join(KINDS)}. Example output:\n3 compliance\n5 scale\n6 launch_blocker\n"
+          "Output only such lines.")
 
 
 def sentences(notes: str) -> list[str]:
@@ -108,8 +109,11 @@ def extract(notes: str, use_model: bool = True, visitor: str = "") -> dict:
     requirements = []
     order = {s: i for i, s in enumerate(sentences(notes))}
     for kind, quote in sorted(found + added, key=lambda t: order[t[1]]):
+        # Words the partner used outrank the model's reading.
         if rules_kind(quote) == "compliance":
             kind = "compliance"
+        elif re.search(r"cannot launch|before go-live|at launch|blocker", quote.lower()):
+            kind = "launch_blocker"
         cap = capability(quote)
         requirements.append({
             "id": f"R{len(requirements) + 1}", "kind": kind, "quote": quote,

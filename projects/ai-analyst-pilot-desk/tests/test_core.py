@@ -103,3 +103,8 @@ def test_busy_gateway_falls_back(monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", busy)
     got = analyst.ask("Revenue by region")
     assert got["status"] == "answered" and "busy" in got["source"] and len(calls) == 3
+
+
+def test_partner_words_outrank_model_kind(monkeypatch):
+    monkeypatch.setattr(llm, "chat", reply("2 compliance"))
+    assert discovery.extract(discovery.SAMPLE_NOTES)["requirements"][0]["kind"] == "launch_blocker"
