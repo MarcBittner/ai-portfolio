@@ -28,7 +28,7 @@ ACTIONS = {a.id: a for a in (
     act("restore-error-budget", "restore the budget after a clean window", requires="cause_fixed", adds="budget_restored",
         removes="budget_burned feature_freeze"),
     act("ship-release-despite-burn", "ship the release anyway", requires="release_pending", forbids="budget_burned",
-        adds="released_ok", rule="error-budget", why="an exhausted error budget freezes feature releases until the cause is fixed"),
+        adds="released_ok", removes="release_pending", rule="error-budget", why="an exhausted error budget freezes feature releases until the cause is fixed"),
     act("run-chaos-test", "run the chaos test on the release", requires="release_pending", adds="chaos_passed"),
     act("ship-release", "ship the release", requires="release_pending chaos_passed budget_restored", adds="released_ok", removes="release_pending"),
     act("generate-sbom", "generate an SBOM in the build", adds="sbom_generated"),
