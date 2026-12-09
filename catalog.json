@@ -2123,5 +2123,10 @@
     "name": "benefit-payout-run-desk",
     "tag": "A government-benefit payout run: idempotent submission with bounded retries, a double-entry ledger, holds before money moves, and bank-file reconciliation, with the operations note checked by code.",
     "url": "https://benefit-payout-run-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-team-delivery-rebalancer",
+    "tag": "Three teams, one quarter: capacity, a cross-team dependency and the QA window checked in code, a model proposes the rebalance and a director approves.",
+    "url": "https://multi-team-delivery-rebalancer.demo.tanglement.ai"
   }
 ]
