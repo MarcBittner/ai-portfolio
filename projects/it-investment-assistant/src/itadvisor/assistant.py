@@ -89,11 +89,20 @@ def violations(reply: str, facts: str, ids: list[str], all_ids) -> list[str]:
     return found
 
 
+def prompt(question: str, kind: str, res: dict) -> str:
+    user = f"QUESTION: {question[:300]}\nFACTS: {res['text']}"
+    if kind != "advice" and res["ids"][1:]:
+        # The small fallback model drops dependants unless told to copy the whole list.
+        user += ("\nYour answer must contain this complete list, copied exactly, including systems linked only "
+                 "through another one: " + ", ".join(res["ids"][1:]))
+    return user
+
+
 def _call(user: str, visitor: str) -> tuple[str, str, str]:
     url = os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions"
     req = urllib.request.Request(
         url, data=json.dumps({"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
-                              "max_tokens": 110, "temperature": 0}).encode(),
+                              "max_tokens": 160, "temperature": 0}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310 - operator-set URL
         body = json.loads(resp.read())
@@ -114,7 +123,7 @@ def ask(g: Graph, question: str, use_model: bool = True, visitor: str = "") -> d
     if not (use_model and os.environ.get("LLM_GATEWAY_URL")):
         return out
     try:
-        reply, tier, label = _call(f"QUESTION: {question[:300]}\nFACTS: {res['text']}", visitor)
+        reply, tier, label = _call(prompt(question, kind, res), visitor)
     except Exception as exc:  # any gateway failure keeps the deterministic answer
         out["label"] = f"model unavailable ({type(exc).__name__}): deterministic answer"
         return out

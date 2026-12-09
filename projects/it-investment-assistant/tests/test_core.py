@@ -87,3 +87,13 @@ def test_intents_and_eval_gate(graph):
     assert assistant.intent("should we retire the fax server") == "advice"
     report = evaluate.run()
     assert report["gate"], report
+
+
+def test_model_is_handed_the_whole_dependant_list(graph, monkeypatch):
+    bad = "The web-store and mobile-app would break if the payment connector (payment-gw) goes down."
+    sent = []
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway")
+    monkeypatch.setattr(assistant, "_call", lambda user, visitor: sent.append(user) or (bad, "fallback", "small model"))
+    out = assistant.ask(graph, "what depends on payment-gw")
+    assert out["rejected"] == ["leaves out order-api"] and out["answer"] == out["facts"]
+    assert sent[0].endswith("through another one: order-api, mobile-app, web-store")
