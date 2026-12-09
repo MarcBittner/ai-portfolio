@@ -5,3 +5,4 @@ web/dist/
 web/.angular/
 perf-results.md
 BenchmarkDotNet.Artifacts/
+src/Underwriting.Api/wwwroot/
