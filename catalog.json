@@ -2028,5 +2028,10 @@
     "name": "game-ccu-forecast-planner",
     "tag": "Forecasts game players and scales the server fleet ahead of a rush: a model reads the event notice, code checks it, a person approves.",
     "url": "https://game-ccu-forecast-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "windows-fleet-rehydrate-desk",
+    "tag": "Windows on EC2 from a plain-words request: CloudFormation from a golden image, guardrail checks, canary-gated rebuilds and post-move troubleshooting.",
+    "url": "https://windows-fleet-rehydrate-desk.demo.tanglement.ai"
   }
 ]
