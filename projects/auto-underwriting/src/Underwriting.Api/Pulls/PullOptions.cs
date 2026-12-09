@@ -10,11 +10,11 @@ public sealed class PullOptions
     public int BreakerFailures { get; set; } = 5;
     public int BreakerOpenSeconds { get; set; } = 15;
 
-    // Upper bounds keep the worst case of one submit request (every attempt timing out) finite and short.
+    // At these maxima one submit can wait about 40 s (every attempt timing out); DecisionService allows 60 s.
     public bool IsValid() =>
-        TimeoutMs is >= 1 and <= 30_000 &&
+        TimeoutMs is >= 1 and <= 5_000 &&
         MaxAttempts is >= 1 and <= 5 &&
-        BackoffMs is >= 0 and <= 5_000 &&
+        BackoffMs is >= 0 and <= 1_000 &&
         BreakerFailures is >= 1 and <= 100 &&
         BreakerOpenSeconds is >= 1 and <= 600;
 }

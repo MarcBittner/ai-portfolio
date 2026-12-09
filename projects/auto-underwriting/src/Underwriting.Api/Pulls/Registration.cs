@@ -4,7 +4,6 @@ namespace Underwriting.Api.Pulls;
 
 public static class Registration
 {
-    /// <summary>Registers <see cref="IDataPuller"/> and <see cref="IProviderControls"/>, backed by the fake providers.</summary>
     public static IServiceCollection AddDataPulls(this IServiceCollection services, IConfiguration config)
     {
         services.AddOptions<PullOptions>()

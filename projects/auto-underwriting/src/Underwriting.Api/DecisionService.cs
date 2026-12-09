@@ -1,21 +1,50 @@
+using System.Collections.Concurrent;
 using Underwriting.Api.Pulls;
 
 namespace Underwriting.Api;
 
 public sealed record Replay(bool Matches, int RuleSetVersion, DecisionResult Recorded, DecisionResult Replayed);
 
-public sealed class DecisionService(IUnderwritingStore store, IDataPuller puller, PiiHasher pii, TimeProvider time, ILogger<DecisionService> log)
+public sealed class DecisionService(IUnderwritingStore store, RuleSetCache ruleSets, IDataPuller puller, PiiHasher pii, TimeProvider time, ILogger<DecisionService> log)
 {
+    // Longer than the slowest pull PullOptions allows (about 40 s), so in practice only a hung database reaches it.
+    static readonly TimeSpan ServerTimeout = TimeSpan.FromSeconds(60);
+
+    readonly ConcurrentDictionary<(string Key, string RequestHash), Lazy<Task<SaveResult>>> inFlight = new();
+
+    /// <summary>Concurrent calls with one key and body share one run. <paramref name="ct"/> stops only this caller's wait.</summary>
     public async Task<SaveResult> Submit(string idempotencyKey, Submission s, CancellationToken ct)
     {
-        var requestHash = pii.RequestHash(s);
-        // Looked up first so that a retry does not pull the applicant's credit file a second time.
-        if (await store.FindSubmission(idempotencyKey, requestHash, ct) is { } earlier) return earlier;
+        ct.ThrowIfCancellationRequested();
+        var id = (idempotencyKey, pii.RequestHash(s));
+        var mine = new Lazy<Task<SaveResult>>(() => Run(id, s));
+        var shared = inFlight.GetOrAdd(id, mine);
+        var saved = await shared.Value.WaitAsync(ct);
+        return shared == mine ? saved : saved with { Duplicate = true };
+    }
 
+    async Task<SaveResult> Run((string Key, string RequestHash) id, Submission s)
+    {
+        try
+        {
+            // Not the request's token: once the bureau has been queried, the pull must be recorded even if the client has gone.
+            using var timeout = new CancellationTokenSource(ServerTimeout, time);
+            // Looked up first so that a retry does not pull the applicant's credit file a second time.
+            return await store.FindSubmission(id.Key, id.RequestHash, timeout.Token)
+                ?? await Decide(id.Key, id.RequestHash, s, timeout.Token);
+        }
+        finally
+        {
+            inFlight.TryRemove(id, out _);
+        }
+    }
+
+    async Task<SaveResult> Decide(string idempotencyKey, string requestHash, Submission s, CancellationToken ct)
+    {
         var submittedAt = time.GetUtcNow();
         var data = await puller.Pull(new PullSubject(s.Ssn, s.ApplicantName, s.Loan.StatedMonthlyIncomeCents), ct);
         var decidedAt = time.GetUtcNow();
-        var rules = RuleSet.InEffect(await store.RuleSets(ct), decidedAt);
+        var rules = RuleSet.InEffect(await ruleSets.All(ct), decidedAt);
         var inputs = Inputs(s.Loan, data);
         var result = RulesEngine.Evaluate(rules, inputs, data.Unavailable);
 
@@ -38,8 +67,9 @@ public sealed class DecisionService(IUnderwritingStore store, IDataPuller puller
     {
         if (await store.Application(applicationId, ct) is not { } application) return null;
         var record = application.Decision;
-        var rules = (await store.RuleSets(ct)).Single(r => r.Version == record.RuleSetVersion);
-        var replayed = RulesEngine.Evaluate(rules, record.Inputs, record.Result.UnavailableSources);
+        var rules = await ruleSets.Version(record.RuleSetVersion, ct);
+        var unavailable = record.Pulls.Where(p => p.Status != PullStatus.Ok).Select(p => p.Source).ToList();
+        var replayed = RulesEngine.Evaluate(rules, record.Inputs, unavailable);
         var matches = RulesEngine.Fingerprint(replayed) == RulesEngine.Fingerprint(record.Result);
         if (!matches) log.LogError("Replay of application {ApplicationId} does not match its decision record", applicationId);
         return new Replay(matches, record.RuleSetVersion, record.Result, replayed);

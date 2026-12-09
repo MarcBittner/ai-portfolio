@@ -39,7 +39,7 @@ internal static class FakeData
         "0001" => new(765, 9, 0, 0, 90_000),
         "0002" => new(null, 1, 0, 0, 15_000),
         "0003" => new(700, 7, 0, 0, 320_000),
-        "0004" => throw new TransientProviderException("Simulated provider failure"),
+        "0004" => throw new TransientProviderException("Simulated provider failure") { ApplicantOnly = true },
         "0005" => new(720, 8, 0, 0, 80_000),
         _ => DerivedBureau(Hash(ssn)),
     };

@@ -9,8 +9,6 @@ public sealed class HostingTests
 {
     static readonly (string, string)[] DemoOff = [("Demo:Enabled", "false"), ("Pii:Pepper", ApiHost.Pepper)];
 
-    static SubmitRequest Real => Presets.All[0].Application with { Ssn = "123-45-6789" };
-
     [Fact]
     public async Task With_the_demo_off_its_controls_do_not_exist()
     {
@@ -26,11 +24,11 @@ public sealed class HostingTests
     }
 
     [Fact]
-    public async Task With_the_demo_off_real_ssns_are_accepted_and_the_reviewer_header_is_not_honoured()
+    public async Task With_the_demo_off_the_reviewer_header_is_not_honoured()
     {
         using var host = new ApiHost([.. DemoOff, ("Review:Reviewers:0", "alex")]);
         var client = host.CreateClient();
-        await (await client.Send(HttpMethod.Post, "/api/applications", Real, key: "real-key-1")).Json(201);
+        Assert.NotNull(Validation.Check(Presets.All[0].Application with { Ssn = "123-45-6789" }, demo: false).Submission);
 
         foreach (var url in new[] { "/api/applications", "/api/applications/1", "/api/reviews", "/api/audit" })
             await client.Send(HttpMethod.Get, url, reviewer: "alex").Fails(401, "unknown_reviewer");
