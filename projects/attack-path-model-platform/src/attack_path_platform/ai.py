@@ -108,6 +108,8 @@ def triage(name: str, visitor: str = "") -> dict:
             raise ValueError("cites a change that is not in the log")
         if report["action"] == "quarantine" and d["verdict"] != "pipeline_fault":
             raise ValueError("contradicts a broken contract")
+        if report["action"] == "quarantine" and d.get("change") not in (None, rule["change"]):
+            raise ValueError(f"{d['change']} is not about the broken feed")
     except llm.GatewayUnavailable as exc:
         return {**base, "model_note": f"model unavailable ({exc}); rule answer shown"}
     except ValueError as exc:

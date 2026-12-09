@@ -10,13 +10,14 @@ Live: https://attack-path-model-platform.demo.tanglement.ai
 
 1. **Classify an asset.** Pick a sample. The nearest labelled assets are retrieved, a language
    model names the type, and code accepts the answer only if the example it cites agrees.
-   "Not an asset" shows it declining to guess.
+   "A hard one" is where the model can beat a plain neighbour vote; "Not an asset" shows it
+   declining to guess.
 2. **Run the release gates.** v3 has the best offline score and is blocked: it learned from values
    that did not exist yet on the day it was scoring.
 3. **Canary v2, then force v3.** v2 holds up on live outcomes. v3 is rolled back.
 4. **Run tonight's batch.** "Scanner upgrade" and "Collector stopped" are quarantined before any
    score is published. "New cloud account" is a real change, so it publishes. The model says which
-   change caused each alert.
+   change caused each alert, and a cause that does not concern the broken feed is rejected.
 5. **Show the eval.** Per-class results, search recall and the drift cases.
 
 ## Why it is built this way
