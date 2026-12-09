@@ -1983,5 +1983,10 @@
     "name": "batch-control-plane-scale-planner",
     "tag": "Which part of a job control plane breaks first at 10x, which fix is safe, and whether a small team can land it in time.",
     "url": "https://batch-control-plane-scale-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "event-step-worker",
+    "tag": "Event-triggered multi-step AI agent jobs in Go that survive a real worker kill: journaled steps, retries, one email, fair multi-tenant scheduling.",
+    "url": "https://event-step-worker.demo.tanglement.ai"
   }
 ]
