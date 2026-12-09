@@ -39,7 +39,7 @@ import { State } from './state';
           </li>
           <li>
             <h3>Data pulls</h3>
-            <div class="scroll">
+            <div class="scroll" tabindex="0" role="region" aria-label="Data pull results">
               <table>
                 <thead><tr><th>Source</th><th>Result</th><th class="n">Attempts</th><th class="n">Time</th><th>Note</th></tr></thead>
                 <tbody>
@@ -59,7 +59,7 @@ import { State } from './state';
           </li>
           <li>
             <h3>Rules <small>(rule set version {{ d.ruleSetVersion }})</small></h3>
-            <div class="scroll">
+            <div class="scroll" tabindex="0" role="region" aria-label="Rule results">
               <table id="rule-results">
                 <thead><tr><th>Rule</th><th class="n">Observed</th><th class="n">Limit</th><th>Result</th><th>Reason</th></tr></thead>
                 <tbody>
@@ -96,15 +96,17 @@ import { State } from './state';
               <p>Missing data is never guessed. Not available: {{ unavailable() }}.</p>
             }
             <button type="button" class="secondary" id="replay" (click)="replay(a.id)">Replay this decision</button>
-            @if (replayed(); as p) {
-              <p class="notice" role="status" id="replay-result" [class.bad]="!p.matches">
-                @if (p.matches) {
-                  Match. Re-running rule set version {{ p.ruleSetVersion }} on the stored inputs gives the same answer: {{ outcomeLabel[p.replayed.outcome] }}.
-                } @else {
-                  Mismatch: recorded {{ outcomeLabel[p.recorded.outcome] }}, replay gives {{ outcomeLabel[p.replayed.outcome] }}.
-                }
-              </p>
-            }
+            <div role="status">
+              @if (replayed(); as p) {
+                <p class="notice" id="replay-result" [class.bad]="!p.matches">
+                  @if (p.matches) {
+                    Match. Re-running rule set version {{ p.ruleSetVersion }} on the stored inputs gives the same answer: {{ outcomeLabel[p.replayed.outcome] }}.
+                  } @else {
+                    Mismatch: recorded {{ outcomeLabel[p.recorded.outcome] }}, replay gives {{ outcomeLabel[p.replayed.outcome] }}.
+                  }
+                </p>
+              }
+            </div>
           </li>
           <li>
             <h3>Routing</h3>
@@ -123,7 +125,7 @@ import { State } from './state';
                   <label>Why should this decline be overturned? (10 to 500 characters)
                     <textarea name="why" [ngModel]="reason()" (ngModelChange)="reason.set($event)" maxlength="500" rows="2"></textarea>
                   </label>
-                  <div><button type="submit" id="override" [disabled]="reason().trim().length < 10">Request override as {{ state.reviewer() }}</button></div>
+                  <div><button type="submit" id="override" [disabled]="overriding() || reason().trim().length < 10">Request override as {{ state.reviewer() }}</button></div>
                   <p class="hint">A second reviewer has to approve it before anything changes.</p>
                 </form>
               }
@@ -133,7 +135,7 @@ import { State } from './state';
       } @else {
         <p>Submit an application above to see each step of its decision.</p>
       }
-      <p class="notice bad" role="alert" [hidden]="!error()">{{ error() }}</p>
+      <div role="alert">@if (error()) { <p class="notice bad">{{ error() }}</p> }</div>
     </section>
   `,
 })
@@ -156,6 +158,7 @@ export class TraceComponent {
     return p && p.id === this.state.selectedId() && p.generation === this.state.generation() ? p.result : null;
   });
   protected readonly reason = signal('');
+  protected readonly overriding = signal(false);
   private readonly failure = signal<{ id: number; text: string } | null>(null);
   protected readonly error = computed(() => this.failure()?.id === this.state.selectedId() ? this.failure()!.text : '');
 
@@ -207,10 +210,12 @@ export class TraceComponent {
   }
 
   protected override(id: number): void {
+    if (this.overriding()) return;
+    this.overriding.set(true);
     this.failure.set(null);
     this.api.override(id, this.state.reviewer(), this.reason().trim()).subscribe({
-      next: () => { this.reason.set(''); this.state.refresh(); },
-      error: (e: HttpErrorResponse) => this.failure.set({ id, text: errorText(e) }),
+      next: () => { this.overriding.set(false); this.reason.set(''); this.state.refresh(); },
+      error: (e: HttpErrorResponse) => { this.overriding.set(false); this.failure.set({ id, text: errorText(e) }); },
     });
   }
 }

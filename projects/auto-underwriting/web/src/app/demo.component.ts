@@ -11,14 +11,14 @@ import { State } from './state';
   template: `
     <section class="card" aria-labelledby="demo-h">
       <h2 id="demo-h">Break a data source</h2>
-      <p class="hint">These switches affect the fake providers. Turn one off, then submit the clean applicant: it goes to a person instead of being guessed.</p>
+      <p class="hint">These switches affect the fake providers. Turn one off, then submit <b>Clean file</b>: it goes to a person instead of being guessed.</p>
       @for (p of state.providers(); track p.source) {
         <div class="provider" [attr.data-source]="p.source">
           <b>{{ sourceLabel(p.source) }}</b>
           <span class="badge" [class.Fail]="p.outage" [class.Pass]="!p.outage">{{ p.outage ? 'down' : 'up' }}</span>
           @if (p.failNext) { <small>next {{ p.failNext }} calls fail</small> }
           <div>
-            <button type="button" class="secondary outage" [attr.aria-pressed]="p.outage" [attr.aria-label]="(p.outage ? 'Restore ' : 'Take down ') + sourceLabel(p.source)"
+            <button type="button" class="secondary outage" [attr.aria-label]="(p.outage ? 'Restore ' : 'Take down ') + sourceLabel(p.source)"
               (click)="set(p.source, { outage: !p.outage })">{{ p.outage ? 'Restore' : 'Take down' }}</button>
             <button type="button" class="secondary" [attr.aria-label]="'Fail the next 2 calls to ' + sourceLabel(p.source)"
               (click)="set(p.source, { failNext: 2 })">Fail next 2 calls</button>
@@ -32,7 +32,7 @@ import { State } from './state';
         </div>
       }
       <button type="button" id="reset" (click)="reset()">Reset demo data</button>
-      <p class="notice bad" role="alert" [hidden]="!error()">{{ error() }}</p>
+      <div role="alert">@if (error()) { <p class="notice bad">{{ error() }}</p> }</div>
     </section>
   `,
 })

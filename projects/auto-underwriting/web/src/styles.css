@@ -44,7 +44,6 @@ legend { font-size: 13px; }
 .check { display: flex; gap: 6px; align-items: baseline; font-size: 13px; }
 .notice { background: #eef4ff; border: 1px solid #b6cdf8; padding: 8px 12px; border-radius: 6px; }
 .notice.bad { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
-.notice[hidden] { display: none; }
 .bad-text { color: #b91c1c; }
 .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #e2e8f0; white-space: nowrap; }
 .badge.Pass, .badge.Approve, .badge.Approved { background: #d1fae5; color: #065f46; }

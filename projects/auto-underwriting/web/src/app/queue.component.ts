@@ -19,12 +19,12 @@ import { State } from './state';
           @for (r of state.config()?.reviewers; track r) { <option [value]="r">{{ r }}</option> }
         </select>
       </label>
-      <button type="button" id="claim-next" (click)="claimNext()" [disabled]="!state.reviewer()">Claim next case</button>
-      <p class="notice" role="status" [hidden]="!message()">{{ message() }}</p>
+      <button type="button" id="claim-next" (click)="claimNext()" [disabled]="busy() || !state.reviewer()">Claim next case</button>
+      <div role="status">@if (message()) { <p class="notice">{{ message() }}</p> }</div>
       @for (c of open(); track c.id) {
         <app-case [review]="c" (done)="message.set($event)" />
       } @empty {
-        <p>Nothing is waiting. Submit the thin file or bureau outage applicant to create a case.</p>
+        <p>Nothing is waiting. Submit <b>Thin credit file</b> or <b>Credit bureau down</b> to create a case.</p>
       }
       @if (resolved().length) {
         <details>
@@ -40,6 +40,7 @@ export class QueueComponent {
   private readonly api = inject(Api);
 
   protected readonly message = signal('');
+  protected readonly busy = signal(false);
   protected readonly open = computed(() => this.state.reviews().filter(c => c.status !== 'Approved' && c.status !== 'Declined'));
   protected readonly resolved = computed(() => this.state.reviews().filter(c => c.status === 'Approved' || c.status === 'Declined'));
   protected readonly lease = computed(() => {
@@ -56,13 +57,15 @@ export class QueueComponent {
 
   protected claimNext(): void {
     const reviewer = this.state.reviewer();
+    this.busy.set(true);
     this.api.claimNext(reviewer).subscribe({
       next: c => {
+        this.busy.set(false);
         this.message.set(c ? `${reviewer} claimed case #${c.id} (${c.applicantName}).` : `Nothing for ${reviewer} to claim right now.`);
         if (c) this.state.select(c.applicationId);
         else this.state.refresh();
       },
-      error: (e: HttpErrorResponse) => this.message.set(errorText(e)),
+      error: (e: HttpErrorResponse) => { this.busy.set(false); this.message.set(errorText(e)); },
     });
   }
 }
