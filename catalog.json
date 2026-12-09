@@ -2043,5 +2043,10 @@
     "name": "release-readiness-rollback-desk",
     "tag": "Should this agent release ship: named owners' readiness evidence, an error-budget burn gate with GitOps rollback, and a model review of the rollback plan.",
     "url": "https://release-readiness-rollback-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "partner-launch-control",
+    "tag": "One partner launch end to end: signed sandbox API, webhook service levels, a schema change gate, approval-gated agent tools over MCP and an evidence-based go/no-go.",
+    "url": "https://partner-launch-control.demo.tanglement.ai"
   }
 ]
