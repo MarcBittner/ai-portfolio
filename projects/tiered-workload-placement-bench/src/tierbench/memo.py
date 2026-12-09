@@ -8,7 +8,7 @@ from . import llm
 from .bench import WORKLOADS
 from .place import evidence_numbers
 
-NUM = re.compile(r"\d+(?:\.\d+)?")
+NUM = re.compile(r"(?<![A-Za-z])\d+(?:\.\d+)?")
 SYSTEM = ("You are a data architect. Write at most 90 words of plain prose recommending where each "
           "workload runs, using only the figures in the table. Do not invent numbers.")
 
@@ -16,7 +16,7 @@ SYSTEM = ("You are a data architect. Write at most 90 words of plain prose recom
 def table_text(rows: list[dict]) -> str:
     return "\n".join(
         f"- {r['name']}: place on {r['tier_name']}, p95 {r['chosen']['p95']} ms against a "
-        f"{r['target_ms']:g} ms target, {r['chosen']['cost_per_1k']} cost per 1000 runs"
+        f"{r['target_ms']:g} ms target, {r['chosen']['cost_per_1m']} cost per million runs"
         for r in rows)
 
 
