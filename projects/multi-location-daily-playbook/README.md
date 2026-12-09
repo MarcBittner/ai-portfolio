@@ -11,7 +11,7 @@ The model only phrases the morning brief. Code does the forecast, the staffing a
 1. **How busy will tomorrow be?** Read the table: Ballpark Grill has a home game (+25% on the calendar), Campus Commons Cafe has its last day of classes (-10%). Under it, the backtest: this forecast against "same as last week" over the last 14 days.
 2. **Write the brief** for Campus Commons Cafe. The page says which tier wrote it; if the model is busy, a template answers and says so.
 3. **Scan without second pass**: six invoice lines raised, four real. **Scan with second pass**: the two look-alikes are dropped with the reason (a signed price schedule that took effect on 1 December, a credit memo that already covers a short delivery).
-4. **Accept all**, then **Close the day**. Actual covers arrive and each decision is priced: Campus saves 8 hours; Galleria's cut was a little too deep and shows as a smaller gain; Harbor's added hours cost less than they protected; the four invoice disputes recover $225.80.
+4. **Accept all**, then **Close the day**. Actual covers arrive and each decision is priced: Campus saves 8 hours; Galleria's cut was a little too deep and shows as a smaller gain; Harbor's added hours cost less than they protected; the four invoice disputes recover $225.80; the day closes at +$897.40.
 5. **Run the offline eval** and **Show the audit chain**.
 
 ## Why it is built this way
