@@ -12,7 +12,7 @@ section{background:#fff;border:1px solid #d8dee4;border-radius:8px;padding:14px;
 button{font:inherit;padding:7px 12px;margin:3px 4px 3px 0;border:1px solid #0969da;border-radius:6px;background:#fff;color:#0969da;cursor:pointer}
 button.main{background:#0969da;color:#fff}button.kill{border-color:#cf222e;color:#cf222e}button:disabled{opacity:.5;cursor:default}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eaeef2;padding:3px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eaeef2;padding:3px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}#journal td:nth-child(-n+4){white-space:nowrap;overflow-wrap:normal}
 .tag{display:inline-block;border-radius:10px;padding:0 8px;background:#eaeef2;font-size:13px}
 .completed,.PASS,.agrees{background:#dafbe1}.failed,.FAIL,.rejected{background:#ffebe9}.retrying,.queued,.running{background:#fff8c5}
 tr.worker_lost,tr.crash_injected,tr.step_failed,tr.run_failed{background:#ffebe9}tr.replayed,tr.effect_deduplicated{background:#ddf4ff}
@@ -47,7 +47,7 @@ tr.worker_lost,tr.crash_injected,tr.step_failed,tr.run_failed{background:#ffebe9
 <div><b id="dups">0</b>duplicate sends blocked</div>
 </div>
 <div id="outputs"></div>
-<table><thead><tr><th>#</th><th>ms</th><th>journal entry</th><th>step</th><th>detail</th></tr></thead><tbody id="journal"></tbody></table>
+<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>ms</th><th>journal entry</th><th>step</th><th>detail</th></tr></thead><tbody id="journal"></tbody></table></div>
 <p><button class="main" id="inv" disabled>2. Ask the model what happened</button></p>
 <div id="invout"></div>
 </section>
@@ -105,7 +105,7 @@ async function poll(id) {
       const p = el('p'); p.append(el('b', e.step + ': '), e.result.text + ' ', el('span', e.result.source, 'tag')); out.push(p);
     }
     $('outputs').replaceChildren(...out);
-    $('journal').replaceChildren(...run.journal.map(e => row([e.seq, e.ms, e.type.replaceAll('_', ' '), e.step || '', (e.attempt > 1 ? 'attempt ' + e.attempt + '. ' : '') + (e.note || '')], e.type)));
+    $('journal').replaceChildren(...run.journal.map(e => row([e.seq, e.ms - run.journal[0].ms, e.type.replaceAll('_', ' '), e.step || '', (e.attempt > 1 ? 'attempt ' + e.attempt + '. ' : '') + (e.note || '')], e.type)));
     $('inv').disabled = !done;
   } catch (e) { $('msg').textContent = e.message; done = true; }
   worker();
