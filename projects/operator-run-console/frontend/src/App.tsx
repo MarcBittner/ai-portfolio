@@ -226,6 +226,7 @@ export default function App() {
         </section>
       </div>
       <EvalPanel report={report} />
+      <p className="muted free-model-note">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
     </main>
   );
 }

@@ -37,4 +37,5 @@ button.ok { background: #2e9d52; color: #fff; } button.no { background: #c8453d;
 .verified { font-weight: 600; }
 table { border-collapse: collapse; width: 100%; } td { padding: 4px 10px 4px 0; border-bottom: 1px solid #eef1f6; font-size: 14px; }
 #eval { margin-top: 16px; }
+.free-model-note { margin: 24px 0 0; font-size: 12px; text-align: center; }
 @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
