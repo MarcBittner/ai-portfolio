@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postgres to columnar sync auditor</title>
+<link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:920px;margin:0 auto;padding:20px;color:#17202a}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #ddd}
+button{font:inherit;padding:6px 12px;margin:0 6px 6px 0;border:1px solid #2a6;background:#fff;
+border-radius:6px;cursor:pointer}button.go{background:#176b45;color:#fff}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #ddd;padding:3px 7px;text-align:left}
+.bad{background:#fde8e8}.good{background:#e7f6ec}.box{padding:10px;border:1px solid #ddd;border-radius:6px;margin:8px 0}
+.tag{font-size:12px;padding:2px 7px;border-radius:9px;background:#eef;margin-right:6px}
+pre{background:#f6f8fa;padding:8px;overflow:auto;font-size:12px;white-space:pre-wrap}
+input{font:inherit;padding:6px;width:100%;box-sizing:border-box;margin-bottom:6px}
+.muted{color:#667;font-size:13px}
+</style></head><body>
+<h1>Postgres to columnar sync auditor</h1>
+<p>A real Postgres in this container streams changes into Parquet files that DuckDB queries.
+Every run is reconciled against the source. A model explains breaks and code checks what it says.</p>
+
+<h2>1. Break the sync</h2>
+<p class="muted">Pick what goes wrong. Each run copies 600 orders, then applies inserts, updates and deletes.</p>
+<div id="scenarios"></div>
+<div id="run"></div>
+
+<div id="after" hidden>
+<h2>2. Diagnose and repair</h2>
+<button class="go" id="diag">Ask the model why</button><button id="rev">Draft the incident review</button>
+<div id="diagnosis"></div><div id="reviewbox"></div><div id="repairbox"></div>
+</div>
+
+<h2>3. Ask the warehouse</h2>
+<div id="questions"></div>
+<input id="q" placeholder="Or type your own question">
+<button class="go" id="ask">Ask</button><button id="bad">Try a destructive statement</button>
+<div id="answer"></div>
+
+<h2>4. What each check catches</h2>
+<div id="eval">loading</div>
+<p class="muted">All data is synthetic. This is a small table format with snapshots, not Iceberg.
+See the project README, "Technical details".</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let runId=null;
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+  const d=await r.json(); if(!r.ok) throw new Error(d.detail||r.statusText); return d;
+}
+async function busy(el,fn){
+  el.innerHTML='<p class="muted">working… the free model can take up to a minute</p>';
+  try{await fn()}catch(e){el.innerHTML=`<div class="box bad">${esc(e.message)}</div>`}
+}
+const tier=m=>m.tier?`<span class="tag">model tier: ${esc(m.tier)}</span><span class="muted">${esc(m.name||m.model||"")} ${esc(m.label||"")}</span>`:"";
+function report(d){
+  const r=d.report;
+  const cols=r.columns.map(c=>`<tr class="${c.differing?"bad":""}"><td>${esc(c.column)}</td><td>${c.source}</td><td>${c.target??"absent"}</td><td>${c.differing}</td></tr>`).join("");
+  return `<div class="box ${r.clean?"good":"bad"}"><b id="status">${r.clean?"MATCH":"MISMATCH"}</b>: ${esc(d.title)}.
+  Rows: Postgres ${r.source_rows}, warehouse ${r.target_rows} (${r.counts_match?"counts agree":"counts differ"}).
+  Extra ids ${r.extra}, missing ${r.missing}, duplicated ${r.duplicates}.</div>
+  <table><tr><th>column</th><th>Postgres checksum</th><th>warehouse checksum</th><th>rows differing</th></tr>${cols}</table>
+  <details><summary>Sync log and evidence</summary><pre>${esc(d.log.join("\n"))}\n\n${esc(d.evidence.map(e=>e.id+"  "+e.text).join("\n"))}</pre></details>`;
+}
+function run(name){
+  $("after").hidden=true;
+  busy($("run"),async()=>{
+    const d=await api("/api/run",{scenario:name}); runId=d.run_id; $("run").innerHTML=report(d);
+    $("after").hidden=false; $("diagnosis").innerHTML=$("reviewbox").innerHTML=$("repairbox").innerHTML="";
+  });
+}
+$("diag").onclick=()=>busy($("diagnosis"),async()=>{
+  const d=await api("/api/diagnose",{run_id:runId}), m=d.model;
+  const model=m.status==="unavailable"?`<div class="box">Model unavailable: ${esc(m.detail)}</div>`:
+   `<div class="box ${m.status==="verified"?"good":"bad"}">${tier(m)}<br><b>Model says:</b> ${esc(m.cause??m.raw)} ${esc((m.evidence||[]).join(", "))}. ${esc(m.why)}<br><b>Code check: ${esc(m.status)}</b>, ${esc(m.detail)}.</div>`;
+  $("diagnosis").innerHTML=model+`<div class="box"><b id="verdict">Verdict from the checks: ${esc(d.cause)}</b> (${esc(d.meaning)}). Supporting evidence ${esc(d.verified_evidence.join(", "))}.</div>`;
+  $("repairbox").innerHTML=d.repair?`<div class="box">Proposed repair: ${esc(d.repair)}.<br><button class="go" id="fix">Approve and run</button></div>`:"";
+  if(d.repair) $("fix").onclick=()=>busy($("repairbox"),async()=>{
+    const r=await api("/api/repair",{run_id:runId});
+    $("repairbox").innerHTML=report(r)+`<p class="muted">${esc(r.audit.join("; "))}</p>`;
+  });
+});
+$("rev").onclick=()=>busy($("reviewbox"),async()=>{
+  const d=await api("/api/review",{run_id:runId});
+  $("reviewbox").innerHTML=`<div class="box">${tier(d)}<span class="tag">written by: ${d.source}</span><p>${esc(d.text)}</p><span class="muted">${esc(d.detail)}</span>${d.rejected_draft?`<details><summary>rejected draft</summary><pre>${esc(d.rejected_draft)}</pre></details>`:""}</div>`;
+});
+function ask(body){
+  busy($("answer"),async()=>{
+    const d=await api("/api/ask",body);
+    const head=`${tier(d)}<span class="tag">SQL from: ${esc(d.source||"")}</span><pre>${esc(d.sql||"")}</pre>`;
+    if(d.refused){$("answer").innerHTML=head+`<div class="box bad"><b>Refused:</b> ${esc(d.refused)}</div>`;return}
+    const s=d.scan;
+    $("answer").innerHTML=head+`<table><tr>${d.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${d.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>
+    <div class="box ${d.matches_postgres?"good":"bad"}" id="parity">${d.matches_postgres?"Same answer as Postgres.":"Differs from Postgres: the warehouse copy is wrong for this question."} (data from run: ${esc(d.run)})</div>
+    <p class="muted">Columnar scan: ${esc(s.columns_read.join(", ")||"no")} columns, ${s.bytes_read} of ${s.bytes_total} compressed bytes.</p>`;
+  });
+}
+$("ask").onclick=()=>$("q").value.trim().length>2&&ask({question:$("q").value.trim()});
+$("bad").onclick=()=>ask({question:"delete everything",sql:"DELETE FROM orders"});
+(async()=>{
+  const c=await api("/api/config");
+  for(const [k,v] of Object.entries(c.scenarios)){const b=document.createElement("button");b.textContent=v;b.dataset.s=k;b.onclick=()=>run(k);$("scenarios").append(b)}
+  for(const q of c.questions){const b=document.createElement("button");b.textContent=q;b.className="question";b.onclick=()=>{$("q").value=q;ask({question:q})};$("questions").append(b)}
+  const e=await api("/api/eval"), y=v=>v?"caught":"-";
+  $("eval").innerHTML=`<table><tr><th>scenario</th><th>row counts</th><th>schema</th><th>value checksums</th><th>verdict</th><th>clean after repair</th></tr>${e.rows.map(r=>`<tr class="${r.pass?"":"bad"}"><td>${r.scenario}</td><td>${y(r.count_check)}</td><td>${y(r.schema_check)}</td><td>${y(r.value_check)}</td><td>${r.diagnosed}</td><td>${r.clean_after_repair?"yes":"no"}</td></tr>`).join("")}</table>
+  <p>Regression gate: <b id="gate">${e.passed?"PASS":"FAIL"}</b>. Row counts alone miss ${e.missed_by_counts} of ${e.defects} defects. This table is computed from real runs when the service starts; it does not score the model.</p>`;
+})();
+</script></body></html>
