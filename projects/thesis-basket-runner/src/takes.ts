@@ -118,10 +118,15 @@ export function naiveComparison(t: Take, scenario: string) {
 const unit = (key: string) => createHash("sha256").update(key).digest().readUInt32BE(0) / 0xffffffff;
 
 export function noteIsGrounded(note: string, facts: string): boolean {
-  const numbers = (s: string) => s.match(/\d+(\.\d+)?/g) ?? [];
+  const numbers = (s: string): string[] => s.match(/\d+(\.\d+)?/g) ?? [];
   const allowed = new Set(numbers(facts));
   const syms = (s: string) => s.match(/\b[A-Z]{4}\b/g) ?? [];
   const known = new Set(syms(facts));
+  // Right numbers can still carry a wrong claim: no movement words the facts lack, and a drift figure stays a drift.
+  const moved = /\b(declin|drop|fell|fall|rose|ris|gain|loss|lost|increas|decreas|surg|plung)\w*/gi;
+  if ((note.match(moved) ?? []).some((w) => !facts.toLowerCase().includes(w.toLowerCase()))) return false;
+  const drift = facts.match(/drift (\d+\.\d+)/i)?.[1];
+  if (drift && numbers(note).includes(drift) && !/drift/i.test(note)) return false;
   return note.length > 0 && note.length < 280 && numbers(note).every((n) => allowed.has(n)) && syms(note).every((x) => known.has(x));
 }
 
