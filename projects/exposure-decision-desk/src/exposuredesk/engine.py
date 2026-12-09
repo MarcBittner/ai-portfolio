@@ -153,7 +153,7 @@ def template_memo(f: dict) -> str:
 NUM = re.compile(r"\d+(?:\.\d+)?")
 IDS = re.compile(r"\b(?:CVE-\d{4}-\d+|[FA]\d{2})\b")
 CONTRADICT = {"fix_now": r"can (?:safely )?wait|no action|ignore|accept(?:ed)? the risk|low risk",
-              "accept": r"immediately|fix (?:this )?now|urgent|emergency",
+              "accept": r"risky|immediately|fix (?:this )?now|urgent|emergency",
               "schedule": r"no action|ignore|immediately|emergency"}
 
 
