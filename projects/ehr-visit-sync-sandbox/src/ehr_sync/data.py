@@ -23,7 +23,7 @@ def fhir(aid: str, patient: str | None, npi: str | None, code: str, start: str, 
 def hl7(aid: str, patient: str, npi: str, code: str, start: str, end: str, minutes: int) -> str:
     return "\r".join([
         f"MSH|^~\\&|AGENCYEHR|PINECREST|SCHED|PLATFORM|20261213080000||SIU^S12|MSG{aid[-4:]}|P|2.3",
-        f"SCH|{aid}||||||{code}^visit|||{minutes}|min|^^{minutes}^{start}^{end}",
+        f"SCH|{aid}||||||{code}^visit||{minutes}|min|^^{minutes}^{start}^{end}",
         f"PID|1||{patient}||Doe^Pat",
         f"AIP|1||{npi}^Clinician",
     ])
