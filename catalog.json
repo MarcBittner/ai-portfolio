@@ -1948,5 +1948,10 @@
     "name": "agent-onsite-rollout-desk",
     "tag": "Install an AI agent into a customer environment, break its sign-in, network or integrations, then diagnose from the trace, fix and rerun; a model proposes each step and code decides.",
     "url": "https://agent-onsite-rollout-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "trading-signer-rotation-desk",
+    "tag": "The key and delivery baseline for a trading API: rules gate infrastructure changes and withdrawal signing, keys and secrets rotate without dropping traffic, and a model triages key-use incidents.",
+    "url": "https://trading-signer-rotation-desk.demo.tanglement.ai"
   }
 ]
