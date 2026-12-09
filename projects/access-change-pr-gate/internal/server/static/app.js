@@ -37,8 +37,9 @@ async function review(pr) {
 
 async function propose(file, out) {
   const r = await post("/api/fix", file);
-  const nodes = [el("div", r.accepted ? "ACCEPTED: the rules pass this proposal and every resource is kept." : r.model ? "REJECTED by the rules:" : "NO PROPOSAL:", "verdict " + (r.accepted ? "pass" : "block"))];
+  const nodes = [el("div", r.accepted ? `ACCEPTED: nothing blocking is left and every resource is kept (${r.after.findings.length} lesser findings remain).` : r.model ? "REJECTED by the rules:" : "NO PROPOSAL:", "verdict " + (r.accepted ? "pass" : "block"))];
   if (!r.accepted) { const ul = el("ul"); (r.reasons || []).forEach((x) => ul.append(el("li", x))); nodes.push(ul); }
+  if (r.accepted && r.after.findings.length) nodes.push(el("small", "Still to review: " + r.after.findings.map((x) => `${x.rule} ${x.message}`).join("; ")));
   if (r.proposal) nodes.push(el("pre", r.proposal));
   if (r.model) nodes.push(modelNote(r.model));
   if (!r.accepted) nodes.push(el("div", "Nothing is applied. Pull request #102 shows the reviewed least-privilege version."));
