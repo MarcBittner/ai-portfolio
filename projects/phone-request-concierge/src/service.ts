@@ -3,7 +3,7 @@ import { extract, missing, questionFor, ModelNote } from "./extract";
 import { Breaker, dispatch, eligible } from "./dispatch";
 
 export interface CallRecord {
-  callId: string; transcript: string; extraction: Extraction; model?: ModelNote;
+  callId: string; transcript: string; extraction: Extraction; model?: ModelNote; modelSkipped?: string;
   questions: { field: string; text: string }[]; dispatch?: Dispatch; status: "assigned" | "escalated" | "needs-info";
   escalation?: string;
 }
@@ -15,10 +15,10 @@ export const clearStore = () => store.clear();
 export async function submitCall(callId: string, transcript: string, down: string[], ai?: Ask): Promise<CallRecord> {
   const prior = store.get(callId);
   if (prior) return prior;
-  const { extraction, model } = await extract(transcript, ai);
+  const { extraction, model, skipped } = await extract(transcript, ai);
   const gaps = missing(extraction);
   const rec: CallRecord = {
-    callId, transcript, extraction, model, status: "needs-info",
+    callId, transcript, extraction, model, modelSkipped: skipped, status: "needs-info",
     questions: gaps.map((f) => ({ field: f, text: questionFor(f) })),
   };
   if (extraction.emergency) {
