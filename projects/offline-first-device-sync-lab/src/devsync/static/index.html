@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline-first device sync lab</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+main{margin:16px 22px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.card h2{margin:0 0 8px;font-size:16px}
+button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button.go{border-color:var(--acc);background:var(--acc);color:#fff}
+select,input{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:6px 12px}.kpi b{display:block;font-size:21px}
+.kpi.bad b{color:var(--bad)}.kpi.ok b{color:var(--ok)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.dim{color:var(--dim)}.cut{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Offline-first device sync lab</h1>
+<p>120 simulated devices on good, thin and flaky links. Queue commands, cut a region off, bring it back, and watch the queue drain, metadata replay and failures group by root cause.</p></header>
+<main>
+<div class="card"><h2>1 · Time</h2>
+<div class="row"><button class="go" id="t1" onclick="tick(1)">Tick +1</button><button id="t5" onclick="tick(5)">Tick +5</button>
+<button id="t20" onclick="tick(20)">Tick +20</button><span id="clock" class="dim"></span>
+<span class="dim">|</span><label><input type="checkbox" id="dedupe" checked onchange="reset()"> idempotent delivery (dedupe by command id)</label>
+<button id="reset" onclick="reset()">Reset</button></div></div>
+<div class="card"><h2>2 · Queue a command</h2>
+<div class="row"><select id="kind"></select><select id="target"></select>
+<label>valid for <input id="ttl" type="number" value="12" min="1" max="200" style="width:70px"> ticks</label>
+<button class="go" id="send" onclick="send()">Queue command</button></div>
+<div class="dim">The cloud accepts it at once; each device gets it when its link next comes up.</div></div>
+<div class="card"><h2>3 · Regions</h2><div id="regions"></div></div>
+<div class="card"><h2>4 · Fleet</h2><div class="kpis" id="kpis"></div></div>
+<div class="card"><h2>5 · Failures grouped by root cause</h2><div id="groups" class="dim">Nothing yet.</div></div>
+<div class="card"><h2>6 · Commands</h2><div id="cmds" class="dim">None queued.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+const k=(l,v,c='')=>`<div class="kpi ${c}"><span class="dim">${l}</span><b>${v}</b></div>`;
+function draw(s){
+ $('clock').textContent='tick '+s.tick;
+ $('regions').innerHTML='<table><tr><th>Region</th><th>Devices</th><th>Online now</th><th>Commands waiting</th><th></th></tr>'+
+  s.regions.map(r=>`<tr><td>${r.region}</td><td>${r.devices}</td><td>${r.online}</td><td>${r.backlog}</td><td>${r.cut?'<span class="cut">cut off</span> ':''}<button onclick="cut('${r.region}',${!r.cut})">${r.cut?'Restore link':'Cut link'}</button></td></tr>`).join('')+'</table>';
+ $('kpis').innerHTML=k('Online now',s.online+' / '+s.devices)+k('Commands waiting',s.queued_commands,s.queued_commands?'bad':'ok')+
+  k('Devices with a backlog',s.devices_with_backlog)+k('Acknowledged',s.acked)+k('Duplicates suppressed',s.duplicates_suppressed,'ok')+
+  k('Applied twice',s.double_applied,s.double_applied?'bad':'ok')+k('Metadata events replayed',s.metadata_events_replayed)+
+  k('Metadata not yet synced',s.metadata_lag)+k('Ticks to ack (p50 / p95)',(s.p50_ticks_to_ack??'-')+' / '+(s.p95_ticks_to_ack??'-'));
+ $('groups').innerHTML=s.failure_groups.length?'<table><tr><th>Root cause</th><th>Events</th><th>Devices</th><th>Regions</th><th>Meaning</th></tr>'+
+  s.failure_groups.map(g=>`<tr><td><b>${g.cause}</b></td><td>${g.events}</td><td>${g.devices}</td><td>${g.regions.join(', ')}</td><td>${g.meaning}</td></tr>`).join('')+'</table>':'Nothing yet.';
+ $('cmds').innerHTML=s.commands.length?'<table><tr><th>Id</th><th>Command</th><th>Target</th><th>Devices</th><th>Acked</th><th>Rejected</th><th>Still waiting</th></tr>'+
+  s.commands.map(c=>`<tr><td>${c.id}</td><td>${c.kind}</td><td>${c.target}</td><td>${c.devices}</td><td>${c.acked}</td><td>${c.rejected}</td><td>${c.devices-c.acked-c.rejected}</td></tr>`).join('')+'</table>':'None queued.';
+}
+async function tick(n){draw(await api('/api/tick',{n}))}
+async function send(){draw(await api('/api/command',{kind:$('kind').value,target:$('target').value,ttl:+$('ttl').value}))}
+async function cut(region,on){draw(await api('/api/partition',{region,on}))}
+async function reset(){draw(await api('/api/reset',{seed:7,dedupe:$('dedupe').checked}))}
+(async()=>{const o=await api('/api/options');$('kind').innerHTML=o.kinds.map(x=>`<option>${x}</option>`).join('');
+ $('target').innerHTML=['all',...o.regions].map(x=>`<option>${x}</option>`).join('');draw(await api('/api/state'))})();
+</script>
+</body></html>
