@@ -180,17 +180,15 @@ func edit(ctx context.Context, m Model, down *bool, cur string, rules []string, 
 	return e, cur
 }
 
+// unfence drops markdown fence lines; small models place them unevenly.
 func unfence(s string) string {
-	if i := strings.Index(s, "```"); i >= 0 {
-		s = s[i+3:]
-		if j := strings.Index(s, "\n"); j >= 0 {
-			s = s[j+1:]
-		}
-		if j := strings.Index(s, "```"); j >= 0 {
-			s = s[:j]
+	var keep []string
+	for _, l := range strings.Split(s, "\n") {
+		if !strings.HasPrefix(strings.TrimSpace(l), "```") {
+			keep = append(keep, l)
 		}
 	}
-	return strings.Trim(s, "\n ")
+	return strings.Trim(strings.Join(keep, "\n"), "\n ")
 }
 
 func indent(l string) int { return len(l) - len(strings.TrimLeft(l, " ")) }
