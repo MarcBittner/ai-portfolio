@@ -28,6 +28,7 @@ def test_posture_counts_decisions_and_fixes():
     after = engine.posture({}, {"F8": "noise"}, ["F4", "F8"])
     state = {r["id"]: r["state"] for r in after["rows"]}
     assert state["F8"] == "closed" and state["F4"] == "fixed and validated"
+    assert next(r["why"] for r in after["rows"] if r["id"] == "F8") == "a person called it noise"
     assert len(after["register"]) == len(before["register"]) - 2
     assert "cannot tell you" in engine.quarterly(after)
 
