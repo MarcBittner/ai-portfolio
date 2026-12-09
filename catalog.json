@@ -2018,5 +2018,10 @@
     "name": "member-care-action-desk",
     "tag": "An agent finds a health-plan member's care gaps and proposes the next action: code decides what is true and allowed, a model drafts the message, a person approves.",
     "url": "https://member-care-action-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "contract-clause-negotiator",
+    "tag": "Finds risky contract clauses, says why, drafts counter-wording, and sends nothing until a person approves it.",
+    "url": "https://contract-clause-negotiator.demo.tanglement.ai"
   }
 ]
