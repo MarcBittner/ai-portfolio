@@ -17,8 +17,10 @@ Live: <https://data-api-regression-gate.demo.tanglement.ai>. All data is fiction
    is refused or fails, a hand-written rule fix is shown and labelled as such.
 3. **Drop an index that looks redundant.** Blocked: latency, with p50 and p99 before and after and
    the query plan.
-4. **Add a nullable assignee column.** Safe to ship.
-5. The table at the bottom shows the gate's verdicts on all five labelled changes, run at start-up.
+4. **Rewrite the ticket row policy**, then *Explain and fix*. The small model tends to hand back the
+   slow expression; the replay rejects it, which is the point of the gate.
+5. **Add a nullable assignee column.** Safe to ship.
+6. The table at the bottom shows the gate's verdicts on all five labelled changes, run at start-up.
 
 ## Why it is built this way
 
