@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-08",
+ "classes": {
+  "direct": {
+   "cases": 4,
+   "rules": 4,
+   "model": 4,
+   "unanswered": 0
+  },
+  "distractor": {
+   "cases": 2,
+   "rules": 0,
+   "model": 0,
+   "unanswered": 0
+  },
+  "paraphrase": {
+   "cases": 6,
+   "rules": 3,
+   "model": 4,
+   "unanswered": 1
+  }
+ },
+ "tiers": [
+  "small fallback model (CPU, qwen2.5-3b-instruct) - shorter and less capable than the free hosted models"
+ ]
+}
