@@ -91,15 +91,16 @@ def triage(name: str, visitor: str = "") -> dict:
     if not flagged:
         return {**base, "model_note": "nothing to explain; model not asked"}
     system = ("You triage a feature drift alert. range or stale means pipeline_fault; "
-              "drift alone with a matching business change means real_shift. Reply with only "
-              'JSON: {"verdict": "pipeline_fault"|"real_shift", "change": change id or null, '
-              '"why": under 12 words}')
+              "drift alone with a matching business change means real_shift. Always pick the "
+              "change that names the flagged feature's source or explains the new values. "
+              'Reply with only JSON: {"verdict": "pipeline_fault"|"real_shift", '
+              '"change": change id, "why": under 12 words}')
     prompt = ("Flagged features:\n" + "\n".join(
         f"{t['feature']} from {t['owner']}: status={t['status']} train_mean={t['train_mean']} "
         f"batch_mean={t['batch_mean']} stale_share={t['stale']}" for t in flagged)
         + "\nRecent changes:\n" + "\n".join(f"{c}: {x}" for c, x in scenarios.CHANGE_LOG))
     try:
-        reply = llm.chat(system, prompt, visitor, max_tokens=60)
+        reply = llm.chat(system, prompt, visitor, max_tokens=140)
         d = _json(reply["text"])
         if d.get("verdict") not in ("pipeline_fault", "real_shift"):
             raise ValueError("verdict outside the schema")
