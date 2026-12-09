@@ -2593,5 +2593,20 @@
     "name": "redteam-finding-review-desk",
     "tag": "Replays an AI red team's findings against a payments API, cuts false positives, grades the rest from evidence, writes the ticket and gates the PR.",
     "url": "https://redteam-finding-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "marketplace-security-agent-desk",
+    "tag": "A security agent for a consumer marketplace that sells live-event tickets, where AI agents write code, move money and talk to customers.",
+    "url": "https://marketplace-security-agent-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pcb-netclass-review-desk",
+    "tag": "Reviewing an auto-routed circuit board. Every net belongs to a class (power, differential pair, high voltage, signal) with rules for width, spacing, via count and length matching.",
+    "url": "https://pcb-netclass-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "vuln-sla-escalation-desk",
+    "tag": "A small security team gets findings from everywhere: cloud, container images, code dependencies, company laptops and the product's own connected device.",
+    "url": "https://vuln-sla-escalation-desk.demo.tanglement.ai"
   }
 ]
