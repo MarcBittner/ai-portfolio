@@ -69,6 +69,18 @@ public class ReviewWorkflowTests
     }
 
     [Fact]
+    public void An_idempotency_key_cannot_be_reused_for_a_different_action()
+    {
+        var held = ReviewWorkflow.Claim(Open(), "alex", Now, Lease);
+        var done = ReviewWorkflow.Act(held, Action(ReviewActionKind.Decline, "alex", "k1", "THIN_FILE", "EMPLOYMENT"), Now);
+        Assert.Same(done, ReviewWorkflow.Act(done, Action(ReviewActionKind.Decline, "alex", "k1", "EMPLOYMENT", "THIN_FILE"), Now));
+        Assert.Equal(ReviewWorkflow.KeyReuse, Code(() => ReviewWorkflow.Act(done, Action(ReviewActionKind.Decline, "alex", "k1", "THIN_FILE"), Now)));
+        Assert.Equal(ReviewWorkflow.KeyReuse, Code(() => ReviewWorkflow.Act(done, Action(ReviewActionKind.Approve, "alex"), Now)));
+        Assert.Equal(ReviewWorkflow.KeyReuse, Code(() => ReviewWorkflow.Act(done,
+            Action(ReviewActionKind.Decline, "alex", "k1", "THIN_FILE", "EMPLOYMENT") with { Reason = "A different justification" }, Now)));
+    }
+
+    [Fact]
     public void Requesting_information_releases_the_case()
     {
         var held = ReviewWorkflow.Claim(Open(), "alex", Now, Lease);
