@@ -1778,5 +1778,15 @@
     "name": "regulated-release-gate",
     "tag": "Infrastructure changes to patient-data systems promoted under change control: code decides, a model narrates, a non-author approves, and a failed soak rolls back.",
     "url": "https://regulated-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "interconnect-terms-rag",
+    "tag": "Which term governs across amended, scanned and unsigned solar deal PDFs: a model proposes a cited answer, code releases or blocks it, and a per-class eval gates every change.",
+    "url": "https://interconnect-terms-rag.demo.tanglement.ai"
+  },
+  {
+    "name": "cobol-modernization-agent",
+    "tag": "A COBOL business rule rewritten in Python: code extracts the rules, runs old and new side by side on boundary cases, and a person approves; a model explains and drafts.",
+    "url": "https://cobol-modernization-agent.demo.tanglement.ai"
   }
 ]
