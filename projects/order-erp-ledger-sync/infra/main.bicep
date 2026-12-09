@@ -49,6 +49,8 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
     serverFarmId: plan.id
     httpsOnly: true
     siteConfig: {
+      minTlsVersion: '1.2'
+      ftpsState: 'Disabled'
       linuxFxVersion: 'DOTNETCORE|8.0'
       healthCheckPath: '/health'
       alwaysOn: false
