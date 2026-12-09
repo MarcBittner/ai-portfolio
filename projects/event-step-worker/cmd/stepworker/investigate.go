@@ -23,6 +23,14 @@ type Investigation struct {
 	Check    string         `json:"check"` // agrees | rejected | unavailable
 }
 
+const system = `Name what happened to a job from its log. Pick exactly one:
+healthy = run_completed and nothing else
+transient-retry = step_failed, then run_completed
+worker-crash = worker_lost, then run_completed
+permanent-error = run_failed: non-retryable error
+retries-exhausted = run_failed: attempts exhausted
+Line 1: the name only. Line 2: one short sentence citing log lines as #number.`
+
 var lineRef = regexp.MustCompile(`#\s*(\d+)`)
 
 // CheckAnswer accepts a model diagnosis only if its verdict matches the code's
@@ -58,10 +66,7 @@ func investigate(ctx context.Context, chat llm.Chatter, visitor string, r engine
 	}
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
-	reply, err := chat.Chat(ctx,
-		"You diagnose a durable job from its journal. Line format: number type step note. Answer in two lines. Line 1: one of "+
-			strings.Join(engine.Verdicts, ", ")+". Line 2: one sentence of evidence citing journal lines as #number.",
-		engine.Brief(r), visitor, 90)
+	reply, err := chat.Chat(ctx, system, engine.Brief(r), visitor, 80)
 	if err != nil {
 		none.Source = "model unreachable or too slow"
 		if errors.Is(err, llm.ErrBusy) {
