@@ -1,0 +1,133 @@
+using OrderLedger.Api;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var kind = builder.Configuration["Store:Kind"] ?? "memory";
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(new SyncOptions(
+    BackoffBaseSeconds: builder.Configuration.GetValue("Sync:BackoffBaseSeconds", 2.0),
+    StaleSeconds: builder.Configuration.GetValue("Sync:StaleSeconds", 20)));
+builder.Services.AddSingleton<ErpFaults>();
+
+if (kind == "sqlserver")
+{
+    var conn = builder.Configuration.GetConnectionString("Sql") ?? throw new InvalidOperationException("ConnectionStrings:Sql is required for Store:Kind=sqlserver");
+    builder.Services.AddSingleton(new SqlStore(conn));
+    builder.Services.AddSingleton<IOrderStore>(sp => sp.GetRequiredService<SqlStore>());
+    builder.Services.AddSingleton<IErpLedger>(sp => new FaultInjectingLedger(sp.GetRequiredService<SqlStore>(), sp.GetRequiredService<ErpFaults>()));
+}
+else
+{
+    builder.Services.AddSingleton<MemoryStore>();
+    builder.Services.AddSingleton<IOrderStore>(sp => sp.GetRequiredService<MemoryStore>());
+    builder.Services.AddSingleton<IErpLedger>(sp => new FaultInjectingLedger(sp.GetRequiredService<MemoryStore>(), sp.GetRequiredService<ErpFaults>()));
+}
+
+builder.Services.AddSingleton<OutboxProcessor>();
+builder.Services.AddHostedService<SyncWorker>();
+
+var app = builder.Build();
+
+if (kind == "sqlserver") await DbBootstrap.Apply(app.Services.GetRequiredService<SqlStore>().ConnectionString);
+
+var store = app.Services.GetRequiredService<IOrderStore>();
+var ledger = app.Services.GetRequiredService<IErpLedger>();
+var faults = app.Services.GetRequiredService<ErpFaults>();
+var processor = app.Services.GetRequiredService<OutboxProcessor>();
+var time = app.Services.GetRequiredService<TimeProvider>();
+var options = app.Services.GetRequiredService<SyncOptions>();
+const int OrderCap = 400;
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapGet("/health", () => Results.Ok(new { status = "ok", store = store.Kind }));
+
+app.MapGet("/api/status", async () =>
+{
+    var f = faults.State;
+    return Results.Ok(new
+    {
+        store = store.Kind,
+        outbox = await store.Summary(),
+        erp = new { outage = f.Outage, failNext = f.FailNext, loseReplyNext = f.LoseReplyNext },
+        taxBasisPoints = OrderMath.TaxBasisPoints,
+    });
+});
+
+app.MapGet("/api/products", async () => Results.Ok(await store.Products()));
+
+app.MapGet("/api/orders", async () => Results.Ok(await store.Orders(50)));
+
+app.MapGet("/api/orders/{id:long}", async (long id) => await store.Order(id) is { } o ? Results.Ok(o) : Results.NotFound());
+
+app.MapPost("/api/orders", async (HttpRequest http, PlaceOrderRequest body) =>
+{
+    var key = http.Headers["Idempotency-Key"].ToString();
+    if (string.IsNullOrWhiteSpace(key) || key.Length > 64)
+        return Results.Problem("Idempotency-Key header (1-64 chars) is required", statusCode: 400);
+    if (string.IsNullOrWhiteSpace(body.CustomerRef) || body.CustomerRef.Length > 40 || body.Lines is null || body.Lines.Count > 20)
+        return Results.Problem("customerRef and 1-20 lines are required", statusCode: 400);
+    if ((await store.Orders(OrderCap + 1)).Count > OrderCap)
+        return Results.Problem("Demo cap reached: press Reset demo data", statusCode: 429);
+    try
+    {
+        var r = await store.PlaceOrder(key, body, time.GetUtcNow());
+        return Results.Json(new { order = r.Order, duplicate = r.Duplicate }, statusCode: r.Duplicate ? 200 : 201);
+    }
+    catch (OrderRejectedException e)
+    {
+        return Results.Json(new { code = e.Code, message = e.Message }, statusCode: 409);
+    }
+});
+
+app.MapGet("/api/ledger", async () => Results.Ok(await ledger.Entries()));
+
+app.MapGet("/api/reconciliation", async () => Results.Ok(await store.Reconcile(time.GetUtcNow(), options.StaleSeconds)));
+
+app.MapPost("/api/reconciliation/repair", async () =>
+{
+    var report = await store.Reconcile(time.GetUtcNow(), options.StaleSeconds);
+    var repaired = 0;
+    foreach (var f in report.Findings.Where(f => f.Kind is "MissingInErp" or "AmountMismatch" or "Stuck" && f.OrderId is not null))
+    {
+        if (f.Kind == "AmountMismatch") await ledger.Remove(f.ExternalRef);
+        repaired += await store.Requeue(f.OrderId, time.GetUtcNow());
+    }
+    return Results.Ok(new { requeued = repaired });
+});
+
+app.MapPost("/api/sync/run", async () => Results.Ok(new { posted = await processor.RunOnce() }));
+
+app.MapPost("/api/erp/outage", (ErpOutageRequest r) => { faults.SetOutage(r.On); return Results.Ok(faults.State); });
+app.MapPost("/api/erp/fail-next", (CountRequest r) => { faults.FailNext(Math.Clamp(r.Count, 0, 20)); return Results.Ok(faults.State); });
+app.MapPost("/api/erp/lose-reply", (CountRequest r) => { faults.LoseReplyNext(Math.Clamp(r.Count, 0, 20)); return Results.Ok(faults.State); });
+
+app.MapPost("/api/erp/drift", async (DriftRequest r) =>
+{
+    var entries = await ledger.Entries();
+    var target = entries.OrderBy(e => e.DocId, StringComparer.Ordinal).LastOrDefault();
+    if (target is null) return Results.Json(new { message = "No journals in the ERP yet" }, statusCode: 409);
+    if (r.Kind == "delete") await ledger.Remove(target.ExternalRef);
+    else await ledger.Tamper(target.ExternalRef, 500);
+    return Results.Ok(new { externalRef = target.ExternalRef, kind = r.Kind });
+});
+
+app.MapPost("/api/demo/reset", async () =>
+{
+    faults.SetOutage(false);
+    faults.FailNext(0);
+    faults.LoseReplyNext(0);
+    await store.Reset();
+    return Results.Ok();
+});
+
+app.MapFallbackToFile("index.html");
+
+app.Run();
+
+public record ErpOutageRequest(bool On);
+public record CountRequest(int Count);
+public record DriftRequest(string Kind);
+
+public partial class Program;
