@@ -17,7 +17,7 @@ input.slo{width:70px}#memo,#match{background:#f7f8fa;border:1px solid #d6dae0;pa
 <p class="sub">Five analytics workloads, each timed on a row store, a columnar serving tier and a Parquet batch tier. The page places each one by measured latency, cost and isolation.</p>
 <ol class="steps">
 <li>Read the placement table: each row shows the tier chosen and why the others lost.</li>
-<li>Tighten a target (for example dashboard to 5 ms) and press <b>Re-place</b>: the choice moves with the numbers.</li>
+<li>Tighten a target (for example dashboard to 0.5 ms) and press <b>Re-place</b>: the choice moves with the numbers.</li>
 <li>Read the isolation table: what a heavy scan does to a dashboard query on the same tier.</li>
 <li>Press <b>Draft the architecture note</b>: a model writes it; code rejects any number that was not measured.</li>
 <li>Describe a new workload in words and see which measured shape it matches.</li>
@@ -25,7 +25,7 @@ input.slo{width:70px}#memo,#match{background:#f7f8fa;border:1px solid #d6dae0;pa
 <div><button id="rerun" class="alt">Re-run the benchmark</button> <span id="rows" class="tag"></span></div>
 
 <h2>Placement</h2>
-<table id="place"><thead><tr><th>Workload</th><th>Target ms</th><th>Placed on</th><th>p95 ms</th><th>Cost / 1k runs</th><th>Why the others lost</th></tr></thead><tbody></tbody></table>
+<table id="place"><thead><tr><th>Workload</th><th>Target ms</th><th>Placed on</th><th>p95 ms</th><th>Cost / 1M runs</th><th>Why the others lost</th></tr></thead><tbody></tbody></table>
 <p><button id="replace">Re-place with these targets</button></p>
 
 <h2>Measured latency (p50 / p95 ms)</h2>
@@ -54,7 +54,7 @@ function draw(d){
  const pb=$('#place tbody');pb.innerHTML='';
  for(const r of d.placement){const lost=r.options.filter(o=>!o.ok).map(o=>T[o.tier].split(' (')[0]+': '+o.why_not).join(' | ')||'none lost';
   const tr=document.createElement('tr');tr.className=r.verdict==='meets target'?'':'warn';tr.id='row-'+r.key;
-  tr.innerHTML=`<td>${r.name}<br><span class="tag">${r.shape}${r.heavy?' · heavy':''}</span></td><td><input class="slo" data-k="${r.key}" value="${r.target_ms}"></td><td class="pick">${T[r.tier]}<br><small>${r.verdict}</small></td><td class="n">${r.chosen.p95}</td><td class="n">${r.chosen.cost_per_1k}</td><td class="no">${lost}</td>`;pb.appendChild(tr)}
+  tr.innerHTML=`<td>${r.name}<br><span class="tag">${r.shape}${r.heavy?' · heavy':''}</span></td><td><input class="slo" data-k="${r.key}" value="${r.target_ms}"></td><td class="pick">${T[r.tier]}<br><small>${r.verdict}</small></td><td class="n">${r.chosen.p95}</td><td class="n">${r.chosen.cost_per_1m}</td><td class="no">${lost}</td>`;pb.appendChild(tr)}
  const tiers=Object.keys(T);$('#lat thead').innerHTML='<tr><th>Workload</th>'+tiers.map(t=>`<th>${T[t]}</th>`).join('')+'</tr>';
  $('#lat tbody').innerHTML=d.placement.map(r=>`<tr><td>${r.name}</td>`+tiers.map(t=>{const o=r.options.find(x=>x.tier===t);return `<td class="n ${r.tier===t?'ok':''}">${o.p50} / ${o.p95}</td>`}).join('')+'</tr>').join('');
  $('#iso tbody').innerHTML=tiers.map(t=>{const i=d.isolation[t];return `<tr><td>${T[t]}</td><td class="n">${i.alone_p95}</td><td class="n">${i.loaded_p95}</td><td class="n">${i.penalty}x</td></tr>`}).join('')}
@@ -65,6 +65,6 @@ $('#memobtn').onclick=async()=>{const m=$('#memo');m.hidden=false;m.textContent=
  m.textContent=r.text+'\n\n['+(r.source==='model'?'written by the model ('+r.tier+' tier, '+r.model+')':'written by code, not the model')+'] '+r.note};
 $('#descbtn').onclick=async()=>{const m=$('#match');m.hidden=false;m.textContent='Matching...';const r=await j('/api/describe',{text:$('#desc').value});
  const who=r.match.source==='model'?'model ('+r.match.tier+' tier)':'keyword fallback ('+r.match.note+')';
- m.textContent='Matched shape: '+r.row.name+' [by '+who+']\nPlaced on: '+r.row.tier_name+' at p95 '+r.row.chosen.p95+' ms, '+r.row.chosen.cost_per_1k+' cost per 1000 runs\nThe placement uses the measured numbers for that shape, not the model.'};
+ m.textContent='Matched shape: '+r.row.name+' [by '+who+']\nPlaced on: '+r.row.tier_name+' at p95 '+r.row.chosen.p95+' ms, '+r.row.chosen.cost_per_1m+' cost per million runs\nThe placement uses the measured numbers for that shape, not the model.'};
 load();
 </script></body></html>
