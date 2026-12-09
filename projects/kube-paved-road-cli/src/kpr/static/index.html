@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubernetes paved road</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#2a3644;--tx:#e6edf3;--mut:#8b9bab;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.sub,.mut{color:var(--mut)}.sub{margin-bottom:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
+button{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover{border-color:var(--acc)}
+button.primary{background:#1f6feb;border-color:#1f6feb}button.sel{border-color:var(--acc);background:#16324f}button:disabled{opacity:.5;cursor:default}
+textarea,input[type=text]{width:100%;background:#0b0f14;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top;overflow-wrap:anywhere}
+tr.chosen{background:#16324f}.finding{border-left:3px solid var(--bad);padding:4px 8px;margin:4px 0}.finding b{font:12px ui-monospace,monospace}
+.good{color:var(--ok)}.badc{color:var(--bad)}.src-model{color:var(--acc)}.src-platform-fix{color:var(--warn)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0f14;padding:8px;border-radius:6px;margin:6px 0;max-height:320px;overflow:auto;font-size:12px}
+.warnbox{border:1px solid var(--warn);color:var(--warn);padding:6px 8px;border-radius:6px;margin:6px 0}
+</style></head><body><main>
+<h1>Kubernetes paved road</h1>
+<div class="sub">A product team asks for a service in plain English. The platform answers with checked manifests, SLO alerts, a cost report and a memo you can send to partners. Code decides what is allowed and what every number is; the model reads and writes. All data is synthetic and nothing touches a cluster.</div>
+
+<div class="card"><h2>1. The request</h2><div class="row" id="samples"></div>
+<textarea id="text" rows="4" aria-label="service request"></textarea>
+<div class="row"><button class="primary" id="build">Build it</button><button id="fix">Apply every platform default</button>
+<label><input type="checkbox" id="usemodel"> also let the model read the request</label><span class="mut" id="status"></span></div></div>
+
+<div id="view" style="display:none">
+<div class="grid">
+ <div class="card"><h2>What was understood</h2><div id="fields"></div><div id="modellog"></div></div>
+ <div class="card"><h2>2. Guardrails</h2><div id="findings"></div></div>
+</div>
+<div class="grid">
+ <div class="card"><h2>3. Cost per month</h2><div id="cost"></div></div>
+ <div class="card"><h2>Price of each availability target</h2><div id="tiers"></div></div>
+</div>
+<div class="card"><h2>4. Memo to product, finance and security</h2>
+ <textarea id="memo" rows="4" aria-label="memo"></textarea>
+ <div class="row"><button id="draft">Ask the model to draft it</button><button id="verify">Check the numbers</button><span class="mut">Edit any figure, then check.</span></div>
+ <div id="memocheck"></div><div id="rejected"></div></div>
+<div class="card"><h2>5. Generated files</h2><div class="row" id="tabs"></div><pre id="file"></pre>
+ <div class="mut">Same output from a terminal: <code>kpr scaffold --sample messy --fix -o out/</code></div></div>
+<div class="card"><h2>6. Approve, then open the change</h2>
+ <div class="row"><input type="text" id="approver" placeholder="approver name" style="width:180px"><button id="approve">Approve</button><button id="open">Open change (simulated)</button><span id="act"></span></div>
+ <div id="audit"></div></div>
+</div>
+
+<div class="card"><h2>7. Eval: do the guardrails and the number check still work?</h2><div id="eval"></div></div>
+<div class="sub">How it works: see the README under "Technical details".</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let plan=null,fixed=false;
+async function j(u,b){const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok){let d='';try{d=(await r.json()).detail}catch(e){}throw new Error(typeof d==='string'&&d?d:'HTTP '+r.status)}return r.json()}
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
+const tierText=m=>`tier <b>${esc(m.tier)}</b>${m.label?' ('+esc(m.label)+')':''}`;
+async function init(){
+  const c=await j('/api/config');
+  c.samples.forEach(s=>{const b=document.createElement('button');b.id='s-'+s.id;b.textContent=s.title;b.onclick=()=>pick(s);$('samples').append(b)});
+  if(!c.llm_gateway){$('usemodel').disabled=$('draft').disabled=true;$('status').textContent='No model configured: rules and templates only.'}
+  pick(c.samples[0]);evalTable();auditTable();
+}
+function pick(s){document.querySelectorAll('#samples button').forEach(b=>b.classList.toggle('sel',b.id==='s-'+s.id));$('text').value=s.text;build(false)}
+async function build(fix){
+  fixed=fix;const model=$('usemodel').checked;
+  $('status').textContent=model?'asking the model (can take ~30 s)…':'working…';
+  try{plan=await j('/api/plan',{text:$('text').value,fix,model})}catch(e){$('status').textContent=e.message;return}
+  $('status').textContent='';$('view').style.display='';render();
+}
+function render(){
+  $('fields').innerHTML=table(['field','value','from','words in the request'],Object.entries(plan.fields).filter(([k,v])=>!(k==='replicas'&&v.value===null)).map(([k,v])=>`<tr><td>${k}</td><td><b>${esc(v.value)}</b></td><td class="src-${v.source.replace(' ','-')}">${v.source}</td><td class="mut">${esc(v.quote)}</td></tr>`));
+  const m=plan.model;
+  $('modellog').innerHTML=m.error?`<div class="warnbox">Model unavailable: ${esc(m.error)}. Rules only.</div>`:m.used?`<div class="mut" style="margin-top:8px">Model reading, ${tierText(m)}. Every line is checked against the request:</div>${table(['field','value','verdict'],m.log.map(l=>`<tr><td>${esc(l.field)}</td><td>${esc(l.value)}</td><td>${esc(l.verdict)}</td></tr>`))}`:'';
+  const f=plan.findings;
+  $('findings').innerHTML=(f.length?`<div class="badc" id="verdict"><b>BLOCKED</b>: ${f.length} finding(s)</div>`+f.map(x=>`<div class="finding"><b>${x.rule}</b><div>${esc(x.message)}</div><div class="mut">${x.auto?'platform default can fix this':'needs a person'}</div></div>`).join(''):`<div class="good" id="verdict"><b>PASSES</b> the paved road${plan.found_before_fix?` (platform defaults resolved ${plan.found_before_fix})`:''}</div>`)+
+    `<div class="mut" style="margin-top:8px">Team <b>${esc(plan.capacity.team)}</b> capacity: needs ${plan.capacity.cpu_needed} of ${plan.capacity.cpu_free} free cores, ${plan.capacity.gpu_needed} of ${plan.capacity.gpu_free} free GPUs.</div>`;
+  $('cost').innerHTML=table(['item','USD'],plan.cost.lines.map(l=>`<tr><td>${l.item}</td><td>$${l.usd.toLocaleString()}</td></tr>`).concat(`<tr><td><b>Total, ${plan.cost.replicas} replicas</b></td><td><b id="total">$${plan.cost.total.toLocaleString()}</b></td></tr>`));
+  $('tiers').innerHTML=table(['target','downtime / 30 days','replicas','USD / month'],plan.tiers.map(t=>`<tr class="${t.chosen?'chosen':''}"><td>${t.availability}%${t.offered?'':' <span class="mut">(multi-region)</span>'}</td><td>${t.downtime_min} min</td><td>${t.replicas}</td><td>$${t.usd.toLocaleString()}</td></tr>`))+'<div class="mut">Synthetic unit prices; compute only, a second region would cost more.</div>';
+  $('memo').value=plan.memo.text;showCheck(plan.memo.verify,'Written by the built-in template');$('rejected').innerHTML='';
+  const names=Object.keys(plan.files);
+  $('tabs').innerHTML=names.map(n=>`<button data-f="${n}">${n}</button>`).join('');
+  const show=n=>{$('file').textContent=plan.files[n];document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.f===n))};
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.f));show(names[0]);
+  $('act').textContent='';
+}
+function showCheck(v,who){$('memocheck').innerHTML=`<div id="mverdict" class="${v.ok?'good':'badc'}">${esc(who)}. ${v.ok?'<b>Verified</b>':'<b>Do not send</b>'}: ${esc(v.reason)}.</div>`}
+$('draft').onclick=async()=>{
+  $('draft').disabled=true;$('memocheck').innerHTML='<div class="mut">asking the model (can take ~30 s)…</div>';
+  try{const r=await j('/api/memo/'+plan.plan_id,{});
+    $('memo').value=r.text;
+    if(r.error){showCheck(r.verify,'Model unavailable ('+r.error+'), template shown');$('rejected').innerHTML=''}
+    else if(r.source==='model'){showCheck(r.verify,'Written by the model, tier '+r.model.tier+(r.model.label?' ('+r.model.label+')':''));$('rejected').innerHTML=''}
+    else{showCheck(r.verify,'Model draft rejected, template shown');$('rejected').innerHTML=`<div class="warnbox">Rejected draft from ${tierText(r.model)}: ${esc(r.model.verify.reason)}</div><pre>${esc(r.model.text)}</pre>`}
+  }catch(e){$('memocheck').textContent=e.message}
+  $('draft').disabled=false;
+};
+$('verify').onclick=async()=>{try{showCheck(await j('/api/memo-check',{plan_id:plan.plan_id,text:$('memo').value}),'Checked as written')}catch(e){$('memocheck').textContent=e.message}};
+async function act(action){try{const r=await j('/api/act',{plan_id:plan.plan_id,action,approver:$('approver').value});
+  $('act').innerHTML=`<b class="${r.status==='refused'?'badc':'good'}">${esc(r.status)}</b> <span class="mut">${esc(r.detail)}</span>`;auditTable()}catch(e){$('act').textContent=e.message}}
+$('approve').onclick=()=>act('approve');$('open').onclick=()=>act('open_change');
+async function auditTable(){const a=await j('/api/audit');$('audit').innerHTML=a.length?table(['time (UTC)','service','action','result','hash chain'],a.map(x=>`<tr><td>${x.at}</td><td>${esc(x.service)}</td><td>${x.action.replace('_',' ')}</td><td>${esc(x.result)}</td><td class="mut">${x.prev.slice(0,6)} → ${x.hash.slice(0,6)}</td></tr>`)):''}
+async function evalTable(){const e=await j('/api/eval');
+  $('eval').innerHTML=table(['guardrail','expected','caught','false alarms'],Object.entries(e.per_rule).map(([k,v])=>`<tr><td>${k}</td><td>${v.expected}</td><td>${v.caught}</td><td>${v.false_alarms}</td></tr>`))+
+  `<div style="margin-top:6px">Memo check: faithful memos passed ${e.memo.faithful.right}/${e.memo.faithful.n}, tampered memos caught ${e.memo.tampered.right}/${e.memo.tampered.n}. Gate: <b class="${e.passed?'good':'badc'}">${e.passed?'PASS':'FAIL'}</b></div><div class="mut">${e.requests} requests written for regression; this does not claim the rules understand any phrasing.</div>`}
+$('build').onclick=()=>{document.querySelectorAll('#samples button').forEach(b=>b.classList.remove('sel'));build(false)};$('fix').onclick=()=>build(true);
+init();
+</script></main><p style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
