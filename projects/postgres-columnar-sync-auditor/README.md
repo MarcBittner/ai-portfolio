@@ -6,6 +6,8 @@ explain any difference. Code checks the model's explanation before anyone acts o
 
 Live: https://postgres-columnar-sync-auditor.demo.tanglement.ai
 
+![The page after a run and its repair](docs/screenshot.png)
+
 ## Try it (about three minutes)
 
 1. Click **Large values lost on update**. Row counts agree, and one column's checksum does not.
