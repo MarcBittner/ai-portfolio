@@ -50,7 +50,7 @@ LOGS: list[tuple[str, list[dict[str, Any]], set[str]]] = [
     ("empty log", [], set()),
 ]
 RECORD_CASES = {"ana": set(), "ben": set(), "cho": {"naive_time"}, "dee": {"missing_patient"}, "eli": {"bad_npi"},
-                "fay": {"unknown_visit_type"}, "gia": set(), "hal": {"naive_time"}}
+                "fay": {"unknown_visit_type"}, "gia": {"naive_time"}, "hal": {"naive_time"}}
 
 
 def run() -> dict[str, Any]:
