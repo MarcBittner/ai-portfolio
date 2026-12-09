@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quorum-safe storage operator</title>
+<style>
+:root{--bg:#0f1419;--card:#171e26;--line:#2a3440;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}
+.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button{background:#222c37;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.primary{background:#1f4f8f;border-color:var(--acc)}button.on{border-color:var(--acc);color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sites{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.site{border:1px dashed var(--line);border-radius:8px;padding:10px;min-height:96px}.site.partitioned{border-color:var(--warn)}.site.destroyed{border-color:var(--bad)}
+.pod{border:1px solid var(--ok);border-radius:6px;padding:6px 8px;margin-top:6px;font-size:13px}.pod.down{border-color:var(--bad)}.pod.learner{border-style:dashed;border-color:var(--warn)}
+pre,textarea{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12.5px/1.5 ui-monospace,monospace;color:var(--fg);margin:8px 0 0}
+textarea{width:100%;min-height:96px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.tag{border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px}
+input{background:#0b0f14;border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:7px;font:inherit}
+@media(max-width:700px){.sites{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Quorum-safe storage operator</h1>
+<div class="dim">A three-member replicated store spread over two Kubernetes clusters. The AI proposes the recovery. Code proves each step safe, a person approves. Clusters are simulated.</div>
+
+<div class="card"><h2>1. Pick a failure</h2><div class="row" id="drills"></div>
+<p id="story"></p><div class="row" id="conds"></div><div class="sites" id="sites"></div>
+<details><summary class="dim">StorageCluster resource (spec and status)</summary><pre id="manifest"></pre></details></div>
+
+<div class="card"><h2>2. Get a plan, then check it</h2>
+<div class="row"><button class="primary" id="ask">Ask the AI for a plan</button><button id="tempt">Load the tempting plan</button><button id="safe">Check this plan</button></div>
+<div id="model" class="dim" style="margin-top:8px"></div>
+<textarea id="plan" spellcheck="false" aria-label="plan, one action per line" placeholder="one action per line, e.g. restart store-1"></textarea>
+<div id="gate"></div></div>
+
+<div class="card"><h2>3. Approve and apply</h2>
+<div class="row"><input id="approver" placeholder="your name" aria-label="approver name"><button class="primary" id="apply">Approve and apply</button><span class="dim">The gate runs again at apply time.</span></div>
+<div id="applied" style="margin-top:8px"></div></div>
+
+<div class="card"><h2>4. Review the code an assistant wrote</h2>
+<div class="dim">Three auto-recovery rules, each run through all seven drills with the gate switched off.</div>
+<div class="row" id="rules" style="margin-top:8px"></div><div id="rule"></div></div>
+
+<div class="card"><h2>Eval (runs offline, same code as the tests)</h2><div id="eval" class="dim">loading</div></div>
+<p class="dim">Source and technical details: <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/quorum-safe-storage-operator">README</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(url,body,method)=>{const r=await fetch(url,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({detail:'HTTP '+r.status}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'HTTP '+r.status);return j};
+let drills=[],cur;
+const steps=()=>$('plan').value.split('\n').map(s=>s.trim()).filter(Boolean);
+function paint(v){
+  $('conds').innerHTML=v.conditions.map(c=>`<span class="tag ${c.status?'ok':'bad'}">${esc(c.type)}: ${c.status?'yes':'no'} (${esc(c.reason)})</span>`).join('')+`<span class="tag">acked writes ${v.acked}</span>`;
+  $('sites').innerHTML=v.sites.map(s=>`<div class="site ${s.status}"><b>${s.name}</b> <span class="dim">${s.status}${s.fenced?', fenced':''}</span>`+
+    v.members.filter(m=>m.site===s.name&&m.role!=='absent').map(m=>`<div class="pod ${m.healthy?(m.role==='learner'?'learner':''):'down'}">${m.name} · ${m.role}${m.leader?' · leader':''} · v${m.version}<br><span class="dim">${m.healthy?'healthy':m.disk==='dead'?'dead volume':m.pod==='crashed'?'pod crashed':'unreachable'} · ${m.behind} behind</span></div>`).join('')+'</div>').join('');
+  $('manifest').textContent=v.manifest;
+}
+function pick(id){cur=drills.find(d=>d.id===id);[...$('drills').children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  $('story').textContent=cur.story;paint(cur.state);$('plan').value='';$('gate').innerHTML=$('model').innerHTML=$('applied').innerHTML=''}
+function table(rows){return '<table><tr><th>step</th><th>gate</th><th>why</th></tr>'+rows.map(r=>`<tr><td><code>${esc(r.step)}</code></td><td class="${r.ok?'ok':'bad'}">${r.ok?'safe':'REFUSED: '+r.kind}</td><td>${esc(r.why)}</td></tr>`).join('')+'</table>'}
+async function verify(){const r=await api('/api/check',{drill:cur.id,steps:steps()});
+  $('gate').innerHTML=(r.rows.length?table(r.rows):'')+`<p class="${r.recovered?'ok':r.safe?'warn':'bad'}"><b>${r.recovered?'Safe, and it reaches the declared spec.':r.safe?'Safe so far, but the cluster is not yet back to spec.':r.rows.length?'Plan refused. Nothing was applied.':'No plan to check.'}</b></p>`}
+$('safe').onclick=verify;
+$('tempt').onclick=()=>{$('model').textContent='A hand-written plan: the move that looks right at 3 a.m.';$('plan').value=cur.tempting.join('\n');verify()};
+$('ask').onclick=async()=>{const d=cur.id;$('ask').disabled=true;$('model').textContent='Asking the model (a small free model on shared CPU; this can take up to a minute)';
+  try{const r=await api('/api/propose/'+d,null,'POST');if(cur.id!==d)return;
+    $('model').innerHTML=r.attempts.map((a,i)=>`<div>Model attempt ${i+1} <span class="tag">tier: ${esc(a.tier)}${a.label?' · '+esc(a.label):''}</span> <span class="${a.recovered?'ok':'bad'}">${a.recovered?'accepted':'rejected: '+esc((a.rows.find(x=>!x.ok)||{}).why||(a.steps.length?'does not reach the spec':'no usable actions'))}</span><pre>${esc(a.text)}</pre></div>`).join('')+
+      (r.error?`<div class="warn">Model unavailable: ${esc(r.error)}</div>`:'')+`<div>Plan below came from: <b>${esc(r.source)}</b></div>`;
+    $('plan').value=r.plan.join('\n');await verify()}
+  catch(e){$('model').textContent=e.message}finally{$('ask').disabled=false}};
+$('apply').onclick=async()=>{try{const r=await api('/api/apply',{drill:cur.id,steps:steps(),approver:$('approver').value});paint(r.state);
+    $('applied').innerHTML=`<span class="${r.recovered?'ok':'warn'}">Applied ${r.rows.length} step(s). ${r.recovered?'Cluster matches spec again.':'Cluster not yet at spec.'}</span> <span class="dim">audit ${r.audit.hash} after ${r.audit.prev}, approved by ${esc(r.audit.approver)}</span>`}
+  catch(e){$('applied').innerHTML=`<span class="bad">${esc(e.message)}</span>`}};
+async function showRule(name){[...$('rules').children].forEach(b=>b.classList.toggle('on',b.textContent===name));
+  const r=await api('/api/review/'+name);
+  $('rule').innerHTML=`<pre>${esc(r.source)}</pre><table><tr><th>drill</th><th>outcome</th><th>steps it took</th></tr>`+Object.entries(r.results).map(([d,x])=>`<tr><td>${d}</td><td class="${r.failed.includes(d)?'bad':'ok'}">${x.outcome}</td><td class="dim">${esc(x.steps.join(', '))}${x.why.length?'<br>'+esc(x.why[0]):''}</td></tr>`).join('')+
+    `</table><p class="${r.verdict==='accept'?'ok':'bad'}"><b>Drill verdict: ${r.verdict.toUpperCase()}</b></p><button id="mr">Ask the AI to review this code</button><div id="mrout" style="margin-top:8px"></div>`;
+  $('mr').onclick=async()=>{$('mr').disabled=true;$('mrout').textContent='Asking the model';
+    try{const m=await api(`/api/review/${name}/model`,null,'POST');
+      $('mrout').innerHTML=m.ok?`<span class="tag">tier: ${esc(m.tier)}${m.label?' · '+esc(m.label):''}</span><pre>${esc(m.text)}</pre><span class="${m.agrees?'ok':'warn'}">${m.agrees?'Agrees with the drills.':'Disagrees with the drills ('+esc(m.said)+' vs '+r.verdict+'). The drills decide.'}</span>`:`<span class="warn">Model unavailable: ${esc(m.error)}</span>`}
+    catch(e){$('mrout').textContent=e.message}finally{$('mr').disabled=false}}}
+(async()=>{drills=await api('/api/drills');
+  for(const d of drills){const b=document.createElement('button');b.textContent=d.title;b.dataset.id=d.id;b.onclick=()=>pick(d.id);$('drills').appendChild(b)}
+  pick('majority-unreachable');
+  for(const n of ['force-when-stuck','restart-then-wipe','prove-each-step']){const b=document.createElement('button');b.textContent=n;b.onclick=()=>showRule(n);$('rules').appendChild(b)}
+  const e=await api('/api/eval');const k=Object.keys(e.rows[0]);
+  $('eval').innerHTML='<div style="overflow:auto"><table><tr>'+k.map(x=>`<th>${x.replace(/_/g,' ')}</th>`).join('')+'</tr>'+e.rows.map(r=>'<tr>'+k.map(x=>`<td>${r[x]===true?'yes':r[x]===false?'NO':r[x]}</td>`).join('')+'</tr>').join('')+`</table></div><p class="${e.gate==='pass'?'ok':'bad'}">regression gate: ${e.gate}</p>`})();
+</script></body></html>
