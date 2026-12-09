@@ -48,7 +48,7 @@ def model_risks(text: str, visitor: str) -> tuple[list[dict], llm.Reply | None]:
             quote, kind = item["quote"].strip(), item["type"]
         except (ValueError, KeyError, AttributeError):
             continue
-        if kind in RISKS and len(quote) > 15 and quote in text:
+        if kind in RISKS and quote in sentences(text):
             out.append({"type": kind, "title": RISKS[kind][0], "quote": quote, "found_by": "model"})
     return out, reply
 
@@ -61,11 +61,9 @@ def read_notes(text: str, use_llm: bool, visitor: str) -> dict:
             extra, reply = model_risks(text, visitor)
             source = llm.source_label(reply, used_fallback=reply is not None and not extra)
             # the model can only add caution: it never removes a rule finding
-            have = {r["quote"] for r in risks}
             for r in extra:
-                if not any(r["quote"] in q or q in r["quote"] for q in have):
+                if not any(r["quote"] == k["quote"] or r["type"] == k["type"] for k in risks):
                     risks.append(r)
-                    have.add(r["quote"])
         except llm.LimitReached:
             source = "offline rules (free model limit reached)"
     return {"risks": risks, "source": source}
@@ -109,7 +107,7 @@ def memo(pid: str, checks: list[dict], use_llm: bool, visitor: str) -> dict:
     verdict = "NO-GO" if failed else "GO"
     plain = f"{verdict} for {name}. {len(checks) - len(failed)} of {len(checks)} launch criteria pass."
     if failed:
-        plain += " Open: " + "; ".join(f"{c['name'].lower()} ({c['detail']})" for c in failed) + "."
+        plain += " Open: " + "; ".join(f"{c['name'][0].lower()}{c['name'][1:]} ({c['detail']})" for c in failed) + "."
     else:
         plain += " Launch with webhook and error-rate alerts watched for the first 72 hours."
     source, text = "offline template", plain
@@ -146,6 +144,7 @@ def notice(change: dict, use_llm: bool, visitor: str) -> dict:
                 words = reply.text.strip()
                 dates = re.findall(r"\d{4}-\d{2}-\d{2}", plain)
                 ok = all(c["field"] in words for c in change["changes"]) and all(d in words for d in dates)
+                ok = ok and ("no sooner than" not in plain or "no sooner than" in words)
                 ok = ok and set(re.findall(r"\d+", words)) <= set(re.findall(r"\d+", plain))
                 if ok:
                     text = words
