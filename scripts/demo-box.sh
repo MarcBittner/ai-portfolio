@@ -5,7 +5,15 @@ KEY=${ORACLE_KEY:-/gits/cover/docs/spec/untracked/oci_keycloak_ssh}
 DOMAIN=${DEMO_DOMAIN:-demo.tanglement.ai}
 
 box_ip() { case $1 in A1) echo "$A1" ;; A) echo 64.181.244.143 ;; B) echo 163.192.51.7 ;; *) echo "unknown box $1" >&2; return 1 ;; esac; }
-box_ssh() { local ip; ip=$(box_ip "$1"); shift; ssh -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new -i "$KEY" "ubuntu@$ip" "$@"; }
+# A/B are reached through A1 (their fail2ban can ban a home IP) over one reused connection each.
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new -i "$KEY"
+  -o ControlMaster=auto -o "ControlPath=/tmp/aip-ssh-%C" -o ControlPersist=120)
+box_ssh() {
+  local box=$1 ip; ip=$(box_ip "$1") || return 1; shift
+  local jump=()
+  [ "$box" = A1 ] || jump=(-o "ProxyCommand=ssh -o BatchMode=yes -o ConnectTimeout=20 -i $KEY -W %h:%p ubuntu@$A1")
+  ssh "${SSH_OPTS[@]}" "${jump[@]}" "ubuntu@$ip" "$@"
+}
 
 # The A1 snippet is the live record of where a demo runs, so a stale checkout still finds it.
 box_of() {
@@ -43,8 +51,9 @@ public_ok() { # <hostname>
   return 1
 }
 
-ghcr_login() { gh auth token | box_ssh "$1" 'sudo docker login ghcr.io -u MarcBittner --password-stdin >/dev/null 2>&1'; }
-ghcr_logout() { box_ssh "$1" 'sudo docker logout ghcr.io >/dev/null 2>&1' || true; }
+box_docker() { [ "$1" = A1 ] && echo docker || echo "sudo docker"; }
+ghcr_login() { gh auth token | box_ssh "$1" "$(box_docker "$1") login ghcr.io -u MarcBittner --password-stdin >/dev/null 2>&1"; }
+ghcr_logout() { box_ssh "$1" "$(box_docker "$1") logout ghcr.io >/dev/null 2>&1" || true; }
 
 record_box() { # <demo-hosts.json> <project> <box>
   ( flock 8
