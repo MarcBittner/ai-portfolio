@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 522 demos run as free
+environment variables. All 523 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -161,7 +161,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 522 demos run as **free live demos on Render**. The LLM-backed demos route
+All 523 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -700,6 +700,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 517 | **marketplace-security-agent-desk** | A security agent for a consumer marketplace that sells live-event tickets, where AI agents write code, move money and talk to customers. | FastAPI · UI · LLM | [open ↗](https://marketplace-security-agent-desk.demo.tanglement.ai) | [README](projects/marketplace-security-agent-desk/README.md) |
 | 518 | **pcb-netclass-review-desk** | Reviewing an auto-routed circuit board. Every net belongs to a class (power, differential pair, high voltage, signal) with rules for width, spacing, via count and length matching. | FastAPI · UI · LLM | [open ↗](https://pcb-netclass-review-desk.demo.tanglement.ai) | [README](projects/pcb-netclass-review-desk/README.md) |
 | 519 | **vuln-sla-escalation-desk** | A small security team gets findings from everywhere: cloud, container images, code dependencies, company laptops and the product's own connected device. | FastAPI · UI · LLM | [open ↗](https://vuln-sla-escalation-desk.demo.tanglement.ai) | [README](projects/vuln-sla-escalation-desk/README.md) |
+| 520 | **group-health-quote-engine** | A broker sends an employee census and wants a price today. This prices it on three health plans, shows how every person's premium was worked out, and holds the quote when the census has a problem a person needs to fix. | FastAPI · UI · LLM | [open ↗](https://group-health-quote-engine.demo.tanglement.ai) | [README](projects/group-health-quote-engine/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
