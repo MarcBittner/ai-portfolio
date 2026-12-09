@@ -87,7 +87,7 @@ async function pick(id){const g=++gen;sc=all.find(s=>s.id===id);pending={};
  $('trace').innerHTML=r.trace?`<p>Task ${r.trace.task} · ${esc(r.trace.tenant)} · ${r.trace.attempts} attempt(s)</p><div class="wrap"><table><tr><th>t (s)</th><th>event</th><th>detail</th></tr>${r.trace.events.map(e=>`<tr><td>${e.t}</td><td class="${/Lost|Timeout/.test(e.event)?'bad':''}">${e.event}</td><td>${esc(e.detail)}</td></tr>`).join('')}</table></div>`:'';
  $('r-peak').value=r.peak_workers;$('r-quota').value=sc.quota}
 
-async function advise(){const g=gen,b=$('b-advise');b.disabled=$('b-unsafe').disabled=true;$('advise-status').textContent='Asking the model (a small CPU model may take 20 to 40 seconds)…';$('advice').innerHTML='';
+async function advise(){const g=gen,b=$('b-advise');b.disabled=$('b-unsafe').disabled=true;$('advise-status').textContent='Asking the model (a small CPU model usually answers in under a minute, up to 2 minutes when busy)…';$('advice').innerHTML='';
  try{const d=await api('/api/advise',{scenario:sc.id,goal:$('goal').value});if(g!==gen)return;const m=d.model;pending={model:m,planner:d.planner};
   $('advice').innerHTML=`<div class="grid"><div><h2>Model proposal</h2><div class="dim">answered by: ${esc(m.label)}${m.tier?' · tier '+esc(m.tier):''}</div>${m.why?`<p>“${esc(m.why)}”</p>`:''}${m.reply?`<details><summary class="dim">raw reply</summary><code>${esc(m.reply)}</code></details>`:''}${proposal(m,'model')}</div><div><h2>Rule planner (search, no model)</h2><div class="dim">cheapest gate-passing policy found by simulation</div>${proposal(d.planner,'planner')}</div></div>`;wire($('advice'));$('advise-status').textContent=''}
  catch(err){$('advise-status').textContent=err.message}finally{b.disabled=$('b-unsafe').disabled=false}}

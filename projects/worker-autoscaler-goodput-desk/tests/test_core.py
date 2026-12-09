@@ -74,3 +74,27 @@ def test_pages_and_health():
     assert client.get("/health").json()["status"] == "ok"
     assert "goodput" in client.get("/").text
     assert client.post("/api/run", json={"scenario": "nope"}).status_code == 404
+
+
+def test_slow_model_is_not_reported_as_unreachable(monkeypatch):
+    seen = {}
+
+    def slow(req, timeout):
+        seen["timeout"] = timeout
+        raise TimeoutError
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway")
+    monkeypatch.setattr(llm.urllib.request, "urlopen", slow)
+    reply = llm.chat("s", "p", "t", 10)
+    assert seen["timeout"] >= 35 + 90
+    assert "unreachable" not in reply.label and "too slow" in reply.label
+
+
+def test_isolation_none_reply_is_named_and_prompt_rules_it_out(monkeypatch):
+    bad = ('{"min_workers": 1, "max_workers": 10, "backlog_per_worker": 1, "warm_pool": 0, "spot_share": 1.0, '
+           '"isolation": "none", "sharing": "timeslice", "tenant_cap": 0.1, "checkpoint": false}')
+    prompts = []
+    monkeypatch.setattr(llm, "chat", lambda s, p, *a: prompts.append(p) or llm.Reply(bad, "fallback", "small model"))
+    model = service.advise("agent-burst", "", "t")["model"]
+    assert model["status"] == "rejected" and "isolation 'none' is not allowed" in model["reason"]
+    assert 'never "none"' in prompts[0] and "leave sharing out" in prompts[0]
