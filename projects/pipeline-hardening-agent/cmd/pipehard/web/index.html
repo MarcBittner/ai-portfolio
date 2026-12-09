@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipeline hardening agent</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#0f1216;color:#e6e8eb}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+p{margin:6px 0;color:#aab2bd}
+section{background:#171b21;border:1px solid #2a3038;border-radius:8px;padding:12px;margin:8px 0}
+button{background:#2f6fed;color:#fff;border:0;border-radius:6px;padding:7px 12px;margin:4px 4px 4px 0;cursor:pointer;font:inherit}
+button.alt{background:#333b46}button:disabled{opacity:.45;cursor:default}
+select,textarea{background:#0b0d10;color:#e6e8eb;border:1px solid #2a3038;border-radius:6px;padding:6px;font:inherit;max-width:100%}
+textarea{width:100%;box-sizing:border-box;font:12px/1.5 ui-monospace,monospace}
+pre{background:#0b0d10;padding:8px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0}
+pre div{white-space:pre-wrap;overflow-wrap:anywhere}.add{background:#10361f}.del{background:#4a1c1c}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;font-weight:600;background:#4b5563}
+.critical,.bad{background:#7f1d1d}.high{background:#92400e}.good{background:#14532d}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2a3038;padding:3px 6px;text-align:left;overflow-wrap:anywhere}
+a{color:#7aa7ff}
+</style></head><body><main>
+<h1>Pipeline hardening agent</h1>
+<p>An agent rewrites risky GitHub Actions workflows and Dockerfiles. A model writes the edits that need judgement; code decides whether each one may land.</p>
+
+<h2>1. Harden a file</h2>
+<section>
+<select id="sample" aria-label="sample"></select>
+<textarea id="src" rows="14" aria-label="file to harden" spellcheck="false"></textarea>
+<button id="run">Harden with the agent</button><button id="rules" class="alt">Rules only (no model)</button>
+<div id="status" role="status"></div>
+</section>
+<div id="result"></div>
+
+<h2>2. Try to get a bad edit past the gate</h2>
+<section>
+<p>Each button is a hand-written answer a model could plausibly give. None of them may land.</p>
+<div id="attacks"></div><div id="gres" role="status"></div><pre id="gdiff" hidden></pre>
+</section>
+
+<h2>3. Roll out across the organisation</h2>
+<section>
+<p>Six made-up repositories. Wave 1 is what the agent can finish alone; wave 2 needs a person. Within a wave, the most exposed (risk × weekly runs) goes first.</p>
+<button id="fleet">Plan the rollout</button><div id="ftable"></div>
+</section>
+
+<h2>4. How we know it works</h2>
+<section><button id="eval">Run the eval</button><div id="etable"></div></section>
+<p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/pipeline-hardening-agent#technical-details">Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const api=async(url,body)=>{const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
+function diff(a,b){
+  const x=a.replace(/\n$/,'').split('\n'),y=b.replace(/\n$/,'').split('\n');
+  const t=Array.from({length:x.length+1},()=>new Array(y.length+1).fill(0));
+  for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)t[i][j]=x[i]===y[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);
+  const out=[];let i=0,j=0;
+  while(i<x.length||j<y.length){
+    if(i<x.length&&j<y.length&&x[i]===y[j]){out.push(['  '+x[i],'']);i++;j++}
+    else if(i<x.length&&(j>=y.length||t[i+1][j]>=t[i][j+1])){out.push(['- '+x[i],'del']);i++}
+    else{out.push(['+ '+y[j],'add']);j++}
+  }
+  return out.map(([s,c])=>el('div',s,c));
+}
+function table(head,rows){
+  const t=el('table'),h=el('tr');head.forEach(c=>h.append(el('th',c)));t.append(h);
+  rows.forEach(r=>{const tr=el('tr');r.forEach(c=>tr.append(el('td',String(c))));t.append(tr)});
+  return t;
+}
+function findings(list){
+  const d=el('div');
+  list.forEach(f=>{const p=el('div');p.append(el('span',f.severity,'tag '+f.severity),el('span',f.rule+' (line '+f.line+'): '+f.message));d.append(p)});
+  return d;
+}
+function show(src,r){
+  const out=$('result');out.replaceChildren();
+  const a=el('section');a.append(el('strong',r.before.length+' findings before'),findings(r.before));out.append(a);
+  if(r.edits.length){
+    const s=el('section');s.append(el('strong','What the agent did'));
+    r.edits.forEach(e=>{
+      const box=el('div');box.append(el('span',e.landed?'landed':'not applied','tag '+(e.landed?'good':'bad')),el('span',e.rules.join(', ')));
+      e.attempts.forEach(t=>{
+        const line=el('div',null);line.style.marginLeft='16px';
+        const who=t.by==='rule'?'rule fix':'model'+(t.label?' ('+t.label+')':t.tier?' ('+t.tier+')':'')+' · '+(t.ms/1000).toFixed(1)+' s';
+        line.append(el('span',who+': '+(t.rejected?'rejected — '+t.rejected.join('; '):'passed the gate')));
+        if(t.reply){const d=el('details');d.append(el('summary','model answer'),el('pre',t.reply));line.append(d)}
+        box.append(line);
+      });
+      s.append(box);
+    });
+    out.append(s);
+  }
+  const d=el('section'),pre=el('pre');pre.id='diff';pre.append(...diff(src,r.output));
+  d.append(el('strong','Proposed change (for a person to merge)'),pre);out.append(d);
+  const z=el('section');
+  z.append(el('strong',r.after.length?r.after.length+' left for a person':'Nothing left'),findings(r.after));out.append(z);
+}
+async function harden(rulesOnly){
+  const src=$('src').value;
+  $('run').disabled=$('rules').disabled=true;$('result').replaceChildren();
+  const began=Date.now();
+  const tick=setInterval(()=>$('status').textContent='Working… '+Math.round((Date.now()-began)/1000)+' s'+(rulesOnly?'':' (the free model runs on a small CPU; a first run can take a minute)'),500);
+  try{show(src,await api('/api/harden',{text:src,rules_only:rulesOnly}));clearInterval(tick);$('status').textContent='Done in '+((Date.now()-began)/1000).toFixed(1)+' s'}
+  catch(e){clearInterval(tick);$('status').textContent=e.message}
+  $('run').disabled=$('rules').disabled=false;
+}
+$('run').onclick=()=>harden(false);$('rules').onclick=()=>harden(true);
+api('/api/samples').then(({samples,attacks})=>{
+  samples.forEach(s=>{const o=el('option',s.title);o.value=s.id;$('sample').append(o)});
+  const pick=()=>{$('src').value=samples.find(s=>s.id===$('sample').value).text;$('result').replaceChildren();$('status').textContent=''};
+  $('sample').onchange=pick;pick();
+  attacks.forEach(a=>{
+    const b=el('button',a.title,'alt');b.dataset.attack=a.id;
+    b.onclick=async()=>{
+      const r=await api('/api/attack?id='+encodeURIComponent(a.id));
+      $('gres').replaceChildren(el('span',r.lands?'landed':'rejected','tag '+(r.lands?'good':'bad')),el('span',a.title+': '+r.rejected.join('; ')));
+      $('gdiff').hidden=false;$('gdiff').replaceChildren(...diff(r.before,r.after));
+    };
+    $('attacks').append(b);
+  });
+});
+$('fleet').onclick=async()=>{const f=await api('/api/fleet');$('ftable').replaceChildren(table(['order','repository','wave','runs / week','findings','agent fixes','left for a person'],f.map((r,i)=>[i+1,r.repo,r.wave,r.runs_per_week,r.findings,r.auto,r.needs_person.join(', ')||'—'])))};
+$('eval').onclick=async()=>{const s=await api('/api/eval');$('etable').replaceChildren(table(['check','passed'],s.rows.map(r=>[r.class,r.pass+' / '+r.total])),el('p',s.pass?'Regression gate: pass':'Regression gate: FAIL — '+s.misses.join('; ')))};
+</script></body></html>

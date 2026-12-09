@@ -841,3 +841,18 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - run: go run ./cmd/stepworker eval
+
+  pipeline-hardening-agent:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/pipeline-hardening-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/pipeline-hardening-agent/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/pipehard eval
