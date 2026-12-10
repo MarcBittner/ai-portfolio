@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit eligibility ops queue</title>
+<style>
+  :root { --ink:#17211b; --muted:#5d6b62; --line:#dde4df; --bg:#f6f8f6; --accent:#1f6f4a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1120px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:16px; margin:0 0 8px; }
+  p { margin:4px 0 12px; color:var(--muted); }
+  button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.alt { background:#fff; color:var(--accent); }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
+  .grid { display:grid; grid-template-columns:3fr 2fr; gap:16px; align-items:start; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:16px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); font-size:14px; }
+  tbody tr { cursor:pointer; } tbody tr.sel { background:#eaf3ee; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600; white-space:nowrap; background:#e8ecea; }
+  .VERIFIED, .APPROVED { background:#d7efe0; color:#155c38; } .NEEDS_REVIEW { background:#fde8c4; color:#7a4a00; }
+  .RETRY_WAIT { background:#e4e0f7; color:#40358a; } .RUNNING { background:#d6e8fa; color:#13548f; }
+  .note { background:#f1f4f2; border-left:3px solid var(--accent); padding:8px 10px; margin:8px 0; }
+  mark { background:#ffeaa0; }
+  textarea { width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; }
+  ol.log { padding-left:18px; margin:8px 0 0; font-size:13px; color:var(--muted); }
+  #msg { color:var(--accent); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Visit eligibility ops queue</h1>
+  <p>Every upcoming dietitian visit needs an insurance check. Workers run them against flaky payer systems, retry what can be retried, and hand a person only what needs a person. All patients and payers are invented.</p>
+  <div class="bar">
+    <button id="load">1. Load tomorrow's visits</button>
+    <button id="again" class="alt">2. Send the same file again</button>
+    <span id="msg" role="status"></span>
+  </div>
+  <p>3. When rows turn <span class="pill NEEDS_REVIEW">needs review</span>, open <b>C. Haddad</b>, ask the model to read the payer note, then decide. 4. Open <b>D. Lindqvist</b> (payer outage) and press Retry.</p>
+  <div class="bar" id="counts"></div>
+  <div class="grid">
+    <section class="card">
+      <h2>Queue (soonest visit first)</h2>
+      <table><thead><tr><th>Patient</th><th>Payer</th><th>Status</th><th>Tries</th><th>Why</th></tr></thead><tbody id="rows"><tr><td colspan="5">Nothing queued yet.</td></tr></tbody></table>
+    </section>
+    <section class="card" id="detail"><h2>Review</h2><p>Select a row to see its history.</p></section>
+  </div>
+  <section class="card"><h2>Note reader regression set</h2><div id="eval">Loading…</div></section>
+  <p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/visit-eligibility-ops-queue#technical-details">How it works (TypeScript, Node, Prisma, PostgreSQL)</a></p>
+</main>
+<script>
+const batch = localStorage.batch || (localStorage.batch = Math.random().toString(36).slice(2, 12).padEnd(10, "0"));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const label = (s) => s.toLowerCase().replace("_", " ");
+let checks = [], selected = null, reads = {}, shown = "";
+
+async function api(path, body) {
+  const res = await fetch(path, { method: body ? "POST" : "GET", headers: { "x-batch": batch, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  return res.json();
+}
+
+async function refresh() {
+  const data = await api("/api/checks");
+  checks = data.checks || [];
+  render();
+}
+
+function render() {
+  if (!checks.length) return;
+  $("rows").innerHTML = checks.map((c) => `<tr data-id="${c.id}" class="${c.id === selected ? "sel" : ""}"><td>${esc(c.patient)}</td><td>${esc(c.payer)}</td><td><span class="pill ${c.status}">${label(c.status)}</span></td><td>${c.attempts}</td><td>${esc(c.reasons.join(". "))}</td></tr>`).join("");
+  const n = {};
+  checks.forEach((c) => n[c.status] = (n[c.status] || 0) + 1);
+  $("counts").innerHTML = Object.entries(n).map(([s, k]) => `<span class="pill ${s}">${k} ${label(s)}</span>`).join("");
+  renderDetail();
+}
+
+function highlight(note, quotes) {
+  let html = esc(note);
+  Object.values(quotes || {}).filter(Boolean).forEach((q) => {
+    const e = esc(q.replace(/[.;]+$/, ""));
+    if (!html.includes("<mark>" + e)) html = html.replace(e, `<mark>${e}</mark>`);
+  });
+  return html;
+}
+
+function renderDetail() {
+  const c = checks.find((x) => x.id === selected);
+  if (!c) return;
+  const read = reads[c.id];
+  const key = JSON.stringify([c.id, c.status, c.events.length, read]);
+  if (key === shown) return;
+  shown = key;
+  const note = c.response && c.response.note;
+  let html = `<h2>${esc(c.patient)} · ${esc(c.payer)}</h2><span class="pill ${c.status}">${label(c.status)}</span>`;
+  if (c.reasons.length) html += `<ul>${c.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
+  if (note) {
+    html += `<div class="note"><b>Payer note:</b> ${highlight(note, read && read.reading && read.reading.quotes)}</div>`;
+    if (!read) html += `<button class="alt" id="ask">Ask the model to read the note</button>`;
+    else if (read.pending) html += `<p>Reading the note…</p>`;
+    else {
+      const r = read.reading;
+      html += `<p><b>${read.source === "model" ? "Model" : "Rules"} reading</b> (${esc(read.label)}): referral ${r.referralRequired ? "required" : "not required"}, prior authorization ${r.priorAuthRequired ? "required" : "not required"}, visit limit ${r.visitLimit ?? "none stated"}.</p>`;
+      if (read.rejected.length) html += `<p>Rejected by code: ${esc(read.rejected.join("; "))}</p>`;
+      if (read.disagreements.length) html += `<p>Differs from the rules reader on: ${esc(read.disagreements.join(", "))}. A person decides.</p>`;
+    }
+  }
+  if (c.status === "NEEDS_REVIEW") {
+    html += `<p><textarea id="why" rows="2" placeholder="Note (required to approve), e.g. referral received by fax today"></textarea></p>
+      <div class="bar"><button data-d="approve">Approve visit</button><button class="alt" data-d="contact_patient">Contact patient</button><button class="alt" data-d="self_pay">Move to self-pay</button><button class="alt" data-d="retry">Retry check</button></div><p id="err"></p>`;
+  }
+  html += `<h2>History</h2><ol class="log">${c.events.map((e) => `<li>${new Date(e.at).toLocaleTimeString()} · ${esc(e.actor)} · ${esc(e.detail)}</li>`).join("")}</ol>`;
+  const typed = $("why") && $("why").dataset.id == c.id ? $("why").value : "";
+  $("detail").innerHTML = html;
+  if ($("why")) { $("why").dataset.id = c.id; $("why").value = typed; }
+}
+
+$("rows").onclick = (e) => {
+  const tr = e.target.closest("tr[data-id]");
+  if (tr) { selected = Number(tr.dataset.id); shown = ""; render(); }
+};
+
+$("detail").onclick = async (e) => {
+  const id = selected;
+  if (e.target.id === "ask") {
+    reads[id] = { pending: true }; renderDetail();
+    reads[id] = await api(`/api/checks/${id}/read-note`, {});
+    renderDetail();
+  }
+  const d = e.target.dataset.d;
+  if (d) {
+    const out = await api(`/api/checks/${id}/decision`, { decision: d, note: $("why").value });
+    if (!out.ok) $("err").textContent = out.error;
+    else await refresh();
+  }
+};
+
+async function load() {
+  const out = await api("/api/batch", {});
+  $("msg").textContent = out.error || `${out.created} checks queued, ${out.duplicates} duplicates ignored.`;
+  await refresh();
+}
+$("load").onclick = load;
+$("again").onclick = load;
+
+api("/api/eval").then((r) => {
+  const row = (name, s) => `<tr><td>${name}</td><td>${s.correct} / ${s.total}</td></tr>`;
+  $("eval").innerHTML = `<table><tbody>${row("Referral requirement", r.referral)}${row("Prior authorization requirement", r.priorAuth)}${row("Visit limit", r.visitLimit)}</tbody></table>
+    <p>Gate: no missed requirement. <b>${r.gate}</b> (${r.missedRequirements} missed). Known misses of the rules reader: ${r.misses.map((m) => `“${esc(m)}”`).join(" ") || "none"}</p>`;
+});
+
+(async function tick() {
+  await refresh().catch(() => {});
+  setTimeout(tick, 1000);
+})();
+</script>
+</body>
+</html>
