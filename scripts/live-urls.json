@@ -666,5 +666,7 @@
  "two-cloud-golden-path": "https://two-cloud-golden-path.demo.tanglement.ai",
  "class-booking-delivery-review": "https://class-booking-delivery-review.demo.tanglement.ai",
  "care-infra-scorecard-desk": "https://care-infra-scorecard-desk.demo.tanglement.ai",
- "self-healing-login-workflow": "https://self-healing-login-workflow.demo.tanglement.ai"
+ "self-healing-login-workflow": "https://self-healing-login-workflow.demo.tanglement.ai",
+ "agent-run-engine": "https://agent-run-engine.demo.tanglement.ai",
+ "handwritten-note-picker": "https://handwritten-note-picker.demo.tanglement.ai"
 }
