@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 
-const ROWS = 200_000;
+const ROWS = 60_000;
 const QUERY = "select seq, body from history where conversation_id = 42 and seq < 150 order by seq desc limit 30";
 const INDEX = "create index history_page on history (conversation_id, seq desc)";
 
@@ -23,7 +23,7 @@ export async function comparePlans(): Promise<Plans> {
   try {
     await db.exec("set enable_seqscan = on");
     await db.exec(`create table history (conversation_id int not null, seq int not null, body text not null);
-      insert into history select g % 1000, g / 1000, 'message ' || g from generate_series(1, ${ROWS}) g;
+      insert into history select g % 300, g / 300, 'message ' || g from generate_series(1, ${ROWS}) g;
       analyze history;`);
     const without = await explain(db);
     await db.exec(`${INDEX}; analyze history;`);

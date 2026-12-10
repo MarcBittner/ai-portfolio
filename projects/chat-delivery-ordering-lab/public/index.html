@@ -54,7 +54,7 @@
   <div class="card" id="triaged" style="margin-top:10px">No complaint triaged yet.</div>
 
   <h2>Loading a chat: does the index matter?</h2>
-  <p>One page of history out of 200,000 messages, with and without a composite index. Postgres reports its own plan and timing.</p>
+  <p>One page of history out of 60,000 messages, with and without a composite index. Postgres reports its own plan and timing.</p>
   <button id="plan">Run EXPLAIN ANALYZE</button>
   <div id="plans"></div>
 
@@ -98,7 +98,7 @@ $("triage").onclick = async () => {
 };
 $("plan").onclick = async () => {
   $("plan").disabled = true;
-  $("plans").textContent = "Loading 200,000 rows...";
+  $("plans").textContent = "Loading 60,000 rows...";
   try {
     const p = await api("/api/query-plan");
     const card = (title, x) => `<section class="card"><h3>${title}: ${x.ms.toFixed(2)} ms</h3><div>${esc(x.node)}${x.rowsDiscarded ? ", " + x.rowsDiscarded.toLocaleString() + " rows read and thrown away" : ""}</div><pre>${esc(x.text)}</pre></section>`;
