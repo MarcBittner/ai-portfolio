@@ -2623,5 +2623,10 @@
     "name": "filing-agent-permission-platform",
     "tag": "One permission check and audit trail shared by people and AI agents on tax filings: roles, jurisdiction and dollar scopes, second-person approval and a policy change gate.",
     "url": "https://filing-agent-permission-platform.demo.tanglement.ai"
+  },
+  {
+    "name": "month-end-close-agent-evals",
+    "tag": "An agent does accounting work: it reconciles a month, prepares a tax add-back schedule and drafts a variance memo.",
+    "url": "https://month-end-close-agent-evals.demo.tanglement.ai"
   }
 ]
