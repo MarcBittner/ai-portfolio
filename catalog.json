@@ -2673,5 +2673,10 @@
     "name": "forensic-agent-eval-bench",
     "tag": "An AI agent investigates a computer after a security alert and says: compromised, clean, or can't tell.",
     "url": "https://forensic-agent-eval-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "ci-runner-farm-triage",
+    "tag": "You run CI on your own hardware: Docker build hosts on bare metal and a self-hosted Kubernetes cluster, all Debian, configured with Puppet.",
+    "url": "https://ci-runner-farm-triage.demo.tanglement.ai"
   }
 ]

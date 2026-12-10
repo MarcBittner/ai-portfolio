@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 535 demos run as free
+environment variables. All 536 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 535 demos run as **free live demos on Render**. The LLM-backed demos route
+All 536 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -716,6 +716,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 530 | **design-review-findings-tracker** | A product security review is only worth something if each risk ends up fixed, or accepted by a person who is allowed to accept it. | FastAPI · UI · LLM | [open ↗](https://design-review-findings-tracker.demo.tanglement.ai) | [README](projects/design-review-findings-tracker/README.md) |
 | 531 | **integration-app-maintenance-agent** | A creator platform's first-party apps break when partners change their APIs. One engineer cannot fix them all by hand. | FastAPI · UI · LLM | [open ↗](https://integration-app-maintenance-agent.demo.tanglement.ai) | [README](projects/integration-app-maintenance-agent/README.md) |
 | 532 | **forensic-agent-eval-bench** | An AI agent investigates a computer after a security alert and says: compromised, clean, or can't tell. | FastAPI · UI · LLM | [open ↗](https://forensic-agent-eval-bench.demo.tanglement.ai) | [README](projects/forensic-agent-eval-bench/README.md) |
+| 533 | **ci-runner-farm-triage** | You run CI on your own hardware: Docker build hosts on bare metal and a self-hosted Kubernetes cluster, all Debian, configured with Puppet. | FastAPI · UI · LLM | [open ↗](https://ci-runner-farm-triage.demo.tanglement.ai) | [README](projects/ci-runner-farm-triage/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
