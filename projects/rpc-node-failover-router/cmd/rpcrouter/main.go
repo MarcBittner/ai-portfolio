@@ -24,6 +24,9 @@ var web embed.FS
 
 const requests = 600
 
+// Shared by /rpc calls so the block height keeps advancing between them.
+var liveChain = node.NewChain()
+
 type server struct {
 	model *llm.Client
 	// One load test at a time: concurrent runs would distort each other's latency numbers.
@@ -122,9 +125,8 @@ func (s *server) rpc(w http.ResponseWriter, r *http.Request) {
 	fault, bad := node.Fault(r.URL.Query().Get("fault")), r.URL.Query().Get("node")
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
-	chain := node.NewChain()
 	var targets []router.Target
-	for _, n := range node.Fleet(chain, bad, fault, time.Now().UnixNano()) {
+	for _, n := range node.Fleet(liveChain, bad, fault, time.Now().UnixNano()) {
 		targets = append(targets, router.Target{Name: n.Name, Up: n})
 	}
 	rt := router.New(router.HealthAware, router.Defaults(), targets)
