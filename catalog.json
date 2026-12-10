@@ -2768,5 +2768,10 @@
     "name": "coding-agent-change-evals",
     "tag": "When many engineers share one coding-agent setup, a small edit to it reaches everyone: a shorter rules file, a bigger context budget, a guardrail someone found annoying.",
     "url": "https://coding-agent-change-evals.demo.tanglement.ai"
+  },
+  {
+    "name": "support-agent-blast-radius",
+    "tag": "An AI support agent at an online pharmacy can read prescriptions, redirect shipments, refund money and change logins.",
+    "url": "https://support-agent-blast-radius.demo.tanglement.ai"
   }
 ]

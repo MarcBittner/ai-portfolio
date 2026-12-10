@@ -550,5 +550,6 @@
  "self-hosted-ci-upgrade-preflight": "https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai",
  "branch-environment-planner": "https://branch-environment-planner.demo.tanglement.ai",
  "coding-agent-change-evals": "https://coding-agent-change-evals.demo.tanglement.ai",
- "steering-file-replay-gate": "https://steering-file-replay-gate.demo.tanglement.ai"
+ "steering-file-replay-gate": "https://steering-file-replay-gate.demo.tanglement.ai",
+ "support-agent-blast-radius": "https://support-agent-blast-radius.demo.tanglement.ai"
 }
