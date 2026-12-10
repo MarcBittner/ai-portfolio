@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next five infrastructure fixes · home exchange marketplace on AWS</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0 0 2px}header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+select,button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;font:inherit;cursor:pointer}
+button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tile,.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.tile b{display:block;font-size:22px}.tile span,.dim{color:var(--dim)}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:16px}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.card{margin-bottom:10px}.card h3{margin:0 0 4px;font-size:15px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left}
+h2{font-size:15px;margin:10px 0}summary{cursor:pointer;color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+<h1>The next five infrastructure fixes for a home exchange marketplace</h1>
+<p>An AWS setup for search, swap requests, confirmations and host messages. Every fix is ranked by booking risk removed and dollars saved per engineer day. Synthetic data. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/marketplace-infra-fix-queue#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<main>
+<div class="bar">
+<label>Traffic <select id="season"><option value="normal">Normal month</option><option value="peak">Peak travel season</option></select></label>
+<label>Engineer days this month <select id="days"><option>3</option><option>5</option><option selected>10</option><option>20</option></select></label>
+<button class="p" id="note">Write the note to engineering</button>
+<button id="reset">Reset</button>
+</div>
+<div class="card" id="noteout" hidden></div>
+<div class="tiles" id="tiles"></div>
+<div class="grid">
+<div>
+<h2>Do these next</h2>
+<div id="plan"><p class="dim">Loading.</p></div>
+<details><summary>All open findings</summary><div id="all"></div></details>
+</div>
+<div>
+<h2>Tempting cost cuts</h2>
+<div class="card">
+<div class="bar"><button data-cut="one-api-task">Run the API on one task</button><button data-cut="drop-standby">Remove the database standby</button><button data-cut="smaller-ci">Smaller CI runners</button></div>
+<div id="cutout" class="dim">Code prices each cut against the booking risk it adds.</div>
+</div>
+<h2>Approved changes</h2>
+<div class="card" id="log"></div>
+<h2>Checks on this tool</h2>
+<div class="card"><button id="eval">Run the eval</button><div id="evalout"></div></div>
+</div>
+</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const sid = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ask = extra => ({session: sid, season: $("#season").value, days: +$("#days").value, ...extra});
+async function post(path, extra = {}) {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(ask(extra))});
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error || "request failed");
+  return body;
+}
+function card(f, n) {
+  return `<div class="card" data-id="${f.id}"><h3>${n ? n + ". " : ""}${esc(f.title)}</h3>
+  <span class="tag">${f.area}</span><span class="tag">${f.days} engineer day${f.days > 1 ? "s" : ""}</span><span class="tag">${money(f.per_day)} a month per day of work</span>
+  <p>${esc(f.evidence)}</p>
+  <p class="dim">Booking risk removed ${money(f.risk)} a month · bill ${f.bill_change >= 0 ? "falls " + money(f.bill_change) : "rises " + money(-f.bill_change)} a month${f.journeys.length ? " · protects: " + f.journeys.join(", ").toLowerCase() : ""}</p>
+  <details><summary>Tradeoff and Terraform</summary><p>${esc(f.tradeoff)}</p><pre>${esc(f.terraform)}</pre><button data-explain="${f.id}">Explain to a product engineer</button><p class="explain"></p></details>
+  <div style="margin-top:8px"><button class="p" data-approve="${f.id}">Approve (simulated)</button> <span class="bad err"></span></div></div>`;
+}
+function render(v) {
+  $("#tiles").innerHTML = `<div class="tile"><b>${money(v.totals.risk)}</b><span>booking risk per month, all open findings</span></div>
+    <div class="tile"><b>${money(v.totals.bill)}</b><span>AWS bill per month</span></div>
+    <div class="tile"><b>${v.totals.open}</b><span>open findings</span></div>`;
+  $("#plan").innerHTML = v.plan.map((f, i) => card(f, i + 1)).join("") || `<p class="dim">Nothing worth doing fits in those days.</p>`;
+  const planned = new Set(v.plan.map(f => f.id));
+  $("#all").innerHTML = v.findings.filter(f => !planned.has(f.id)).map(f => card(f)).join("");
+  $("#log").innerHTML = v.log.length ? v.log.map(e => `<p><b>${esc(e.title)}</b><br><span class="dim">risk ${money(e.risk[0])} to ${money(e.risk[1])} · bill ${money(e.bill[0])} to ${money(e.bill[1])}</span></p>`).join("") : `<span class="dim">Nothing approved yet.</span>`;
+}
+const load = async () => { $("#noteout").hidden = true; $("#cutout").textContent = "Code prices each cut against the booking risk it adds."; render(await post("/api/state")); };
+$("#season").onchange = $("#days").onchange = load;
+$("#reset").onclick = async () => { $("#noteout").hidden = true; render(await post("/api/reset")); };
+$("#note").onclick = async () => {
+  const box = $("#noteout"); box.hidden = false; box.textContent = "Writing. The free model can take half a minute.";
+  try { const n = await post("/api/note"); box.innerHTML = `${esc(n.text)}<br><span class="dim">${esc(n.label)}</span>`; }
+  catch (e) { box.textContent = e.message; }
+};
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.approve) {
+    try { render(await post("/api/approve", {id: b.dataset.approve})); $("#noteout").hidden = true; }
+    catch (e) { b.parentElement.querySelector(".err").textContent = e.message; }
+  } else if (b.dataset.cut) {
+    const c = await post("/api/cut", {id: b.dataset.cut});
+    $("#cutout").innerHTML = `<p class="${c.allowed ? "ok" : "bad"}"><b>${esc(c.title)}</b><br>${esc(c.reason)}</p>`;
+  } else if (b.dataset.explain) {
+    const out = b.parentElement.querySelector(".explain"); out.textContent = "Writing.";
+    try { const n = await post("/api/note", {id: b.dataset.explain}); out.innerHTML = `${esc(n.text)}<br><span class="dim">${esc(n.label)}</span>`; }
+    catch (e) { out.textContent = e.message; }
+  }
+});
+$("#eval").onclick = async () => {
+  const r = await (await fetch("/api/eval")).json();
+  $("#evalout").innerHTML = "<table><tr><th>Check</th><th>Passed</th></tr>" + r.rows.map(x => `<tr><td>${x.check}</td><td class="${x.passed === x.total ? "ok" : "bad"}">${x.passed} of ${x.total}</td></tr>`).join("") + "</table>";
+};
+load();
+</script>
+</body>
+</html>
