@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory environment reliability proof</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:16px 0 8px}
+header p{margin:0;color:var(--dim);max-width:900px}a{color:var(--acc)}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.on{border-color:var(--acc)}button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}button:disabled{opacity:.4}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.pick{display:block;width:100%;text-align:left;margin-bottom:6px}.pick small{display:block;color:var(--dim)}
+.big{font-size:20px;font-weight:700}.ok{color:var(--ok)}.no{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.scroll{overflow-x:auto}
+input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px;width:100%}label{display:block;margin:8px 0;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>Factory environment reliability proof</h1>
+<p>A factory runs its floor on a dedicated, isolated cloud environment, and the contract promises uptime, speed, recovery and fresh data. Pick a month: code grades every promise from the measurements, then a model writes the customer report and code checks it before you see it. All data is made up. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/factory-env-reliability-proof#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<main>
+<div class="grid">
+<div>
+<h2>1. Pick a month</h2>
+<div id="list"></div>
+<h2>Change the conditions</h2>
+<label>Add an unplanned outage, minutes <input id="extra" type="number" min="0" max="1440" value="0"></label>
+<label>Days since the last restore test <input id="age" type="number" min="0" max="3650"></label>
+<p><button id="apply">Grade again</button></p>
+</div>
+<div>
+<div id="card" role="status"></div>
+<h2>2. The customer report</h2>
+<p><button class="p" id="write">Write the monthly report</button> <span class="dim" id="busy" role="status"></span></p>
+<div id="summary"></div>
+<h2>3. Does the check hold?</h2>
+<p><button id="eval">Run the eval</button></p>
+<div id="evalbody"></div>
+</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cls={met:'ok',missed:'no','not proven':'warn'};
+let month=null,seq=0;
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'check the values you typed ('+r.status+')');
+  return d;
+}
+const conditions=()=>({month,extra_outage_min:Number($('extra').value||0),restore_test_age_days:$('age').value===''?null:Number($('age').value)});
+const table=(id,head,rows)=>`<div class="scroll"><table id="${id}"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+async function grade(){
+  const mine=++seq;$('summary').innerHTML='';$('busy').textContent='';$('write').disabled=false;
+  try{
+    const c=await api('/api/scorecard',conditions());
+    if(mine!==seq)return;
+    const a=c.availability;
+    const verdict=c.missed.length?['no',c.missed.length+' promise'+(c.missed.length>1?'s':'')+' missed']
+      :c.not_proven.length?['warn',c.not_proven.length+' promises not proven']:['ok','Every promise met'];
+    let h=`<div class="card"><div class="big ${verdict[0]}" id="verdict">${verdict[1]}</div>
+      <div class="dim">Availability ${a.pct}% · ${a.downtime_min} of ${a.allowed_min} allowed downtime minutes used · ${a.budget_left_min<0?'budget overspent by '+(-a.budget_left_min):a.budget_left_min+' left'}</div></div>`;
+    h+=table('lines',['Promise','Target','Measured','Result','Next step'],c.lines.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.target)}</td><td>${esc(l.measured)}</td><td class="${cls[l.status]}">${l.status}</td><td class="dim">${esc(l.next)}</td></tr>`));
+    h+='<h2>Outside probes: what counted as downtime</h2>'+(a.events.length?table('events',['Day','Minutes','What happened','Counted?','Why'],a.events.map(e=>`<tr><td>${e.day}</td><td>${e.minutes}</td><td>${esc(e.what)}</td><td class="${e.counted?'no':'dim'}">${e.counted?'yes':'no'}</td><td class="dim">${esc(e.why)}</td></tr>`)):'<p class="dim">No probe reported a failure this month.</p>');
+    h+='<h2>Latency, milliseconds</h2>'+table('latency',['Operation','P50','P95','P99','P95 limit'],c.latency.map(l=>`<tr><td>${esc(l.operation)}</td><td>${l.p50}</td><td class="${l.p95>l.limit_p95?'no':''}">${l.p95}</td><td>${l.p99}</td><td class="dim">${l.limit_p95}</td></tr>`));
+    $('card').innerHTML=h;
+  }catch(e){$('card').innerHTML=`<p class="no">${esc(e.message)}</p>`}
+}
+function pick(m){
+  month=m.id;$('extra').value=0;$('age').value=m.restore_test_age_days;
+  document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b.dataset.id===m.id));
+  grade();
+}
+$('apply').onclick=grade;
+$('write').onclick=async()=>{
+  const mine=seq;$('write').disabled=true;$('busy').textContent='Asking the model. A small free model can take up to a minute.';
+  try{
+    const s=await api('/api/summary',conditions());
+    if(mine!==seq)return;
+    $('summary').innerHTML=`<div class="card"><div id="text">${esc(s.text)}</div><p class="dim" id="source">${esc(s.label)}</p></div>`
+      +(s.rejected?`<div class="card"><div class="warn">The model's draft, held back</div><p>${esc(s.rejected)}</p><ul class="dim">${s.problems.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`:'');
+  }catch(e){if(mine===seq)$('summary').innerHTML=`<p class="no">${esc(e.message)}</p>`}
+  if(mine===seq){$('write').disabled=false;$('busy').textContent=''}
+};
+$('eval').onclick=async()=>{
+  const r=await api('/api/eval');
+  $('evalbody').innerHTML=`<p class="${r.passed===r.total?'ok':'no'}" id="score">${r.passed} of ${r.total} checks passed</p>`+table('checks',['Check','Result'],r.checks.map(c=>`<tr><td>${esc(c.check)}</td><td class="${c.passed?'ok':'no'}">${c.passed?'pass':'fail'}</td></tr>`));
+};
+api('/api/months').then(d=>{
+  d.months.forEach(m=>{const b=document.createElement('button');b.className='pick';b.dataset.id=m.id;b.innerHTML=`${esc(m.title)}<small>${esc(m.story)}</small>`;b.onclick=()=>pick(m);$('list').appendChild(b)});
+  pick(d.months[0]);
+});
+</script>
+</body>
+</html>
