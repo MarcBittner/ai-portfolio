@@ -1,0 +1,288 @@
+{
+ "name": "repair-shop-day-board",
+ "title": "Repair shop day board",
+ "tagline": "Repair orders move from estimate to approval to payment. Code does the money and the authorization checks; a model drafts the customer text and is rejected if it states a figure the code did not compute.",
+ "intro": "",
+ "fields": [],
+ "guided": [
+  {
+   "id": "ready-release",
+   "label": "Ready release"
+  },
+  {
+   "id": "payment-test-red",
+   "label": "Payment test red"
+  },
+  {
+   "id": "saturday",
+   "label": "Saturday rollout"
+  },
+  {
+   "id": "unknown-rollback",
+   "label": "Rollback unknown: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "Estimate, approval and payment flows pass end to end",
+   "field": "money_flow_e2e_pct",
+   "op": "eq",
+   "value": 100,
+   "sev": "block",
+   "why": "a shop that cannot send an estimate or take a payment loses the day",
+   "fix": "fix or quarantine the failing flow test before shipping"
+  },
+  {
+   "id": "R2",
+   "title": "Change failure rate at most 15 percent",
+   "field": "change_failure_pct",
+   "op": "le",
+   "value": 15,
+   "sev": "block",
+   "why": "a high failure rate means speed is bought with shop-facing incidents",
+   "fix": "add pre-merge checks on the area that failed last"
+  },
+  {
+   "id": "R3",
+   "title": "Shop-facing change ships behind a flag",
+   "field": "behind_flag",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "without a flag a bad change reaches every shop at once",
+   "fix": "wrap the change in a flag and roll out to a pilot group first"
+  },
+  {
+   "id": "R4",
+   "title": "Rollback rehearsed",
+   "field": "rollback_tested",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "an untested rollback turns a bad release into a long outage",
+   "fix": "run the rollback once on staging and record the time"
+  },
+  {
+   "id": "R5",
+   "title": "On-call engineer named for the release window",
+   "field": "oncall_named",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "nobody owns the pager if shops call in",
+   "fix": "name the on-call before the window opens"
+  },
+  {
+   "id": "R6",
+   "title": "QA signed off",
+   "field": "qa_signoff",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "QA is the last check against the shop's real workflow",
+   "fix": "get the QA sign-off or log the waiver with a reason"
+  },
+  {
+   "id": "R7",
+   "title": "Support and release notes ready for shops",
+   "field": "support_notes_ready",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "shops learn about changes from support when notes are missing",
+   "fix": "share a two-line note with support before rollout"
+  },
+  {
+   "id": "R8",
+   "title": "Not shipping into the Saturday-morning rush",
+   "field": "release_window",
+   "op": "notin",
+   "value": [
+    "sat-am"
+   ],
+   "sev": "review",
+   "why": "Saturday morning is a busy shop window and the worst time for surprises",
+   "fix": "move the rollout to a weekday morning"
+  }
+ ],
+ "cases": [
+  {
+   "id": "ready-release",
+   "title": "Canned jobs editor: everything green",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "pass"
+  },
+  {
+   "id": "payment-test-red",
+   "title": "Card-on-file checkout: payment flow test failing",
+   "facts": {
+    "money_flow_e2e_pct": 96,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "block"
+  },
+  {
+   "id": "no-flag",
+   "title": "Estimate PDF redesign shipped to every shop at once",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": false,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "block"
+  },
+  {
+   "id": "saturday",
+   "title": "Inspection photos: rollout set for Saturday morning",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "sat-am"
+   },
+   "expected": "review"
+  },
+  {
+   "id": "notes-missing",
+   "title": "Parts ordering tweak: support has no notes",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": false,
+    "release_window": "tue-am"
+   },
+   "expected": "review"
+  },
+  {
+   "id": "no-oncall",
+   "title": "Labor guide update: nobody on call",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": false,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "block"
+  },
+  {
+   "id": "cfr-high",
+   "title": "Text-to-pay change after two rough weeks",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 22,
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "block"
+  },
+  {
+   "id": "unknown-rollback",
+   "title": "Tire quote module: rollback status unknown",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "needs-info"
+  },
+  {
+   "id": "qa-waiver",
+   "title": "Tech time clock fix: QA not signed off",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": false,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "review"
+  },
+  {
+   "id": "two-reviews",
+   "title": "Appointment reminders: Saturday rollout and no QA",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": false,
+    "support_notes_ready": true,
+    "release_window": "sat-am"
+   },
+   "expected": "review"
+  },
+  {
+   "id": "no-rollback",
+   "title": "Tax table change, rollback never tried",
+   "facts": {
+    "money_flow_e2e_pct": 100,
+    "change_failure_pct": 8,
+    "behind_flag": true,
+    "rollback_tested": false,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "block"
+  },
+  {
+   "id": "no-data",
+   "title": "New release with no facts filled in",
+   "facts": {
+    "behind_flag": true,
+    "rollback_tested": true,
+    "oncall_named": true,
+    "qa_signoff": true,
+    "support_notes_ready": true,
+    "release_window": "tue-am"
+   },
+   "expected": "needs-info"
+  }
+ ]
+}
