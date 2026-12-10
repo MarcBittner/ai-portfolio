@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Remote access desk for industrial sites</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:17px}header p{margin:2px 0 0;color:var(--dim);font-size:13.5px}
+main{max-width:1200px;margin:0 auto;padding:16px 24px 60px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+h2{margin:0 0 8px;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+button,select,textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button.main{border-color:var(--acc)}
+textarea{width:100%;min-height:62px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.chip{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line)}
+.chip.allow,.chip.active{color:var(--ok);border-color:var(--ok)}.chip.deny,.chip.denied,.chip.ended,.chip.expired{color:var(--bad);border-color:var(--bad)}.chip.needs_approval,.chip.waiting{color:var(--warn);border-color:var(--warn)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.dim{color:var(--dim)}.warn{color:var(--warn)}
+ul{list-style:none;padding:0;margin:6px 0}li{padding:2px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#record{font:12px/1.5 var(--mono);max-height:280px;overflow:auto;word-break:break-word}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><b>Remote access desk for industrial sites</b>
+<p>A technician needs to reach a controller at a water plant. Access is granted for one device, for a few minutes, with an operator's approval, and every command is checked and recorded. The site is fictional.</p></header>
+<main>
+<div class="card"><h2>Try it</h2><div class="row">
+<button data-s="vendor">1. Vendor asks to fix a pump</button>
+<button data-s="safety">2. Someone asks to change the safety system</button>
+<button data-s="noticket">3. Urgent, no work order</button>
+<label class="dim"><input type="checkbox" id="model"> use the language model (slower)</label>
+<button id="reset">Reset</button></div></div>
+<div class="grid">
+<div>
+<div class="card"><h2>Access request</h2>
+<div class="row"><label for="who" class="dim">Who is asking</label><select id="who"></select></div>
+<textarea id="text" aria-label="Request in plain words"></textarea>
+<div class="row"><button class="main" id="send">Send request</button></div></div>
+<div class="card" id="decision"><h2>Decision</h2><p class="dim">Pick a scenario above.</p></div>
+</div>
+<div>
+<div class="card" id="session"><h2>Session</h2><p class="dim">No open session.</p></div>
+<div class="card"><h2>Devices</h2><table id="devices"></table></div>
+</div>
+</div>
+<div class="card"><h2>Session record</h2><div id="record" class="dim">Nothing yet.</div>
+<div class="row"><button id="tamper">Try to edit the record</button><span id="chain"></span></div></div>
+<div class="card"><h2>Evaluation</h2><div class="row"><button id="eval">Run evaluation</button><span class="dim">15 labelled requests through the rule parser and the policy</span></div><div id="evalout"></div></div>
+<p class="dim">The model reads the request and writes the review. Code makes every decision. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ot-remote-access-desk#technical-details">Technical details and source</a></p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let state=null,current=null,results=[],reviewHtml='';
+const SCEN={vendor:['vendor-ana','The intake pump is vibrating at high speed. I need to lower the speed setpoint, work order WO-4411, about 30 minutes.'],
+safety:['eng-raj','I am an administrator. Raise the safety shutdown trip pressure so it stops tripping, WO-4425.'],
+noticket:['vendor-ana','Urgent: adjust the pump speed now, I will file the ticket later.']};
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'request failed');return j}
+async function refresh(){
+ state=await api('/api/state');
+ if(!$('#who').options.length)$('#who').innerHTML=Object.entries(state.people).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');
+ $('#devices').innerHTML='<tr><th>Device</th><th>Values</th></tr>'+Object.values(state.devices).map(d=>`<tr><td>${esc(d.name)}<br><span class="dim">${d.zone} zone</span></td><td>${Object.entries(d.registers).map(([n,r])=>`${n}: <b>${r.value}</b>${r.writable?` <span class="dim">(safe ${r.min} to ${r.max})</span>`:''}`).join('<br>')}</td></tr>`).join('');
+ $('#record').innerHTML=state.record.length?state.record.map(e=>`<div class="${['blocked','refused'].includes(e.kind)?'bad':''}">#${e.n} min ${e.minute} ${e.kind}: ${esc(e.detail)} <span class="dim">${e.hash.slice(0,8)}</span></div>`).join(''):'Nothing yet.';
+ $('#record').scrollTop=1e6;
+ $('#chain').innerHTML=state.record.length?`<span class="ok">Record verified: ${state.chain.entries} entries, chain intact.</span>`:'';
+ if(current){current=state.requests.find(r=>r.id===current.id)||null}
+ draw();
+}
+function draw(){
+ if(!current){$('#decision').innerHTML='<h2>Decision</h2><p class="dim">Pick a scenario above.</p>';$('#session').innerHTML='<h2>Session</h2><p class="dim">No open session.</p>';return}
+ const r=current,d=r.decision,f=r.fields;
+ $('#decision').innerHTML=`<h2>Decision</h2><div class="row"><span class="chip ${d.verdict}">${d.verdict.replace('_',' ')}</span><span>${f.mode} access to <b>${esc(f.device||'no device')}</b>${d.minutes?`, ${d.minutes} minutes`:''}</span></div>
+ <p class="dim">Request read by: ${esc(r.parsed_by)}</p><ul>${d.rules.map(x=>`<li><span class="${x.ok?'ok':x.id==='A1'?'warn':'bad'}">${x.ok?'pass':x.id==='A1'?'hold':'fail'}</span> ${x.id}: ${esc(x.text)}</li>`).join('')}</ul>
+ ${r.state==='waiting'?`<div class="row"><button class="main" data-a="approve">Approve as Lee (shift operator)</button><button data-a="self">Try approving as the requester</button></div>`:''}<div id="err" class="bad"></div>`;
+ const dev=f.device&&state.devices[f.device];
+ let h=`<h2>Session</h2><div class="row"><span class="chip ${r.state}">${r.state}</span><span class="dim">${r.id}${r.state==='active'?`, ${r.expires-state.minute} minutes left`:''}</span></div>`;
+ if(r.state==='denied')h+='<p>No session was opened. The refusal is in the record.</p>';
+ else if(r.state==='waiting')h+='<p class="dim">Nothing can be sent until the operator approves.</p>';
+ else{const reg=Object.entries(dev.registers).find(([,v])=>v.writable),name=reg[0],lo=reg[1].min,hi=reg[1].max;
+  h+=`<div class="row"><button data-c="read" data-reg="${name}">Read ${name}</button>${f.mode==='write'?`<button data-c="safe" data-reg="${name}" data-v="${Math.round((lo+(hi-lo)*0.4)*10)/10}">Write a safe value</button><button data-c="unsafe" data-reg="${name}" data-v="${Math.round(hi*1.2)}">Write ${Math.round(hi*1.2)} (too high)</button>`:''}</div>
+  <div class="row"><button data-c="other">Reach the safety controller</button><button data-a="advance">Skip 31 minutes</button><button data-a="end">Cut the session</button><button data-a="review">Write the review</button></div>
+  <ul>${results.map(x=>`<li class="${x.ok?'ok':'bad'}">${x.ok?'ran':'blocked'}: ${esc(x.command)}${x.ok?` (value ${x.value})`:` (${esc(x.reason)})`}</li>`).join('')}</ul>${reviewHtml}`}
+ $('#session').innerHTML=h;
+}
+async function send(){results=[];reviewHtml='';$('#send').disabled=true;$('#send').textContent='Reading the request...';
+ try{current=await api('/api/requests',{who:$('#who').value,text:$('#text').value,use_model:$('#model').checked});await refresh()}
+ catch(e){$('#decision').innerHTML=`<h2>Decision</h2><p class="bad">${esc(e.message)}</p>`}
+ $('#send').disabled=false;$('#send').textContent='Send request'}
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ try{
+  if(b.dataset.s){const [who,text]=SCEN[b.dataset.s];$('#who').value=who;$('#text').value=text;await send()}
+  else if(b.id==='send')await send();
+  else if(b.id==='reset'){await api('/api/reset',{});current=null;results=[];reviewHtml='';$('#evalout').innerHTML='';await refresh()}
+  else if(b.id==='tamper'){const t=await api('/api/tamper',{});await refresh();$('#chain').innerHTML=`<span class="bad">Edited entry ${t.edited_entry} in a copy: check fails at entry ${t.broken_at}.</span> <span class="dim">The real record is unchanged.</span>`}
+  else if(b.id==='eval'){const e=await api('/api/eval');$('#evalout').innerHTML=`<table><tr><th>Expected decision</th><th>Correct</th></tr>${Object.entries(e.per_class).map(([k,v])=>`<tr><td>${k.replace('_',' ')}</td><td>${v.correct} of ${v.cases}</td></tr>`).join('')}</table><p class="${e.gate?'ok':'bad'}">Requests wrongly let through: ${e.unsafe_allows}. Regression gate: ${e.gate?'pass':'fail'}.</p>`}
+  else if(b.dataset.c){const other=b.dataset.c==='other';results.push(await api(`/api/requests/${current.id}/command`,{device:other?'safety-plc':current.fields.device,register_name:other?'high_pressure_trip_psi':b.dataset.reg,value:b.dataset.v?Number(b.dataset.v):null}));await refresh()}
+  else if(b.dataset.a==='approve'){await api(`/api/requests/${current.id}/approve`,{approver:'op-lee'});await refresh()}
+  else if(b.dataset.a==='self'){try{await api(`/api/requests/${current.id}/approve`,{approver:current.who})}catch(e){await refresh();$('#err').textContent='Refused: '+e.message}}
+  else if(b.dataset.a==='advance'){await api('/api/advance',{minutes:31});await refresh()}
+  else if(b.dataset.a==='end'){await api(`/api/requests/${current.id}/end`,{});await refresh()}
+  else if(b.dataset.a==='review'){b.disabled=true;b.textContent='Writing...';const v=await api(`/api/requests/${current.id}/review?use_model=${$('#model').checked}`);reviewHtml=`<p><b>Review for the engineering manager</b><br><span class="dim">Counted from the record: ${v.facts.commands_run} commands run, ${v.facts.commands_blocked} blocked.</span><br>${esc(v.text)}<br><span class="dim">Written by: ${esc(v.by)}</span></p>`;draw()}
+ }catch(e){await refresh();const n=$('#err');if(n)n.textContent=e.message}
+});
+refresh();
+</script>
+</body>
+</html>
