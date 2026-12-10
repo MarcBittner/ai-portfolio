@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spec to merge: coverage and journey gate for coding agents</title>
+<style>
+:root{--ink:#16191d;--mute:#5b6370;--line:#dfe3e8;--bg:#f6f7f9;--card:#fff;--go:#0a7d38;--no:#b42318}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 6px}h2{font-size:16px;margin:0 0 10px}
+p{margin:0 0 10px}.mute{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button.act,select{font:inherit;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;max-width:100%}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+pre{background:#f1f3f5;border-radius:8px;padding:10px;overflow:auto;font-size:12.5px;max-height:340px;margin:6px 0;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.ok{color:var(--go);font-weight:600}.no{color:var(--no);font-weight:600}
+td:first-child span{white-space:nowrap}
+.verdict{font-size:18px;font-weight:700;margin:6px 0}
+.screens{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.screen{width:260px;max-width:100%}
+.screen iframe{width:100%;height:112px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.attempt+.attempt{border-top:2px solid var(--line);margin-top:16px;padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>A coding agent writes the change. A gate decides whether it ships.</h1>
+<p class="mute">A written task goes in. The agent writes tests, then code, for a small driver-compliance app. The change merges only if a new test failed first, all tests pass, line coverage holds, the user journey works and hidden boundary checks agree. All drivers and code are invented.</p>
+
+<section>
+<h2>1. Pick a task</h2>
+<div class="row"><select id="task" aria-label="Task"></select>
+<button class="act primary" id="run">Run the agent</button>
+<label class="mute"><input type="checkbox" id="model" checked> use the free hosted model</label></div>
+<div class="cols" style="margin-top:10px">
+<div><b>Task spec (markdown)</b><pre id="spec"></pre></div>
+<div><b>Code today</b><pre id="source"></pre><details><summary>Agent rules file</summary><pre id="rules"></pre></details></div>
+</div>
+</section>
+
+<section>
+<h2>2. Or try to sneak a bad change past the gate</h2>
+<div class="row" id="bad"></div>
+</section>
+
+<section id="result" hidden><h2>3. What the gate decided</h2><div id="attempts" aria-live="polite"></div></section>
+
+<section>
+<h2>4. Where to add tests first</h2>
+<p class="mute">Measured on today's code. Priority is business risk times the share of lines no test runs.</p>
+<table id="baseline"></table>
+</section>
+
+<section>
+<h2>5. Does the gate itself work?</h2>
+<p class="mute">Each prepared change is run through the gate again. Good ones must merge; bad ones must be refused by the right check.</p>
+<button class="act" id="eval">Run the gate's own tests</button>
+<table id="evaltable"></table>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function row(cells,tag='td'){const tr=el('tr');cells.forEach(c=>{const td=el(tag);c instanceof Node?td.append(c):td.textContent=c;tr.append(td)});return tr}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);if(!r.ok)throw new Error('request failed ('+r.status+')');return r.json()}
+let tasks=[];
+function current(){return tasks.find(t=>t.id===$('task').value)}
+function showTask(){const t=current();$('spec').textContent=t.spec;$('source').textContent=t.source;$('result').hidden=true;
+  $('bad').replaceChildren(...t.bad.map(k=>{const b=el('button',k,'act');b.onclick=()=>busy(b,async()=>show([await api('/api/bad',{task:t.id,kind:k})],''));return b}))}
+async function busy(btn,fn){const old=btn.textContent;btn.disabled=true;btn.textContent='Running…';
+  try{await fn()}catch(e){$('result').hidden=false;$('attempts').replaceChildren(el('p',e.message,'no'))}finally{btn.disabled=false;btn.textContent=old}}
+function show(attempts,note){
+  const box=$('attempts');box.replaceChildren();$('result').hidden=false;
+  if(note)box.append(el('p','Note: '+note+'.','mute'));
+  attempts.forEach((a,i)=>{
+    const d=el('div',undefined,'attempt');
+    d.append(el('div',(attempts.length>1?'Attempt '+(i+1)+' · ':'')+'written by: '+a.source,'mute'));
+    if(a.unusable){d.append(el('div','Refused: '+a.unusable,'verdict no'));box.append(d);return}
+    d.append(el('div',a.merge?'Merge: every check passed':'Refused: this change does not ship','verdict '+(a.merge?'ok':'no')));
+    const t=el('table');a.checks.forEach(c=>t.append(row([el('span',c.ok?'pass':'FAIL',c.ok?'ok':'no'),c.check,c.detail])));d.append(t);
+    const s=el('div',undefined,'screens');
+    a.journey.forEach(j=>{const w=el('div',undefined,'screen');const f=el('iframe');f.setAttribute('sandbox','');f.srcdoc=j.html;f.title=j.who;
+      w.append(f,el('div',j.ok?'journey step passed':'expected '+j.expected,j.ok?'ok':'no'));s.append(w)});
+    d.append(el('p','The screens this change produces:'),s);
+    const det=el('details');det.open=attempts.length===1;det.append(el('summary','Tests and code in this change'));
+    const cols=el('div',undefined,'cols');const l=el('div');l.append(el('b','Tests'),el('pre',a.tests||'(none)'));const r=el('div');r.append(el('b','Code'),el('pre',a.code));cols.append(l,r);det.append(cols);d.append(det);
+    box.append(d)});
+  $('result').scrollIntoView({behavior:'smooth'})}
+$('run').onclick=()=>busy($('run'),async()=>{const r=await api('/api/run',{task:$('task').value,use_model:$('model').checked});show(r.attempts,r.note)});
+$('task').onchange=showTask;
+$('eval').onclick=()=>busy($('eval'),async()=>{const s=await api('/api/evaluation');const t=$('evaltable');t.replaceChildren(row(['Change','Expected','Result'],'th'));
+  s.rows.forEach(r=>t.append(row([r.task+': '+r.change,r.expected,el('span',r.ok?'as expected':'WRONG',r.ok?'ok':'no')])));
+  t.append(row([el('b',s.correct+' of '+s.total+' as expected'),'','']))});
+(async()=>{const d=await api('/api/tasks');tasks=d.tasks;$('rules').textContent=d.rules;
+  tasks.forEach(t=>{const o=el('option',t.title);o.value=t.id;$('task').append(o)});showTask();
+  const b=await api('/api/baseline');$('baseline').append(row(['Area','Covered today','If it breaks'],'th'),...b.map(r=>row([r.title,r.coverage+'%',r.risk_note])))})();
+</script>
+</body>
+</html>
