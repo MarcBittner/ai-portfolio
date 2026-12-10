@@ -710,5 +710,6 @@
  "detection-lag-slo-board": "https://detection-lag-slo-board.demo.tanglement.ai",
  "vision-batch-inference-desk": "https://vision-batch-inference-desk.demo.tanglement.ai",
  "agent-action-incident-gateway": "https://agent-action-incident-gateway.demo.tanglement.ai",
- "benefits-intake-attorney-match": "https://benefits-intake-attorney-match.demo.tanglement.ai"
+ "benefits-intake-attorney-match": "https://benefits-intake-attorney-match.demo.tanglement.ai",
+ "cloud-posture-pr-gate": "https://cloud-posture-pr-gate.demo.tanglement.ai"
 }

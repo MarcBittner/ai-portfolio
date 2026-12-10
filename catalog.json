@@ -3613,5 +3613,10 @@
     "name": "benefits-intake-attorney-match",
     "tag": "Someone who has just been denied disability benefits writes what happened. This app reads it, decides what should happen next, suggests a lawyer, and drafts a kind reply.",
     "url": "https://benefits-intake-attorney-match.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-posture-pr-gate",
+    "tag": "A check that runs on a pull request to cloud infrastructure. A change that opens a public bucket, hands out a wide IAM role, exposes a port, leaves a database unencrypted or ships a privileged pod fails, with the fix written out.",
+    "url": "https://cloud-posture-pr-gate.demo.tanglement.ai"
   }
 ]
