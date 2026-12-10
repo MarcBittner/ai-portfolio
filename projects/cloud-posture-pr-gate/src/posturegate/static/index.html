@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud posture PR gate</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--ink:#e6edf3;--dim:#9da7b3;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main,header{max-width:1000px;margin:0 auto;padding:16px}h1{margin:8px 0 4px;font-size:26px}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+button{background:#21262d;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}button.main{background:#1f6feb;border-color:#1f6feb}button.on{border-color:var(--acc);color:var(--acc)}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;height:230px;background:#010409;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:13px/1.45 ui-monospace,monospace}
+pre{background:#010409;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;margin:8px 0}
+pre .a{color:var(--ok)}pre .d{color:var(--bad)}
+.verdict{font-size:20px;font-weight:700;padding:10px 14px;border-radius:8px;border:1px solid}
+.fail{color:var(--bad);border-color:var(--bad)}.pass{color:var(--ok);border-color:var(--ok)}
+.f{border-top:1px solid var(--line);padding:12px 0}.tag{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 8px;margin-right:6px;color:var(--dim)}
+.tag.critical{color:var(--bad);border-color:var(--bad)}.tag.high{color:var(--warn);border-color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+code{font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+<h1>Cloud posture PR gate</h1>
+<p>A pull request that opens a public bucket, a wide IAM role, an exposed port or a privileged pod <b>fails with the fix written out</b>. Every pass or fail is stored as SOC 2 evidence.</p>
+<p class="dim">Policy as code decides. The model only explains and proposes, and its proposal must survive the same gate. Synthetic data for a delivery-robot fleet; nothing here touches a real cloud account.</p>
+</header>
+<main>
+<section class="card">
+<h2>Try this (2 minutes)</h2>
+<ol class="dim"><li>Press <b>Run the gate</b> on pull request #214. It fails, with a diff for each problem.</li>
+<li>Press <b>Ask the model for a fix</b> on a finding and see whether the gate accepts it.</li>
+<li>Press <b>Apply all fixes</b>, then <b>Run the gate</b> again. It passes.</li>
+<li>Scroll to <b>SOC 2 evidence</b> and press <b>Try to tamper</b>.</li></ol>
+</section>
+<section class="card">
+<div class="row" id="prs"></div>
+<div id="files"></div>
+<div class="row"><button class="main" id="run">Run the gate</button><button id="fix">Apply all fixes</button><span class="dim" id="msg">You can edit the files first.</span></div>
+</section>
+<section class="card" id="result" hidden></section>
+<section class="card">
+<h2>SOC 2 evidence</h2>
+<p class="dim">Each run is a record chained to the one before by hash.</p>
+<div id="evidence" class="dim">No runs yet.</div>
+<div class="row"><button id="tamper">Try to tamper</button><button id="export">Download evidence (JSON)</button><span id="tmsg"></span></div>
+</section>
+<section class="card"><h2>Does the policy work?</h2><p class="dim">Labelled cases, including changes that look risky but are fine.</p><button id="eval">Run the eval</button><div id="evalout"></div></section>
+<p class="dim" style="font-size:12px">AI answers are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy or wrong, the page says so and the rule-based answer stands.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(()=>{let s=sessionStorage.getItem("sid");if(!s){s=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem("sid",s)}return s})();
+const el=(tag,attrs={},...kids)=>{const n=Object.assign(document.createElement(tag),attrs);n.append(...kids);return n};
+async function call(url,body,method){const r=await fetch(url,{method:method||(body?"POST":"GET"),headers:{"content-type":"application/json","x-session":sid},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"request failed ("+r.status+")");return d}
+let samples=[],current="214";
+const change=()=>({sample:current,files:Object.fromEntries([...document.querySelectorAll("textarea")].map(t=>[t.dataset.path,t.value]))});
+function show(id){current=id;const s=samples.find(x=>x.id===id);
+ [...$("prs").children].forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+ $("files").replaceChildren(...Object.entries(s.files).flatMap(([p,t])=>{const a=el("textarea",{value:t,spellcheck:false});a.dataset.path=p;return [el("p",{},el("code",{},p)),a]}));
+ $("result").hidden=true;$("msg").textContent="You can edit the files first."}
+function diffView(text){const p=el("pre");text.split("\n").forEach(l=>p.append(el("span",{className:l.startsWith("+")?"a":l.startsWith("-")?"d":""},l+"\n")));return p}
+function finding(f,body){const out=el("div");
+ const ask=async(btn,url,render)=>{btn.disabled=true;out.replaceChildren(el("p",{className:"dim"},"Asking the model (can take up to a minute)…"));try{out.replaceChildren(...render(await call(url,{...body,rule:f.rule,address:f.address})))}catch(e){out.replaceChildren(el("p",{},e.message))}btn.disabled=false};
+ const why=el("button",{},"How would this be attacked?"),mf=el("button",{},"Ask the model for a fix");
+ why.onclick=()=>ask(why,"/api/explain",d=>[el("p",{},d.text),el("p",{className:"dim"},d.source==="model"?"Written by the model · "+(d.label||d.tier):"Built-in answer"+(d.rejected?" (model text rejected: "+d.rejected+")":"")+" · "+(d.label||d.tier))]);
+ mf.onclick=()=>ask(mf,"/api/model-fix",d=>!d.diff?[el("p",{},"No model fix this time ("+d.reason+"). The rule-based fix above still applies.")]:[el("p",{className:d.accepted?"verdict pass":"verdict fail"},(d.accepted?"Gate accepted the model's fix: ":"Gate rejected the model's fix: ")+d.reason),diffView(d.diff),el("p",{className:"dim"},"Model: "+(d.label||d.tier)+(d.accepted?"":". The rule-based fix above still applies."))]);
+ return el("div",{className:"f"},el("div",{},el("span",{className:"tag "+f.severity},f.severity),el("span",{className:"tag"},"SOC 2 "+f.soc2),...(f.gdpr?[el("span",{className:"tag"},"GDPR Art. 32")]:[]),el("b",{},f.title)),
+  el("p",{},el("code",{},f.address+" in "+f.path)),el("p",{className:"dim"},f.why),
+  f.needs_owner?el("p",{},"Not auto-fixed: "+f.needs_owner):diffView(f.fix),el("div",{className:"row"},why,mf),out)}
+$("run").onclick=async()=>{const body=change(),box=$("result");$("run").disabled=true;box.hidden=false;
+ try{const d=await call("/api/gate",body);
+  box.replaceChildren(el("div",{className:"verdict "+d.verdict,id:"verdict"},d.verdict==="fail"?"✕ Check failed: merge blocked ("+d.findings.length+" findings)":"✓ Check passed: safe to merge"),
+   el("p",{className:"dim"},d.title+" · evidence record "+d.record.seq+" · "+d.record.hash.slice(0,16)),...d.findings.map(f=>finding(f,body)));
+  await refresh()}catch(e){box.replaceChildren(el("div",{className:"verdict fail"},e.message))}$("run").disabled=false};
+$("fix").onclick=async()=>{try{const d=await call("/api/fix",change());document.querySelectorAll("textarea").forEach(t=>t.value=d.files[t.dataset.path]);
+ $("msg").textContent=d.left.length?"Applied what could be proven. "+d.left.length+" finding(s) need an owner.":"Fixes applied to the files above. Run the gate again."}catch(e){$("msg").textContent=e.message}};
+async function refresh(){const d=await call("/api/evidence");if(!d.records.length)return;
+ const t=(head,rows)=>el("table",{},el("tr",{},...head.map(h=>el("th",{},h))),...rows.map(r=>el("tr",{},...r.map(c=>el("td",{},String(c))))));
+ $("evidence").replaceChildren(el("p",{},(d.intact?"✓ ":"✕ ")+d.message),t(["Control","What it says","Passed","Failed"],d.controls.map(c=>[c.control,c.text,c.passed,c.failed])),
+  t(["#","Change","Result","When (UTC)","Hash"],d.records.map(r=>[r.seq,r.change,r.verdict,r.at.slice(0,19),r.hash.slice(0,12)])))}
+$("tamper").onclick=async()=>{try{const d=await call("/api/evidence/tamper-test",null,"POST");$("tmsg").textContent=(d.intact?"Not detected: ":"Edited a copy of the log. Detected: ")+d.message}catch(e){$("tmsg").textContent=e.message}};
+$("export").onclick=async()=>{const d=await call("/api/evidence");const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"})),download:"soc2-evidence.json"});a.click()};
+$("eval").onclick=async()=>{const d=await call("/api/eval");$("evalout").replaceChildren(el("p",{id:"evalsum"},(d.passed?"✓ ":"✕ ")+d.cases.filter(c=>c.ok).length+" of "+d.cases.length+" cases correct; "+d.fixes.filter(c=>c.ok).length+" of "+d.fixes.length+" sample changes pass after fixing."),
+ el("table",{},...d.cases.map(c=>el("tr",{},el("td",{},c.ok?"✓":"✕"),el("td",{},c.case),el("td",{},c.got.join(", ")||"allowed")))))};
+call("/api/samples").then(s=>{samples=s;$("prs").replaceChildren(...s.map(x=>{const b=el("button",{onclick:()=>show(x.id)},x.title);b.dataset.id=x.id;return b}));show("214")});
+</script>
+</body>
+</html>
