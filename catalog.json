@@ -3913,5 +3913,10 @@
     "name": "charging-depot-stall-agent",
     "tag": "A live board for an electric truck fleet's charging depots: 120 chargers stream status, code flags stalled, faulted and offline chargers and trucks that will leave short of their route's charge; a model drafts the fix, code checks it, an operator approves; GraphQL API, eval",
     "url": "https://charging-depot-stall-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "pr-security-exception-gate",
+    "tag": "A pull request with a vulnerable dependency or a leaked secret fails, and the page says why in plain words.",
+    "url": "https://pr-security-exception-gate.demo.tanglement.ai"
   }
 ]
