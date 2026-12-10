@@ -3598,5 +3598,10 @@
     "name": "vision-batch-inference-desk",
     "tag": "Running a detection model once is easy. Running it over a huge pile of images on rented GPUs is where the money goes: nodes get reclaimed mid-batch, a batch does not fit in memory, storage times out, some files are corrupt, and the GPUs sit idle waiting for data.",
     "url": "https://vision-batch-inference-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "fiber-link-drain-controller",
+    "tag": "Go controller for a fiber network: probes link latency and loss, drains a degraded path only when the detour has capacity, restores with flap damping, keeps a hash-chained audit trail, and drafts a code-checked incident note.",
+    "url": "https://fiber-link-drain-controller.demo.tanglement.ai"
   }
 ]
