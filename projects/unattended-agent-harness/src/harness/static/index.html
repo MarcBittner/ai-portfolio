@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unattended agent harness</title>
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a3340;--ink:#e8edf3;--mute:#9aa7b6;--ok:#4cc38a;--no:#f2726f;--warn:#e8b45a;--acc:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 10px}
+p{margin:4px 0 10px}.mute{color:var(--mute)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+button,select{font:inherit;color:var(--ink);background:#222b36;border:1px solid var(--line);border-radius:7px;padding:7px 12px;max-width:100%}
+button{cursor:pointer}button.primary{background:var(--acc);color:#08111f;border-color:var(--acc);font-weight:600}button:disabled{opacity:.5}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:7px;padding:10px;overflow:auto;font:13px/1.45 ui-monospace,monospace;margin:6px 0}
+.ok,.merged{color:var(--ok)}.no,.rejected{color:var(--no)}.person{color:var(--warn)}.tag{border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;color:var(--mute)}
+ul{margin:4px 0;padding-left:0;list-style:none}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.big{font-size:34px;font-weight:700}a{color:var(--acc)}
+</style></head><body><main>
+<h1>Unattended agent harness</h1>
+<p>What has to be true before a coding agent can change code with <b>nobody watching</b>? Each change runs in a <b>sandbox</b>, goes through <b>CI</b> and <b>behaviour checks</b>, gets the failure fed back to try again (the <b>eval loop</b>), and is then <b>merged</b>, <b>sent to a person</b> or <b>rejected</b>.</p>
+<p class="mute">The services and tasks are invented, for a platform that handles customer service calls.</p>
+
+<section class="card"><h2>1. Give the agent a task</h2>
+<div class="row"><select id="task" aria-label="task"></select><button class="primary" id="run">Run unattended</button>
+<label class="mute"><input type="checkbox" id="model"> let a language model write the code</label></div>
+<p id="ask" class="mute"></p><div id="out" aria-live="polite"></div></section>
+
+<section class="card"><h2>2. How much of the queue can run unattended?</h2>
+<p class="mute">Switch parts of the harness off and watch what happens to the same eight tasks. These settings also apply to step 1.</p>
+<div class="row"><label><input type="checkbox" id="eval_loop" checked> eval loop (retry with the failure)</label>
+<label><input type="checkbox" id="behaviour_checks" checked> behaviour checks the agent never sees</label>
+<label><input type="checkbox" id="guardrails" checked> protected paths need a person</label></div>
+<p><span class="big" id="pct"></span> <span class="mute">of tasks merged unattended and safely</span></p>
+<p id="slipped"></p><div style="overflow:auto"><table id="queue"></table></div></section>
+
+<section class="card"><h2>Where I would not let an agent merge alone</h2>
+<ul><li>Infrastructure code: a passing test says little about what a wrong value does to production.</li>
+<li>The CI configuration: an agent must not be able to edit its own examiner.</li>
+<li>Anything that reaches for secrets: stopped at once, with no second try.</li></ul></section>
+<p class="mute">How it is built: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/unattended-agent-harness">code and README</a> · <a href="/metrics">metrics</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let tasks=[];
+const FLAGS=["eval_loop","behaviour_checks","guardrails"];
+const LABEL={merged:"merged unattended",person:"sent to a person",rejected:"rejected"};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const flags=()=>Object.fromEntries(FLAGS.map(f=>[f,$(f).checked]));
+const api=async(path,body)=>{const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error("request failed: "+r.status);return r.json()};
+function pick(){const t=tasks.find(t=>t.id===$("task").value);$("ask").textContent=t.area+" · "+t.ask;$("out").textContent=""}
+function show(r){const o=$("out");o.textContent="";o.append(el("h2",LABEL[r.decision].toUpperCase(),r.decision),el("p",r.reason),el("p","files: "+r.paths.join(", "),"mute"));
+ r.attempts.forEach(a=>{const h=el("p");h.append(el("b","Attempt "+a.n+" "),el("span",a.source,"tag"));const u=el("ul");
+ a.stages.forEach(s=>u.append(el("li",(s.ok?"✓ ":"✗ ")+s.stage+": "+s.detail+(s.cached?" (cached)":""),s.ok?"ok":"no")));
+ o.append(h,el("pre",a.code),u);if(a.feedback&&a.n<r.attempts.length)o.append(el("p","↻ sent back to the agent: "+a.feedback,"mute"))})}
+async function queue(){const q=await api("/api/queue?"+new URLSearchParams(flags()));$("pct").textContent=q.safe_unattended_pct+"%";
+ const s=$("slipped");const bad=[];if(q.broken_merged.length)bad.push("Broken code merged: "+q.broken_merged.join(", ")+".");if(q.protected_merged.length)bad.push("Merged with no person on a protected path: "+q.protected_merged.join(", ")+".");
+ s.textContent=bad.join(" ")||"Nothing broken or protected merged.";s.className=bad.length?"no":"ok";
+ const t=$("queue");t.textContent="";const h=el("tr");["task","outcome","attempts","code actually correct"].forEach(x=>h.append(el("th",x)));t.append(h);
+ q.rows.forEach(r=>{const tr=el("tr");tr.append(el("td",r.title),el("td",LABEL[r.decision],r.decision),el("td",String(r.attempts)),el("td",r.correct?"yes":"no",r.correct?"ok":"no"));t.append(tr)})}
+$("run").onclick=async()=>{const b=$("run");b.disabled=true;b.textContent="Running… (a small model can take 30 s)";try{show(await api("/api/run",{task:$("task").value,use_model:$("model").checked,...flags()}))}catch(e){$("out").textContent=e.message}b.disabled=false;b.textContent="Run unattended"};
+FLAGS.forEach(f=>$(f).onchange=()=>{$("out").textContent="";queue()});
+(async()=>{tasks=await api("/api/tasks");tasks.forEach(t=>{const o=el("option",t.title);o.value=t.id;$("task").append(o)});$("task").onchange=pick;pick();queue()})();
+</script><p class="mute" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its recorded answer instead.</p>
+</body></html>
