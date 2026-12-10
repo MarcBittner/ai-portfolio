@@ -60,7 +60,7 @@ func parse(text string) ([]sandbox.Step, error) {
 	return steps, nil
 }
 
-const patience = 75 * time.Second
+const patience = 120 * time.Second
 
 // Propose always returns a plan: the model's if it is readable, otherwise the playbook, labelled as such.
 func Propose(ctx context.Context, chat llm.Chat, visitor string, c sandbox.Case) Plan {
