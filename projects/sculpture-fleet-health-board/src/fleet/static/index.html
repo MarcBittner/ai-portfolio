@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sculpture fleet health board</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0e1116;--card:#171c24;--ink:#e8ecf1;--dim:#8d99a8;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#6cb6ff;--line:#2a323d}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px}h1{font-size:24px;margin:0 0 4px}.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+h2{font-size:15px;margin:0 0 8px;color:var(--acc)}
+button,select{background:#212c39;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}button.go{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5;cursor:default}
+.stat{display:inline-block;margin-right:28px}.stat b{display:block;font-size:24px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tiles{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.tile{width:13px;height:13px;border-radius:3px;background:var(--ok)}
+.tile.cert{background:var(--warn)}.tile.fault{background:var(--bad)}.tile.down{background:transparent;border:2px solid var(--bad)}.tile.new{outline:2px solid var(--acc);outline-offset:1px}
+.inc{display:block;width:100%;text-align:left;margin:6px 0}.inc.sel{border-color:var(--acc)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:1px 9px;font-size:12px}
+.rec{font-size:16px;border-left:3px solid var(--acc);padding-left:10px}
+code{font-size:13px}
+</style></head><body><main>
+<h1>Sculpture fleet health board</h1>
+<p class="dim">Kinetic sculptures on other people's networks, each driven by a Linux controller that calls home over a VPN. See what is wrong before the client does, find which layer failed, and update the fleet without breaking it. The fleet is invented and the data is simulated.</p>
+<div class="card"><div id="stats"></div><div class="sites" id="sites"></div>
+<p class="dim" style="margin-bottom:0"><span class="tile" style="display:inline-block"></span> healthy &nbsp;<span class="tile cert" style="display:inline-block"></span> certificate expires within 30 days &nbsp;<span class="tile fault" style="display:inline-block"></span> fault &nbsp;<span class="tile down" style="display:inline-block"></span> not calling home</p></div>
+
+<div class="card"><h2>1 · Something broke: which layer?</h2>
+<p class="dim">Motor, bus, controller, the client's network, the certificate or the data feed. Pick an incident, then ask.</p>
+<div id="incidents"></div><div id="detail"></div></div>
+
+<div class="card"><h2>2 · Certificates running out</h2><div class="scroll"><table id="certs"></table></div></div>
+
+<div class="card"><h2>3 · Update the fleet, canary first</h2>
+<p class="dim">One controller per site gets the release first. If any of them fails, they all go back and the rest are never touched. Try 2.9.0, then 2.8.1.</p>
+<select id="release" aria-label="Release"></select> <button class="go" id="canary">Roll to canary</button>
+<div id="rollout"></div></div>
+<p class="dim" style="font-size:12px;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</main><script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{if(!r.ok)throw new Error('request failed ('+r.status+')');return r.json()});
+const ago=s=>s<120?s+' s':s<7200?Math.round(s/60)+' min':Math.round(s/3600)+' h';
+function board(b){
+ $('stats').innerHTML=`<span class="stat"><span class="dim">calling home</span><b>${b.calling_home} / ${b.total}</b></span><span class="stat"><span class="dim">open incidents</span><b class="bad">${b.incidents.length}</b></span><span class="stat"><span class="dim">certificates under 30 days</span><b class="warn">${b.expiring}</b></span>`;
+ $('sites').innerHTML=b.sites.map(s=>`<div><b>${E(s.name)}</b> <span class="${s.calling_home<s.total?'bad':'dim'}">${s.calling_home}/${s.total}</span><div class="tiles">${s.tiles.map(t=>`<span class="tile ${t.state}" data-id="${t.id}" title="${t.id} · heard ${ago(t.heartbeat_s)} ago · certificate ${t.cert_days<0?'expired':t.cert_days+' days'} · ${t.version}"></span>`).join('')}</div></div>`).join('');
+ $('incidents').innerHTML=b.incidents.map(i=>`<button class="inc" data-c="${i.controller}"><b>${E(i.site_name)}</b>: ${E(i.title)} <span class="dim">(${i.controller})</span></button>`).join('');
+ $('incidents').querySelectorAll('button').forEach(x=>x.onclick=()=>pick(x));
+ $('certs').innerHTML='<tr><th>Controller</th><th>Site</th><th>Days left</th><th>What to do</th></tr>'+b.certs.map(c=>`<tr><td>${c.id}</td><td>${E(c.site_name)}</td><td class="${c.days<=0?'bad':'warn'}">${c.days<=0?'expired':c.days}</td><td>${E(c.action)}</td></tr>`).join('');
+ $('release').innerHTML=b.releases.slice().reverse().map(r=>`<option value="${r.id}">${E(r.label)}</option>`).join('');
+}
+async function pick(btn){
+ const cid=btn.dataset.c;document.querySelectorAll('.inc').forEach(x=>x.classList.toggle('sel',x===btn));
+ const ev=await api('/api/evidence/'+cid);
+ $('detail').innerHTML=`<table>${ev.lines.map(l=>`<tr><td><code>${l.id}</code></td><td>${E(l.text)}</td></tr>`).join('')}</table><p><button class="go" id="ask">Find the failed layer</button></p><div id="answer"></div>`;
+ $('ask').onclick=async()=>{const b=$('ask'),out=$('answer');b.disabled=true;
+  try{show(out,await api('/api/diagnose',{controller:cid,use_model:false}),'Asking the model too. The free tier can take up to a minute; this answer stands until it replies.');
+  show(out,await api('/api/diagnose',{controller:cid}))}catch(e){out.insertAdjacentHTML('beforeend',`<p class="bad">${E(e.message)}</p>`)}b.disabled=false};
+}
+function show(out,r,pending){
+  out.innerHTML=`<p><span class="tag ${r.source==='model'?'ok':'warn'}" id="who">answered by ${r.source==='model'?'model · '+E(r.label):'built-in rules'}</span> <span class="dim" id="note">${E(pending||r.note)}</span></p>
+  ${r.rejected?`<p class="dim">Rejected model answer: layer "${E(r.rejected.answer.layer)}". Failed: ${E(r.rejected.failed.join('; '))}.</p>`:''}
+  <p>Failed layer: <b id="layer">${E(r.layers[r.answer.layer])}</b> <span class="dim">from ${E(r.answer.evidence.join(', '))}</span></p>
+  <p class="rec"><b>Recommendation:</b> ${E(r.answer.recommendation)}</p>
+  <table>${r.checks.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</td><td>${E(c.rule)}</td></tr>`).join('')}</table>`;
+  if(!pending)out.dataset.final='1';else delete out.dataset.final;
+}
+async function roll(stage){
+ const release=$('release').value,r=await api('/api/rollout',{release,stage});
+ const back=r.status==='rolled_back';
+ const next=r.status==='canary_passed'?['wave','Roll to a quarter of the fleet']:r.status==='wave_passed'?['all','Roll to every eligible controller']:null;
+ document.querySelectorAll('.tile.new').forEach(t=>t.classList.remove('new'));
+ if(!back)r.canary.forEach(c=>document.querySelector(`.tile[data-id="${c.id}"]`)?.classList.add('new'));
+ $('rollout').innerHTML=`<p id="result" class="${back?'bad':'ok'}"><b>${back?'Rolled back.':r.status==='done'?'Done.':'Passed.'}</b> ${E(r.message)}</p>
+ ${next?`<p><button class="go" id="next">${next[1]}</button></p>`:''}
+ <div class="scroll"><table><tr><th>Canary</th><th>Hardware</th><th>After soak</th></tr>${r.canary.map(c=>`<tr><td>${c.id}</td><td>${c.hw}</td><td class="${c.healthy?'ok':'bad'}">${E(c.detail)}</td></tr>`).join('')}</table></div>
+ <p class="dim">Held back: ${Object.entries(r.skipped).map(([k,v])=>v+' '+E(k)).join(' · ')}</p>`;
+ if(next)$('next').onclick=()=>roll(next[0]);
+}
+$('canary').onclick=()=>roll('canary');
+$('release').onchange=()=>{$('rollout').innerHTML=''};
+api('/api/board').then(board);
+</script></body></html>
