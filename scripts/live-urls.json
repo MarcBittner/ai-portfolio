@@ -757,5 +757,7 @@
  "deed-reader-clerk-queue": "https://deed-reader-clerk-queue.demo.tanglement.ai",
  "therapy-benefits-check-desk": "https://therapy-benefits-check-desk.demo.tanglement.ai",
  "inbound-mail-verdict-replay": "https://inbound-mail-verdict-replay.demo.tanglement.ai",
- "visit-eligibility-ops-queue": "https://visit-eligibility-ops-queue.demo.tanglement.ai"
+ "visit-eligibility-ops-queue": "https://visit-eligibility-ops-queue.demo.tanglement.ai",
+ "meeting-context-api": "https://meeting-context-api.demo.tanglement.ai",
+ "pr-tenant-onboarding-eks": "https://pr-tenant-onboarding-eks.demo.tanglement.ai"
 }
