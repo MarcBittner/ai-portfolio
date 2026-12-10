@@ -770,5 +770,6 @@
  "warehouse-size-tuner": "https://warehouse-size-tuner.demo.tanglement.ai",
  "search-node-autoscaler": "https://search-node-autoscaler.demo.tanglement.ai",
  "charging-depot-stall-agent": "https://charging-depot-stall-agent.demo.tanglement.ai",
- "pr-security-exception-gate": "https://pr-security-exception-gate.demo.tanglement.ai"
+ "pr-security-exception-gate": "https://pr-security-exception-gate.demo.tanglement.ai",
+ "commitment-coverage-explorer": "https://commitment-coverage-explorer.demo.tanglement.ai"
 }
