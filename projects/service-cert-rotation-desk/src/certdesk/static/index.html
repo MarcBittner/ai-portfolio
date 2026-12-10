@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service certificate rotation desk</title>
+<style>
+:root{--bg:#0e1116;--card:#171c24;--line:#2a313c;--text:#e6e9ee;--dim:#9aa4b2;--bad:#ff7b72;--warn:#e3b341;--ok:#56d364;--accent:#79c0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 60px}h1{font-size:25px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:0 0 10px;color:var(--dim)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+button{background:#21314a;color:var(--text);border:1px solid #3b5378;border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}input,textarea{background:#0e1116;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit}
+textarea{width:100%;min-height:58px;font-family:ui-monospace,monospace;font-size:13px}
+pre{background:#0b0e13;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font-size:12.5px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 8px;margin:0 4px 3px 0;font-size:12px}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ok)}.add{color:var(--ok)}.del{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+.stats b{display:block;font-size:23px}.stats span{color:var(--dim);font-size:13px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Service certificate rotation desk</h1>
+<p>Twelve internal services on mutual TLS. Some certificates are expired, expiring, revoked or weak, and the issuing CA is about to expire. Find them, plan the rotation as a Git change, and prove each one with a real TLS handshake before it is applied.</p>
+<div class="stats" id="stats"></div>
+
+<section>
+<h2>1. What is at risk</h2>
+<p>Ranked by the worst finding, weighted by the class of data the service handles. Pick a service to plan its rotation.</p>
+<div class="wrap"><table id="inv"></table></div>
+</section>
+
+<section>
+<h2>2. Rotate safely</h2>
+<div id="waves"></div>
+<div class="row"><span>Selected: <b id="sel">entity-graph</b></span><input id="who" value="on-call engineer" aria-label="approver">
+<button id="rotate">Approve and rotate</button><button id="trust">Publish trust bundle</button></div>
+<p>Try it in this order: rotate first (the canary handshake stops it, because clients do not trust the new CA yet), publish the trust bundle, rotate again.</p>
+<pre id="diff"></pre>
+<div id="steps"></div>
+</section>
+
+<section>
+<h2>3. On call: why is TLS failing?</h2>
+<p>A model proposes a cause from the log line. It is accepted only if the certificate and a handshake agree; otherwise the evidence overrides it.</p>
+<div class="row" id="samples"></div>
+<textarea id="line" aria-label="log line"></textarea>
+<div class="row"><button id="diag">Diagnose</button></div>
+<div id="result"></div>
+</section>
+
+<section>
+<h2>4. Checks</h2>
+<p>Labelled cases for the rules, per class. A regression gate, not a measure of model quality.</p>
+<div class="row"><button id="eval">Run checks</button></div>
+<div class="wrap"><table id="evals"></table></div>
+</section>
+<section><h2>Audit</h2><div id="audit"><p>Nothing yet.</p></div></section>
+</main>
+<script>
+const sid = Math.random().toString(36).slice(2);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let selected = 'entity-graph';
+async function api(path, body) {
+  const r = await fetch(path, {method: body === undefined ? 'GET' : 'POST', headers: {'x-session': sid, 'content-type': 'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'request failed');
+  return d;
+}
+const tone = s => s >= 70 ? 'bad' : s >= 40 ? 'warn' : '';
+function render(s) {
+  const has = c => s.services.filter(r => r.findings.some(f => f.code === c)).length;
+  $('stats').innerHTML = [[has('expired') + has('revoked'), 'expired or revoked'], [has('expiring'), 'expiring within 21 days'],
+    [has('manual_renewal'), 'renewed by hand'], [s.issuers[0].days_left + 'd', 'until ' + s.issuers[0].name + ' CA expires']]
+    .map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
+  $('inv').innerHTML = '<tr><th>Service</th><th>Data</th><th>Days left</th><th>Issuer</th><th>Findings</th><th></th></tr>' + s.services.map(r =>
+    `<tr><td>${esc(r.service)}</td><td>${esc(r.data)}</td><td>${r.days_left}</td><td>${esc(r.issuer)}</td><td>${r.findings.length ? r.findings.map(f => `<span class="tag ${tone(f.severity)}" title="${esc(f.text)}">${esc(f.code.replaceAll('_', ' '))}</span>`).join('') : '<span class="ok">healthy</span>'}</td><td><button data-s="${esc(r.service)}">Plan</button></td></tr>`).join('');
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => select(b.dataset.s, true));
+  $('waves').innerHTML = s.plan.waves.map(w => `<p><b class="${w.done ? 'ok' : ''}">${w.done ? '✓ ' : ''}${esc(w.name)}</b> · ${esc(w.why)}${w.services.length ? ': ' + w.services.map(esc).join(', ') : ''}</p>`).join('');
+  if (s.audit.length) $('audit').innerHTML = s.audit.map(a => `<p>${esc(a)}</p>`).join('');
+}
+async function select(name, scroll) {
+  selected = name; $('sel').textContent = name; $('steps').innerHTML = '';
+  const d = await api('/api/diff/' + name);
+  $('diff').innerHTML = !d.diff ? 'No change: already on the new issuer and policy.' : d.diff.split('\n').map(l => `<span class="${l.startsWith('+') ? 'add' : l.startsWith('-') ? 'del' : ''}">${esc(l)}</span>`).join('\n');
+  if (scroll) $('diff').scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+$('rotate').onclick = async () => {
+  try {
+    const d = await api('/api/rotate/' + selected, {approved_by: $('who').value});
+    render(d.state);
+    await select(selected);
+    $('steps').innerHTML = `<p class="${d.applied ? 'ok' : 'bad'}"><b>${d.applied ? 'Rotated' : 'Stopped before any change'}</b></p>` +
+      d.steps.map(s => `<p><span class="${s.ok ? 'ok' : 'bad'}">${s.ok ? '✓' : '✗'}</span> ${esc(s.step)}: ${esc(s.detail)}</p>`).join('');
+  } catch (e) { $('steps').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+};
+$('trust').onclick = async () => {
+  const d = await api('/api/trust', {});
+  render(d.state);
+  $('steps').innerHTML = `<p class="ok">Clients now trust: ${d.trusted.map(esc).join(', ')}</p>`;
+};
+$('diag').onclick = async () => {
+  $('result').innerHTML = '<p>Asking the model, then checking the certificates…</p>';
+  try {
+    const d = await api('/api/diagnose', {line: $('line').value});
+    if (d.error) { $('result').innerHTML = `<p class="bad">${esc(d.error)}</p>`; return; }
+    const e = d.evidence;
+    $('result').innerHTML = `<p>Proposed by ${esc(d.proposed_by)}: <b>${esc(d.proposed.replaceAll('_', ' '))}</b> ${d.accepted ? '<span class="ok">✓ confirmed by evidence</span>' : '<span class="bad">✗ rejected: the certificates say otherwise</span>'}</p>` +
+      (d.model_note ? `<p>Model: ${esc(d.model_note)}</p>` : '') +
+      `<p><b>Verified cause: ${esc(d.cause.replaceAll('_', ' '))}</b>. ${esc(d.action)}</p>` +
+      `<pre>${esc(`service    ${e.service}\nissuer     ${e.issuer}\ndays left  ${e.days_left}\nexpired    ${e.expired}\nrevoked    ${e.revoked}\nSAN        ${e.san}\nhandshake  ${e.handshake.ok ? 'ok' : 'failed'}: ${e.handshake.detail}`)}</pre>` +
+      `<p>Answered by: ${esc(d.model.label)}</p>`;
+  } catch (e) { $('result').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+};
+$('eval').onclick = async () => {
+  const d = await api('/api/eval');
+  $('evals').innerHTML = '<tr><th>Class</th><th>Passed</th></tr>' + d.rows.map(r => `<tr><td>${esc(r.class)}</td><td class="${r.passed === r.total ? 'ok' : 'bad'}">${r.passed}/${r.total}</td></tr>`).join('');
+};
+(async () => {
+  render(await api('/api/state'));
+  await select(selected);
+  const logs = await api('/api/logs');
+  $('samples').innerHTML = Object.keys(logs).map(k => `<button data-l="${esc(k)}">${esc(k)}</button>`).join('');
+  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { $('line').value = logs[b.dataset.l]; $('result').innerHTML = ''; });
+  $('line').value = logs.misleading;
+})();
+</script>
+</body>
+</html>
