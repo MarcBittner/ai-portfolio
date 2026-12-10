@@ -3228,5 +3228,15 @@
     "name": "stolen-token-detection-replay",
     "tag": "A session token is stolen and used from somewhere else. This page replays that day across identity, cloud and build logs, catches it with detections written as tested code, and revokes the token only after an analyst approves.",
     "url": "https://stolen-token-detection-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "negotiated-rate-explorer",
+    "tag": "Hospitals and insurers publish what they have agreed to pay, but the files are huge and hard to read.",
+    "url": "https://negotiated-rate-explorer.demo.tanglement.ai"
+  },
+  {
+    "name": "telecommand-fuzz-gate",
+    "tag": "An attacker's test that runs on every release of a spacecraft command parser, so a weakness is found before the release ships and stays found afterwards.",
+    "url": "https://telecommand-fuzz-gate.demo.tanglement.ai"
   }
 ]

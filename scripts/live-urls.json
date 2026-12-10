@@ -637,5 +637,7 @@
  "interview-evidence-matrix": "https://interview-evidence-matrix.demo.tanglement.ai",
  "document-agent-platform-scorecard": "https://document-agent-platform-scorecard.demo.tanglement.ai",
  "expense-reconciliation-slo-board": "https://expense-reconciliation-slo-board.demo.tanglement.ai",
- "stolen-token-detection-replay": "https://stolen-token-detection-replay.demo.tanglement.ai"
+ "stolen-token-detection-replay": "https://stolen-token-detection-replay.demo.tanglement.ai",
+ "negotiated-rate-explorer": "https://negotiated-rate-explorer.demo.tanglement.ai",
+ "telecommand-fuzz-gate": "https://telecommand-fuzz-gate.demo.tanglement.ai"
 }
