@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polite crawl quality board</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--acc:#0b5fff;--bad:#b42318;--ok:#067647;--bg:#f6f8fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0 0 2px;font-size:21px}header p{margin:0;color:var(--mut);max-width:920px}
+main{max-width:1200px;margin:0 auto;padding:16px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px;min-width:0}
+h2{margin:0 0 8px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metrics div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--mut);font-size:13px}
+.metrics b{display:block;font-size:24px;color:var(--ink)}
+@media(max-width:900px){.metrics{grid-template-columns:1fr 1fr}}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.pill{font-size:12px;border-radius:9px;padding:1px 8px;white-space:nowrap}
+.pill.g{background:#e7f6ee;color:var(--ok)}.pill.r{background:#fdecea;color:var(--bad)}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;font-size:12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fail{border-left:3px solid var(--bad);padding:2px 0 2px 10px;margin:10px 0}
+</style></head><body>
+<header><h1>Polite crawl quality board</h1>
+<p>An async crawler collects company profiles from eight sites that each misbehave in one way: rate limits, 503s,
+slow pages, a dead hostname, an expired login, a JavaScript shell and a silent redesign. Pacing and backpressure keep it
+welcome, a release gate keeps bad data out, and a model explains failures from the wire trace. All sites are simulated.</p></header>
+<main>
+<div class="card"><div class="row">
+<button class="primary" id="polite">1. Run the polite crawl</button>
+<button id="naive">2. Run it without pacing</button>
+<button id="evalbtn">3. Run the checks</button>
+<label class="mut">fetch workers <select id="workers"><option>4</option><option selected>8</option><option>16</option></select></label>
+<label class="mut">writer queue limit <select id="queue"><option>2</option><option selected>5</option><option>20</option></select></label>
+</div><div class="mut" id="tip" style="margin-top:8px">Press 1. A crawl takes a few seconds.</div></div>
+<div class="metrics">
+<div><b id="m-collected">-</b>pages collected</div>
+<div><b id="m-requests">-</b>requests sent (retries in brackets)</div>
+<div><b id="m-queue">-</b>peak writer queue</div>
+<div><b id="m-banned">-</b>sites that banned the crawler</div></div>
+<div class="card" id="comparecard" hidden><h2>Side by side</h2><div class="scroll"><table id="compare"></table></div></div>
+<div class="card" id="evalcard" hidden><h2>Checks</h2><div class="scroll"><table id="eval"></table></div></div>
+<div class="card"><h2>Release gate: data quality by source</h2><div class="scroll"><table id="quality"><tr><td class="mut">No crawl yet.</td></tr></table></div></div>
+<div class="card"><h2>Hosts</h2><div class="scroll"><table id="hosts"><tr><td class="mut">No crawl yet.</td></tr></table></div></div>
+<div class="card"><h2>Failures: press Diagnose to read the trace</h2><div id="failures" class="mut">No crawl yet.</div></div>
+<p class="mut">Design, limits and how to run it: the project README, section "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid='s'+Math.random().toString(36).slice(2,12);
+const runs={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(heads,rows)=>`<tr>${heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`+rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+const pct=v=>Math.round(v*100)+'%';
+const cls=(v,floor)=>`<span class="${v<floor?'bad':''}">${pct(v)}</span>`;
+function draw(r){
+ $('m-collected').textContent=r.collected+' / '+r.pages;
+ $('m-requests').textContent=r.requests+' ('+r.retries+')';
+ $('m-queue').textContent=r.peak_queue+(r.queue_limit?' of '+r.queue_limit:' (no limit)');
+ $('m-banned').textContent=r.banned.length;$('m-banned').className=r.banned.length?'bad':'ok';
+ $('quality').innerHTML=table(['Source','Decision','Coverage','name','city','industry','employees','Why'],
+  r.quality.sources.map(s=>[esc(s.host),`<span class="pill ${s.decision==='publish'?'g':'r'}">${s.decision}</span>`,cls(s.coverage,.9),
+   ...['name','city','industry','employees'].map(f=>cls(s.fill[f],.95)),esc(s.reasons.join('; ')||'passes')]));
+ $('hosts').innerHTML=table(['Host','Collected','Responses','Circuit'],
+  r.hosts.map(h=>[esc(h.host),h.collected+' / '+h.pages,esc(Object.entries(h.statuses).map(([k,v])=>k+' x'+v).join(', ')),
+   h.banned?'<span class="pill r">banned</span>':h.circuit==='open'?'<span class="pill r">open</span>':'<span class="pill g">closed</span>']));
+ $('failures').className='';
+ $('failures').innerHTML=r.failures.map((f,i)=>`<div class="fail"><b>${esc(f.host)}</b> <span class="mut">${esc(f.reason)} · ${f.pages.length} pages</span> <button data-i="${i}">Diagnose</button><pre>${esc(f.wire.join('\n'))}</pre><div id="d${i}"></div></div>`).join('')||'None.';
+ $('failures').querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+  const i=b.dataset.i;b.disabled=true;$('d'+i).textContent='Asking...';
+  try{const d=await post('/api/diagnose',{wire:r.failures[i].wire});
+   $('d'+i).innerHTML=`<b>${esc(d.cause||'unknown')}</b>: ${esc(d.explain)}<br>Next step: ${esc(d.action)}<br><span class="mut">Decided by ${esc(d.source)}${d.evidence?' · evidence: '+esc(d.evidence):''} · model ${esc(d.model.label||'')}: ${esc(d.model.note)}</span>`}
+  catch(e){$('d'+i).textContent=e.message;b.disabled=false}});
+}
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json','x-session':sid},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(path+' returned '+r.status);return r.json()}
+function compare(){
+ if(!runs.polite||!runs.naive)return;
+ const p=runs.polite,n=runs.naive;$('comparecard').hidden=false;
+ $('compare').innerHTML=table(['','Polite','No pacing'],[
+  ['Pages collected',p.collected,n.collected],['Requests sent',p.requests,n.requests],['Peak writer queue',p.peak_queue,n.peak_queue],
+  ['Sites that banned it',p.banned.length,n.banned.length],['Sources fit to publish',p.quality.published,n.quality.published],['Simulated seconds',p.seconds,n.seconds]]);
+}
+async function run(polite){
+ const bs=[$('polite'),$('naive'),$('evalbtn')];bs.forEach(b=>b.disabled=true);$('tip').textContent='Crawling...';
+ try{const r=await post(`/api/crawl?polite=${polite}&workers=${$('workers').value}&queue_size=${$('queue').value}`);
+  runs[polite?'polite':'naive']=r;draw(r);compare();
+  $('tip').textContent=polite?`Done in ${r.seconds} simulated seconds. ${r.quality.held.length} sources held back. Try Diagnose below, then press 2.`
+   :'Same sites, no pacing and no queue limit. Compare the two columns, then press 3.';
+ }catch(e){$('tip').textContent=e.message}
+ bs.forEach(b=>b.disabled=false);
+}
+$('polite').onclick=()=>run(true);$('naive').onclick=()=>run(false);
+$('evalbtn').onclick=async()=>{$('evalcard').hidden=false;$('eval').innerHTML='<tr><td>Running both crawlers...</td></tr>';
+ try{const e=await (await fetch('/api/eval')).json();
+  $('eval').innerHTML=table([`${e.passed} of ${e.total} pass`,'Check','Evidence'],e.checks.map(c=>[`<b class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</b>`,esc(c.name),esc(c.evidence)]))}
+ catch(err){$('eval').innerHTML='<tr><td>'+esc(err.message)+'</td></tr>'}};
+</script>
+</body></html>
