@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent run engine on MongoDB</title>
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--ink:#10231c;--mute:#5b6b65;--line:#dde5e1;--go:#00684a;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}h1{margin:0 0 4px;font-size:26px}h2{font-size:17px;margin:0 0 4px}
+p{margin:4px 0 10px;color:var(--mute)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button{background:var(--go);color:#fff;border:0;border-radius:7px;padding:9px 14px;font:inherit;cursor:pointer;margin:0 6px 6px 0}
+button.alt{background:#fff;color:var(--go);border:1px solid var(--go)}button:disabled{opacity:.5;cursor:wait}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:7px}input{width:100%;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+pre{background:#0f1f19;color:#d7f0e4;padding:10px;border-radius:8px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+.bad{color:var(--bad);font-weight:600}.good{color:var(--go);font-weight:600}.warn{color:var(--warn)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;margin:0 4px 4px 0;font-size:13px}
+.pill.on{background:var(--go);color:#fff;border-color:var(--go)}
+</style>
+</head>
+<body><main>
+<h1>Agent run engine on MongoDB</h1>
+<p>Running AI agents at scale is a distributed systems problem: workers die, freeze and race each other. Here every agent run is one MongoDB document, and a real database behind this page keeps each run correct. All data is synthetic.</p>
+
+<section>
+<h2>1. Run an agent, then break the worker under it</h2>
+<p>Four steps: the model writes a query, MongoDB runs it, the agent opens a ticket, then reports. Three workers share the queue.</p>
+<input id="q" value="How many urgent open records in Europe are older than 7 days?" maxlength="200" aria-label="question">
+<select id="tenant" aria-label="tenant"><option>northwind</option><option>globex</option></select>
+<button data-fault="none">Run agent</button>
+<button class="alt" data-fault="kill">Kill the worker mid-run</button>
+<button class="alt" data-fault="pause">Freeze the worker (zombie)</button>
+<div id="run"></div>
+</section>
+
+<section>
+<h2>2. What the model is allowed to ask the database</h2>
+<p>A model's query is a proposal. Only listed fields and operators reach MongoDB, and the tenant is added by the engine afterwards.</p>
+<input id="flt" value='{"$where": "sleep(10000)"}' aria-label="filter">
+<button id="check">Check this filter</button>
+<button class="alt sample" data-f='{"tenant": "globex"}'>Read another tenant</button>
+<button class="alt sample" data-f='{"priority": "urgent", "age_days": {"$gt": 7}}'>A fair query</button>
+<div id="checked"></div>
+</section>
+
+<section>
+<h2>3. 16 workers race for 300 runs</h2>
+<p>Read-then-write hands the same run to several workers. One atomic findOneAndUpdate does not.</p>
+<button id="race">Run the race</button><div id="raceOut"></div>
+</section>
+
+<section>
+<h2>4. The claim query after 20,000 finished runs</h2>
+<p>Every idle worker runs this query, so it sets the ceiling on the fleet. Measured here, with explain().</p>
+<button id="cost">Measure it</button><div id="costOut"></div>
+</section>
+
+<section>
+<h2>5. One tenant floods the queue</h2>
+<p>80 runs from a busy tenant arrive just before 4 from a quiet one. Four workers.</p>
+<button id="fair">Compare policies</button><div id="fairOut"></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail ? String(j.detail) : r.status);
+  return j;
+}
+const table = (head, rows) => `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+let current = null;
+function draw(run) {
+  const names = ['plan','query','act','report'];
+  const by = Object.fromEntries(run.steps.map(s => [s.name, s]));
+  const t0 = run.events.length ? run.events[0].at : 0;
+  let html = `<div style="margin-top:8px">${names.map(n=>`<span class="pill ${by[n]?'on':''}">${n}${by[n]?' · '+esc(by[n].worker):''}</span>`).join('')}
+    <span class="pill">status: ${esc(run.status)}</span><span class="pill">fence: ${run.fence}</span><span class="pill">tickets created: ${run.tickets}</span></div>`;
+  if (by.plan) html += `<p>Query: ${esc(by.plan.output.note)}</p>`;
+  if (by.query) html += `<pre>db.records.aggregate([{ $match: ${esc(JSON.stringify(by.query.output.match))} }, { $group: { _id: "$${esc(by.plan.output.group_by)}", n: { $sum: 1 } } }])</pre>`;
+  if (by.report) html += `<p class="good" id="report">${esc(by.report.output.text)}</p>`;
+  html += table(['time','who','what happened'], run.events.map(e => {
+    const cls = /KILLED|FROZE|REJECTED/.test(e.text) ? 'bad' : /replayed|expired|already/.test(e.text) ? 'warn' : '';
+    return [`${(e.at - t0).toFixed(1)}s`, esc(e.who), `<span class="${cls}">${esc(e.text)}</span>`];
+  }));
+  $('#run').innerHTML = html;
+}
+async function follow(id, fault) {
+  for (let i = 0; i < 150 && current === id; i++) {
+    const run = await api('/api/runs/' + id);
+    draw(run);
+    const zombieBack = fault !== 'pause' || run.events.some(e => e.text.includes('REJECTED'));
+    if (run.status === 'done' && zombieBack) return;
+    await new Promise(r => setTimeout(r, 400));
+  }
+}
+document.querySelectorAll('button[data-fault]').forEach(b => b.onclick = async () => {
+  current = null;
+  $('#run').innerHTML = '<p>Starting…</p>';
+  try {
+    const {id} = await api('/api/runs', {question: $('#q').value, tenant: $('#tenant').value, fault: b.dataset.fault});
+    current = id;
+    await follow(id, b.dataset.fault);
+  } catch (e) { $('#run').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+});
+async function check() {
+  const r = await api('/api/validate', {text: $('#flt').value});
+  $('#checked').innerHTML = r.allowed ? `<p class="good">Allowed. The engine will add the tenant and run: ${esc(JSON.stringify(r.plan.filter))}</p>`
+    : `<p class="bad">Refused: ${esc(r.reason)}</p>`;
+}
+$('#check').onclick = check;
+document.querySelectorAll('.sample').forEach(b => b.onclick = () => { $('#flt').value = b.dataset.f; check(); });
+function button(id, out, path, render) {
+  $(id).onclick = async () => {
+    $(id).disabled = true; $(out).innerHTML = '<p>Running against the database…</p>';
+    try { $(out).innerHTML = render(await api(path, {})); }
+    catch (e) { $(out).innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+    $(id).disabled = false;
+  };
+}
+button('#race', '#raceOut', '/api/bench/race', r => table(['how workers claim','claims for 300 runs','runs given to two or more workers','claims per second'],
+  r.results.map(x => [esc(x.method), x.claims, `<span class="${x.double_claims?'bad':'good'}">${x.double_claims}</span>`, x.claims_per_s])));
+button('#cost', '#costOut', '/api/bench/claim-cost', r => table(['query plan','documents examined','p50 ms','p95 ms'],
+  r.results.map(x => [esc(x.plan), x.docs_examined.toLocaleString(), x.p50_ms, x.p95_ms])));
+button('#fair', '#fairOut', '/api/bench/fairness', r => table(['policy','quiet tenant waits (ticks)','busy tenant waits (ticks)','all done after'],
+  r.results.map(x => [esc(x.policy), x.quiet_last_wait_ticks, x.noisy_last_wait_ticks, x.total_ticks])));
+</script>
+</body></html>
