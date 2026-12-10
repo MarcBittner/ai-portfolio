@@ -2678,5 +2678,10 @@
     "name": "ci-runner-farm-triage",
     "tag": "You run CI on your own hardware: Docker build hosts on bare metal and a self-hosted Kubernetes cluster, all Debian, configured with Puppet.",
     "url": "https://ci-runner-farm-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "airgap-release-readiness",
+    "tag": "Software that runs inside a customer's disconnected network has to work the first time: there is no internet, no shell access for the vendor, and no telemetry coming back.",
+    "url": "https://airgap-release-readiness.demo.tanglement.ai"
   }
 ]
