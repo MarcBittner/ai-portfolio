@@ -583,5 +583,6 @@
  "issue-to-ship-agent": "https://issue-to-ship-agent.demo.tanglement.ai",
  "permit-scraper-fleet-monitor": "https://permit-scraper-fleet-monitor.demo.tanglement.ai",
  "practice-event-replay-desk": "https://practice-event-replay-desk.demo.tanglement.ai",
- "pediatric-well-visit-desk": "https://pediatric-well-visit-desk.demo.tanglement.ai"
+ "pediatric-well-visit-desk": "https://pediatric-well-visit-desk.demo.tanglement.ai",
+ "schematic-intake-review-service": "https://schematic-intake-review-service.demo.tanglement.ai"
 }
