@@ -25,7 +25,8 @@ def facts_text(launch: dict) -> str:
     parts = [f"Decision: {launch['call']}."]
     for (verdict, owner, action), rows in groups.items():
         # the first platform's reason stands for the group; per-platform figures are on the cards
-        parts.append(f"{', '.join(r['label'] for r in rows)}: {verdict}. {rows[0]['label']}: {rows[0]['why']} Owner: {owner}. Next: {action}")
+        why = f"{rows[0]['label']}: {rows[0]['why']}" if len(rows) > 1 else rows[0]["why"]
+        parts.append(f"{', '.join(r['label'] for r in rows)}: {verdict}. {why} Owner: {owner}. Next: {action}")
     if not groups:
         parts.append("Every platform passed every check.")
     return " ".join(parts)
