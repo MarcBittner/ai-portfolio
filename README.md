@@ -42,6 +42,8 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 
 ## More demos
 
+- [auto-underwriting](https://underwriting.demo.tanglement.ai) -- Automated loan underwriting: pulls data, applies rules, decides with reasons and sends exceptions to a person. C#, SQL Server, Angular. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/auto-underwriting/README.md)
+- [order-erp-ledger-sync](https://order-ledger-sync.demo.tanglement.ai) -- Posts shop orders to an accounting ledger through outages and retries without double posting, then reconciles the two. C#, SQL Server, Angular. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/order-erp-ledger-sync/README.md)
 - [auth-platform-failure-mode-explorer](https://auth-platform-failure-mode-explorer.demo.tanglement.ai) — Failure-mode explorer for an auth and identity platform: injected IdP outage, key rotation, rate-limit storm and failovers with simulated blast radius and error-budget burn, a diagnosis agent with linked evidence, approval-gated mitigations and an agent access policy check.
 - [ai-soc-platform-ops](https://ai-soc-platform-ops.demo.tanglement.ai) — Operations agent for an AI security-analyst platform on GKE and AKS: metrics, deploys and Terraform or Pulumi applies, cost and latency per investigation, gated fixes with an audit trail, and an offline eval over seeded incidents.
 - [pulumi-preview-risk-reviewer](https://pulumi-preview-risk-reviewer.demo.tanglement.ai) — Reviews a Pulumi preview for an AI-workload platform on GKE and AKS: stateful replaces, open ingress, plaintext secrets, capacity against the next growth step, missing observability and cloud parity, with a gated apply and an offline eval.
