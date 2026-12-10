@@ -3038,5 +3038,15 @@
     "name": "tenant-fleet-drift-board",
     "tag": "When every customer runs their own instance, the on-call engineer has two questions: which instances are no longer what we think they are, and which ones are about to break their SLA.",
     "url": "https://tenant-fleet-drift-board.demo.tanglement.ai"
+  },
+  {
+    "name": "contribution-freshness-lineage-board",
+    "tag": "When payroll money is on its way into retirement accounts, the data platform has to answer three questions: is it fresh, is it right to the cent, and who can see the personal parts.",
+    "url": "https://contribution-freshness-lineage-board.demo.tanglement.ai"
+  },
+  {
+    "name": "warehouse-device-ring-rollout",
+    "tag": "Pack-station screens, scale kiosks and handheld scanners all run a UI that talks to an internal API.",
+    "url": "https://warehouse-device-ring-rollout.demo.tanglement.ai"
   }
 ]
