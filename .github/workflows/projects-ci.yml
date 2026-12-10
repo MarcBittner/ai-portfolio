@@ -1047,3 +1047,18 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run typecheck
+
+  rpc-node-failover-router:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/rpc-node-failover-router
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/rpc-node-failover-router/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/rpcrouter eval
