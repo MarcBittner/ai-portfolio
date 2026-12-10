@@ -1,0 +1,16 @@
+{
+  "version": "2026-12-10",
+  "services": {
+    "tx-sender-1":   {"role": "tx-sender", "host": "bare-metal", "segment": "signing", "owner": "dana"},
+    "tx-sender-2":   {"role": "tx-sender", "host": "bare-metal", "segment": "signing", "owner": "dana"},
+    "webhook-worker": {"role": "webhooks", "host": "cloud", "segment": "delivery", "owner": "lee"},
+    "ci-runner":     {"role": "release", "host": "cloud", "segment": "build", "owner": "lee"},
+    "rpc-edge":      {"role": "rpc", "host": "bare-metal", "segment": "public", "owner": "dana"}
+  },
+  "keys": {
+    "fee-payer":    {"role": "tx-sender", "segment": "signing", "max_ttl_s": 300, "approval": false, "what": "signs transactions that pay network fees"},
+    "webhook-hmac": {"role": "webhooks", "segment": "delivery", "max_ttl_s": 900, "approval": false, "what": "signs webhook deliveries so customers can trust them"},
+    "release-sign": {"role": "release", "segment": "build", "max_ttl_s": 300, "approval": true, "what": "signs the build that goes to production hosts"}
+  },
+  "approvers": ["sam", "dana", "lee"]
+}

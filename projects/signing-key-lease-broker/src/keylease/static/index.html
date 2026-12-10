@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>signing-key-lease-broker: short leases on signing keys, with a revoke drill</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--dim);max-width:820px}
+main{max-width:1150px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;overflow-x:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}@media(max-width:850px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}button.kill{border-color:var(--bad);color:#ff9aa6;font-weight:600}
+select{background:#0a0d15;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.gone{text-decoration:line-through;color:var(--dim)}
+#out{margin-top:10px;font-size:14px}
+#log{font:12px/1.6 var(--mono);max-height:320px;overflow:auto;word-break:break-word}
+.label{font-size:12px;color:var(--warn)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>signing-key-lease-broker</h1>
+<p>Production services never hold a signing key. They get a lease for a few minutes, the broker signs for them, every use goes in a log that shows if anyone edits it, and one button rehearses a compromised host.</p></header>
+<main>
+<div class="card">
+  <h2>Try this (about two minutes)</h2>
+  <div class="steps">
+    <button id="s1">1. A transaction sender asks to sign</button>
+    <button id="s2">2. The public RPC node asks for the same key</button>
+    <button id="s3">3. Release key: needs a second person</button>
+    <button id="s4" class="kill">4. Run the revoke drill</button>
+    <button id="s5">5. Edit the log</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div id="out" class="dim">All hosts, keys and signatures are invented and live in memory.</div>
+</div>
+
+<div class="card" id="drillcard" style="margin-top:16px" hidden>
+  <h2>Revoke drill: <span id="drillhead"></span></h2>
+  <div id="drill"></div>
+  <div class="row"><button id="note">Write the note for leadership</button></div>
+  <div id="notetext"></div>
+</div>
+
+<div class="grid">
+  <div class="card"><h2>Leases</h2><div id="leases" class="dim">None yet.</div><div id="susp" class="warn"></div></div>
+  <div class="card"><h2>Keys and who may use them</h2><div id="policy"></div></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Ask for a lease yourself</h2>
+    <div class="row"><select id="svc" aria-label="service"></select><select id="key" aria-label="key"></select><button id="ask">Ask</button></div>
+    <h2 style="margin-top:12px">Drill another host</h2>
+    <div class="row"><select id="dsvc" aria-label="host to drill"></select><button id="drillother" class="kill">Treat as compromised</button></div>
+    <h2 style="margin-top:12px">Decision checks</h2><div id="eval" class="dim">Loading...</div>
+  </div>
+  <div class="card"><h2>Use log <span id="chain"></span></h2><div id="log" class="dim">Empty.</div></div>
+</div>
+<p class="dim">Code decides every grant, revoke and check. The model only rewords the drill note.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=Math.random().toString(36).slice(2,12);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body,method='POST'){
+  const r=await fetch(path,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const d=await r.json();
+  if(!r.ok){$('out').innerHTML=`<span class="bad">${esc(d.detail||r.status)}</span>`;throw new Error(r.status)}
+  if(d.state)render(d.state);
+  return d;
+}
+function render(st){
+  $('leases').innerHTML=st.leases.length?'<table><tr><th>lease</th><th>service</th><th>key</th><th>left</th><th></th></tr>'+st.leases.slice(-8).map(x=>{
+    const dead=x.revoked||!x.left_s;
+    return `<tr class="${dead?'gone':''}"><td>${x.id}</td><td>${x.service}</td><td>${x.key} v${x.key_version}</td><td>${x.revoked?'revoked':x.left_s+'s'}</td><td><button data-use="${x.id}" data-svc="${x.service}">sign</button></td></tr>`}).join('')+'</table>':'None yet.';
+  $('susp').textContent=st.suspended.length?'Quarantined: '+st.suspended.join(', '):'';
+  $('chain').innerHTML=st.log_len?(st.bad_entry?`<span class="bad">broken at ${st.bad_entry}</span>`:`<span class="ok">${st.log_len} entries, verifies</span>`):'';
+  $('log').innerHTML=st.log.length?st.log.slice().reverse().map(e=>`<div>${e.seq}. ${esc(e.actor)} <b class="${/denied|refused|revoke|quarantine/.test(e.action)?'bad':'ok'}">${e.action}</b> ${esc(e.key)} <span class="dim">${esc(e.detail)} [${e.hash.slice(0,8)}]</span></div>`).join(''):'Empty.';
+}
+const say=h=>{$('out').className='';$('out').innerHTML=h};
+async function ask(service,key,ttl_s){
+  const d=await api(`/api/${sid}/lease`,{service,key,ttl_s});
+  const cls={allow:'ok',deny:'bad',needs_approval:'warn'}[d.decision];
+  say(`<b class="${cls}">${d.decision.replace('_',' ')}</b> (rule: ${d.rule}) ${esc(d.reason)}${d.clamped?`. It asked for ${ttl_s} seconds; the cap applied.`:''}`);
+  return d;
+}
+async function sign(lease,caller){
+  const d=await api(`/api/${sid}/sign`,{lease,caller});
+  return d.ok?`<span class="ok">signed with key v${d.key_version}: ${d.signature.slice(0,24)}...</span> The key itself never left the broker.`:`<span class="bad">refused: ${esc(d.reason)}</span>`;
+}
+$('s1').onclick=async()=>{const d=await ask('tx-sender-1','fee-payer',3600);if(d.lease){const h=$('out').innerHTML;say(h+'<div>'+await sign(d.lease.id,'tx-sender-1')+'</div>')}};
+$('s2').onclick=()=>ask('rpc-edge','fee-payer',300);
+$('s3').onclick=async()=>{const d=await ask('ci-runner','release-sign',300);if(d.pending){const h=$('out').innerHTML;say(h+`<div class="row">Approve as <button data-ap="${d.pending}" data-who="lee">lee (owns the build runner)</button><button data-ap="${d.pending}" data-who="sam">sam (security)</button></div><div id="apres"></div>`)}};
+async function runDrill(svc){
+  const d=await api(`/api/${sid}/drill/${svc}`);
+  $('drillcard').hidden=false;$('notetext').innerHTML='';
+  $('drillhead').innerHTML=`${esc(d.service)} <span class="${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span>`;
+  $('drill').innerHTML=`<p>${d.leases_revoked} lease(s) revoked, keys rotated: <b>${esc(d.keys_rotated.join(', ')||'none')}</b>, earlier signatures to review: ${d.signatures_to_review}</p><table>`+d.checks.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</td><td>${esc(c.check)}</td><td class="dim">${esc(c.saw)}</td></tr>`).join('')+'</table>';
+  say('Drill finished. Results below.');
+}
+$('s4').onclick=()=>runDrill('tx-sender-1');
+$('drillother').onclick=()=>runDrill($('dsvc').value);
+$('note').onclick=async()=>{$('notetext').innerHTML='<span class="dim">writing...</span>';const d=await api(`/api/${sid}/note`);$('notetext').innerHTML=`<p>${esc(d.text)}</p><div class="label">${esc(d.label||d.tier)} (tier: ${esc(d.tier)})</div>`};
+$('s5').onclick=async()=>{const d=await api(`/api/${sid}/tamper`);say(`Changed entry ${d.entry} in a copy of the log so it blames <b>${esc(d.now)}</b> instead of ${esc(d.was)}. <b class="${d.detected_at?'bad':'ok'}">${d.detected_at?'Verification fails at entry '+d.detected_at:'Not detected'}</b>.`)};
+$('ask').onclick=()=>ask($('svc').value,$('key').value,300);
+$('reset').onclick=async()=>{render(await api(`/api/${sid}/reset`));$('drillcard').hidden=true;say('Reset.')};
+document.body.addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.dataset.use)say(await sign(t.dataset.use,t.dataset.svc));
+  if(t.dataset.ap){const d=await api(`/api/${sid}/approve/${t.dataset.ap}`,{approver:t.dataset.who});
+    $('apres').innerHTML=d.ok?`<span class="ok">approved: ${d.lease.id}, ${d.lease.ttl_s} seconds</span>`:`<span class="bad">${esc(d.reason)}</span>`}
+});
+(async()=>{
+  const p=await api('/api/policy',null,'GET');
+  const opts=o=>Object.keys(o).map(k=>`<option>${k}</option>`).join('');
+  $('svc').innerHTML=opts(p.services);$('key').innerHTML=opts(p.keys);$('dsvc').innerHTML=opts(p.services);
+  $('policy').innerHTML='<table><tr><th>key</th><th>used by</th><th>max lease</th></tr>'+Object.entries(p.keys).map(([k,v])=>`<tr><td><b>${k}</b><div class="dim">${esc(v.what)}</div></td><td>${Object.entries(p.services).filter(([,s])=>s.role===v.role).map(([n,s])=>`${n} <span class="dim">(${s.host})</span>`).join('<br>')}${v.approval?'<br><span class="warn">+ second person</span>':''}</td><td>${v.max_ttl_s}s</td></tr>`).join('')+'</table>';
+  const ev=await api('/api/eval',null,'GET');
+  $('eval').innerHTML=`<span class="${ev.ok?'ok':'bad'}">${ev.passed}/${ev.total} pass</span> `+ev.classes.map(c=>`${c.class} ${c.pass}/${c.n}`).join(' · ');
+})();
+</script>
+<p style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
