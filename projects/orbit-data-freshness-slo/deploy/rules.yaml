@@ -1,0 +1,237 @@
+groups:
+  - name: slo-radar-ingest
+    rules:
+      - record: slo:late_ratio:rate5m
+        expr: |
+          sum(rate(pipeline_events_total{service="radar-ingest",outcome="late"}[5m]))
+          / sum(rate(pipeline_events_total{service="radar-ingest"}[5m]))
+        labels:
+          service: radar-ingest
+      - record: slo:late_ratio:rate30m
+        expr: |
+          sum(rate(pipeline_events_total{service="radar-ingest",outcome="late"}[30m]))
+          / sum(rate(pipeline_events_total{service="radar-ingest"}[30m]))
+        labels:
+          service: radar-ingest
+      - record: slo:late_ratio:rate1h
+        expr: |
+          sum(rate(pipeline_events_total{service="radar-ingest",outcome="late"}[1h]))
+          / sum(rate(pipeline_events_total{service="radar-ingest"}[1h]))
+        labels:
+          service: radar-ingest
+      - record: slo:late_ratio:rate6h
+        expr: |
+          sum(rate(pipeline_events_total{service="radar-ingest",outcome="late"}[6h]))
+          / sum(rate(pipeline_events_total{service="radar-ingest"}[6h]))
+        labels:
+          service: radar-ingest
+      - record: slo:late_ratio:rate3d
+        expr: |
+          sum(rate(pipeline_events_total{service="radar-ingest",outcome="late"}[3d]))
+          / sum(rate(pipeline_events_total{service="radar-ingest"}[3d]))
+        labels:
+          service: radar-ingest
+      - alert: ErrorBudgetBurnPage1h
+        expr: |
+          slo:late_ratio:rate1h{service="radar-ingest"} > 0.0144
+          and slo:late_ratio:rate5m{service="radar-ingest"} > 0.0144
+        labels:
+          severity: page
+          service: radar-ingest
+        annotations:
+          summary: "radar-ingest is burning its error budget at 14.4x or faster"
+      - alert: ErrorBudgetBurnPage6h
+        expr: |
+          slo:late_ratio:rate6h{service="radar-ingest"} > 0.006
+          and slo:late_ratio:rate30m{service="radar-ingest"} > 0.006
+        labels:
+          severity: page
+          service: radar-ingest
+        annotations:
+          summary: "radar-ingest is burning its error budget at 6.0x or faster"
+      - alert: ErrorBudgetBurnTicket3d
+        expr: |
+          slo:late_ratio:rate3d{service="radar-ingest"} > 0.001
+          and slo:late_ratio:rate6h{service="radar-ingest"} > 0.001
+        labels:
+          severity: ticket
+          service: radar-ingest
+        annotations:
+          summary: "radar-ingest is burning its error budget at 1.0x or faster"
+  - name: slo-orbit-determination
+    rules:
+      - record: slo:late_ratio:rate5m
+        expr: |
+          sum(rate(pipeline_events_total{service="orbit-determination",outcome="late"}[5m]))
+          / sum(rate(pipeline_events_total{service="orbit-determination"}[5m]))
+        labels:
+          service: orbit-determination
+      - record: slo:late_ratio:rate30m
+        expr: |
+          sum(rate(pipeline_events_total{service="orbit-determination",outcome="late"}[30m]))
+          / sum(rate(pipeline_events_total{service="orbit-determination"}[30m]))
+        labels:
+          service: orbit-determination
+      - record: slo:late_ratio:rate1h
+        expr: |
+          sum(rate(pipeline_events_total{service="orbit-determination",outcome="late"}[1h]))
+          / sum(rate(pipeline_events_total{service="orbit-determination"}[1h]))
+        labels:
+          service: orbit-determination
+      - record: slo:late_ratio:rate6h
+        expr: |
+          sum(rate(pipeline_events_total{service="orbit-determination",outcome="late"}[6h]))
+          / sum(rate(pipeline_events_total{service="orbit-determination"}[6h]))
+        labels:
+          service: orbit-determination
+      - record: slo:late_ratio:rate3d
+        expr: |
+          sum(rate(pipeline_events_total{service="orbit-determination",outcome="late"}[3d]))
+          / sum(rate(pipeline_events_total{service="orbit-determination"}[3d]))
+        labels:
+          service: orbit-determination
+      - alert: ErrorBudgetBurnPage1h
+        expr: |
+          slo:late_ratio:rate1h{service="orbit-determination"} > 0.0144
+          and slo:late_ratio:rate5m{service="orbit-determination"} > 0.0144
+        labels:
+          severity: page
+          service: orbit-determination
+        annotations:
+          summary: "orbit-determination is burning its error budget at 14.4x or faster"
+      - alert: ErrorBudgetBurnPage6h
+        expr: |
+          slo:late_ratio:rate6h{service="orbit-determination"} > 0.006
+          and slo:late_ratio:rate30m{service="orbit-determination"} > 0.006
+        labels:
+          severity: page
+          service: orbit-determination
+        annotations:
+          summary: "orbit-determination is burning its error budget at 6.0x or faster"
+      - alert: ErrorBudgetBurnTicket3d
+        expr: |
+          slo:late_ratio:rate3d{service="orbit-determination"} > 0.001
+          and slo:late_ratio:rate6h{service="orbit-determination"} > 0.001
+        labels:
+          severity: ticket
+          service: orbit-determination
+        annotations:
+          summary: "orbit-determination is burning its error budget at 1.0x or faster"
+  - name: slo-conjunction-alerts
+    rules:
+      - record: slo:late_ratio:rate5m
+        expr: |
+          sum(rate(pipeline_events_total{service="conjunction-alerts",outcome="late"}[5m]))
+          / sum(rate(pipeline_events_total{service="conjunction-alerts"}[5m]))
+        labels:
+          service: conjunction-alerts
+      - record: slo:late_ratio:rate30m
+        expr: |
+          sum(rate(pipeline_events_total{service="conjunction-alerts",outcome="late"}[30m]))
+          / sum(rate(pipeline_events_total{service="conjunction-alerts"}[30m]))
+        labels:
+          service: conjunction-alerts
+      - record: slo:late_ratio:rate1h
+        expr: |
+          sum(rate(pipeline_events_total{service="conjunction-alerts",outcome="late"}[1h]))
+          / sum(rate(pipeline_events_total{service="conjunction-alerts"}[1h]))
+        labels:
+          service: conjunction-alerts
+      - record: slo:late_ratio:rate6h
+        expr: |
+          sum(rate(pipeline_events_total{service="conjunction-alerts",outcome="late"}[6h]))
+          / sum(rate(pipeline_events_total{service="conjunction-alerts"}[6h]))
+        labels:
+          service: conjunction-alerts
+      - record: slo:late_ratio:rate3d
+        expr: |
+          sum(rate(pipeline_events_total{service="conjunction-alerts",outcome="late"}[3d]))
+          / sum(rate(pipeline_events_total{service="conjunction-alerts"}[3d]))
+        labels:
+          service: conjunction-alerts
+      - alert: ErrorBudgetBurnPage1h
+        expr: |
+          slo:late_ratio:rate1h{service="conjunction-alerts"} > 0.0072
+          and slo:late_ratio:rate5m{service="conjunction-alerts"} > 0.0072
+        labels:
+          severity: page
+          service: conjunction-alerts
+        annotations:
+          summary: "conjunction-alerts is burning its error budget at 14.4x or faster"
+      - alert: ErrorBudgetBurnPage6h
+        expr: |
+          slo:late_ratio:rate6h{service="conjunction-alerts"} > 0.003
+          and slo:late_ratio:rate30m{service="conjunction-alerts"} > 0.003
+        labels:
+          severity: page
+          service: conjunction-alerts
+        annotations:
+          summary: "conjunction-alerts is burning its error budget at 6.0x or faster"
+      - alert: ErrorBudgetBurnTicket3d
+        expr: |
+          slo:late_ratio:rate3d{service="conjunction-alerts"} > 0.0005
+          and slo:late_ratio:rate6h{service="conjunction-alerts"} > 0.0005
+        labels:
+          severity: ticket
+          service: conjunction-alerts
+        annotations:
+          summary: "conjunction-alerts is burning its error budget at 1.0x or faster"
+  - name: slo-customer-api
+    rules:
+      - record: slo:late_ratio:rate5m
+        expr: |
+          sum(rate(pipeline_events_total{service="customer-api",outcome="late"}[5m]))
+          / sum(rate(pipeline_events_total{service="customer-api"}[5m]))
+        labels:
+          service: customer-api
+      - record: slo:late_ratio:rate30m
+        expr: |
+          sum(rate(pipeline_events_total{service="customer-api",outcome="late"}[30m]))
+          / sum(rate(pipeline_events_total{service="customer-api"}[30m]))
+        labels:
+          service: customer-api
+      - record: slo:late_ratio:rate1h
+        expr: |
+          sum(rate(pipeline_events_total{service="customer-api",outcome="late"}[1h]))
+          / sum(rate(pipeline_events_total{service="customer-api"}[1h]))
+        labels:
+          service: customer-api
+      - record: slo:late_ratio:rate6h
+        expr: |
+          sum(rate(pipeline_events_total{service="customer-api",outcome="late"}[6h]))
+          / sum(rate(pipeline_events_total{service="customer-api"}[6h]))
+        labels:
+          service: customer-api
+      - record: slo:late_ratio:rate3d
+        expr: |
+          sum(rate(pipeline_events_total{service="customer-api",outcome="late"}[3d]))
+          / sum(rate(pipeline_events_total{service="customer-api"}[3d]))
+        labels:
+          service: customer-api
+      - alert: ErrorBudgetBurnPage1h
+        expr: |
+          slo:late_ratio:rate1h{service="customer-api"} > 0.072
+          and slo:late_ratio:rate5m{service="customer-api"} > 0.072
+        labels:
+          severity: page
+          service: customer-api
+        annotations:
+          summary: "customer-api is burning its error budget at 14.4x or faster"
+      - alert: ErrorBudgetBurnPage6h
+        expr: |
+          slo:late_ratio:rate6h{service="customer-api"} > 0.03
+          and slo:late_ratio:rate30m{service="customer-api"} > 0.03
+        labels:
+          severity: page
+          service: customer-api
+        annotations:
+          summary: "customer-api is burning its error budget at 6.0x or faster"
+      - alert: ErrorBudgetBurnTicket3d
+        expr: |
+          slo:late_ratio:rate3d{service="customer-api"} > 0.005
+          and slo:late_ratio:rate6h{service="customer-api"} > 0.005
+        labels:
+          severity: ticket
+          service: customer-api
+        annotations:
+          summary: "customer-api is burning its error budget at 1.0x or faster"
