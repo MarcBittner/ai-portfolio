@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 
 
@@ -27,12 +29,18 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 200,
                          "max_tokens": max_tokens}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            d = json.loads(r.read())
-        text = d["choices"][0]["message"]["content"]
-    except Exception as exc:
-        raise GatewayUnavailable(str(exc)) from exc
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                d = json.loads(r.read())
+            text = d["choices"][0]["message"]["content"]
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or attempt == 3:
+                raise GatewayUnavailable(str(exc)) from exc
+            time.sleep(8)
+        except Exception as exc:
+            raise GatewayUnavailable(str(exc)) from exc
     tier = d.get("x_tier", "unknown")
     if tier == "offline":
         raise GatewayUnavailable("gateway answered from its offline tier")
