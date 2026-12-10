@@ -15,40 +15,59 @@ public sealed class SqlStore(string connectionString, int applicationCap = Memor
 
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
-    // The SqlClient 5.2 default list, plus 64, 121, 10053 and 10054: a connection dropped by the network, which it omits.
-    internal static readonly int[] TransientErrors =
+    const int BusyError = 51002;
+    const int Attempts = 4;
+    // Severity 20 and up means the connection is gone. On Linux a dropped connection has no error number to match.
+    const int ConnectionLost = 20;
+
+    // Deadlock victim, lock timeouts, and Azure SQL's documented transient errors.
+    static readonly HashSet<int> TransientErrors =
     [
-        64, 121, 233, 997, 1204, 1205, 1222, 4060, 4221, 10053, 10054, 10060, 10928, 10929,
+        233, 997, 1204, 1205, 1222, 4060, 4221, 10060, 10928, 10929,
         40143, 40197, 40501, 40540, 40613, 42108, 42109, 49918, 49919, 49920,
     ];
 
-    // Retries deadlock victims and dropped connections. Safe because every procedure is idempotent:
-    // by Idempotency-Key, by version, or by a request token created once per call and resent with each retry.
-    static readonly SqlRetryLogicBaseProvider Retry = SqlConfigurableRetryFactory.CreateExponentialRetryProvider(new SqlRetryLogicOption
-    {
-        NumberOfTries = 4,
-        DeltaTime = TimeSpan.FromMilliseconds(200),
-        MaxTimeInterval = TimeSpan.FromSeconds(3),
-        TransientErrors = TransientErrors,
-    });
-
     public string Kind => "sqlserver";
 
+    // Retries deadlock victims and dropped connections, each time on a new connection. Safe because every procedure is idempotent:
+    // by Idempotency-Key, by version, or by a request token created once per call and resent with each retry.
     async Task<T> Query<T>(string proc, Func<SqlDataReader, Task<T>> read, CancellationToken ct, params SqlParameter[] parameters)
     {
-        await using var c = new SqlConnection(connectionString) { RetryLogicProvider = Retry };
-        await c.OpenAsync(ct);
-        await using var cmd = Proc(c, proc, parameters);
-        await using var r = await cmd.ExecuteReaderAsync(ct);
-        var result = await read(r);
-        // An error raised after the first result set only surfaces when the reader is advanced past it.
-        while (await r.NextResultAsync(ct)) { }
-        return result;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await using var c = new SqlConnection(connectionString);
+                await c.OpenAsync(ct);
+                await using var cmd = Proc(c, proc, parameters);
+                try
+                {
+                    await using var r = await cmd.ExecuteReaderAsync(ct);
+                    var result = await read(r);
+                    // An error raised after the first result set only surfaces when the reader is advanced past it.
+                    while (await r.NextResultAsync(ct)) { }
+                    return result;
+                }
+                finally
+                {
+                    // A parameter can belong to only one command at a time.
+                    cmd.Parameters.Clear();
+                }
+            }
+            catch (SqlException e) when (attempt < Attempts && !ct.IsCancellationRequested && (e.Class >= ConnectionLost || TransientErrors.Contains(e.Number)))
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(100 << attempt), ct);
+            }
+            catch (SqlException e) when (e.Number == BusyError)
+            {
+                throw new StoreBusyException();
+            }
+        }
     }
 
     static SqlCommand Proc(SqlConnection c, string name, params SqlParameter[] parameters)
     {
-        var cmd = new SqlCommand(name, c) { CommandType = CommandType.StoredProcedure, CommandTimeout = CommandTimeoutSeconds, RetryLogicProvider = Retry };
+        var cmd = new SqlCommand(name, c) { CommandType = CommandType.StoredProcedure, CommandTimeout = CommandTimeoutSeconds };
         cmd.Parameters.AddRange(parameters);
         return cmd;
     }

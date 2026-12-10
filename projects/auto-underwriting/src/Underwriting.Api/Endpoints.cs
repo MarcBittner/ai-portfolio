@@ -158,6 +158,11 @@ public static class Endpoints
         {
             return Error(StatusCodes.Status429TooManyRequests, "demo_cap", e.Message);
         }
+        catch (StoreBusyException e)
+        {
+            context.HttpContext.Response.Headers.RetryAfter = "5";
+            return Error(StatusCodes.Status503ServiceUnavailable, "busy", e.Message);
+        }
     }
 
     static IResult Error(int status, string code, string message) => Results.Json(new { code, message }, statusCode: status);

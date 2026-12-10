@@ -49,6 +49,8 @@ public sealed class IdempotencyConflictException() : Exception("That Idempotency
 
 public sealed class DemoCapException() : Exception("The demo is full; reset it to submit more applications");
 
+public sealed class StoreBusyException() : Exception("The database is busy; try again in a few seconds");
+
 public interface IUnderwritingStore
 {
     string Kind { get; }
