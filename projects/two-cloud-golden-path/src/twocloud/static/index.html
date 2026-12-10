@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-cloud golden path: GCP and AWS</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.block{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}
+.approved,.provisioned,.ok{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.err{color:var(--bad)}.add{color:var(--ok)}.hidden{display:none}
+textarea{width:100%;height:120px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px system-ui}
+input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+h2{font-size:15px}mark{background:#3b3010;color:var(--fg);padding:0 2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Two-cloud golden path: Cloud Run and Fargate from one request</h1>
+<p>An engineer describes a service that handles support-line conversations. The platform checks it, writes the Terragrunt, Cloud Run and Fargate modules, Datadog monitors and pipeline, and fails any later change that makes production less safe. Synthetic data; nothing is provisioned. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/two-cloud-golden-path#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="req" class="on">1. Request and review</button>
+<button data-t="pack">2. Generated pack</button>
+<button data-t="audit">3. Approval and audit</button>
+<button data-t="gate">4. Change gate</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<section id="t-req">
+<div class="bar" id="samples"></div>
+<textarea id="reqtext" spellcheck="false" placeholder="Describe the service you need: what it is called, what it talks to, who calls it, how reliable it must be, who owns it."></textarea>
+<div class="bar"><button class="p" id="draft">Draft from this request</button><span class="dim" id="status">Pick a sample above (or write your own), then press Draft.</span></div>
+<div class="grid">
+<div>
+<h2>What the platform understood</h2>
+<div id="spec" class="card"><span class="dim">Nothing yet.</span></div>
+</div>
+<div>
+<h2>Findings against platform standards</h2>
+<div class="bar"><button class="s" id="fixall" disabled>Apply every platform default</button></div>
+<div id="findings"><p class="dim">No analysis yet.</p></div>
+</div>
+</div>
+</section>
+<section id="t-pack" class="hidden">
+<p class="dim">Generated from the current spec and re-generated after every fix. Pick a file. Terraform is not executed here.</p>
+<div class="bar" id="filenames"></div>
+<div id="pack"><p class="dim">Draft a request first.</p></div>
+<h2>Permissions per cloud (derived from what the service uses)</h2>
+<div id="roles" class="card"></div>
+</section>
+<section id="t-audit" class="hidden">
+<div class="card">
+<div class="bar"><span id="gate" class="dim"></span></div>
+<div class="bar"><input id="who" placeholder="approver name" maxlength="40" value="platform-oncall"><button class="p" id="approve" disabled>Approve</button><button class="s" id="provision" disabled>Provision (simulated)</button></div>
+<div id="amsg" class="err"></div>
+</div>
+<div id="audit" class="card"><span class="dim">Nothing yet.</span></div>
+</section>
+<section id="t-gate" class="hidden">
+<p class="dim">The same check the generated pipeline runs on every pull request. Pick a proposed change, or paste your own diff.</p>
+<div class="bar" id="changes"></div>
+<textarea id="difftext" spellcheck="false" style="font-family:ui-monospace,monospace;height:170px" placeholder="+  publicly_accessible = true"></textarea>
+<div class="bar"><button class="p" id="rungate">Run the gate</button></div>
+<div id="gateresult"></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(localStorage.tcSid||(localStorage.tcSid='s'+Math.random().toString(36).slice(2,12)));
+let snap=null;const notes={};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||j.detail||('HTTP '+r.status));return j}
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ ['req','pack','audit','gate','eval'].forEach(x=>$('t-'+x).classList.toggle('hidden',x!==t));if(t==='eval')loadEval()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+(async()=>{const j=await api('/api/samples');j.samples.forEach(s=>{const b=el('button','s',s.title);b.dataset.sample=s.id;
+ b.onclick=()=>{$('reqtext').value=s.text;draft({sample:s.id})};$('samples').append(b)})})();
+async function draft(body){
+ $('status').textContent='Reading the request…';
+ try{snap=await api('/api/draft',body);Object.keys(notes).forEach(k=>delete notes[k]);render();
+  $('status').textContent=snap.findings.length+' finding(s), '+snap.blocking+' blocking.';explainAll()}
+ catch(e){$('status').textContent='Error: '+e.message}}
+$('draft').onclick=()=>draft({text:$('reqtext').value});
+$('fixall').onclick=async()=>{snap=await api('/api/fix',{});render();$('status').textContent='Defaults applied: '+snap.findings.length+' finding(s) left.'};
+async function explain(rid){
+ let box=document.querySelector('[data-exp="'+rid+'"]');if(!box)return;
+ if(notes[rid]){showNote(box,notes[rid]);return}
+ box.textContent='Model is writing a note…';
+ try{const x=await api('/api/explain',{rule_id:rid});notes[rid]=x;const b2=document.querySelector('[data-exp="'+rid+'"]');if(b2)showNote(b2,x)}
+ catch(e){box.textContent='Note unavailable: '+e.message}}
+function showNote(box,x){box.textContent='';box.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}
+async function explainAll(){for(const f of snap.findings)await explain(f.rule_id)}
+function render(){
+ const sp=$('spec');sp.textContent='';const s=snap.spec;
+ const rows=[['name','name'],['clouds','clouds'],['runtime','runtime'],['ingress','ingress'],['subscribes','queues'],['dlq','dead-letter queue'],['database','database'],
+  ['secrets','secrets'],['data_class','data class'],['slo_target','SLO %'],['audit_logs','audit logs'],['retention_years','retention (years)'],
+  ['broad_role','asks for admin'],['team','team'],['cost_center','cost center'],['envs','environments']];
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>field</th><th>value</th><th>read from</th>'}));
+ rows.forEach(([k,label])=>{const v=s[k];const tr=el('tr');const shown=Array.isArray(v)?(v.join(', ')||'—'):(v===null||v===''||v===false?'—':v===true?'yes':String(v));
+  const e=snap.evidence[k]||'';tr.append(el('td','dim',label),el('td','',shown),el('td','dim',e?('“'+(e.length>90?e.slice(0,90)+'…':e)+'”'):'not stated'));t.append(tr)});
+ sp.append(t);
+ const f=$('findings');f.textContent='';
+ if(!snap.findings.length)f.append(el('p','ok','No findings: this request is on the golden path.'));
+ snap.findings.forEach(x=>{const c=el('div','card');c.append(el('h3','',x.title));
+  const m=el('div');m.append(el('span','badge '+x.severity,x.severity),el('span','badge',x.rule_id),el('span','badge','priority '+x.priority));c.append(m);
+  c.append(el('div','dim','Facts: '+JSON.stringify(x.facts)));
+  const ex=el('div');ex.dataset.exp=x.rule_id;ex.style.marginTop='6px';if(notes[x.rule_id])showNote(ex,notes[x.rule_id]);c.append(ex);
+  c.append(el('div','dim','Platform default: '+x.fix_text));
+  const b=el('button','s','Apply this default');b.dataset.fix=x.rule_id;b.disabled=['approved','provisioned'].includes(snap.status);
+  b.onclick=async()=>{snap=await api('/api/fix',{rule_id:x.rule_id});render();$('status').textContent=snap.findings.length+' finding(s), '+snap.blocking+' blocking.'};
+  c.append(b);f.append(c)});
+ $('fixall').disabled=!snap.findings.length||['approved','provisioned'].includes(snap.status);
+ renderPack();renderGate()}
+let openFile=null;
+function renderPack(){
+ const names=Object.keys(snap.files);if(!names.includes(openFile))openFile=names.find(n=>n.endsWith('terragrunt.hcl'))||names[0];
+ const bar=$('filenames');bar.textContent='';
+ names.forEach(n=>{const b=el('button',n===openFile?'p':'s',n);b.onclick=()=>{openFile=n;renderPack()};bar.append(b)});
+ const p=$('pack');p.textContent='';const d=el('div','card');d.append(el('h3','',openFile),el('pre','',snap.files[openFile]));p.append(d);
+ const r=$('roles');r.textContent='';Object.entries(snap.roles).forEach(([c,l])=>r.append(el('div','',c.toUpperCase()+': '+l.join(', '))))}
+(async()=>{const j=await api('/api/changes');j.changes.forEach(c=>{const b=el('button','s',c.title);b.dataset.change=c.id;
+ b.onclick=()=>{$('difftext').value=c.diff;runGate()};$('changes').append(b)})})();
+async function runGate(){
+ const box=$('gateresult');box.textContent='';
+ try{const r=await fetch('/api/gate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({change:$('difftext').value})});
+  if(!r.ok)throw new Error('paste a change first');const j=await r.json();
+  box.append(el('h2',j.passed?'add':'err',j.passed?'PASS: this change can merge':'FAIL: merge blocked, '+j.violations.length+' problem(s)'));
+  j.violations.forEach(v=>{const c=el('div','card');c.append(el('span','badge block',v.rule_id),el('b','',v.title),el('pre','',v.line));box.append(c)});
+  box.append(el('p','dim',j.lines_checked+' changed line(s) checked by rules, no model involved.'))}
+ catch(e){box.append(el('p','err',e.message))}}
+$('rungate').onclick=runGate;
+function renderGate(){
+ const g=$('gate');g.textContent='';g.append(el('span','badge '+(snap.status==='drafted'?'':snap.status),'status: '+snap.status));
+ g.append(el('span','dim',snap.blocking?(snap.blocking+' blocking finding(s) must be cleared before approval.'):'No blocking findings.'));
+ $('approve').disabled=snap.status!=='drafted'||snap.blocking>0;$('provision').disabled=snap.status!=='approved';
+ const a=$('audit');a.textContent='';
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>#</th><th>actor</th><th>action</th><th>target</th><th>detail</th><th>hash</th>'}));
+ snap.audit.forEach(e=>{const tr=el('tr');[e.seq,e.actor,e.action,e.target,e.detail,e.hash.slice(0,12)+'… (prev '+e.prev.slice(0,6)+'…)'].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});a.append(t)}
+$('approve').onclick=async()=>{$('amsg').textContent='';try{snap=await api('/api/approve',{approver:$('who').value});render()}catch(e){$('amsg').textContent=e.message}};
+$('provision').onclick=async()=>{$('amsg').textContent='';try{snap=await api('/api/provision',{});render();$('amsg').className='ok';$('amsg').textContent='Provisioned (simulated): no cloud call was made.'}catch(e){$('amsg').className='err';$('amsg').textContent=e.message}};
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim',j.n_cases+' labelled requests and changes scored offline. The model is not in this loop; its notes are checked separately by the grounding rule.'));
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>rule</th><th>tp</th><th>fp</th><th>fn</th><th>precision</th><th>recall</th><th>f1</th>'}));
+ Object.entries(j.per_rule).forEach(([k,m])=>{const tr=el('tr');[k,m.tp,m.fp,m.fn,m.precision,m.recall,m.f1].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});b.append(t);
+ const t2=el('table');t2.style.marginTop='12px';t2.append(Object.assign(el('tr'),{innerHTML:'<th>metric</th><th>value</th><th>floor</th>'}));
+ Object.entries(j.metrics).forEach(([k,v])=>{const tr=el('tr');[k,v,j.floors[k]].forEach(x=>tr.append(el('td','',String(x))));t2.append(tr)});b.append(t2);
+ b.append(el('p',j.passed?'ok':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
