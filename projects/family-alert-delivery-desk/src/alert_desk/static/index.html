@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Family alert delivery desk</title>
+<style>
+:root{--ink:#17202a;--mute:#5d6d7e;--line:#d9dee4;--bg:#f6f7f9;--ok:#1b7f4b;--bad:#b3341f;--warn:#a66a00;--blue:#1f5fbf}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:23px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 10px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button[aria-pressed=true]{border-color:var(--blue);background:#e9f0fc}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+blockquote{margin:10px 0;padding:8px 12px;border-left:4px solid var(--blue);background:#f2f6fd}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px}
+.tile b{display:block;font-size:24px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.meter{height:8px;background:#e8ebee;border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%}
+svg{width:100%;height:auto;display:block}
+label.change{display:flex;gap:8px;padding:4px 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.fam{cursor:pointer}
+.scroll{overflow-x:auto}
+input[type=search],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.box{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Family alert delivery desk</h1>
+<p>A school district has to reach 3,000 families within 5 minutes. See which families the alert misses, why, and the smallest change that fixes it. <span class="mute">All families and numbers are made up; nothing is sent.</span></p>
+
+<section>
+<h2>1. Pick what goes wrong</h2>
+<div class="row" id="scenarios"></div>
+<p id="story"></p>
+<blockquote id="message"></blockquote>
+</section>
+
+<section>
+<h2>2. What families experience <span class="mute" id="planName"></span></h2>
+<div class="tiles" id="tiles"></div>
+<div class="row" style="margin-top:12px;align-items:stretch">
+  <div style="flex:1 1 380px"><div class="mute">Families reached over 30 minutes (dashed: 5 minute deadline and 99% target)</div><div id="curve"></div></div>
+  <div style="flex:1 1 380px"><div class="mute">Messages waiting in queues (red: urgent alert, grey: everything else)</div><div id="depth"></div></div>
+</div>
+</section>
+
+<section>
+<h2>3. Fix it</h2>
+<p id="rec"></p>
+<div id="changes"></div>
+<div class="row" style="margin-top:8px">
+  <button class="primary" id="useRec">Try the recommended fix</button>
+  <button id="approve">Approve this plan</button>
+  <button id="ask">Ask the model for a plan</button>
+  <button id="brief">Draft the superintendent update</button>
+</div>
+<div id="out" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>4. Delivery status per family</h2>
+<div class="row">
+  <select id="status" aria-label="Status">
+    <option value="problem">Not reached in time</option>
+    <option value="missed">Never reached</option>
+    <option value="late">Late</option>
+    <option value="call">Needs an office phone call</option>
+    <option value="all">All families</option>
+  </select>
+  <input type="search" id="q" placeholder="Name, school, language or id" aria-label="Search families">
+  <span class="mute" id="count"></span>
+</div>
+<div class="scroll"><table><thead><tr><th>Family</th><th>School</th><th>Language</th><th>Channels allowed</th><th>Status</th></tr></thead><tbody id="fams"></tbody></table></div>
+<p class="mute">Click a family to see every attempt.</p>
+</section>
+
+<section>
+<h2>5. Does the recommendation hold up?</h2>
+<button id="evalBtn">Run the eval (5 cases, 5 family lists each)</button>
+<div class="scroll" id="eval"></div>
+<p class="mute">How it works and the code: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/family-alert-delivery-desk">README, technical details</a></p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let meta, scenario, plan = new Set(), rec, seq = 0;
+const STATUS = {on_time:['On time','ok'], late:['Late','warn'], missed:['Never reached','bad'], call:['Office must call','warn']};
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || 'request failed (' + r.status + ')');
+  return d;
+}
+const current = () => ({scenario: scenario.id, changes: [...plan]});
+
+function line(points, color, max) {
+  const n = points.length - 1;
+  return `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${points.map((v,i) => `${(i/n*400).toFixed(1)},${(130-v/max*120).toFixed(1)}`).join(' ')}"/>`;
+}
+
+async function refresh() {
+  const mine = ++seq;
+  const d = await api('/api/simulate', current());
+  if (mine !== seq) return;
+  const s = d.summary;
+  $('planName').textContent = plan.size ? '(with your changes)' : '(as set up today)';
+  const used = s.budget_used_pct;
+  $('tiles').innerHTML = `
+    <div class="tile"><span class="mute">Reached within 5 minutes</span><b class="${s.meets_slo?'ok':'bad'}">${s.on_time_pct}%</b><span class="mute">target 99%</span></div>
+    <div class="tile"><span class="mute">Time to reach 99%</span><b>${s.time_to_99 || 'never'}</b><span class="mute">minutes:seconds</span></div>
+    <div class="tile"><span class="mute">Late or never reached</span><b>${(s.late+s.missed).toLocaleString()}</b><span class="mute">${s.late} late, ${s.missed} never; ${s.call} need a call</span></div>
+    <div class="tile"><span class="mute">Month's error budget used by this one alert</span><b class="${used>100?'bad':used>50?'warn':'ok'}">${used}%</b><div class="meter"><i style="width:${Math.min(used,100)}%;background:var(--${used>100?'bad':used>50?'warn':'ok'})"></i></div><span class="mute">budget: ${s.budget_total} late families a month</span></div>
+    <div class="tile"><span class="mute">The tradeoff</span><b>${s.newsletter_done || 'not done'}</b><span class="mute">other mail finishes; ${s.backup_texts.toLocaleString()} texts via second carrier</span></div>`;
+  const dl = d.deadline_s / d.horizon_s * 400, tgt = 130 - .99 * 120;
+  $('curve').innerHTML = `<svg viewBox="0 0 400 134" role="img" aria-label="Share of families reached over time"><line x1="${dl}" x2="${dl}" y1="5" y2="130" stroke="#888" stroke-dasharray="4"/><line x1="0" x2="400" y1="${tgt}" y2="${tgt}" stroke="#888" stroke-dasharray="4"/><line x1="0" x2="400" y1="130" y2="130" stroke="#bbb"/>${line(d.curve, s.meets_slo?'#1b7f4b':'#b3341f', 100)}</svg>`;
+  const max = Math.max(1, ...d.depth.flat());
+  $('depth').innerHTML = `<svg viewBox="0 0 400 134" role="img" aria-label="Queue depth over time"><line x1="0" x2="400" y1="130" y2="130" stroke="#bbb"/>${line(d.depth.map(x=>x[1]),'#8a96a3',max)}${line(d.depth.map(x=>x[0]),'#b3341f',max)}<text x="396" y="14" text-anchor="end" font-size="11" fill="#5d6d7e">peak ${max.toLocaleString()}</text></svg>`;
+  await families();
+}
+
+async function families() {
+  const p = new URLSearchParams({status: $('status').value, q: $('q').value});
+  const mine = seq;
+  const d = await api('/api/families?' + p, current());
+  if (mine !== seq) return;
+  $('count').textContent = d.total ? `${d.total.toLocaleString()} families, showing ${d.rows.length}` : 'No families in this view.';
+  $('fams').innerHTML = d.rows.map(f => `<tr class="fam" tabindex="0"><td>${f.id} ${esc(f.name)}</td><td>${esc(f.school)}</td><td>${esc(f.language)}</td><td>${f.allowed.join(', ')}</td><td class="${STATUS[f.status][1]}">${STATUS[f.status][0]}${f.delivered?' at '+f.delivered:''}</td></tr><tr hidden><td colspan="5">${f.steps.length ? f.steps.map(s=>`${s.at} &middot; ${s.channel} &middot; ${esc(s.what)}`).join('<br>') : 'Nothing was attempted within 30 minutes: still waiting in the queue.'}</td></tr>`).join('');
+  document.querySelectorAll('tr.fam').forEach(tr => {
+    tr.onclick = () => tr.nextElementSibling.hidden = !tr.nextElementSibling.hidden;
+    tr.onkeydown = e => { if (e.key === 'Enter') tr.onclick(); };
+  });
+}
+
+function drawChanges() {
+  const alone = Object.fromEntries((rec?.singles || []).map(o => [o.changes[0], o.on_time_pct]));
+  $('changes').innerHTML = Object.entries(meta.changes).map(([k,v]) => `<label class="change"><input type="checkbox" data-k="${k}" ${plan.has(k)?'checked':''}><span>${esc(v)} <span class="mute">${k in alone ? 'on its own: ' + alone[k] + '%' : ''}</span></span></label>`).join('');
+  $('changes').querySelectorAll('input').forEach(i => i.onchange = () => { i.checked ? plan.add(i.dataset.k) : plan.delete(i.dataset.k); refresh(); });
+}
+
+async function pick(s) {
+  scenario = s; plan = new Set(); rec = null;
+  document.querySelectorAll('#scenarios button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
+  $('story').textContent = s.story; $('message').textContent = s.message;
+  $('out').innerHTML = ''; $('rec').textContent = 'Simulating every combination of changes...';
+  drawChanges(); refresh();
+  const r = await api('/api/recommend/' + s.id);
+  if (scenario !== s) return;
+  rec = r;
+  const c = r.plan.changes;
+  $('rec').innerHTML = !c.length ? '<b>Recommended: change nothing.</b> The alert already meets the target.' :
+    `<b>Recommended: ${c.map(k => esc(meta.changes[k].toLowerCase())).join(' + ')}.</b> The smallest of ${r.tried} combinations that meets the target (${r.plan.on_time_pct}%).`;
+  drawChanges();
+}
+
+function show(html) { $('out').innerHTML = `<div class="box">${html}</div>`; }
+async function busy(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { show(`<span class="bad">${esc(e.message)}</span>`); }
+  btn.disabled = false;
+}
+
+$('useRec').onclick = () => { if (!rec) return; plan = new Set(rec.plan.changes); drawChanges(); refresh(); };
+$('approve').onclick = e => busy(e.target, async () => {
+  const d = await api('/api/approve', current());
+  show('<b>Approved (simulated).</b> Audit log:<br>' + d.audit.slice().reverse().map(a => `${a.at} &middot; ${esc(a.scenario)} &middot; ${a.changes.join(', ') || 'no changes'} &middot; ${a.on_time_pct}% on time`).join('<br>'));
+});
+$('ask').onclick = e => busy(e.target, async () => {
+  const id = scenario.id;
+  show('Asking the model. A small free model can take 20 seconds...');
+  const d = await api('/api/propose', {scenario: id});
+  if (id !== scenario.id) return;
+  if (!d.ok) return show(esc(d.note));
+  show(`<b>Model proposes:</b> ${d.changes.map(k => esc(meta.changes[k])).join(' + ') || 'change nothing'}<br>${esc(d.reason)}<br><b class="${d.verdict==='rejected'?'bad':d.verdict==='accepted'?'ok':'warn'}">Code check: ${d.verdict}.</b> ${esc(d.why)}.<br><span class="mute">${esc(d.model)}, ${esc(d.tier)} tier</span>`);
+});
+$('brief').onclick = e => busy(e.target, async () => {
+  const id = scenario.id;
+  show('Drafting...');
+  const d = await api('/api/brief', {scenario: id});
+  if (id !== scenario.id) return;
+  show(`${esc(d.text)}<br><span class="mute">${esc(d.source)}</span>`);
+});
+$('evalBtn').onclick = e => busy(e.target, async () => {
+  $('eval').textContent = 'Running...';
+  const d = await api('/api/eval');
+  $('eval').innerHTML = `<table><thead><tr><th>Case</th><th>Recommends the expected fix</th><th>Meets 99%</th><th>"Add workers" alone meets 99%</th><th>Sends without consent</th></tr></thead><tbody>${d.rows.map(r => `<tr><td>${esc(r.case)}</td><td>${r.right_fix}/${r.runs}</td><td>${r.meets_target}/${r.runs}</td><td>${r.more_workers_alone}/${r.runs}</td><td>${r.consent_breaks}</td></tr>`).join('')}</tbody></table><p class="${d.passed?'ok':'bad'}">Regression gate: ${d.passed?'pass':'fail'}</p>`;
+});
+$('status').onchange = families;
+$('q').oninput = families;
+
+(async () => {
+  meta = await api('/api/scenarios');
+  meta.scenarios.forEach(s => {
+    const b = document.createElement('button');
+    b.textContent = s.title; b.dataset.id = s.id; b.onclick = () => pick(s);
+    $('scenarios').appendChild(b);
+  });
+  pick(meta.scenarios[0]);
+})();
+</script>
+</body>
+</html>
