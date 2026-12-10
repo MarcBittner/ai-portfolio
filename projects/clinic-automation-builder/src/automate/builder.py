@@ -135,6 +135,8 @@ def draft(text: str, visitor: str = "", use_model: bool = True) -> dict:
                 rule = None
         rejected = rule is None
     source = llm.source_label(reply if rule else None, used_fallback=rejected)
+    if not use_model:
+        source = "fixed rules (no model was asked)"
     if rule is None:
         rule = offline_rule(text)
     if rule is None or catalog.validate(rule):
