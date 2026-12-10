@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "repair-shop-day-board"
+version = "0.1.0"
+description = "An auto repair shop's day board: repair orders move from estimate to approval to payment, the code does the money and authorization checks, and a model drafts the customer text, rejected if it states a figure the code did not compute. A second panel gates the engineering team's releases to that product."
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shop_day_board"]
+include = ["src/shop_day_board/static", "src/shop_day_board/baseline.json", "src/shop_day_board/spec.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]

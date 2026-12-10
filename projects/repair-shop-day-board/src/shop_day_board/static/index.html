@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repair shop day board</title><style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1100px;margin:0 auto;padding:18px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 4px}p.sub{margin:0 0 12px;color:#555}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1f6feb}textarea{font:13px ui-monospace,monospace;padding:6px;border:1px solid #bbb;border-radius:6px;width:100%;height:110px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eceef1;padding:5px 7px;text-align:left;vertical-align:top}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.col h3{font-size:13px;text-transform:uppercase;color:#555;margin:0 0 6px}
+.ro{background:#fff;border:1px solid #d9dde3;border-radius:6px;padding:8px;margin-bottom:8px;cursor:pointer;font-size:13px}
+.ro.sel{outline:2px solid #1f6feb}.ro.s-block{border-left:6px solid #c62828}.ro.s-review{border-left:6px solid #e08a00}.ro.s-ok{border-left:6px solid #2e7d32}
+.v{display:inline-block;padding:3px 12px;border-radius:12px;font-weight:700;color:#fff}.block{background:#c62828}.review{background:#e08a00}.pass,.ok{background:#2e7d32}.needs-info{background:#6a4fb3}.info{background:#5a6b7d}
+td.fail{color:#c62828;font-weight:600}td.okc{color:#2e7d32}td.unknown{color:#6a4fb3;font-weight:600}.mono{font-family:ui-monospace,monospace;font-size:13px}
+.tag{font-size:12px;background:#eef2f7;border-radius:4px;padding:1px 6px;margin-left:4px}.good{color:#2e7d32;font-weight:600}.bad{color:#c62828;font-weight:600}
+.msg{background:#eef6ee;border-radius:10px;padding:8px 12px;margin:6px 0;max-width:640px}
+@media(max-width:800px){.cols{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<h1>Repair shop day board</h1><p class="sub" id="sub"></p>
+<div class="card">Every car in the shop today, by stage. The code prices each repair order (labor at <span id="rate"></span>/hour, shop supplies, tax) and checks it: work done without the customer's approval blocks, a stale estimate or an unpaid ready car needs a nudge. Click a card to open it. All vehicles and figures are fictional.</div>
+<div class="cols" id="board"></div>
+<div class="card" id="ro" hidden></div>
+<h2>Release gate for the team that builds this board</h2>
+<p class="sub">The manager's side: before a change reaches shops, the same rules check it every time. Pick a release; edit a fact and re-run to see the verdict move.</p>
+<div class="card"><span id="guided"></span></div>
+<div class="card"><b>Release facts</b> (editable JSON)<textarea id="facts" spellcheck="false"></textarea>
+<p><button id="run">Run the gate</button> <label><input type="checkbox" id="llm"> also ask the shared free model to explain (labelled, verified)</label></p></div>
+<div class="card" id="out" hidden></div>
+<div class="card"><b>Eval</b> <button class="alt" id="ev">Run the labelled eval</button><div id="evout"></div></div>
+<p class="sub">Technical details: see the README in the project folder. Synthetic data only.</p>
+</main><script>
+const $=id=>document.getElementById(id);let cases=[],cfg={},orders=[];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const money=c=>"$"+(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+function drawBoard(sel){$("board").innerHTML=cfg.stages.map(s=>`<div class="col"><h3>${s}</h3>${orders.filter(o=>o.stage==s).map(o=>
+`<div class="ro s-${o.status}${o.id==sel?" sel":""}" data-id="${o.id}"><b>${o.id}</b> ${money(o.totals.total)}<br>${esc(o.vehicle)}<br><i>${esc(o.concern)}</i>${o.flags.map(f=>`<br><span class="tag">${f.id} ${esc(f.what)}</span>`).join("")}</div>`).join("")}</div>`).join("");
+document.querySelectorAll(".ro").forEach(e=>e.onclick=()=>openRO(e.dataset.id))}
+function openRO(id){const o=orders.find(x=>x.id==id);drawBoard(id);const t=o.totals;
+let h=`<b>${o.id}</b> ${esc(o.vehicle)}: ${esc(o.concern)} <span class="v ${o.status}">${o.status.toUpperCase()}</span> <span class="tag">decided by code</span>
+<table><tr><th>Line</th><th>Amount</th><th>Approved</th><th>Worked</th></tr>${o.lines.map(l=>`<tr><td>${esc(l.desc)} <span class="tag">${l.kind}${l.kind=="labor"?" "+l.hours+" h":" x"+l.qty}</span></td><td>${money(l.cents)}</td><td>${l.approved?"yes":"-"}</td><td class="${l.worked&&!l.approved&&o.lines.some(x=>x.approved)?"fail":""}">${l.worked?"yes":"-"}</td></tr>`).join("")}</table>
+<p>Labor ${money(t.labor)} · Parts ${money(t.parts)} · Shop supplies ${money(t.supplies)} · Tax ${money(t.tax)} · <b>Total ${money(t.total)}</b> <span class="tag">${o.basis}</span></p>
+${o.flags.map(f=>`<p><span class="v ${f.sev}">${f.id}</span> ${esc(f.what)}. <b>Next:</b> ${esc(f.next)}</p>`).join("")}
+<p><button id="txt">Draft the customer text</button> <label><input type="checkbox" id="txtllm" ${cfg.llm_gateway?"checked":"disabled"}> use the shared free model (every dollar figure is checked)</label></p><div id="txtout"></div>`;
+$("ro").innerHTML=h;$("ro").hidden=false;$("txt").onclick=()=>draft(id)}
+async function draft(id){$("txtout").innerHTML="Drafting...";const d=await post("/api/text",{order_id:id,engine:$("txtllm").checked?"llm":"offline"});
+let h=`<p><b>Built-in text</b> <span class="tag">template, offline</span></p><div class="msg">${esc(d.offline.text)}</div><span class="${d.offline.valid?"good":"bad"}">${d.offline.valid?"checked":"rejected"}: ${esc(d.offline.reason)}</span>`;
+if(d.llm)h+=d.llm.ok?`<p><b>Model draft</b> <span class="tag">tier: ${esc(d.llm.tier)} ${esc(d.llm.label)}</span></p><div class="msg">${esc(d.llm.text)}</div><span class="${d.llm.valid?"good":"bad"}">${d.llm.valid?"checked, safe to send":"rejected, the built-in text is used"}: ${esc(d.llm.reason)}</span>`:`<p class="bad">Model not used: ${esc(d.llm.error)}. The built-in text above is used.</p>`;
+$("txtout").innerHTML=h}
+function load(id){const c=cases.find(x=>x.id==id);$("facts").value=JSON.stringify(c.facts,null,1)}
+async function run(){let facts;try{facts=JSON.parse($("facts").value)}catch(e){alert("facts is not valid JSON");return}
+$("out").hidden=false;$("out").innerHTML="Checking...";const d=await post("/api/check",{facts,engine:$("llm").checked?"llm":"offline"});
+let h=`<span class="v ${d.verdict}">${d.verdict.toUpperCase()}</span> <span class="tag">decided by code</span><table><tr><th>Rule</th><th>Status</th><th>Evidence</th></tr>`;
+for(const r of d.results)h+=`<tr><td><b>${r.id}</b> ${esc(r.title)} <span class="tag">${r.sev}</span></td><td class="${r.status=="pass"?"okc":r.status}">${r.status}</td><td class="mono">${esc(r.evidence)}</td></tr>`;
+h+=`</table><p><b>Explanation (offline, deterministic):</b> ${esc(d.narrative.text)}</p>`;
+if(d.llm)h+=d.llm.ok?`<p><b>Model explanation</b> <span class="tag">tier: ${esc(d.llm.tier)} ${esc(d.llm.label)}</span><br><span class="mono">${esc(d.llm.text)}</span><br><span class="${d.llm.valid?"good":"bad"}">${d.llm.valid?"verified":"rejected"}: ${esc(d.llm.reason)}</span></p>`:`<p class="bad">Model not used: ${esc(d.llm.error)}</p>`;
+$("out").innerHTML=h}
+async function ev(){const d=await j("/api/eval");const b=d.board;let h=`<p>Board: repair orders priced and flagged ${b.orders}/${b.of_orders} · customer-text checker ${b.texts}/${b.of_texts} · release gate overall ${d.overall} (baseline ${d.baseline})</p><table><tr><th>Release verdict</th><th>Cases</th><th>Recall</th><th>Precision</th></tr>`;
+for(const[k,v]of Object.entries(d.per_class))h+=`<tr><td>${k}</td><td>${v.cases}</td><td>${v.recall}</td><td>${v.precision}</td></tr>`;
+h+=`</table><p class="mono">${[...b.rows,...d.rows].map(r=>`${r.id}: ${r.ok?"ok":"MISS"}`).join(" | ")}</p>`;$("evout").innerHTML=h}
+(async()=>{cfg=await j("/api/config");[orders,cases]=await Promise.all([j("/api/board"),j("/api/cases")]);$("sub").textContent=cfg.tagline;$("rate").textContent=cfg.rates.labor;
+$("guided").innerHTML="<b>Try a release:</b>"+cfg.guided.map(g=>` <button class="alt" data-id="${g.id}">${esc(g.label)}</button>`).join("");
+document.querySelectorAll("#guided button").forEach(b=>b.onclick=()=>{load(b.dataset.id);run()});
+$("run").onclick=run;$("ev").onclick=ev;if(!cfg.llm_gateway)$("llm").disabled=true;
+openRO("RO-1043");load(cfg.guided[0].id);run()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
