@@ -3068,5 +3068,15 @@
     "name": "trade-copilot-order-preview",
     "tag": "A copilot that can place orders is only usable if a trader can trust every action it takes.",
     "url": "https://trade-copilot-order-preview.demo.tanglement.ai"
+  },
+  {
+    "name": "route-exception-supervisor-agent",
+    "tag": "A truck breaks down with 62 homes still to collect. A dumpster is blocked for the third time.",
+    "url": "https://route-exception-supervisor-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "sculpture-fleet-health-board",
+    "tag": "Hundreds of Linux controllers drive kinetic sculptures on other people's networks, and each one calls home over a VPN.",
+    "url": "https://sculpture-fleet-health-board.demo.tanglement.ai"
   }
 ]

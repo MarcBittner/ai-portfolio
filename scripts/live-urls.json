@@ -608,5 +608,7 @@
  "alert-rule-migration-desk": "https://alert-rule-migration-desk.demo.tanglement.ai",
  "pharmacy-claim-reject-desk": "https://pharmacy-claim-reject-desk.demo.tanglement.ai",
  "quote-api-release-gate": "https://quote-api-release-gate.demo.tanglement.ai",
- "trade-copilot-order-preview": "https://trade-copilot-order-preview.demo.tanglement.ai"
+ "trade-copilot-order-preview": "https://trade-copilot-order-preview.demo.tanglement.ai",
+ "route-exception-supervisor-agent": "https://route-exception-supervisor-agent.demo.tanglement.ai",
+ "sculpture-fleet-health-board": "https://sculpture-fleet-health-board.demo.tanglement.ai"
 }
