@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alert rule migration desk</title>
+<style>
+:root{--bg:#0f1419;--card:#181f27;--line:#2b3642;--text:#e6edf3;--dim:#93a1b0;--ok:#3fb950;--bad:#f85149;--wait:#d29922;--accent:#4c9aff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}
+p{margin:6px 0}.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+button{background:var(--accent);color:#06121f;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.pick{cursor:pointer}tr.sel{background:#223040}.tag{display:inline-block;border-radius:4px;padding:0 7px;font-weight:700;font-size:12px;border:1px solid}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.wait{color:var(--wait)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:13px;margin:6px 0}
+code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Alert rule migration desk</h1>
+<p class="dim">A customer is moving its alert correlation rules off an old alerting platform. A rule that converts cleanly can still drop or merge incidents. This desk replays a day of alert history through both, shows every difference, lets a model propose the repair, and holds the cutover until the replay agrees. All data is synthetic.</p>
+<p><b>Try it:</b> pick a rule marked DIFFERS, press <b>Propose a fix</b>, approve it, and repeat until wave 1 says GO.</p>
+
+<h2>Cutover plan</h2>
+<div class="grid" id="waves"></div>
+
+<h2>Rules, replayed against 27 historical alerts</h2>
+<div class="card"><table><thead><tr><th>Rule</th><th>Wave</th><th>Incidents identical</th><th>Result</th></tr></thead><tbody id="rules"></tbody></table></div>
+
+<h2 id="title">Rule</h2>
+<div class="grid">
+  <div class="card"><b>Old platform rule</b><pre id="legacy"></pre></div>
+  <div class="card"><b>New policy</b><pre id="policy"></pre></div>
+</div>
+<div class="card" style="margin-top:10px">
+  <b>What differs on replay</b>
+  <div id="diff"></div>
+  <button id="propose">Propose a fix</button><button class="ghost" id="broad">Try an over-broad suggestion</button>
+  <div id="attempts"></div>
+</div>
+
+<h2>Ticket this policy would open</h2>
+<div class="card"><p class="dim">Field mapping for the ticketing system. The correlation id is stable, so a retried send updates the ticket instead of opening a second one.</p><pre id="ticket"></pre></div>
+
+<h2>Status update for the customer</h2>
+<div class="card"><pre id="update"></pre><button class="ghost" id="reset">Start over</button></div>
+</main>
+<script>
+let fixes = {}, data = null, alerts = {}, sel = "R1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function post(url, body) {
+  const r = await fetch(url, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.status);
+  return r.json();
+}
+async function load() { data = await post("/api/migration", {fixes}); render(); }
+const cur = () => data.rules.find(r => r.legacy.id === sel);
+function line(id, why, cls) {
+  const a = alerts[id];
+  return `<tr><td class="${cls}">${why}</td><td>${id}</td><td>${esc(a.source)} / ${esc(a.host)}</td><td>${esc(a.summary)}</td></tr>`;
+}
+function render() {
+  $("waves").innerHTML = data.waves.map(w => `<div class="card"><b>Wave ${w.wave}</b> <span class="tag ${w.status==="GO"?"ok":w.status==="HOLD"?"bad":"wait"}">${w.status}</span>` +
+    (w.blockers.length ? w.blockers.map(b => `<p>${b.rule}: ${b.missed} alert${b.missed===1?"":"s"} missed, ${b.extra} wrongly added<br><span class="dim">Owner: ${esc(b.owner)}</span></p>`).join("") :
+     `<p class="dim">${w.status==="GO" ? "Every rule reproduces the old incidents. Safe to cut over." : "Rules are proven; waiting for the earlier wave."}</p>`) + `</div>`).join("");
+  $("rules").innerHTML = data.rules.map(r => `<tr class="pick ${r.legacy.id===sel?"sel":""}" data-id="${r.legacy.id}"><td>${r.legacy.id} ${esc(r.legacy.name)}</td><td>${r.legacy.wave}</td><td>${r.compare.same} of ${r.compare.total}</td><td><span class="tag ${r.compare.parity?"ok":"bad"}">${r.compare.parity?"MATCHES":"DIFFERS"}</span></td></tr>`).join("");
+  document.querySelectorAll("tr.pick").forEach(t => t.onclick = () => { sel = t.dataset.id; $("attempts").innerHTML = ""; render(); });
+  const r = cur(), l = r.legacy, p = r.policy, c = r.compare;
+  $("title").textContent = `${l.id} ${l.name}`;
+  $("legacy").textContent = l.filter.join("\n") + (l.extract ? `\nextract ${l.extract.field} /${l.extract.pattern}/` : "") + `\ngroup by ${l.group_by.join(", ")} within ${l.window_min}m\n(text matching ignores case)`;
+  $("policy").textContent = p.conditions.map(x => `${x.field} ${x.op} ${Array.isArray(x.value) ? "[" + x.value.join(", ") + "]" : x.value}`).join("\n") + (p.extract ? `\nextract ${p.extract.field} ${p.extract.pattern}` : "") + `\ngroup_by ${p.group_by.join(", ")} window ${p.window_min}m\nplaybook ${p.playbook}`;
+  const keys = inc => inc.map(i => `${i.key.join(",")} [${i.alerts.join(" ")}]`).join("\n") || "none";
+  if (c.parity) $("diff").innerHTML = `<p class="ok">No difference. All ${c.total} incidents are identical on both.</p>`;
+  else $("diff").innerHTML = (c.missed.length || c.extra.length ? `<table>${c.missed.map(i => line(i,"Missed","bad")).join("")}${c.extra.map(i => line(i,"Wrongly added","wait")).join("")}</table>` : `<p>Same alerts, grouped differently.</p>`) +
+    `<div class="grid"><div><span class="dim">Old incidents</span><pre>${esc(keys(c.old_incidents))}</pre></div><div><span class="dim">New incidents</span><pre>${esc(keys(c.new_incidents))}</pre></div></div>`;
+  $("propose").hidden = $("broad").hidden = c.parity;
+  $("ticket").textContent = r.ticket ? JSON.stringify(r.ticket, null, 2) : "This policy matches nothing yet.";
+  $("update").textContent = data.update;
+}
+async function ask(bad) {
+  const rule = sel;
+  $("propose").disabled = $("broad").disabled = true;
+  $("attempts").innerHTML = `<p class="dim">${bad ? "Checking…" : "Asking the model. The free shared model can take up to a minute."}</p>`;
+  try {
+    const res = await post("/api/suggest", {rule_id:rule, fixes, bad});
+    if (rule !== sel) return;
+    $("attempts").innerHTML = res.slot === null ? `<p>${esc(res.message)}</p>` : res.attempts.map((a,i) =>
+      `<p><span class="tag ${a.accepted?"ok":"bad"}">${a.accepted?"PASSED REPLAY":"REJECTED"}</span> ${esc(a.by)}</p><pre>${esc(res.slot === "extract" ? "extraction" : "condition " + (+res.slot + 1))}: ${esc(a.pattern)}</pre><p class="dim">${esc(a.reason)}</p>` +
+      (a.accepted ? `<button data-i="${i}" class="approve">Approve this fix</button>` : "")).join("");
+    document.querySelectorAll(".approve").forEach(b => b.onclick = async () => {
+      (fixes[rule] ||= {})[res.slot] = res.attempts[b.dataset.i].pattern;
+      await load();
+      $("attempts").innerHTML = `<p class="ok">Approved. Replayed again.</p>`;
+    });
+  } catch (e) { $("attempts").innerHTML = `<p class="bad">Request failed: ${esc(e.message)}</p>`; }
+  finally { $("propose").disabled = $("broad").disabled = false; }
+}
+$("propose").onclick = () => ask(false);
+$("broad").onclick = () => ask(true);
+$("reset").onclick = () => { fixes = {}; sel = "R1"; $("attempts").innerHTML = ""; load(); };
+fetch("/api/alerts").then(r => r.json()).then(list => { list.forEach(a => alerts[a.id] = a); load(); });
+</script>
+</body>
+</html>
