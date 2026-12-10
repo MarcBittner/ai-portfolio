@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payments API authorization bug finder</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5d6d7e;--line:#dde3ea;--bg:#f6f8fa;--red:#b03a2e;--amb:#9a6400;--grn:#1e7d4c;--blue:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{margin:6px 0 2px;font-size:24px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:8px 0 4px}
+p{margin:4px 0}.mute{color:var(--mute)}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:#eaf1fb}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap;background:var(--mute)}
+.critical,.bad{background:var(--red)}.high{background:var(--amb)}.good{background:var(--grn)}
+button,select{font:inherit;border-radius:6px;padding:7px 12px;margin:6px 6px 0 0}
+button{background:var(--blue);color:#fff;border:0;cursor:pointer}button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}button:disabled{opacity:.5;cursor:wait}
+select{border:1px solid var(--line);max-width:100%}
+pre{background:#10161d;color:#e6edf3;border-radius:6px;padding:10px;overflow-x:auto;font-size:12.5px;margin:4px 0;white-space:pre-wrap;word-break:break-word}
+pre .add{color:#7ee787}pre .del{color:#ff9b93}pre .at{color:#79c0ff}pre.tall{max-height:420px;overflow:auto}
+textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:96px;padding:8px;border:1px solid var(--line);border-radius:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.two>div{min-width:0}
+.box{border-left:4px solid var(--blue);background:#f3f7fd;padding:10px 12px;margin-top:10px}.warn{border-color:var(--red);background:#fdf1f0}.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>Payments API authorization bug finder</h1>
+<p>Who can move, read or approve money that is not theirs? This replays that question against every endpoint of a small payments API, then fixes the whole class with <b>one shared library, shown as a diff</b>, and replays the same requests against the patched code. All customers and records are invented.</p>
+<p class="mute">Try it: <b>1</b> “Run the attacks” · <b>2</b> click a finding · <b>3</b> read the shared-library diff · <b>4</b> triage a bug bounty report · <b>5</b> run the pull-request check.</p>
+<section><h2>1 · Attack every endpoint</h2><button id="run">Run the attacks</button><div id="summary"></div><div class="scroll"><table id="t"></table></div></section>
+<section id="detail" hidden><h2 id="title"></h2><p id="story"></p>
+<div class="two"><div><h3>Code as found</h3><pre id="before"></pre></div><div><h3>With the shared library</h3><pre id="after"></pre></div></div>
+<div id="replayOut" class="two"></div>
+<h3>Try a different caller on this endpoint</h3><select id="caller"></select><button id="attempt" class="alt">Send the request</button><div id="attemptOut"></div></section>
+<section><h2>2 · The fix, as a diff</h2><p class="mute">A new library that denies by default, and the handlers rewritten to use it. These are the files the replay actually runs.</p>
+<button id="diffbtn">Show the diff</button><button id="describe" class="alt">Write the pull request description</button><button id="bad" class="alt">Show a bad draft being caught</button>
+<div id="descOut"></div><div id="diffOut"></div></section>
+<section><h2>3 · Triage a bug bounty report</h2><p class="mute">A model reads the report and picks the endpoint. It does not decide whether the bug is real: the replay does.</p>
+<textarea id="report"></textarea><button id="triage">Triage and reproduce</button><div id="triageOut"></div></section>
+<section><h2>4 · Pull-request check, so it does not come back</h2><p class="mute" id="rules"></p>
+<textarea id="src" spellcheck="false"></textarea><button id="check">Run the check</button><div id="checkOut"></div></section>
+<p class="mute">Code and details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/payments-authz-fix-desk">README, “Technical details”</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(ok,yes,no)=>`<span class="tag ${ok?'good':'bad'}">${ok?yes:no}</span>`;
+let current=null,info=null;
+async function call(url,body){
+  const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');
+  return d;
+}
+async function run(button,target,fn){
+  button.disabled=true;
+  try{await fn()}catch(e){$(target).innerHTML=`<div class="box warn">${esc(e.message)}</div>`}
+  button.disabled=false;
+}
+const rows=(list,results)=>'<tr><th>Severity</th><th>Endpoint</th><th>What can go wrong</th><th>As found</th><th>With the fix</th></tr>'+list.map(e=>{
+  const r=results&&results.find(x=>x.name===e.name);
+  const found=!r?'<span class="mute">not run</span>':r.confirmed?tag(false,'','attack works'):tag(true,'not exploitable','');
+  const fixed=!r?'':r.confirmed?tag(r.closed&&r.normal_still_works,'blocked, normal use works','still open'):tag(r.normal_still_works,'normal use works','broken');
+  return `<tr class="pick" data-id="${e.name}"><td><span class="tag ${e.severity}">${e.severity==='none'?'look-alike':e.severity}</span></td><td><b>${esc(e.route)}</b><br><span class="mute">${esc(e.kind)}</span></td><td>${esc(e.story)}</td><td>${found}</td><td>${fixed}</td></tr>`}).join('');
+function table(results){
+  $('t').innerHTML=rows(info.endpoints,results);
+  document.querySelectorAll('tr.pick').forEach(tr=>tr.onclick=()=>open_(tr.dataset.id));
+}
+async function load(){
+  info=await call('/api/endpoints');
+  table(null);
+  $('report').value=info.report;$('src').value=info.sample;$('rules').textContent=info.rules.join(' ');
+  $('caller').innerHTML=info.callers.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');
+}
+$('run').onclick=()=>run($('run'),'summary',async()=>{
+  const d=await call('/api/run',{}),e=d.eval;
+  table(d.results);
+  $('summary').innerHTML=`<div class="box"><b>${d.confirmed} attacks work on the code as found. With the shared library ${d.closed} of ${d.confirmed} are blocked and ${d.normal_ok} of ${d.endpoints} normal requests still succeed.</b>
+  <p class="mute">On these ${d.endpoints} endpoints, replaying finds ${e.replay.real_bugs_found} of ${e.replay.real_bugs} bugs with ${e.replay.false_alarms} false alarms. A keyword scan (“does the handler ever refuse?”) finds ${e.keyword_scan.real_bugs_found} of ${e.keyword_scan.real_bugs} with ${e.keyword_scan.false_alarms} false alarms.</p></div>`;
+});
+const exchange=(name,x)=>x?`<p class="mute">${name}: ${esc(x.caller)} ${tag(x.allowed!==(name==='Attack'),x.allowed?'allowed':'refused',x.allowed?'allowed':'refused')}</p><pre>${esc(JSON.stringify(x.request))}\n→ ${x.status} ${esc(JSON.stringify(x.body))}</pre>`:'';
+const side=(title,s)=>`<div><h3>${title}</h3>${exchange('Attack',s.attack)}${exchange('Normal request',s.normal)}</div>`;
+async function open_(id){
+  current=id;
+  const f=await call('/api/endpoint/'+id);
+  if(id!==current)return;
+  document.querySelectorAll('tr.pick').forEach(tr=>tr.classList.toggle('sel',tr.dataset.id===id));
+  $('detail').hidden=false;$('title').textContent=f.route+' · '+f.kind;$('story').textContent=f.story;
+  $('before').textContent=f.code.before;$('after').textContent=f.code.after;$('attemptOut').innerHTML='';
+  $('replayOut').innerHTML=side('Replayed on the code as found',f.before)+side('Replayed with the fix',f.after);
+  $('detail').scrollIntoView({behavior:'smooth'});
+}
+$('attempt').onclick=()=>run($('attempt'),'attemptOut',async()=>{
+  const d=await call('/api/attempt',{endpoint:current,caller:$('caller').value});
+  const one=(n,x)=>`<div><p>${n} ${tag(x.allowed,'allowed','refused')}</p><pre>${x.status} ${esc(JSON.stringify(x.body))}</pre></div>`;
+  $('attemptOut').innerHTML=`<p class="mute">Request: ${esc(JSON.stringify(d.request))}</p><div class="two">${one('As found',d.before)}${one('With the fix',d.after)}</div>`;
+});
+const colour=t=>esc(t).split('\n').map(l=>`<span class="${l.startsWith('+')?'add':l.startsWith('-')?'del':l.startsWith('@@')?'at':''}">${l}</span>`).join('\n');
+$('diffbtn').onclick=()=>run($('diffbtn'),'diffOut',async()=>{
+  const d=await call('/api/diff');
+  $('diffOut').innerHTML=`<div class="two"><div><h3>New: the shared library</h3><pre class="tall">${colour(d.library)}</pre></div><div><h3>Changed: the handlers</h3><pre class="tall">${colour(d.handlers)}</pre></div></div>`;
+});
+async function describe(bad){
+  $('descOut').innerHTML='<div class="box">Writing… the free model can take up to a minute.</div>';
+  const n=await call('/api/describe',{sample_bad_draft:bad});
+  $('descOut').innerHTML=(n.note?`<div class="box warn">${esc(n.note)}${n.rejected_draft?'<br><s>'+esc(n.rejected_draft)+'</s>':''}</div>`:'')+
+    `<div class="box">${esc(n.text)}<p class="mute">Written by: ${esc(n.written_by)}${n.model?' · '+esc(n.model.label||n.model.model)+' · '+n.model.ms+' ms':''}</p></div>`;
+}
+$('describe').onclick=()=>run($('describe'),'descOut',()=>describe(false));
+$('bad').onclick=()=>run($('bad'),'descOut',()=>describe(true));
+$('triage').onclick=()=>run($('triage'),'triageOut',async()=>{
+  $('triageOut').innerHTML='<div class="box">Reading the report… the free model can take up to a minute.</div>';
+  const d=await call('/api/triage',{text:$('report').value}),r=d.replay;
+  $('triageOut').innerHTML=(d.note?`<div class="box warn">${esc(d.note)}</div>`:'')+(r?`<div class="box"><b>${esc(r.route)}</b> · chosen by ${esc(d.chosen_by)}${d.model&&d.model.label?' · '+esc(d.model.label):''}<p>${r.confirmed?tag(false,'','reproduced: attack works')+' '+tag(r.closed,'closed by the shared library','still open'):tag(true,'did not reproduce','')}</p><p class="mute">${esc(r.story)}</p></div><div class="two">${side('As found',r.before)}${side('With the fix',r.after)}</div>`:'<div class="box warn">No endpoint matched this report. A person should read it.</div>');
+});
+$('check').onclick=()=>run($('check'),'checkOut',async()=>{
+  const d=await call('/api/check',{code:$('src').value});
+  $('checkOut').innerHTML=d.passed?`<div class="box">${tag(true,'check passes','')} This handler can be merged.</div>`:`<div class="box warn">${tag(false,'','merge blocked')}${d.hits.map(h=>`<p>line ${h.line} in ${esc(h.function)}: ${esc(h.rule)}</p>`).join('')}</div>`;
+});
+load();
+</script></body></html>
