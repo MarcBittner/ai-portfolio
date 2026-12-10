@@ -751,5 +751,7 @@
  "ai-crawler-toll-meter": "https://ai-crawler-toll-meter.demo.tanglement.ai",
  "imagery-api-authz-gate": "https://imagery-api-authz-gate.demo.tanglement.ai",
  "polite-crawl-quality-board": "https://polite-crawl-quality-board.demo.tanglement.ai",
- "vpc-ml-stack-installer": "https://vpc-ml-stack-installer.demo.tanglement.ai"
+ "vpc-ml-stack-installer": "https://vpc-ml-stack-installer.demo.tanglement.ai",
+ "chat-delivery-ordering-lab": "https://chat-delivery-ordering-lab.demo.tanglement.ai",
+ "spec-coverage-journey-gate": "https://spec-coverage-journey-gate.demo.tanglement.ai"
 }
