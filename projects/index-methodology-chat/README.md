@@ -1,5 +1,7 @@
 # index-methodology-chat
 
+![index-methodology-chat](docs/screenshot.png)
+
 You describe an investment idea in plain words. A model turns each message into a proposed change to the rules of an index, code checks every rule, a backtest scores the result, and each change is saved as a new version you can compare or restore.
 
 The point of the project is the loop a person goes through with an AI when they build an index: say what you believe, see how it was turned into rules, look at what those rules would have done, change one thing, and see exactly what moved. The model helps with the conversation. It never decides who is in the index, at what weight, or what the numbers are.

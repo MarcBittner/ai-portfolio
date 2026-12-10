@@ -188,8 +188,8 @@ def apply_patch(current: Methodology, patch: dict, first: bool, said_no: list[st
     return m, applied, rejected
 
 
-def _numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+(?:\.\d+)?", text))
+def _numbers(text: str) -> set[float]:
+    return {float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)}
 
 
 def converse(text: str, current: Methodology, first: bool, visitor: str = "", use_model: bool = True) -> Outcome:
