@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-tenant fleet drift board</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1060px;padding:24px 16px;color:#1b1f24;background:#fff}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:26px 0 8px}p{margin:6px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e3e6ea;vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.page{background:#fde2e1;color:#9b1c1c}.ticket{background:#fdf0cd;color:#7a5200}.ok{background:#def3e4;color:#14612e}
+button{font:inherit;padding:6px 12px;border:1px solid #1f5fbf;background:#1f5fbf;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#1f5fbf}button:disabled{opacity:.5;cursor:default}
+.card{border:1px solid #d5d9de;border-radius:8px;padding:14px;margin-top:10px}
+code{background:#f2f4f7;padding:2px 5px;border-radius:4px;word-break:break-all}
+li.cited{background:#fff6d6}small,.muted{color:#5b6570}
+</style></head><body>
+<h1>Single-tenant fleet drift board</h1>
+<p>Every customer runs their own instance, each with an SLA. This board shows which ones have drifted from their release, which are burning their error budget, and gives each alert an agent's first look before a person picks it up.</p>
+<p class="muted">Try it: press <b>First look</b> on the top row, read the evidence, ask the model for a handover note, then approve or hand off. All customers and data are made up; nothing real is changed.</p>
+<h2>Fleet</h2><div class="scroll"><table id="fleet"><thead><tr><th>Instance</th><th>SLA</th><th>30-day budget used</th><th>Now</th><th>Drift</th><th></th></tr></thead><tbody></tbody></table></div>
+<div id="look"></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const label={page:"Page",ticket:"Ticket",ok:"Healthy"};
+async function load(){
+  const d=await (await fetch("/api/fleet")).json();
+  for(const r of d.instances){
+    const tr=el("tr"),name=el("td");name.append(el("b",r.name),el("br"),el("small",r.region+" · "+r.ring+" · "+r.version));
+    const v=el("td");v.append(el("span",label[r.verdict],"tag "+r.verdict));
+    if(r.burn1h>=1)v.append(el("br"),el("small",r.burn1h.toFixed(0)+"x burn"));
+    const dr=el("td");if(r.drift.length)r.drift.forEach(x=>dr.append(el("div",x)));else dr.append(el("small","none"));
+    const act=el("td");
+    if(r.alertId){const b=el("button","First look");b.dataset.alert=r.alertId;b.onclick=()=>open_(r.alertId,r.name);act.append(b)}
+    tr.append(name,el("td",r.sla+"%"),el("td",Math.round(r.budgetUsedPct)+"%"),v,dr,act);
+    $("#fleet tbody").append(tr);
+  }
+}
+async function open_(id,name){
+  const f=await (await fetch("/api/alerts/"+id)).json(),box=$("#look");box.replaceChildren();
+  box.append(el("h2",name+": "+f.alert.title));
+  const c=el("div",null,"card");
+  c.append(el("span",label[f.verdict],"tag "+f.verdict),el("p",f.cause),el("p","Next step: "+f.action));
+  if(f.command){const p=el("p","Proposed (dry run): ");p.append(el("code",f.command));c.append(p)}
+  const ul=el("ul");f.evidence.forEach(e=>{const li=el("li",e.id+" · "+e.source+": "+e.text,f.cites.includes(e.id)?"cited":"");ul.append(li)});
+  c.append(el("p","Evidence the agent read (highlighted lines support the finding):"),ul);
+  c.append(el("p","Causes checked: "+f.checks.map(k=>k.name+(k.matched?" (fits)":" (ruled out)")).join("; "),"muted"));
+  const note=el("div");note.id="note";
+  const ask=el("button","Ask the model for a handover note","alt");ask.id="ask";
+  ask.onclick=async()=>{ask.disabled=true;note.replaceChildren(el("p","Writing…","muted"));
+    try{const n=await (await fetch("/api/alerts/"+id+"/narrate",{method:"POST"})).json();note.replaceChildren();
+      if(n.accepted)note.append(el("p",n.text),el("small","Passed the evidence check. Model tier: "+n.tier+(n.label?" · "+n.label:"")));
+      else note.append(el("p","Model note not used: "+n.reason+". The checked finding above stands."));
+    }catch(e){note.replaceChildren(el("p","The model could not be reached."))}
+    ask.disabled=false};
+  const done=el("p");done.id="done";
+  const yes=el("button",f.command?"Approve dry run":"Close alert");yes.id="approve";
+  const no=el("button","Hand to a person","alt");
+  yes.onclick=()=>{done.textContent=f.command?"Approved by you. Simulated: nothing was run against a real system.":"Closed. Nobody was paged."};
+  no.onclick=()=>{done.textContent="Handed to on-call with the evidence attached (simulated)."};
+  const bar=el("p");bar.append(yes," ",no);
+  c.append(ask,note,bar,done);box.append(c);box.scrollIntoView({behavior:"smooth"});
+}
+load();
+</script></body></html>

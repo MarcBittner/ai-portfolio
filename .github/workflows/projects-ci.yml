@@ -251,6 +251,20 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/rolloutgate eval
 
+  tenant-fleet-drift-board:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/tenant-fleet-drift-board
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/tenant-fleet-drift-board/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
   byoc-environment-lifecycle:
     runs-on: ubuntu-latest
     defaults:
