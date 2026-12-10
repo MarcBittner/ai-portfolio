@@ -1,5 +1,10 @@
 [
   {
+    "name": "agent-run-engine",
+    "tag": "A distributed engine for AI agent runs on MongoDB: kill or freeze a worker mid-run and watch leases, fencing and checkpoints keep the run correct.",
+    "url": "https://agent-run-engine.demo.tanglement.ai"
+  },
+  {
     "name": "billing-credit-triage-desk",
     "tag": "A support agent reads a billing ticket, proposes a credit and waits for a person to approve it, logging handling time before and after.",
     "url": "https://billing-credit-triage-desk.demo.tanglement.ai"
