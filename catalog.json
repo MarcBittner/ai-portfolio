@@ -3128,5 +3128,10 @@
     "name": "eye-photo-timeline-review",
     "tag": "Eye problems change between visits. In this demo a patient sends a phone photo of their eye from home, the pipeline checks that the photo is readable, measures redness and any pale spot on the cornea against the patient's first photo, adds what the patient reported, and proposes a next step.",
     "url": "https://eye-photo-timeline-review.demo.tanglement.ai"
+  },
+  {
+    "name": "secops-alert-enrichment-desk",
+    "tag": "The daily work of security operations in one page: a managed-detection escalation, a cloud posture finding, a lookalike domain, a leaked model API key and a prompt injection all land in the same queue.",
+    "url": "https://secops-alert-enrichment-desk.demo.tanglement.ai"
   }
 ]
