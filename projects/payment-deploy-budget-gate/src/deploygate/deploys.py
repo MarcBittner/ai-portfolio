@@ -11,6 +11,9 @@ from . import llm, slo
 from .record import unsupported_numbers
 
 CAUTION_PCT = 25.0
+# What a failed guardrail means, in check order.
+REASONS = ("The error budget is spent.", "Little error budget is left and the rollout is not staged.",
+           "Little error budget is left and the change cannot be rolled back.", "An irreversible change would roll out in place.")
 
 
 @dataclass(frozen=True)
@@ -65,10 +68,10 @@ def decide(release: Release) -> dict:
         {"rule": "An irreversible change is never rolled out in place", "pass": release.reversible or release.strategy == "blue_green",
          "detail": "reversible" if release.reversible else f"irreversible, strategy is {release.strategy.replace('_', '/')}"},
     ]
-    failed = [c["rule"] for c in checks if not c["pass"]]
+    failed = [reason for c, reason in zip(checks, REASONS, strict=True) if not c["pass"]]
     if failed:
         verdict = "PAUSE"
-        why = f"{failed[0]}: failed."
+        why = failed[0]
     elif low:
         verdict = "CANARY ONLY"
         why = "Ship to 10% with automatic abort on burn rate, then widen."
@@ -107,7 +110,7 @@ def team_note(release: Release, visitor: str = "") -> dict:
     bad = unsupported_numbers(answer.text, facts)
     if bad:
         return {"note": plain, "source": f"model draft rejected (numbers not in the facts: {', '.join(bad[:3])}); written by code", "model": None}
-    other = {"SHIP": ("pause",), "CANARY ONLY": ("pause",), "PAUSE": ("approved", "safe to ship", "go ahead")}[d["verdict"]]
+    other = {"SHIP": ("pause",), "CANARY ONLY": ("pause",), "PAUSE": ("approved", "safe to ship", "go ahead", "not spent", "not being spent", "budget is healthy")}[d["verdict"]]
     if any(w in answer.text.lower() for w in other):
         return {"note": plain, "source": "model draft rejected (it contradicts the gate); written by code", "model": None}
     return {"note": answer.text.strip(), "source": "written by the model, numbers checked by code", "model": answer.label}
