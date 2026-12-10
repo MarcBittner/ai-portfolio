@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>storage-design-security-review</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+select{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px;max-height:260px;overflow:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;border:1px solid currentColor;font-weight:600}
+.big{font-size:28px;font-weight:600}#tryit .tryit-b{background:#1f6feb}
+.quote{border-left:3px solid var(--warn);padding-left:8px;margin-top:4px;color:var(--warn)}
+textarea{width:100%;min-height:170px;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:8px;font:13px/1.5 system-ui,sans-serif;margin-top:8px}
+</style></head><body>
+<header><h1>storage-design-security-review</h1>
+<p>Security review of a storage feature before any code is written: paste a short design doc, get the trust boundaries, the likely flaws with the sentence that shows each one, and what to fix first.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="tryit-b" data-run="upload-relay">1. A public upload relay with open doors</button>
+<button class="tryit-b" data-run="certified-write">2. A certified write path with one gap</button>
+<button class="tryit-b" data-run="private-share">3. Private sharing that is not private</button>
+<button class="tryit-b" data-run="eval">4. Score the reviewer on labelled cases</button>
+</div>
+<p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> ask a free hosted model for risks outside the rules (shown separately, each must cite a real line)</label>
+<span id="llmnote" class="dim"></span></p></div>
+
+<div class="card"><h2>Design doc</h2>
+<div class="row"><select id="sample"></select><span class="dim">Edit it or paste your own, then review.</span></div>
+<textarea id="doc" maxlength="8000"></textarea>
+<div class="row" style="margin-top:8px"><button id="b-review">Review this design</button></div></div>
+
+<div class="card"><h2>Review</h2><div id="out" class="dim">Press Review.</div></div>
+
+<div class="card"><h2>Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Every design here is fictional. A pattern reader is a first pass, not a substitute for a reviewer.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:('HTTP '+r.status));return d}
+const sev=s=>s==='critical'?'bad':s==='high'?'warn':'dim';
+const vcol=v=>v==='NO FINDINGS'?'ok':v.startsWith('REDESIGN')?'bad':'warn';
+let samples=[];
+function pick(id){const s=samples.find(x=>x.id===id);$('sample').value=id;$('doc').value=s.doc;$('out').textContent='Press Review.'}
+const cite=c=>c.map(n=>`<div class="quote">line ${n.n}: “${esc(n.text)}”</div>`).join('');
+async function doReview(){$('out').textContent=$('llm').checked?'Reviewing (the free model can take a while)...':'Reviewing...';
+  try{const d=await api('/api/review',{doc:$('doc').value,use_llm:$('llm').checked});
+  let h=`<div><span class="pill ${vcol(d.verdict)}" id="verdict">${esc(d.verdict)}</span> · ${d.findings.length} findings · ${d.covered.length} controls found</div><p>${esc(d.summary)}</p>`;
+  h+=`<h2>Trust boundaries</h2><p class="dim">Parties named in the doc: ${d.boundaries.actors.map(esc).join(' · ')||'none recognised'}</p>`;
+  if(d.boundaries.crossings.length)h+='<table><tr><th>Boundary at risk</th><th>Findings on it</th></tr>'+d.boundaries.crossings.map(c=>`<tr><td>${esc(c.boundary)}</td><td class="dim">${esc(c.flaws.join(', '))}</td></tr>`).join('')+'</table>';
+  if(d.findings.length)h+='<h2 style="margin-top:12px">Fix in this order</h2><table><tr><th>Flaw</th><th>Severity</th><th>Change to the design</th></tr>'+d.findings.map(f=>`<tr><td><b>${esc(f.title)}</b><br><span class="dim">${esc(f.id)} · ${esc(f.status)}</span>${cite(f.cite)}</td><td class="${sev(f.severity)}">${esc(f.severity)}</td><td>${esc(f.fix)}<br><span class="dim">Ask: ${esc(f.question)}</span></td></tr>`).join('')+'</table>';
+  if(d.covered.length)h+='<h2 style="margin-top:12px">Already handled</h2><table>'+d.covered.map(c=>`<tr><td class="ok">${esc(c.id)}</td><td class="dim">${c.cite.map(n=>`line ${n.n}: ${esc(n.text)}`).join('')}</td></tr>`).join('')+'</table>';
+  const s=d.suggestions;
+  if(s){h+=`<h2 style="margin-top:12px">Model suggestions, unverified <span class="dim">[${esc(s.source)}]</span></h2>`;
+    h+=s.items.length?'<ul>'+s.items.map(i=>`<li>${esc(i.risk)}<div class="quote">line ${i.line}: “${esc(i.quote)}”</div></li>`).join('')+'</ul>':'<p class="dim">No usable suggestion.</p>';
+    if(s.dropped)h+=`<p class="dim">${s.dropped} line(s) of model output dropped: no valid line citation.</p>`}
+  $('out').innerHTML=h}catch(e){$('out').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+function block(title,s){return `<h2 style="margin-top:12px">${title}: ${s.cases} cases · precision ${s.precision} · recall ${s.recall}</h2>
+  <table><tr><th>Flaw</th><th>labelled</th><th>found</th><th>false alarms</th></tr>${s.per_flaw.map(r=>`<tr><td>${esc(r.flaw)}</td><td>${r.labelled}</td><td>${r.found}</td><td>${r.false_alarms}</td></tr>`).join('')}</table>
+  <p class="dim">Wrong: ${s.wrong.map(w=>`${esc(w.case)} (missed ${esc(w.missed.join(', ')||'none')}; extra ${esc(w.extra.join(', ')||'none')})`).join('; ')||'none'}</p>`}
+async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');
+  $('evalr').innerHTML=`<p>Gate on known cases: <span class="pill ${d.gate_passed?'ok':'bad'}" id="gate">${d.gate_passed?'PASS':'FAIL'}</span></p>`+block('Known cases (gated)',d.core)+block('Held-out wording (reported, not gated)',d.held_out)}
+  catch(e){$('evalr').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
+async function tryit(n){if(n==='eval'){await evalRun();$('evalr').scrollIntoView();return}pick(n);await doReview()}
+$('sample').onchange=()=>pick($('sample').value);$('b-review').onclick=doReview;$('b-eval').onclick=evalRun;
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('.tryit-b');
+  all.forEach(x=>x.disabled=true);try{await tryit(b.dataset.run)}finally{all.forEach(x=>x.disabled=false)}});
+(async()=>{samples=await api('/api/samples');$('sample').innerHTML=samples.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
+  pick('upload-relay');await doReview();
+  const h=await api('/health');$('llmnote').textContent=h.llm_gateway?' (gateway connected)':' (no gateway configured here)';
+  if(!h.llm_gateway)$('llm').disabled=true})();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
