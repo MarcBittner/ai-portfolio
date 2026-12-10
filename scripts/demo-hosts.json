@@ -21,6 +21,7 @@
  "airgapped-llm-ops-desk": "A",
  "app-database-quota-control-plane": "A",
  "ar-cash-application-agent": "B",
+ "assumed-breach-redteam-agent": "A",
  "attack-surface": "B",
  "auction-listing-ingest-agent": "A",
  "audit-evidence-drift-monitor": "A",
