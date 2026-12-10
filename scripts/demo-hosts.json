@@ -168,6 +168,7 @@
  "service-cert-rotation-desk": "A",
  "service-resolution-copilot": "B",
  "sharded-postgres-query-router": "B",
+ "shift-staffing-decision-engine": "A",
  "soc2-evidence-collector": "A",
  "social-signal-mcp": "B",
  "spec-sheet-extraction-eval-lab": "B",
