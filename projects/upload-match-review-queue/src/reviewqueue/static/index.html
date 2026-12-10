@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload match review queue</title>
+<style>
+:root{--bg:#0f1216;--panel:#181d24;--line:#2a323d;--text:#e8edf2;--dim:#93a1b0;--accent:#5aa9ff;--good:#4cc38a;--warn:#f0b34a;--bad:#f2686b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 10px}
+p{margin:4px 0}.dim{color:var(--dim)}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;overflow-x:auto}
+button{background:var(--accent);color:#06121f;border:0;border-radius:6px;padding:7px 14px;font-weight:600;cursor:pointer;margin:4px 6px 4px 0;font-size:14px}
+button.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}#jobs td:nth-child(-n+2){white-space:nowrap}.tag{padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid currentColor;white-space:nowrap}
+.review{color:var(--warn)}.cleared,.rejected{color:var(--good)}.dead,.confirmed{color:var(--bad)}.waiting{color:var(--dim)}
+.pair{display:flex;gap:18px;flex-wrap:wrap}.pair figure{margin:0}canvas{width:176px;height:176px;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line)}
+.bits{display:grid;grid-template-columns:repeat(8,12px);gap:2px}.bits i{width:12px;height:12px;background:#333c48;border-radius:2px}.bits i.on{background:#c7d3df}.bits i.diff{outline:2px solid var(--warn)}
+input{background:#0f1216;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px;width:min(430px,100%)}
+select{background:#0f1216;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px}
+.note{border-left:3px solid var(--accent);padding:6px 12px;margin:10px 0;background:#121821}
+#msg{min-height:22px;color:var(--warn);margin-top:6px}code{font-size:12px}.scroll{max-height:260px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Upload match review queue</h1>
+<p>Services send uploads. Each one is hashed and compared with a known list. Anything that matches, or nearly matches, waits for a person. Nothing is decided by the model.</p>
+<p class="dim">Every image here is a generated abstract pattern. There are no real files and no upload box.</p>
+
+<section>
+<h2>1. Send a batch of uploads</h2>
+<p class="dim">Ten deliveries from three services: edited copies of listed files, unlisted files, a repeated delivery, a slow hash service, a broken file and a storage outage.</p>
+<button id="sample">Send the sample batch</button><button class="alt" id="reset">Reset</button>
+<div id="summary"></div>
+<table id="jobs"></table>
+</section>
+
+<section>
+<h2>2. Review the next match</h2>
+<div id="review" class="dim">Send the batch first.</div>
+<div id="msg" role="status"></div>
+</section>
+
+<section>
+<h2>3. Audit trail</h2>
+<p class="dim">Every step is chained to the one before it by hash, so a later edit shows.</p>
+<button id="verify">Check the chain</button><button class="alt" id="tamper">Edit a copy, then check</button>
+<span id="chain"></span>
+<div class="scroll"><table id="audit"></table></div>
+</section>
+
+<section>
+<h2>4. How well does matching work?</h2>
+<p class="dim">Labelled test set, run by the same code. Cropping and mirroring defeat this hash; they are shown because a reviewer team should know that.</p>
+<button id="evalbtn">Run the eval</button>
+<table id="eval"></table>
+</section>
+<p class="dim">Source and technical details: <a style="color:var(--accent)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/upload-match-review-queue">README</a></p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

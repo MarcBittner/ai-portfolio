@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "strict": true,
+    "outDir": "../src/reviewqueue/static"
+  },
+  "files": ["app.ts"]
+}
