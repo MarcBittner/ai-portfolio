@@ -3603,5 +3603,15 @@
     "name": "fiber-link-drain-controller",
     "tag": "Go controller for a fiber network: probes link latency and loss, drains a degraded path only when the detour has capacity, restores with flap damping, keeps a hash-chained audit trail, and drafts a code-checked incident note.",
     "url": "https://fiber-link-drain-controller.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-action-incident-gateway",
+    "tag": "AI agents now hold tools that read data, run commands, deploy and ask for cloud access. This is a small MCP gateway that checks each call at the moment it would execute, joins the refusals with identity, cloud and CI signals into one incident, and lets you cut the agent off and prove it worked.",
+    "url": "https://agent-action-incident-gateway.demo.tanglement.ai"
+  },
+  {
+    "name": "benefits-intake-attorney-match",
+    "tag": "Someone who has just been denied disability benefits writes what happened. This app reads it, decides what should happen next, suggests a lawyer, and drafts a kind reply.",
+    "url": "https://benefits-intake-attorney-match.demo.tanglement.ai"
   }
 ]

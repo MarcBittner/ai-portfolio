@@ -708,6 +708,7 @@
  "orbit-data-freshness-slo": "https://orbit-data-freshness-slo.demo.tanglement.ai",
  "agent-task-identity-sandbox": "https://agent-task-identity-sandbox.demo.tanglement.ai",
  "detection-lag-slo-board": "https://detection-lag-slo-board.demo.tanglement.ai",
- "fiber-link-drain-controller": "https://fiber-link-drain-controller.demo.tanglement.ai",
- "vision-batch-inference-desk": "https://vision-batch-inference-desk.demo.tanglement.ai"
+ "vision-batch-inference-desk": "https://vision-batch-inference-desk.demo.tanglement.ai",
+ "agent-action-incident-gateway": "https://agent-action-incident-gateway.demo.tanglement.ai",
+ "benefits-intake-attorney-match": "https://benefits-intake-attorney-match.demo.tanglement.ai"
 }

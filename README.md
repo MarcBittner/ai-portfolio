@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 719 demos run as free
+environment variables. All 722 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 719 demos run as **free live demos on Render**. The LLM-backed demos route
+All 722 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -903,6 +903,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 715 | **fiber-link-drain-controller** | A fiber link that is slow but not down hurts every packet that crosses it, and no "link down" alert fires. | Go · UI · LLM | [open ↗](https://fiber-link-drain-controller.demo.tanglement.ai) | [README](projects/fiber-link-drain-controller/README.md) |
 | 716 | **vision-batch-inference-desk** | Running a detection model once is easy. Running it over a huge pile of images on rented GPUs is where the money goes: nodes get reclaimed mid-batch, a batch does not fit in memory, storage times out, some files are corrupt, and the GPUs sit idle waiting for data. | FastAPI · UI · LLM | [open ↗](https://vision-batch-inference-desk.demo.tanglement.ai) | [README](projects/vision-batch-inference-desk/README.md) |
 | 717 | **fiber-link-drain-controller** | Go controller that drains a slow fiber link only when the detour can take the traffic, restores it with flap damping and keeps a hash-chained audit trail. | Go · UI · LLM | [open ↗](https://fiber-link-drain-controller.demo.tanglement.ai) | [README](projects/fiber-link-drain-controller/README.md) |
+| 718 | **agent-action-incident-gateway** | AI agents now hold tools that read data, run commands, deploy and ask for cloud access. This is a small MCP gateway that checks each call at the moment it would execute, joins the refusals with identity, cloud and CI signals into one incident, and lets you cut the agent off and prove it worked. | FastAPI · UI · LLM | [open ↗](https://agent-action-incident-gateway.demo.tanglement.ai) | [README](projects/agent-action-incident-gateway/README.md) |
+| 719 | **benefits-intake-attorney-match** | Someone who has just been denied disability benefits writes what happened. This app reads it, decides what should happen next, suggests a lawyer, and drafts a kind reply. | FastAPI · UI · LLM | [open ↗](https://benefits-intake-attorney-match.demo.tanglement.ai) | [README](projects/benefits-intake-attorney-match/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
