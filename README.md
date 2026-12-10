@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 677 demos run as free
+environment variables. All 679 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 677 demos run as **free live demos on Render**. The LLM-backed demos route
+All 679 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -861,6 +861,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 673 | **cloud-ai-activity-triage** | Alert triage for the AI inside a cloud account: detections as code catch agents, integrations and model API keys misbehaving, a model drafts the note, and a person approves containment. | FastAPI · UI · LLM | [open ↗](https://cloud-ai-activity-triage.demo.tanglement.ai) | [README](projects/cloud-ai-activity-triage/README.md) |
 | 674 | **self-healing-login-workflow** | An automation signs in to a vendor's admin console, enters a one-time code and rotates a service account password. | FastAPI · UI · LLM | [open ↗](https://self-healing-login-workflow.demo.tanglement.ai) | [README](projects/self-healing-login-workflow/README.md) |
 | 675 | **agent-run-engine** | A distributed engine for AI agent runs on MongoDB: kill or freeze a worker mid-run and watch leases, fencing and checkpoints keep the run correct. | FastAPI · MongoDB · UI · LLM | [open ↗](https://agent-run-engine.demo.tanglement.ai) | [README](projects/agent-run-engine/README.md) |
+| 676 | **handwritten-note-picker** | Picks which accounts get a handwritten sales note this week, writes and checks it, and holds some back to measure whether letters book more meetings. | Python · UI | [open ↗](https://handwritten-note-picker.demo.tanglement.ai) | [README](projects/handwritten-note-picker/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
