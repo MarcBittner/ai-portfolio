@@ -38,7 +38,7 @@ pytest -q && ruff check src tests
 - **Planner (`engine.py`):** deterministic. It runs any technique whose precondition it holds, until none is left. The verdicts do not depend on a model.
 - **Rules of engagement (`roe.py`):** excluded host, in-scope list, forbidden risk classes, approval-gated risk classes.
 - **Detections (`detections.py`):** two rules already deployed, four proposed.
-- **Model (`report.py`, `llm.py`):** used only to rephrase the summary, through a shared free gateway set by `LLM_GATEWAY_URL`. A reply with any number code did not compute is discarded, and the page says which tier answered.
+- **Model (`report.py`, `llm.py`):** used only to rephrase the summary, through a shared free gateway set by `LLM_GATEWAY_URL`. A reply containing any figure (in digits) that code did not compute is discarded, and the page says which tier answered.
 - **Eval (`evaluate.py`):** nine scenarios with hand-written expectations (approval, each fix, kill switch, refusals, look-alikes). It is a regression gate on the simulation, not a measure of finding unknown bugs.
 - **Not done:** no real network, cloud or C2 connectors.
 
