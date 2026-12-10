@@ -2560,6 +2560,11 @@
     "url": "https://offline-first-device-sync-lab.demo.tanglement.ai"
   },
   {
+    "name": "lambda-finding-fix-desk",
+    "tag": "AppSec findings on Python Lambdas, ranked by what each service exposes. Replays the attack to prove the fix, writes the note to the owning team and blocks the defect class in pull requests.",
+    "url": "https://lambda-finding-fix-desk.demo.tanglement.ai"
+  },
+  {
     "name": "psirt-advisory-desk",
     "tag": "A researcher's bug report becomes a CVSS score, a fix owner, a class-wide fix with a fuzz harness skeleton, and an advisory that cannot publish before the fix.",
     "url": "https://psirt-advisory-desk.demo.tanglement.ai"
