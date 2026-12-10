@@ -3898,5 +3898,10 @@
     "name": "portfolio-ai-coding-scorecard",
     "tag": "A group that owns many SaaS companies wants every team building with coding agents: per company, where agents help, where the bar must rise, and which workshop to run next.",
     "url": "https://portfolio-ai-coding-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "warehouse-size-tuner",
+    "tag": "Cut cloud warehouse credits without slowing queries: a day of query history is replayed at every size and auto-suspend, a model may propose, and a change ships only if p95 holds and nothing spills; apply, watch, auto-revert, eval",
+    "url": "https://warehouse-size-tuner.demo.tanglement.ai"
   }
 ]
