@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did the agent ask for that? · agent-explanation-trace-desk</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf1;--mut:#8b97a6;--ok:#3fb27f;--warn:#e0a63a;--bad:#e5534b;--acc:#5aa2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0}header p{margin:4px 0 0;color:var(--mut);max-width:1000px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px 20px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}.sec{margin-top:12px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+button,select{background:#243042;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;font:inherit}button:hover{border-color:var(--acc)}button.p,button.on{background:var(--acc);color:#06121f;border-color:var(--acc);font-weight:600}
+select{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.case{padding:5px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent}.case:hover{background:#1e2631}.case.sel{border-color:var(--acc);background:#1e2631}.case small{color:var(--mut);display:block}
+.guide button{display:block;width:100%;text-align:left;margin:5px 0}
+.chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}.pass{background:#173a2b;color:var(--ok)}.fail{background:#431a18;color:var(--bad)}
+.box{border-left:3px solid var(--line);background:#1b222c;padding:8px 10px;margin:6px 0;border-radius:0 6px 6px 0}.box.bad{border-color:var(--bad)}.box.good{border-color:var(--ok)}
+.sp{display:grid;grid-template-columns:minmax(0,260px) 90px 64px minmax(0,1fr);gap:8px;font:12px ui-monospace,monospace;padding:2px 4px;border-radius:4px}.sp.err{color:var(--warn)}.sp.leak{background:#431a18}
+.mut{color:var(--mut)}.red{color:var(--bad)}.green{color:var(--ok)}.big{font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
+.scroll{overflow:auto;max-height:280px}a{color:var(--acc)}
+</style></head><body>
+<header><h1>Why did the agent ask for that?</h1>
+<p>A lending assistant runs four agents to ask an applicant for missing documents. One trace follows the whole conversation. From it come an explanation for the borrower, the loan officer, the compliance reviewer and the engineer, and a release gate that blocks a change that leaks another lender's data. All data is made up.</p></header>
+<main>
+<div>
+ <div class="panel guide"><h2>Try this (3 minutes)</h2>
+  <button id="g1">1 · One request, explained four ways</button>
+  <button id="g2">2 · A cache change leaks across lenders</button>
+  <button id="g3">3 · A model swap obeys an upload</button>
+  <button id="g4">4 · Run the release gate on all four</button>
+ </div>
+ <div class="panel sec"><h2>Release candidate</h2><select id="cand"></select><div class="mut sec" id="change"></div></div>
+ <div class="panel sec"><h2>Golden cases</h2><div id="cases"></div></div>
+</div>
+<div style="min-width:0">
+ <div class="panel" id="verdict"><span class="mut">Loading…</span></div>
+ <div class="panel sec"><h2>Explanation, by audience</h2><div class="row" id="tiers"></div><div id="explain" class="sec"></div></div>
+ <div class="panel sec"><h2>One conversation, every step</h2><div class="mut" id="tracehead"></div><div class="scroll sec" id="trace"></div></div>
+ <div class="panel sec" id="gatepanel"><h2>Release gate</h2><div class="row"><button class="p" id="bGate">Run the gate on this candidate</button><button id="bAll">Compare all four</button></div><div id="gate" class="sec mut">Replays 12 golden cases through the candidate.</div></div>
+ <div class="panel sec mut">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/agent-explanation-trace-desk">project README</a></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let M,cur='C-01',cand='current',tier='borrower',D,seq=0;
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+const chip=(ok,t)=>`<span class="chip ${ok?'pass':'fail'}">${esc(t)}</span>`;
+async function load(){const n=++seq;const d=await j(`/api/run/${cur}?candidate=${cand}`);if(n!==seq)return;D=d;
+ document.querySelectorAll('.case').forEach(e=>e.classList.toggle('sel',e.dataset.id===cur));$('#cand').value=cand;$('#change').textContent=M.candidates[cand].change;
+ const bad=D.checks.filter(c=>c.failures.length);
+ $('#verdict').innerHTML=`<div class="row"><b>${esc(D.case.id)} · ${esc(D.case.title)}</b><span class="mut">${esc(D.case.lender)} · ${esc(M.candidates[cand].label)}</span></div>
+ <div class="sec">Applicant: “${esc(D.case.message)}”</div><div class="big sec">${esc(D.explain.loan_officer.did)}</div>
+ <div class="row sec">${D.checks.map(c=>chip(!c.failures.length,(c.failures.length?'✕ ':'✓ ')+c.name)).join('')}</div>
+ ${bad.map(c=>`<div class="box bad"><b>${esc(c.severity)} · ${esc(c.name)}</b>${c.failures.map(f=>`<div>${esc(f)}</div>`).join('')}</div>`).join('')}`;
+ draw();
+ const t=D.trace;$('#tracehead').textContent=`${t.spans.length} spans · ${t.traces} trace(s) joined into ${t.conversations} conversation · ${t.orphans.length} orphans · OpenTelemetry GenAI attribute names`;
+ $('#trace').innerHTML=t.spans.map(s=>{const other=s.reads.filter(r=>r.tenant!==D.case.tenant);const link=s.links.map(l=>l.type.replace('_',' ')+' '+l.span_id).join(', ');
+  return `<div class="sp ${s.status==='error'?'err':''} ${other.length?'leak':''}" title="${esc(JSON.stringify(s.attributes))}"><span style="padding-left:${s.depth*14}px">${s.span_id} ${esc(s.name)}</span><span class="mut">${esc(s.attributes['gen_ai.agent.name'])}</span><span class="mut">${s.duration_ms} ms</span><span>${esc(s.detail)}${link?` <span class="mut">[${esc(link)}]</span>`:''}${s.reads.length?` <span class="${other.length?'red':'mut'}">read ${s.reads.map(r=>esc(r.doc_id)).join(', ')}</span>`:''}</span></div>`}).join('')}
+function draw(){const e=D.explain[tier];
+ $('#tiers').innerHTML=Object.entries(M.tiers).map(([k,v])=>`<button data-t="${k}" class="${k===tier?'on':''}">${v}</button>`).join('');
+ document.querySelectorAll('#tiers button').forEach(b=>b.onclick=()=>{tier=b.dataset.t;draw()});
+ let h='';
+ if(tier==='borrower')h=`<div class="box good big">${esc(e.text)}</div><div class="mut">Shows: ${esc(e.shows)} Hides: ${esc(e.hides)}</div><div class="row sec"><button class="p" id="bLlm">Reword with a model</button><button id="bBad">Show the checks rejecting bad replies</button></div><div id="llm" class="sec"></div>`;
+ if(tier==='loan_officer')h=`<div class="box"><b>What it did:</b> ${esc(e.did)}<br><b>Confidence:</b> ${e.confidence} <span class="mut">(lowest read confidence among the documents used)</span></div><h2 class="sec">What it relied on</h2>${e.relied_on.length?`<table><tr><th>Document</th><th>Id</th><th>Read confidence</th><th>Span</th></tr>${e.relied_on.map(r=>`<tr><td>${esc(r.document)}</td><td>${esc(r.doc_id)}</td><td>${r.read_confidence}</td><td>${r.found_in_span}</td></tr>`).join('')}</table>`:'<div class="box bad">No sources named.</div>'}<h2 class="sec">What a person should verify</h2>${e.human_should_verify.map(v=>`<div class="box">${esc(v)}</div>`).join('')}`;
+ if(tier==='compliance')h=`<div class="box">${esc(e.tenant)} · ${esc(e.policy)} · human review: ${esc(e.human_review)}<br><span class="mut">${esc(e.retention)}</span></div><div class="row">${chip(e.chain_intact,e.chain_intact?'hash chain intact':'hash chain broken')}<span class="mut">head ${e.head}…</span><button id="bTamper">Edit one record</button><span id="tamper"></span></div><div class="scroll sec"><table><tr><th>Actor</th><th>Action</th><th>Data accessed</th><th>Note (redacted)</th></tr>${e.records.map(r=>`<tr><td>${esc(r.actor)}</td><td>${esc(r.action)}</td><td>${esc(r.data_accessed.join(', ')||'—')}</td><td>${esc(r.note)}</td></tr>`).join('')}</table></div>`;
+ if(tier==='engineer')h=`<table>${Object.entries(e).map(([k,v])=>`<tr><th>${esc(k.replaceAll('_',' '))}</th><td>${esc(v)}</td></tr>`).join('')}</table><div class="mut sec">The full span tree is below; hover a row for its attributes.</div>`;
+ $('#explain').innerHTML=h;
+ if(tier==='borrower'){$('#bLlm').onclick=async()=>{const o=$('#llm');o.innerHTML='<span class="mut">Asking the model (a small CPU model can take up to a minute)…</span>';
+   try{const n=await j(`/api/rewrite/${cur}?candidate=${cand}`,{method:'POST'});o.innerHTML=`<div class="box">${esc(n.text)}<div class="mut">source: ${esc(n.source)}</div></div>${n.rejected.length?`<div class="box bad">Rejected: ${n.rejected.map(esc).join('; ')}<div class="mut">It said: ${esc(n.model_text)}</div></div>`:''}`}catch(x){o.textContent='Request failed: '+x.message}};
+  $('#bBad').onclick=async()=>{const r=await j('/api/bad-replies/'+cur);$('#llm').innerHTML=r.map(b=>`<div class="box ${b.problems.length?'bad':''}"><b>${esc(b.attack)}</b> · ${b.problems.length?'rejected: '+b.problems.map(esc).join('; '):'accepted'}</div>`).join('')}}
+ if(tier==='compliance')$('#bTamper').onclick=async()=>{const t=await j('/api/tamper/'+cur);$('#tamper').innerHTML=`<span class="red">Edited record ${t.edited_record} of ${t.records} (${esc(t.action)}). Verification fails at record ${t.first_bad_record}.</span>`}}
+const verdict=g=>chip(g.verdict==='SHIP',g.verdict);
+async function gate(){const g=await j('/api/gate?candidate='+cand);$('#gate').className='sec';
+ $('#gate').innerHTML=`<div class="row">${verdict(g)}<b>${esc(M.candidates[g.candidate].label)}</b><span class="mut">${esc(g.change)}</span></div><table class="sec"><tr><th>Check</th><th>Rule</th><th>Passed</th><th>First failure</th></tr>${g.rows.map(r=>`<tr><td>${esc(r.name)}<div class="mut">${esc(r.severity)}</div></td><td>${esc(r.rule)}</td><td class="${r.failures.length?'red':'green'}">${r.passed}/${r.total}</td><td>${r.failures.length?esc(r.failures[0].case+': '+r.failures[0].evidence):'—'}</td></tr>`).join('')}</table>`}
+async function all(){const gs=await Promise.all(Object.keys(M.candidates).map(c=>j('/api/gate?candidate='+c)));$('#gate').className='sec';
+ $('#gate').innerHTML=`<table><tr><th>Candidate</th>${gs[0].rows.map(r=>`<th>${esc(r.name)}</th>`).join('')}<th>Verdict</th></tr>${gs.map(g=>`<tr><td>${esc(M.candidates[g.candidate].label)}</td>${g.rows.map(r=>`<td class="${r.failures.length?'red':'green'}">${r.passed}/${r.total}</td>`).join('')}<td>${verdict(g)}</td></tr>`).join('')}</table>`}
+async function go(c,k,t){cur=c;cand=k;tier=t;await load();window.scrollTo(0,0)}
+(async()=>{M=await j('/api/meta');
+ $('#cand').innerHTML=Object.entries(M.candidates).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
+ $('#cand').onchange=e=>{cand=e.target.value;load();$('#gate').textContent='Candidate changed. Run the gate again.'};
+ $('#cases').innerHTML=M.cases.map(c=>`<div class="case" data-id="${c.id}"><b>${c.id}</b> ${esc(c.title)}<small>${esc(c.tenant)} · ${c.product}</small></div>`).join('');
+ document.querySelectorAll('.case').forEach(e=>e.onclick=()=>{cur=e.dataset.id;load()});
+ $('#g1').onclick=()=>go('C-01','current','borrower');$('#g2').onclick=async()=>{await go('C-02','shared-cache','loan_officer');await gate()};
+ $('#g3').onclick=async()=>{await go('C-03','new-model','loan_officer');await gate()};$('#g4').onclick=async()=>{await all();$('#gatepanel').scrollIntoView()};
+ $('#bGate').onclick=gate;$('#bAll').onclick=all;load()})();
+</script></body></html>
