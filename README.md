@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 627 demos run as free
+environment variables. All 629 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 627 demos run as **free live demos on Render**. The LLM-backed demos route
+All 629 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -809,6 +809,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 623 | **eye-photo-timeline-review** | Eye problems change between visits. In this demo a patient sends a phone photo of their eye from home, the pipeline checks that the photo is readable, measures redness and any pale spot on the cornea against the patient's first photo, adds what the patient reported, and proposes a next step. | FastAPI · UI · LLM | [open ↗](https://eye-photo-timeline-review.demo.tanglement.ai) | [README](projects/eye-photo-timeline-review/README.md) |
 | 624 | **secops-alert-enrichment-desk** | The daily work of security operations in one page: a managed-detection escalation, a cloud posture finding, a lookalike domain, a leaked model API key and a prompt injection all land in the same queue. | FastAPI · UI · LLM | [open ↗](https://secops-alert-enrichment-desk.demo.tanglement.ai) | [README](projects/secops-alert-enrichment-desk/README.md) |
 | 625 | **unattended-agent-harness** | What has to be true before a coding agent can change code with nobody watching: sandbox, CI, behaviour checks and an eval loop that decide merge, person or reject. | FastAPI · UI · LLM | [open ↗](https://unattended-agent-harness.demo.tanglement.ai) | [README](projects/unattended-agent-harness/README.md) |
+| 626 | **brief-to-board-assistant** | Paste a product brief and get a planning board: goals, audience, ideas, risks, open questions and next steps, each as a sticky note. | Python · UI · LLM | [open ↗](https://brief-to-board-assistant.demo.tanglement.ai) | [README](projects/brief-to-board-assistant/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
