@@ -69,3 +69,10 @@ def test_api_guided_path(monkeypatch):
     assert client.post("/api/detection", json={**body, "user": "dana"}).status_code == 409
     assert client.post("/api/hunt", json={"hypothesis": "zzz"}).status_code == 422
     assert client.get("/").status_code == 200
+
+
+def test_offline_tier_echo_is_not_shown_as_a_model_answer(monkeypatch):
+    f = by_user(hunt.run("collection"))["priya"]
+    echo = {"text": f"[offline] echo [{f['signals'][0]['events'][0]}]", "tier": "offline", "model": "offline"}
+    monkeypatch.setattr(narrate.gateway, "chat", lambda *a: echo)
+    assert narrate.explain(f)["source"] == "template"
