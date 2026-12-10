@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detections in Git</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0;overflow-x:auto}
+h2{font-size:14px;margin:0 0 8px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+button{background:#21303f;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;margin:0 6px 6px 0;font:inherit}
+button:hover{border-color:var(--acc)}button.go{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+.m{display:inline-block;margin:0 22px 8px 0}.m b{display:block;font-size:20px}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+pre{background:#0f1419;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-size:12px;margin:6px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.cell{border:2px solid var(--line);border-radius:8px;padding:8px}
+.cell.p{border-color:var(--ok)}.cell.n{border-color:var(--bad)}.cell.r{border-color:var(--warn)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}.two>div{min-width:0}
+</style></head><body><main>
+<h1>Detections in Git</h1>
+<p class="sub">A threat detection programme for one client, end to end: four raw log feeds become one schema, detections live as files with unit tests, CI decides what may merge, and the ATT&amp;CK map only turns green when a replayed attack actually alerts. All data is invented.</p>
+<div class="card" id="summary"></div>
+<div class="card"><h2>1 · Pipeline: four log shapes into one schema</h2><div id="pipe"></div></div>
+<div class="card"><h2>2 · ATT&amp;CK coverage, proven by replaying the attack</h2><div id="cov" class="grid"></div><p class="dim">Click a red technique to have a model draft the missing rule.</p><div id="draft"></div></div>
+<div class="card"><h2>3 · Pull requests: cut noise without losing the attack</h2><div id="changes"></div><div id="gate"></div></div>
+<div class="card"><h2>4 · Alerts and response playbooks</h2><table id="alerts"></table><div id="play"></div></div>
+<div class="card"><h2>5 · The rules, as stored in Git</h2><div id="rules"></div><button id="reset">Reset the page</button></div>
+</main><script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const V=Math.random().toString(36).slice(2);
+const api=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({visitor:V,...b})}:{}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
+const J=o=>`<pre>${E(JSON.stringify(o,null,1))}</pre>`;
+const checks=c=>`<table>${c.map(x=>`<tr><td class="${x.ok?'ok':'bad'}">${x.ok?'pass':'FAIL'}</td><td>${E(x.check)}</td><td class="dim">${E(x.detail)}</td></tr>`).join('')}</table>`;
+const m=(l,v,c)=>`<span class="m"><span class="dim">${l}</span><b class="${c||''}">${E(v)}</b></span>`;
+const hm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+let R;
+async function load(){R=await api('/api/replay',{});const proven=R.coverage.filter(c=>c.state==='proven').length;
+ $('summary').innerHTML=m('Techniques proven',proven+' of '+R.coverage.length,proven===R.coverage.length?'ok':'warn')+m('False alerts today',R.false_alerts,R.false_alerts?'warn':'ok')+m('Events normalised',R.events)+m('Dead-lettered records',R.dead_letter,R.dead_letter?'warn':'ok')+m('Rules in the repo',R.rules.length);
+ $('cov').innerHTML=R.coverage.map(c=>`<div class="cell ${c.state==='proven'?'p':c.state==='no rule'?'n':'r'}"><span class="dim">${E(c.tactic)}</span><br><b>${E(c.technique)}</b> ${E(c.name)}<br>${c.state==='no rule'&&R.gaps.includes(c.technique)?`<button data-t="${c.technique}">Gap: draft a rule</button>`:`<span class="${c.state==='proven'?'ok':'warn'}">${E(c.state)}</span>`}</div>`).join('');
+ $('cov').querySelectorAll('button').forEach(b=>b.onclick=()=>draftRule(b.dataset.t));
+ $('changes').innerHTML=R.changes.map(c=>`<button data-c="${c.id}">${E(c.label)}${R.merged.includes(c.id)?' (merged)':''}</button>`).join('');
+ $('changes').querySelectorAll('button').forEach(b=>b.onclick=()=>gate(b.dataset.c));
+ $('alerts').innerHTML='<tr><th>Time</th><th>Severity</th><th>Alert</th><th>Subject</th><th>Technique</th><th>Answer key</th><th></th></tr>'+R.alerts.map(a=>`<tr><td>${hm(a.minute)}</td><td>${a.severity}</td><td>${E(a.title)}</td><td>${E(a.group)}</td><td class="dim">${a.technique}</td><td class="${a.real?'bad':'dim'}">${a.real?'real attack':'false alert'}</td><td><button data-r="${a.rule}">Playbook</button></td></tr>`).join('');
+ $('alerts').querySelectorAll('button').forEach(b=>b.onclick=()=>playbook(b.dataset.r));
+ $('rules').innerHTML=R.rules.map(r=>`<details><summary><b>rules/${E(r.id)}.json</b> <span class="dim">${E(r.technique)} · ${r.tests.filter(t=>t.ok).length}/${r.tests.length} tests pass</span></summary><div class="two"><div>${J(r.file)}</div><div><pre>${E(r.sql)}\n-- ${E(JSON.stringify(r.params))}</pre>${r.tests.map(t=>`<div class="${t.ok?'ok':'bad'}">${t.ok?'pass':'FAIL'}: ${E(t.name)}</div>`).join('')}</div></div></details>`).join('')}
+async function draftRule(t){$('draft').innerHTML='<p class="dim">Asking the model for a rule (a small free model, this can take up to a minute)...</p>';
+ try{const d=await api('/api/draft',{technique:t});const {tests,playbook,...file}=d.rule;
+ $('draft').innerHTML=`<p><b>Pull request: ${E(d.rule.title)}</b> <span class="tag">written by ${E(d.source)}</span> <span class="tag ${d.ci.pass?'ok':'bad'}">${d.ci.pass?'CI PASSED':'CI FAILED'}</span></p>
+ ${d.rejected?`<p class="warn">The ${E(d.rejected.by)} drafted first and CI rejected it: ${E(d.rejected.checks.filter(c=>!c.ok).map(c=>c.check+' ('+c.detail+')').join('; '))}. The template below is used instead.</p><details><summary class="dim">The rejected draft</summary>${J(d.rejected.rule)}</details>`:d.source==='rule template'?`<p class="warn">Template used: ${E(d.why)}.</p>`:''}
+ <div class="two"><div>${J(file)}</div><div><pre>${E(d.sql)}\n-- ${E(JSON.stringify(d.params))}</pre></div></div>${checks(d.ci.checks)}
+ ${d.ci.pass?'<p><button class="go" id="md">Approve as reviewer and merge</button></p>':''}`;
+ if(d.ci.pass)$('md').onclick=async()=>{await api('/api/merge-draft',{technique:t,approved:true});await load();$('draft').innerHTML=`<p class="ok">Merged ${E(d.rule.id)}. ${E(t)} is now proven on the map and its alert is in the list below.</p>`}
+ }catch(e){$('draft').innerHTML=`<p class="bad">${E(e.message)}</p>`}}
+async function gate(c){const g=await api('/api/check',{change:c});
+ $('gate').innerHTML=`<p><b>${E(g.label)}</b> <span class="dim">rules/${E(g.rule)}.json</span> <span class="tag ${g.pass?'ok':'bad'}">${g.pass?'CI PASSED':'BLOCKED'}</span></p>${J(g.diff)}${checks(g.checks)}${g.pass&&!R.merged.includes(c)?'<p><button class="go" id="mg">Approve as reviewer and merge</button></p>':''}`;
+ if($('mg'))$('mg').onclick=async()=>{await api('/api/merge',{change:c,approved:true});await load();$('gate').innerHTML=`<p class="ok">Merged: ${E(g.label)}. The numbers at the top are updated.</p>`}}
+function playbook(id){const r=R.rules.find(x=>x.id===id);
+ $('play').innerHTML=`<p><b>Playbook: ${E(r.title)}</b></p><table>${r.file.playbook.map((s,i)=>`<tr><td>${i+1}. ${E(s.step)}</td><td class="dim">${s.approval?'needs approval':'automatic'}</td><td><button data-i="${i}" data-a="${s.approval?1:0}">${s.approval?'Approve and run':'Run'}</button></td></tr>`).join('')}</table><div id="log"></div>`;
+ $('play').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const o=await api('/api/step',{rule:id,step:+b.dataset.i,approved:b.dataset.a==='1'});b.disabled=true;$('log').innerHTML=`<pre>${E(o.audit.join('\n'))}</pre>`})}
+$('reset').onclick=async()=>{await api('/api/reset',{});$('gate').innerHTML=$('draft').innerHTML=$('play').innerHTML='';load()};
+api('/api/pipeline').then(p=>{$('pipe').innerHTML=`<p>${m('Raw records',p.raw)}${m('Normalised',p.normalized)}${m('Matched threat intel',p.enriched_with_intel)}${m('Dead-letter',p.dead_letter.length,'warn')}</p>`+p.samples.map((s,i)=>`<details ${i?'':'open'}><summary><b>${E(s.source)}</b> <span class="dim">to ${E(s.class)}</span></summary><div class="two"><div><span class="dim">Raw</span>${J(s.raw)}</div><div><span class="dim">Normalised and enriched</span>${J(s.normalized)}</div></div></details>`).join('')+p.dead_letter.map(d=>`<details><summary class="warn">Dead-letter from ${E(d.source)}: ${E(d.reason)}</summary>${J(d.raw)}</details>`).join('')});
+load();
+</script></body></html>

@@ -1,0 +1,60 @@
+{
+ "id": "encoded_powershell",
+ "title": "Encoded PowerShell command line",
+ "technique": "T1059.001",
+ "severity": "medium",
+ "event_class": "process_activity",
+ "where": [
+  {
+   "field": "process",
+   "op": "eq",
+   "value": "powershell.exe"
+  },
+  {
+   "field": "cmdline",
+   "op": "contains",
+   "value": "-enc "
+  }
+ ],
+ "group_by": "id",
+ "min_count": 1,
+ "window_min": 60,
+ "tests": [
+  {
+   "name": "an Office app starting encoded PowerShell fires",
+   "expect": true,
+   "events": [
+    {
+     "class": "process_activity",
+     "process": "powershell.exe",
+     "parent": "winword.exe",
+     "cmdline": "powershell.exe -enc AAAA",
+     "user": "x"
+    }
+   ]
+  },
+  {
+   "name": "plain PowerShell is quiet",
+   "expect": false,
+   "events": [
+    {
+     "class": "process_activity",
+     "process": "powershell.exe",
+     "parent": "explorer.exe",
+     "cmdline": "powershell.exe Get-Date",
+     "user": "x"
+    }
+   ]
+  }
+ ],
+ "playbook": [
+  {
+   "step": "Decode the command and attach it to the case",
+   "approval": false
+  },
+  {
+   "step": "Isolate the host in EDR",
+   "approval": true
+  }
+ ]
+}
