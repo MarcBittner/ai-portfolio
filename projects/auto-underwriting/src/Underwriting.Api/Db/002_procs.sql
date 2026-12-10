@@ -85,9 +85,9 @@ BEGIN
 
     IF EXISTS (SELECT 1 FROM uw.Application WHERE IdempotencyKey = @IdempotencyKey)
     BEGIN
-        COMMIT;
         SELECT CAST(1 AS bit) AS Duplicate;
         EXEC uw.usp_FindSubmission @IdempotencyKey;
+        COMMIT;
         RETURN;
     END
 
@@ -111,9 +111,10 @@ BEGIN
         DECLARE @case bigint = SCOPE_IDENTITY();
         INSERT uw.Audit (At, ApplicationId, CaseId, Actor, Action, Detail) VALUES (@DecidedAt, @id, @case, N'system', 'routed', @RoutedDetail);
     END
-    COMMIT;
+    -- Read back before the commit: after it, a demo reset can delete the row first.
     SELECT CAST(0 AS bit) AS Duplicate;
     EXEC uw.usp_FindSubmission @IdempotencyKey;
+    COMMIT;
 END
 GO
 CREATE OR ALTER PROCEDURE uw.usp_Applications @Take int
@@ -233,8 +234,8 @@ BEGIN
         INSERT uw.Audit (At, ApplicationId, CaseId, Actor, Action, Detail, RequestToken)
         VALUES (@Now, @ApplicationId, @id, @Reviewer, 'override_requested', @Reason, @RequestToken);
     END
-    COMMIT;
     EXEC uw.usp_GetCase @id;
+    COMMIT;
 END
 GO
 CREATE OR ALTER PROCEDURE uw.usp_Audit @ApplicationId bigint, @Take int
