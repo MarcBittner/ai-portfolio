@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 610 demos run as free
+environment variables. All 611 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 610 demos run as **free live demos on Render**. The LLM-backed demos route
+All 611 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -791,6 +791,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 605 | **tenant-fleet-drift-board** | When every customer runs their own instance, the on-call engineer has two questions: which instances are no longer what we think they are, and which ones are about to break their SLA. | Go · UI · LLM | [open ↗](https://tenant-fleet-drift-board.demo.tanglement.ai) | [README](projects/tenant-fleet-drift-board/README.md) |
 | 606 | **contribution-freshness-lineage-board** | When payroll money is on its way into retirement accounts, the data platform has to answer three questions: is it fresh, is it right to the cent, and who can see the personal parts. | FastAPI · UI · LLM | [open ↗](https://contribution-freshness-lineage-board.demo.tanglement.ai) | [README](projects/contribution-freshness-lineage-board/README.md) |
 | 607 | **warehouse-device-ring-rollout** | Pack-station screens, scale kiosks and handheld scanners all run a UI that talks to an internal API. | FastAPI · UI · LLM | [open ↗](https://warehouse-device-ring-rollout.demo.tanglement.ai) | [README](projects/warehouse-device-ring-rollout/README.md) |
+| 608 | **alert-rule-migration-desk** | Moving alert correlation rules to a new platform is risky for a quiet reason: a rule can convert without any error and still drop alerts, swallow unrelated ones, or merge two incidents into one. | FastAPI · UI · LLM | [open ↗](https://alert-rule-migration-desk.demo.tanglement.ai) | [README](projects/alert-rule-migration-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
