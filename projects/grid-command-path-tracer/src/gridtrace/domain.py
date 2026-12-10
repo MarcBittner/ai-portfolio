@@ -241,14 +241,18 @@ def prompt(inp: dict, analysis: dict, feedback: str) -> tuple[str, str]:
     system = ("You are the on-call engineer for the command path to batteries on customer sites. Reply with ONE JSON object only, keys: "
               "action (wait|restart_tunnel|resend_command|failover_cellular|page_oncall), page (yes|no), "
               "notice (yes|no, tell the control room the event is at risk). No prose.")
-    user = ("Rules: delivered or in flight means wait, page no. Grid operator tunnel down means restart_tunnel (90s). "
-            "Broker did not take the command means resend_command (20s). Site link down with cellular ready means failover_cellular (60s). "
-            f"Anything else, or after {MAX_TRIES} failed try, means page_oncall (900s). Never resend when the controller may have received it. "
-            "page yes only for page_oncall or when the fix cannot finish before the event. "
-            "notice yes only when the fix takes as long as the time left before the event. Never cancel a page or notice on a stalled command. "
-            f"Diagnosis: {diagnose(inp)}. Cellular {inp['cellular']}, tries {inp['tries']:g}, event starts in {inp['event_s']:g}s. "
-            f"Current: {inp['action']}, page {inp['page']}, notice {inp['notice']}. "
-            f"Problems: {'; '.join(x['text'] for x in analysis['findings'])}. {feedback}")
+    user = ("Pick the first line that matches.\n"
+            f"1. Diagnosis is delivered or in flight: wait.\n"
+            f"2. Tries is {MAX_TRIES} or more: page_oncall.\n"
+            "3. Diagnosis is site link down and cellular is ready: failover_cellular, takes 60s.\n"
+            "4. Diagnosis is grid operator tunnel down: restart_tunnel, takes 90s.\n"
+            "5. Diagnosis is broker did not take the command: resend_command, takes 20s.\n"
+            "6. Anything else: page_oncall, takes 900s.\n"
+            "page is yes only if action is page_oncall or the fix takes longer than the time left; otherwise page is no. "
+            "notice is yes only if the fix takes longer than the time left; otherwise notice is no.\n"
+            f"Diagnosis: {diagnose(inp)}. Cellular: {inp['cellular']}. Tries: {inp['tries']:g}. Time left: {inp['event_s']:g}s. "
+            f"Already paged: {inp['page']} (keep yes if the command is stalled). Control room told: {inp['notice']} (keep yes). "
+            f"{feedback}")
     return system, user
 
 
