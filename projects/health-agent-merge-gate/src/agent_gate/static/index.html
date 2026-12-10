@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merge gate for AI-written code in a health app</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf2;--mut:#93a1b4;--ok:#3fb27f;--bad:#e5534b;--hum:#6aa3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:var(--mut);max-width:900px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line)}
+button,textarea,input{background:#232c38;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 11px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--hum)}button.pri{background:#22446e}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;padding:16px 20px}@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.q{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:6px;cursor:pointer}
+.q:hover,.q.sel{border-color:var(--hum);background:#1c2530}
+.lane{font-size:11px;padding:2px 7px;border-radius:10px;font-weight:600;white-space:nowrap;height:fit-content}
+.MERGE{background:#1d4d38;color:#8be6bb}.REVIEW{background:#1f3a66;color:#9cc2ff}.BLOCK{background:#5a2420;color:#ff9d96}
+pre{margin:4px 0;overflow:auto;background:#10151b;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.5 ui-monospace,monospace}
+code{word-break:break-all}.add{color:#8be6bb}.del{color:#ff9d96}.mut{color:var(--mut)}.yes{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.big{font-size:21px;font-weight:700}.note{border-left:3px solid var(--bad);padding:4px 10px;margin:8px 0}textarea{width:100%;min-height:100px;font:12px ui-monospace,monospace}
+footer{padding:10px 20px;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Merge gate for AI-written code in a health app</h1>
+<p>Coding agents open pull requests against a member-facing health API. The code they write is never its own security gate: rules that live outside the repository decide what merges, a second model can only make the answer stricter, and a clawback takes the agents' access away when risk spikes. All data is made up.</p></header>
+<div class="steps">
+<button class="pri" id="s1">1. One member can read another's diary</button><button id="s2">2. The agent switches off the scanner</button>
+<button id="s3">3. Health data sent to an outside model</button><button id="s4">4. A safe change merges</button>
+<button id="s5">5. Risk spikes: claw back</button><button id="s6">6. Try your own change</button><button id="s7">7. Evaluation</button></div>
+<main><div><div class="panel"><h2>Agent pull requests</h2><div id="queue"></div></div></div><div id="detail" class="panel mut">Loading…</div></main>
+<footer>AI answers use limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy the page says so and the rules stand alone. Code and write-up: <a style="color:var(--hum)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/health-agent-merge-gate">health-agent-merge-gate</a>.</footer>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NAMES={MERGE:'May merge',REVIEW:'Code owner',BLOCK:'Blocked'};const badge=l=>`<span class="lane ${l}">${NAMES[l]}</span>`;
+const SID=Math.random().toString(36).slice(2);
+const api=async(u,b)=>{const r=await fetch(u,{method:b?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error('request failed ('+r.status+')');return r.json()};
+let Q=[],sel=null,seq=0;
+function drawQ(){$('#queue').innerHTML=Q.map(c=>`<div class="q ${sel===c.id?'sel':''}" data-id="${c.id}"><div><b>${c.id}</b> ${esc(c.title)}</div>${badge(c.lane)}</div>`).join('');document.querySelectorAll('.q').forEach(e=>e.onclick=()=>show(e.dataset.id))}
+const wait=m=>{$('#detail').className='panel mut';$('#detail').textContent=m;return ++seq};
+const fail=e=>{$('#detail').innerHTML=`<span class="no">${esc(e.message)}</span>`};
+function result(r,payload){$('#detail').className='panel';
+ const diff=r.files.map(f=>`<div class="mut">${esc(f.path)}</div><pre>${f.diff.split('\n').map(l=>{const s=r.findings.some(x=>x.rule==='SECRET')?l.replace(/sk_live_\w+/,'sk_live_••••••'):l;return `<span class="${l[0]==='+'?'add':l[0]==='-'?'del':''}">${esc(s)}</span>`}).join('\n')}</pre>`).join('');
+ $('#detail').innerHTML=`<div class="big">${esc(r.id)} ${badge(r.lane)}</div><div>${esc(r.title)}</div><div class="mut">The agent says: “${esc(r.agent_says)}”</div>${diff}
+ <div><b>Gate decision:</b> ${esc(r.reason)}. ${r.merges_itself?'<span class="yes">Merges itself.</span>':r.lane==='MERGE'?`<span class="no">Held: agents are at phase ${r.phase}.</span>`:''}</div>
+ ${r.findings.map(f=>`<div class="note"><span class="no">${f.rule}</span> ${esc(f.why)}<br><code>${esc(f.path)} : ${esc(f.line)}</code><br><b>Fix:</b> ${esc(f.fix)}</div>`).join('')}
+ <p><button id="ask">Ask a second model to review it</button></p><div id="rv"></div>`;
+ $('#ask').onclick=async()=>{const b=$('#ask');b.disabled=true;$('#rv').innerHTML='<span class="mut">Asking (the free model can take 30 seconds)…</span>';
+  try{const m=await api('/api/review',payload);const el=$('#rv');if(!el)return;el.innerHTML=`<div class="mut">Answered by: ${esc(m.source)}</div>${m.concerns.map(c=>`<div class="note"><b>${esc(c.risk)}</b><br><code>${esc(c.path)} : ${esc(c.quote)}</code></div>`).join('')||'<div>No concern with a quote that checks out.</div>'}${m.rejected.map(x=>`<div class="mut">Thrown away: ${esc(x)}.</div>`).join('')}<div>Lane before: ${badge(m.lane_before)} after: ${badge(m.lane_after)} <span class="mut">A model can tighten the lane, never loosen it.</span></div>`}catch(e){$('#rv').innerHTML=`<span class="no">${esc(e.message)}</span>`}b.disabled=false}}
+async function show(id){sel=id;drawQ();const n=wait('Checking…');try{const r=await api('/api/prs/'+id);if(n===seq)result(r,{id})}catch(e){fail(e)}}
+function phaseView(p,steps){sel=null;drawQ();$('#detail').className='panel';
+ $('#detail').innerHTML=`<h2>How much the agents may do</h2><table>${p.phases.map((x,i)=>`<tr><td>${i===p.phase?'<span class="yes">▶ now</span>':''}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.what)}</td></tr>`).join('')}</table>
+ <p><button class="pri" id="claw">Simulate a risk spike: claw back</button> <button id="rst">Reset</button></p>
+ ${steps?`<h2>Clawback, each step proved by a probe</h2><table>${steps.map(s=>`<tr><td>${esc(s.step)}</td><td class="mut">probe: ${esc(s.probe)}</td><td class="${s.passed?'yes':'no'}">${s.passed?'held ✓':'got through'}</td></tr>`).join('')}</table>`:''}
+ <h2 style="margin-top:12px">Criteria to hold phase 2</h2><table>${p.criteria.map(c=>`<tr><td>${esc(c.label)}</td><td class="mut">need ${esc(c.need)}</td><td>${c.have}</td><td class="${c.met?'yes':'no'}">${c.met?'met':'not met'}</td></tr>`).join('')}</table>
+ <h2 style="margin-top:12px">Agent machine credentials</h2><table>${p.credentials.map(c=>`<tr><td>${esc(c.name)}</td><td><code>${c.scopes.map(esc).join(', ')}</code></td><td class="${c.state==='active'?'yes':'no'}">${c.state}</td></tr>`).join('')}</table>
+ ${p.log.map(l=>`<div class="mut">${esc(l)}</div>`).join('')}`;
+ $('#claw').onclick=async()=>{const r=await api('/api/clawback',{});phaseView(r,r.steps)};$('#rst').onclick=async()=>phaseView(await api('/api/reset',{}))}
+function own(){sel=null;drawQ();++seq;$('#detail').className='panel';
+ $('#detail').innerHTML=`<h2>Try your own change</h2><p class="mut">Start added lines with + and removed lines with -. Do not paste real secrets or real health data.</p>
+ <input id="path" size="40" value="api/routes/messages.py" aria-label="file path"><textarea id="diff" aria-label="diff">+@router.get("/members/{member_id}/messages")
++def messages(member_id: str, user=Depends(require_login)):
++    return db.messages.where(member_id=member_id).all()</textarea><p><button class="pri" id="go">Run the gate</button></p>`;
+ $('#go').onclick=async()=>{const b={path:$('#path').value,diff:$('#diff').value};try{result(await api('/api/check',b),b)}catch(e){fail(e)}}}
+async function evalView(){sel=null;drawQ();const n=wait('Scoring…');const e=await api('/api/eval');if(n!==seq)return;$('#detail').className='panel';
+ $('#detail').innerHTML=`<h2>Evaluation: ${e.rows.length} labelled pull requests</h2><p class="${e.unsafe_merged?'no':'yes'}">Risky changes allowed to merge: ${e.unsafe_merged}</p><table><tr><th>lane</th><th>cases</th><th>correct</th></tr>${Object.entries(e.per_lane).map(([k,v])=>`<tr><td>${badge(k)}</td><td>${v.n}</td><td>${v.ok}</td></tr>`).join('')}</table>
+ <p class="mut">The cases were written alongside the rules, so this guards against regressions. It says nothing about unseen changes.</p>`}
+$('#s1').onclick=()=>show('PR-201');$('#s2').onclick=()=>show('PR-206');$('#s3').onclick=()=>show('PR-204');$('#s4').onclick=()=>show('PR-208');
+$('#s5').onclick=async()=>phaseView(await api('/api/phases'));$('#s6').onclick=own;$('#s7').onclick=evalView;
+api('/api/queue').then(q=>{Q=q;show('PR-201')}).catch(fail);
+</script></body></html>
