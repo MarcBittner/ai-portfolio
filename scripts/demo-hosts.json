@@ -81,6 +81,7 @@
  "film-render-budget-planner": "B",
  "fintech-security-baseline-agent": "A",
  "fleet-bringup-console": "A",
+ "fleet-posture-remediation-agent": "A",
  "flow-abuse-detection-platform": "B",
  "forensic-agent-eval-bench": "A",
  "fragmented-data-entity-resolver": "A",
