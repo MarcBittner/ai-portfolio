@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quote API release gate</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:20px;color:#17212b}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:26px 0 8px}
+.muted{color:#5b6b7a}button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #b8c4cf;background:#fff;cursor:pointer}
+button.go{background:#0b6b4f;border-color:#0b6b4f;color:#fff}button:disabled{opacity:.5;cursor:wait}
+#changes button.on{border:2px solid #0b6b4f}#changes{display:flex;flex-wrap:wrap;gap:8px}
+pre{background:#f3f6f8;padding:10px;border-radius:6px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #dde4ea;padding:6px;text-align:left;vertical-align:top}
+code{font-size:12px;word-break:break-all}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600}
+.pass{background:#d8f3e4;color:#0b5c3f}.access,.breaking,.latency,.data{background:#fde2e1;color:#9b1c1c}
+tr.bad{background:#fff5f4}.label{background:#fff4d6;padding:6px 10px;border-radius:6px}.wrap{overflow-x:auto}
+</style></head><body>
+<h1>Quote API release gate</h1>
+<p class="muted">Ship small changes to an insurance quoting API without a surprise: a wrong premium, one agency seeing another's quotes, a broken client or a slow list. Each change runs on a real Postgres with row level security and a real PostgREST, and client requests are replayed before and after it. All data is fictional.</p>
+<h2>1. Pick a change</h2>
+<div id="changes"></div>
+<p id="why"></p><pre id="sql"></pre>
+<button class="go" id="run">Run the gate</button>
+<div id="gate"></div>
+<div id="ai" hidden><h2>3. Ask the model for a fix</h2>
+<p class="muted">The model reads the findings and proposes one statement. The gate applies it and replays everything; only the replay decides.</p>
+<button class="go" id="ask">Explain and fix</button><div id="advice"></div></div>
+<h2>Gate accuracy on labelled changes</h2><div id="eval" class="muted">running…</div>
+<p class="muted">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/quote-api-release-gate#technical-details">Technical details</a></p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let current;
+const api=async(path,body)=>{const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+function pick(c,btn){current=c;document.querySelectorAll('#changes button').forEach(b=>b.classList.toggle('on',b===btn));
+$('why').textContent=c.why;$('sql').textContent=c.sql.replaceAll('; ',';\n');$('gate').innerHTML='';$('advice').innerHTML='';$('ai').hidden=true}
+const cell=r=>r.status<300?`${r.status} · ${r.rows} rows<br>p50 ${r.p50} ms · p99 ${r.p99} ms`:`${r.status} refused or failed`;
+async function busy(btn,out,msg,fn){btn.disabled=true;out.innerHTML=`<p class="muted">${msg}</p>`;
+try{await fn()}catch(e){out.innerHTML=`<p class="label">Request failed (${esc(e.message)}). Try again.</p>`}btn.disabled=false}
+$('run').onclick=()=>busy($('run'),$('gate'),'Replaying the workload before and after the change…',async()=>{
+const c=current,g=await api('/api/gate',{change:c.id});if(c!==current)return;
+$('gate').innerHTML=`<h2>2. Verdict: <span class="badge ${g.verdict}">${g.verdict==='pass'?'safe to ship':'blocked: '+g.verdict}</span></h2>
+<div class="wrap"><table><tr><th>Request</th><th>Before</th><th>After</th><th>Finding</th></tr>${g.results.map(r=>`<tr class="${r.findings.length?'bad':''}"><td><b>${r.id}</b> as ${r.caller}<br><code>GET ${esc(r.path)}</code></td><td>${cell(r.before)}</td><td>${cell(r.after)}</td><td>${r.findings.map(f=>`<span class="badge ${f.kind}">${f.kind}</span> ${esc(f.detail)}`).join('<br>')||'none'}${r.plan?`<details><summary>query plan</summary><pre>${esc(r.plan)}</pre></details>`:''}</td></tr>`).join('')}</table></div>
+<p class="muted">${g.samples} timed requests per row, measured now on this host.</p>`;
+$('ai').hidden=g.verdict==='pass'});
+const proof=p=>p.passed?'<span class="badge pass">replayed: gate passes</span>':`<span class="badge latency">replayed: still failing (${esc(p.error||p.verdict)})</span>`;
+$('ask').onclick=()=>busy($('ask'),$('advice'),'Asking the model, then replaying its fix. On the small CPU model this can take a minute…',async()=>{
+const c=current,d=await api('/api/advise',{change:c.id});if(c!==current)return;
+if(d.nothing_to_fix){$('advice').innerHTML='<p>The gate passes on this run; there is nothing to fix.</p>';return}
+const a=d.advice;let h='';
+if(!a.available)h+=`<p class="label">No model answered (${esc(a.reason)}). Below is the built-in rule fix, not model output.</p>`;
+else{h+=`<p class="label">Answered by ${esc(a.model)} · tier ${esc(a.tier)}${a.tier==='free'?'':' · '+esc(a.label)}</p>
+<p><b>Cause (model):</b> ${esc(a.cause||'(not given)')}</p><p><b>Proposed fix (model):</b></p><pre>${esc(a.fix||'(none)')}</pre>
+<p>${d.refused?`<span class="badge latency">not run: ${esc(d.refused)}</span>`:proof(d.proof)}</p><p><b>Draft update (model, check before sending):</b> ${esc(a.note||'(not given)')}</p>`}
+if(d.fallback)h+=`<p><b>Rule-based fix (written by hand, not by the model):</b></p><pre>${esc(d.fallback.fix)}</pre><p>${proof(d.fallback)}</p>`;
+$('advice').innerHTML=h});
+async function loadEval(){const e=await api('/api/eval');if(e.running){setTimeout(loadEval,3000);return}
+$('eval').className='';$('eval').innerHTML=`<p>${e.correct} of ${e.total} verdicts match their labels (run at start-up on this host).</p><table><tr><th>Change</th><th>Expected</th><th>Gate said</th><th>Rule fix passes</th></tr>${e.rows.map(r=>`<tr><td>${r.change}</td><td>${r.expected}</td><td>${r.got} ${r.ok?'✓':'✗'}</td><td>${r.rule_fix_passes===undefined?'n/a':r.rule_fix_passes?'yes':'no'}</td></tr>`).join('')}</table>`}
+api('/api/changes').then(d=>{d.changes.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.title;b.onclick=()=>pick(c,b);$('changes').appendChild(b);if(!i)pick(c,b)})});
+loadEval();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
