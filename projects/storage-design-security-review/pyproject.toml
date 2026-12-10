@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "storage-design-security-review"
 version = "0.1.0"
-description = "Security design review for a storage feature: trust boundaries, likely flaws with the sentence that shows each one, remediation order, labelled eval"
+description = "Security design review for a storage feature: trust boundaries, likely flaws with the sentence that shows each one, remediation order, labeled eval"
 readme = "README.md"
 license = "LicenseRef-Proprietary"
 requires-python = ">=3.11"
