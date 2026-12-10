@@ -126,6 +126,7 @@
  "paved-road-service-scaffolder": "A",
  "pay-app-reconciliation-agent": "A",
  "payer-call-agent-desk": "A",
+ "payment-deploy-budget-gate": "A",
  "payment-requirements-to-graphql-spec": "A",
  "payments-error-budget-desk": "A",
  "payroll-change-agent-loop": "B",
