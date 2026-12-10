@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Batch inference over image data: GPUs, retries, cost</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1216;--card:#181d24;--line:#2a313b;--text:#e7ebf0;--dim:#9aa6b2;--acc:#ff8a3d;--ok:#4cc38a;--bad:#ef6a6a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 60px}h1{font-size:25px;margin:0 0 6px}h2{font-size:17px;margin:0 0 4px}
+p{margin:6px 0;color:var(--dim)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:18px}
+button{background:var(--acc);color:#1a0f06;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5}
+select,input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.stat b{display:block;font-size:20px}.stat span{color:var(--dim);font-size:12px}
+.lane{position:relative;height:18px;background:var(--bg);border-radius:4px;margin:4px 0}
+.span{position:absolute;top:0;height:18px;background:#3f7fbf;border-right:2px solid var(--bg)}.span.lost{background:var(--bad)}
+ul{padding-left:18px;margin:8px 0;max-height:150px;overflow:auto;font-size:13px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+pre{background:var(--bg);padding:10px;border-radius:6px;overflow:auto;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:10px}
+.frame{position:relative;width:192px;height:120px}.frame img{width:192px;height:120px;image-rendering:pixelated;display:block;border-radius:4px}
+.box{position:absolute;border:2px solid #fff;font-size:10px;line-height:11px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap}
+.cap{font-size:12px;color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Run a model over every frame, without wasting the GPUs</h1>
+<p>480 synthetic street-camera frames, a pool of spot GPUs, and the things that go wrong: reclaimed nodes, out-of-memory batches, storage timeouts and corrupt files. Predictions are computed from the pixels; GPU time and faults are simulated.</p>
+
+<section>
+<h2>1. Run the batch</h2>
+<div class="row">
+<label>Model <select id="model"></select></label>
+<label>GPUs <select id="workers"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+<label>Batch <select id="batch"><option>4</option><option selected>16</option><option>64</option></select></label>
+<label><input type="checkbox" id="prefetch" checked> prefetch</label>
+<label><input type="checkbox" id="checkpoint" checked> checkpoint each batch</label>
+<label><input type="checkbox" id="faults" checked> inject faults</label>
+</div>
+<div class="row"><button id="run">Run on a fresh job</button><button class="alt" id="again">Run the same job again</button></div>
+<p id="modelnote"></p>
+<div id="runout"></div>
+</section>
+
+<section>
+<h2>2. GPU time and cost report</h2>
+<p>Every run is billed for the whole pool, so the report says where the seconds went. Change one setting at a time and compare.</p>
+<div id="cost"><p>Run the batch to fill this in.</p></div>
+<div class="row"><label>Finish within <select id="deadline"><option value="120">2 minutes</option><option value="240" selected>4 minutes</option><option value="900">15 minutes</option></select></label><button id="plan">Find the cheapest pool</button></div>
+<div id="planout"></div>
+</section>
+
+<section>
+<h2>3. Ask the results for a view</h2>
+<p>A language model turns the sentence into a filter. Code checks every field against the schema and the request before the document store runs it.</p>
+<div class="row">
+<button class="alt sample">pedestrians at night</button>
+<button class="alt sample">vehicles in fog at the loading dock</button>
+<button class="alt sample">signs the model is unsure about</button>
+</div>
+<div class="row"><input id="q" size="48" value="pedestrians at night"><button id="ask">Show frames</button></div>
+<div id="askout"></div>
+</section>
+
+<section>
+<h2>4. Which model is good enough?</h2>
+<p>Recall and precision against ground truth, by class and by lighting. Switch the model in step 1 to detector-small and ask for night frames again to see the miss.</p>
+<button id="eval">Run the evaluation</button>
+<div id="evalout"></div>
+</section>
+
+<p style="margin-top:18px">Code and design notes: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/vision-batch-inference-desk">README, "Technical details"</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let job='j'+Math.random().toString(36).slice(2),models=[],history_=[];
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error(r.status+' '+await r.text());return r.json()}
+async function busy(btn,out,fn){btn.disabled=true;$(out).innerHTML='<p>Working…</p>';try{await fn()}catch(e){$(out).innerHTML='<p class="bad">'+esc(e.message)+'</p>'}btn.disabled=false}
+const stat=(v,l)=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`;
+function note(){const m=models.find(m=>m.name===$('model').value);$('modelnote').textContent=m?m.key+': '+m.note:''}
+async function run(fresh,btn){if(fresh)job='j'+Math.random().toString(36).slice(2);await busy(btn,'runout',async()=>{
+const cfg={job,model:$('model').value,workers:+$('workers').value,batch_size:+$('batch').value,prefetch:$('prefetch').checked?8:1,checkpoint:$('checkpoint').checked,faults:$('faults').checked};
+const d=await api('/api/run',cfg),r=d.report,end=r.makespan_s||1;
+let lanes='';for(let w=0;w<cfg.workers;w++)lanes+='<div class="lane" title="GPU '+w+'">'+d.spans.filter(s=>s.worker===w).map(s=>`<div class="span${s.lost?' lost':''}" style="left:${100*s.start/end}%;width:${100*(s.end-s.start)/end}%" title="shard ${s.shard}"></div>`).join('')+'</div>';
+$('runout').innerHTML='<div class="stats">'+stat(r.processed,'frames processed')+stat(r.skipped_already_done,'skipped, already done')+stat(r.preemptions,'spot GPUs reclaimed')+stat(r.oom_splits,'out-of-memory splits')+stat(r.storage_retries,'storage retries')+stat(r.dead_letters.length,'corrupt files set aside')+stat(r.duplicate_writes_absorbed,'duplicate writes absorbed')+'</div>'+(d.spans.length?'<p>One bar per GPU; red is a lease lost to a reclaimed node.</p>'+lanes:'')+'<ul>'+(d.events.map(e=>`<li>t+${e.t}s · GPU ${e.worker} · ${esc(e.text)}</li>`).join('')||'<li>No faults: nothing to retry.</li>')+'</ul>';
+if(!r.batches){return}
+history_.unshift({cfg,r});history_=history_.slice(0,5);
+$('cost').innerHTML='<div class="stats">'+stat(r.gpu_utilisation_pct+'%','GPU utilisation')+stat('$'+r.usd_per_million_frames,'per million frames')+stat(r.frames_per_s,'frames per second')+stat(r.makespan_s+' s','wall clock')+stat(r.gpu_busy_s+' s','GPU seconds computing')+stat(r.gpu_waiting_on_data_s+' s','waiting on data')+stat(r.model_load_s+' s','loading weights')+stat(r.wasted_s+' s','wasted work')+stat(r.idle_s+' s','idle')+'</div><table><tr><th>run</th><th>utilisation</th><th>$ / million</th><th>wall clock</th><th>wasted</th></tr>'+history_.map(h=>`<tr><td>${esc(h.cfg.model)} · ${h.cfg.workers} GPU · batch ${h.cfg.batch_size}${h.cfg.prefetch>1?'':' · no prefetch'}${h.cfg.checkpoint?'':' · no checkpoint'}</td><td>${h.r.gpu_utilisation_pct}%</td><td>$${h.r.usd_per_million_frames}</td><td>${h.r.makespan_s} s</td><td>${h.r.wasted_s} s</td></tr>`).join('')+'</table>';
+})}
+$('run').onclick=e=>run(true,e.target);$('again').onclick=e=>run(false,e.target);
+$('plan').onclick=e=>busy(e.target,'planout',async()=>{const d=await api('/api/plan',{model:$('model').value,deadline_s:+$('deadline').value});
+$('planout').innerHTML=(d.best?`<p class="ok">Cheapest that meets it: ${d.best.workers} GPU, batch ${d.best.batch_size}: ${d.best.makespan_s} s, $${d.best.cost_usd} (${d.best.gpu_utilisation_pct}% utilisation).</p>`:'<p class="bad">No pool of up to 8 GPUs meets that deadline with this model.</p>')+'<table><tr><th>GPUs</th><th>batch</th><th>wall clock</th><th>cost</th><th>in time</th></tr>'+d.options.map(o=>`<tr><td>${o.workers}</td><td>${o.batch_size}</td><td>${o.makespan_s} s</td><td>$${o.cost_usd}</td><td>${o.meets_deadline?'yes':'no'}</td></tr>`).join('')+'</table>'});
+function frame(d){const s=3;return `<div><div class="frame"><img src="/api/frame/${d.sample_id}.bmp" alt="frame ${d.sample_id}">`+d.detections.map(x=>`<div class="box" style="left:${x.box[0]*s}px;top:${x.box[1]*s}px;width:${x.box[2]*s}px;height:${x.box[3]*s}px">${esc(x.label)} ${x.confidence}</div>`).join('')+`</div><div class="cap">#${d.sample_id} · ${esc(d.camera)} · ${esc(d.condition)}</div></div>`}
+function askNow(){const m=$('model').value.startsWith('detector')?$('model').value:'detector-large';busy($('ask'),'askout',async()=>{const d=await api('/api/ask',{job,model:m,question:$('q').value}),r=d.result;
+$('askout').innerHTML=`<p>Filter written by: <b>${esc(d.source)}</b>${d.rejected?' · rejected: '+esc(d.rejected):''}</p><pre>db.results.find(${esc(JSON.stringify(d.filter))})</pre><p>${r.matched} frames matched · ${r.examined} of ${r.stored} documents examined${r.indexes_used.length?' (indexes: '+esc(r.indexes_used.join(', '))+')':''}</p><div class="grid">${r.docs.slice(0,12).map(frame).join('')}</div>`})}
+$('ask').onclick=askNow;document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{$('q').value=b.textContent;askNow()});
+$('eval').onclick=e=>busy(e.target,'evalout',async()=>{const d=await api('/api/eval'),names=Object.keys(d.table),groups=['vehicle','pedestrian','sign','day','night','fog','all'];
+$('evalout').innerHTML='<table><tr><th></th>'+names.map(n=>`<th>${n} recall</th><th>precision</th>`).join('')+'</tr>'+groups.map(g=>`<tr><td>${g}</td>`+names.map(n=>{const c=d.table[n][g];return `<td class="${c.recall<.8?'bad':'ok'}">${c.recall}</td><td>${c.recall?c.precision:'none found'}</td>`}).join('')+'</tr>').join('')+'</table><p class="'+(d.passed?'ok':'bad')+'">Regression gate: '+(d.passed?'passed':'failed')+' ('+Object.keys(d.checks).join('; ')+')</p>'});
+api('/api/models').then(m=>{models=m;$('model').innerHTML=m.map(x=>`<option${x.name==='detector-large'?' selected':''}>${x.name}</option>`).join('');$('model').onchange=note;note()});
+</script>
+</body>
+</html>
