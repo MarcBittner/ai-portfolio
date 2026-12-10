@@ -1003,3 +1003,18 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+
+  multicluster-placement-explainer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/multicluster-placement-explainer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/multicluster-placement-explainer/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run . eval
