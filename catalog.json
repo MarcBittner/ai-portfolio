@@ -2963,5 +2963,15 @@
     "name": "pms-agent-integration-desk",
     "tag": "A guest of a short-term rental asks for a late checkout. An agent has to change the booking and add a fee in the property management system (PMS).",
     "url": "https://pms-agent-integration-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-run-tracing-runbooks",
+    "tag": "AI agents fail in ways request logs do not show. A tool times out in step three, or an agent calls the same tool ten times, spends five times the money and still reports success.",
+    "url": "https://agent-run-tracing-runbooks.demo.tanglement.ai"
+  },
+  {
+    "name": "site-security-mcp-gateway",
+    "tag": "AI agents are starting to touch systems that open doors and show camera footage. This is a small gateway that sits between them: one MCP endpoint in front of access control, video, the staff directory and site runbooks.",
+    "url": "https://site-security-mcp-gateway.demo.tanglement.ai"
   }
 ]
