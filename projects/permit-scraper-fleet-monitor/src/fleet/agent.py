@@ -67,7 +67,7 @@ def model_mapping(cols: dict, visitor: str) -> tuple[dict | None, str]:
         "Map scraped column labels to schema fields. Answer with one JSON object only.",
         f"Columns with a sample value: {json.dumps(sample)}\nSchema fields: {', '.join(scrape.FIELDS)}. "
         "valuation is the cost of the construction job, not a fee. JSON of field to column label:",
-        visitor=visitor, max_tokens=110, timeout=15.0)
+        visitor=visitor, max_tokens=110, timeout=45.0)
     if out is None:
         return None, "No model configured; candidates come from the rules writer."
     if "error" in out:
