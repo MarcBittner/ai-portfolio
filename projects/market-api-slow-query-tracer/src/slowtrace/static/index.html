@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market data API: which query made that request slow?</title>
+<style>
+:root{--bg:#0f1419;--card:#19212a;--line:#2c3845;--text:#e6edf3;--dim:#93a4b5;--accent:#4cc2ff;--bad:#ff6b6b;--good:#4ade80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:4px 0}.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+button{background:#22303d;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit;margin:0 6px 6px 0}
+button:hover{border-color:var(--accent)}button.on{border-color:var(--accent);background:#123247}
+input{background:#0f1419;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:inherit;margin-right:6px}
+.stats{display:flex;flex-wrap:wrap;gap:22px}.stat b{display:block;font-size:22px}.bad{color:var(--bad)}.good{color:var(--good)}
+.span{display:grid;grid-template-columns:230px 1fr 80px;gap:8px;align-items:center;padding:2px 6px;border:1px solid transparent;border-radius:6px;font-size:13px}
+.span.culprit{border-color:var(--bad);background:#3a1d22}.bar{height:9px;background:var(--accent);border-radius:4px;min-width:2px}.culprit .bar{background:var(--bad)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:7px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:13px;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.scroll{overflow-x:auto}@media(max-width:600px){.span{grid-template-columns:130px 1fr 65px}}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Which query made that request slow?</h1>
+<p>A latency SLO monitor for a market data API. It pages on error budget burn, follows the slowest request down to the statement behind it, and tries a fix on a copy of the data before anyone applies it.</p>
+<p class="dim">Trades are invented. Queries, query plans and step counts are real SQLite; milliseconds are a fixed cost per unit of work.</p>
+
+<div class="card"><h2>1. Pick an incident</h2><div id="scenarios"></div><p id="blurb" class="dim"></p></div>
+<div class="card"><h2>2. Is it worth waking someone?</h2><div class="stats" id="stats"></div><p id="page"></p></div>
+<div class="card"><h2>3. Where the slowest request spent its time</h2><p class="dim" id="traceHead"></p><div id="trace"></div>
+  <p id="cause"></p><h2 id="evTitle" style="margin-top:12px"></h2><pre id="evidence"></pre>
+  <button id="ask">Ask a model for a second opinion</button><p id="model" class="dim"></p></div>
+<div class="card"><h2>4. Try a fix on a copy of the data</h2><div id="fixes"></div><div id="trial"></div>
+  <p id="approve" hidden><input id="who" placeholder="Approver name" maxlength="60"><button id="apply">Approve and apply</button></p><p id="applied"></p></div>
+<div class="card"><h2>5. Does it hold up?</h2><button id="eval">Run the eval</button><button id="rules">Show the alert rules</button><div class="scroll" id="evalOut"></div><pre id="rulesOut" hidden></pre></div>
+<p class="dim" style="margin-top:14px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/market-api-slow-query-tracer">Code and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let scenario, fix, list = [];
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const api = async (path, body) => {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error("request failed: " + r.status);
+  return r.json();
+};
+
+async function open(key) {
+  scenario = key; fix = null;
+  [...$("scenarios").children].forEach(b => b.classList.toggle("on", b.dataset.key === key));
+  $("blurb").textContent = list.find(s => s.key === key).blurb;
+  $("model").textContent = $("applied").textContent = ""; $("trial").replaceChildren(); $("approve").hidden = true;
+  const d = await api("/api/open", {scenario: key});
+  if (scenario !== key) return;
+  const s = d.slo;
+  $("stats").replaceChildren(...[["Typical request (p50)", Math.round(s.p50_ms) + " ms"], ["Slowest 1% (p99)", Math.round(s.p99_ms) + " ms", s.p99_ms > s.threshold_ms],
+    ["Over 250 ms", Math.round(s.slow_share * 100) + "%", s.slow_share > .01], ["Burn rate, 1 hour", s.burn_1h + "x", s.burn_1h > 14.4], ["Burn rate, 5 min", s.burn_5m + "x", s.burn_5m > 14.4]]
+    .map(([name, value, bad]) => { const n = el("div", undefined, "stat"); n.append(el("span", name, "dim"), el("b", value, bad ? "bad" : "")); return n; }));
+  $("page").textContent = s.why + " Target: 99% of requests within 250 ms."; $("page").className = s.page ? "bad" : "good";
+  const t = d.trace;
+  $("traceHead").textContent = `${t.endpoint} · ${t.symbols} symbol(s) · ${t.rows.toLocaleString()} rows · ${Math.round(t.ms)} ms · trace ${t.trace_id}`;
+  const max = Math.max(...t.spans.map(x => x.ms));
+  const culprit = t.spans.find(x => x.id === d.found.span_id);
+  let shown = t.spans;
+  if (t.spans.length > 12) shown = [...t.spans.slice(0, 7), ...t.spans.slice(-3)];
+  if (!shown.includes(culprit)) shown.splice(1, 0, culprit);
+  $("trace").replaceChildren(...shown.map(x => {
+    const row = el("div", undefined, "span" + (x.id === d.found.span_id ? " culprit" : ""));
+    const bar = el("div", undefined, "bar"); bar.style.width = (100 * x.ms / max) + "%";
+    const cell = el("div"); cell.append(bar);
+    row.append(el("div", x.name), cell, el("div", x.ms.toFixed(1) + " ms"));
+    return row;
+  }));
+  if (shown.length < t.spans.length) $("trace").append(el("p", `… ${t.spans.length - shown.length} more spans like these`, "dim"));
+  $("cause").textContent = `Cause: ${d.found.text}. It accounts for ${Math.round(d.found.share * 100)}% of the time in slow requests.`;
+  $("evTitle").textContent = d.evidence.title; $("evidence").textContent = d.evidence.lines.join("\n");
+  $("fixes").replaceChildren(...d.fixes.map(f => { const b = el("button", f.text); b.dataset.key = f.key; b.onclick = () => tryFix(f.key); return b; }));
+}
+
+async function tryFix(key) {
+  const at = scenario;
+  fix = key; $("applied").textContent = "";
+  [...$("fixes").children].forEach(b => b.classList.toggle("on", b.dataset.key === key));
+  const r = await api("/api/try", {scenario, fix: key});
+  if (scenario !== at || fix !== key) return;
+  $("trial").replaceChildren(el("p", r.verdict, r.passed ? "good" : "bad"), el("pre", [`slowest request: ${r.before_ms} ms → ${r.after_ms} ms`, ...r.detail].join("\n")));
+  $("approve").hidden = !r.passed;
+}
+
+$("apply").onclick = async () => {
+  const r = await api("/api/apply", {scenario, fix, approver: $("who").value});
+  $("applied").textContent = r.why; $("applied").className = r.applied ? "good" : "bad";
+};
+$("ask").onclick = async () => {
+  const at = scenario;
+  $("model").textContent = "Asking… the free model can take a few seconds.";
+  const r = await api("/api/investigate", {scenario});
+  if (scenario === at) $("model").textContent = r.note + (r.answered ? ` (answered by ${r.model}, ${r.tier} tier)` : "");
+};
+$("eval").onclick = async () => {
+  $("evalOut").textContent = "Running…";
+  const r = await api("/api/eval");
+  const table = el("table");
+  const head = el("tr"); ["Injected fault", "Cause named", "Paging right", "Right fix passes", "Wrong fixes rejected"].forEach(h => head.append(el("th", h))); table.append(head);
+  r.rows.forEach(x => { const tr = el("tr"); [x.fault, x.cause_named, x.paging_right, x.right_fix_passes, x.wrong_fixes_rejected].forEach(v => tr.append(el("td", v))); table.append(tr); });
+  $("evalOut").replaceChildren(table, el("p", r.note, "dim"));
+};
+$("rules").onclick = async () => { $("rulesOut").textContent = await (await fetch("/api/rules.yaml")).text(); $("rulesOut").hidden = false; };
+
+api("/api/scenarios").then(s => {
+  list = s;
+  $("scenarios").replaceChildren(...s.map(x => { const b = el("button", x.title); b.dataset.key = x.key; b.onclick = () => open(x.key); return b; }));
+  open(s[0].key);
+});
+</script>
+</body>
+</html>
