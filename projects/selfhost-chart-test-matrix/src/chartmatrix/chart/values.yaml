@@ -1,0 +1,33 @@
+image:
+  registry: ghcr.io/example-vault
+  tag: "2026.12.0"
+replicas: 2
+ingress:
+  className: nginx
+  host: vault.example.internal
+tls:
+  certManager: true
+  secretName: vault-tls
+securityContext:
+  runAsUser: 1000
+  runAsNonRoot: true
+  hardened: false
+attachments:
+  storageClass: default
+  accessMode: ReadWriteOnce
+  size: 10Gi
+database:
+  internal: true
+  externalHost: ""
+  image: mcr.microsoft.com/mssql/server:2022-latest
+  storageClass: default
+  memory: 2Gi
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+migration:
+  resources: {}
+autoscaling:
+  enabled: true
+  maxReplicas: 6

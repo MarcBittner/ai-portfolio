@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-host Helm chart test matrix</title>
+<style>
+:root{--bg:#0f1420;--card:#182032;--line:#2b3650;--fg:#e7ecf6;--mut:#9aa7c0;--ok:#2fbf71;--bad:#ef5b5b;--acc:#5b8def}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer;margin:0 8px 8px 0}
+button.alt{background:#2b3650}button:disabled{opacity:.5;cursor:wait}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;font-size:13px}
+th.row,td.row{text-align:left;white-space:nowrap}
+td.cell{cursor:default;font-weight:600}
+td.pass{color:var(--ok)}td.fail{background:#4a2230;color:#ffb3b3;cursor:pointer}
+.good{color:var(--ok);font-weight:600}.badc{color:var(--bad);font-weight:600}
+pre{background:#0b0f19;border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;font-size:12.5px;margin:6px 0}
+.item{border-top:1px solid var(--line);padding:10px 0}
+textarea,select{width:100%;background:#0b0f19;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px ui-monospace,monospace}
+select{width:auto;margin-bottom:8px;font-family:inherit}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 9px;font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Self-host Helm chart test matrix</h1>
+<p>Your customers install your password vault on clusters you never see. This renders the Helm chart with real <code>helm template</code> for six kinds of customer cluster and shows what would break on each, before they open a ticket.</p>
+<p class="mut">The chart and clusters are sample data. Nothing is deployed to any cluster.</p>
+
+<section>
+<h2>1. Test the released chart</h2>
+<button id="run">Run default values</button>
+<button id="fix" class="alt">Apply suggested values and re-render</button>
+<p id="summary" aria-live="polite" class="mut">Rendering…</p>
+<div class="scroll"><table id="matrix"></table></div>
+<div id="detail"></div>
+</section>
+
+<section>
+<h2>2. Gate a community pull request</h2>
+<p class="mut">A contributor adds a log shipper to the chart. It renders cleanly. Does it install?</p>
+<button id="pr">Test the pull request</button>
+<div id="prout" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>3. Triage a community issue</h2>
+<p class="mut">A model picks which known breakage explains the report and drafts the reply. It can only pick failures the matrix found.</p>
+<select id="issue" aria-label="Sample issue"></select>
+<textarea id="itext" rows="4" aria-label="Issue text"></textarea>
+<p><button id="triage">Triage this issue</button></p>
+<div id="tout" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>4. Try a customer's values file</h2>
+<select id="prof" aria-label="Cluster"></select>
+<textarea id="vals" rows="7" aria-label="Values YAML">ingress:
+  className: alb
+attachments:
+  storageClass: efs
+  accessMode: ReadWriteMany
+</textarea>
+<p><button id="check">Render and check</button></p>
+<div id="cout" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function get(url, body) {
+  const r = await fetch(url, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'request failed (' + r.status + ')');
+  return j;
+}
+const failHtml = f => `<div class="item"><b>${esc(f.object)}</b><p>${esc(f.why)}</p>${f.chart_change ? `<p class="badc">Chart change needed: ${esc(f.chart_change)}</p>` : ''}</div>`;
+let data;
+function draw() {
+  const ps = data.profiles;
+  $('matrix').innerHTML = '<tr><th class="row">Check</th>' + ps.map(p => `<th title="${esc(p.note)}">${esc(p.name)}<br><span class="mut">k8s ${p.kube}</span></th>`).join('') + '</tr>' +
+    data.checks.map(c => `<tr><td class="row">${esc(c.label)}</td>` + ps.map(p => p.cells[c.id] === 'pass'
+      ? '<td class="cell pass">pass</td>' : `<td class="cell fail" tabindex="0" data-p="${p.id}" data-c="${c.id}">breaks</td>`).join('') + '</tr>').join('') +
+    '<tr><th class="row">Verdict</th>' + ps.map(p => `<td class="${p.verdict === 'installs' ? 'good' : 'badc'}">${p.verdict}</td>`).join('') + '</tr>';
+  $('summary').innerHTML = `<b class="${data.installs === data.total ? 'good' : 'badc'}">${data.installs} of ${data.total} clusters install</b> · ${data.failures} problems. ` +
+    (data.fixed ? 'Re-rendered with per-cluster values.' : 'Click a red cell to see why.');
+  for (const td of document.querySelectorAll('td.fail')) {
+    td.onclick = () => show(td.dataset.p, td.dataset.c);
+    td.onkeydown = e => { if (e.key === 'Enter') show(td.dataset.p, td.dataset.c); };
+  }
+}
+function show(pid, cid) {
+  const p = data.profiles.find(x => x.id === pid), fs = p.failures.filter(f => f.check === cid);
+  $('detail').innerHTML = `<h2 style="margin-top:14px">${esc(p.name)}</h2><p class="mut">${esc(p.note)}</p>` + fs.map(failHtml).join('');
+}
+function showFixes() {
+  $('detail').innerHTML = '<h2 style="margin-top:14px">Values file per cluster</h2>' + data.profiles.map(p =>
+    `<div class="item"><b>${esc(p.name)}</b> <span class="${p.verdict === 'installs' ? 'good' : 'badc'}">${p.verdict}</span><pre>${esc(p.overrides_yaml || '# defaults work')}</pre>` +
+    p.chart_changes.map(c => `<p class="mut">Still owed in the chart: ${esc(c)}</p>`).join('') + '</div>').join('');
+}
+async function load(fixed) {
+  $('run').disabled = $('fix').disabled = true;
+  $('summary').textContent = 'Rendering…';
+  try {
+    data = await get('/api/matrix?fixed=' + fixed);
+    draw();
+    if (fixed) showFixes(); else { const p = data.profiles.find(x => x.failures.length); if (p) show(p.id, p.failures[0].check); }
+  } catch (e) { $('summary').textContent = e.message; }
+  $('run').disabled = $('fix').disabled = false;
+}
+$('run').onclick = () => load(false);
+$('fix').onclick = () => load(true);
+$('pr').onclick = async () => {
+  $('pr').disabled = true; $('prout').textContent = 'Rendering the pull request…';
+  try {
+    const r = await get('/api/pr');
+    $('prout').innerHTML = `<p class="badc">Verdict: ${esc(r.verdict)} · ${r.new_failures.length} new problems on ${r.profiles_hit.length} cluster types</p><pre>${esc(r.template)}</pre>` +
+      r.new_failures.map(f => `<div class="item"><b>${esc(f.profile_name)}</b>: ${esc(f.why)}</div>`).join('');
+  } catch (e) { $('prout').textContent = e.message; }
+  $('pr').disabled = false;
+};
+$('triage').onclick = async () => {
+  $('triage').disabled = true; $('tout').textContent = 'Asking the model (can take up to a minute on the free tier)…';
+  try {
+    const r = await get('/api/triage', {text: $('itext').value});
+    $('tout').innerHTML = `<p><b>Cause:</b> ${esc(r.match.profile_name)} · ${esc(r.match.object)} <span class="tag">picked by ${esc(r.picked_by)}</span></p>` +
+      `<p><b>Draft reply</b> <span class="tag">${esc(r.label || r.tier)}</span></p><p>${esc(r.reply)}</p>` +
+      (r.match.fix_yaml ? `<pre>${esc(r.match.fix_yaml)}</pre>` : `<p class="badc">${esc(r.match.chart_change)}</p>`) +
+      '<p class="mut">Nothing is posted. A maintainer reviews and sends.</p>';
+  } catch (e) { $('tout').textContent = e.message; }
+  $('triage').disabled = false;
+};
+$('check').onclick = async () => {
+  $('cout').textContent = 'Rendering…';
+  try {
+    const r = await get('/api/check', {profile: $('prof').value, values: $('vals').value});
+    $('cout').innerHTML = `<p class="${r.verdict === 'installs' ? 'good' : 'badc'}">${r.verdict} · ${r.objects} objects rendered · ${r.failures.length} problems</p>` + r.failures.map(failHtml).join('');
+  } catch (e) { $('cout').innerHTML = `<p class="badc">${esc(e.message)}</p>`; }
+};
+(async () => {
+  const list = await get('/api/issues');
+  $('issue').innerHTML = list.map(i => `<option value="${i.id}">${esc(i.title)}</option>`).join('');
+  const pick = () => { const i = list.find(x => x.id === $('issue').value); $('itext').value = i.title + '. ' + i.body; $('tout').innerHTML = ''; };
+  $('issue').onchange = pick; pick();
+  await load(false);
+  $('prof').innerHTML = data.profiles.map(p => `<option value="${p.id}"${p.id === 'eks' ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+})();
+</script>
+</body>
+</html>
