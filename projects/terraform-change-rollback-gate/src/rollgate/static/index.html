@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terraform change rollback gate</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:920px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:16px}
+button,select,input{font:inherit;padding:7px 12px;border:1px solid #b8c0c8;border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+textarea{width:100%;box-sizing:border-box;height:180px;font:12px ui-monospace,monospace}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ed;vertical-align:top}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;color:#fff}
+.block{background:#b91c1c}.needs-approval{background:#b45309}.auto-apply{background:#15803d}
+code{font-size:12.5px}.muted{color:#5c6773;font-size:13px}.alarm{color:#b91c1c;font-weight:600}
+label{display:block;margin:4px 0}
+</style>
+</head>
+<body><main>
+<h1>Terraform change rollback gate</h1>
+<p>Before <code>terraform apply</code> touches AWS: how risky is this change, and how will you undo it if it goes wrong? The examples are for a fictional roadside dispatch service. Nothing touches a real cloud.</p>
+<div class="card">
+  <select id="sample" aria-label="Example change"></select>
+  <button class="primary" id="go">Review plan</button>
+  <details><summary>Plan JSON (edit it, or paste the output of <code>terraform show -json</code>)</summary><textarea id="plan" aria-label="Plan JSON"></textarea></details>
+</div>
+<div class="card" id="result" hidden>
+  <h2><span class="badge" id="verdict"></span> risk <span id="score"></span>/100</h2>
+  <p><b>Rollback strategy: <span id="sname"></span>.</b> <span id="show"></span></p>
+  <table id="findings"></table>
+</div>
+<div class="card" id="actions" hidden>
+  <h2>Change record</h2>
+  <div id="pre"></div>
+  <p><input id="approver" placeholder="Approver name" aria-label="Approver name"> <button id="approve">Approve apply</button></p>
+  <p id="amsg" role="status"></p>
+  <p><button id="drill">Rehearse a bad deploy</button> <button id="note">Ask the model for the reviewer note</button></p>
+  <table id="steps"></table>
+  <p id="ntext"></p><p class="muted" id="nsrc"></p>
+</div>
+<div class="card">
+  <h2>Does the gate get it right?</h2>
+  <button id="eval">Run the labelled cases</button>
+  <p id="esum"></p><table id="etable"></table>
+</div>
+<p class="muted">The score, verdict and rollback strategy come from tested code. The model only writes the note, and the note is thrown away if it contradicts the review. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/terraform-change-rollback-gate">Code and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let samples = {}, current = null;
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'request failed');
+  return d;
+}
+function pick() { $('plan').value = JSON.stringify(samples[$('sample').value].plan, null, 1); review(); }
+async function review() {
+  $('amsg').textContent = ''; $('ntext').textContent = ''; $('nsrc').textContent = ''; $('steps').innerHTML = '';
+  let r;
+  try { current = JSON.parse($('plan').value); r = await api('/api/review', {plan: current}); }
+  catch (e) { $('result').hidden = false; $('actions').hidden = true; $('verdict').textContent = 'unreadable'; $('verdict').className = 'badge block'; $('score').textContent = '-'; $('sname').textContent = '-'; $('show').textContent = e.message; $('findings').innerHTML = ''; return; }
+  $('result').hidden = false; $('actions').hidden = false;
+  $('verdict').textContent = {block:'Blocked', 'needs-approval':'Needs approval', 'auto-apply':'Auto-apply'}[r.verdict];
+  $('verdict').className = 'badge ' + r.verdict;
+  $('score').textContent = r.score; $('sname').textContent = r.strategy_name; $('show').textContent = r.strategy_how;
+  $('findings').innerHTML = '<tr><th>Resource</th><th>Change</th><th>Why it matters</th><th>Points</th></tr>' + r.findings.map(f => `<tr><td><code>${esc(f.address)}</code></td><td>${esc(f.action)}</td><td>${esc(f.reason)}</td><td>${f.points}</td></tr>`).join('');
+  $('pre').innerHTML = r.preconditions.length ? '<p>Confirm before apply:</p>' + r.preconditions.map(p => `<label><input type="checkbox" value="${esc(p)}"> ${esc(p)}</label>`).join('') : '';
+}
+$('sample').onchange = pick;
+$('go').onclick = review;
+$('approve').onclick = async () => {
+  const met = [...$('pre').querySelectorAll('input:checked')].map(i => i.value);
+  try { $('amsg').textContent = (await api('/api/approve', {plan: current, approver: $('approver').value, met})).message; }
+  catch (e) { $('amsg').textContent = e.message; }
+};
+$('drill').onclick = async () => {
+  try {
+    const d = await api('/api/drill', {plan: current});
+    $('steps').innerHTML = `<tr><th>Time</th><th>What happens</th><th>Error rate (alarm above ${d.threshold}%)</th></tr>` + d.steps.map(s => `<tr><td>${s.t}</td><td>${esc(s.what)}</td><td class="${s.alarm ? 'alarm' : ''}">${s.error_rate}%</td></tr>`).join('');
+  } catch (e) { $('steps').innerHTML = `<tr><td class="alarm">${esc(e.message)}</td></tr>`; }
+};
+$('note').onclick = async () => {
+  $('note').disabled = true; $('ntext').textContent = 'The model is writing (it runs on a small CPU box, so this can take half a minute)...'; $('nsrc').textContent = '';
+  try { const n = await api('/api/note', {plan: current}); $('ntext').textContent = n.text; $('nsrc').textContent = n.source; }
+  catch (e) { $('ntext').textContent = e.message; }
+  $('note').disabled = false;
+};
+$('eval').onclick = async () => {
+  const d = await api('/api/eval');
+  $('esum').textContent = `This gate: ${d.gate_correct} of ${d.total} correct. The shortcut rule "block any delete, apply everything else": ${d.baseline_correct} of ${d.total}.`;
+  $('etable').innerHTML = '<tr><th>Case</th><th>Correct answer</th><th>This gate</th><th>Shortcut rule</th></tr>' + d.rows.map(r => `<tr><td>${esc(r.case)}</td><td>${r.expected}</td><td class="${r.ok ? '' : 'alarm'}">${r.got}</td><td class="${r.baseline_ok ? '' : 'alarm'}">${r.baseline}</td></tr>`).join('');
+};
+api('/api/samples').then(s => { samples = s; $('sample').innerHTML = Object.entries(s).map(([k, v]) => `<option value="${k}">${esc(v.title)}</option>`).join(''); pick(); });
+</script>
+</body></html>
