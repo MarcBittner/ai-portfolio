@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-tenant launch review</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:16px 20px}h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 14px;cursor:pointer;margin:0 8px 8px 0;font:inherit}
+button.on{border-color:var(--acc);background:#1b2838}button.act{background:var(--acc);color:#04111f;border:0;font-weight:600}button:disabled{opacity:.5;cursor:wait}
+pre{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}code{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}button{max-width:100%}
+.ok{color:var(--ok)}.no{color:var(--bad)}.note{color:var(--mute);font-size:13px}#verdict{font-size:19px;font-weight:600}
+</style></head><body>
+<header><h1>Single-tenant launch review</h1>
+<p>A large bank wants its own copy of your product. One template gives you the Terraform, the security review, a region-loss test and answers for the bank's security team. All tenants are made up; nothing is deployed.</p></header>
+<main>
+<div class="panel"><h2>1. Pick a tenant</h2><div id="tenants"></div></div>
+<div class="panel"><div id="verdict">Loading</div><p class="note" id="sum"></p><div id="roadmap"></div><button class="act" id="fix">2. Apply the fixes</button></div>
+<div class="panel"><h2>Security review checklist</h2><table id="controls"></table></div>
+<div class="cols"><div class="panel"><h2>Region-loss recovery test (simulated)</h2><div id="drill"></div></div>
+<div class="panel"><h2>Terraform for this tenant</h2><pre id="tf"></pre></div></div>
+<div class="panel"><h2>3. The bank's security team asks</h2><div id="qs"></div>
+<label class="note"><input type="checkbox" id="model" checked> Let a model draft the answer (code checks it before you see it)</label><div id="answer"></div></div>
+<div class="panel"><h2>4. Try to slip an overclaim past the check</h2><p class="note">Hand-written bad answers about the first-draft bank.</p><div id="bad"></div><div id="badout"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let data,settings;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});if(!r.ok)throw new Error(r.status);return r.json()};
+const buttons=(el,items,fn)=>{$(el).innerHTML=items.map(([id,t])=>`<button data-id="${id}">${esc(t)}</button>`).join("");$(el).querySelectorAll("button").forEach(b=>b.onclick=()=>fn(b.dataset.id,b))};
+const mark=b=>{b.parentNode.querySelectorAll("button").forEach(o=>o.classList.toggle("on",o===b))};
+function show(a){
+ $("verdict").textContent=a.verdict;$("verdict").className=a.ready?"ok":"no";
+ $("sum").textContent=a.ready?"Every control passes and the recovery test passes.":`${a.roadmap.length} gaps, ${a.blocking} of them would stop a bank's review. About ${a.days} engineer-days.`;
+ $("roadmap").innerHTML=a.roadmap.length?"<p class='note'>Roadmap order (blockers first, then smallest):</p><ol>"+a.roadmap.map(c=>`<li>${esc(c.fix)} <span class="note">${c.days} d${c.blocking?", blocker":""}</span></li>`).join("")+"</ol>":"";
+ $("fix").hidden=!a.roadmap.length;
+ $("controls").innerHTML=a.controls.map(c=>`<tr><td class="${c.passed?"ok":"no"}">${c.passed?"PASS":"FAIL"}</td><td>${esc(c.title)}<br><code>${esc(c.evidence)}</code></td><td class="note">SOC 2 ${esc(c.soc2)}</td></tr>`).join("");
+ const r=a.recovery;$("drill").innerHTML=`<p class="${r.passed?"ok":"no"}">${esc(r.summary)}</p><table>`+r.steps.map(s=>`<tr><td>${s.at===null?"never":"+"+s.at+" min"}</td><td>${esc(s.what)}</td></tr>`).join("")+`</table><p class="note">Targets: back within ${data.targets.rto_target_min} min, lose at most ${data.targets.rpo_target_min} min of data.</p>`;
+ $("tf").textContent=a.terraform;$("answer").innerHTML="";$("qs").querySelectorAll("button").forEach(b=>b.classList.remove("on"));
+}
+async function pick(id,b){mark(b);settings={...data.tenants[id].settings};show(await post("/api/assess",{settings}))}
+async function ask(q,b){
+ mark(b);const model=$("model").checked;$("answer").innerHTML=`<p class="note">${model?"Asking the model. A small free model can take up to a minute.":"Working"}</p>`;
+ const all=$("qs").querySelectorAll("button");all.forEach(o=>o.disabled=true);
+ try{const a=await post("/api/answer",{settings,question:q,use_model:model});
+  const head={yes:"Yes",partly:"Partly",no:"Not yet"}[a.claim];
+  $("answer").innerHTML=`<p><b class="${a.claim==="yes"?"ok":"no"}">${head}.</b> ${esc(a.answer)}</p><p class="note">${a.source==="model"?`Drafted by a model (${esc(a.tier)} tier${a.model?", "+esc(a.model):""}) and passed the check.`:"Built from the review findings, no model."} ${esc(a.note)}<br>Evidence: ${a.findings.map(f=>`<code>${f.id}: ${esc(f.evidence)}</code>`).join(" · ")}</p>`;
+ }catch(e){$("answer").innerHTML="<p class='no'>That request failed. Try again.</p>"}
+ all.forEach(o=>o.disabled=false);
+}
+(async()=>{data=await (await fetch("/api/tenants")).json();
+ buttons("tenants",Object.entries(data.tenants).map(([k,v])=>[k,v.title]),pick);
+ buttons("qs",Object.entries(data.questions),ask);
+ buttons("bad",data.overclaims.map(o=>[o.id,o.title]),async(id,b)=>{mark(b);const r=await post("/api/overclaim/"+id);$("badout").innerHTML=`<p>Draft: "${esc(r.draft)}"</p><p class="${r.accepted?"no":"ok"}">${r.accepted?"Accepted":"Rejected: "+esc(r.reason)}</p>`});
+ $("fix").onclick=async()=>{const a=await post("/api/fix",{settings});settings=a.settings;show(a)};
+ $("tenants").querySelector("button").click();
+})();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
