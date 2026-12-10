@@ -1,0 +1,10 @@
+SECRET_KEY = "demo-only-no-sessions-or-signing"
+DEBUG = False
+ALLOWED_HOSTS = ["*"]
+ROOT_URLCONF = "guideagent.web"
+INSTALLED_APPS = ["guideagent.library"]
+MIDDLEWARE = ["django.middleware.common.CommonMiddleware"]
+DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": "/tmp/guides.sqlite3"}}
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+USE_TZ = True
