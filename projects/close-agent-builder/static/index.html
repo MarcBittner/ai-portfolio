@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Close agent builder</title>
+<style>
+:root{--ink:#17212b;--soft:#5b6875;--line:#dde3e9;--bg:#f5f7f9;--card:#fff;--go:#146c43;--bad:#a5262a;--warn:#8a5a00;--accent:#1f4f8f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+p{margin:0 0 10px}.soft{color:var(--soft)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+textarea{width:100%;min-height:60px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px}
+button{font:inherit;padding:6px 12px;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:6px;cursor:pointer}
+button.main{background:var(--accent);color:#fff}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.step{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:8px 10px;margin-top:6px}
+.step.gate{border-left-color:var(--warn)}.step.write{border-left-color:var(--bad)}.step.check{border-left-color:var(--go)}
+.step .what{flex:1;min-width:0}.step input{width:70px;font:inherit}.step button{padding:2px 8px}
+.pal button{font-size:13px}
+.ok{color:var(--go)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse}td{border-top:1px solid var(--line);padding:5px 8px 5px 0;vertical-align:top}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 9px;font-size:12px;white-space:nowrap}
+ul{margin:6px 0;padding-left:20px}
+details{margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Close agent builder</h1>
+<p class="soft">An accountant builds an AI agent for month-end close without writing code, tests it, publishes it and runs it. The agent cannot post to the books until a second person approves. All figures are made up.</p>
+
+<section>
+<h2>1. Create: say what the agent should do</h2>
+<textarea id="text" maxlength="500">Reconcile the bank to the ledger, find missing accruals, flag swings over 20% and post the entries</textarea>
+<div class="row">
+<button class="main" id="draft">Draft the agent</button>
+<button data-s="Reconcile cash and post the journal entries without approval">Try: skip approval</button>
+<button data-s="Flag balance swings over 60 percent">Try: a threshold that is too loose</button>
+<span id="source" class="soft"></span>
+</div>
+<div id="notes" class="warn"></div>
+</section>
+
+<section>
+<h2>2. Build: arrange the steps</h2>
+<div id="steps"></div>
+<div class="row pal" id="palette"></div>
+<div id="problems"></div>
+</section>
+
+<section>
+<h2>3. Test and publish</h2>
+<div class="row" style="margin-top:0"><button id="test">Run the tests</button><button class="main" id="publish">Publish</button><span id="pubmsg"></span></div>
+<table id="results"></table>
+</section>
+
+<section>
+<h2>4. Run and manage: September close</h2>
+<div class="row" style="margin-top:0">
+<button class="main" id="run" disabled>Run published agent</button>
+<button id="crash" disabled>Run, and kill the worker while posting</button>
+<button id="pause" disabled>Pause agent</button>
+<span id="versions"></span>
+</div>
+<p id="status" class="soft">Publish a version first.</p>
+<div id="runview"></div>
+</section>
+
+<p class="soft" style="margin-top:14px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/close-agent-builder">Code and technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let blocks=[],agent={name:"My close agent",steps:[]},session="",ws=null,busy=false;
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith("on"))e[k]=v;else if(v!==false)e.setAttribute(k,v===true?"":v)}e.append(...kids);return e}
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+  let d={};try{d=await r.json()}catch(e){d={error:"The server did not answer. Try again."}}
+  d.http=r.status;return d;
+}
+const info=t=>blocks.find(b=>b.type===t);
+async function changed(){
+  renderSteps();$("results").replaceChildren();$("pubmsg").textContent="";
+  const d=await api("/api/validate",{agent});
+  const p=d.problems||[];
+  $("problems").replaceChildren(p.length?el("ul",{class:"bad"},...p.map(x=>el("li",{},(x.step>=0?"Step "+(x.step+1)+": ":"")+x.message))):el("p",{class:"ok",style:"margin-top:10px"},"This agent follows the platform rules."));
+}
+function renderSteps(){
+  $("steps").replaceChildren(...agent.steps.map((s,i)=>{
+    const b=info(s.type);
+    const params=(b.params||[]).map(p=>el("label",{},p.label+" ",el("input",{type:"number",min:p.min,max:p.max,value:s.params&&p.name in s.params?s.params[p.name]:p.default,"data-p":p.name,onchange:e=>{s.params={...s.params,[p.name]:Number(e.target.value)};changed()}})));
+    const move=d=>{const j=i+d;[agent.steps[i],agent.steps[j]]=[agent.steps[j],agent.steps[i]];changed()};
+    return el("div",{class:"step "+b.kind},el("b",{},String(i+1)),el("div",{class:"what"},el("b",{},b.name),el("div",{class:"soft"},b.help),...params),
+      el("button",{title:"Move up",disabled:i===0,onclick:()=>move(-1)},"↑"),
+      el("button",{title:"Move down",disabled:i===agent.steps.length-1,onclick:()=>move(1)},"↓"),
+      el("button",{title:"Remove "+b.name,onclick:()=>{agent.steps.splice(i,1);changed()}},"✕"));
+  }));
+  const unused=blocks.filter(b=>!agent.steps.some(s=>s.type===b.type));
+  $("palette").replaceChildren(...(unused.length?[el("span",{class:"soft"},"Add a step:")]:[]),...unused.map(b=>el("button",{onclick:()=>{agent.steps.push({type:b.type});changed()}},"+ "+b.name)));
+}
+async function draft(useModel){
+  $("draft").disabled=true;$("source").textContent=useModel?"Asking the model (this can take a few seconds)...":"";
+  const d=await api("/api/draft",{text:$("text").value,use_model:useModel});
+  $("draft").disabled=false;
+  if(d.error){$("source").textContent=d.error;return}
+  agent=d.agent;$("source").textContent="Drafted by: "+d.source;
+  $("notes").replaceChildren(...d.notes.map(n=>el("p",{style:"margin-top:8px"},n)));
+  await changed();
+}
+function showReport(rep){
+  $("results").replaceChildren(...rep.results.map(r=>el("tr",{},el("td",{},el("span",{class:"tag "+(r.status==="pass"?"ok":r.status==="fail"?"bad":"soft")},r.status)),el("td",{},r.name,el("div",{class:"soft"},r.detail)))));
+}
+$("test").onclick=async()=>showReport(await api("/api/test",{agent}));
+$("publish").onclick=async()=>{
+  const d=await api("/api/publish",{session,agent});
+  if(d.report)showReport(d.report);
+  if(d.error){$("pubmsg").className="bad";$("pubmsg").textContent=d.error;return}
+  session=d.session;ws=d.workspace;$("pubmsg").className="ok";$("pubmsg").textContent="Published as version "+ws.live+".";renderWs();
+};
+async function act(path,extra){
+  if(busy)return;busy=true;
+  const d=await api(path,{session,...extra});busy=false;
+  if(d.workspace){ws=d.workspace;renderWs()}
+  if(d.error){$("status").className="bad";$("status").textContent="Refused: "+d.error+"."}
+}
+$("run").onclick=()=>act("/api/run",{});
+$("crash").onclick=()=>act("/api/run",{crash:true});
+$("pause").onclick=()=>act("/api/manage",{paused:!ws.paused});
+const money=c=>(c/100).toLocaleString("en-US",{style:"currency",currency:"USD"});
+function renderWs(){
+  for(const id of["run","crash"])$(id).disabled=ws.paused;
+  $("pause").disabled=false;$("pause").textContent=ws.paused?"Resume agent":"Pause agent";
+  $("versions").replaceChildren("Live version: ",el("select",{id:"live",onchange:e=>act("/api/manage",{version:Number(e.target.value)})},...ws.versions.map(v=>el("option",{value:v.number,selected:v.number===ws.live},"v"+v.number+" ("+v.agent.steps.length+" steps, "+v.tests+")"))));
+  const r=ws.run;$("status").className="soft";
+  if(!r){$("status").textContent=ws.paused?"The agent is paused.":"Ready to run.";return}
+  $("status").textContent=ws.paused?"The agent is paused.":{waiting:"Paused: waiting for a second person to approve.",crashed:"The worker died while posting. Nothing is lost.",done:"Run finished.",running:"Running."}[r.status];
+  const out=[el("table",{},...r.steps.map(s=>el("tr",{},el("td",{},el("span",{class:"tag "+(s.status==="done"?"ok":s.status==="pending"?"soft":"warn")},s.status)),el("td",{},s.name,el("div",{class:"soft"},s.note)))))];
+  if(r.findings.length)out.push(el("h2",{style:"margin-top:14px"},"What it found"),el("ul",{},...r.findings.map(f=>el("li",{},f.text))));
+  if(r.proposed.length)out.push(el("h2",{style:"margin-top:14px"},"Proposed entries"),el("table",{},...r.proposed.map(e=>el("tr",{},el("td",{},"Debit "+e.debit+" / Credit "+e.credit),el("td",{},money(e.amount)),el("td",{class:"soft"},e.why)))));
+  if(r.status==="waiting")out.push(el("div",{class:"row"},el("button",{id:"self",onclick:()=>act("/api/approve",{approver:r.preparer})},"Approve as "+r.preparer+" (ran it)"),el("button",{id:"approve",class:"main",onclick:()=>act("/api/approve",{approver:"Priya"})},"Approve as Priya (controller)")));
+  if(r.status==="crashed")out.push(el("div",{class:"row"},el("button",{id:"resume",class:"main",onclick:()=>act("/api/resume",{})},"Resume on a new worker")));
+  out.push(el("p",{style:"margin-top:12px"},el("b",{},"Books: "+ws.journal.entries.length+" entries posted, "+ws.journal.duplicates_suppressed+" duplicate writes blocked.")));
+  out.push(el("details",{},el("summary",{},"Audit trail"),el("ul",{},...r.audit.map(a=>el("li",{},a)))));
+  $("runview").replaceChildren(...out);
+}
+$("draft").onclick=()=>draft(true);
+for(const b of document.querySelectorAll("[data-s]"))b.onclick=()=>{$("text").value=b.dataset.s;draft(false)};
+(async()=>{blocks=(await api("/api/catalog")).blocks;await draft(false);$("source").textContent="Sample agent loaded. Edit the sentence and press Draft to have a model build it."})();
+</script>
+</body>
+</html>
