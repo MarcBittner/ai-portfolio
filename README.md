@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 566 demos run as free
+environment variables. All 570 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 566 demos run as **free live demos on Render**. The LLM-backed demos route
+All 570 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -747,6 +747,10 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 561 | **ai-feature-security-release-gate** | A release gate for AI features in a learning platform. Before a feature ships, the gate tries three things against it: text that tries to hijack the AI (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether its search can show one student another student's records. | FastAPI · UI · LLM | [open ↗](https://ai-feature-security-release-gate.demo.tanglement.ai) | [README](projects/ai-feature-security-release-gate/README.md) |
 | 562 | **booking-call-review-desk** | An AI voice agent answers leads for a moving company and books moves. When a call goes wrong, someone has to find it, work out why, fix it, and make sure the fix does not break the calls that were fine. | FastAPI · UI · LLM | [open ↗](https://booking-call-review-desk.demo.tanglement.ai) | [README](projects/booking-call-review-desk/README.md) |
 | 563 | **self-serve-demo-environments** | A customer engineering team that sells a Kubernetes platform needs a working demo on short notice, without anyone setting up a cluster by hand. | FastAPI · UI · LLM | [open ↗](https://self-serve-demo-environments.demo.tanglement.ai) | [README](projects/self-serve-demo-environments/README.md) |
+| 564 | **local-model-release-gate** | A company that runs its own language model over source code, design documents, test results and tickets has two things to get right: nobody may see through the assistant what they could not already open, and a new model must not quietly be worse than the old one. | FastAPI · UI · LLM | [open ↗](https://local-model-release-gate.demo.tanglement.ai) | [README](projects/local-model-release-gate/README.md) |
+| 565 | **payments-authz-fix-desk** | Who can move, read or approve money that is not theirs? This takes a small payments API, replays that question against every endpoint, and fixes the whole class of bug with one shared library, shown as a diff. | FastAPI · UI · LLM | [open ↗](https://payments-authz-fix-desk.demo.tanglement.ai) | [README](projects/payments-authz-fix-desk/README.md) |
+| 566 | **rx-ai-launch-gate** | One launch gate that every AI feature in a prescription savings app has to pass. Three product teams submit a release: a consumer price-finder chat, a refill reminder agent and a copilot for pharmacy partner support. | FastAPI · UI · LLM | [open ↗](https://rx-ai-launch-gate.demo.tanglement.ai) | [README](projects/rx-ai-launch-gate/README.md) |
+| 567 | **shift-staffing-decision-engine** | A nurse calls out sick an hour before the night shift. Who should move over from another unit, who should be called in on their day off, and why? | Python · UI · LLM | [open ↗](https://shift-staffing-decision-engine.demo.tanglement.ai) | [README](projects/shift-staffing-decision-engine/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
