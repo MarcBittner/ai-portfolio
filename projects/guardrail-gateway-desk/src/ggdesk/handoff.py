@@ -47,7 +47,7 @@ def facts(ticket_id: str) -> dict:
 
 def next_step(f: dict) -> str:
     if f["verdict"] == "blocked":
-        return "Reproduce with the text above, then narrow the rule without losing attacks."
+        return "Reproduce with the text above, then narrow the rule, keeping attacks."
     return "Run the decoding detector through the release gate and promote it if green."
 
 
@@ -79,12 +79,12 @@ def _ask_model(prompt: str) -> tuple[str, str]:
         data=json.dumps({
             "messages": [{"role": "system", "content": SYSTEM},
                          {"role": "user", "content": prompt}],
-            "max_tokens": 220,
+            "max_tokens": 170,
         }).encode(),
         headers={"content-type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=40) as resp:  # noqa: S310 - operator-set URL
+    with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 - operator-set URL
         data = json.loads(resp.read().decode())
     tier = data.get("x_tier", "unknown")
     if tier == "offline":
