@@ -586,5 +586,6 @@
  "pediatric-well-visit-desk": "https://pediatric-well-visit-desk.demo.tanglement.ai",
  "schematic-intake-review-service": "https://schematic-intake-review-service.demo.tanglement.ai",
  "agent-vs-hand-change-scorecard": "https://agent-vs-hand-change-scorecard.demo.tanglement.ai",
- "distributor-order-intake-queue": "https://distributor-order-intake-queue.demo.tanglement.ai"
+ "distributor-order-intake-queue": "https://distributor-order-intake-queue.demo.tanglement.ai",
+ "pms-agent-integration-desk": "https://pms-agent-integration-desk.demo.tanglement.ai"
 }
