@@ -3798,5 +3798,10 @@
     "name": "security-request-intake-desk",
     "tag": "One front door for what engineering asks of security: design reviews, access requests, vendor reviews, leaks and scanner findings.",
     "url": "https://security-request-intake-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-change-delivery-board",
+    "tag": "When agents write most of the code, the engineering leader still has to answer for two things: will it ship on the promised date, and is it safe.",
+    "url": "https://agent-change-delivery-board.demo.tanglement.ai"
   }
 ]
