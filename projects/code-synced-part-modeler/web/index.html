@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code-synced part modeler</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #17202c; background: #f4f6f9; }
+  header { padding: 10px 16px; background: #fff; border-bottom: 1px solid #dde3ec; }
+  h1 { font-size: 18px; margin: 0; }
+  header p { margin: 2px 0 8px; color: #4a586b; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #5b6a7f; margin: 16px 0 6px; }
+  button { font: inherit; padding: 5px 10px; border: 1px solid #bcc7d6; border-radius: 6px; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  button.primary { background: #1f5fd0; border-color: #1f5fd0; color: #fff; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1.15fr) 320px; height: calc(100vh - 106px); min-height: 520px; }
+  section, aside { min-width: 0; min-height: 0; }
+  .code { display: flex; flex-direction: column; background: #fff; border-right: 1px solid #dde3ec; }
+  nav { display: flex; gap: 4px; padding: 6px 8px 0; border-bottom: 1px solid #dde3ec; }
+  .tab { border-bottom: 0; border-radius: 6px 6px 0 0; }
+  .tab.on { background: #e8effc; font-weight: 600; }
+  .editor { flex: 1; min-height: 0; }
+  .cm-picked { background: #ffe3bd; }
+  .cm-broken { text-decoration: underline wavy #d02b2b; }
+  .view { display: flex; flex-direction: column; background: #10151d; }
+  canvas { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: grab; }
+  .status { padding: 6px 12px; font-weight: 600; }
+  .status.good { background: #123a26; color: #7ee2a8; }
+  .status.wait { background: #3a3212; color: #f4d675; }
+  .status.bad { background: #4a1515; color: #ffb3b3; }
+  .perf { padding: 5px 12px; color: #8fa0b8; font-size: 12px; min-height: 28px; }
+  aside { overflow: auto; padding: 0 14px 14px; border-left: 1px solid #dde3ec; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 12px; text-align: left; }
+  .chip.on { background: #ffe3bd; border-color: #e8a655; }
+  #inspector label { display: grid; grid-template-columns: 56px 90px 1fr; gap: 6px; align-items: center; margin: 3px 0; }
+  input { font: inherit; padding: 3px 6px; border: 1px solid #bcc7d6; border-radius: 5px; }
+  input[type=range], input[type=checkbox] { padding: 0; vertical-align: middle; }
+  #request { width: 100%; }
+  small { color: #66758a; display: block; }
+  #inspector > small { display: inline; }
+  .card { margin-top: 8px; padding: 8px; border: 1px solid #9cc3a9; background: #effaf2; border-radius: 6px; }
+  .card.refused { border-color: #e0a8a8; background: #fdf0f0; }
+  .card button { margin-top: 6px; }
+  .hint { color: #66758a; font-size: 13px; }
+  .warn { color: #a52222; }
+  #log { list-style: none; padding: 0; margin: 0; font-size: 12px; }
+  #log li { padding: 2px 0; border-bottom: 1px solid #e6ebf2; }
+  #log li.dropped { color: #8a6100; }
+  #log li.error { color: #a52222; }
+  td { padding: 2px 16px 2px 0; }
+  @media (max-width: 900px) {
+    main { display: block; height: auto; }
+    .code { height: 340px; } .view { height: 380px; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/app.js"></script>
+</body>
+</html>
