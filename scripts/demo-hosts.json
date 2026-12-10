@@ -81,6 +81,7 @@
  "clinical-intake-agent-review-desk": "A",
  "cloud-ai-activity-triage": "A",
  "cloud-cost-guardrail": "A",
+ "cloud-posture-pr-gate": "B",
  "cloud-run-level-one-triage": "A",
  "cobol-modernization-agent": "A",
  "code-synced-part-modeler": "B",
