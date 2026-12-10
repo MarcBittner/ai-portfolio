@@ -1,0 +1,13 @@
+{
+  "name": "virtual-card-authorization-desk",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "eval": "node src/evaluate.ts"
+  },
+  "devDependencies": { "@types/node": "22.10.2", "typescript": "5.7.2" }
+}
