@@ -3,16 +3,22 @@ written down from the fault that was injected, not taken from the planner's outp
 
 from __future__ import annotations
 
+import json
+import sys
 from functools import lru_cache
 from pathlib import Path
 
 from . import planner, sim
 
 SEEDS = range(1, 6)
+# Written at image build time: 400 simulations are too slow for a half-CPU host.
+BAKED = Path(__file__).with_name("eval.json")
 
 
 @lru_cache(maxsize=1)
 def run_eval() -> dict:
+    if BAKED.exists():
+        return json.loads(BAKED.read_text())
     rows = []
     for sc in sim.SCENARIOS.values():
         right = met = workers = breaks = 0
@@ -44,6 +50,9 @@ def report() -> str:
 
 
 if __name__ == "__main__":
+    if "--bake" in sys.argv:
+        BAKED.write_text(json.dumps(run_eval()))
+        raise SystemExit(0 if run_eval()["passed"] else 1)
     text = report()
     Path(__file__).resolve().parents[2].joinpath("eval-report.md").write_text(text)
     print(text)
