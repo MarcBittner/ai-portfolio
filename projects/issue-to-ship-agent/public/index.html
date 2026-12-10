@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Issue to ship: what is the most important thing right now?</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--ink:#e8eaf0;--dim:#9aa3b2;--accent:#7cc4ff;--ok:#5fd38d;--bad:#ff7b72;--warn:#f2c14e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 10px}
+p{margin:4px 0}
+.dim{color:var(--dim)}
+.cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin-top:18px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#222732;color:var(--ink);padding:8px 14px}
+button.primary{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.issue{display:block;width:100%;text-align:left;margin-bottom:8px}
+.issue.on{border-color:var(--accent)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.pri{float:right;font-weight:700;color:var(--warn)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0d11;border-radius:8px;padding:10px;font-size:13px;margin:6px 0}
+.step{border-left:3px solid var(--ok)}
+.step.wait{border-left-color:var(--warn)}
+.step h2 span{float:right;font-weight:400;font-size:12px;color:var(--dim)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+label{display:block;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Issue to ship: what is the most important thing right now?</h1>
+<p class="dim">A product engineer's loop for a platform that runs AI agents, built as a <b>Mastra</b> workflow in TypeScript: rank what customers report, gather evidence, decide in code, let the model draft the reply, pause for a person, ship behind a canary. All data is synthetic.</p>
+<p><b>Try it:</b> 1. Open the top issue. 2. Read the evidence and the decision. 3. Approve. 4. Run it again with “ship a bad fix” ticked and watch it revert itself.</p>
+<div class="cols">
+  <section><h2>Incoming, ranked</h2><div id="board" class="dim">Loading…</div></section>
+  <section id="run"><div class="card dim">Pick an issue to start a run.</div></section>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter((k) => k !== null && k !== undefined));
+  return n;
+};
+const api = async (path, body) => {
+  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "request failed");
+  return r.json();
+};
+const card = (title, ms, ...kids) =>
+  el("div", { className: "card step" }, el("h2", {}, title, el("span", { textContent: ms === null || ms === undefined ? "" : ms + " ms" })), ...kids);
+let board = [], current = 0;
+
+function render(run, issue) {
+  const by = Object.fromEntries(run.trace.map((s) => [s.step, s]));
+  const out = [el("div", { className: "card" }, el("h2", { textContent: issue.title }), el("p", { className: "dim", textContent: issue.from }), el("p", { textContent: issue.text }))];
+  const g = by["gather-evidence"];
+  if (g) {
+    const [m, l, d] = g.output.toolCalls.map((c) => c.result);
+    out.push(card("1. Evidence (3 tool calls)", g.ms,
+      el("pre", { textContent: m.metrics.map((x) => `${x.name}: ${x.baseline} → ${x.now} ${x.unit}`).join("\n") }),
+      el("pre", { textContent: l.logs.join("\n") }),
+      el("pre", { textContent: d.deploys.map((x) => `${x.id} (${x.minutesAgo} min ago): ${x.change}`).join("\n") || "no recent releases" })));
+  }
+  const j = by["decide-in-code"];
+  if (j) {
+    const dec = j.output.decision;
+    out.push(card("2. Decision (code, not the model)", j.ms,
+      el("p", {}, el("b", { textContent: dec.action.replace("-", " ").toUpperCase() }), ` · priority ${dec.priority} · blast radius ${dec.blastRadiusPct}%`),
+      el("ul", {}, ...dec.why.map((w) => el("li", { textContent: w })))));
+  }
+  const a = by["human-approval"];
+  const draft = by["draft-reply"]?.output;
+  if (draft) {
+    out.push(card("3. Drafts", by["draft-reply"].ms,
+      el("p", {}, el("span", { className: "tag", textContent: draft.replySource === "model" ? "written by the model" : "written by code" })),
+      el("p", { id: "reply", textContent: draft.reply }),
+      el("p", { className: "dim", textContent: draft.replyNote }),
+      el("p", { textContent: "Task brief for the coding agents:" }),
+      el("pre", { textContent: draft.taskBrief })));
+  }
+  if (run.status === "suspended") {
+    const bad = el("input", { type: "checkbox", id: "bad" });
+    const go = (approved) => async (e) => {
+      e.target.disabled = true;
+      try { render(await api(`/api/runs/${run.runId}/resume`, { approved, badFix: bad.checked }), issue); }
+      catch (err) { fail(err); }
+    };
+    const asking = draft.decision.action === "ask-customer";
+    const box = card("4. Waiting for you (workflow suspended)", null,
+      asking ? null : el("label", {}, bad, " ship a bad fix, to test the canary"),
+      el("div", { className: "row" },
+        el("button", { id: "approve", className: "primary", textContent: asking ? "Send the question" : "Approve and ship", onclick: go(true) }),
+        el("button", { textContent: "Hold", onclick: go(false) })));
+    box.classList.add("wait");
+    out.push(box);
+  }
+  const s = by["canary-and-verify"];
+  if (s) {
+    out.push(card("4. Approval", a?.ms, el("p", { textContent: a.output.approved ? "Approved by you." : "Held by you." })));
+    out.push(card("5. Canary and verify", s.ms,
+      ...s.output.stages.map((x) => el("p", { className: x.passed ? "ok" : "bad", textContent: `${x.passed ? "✓" : "✗"} ${x.trafficPct}% of traffic: ${x.errorRate}% errors` })),
+      el("p", { id: "result" }, el("b", { textContent: s.output.summary })),
+      el("div", { className: "row" }, el("button", { textContent: "Run this issue again", onclick: () => open(current) }))));
+  }
+  if (run.status === "failed") out.push(el("div", { className: "card bad", textContent: run.error }));
+  $("run").replaceChildren(...out);
+}
+
+const fail = (err) => $("run").replaceChildren(el("div", { className: "card bad", textContent: err.message }));
+
+async function open(i) {
+  current = i;
+  [...$("board").children].forEach((b, n) => { b.classList.toggle("on", n === i); b.disabled = true; });
+  $("run").replaceChildren(el("div", { className: "card dim", textContent: "Running the workflow: gathering evidence, deciding, drafting the reply. The draft runs on a small free model and can take up to a minute…" }));
+  try { render(await api("/api/runs", { reportId: board[i].id }), board[i]); }
+  catch (err) { fail(err); }
+  [...$("board").children].forEach((b) => (b.disabled = false));
+}
+
+api("/api/reports").then((list) => {
+  board = list;
+  $("board").replaceChildren(...list.map((r, i) =>
+    el("button", { className: "card issue", onclick: () => open(i) },
+      el("span", { className: "pri", textContent: r.priority }),
+      el("div", { textContent: r.title }),
+      el("span", { className: "tag", textContent: `${r.blastRadiusPct}% of tenants` }), " ",
+      el("span", { className: "tag", textContent: r.action.replace("-", " ") }))));
+}).catch(fail);
+</script>
+</body>
+</html>
