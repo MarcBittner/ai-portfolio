@@ -605,5 +605,8 @@
  "tenant-fleet-drift-board": "https://tenant-fleet-drift-board.demo.tanglement.ai",
  "contribution-freshness-lineage-board": "https://contribution-freshness-lineage-board.demo.tanglement.ai",
  "warehouse-device-ring-rollout": "https://warehouse-device-ring-rollout.demo.tanglement.ai",
- "alert-rule-migration-desk": "https://alert-rule-migration-desk.demo.tanglement.ai"
+ "alert-rule-migration-desk": "https://alert-rule-migration-desk.demo.tanglement.ai",
+ "pharmacy-claim-reject-desk": "https://pharmacy-claim-reject-desk.demo.tanglement.ai",
+ "quote-api-release-gate": "https://quote-api-release-gate.demo.tanglement.ai",
+ "trade-copilot-order-preview": "https://trade-copilot-order-preview.demo.tanglement.ai"
 }
