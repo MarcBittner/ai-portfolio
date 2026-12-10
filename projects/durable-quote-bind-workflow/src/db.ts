@@ -12,6 +12,7 @@ create table workflows (
   error text
 );
 create table journal (
+  seq serial,
   wf_id int not null,
   step text not null,
   result jsonb not null,
