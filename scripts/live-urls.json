@@ -726,5 +726,11 @@
  "instrument-burst-lineage-queue": "https://instrument-burst-lineage-queue.demo.tanglement.ai",
  "convoy-plan-event-gate": "https://convoy-plan-event-gate.demo.tanglement.ai",
  "room-list-order-desk": "https://room-list-order-desk.demo.tanglement.ai",
- "pipe-inspection-review": "https://pipe-inspection-review.demo.tanglement.ai"
+ "pipe-inspection-review": "https://pipe-inspection-review.demo.tanglement.ai",
+ "cyber-quote-intake-agent": "https://cyber-quote-intake-agent.demo.tanglement.ai",
+ "detection-blind-spot-watch": "https://detection-blind-spot-watch.demo.tanglement.ai",
+ "govcloud-promotion-check": "https://govcloud-promotion-check.demo.tanglement.ai",
+ "node-rotation-promotion-desk": "https://node-rotation-promotion-desk.demo.tanglement.ai",
+ "process-map-agent-runtime": "https://process-map-agent-runtime.demo.tanglement.ai",
+ "site-log-change-order-check": "https://site-log-change-order-check.demo.tanglement.ai"
 }
