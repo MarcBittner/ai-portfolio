@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch environments: a prod-like copy for every engineer and agent</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:var(--dim);max-width:900px}a{color:var(--acc)}
+main{padding:16px 20px;max-width:1300px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}button.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}@media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.tile b{display:block;font-size:21px}.tile span{color:var(--dim);font-size:12px}
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;border:1px solid var(--line);margin:0 4px 4px 0;color:var(--dim)}.badge.own{border-color:var(--acc);color:var(--fg)}
+.step{display:grid;grid-template-columns:105px 1fr 55px;gap:8px;margin:5px 0;align-items:center}
+.track{background:#0b0f14;height:10px;border-radius:5px;position:relative}.track i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:5px}
+.dim{color:var(--dim)}.bad{border-color:var(--bad)}.ok{color:var(--ok)}h2{font-size:15px;margin:8px 0}ul{margin:4px 0;padding-left:18px}
+input,textarea,select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+textarea{width:100%}
+</style>
+</head>
+<body>
+<header>
+<h1>Branch environments</h1>
+<p>Give every engineer, and every AI agent, an isolated prod-like copy of a card marketplace on AWS: its own database clone, only the services the branch needs, seed data, a private URL, and a delete time set before anything is created. Synthetic and simulated: no cloud account is touched. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/branch-environment-planner" target="_blank" rel="noopener">Code and technical details</a></p>
+</header>
+<main>
+<div class="bar" id="samples"><b>Try:</b></div>
+<div class="card">
+<label for="words">Or say what you need in plain words; a model reads it and the rules check it.</label>
+<textarea id="words" rows="2">An agent needs to test a loan schema change for a day</textarea>
+<div class="bar" style="margin:6px 0 0"><button id="read">Read my request</button><span class="dim" id="readout"></span></div>
+</div>
+<div class="bar">
+<label>Branch <input id="branch" size="26"></label>
+<label>Who <select id="requester"><option value="engineer">engineer</option><option value="agent">AI agent</option></select></label>
+<label>Hours <input id="hours" type="number" min="1" max="720" style="width:75px"></label>
+<label>Data <select id="data"><option value="masked-clone">masked copy of production</option><option value="seed">seed data only</option><option value="raw-clone">raw production copy</option></select></label>
+</div>
+<textarea id="files" rows="2" aria-label="changed files, one per line"></textarea>
+<div class="bar" style="margin-top:8px"><button class="p" id="plan">Plan the environment</button><span class="dim" id="msg" role="status"></span></div>
+<div class="grid">
+<div id="result"><p class="dim">Pick an example to see its plan.</p></div>
+<div>
+<h2>Running environments</h2>
+<div id="envs"></div>
+<div class="bar"><button id="advance">Move the clock 4 hours</button><span class="dim" id="clock"></span></div>
+<h2>Leftovers nobody owns</h2>
+<div class="card" id="left"></div>
+<h2>Log</h2>
+<div class="card dim" id="log"></div>
+</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const session=Math.random().toString(36).slice(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let samples={},current=null;
+async function call(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const j=await r.json().catch(()=>({error:'server error '+r.status}));
+  if(!r.ok)throw new Error(j.error||JSON.stringify(j.detail));
+  return j;
+}
+const guard=fn=>async(...a)=>{$('msg').textContent='';try{await fn(...a)}catch(e){$('msg').textContent=e.message}};
+const form=()=>({branch:$('branch').value,requester:$('requester').value,hours:Number($('hours').value),data:$('data').value,files:$('files').value.split('\n').filter(x=>x.trim())});
+function fill(s){for(const k of ['branch','requester','hours','data'])$(k).value=s[k];$('files').value=s.files.join('\n')}
+const mins=s=>Math.round(s/60);
+function render(p,req){
+  const total=p.ready_seconds;
+  let h='';
+  if(p.findings.length){
+    h+=`<div class="card bad"><b>Blocked</b><ul>${p.findings.map(f=>`<li>${esc(f.text)} <span class="dim">Fix: ${esc(f.fix)}.</span></li>`).join('')}</ul><button class="p" id="safe">Use the safe version</button></div>`;
+  }
+  h+=`<div class="tiles"><div class="tile"><b>${mins(total)} min</b><span>until ready</span></div><div class="tile"><b>$${p.cost.total.toFixed(2)}</b><span>for ${p.teardown_after_hours} h</span></div><div class="tile"><b>$${p.cost.full_copy_total.toFixed(2)}</b><span>full copy of staging</span></div><div class="tile"><b>${mins(p.teardown_seconds)} min</b><span>to delete</span></div></div>`;
+  h+=`<div class="bar"><button class="p" id="create" ${p.allowed?'':'disabled'}>Spin it up (simulated)</button><button id="note">Explain with model</button></div><div id="noteout"></div>`;
+  h+=`<div class="card"><h2>Services</h2>${p.services.map(s=>`<span class="badge ${s.mode==='branch copy'?'own':''}" title="${esc(s.why)}">${esc(s.name)}: ${esc(s.mode)}</span>`).join('')}<div class="dim">Private URL: ${esc(p.url)}</div></div>`;
+  h+=`<div class="card"><h2>Build order</h2>${p.steps.map(s=>`<div class="step"><b>${esc(s.name)}</b><div class="track"><i style="left:${100*s.start/total}%;width:${Math.max(2,100*s.seconds/total)}%"></i></div><span class="dim">${s.seconds<90?s.seconds+' s':mins(s.seconds)+' min'}</span></div><div class="dim" style="margin-left:113px">${esc(s.detail)}</div>`).join('')}</div>`;
+  h+=`<div class="card"><h2>Guardrails</h2><ul>${p.guards.map(g=>`<li>${esc(g)}</li>`).join('')}</ul><h2>Everything it creates (all tagged, all deleted)</h2>${p.resources.map(r=>`<span class="badge">${esc(r)}</span>`).join('')}</div>`;
+  $('result').innerHTML=h;
+  $('create').onclick=guard(async()=>{fleet(await call('/api/create',{...req,session}));$('msg').textContent='Created. It is listed under Running environments.'});
+  $('note').onclick=guard(async()=>{$('noteout').innerHTML='<div class="card dim">Asking the model…</div>';const n=await call('/api/note',{...req,session});$('noteout').innerHTML=`<div class="card">${esc(n.text)}<div class="dim">${esc(n.label)}</div></div>`});
+  if($('safe'))$('safe').onclick=guard(async()=>{$('hours').value=p.safe.hours;$('data').value=p.safe.data;await doPlan()});
+}
+const doPlan=guard(async()=>{const req=form();current=await call('/api/plan',req);render(current,req)});
+function fleet(f){
+  $('envs').innerHTML=f.envs.length?f.envs.map(e=>`<div class="card"><b>${esc(e.branch)}</b> <span class="badge">${esc(e.requester)}</span><div class="dim">deletes itself in ${e.hours_left} h · $${e.hourly.toFixed(2)}/h · ${e.resources.length} resources</div><button data-id="${esc(e.id)}">Delete now</button></div>`).join(''):'<p class="dim">None yet.</p>';
+  $('envs').querySelectorAll('button').forEach(b=>b.onclick=guard(async()=>fleet(await call('/api/teardown',{session,id:b.dataset.id}))));
+  $('clock').textContent='clock: hour '+f.clock;
+  $('left').innerHTML=f.leftovers.length?`<ul>${f.leftovers.map(x=>`<li>${esc(x.resource)}: $${x.monthly}/month, idle ${x.idle_days} days</li>`).join('')}</ul><button id="sweep">Snapshot and remove, save $${f.leftover_monthly}/month</button>`:'<span class="ok">No leftovers.</span>';
+  if($('sweep'))$('sweep').onclick=guard(async()=>fleet(await call('/api/sweep',{session})));
+  $('log').innerHTML=f.log.length?f.log.map(esc).join('<br>'):'Nothing yet.';
+}
+$('plan').onclick=doPlan;
+$('advance').onclick=guard(async()=>fleet(await call('/api/advance',{session,hours:4})));
+$('read').onclick=guard(async()=>{
+  $('readout').textContent='Reading…';
+  const r=await call('/api/read',{text:$('words').value});
+  fill({branch:(r.requester==='agent'?'agent':'feature')+'/'+(r.areas.join('-')||'change'),...r});
+  $('readout').textContent=(r.source==='model'?'Read by the model: ':'Read by rules: ')+r.label;
+  await doPlan();
+});
+guard(async()=>{
+  samples=await call('/api/samples');
+  for(const [k,s] of Object.entries(samples)){
+    const b=document.createElement('button');b.textContent=s.title;b.dataset.s=k;
+    b.onclick=()=>{document.querySelectorAll('#samples button').forEach(x=>x.classList.toggle('on',x===b));fill(s);doPlan()};
+    $('samples').appendChild(b);
+  }
+  fill(samples.pricing);await doPlan();
+  fleet(await call('/api/fleet?session='+session));
+})();
+</script>
+</body>
+</html>
