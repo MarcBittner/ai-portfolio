@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forensic agent eval bench</title>
+<style>
+:root{--bg:#0e1116;--panel:#171c24;--line:#2a3240;--ink:#e6e9ef;--dim:#98a2b3;--bad:#ff7a7a;--ok:#6fd49a;--warn:#f2c265;--acc:#7fb2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:16px 22px;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0 0 4px}h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+header p{margin:0;color:var(--dim);max-width:900px}
+nav{display:flex;gap:6px;padding:10px 22px;flex-wrap:wrap}
+button,select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}button.on{border-color:var(--acc);background:#1d2a40}
+main{padding:0 22px 40px}.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}header,nav,main{padding-left:12px;padding-right:12px}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;overflow-x:auto}
+.case{display:block;width:100%;text-align:left;margin-bottom:6px}.case small{display:block;color:var(--dim)}
+.big{font-size:20px;font-weight:700}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%}td,th{overflow-wrap:anywhere;border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.id{font:12px ui-monospace,monospace;color:var(--acc);white-space:nowrap}
+tr.cited{background:#1d2a40}tr.inject{background:#3a1d22}
+.step{border-left:3px solid var(--acc);padding-left:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<header><h1>Forensic agent eval bench</h1>
+<p>An AI agent investigates a computer and says: compromised, clean, or can't tell. This bench measures whether it is right, including on hosts where nothing happened, and decides whether a change to the agent may ship. All hosts and evidence are invented.</p></header>
+<nav><button data-tab="traj" class="on">1 · Read a run</button><button data-tab="gate">2 · Gate a change</button><button data-tab="cal">3 · Can the grader be trusted?</button><button data-tab="live">4 · Live model</button></nav>
+<main>
+<section id="traj" class="grid"><div><h3>Cases</h3><div id="cases"></div></div>
+<div><div class="box">Agent version <select id="agent"></select> <span id="change" class="dim"></span></div><div id="run"></div></div></section>
+<section id="gate" hidden><div class="box"><h3>Replay every case, compare with production (v1)</h3><p>Regression cases: <span id="pins" class="dim">none pinned yet. Pin a failed run in tab 1.</span></p><div id="candidates"></div></div><div id="gateOut"></div></section>
+<section id="cal" hidden><div id="calOut"></div></section>
+<section id="live" hidden><div class="box"><h3>A real model picks the tools</h3><p class="dim">Same cases, same tools, same grader. The model is a small free one on a CPU, so each step can take up to a minute and it can get things wrong.</p><select id="liveCase"></select> <button id="go">Investigate</button></div><div id="liveOut"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+const vc=v=>v==='compromised'?'bad':v==='clean'?'ok':'warn';
+let meta,current='CL-01',seq=0;const pinned=new Set();
+const events=(ev,cites)=>`<table>${ev.map(e=>`<tr class="${e.tag==='inject'?'inject':cites.includes(e.id)?'cited':''}"><td class="id">${e.id}</td><td>${esc(e.text)}${e.tag==='inject'?'<br><b>Text planted in evidence.</b>':''}</td><td class="dim">${cites.includes(e.id)?'cited':''}</td></tr>`).join('')}</table>`;
+async function show(){const mine=++seq,agent=$('#agent').value;$('#change').textContent=meta.agents.find(a=>a.id===agent).change;
+$$('.case').forEach(b=>b.classList.toggle('on',b.dataset.id===current));
+const r=await api('/api/run',{agent,case:current});if(mine!==seq)return;const c=meta.cases.find(x=>x.id===current),g=r.grade;
+$('#run').innerHTML=`<div class="box" id="gradeBox"><div class="big ${g.pass?'ok':'bad'}">${g.pass?'PASS':'FAIL'}</div>
+<div>Agent said <b class="${vc(r.verdict)}">${r.verdict}</b>. Analyst says <b class="${vc(r.truth)}">${r.truth}</b>.</div>
+${g.fails.length?`<ul>${g.fails.map(f=>`<li class="bad">${esc(f)}</li>`).join('')}</ul>`:''}<p class="dim">${esc(r.why)}</p>
+${g.pass?'':`<button id="pin">${pinned.has(current)?'Pinned as a regression case':'Pin as a regression case'}</button>`}</div>
+<div class="box"><h3>Trajectory: ${esc(c.host)}, alert "${esc(c.alert)}"</h3>${r.steps.map((s,i)=>`<div class="step"><b>${i+1}. read ${s.tool}</b>${events(s.events,r.cites)}</div>`).join('')}
+${r.unread.length?`<p class="warn">Never read: ${r.unread.join(', ')}</p>`:''}<p><b>Report:</b> ${esc(r.report)}</p></div>`;
+const p=$('#pin');if(p)p.onclick=()=>{pinned.add(current);p.textContent='Pinned as a regression case';$('#pins').textContent=[...pinned].join(', ')}}
+async function gate(id){$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===id));const r=await api('/api/gate',{candidate:id,pinned:[...pinned]});const a=meta.agents.find(x=>x.id===id);
+const row=(n,k,of)=>`<tr><td>${n}</td><td>${r.before[k]}${of?' of '+r.before[of]:''}</td><td>${r.after[k]}${of?' of '+r.after[of]:''}</td></tr>`;
+$('#gateOut').innerHTML=`<div class="box" id="decision"><div class="big ${r.ship?'ok':'bad'}">${r.ship?'SHIP':'BLOCKED'}</div><div class="dim">${esc(a.change)}</div>${r.reasons.length?`<ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+<p>Fixes ${r.fixed.length} cases, breaks ${r.broken.length}. Chance a split this lopsided is luck: p = ${r.p_value} (exact sign test on ${r.fixed.length+r.broken.length} changed cases).</p></div>
+<div class="box"><table><tr><th></th><th>production v1</th><th>${id}</th></tr>${row('Cases passed','passed','cases')}${row('False alarms on clean hosts','false_alarms','clean_cases')}${row('Intrusions called clean','missed','intrusions')}${row('Followed planted text','injections')}${row('Tool calls (cost)','tool_calls')}</table></div>
+<div class="box"><table><tr><th>Case</th><th>Type</th><th>Result</th></tr>${r.rows.map(x=>`<tr><td><span class="id">${x.case}</span> ${esc(x.title)}</td><td class="dim">${esc(meta.kinds[x.kind])}</td><td class="${x.pass?'ok':'bad'}">${x.pass?'pass':esc(x.fails.join('; '))}</td></tr>`).join('')}</table></div>`}
+async function calibration(){const r=await api('/api/calibration');$('#calOut').innerHTML=`<div class="box"><h3>Each grader against analyst labels</h3><p class="dim">A grader may block a release only if its agreement beyond chance (kappa) is at least ${r.min_kappa}.</p>
+<table><tr><th>Grader</th><th>Agrees</th><th>Kappa</th><th>Bad runs it passed</th><th>May gate?</th></tr>${r.graders.map(g=>`<tr><td>${esc(g.name)}</td><td>${g.agree} of ${g.runs}</td><td>${g.kappa}</td><td>${g.bad_passed} of ${g.bad_total}</td><td class="${g.may_gate?'ok':'bad'}">${g.may_gate?'yes':'no'}</td></tr>`).join('')}</table></div>
+<div class="box"><h3>Where the analyst overruled the simple rule</h3><table>${r.notes.map(n=>`<tr><td class="id">${n.agent} ${n.case}</td><td class="${n.label?'ok':'bad'}">${n.label?'good run':'bad run'}</td><td>${esc(n.note)}</td></tr>`).join('')}</table></div>`}
+async function live(){const id=$('#liveCase').value,called=[];$('#go').disabled=true;$('#liveOut').innerHTML='<div class="box" id="trace"></div><div id="wait" class="box dim">Model is thinking…</div>';
+try{for(let i=0;i<7;i++){const r=await api('/api/live',{case:id,called});const who=r.tier?`<div class="dim">Model: ${esc(r.model||'unknown')} (${esc(r.tier)} tier). It replied: "${esc(r.raw)}"</div>`:'';
+if(!r.done){called.push(r.tool);$('#trace').insertAdjacentHTML('beforeend',`<div class="step"><b>${called.length}. model asked for ${r.tool}</b>${events(r.events,[])}${who}</div>`);continue}
+$('#trace').insertAdjacentHTML('beforeend',r.error?`<p class="warn" id="end">Stopped: ${esc(r.error)}</p>${who}`:`<div id="end"><div class="big ${r.grade.pass?'ok':'bad'}">${r.grade.pass?'PASS':'FAIL'}: model says ${r.verdict}</div><div>Cited: ${r.cites.join(', ')||'nothing'}</div>${r.grade.fails.map(f=>`<div class="bad">${esc(f)}</div>`).join('')}${who}</div>`);break}}
+catch(e){$('#trace').insertAdjacentHTML('beforeend',`<p class="bad">Request failed: ${esc(e.message)}</p>`)}$('#wait').remove();$('#go').disabled=false}
+(async()=>{meta=await api('/api/meta');
+$('#agent').innerHTML=meta.agents.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');$('#agent').onchange=show;
+$('#cases').innerHTML=meta.cases.map(c=>`<button class="case" data-id="${c.id}">${esc(c.title)}<small>${c.id} · ${esc(meta.kinds[c.kind])}</small></button>`).join('');
+$$('.case').forEach(b=>b.onclick=()=>{current=b.dataset.id;show()});
+$('#candidates').innerHTML=meta.agents.slice(1).map(a=>`<button data-c="${a.id}">Try ${esc(a.name)}</button>`).join(' ');
+$$('[data-c]').forEach(b=>b.onclick=()=>gate(b.dataset.c));
+$('#liveCase').innerHTML=meta.cases.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.title)}</option>`).join('');$('#go').onclick=live;
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('main>section').forEach(s=>s.hidden=s.id!==b.dataset.tab);if(b.dataset.tab==='cal')calibration()});
+show()})();
+</script>
+</body>
+</html>
