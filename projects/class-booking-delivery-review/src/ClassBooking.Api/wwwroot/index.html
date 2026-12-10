@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class booking backend and delivery review</title>
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:1.6rem;margin:0 0 4px} h2{font-size:1.15rem;margin:0 0 4px}
+  section{background:#fff;border:1px solid #dde1e6;border-radius:10px;padding:18px;margin-top:18px}
+  button{font:inherit;padding:7px 14px;margin:4px 6px 4px 0;border:1px solid #1f6f5f;background:#fff;color:#1f6f5f;border-radius:6px;cursor:pointer}
+  button:hover,button[aria-pressed=true]{background:#1f6f5f;color:#fff}
+  button:disabled{opacity:.5;cursor:wait}
+  .muted{color:#5b6672;font-size:.92rem}
+  .verdict{font-weight:600;padding:10px 12px;border-radius:6px;margin:10px 0}
+  .ok{background:#e4f4ec;color:#14603f} .bad{background:#fdeaea;color:#8f1d1d}
+  .seats{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+  .seat{font-size:.75rem;padding:2px 6px;border-radius:4px;background:#1f6f5f;color:#fff}
+  .seat.waitlisted{background:#e8ebee;color:#333}
+  .table{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  td,th{text-align:left;padding:7px 8px;border-bottom:1px solid #e6e9ec}
+  tbody tr{cursor:pointer} tbody tr.sel{background:#eef6f4}
+</style>
+</head>
+<body>
+<main>
+  <h1>Class booking backend, and a delivery review for the teams that ship it</h1>
+  <p class="muted">Two jobs of a backend engineering leader at a fitness and wellness booking platform: members must never be double-booked, and every team needs a few measures everyone trusts. All data is made up.</p>
+
+  <section>
+    <h2>1. Booking a spot in a class</h2>
+    <p class="muted">An ASP.NET Core API with idempotency keys. Each button runs real requests against a fresh database.</p>
+    <button data-s="retry-unprotected">Retry without protection</button>
+    <button data-s="retry-protected">Retry with an idempotency key</button>
+    <button data-s="rush">40 people rush 12 spots</button>
+    <button data-s="cancel">Cancel in a full class</button>
+    <div id="booking" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>2. How the backend teams are delivering</h2>
+    <p class="muted">Code compares each team with the standard and says what to fix first. Pick a team.</p>
+    <div class="table"><table><thead><tr><th>Team</th><th>Deploys / week</th><th>Lead time</th><th>Failed changes</th><th>Restore</th><th>Review wait</th><th>Sprint met</th><th>Reports</th></tr></thead><tbody id="teams"></tbody></table></div>
+    <div id="review" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+async function call(url, method = 'POST') {
+  const r = await fetch(url, { method });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const out = $('#booking');
+  try {
+    const d = await call('/api/scenarios/' + b.dataset.s);
+    const log = el('ul'); d.log.forEach(l => log.append(el('li', l)));
+    const seats = el('div', undefined, 'seats');
+    d.roster.reservations.forEach(r => seats.append(el('span', r.member + (r.status === 'waitlisted' ? ' (waitlist)' : ''), 'seat ' + r.status)));
+    out.replaceChildren(el('div', d.verdict, 'verdict ' + (d.ok ? 'ok' : 'bad')), log, seats);
+  } catch (e) { out.replaceChildren(el('div', 'Request failed: ' + e.message, 'verdict bad')); }
+});
+function show(r) {
+  const box = $('#review');
+  box.replaceChildren(el('div', r.team.name + ' (' + r.team.manager + '). ' + r.headline, 'verdict ' + (r.misses.length ? 'bad' : 'ok')));
+  const list = el('ul');
+  r.misses.forEach(m => list.append(el('li', `${m.label}: ${m.value} ${m.unit}, standard ${m.limit}. ${m.action}`)));
+  const draft = el('div');
+  const ask = el('button', "Draft the 1:1 with this team's manager");
+  const bad = el('button', 'Try a draft with an invented number');
+  ask.onclick = async () => {
+    ask.disabled = true;
+    draft.replaceChildren(el('p', 'Asking the model. This can take up to a minute.', 'muted'));
+    try {
+      const c = await call(`/api/teams/${r.team.id}/coach`);
+      const qs = el('ul'); c.draft.questions.forEach(q => qs.append(el('li', q)));
+      draft.replaceChildren(...(c.rejected ? [el('div', c.rejected, 'verdict bad')] : []), el('p', c.draft.opening), qs, el('p', 'Written by: ' + c.source, 'muted'));
+    } catch (e) { draft.replaceChildren(el('div', 'Request failed: ' + e.message, 'verdict bad')); }
+    ask.disabled = false;
+  };
+  bad.onclick = async () => {
+    const c = await call(`/api/teams/${r.team.id}/bad-draft`);
+    draft.replaceChildren(el('p', 'Draft: "' + c.bad.opening + '"'), el('div', 'Rejected: ' + c.rejected + '.', 'verdict bad'));
+  };
+  box.append(list, ask, bad, draft);
+}
+call('/api/teams', 'GET').then(reviews => reviews.forEach((r, i) => {
+  const t = r.team, tr = el('tr'); tr.tabIndex = 0; tr.dataset.team = t.id;
+  [t.name, t.deploysPerWeek, t.leadTimeHours + ' h', t.changeFailurePct + '%', t.restoreMinutes + ' min', t.reviewWaitHours + ' h', t.sprintDonePct + '%', t.reports].forEach(v => tr.append(el('td', v)));
+  tr.onclick = () => { document.querySelectorAll('#teams tr').forEach(x => x.classList.toggle('sel', x === tr)); show(r); };
+  tr.onkeydown = e => { if (e.key === 'Enter') tr.onclick(); };
+  $('#teams').append(tr);
+  if (i === 0) tr.onclick();
+}));
+</script>
+</body>
+</html>

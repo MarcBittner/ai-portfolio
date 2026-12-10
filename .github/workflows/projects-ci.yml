@@ -1245,3 +1245,14 @@ jobs:
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -race ./...
+
+  class-booking-delivery-review:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/class-booking-delivery-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: dotnet test tests/ClassBooking.Tests
