@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 768 demos run as free
+environment variables. All 770 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 768 demos run as **free live demos on Render**. The LLM-backed demos route
+All 770 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -952,6 +952,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 763 | **spec-coverage-journey-gate** | When coding agents write the code, someone has to decide what ships. This demo takes a written task for a small driver-compliance app, lets an agent write the tests and then the code, and puts the result through a gate that no model can talk its way past. | FastAPI · UI · LLM | [open ↗](https://spec-coverage-journey-gate.demo.tanglement.ai) | [README](projects/spec-coverage-journey-gate/README.md) |
 | 764 | **therapy-benefits-check-desk** | Reads an insurance card, the insurer's benefits page and an intake note, scores every coverage field from its evidence and hands uncertain checks to a person with the question to ask. | FastAPI · UI · LLM | [open ↗](https://therapy-benefits-check-desk.demo.tanglement.ai) | [README](projects/therapy-benefits-check-desk/README.md) |
 | 765 | **deed-reader-clerk-queue** | When a property changes hands, a tax assessor's office has to move the new owner onto the tax roll, usually by retyping the deed. | Python · UI · LLM | [open ↗](https://deed-reader-clerk-queue.demo.tanglement.ai) | [README](projects/deed-reader-clerk-queue/README.md) |
+| 766 | **inbound-mail-verdict-replay** | Is this message really risky? Inbound mail triage that combines what is normal for this sender, how the message arrived and what it asks for into one verdict with reasons, then replays labelled mail to measure how often the verdict is right. | FastAPI · UI · LLM | [open ↗](https://inbound-mail-verdict-replay.demo.tanglement.ai) | [README](projects/inbound-mail-verdict-replay/README.md) |
+| 767 | **visit-eligibility-ops-queue** | Every upcoming dietitian visit needs an insurance eligibility check. Payer systems time out, rate-limit and go down, and the answer often hides a condition in a free-text note. | Python · UI · LLM | [open ↗](https://visit-eligibility-ops-queue.demo.tanglement.ai) | [README](projects/visit-eligibility-ops-queue/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
