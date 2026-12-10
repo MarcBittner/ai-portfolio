@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Government region promotion check</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0f1216;color:#e6e9ee}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+p.sub{color:#9aa4b2;margin:0 0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;background:#1b212a;color:inherit;border:1px solid #333d4b;border-radius:6px;padding:8px 12px;cursor:pointer}
+button.on{border-color:#5b9dff;background:#16263f}
+button.go{background:#2563eb;border-color:#2563eb;margin-right:8px}
+.card{background:#161b22;border:1px solid #2a323e;border-radius:8px;padding:14px;margin-top:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2a323e;padding:6px 8px;text-align:left;vertical-align:top}
+code{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+.BLOCKED,.must{color:#ff7b72}.READY,.good{color:#56d364}.review{color:#e3b341}
+.verdict{font-size:24px;font-weight:700}
+.tag{display:inline-block;font-size:12px;border:1px solid #333d4b;border-radius:99px;padding:1px 8px;color:#9aa4b2}
+textarea{font:12px ui-monospace,monospace;background:#0b0e12;color:inherit;border:1px solid #333d4b;border-radius:6px;padding:8px;box-sizing:border-box;width:100%;height:150px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+a{color:#5b9dff}
+</style></head><body><main>
+<h1>Government region promotion check</h1>
+<p class="sub">A managed database platform passed staging. Before it goes into a government cloud region, this compares the two configs and lists what must change. Code decides; a model drafts the note back to the platform team. All data is made up.</p>
+<div class="tabs" id="tabs"></div>
+<div id="out"></div>
+<h2>Compare your own</h2>
+<div class="card">
+<p><button id="sample">Fill with the hotfix sample</button></p>
+<div class="two"><label>Staging (JSON)<textarea id="staging"></textarea></label><label>Government copy (JSON)<textarea id="restricted"></textarea></label></div>
+<button class="go" id="run">Compare</button>
+<div id="own"></div>
+</div>
+<p class="sub">The rules are a demo policy, not a FedRAMP assessment. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/govcloud-promotion-check#technical-details">Technical details</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=v=>v===null||v===undefined?'(not set)':esc(v);
+let current=null;
+async function api(url,body,method){
+  const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{method:method||'GET'});
+  const d=await r.json().catch(()=>({detail:'HTTP '+r.status}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'HTTP '+r.status);
+  return d;
+}
+function view(r){
+  const rows=r.findings.map(f=>`<tr><td>${f.id}</td><td class="${f.severity}">${f.severity==='must'?'must change':'review'}</td><td><b>${esc(f.component)}</b><br><code>${esc(f.setting)}</code></td><td>${esc(f.why)}</td><td><code>${val(f.restricted)}</code></td><td><code class="good">${val(f.required)}</code></td></tr>`).join('');
+  const same=r.expected.map(e=>`<tr><td>${esc(e.component)}</td><td><code>${esc(e.setting)}</code></td><td><code>${val(e.staging)}</code></td><td><code>${val(e.restricted)}</code></td></tr>`).join('');
+  return `<div class="card"><div class="verdict ${r.verdict}">${r.verdict}</div><div>${r.must} must change, ${r.review} to review, ${r.expected.length} differences the region requires.</div></div>`
+    +(rows?`<div class="card"><table><tr><th></th><th></th><th>Where</th><th>Why</th><th>Now</th><th>Change to</th></tr>${rows}</table></div>`:'')
+    +(same?`<details class="card"><summary>Differences that are correct (${r.expected.length})</summary><table><tr><th>Component</th><th>Setting</th><th>Staging</th><th>Government</th></tr>${same}</table></details>`:'');
+}
+async function pick(id){
+  current=id;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const d=await api('/api/scenarios/'+id);
+  if(current!==id)return;
+  const r=d.result;
+  $('out').innerHTML=(r.findings.length?`<p><button class="go" id="note">Draft the note to the platform team</button>${r.must?'<button id="fix">Apply the required changes and re-check</button>':''}</p>`:'')+'<div id="notebox"></div><div id="result">'+view(r)+'</div>';
+  if($('fix'))$('fix').onclick=async()=>{const x=await api('/api/scenarios/'+id+'/fix',null,'POST');$('result').innerHTML='<p class="good">Required changes applied to a copy, then checked again.</p>'+view(x.result);};
+  if($('note'))$('note').onclick=async()=>{
+    $('notebox').innerHTML='<div class="card">Asking the model (a small CPU model can take half a minute)…</div>';
+    try{const n=await api('/api/scenarios/'+id+'/note',null,'POST');
+      if(current!==id)return;
+      $('notebox').innerHTML=`<div class="card" id="draft"><span class="tag">${n.source==='model'?'written by model: '+esc(n.label):'no usable model answer, template used ('+esc(n.label)+')'}</span><p style="white-space:pre-line">${esc(n.text)}</p></div>`;
+    }catch(e){$('notebox').innerHTML='<div class="card must">'+esc(e.message)+'</div>';}
+  };
+}
+$('sample').onclick=async()=>{const d=await api('/api/scenarios/night-hotfix');$('staging').value=JSON.stringify(d.staging,null,1);$('restricted').value=JSON.stringify(d.restricted,null,1);};
+$('run').onclick=async()=>{
+  try{$('own').innerHTML=view(await api('/api/compare',{staging:JSON.parse($('staging').value),restricted:JSON.parse($('restricted').value)}));}
+  catch(e){$('own').innerHTML='<p class="must">'+esc(e.message)+'</p>';}
+};
+(async()=>{
+  const list=await api('/api/scenarios');
+  $('tabs').innerHTML=list.map(s=>`<button data-id="${s.id}" title="${esc(s.note)}">${esc(s.title)} · <span class="${s.verdict}">${s.verdict}</span></button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  pick(list[0].id);
+})();
+</script></body></html>
