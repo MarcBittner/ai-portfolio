@@ -3803,5 +3803,25 @@
     "name": "agent-change-delivery-board",
     "tag": "When agents write most of the code, the engineering leader still has to answer for two things: will it ship on the promised date, and is it safe.",
     "url": "https://agent-change-delivery-board.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-crawler-toll-meter",
+    "tag": "AI crawlers read publishers' pages and the publisher often gets nothing. A gate in front of the site can charge for each read, but the money is only as good as the count: a retried request must not be billed twice, and someone pretending to be a paying crawler must not get in or run up its bill.",
+    "url": "https://ai-crawler-toll-meter.demo.tanglement.ai"
+  },
+  {
+    "name": "imagery-api-authz-gate",
+    "tag": "Can one customer download the satellite scenes another customer paid for, or see which site they are watching?",
+    "url": "https://imagery-api-authz-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "polite-crawl-quality-board",
+    "tag": "Collecting data from the web goes wrong in two ways. The crawler pushes too hard and gets blocked.",
+    "url": "https://polite-crawl-quality-board.demo.tanglement.ai"
+  },
+  {
+    "name": "vpc-ml-stack-installer",
+    "tag": "Install an ML serving stack into a customer's own cloud account, and keep it the way it was approved.",
+    "url": "https://vpc-ml-stack-installer.demo.tanglement.ai"
   }
 ]

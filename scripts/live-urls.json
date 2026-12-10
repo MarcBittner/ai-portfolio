@@ -747,5 +747,9 @@
  "market-api-slow-query-tracer": "https://market-api-slow-query-tracer.demo.tanglement.ai",
  "restricted-network-control-evidence": "https://restricted-network-control-evidence.demo.tanglement.ai",
  "security-request-intake-desk": "https://security-request-intake-desk.demo.tanglement.ai",
- "agent-change-delivery-board": "https://agent-change-delivery-board.demo.tanglement.ai"
+ "agent-change-delivery-board": "https://agent-change-delivery-board.demo.tanglement.ai",
+ "ai-crawler-toll-meter": "https://ai-crawler-toll-meter.demo.tanglement.ai",
+ "imagery-api-authz-gate": "https://imagery-api-authz-gate.demo.tanglement.ai",
+ "polite-crawl-quality-board": "https://polite-crawl-quality-board.demo.tanglement.ai",
+ "vpc-ml-stack-installer": "https://vpc-ml-stack-installer.demo.tanglement.ai"
 }
