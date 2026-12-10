@@ -677,5 +677,6 @@
  "rails-query-plan-gate": "https://rails-query-plan-gate.demo.tanglement.ai",
  "cloudformation-zero-change-import": "https://cloudformation-zero-change-import.demo.tanglement.ai",
  "guardrail-gateway-desk": "https://guardrail-gateway-desk.demo.tanglement.ai",
- "radiology-report-oncall-desk": "https://radiology-report-oncall-desk.demo.tanglement.ai"
+ "radiology-report-oncall-desk": "https://radiology-report-oncall-desk.demo.tanglement.ai",
+ "captured-guide-agent": "https://captured-guide-agent.demo.tanglement.ai"
 }

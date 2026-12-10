@@ -1,5 +1,10 @@
 [
   {
+    "name": "captured-guide-agent",
+    "tag": "An in-app assistant that finishes a task from a recorded how-to, even after the buttons change, and stops when the only match would break something.",
+    "url": "https://captured-guide-agent.demo.tanglement.ai"
+  },
+  {
     "name": "agent-run-engine",
     "tag": "A distributed engine for AI agent runs on MongoDB: kill or freeze a worker mid-run and watch leases, fencing and checkpoints keep the run correct.",
     "url": "https://agent-run-engine.demo.tanglement.ai"
