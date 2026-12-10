@@ -26,15 +26,16 @@ export async function readNote(note: string, visitor: string, fetcher: typeof fe
   const base = process.env.LLM_GATEWAY_URL;
   if (!base) return fallback("No model configured; showing the rules reader");
   try {
+    const deadline = AbortSignal.timeout(25_000);
     const call = () =>
       fetcher(`${base.replace(/\/$/, "")}/v1/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-visitor-id": visitor },
         body: JSON.stringify({ messages: [{ role: "system", content: SYSTEM }, { role: "user", content: note }], max_tokens: 160 }),
-        signal: AbortSignal.timeout(45_000),
+        signal: deadline,
       });
     let res = await call();
-    for (let i = 0; i < 2 && res.status === 429; i++) {
+    for (let i = 0; i < 1 && res.status === 429; i++) {
       const err = ((await res.clone().json().catch(() => null)) as { error?: { retryable?: boolean } } | null)?.error;
       if (!err?.retryable) break;
       await new Promise((r) => setTimeout(r, 8000));
@@ -48,6 +49,6 @@ export async function readNote(note: string, visitor: string, fetcher: typeof fe
     const { reading, rejected } = validateModelReading(note, JSON.parse(json));
     return { source: "model", label: body.x_label || body.x_tier || "model", reading, rejected, disagreements: disagreements(reading, rules) };
   } catch {
-    return fallback("Model call failed; showing the rules reader");
+    return fallback("Model did not answer in time; showing the rules reader");
   }
 }
