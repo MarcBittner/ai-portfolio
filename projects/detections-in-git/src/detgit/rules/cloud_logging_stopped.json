@@ -1,0 +1,61 @@
+{
+ "id": "cloud_logging_stopped",
+ "title": "Cloud audit logging stopped",
+ "technique": "T1562.008",
+ "severity": "critical",
+ "event_class": "api_activity",
+ "where": [
+  {
+   "field": "api",
+   "op": "in",
+   "value": [
+    "StopLogging",
+    "DeleteTrail"
+   ]
+  },
+  {
+   "field": "status",
+   "op": "eq",
+   "value": "success"
+  }
+ ],
+ "group_by": "id",
+ "min_count": 1,
+ "window_min": 60,
+ "tests": [
+  {
+   "name": "a successful StopLogging fires",
+   "expect": true,
+   "events": [
+    {
+     "class": "api_activity",
+     "api": "StopLogging",
+     "user": "x",
+     "status": "success"
+    }
+   ]
+  },
+  {
+   "name": "a denied attempt is quiet",
+   "expect": false,
+   "events": [
+    {
+     "class": "api_activity",
+     "api": "StopLogging",
+     "user": "x",
+     "status": "failure"
+    }
+   ]
+  }
+ ],
+ "playbook": [
+  {
+   "step": "Turn logging back on",
+   "approval": true
+  },
+  {
+   "step": "Page the incident commander",
+   "approval": false
+  }
+ ]
+}
