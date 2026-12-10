@@ -58,8 +58,13 @@ _PRAISE = re.compile(r"\b(?:success\w*|succeed\w*|passed|correctly|properly|effe
                      r"|\b(\d+) (?:out )?of \1\b|\ball \d+\b|\b100 ?%", re.I)
 
 
+_ENOUGH = re.compile(r"\b(?:meets?|met|satisf\w*|sufficient|adequate)\b", re.I)
+
+
 def contradicts(reply: str, facts: str) -> bool:
     """For an mTLS gap, small models garble paraphrases, so the computed finding must be quoted as is."""
+    if "needed for a verdict" in facts and _ENOUGH.search(reply):
+        return True
     found = _LEAK.search(facts)
     if not found:
         return False
@@ -112,5 +117,5 @@ def change_record(scn: dict, res: dict, visitor: str = "") -> Note:
     if not grounded(text, facts):
         return Note(fallback, tier, f"{label}: reply rejected (stated a number not in the facts), template shown", False)
     if contradicts(text, facts):
-        return Note(fallback, tier, f"{label}: reply rejected (contradicts the mTLS finding), template shown", False)
+        return Note(fallback, tier, f"{label}: reply rejected (contradicts the computed finding), template shown", False)
     return Note(text, tier, label, True)

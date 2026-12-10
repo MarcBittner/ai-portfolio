@@ -33,7 +33,7 @@ def runbook(scn: dict, res: dict) -> list[str]:
                 "Re-run this judge when the window has been extended or the cause is fixed"]
     steps = [f"Send all traffic to the stable subset (canary weight 0, VirtualService below): kubectl argo rollouts -n {ns} abort {svc}"]
     if ch["kind"] == "chart":
-        steps.append(f"Return the release to chart {ch['ref_from']}: helm rollback {svc} -n {ns}")
+        steps.append(f"Return the release to {ch['ref_from']}: helm rollback {svc} -n {ns}")
     else:
         steps.append(f"Return to revision {ch['ref_from']}: kubectl argo rollouts -n {ns} undo {svc}")
     if mig and not mig.get("reversible", True):
