@@ -2958,5 +2958,10 @@
     "name": "distributor-order-intake-queue",
     "tag": "Turns emailed purchase orders into ERP-ready lines, and keeps doing it when a big new customer arrives, the ERP errors and workers crash.",
     "url": "https://distributor-order-intake-queue.demo.tanglement.ai"
+  },
+  {
+    "name": "pms-agent-integration-desk",
+    "tag": "A guest of a short-term rental asks for a late checkout. An agent has to change the booking and add a fee in the property management system (PMS).",
+    "url": "https://pms-agent-integration-desk.demo.tanglement.ai"
   }
 ]
