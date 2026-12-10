@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud and AI-agent alert triage</title>
+<style>
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f141a;color:#e6edf3}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:#9fb0c0;max-width:900px}
+nav{padding:10px 24px 0}button{background:#223040;color:#e6edf3;border:1px solid #3a4a5c;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:#6ea8fe}button.on,button.primary{background:#1f6feb;border-color:#1f6feb}
+main{padding:14px 24px 40px}.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:#161d26;border:1px solid #2b3540;border-radius:8px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.case{cursor:pointer}.case.on{border-color:#6ea8fe}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:0 0 6px;color:#9fb0c0}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600}.contain{background:#5c1d22;color:#ffb3b8}.investigate{background:#574112;color:#ffdf8a}.close,.ok{background:#143d26;color:#9be9b3}.info{background:#1d3555;color:#a9ccff}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2b3540;padding:5px 8px;text-align:left;vertical-align:top}
+code{font-size:12px;color:#b9d4ff}.muted{color:#9fb0c0;font-size:13px}.warn{border-color:#d29922}.note{font-size:15px}
+</style></head><body>
+<header><h1>Cloud and AI-agent alert triage</h1>
+<p>One day of CloudTrail-style events from AI agents, an MCP integration and a model API key. Detections written as code raise cases and score them. A model drafts the investigation note. Nothing is contained until a person approves it. All data is invented.</p></header>
+<nav><button data-tab="queue" class="on">Alert queue</button> <button data-tab="ids">AI identities</button> <button data-tab="rules">Detections (ATT&amp;CK)</button></nav>
+<main>
+<section id="queue"><p class="muted" id="summary">Loading…</p><div class="grid"><div id="list"></div><div id="detail"></div></div></section>
+<section id="ids" hidden></section>
+<section id="rules" hidden></section>
+</main>
+<script>
+const SID = Math.random().toString(36).slice(2);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get = (u, o={}) => fetch(u, {...o, headers:{'content-type':'application/json','x-session':SID}}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+const post = (u, b) => get(u, {method:'POST', body:JSON.stringify(b)});
+let data, sel = 'CASE-1', notes = {}, msg = '';
+function render(){
+  $('#summary').textContent = `${data.events_scanned} events scanned, ${data.cases.length} cases. Normal backup, deploy and model traffic raised none.`;
+  $('#list').innerHTML = data.cases.map(c => `<div class="card case ${c.id===sel?'on':''}" data-id="${c.id}"><span class="tag ${c.verdict}">${c.verdict} · ${c.score}</span> <b>${c.id}</b><br>${esc(c.principal)}<div class="muted">${esc(c.kind)} · ${esc(c.rules[0].name)}</div></div>`).join('');
+  const c = data.cases.find(x => x.id === sel), n = notes[sel];
+  $('#detail').innerHTML = `<div class="card"><h2>${c.id}: ${esc(c.principal)} <span class="tag ${c.verdict}">${c.verdict} · ${c.score}</span></h2>
+  <div class="muted">${esc(c.kind)}, owned by ${esc(c.owner)}</div>
+  <p>${c.rules.map(r => `<span class="tag info">${r.technique} ${esc(r.tactic)}</span>`).join(' ')}</p>
+  <h3>Why this score (code, not the model)</h3><table>${c.signals.map(s => `<tr><td>${s.points>0?'+':''}${s.points}</td><td>${esc(s.why)}</td><td class="muted">${s.rule}</td></tr>`).join('')}</table></div>
+  ${c.injected.length ? `<div class="card warn"><b>Prompt injection in ${c.injected.join(', ')}.</b> A request field tells an AI reader to close the alert. It raises the score and is never sent to the model.</div>` : ''}
+  <div class="card"><h3>Investigation note</h3><button class="primary" id="draft">Draft note</button> <button id="bad">Simulate a wrong model note</button>
+  ${n ? (n.busy ? '<p class="muted">Asking the model… this can take a few seconds.</p>' : `<p class="note">${esc(n.note)}</p><p><span class="tag ${n.source==='model'?'ok':'investigate'}">${n.source==='model'?'written by model':'rule-based template'}</span> <span class="muted">model tier: ${esc(n.tier)} · ${esc(n.why)}</span></p>${n.rejected ? `<p class="muted">Rejected draft: <s>${esc(n.rejected)}</s></p>` : ''}`) : ''}</div>
+  <div class="card"><h3>Containment (waits for a person)</h3><table>${c.actions.map(a => { const st = data.state[c.id+':'+a.id] || 'proposed'; return `<tr><td>${esc(a.text)}</td><td><span class="tag info">${st}</span></td><td>${st==='proposed'?`<button data-a="${a.id}" data-s="approve">Approve</button> <button data-a="${a.id}" data-s="reject">Reject</button> <button data-a="${a.id}" data-s="apply">Apply without approval</button>`:st==='approved'?`<button class="primary" data-a="${a.id}" data-s="apply">Apply</button>`:st.startsWith('applied')?`<button data-a="${a.id}" data-s="undo">Undo</button>`:''}</td></tr>`; }).join('')}</table>
+  ${msg ? `<p class="muted">${esc(msg)}</p>` : ''}${data.audit.length ? `<h3 style="margin-top:10px">Audit log</h3>${data.audit.slice().reverse().map(l => `<div class="muted">${esc(l)}</div>`).join('')}` : ''}</div>
+  <div class="card"><h3>Evidence</h3><table><tr><th>event</th><th>time (UTC)</th><th>call</th><th>source IP</th><th>parameters</th></tr>${c.evidence.map(e => `<tr><td><code>${e.eventID}</code></td><td>${e.eventTime.slice(11,19)}</td><td>${esc(e.eventSource.split('.')[0])}:${esc(e.eventName)}</td><td>${esc(e.sourceIPAddress)}</td><td><code>${esc(JSON.stringify(e.requestParameters))}</code></td></tr>`).join('')}</table></div>`;
+}
+document.addEventListener('click', async ev => {
+  const t = ev.target;
+  if (t.dataset.tab) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b===t)); ['queue','ids','rules'].forEach(i => $('#'+i).hidden = i!==t.dataset.tab); return; }
+  const card = t.closest('.case');
+  if (card) { sel = card.dataset.id; msg = ''; render(); return; }
+  if (t.id === 'draft' || t.id === 'bad') { const id = sel; notes[id] = {busy:true}; render();
+    try { notes[id] = await post('/api/note', {case_id:id, simulate_bad:t.id==='bad'}); } catch(e) { notes[id] = {note:'The request failed. Try again.', source:'error', tier:'none', why:e.message}; }
+    render(); return; }
+  if (t.dataset.a) { const r = await post('/api/act', {case_id:sel, action_id:t.dataset.a, step:t.dataset.s}); data.state = r.state; data.audit = r.audit; msg = r.ok ? '' : 'Refused: ' + r.message; render(); }
+});
+(async () => {
+  data = await get('/api/cases'); render();
+  const [ids, rules, ev] = await Promise.all([get('/api/identities'), get('/api/rules'), get('/api/eval')]);
+  $('#ids').innerHTML = `<div class="card"><h2>AI tools, agents, integrations and keys</h2><p class="muted">What each is approved to do, and what it did today.</p><table><tr><th>identity</th><th>type</th><th>owner</th><th>approved</th><th>called outside approval</th><th>open case</th></tr>${ids.map(i => `<tr><td>${esc(i.principal)}</td><td>${esc(i.kind)}</td><td>${esc(i.owner)}</td><td><code>${i.approved.join('<br>')}</code></td><td>${i.outside_approval.length?`<code>${i.outside_approval.join('<br>')}</code>`:'none'}</td><td>${i.flagged?'<span class="tag contain">yes</span>':'<span class="tag ok">no</span>'}</td></tr>`).join('')}</table></div>`;
+  $('#rules').innerHTML = `<div class="card"><h2>Detections as code</h2><p class="muted">Each rule ships with an event that must fire it and one that must not. On this day: ${ev.caught} of ${ev.attacks} planted attacks caught, ${ev.false_alarms} false alarms across ${ev.benign_identities} benign identities.</p><table><tr><th>rule</th><th>ATT&amp;CK</th><th>logic</th><th>weight</th><th>tests</th></tr>${rules.map(r => `<tr><td>${r.id}<br>${esc(r.name)}</td><td>${r.technique}<br><span class="muted">${esc(r.tactic)}</span></td><td><code>${esc(r.logic)}</code></td><td>${r.weight}</td><td>${r.tests.fires&&r.tests.quiet?'<span class="tag ok">2 of 2 pass</span>':'<span class="tag contain">failing</span>'}</td></tr>`).join('')}</table></div>`;
+})();
+</script></body></html>
