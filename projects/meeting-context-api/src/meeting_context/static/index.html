@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting context API</title><link rel="icon" href="data:,"><style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2130}
+main{max-width:1040px;margin:auto;padding:20px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px;margin:14px 0}
+textarea{width:100%;box-sizing:border-box;min-height:150px;font:13px/1.5 ui-monospace,monospace;padding:8px}
+button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #2f4b9a;background:#fff;color:#2f4b9a;cursor:pointer;margin:0 6px 6px 0}
+button.primary{background:#2f4b9a;color:#fff}button[aria-pressed=true]{background:#e2e8fa}button:disabled{opacity:.5;cursor:default}
+label{margin-right:16px;display:inline-block;max-width:100%}input[type=file]{max-width:100%}.two>section{min-width:0}pre{white-space:pre-wrap;background:#f2f3f6;padding:10px;border-radius:6px;font-size:12.5px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}@media(max-width:760px){.two{grid-template-columns:1fr}}
+ol{padding:0;margin:0;list-style:none;max-height:560px;overflow:auto;font-size:13.5px}ol li{display:flex;gap:8px;padding:3px 6px;border-radius:4px}ol li b{min-width:22px;color:#778}
+ol li.hit{background:#ffe9a3}
+.item{border:1px solid #dde1e8;border-radius:6px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;align-items:flex-start}
+.item button{margin:0 0 0 auto;padding:2px 9px;font-size:12px;white-space:nowrap}.item small{display:block}.done .t{text-decoration:line-through;color:#778}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e9ee;padding:4px 8px;text-align:left}
+.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;background:#e6e9ee;font-weight:400}.ok{background:#d6efdc}.bad{background:#f9dcd6}small{color:#5c6475}
+</style></head><body><main>
+<h1>Meeting context API</h1>
+<p>A recording device hears a conversation. This service turns the transcript into <b>decisions</b> and <b>action items</b> that an AI workflow can act on, each tied to the line that proves it. Speaker names can be redacted before anything is stored or sent to a model. The sample conversations are invented.</p>
+<section><h2>1. Send a transcript</h2><div id="samples" role="group" aria-label="sample conversations"></div>
+<textarea id="text" aria-label="transcript, one turn per line as Name: words"></textarea>
+<p><label>or upload a .txt file <input type="file" id="file" accept=".txt,text/plain"></label></p>
+<p><label><input type="checkbox" id="redact"> redact speaker names</label><label><input type="checkbox" id="model" checked> let the model add items (off = rules only)</label></p>
+<button class="primary" id="run">Extract</button> <span id="status" role="status" aria-live="polite"></span></section>
+<div id="result" hidden>
+<div class="two"><section><h2>2. Decisions and action items <span class="tag" id="source"></span></h2>
+<small id="meta"></small><h3>Decisions</h3><div id="decisions"></div><h3>Action items</h3><div id="actions"></div>
+<h3 id="openh">Still open</h3><div id="open"></div><div id="rejected"></div></section>
+<section><h2>Source transcript, as stored</h2><ol id="lines"></ol></section></div>
+<section><h2>The same call over HTTP</h2><pre id="curl"></pre><p><a href="/docs">Interactive API reference</a></p></section></div>
+<section><h2>3. How often is it right? <button id="evalbtn">Run the eval</button></h2><div id="eval" aria-live="polite"></div></section>
+<section><h2>4. Telemetry <button id="metbtn">Show</button></h2><div id="metrics" aria-live="polite"></div></section>
+<p><small><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/meeting-context-api#technical-details">README: technical details</a></small></p>
+<p><small>AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows the rules-only result. Do not paste real conversations.</small></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let key;try{key=localStorage.getItem('wk')||rnd();localStorage.setItem('wk',key)}catch(e){key=rnd()}
+async function api(path,method,body){const r=await fetch(path,{method:method||'GET',headers:{'content-type':'application/json','x-workspace-key':key},body:body&&JSON.stringify(body)});
+ let d;try{d=await r.json()}catch(e){throw new Error('request failed ('+r.status+')')}
+ if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');return d}
+let title='Untitled conversation';
+api('/api/samples').then(list=>list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.title;b.onclick=()=>pick(s,b);$('samples').append(b);if(!i)pick(s,b)}));
+function pick(s,b){seq++;$('run').disabled=false;title=s.title;$('text').value=s.transcript;$('result').hidden=true;$('status').textContent='';[...$('samples').children].forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;title=f.name;$('text').value=(await f.text()).slice(0,12000);$('result').hidden=true;[...$('samples').children].forEach(x=>x.setAttribute('aria-pressed',false))};
+function show(line){document.querySelectorAll('#lines li').forEach(li=>li.classList.toggle('hit',+li.dataset.n===line));
+ const li=document.querySelector('#lines li[data-n="'+line+'"]');if(li){const box=$('lines');box.scrollTop+=li.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2}}
+function card(i){const act=i.kind==='action';return '<div class="item'+(i.status==='done'?' done':'')+'">'+(act?'<input type="checkbox" data-id="'+i.id+'" aria-label="mark done"'+(i.status==='done'?' checked':'')+'>':'')+
+ '<div><span class="t">'+esc(i.text)+'</span><small>'+(act?'owner: '+esc(i.owner||'not stated')+' · due: '+esc(i.due||'not stated')+' · ':'')+'found by '+esc(i.found_by)+'</small></div><button data-line="'+i.line+'">line '+i.line+'</button></div>'}
+let seq=0;
+function render(d){$('source').textContent='source: '+d.source;
+ $('meta').textContent='id '+d.id+(d.redacted?' · '+d.people_masked+' people masked before storage':' · names kept')+(d.duplicate?' · same upload as before, nothing stored twice':'');
+ $('decisions').innerHTML=d.decisions.map(card).join('')||'<p>No decision was made in this conversation.</p>';
+ $('actions').innerHTML=d.action_items.map(card).join('')||'<p>Nobody took on a task.</p>';
+ $('openh').hidden=!d.open_questions.length;
+ $('open').innerHTML=d.open_questions.map(q=>'<div class="item"><div>'+esc(q.text)+'<small>raised, not decided</small></div><button data-line="'+q.line+'">line '+q.line+'</button></div>').join('');
+ $('rejected').innerHTML=d.rejected.length?'<h3>Model suggestions the code threw out</h3>'+d.rejected.map(r=>'<p><span class="tag bad">rejected</span> '+esc(r.text||'(empty)')+' <small>'+esc(r.reason)+'</small></p>').join(''):'';
+ $('lines').innerHTML=d.lines.map(l=>'<li data-n="'+l.n+'"><b>'+l.n+'</b><span>'+(l.speaker?'<strong>'+esc(l.speaker)+':</strong> ':'')+esc(l.text)+'</span></li>').join('');
+ $('result').hidden=false}
+$('run').onclick=async()=>{const mine=++seq,t0=performance.now(),took=()=>((performance.now()-t0)/1000).toFixed(1)+' s';
+ $('run').disabled=true;$('result').hidden=true;$('status').textContent='Extracting.';
+ const body={transcript:$('text').value,title,redact_names:$('redact').checked,use_model:false};
+ try{const d=await api('/v1/transcripts','POST',body);if(mine!==seq)return;render(d);
+ $('curl').textContent="curl -X POST "+location.origin+"/v1/transcripts \\\n  -H 'content-type: application/json' -H 'x-workspace-key: "+key+"' \\\n  -d '{\"transcript\": \"Ana: We decided to ship Friday.\\nBen: I will write the notes.\", \"redact_names\": true}'\n\ncurl "+location.origin+"/v1/action-items?status=open -H 'x-workspace-key: "+key+"'";
+ $('status').textContent='Done in '+took();$('run').disabled=false;
+ if(!$('model').checked)return;
+ $('source').textContent='source: rules, asking the model';$('status').textContent='Rules result shown. Asking the model for anything they missed (up to 25 seconds).';
+ const m=await api('/v1/transcripts','POST',{...body,use_model:true});if(mine!==seq)return;
+ const added=m.decisions.concat(m.action_items).some(i=>i.found_by!=='rules');
+ if(added||m.rejected.length){render(m);$('status').textContent='Model pass finished in '+took()}
+ else{$('source').textContent='source: '+m.source;$('status').textContent='Model pass finished in '+took()+'; nothing to add'}}
+ catch(e){if(mine===seq){$('source').textContent='source: offline rules';$('status').textContent=e.message}}$('run').disabled=false};
+$('result').addEventListener('click',e=>{const l=e.target.dataset.line;if(l)show(+l)});
+$('result').addEventListener('change',async e=>{const id=e.target.dataset.id;if(!id)return;const box=e.target;
+ try{await api('/v1/action-items/'+id,'PATCH',{status:box.checked?'done':'open'});box.closest('.item').classList.toggle('done',box.checked)}catch(err){box.checked=!box.checked;$('status').textContent=err.message}});
+$('evalbtn').onclick=async()=>{const d=await api('/api/eval');
+ const t=(name,s)=>'<h3>'+name+' ('+s.transcripts+' transcripts)</h3><table><tr><th>class</th><th>found</th><th>missed</th><th>false alarms</th></tr>'+Object.entries(s.classes).map(([k,c])=>'<tr><td>'+k+'</td><td>'+c.found+'/'+c.expected+'</td><td>'+(c.expected-c.found)+'</td><td>'+c.wrong+'</td></tr>').join('')+'<tr><td>names leaked after redaction</td><td colspan="3">'+s.name_leaks.length+' of '+s.names_checked+'</td></tr></table>';
+ $('eval').innerHTML='<p><span class="tag '+(d.gate==='pass'?'ok':'bad')+'">release gate: '+d.gate+'</span> scores the rules path, so it gives the same numbers every run</p>'+t('Core set, written with the rules (gated)',d.core)+t('Hard set, written to break the rules (reported, not gated)',d.hard)+'<p><small>The hard set is phrased indirectly ("Postgres it is", "leave it with me"). The rules miss it, which is the gap the model pass is there to narrow.</small></p>'};
+$('metbtn').onclick=async()=>{const d=await api('/api/metrics');
+ $('metrics').innerHTML='<p>Since this server started. Latency p50 '+(d.latency_ms?d.latency_ms.p50+' ms, p95 '+d.latency_ms.p95+' ms':'not measured yet')+'. Model suggestions rejected: '+d.model_items_rejected+'.</p><table><tr><th>request</th><th>count</th></tr>'+Object.entries(d.requests).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v+'</td></tr>').join('')+'</table>'};
+</script></body></html>
