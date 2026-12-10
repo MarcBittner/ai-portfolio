@@ -1,0 +1,30 @@
+#!/usr/bin/env ruby
+# CI entry point: prints the review comment for each change and exits 1 if any is over budget.
+#   bin/gate                  all sample pull requests
+#   bin/gate fuel-vendor      one of them
+#   bin/gate --fix fuel-vendor
+#   bin/gate --eval
+require_relative "../lib/database"
+require_relative "../lib/gate"
+
+Database.boot!
+if ARGV.delete("--eval")
+  report = Gate.evaluate
+  report[:rows].each do |r|
+    puts format("#%d  expected %-9s got %-24s fix passes: %-5s same answer: %s",
+                r[:number], r[:expected], r[:got], r.fetch(:fix_passes, "-"), r.fetch(:same_answer, "-"))
+  end
+  exit(report[:ok] ? 0 : 1)
+end
+
+variant = ARGV.delete("--fix") ? :fix : :head
+changes = ARGV.empty? ? Changes::ALL : ARGV.map { |id| Changes.find(id) || abort("unknown change: #{id}") }
+failed = false
+changes.each do |c|
+  next if variant == :fix && !c.fix
+
+  result = Gate.run(c, variant)
+  failed ||= !result[:passed]
+  puts Gate.comment(c, result), ""
+end
+exit(failed ? 1 : 0)

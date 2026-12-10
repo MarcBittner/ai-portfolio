@@ -1273,3 +1273,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - run: dotnet test tests/ClassBooking.Tests
+
+  rails-query-plan-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t query-gate projects/rails-query-plan-gate
+      - run: docker run --rm query-gate sh -c 'ruby test/gate_test.rb && ruby bin/gate --eval'
