@@ -1,0 +1,247 @@
+apiVersion: monitoring.googleapis.com/v1
+kind: Rules
+metadata:
+  name: payments-slo
+  namespace: payments
+spec:
+  groups:
+    - name: slo-card-authorization
+      interval: 60s
+      rules:
+        - record: slo:error_ratio:rate5m
+          expr: |
+            sum(rate(payments_requests_total{service="card-authorization",outcome="error"}[5m]))
+            / sum(rate(payments_requests_total{service="card-authorization"}[5m]))
+          labels:
+            service: card-authorization
+        - record: slo:error_ratio:rate30m
+          expr: |
+            sum(rate(payments_requests_total{service="card-authorization",outcome="error"}[30m]))
+            / sum(rate(payments_requests_total{service="card-authorization"}[30m]))
+          labels:
+            service: card-authorization
+        - record: slo:error_ratio:rate1h
+          expr: |
+            sum(rate(payments_requests_total{service="card-authorization",outcome="error"}[1h]))
+            / sum(rate(payments_requests_total{service="card-authorization"}[1h]))
+          labels:
+            service: card-authorization
+        - record: slo:error_ratio:rate6h
+          expr: |
+            sum(rate(payments_requests_total{service="card-authorization",outcome="error"}[6h]))
+            / sum(rate(payments_requests_total{service="card-authorization"}[6h]))
+          labels:
+            service: card-authorization
+        - record: slo:error_ratio:rate3d
+          expr: |
+            sum(rate(payments_requests_total{service="card-authorization",outcome="error"}[3d]))
+            / sum(rate(payments_requests_total{service="card-authorization"}[3d]))
+          labels:
+            service: card-authorization
+        - alert: ErrorBudgetBurnPage1h
+          expr: |
+            slo:error_ratio:rate1h{service="card-authorization"} > 0.0072
+            and slo:error_ratio:rate5m{service="card-authorization"} > 0.0072
+          labels:
+            severity: page
+            service: card-authorization
+          annotations:
+            summary: "card-authorization is burning its error budget at 14.4x or faster"
+        - alert: ErrorBudgetBurnPage6h
+          expr: |
+            slo:error_ratio:rate6h{service="card-authorization"} > 0.003
+            and slo:error_ratio:rate30m{service="card-authorization"} > 0.003
+          labels:
+            severity: page
+            service: card-authorization
+          annotations:
+            summary: "card-authorization is burning its error budget at 6.0x or faster"
+        - alert: ErrorBudgetBurnTicket3d
+          expr: |
+            slo:error_ratio:rate3d{service="card-authorization"} > 0.0005
+            and slo:error_ratio:rate6h{service="card-authorization"} > 0.0005
+          labels:
+            severity: ticket
+            service: card-authorization
+          annotations:
+            summary: "card-authorization is burning its error budget at 1.0x or faster"
+    - name: slo-reconciliation
+      interval: 60s
+      rules:
+        - record: slo:error_ratio:rate5m
+          expr: |
+            sum(rate(payments_requests_total{service="reconciliation",outcome="error"}[5m]))
+            / sum(rate(payments_requests_total{service="reconciliation"}[5m]))
+          labels:
+            service: reconciliation
+        - record: slo:error_ratio:rate30m
+          expr: |
+            sum(rate(payments_requests_total{service="reconciliation",outcome="error"}[30m]))
+            / sum(rate(payments_requests_total{service="reconciliation"}[30m]))
+          labels:
+            service: reconciliation
+        - record: slo:error_ratio:rate1h
+          expr: |
+            sum(rate(payments_requests_total{service="reconciliation",outcome="error"}[1h]))
+            / sum(rate(payments_requests_total{service="reconciliation"}[1h]))
+          labels:
+            service: reconciliation
+        - record: slo:error_ratio:rate6h
+          expr: |
+            sum(rate(payments_requests_total{service="reconciliation",outcome="error"}[6h]))
+            / sum(rate(payments_requests_total{service="reconciliation"}[6h]))
+          labels:
+            service: reconciliation
+        - record: slo:error_ratio:rate3d
+          expr: |
+            sum(rate(payments_requests_total{service="reconciliation",outcome="error"}[3d]))
+            / sum(rate(payments_requests_total{service="reconciliation"}[3d]))
+          labels:
+            service: reconciliation
+        - alert: ErrorBudgetBurnPage1h
+          expr: |
+            slo:error_ratio:rate1h{service="reconciliation"} > 0.0144
+            and slo:error_ratio:rate5m{service="reconciliation"} > 0.0144
+          labels:
+            severity: page
+            service: reconciliation
+          annotations:
+            summary: "reconciliation is burning its error budget at 14.4x or faster"
+        - alert: ErrorBudgetBurnPage6h
+          expr: |
+            slo:error_ratio:rate6h{service="reconciliation"} > 0.006
+            and slo:error_ratio:rate30m{service="reconciliation"} > 0.006
+          labels:
+            severity: page
+            service: reconciliation
+          annotations:
+            summary: "reconciliation is burning its error budget at 6.0x or faster"
+        - alert: ErrorBudgetBurnTicket3d
+          expr: |
+            slo:error_ratio:rate3d{service="reconciliation"} > 0.001
+            and slo:error_ratio:rate6h{service="reconciliation"} > 0.001
+          labels:
+            severity: ticket
+            service: reconciliation
+          annotations:
+            summary: "reconciliation is burning its error budget at 1.0x or faster"
+    - name: slo-spend-controls
+      interval: 60s
+      rules:
+        - record: slo:error_ratio:rate5m
+          expr: |
+            sum(rate(payments_requests_total{service="spend-controls",outcome="error"}[5m]))
+            / sum(rate(payments_requests_total{service="spend-controls"}[5m]))
+          labels:
+            service: spend-controls
+        - record: slo:error_ratio:rate30m
+          expr: |
+            sum(rate(payments_requests_total{service="spend-controls",outcome="error"}[30m]))
+            / sum(rate(payments_requests_total{service="spend-controls"}[30m]))
+          labels:
+            service: spend-controls
+        - record: slo:error_ratio:rate1h
+          expr: |
+            sum(rate(payments_requests_total{service="spend-controls",outcome="error"}[1h]))
+            / sum(rate(payments_requests_total{service="spend-controls"}[1h]))
+          labels:
+            service: spend-controls
+        - record: slo:error_ratio:rate6h
+          expr: |
+            sum(rate(payments_requests_total{service="spend-controls",outcome="error"}[6h]))
+            / sum(rate(payments_requests_total{service="spend-controls"}[6h]))
+          labels:
+            service: spend-controls
+        - record: slo:error_ratio:rate3d
+          expr: |
+            sum(rate(payments_requests_total{service="spend-controls",outcome="error"}[3d]))
+            / sum(rate(payments_requests_total{service="spend-controls"}[3d]))
+          labels:
+            service: spend-controls
+        - alert: ErrorBudgetBurnPage1h
+          expr: |
+            slo:error_ratio:rate1h{service="spend-controls"} > 0.0144
+            and slo:error_ratio:rate5m{service="spend-controls"} > 0.0144
+          labels:
+            severity: page
+            service: spend-controls
+          annotations:
+            summary: "spend-controls is burning its error budget at 14.4x or faster"
+        - alert: ErrorBudgetBurnPage6h
+          expr: |
+            slo:error_ratio:rate6h{service="spend-controls"} > 0.006
+            and slo:error_ratio:rate30m{service="spend-controls"} > 0.006
+          labels:
+            severity: page
+            service: spend-controls
+          annotations:
+            summary: "spend-controls is burning its error budget at 6.0x or faster"
+        - alert: ErrorBudgetBurnTicket3d
+          expr: |
+            slo:error_ratio:rate3d{service="spend-controls"} > 0.001
+            and slo:error_ratio:rate6h{service="spend-controls"} > 0.001
+          labels:
+            severity: ticket
+            service: spend-controls
+          annotations:
+            summary: "spend-controls is burning its error budget at 1.0x or faster"
+    - name: slo-accounting-export
+      interval: 60s
+      rules:
+        - record: slo:error_ratio:rate5m
+          expr: |
+            sum(rate(payments_requests_total{service="accounting-export",outcome="error"}[5m]))
+            / sum(rate(payments_requests_total{service="accounting-export"}[5m]))
+          labels:
+            service: accounting-export
+        - record: slo:error_ratio:rate30m
+          expr: |
+            sum(rate(payments_requests_total{service="accounting-export",outcome="error"}[30m]))
+            / sum(rate(payments_requests_total{service="accounting-export"}[30m]))
+          labels:
+            service: accounting-export
+        - record: slo:error_ratio:rate1h
+          expr: |
+            sum(rate(payments_requests_total{service="accounting-export",outcome="error"}[1h]))
+            / sum(rate(payments_requests_total{service="accounting-export"}[1h]))
+          labels:
+            service: accounting-export
+        - record: slo:error_ratio:rate6h
+          expr: |
+            sum(rate(payments_requests_total{service="accounting-export",outcome="error"}[6h]))
+            / sum(rate(payments_requests_total{service="accounting-export"}[6h]))
+          labels:
+            service: accounting-export
+        - record: slo:error_ratio:rate3d
+          expr: |
+            sum(rate(payments_requests_total{service="accounting-export",outcome="error"}[3d]))
+            / sum(rate(payments_requests_total{service="accounting-export"}[3d]))
+          labels:
+            service: accounting-export
+        - alert: ErrorBudgetBurnPage1h
+          expr: |
+            slo:error_ratio:rate1h{service="accounting-export"} > 0.072
+            and slo:error_ratio:rate5m{service="accounting-export"} > 0.072
+          labels:
+            severity: page
+            service: accounting-export
+          annotations:
+            summary: "accounting-export is burning its error budget at 14.4x or faster"
+        - alert: ErrorBudgetBurnPage6h
+          expr: |
+            slo:error_ratio:rate6h{service="accounting-export"} > 0.03
+            and slo:error_ratio:rate30m{service="accounting-export"} > 0.03
+          labels:
+            severity: page
+            service: accounting-export
+          annotations:
+            summary: "accounting-export is burning its error budget at 6.0x or faster"
+        - alert: ErrorBudgetBurnTicket3d
+          expr: |
+            slo:error_ratio:rate3d{service="accounting-export"} > 0.005
+            and slo:error_ratio:rate6h{service="accounting-export"} > 0.005
+          labels:
+            severity: ticket
+            service: accounting-export
+          annotations:
+            summary: "accounting-export is burning its error budget at 1.0x or faster"

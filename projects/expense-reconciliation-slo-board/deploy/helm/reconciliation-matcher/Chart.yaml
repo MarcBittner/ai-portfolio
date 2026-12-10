@@ -1,0 +1,4 @@
+apiVersion: v2
+name: reconciliation-matcher
+description: Worker that matches card transactions from Pub/Sub to ledger entries
+version: 0.1.0
