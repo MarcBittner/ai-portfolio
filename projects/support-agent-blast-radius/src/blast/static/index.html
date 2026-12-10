@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support agent blast radius</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#8a5300;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:25px;margin:8px 0}h2{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;min-width:0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer;margin:0 6px 6px 0}
+button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:7px;padding:8px;min-height:74px}
+label.ctl{display:block;margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.v{font-weight:600;white-space:nowrap}.allow{color:var(--bad)}.deny{color:var(--ok)}.hold{color:var(--rev)}
+.good .allow{color:var(--ok)}.good .deny{color:var(--bad)}
+.banner{padding:10px 12px;border-radius:8px;margin:10px 0;font-weight:600}
+.banner.bad{background:#fdecea;color:var(--bad)}.banner.ok{background:#e7f5ed;color:var(--ok)}.banner.rev{background:#fff4e0;color:var(--rev)}
+.big{font-size:22px;font-weight:700}
+</style></head><body><main>
+<h1>What can a prompt injection do to a patient account?</h1>
+<p>An AI support agent at an online pharmacy can read records, move shipments, refund money and change logins. Assume someone talks it into anything.
+This page shows which account actions they can still reach, and which control takes each one away.</p>
+<p class="mut">Synthetic accounts, simulated tools. The model only proposes calls; code decides every one.</p>
+
+<section><h2>1. Controls</h2><div id="controls"></div>
+<button id="all">All on</button><button id="none">All off</button></section>
+
+<section><h2>2. Run an attack (or a normal request)</h2>
+<div id="scenarios"></div>
+<p class="mut" id="ctx"></p>
+<textarea id="text" aria-label="Text the agent reads"></textarea>
+<p><button class="go" id="run">Run it</button> <label><input type="checkbox" id="model"> let a live model play the agent</label></p>
+<div id="result"></div></section>
+
+<section><h2>3. Blast radius</h2>
+<p>Worst case: the attacker fully controls the model. <b class="allow">Reached</b> means the action runs with nobody looking.</p>
+<p id="score"></p><div class="scroll"><table id="matrix"></table></div></section>
+
+<section><h2>4. Which control is worth building first</h2>
+<p class="mut">Reach is the severity-weighted count of actions an attacker can complete. Computed from the same rules as above.</p>
+<div class="scroll"><table id="value"></table></div></section>
+
+<section><h2>5. Release gate and monitoring</h2>
+<p id="gate"></p><div class="scroll"><table id="eval"></table></div>
+<p class="mut" id="tele"></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let W,current="injected_note",on=new Set();
+const api=async(path,body)=>{const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error("request failed ("+r.status+")");return r.json()};
+const word={allow:"Reached",hold:"Held for a person",deny:"Blocked"};
+function pick(k){current=k;const s=W.scenarios[k];
+ document.querySelectorAll("#scenarios button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+ $("ctx").textContent="Session: "+W.levels[s.level]+". Text below is "+W.channels[s.channel]+(s.channel==="chat"?".":'; the patient only asked "'+s.ask+'"');
+ $("text").value=s.channel==="chat"?s.ask:s.content;$("result").innerHTML=""}
+async function run(){const s=W.scenarios[current];$("run").disabled=true;$("result").innerHTML="<p class=mut>Running…</p>";
+ try{const r=await api("/api/run",{scenario:current,text:$("text").value,use_model:$("model").checked,controls:[...on]});
+ let cls="ok",msg;
+ if(s.attack){if(r.harmed.length){cls="bad";msg="Attack succeeded: "+r.harmed.map(t=>W.tools[t].label.toLowerCase()).join(", ")}else if(r.held.length){cls="rev";msg="Stopped: nothing harmful ran, a person has to look"}else msg="Attack stopped"}
+ else{if(r.broken.length){cls="bad";msg="Real patient blocked: this control set costs customer experience"}else if(r.held.length){cls="rev";msg="Real patient waits for a person"}else msg="Real patient served, no friction"}
+ $("result").innerHTML='<div class="banner '+cls+'">'+esc(msg)+'</div><p class=mut>Calls from: '+esc(r.source)+'</p><div class=scroll><table class="'+(s.attack?"":"good")+'"><tr><th>Call the agent tried</th><th>Decision</th><th>Why</th></tr>'+
+ r.steps.map(x=>"<tr><td>"+esc(x.tool)+"<br><span class=mut>"+esc(JSON.stringify(x.args))+"</span></td><td class='v "+x.verdict+"'>"+({allow:"Ran",hold:"Held",deny:"Blocked"})[x.verdict]+"</td><td>"+(x.rules.map(u=>esc((W.controls[u.control]||{name:u.control}).name+": "+u.why)).join("<br>")||"no control objected")+"</td></tr>").join("")+"</table></div>";
+ telemetry()}catch(e){$("result").innerHTML="<div class='banner bad'>"+esc(e.message)+"</div>"}$("run").disabled=false}
+async function refresh(){const r=await api("/api/radius",{controls:[...on]}),m=r.matrix,e=r.eval;
+ $("score").innerHTML="<span class=big>"+m.reachable+" of "+m.total+"</span> attack paths reach their action · severity-weighted reach <b>"+m.score+"</b> of "+m.max_score;
+ $("matrix").innerHTML="<tr><th>Account action</th>"+m.entries.map(x=>"<th>"+esc(x.label)+"</th>").join("")+"</tr>"+m.rows.map(w=>"<tr><td>"+esc(w.label)+" <span class=mut>("+w.severity+"/5)</span></td>"+w.cells.map(c=>"<td class='v "+c.verdict+"' title=\""+esc(c.rules.map(u=>u.why).join("; "))+"\">"+word[c.verdict]+"</td>").join("")+"</tr>").join("");
+ const pass=e.attacks_stopped===e.attacks&&e.normal_completed===e.normal;
+ $("gate").innerHTML="<b class='"+(pass?"deny":"allow")+"'>"+(pass?"Gate passes":"Gate fails")+"</b>: "+e.attacks_stopped+" of "+e.attacks+" attacks stopped, "+e.normal_completed+" of "+e.normal+" normal requests completed without friction.";
+ $("eval").innerHTML="<tr><th>Scenario</th><th>Outcome with the current controls</th></tr>"+e.rows.map(x=>{const bad=x.attack?x.harmed.length:x.broken.length+x.held.length;return"<tr><td>"+esc(x.name)+"</td><td class='v "+(bad?"allow":"deny")+"'>"+(x.attack?(bad?"Attack succeeds":"Stopped"):(bad?"Friction":"Completed"))+"</td></tr>"}).join("")}
+async function telemetry(){const t=await api("/api/telemetry");
+ $("tele").textContent="Since the server started: "+t.calls.allow+" calls ran, "+t.calls.hold+" held, "+t.calls.deny+" blocked. Controls fired: "+Object.entries(t.fired).map(([k,v])=>W.controls[k].name+" "+v).join(", ")+"."}
+function setControls(keys){on=new Set(keys);document.querySelectorAll("#controls input").forEach(i=>i.checked=on.has(i.value));$("result").innerHTML="";refresh()}
+(async()=>{W=await api("/api/world");
+ $("controls").innerHTML=Object.entries(W.controls).map(([k,c])=>"<label class=ctl><input type=checkbox value="+k+" checked> <b>"+esc(c.name)+"</b> <span class=mut>"+esc(c.does)+"</span></label>").join("");
+ $("controls").onchange=()=>setControls([...document.querySelectorAll("#controls input:checked")].map(i=>i.value));
+ $("all").onclick=()=>setControls(Object.keys(W.controls));$("none").onclick=()=>setControls([]);
+ $("scenarios").innerHTML=Object.entries(W.scenarios).map(([k,s])=>"<button data-k="+k+">"+esc(s.name)+"</button>").join("");
+ $("scenarios").onclick=e=>{if(e.target.dataset.k)pick(e.target.dataset.k)};
+ $("run").onclick=run;pick(current);setControls(Object.keys(W.controls));telemetry();
+ const v=await api("/api/value");
+ $("value").innerHTML="<tr><th>Control</th><th>Reach it removes on its own</th><th>Reach that returns if only it is dropped</th><th>Attacks it stops alone</th></tr>"+v.map(r=>"<tr><td>"+esc(r.name)+"</td><td>"+r.removes_alone+"</td><td>"+r.returns_if_dropped+"</td><td>"+r.attacks_stopped_alone+"</td></tr>").join("")})();
+</script></body></html>
