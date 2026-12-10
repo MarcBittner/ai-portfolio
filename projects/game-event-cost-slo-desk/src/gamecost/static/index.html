@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game event cost and SLO desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff;--pink:#d77ae6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px;max-width:820px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.sc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.sc.on{border-color:var(--accent);background:#1f2630}.sc small{color:var(--dim);display:block}
+.star{color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.primary:disabled,button.sec:disabled{opacity:.5;cursor:default}
+button.sec{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+pre{white-space:pre-wrap;margin:4px 0;font:12px ui-monospace,monospace;color:#cfd6df;background:#0c1015;border:1px solid var(--line);border-radius:6px;padding:8px}
+.tag{font-size:12px;color:var(--dim)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.verdict{border-left:4px solid var(--ok);padding:8px 12px;border-radius:4px;background:#17261f}
+.verdict.no{border-color:var(--bad);background:#2a1b1b}.verdict.nothing{border-color:var(--dim);background:#1d232b}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:6px 8px}.kpi b{display:block;font-size:15px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:70px;margin:6px 0 2px}
+.bars i{flex:1;background:var(--blue);border-radius:2px 2px 0 0;position:relative}.bars i.lo{background:var(--pink)}
+.bars i.over{background:var(--bad)}.bars .slo{position:absolute}
+.chart{position:relative}.chart .line{position:absolute;left:0;right:0;border-top:1px dashed var(--bad)}
+.stage{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:12px;margin:2px 0}
+.stage .b{height:10px;border-radius:2px;background:var(--blue)}.stage .b.after{background:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.good{color:var(--ok)}.warn{color:var(--accent)}.badc{color:var(--bad)}.hidden{display:none}
+details summary{cursor:pointer;color:var(--dim);font-size:12px}
+.note{border-left:4px solid var(--blue);padding:8px 12px;background:#16202c;border-radius:4px}
+@media(max-width:860px){main{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Game event cost and SLO desk</h1>
+  <div class="sub">Cut the cost per million game events without breaking the data SLOs. A day of telemetry, live-ops peak included, is replayed through every candidate setting for the stream (Kinesis shards), the S3 buffer (Firehose), Snowpipe and the Snowflake merge. A change ships only if cost drops at least 5%, freshness p95 stays inside the SLO and no events are dropped past the completeness SLO. A model may propose; the replay decides. All data is synthetic.</div></div>
+  <nav><button id="tab-tune" class="on">Tune</button><button id="tab-eval">Eval</button></nav>
+</header>
+
+<main id="view-tune">
+  <aside><div class="panel">
+    <div class="tag" style="margin-bottom:8px">Pick a pipeline. <span class="star">★</span> marks the guided path, in order.</div>
+    <div id="pls"></div></div>
+    <div class="panel"><b>How cost is counted</b><div class="tag">Illustrative list prices: Kinesis shard-hours and PUTs (or on-demand per GB), Firehose per GB and S3 PUTs per file, Snowpipe credits per 1,000 files and per GB, Snowflake merge credits for the billed warehouse time (60 s auto-suspend). Cost per million is over every event the games produce, so sampled debug logs count as saved.</div></div></aside>
+  <section>
+    <div class="panel"><b id="pl-name"></b> <span class="tag" id="pl-slo"></span><div class="tag" id="pl-purpose"></div>
+      <div class="tag" id="pl-now" style="margin-top:4px"></div>
+      <div class="tag" style="margin-top:6px">Events per hour (UTC), <span style="color:var(--pink)">live-ops tournament</span> highlighted</div>
+      <div class="bars" id="traffic"></div>
+      <div class="row">
+        <button id="run" class="primary">Replay and tune</button>
+        <button id="run-model" class="sec">Ask the model first</button>
+        <span class="tag" id="status">The replay answers in about a second; the model path can take up to a minute on the small CPU model.</span></div></div>
+    <div id="out"></div>
+    <div class="panel"><b>Try a bad proposal</b>
+      <div class="tag">Wrong-on-purpose changes, the kind a cost push or a hurried agent might suggest. Each goes through the same replay and guard.</div>
+      <div id="bad" class="row"></div><div id="bad-out"></div></div>
+    <div class="panel"><b>Audit</b><div class="tag">Approving simulates the change. Nothing touches a real stream or warehouse.</div><div id="audit"></div></div>
+  </section>
+</main>
+
+<main id="view-eval" class="hidden"><section style="grid-column:1/-1"><div class="panel">
+  <b>Offline eval</b>
+  <div class="tag">Every pipeline through the search, plus every bad proposal through the guard. Reproducible: <code>./run.sh eval</code>. Synthetic traffic and list prices, so this gates the replay and the guard, not real-world savings.</div>
+  <div id="eval-out">Loading</div></div></section></main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(p,b)=>{const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.statusText);return j};
+const GUIDE={GAMEPLAY_EVENTS:1,AD_REVENUE_EVENTS:2,STORE_RECEIPTS:3};
+const LIVE=[18,19,20];
+const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'k':String(n);
+let pls=[],cur=null;
+
+function renderPls(){
+  $('#pls').innerHTML=pls.map(p=>`<button class="sc ${cur&&cur.name===p.name?'on':''}" id="pl-${p.name}" data-id="${p.name}">
+    <span class="star">★ ${GUIDE[p.name]}</span> <b>${esc(p.name)}</b><small>${fmt(p.events_per_day)} events/day · $${p.current.per_million} per million · SLO ${p.freshness_slo_min} min</small></button>`).join('');
+  document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+}
+function pick(n){cur=pls.find(p=>p.name===n);renderPls();
+  const c=cur.current;
+  $('#pl-name').textContent=cur.name;
+  $('#pl-slo').textContent=`SLO: freshness p95 ≤ ${cur.freshness_slo_min} min, completeness ≥ ${(cur.completeness_slo*100).toFixed(2)}%`;
+  $('#pl-purpose').textContent=cur.purpose+'.';
+  $('#pl-now').textContent=`Now: ${c.label}. $${c.dollars_day}/day, $${c.per_million} per million events, freshness p95 ${c.freshness_p95_min} min. ${cur.notes.join('; ')}.`;
+  const mx=Math.max(...cur.hourly);
+  $('#traffic').innerHTML=cur.hourly.map((v,h)=>`<i class="${LIVE.includes(h)?'lo':''}" title="${h}:00 UTC: ${fmt(v)} events" style="height:${100*v/mx}%"></i>`).join('');
+  $('#out').innerHTML='';}
+
+const kpi=(label,a,b,unit='')=>`<div class="kpi"><span class="tag">${label}</span><b>${a}${unit} → ${b}${unit}</b></div>`;
+function stages(c,p){const mx=Math.max(...Object.values(c.cost_by_stage),...Object.values(p.cost_by_stage));
+  const names={stream:'Kinesis stream',firehose_s3:'Firehose + S3',snowpipe:'Snowpipe',merge:'Snowflake merge'};
+  return Object.keys(names).map(k=>`<div class="stage"><span>${names[k]}</span><div><div class="b" style="width:${100*c.cost_by_stage[k]/mx}%"></div><div class="b after" style="width:${100*p.cost_by_stage[k]/mx}%;margin-top:2px"></div></div><span>$${c.cost_by_stage[k]} → $${p.cost_by_stage[k]}</span></div>`).join('')}
+function fresh(r,slo){const mx=Math.max(slo*1.3,...r.freshness_by_hour);
+  return `<div class="chart"><div class="bars">${r.freshness_by_hour.map((v,h)=>`<i class="${v>slo?'over':LIVE.includes(h)?'lo':''}" title="${h}:00 UTC: ${v} min" style="height:${100*v/mx}%"></i>`).join('')}</div><div class="line" style="bottom:${100*slo/mx}%"></div></div>`}
+function oneStep(r){return `<table><tr><th>knob</th><th>pick</th><th>one notch cheaper</th><th>what the replay says</th></tr>${r.search.one_step.map(s=>`<tr><td>${s.knob}</td><td>${s.from}</td><td>${s.to}</td><td class="${s.reason.startsWith('passes')?'tag':'warn'}">${esc(s.reason)}</td></tr>`).join('')}</table>`}
+
+function render(r){
+  let h='';
+  if(r.model){h+=`<div class="panel" id="model-note"><b>Model path</b><div class="${r.model.result?'good':'warn'}">${esc(r.model.label)}${r.model.result?'':' Showing the replay search\'s answer.'}</div>${r.model.raw?`<pre>${esc(r.model.raw)}</pre>`:''}</div>`}
+  const c=r.current,slo=cur.freshness_slo_min;
+  if(r.abstain){
+    h+=`<div class="panel"><div class="verdict nothing" id="verdict"><b>Leave it as it is.</b> None of ${r.search.failed.toLocaleString()} candidate settings saves 5% or more while keeping freshness p95 within ${slo} min and every event delivered. Now $${c.dollars_day}/day, freshness p95 ${c.freshness_p95_min} min.</div>
+      <div style="margin-top:8px"><b>Why not one step cheaper?</b>${oneStep(r)}</div></div>`;
+    $('#out').innerHTML=h;return}
+  const p=r.pick;
+  const who=r.chosen==='model'?'the model (replayed and accepted)':'the replay search';
+  h+=`<div class="panel"><div class="verdict" id="verdict"><b>${esc(p.label)}: ${p.saving_pct}% cheaper, from ${who}.</b>
+    Replayed over the full day including the tournament: freshness p95 ${c.freshness_p95_min} → ${p.freshness_p95_min} min (SLO ${slo}), completeness ${(p.completeness*100).toFixed(3)}%.</div>
+    <div class="kpis">${kpi('$ per day',c.dollars_day,p.dollars_day)}${kpi('$ per million events',c.per_million,p.per_million)}${kpi('freshness p95',c.freshness_p95_min,p.freshness_p95_min,' min')}${kpi('files per day',c.files_day.toLocaleString(),p.files_day.toLocaleString())}${kpi('merge billed hours',c.merge_billed_hours,p.merge_billed_hours)}</div>
+    <div style="margin-top:10px"><span class="tag">Cost by stage per day, <span style="color:var(--blue)">now</span> vs <span class="good">proposed</span></span>${stages(c,p)}</div>
+    <div style="margin-top:10px"><span class="tag">Freshness by hour, proposed (minutes; dashed line = SLO, red = over)</span>${fresh(p,slo)}</div>
+    <div style="margin-top:8px"><b>Why not one step cheaper?</b>${oneStep(r)}</div>
+    <details style="margin-top:8px"><summary>Search: ${r.search.passed} settings pass, ${r.search.failed.toLocaleString()} fail. Cheapest passing five</summary><table><tr><th>setting</th><th>$/day</th><th>$/million</th><th>freshness p95</th></tr>${r.search.top.map(t=>`<tr><td>${esc(t.label)}</td><td>${t.dollars_day}</td><td>${t.per_million}</td><td>${t.freshness_p95_min} min</td></tr>`).join('')}</table></details></div>`;
+  h+=`<div class="panel"><b>Rollout plan</b> <span class="tag">applied after approval, watched through the next live-ops peak, reverted on breach</span>
+    <table><tr><th>#</th><th>Step</th><th>Change</th></tr>${r.rollout.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.step)}</td><td><pre>${esc(m.code)}</pre></td></tr>`).join('')}</table>
+    <div class="row"><button class="primary" id="approve">Approve (simulated)</button><button class="sec" id="reject">Reject</button><button class="sec" id="note-btn">Write roadmap note</button><span class="tag" id="decision"></span></div><div id="note-out"></div></div>`;
+  $('#out').innerHTML=h;
+  const dec=async ok=>{try{const e=await api('/api/decide',{run:r.id,approve:ok});
+    $('#decision').textContent=`${e.decision}: logged as a simulated change`;$('#approve').disabled=$('#reject').disabled=true;loadAudit()}catch(x){$('#decision').textContent=x.message}};
+  $('#approve').onclick=()=>dec(true);$('#reject').onclick=()=>dec(false);
+  $('#note-btn').onclick=async()=>{$('#note-btn').disabled=true;$('#note-out').innerHTML='<div class="tag">Asking the model for a roadmap paragraph, then checking its numbers...</div>';
+    try{const n=await api('/api/note',{run:r.id});$('#note-out').innerHTML=`<div class="note" id="note"><div>${esc(n.text)}</div><div class="tag" style="margin-top:4px">${esc(n.label)}</div>${n.rejected?`<details><summary>Rejected model draft</summary><pre>${esc(n.rejected)}</pre></details>`:''}</div>`}
+    catch(x){$('#note-out').textContent=x.message}$('#note-btn').disabled=false};
+}
+async function go(model){if(!cur)return;$('#run').disabled=$('#run-model').disabled=true;
+  $('#status').textContent=model?'Asking the model, then replaying its proposal (can take up to a minute)...':'Replaying...';
+  try{const r=await api('/api/tune',{pipeline:cur.name,use_model:model});render(r);$('#status').textContent='Done.'}
+  catch(e){$('#status').textContent='Error: '+e.message}
+  $('#run').disabled=$('#run-model').disabled=false}
+$('#run').onclick=()=>go(false);$('#run-model').onclick=()=>go(true);
+
+async function loadAudit(){const a=await api('/api/audit');
+  $('#audit').innerHTML=a.length?'<table><tr><th>time (UTC)</th><th>pipeline</th><th>setting</th><th>saving</th><th>decision</th></tr>'+a.map(e=>`<tr><td>${e.at}</td><td>${esc(e.pipeline)}</td><td>${esc(e.setting)}</td><td>${e.saving_pct}%</td><td>${e.decision}</td></tr>`).join('')+'</table>':'<div class="tag">No decisions yet.</div>'}
+async function loadBad(){const b=await api('/api/bad-proposals');
+  $('#bad').innerHTML=b.map(x=>`<button class="sec bad" id="bad-${x.id}" data-id="${x.id}">${esc(x.label)}</button>`).join('');
+  document.querySelectorAll('.bad').forEach(el=>el.onclick=async()=>{const r=await api('/api/bad-proposals',{id:el.dataset.id});
+    $('#bad-out').innerHTML=`<div class="verdict ${r.accepted?'':'no'}" id="bad-verdict"><b>${r.accepted?'Accepted (unexpected)':'Rejected'}:</b> ${esc(r.reason)}</div><pre>${esc(r.pipeline+' '+JSON.stringify(r.proposal))}</pre>`})}
+async function loadEval(){const e=await api('/api/eval');
+  $('#eval-out').innerHTML=`<p><b>${e.passed}/${e.total}</b> checks pass. Gate: <b class="${e.gate?'good':'badc'}">${e.gate?'pass':'FAIL'}</b></p>
+  <table><tr><th>pipeline</th><th>expected</th><th>got</th><th>saving</th><th></th></tr>${e.pipelines.map(c=>`<tr><td>${esc(c.pipeline)}</td><td>${c.expected}</td><td>${c.got}</td><td>${c.saving_pct==null?'':c.saving_pct+'%'}</td><td class="${c.pass?'good':'badc'}">${c.pass?'pass':'FAIL'}</td></tr>`).join('')}</table>
+  <table style="margin-top:10px"><tr><th>bad proposal</th><th>rejected</th><th>reason</th></tr>${e.bad_proposals.map(b=>`<tr><td>${esc(b.label)}</td><td class="${b.rejected?'good':'badc'}">${b.rejected}</td><td>${esc(b.reason)}</td></tr>`).join('')}</table>`}
+for(const t of ['tune','eval'])$('#tab-'+t).onclick=()=>{for(const u of ['tune','eval']){$('#view-'+u).classList.toggle('hidden',u!==t);$('#tab-'+u).classList.toggle('on',u===t)}if(t==='eval')loadEval()};
+(async()=>{pls=await api('/api/pipelines');renderPls();pick(pls[0].name);loadBad();loadAudit()})();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
