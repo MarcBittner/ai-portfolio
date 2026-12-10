@@ -12,7 +12,7 @@ A message sent once shows up twice. A reply lands above the question. The unread
 2. Open **What happened, step by step** under each phone to see where they part ways.
 3. Pick one fault at a time from the list to see which promise it breaks.
 4. Under **Triage a member complaint**, pick a complaint. A model names the likely cause; code checks it against what the naive backend actually did and says whether the evidence supports it.
-5. Press **Run EXPLAIN ANALYZE** to load one page of chat history out of 200,000 messages with and without the index.
+5. Press **Run EXPLAIN ANALYZE** to load one page of chat history out of 60,000 messages with and without the index.
 
 ## Why it is built this way
 
