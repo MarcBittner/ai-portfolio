@@ -130,6 +130,7 @@
  "msp-ai-agent-platform": "A",
  "msp-service-offer-builder": "B",
  "multi-brand-landing-zone": "B",
+ "multi-provider-gpu-fleet-console": "A",
  "multicluster-placement-explainer": "A",
  "node-pool-autoscaling-planner": "A",
  "onprem-to-gcp-migration-planner": "B",
