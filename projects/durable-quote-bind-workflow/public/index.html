@@ -58,7 +58,7 @@
 
 <h2>3. Gate AI-written changes to the workflow</h2>
 <div class="card">
-  <p class="muted">Four changes written the way a coding agent proposes them, each with a plausible reason. The gate replays every failure above against the changed workflow. The verdict comes from the replay; the model only explains it.</p>
+  <p class="muted">Four changes written the way a coding agent proposes them, each with a plausible reason. The gate replays every failure above against the changed workflow. The verdict and its reason come from the replay; a model adds a labelled review.</p>
   <div class="row" id="changes"></div>
   <div id="gateout"></div>
 </div>
@@ -129,7 +129,7 @@ async function gate(id) {
   const rows = r.rows.map((x) => `<tr><td>${esc(x.title)}</td><td class="${x.pass ? "ok" : "bad"}">${x.pass ? "pass" : esc(x.problems.join("; "))}</td></tr>`).join("");
   $("gateout").innerHTML = `<p><b>${esc(r.change.title)}</b> <span class="muted">Agent's reason: ${esc(r.change.note)}</span></p><pre>${esc(r.change.diff)}</pre>` +
     `<p class="big ${r.verdict === "ship" ? "ok" : "bad"}">${r.verdict === "ship" ? "Safe to ship" : "Blocked"}</p><table>${rows}</table>` +
-    `<p>${esc(r.explanation.text)}</p><p class="muted">Explanation by: ${esc(r.explanation.source)}</p>`;
+    `<p><b>Why:</b> ${esc(r.explanation.reason)}</p>` + (r.explanation.review ? `<p class="muted">Model review (${esc(r.explanation.source)}), not used for the verdict: ${esc(r.explanation.review)}</p>` : `<p class="muted">No model review (${esc(r.explanation.source)}).</p>`);
 }
 
 async function cut(p) {

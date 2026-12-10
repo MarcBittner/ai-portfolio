@@ -170,7 +170,7 @@ export class Workflows {
   async get(id: number) {
     const wf = (await this.db.query<Workflow>("select * from workflows where id = $1", [id])).rows[0];
     if (!wf) return null;
-    const journal = (await this.db.query("select step, result, at from journal where wf_id = $1 order by at, step", [id])).rows;
+    const journal = (await this.db.query("select step, result, at from journal where wf_id = $1 order by seq", [id])).rows;
     return { ...wf, journal };
   }
 
