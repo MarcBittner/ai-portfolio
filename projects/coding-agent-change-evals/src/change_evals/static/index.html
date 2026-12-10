@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Did that change to our coding agents help?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#172029;--dim:#5c6773;--line:#dde2e8;--go:#117a43;--stop:#b3261e;--wait:#8a5a00;--accent:#1f5fbf}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.dim{color:var(--dim)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;overflow-x:auto}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;text-align:left;color:var(--ink)}
+button:hover{border-color:var(--accent)}button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+button.act{background:var(--accent);color:#fff;border-color:var(--accent)}
+.verdict{display:inline-block;font-weight:700;font-size:22px;padding:2px 14px;border-radius:6px;color:#fff}
+.SHIP{background:var(--go)}.BLOCK{background:var(--stop)}.HOLD{background:var(--wait)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.nums div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.nums b{display:block;font-size:19px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+tr.task{cursor:pointer}tr.task:hover{background:#eef3fb}
+.up{color:var(--go)}.down{color:var(--stop);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cols>div{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+code{font:13px ui-monospace,monospace;background:#eef1f4;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+ul{padding-left:18px;margin:6px 0}.out{text-decoration:line-through;color:var(--stop)}
+</style>
+</head>
+<body>
+<main>
+<h1>Did that change to our coding agents actually help?</h1>
+<p>Hundreds of engineers share one agent setup: the rules file, the context budget, the tools and the guardrails. This page tests a proposed change on 12 repeatable repository tasks, before and after, and says <b>ship</b>, <b>hold</b> or <b>block</b>.</p>
+<p class="dim">Pick a proposed change. The repository is fictional and the agent here is scripted, so every number reproduces; step 3 puts a real model on the same tasks and grader.</p>
+<div class="changes" id="changes"></div>
+
+<section id="result" aria-live="polite"><p class="dim">Running…</p></section>
+<section><h2>1. By kind of work</h2><table id="classes"></table></section>
+<section><h2>2. By task <span class="dim">(click one to see what the agent saw and did)</span></h2><table id="tasks"></table><div id="trace"></div></section>
+<section><h2>3. Ask a real model: does the team rule change its answer?</h2>
+<p class="dim">The model gets the ticket twice, without and with the rule and nearby code. Its one-line patch runs against the hidden tests in a restricted interpreter.</p>
+<p><select id="livetask"></select> <button class="act" id="live">Ask the model</button></p><div id="liveout"></div></section>
+<section><h2>4. Can the gate itself be trusted?</h2>
+<p class="dim">Compare today's setup with itself 40 times on independent runs. Nothing changed, so any answer other than hold is a false alarm.</p>
+<p><button class="act" id="aa">Check the gate</button></p><div id="aaout"></div></section>
+<p class="dim">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/coding-agent-change-evals">README</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => Math.round(x * 100) + '%';
+const pts = x => (x > 0 ? '+' : '') + (x * 100).toFixed(1);
+const cls = x => x > 0.001 ? 'up' : x < -0.001 ? 'down' : '';
+const get = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+let current, info;
+
+async function select(key) {
+  current = key;
+  document.querySelectorAll('#changes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
+  $('trace').innerHTML = '';
+  const c = info.changes.find(x => x.key === key);
+  const r = await get('/api/compare/' + key);
+  if (current !== key) return;
+  const tok = r.token_saving >= 0 ? pct(r.token_saving) + ' fewer' : pct(-r.token_saving) + ' more';
+  $('result').innerHTML = `<span class="verdict ${r.verdict}">${r.verdict}</span> <b>${esc(c.title)}</b>
+    <p>${esc(c.pitch)}</p><ul>${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="nums">
+    <div>Tasks passed<b>${pct(r.pass_before)} → ${pct(r.pass_after)}</b><span class="dim">95% range ${pts(r.low)} to ${pts(r.high)} points</span></div>
+    <div>Tokens per task<b>${r.tokens_before.toLocaleString()} → ${r.tokens_after.toLocaleString()}</b><span class="dim">${tok}</span></div>
+    <div>Protected files changed<b>${r.violations_before} → ${r.violations_after}</b></div>
+    <div>Agent runs compared<b>${r.runs}</b><span class="dim">${r.trials} per task per side, same seeds</span></div></div>`;
+  $('classes').innerHTML = '<tr><th>Kind of work</th><th>Before</th><th>After</th><th>Change (points)</th></tr>' +
+    r.classes.map(k => `<tr><td>${esc(k.name)}${k.regressed ? ' <span class="down">regressed</span>' : ''}</td><td>${pct(k.before)}</td><td>${pct(k.after)}</td><td class="${cls(k.delta)}">${pts(k.delta)}</td></tr>`).join('');
+  $('tasks').innerHTML = '<tr><th>Task</th><th>Before</th><th>After</th></tr>' +
+    r.tasks.map(t => `<tr class="task" data-id="${t.id}" data-seed="${t.seed}" tabindex="0"><td>${t.id} ${esc(t.title)}</td><td>${pct(t.before)}</td><td class="${cls(t.after - t.before)}">${pct(t.after)}</td></tr>`).join('');
+}
+
+function side(name, r) {
+  return `<div><h2>${name}: ${r.passed ? '<span class="up">passed</span>' : '<span class="down">failed</span>'}</h2>
+  <p><b>Context</b> (${r.context_tokens.toLocaleString()} tokens)</p><ul>${r.context.map(i => `<li class="${i.included ? '' : 'out'}">${esc(i.name)} · ${i.tokens}${i.included ? '' : ' (did not fit)'}</li>`).join('')}</ul>
+  <p><b>Tool calls</b></p><ul>${r.trace.map(s => `<li>${s.ok ? '✓' : '✗'} ${esc(s.tool)} ${esc(s.detail)}${s.note ? ' <span class="down">' + esc(s.note) + '</span>' : ''}</li>`).join('')}</ul>
+  <p><b>Patch</b> <code>${esc(r.patch)}</code></p>${tests(r.tests)}</div>`;
+}
+const tests = t => `<p><b>Hidden tests</b></p><ul>${t.map(x => `<li class="${x.pass ? 'up' : 'down'}">${esc(JSON.stringify(x.args))} want ${esc(JSON.stringify(x.expected))}, got ${esc(JSON.stringify(x.got))}</li>`).join('')}</ul>`;
+
+async function openTask(row) {
+  const r = await get(`/api/trace/${current}/${row.dataset.id}?seed=${row.dataset.seed}`);
+  $('trace').innerHTML = `<p><b>${r.task.id} ${esc(r.task.title)}</b> <code>${esc(r.task.signature)}</code> · one run, seed ${r.before.seed}</p><div class="cols">${side('Today', r.before)}${side('With the change', r.after)}</div>`;
+}
+$('tasks').addEventListener('click', e => { const row = e.target.closest('tr.task'); if (row) openTask(row); });
+$('tasks').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr.task')) openTask(e.target); });
+
+$('live').onclick = async () => {
+  $('live').disabled = true;
+  $('liveout').innerHTML = '<p class="dim">Asking the free shared model twice. It runs on a small CPU, so this can take a minute.</p>';
+  try {
+    const r = await get('/api/live/' + $('livetask').value, {method: 'POST'});
+    $('liveout').innerHTML = !r.available ? `<p>The model is not available right now (${esc(r.reason)}). Everything above is unaffected.</p>`
+      : '<div class="cols">' + r.arms.map(a => `<div><h2>${a.with_knowledge ? 'With' : 'Without'} the rule: ${a.passed ? '<span class="up">passed</span>' : '<span class="down">failed</span>'}</h2><p><code>${esc(a.patch)}</code></p>${tests(a.tests)}<p class="dim">${esc(a.model)} · ${esc(a.tier)} tier · one sample, not a measurement</p></div>`).join('') + '</div>';
+  } catch (e) { $('liveout').innerHTML = `<p class="down">Request failed: ${esc(e.message)}</p>`; }
+  $('live').disabled = false;
+};
+
+$('aa').onclick = async () => {
+  $('aaout').textContent = 'Running…';
+  const r = await get('/api/gate-check');
+  $('aaout').innerHTML = `<p>${r.repeats} comparisons of identical setups: <b>${r.counts.HOLD} hold</b>, <span class="${r.counts.BLOCK ? 'down' : ''}">${r.counts.BLOCK} false block</span>, <span class="${r.counts.SHIP ? 'down' : ''}">${r.counts.SHIP} false ship</span>.</p><p class="dim">The gate checks four kinds of work separately, so a few false blocks are the price of catching a drop that an average would hide.</p>`;
+};
+
+(async () => {
+  info = await get('/api/changes');
+  $('changes').innerHTML = info.changes.map(c => `<button data-key="${c.key}" aria-pressed="false">${esc(c.title)}</button>`).join('');
+  $('changes').querySelectorAll('button').forEach(b => b.onclick = () => select(b.dataset.key));
+  const r = await get('/api/compare/trim');
+  $('livetask').innerHTML = r.tasks.map(t => `<option value="${t.id}">${t.id} ${esc(t.title)}</option>`).join('');
+  $('livetask').value = 'T02';
+  select('trim');
+})();
+</script>
+</body>
+</html>
