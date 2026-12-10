@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Therapy benefits check</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--bad:#f0883e;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;padding:18px 24px;max-width:1250px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;overflow-x:auto}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.case{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--fg);padding:8px 10px;border-radius:6px;margin-bottom:6px;cursor:pointer}
+.case.on{border-color:var(--acc);background:#1b2838}.case small{display:block;color:var(--mute)}
+button.act,button.alt{border-radius:6px;padding:7px 14px;cursor:pointer;margin:0 8px 4px 0;font:inherit}
+button.act{background:var(--acc);color:#04111f;border:0;font-weight:600}button.alt{background:none;border:1px solid var(--line);color:var(--fg)}
+button:disabled{opacity:.45;cursor:default}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+textarea{width:100%;height:170px;background:#0b1016;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12.5px/1.5 ui-monospace,monospace}
+label{font-size:12px;color:var(--mute)}input{background:#0b1016;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:150px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.bar{display:inline-block;width:64px;height:7px;background:#0b1016;border-radius:4px;overflow:hidden;margin-right:6px}.bar i{display:block;height:100%;background:var(--ok)}
+.low .bar i{background:var(--bad)}.low td:first-child{border-left:3px solid var(--bad)}
+.verdict{font-size:17px;font-weight:600;margin:0 0 6px}.ok{color:var(--ok)}.no{color:var(--bad)}.note{color:var(--mute);font-size:13px}
+</style></head><body>
+<header><h1>Therapy benefits check: read the card and the insurer page, score every field</h1>
+<p>An agent reads an insurance card, the insurer's benefits page and the intake note. Each field gets a confidence from its evidence. Anything under the bar goes to a person with the exact question to ask. All patients and plans are made up.</p></header>
+<main><aside>
+<div class="panel"><h2>Cases</h2><div id="cases"></div></div>
+</aside><section>
+<div class="panel"><h2>Documents (edit any of them and run again)</h2>
+<div class="docs"><div><label>Insurance card (text from the photo)</label><textarea id="card"></textarea></div>
+<div><label>Insurer benefits page</label><textarea id="page"></textarea></div>
+<div><label>Intake note</label><textarea id="intake"></textarea></div></div>
+<p><button class="act" id="go">Check benefits</button><button class="alt" id="gom">Check, with a model second read</button></p><p class="note" id="hint"></p></div>
+<div class="panel" id="res" hidden></div>
+<div class="panel"><h2>Filed records (simulated)</h2><div id="filed" class="note">Nothing filed yet.</div></div>
+<div class="panel"><h2>Eval: two reader versions on the same labelled cases</h2><div id="eval" class="note">loading</div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let cases=[],cur=null,run=null,edited=false;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:undefined);const d=await r.json();if(!r.ok)throw new Error(typeof d.detail=="string"?d.detail:"request refused");return d};
+function pick(id){cur=cases.find(c=>c.id==id);edited=false;document.querySelectorAll(".case").forEach(b=>b.classList.toggle("on",b.dataset.id==id));
+ for(const k of ["card","page","intake"])$(k).value=cur[k];$("res").hidden=true}
+function show(){const r=run,res=$("res");res.hidden=false;
+ const rows=r.fields.map(f=>{const low=r.open.includes(f.name);return `<tr class="${low?"low":""}"><td><b>${esc(f.label)}</b></td><td>${f.value===null?'<span class="no">unknown</span>':esc(f.value)}</td>
+ <td><span class="bar"><i style="width:${f.confidence*100}%"></i></span>${Math.round(f.confidence*100)}%</td><td>${esc(f.reason)}<div class="note">${f.evidence.map(esc).join("<br>")}</div></td>
+ <td>${low&&!r.filed?`<input data-f="${f.name}" placeholder="answer from call"> <button class="alt" data-c="${f.name}">Confirm</button>`:""}</td></tr>`}).join("");
+ res.innerHTML=`<p class="verdict ${r.route=="file"?"ok":"no"}">${r.filed?"Filed":r.route=="file"?"Ready to file":"Handed to a person"}</p>
+ <ul>${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+ ${r.questions.length?`<h2>Questions for the call</h2><ol>${r.questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>`:""}
+ ${r.prior_auth_packet?`<h2>Prior authorization packet</h2><ul>${r.prior_auth_packet.map(a=>`<li>${a.attached?'<span class="ok">attached</span>':'<span class="no">missing</span>'} ${esc(a.document)}</li>`).join("")}</ul>`:""}
+ <table><tr><th>Field</th><th>Value</th><th>Confidence (bar ${Math.round(r.threshold*100)}%)</th><th>Why, with the source line</th><th></th></tr>${rows}</table>
+ ${r.model?`<h2 style="margin-top:14px">Model second read</h2><p class="note">${esc(r.model.label)}</p>${r.model.notes.length?`<table>${r.model.notes.map(n=>`<tr><td>${esc(n.field)}</td><td class="${n.verdict=="agrees"?"ok":"no"}">${esc(n.verdict)}</td><td class="note">${esc(n.detail)}</td></tr>`).join("")}</table>`:""}`:""}
+ <p style="margin-top:12px"><button class="act" id="file" ${r.route!="file"||r.filed?"disabled":""}>File to patient record (simulated)</button></p><p class="no" id="err"></p>`;
+ res.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const v=res.querySelector(`[data-f="${b.dataset.c}"]`).value.trim();if(!v){$("err").textContent="Type the answer first.";return}
+  try{run=await j("/api/confirm",{run:run.id,field:b.dataset.c,value:v});show()}catch(e){$("err").textContent=e.message}});
+ $("file").onclick=async()=>{try{run=await j("/api/file",{run:run.id});show();loadFiled()}catch(e){$("err").textContent=e.message}};
+}
+async function go(m){$("hint").textContent=m?"Asking the shared small model (runs on a CPU, can take up to a minute)...":"";$("go").disabled=$("gom").disabled=true;
+ const body=edited?{card:$("card").value,page:$("page").value,intake:$("intake").value,use_model:m}:{case:cur.id,use_model:m};
+ try{run=await j("/api/run",body);show();$("hint").textContent=""}catch(e){$("hint").textContent=e.message}finally{$("go").disabled=$("gom").disabled=false}}
+async function loadFiled(){const f=await j("/api/filed");if(f.length)$("filed").innerHTML=f.slice().reverse().map(x=>`${esc(x.at)} · ${esc(x.case)}${x.confirmed_by_person.length?" · confirmed by a person: "+esc(x.confirmed_by_person.join(", ")):" · filed without a call"}`).join("<br>")}
+async function init(){cases=await j("/api/cases");$("cases").innerHTML=cases.map(c=>`<button class="case" data-id="${c.id}"><b>${esc(c.title)}</b><small>${esc(c.blurb)}</small></button>`).join("");
+ document.querySelectorAll(".case").forEach(b=>b.onclick=()=>pick(b.dataset.id));pick("stale-card");
+ for(const k of ["card","page","intake"])$(k).oninput=()=>edited=true;
+ $("go").onclick=()=>go(false);$("gom").onclick=()=>go(true);
+ const e=await j("/api/eval");$("eval").innerHTML=`<table><tr><th>Reader</th><th>Right route</th><th>Wrong values shown as confident</th><th>Filed when a person was needed</th></tr>${Object.entries(e.versions).map(([n,s])=>`<tr><td>${esc(n)}${n==e.current?" (live)":""}</td><td>${s.right_route} / ${s.cases}</td><td>${s.wrong_confident_fields}</td><td>${s.filed_that_should_not_be}</td></tr>`).join("")}</table><p class="${e.gate?"ok":"no"}">Release gate: ${e.gate?"pass":"fail"}. These are ${Object.values(e.versions)[0].cases} hand-written cases, a regression check and not a measure of accuracy on real documents.</p>`;
+ loadFiled()}
+init();
+</script></body></html>
