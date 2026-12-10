@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eye photo timeline: catch the change between visits</title>
+<style>
+:root{--bg:#f5f7f8;--card:#fff;--ink:#1b2631;--mut:#5b6b78;--line:#dbe2e7;--ok:#17734a;--bad:#b3261e;--warn:#8f6000;--acc:#0f6e8c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+ol{margin:6px 0 0 18px;padding:0}button{font:inherit;padding:6px 12px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:6px;cursor:pointer}
+button.pri,button[aria-pressed=true]{background:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:wait}
+select,input[type=text]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}
+select{max-width:100%}label{max-width:100%}.card{min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.grow{flex:1 1 220px}
+.timeline{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+figure{margin:0;flex:0 0 172px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px}
+figure.new{border:2px solid var(--acc)}figure img{width:100%;border-radius:4px;display:block;aspect-ratio:3/2;background:#e8ecef}
+.bar{height:6px;background:#eef1f3;border-radius:3px}.bar i{display:block;height:6px;border-radius:3px;background:#c4564d}
+.pill{display:inline-block;padding:2px 12px;border-radius:12px;font-weight:600}
+.see_today{background:#fde7e5;color:var(--bad)}.see_this_week{background:#fff0d2;color:var(--warn)}.message_patient,.retake_photo{background:#e4f0f6;color:var(--acc)}.continue_plan{background:#e2f3e9;color:var(--ok)}
+.step{border-left:3px solid var(--line);padding:1px 10px;margin:4px 0;font-size:14px}.mut{color:var(--mut)}.small{font-size:13px}
+.msg{background:#f0f4f6;padding:8px 10px;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+pre{max-height:260px;overflow:auto;background:#f0f4f6;padding:10px;border-radius:6px;font-size:12px}
+</style></head><body><main>
+<h1>Eye photo timeline: catch the change between visits</h1>
+<p class="sub">Patients send a phone photo of their eye from home. The pipeline checks the photo, measures it against their first one, and proposes a next step. An optometrist confirms or rejects it. Every patient and every photo here is synthetic; this is not medical advice.</p>
+<div class="card"><h2>Try this (about 3 minutes)</h2><ol>
+<li><b>Patient A</b> is loaded: the eye was healing, then week 3 shows a new pale spot. Read why it says <b>see today</b>.</li>
+<li>Press <b>Confirm</b>. The decision joins the patient's longitudinal record.</li>
+<li>Pick <b>Patient B</b>, then switch the pipeline to <b>v1-raw-colour</b>: a warm lamp looks like a red eye. Switch back to v2.</li>
+<li>Press <b>Too dark to read</b> under "Send a new photo": v2 asks for a retake instead of guessing.</li>
+<li>Press <b>Write with live model</b>, then see the evaluation table at the bottom.</li></ol></div>
+
+<div class="card"><div class="row"><label>Patient <select id="patient"></select></label>
+<label>Pipeline <select id="ver"></select></label><span id="about" class="mut small grow"></span></div>
+<div class="timeline" id="timeline"></div>
+<div class="row"><b class="small">Send a new photo:</b><span id="presets" class="row" style="margin:0"></span></div></div>
+
+<div class="card"><h2>Proposed next step: <span id="action" class="pill"></span></h2>
+<div id="findings"></div>
+<details open><summary class="small mut">What the workflow did</summary><div id="trace"></div></details>
+<h2 style="margin-top:12px">Message to the patient</h2>
+<div class="msg" id="message"></div>
+<div class="row"><button id="draft">Write with live model</button><span id="source" class="small mut"></span></div>
+<h2 style="margin-top:12px">Optometrist review</h2>
+<div class="row"><button id="confirm" class="pri">Confirm</button><select id="final"></select><button id="change">Change to this</button><button id="reject">Reject</button>
+<input type="text" id="note" class="grow" placeholder="Note (optional)" maxlength="300"></div>
+<p class="small" id="rstats"></p></div>
+
+<div class="card"><h2>Longitudinal record</h2>
+<p class="small mut">Images, symptoms, doses and clinician decisions as one timestamped stream, each with its source and pipeline version.</p>
+<button id="showdata">Show this patient's record</button><pre id="data" hidden></pre></div>
+
+<div class="card"><h2>Evaluation: does the pipeline read photos correctly?</h2>
+<p class="small mut">32 labelled synthetic photo pairs with changes in lighting, lamp colour and focus. A version ships only if it catches every new spot and rarely raises a false alarm.</p>
+<div style="overflow-x:auto"><table id="evt"><thead><tr><th>Pipeline</th><th>Unchanged eye</th><th>Redder</th><th>New spot</th><th>Unusable photo</th><th>Ship?</th></tr></thead><tbody><tr><td colspan="6" class="mut">scoring...</td></tr></tbody></table></div>
+<div id="blocked" class="small"></div><p class="small mut" id="digest"></p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let meta=null,preset=null,last=null,seq=0;
+const words=a=>a.replace(/_/g," ");
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+async function j(url,body){const r=await fetch(url,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok){const t=await r.text();let d=t;try{d=JSON.parse(t).detail||t}catch(e){}throw new Error(d)}return r.json()}
+const body=()=>({patient_id:$("patient").value,preset,version:$("ver").value});
+function frame(w,isNew){const f=el("figure",null,isNew?"new":"");const i=new Image();i.src=w.photo;i.alt="synthetic eye photo, week "+w.week;f.appendChild(i);
+  f.appendChild(el("b","Week "+w.week+(isNew?" (new)":"")));const m=w.metrics;
+  if(m.usable){f.appendChild(el("div","redness "+m.redness));const b=el("div",null,"bar");const k=el("i");k.style.width=Math.min(100,m.redness*2.5)+"%";b.appendChild(k);f.appendChild(b);f.appendChild(el("div","cornea spot "+m.opacity+"%"))}
+  else f.appendChild(el("div","not read: "+m.problems.join(", "),"fail"));
+  f.appendChild(el("div","pain "+w.pain+"/10, doses "+Math.round(w.adherence*100)+"%","mut"));return f}
+async function load(){
+  const mine=++seq,p=meta.patients.find(p=>p.id===$("patient").value);
+  $("about").textContent=p.summary+". Plan: "+p.treatment+".";
+  document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===preset));
+  const r=await j("/api/assess",body());if(mine!==seq)return;last=r.result;
+  const t=$("timeline");t.replaceChildren(...r.history.map(w=>frame(w,false)),frame(r.new,true));t.scrollLeft=t.scrollWidth;
+  const a=$("action");a.textContent=words(last.action);a.className="pill "+last.action;
+  $("findings").replaceChildren(...(last.findings.length?last.findings.map(f=>el("div",f.why+" → "+words(f.action))):[el("div","No meaningful change from the first photo.")]));
+  $("trace").replaceChildren(...last.trace.map(s=>el("div",s.step+": "+s.result,"step")));
+  $("message").textContent=last.message;$("source").textContent="Source: "+last.message_source;
+  $("final").value=last.action;$("rstats").textContent="";$("data").hidden=true;
+  const prod=$("ver").value===meta.production;["confirm","change","reject"].forEach(i=>$(i).disabled=!prod);
+  if(!prod)$("rstats").textContent="Review is off: only the production pipeline writes to the record.";
+}
+async function draft(){const mine=seq;$("draft").disabled=true;$("source").textContent="asking the model (a small CPU model can take up to a minute)...";
+  try{const d=await j("/api/draft",body());if(mine===seq){$("message").textContent=d.message;$("source").textContent="Source: "+d.source}}
+  catch(e){$("source").textContent="error: "+e.message}finally{$("draft").disabled=false}}
+async function review(decision){
+  const fin=decision==="change"?$("final").value:decision==="reject"?"continue_plan":last.action;
+  try{const s=await j("/api/review",{...body(),decision,final_action:fin,note:$("note").value});
+    $("rstats").textContent="Saved to the record. Reviews: "+s.total+", optometrist agreed with "+Math.round(s.agreement*100)+"%."}
+  catch(e){$("rstats").textContent="Not saved: "+e.message}}
+async function loadEval(){const e=await j("/api/eval");const tb=document.querySelector("#evt tbody");tb.replaceChildren();const bl=$("blocked");
+  e.versions.forEach(v=>{const tr=el("tr");tr.appendChild(el("td",v.version+(v.version===e.production?" (production)":"")));
+    ["stable","redder","new_spot","unusable"].forEach(c=>tr.appendChild(el("td",v.classes[c].right+" of "+v.classes[c].n)));
+    tr.appendChild(el("td",v.blocked_because.length?"BLOCKED":"passes",v.blocked_because.length?"fail":"pass"));tb.appendChild(tr);
+    v.blocked_because.forEach(x=>bl.appendChild(el("div",v.version+": "+x)))});
+  $("digest").textContent="Computed from the pixels by this server; digest "+e.digest+". Synthetic photos only: these numbers say nothing about clinical accuracy."}
+(async()=>{meta=await j("/api/patients");
+  meta.patients.forEach(p=>$("patient").add(new Option(p.name,p.id)));
+  meta.versions.forEach(v=>$("ver").add(new Option(v,v)));$("ver").value=meta.production;
+  meta.actions.forEach(a=>$("final").add(new Option(words(a),a)));
+  Object.entries(meta.presets).forEach(([k,l])=>{const b=el("button",l);b.dataset.k=k;b.onclick=()=>{preset=preset===k?null:k;load()};$("presets").appendChild(b)});
+  $("patient").onchange=()=>{preset=null;load()};$("ver").onchange=load;$("draft").onclick=draft;
+  $("confirm").onclick=()=>review("confirm");$("change").onclick=()=>review("change");$("reject").onclick=()=>review("reject");
+  $("showdata").onclick=async()=>{const d=await j("/api/dataset/"+$("patient").value);$("data").textContent=JSON.stringify(d,null,1);$("data").hidden=false};
+  await load();loadEval()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
