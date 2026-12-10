@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security request intake desk</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#182230;background:#fff}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:28px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e7ec;padding:5px 6px;text-align:left;vertical-align:top}
+button{font:inherit;padding:6px 14px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;cursor:pointer;margin:2px 0}
+button.alt{background:#fff;color:#1d4ed8;padding:2px 9px}button:disabled{opacity:.5}
+textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px}label{margin-right:12px;white-space:nowrap}
+.bad{color:#b42318;font-weight:600}.warn{color:#b54708;font-weight:600}.ok{color:#067647}.mute{color:#667085;font-size:13px}
+.box{background:#f6f8fa;border-radius:8px;padding:10px 12px;margin:8px 0}.wrap{overflow-x:auto}
+.kpis{display:flex;flex-wrap:wrap;gap:10px}.kpi{background:#f6f8fa;border-radius:8px;padding:8px 16px}.kpi b{display:block;font-size:24px}
+</style>
+<h1>Security request intake desk</h1>
+<p>One front door for what engineering asks of security. Code reads each request, sets a risk tier, a deadline and an owner, and a weekly scorecard shows what is late, even when the usual person is out. All names and requests are made up.</p>
+
+<h2>1. File a request</h2>
+<div id="samples"></div>
+<textarea id="text" rows="3" aria-label="Request"></textarea>
+<p><button id="file">Triage this request</button></p>
+<div id="result" class="box" hidden></div>
+
+<h2>2. Weekly scorecard</h2>
+<div class="box">Who is out: <span id="people"></span><br>
+<button id="next" class="alt">Move one week forward</button> <button id="reset" class="alt">Start over</button> <span id="week" class="mute"></span></div>
+<div id="kpis" class="kpis"></div>
+<div id="risks"></div>
+<h2>Late now</h2><div class="wrap"><table id="late"></table></div>
+<h2>By team</h2><div class="wrap"><table id="teams"></table></div>
+
+<h2>3. Note for the operating review</h2>
+<div class="box"><b>From the numbers:</b> <span id="tnote"></span></div>
+<p><button id="note">Draft it with the model</button></p><div id="nout" class="box" hidden></div>
+
+<h2>All requests</h2><div class="wrap"><table id="all"></table></div>
+<h2>4. Check the rules</h2><p><button id="check">Score tiering and routing on labelled requests</button></p><div id="eval" class="box" hidden></div>
+<p class="mute">All data is synthetic. How it works: the project README, "Technical details".</p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(p,b)=>{const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()};
+const wait=async j=>{for(let i=0;i<240;i++){const r=await api('/api/job/'+j);if(r.state==='done')return r;await new Promise(s=>setTimeout(s,800))}return{failed:'timed out'}};
+const tier=m=>!m?'':`${m.tier==='fallback'?'fallback model':esc(m.tier)} (${esc(m.model)})`;
+let st={week:0,out:[],closed:[],added:[]}, n=0;
+const cover=r=>r.cover==='backup'?' <span class="warn">backup</span>':r.cover==='no backup'?' <span class="bad">no backup</span>':'';
+async function draw(){
+ const c=await api('/api/scorecard',st), k=c.kpi;
+ $('week').textContent=st.week?`${st.week} week(s) later`:'this week';
+ $('kpis').innerHTML=[['Open',k.open],['Late',k.late],['Late and high risk',k.late_high],['On time',k.on_time_pct+'%'],['Covered by a backup',k.covered_by_backup]].map(([a,v])=>`<div class="kpi"><b>${v}</b>${a}</div>`).join('');
+ $('risks').innerHTML=c.risks.map(r=>`<div class="box warn">${esc(r)}</div>`).join('');
+ $('late').innerHTML=c.late.length?'<tr><th>Request</th><th>Risk</th><th>Late by</th><th>Owner</th><th></th></tr>'+c.late.map(r=>`<tr><td><b>${r.id}</b> ${esc(r.text)}</td><td class="${r.tier<'P3'?'bad':''}">${r.tier}</td><td>${-r.days_left} d</td><td>${r.owner}${cover(r)}</td><td><button class="alt" data-close="${r.id}">close</button></td></tr>`).join(''):'<tr><td class="ok">Nothing is late.</td></tr>';
+ $('teams').innerHTML='<tr><th>Team</th><th>Manager</th><th>Owner / backup</th><th>Open</th><th>Late</th><th>On time</th></tr>'+c.domains.map(d=>`<tr><td>${d.name}</td><td>${d.manager}</td><td>${d.owner} / ${d.backup??'<span class="bad">nobody</span>'}</td><td>${d.open}</td><td class="${d.late?'bad':''}">${d.late}</td><td>${d.on_time_pct===null?'none open':d.on_time_pct+'%'}</td></tr>`).join('');
+ $('all').innerHTML='<tr><th>Request</th><th>Team</th><th>Risk</th><th>Why</th><th>Owner</th><th>State</th></tr>'+c.rows.map(r=>`<tr><td><b>${r.id}</b> ${esc(r.text)}</td><td>${r.domain_name}</td><td>${r.tier}<br><span class="mute">${r.sla_days} d limit</span></td><td class="mute">${r.signals.map(s=>esc(s.words)).join(', ')||'no risk signal'}</td><td>${r.owner}${cover(r)}</td><td class="${r.state==='late'?'bad':r.state==='due soon'?'warn':''}">${r.state}</td></tr>`).join('');
+ $('late').querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{st.closed.push(b.dataset.close);draw()});
+ $('tnote').textContent=c.note;$('nout').hidden=true;
+}
+$('file').onclick=async()=>{const text=$('text').value.trim();if(text.length<5)return;$('file').disabled=true;$('result').hidden=false;$('result').textContent='Reading…';
+ try{const r=await api('/api/intake',{text,out:st.out});
+  const id='NEW-'+(++n);st.added.push({id,domain:r.domain,text});await draw();
+  const head=`<p><b>${id}: ${r.tier}</b>, answer due in <b>${r.sla_days} days</b>. Owner: <b>${r.owner}</b>${cover(r)}, ${r.domain_name}.</p>
+  <div>${r.signals.length?r.signals.map(s=>`${esc(s.words)} (+${s.points}): “${esc(s.quote)}”`).join('<br>'):'No risk signal found.'}</div>
+  ${r.steering?'<p class="bad">This request tries to set its own priority. The tier comes from the rules, so that text changes nothing.</p>':''}`;
+  $('result').innerHTML=head+'<p class="mute">Asking the model which team it would pick…</p>';
+  const m=await wait(r.job);
+  $('result').innerHTML=head+`<p>${m.pick?`Model's team pick: <b>${esc(m.pick_name)}</b>. ${m.agrees?'<span class="ok">Same as the rules.</span>':'<span class="warn">Differs from the rules: a person confirms the owner.</span>'}`:`<span class="mute">${esc(m.note||m.failed)}. The rules' answer stands.</span>`} <span class="mute">${tier(m.model)}</span></p>`;
+ }catch(e){$('result').textContent='Request failed ('+e.message+').'}
+ $('file').disabled=false};
+$('next').onclick=()=>{if(st.week<8){st.week++;draw()}};
+$('reset').onclick=()=>{st={week:0,out:[],closed:[],added:[]};n=0;$('result').hidden=true;document.querySelectorAll('#people input').forEach(i=>i.checked=false);draw()};
+$('note').onclick=async()=>{$('note').disabled=true;$('nout').hidden=false;$('nout').textContent='Asking the model…';
+ try{const r=await wait((await api('/api/note',st)).job);$('nout').hidden=false;
+  $('nout').innerHTML=(r.text?`<p>${esc(r.text)}</p><div class="${r.accepted?'ok':'bad'}">${r.accepted?'Every id and figure checks out.':'Blocked: '+esc(r.check)+'. Use the note above.'}</div>`:`<p class="mute">${esc(r.note||r.failed)}. Use the note above.</p>`)+`<div class="mute">${tier(r.model)}</div>`}catch(e){$('nout').textContent='Request failed.'}
+ $('note').disabled=false};
+$('check').onclick=async()=>{const r=await api('/api/check');$('eval').hidden=false;
+ $('eval').innerHTML='<table><tr><th>Tier</th><th>Right</th></tr>'+Object.entries(r.per_tier).map(([k,v])=>`<tr><td>${k}</td><td>${v.right} of ${v.of}</td></tr>`).join('')+`<tr><td>Team routing</td><td>${r.routing.right} of ${r.routing.of}</td></tr></table><p class="${r.gate?'ok':'bad'}">Regression gate ${r.gate?'passes':'fails'}.</p><div class="mute">Rules and labels have one author: this catches regressions, it does not measure accuracy on other data.</div>`};
+(async()=>{const c=await api('/api/config');
+ $('samples').innerHTML=c.samples.map((s,i)=>`<button class="alt" data-s="${i}">${esc(s.label)}</button>`).join(' ');
+ $('samples').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{$('text').value=c.samples[b.dataset.s].text;$('file').click()});
+ $('text').value=c.samples[0].text;
+ $('people').innerHTML=c.people.map(p=>`<label><input type="checkbox" value="${p}"> ${p}</label>`).join('');
+ $('people').querySelectorAll('input').forEach(i=>i.onchange=()=>{st.out=[...document.querySelectorAll('#people input:checked')].map(x=>x.value);draw()});
+ draw()})();
+</script></html>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
