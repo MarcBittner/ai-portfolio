@@ -33,9 +33,9 @@ def check(pid: str, claim: dict) -> list[str]:
     why += [f"“{t}” is not on the cited line" for t in named if not _has(t, source)]
     for p in (t for t in named if t in PROBLEMS):
         mentions = [s for s in _sentences(source) if _has(p, s)]
-        if mentions and all(FAMILY.search(s) for s in mentions):
+        if mentions and not FAMILY.search(text) and all(FAMILY.search(s) for s in mentions):
             why.append(f"the cited line is about a relative, not this patient ({p})")
-        elif mentions and all(NEGATED.search(s) for s in mentions):
+        elif mentions and not NEGATED.search(text) and all(NEGATED.search(s) for s in mentions):
             why.append(f"the cited line says the patient does not have {p}")
     if claim.get("section") == "medications":
         for d in (t for t in named if t in DRUGS):
