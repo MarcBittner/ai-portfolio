@@ -104,6 +104,7 @@
  "demurrage-invoice-auditor": "B",
  "dependency-risk-scanner-platform-ops": "B",
  "detection-blind-spot-watch": "A",
+ "detection-containment-sandbox": "A",
  "detection-lag-slo-board": "A",
  "detections-in-git": "B",
  "dev-agent-mcp-governance": "A",
