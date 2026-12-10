@@ -3643,5 +3643,35 @@
     "name": "advance-statement-underwriter",
     "tag": "Reads a business bank statement for a cash advance: AI suggests what unclear deposits are, tested code makes the decision and shows the lines behind every rule.",
     "url": "https://advance-statement-underwriter.demo.tanglement.ai"
+  },
+  {
+    "name": "advisor-lead-routing-desk",
+    "tag": "A family fills in a form asking for help finding senior care. This app captures the lead once, has a model summarise it, routes it to the right advisor, and shows every step as it happens.",
+    "url": "https://advisor-lead-routing-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-kill-chain-prover",
+    "tag": "A prompt injection that makes an AI agent say something odd is not yet a finding. This demo replays each attack against a support copilot with real-looking tools and counts it only when something happens: customer data arrives at the attacker's server, a note lands in the agent's memory, or money moves.",
+    "url": "https://agent-kill-chain-prover.demo.tanglement.ai"
+  },
+  {
+    "name": "behavior-graph-hunt-agent",
+    "tag": "A hunting agent for the attacker who is already inside, using a valid account and no malware.",
+    "url": "https://behavior-graph-hunt-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "demurrage-invoice-auditor",
+    "tag": "Is this freight invoice right? Shippers are billed demurrage when a container sits at the terminal too long and detention when the empty box comes back late.",
+    "url": "https://demurrage-invoice-auditor.demo.tanglement.ai"
+  },
+  {
+    "name": "field-station-access-desk",
+    "tag": "A technician needs to restart the uplink on a ground station in the mountains, and the link there drops for hours.",
+    "url": "https://field-station-access-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "support-reply-writing-assistant",
+    "tag": "A support agent types a reply. The assistant finishes their phrases, fixes spelling, tone and risky promises, and can ask a language model for more.",
+    "url": "https://support-reply-writing-assistant.demo.tanglement.ai"
   }
 ]

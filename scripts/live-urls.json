@@ -716,5 +716,11 @@
  "producer-file-onboarding-replay": "https://producer-file-onboarding-replay.demo.tanglement.ai",
  "travel-agent-redteam-console": "https://travel-agent-redteam-console.demo.tanglement.ai",
  "underwriting-queue-triage": "https://underwriting-queue-triage.demo.tanglement.ai",
- "advance-statement-underwriter": "https://advance-statement-underwriter.demo.tanglement.ai"
+ "advance-statement-underwriter": "https://advance-statement-underwriter.demo.tanglement.ai",
+ "advisor-lead-routing-desk": "https://advisor-lead-routing-desk.demo.tanglement.ai",
+ "agent-kill-chain-prover": "https://agent-kill-chain-prover.demo.tanglement.ai",
+ "behavior-graph-hunt-agent": "https://behavior-graph-hunt-agent.demo.tanglement.ai",
+ "demurrage-invoice-auditor": "https://demurrage-invoice-auditor.demo.tanglement.ai",
+ "field-station-access-desk": "https://field-station-access-desk.demo.tanglement.ai",
+ "support-reply-writing-assistant": "https://support-reply-writing-assistant.demo.tanglement.ai"
 }
