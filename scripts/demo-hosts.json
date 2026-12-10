@@ -107,6 +107,7 @@
  "issue-to-ship-agent": "A",
  "ivr-crm-payment-flow-simulator": "B",
  "jsm-service-desk-agent": "B",
+ "lab-pipeline-recovery-drill-tracker": "A",
  "lead-qualification-agent-audit": "B",
  "legacy-estate-aws-cutover-planner": "A",
  "legacy-money-path-strangler": "A",
