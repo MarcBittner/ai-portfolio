@@ -147,6 +147,7 @@
  "multi-brand-landing-zone": "B",
  "multi-provider-gpu-fleet-console": "A",
  "multicluster-placement-explainer": "A",
+ "negotiated-rate-explorer": "A",
  "node-pool-autoscaling-planner": "A",
  "onprem-to-gcp-migration-planner": "B",
  "operator-run-console": "B",
