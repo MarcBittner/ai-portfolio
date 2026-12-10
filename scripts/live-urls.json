@@ -601,5 +601,6 @@
  "platform-toil-agent": "https://platform-toil-agent.demo.tanglement.ai",
  "terraform-change-rollback-gate": "https://terraform-change-rollback-gate.demo.tanglement.ai",
  "lab-pipeline-recovery-drill-tracker": "https://lab-pipeline-recovery-drill-tracker.demo.tanglement.ai",
- "money-app-engineering-scorecard": "https://money-app-engineering-scorecard.demo.tanglement.ai"
+ "money-app-engineering-scorecard": "https://money-app-engineering-scorecard.demo.tanglement.ai",
+ "tenant-fleet-drift-board": "https://tenant-fleet-drift-board.demo.tanglement.ai"
 }

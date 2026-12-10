@@ -3033,5 +3033,10 @@
     "name": "money-app-engineering-scorecard",
     "tag": "For the person who leads engineering at a consumer banking and borrowing app. One page answers four questions: which teams are delivering reliably, whether the customer number each team owns is moving, what breaks when the audience grows, and whether a change that moves money may ship.",
     "url": "https://money-app-engineering-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-fleet-drift-board",
+    "tag": "When every customer runs their own instance, the on-call engineer has two questions: which instances are no longer what we think they are, and which ones are about to break their SLA.",
+    "url": "https://tenant-fleet-drift-board.demo.tanglement.ai"
   }
 ]
