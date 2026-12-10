@@ -50,7 +50,7 @@ def apply(lane: str, concerns: list[dict[str, str]]) -> str:
 def review(p: PR, visitor: str = "") -> dict[str, Any]:
     for attempt in range(3):
         try:
-            reply = llm.chat(SYSTEM, prompt(p), visitor, max_tokens=180)
+            reply = llm.chat(SYSTEM, prompt(p), visitor, max_tokens=120)
             break
         except llm.LimitReached:
             if attempt == 2:
