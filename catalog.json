@@ -3538,5 +3538,10 @@
     "name": "detections-in-git",
     "tag": "A threat detection programme for one client, small enough to read in one sitting. Four raw log feeds (endpoint, network, cloud audit, sign-in) are normalised into one schema and enriched.",
     "url": "https://detections-in-git.demo.tanglement.ai"
+  },
+  {
+    "name": "sealed-model-installer",
+    "tag": "A drug company will not send its compound structures to a software vendor, so the vendor's models have to run inside the company's own environment.",
+    "url": "https://sealed-model-installer.demo.tanglement.ai"
   }
 ]
