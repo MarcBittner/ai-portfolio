@@ -2973,5 +2973,10 @@
     "name": "site-security-mcp-gateway",
     "tag": "AI agents are starting to touch systems that open doors and show camera footage. This is a small gateway that sits between them: one MCP endpoint in front of access control, video, the staff directory and site runbooks.",
     "url": "https://site-security-mcp-gateway.demo.tanglement.ai"
+  },
+  {
+    "name": "bom-shortage-checker",
+    "tag": "Can we build 500 of these boards, and if not, what is stopping us?",
+    "url": "https://bom-shortage-checker.demo.tanglement.ai"
   }
 ]
