@@ -83,6 +83,7 @@
  "endpoint-fleet-migration-planner": "B",
  "eng-org-handoff-readiness": "B",
  "exchange-delivery-and-slo-console": "B",
+ "factory-code-remediation-agent": "A",
  "fan-drop-launch-gate": "B",
  "fastener-catalog-matcher": "A",
  "film-render-budget-planner": "B",
