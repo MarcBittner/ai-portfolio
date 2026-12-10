@@ -85,7 +85,7 @@ function show(o){const p=o.proposal;
    $('tip').textContent=what==='merge'?'Merged. Rows released. Try Mesa Ridge: it passes a shallow check but reads the wrong column.':'Rejected. Rows stay held.'};
   $('merge').onclick=()=>act('merge');$('reject').onclick=()=>act('reject')}}
 $('night').onclick=async()=>{sel='cedar';draw(await api('/api/overnight','POST'));frame();$('tip').textContent='Five sites changed. Pick a red one and press 2.'};
-$('fix').onclick=async()=>{busy=true;$('fix').disabled=true;$('tip').textContent='The agent is working. A model call can take up to 15 s.';
+$('fix').onclick=async()=>{busy=true;$('fix').disabled=true;$('tip').textContent='The agent is working. A model call can take up to 45 s on the free CPU model.';
  try{show(await api('/api/investigate/'+sel,'POST'));$('tip').textContent='Review the evidence, then merge or reject.'}catch(e){$('tip').textContent='Request failed: '+e.message}
  busy=false;draw(F)};
 $('reset').onclick=async()=>{sel='cedar';$('agentcard').hidden=true;draw(await api('/api/reset','POST'));frame();$('tip').textContent='All scrapers are green. Press 1.'};
