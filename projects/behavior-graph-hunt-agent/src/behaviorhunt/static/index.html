@@ -27,7 +27,7 @@ svg text{fill:#e6e9ee;font-size:12px}
 <h2>1. Start from a hypothesis, not an alert</h2>
 <div class="row" id="chips"></div>
 <input id="text" maxlength="300" aria-label="Hypothesis" placeholder="or type your own, e.g. a stolen session is downloading data">
-<button class="primary" id="go">Run hunt</button> <span class="err" id="err"></span>
+<button class="primary" id="go" disabled>Run hunt</button> <span class="err" id="err"></span>
 <div id="steps"></div>
 </section>
 <div id="results" hidden>
@@ -63,7 +63,7 @@ function chip(id){current=id;$('text').value='';[...$('chips').children].forEach
 async function load(){
   hyps=await (await fetch('/api/hypotheses')).json();
   for(const h of hyps){const b=document.createElement('button');b.textContent=h.title;b.dataset.id=h.id;b.onclick=()=>chip(h.id);$('chips').append(b)}
-  chip(hyps[0].id);
+  chip(hyps[0].id);$('go').disabled=false;
 }
 const run=guard(async()=>{
   const r=await post('/api/hunt',{hypothesis:$('text').value.trim()||current,accepted});
