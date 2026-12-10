@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenant onboarding with isolation proof (GKE)</title>
+<style>
+:root{--bg:#0f1319;--card:#171d26;--line:#2a3341;--ink:#e8edf4;--dim:#93a0b4;--ok:#56c98a;--bad:#ff7b72;--warn:#e8b84a;--acc:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
+.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+button{background:#222b38;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.p{background:var(--acc);border-color:var(--acc);color:#07101f;font-weight:600}button.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+select,textarea,input{width:100%;background:#0b0f14;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}input{width:160px}select{width:auto;max-width:100%}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.badge{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;color:var(--dim)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;max-height:340px;overflow:auto;font-size:12px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:60px;margin:8px 0}.spark i{flex:1;background:var(--acc);min-height:1px}
+</style></head><body><main>
+<h1>Onboard a tenant in one run, and prove it is isolated</h1>
+<div class="dim">A shared Google Cloud / GKE platform for government mission apps. One pipeline run creates the project, IAM bindings, network boundary, encryption key, quota and log view, then tests isolation across identity, network, data, compute and logs. The results are the FedRAMP evidence. Synthetic tenants; nothing touches a real cloud.</div>
+
+<h2>1. Ask for a tenant</h2>
+<div class="card">
+ <div class="bar" id="samples"></div>
+ <div class="bar"><textarea id="req" rows="3" maxlength="600" aria-label="request"></textarea></div>
+ <div class="bar"><label for="fault" class="dim">Sneak a bad change into this run:</label><select id="fault"><option value="">none</option></select></div>
+ <div class="bar"><button class="p" id="go">Run the pipeline</button><span class="dim" id="busy"></span><span class="bad" id="err"></span></div>
+</div>
+<div id="result" hidden>
+ <div class="card"><b id="status"></b><div class="bar"><button id="approve">Approve and apply</button><button id="offboard">Offboard tenant</button><span class="bad" id="acterr"></span></div><div id="off"></div></div>
+ <h2>2. Isolation tests</h2><div class="card scroll"><table id="tests"></table></div>
+ <h2>3. What this run provisions</h2><div class="card"><span class="badge" id="tier"></span><div class="scroll"><table id="spec"></table></div><div class="warn" id="rejected"></div></div>
+ <div class="card scroll"><table id="stages"></table></div>
+ <div class="card scroll"><table id="gates"></table></div>
+ <h2>4. Evidence for the assessor</h2><div class="card scroll"><table id="evidence"></table><div class="bar"><button id="adr">Draft the decision record</button><span class="badge" id="adrtier"></span></div><pre id="adrbox" hidden></pre></div>
+ <h2>5. Generated Terraform and Kubernetes</h2><div class="card"><div class="bar" id="tabs"></div><pre id="file"></pre></div>
+</div>
+<h2>Eval</h2>
+<div class="card"><button id="evalbtn">Run the offline eval</button><div class="scroll"><table id="evalbox"></table></div></div>
+<p class="dim">How it works: <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/tenant-onboarding-isolation-proof#technical-details">technical details</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const sid=(crypto.randomUUID?crypto.randomUUID():'s'+Date.now()+Math.random().toString(36).slice(2));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'request failed ('+r.status+')');return j}
+function rows(table,head,data){table.textContent='';const h=el('tr');head.forEach(x=>h.append(el('th','',x)));table.append(h);
+ data.forEach(r=>{const tr=el('tr');r.forEach(c=>{const o=c&&typeof c==='object';tr.append(el('td',o?c.c:'',String(o?c.v:c)))});table.append(tr)})}
+const mark=ok=>({v:ok?'pass':'FAIL',c:ok?'ok':'bad'});
+function status(s,by){$('status').textContent='Status: '+s+(by&&by.length?'. Failed: '+by.join(', '):'');$('status').className=s==='blocked'?'bad':s.startsWith('onboarded')?'ok':'';
+ $('approve').disabled=s!=='awaiting approval';$('offboard').disabled=!s.startsWith('onboarded')}
+$('go').onclick=async()=>{$('go').disabled=true;$('err').textContent='';$('busy').textContent='Running (a small CPU model reads the request; up to 20 seconds)…';
+ try{const j=await api('/api/run',{session:sid,request:$('req').value,fault:$('fault').value});$('result').hidden=false;$('off').textContent='';$('acterr').textContent='';$('adrbox').hidden=true;$('adrtier').textContent='';
+  status(j.status,j.blocked_by);
+  rows($('tests'),['area','test','controls','result','detail'],j.tests.map(t=>[t.domain,t.title,t.controls.join(', '),mark(t.ok),t.detail]));
+  $('tier').textContent='request read by: '+j.model.tier+' · '+j.model.label;
+  rows($('spec'),['field','value','read by'],Object.entries(j.spec).map(([k,v])=>[k,v,j.source[k]]));
+  $('rejected').textContent=j.rejected.length?'Model values dropped because the request does not say them: '+j.rejected.join('; '):'';
+  rows($('stages'),['pipeline step','creates'],j.stages.map(s=>[s.stage,s.value]));
+  rows($('gates'),['request gate','result','why'],j.gates.map(g=>[g.title,mark(g.ok),g.detail]));
+  rows($('evidence'),['#','test','800-53 controls','result','sha256 chain'],j.evidence.map(e=>[e.seq,e.test,e.controls.join(', '),mark(e.result==='pass'),e.hash.slice(0,16)]));
+  $('tabs').textContent='';Object.entries(j.files).forEach(([n,body],i)=>{const b=el('button','',n);b.onclick=()=>{$('file').textContent=body;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b))};$('tabs').append(b);if(!i)b.click()});
+ }catch(e){$('err').textContent=e.message}finally{$('go').disabled=false;$('busy').textContent=''}};
+$('approve').onclick=async()=>{try{const j=await api('/api/approve',{session:sid});status(j.status);$('acterr').textContent=''}catch(e){$('acterr').textContent=e.message}};
+$('offboard').onclick=async()=>{try{const j=await api('/api/offboard',{session:sid});status(j.status);const ul=el('ul');j.steps.forEach(s=>ul.append(el('li','',s)));ul.append(el('li',j.residue.length?'bad':'ok',j.residue.length?'Left behind: '+j.residue.join(', '):'No other tenant still allows the removed tenant.'));$('off').textContent='';$('off').append(ul)}catch(e){$('acterr').textContent=e.message}};
+$('adr').onclick=async()=>{$('adr').disabled=true;$('adrtier').textContent='writing…';try{const j=await api('/api/record',{session:sid});$('adrbox').hidden=false;$('adrbox').textContent=j.markdown;$('adrtier').textContent=j.tier+' · '+j.label}catch(e){$('adrtier').textContent=e.message}finally{$('adr').disabled=false}};
+$('evalbtn').onclick=async()=>{const j=await api('/api/eval');rows($('evalbox'),['class','passed'],j.rows.map(r=>[r.class,{v:r.passed+' / '+r.total,c:r.passed===r.total?'ok':'bad'}]))};
+api('/api/samples').then(j=>{j.samples.forEach((s,i)=>{const b=el('button','',s.title);b.onclick=()=>{$('req').value=s.request;[...$('samples').children].forEach(x=>x.classList.toggle('on',x===b))};$('samples').append(b);if(!i)b.click()});
+ j.faults.forEach(f=>{const o=el('option','',f.title);o.value=f.id;$('fault').append(o)})});
+</script></body></html>
