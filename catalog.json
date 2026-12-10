@@ -3563,5 +3563,10 @@
     "name": "zero-ticket-tenant-onboarding",
     "tag": "A product team asks for a cloud environment in plain English and gets one without filing a ticket: an Azure landing zone, an AKS namespace with a quota, access groups, a repository from a template, dashboards, a cost budget and an AI token budget.",
     "url": "https://zero-ticket-tenant-onboarding.demo.tanglement.ai"
+  },
+  {
+    "name": "leave-eligibility-citation-desk",
+    "tag": "An employee writes, in their own words, why they need time off. The app reads the facts, applies the leave rules and either answers with a citation for each rule, or sends the request to a leave specialist and says exactly why.",
+    "url": "https://leave-eligibility-citation-desk.demo.tanglement.ai"
   }
 ]
