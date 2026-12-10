@@ -2723,5 +2723,10 @@
   "name": "forensic-evidence-quarantine",
   "tag": "A gate in front of an AI breach investigator. Forensic files that carry instructions for the model, even hidden ones, are quarantined, secrets are masked, and every finding points at a real line of evidence.",
   "url": "https://forensic-evidence-quarantine.demo.tanglement.ai"
- }
+ },
+  {
+    "name": "self-hosted-ci-upgrade-preflight",
+    "tag": "Install and upgrade preflight for a self-hosted CI server on Kubernetes: separates the root cause of a failed rollout from its symptoms, proposes the Helm values fix, gates new services for air-gapped installs (Go).",
+    "url": "https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai"
+  }
 ]
