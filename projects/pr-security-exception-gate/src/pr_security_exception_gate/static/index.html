@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title id="t">Loading</title><style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1000px;margin:0 auto;padding:18px}h1{font-size:22px;margin:0 0 4px}p.sub{margin:0 0 14px;color:#555}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;cursor:pointer;margin:2px}
+button.alt{background:#fff;color:#1f6feb}button.sm{padding:2px 8px;font-size:13px}select,input{font:inherit;padding:5px;border:1px solid #bbb;border-radius:6px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eceef1;padding:5px 7px;text-align:left;vertical-align:top}
+.v{display:inline-block;padding:3px 12px;border-radius:12px;font-weight:700;color:#fff}.fail{background:#c62828}.pass{background:#2e7d32}.pass-with-exceptions{background:#e08a00}
+.s-block{color:#c62828;font-weight:600}.s-excepted{color:#e08a00;font-weight:600}.s-warn{color:#6a4fb3}.ok{color:#2e7d32}.bad{color:#c62828}
+.mono{font-family:ui-monospace,monospace;font-size:13px}.tag{font-size:12px;background:#eef2f7;border-radius:4px;padding:1px 6px;margin-left:4px}
+.form input{margin:2px 4px 2px 0}.form label{font-size:13px;color:#555}
+</style></head><body><main>
+<h1 id="h"></h1><p class="sub" id="sub"></p><div class="card" id="intro"></div>
+<div class="card"><b>Try it</b> <span id="guided"></span></div>
+<div class="card"><b>Pull request</b> <select id="sel"></select> <span id="prmeta" class="sub"></span>
+<div id="register"></div>
+<div class="form" id="form"><b>Request an exception</b><br>
+<label>finding <select id="xf"></select></label> <label>owner <input id="xo" placeholder="name@example.com" size="20"></label>
+<label>ticket <input id="xt" placeholder="SEC-123" size="8"></label> <label>expires in <input id="xd" type="number" value="21" style="width:60px"> days</label><br>
+<label>reason <input id="xr" size="60" placeholder="why this is safe to merge for now"></label> <button class="alt sm" id="xadd">Add to register</button></div>
+<p><button id="run">Run the gate</button> <label><input type="checkbox" id="llm"> also ask the shared free model to explain it to the author (labelled, verified)</label></p></div>
+<div class="card" id="out" hidden></div>
+<div class="card"><b>SOC 2 evidence log</b> <button class="alt sm" id="evref">Refresh</button> <a href="/api/evidence.jsonl">download JSON lines</a><div id="evid"></div></div>
+<div class="card"><b>Eval</b> <button class="alt" id="ev">Run the labelled-case eval</button><div id="evout"></div></div>
+<p class="sub">Technical details: see the README in the project folder. Fictional repositories and scanner output only.</p>
+</main><script>
+const $=id=>document.getElementById(id);let cfg={},prs={},reg=[];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+function showReg(){const p=prs[$("sel").value];$("prmeta").textContent=`${p.repo} (${p.lang}) by ${p.author}, commit ${p.commit}`;
+$("xf").innerHTML=p.findings.map(f=>`<option value="${esc(f.key)}">${esc(f.id)} (${f.severity})</option>`).join("")||"<option value=''>no findings</option>";
+if(!reg.length){$("register").innerHTML="<p class='sub'>Exception register: empty for this pull request.</p>";return}
+$("register").innerHTML="<p><b>Exception register</b></p><table><tr><th>Finding</th><th>Owner</th><th>Ticket</th><th>Expires</th><th>Reason</th><th></th></tr>"+reg.map((e,i)=>`<tr><td class="mono">${esc(e.finding)}</td><td>${esc(e.owner)||"<i>none</i>"}</td><td>${esc(e.ticket)||"<i>none</i>"}</td><td>${e.expires_in_days} days</td><td>${esc(e.reason)}</td><td><button class="alt sm" data-i="${i}">remove</button></td></tr>`).join("")+"</table>";
+document.querySelectorAll("#register button").forEach(b=>b.onclick=()=>{reg.splice(+b.dataset.i,1);showReg()})}
+function pick(id,ex){$("sel").value=id;reg=JSON.parse(JSON.stringify(ex||[]));showReg()}
+async function run(){$("out").hidden=false;$("out").innerHTML="Running the gate...";
+const d=await j("/api/gate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({pr:$("sel").value,exceptions:reg,engine:$("llm").checked?"llm":"offline"})});
+if(!d.verdict){$("out").innerHTML=`<p class="bad">${esc(JSON.stringify(d.detail))}</p>`;return}
+let h=`<span class="v ${d.verdict}">${d.verdict.toUpperCase()}</span> <span class="tag">decided by code</span> <span class="tag">logged as evidence #${d.evidence.seq}</span>`;
+h+=d.findings.length?`<table><tr><th>Id</th><th>Finding</th><th>Where</th><th>Status</th><th>Exception</th></tr>`+d.findings.map(f=>`<tr><td><b>${f.fid}</b></td><td>${esc(f.id)} <span class="tag">${f.severity}</span> <span class="tag">${esc(f.tool)}</span><br>${f.package?`<span class="mono">${esc(f.package)} ${esc(f.version)} &rarr; ${esc(f.fixed_in)}</span><br>`:""}${esc(f.detail)}</td><td class="mono">${esc(f.file)}:${f.line}</td><td class="s-${f.status}">${f.status}</td><td>${f.exception?(f.exception.valid?`<span class="ok">accepted</span>: ${esc(f.exception.owner)}, until ${f.exception.expires}`:`<span class="bad">rejected</span>: ${esc(f.exception.problems.join("; "))}`):""}</td></tr>`).join("")+"</table>":"<p>No findings from the dependency, secret or static scans.</p>";
+h+=`<p><b>Explanation (offline, deterministic):</b> ${esc(d.narrative.text)}</p>`;
+if(d.llm){h+=d.llm.ok?`<p><b>Model explanation for the author</b> <span class="tag">tier: ${esc(d.llm.tier)} ${esc(d.llm.label)}</span><br><span class="mono">${esc(d.llm.text)}</span><br><span class="${d.llm.valid?"ok":"bad"}">${d.llm.valid?"verified":"rejected"}: ${esc(d.llm.reason)}</span></p>`:`<p class="s-warn">Model not used: ${esc(d.llm.error)}</p>`}
+$("out").innerHTML=h;evid()}
+async function evid(){const d=await j("/api/evidence");$("evid").innerHTML=`<p>${d.total} runs recorded. Hash chain: <b class="${d.chain_ok?"ok":"bad"}">${d.chain_ok?"intact":"BROKEN"}</b></p>`+(d.records.length?"<table><tr><th>#</th><th>Date</th><th>PR</th><th>Commit</th><th>Verdict</th><th>Controls</th><th>Exceptions</th><th>Hash</th></tr>"+d.records.slice(0,10).map(r=>`<tr><td>${r.seq}</td><td>${r.date}</td><td>${esc(r.pr)} <span class="tag">${esc(r.repo)}</span></td><td class="mono">${esc(r.commit)}</td><td class="s-${r.verdict=="fail"?"block":r.verdict=="pass"?"":"excepted"}">${r.verdict}</td><td>${r.controls.map(esc).join("<br>")}</td><td>${r.exceptions.map(e=>`${e.fid} ${esc(e.owner)||"no owner"} ${e.valid?"ok":"rejected"}`).join("<br>")}</td><td class="mono">${r.hash}</td></tr>`).join("")+"</table>":"")}
+async function ev(){const d=await j("/api/eval");let h=`<p>Overall ${d.overall} (regression gate baseline ${d.baseline}), on ${d.rows.length} labelled pull request and exception combinations.</p><table><tr><th>Verdict</th><th>Cases</th><th>Recall</th><th>Precision</th></tr>`;
+for(const[k,v]of Object.entries(d.per_class))h+=`<tr><td>${k}</td><td>${v.cases}</td><td>${v.recall}</td><td>${v.precision}</td></tr>`;
+h+=`</table><p class="mono">${d.rows.map(r=>`${r.id} ${r.pr}: ${r.expected}${r.ok?" ok":" MISS got "+r.got}`).join(" | ")}</p>`;$("evout").innerHTML=h}
+(async()=>{cfg=await j("/api/config");cfg.prs.forEach(p=>prs[p.id]=p);$("t").textContent=cfg.title;$("h").textContent=cfg.title;$("sub").textContent=cfg.tagline;$("intro").textContent=cfg.intro;
+$("sel").innerHTML=cfg.prs.map(p=>`<option value="${p.id}">${p.id} ${esc(p.title)}</option>`).join("");
+$("guided").innerHTML=cfg.guided.map((g,i)=>` <button class="alt" data-i="${i}">${esc(g.label)}</button>`).join("");
+document.querySelectorAll("#guided button").forEach(b=>b.onclick=()=>{const g=cfg.guided[+b.dataset.i];pick(g.pr,g.exceptions);run()});
+$("sel").onchange=()=>pick($("sel").value,[]);$("run").onclick=run;$("ev").onclick=ev;$("evref").onclick=evid;
+$("xadd").onclick=()=>{const f=$("xf").value;if(!f)return;reg=reg.filter(e=>e.finding!=f);reg.push({finding:f,owner:$("xo").value,ticket:$("xt").value,reason:$("xr").value,expires_in_days:+$("xd").value});showReg()};
+if(!cfg.llm_gateway)$("llm").disabled=true;const g=cfg.guided[1];pick(g.pr,g.exceptions);run()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>

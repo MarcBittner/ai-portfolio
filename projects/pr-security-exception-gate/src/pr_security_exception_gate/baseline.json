@@ -1,0 +1,20 @@
+{
+ "overall": 1.0,
+ "per_class": {
+  "pass": {
+   "cases": 1,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "pass-with-exceptions": {
+   "cases": 3,
+   "recall": 1.0,
+   "precision": 1.0
+  },
+  "fail": {
+   "cases": 9,
+   "recall": 1.0,
+   "precision": 1.0
+  }
+ }
+}
