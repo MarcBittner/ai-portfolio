@@ -715,5 +715,6 @@
  "cloud-posture-pr-gate": "https://cloud-posture-pr-gate.demo.tanglement.ai",
  "producer-file-onboarding-replay": "https://producer-file-onboarding-replay.demo.tanglement.ai",
  "travel-agent-redteam-console": "https://travel-agent-redteam-console.demo.tanglement.ai",
- "underwriting-queue-triage": "https://underwriting-queue-triage.demo.tanglement.ai"
+ "underwriting-queue-triage": "https://underwriting-queue-triage.demo.tanglement.ai",
+ "advance-statement-underwriter": "https://advance-statement-underwriter.demo.tanglement.ai"
 }
