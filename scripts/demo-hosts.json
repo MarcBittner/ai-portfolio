@@ -78,6 +78,7 @@
  "gateway-account-rollout-desk": "B",
  "governed-agent-launch-desk": "B",
  "gpu-npi-fleet-health": "A",
+ "gpu-session-failover-router": "A",
  "grc-controls-as-code-pipeline": "A",
  "guided-api-integration-sandbox": "A",
  "headless-erp-workflow-scoper": "A",

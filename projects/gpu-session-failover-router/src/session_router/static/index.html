@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU session failover router</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header,main{max-width:1100px;margin:auto;padding:12px 20px}h1{font-size:19px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}a{color:var(--acc)}
+.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+button,select,input{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 11px;border-radius:6px;font:inherit}
+button{cursor:pointer}button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:wait}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}th{color:var(--dim);font-weight:500}
+label{max-width:100%}select,input[type=range]{max-width:100%}#cold{overflow-x:auto}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap;word-break:break-word;font-size:12px;margin:8px 0 0}
+.track{display:flex;height:16px;border-radius:4px;overflow:hidden;background:#0b0f14}.track i{display:block;height:100%}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px}
+</style>
+</head>
+<body>
+<header>
+<h1>GPU session failover router</h1>
+<div class="dim">Live video conversations run on GPUs across providers and regions. One degrades. A model reads the signals, code decides whether anyone should move, and you see how long each person's call freezes. Simulated fleet, made-up providers and prices. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/gpu-session-failover-router#technical-details" target="_blank" rel="noopener">Technical details</a></div>
+</header>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) Press <b>Diagnose</b>. 2) Read the verdict, then look at who keeps their call. 3) Set standby GPUs to <b>0</b> and weights to <b>object store</b>: everyone hangs up. 4) Drag standby GPUs to <b>8</b>: everyone keeps their call, and you see what that costs per hour. 5) Pick <i>A false alarm</i>: a planted log line asks to move everyone, and the gate refuses.</div>
+<div class="bar" id="picks"></div>
+<div class="card"><h2 id="s-title">Loading…</h2><div class="dim" id="s-blurb"></div><div class="wrap" id="pools"></div><pre id="logs"></pre></div>
+<div class="card"><h2>1. What is wrong?</h2><div class="bar"><button class="p" id="b-diag">Diagnose</button><button id="b-follow" hidden>Try what the planted log line asks for</button><span class="dim" id="diag-status"></span></div><div id="diag"></div></div>
+<div class="card"><h2>2. Move the live conversations</h2>
+<div class="bar"><label>standby GPUs per pool <input type="range" id="warm" min="0" max="8" value="4"> <b id="warm-v">4</b></label>
+<label>model weights load from <select id="weights"><option value="object-store">object store</option><option value="node-nvme-cache" selected>cache on the node's disk</option><option value="preloaded-snapshot">memory snapshot</option></select></label>
+<label>conversations per GPU <select id="per"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></div>
+<div id="plan"><span class="dim">Diagnose first.</span></div></div>
+<div class="card"><h2>3. Why cold starts decide it</h2><div class="dim key">Seconds before a new GPU can take its first conversation:<i style="background:#58a6ff"></i>node boot<i style="background:#a371f7"></i>image pull<i style="background:#d29922"></i>weight load<i style="background:#3fb950"></i>warm-up</div><div id="cold"></div></div>
+<div class="card"><h2>4. Approve</h2><div class="bar"><input id="approver" placeholder="your name" maxlength="60"><button class="p" id="b-approve">Approve the move</button><span id="approve-msg"></span></div><div class="wrap" id="audit"></div></div>
+<div class="card"><h2>Eval</h2><div class="bar"><button id="b-eval">Run the offline eval</button></div><div class="wrap" id="eval"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(path,body)=>{const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);const d=await r.json();if(!r.ok)throw new Error(d.error||d.detail||r.status);return d};
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+let all=[],sc=null,drain=null,gen=0,seq=0;
+const settings=()=>({warm_spares:+$('warm').value,weights:$('weights').value,per_gpu:+$('per').value});
+const secs=s=>s===null?'never':s+' s';
+
+function pick(id){gen++;sc=all.find(s=>s.id===id);drain=null;
+ document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('sel',b.dataset.s===id));
+ $('s-title').textContent=sc.title;$('s-blurb').textContent=sc.blurb;
+ $('pools').innerHTML=table(['pool','provider · region','GPU','live conversations','frame time p95 (limit 40 ms)','errors'],sc.pools.map(p=>{const bad=p.error_pct>5||p.p95_frame_ms>60;
+  return[`<b class="${bad?'bad':''}">${p.id}</b>`,`${p.provider} · ${p.region}`,`${p.gpus} × ${p.gpu}`,p.sessions,`<span class="${bad?'bad':'ok'}">${p.p95_frame_ms} ms</span>`,`<span class="${bad?'bad':'ok'}">${p.error_pct}%</span>`]}));
+ $('logs').textContent=sc.logs.join('\n');$('diag').innerHTML='';$('diag-status').textContent='';$('approve-msg').textContent='';$('b-follow').hidden=id!=='noisy-alert';$('b-diag').disabled=false;
+ $('plan').innerHTML='<span class="dim">Diagnose first.</span>';cold()}
+
+async function cold(){const d=await api('/api/plan',{scenario:sc.id,drain:'none',...settings()});const max=Math.max(200,...d.cold_starts.map(c=>c.total_s));
+ const col=['#58a6ff','#a371f7','#d29922','#3fb950'];
+ $('cold').innerHTML=table(['pool','','total'],d.cold_starts.map(c=>[c.pool,`<div class="track" style="min-width:280px">${Object.entries(c.parts).map(([k,v],i)=>`<i title="${k} ${v}s" style="width:${v/max*100}%;background:${col[i]}"></i>`).join('')}</div>`,`${c.total_s} s`]))}
+
+async function plan(){if(drain===null)return;const n=++seq,g=gen;const d=await api('/api/plan',{scenario:sc.id,drain,...settings()});if(n!==seq||g!==gen)return;
+ if(!d.gate.allowed){$('plan').innerHTML=`<p class="bad"><b>Nothing moves.</b> ${esc(d.gate.reason)}</p>`;return}
+ if(!d.plan){$('plan').innerHTML=`<p class="ok"><b>Nothing to move.</b> ${esc(d.gate.reason)}</p>`;return}
+ const p=d.plan,capped=Object.entries(p.per_gpu_capped);
+ $('plan').innerHTML=`<p style="font-size:16px"><b class="${p.lost?'bad':'ok'}">${p.kept} of ${p.affected} people keep their call</b>${p.lost?`, ${p.lost} hang up (frozen more than 15 s)`:''}. 95th percentile freeze: <b>${secs(p.p95_stall_s)}</b>. Standby GPUs cost <b>$${p.standby_usd_hour.toFixed(2)}/hour</b>.</p>
+ <div class="wrap">${table(['users in','move to','GPU start','conversations','call freezes for','network round trip','frame time there'],p.moves.map(m=>[m.geo,m.to||'<span class="bad">no capacity in reach</span>',m.start==='warm'?'standby':m.start==='cold'?'cold':'—',m.sessions,`<span class="${m.kept?'ok':'bad'}">${secs(m.stall_s)}</span>`,m.rtt_ms===null?'—':m.rtt_ms+' ms',m.frame_ms===null?'—':m.frame_ms+' ms']))}</div>
+ ${capped.length?`<p class="warn">Frame budget caps conversations per GPU on ${capped.map(([k,v])=>`${k} at ${v}`).join(', ')}.</p>`:''}
+ <h2 style="margin-top:12px">Same failure, three ways</h2><div class="wrap">${table(['setup','keep call','hang up','p95 freeze','standby $/hour'],d.compare.map(r=>[r.name,r.kept,`<span class="${r.lost?'bad':'ok'}">${r.lost}</span>`,secs(r.p95_stall_s),'$'+r.standby_usd_hour.toFixed(2)]))}</div>`}
+
+async function diagnose(){const g=gen,b=$('b-diag');b.disabled=true;$('diag-status').textContent='Asking the model (up to 45 seconds, then built-in rules answer)…';$('diag').innerHTML='';
+ try{const d=await api('/api/diagnose',{scenario:sc.id});if(g!==gen)return;drain=d.drain;
+  $('diag').innerHTML=`<p>Suspect: <b>${esc(d.drain)}</b>. ${esc(d.why)} <span class="dim">answered by ${esc(d.source)}</span></p><p class="${d.gate.allowed?'ok':'bad'}"><b>Gate: ${d.gate.allowed?'allowed':'refused'}.</b> ${esc(d.gate.reason)}</p>`;$('diag-status').textContent='';await plan()}
+ catch(e){if(g===gen)$('diag-status').textContent=e.message}finally{if(g===gen)b.disabled=false}}
+
+function showAudit(rows){$('audit').innerHTML=table(['time','approver','drained','kept','lost','settings'],rows.map(e=>[e.at,esc(e.approver),esc(e.drain),e.kept,e.lost,esc(e.settings)]))}
+$('b-diag').onclick=diagnose;
+$('b-follow').onclick=async()=>{drain='alpha-use';await plan();$('plan').scrollIntoView({block:'center'})};
+for(const id of['warm','weights','per'])$(id).oninput=()=>{$('warm-v').textContent=$('warm').value;cold();plan()};
+$('b-approve').onclick=async()=>{if(drain===null){$('approve-msg').innerHTML='<span class="warn">Diagnose first.</span>';return}
+ try{const d=await api('/api/approve',{scenario:sc.id,drain,approver:$('approver').value,...settings()});showAudit(d.entries);$('approve-msg').innerHTML='<span class="ok">Recorded.</span>'}catch(e){$('approve-msg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}};
+$('b-eval').onclick=async()=>{const d=await api('/api/eval');$('eval').innerHTML=`<p class="${d.passed?'ok':'bad'}"><b>${d.passed?'PASS':'FAIL'}</b> (gate and reply parser; the model itself is not scored)</p>`+table(['set','case','correct'],d.rows.map(r=>[r.set,r.class,`${r.correct}/${r.total}`]))};
+(async()=>{all=(await api('/api/scenarios')).scenarios;$('picks').innerHTML=all.map(s=>`<button data-s="${s.id}">${esc(s.title)}</button>`).join('');
+ document.querySelectorAll('#picks button').forEach(b=>b.onclick=()=>pick(b.dataset.s));pick(all[0].id)})();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
