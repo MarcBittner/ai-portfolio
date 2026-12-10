@@ -50,3 +50,7 @@ def test_right_model_answer_is_kept(monkeypatch):
 def test_evaluation_passes():
     report = evaluate.run()
     assert report["ok"], [r for r in report["rows"] if not r["pass"]]
+
+
+def test_stray_trailing_brace_is_tolerated():
+    assert llm.json_obj('{"cause": "disk_full"}}') == {"cause": "disk_full"}
