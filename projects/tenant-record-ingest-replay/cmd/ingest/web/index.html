@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient record ingestion: latency targets, quarantine, replay</title>
+<style>
+:root{--ink:#16202a;--mute:#5b6876;--line:#d9dfe6;--bg:#f5f7f9;--ok:#147a45;--bad:#b3261e;--accent:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}h1{font-size:25px;line-height:1.25;margin:0 0 6px}h2{font-size:18px;margin:0 0 4px}
+p{margin:6px 0}.mute{color:var(--mute)}section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;overflow-x:auto}
+button{font:inherit;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:7px;padding:6px 12px;cursor:pointer;margin:4px 6px 4px 0}
+button.go{background:var(--accent);color:#fff}button[disabled]{opacity:.45;cursor:default}button.on{background:var(--accent);color:#fff}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.nums{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px}.nums b{display:block;font-size:22px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px}code{font-size:13px;background:#eef1f5;padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Keep patient records fast and correct when one customer dumps a backfill</h1>
+<p class="mute">A multi-tenant ingestion service for lab results: a latency target per customer, a quarantine for rows it cannot trust, and a log you can replay. Every customer, patient and value here is invented.</p>
+
+<section>
+<h2>1. A 40,000-record backfill lands. Who waits?</h2>
+<p class="mute">One minute of traffic through 8 workers. At second 10 one exchange partner sends its history. Times are simulated from a fixed seed.</p>
+<button id="shared">One shared queue</button><button id="fair">A queue per customer</button>
+<label class="mute">max workers one customer may hold <select id="cap"><option>2</option><option selected>4</option><option>6</option></select></label>
+<div id="traffic"></div>
+</section>
+
+<section>
+<h2>2. Rows that cannot be trusted wait in quarantine</h2>
+<p class="mute">Pick an unmapped code. A model proposes the standard code (LOINC) and the unit conversion; code checks the proposal against the held values; only a passing rule can be approved.</p>
+<div id="nums" class="nums"></div>
+<div id="groups"></div>
+<div id="proposal"></div>
+</section>
+
+<section>
+<h2>3. Nothing is lost: resend it, or rebuild it from the log</h2>
+<p class="mute">Every record is logged before it is judged, and every approved rule is logged after it. Records are keyed by customer, source id and version.</p>
+<button id="resend">Resend the whole feed</button><button id="replay">Rebuild the store from the log</button><button id="reset">Start over</button>
+<div id="logout"></div>
+</section>
+
+<section>
+<h2>4. Does the checker catch bad rules?</h2>
+<button id="eval">Run the checks eval</button>
+<div id="evalout"></div>
+</section>
+<p class="mute">How it works and its limits: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/tenant-record-ingest-replay">README and code</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=Math.random().toString(36).slice(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'x-session':sid,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({error:'the server did not answer'}));
+  if(!r.ok) throw new Error(d.error||r.status);
+  return d;
+}
+const ms=v=>v>=1000?(v/1000).toFixed(1)+' s':v+' ms';
+async function traffic(policy){
+  $('shared').classList.toggle('on',policy==='shared');$('fair').classList.toggle('on',policy==='fair');
+  const d=await api(`/api/traffic?policy=${policy}&cap=${$('cap').value}`);
+  $('traffic').innerHTML=`<p class="${d.missed?'bad':'ok'}" id="verdict">${d.missed?d.missed+' of '+d.rows.length+' customers miss their target':'Every customer is inside target'}</p>
+  <table><tr><th>Customer</th><th>Traffic</th><th>Records</th><th>p99 wait + processing</th><th>Target</th><th></th><th>Last record done</th></tr>${d.rows.map(r=>
+  `<tr><td>${esc(r.name)}</td><td>${esc(r.tier)}${r.backfill?' + backfill':''}</td><td>${r.records.toLocaleString()}</td><td>${ms(r.p99_ms)}</td><td>${ms(r.target_ms)}</td><td class="${r.met?'ok':'bad'}">${r.met?'met':'missed'}</td><td>${r.last_done_s} s</td></tr>`).join('')}</table>`;
+}
+let selected=null;
+function render(s){
+  $('nums').innerHTML=[['received',s.received],['stored',s.accepted],['quarantined',s.quarantined],['duplicates skipped',s.duplicates]].map(([k,v])=>`<div><b id="n-${k.split(' ')[0]}">${v.toLocaleString()}</b><span class="mute">${k}</span></div>`).join('');
+  $('groups').innerHTML=`<table><tr><th>Customer</th><th>Held because</th><th>Rows</th><th>Examples</th><th></th></tr>${s.groups.map(g=>
+  `<tr><td>${esc(g.tenant)}</td><td>${esc(g.reason)}${g.code?`<br><code>${esc(g.code)}</code> ${esc(g.display)}`:''}</td><td>${g.count}</td><td class="mute">${g.samples.slice(0,2).map(esc).join('<br>')}</td><td>${g.mappable?`<button data-g="${esc(g.id)}">Fix this</button>`:'<span class="mute">back to the sender</span>'}</td></tr>`).join('')}</table>`;
+  $('groups').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.g));
+}
+function pick(g){
+  selected=g;
+  const [t,c]=g.split('|');
+  $('proposal').innerHTML=`<div class="box"><b>${esc(c)}</b> from ${esc(t)}<br><button class="go" id="ask">Ask the model</button><button id="table">Use the synonym table</button><button id="wrong">Try a wrong rule</button><div id="result"></div></div>`;
+  $('ask').onclick=()=>propose('model');$('table').onclick=()=>propose('table');$('wrong').onclick=()=>propose('wrong');
+}
+async function propose(mode){
+  const out=$('result');out.innerHTML=`<p class="mute">${mode==='model'?'Asking the model. The free tier can take up to a minute.':'Checking.'}</p>`;
+  try{
+    const d=await api('/api/propose',{group:selected,mode});
+    const p=d.proposal,v=d.verdict;
+    out.innerHTML=`<p><b id="by">${esc(p.by)}</b>: map to LOINC <code>${esc(p.rule.loinc)}</code>, multiply by <code>${p.rule.factor}</code>. <span class="mute">${esc(p.reason||'')}</span></p>${p.note?`<p class="mute">${esc(p.note)}</p>`:''}
+    <table>${v.checks.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</td><td>${esc(c.name)}</td><td>${esc(c.detail)}</td></tr>`).join('')}</table>
+    <button class="go" id="approve" ${v.ok?'':'disabled'}>${v.ok?'Approve and replay these rows':'Blocked: cannot be approved'}</button><span id="amsg"></span>`;
+    $('approve').onclick=async()=>{
+      try{const a=await api('/api/approve',{group:selected});render(a.state);$('proposal').innerHTML=`<div class="box ok" id="released">Released ${a.released} records from quarantine into the store. ${a.still_held} still held.</div>`;}
+      catch(e){$('amsg').textContent=e.message;}
+    };
+  }catch(e){out.innerHTML=`<p class="bad">${esc(e.message)}</p>`;}
+}
+$('shared').onclick=()=>traffic('shared');$('fair').onclick=()=>traffic('fair');$('cap').onchange=()=>traffic('fair');
+$('resend').onclick=async()=>{try{const d=await api('/api/resend',{});render(d.state);$('logout').innerHTML=`<p id="logmsg" class="${d.before===d.after?'ok':'bad'}">Sent ${d.sent.toLocaleString()} records again: ${d.skipped.toLocaleString()} recognised as duplicates, store checksum ${d.before===d.after?'unchanged':'changed'} (<code>${d.after}</code>).</p>`;}catch(e){$('logout').textContent=e.message}};
+$('replay').onclick=async()=>{const d=await api('/api/replay',{});$('logout').innerHTML=`<p id="logmsg" class="${d.match?'ok':'bad'}">Replayed ${d.entries.toLocaleString()} log entries into an empty store: ${d.accepted.toLocaleString()} stored, ${d.quarantined} quarantined. Checksum <code>${d.rebuilt}</code> ${d.match?'matches':'differs from'} the live store <code>${d.live}</code>.</p>`;};
+$('reset').onclick=async()=>{render(await api('/api/reset',{}));$('proposal').innerHTML='';$('logout').innerHTML='';};
+$('eval').onclick=async()=>{const d=await api('/api/eval');$('evalout').innerHTML=`<p id="evalmsg" class="${d.pass?'ok':'bad'}">${d.pass?'Every labelled rule judged correctly':'The checker misjudged a rule'}</p><table><tr><th>Kind of rule</th><th>Judged correctly</th></tr>${d.by_kind.map(k=>`<tr><td>${esc(k.kind)}</td><td>${k.right} of ${k.total}</td></tr>`).join('')}</table>`;};
+traffic('shared');api('/api/state').then(render);
+</script>
+</body>
+</html>
