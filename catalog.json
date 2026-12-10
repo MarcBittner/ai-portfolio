@@ -3768,5 +3768,15 @@
     "name": "govcloud-promotion-check",
     "tag": "Compares a staging database platform with its government cloud region copy and lists what must change before release, with a model-drafted note back to the platform team.",
     "url": "https://govcloud-promotion-check.demo.tanglement.ai"
+  },
+  {
+    "name": "signing-key-lease-broker",
+    "tag": "How do you let production services sign things without handing them the key? This broker gives a service a lease that lasts a few minutes, signs on its behalf, writes every use to a log that shows tampering, and rehearses a compromised host in one click.",
+    "url": "https://signing-key-lease-broker.demo.tanglement.ai"
+  },
+  {
+    "name": "tuition-plan-reconciler",
+    "tag": "A student pays an installment on a tuition plan. The payment processor retries its webhook, a request times out, the student taps Pay twice.",
+    "url": "https://tuition-plan-reconciler.demo.tanglement.ai"
   }
 ]

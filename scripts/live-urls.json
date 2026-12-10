@@ -739,5 +739,8 @@
  "delivery-baseline-tracker": "https://delivery-baseline-tracker.demo.tanglement.ai",
  "upload-match-review-queue": "https://upload-match-review-queue.demo.tanglement.ai",
  "virtual-card-authorization-desk": "https://virtual-card-authorization-desk.demo.tanglement.ai",
- "community-answer-finder": "https://community-answer-finder.demo.tanglement.ai"
+ "community-answer-finder": "https://community-answer-finder.demo.tanglement.ai",
+ "dispensing-anomaly-explainer": "https://dispensing-anomaly-explainer.demo.tanglement.ai",
+ "signing-key-lease-broker": "https://signing-key-lease-broker.demo.tanglement.ai",
+ "tuition-plan-reconciler": "https://tuition-plan-reconciler.demo.tanglement.ai"
 }
