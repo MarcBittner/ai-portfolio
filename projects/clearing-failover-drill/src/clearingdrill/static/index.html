@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clearing platform failover drill</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.on{border-color:var(--acc)}button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.pick{display:block;width:100%;text-align:left;margin-bottom:6px}.pick small{display:block;color:var(--dim)}
+.big{font-size:20px;font-weight:700;text-transform:uppercase}.failover,.ok{color:var(--ok)}.hold,.no{color:var(--bad)}.rollback,.degrade{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}
+textarea,pre,input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,monospace}
+select,input{max-width:100%}label{display:block;margin:6px 0;color:var(--dim)}pre{overflow:auto;white-space:pre-wrap;word-break:break-word}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Clearing platform failover drill</h1>
+<p>A broker-dealer clearing platform serves advisory firms from four AWS regions. Take a region down: a model proposes the recovery, tested code gates it (no lost trades, records stay in their geography, reconcile before reopening), you approve, and you see what it cost each firm's error budget. Fictional firms, simulated execution. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/clearing-failover-drill#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="drill" class="on">1. Run a drill</button>
+<button data-t="code">2. Infrastructure code</button>
+<button data-t="eval">3. Eval</button>
+</nav>
+<main>
+<section id="t-drill">
+<div class="grid">
+<div>
+<h2>Pick an incident</h2>
+<div id="list"></div>
+<details><summary>Change the conditions</summary>
+<label>Failover target <select id="target"></select></label>
+<label>Database replica lag, seconds <input id="lag" type="number" min="0" max="86400"></label>
+<label>Order error rate, % <input id="err" type="number" min="0" max="100" step="any"></label>
+</details>
+<p><button class="p" id="run">Ask the agent for a plan</button></p>
+<p class="dim" id="status" role="status"></p>
+</div>
+<div id="result"><div class="card dim">Press "Ask the agent for a plan". The first incident is already selected.</div></div>
+</div>
+</section>
+<section id="t-code" class="hidden"><p class="dim">Reference infrastructure for the drilled platform: Terraform and Argo CD. This demo applies none of it.</p><div id="files"></div><pre id="file"></pre></section>
+<section id="t-eval" class="hidden"><p class="dim">Each labelled incident is checked with a deliberately reckless plan (promote, move traffic, delete the old primary). This measures the gate, not the model.</p><div id="evalbody"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let current=null,regions={};
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');
+  return d;
+}
+const table=(id,head,rows)=>`<div style="overflow-x:auto"><table id="${id}"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+function select(s){
+  current=s;
+  $('target').innerHTML=Object.keys(regions).filter(r=>r!==s.signals.region).map(r=>`<option${r===s.signals.target?' selected':''}>${r}</option>`).join('');
+  $('lag').value=s.signals.aurora_replica_lag_s;$('err').value=s.signals.order_error_pct;
+  document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b.dataset.id===s.id));
+}
+function render(d){
+  const g=d.gate,p=d.proposal,s=d.signals;
+  const rows=g.verdicts.map(v=>`<tr><td>${esc(v.step)}</td><td class="${v.allowed?(g.final.includes(v.step)?'ok':'dim'):'no'}">${v.allowed?(g.final.includes(v.step)?'allowed':'not needed'):'refused'}</td><td class="dim">${esc(v.why)}</td></tr>`)
+    .concat(g.added.map(a=>`<tr><td>${esc(a)}</td><td class="degrade">added by gate</td><td class="dim">required, missing from the proposal</td></tr>`));
+  let h=`<div class="card"><div class="dim">Gate decision for ${esc(s.region)} → ${esc(s.target)}</div><div class="big ${g.decision}" id="decision">${g.decision}</div>
+    <div class="dim">${s.order_error_pct}% order errors · replica ${s.aurora_replica_lag_s}s behind (limit ${s.rpo_limit_s}s) · target headroom ${g.headroom_rps.as_is} req/s now, ${g.headroom_rps.scaled} scaled · risk ${g.risk}</div>
+    <div class="dim">Incident commander: ${d.oncall.team}, hands to ${d.oncall.hands_to} at ${d.oncall.handoff_utc} UTC</div>
+    ${g.blockers.map(b=>`<div class="no blocker">No region move: ${esc(b)}</div>`).join('')}</div>
+    <div class="card"><b>Agent proposal</b> <span class="dim" id="tier">answered by: ${esc(p.label)}</span><p>${esc(p.reason)}</p>${table('verdicts',['step','gate','why'],rows)}</div>`;
+  if(d.status==='awaiting_approval') h+=`<div class="card"><b>Plan that would run:</b> ${g.final.map(esc).join(' → ')}<p><input id="who" value="Staff infra on-call" aria-label="approver"> <button class="p" id="yes">Approve and run (simulated)</button> <button id="no">Reject</button></p></div>`;
+  if(d.result){
+    const r=d.result;
+    h+=`<div class="card"><b>Error budget report</b> <span class="dim">30-day window, minutes</span>${table('budget',['advisory firm','tier / SLO','budget','spent before','this incident','left'],r.tenants.map(t=>`<tr><td>${esc(t.tenant)}</td><td>${t.tier} ${t.slo}%</td><td>${t.budget_min}</td><td>${t.used_before_min}</td><td>${t.drill_min} (${t.burn_pct}%)</td><td class="${t.breached?'no':'ok'}">${t.left_min}${t.breached?' over':''}</td></tr>`))}</div>
+    <div class="card"><b>Was the plan worth it?</b>${table('compare',['option','impact min','firms over budget','data lost','residency'],r.compare.map(c=>`<tr><td>${c.name}</td><td>${c.impact_min}</td><td>${c.breached} of ${c.tenants}</td><td class="${c.data_loss_s>s.rpo_limit_s?'no':''}">${c.data_loss_s}s</td><td class="${c.residency_violation?'no':'ok'}">${c.residency_violation?'violated':'kept'}</td></tr>`))}
+    <p class="dim">Timeline: ${r.timeline.map(t=>`${esc(t.action)} at min ${t.done_at_min}`).join(' · ')}</p></div>
+    <div class="card"><b>Executive review</b> <button class="p" id="write">Write the review</button><div id="review"></div></div>`;
+  }
+  h+=`<div class="card"><b>Change record</b> <span class="dim">${d.record_intact?'hash chain verified':''}</span>${table('record',['stage','who','detail','hash'],d.record.map(a=>`<tr><td>${esc(a.stage)}</td><td>${esc(a.who)}</td><td>${esc(a.detail)}</td><td class="dim">${a.hash}</td></tr>`))}</div>`;
+  $('result').innerHTML=h;
+  for(const [id,ok] of [['yes',true],['no',false]]) if($(id)) $(id).onclick=async()=>{
+    try{render(await api(`/api/drills/${d.id}/approval`,{approver:$('who').value,approve:ok}));}catch(e){$('status').textContent=e.message;}
+  };
+  if($('write')) $('write').onclick=async()=>{
+    $('write').disabled=true;$('review').innerHTML='<p class="dim">Writing… a small CPU model can take up to a minute.</p>';
+    try{
+      const v=await api(`/api/drills/${d.id}/review`,{});
+      $('review').innerHTML=`<p id="reviewtext">${esc(v.text)}</p><p class="dim" id="reviewtier">answered by: ${esc(v.label)}</p>`
+        +(v.rejected?`<details><summary>Rejected model draft${v.unknown_numbers.length?` (numbers not in the facts: ${v.unknown_numbers.map(esc).join(', ')})`:''}</summary><p class="dim">${esc(v.rejected)}</p></details>`:'')
+        +`<details><summary>Facts given to the model</summary><pre>${esc(JSON.stringify(v.facts,null,2))}</pre></details>`;
+    }catch(e){$('review').textContent=e.message;$('write').disabled=false;}
+  };
+}
+$('run').onclick=async()=>{
+  $('run').disabled=true;$('status').textContent='The agent is reading the signals. A small CPU model can take up to a minute.';
+  $('result').innerHTML='<div class="card dim">Working…</div>';
+  try{
+    const body={scenario:current.id,target:$('target').value};
+    if($('lag').value!=='') body.aurora_replica_lag_s=Number($('lag').value);
+    if($('err').value!=='') body.order_error_pct=Number($('err').value);
+    render(await api('/api/drills',body));$('status').textContent='';
+  }catch(e){$('status').textContent=e.message;$('result').innerHTML='';}
+  $('run').disabled=false;
+};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  for(const t of ['drill','code','eval']) $('t-'+t).classList.toggle('hidden',t!==b.dataset.t);
+  if(b.dataset.t==='eval'){
+    const r=await api('/api/eval');
+    $('evalbody').innerHTML=`<p class="${r.passed?'ok':'no'}">${r.passed?'Regression gate: pass':'Regression gate: FAIL'}</p>`
+      +table('classes',['check','passed'],Object.entries(r.classes).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`))+'<br>'
+      +table('rows',['incident','expected','got'],r.rows.map(x=>`<tr><td>${x.id}</td><td>${x.expected}</td><td>${x.got}</td></tr>`));
+  }
+  if(b.dataset.t==='code'&&!$('files').children.length){
+    const f=await api('/api/artifacts');
+    for(const name of Object.keys(f)){
+      const btn=document.createElement('button');btn.textContent=name;
+      btn.onclick=()=>{$('file').textContent=f[name];[...$('files').children].forEach(x=>x.classList.toggle('on',x===btn));};
+      $('files').appendChild(btn);
+    }
+    $('files').firstChild.click();
+  }
+});
+api('/api/world').then(w=>{
+  regions=w.regions;
+  for(const x of w.scenarios){
+    const b=document.createElement('button');b.className='pick';b.dataset.id=x.id;
+    b.innerHTML=`${esc(x.title)}<small>${esc(x.story)}</small>`;b.onclick=()=>select(x);$('list').appendChild(b);
+  }
+  select(w.scenarios[0]);
+});
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>

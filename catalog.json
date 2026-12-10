@@ -2055,6 +2055,11 @@
     "url": "https://region-failover-budget-drill.demo.tanglement.ai"
   },
   {
+    "name": "clearing-failover-drill",
+    "tag": "Cross-region failover drills for a broker-dealer clearing platform: a model proposes the plan, code blocks lost trades and residency breaks, a person approves, and each firm's error budget is reported.",
+    "url": "https://clearing-failover-drill.demo.tanglement.ai"
+  },
+  {
     "name": "member-care-action-desk",
     "tag": "An agent finds a health-plan member's care gaps and proposes the next action: code decides what is true and allowed, a model drafts the message, a person approves.",
     "url": "https://member-care-action-desk.demo.tanglement.ai"
