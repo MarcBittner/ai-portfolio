@@ -2625,6 +2625,11 @@
     "url": "https://unattended-agent-harness.demo.tanglement.ai"
   },
   {
+    "name": "cloud-ai-activity-triage",
+    "tag": "Alert triage for the AI inside a cloud account: detections as code catch agents, integrations and model API keys misbehaving, a model drafts the note, and a person approves containment.",
+    "url": "https://cloud-ai-activity-triage.demo.tanglement.ai"
+  },
+  {
     "name": "node-pool-autoscaling-planner",
     "tag": "An autoscaling and capacity planner for Kubernetes node pools. It replays a day of traffic against your pools and workloads, finds what leaves pods waiting for a node or money sitting idle, proposes a fix, and replays the day again to show what the fix does.",
     "url": "https://node-pool-autoscaling-planner.demo.tanglement.ai"
