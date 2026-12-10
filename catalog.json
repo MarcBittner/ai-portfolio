@@ -2943,5 +2943,10 @@
     "name": "pediatric-well-visit-desk",
     "tag": "Gets a children's check-up ready. Code reads the chart and lists the vaccines and screenings that are due and flags a fall in weight percentile.",
     "url": "https://pediatric-well-visit-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "schematic-intake-review-service",
+    "tag": "The first step in turning an existing schematic into a board you can manufacture. Upload a KiCad netlist.",
+    "url": "https://schematic-intake-review-service.demo.tanglement.ai"
   }
 ]
