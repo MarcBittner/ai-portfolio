@@ -42,6 +42,7 @@
  "build-fleet-ops-assistant": "A",
  "burnrate": "A",
  "carry-waterfall-engine": "B",
+ "case-record-access-auditor": "A",
  "causal-model-release-pipeline": "B",
  "chaos-experiment-postmortem-lab": "A",
  "ci-cd-supply-chain-guard": "A",
