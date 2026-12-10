@@ -3453,5 +3453,10 @@
     "name": "storage-design-security-review",
     "tag": "Security review of a storage feature at design time: reads a short design doc, names the trust boundaries at risk, lists flaws with the sentence that shows each one, and scores itself on labelled cases.",
     "url": "https://storage-design-security-review.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-explanation-trace-desk",
+    "tag": "Why did the agent do that? One trace of a multi-agent loan document request, explained to the borrower, loan officer, compliance reviewer and engineer, with a release gate that blocks a cross-lender data leak, an obeyed upload instruction or a missing source.",
+    "url": "https://agent-explanation-trace-desk.demo.tanglement.ai"
   }
 ]
