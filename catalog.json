@@ -2718,5 +2718,10 @@
     "name": "heat-pump-quote-builder",
     "tag": "Site-visit notes to a heat pump quote where every figure traces to a rule and the words in the notes, with a crew and install date proposed.",
     "url": "https://heat-pump-quote-builder.demo.tanglement.ai"
-  }
+  },
+ {
+  "name": "forensic-evidence-quarantine",
+  "tag": "A gate in front of an AI breach investigator. Forensic files that carry instructions for the model, even hidden ones, are quarantined, secrets are masked, and every finding points at a real line of evidence.",
+  "url": "https://forensic-evidence-quarantine.demo.tanglement.ai"
+ }
 ]
