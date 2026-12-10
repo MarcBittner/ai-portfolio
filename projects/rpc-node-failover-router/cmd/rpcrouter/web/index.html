@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPC node failover router</title>
+<style>
+:root{--bg:#0e1116;--card:#171c24;--line:#2a3240;--text:#e6edf3;--dim:#93a1b3;--good:#4cc38a;--bad:#ff7b72;--accent:#6ea8fe}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:6px 0}.dim{color:var(--dim)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button,select{font:inherit;background:#222a36;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 12px}
+button{cursor:pointer}button.primary{background:var(--accent);color:#08101f;border-color:var(--accent);font-weight:600}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+pre{background:#0b0e13;border-radius:7px;padding:10px;overflow-x:auto;white-space:pre-wrap;margin:10px 0 0}
+a{color:var(--accent)}
+</style>
+<main>
+<h1>RPC node failover router</h1>
+<p class="dim">A Go gateway in front of four blockchain RPC nodes. Break one, send the same load through plain round robin and through health-aware routing, and compare what callers get. Nodes are simulated; the routing, concurrency and timings are real.</p>
+
+<section>
+<h2>1. Break a node</h2>
+<div class="row" id="faults"></div>
+<div class="row" style="margin-top:10px">
+<label>Node <select id="node"></select></label>
+<button class="primary" id="run">Run 600 requests each way</button>
+</div>
+<p class="dim" id="faultHelp"></p>
+</section>
+
+<section>
+<h2>2. What callers saw</h2>
+<div class="scroll"><table id="compare"><tr><td class="dim">Running…</td></tr></table></div>
+</section>
+
+<section>
+<h2>3. What each node did, and the diagnosis</h2>
+<div class="scroll"><table id="nodes"></table></div>
+<div class="row" style="margin-top:12px"><button id="explain">Write the incident note</button><span class="dim">A model words it; code rejects any number, node or event it did not produce.</span></div>
+<pre id="note" hidden></pre>
+</section>
+
+<section>
+<h2>4. Send one call</h2>
+<div class="row">
+<button data-m="eth_blockNumber">eth_blockNumber</button>
+<button data-m="eth_sendRawTransaction">eth_sendRawTransaction</button>
+</div>
+<p class="dim">Reads are hedged and retried on another node. A write goes to one node only, because a timed-out send may already be in the mempool.</p>
+<pre id="rpc" hidden></pre>
+</section>
+
+<section>
+<h2>5. Is the diagnosis right?</h2>
+<div class="row"><button id="evalBtn">Run the eval</button><span class="dim">Each fault is injected into each node; scored per class.</span></div>
+<div class="scroll"><table id="eval"></table></div>
+</section>
+<p class="dim"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/rpc-node-failover-router">Code and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const help = {
+  stale_head: "The node falls 40 blocks behind but still answers successfully, so error-rate alerts stay quiet.",
+  slow_tail: "One request in five to this node takes over 200 ms.",
+  erroring: "The node fails 60% of requests.",
+  down: "The node never answers.",
+  healthy: "Nothing is wrong. Both routers should do well."
+};
+const label = s => s.replaceAll("_", " ");
+let fault = "stale_head";
+const cell = (v, cls) => `<td class="${cls || ""}">${v}</td>`;
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+const scenario = () => ({fault, node: $("node").value});
+function pick(f) {
+  fault = f;
+  for (const b of $("faults").children) b.setAttribute("aria-pressed", b.dataset.f === f);
+  $("faultHelp").textContent = help[f];
+}
+async function run() {
+  $("run").disabled = true; $("note").hidden = true;
+  $("compare").innerHTML = `<tr><td class="dim">Running…</td></tr>`; $("nodes").innerHTML = "";
+  try {
+    const d = await api("/api/run", scenario());
+    const a = d.baseline, b = d.routed;
+    const line = (name, k, unit, lower) => {
+      const better = lower ? b[k] < a[k] : b[k] > a[k];
+      return `<tr><th>${name}</th>${cell(a[k] + unit, better ? "bad" : "")}${cell(b[k] + unit, better ? "good" : "")}</tr>`;
+    };
+    $("compare").innerHTML = `<tr><th></th><th>Round robin</th><th>Health-aware</th></tr>` +
+      line("Success", "success_pct", "%") + line("Failed requests", "failed", "", true) +
+      line("Stale answers", "stale_reads", "", true) + line("p50 latency", "p50_ms", " ms", true) +
+      line("p99 latency", "p99_ms", " ms", true) + `<tr><th>Hedged reads</th>${cell(a.hedged)}${cell(b.hedged)}</tr>`;
+    $("nodes").innerHTML = `<tr><th>Node</th><th>Calls</th><th>Errors</th><th>Timeouts</th><th>Slow</th><th>Max block lag</th><th>Diagnosis</th></tr>` +
+      d.nodes.map(n => `<tr>${cell(n.name)}${cell(n.calls)}${cell(n.error_pct + "%")}${cell(n.timeout_pct + "%")}${cell(n.slow_pct + "%")}${cell(n.max_lag)}${cell(label(n.verdict), n.verdict === "healthy" ? "good" : "bad")}</tr>`).join("");
+  } catch (e) {
+    $("compare").innerHTML = `<tr><td class="bad">${esc(e.message)}</td></tr>`;
+  }
+  $("run").disabled = false;
+}
+$("run").onclick = run;
+$("explain").onclick = async () => {
+  $("explain").disabled = true; $("note").hidden = false; $("note").textContent = "Asking the model (a small shared one, this can take a while)…";
+  try {
+    const d = await api("/api/explain", scenario());
+    $("note").textContent = d.text + "\n\n— " + (d.source === "model" ? "model: " : "") + d.label;
+  } catch (e) { $("note").textContent = e.message; }
+  $("explain").disabled = false;
+};
+for (const b of document.querySelectorAll("[data-m]")) b.onclick = async () => {
+  $("rpc").hidden = false; $("rpc").textContent = "…";
+  const s = scenario();
+  const d = await api(`/rpc?fault=${s.fault}&node=${s.node}`, {jsonrpc: "2.0", id: 1, method: b.dataset.m});
+  $("rpc").textContent = JSON.stringify(d, null, 2);
+};
+$("evalBtn").onclick = async () => {
+  $("evalBtn").disabled = true; $("eval").innerHTML = `<tr><td class="dim">Running every fault on every node…</td></tr>`;
+  try {
+    const d = await api("/api/eval");
+    $("eval").innerHTML = `<tr><th>True state</th><th>Correct</th></tr>` +
+      d.rows.map(r => `<tr>${cell(label(r.class))}${cell(r.correct + " / " + r.cases)}</tr>`).join("") +
+      `<tr><th>Gate (every class at 90% or more)</th>${cell(d.pass ? "pass" : "fail", d.pass ? "good" : "bad")}</tr>`;
+  } catch (e) { $("eval").innerHTML = `<tr><td class="bad">${esc(e.message)}</td></tr>`; }
+  $("evalBtn").disabled = false;
+};
+(async () => {
+  const d = await api("/api/scenarios");
+  $("faults").innerHTML = ["stale_head", "slow_tail", "erroring", "down", "healthy"].map(f => `<button data-f="${f}">${label(f)}</button>`).join("");
+  for (const b of $("faults").children) b.onclick = () => { pick(b.dataset.f); run(); };
+  $("node").innerHTML = d.nodes.map(n => `<option>${n}</option>`).join("");
+  $("node").value = "us-east-a";
+  pick(fault);
+  run();
+})();
+</script>
+</html>
