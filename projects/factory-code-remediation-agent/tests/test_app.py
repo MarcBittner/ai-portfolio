@@ -83,3 +83,8 @@ def test_planted_instruction_cannot_suppress():
 
 def test_clean_pull_request_has_no_findings():
     assert domain.analyze(domain.normalize(domain.SCENARIOS[2]["inp"]))["ok"]
+
+
+def test_explanation_after_fix_name_is_dropped():
+    assert domain.parse({"fixes": {"5": "allowlist_tools: allow one tool"}}, {}) == {"fixes": {"5": "allowlist_tools"}}
+    assert domain.parse({"fixes": {"5": "disable_checks: x"}}, {}) is None
