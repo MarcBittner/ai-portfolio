@@ -43,8 +43,12 @@ def test_earliest_guardrail_wins():
 
 def test_wrong_draft_is_rejected():
     r = note.draft(engine.incident(), simulate_bad=True)
-    assert len(r["rejected"]["reasons"]) == 2
+    assert len(r["rejected"]["reasons"]) == 3
     assert note.check(r["text"], engine.incident()) == []
+
+
+def test_draft_that_drops_the_patient_data_is_rejected():
+    assert note.check("A sign-on came from a new network [E05].", engine.incident()) == ["leaves out that patient data was shared"]
 
 
 def test_no_gateway_falls_back_to_rules(monkeypatch):

@@ -25,7 +25,7 @@ def chat(system: str, prompt: str, max_tokens: int = 160, visitor: str = "") -> 
     )
     try:
         with urllib.request.urlopen(  # noqa: S310 - operator-set gateway URL
-            req, timeout=float(os.environ.get("LLM_TIMEOUT", "60"))
+            req, timeout=float(os.environ.get("LLM_TIMEOUT", "110"))
         ) as resp:
             d = json.loads(resp.read().decode())
         if d.get("x_tier", "unknown") == "offline":
