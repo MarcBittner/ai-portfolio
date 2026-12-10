@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Terraform change gate</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:920px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 4px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:16px;overflow-x:auto}
+button,input{font:inherit;padding:7px 12px;border:1px solid #b8c0c8;border-radius:6px;background:#fff;cursor:pointer;max-width:100%}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}button.on{border-color:#1d4ed8;box-shadow:0 0 0 2px #bfdbfe}button:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:8px}#ask{flex:1;min-width:200px;cursor:text}
+textarea{width:100%;box-sizing:border-box;height:180px;font:12px ui-monospace,monospace}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ed;vertical-align:top}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;color:#fff}
+.blocked{background:#b91c1c}.needs_approval{background:#b45309}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px}
+.add{color:#86efac}.del{color:#fca5a5}code{font-size:12.5px;overflow-wrap:anywhere}
+.muted{color:#5c6773;font-size:13px}.bad{color:#b91c1c;font-weight:600}.good{color:#15803d;font-weight:600}
+</style>
+</head>
+<body><main>
+<h1>AI Terraform change gate</h1>
+<p>Let an AI assistant draft your AWS changes without letting it decide what ships. Every change it proposes has to fit inside its <b>IAM permission boundary</b>, pass the <b>policy checks</b>, and be <b>approved by a person</b>. All of it is logged. All data is made up and nothing touches a real cloud.</p>
+<div class="card">
+  <h2>1. Ask the assistant for a change</h2>
+  <div class="row" id="samples"></div>
+  <p class="row"><input id="ask" aria-label="Your request" placeholder="Or type a request, e.g. let me SSH in from home" maxlength="300"> <button id="send">Ask</button></p>
+  <p id="request"></p><p class="muted" id="asksrc" role="status"></p>
+</div>
+<div id="result" hidden>
+<div class="card">
+  <h2>2. What it proposes to do</h2>
+  <p id="counts"></p>
+  <pre id="diff"></pre>
+  <p><button id="explain">Have the model explain this plan</button></p>
+  <p id="etext"></p><p class="muted" id="esrc" role="status"></p>
+  <details><summary>Plan JSON (edit it, or paste the output of <code>terraform show -json</code>)</summary><textarea id="plan" aria-label="Plan JSON"></textarea><button id="go">Check this JSON</button></details>
+</div>
+<div class="card">
+  <h2>3. <span class="badge" id="verdict"></span></h2>
+  <h3>Permission boundary: may the assistant make these AWS calls?</h3>
+  <table id="calls"></table>
+  <h3>Policy checks: is the result acceptable?</h3>
+  <div id="findings"></div>
+  <p><button class="primary" id="safer" hidden>Ask for a safer way</button></p>
+</div>
+<div class="card">
+  <h2>4. A person approves</h2>
+  <div class="row"><input id="approver" placeholder="Your name" aria-label="Approver name" maxlength="80"> <button id="approve">Approve apply</button></div>
+  <p id="amsg" role="status"></p>
+</div>
+<div class="card">
+  <h2>5. Audit trail</h2>
+  <p id="chain" class="muted"></p><table id="audit"></table>
+</div>
+</div>
+<div class="card">
+  <h2>Does the gate get it right?</h2>
+  <button id="eval">Run the labelled cases</button>
+  <p id="vsum"></p><table id="vtable"></table>
+</div>
+<div class="card"><details><summary>The assistant's permission boundary (IAM JSON)</summary><pre id="policy"></pre></details></div>
+<p class="muted">Code makes every decision. The model only reads your request and explains the plan. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ai-terraform-boundary-gate">Code and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let samples = {}, current = null, safer = null, turn = 0;
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'request failed');
+  return d;
+}
+async function showAudit() {
+  const a = await api('/api/audit');
+  $('chain').textContent = a.intact ? 'Hash chain intact. Each entry includes the hash of the one before. Shared by all visitors to this demo.' : 'Hash chain broken.';
+  $('audit').innerHTML = '<tr><th>#</th><th>Time</th><th>Who</th><th>What</th><th>Plan</th><th>Hash</th></tr>' + a.entries.map(e => `<tr><td>${e.n}</td><td>${e.at}</td><td>${esc(e.who)}</td><td>${esc(e.event)}</td><td><code>${e.plan}</code></td><td><code>${e.hash}</code></td></tr>`).join('');
+}
+async function check(plan) {
+  const mine = ++turn;
+  let r;
+  $('amsg').textContent = ''; $('etext').textContent = ''; $('esrc').textContent = '';
+  try { r = await api('/api/review', {plan}); }
+  catch (e) { $('asksrc').textContent = e.message; $('result').hidden = true; return; }
+  if (mine !== turn) return;
+  current = plan; $('result').hidden = false;
+  $('counts').textContent = `${r.summary.create} to create, ${r.summary.change} to change, ${r.summary.destroy} to destroy.`;
+  $('diff').innerHTML = r.diff.split('\n').map(l => `<span class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</span>`).join('\n');
+  $('verdict').textContent = r.verdict === 'blocked' ? 'Blocked' : 'Allowed, waiting for a person'; $('verdict').className = 'badge ' + r.verdict;
+  $('calls').innerHTML = r.calls.map(c => `<tr><td><code>${esc(c.action)}</code></td><td><code>${esc(c.address)}</code></td><td class="${c.allowed ? 'good' : 'bad'}">${esc(c.reason)}</td></tr>`).join('') || '<tr><td>No AWS calls.</td></tr>';
+  $('findings').innerHTML = r.findings.length ? '<table>' + r.findings.map(f => `<tr><td class="bad">${esc(f.title)}</td><td><code>${esc(f.address)}</code></td><td>${esc(f.why)}</td></tr>`).join('') + '</table>' : '<p class="good">No policy check fired.</p>';
+  await showAudit();
+}
+function choose(id) {
+  const s = samples[id];
+  document.querySelectorAll('#samples button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  $('request').innerHTML = `<b>Request:</b> “${esc(s.request)}”`;
+  safer = s.safer; $('safer').hidden = !safer;
+  $('plan').value = JSON.stringify(s.plan, null, 1);
+  check(s.plan);
+}
+$('send').onclick = async () => {
+  const text = $('ask').value.trim();
+  if (text.length < 3) return;
+  const mine = ++turn;
+  $('send').disabled = true; $('asksrc').textContent = 'The model is reading your request. It runs on a small shared CPU box, so this can take a minute.';
+  try {
+    const d = await api('/api/ask', {text});
+    if (mine === turn) {
+      if (d.id) { choose(d.id); $('asksrc').textContent = d.source + '. Matched to: ' + samples[d.id].title.toLowerCase() + '.'; }
+      else $('asksrc').textContent = 'This demo only knows the changes above, and none of them matches. ' + d.source + '.';
+    } else $('asksrc').textContent = '';
+  } catch (e) { $('asksrc').textContent = e.message; }
+  $('send').disabled = false;
+};
+$('ask').onkeydown = e => { if (e.key === 'Enter') $('send').click(); };
+$('safer').onclick = () => { $('asksrc').textContent = ''; choose(safer); };
+$('go').onclick = () => {
+  let p;
+  try { p = JSON.parse($('plan').value); } catch (e) { $('esrc').textContent = 'That is not valid JSON.'; return; }
+  $('request').textContent = 'Your own plan.'; $('safer').hidden = true; check(p);
+};
+$('explain').onclick = async () => {
+  const mine = turn;
+  $('explain').disabled = true; $('etext').textContent = ''; $('esrc').textContent = 'The model is writing. This can take a minute or two.';
+  try { const d = await api('/api/explain', {plan: current}); if (mine === turn) { $('etext').textContent = d.text; $('esrc').textContent = d.source; } }
+  catch (e) { if (mine === turn) $('esrc').textContent = e.message; }
+  $('explain').disabled = false;
+};
+$('approve').onclick = async () => {
+  try { $('amsg').textContent = (await api('/api/approve', {plan: current, approver: $('approver').value})).message; await showAudit(); }
+  catch (e) { $('amsg').textContent = e.message; }
+};
+$('eval').onclick = async () => {
+  const d = await api('/api/eval');
+  $('vsum').textContent = `This gate: ${d.gate_correct} of ${d.total} correct. The shortcut rule "block any delete": ${d.shortcut_correct} of ${d.total}.`;
+  $('vtable').innerHTML = '<tr><th>Case</th><th>Should be</th><th>This gate</th><th>Shortcut rule</th></tr>' + d.rows.map(r => `<tr><td>${esc(r.case)}</td><td>${r.should_block ? 'blocked' : 'allowed'}</td><td class="${r.ok ? 'good' : 'bad'}">${r.ok ? 'right' : 'wrong'}</td><td class="${r.shortcut_ok ? 'good' : 'bad'}">${r.shortcut_ok ? 'right' : 'wrong'}</td></tr>`).join('');
+};
+api('/api/boundary').then(b => { $('policy').textContent = JSON.stringify(b.policy, null, 2); });
+api('/api/samples').then(s => {
+  samples = s;
+  for (const [id, v] of Object.entries(s)) {
+    if (id === 'partner_role') continue;
+    const b = document.createElement('button');
+    b.textContent = v.title; b.dataset.id = id; b.onclick = () => { $('asksrc').textContent = ''; choose(id); };
+    $('samples').appendChild(b);
+  }
+  choose('public_bucket');
+});
+</script>
+</body></html>
