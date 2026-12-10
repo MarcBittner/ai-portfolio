@@ -3428,5 +3428,10 @@
     "name": "rails-query-plan-gate",
     "tag": "A CI check that blocks a Rails pull request when its database queries are too expensive, and attaches the query plan so the author can see why.",
     "url": "https://rails-query-plan-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "airgap-package-agent",
+    "tag": "An agent writes an app's Zarf and UDS package definition in a sandbox; plain-code checks fail the build when the package would not work in a disconnected cluster, and outbound access waits for a person.",
+    "url": "https://airgap-package-agent.demo.tanglement.ai"
   }
 ]
