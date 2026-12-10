@@ -86,6 +86,29 @@ public sealed class SubmitSafetyTests
         Assert.Equal(2, puller.Calls);
     }
 
+    [Fact]
+    public async Task A_failure_nobody_is_waiting_for_is_logged_by_type_only()
+    {
+        var release = new TaskCompletionSource();
+        var puller = new Hooked(async (_, _, _) =>
+        {
+            await release.Task;
+            throw new InvalidOperationException("900-00-0001 could not be saved");
+        });
+        using var host = With(puller);
+        host.CreateClient();
+        using var request = new CancellationTokenSource();
+
+        var leaver = host.Services.GetRequiredService<DecisionService>().Submit("lost-key-1", Clean, request.Token);
+        request.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => leaver);
+        release.SetResult();
+        for (var i = 0; i < 200 && !host.Logs.Text.Contains("Submission failed"); i++) await Task.Delay(10);
+
+        Assert.Contains("Submission failed: InvalidOperationException", host.Logs.Text);
+        Assert.DoesNotContain("900-00-0001", host.Logs.Text);
+    }
+
     [Theory]
     [InlineData("Ed", "Reviewed and verified documents", true)]
     [InlineData("Ed", "Spoke with ED about the file", false)]
