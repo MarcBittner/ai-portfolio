@@ -2758,5 +2758,15 @@
     "name": "steering-file-replay-gate",
     "tag": "Replay recorded engineering tasks when an agent's instruction file or model changes, and block regressions",
     "url": "https://steering-file-replay-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "branch-environment-planner",
+    "tag": "Give every engineer, and every AI agent, an isolated, production-like copy of the product for one branch, and have it delete itself.",
+    "url": "https://branch-environment-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "coding-agent-change-evals",
+    "tag": "When many engineers share one coding-agent setup, a small edit to it reaches everyone: a shorter rules file, a bigger context budget, a guardrail someone found annoying.",
+    "url": "https://coding-agent-change-evals.demo.tanglement.ai"
   }
 ]
