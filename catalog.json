@@ -3048,5 +3048,10 @@
     "name": "warehouse-device-ring-rollout",
     "tag": "Pack-station screens, scale kiosks and handheld scanners all run a UI that talks to an internal API.",
     "url": "https://warehouse-device-ring-rollout.demo.tanglement.ai"
+  },
+  {
+    "name": "alert-rule-migration-desk",
+    "tag": "Moving alert correlation rules to a new platform is risky for a quiet reason: a rule can convert without any error and still drop alerts, swallow unrelated ones, or merge two incidents into one.",
+    "url": "https://alert-rule-migration-desk.demo.tanglement.ai"
   }
 ]
