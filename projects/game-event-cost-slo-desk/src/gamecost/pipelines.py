@@ -20,7 +20,8 @@ class Setting:
     debug_keep: float = 1.0
 
     def label(self) -> str:
-        sh = "on-demand" if self.shards == "on_demand" else f"{self.shards} shards"
+        sh = ("on-demand" if self.shards == "on_demand"
+              else f"{self.shards} shard{'' if self.shards == 1 else 's'}")
         keep = "" if self.debug_keep == 1.0 else f", keep {int(self.debug_keep * 100)}% debug"
         return (f"{sh}, flush {self.flush_s}s, merge every {self.interval_min} min "
                 f"on {self.size}{keep}")
