@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 759 demos run as free
+environment variables. All 760 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 759 demos run as **free live demos on Render**. The LLM-backed demos route
+All 760 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -943,6 +943,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 754 | **market-api-slow-query-tracer** | A latency SLO monitor for a market data API. When requests for trade history get slow, it answers three questions: is this worth waking someone for, which query (or what else) made the request slow, and does the proposed fix really work? | FastAPI · UI · LLM | [open ↗](https://market-api-slow-query-tracer.demo.tanglement.ai) | [README](projects/market-api-slow-query-tracer/README.md) |
 | 755 | **restricted-network-control-evidence** | One service often has to run in a commercial cloud, a government cloud and a network with no way out. | FastAPI · UI · LLM | [open ↗](https://restricted-network-control-evidence.demo.tanglement.ai) | [README](projects/restricted-network-control-evidence/README.md) |
 | 756 | **security-request-intake-desk** | One front door for what engineering asks of security: design reviews, access requests, vendor reviews, leaks and scanner findings. | FastAPI · UI · LLM | [open ↗](https://security-request-intake-desk.demo.tanglement.ai) | [README](projects/security-request-intake-desk/README.md) |
+| 757 | **agent-change-delivery-board** | When agents write most of the code, the engineering leader still has to answer for two things: will it ship on the promised date, and is it safe. | FastAPI · UI · LLM | [open ↗](https://agent-change-delivery-board.demo.tanglement.ai) | [README](projects/agent-change-delivery-board/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
