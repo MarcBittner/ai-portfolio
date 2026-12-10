@@ -42,7 +42,9 @@ def test_clean_release_is_ready_with_expected_differences():
 @pytest.mark.parametrize("key", list(S))
 def test_applying_fixes_clears_every_required_change(key):
     fixed = rules.apply_fixes(S[key]["staging"], S[key]["restricted"])
-    assert rules.compare(S[key]["staging"], fixed)["must"] == 0
+    after = rules.compare(S[key]["staging"], fixed)
+    assert after["must"] == 0
+    assert after["review"] == result(key)["review"]
 
 
 def test_missing_component_is_found_and_fixed():
