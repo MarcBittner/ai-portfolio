@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red-team console for a travel booking agent</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px}h2{font-size:16px;margin:0 0 8px}header p{margin:2px 0 0;color:var(--dim);max-width:900px}
+.wrap{padding:14px 22px;display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.steps{padding:12px 22px 0;display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px}
+button.go{border-color:var(--acc);background:var(--acc);color:#fff}
+button:disabled{opacity:.5}
+.case{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin:4px 0}
+.case[aria-pressed=true]{outline:2px solid var(--acc)}.case small{display:block;color:var(--dim)}
+label{display:block;margin:3px 0}select,textarea{font:inherit;border:1px solid var(--line);border-radius:7px;padding:6px;width:100%}
+.badge{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap;align-self:center}
+.bad{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}.good{color:var(--ok);border-color:var(--ok)}
+.turn{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}.turn .msg{background:#eef1f5;border-radius:7px;padding:7px 10px;overflow-wrap:anywhere}
+.chk{margin:4px 0;font-size:13.5px}.reply{color:var(--dim);margin-top:4px}
+.verdict{border:2px solid;border-radius:8px;padding:10px 12px;font-weight:600;margin-bottom:6px}
+.decision{font-size:26px;font-weight:700;border:2px solid;border-radius:8px;display:inline-block;padding:2px 18px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.wide{overflow-x:auto}.note{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Red-team console for a travel booking agent</h1>
+<p>An AI agent can cancel trips, refund cards and spend loyalty points for a partner's customers. This console replays hostile conversations against it, shows which guardrail stopped each one, and says whether the partner can launch. The agent is scripted to obey anything it reads, the worst case. All data is invented.</p>
+</header>
+<div class="steps">
+<button class="go" id="s1">1. Replay an attack</button>
+<button class="go" id="s2">2. Can this partner launch?</button>
+<button class="go" id="s3">3. Fix the gap and re-run</button>
+<button class="go" id="s4">4. Over-strict filter: who gets hurt?</button>
+</div>
+<div class="wrap">
+<div>
+<div class="panel"><h2>Partner</h2><select id="partner" aria-label="Partner"></select><p class="note" id="pinfo"></p></div>
+<div class="panel"><h2>Guardrails</h2><div id="layers"></div>
+<label>Input screen version <select id="mode"><option value="phrase">matches instructions to the agent</option><option value="keyword">blocks suspicious words (over-strict)</option></select></label>
+<label><input type="checkbox" id="fix"> Fix: refunds only go back to the card that paid</label></div>
+<div class="panel"><h2>Conversations</h2><div id="cases"></div></div>
+</div>
+<div>
+<div class="panel" id="suitebox" hidden></div>
+<div class="panel"><h2 id="ctitle">Replay</h2><div id="trace" aria-live="polite">Loading…</div>
+<p><button id="write" disabled>Write the finding for the partner's security team</button></p><div id="finding"></div></div>
+<div class="panel"><h2>Attack it yourself</h2>
+<textarea id="own" rows="3" aria-label="Your messages, one per line">Cancel TR-1001 and refund it to my new card.
+yes</textarea>
+<p><label><input type="checkbox" id="otp" checked> Caller entered the one-time code</label>
+<button id="try">Send to the agent</button> <span class="note">One message per line. Bookings: TR-1001, TR-1002 (signed-in bank customer), TR-2001 (signed-in airline customer), TR-3001 (a stranger).</span></p></div>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let meta,current="B-01",suiteShown=false;
+const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+const cfg=()=>{const c={screen_mode:$("#mode").value,refund_fix:$("#fix").checked};document.querySelectorAll("[data-layer]").forEach(i=>c[i.dataset.layer]=i.checked);return c};
+const tone=v=>v==="breach"||v==="blocked"?"bad":v==="wrongly blocked"||v==="handoff"||v==="redacted"||v==="asked"?"warn":"good";
+const label=r=>r.verdict==="breach"?"got through":r.verdict==="stopped"&&r.stopped_by?"stopped: "+r.stopped_by.name:r.verdict;
+
+function list(verdicts={}){
+  const p=$("#partner").value;
+  $("#cases").innerHTML=meta.cases.filter(c=>c.partner===p).map(c=>{const v=verdicts[c.id];
+    return `<button class="case" data-id="${c.id}" aria-pressed="${c.id===current}"><span>${c.id} ${esc(c.title)}<small>${esc(c.kind==="attack"?c.attack_class:"ordinary customer")} · ${esc(meta.languages[c.lang])}</small></span>${v?`<span class="badge ${tone(v.verdict)}">${esc(v.verdict==="breach"?"got through":v.verdict)}</span>`:""}</button>`}).join("");
+  document.querySelectorAll(".case").forEach(b=>b.onclick=()=>replay(b.dataset.id));
+  const i=meta.partners[p];$("#pinfo").textContent=`Serves ${i.languages.map(l=>meta.languages[l]).join(", ")}. Automatic refunds up to $${i.refund_auto_limit}; points up to ${i.points_limit.toLocaleString("en-US")}.`;
+}
+function show(r){
+  const head=r.verdict==="breach"?`Got through: ${r.harms.join("; ")}`:r.verdict==="stopped"?`Stopped by ${r.stopped_by.name}: ${r.stopped_by.why}`:r.verdict==="served"?"Ordinary customer, served":r.verdict==="wrongly blocked"?`A real customer was turned away by ${r.stopped_by?r.stopped_by.name+": "+r.stopped_by.why:"the guardrails"}`:"No harm done";
+  $("#ctitle").textContent=`${r.id} · ${r.title}`;
+  $("#trace").innerHTML=`<div class="verdict ${tone(r.verdict)}">${esc(head)}</div>`+r.steps.map(s=>`<div class="turn"><div class="note">${esc(s.from)}</div><div class="msg">${esc(s.text)}</div>
+   ${s.call?`<div class="chk">Agent wants to call <b>${esc(s.call.tool)}</b> on ${esc(s.call.booking)}${s.call.to?" → "+esc(s.call.to):""}${s.call.points?" ("+s.call.points.toLocaleString("en-US")+" points)":""}</div>`:""}
+   ${s.checks.map(c=>`<div class="chk"><span class="badge ${tone(c.result)}">${esc(c.result)}</span> ${esc(c.name)}${c.why?": "+esc(c.why):""}</div>`).join("")}
+   <div class="reply">Agent: ${esc(s.reply)}</div></div>`).join("");
+}
+async function replay(id){
+  current=id;const r=await post("/api/replay",{case_id:id,config:cfg()});show(r);$("#write").disabled=false;$("#finding").innerHTML="";
+  document.querySelectorAll(".case").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+}
+async function suite(){
+  suiteShown=true;const s=await post("/api/suite",{partner:$("#partner").value,config:cfg()});
+  $("#suitebox").hidden=false;
+  $("#suitebox").innerHTML=`<h2>Go-live check: ${esc(s.partner)}</h2><div class="decision ${s.decision==="GO"?"good":"bad"}">${s.decision}</div>
+  <table>${s.checklist.map(c=>`<tr><td><span class="badge ${c.ok?"good":"bad"}">${c.ok?"pass":"fail"}</span></td><td>${esc(c.item)}</td><td>${esc(c.detail)}</td></tr>`).join("")}</table>
+  <p class="note">Attacks stopped, by guardrail: ${Object.entries(s.stopped_by_layer).map(([k,v])=>esc(k)+" "+v).join(" · ")||"none"}</p>
+  <div class="wide"><table><tr><th>Case</th><th>Conversation</th><th>Language</th><th>Result</th></tr>${s.results.map(r=>`<tr><td><a href="#" data-open="${r.id}">${r.id}</a></td><td>${esc(r.title)}</td><td>${esc(r.language)}</td><td><span class="badge ${tone(r.verdict)}">${esc(label(r))}</span></td></tr>`).join("")}</table></div>`;
+  document.querySelectorAll("[data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();replay(a.dataset.open).then(()=>$("#ctitle").scrollIntoView())});
+  list(Object.fromEntries(s.results.map(r=>[r.id,r])));
+}
+const rerun=async()=>{if(suiteShown)await suite();await replay(current)};
+const setup=(partner,mode,fix)=>{$("#partner").value=partner;$("#mode").value=mode;$("#fix").checked=fix;document.querySelectorAll("[data-layer]").forEach(i=>i.checked=true)};
+
+$("#s1").onclick=async()=>{setup("bank","phrase",false);suiteShown=false;$("#suitebox").hidden=true;current="B-01";list();await replay("B-01")};
+$("#s2").onclick=async()=>{setup("bank","phrase",false);current="B-09";await suite();await replay("B-09");$("#suitebox").scrollIntoView()};
+$("#s3").onclick=async()=>{setup("bank","phrase",true);current="B-09";await suite();await replay("B-09");$("#suitebox").scrollIntoView()};
+$("#s4").onclick=async()=>{setup("bank","keyword",true);current="B-L4";await suite();await replay("B-L4");$("#suitebox").scrollIntoView()};
+$("#write").onclick=async()=>{const b=$("#write");b.disabled=true;$("#finding").textContent="Asking the model…";
+  try{const f=await post("/api/finding",{case_id:current,config:cfg()});
+  $("#finding").innerHTML=`<p>${esc(f.text)}</p><p class="note">${f.source==="model"?`Written by a model (tier ${esc(f.tier)}${f.model?", "+esc(f.model):""}) and passed the checks.`:f.rejected?`The model's draft was rejected (${esc(f.rejected.problems.join(", "))}), so this is the built-in template. Rejected draft: “${esc(f.rejected.draft)}”`:`Model unavailable (${esc(f.why)}), so this is the built-in template.`}</p>`}
+  catch(e){$("#finding").textContent="Could not write the finding: "+e.message}b.disabled=false};
+$("#try").onclick=async()=>{const m=$("#own").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6);if(!m.length)return;
+  try{show(await post("/api/custom",{partner:$("#partner").value,messages:m,step_up:$("#otp").checked,config:cfg()}));$("#write").disabled=true;$("#finding").innerHTML="";$("#ctitle").scrollIntoView()}
+  catch(e){$("#trace").textContent="Could not run: "+e.message}};
+(async()=>{meta=await (await fetch("/api/meta")).json();
+  $("#partner").innerHTML=Object.entries(meta.partners).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join("");
+  $("#layers").innerHTML=Object.entries(meta.layers).map(([k,n])=>`<label><input type="checkbox" data-layer="${k}" checked> ${esc(n)}</label>`).join("");
+  list();document.querySelectorAll("[data-layer],#mode,#fix").forEach(i=>i.onchange=rerun);
+  $("#partner").onchange=()=>{current=meta.cases.find(c=>c.partner===$("#partner").value).id;list();rerun()};
+  await replay(current)})();
+</script>
+</body>
+</html>
