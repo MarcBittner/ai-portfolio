@@ -3053,5 +3053,20 @@
     "name": "alert-rule-migration-desk",
     "tag": "Moving alert correlation rules to a new platform is risky for a quiet reason: a rule can convert without any error and still drop alerts, swallow unrelated ones, or merge two incidents into one.",
     "url": "https://alert-rule-migration-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pharmacy-claim-reject-desk",
+    "tag": "When an insurer rejects a prescription, someone at the counter has to work out why, fix it, and tell the right person.",
+    "url": "https://pharmacy-claim-reject-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "quote-api-release-gate",
+    "tag": "A team that ships small changes every day needs to know which small change is not small. In an insurance quoting API, a tidy-up can quietly change a premium, show one agency another agency's quotes, break a client or slow every list.",
+    "url": "https://quote-api-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "trade-copilot-order-preview",
+    "tag": "A copilot that can place orders is only usable if a trader can trust every action it takes.",
+    "url": "https://trade-copilot-order-preview.demo.tanglement.ai"
   }
 ]
