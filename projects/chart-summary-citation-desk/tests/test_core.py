@@ -47,6 +47,11 @@ def test_unsupported_claims_are_held_back(claim, reason):
     assert reason in "; ".join(verify.check("p1", claim))
 
 
+@pytest.mark.parametrize("text,cite", [("No history of coronary disease", "L14"), ("Mother had breast cancer", "L5")])
+def test_a_claim_that_says_the_same_as_its_line_passes(text, cite):
+    assert verify.check("p1", {"text": text, "cites": [cite]}) == []
+
+
 def test_model_text_is_parsed_with_its_citations():
     claims = draft.parse("- Type 2 diabetes [L1]\n- Taking lisinopril 10 mg daily [L3].\n- Allergic to penicillin [L4]")
     assert [c["cites"] for c in claims] == [["L1"], ["L3"], ["L4"]]
