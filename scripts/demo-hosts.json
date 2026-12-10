@@ -33,6 +33,7 @@
  "alert-rule-migration-desk": "A",
  "app-database-quota-control-plane": "A",
  "ar-cash-application-agent": "B",
+ "artifact-promotion-gate": "A",
  "assumed-breach-redteam-agent": "A",
  "attack-range-as-code": "A",
  "attack-surface": "B",
