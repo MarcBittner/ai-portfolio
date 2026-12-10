@@ -1,0 +1,63 @@
+{
+ "id": "new_access_key",
+ "title": "New cloud access key",
+ "technique": "T1098.001",
+ "severity": "high",
+ "event_class": "api_activity",
+ "where": [
+  {
+   "field": "api",
+   "op": "eq",
+   "value": "CreateAccessKey"
+  },
+  {
+   "field": "status",
+   "op": "eq",
+   "value": "success"
+  },
+  {
+   "field": "user",
+   "op": "ne",
+   "value": "svc-rotate"
+  }
+ ],
+ "group_by": "id",
+ "min_count": 1,
+ "window_min": 60,
+ "tests": [
+  {
+   "name": "a person creating a key fires",
+   "expect": true,
+   "events": [
+    {
+     "class": "api_activity",
+     "api": "CreateAccessKey",
+     "user": "x",
+     "status": "success"
+    }
+   ]
+  },
+  {
+   "name": "the rotation job is quiet",
+   "expect": false,
+   "events": [
+    {
+     "class": "api_activity",
+     "api": "CreateAccessKey",
+     "user": "svc-rotate",
+     "status": "success"
+    }
+   ]
+  }
+ ],
+ "playbook": [
+  {
+   "step": "Deactivate the new key",
+   "approval": true
+  },
+  {
+   "step": "Review calls made with it",
+   "approval": false
+  }
+ ]
+}
