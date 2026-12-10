@@ -2808,5 +2808,10 @@
     "name": "care-outreach-agent-desk",
     "tag": "An AI agent that takes part in care coordination: a member texts between visits, and the agent remembers them, plans, uses tools (a ride request, a food pantry referral, a nurse task, a page to the on-call clinician) and drafts a reply.",
     "url": "https://care-outreach-agent-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "marketing-review-client-gate",
+    "tag": "An AI that reviews fund marketing is read by compliance officers, and each client has its own rules.",
+    "url": "https://marketing-review-client-gate.demo.tanglement.ai"
   }
 ]
