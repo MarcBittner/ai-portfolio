@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terraform IAM reach review</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf2;--mut:#93a1b5;--ok:#3fb68b;--warn:#e5a93d;--bad:#e5645b;--acc:#6aa7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:0}header p{margin:0;color:var(--mut)}
+nav{margin-left:auto;display:flex;gap:6px}nav button{background:none;border:1px solid var(--line);color:var(--mut);padding:6px 14px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--tx);border-color:var(--acc)}
+main{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px 24px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.pick{display:block;width:100%;text-align:left;background:#10161d;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pick.on{border-color:var(--acc)}.pick b{display:block}.pick span{color:var(--mut);font-size:13px}
+.go{background:var(--acc);color:#04101f;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;width:100%}
+.go:disabled{opacity:.5}select{width:100%;background:#10161d;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;margin-bottom:8px}
+.alert{border-left:4px solid var(--bad)}.alert b{font-size:16px}
+.stepx{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.step:first-of-type{border-top:0}.kind{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding-top:2px}
+.kind.guard{color:var(--warn)}.kind.conclusion{color:var(--ok)}.kind.proposal{color:var(--acc)}
+.step small{color:var(--mut);display:block}.chip{display:inline-block;border:1px solid var(--line);color:var(--acc);border-radius:10px;padding:0 8px;margin:2px 4px 0 0;font-size:12px;cursor:pointer;background:none}
+.bar{height:8px;background:#0c1117;border-radius:4px;overflow:hidden;margin:3px 0 8px}.bar i{display:block;height:100%;background:var(--mut)}.bar i.top{background:var(--ok)}
+.row{display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.verdict{font-size:22px;font-weight:700}.verdict.esc{color:var(--warn)}.verdict.ok{color:var(--ok)}
+.act{border:1px dashed var(--line);border-radius:8px;padding:10px;margin-bottom:8px}.act code{color:var(--acc);word-break:break-word}
+.btn{border:1px solid var(--line);background:#10161d;color:var(--tx);padding:6px 12px;border-radius:6px;cursor:pointer;margin-right:6px}.btn.ap{border-color:var(--ok);color:var(--ok)}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);color:var(--mut);margin-left:6px}
+.tag.fb{color:var(--warn);border-color:var(--warn)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}
+.audit{font:12px/1.5 ui-monospace,monospace;color:var(--mut);max-height:190px;overflow:auto}.audit div{white-space:nowrap}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--mut);font-weight:500}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}#modal.on{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--mut);margin:8px 0 0}
+.muted{color:var(--mut)}.hidden{display:none!important}footer{padding:14px 24px;color:var(--mut);font-size:13px;text-align:center}footer a{color:var(--acc)}
+</style><style>.op{font:12px ui-monospace,monospace}.sev{font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-radius:10px;padding:1px 8px;border:1px solid var(--line)}
+.sev.critical{color:var(--bad);border-color:var(--bad)}.sev.high{color:var(--warn);border-color:var(--warn)}.sev.medium{color:var(--acc);border-color:var(--acc)}
+.finding{border-top:1px solid var(--line);padding:10px 0;animation:in .25s}.finding:first-of-type{border-top:0}.finding small{display:block;color:var(--mut);margin-top:3px}
+.verdict.block{color:var(--bad)}.verdict.conditions{color:var(--warn)}.verdict.apply{color:var(--ok)}
+details summary{cursor:pointer;color:var(--mut);margin-top:6px}pre.code{background:#0c1117;border-radius:6px;padding:10px;overflow:auto;color:var(--tx);max-height:300px}
+label.cond{display:block;margin:4px 0;font-size:14px}</style><style>.verdict.approval,.verdict.incomplete{color:var(--warn)}.verdict.pass{color:var(--ok)}.chain{margin:8px 0 0;padding-left:20px}.chain li{margin:3px 0}
+textarea{width:100%;height:110px;background:#0c1117;color:var(--tx);border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace;padding:8px}
+input{background:#10161d;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px;margin-right:6px}td .tag{margin:0 4px 2px 0;display:inline-block}</style></head><body>
+<header><div><h1>Terraform IAM reach review</h1><p>A pull request changes Terraform. This traces it to the IAM permissions each service <i>actually runs with</i>, and shows the evidence for every finding.</p></div>
+<nav><button id="t1" class="on">Review a pull request</button><button id="t2">Eval</button></nav></header>
+<main id="v1">
+<div>
+ <div class="card"><h2>Pull requests</h2><div id="guided"></div><select id="more"><option value="">More pull requests…</option></select></div>
+ <div class="card"><h2>Or paste your own</h2><textarea id="paste" placeholder='{"plan": <terraform show -json output>, "live": {"roles": {}}}'></textarea>
+  <button class="btn" id="fill">Load the sample JSON</button><button class="btn" id="runp">Review it</button><p id="perr" class="muted"></p></div>
+ <p class="muted" style="font-size:13px">Accounts, services and buckets are fictional. Nothing here touches a real cloud.</p>
+</div>
+<div id="out"><div class="card muted">Loading the first pull request…</div></div>
+</main>
+<main id="v2" class="hidden" style="grid-template-columns:1fr"><div class="card"><h2>Eval: labelled pull requests, scored without a model</h2><div id="score">Loading…</div></div></main>
+<div id="modal"><div class="box"><button class="btn" id="mx">Close</button><div id="mbody"></div></div></div>
+<footer>Technical details are at the end of the <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/terraform-iam-reach-review#technical-details">README</a>.</footer>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null, picked='shared-role';
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'request failed ('+r.status+')');return j}
+const chip=id=>`<button class="chip" data-e="${esc(id)}">${esc(id)}</button>`;
+function lines(v){if(!v)return '(does not exist)';const o={...v};if(typeof o.policy==='string'){try{o.policy=JSON.parse(o.policy)}catch(e){}}return JSON.stringify(o,null,1)}
+function diff(c){const a=lines(c.before).split('\n'),b=lines(c.after).split('\n'),A=new Set(a.map(x=>x.replace(/,$/,''))),B=new Set(b.map(x=>x.replace(/,$/,'')));
+ return a.filter(x=>!B.has(x.replace(/,$/,''))).map(x=>`<span style="color:var(--bad)">- ${esc(x)}</span>`).concat(b.filter(x=>!A.has(x.replace(/,$/,''))).map(x=>`<span style="color:var(--ok)">+ ${esc(x)}</span>`)).join('\n')}
+const caps=s=>s.after.map(c=>`<span class="tag ${s.gained.includes(c)?'bad':''}">${s.gained.includes(c)?'new: ':''}${esc(c)}</span>`).join('')||(s.unverified?'':'<span class="muted">nothing sensitive</span>');
+function render(){const r=cur,v=r.verdict,st=r.action.status;
+ $('#out').innerHTML=`<div class="card"><h2>${esc(r.title)}</h2><div class="verdict ${v.decision}" id="verdict">${esc(v.label)}</div><div class="muted">${esc(v.why)}</div>
+ ${r.notes.map(n=>`<p class="tag fb">${esc(n)}</p>`).join('')}</div>
+ <div class="card"><h2>What the diff shows</h2>${r.changed.map(c=>`<code>${esc(c.address)}</code><pre class="code">${diff(c)}</pre>`).join('')||'<span class="muted">no changes</span>'}</div>
+ <div class="card"><h2>What it reaches: every service in the plan</h2><table><tr><th>Service</th><th>Runs as</th><th>Sensitive access after merge</th></tr>
+ ${r.services.map(s=>`<tr><td>${esc(s.name)}${s.public?'<span class="tag fb">internet-facing</span>':''}</td><td><code>${esc(s.role)}</code></td><td>${caps(s)}${s.unverified?'<span class="tag fb">not fully read</span>':''}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Findings and evidence</h2>${r.findings.map(f=>`<div class="finding"><span class="sev ${f.severity}">${f.severity}</span> <b>${esc(f.title)}</b>
+  <ol class="chain">${f.chain.map(c=>`<li>${esc(c.step)} ${chip(c.evidence)}</li>`).join('')}</ol></div>`).join('')}
+  ${r.gaps.map(g=>`<div class="finding"><span class="sev high">unverified</span> <b>${esc(g.source)} on ${esc(g.role)}</b><small>${esc(g.why)} ${chip(g.evidence)}</small></div>`).join('')}
+  ${!r.findings.length&&!r.gaps.length?'<span class="muted">No service gains a path to sensitive data or to administrator.</span>':''}</div>
+ <div class="card"><h2>Pull request comment</h2><div id="comment">${r.narration?`<p>${esc(r.narration.text).replace(/\b(E\d+)\b/g,(m)=>r.evidence[m]?chip(m):m)}</p><span class="tag ${r.narration.source==='model'?'ok':'fb'}">${r.narration.source==='model'?'written by '+esc(r.narration.label):esc(r.narration.label)}</span>`:'<button class="btn" id="narr">Write the comment with the model</button>'}</div></div>
+ <div class="card"><h2>Merge gate: ${esc(st.replace(/_/g,' '))}</h2>${st==='mergeable'?'<span class="muted">Check passes.</span>':st==='approved'?'<span class="tag ok">approved and logged</span>':'<input id="who" value="data owner"><button class="btn ap" id="apb">Approve merge</button>'}<p id="gerr" style="color:var(--bad)"></p>
+ <div class="audit">${r.audit.map(a=>`<div>${a.seq}. ${esc(a.ts)} ${esc(a.actor)} ${esc(a.event)} ${a.hash.slice(0,10)}</div>`).join('')}</div><span class="tag ${r.audit_intact?'ok':'bad'}">audit chain ${r.audit_intact?'intact':'broken'}</span></div>`;
+ const n=$('#narr');if(n)n.onclick=async()=>{n.disabled=true;n.textContent='The model is writing (free CPU model, can take a minute)…';const id=cur.id;
+  try{const j=await api(`/api/reviews/${id}/narrate`,{});if(cur.id===id){cur.narration=j.narration;render()}}catch(e){n.textContent=e.message}};
+ const a=$('#apb');if(a)a.onclick=async()=>{try{cur=await api(`/api/reviews/${cur.id}/approve`,{approver:$('#who').value});render()}catch(e){$('#gerr').textContent=e.message}};
+ document.querySelectorAll('.chip[data-e]').forEach(b=>b.onclick=()=>{const e=cur.evidence[b.dataset.e];$('#mbody').innerHTML=`<h3>${esc(e.id)} · ${esc(e.kind)} · ${esc(e.label)}</h3><pre class="code" style="max-height:60vh">${esc(e.body)}</pre>`;$('#modal').classList.add('on')})}
+async function run(id){picked=id;document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+ try{cur=await api('/api/reviews',{scenario:id});render()}catch(e){$('#out').innerHTML=`<div class="card">${esc(e.message)}</div>`}}
+$('#mx').onclick=()=>$('#modal').classList.remove('on');
+$('#fill').onclick=async()=>{$('#paste').value=JSON.stringify(await api(`/api/scenarios/${picked}/input`),null,1)};
+$('#runp').onclick=async()=>{$('#perr').textContent='';try{cur=await api('/api/reviews/plan',JSON.parse($('#paste').value));render()}catch(e){$('#perr').textContent=e.message}};
+function tab(n){$('#t1').classList.toggle('on',n===1);$('#t2').classList.toggle('on',n===2);$('#v1').classList.toggle('hidden',n!==1);$('#v2').classList.toggle('hidden',n!==2)}
+$('#t1').onclick=()=>tab(1);
+$('#t2').onclick=async()=>{tab(2);const e=await api('/api/eval'),row=(n,s)=>`<tr><td>${n}</td><td>${s.correct}/${s.total}</td><td>${s.unsafe_passes}</td>${['block','approval','incomplete','pass'].map(c=>`<td>${s.per_class[c].found}/${s.per_class[c].cases}</td>`).join('')}</tr>`;
+ $('#score').innerHTML=`<p><span class="tag ${e.gate.passed?'ok':'bad'}">regression gate ${e.gate.passed?'passed':'failed'}</span> ${esc(e.gate.rule)}</p><table><tr><th>Reviewer</th><th>Correct</th><th>Unsafe passes</th><th>Block</th><th>Approval</th><th>Cannot verify</th><th>Pass</th></tr>${row('Traces effective permissions',e.reviewer)}${row('Reads only the diff',e.diff_only)}</table>
+ <p class="muted">8 pull request types × 3 variants. The cases were written alongside the rules, so this catches regressions; it does not measure accuracy on unseen code.</p>`};
+(async()=>{const {scenarios}=await api('/api/scenarios');
+ $('#guided').innerHTML=scenarios.filter(s=>s.guided).map(s=>`<button class="pick" data-s="${s.id}"><b>${esc(s.title)}</b><span>${esc(s.blurb)}</span></button>`).join('');
+ $('#more').innerHTML+=scenarios.filter(s=>!s.guided).map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');
+ document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>run(b.dataset.s));
+ $('#more').onchange=e=>e.target.value&&run(e.target.value);
+ run('shared-role')})();
+</script></body></html>
