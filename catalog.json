@@ -3463,5 +3463,10 @@
     "name": "agent-explanation-trace-desk",
     "tag": "Why did the agent do that? One trace of a multi-agent loan document request, explained to the borrower, loan officer, compliance reviewer and engineer, with a release gate that blocks a cross-lender data leak, an obeyed upload instruction or a missing source.",
     "url": "https://agent-explanation-trace-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-terraform-fix-gate",
+    "tag": "An AI agent drafts a Terraform fix for a cloud security finding. A gate blocks invented resources, over-broad IAM, unsafe defaults and keys in code, and only the owning team can merge what passes.",
+    "url": "https://agent-terraform-fix-gate.demo.tanglement.ai"
   }
 ]
