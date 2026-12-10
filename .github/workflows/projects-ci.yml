@@ -205,6 +205,29 @@ jobs:
         working-directory: projects/order-erp-ledger-sync/web
       - run: docker build -t order-ledger-sync .
 
+  handwritten-note-picker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/handwritten-note-picker
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
+        ports: ["1433:1433"]
+    env:
+      NOTEPICKER_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: dotnet build src/NotePicker.Api -c Release -warnaserror
+      - run: for i in $(seq 1 60); do (echo > /dev/tcp/localhost/1433) 2>/dev/null && break; sleep 2; done; sleep 15
+      - run: dotnet test tests/NotePicker.Tests
+      - run: docker build -t handwritten-note-picker .
+
   auto-underwriting:
     runs-on: ubuntu-latest
     defaults:
