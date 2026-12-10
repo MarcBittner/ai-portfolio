@@ -92,3 +92,10 @@ def test_guided_path_end_to_end_without_a_model(monkeypatch):
     assert len(d["versions"]) == 4
     assert d["versions"][-1]["fingerprint"] == d["versions"][0]["fingerprint"]
     assert c.get("/health").json() == {"ok": True}
+
+
+def test_reply_may_repeat_numbers_from_the_patch(monkeypatch):
+    monkeypatch.setattr(agent.llm, "chat", lambda *a, **k: (
+        '{"min_market_cap_b": 5.0, "reply": "Dropped names under $5B."}', "fallback", "m"))
+    out = agent.converse("drop anything under $5B", Methodology(themes=("grid",)), first=False)
+    assert out.reply == "Dropped names under $5B."
