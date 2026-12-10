@@ -32,6 +32,8 @@ dotnet publish "$ROOT/src/Underwriting.Api/Underwriting.Api.csproj" -c Release -
 if [ -d "$ROOT/web/dist/web/browser" ]; then
   rm -rf "$STAGE/wwwroot"
   cp -r "$ROOT/web/dist/web/browser" "$STAGE/wwwroot"
+else
+  echo "warning: web/dist/web/browser not found, deploying without the UI (build the web app first)" >&2
 fi
 
 id underwriting >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin underwriting
@@ -45,7 +47,8 @@ chmod -R u=rwX,g=rX,o= "$PREFIX"
 install -d -m 750 /etc/underwriting
 chgrp underwriting /etc/underwriting
 # A new pepper would orphan every stored SSN hash.
-kept() { if [ -f "$ENV_FILE" ]; then sed -n "s/^$1=//p" "$ENV_FILE"; fi; }
+# systemd treats a backslash in EnvironmentFile as an escape (HOST\SQLEXPRESS), so it is stored doubled.
+kept() { if [ -f "$ENV_FILE" ]; then sed -n "s/^$1=//p" "$ENV_FILE" | sed 's/\\\\/\\/g'; fi; }
 PEPPER=$(kept Pii__Pepper)
 [ -n "$PEPPER" ] || PEPPER=$(head -c 32 /dev/urandom | base64 -w0)
 [ -n "$SQL" ] || SQL=$(kept ConnectionStrings__Sql)
@@ -58,7 +61,7 @@ umask 027
   echo "Pii__Pepper=$PEPPER"
   echo "Demo__Enabled=false"
   if [ -n "$NO_MIGRATE" ]; then echo "Db__Migrate=false"; fi
-  if [ -n "$SQL" ]; then echo "ConnectionStrings__Sql=$SQL"; fi
+  if [ -n "$SQL" ]; then printf '%s\n' "ConnectionStrings__Sql=${SQL//\\/\\\\}"; fi
 } > "$ENV_FILE"
 chmod 640 "$ENV_FILE"
 chgrp underwriting "$ENV_FILE"
