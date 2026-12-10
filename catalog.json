@@ -3863,5 +3863,10 @@
     "name": "meeting-context-api",
     "tag": "Turns a conversation transcript into decisions and action items that software can act on. Every item points at the line that proves it, and speaker names can be redacted before anything is stored.",
     "url": "https://meeting-context-api.demo.tanglement.ai"
+  },
+  {
+    "name": "client-document-request-tracker",
+    "tag": "An accounting firm asks a client for year-end documents. Uploads are matched to the list, checked for period, date and signature, and one reminder covers what is still open.",
+    "url": "https://client-document-request-tracker.demo.tanglement.ai"
   }
 ]
