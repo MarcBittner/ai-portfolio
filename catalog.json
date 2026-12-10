@@ -3778,5 +3778,25 @@
     "name": "tuition-plan-reconciler",
     "tag": "A student pays an installment on a tuition plan. The payment processor retries its webhook, a request times out, the student taps Pay twice.",
     "url": "https://tuition-plan-reconciler.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-vendor-scorecard",
+    "tag": "How do you rate an agent that a software vendor sells, so that a vendor who dislikes the score can check it?",
+    "url": "https://agent-vendor-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "market-api-slow-query-tracer",
+    "tag": "A latency SLO monitor for a market data API. When requests for trade history get slow, it answers three questions: is this worth waking someone for, which query (or what else) made the request slow, and does the proposed fix really work?",
+    "url": "https://market-api-slow-query-tracer.demo.tanglement.ai"
+  },
+  {
+    "name": "restricted-network-control-evidence",
+    "tag": "One service often has to run in a commercial cloud, a government cloud and a network with no way out.",
+    "url": "https://restricted-network-control-evidence.demo.tanglement.ai"
+  },
+  {
+    "name": "security-request-intake-desk",
+    "tag": "One front door for what engineering asks of security: design reviews, access requests, vendor reviews, leaks and scanner findings.",
+    "url": "https://security-request-intake-desk.demo.tanglement.ai"
   }
 ]

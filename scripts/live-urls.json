@@ -742,5 +742,9 @@
  "community-answer-finder": "https://community-answer-finder.demo.tanglement.ai",
  "dispensing-anomaly-explainer": "https://dispensing-anomaly-explainer.demo.tanglement.ai",
  "signing-key-lease-broker": "https://signing-key-lease-broker.demo.tanglement.ai",
- "tuition-plan-reconciler": "https://tuition-plan-reconciler.demo.tanglement.ai"
+ "tuition-plan-reconciler": "https://tuition-plan-reconciler.demo.tanglement.ai",
+ "agent-vendor-scorecard": "https://agent-vendor-scorecard.demo.tanglement.ai",
+ "market-api-slow-query-tracer": "https://market-api-slow-query-tracer.demo.tanglement.ai",
+ "restricted-network-control-evidence": "https://restricted-network-control-evidence.demo.tanglement.ai",
+ "security-request-intake-desk": "https://security-request-intake-desk.demo.tanglement.ai"
 }

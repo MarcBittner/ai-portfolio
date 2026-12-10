@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 755 demos run as free
+environment variables. All 759 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 755 demos run as **free live demos on Render**. The LLM-backed demos route
+All 759 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -939,6 +939,10 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 750 | **govcloud-promotion-check** | Compares a staging database platform with its government cloud region copy and lists what must change before release, with a model-drafted note back to the platform team. | FastAPI · UI · LLM | [open ↗](https://govcloud-promotion-check.demo.tanglement.ai) | [README](projects/govcloud-promotion-check/README.md) |
 | 751 | **signing-key-lease-broker** | How do you let production services sign things without handing them the key? This broker gives a service a lease that lasts a few minutes, signs on its behalf, writes every use to a log that shows tampering, and rehearses a compromised host in one click. | FastAPI · UI · LLM | [open ↗](https://signing-key-lease-broker.demo.tanglement.ai) | [README](projects/signing-key-lease-broker/README.md) |
 | 752 | **tuition-plan-reconciler** | A student pays an installment on a tuition plan. The payment processor retries its webhook, a request times out, the student taps Pay twice. | Python · UI · LLM | [open ↗](https://tuition-plan-reconciler.demo.tanglement.ai) | [README](projects/tuition-plan-reconciler/README.md) |
+| 753 | **agent-vendor-scorecard** | How do you rate an agent that a software vendor sells, so that a vendor who dislikes the score can check it? | FastAPI · UI · LLM | [open ↗](https://agent-vendor-scorecard.demo.tanglement.ai) | [README](projects/agent-vendor-scorecard/README.md) |
+| 754 | **market-api-slow-query-tracer** | A latency SLO monitor for a market data API. When requests for trade history get slow, it answers three questions: is this worth waking someone for, which query (or what else) made the request slow, and does the proposed fix really work? | FastAPI · UI · LLM | [open ↗](https://market-api-slow-query-tracer.demo.tanglement.ai) | [README](projects/market-api-slow-query-tracer/README.md) |
+| 755 | **restricted-network-control-evidence** | One service often has to run in a commercial cloud, a government cloud and a network with no way out. | FastAPI · UI · LLM | [open ↗](https://restricted-network-control-evidence.demo.tanglement.ai) | [README](projects/restricted-network-control-evidence/README.md) |
+| 756 | **security-request-intake-desk** | One front door for what engineering asks of security: design reviews, access requests, vendor reviews, leaks and scanner findings. | FastAPI · UI · LLM | [open ↗](https://security-request-intake-desk.demo.tanglement.ai) | [README](projects/security-request-intake-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
