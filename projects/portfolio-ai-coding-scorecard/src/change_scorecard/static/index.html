@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio AI coding scorecard: where to run the next workshop</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1060px;margin:0 auto;padding:18px 24px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.6}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px;overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.tile b{font-size:22px}.tile span{color:var(--mute);font-size:13px;display:block}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover,tr.sel{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.TIGHTEN{background:#fbdcd9;color:var(--bad)}.SLOW_REVIEW{background:#fdebd0;color:var(--warn)}.EXPAND{background:#d9f2e4;color:var(--ok)}.NO_DIFFERENCE,.TOO_LITTLE{background:#e8eaf0;color:var(--mute)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.lab{font-weight:600;font-size:12px;text-transform:uppercase;color:var(--mute)}.note{font-size:13px;color:var(--mute);margin-top:8px}
+</style></head><body>
+<header><h1>Portfolio AI coding scorecard: which company needs which workshop?</h1>
+<p>One quarter of changes from five SaaS companies in one portfolio: a behavioral health EHR, transportation dispatch, childcare center management, field service scheduling and a parent mobile app that just started its pilot. Agent-written against hand-written changes on escaped defects, review time, rework and tests, with a call per company and the workshop or playbook step it needs next. All data is invented.</p></header>
+<main>
+<div class="tiles" id="tiles"></div>
+<div class="card"><h2>1. By company <span class="mute">agent / hand. Click a row.</span></h2><table id="areas"></table></div>
+<div class="card" id="detail"></div>
+<div class="card"><h2>2. One bar for full-time engineers and contractors</h2><table id="emp"></table></div>
+<div class="card"><h2>3. Note to portfolio leadership</h2><div id="note"></div>
+<p><button id="mb">Write with the model</button> <button id="atk">Try to break the checks</button></p><div id="why" class="note"></div><div id="attacks"></div></div>
+<div class="card"><h2>4. Can the scorecard be trusted?</h2><p class="mute">The generator plants a known effect in each company; the measurement never sees it. This reruns 20 random quarters.</p><button id="ev">Run the eval</button><div id="eval"></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+const pair=(r,k,unit)=>`${r.agent.n?r.agent[k]+unit:'-'} / ${r.hand.n?r.hand[k]+unit:'-'}`;
+async function load(){
+ const d=await j('/api/scorecard'),t=d.team;
+ const tile=(label,k,u)=>`<div class="tile"><span>${label}</span><b>${t.agent[k]}${u}</b> agent <span>${t.hand[k]}${u} hand-written</span></div>`;
+ $('#tiles').innerHTML=tile('Changes with an escaped defect','defect_pct','%')+tile('Median review time','review_h',' h')+tile('Changes needing rework','rework_pct','%')+tile('Changes that shipped with tests','tests_pct','%');
+ $('#areas').innerHTML='<tr><th>Company</th><th>Changes</th><th>Escaped defects</th><th>Review time</th><th>Rework</th><th>With tests</th><th>Call</th></tr>'+
+ d.areas.map(r=>`<tr class="row" data-k="${r.area}"><td>${esc(r.name)}<br><span class="mute">${esc(r.stack)}</span></td><td>${r.agent.n} / ${r.hand.n}</td><td>${pair(r,'defect_pct','%')}</td><td>${pair(r,'review_h',' h')}</td><td>${pair(r,'rework_pct','%')}</td><td>${pair(r,'tests_pct','%')}</td><td><span class="tag ${r.verdict}">${esc(r.label)}</span></td></tr>`).join('');
+ document.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>detail(tr.dataset.k));
+ $('#emp').innerHTML='<tr><th>Who</th><th>Written by</th><th>Changes</th><th>Escaped defects</th><th>Review time</th><th>Rework</th><th>With tests</th></tr>'+
+ d.employment.map(r=>`<tr><td>${r.employment}</td><td>${r.written_by}</td><td>${r.n}</td><td>${r.defect_pct}%</td><td>${r.review_h} h</td><td>${r.rework_pct}%</td><td>${r.tests_pct}%</td></tr>`).join('');
+ detail('health');
+ note((await j('/api/note')).note);
+}
+async function detail(k){
+ const r=await j('/api/area/'+k);
+ document.querySelectorAll('tr.row').forEach(tr=>tr.classList.toggle('sel',tr.dataset.k===k));
+ const ci=r.defect_gap_ci?`<p class="mute">95% intervals, agent minus hand: escaped defects ${r.defect_gap_ci[0]} to ${r.defect_gap_ci[1]} points, rework ${r.rework_gap_ci[0]} to ${r.rework_gap_ci[1]} points; review time ratio ${r.review_ratio_ci[0]} to ${r.review_ratio_ci[1]}.</p>`:'';
+ $('#detail').innerHTML=`<h2>${esc(r.name)}: <span class="tag ${r.verdict}">${esc(r.label)}</span></h2><p>${esc(r.reason)}</p><p><b>Workshop to run next:</b> ${esc(r.next)}</p>${ci}`+
+ (r.bar_misses.length?`<div class="lab">Agent-written, merged without tests, then escaped a defect</div><table>${r.bar_misses.map(c=>`<tr><td>${c.id}</td><td>${esc(c.title)}</td><td class="mute">${c.author} (${c.employment}), week ${c.week}</td></tr>`).join('')}</table>`:'');
+}
+function note(n){$('#note').innerHTML=['headline','risk','action'].map((k,i)=>`<p><span class="lab">${['What is working','Risk','What we change'][i]}</span><br>${esc(n[k])}</p>`).join('')}
+$('#mb').onclick=async()=>{const b=$('#mb');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+ try{const r=await j('/api/note',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:true})});
+  note(r.note);$('#why').innerHTML=`<b>${r.source==='model'?'Model wording ('+esc(r.label)+', tier '+esc(r.tier)+')':'Code-written note'}.</b> ${esc(r.why)}${r.rejected?'<br><span class="bad">Rejected: '+r.rejected.map(esc).join('; ')+'</span>':''}`;
+ }catch(e){$('#why').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Write with the model'};
+$('#atk').onclick=async()=>{const r=await j('/api/attacks');
+ $('#attacks').innerHTML='<table><tr><th>Reply a model could give</th><th>Result</th><th>Why</th></tr>'+r.cases.map(c=>`<tr><td>${esc(c.case)}</td><td class="${c.accepted?'ok':'bad'}">${c.accepted?'accepted':'rejected'}</td><td>${c.problems.map(esc).join('; ')}</td></tr>`).join('')+'</table>'};
+$('#ev').onclick=async()=>{$('#eval').textContent='Running...';const d=await j('/api/eval');
+ $('#eval').innerHTML='<table><tr><th>Planted effect</th><th>Recovered</th><th>Gate</th><th>Wrong calls</th></tr>'+d.rows.map(r=>`<tr><td><span class="tag ${r.class}">${r.class.replaceAll('_',' ')}</span></td><td>${r.correct}/${r.n}</td><td class="${r.pass?'ok':'bad'}">${r.pass?'pass':'FAIL'} (at least ${Math.round(r.gate*100)}%)</td><td class="mute">${Object.entries(r.wrong).map(([k,v])=>k.replaceAll('_',' ')+' x'+v).join(', ')||'none'}</td></tr>`).join('')+`</table><p>Overall: <b class="${d.pass?'ok':'bad'}">${d.pass?'pass':'fail'}</b></p>`};
+load();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
