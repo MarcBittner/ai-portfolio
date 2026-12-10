@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 555 demos run as free
+environment variables. All 558 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 555 demos run as **free live demos on Render**. The LLM-backed demos route
+All 558 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -737,6 +737,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 551 | **coding-agent-change-evals** | When many engineers share one coding-agent setup, a small edit to it reaches everyone: a shorter rules file, a bigger context budget, a guardrail someone found annoying. | FastAPI · UI · LLM | [open ↗](https://coding-agent-change-evals.demo.tanglement.ai) | [README](projects/coding-agent-change-evals/README.md) |
 | 552 | **support-agent-blast-radius** | An AI support agent at an online pharmacy can read prescriptions, redirect shipments, refund money and change logins. | FastAPI · UI · LLM | [open ↗](https://support-agent-blast-radius.demo.tanglement.ai) | [README](projects/support-agent-blast-radius/README.md) |
 | 553 | **support-agent-blast-radius** | What a prompt injection can reach through an AI support agent on a patient account: toggle the controls, see which actions stay reachable and which control to build first. | FastAPI · UI · LLM | [open ↗](https://support-agent-blast-radius.demo.tanglement.ai) | [README](projects/support-agent-blast-radius/README.md) |
+| 554 | **petite-fit-box-desk** | Built for a styling-box service for women 5 ft 4 in and under, where length is usually what goes wrong. | Next.js · UI · LLM | [open ↗](https://petite-fit-box-desk.demo.tanglement.ai) | [README](projects/petite-fit-box-desk/README.md) |
+| 555 | **roadside-sensor-gap-watch** | A network of roadside cameras reads passing trucks, and customers rely on that stream. When one camera goes quiet, the team has to answer three questions before the customer notices: is it broken or is the road just empty, can it be fixed from the desk, and who needs to be told. | FastAPI · UI · LLM | [open ↗](https://roadside-sensor-gap-watch.demo.tanglement.ai) | [README](projects/roadside-sensor-gap-watch/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
