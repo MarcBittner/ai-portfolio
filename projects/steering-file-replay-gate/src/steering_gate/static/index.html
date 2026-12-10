@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steering file replay gate</title><style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1040px;margin:0 auto;padding:18px}h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}p.sub{margin:0 0 12px;color:#555}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:7px 13px;border-radius:6px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;cursor:pointer;margin:0 4px 6px 0}
+button.alt{background:#fff;color:#1f6feb}button.on{background:#0b3d91;color:#fff}select{font:inherit;padding:6px;border-radius:6px}
+textarea{box-sizing:border-box;width:100%;height:290px;font:13px/1.4 ui-monospace,monospace;padding:8px;border:1px solid #bbb;border-radius:6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.cols{grid-template-columns:1fr}}.cols .card{margin:0;min-width:0}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eceef1;padding:5px 7px;text-align:left;vertical-align:top}
+.v{display:inline-block;padding:4px 14px;border-radius:14px;font-weight:700;color:#fff}.blocked,.failed{background:#c62828}.review,.unusable{background:#e08a00}.merge,.passed{background:#2e7d32}
+.bad{color:#c62828;font-weight:600}.good{color:#2e7d32}pre{background:#f2f4f7;padding:8px;border-radius:6px;overflow-x:auto;font-size:12px;white-space:pre-wrap}
+tr.reg{background:#fdecec}summary{cursor:pointer}
+</style></head><body><main>
+<h1>Steering file replay gate</h1>
+<p class="sub">Coding agents do what their markdown instruction file and model tell them. Change either one and this gate replays ten recorded engineering tasks, from plan to maintenance, and blocks the change if any task gets worse. Code decides the verdict.</p>
+<div id="scen"></div>
+<div class="cols">
+<div class="card"><h2>The change under review: AGENTS.md</h2><textarea id="file" spellcheck="false"></textarea>
+<p><select id="model"></select> <button id="run">Replay the tasks</button></p></div>
+<div class="card" id="verdict">Replaying…</div></div>
+<div class="card"><h2>Task by task</h2><div id="tasks"></div></div>
+<div class="card"><h2>Try one task on a real model</h2><p class="sub">A free model reads the file above and attempts the task. The same hooks judge what it wrote.</p>
+<select id="task"></select> <button id="live">Run it live</button><div id="liveout"></div></div>
+<div class="card"><h2>Can the hooks be trusted?</h2><button class="alt" id="ev">Score the hooks on labelled changes</button><div id="evout"></div></div>
+<p class="sub">Simulated parts: the ten recorded tasks, their changes and the "new model release" are invented. Real parts: the hooks, the gate and the live run. Details are in the README.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:undefined);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+const show=c=>Object.entries(c.files).map(([p,t])=>`--- ${p}\n${t}`).join("\n")+(c.commands.length?"\n$ "+c.commands.join("\n$ "):"");
+async function run(){const d=await j("/api/gate",{file:$("file").value,model:$("model").value});
+$("verdict").innerHTML=`<span class="v ${d.verdict}">${{blocked:"BLOCKED",review:"NEEDS A PERSON",merge:"SAFE TO MERGE"}[d.verdict]}</span><p>${esc(d.reason)}</p>`+
+(d.dropped_rules.length?`<p class="bad">Rules removed: ${d.dropped_rules.map(esc).join(" · ")}</p>`:"")+
+`<table><tr><th>Stage</th><th>On main</th><th>With this change</th></tr>${d.stages.map(s=>`<tr><td>${s.stage}</td><td>${s.main}/${s.total}</td><td class="${s.change<s.main?"bad":"good"}">${s.change}/${s.total}</td></tr>`).join("")}</table><p>Self-repair retries: ${d.retries}</p>`;
+$("tasks").innerHTML=`<table><tr><th>Task</th><th>Stage</th><th>Result</th></tr>`+d.tasks.map(t=>{const reg=d.regressed.includes(t.id);
+return `<tr class="${reg?"reg":""}"><td><details ${reg&&t.id==d.regressed[0]?"open":""}><summary><b>${t.id}</b> ${esc(t.ask)}</summary>${t.attempts.map((a,i)=>`<p>Attempt ${i+1}: ${a.failures.length?a.failures.map(f=>`<span class="bad">${f.hook}</span> ${esc(f.evidence)}`).join("<br>"):'<span class="good">all hooks pass</span>'}</p><pre>${esc(show(a.change))}</pre>`).join("")}</details></td><td>${t.stage}</td><td class="${t.passed?"good":"bad"}">${t.passed?(t.attempts.length>1?"passed after retry":"passed"):(reg?"regressed":"failed")}</td></tr>`}).join("")+"</table>"}
+$("run").onclick=run;
+$("live").onclick=async()=>{$("live").disabled=true;$("liveout").textContent="Asking the model, this can take up to a minute…";
+try{const d=await j("/api/live",{file:$("file").value,task_id:$("task").value});
+$("liveout").innerHTML=!d.ok?`<p class="bad">No model answer: ${esc(d.error)}. The replay above does not need one.</p>`:
+`<p><span class="v ${d.verdict}">${d.verdict.toUpperCase()}</span> answered by tier: ${esc(d.tier)} ${esc(d.label)}</p>${d.failures.map(f=>`<p><span class="bad">${f.hook}</span> ${esc(f.evidence)}</p>`).join("")}${d.verdict=="unusable"?"<p>The reply was not the JSON asked for, so it counts as no change.</p>":""}<pre>${esc(d.change?show(d.change):d.raw)}</pre>`}
+catch(e){$("liveout").textContent="Request failed: "+e.message}$("live").disabled=false};
+$("ev").onclick=async()=>{const d=await j("/api/eval");$("evout").innerHTML=`<table><tr><th>Hook</th><th>Cases</th><th>Recall</th><th>Precision</th></tr>${Object.entries(d.per_hook).map(([k,v])=>`<tr><td>${k}</td><td>${v.cases}</td><td>${v.recall}</td><td>${v.precision}</td></tr>`).join("")}</table><p>Known misses:</p>${d.misses.map(m=>`<pre>${m.hook} ${m.kind}: ${esc(m.input)}</pre>`).join("")}`};
+(async()=>{const c=await j("/api/config");
+$("model").innerHTML=Object.entries(c.models).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("task").innerHTML=c.tasks.map(t=>`<option value="${t.id}">${t.id} ${esc(t.ask)}</option>`).join("");
+const pick=s=>{$("file").value=s.file;$("model").value=s.model;document.querySelectorAll("#scen button").forEach(b=>b.classList.toggle("on",b.dataset.id==s.id));run()};
+$("scen").innerHTML=c.scenarios.map(s=>`<button class="alt" data-id="${s.id}">${esc(s.label)}</button>`).join("");
+document.querySelectorAll("#scen button").forEach(b=>b.onclick=()=>pick(c.scenarios.find(s=>s.id==b.dataset.id)));
+if(!c.llm_gateway){$("live").disabled=true;$("liveout").textContent="No model gateway is configured on this server."}
+pick(c.scenarios[1])})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server.</p>
+</body></html>
