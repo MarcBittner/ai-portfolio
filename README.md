@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 735 demos run as free
+environment variables. All 744 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 735 demos run as **free live demos on Render**. The LLM-backed demos route
+All 744 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -921,6 +921,12 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 733 | **convoy-plan-event-gate** | An AI drafts a resupply convoy plan; a schema check, field constraints and human review decide whether it reaches the NATS event stream. | FastAPI · NATS · UI · LLM | [open ↗](https://convoy-plan-event-gate.demo.tanglement.ai) | [README](projects/convoy-plan-event-gate/README.md) |
 | 734 | **room-list-order-desk** | A project's room list has to become exact products and one order per supplier, sent exactly once even when a supplier times out or prices change overnight. | TypeScript · Express · LLM | [open ↗](https://room-list-order-desk.demo.tanglement.ai) | [README](projects/room-list-order-desk/README.md) |
 | 735 | **pipe-inspection-review** | An AI detector marks cracks, roots and shifted joints on sewer inspection footage, a person confirms each label, and only then does the pipe get a risk score on the map and a work order. | TypeScript · Fastify · React · LLM | [open ↗](https://pipe-inspection-review.demo.tanglement.ai) | [README](projects/pipe-inspection-review/README.md) |
+| 736 | **cyber-quote-intake-agent** | A broker emails asking for a cyber insurance quote. An agent reads it, checks it against an outside security scan, prices it through MCP tools, and writes nothing until a person approves. | FastAPI · UI · LLM | [open ↗](https://cyber-quote-intake-agent.demo.tanglement.ai) | [README](projects/cyber-quote-intake-agent/README.md) |
+| 737 | **detection-blind-spot-watch** | A detection that never fires because its event was dropped looks exactly like a quiet night. | FastAPI · UI · LLM | [open ↗](https://detection-blind-spot-watch.demo.tanglement.ai) | [README](projects/detection-blind-spot-watch/README.md) |
+| 738 | **govcloud-promotion-check** | A managed database platform is built and tested in a commercial staging environment, then has to run in a government cloud region with stricter rules. | FastAPI · UI · LLM | [open ↗](https://govcloud-promotion-check.demo.tanglement.ai) | [README](projects/govcloud-promotion-check/README.md) |
+| 739 | **node-rotation-promotion-desk** | Patching the nodes under a Kubernetes cluster means replacing every one of them while the service stays up. | FastAPI · UI · LLM | [open ↗](https://node-rotation-promotion-desk.demo.tanglement.ai) | [README](projects/node-rotation-promotion-desk/README.md) |
+| 740 | **process-map-agent-runtime** | Finding out how a team does a task is half the job. The other half is an agent that does it reliably. | FastAPI · UI · LLM | [open ↗](https://process-map-agent-runtime.demo.tanglement.ai) | [README](projects/process-map-agent-runtime/README.md) |
+| 741 | **site-log-change-order-check** | A construction job records what was built in a daily log and what will be paid for in a change order. | FastAPI · UI · LLM | [open ↗](https://site-log-change-order-check.demo.tanglement.ai) | [README](projects/site-log-change-order-check/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
