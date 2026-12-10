@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG agent step scorecard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5d6b7c;--line:#dde2e9;--ok:#167a3e;--bad:#b3261e;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px;background:#10233f;color:#fff}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:#c5d3e8;max-width:900px}
+main{max-width:1120px;margin:0 auto;padding:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px;overflow-x:auto}
+h2{margin:0 0 8px;font-size:16px}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:#f1f5fb}tr.sel{background:#e8f0fc}
+.banner{padding:11px 14px;border-radius:6px;font-weight:600;margin:8px 0}.pass{background:#e4f4ea;color:var(--ok)}.block{background:#fbe7e5;color:var(--bad)}.info{background:#eef2f8;color:var(--mut);font-weight:400}
+.mut{color:var(--mut)}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.kpi{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0}.kpi b{display:block;font-size:22px}
+.span{display:grid;grid-template-columns:90px 160px 70px 80px 1fr;gap:8px;align-items:center;margin:4px 0;font-size:13px;min-width:640px}
+.span .bar{height:12px;border-radius:3px;background:#6fae85;min-width:3px}.span.fail .bar{background:#d9534f}
+.steps{margin:0;padding-left:20px;color:var(--mut)}.steps b{color:var(--ink)}
+footer{padding:8px 24px 28px;color:var(--mut);max-width:1120px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+<h1>RAG agent step scorecard</h1>
+<p>Latency, cost and eval pass rate for every step of an agent that answers questions from runbooks, and a release gate that names the step a change broke. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>Try this (about 3 minutes)</h2>
+<ol class="steps">
+<li><b>v1-prod</b> is shipped. Read the step table, then click the failed question <b>q28</b>: it goes wrong at the first step and every later step inherits it.</li>
+<li>Press <b>v2-cheap</b>. It is about 14 times cheaper and much faster. The gate blocks it and names each step that got worse.</li>
+<li>Press <b>v3-tuned</b>, the fix. It passes the gate. Click <b>q28</b> again to see the repaired run.</li>
+<li>In the trace, press <b>Run generate on a real model</b> to time one live call and check its answer.</li>
+</ol>
+</section>
+<section>
+<h2>Version</h2>
+<div class="row" id="versions"></div>
+<div class="mut" id="note"></div>
+<div id="gate" class="banner info">Loading…</div>
+<div class="kpi" id="kpi"></div>
+</section>
+<section>
+<h2>Per step <span class="mut">(compared with v1-prod)</span></h2>
+<table id="steps"></table>
+</section>
+<section id="traceBox" hidden>
+<h2 id="traceTitle"></h2>
+<div id="trace"></div>
+</section>
+<section>
+<h2>Questions</h2>
+<table id="runs"></table>
+</section>
+</main>
+<footer>Retrieval, ranking and every pass/fail check are real code run on each request. Model latency is simulated and cost uses illustrative list prices, so the table reproduces exactly; the live button makes a real call. Prometheus metrics: <a href="/metrics">/metrics</a>.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let current = 'v1-prod', open = null;
+const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+function delta(c, b, unit, higherIsBetter) {
+  const d = Math.round((c - b) * 1000) / 1000;
+  if (!d) return '';
+  return ` <span class="${(d > 0) === higherIsBetter ? 'ok' : 'bad'}">(${d > 0 ? '+' : ''}${d}${unit})</span>`;
+}
+
+async function show(version) {
+  current = version;
+  document.querySelectorAll('#versions button').forEach(b => b.classList.toggle('on', b.dataset.v === version));
+  const g = await get('/api/gate/' + version), c = g.cand, b = g.base;
+  $('note').textContent = c.note;
+  $('gate').className = 'banner ' + (version === g.baseline ? 'info' : g.decision === 'ship' ? 'pass' : 'block');
+  $('gate').innerHTML = version === g.baseline ? 'This is the baseline every other version is gated against.'
+    : g.decision === 'ship' ? 'Gate: SHIP. No step lost more than 5 points; latency and cost stay within 20%.'
+    : 'Gate: BLOCKED<br>' + g.reasons.map(esc).join('<br>');
+  $('kpi').innerHTML = `<div><b>${c.end_to_end_pass_pct}%</b>end-to-end pass${delta(c.end_to_end_pass_pct, b.end_to_end_pass_pct, ' pts', true)}</div>
+    <div><b>${c.p95_ms} ms</b>p95 latency${delta(c.p95_ms, b.p95_ms, ' ms', false)}</div>
+    <div><b>$${c.cost_per_1k_usd}</b>per 1,000 runs${delta(c.cost_per_1k_usd, b.cost_per_1k_usd, '', false)}</div>`;
+  $('steps').innerHTML = '<tr><th>Step</th><th>Eval pass rate</th><th>Failed first here</th><th>p50</th><th>p95</th><th>Cost per 1,000</th></tr>' +
+    c.steps.map((s, i) => { const o = b.steps[i]; return `<tr><td><b>${s.step}</b></td><td>${s.pass_pct}%${delta(s.pass_pct, o.pass_pct, ' pts', true)}</td>
+      <td>${s.first_failures}</td><td>${s.p50_ms} ms</td><td>${s.p95_ms} ms${delta(s.p95_ms, o.p95_ms, ' ms', false)}</td><td>$${s.cost_per_1k_usd}</td></tr>`; }).join('');
+  const rows = [...c.runs].sort((x, y) => x.passed - y.passed || x.id.localeCompare(y.id));
+  $('runs').innerHTML = '<tr><th>Id</th><th>Question</th><th>Area</th><th>Result</th><th>Time</th></tr>' +
+    rows.map(r => `<tr class="click" data-q="${r.id}"><td>${r.id}</td><td>${esc(r.question)}</td><td>${r.slice}</td>
+      <td class="${r.passed ? 'ok' : 'bad'}">${r.passed ? 'pass' : 'failed at ' + r.first_failed_step}</td><td>${r.ms} ms</td></tr>`).join('');
+  document.querySelectorAll('#runs tr.click').forEach(tr => tr.onclick = () => trace(tr.dataset.q, true));
+  if (open) await trace(open, false);
+}
+
+async function trace(qid, scroll) {
+  open = qid;
+  const r = await get(`/api/runs/${current}/${qid}`), max = Math.max(...r.spans.map(s => s.ms));
+  $('traceBox').hidden = false;
+  $('traceTitle').textContent = `Trace ${qid} on ${current}: ${r.question}`;
+  $('trace').innerHTML = r.spans.map(s => `<div class="span ${s.passed ? '' : 'fail'}"><b>${s.step}</b>
+      <div><div class="bar" style="width:${Math.max(2, 100 * s.ms / max)}%"></div></div><span>${s.ms} ms</span>
+      <span class="${s.passed ? 'ok' : 'bad'}">${s.passed ? 'pass' : 'FAIL'}</span><span class="mut">${esc(s.detail)}</span></div>`).join('') +
+    `<p><b>Answer:</b> ${esc(r.answer)} <span class="mut">[${r.cited}]</span></p>
+     <div class="row"><button id="live">Run generate on a real model</button></div><div id="liveOut"></div>`;
+  $('live').onclick = async () => {
+    $('live').disabled = true;
+    $('liveOut').innerHTML = '<div class="banner info">Calling the model… the free tier can take 20 seconds.</div>';
+    let o;
+    try {
+      const res = await fetch('/api/live', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({version: current, question_id: qid})});
+      o = await res.json();
+    } catch (e) { o = {label: 'Request failed.', text: ''}; }
+    $('liveOut').innerHTML = o.text
+      ? `<div class="banner ${o.states_fact ? 'pass' : 'block'}">${esc(o.text)}<br>${o.ms} ms${o.cached ? ' (served from the gateway cache)' : ''} · ${o.states_fact ? 'states' : 'does not state'} “${esc(o.fact)}” · ${esc(o.label || o.tier)}</div>`
+      : `<div class="banner info">${esc(o.label || 'No model answered.')} The offline scorecard above is unaffected.</div>`;
+    $('live').disabled = false;
+  };
+  if (scroll) $('traceBox').scrollIntoView({behavior: 'smooth'});
+}
+
+get('/api/versions').then(vs => {
+  $('versions').innerHTML = vs.map(v => `<button data-v="${v.name}">${v.name}</button>`).join('');
+  document.querySelectorAll('#versions button').forEach(b => b.onclick = () => show(b.dataset.v));
+  show(current);
+});
+</script>
+</body>
+</html>
