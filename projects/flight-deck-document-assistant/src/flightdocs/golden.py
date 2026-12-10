@@ -1,0 +1,40 @@
+"""Golden questions. `facts` must all appear in the retrieved text (retrieval) and in the answer (answer); `refuse` marks unanswerable ones."""
+
+GOLDEN = [
+    {"q": "What do I do if hydraulic pressure is low?", "facts": ["standby pump", "1800 psi", "nosewheel steering is not available"]},
+    {"q": "HYD-21 is showing", "facts": ["Main hydraulic pressure low", "standby pump"]},
+    {"q": "How do I extend the landing gear with the alternate system?", "facts": ["release handle", "cannot be retracted"]},
+    {"q": "Checklist for engine fire in flight", "facts": ["FUEL OFF", "bottle 2", "Confirm the affected engine"]},
+    {"q": "What does alert ENG-47 mean and what should I do?", "facts": ["Engine oil pressure low", "40 psi"]},
+    {"q": "ELC-12 came on", "facts": ["Generator offline", "One reset attempt only"]},
+    {"q": "generator failure, what electrical load is allowed?", "facts": ["300 amps"]},
+    {"q": "BLD-33 bleed overheat", "facts": ["Bleed air duct overheat", "20000 feet"]},
+    {"q": "What is the maximum operating speed VMO?", "facts": ["250 knots"]},
+    {"q": "Max speed with landing gear extended", "facts": ["180 knots"]},
+    {"q": "Maximum speed to operate the landing gear", "facts": ["160 knots"]},
+    {"q": "Maximum speed with landing flaps", "facts": ["145 knots"]},
+    {"q": "What is the crosswind limit on a wet runway?", "facts": ["25 knots"]},
+    {"q": "Crosswind limit on a dry runway", "facts": ["32 knots"]},
+    {"q": "What is the tailwind limit?", "facts": ["10 knots"]},
+    {"q": "When do icing conditions exist?", "facts": ["5 C", "visible moisture"]},
+    {"q": "Maximum fuel imbalance between tanks", "facts": ["200 kg"]},
+    {"q": "Minimum fuel temperature before takeoff", "facts": ["minus 35 C"]},
+    {"q": "Can we dispatch with one generator inoperative?", "facts": ["3 days", "auxiliary power unit"]},
+    {"q": "Can we dispatch with the weather radar broken?", "facts": ["20 nautical miles"]},
+    {"q": "M-36 one air conditioning pack inop", "facts": ["maximum altitude of 20000 feet"]},
+    {"q": "M-30 wing de-ice inoperative, can we go?", "facts": ["no icing conditions are forecast"]},
+    {"q": "What do I check on a cold weather walk-around?", "facts": ["pitot probes", "Do not take off with frost"]},
+    {"q": "How charged must the electronic flight bag be?", "facts": ["80 percent"]},
+    {"q": "What is the passenger baggage allowance?", "refuse": True},
+    {"q": "Who is the captain on tomorrow's flight?", "refuse": True},
+    {"q": "How do I reset the cabin entertainment screens?", "refuse": True},
+    {"q": "What is the tyre pressure for the main wheels?", "refuse": True},
+]
+
+SAMPLES = [
+    "What do I do if hydraulic pressure is low?",
+    "What does alert ENG-47 mean and what should I do?",
+    "Can we dispatch with one generator inoperative?",
+    "What is the crosswind limit on a wet runway?",
+    "What is the passenger baggage allowance?",
+]
