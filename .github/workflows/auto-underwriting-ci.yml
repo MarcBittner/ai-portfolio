@@ -25,7 +25,7 @@ jobs:
         ports: ["1433/tcp"]
         options: >-
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
-          --health-interval 5s --health-timeout 5s --health-retries 24
+          --health-interval 5s --health-timeout 5s --health-retries 60 --health-start-period 180s
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
