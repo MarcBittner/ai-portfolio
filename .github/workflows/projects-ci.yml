@@ -903,6 +903,21 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/standinggate eval
 
+  self-hosted-ci-upgrade-preflight:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/self-hosted-ci-upgrade-preflight
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/self-hosted-ci-upgrade-preflight/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/preflight eval
+
   access-change-pr-gate:
     runs-on: ubuntu-latest
     defaults:
