@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant app runner: generated apps, one limited process each</title>
+<style>
+  :root { --ink:#16181d; --mute:#5b616e; --line:#dfe2e8; --bg:#f7f8fa; --card:#fff; --bad:#b42318; --good:#067647; --accent:#3538cd; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  p { margin:6px 0; } .mute { color:var(--mute); font-size:13px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-top:16px; }
+  .apps { display:flex; flex-wrap:wrap; gap:8px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 14px; cursor:pointer; text-align:left; }
+  button.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  button.go { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button:disabled { opacity:.6; cursor:wait; }
+  pre { background:#12141a; color:#e6e8ee; padding:12px; border-radius:8px; overflow-x:auto; font-size:13px; }
+  .limits { display:flex; flex-wrap:wrap; gap:12px; margin:10px 0; }
+  .limits label { font-size:13px; color:var(--mute); }
+  .limits input { display:block; width:120px; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .bad { color:var(--bad); font-weight:600; } .good { color:var(--good); font-weight:600; }
+  .refused { border-color:var(--bad); }
+  .scroll { overflow-x:auto; }
+</style>
+</head>
+<body><main id="root"></main><script src="/app.js"></script></body>
+</html>
