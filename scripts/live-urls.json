@@ -755,5 +755,7 @@
  "chat-delivery-ordering-lab": "https://chat-delivery-ordering-lab.demo.tanglement.ai",
  "spec-coverage-journey-gate": "https://spec-coverage-journey-gate.demo.tanglement.ai",
  "deed-reader-clerk-queue": "https://deed-reader-clerk-queue.demo.tanglement.ai",
- "therapy-benefits-check-desk": "https://therapy-benefits-check-desk.demo.tanglement.ai"
+ "therapy-benefits-check-desk": "https://therapy-benefits-check-desk.demo.tanglement.ai",
+ "inbound-mail-verdict-replay": "https://inbound-mail-verdict-replay.demo.tanglement.ai",
+ "visit-eligibility-ops-queue": "https://visit-eligibility-ops-queue.demo.tanglement.ai"
 }
