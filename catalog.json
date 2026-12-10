@@ -3398,5 +3398,35 @@
     "name": "handwritten-note-picker",
     "tag": "Picks which accounts get a handwritten sales note this week, writes and checks it, and holds some back to measure whether letters book more meetings.",
     "url": "https://handwritten-note-picker.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-terraform-boundary-gate",
+    "tag": "Let an AI assistant draft AWS changes without letting it decide what ships. Every change it proposes has to fit inside its IAM permission boundary, pass the policy checks and be approved by a person.",
+    "url": "https://ai-terraform-boundary-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "airgap-package-agent",
+    "tag": "AI coding tools make it easy to write an app. Getting that app into a disconnected, locked-down cluster still takes someone who knows the packaging rules.",
+    "url": "https://airgap-package-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "family-alert-delivery-desk",
+    "tag": "A school closes early and every family has to know within five minutes. This shows which families the alert would miss, why, and the smallest change that fixes it.",
+    "url": "https://family-alert-delivery-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "jobsite-offline-sync-desk",
+    "tag": "Construction crews edit tasks on plan sheets in places with no signal. When they reconnect, the cloud has to merge everyone's work without losing an edit, applying it twice, or breaking the older app still installed on someone's phone.",
+    "url": "https://jobsite-offline-sync-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "marketplace-rebuild-or-refactor-desk",
+    "tag": "The first big call a new engineering leader gets at a wholesale marketplace: which parts do we rebuild, which do we refactor, and which do we leave alone?",
+    "url": "https://marketplace-rebuild-or-refactor-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "rails-query-plan-gate",
+    "tag": "A CI check that blocks a Rails pull request when its database queries are too expensive, and attaches the query plan so the author can see why.",
+    "url": "https://rails-query-plan-gate.demo.tanglement.ai"
   }
 ]
