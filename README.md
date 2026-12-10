@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 530 demos run as free
+environment variables. All 534 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 530 demos run as **free live demos on Render**. The LLM-backed demos route
+All 534 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -712,6 +712,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 526 | **rag-step-scorecard** | A working demo for a team that runs an AI agent in production: it shows how long each step of the agent takes, what it costs, how often it passes its own check, and which step a change broke. | FastAPI · UI · LLM | [open ↗](https://rag-step-scorecard.demo.tanglement.ai) | [README](projects/rag-step-scorecard/README.md) |
 | 527 | **terraform-standing-access-gate** | Zero standing privilege as policy-as-code: a Terraform change granting permanent AWS access is blocked and a time-boxed, MFA-required just-in-time grant is written to replace it (Go). | Go · UI · LLM | [open ↗](https://terraform-standing-access-gate.demo.tanglement.ai) | [README](projects/terraform-standing-access-gate/README.md) |
 | 528 | **hostile-document-replay-bench** | Can a client's document hijack an accounting agent? Booby-trapped invoices, statements and emails are replayed against it, guard off and on, and scored by the damage actually done. | FastAPI · UI · LLM | [open ↗](https://hostile-document-replay-bench.demo.tanglement.ai) | [README](projects/hostile-document-replay-bench/README.md) |
+| 529 | **byoc-environment-lifecycle** | Onboard an enterprise customer's environment the same way every time. Paste the notes from a technical discovery call and you get one plan built only from standard Terraform modules and Helm charts, for a dedicated deployment in the customer's own AWS or GCP account or for a tenant on a shared platform. | Go · UI · LLM | [open ↗](https://byoc-environment-lifecycle.demo.tanglement.ai) | [README](projects/byoc-environment-lifecycle/README.md) |
+| 530 | **design-review-findings-tracker** | A product security review is only worth something if each risk ends up fixed, or accepted by a person who is allowed to accept it. | FastAPI · UI · LLM | [open ↗](https://design-review-findings-tracker.demo.tanglement.ai) | [README](projects/design-review-findings-tracker/README.md) |
+| 531 | **integration-app-maintenance-agent** | A creator platform's first-party apps break when partners change their APIs. One engineer cannot fix them all by hand. | FastAPI · UI · LLM | [open ↗](https://integration-app-maintenance-agent.demo.tanglement.ai) | [README](projects/integration-app-maintenance-agent/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
