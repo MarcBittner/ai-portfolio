@@ -767,5 +767,6 @@
  "hris-config-sync-desk": "https://hris-config-sync-desk.demo.tanglement.ai",
  "ad-request-latency-slo-board": "https://ad-request-latency-slo-board.demo.tanglement.ai",
  "portfolio-ai-coding-scorecard": "https://portfolio-ai-coding-scorecard.demo.tanglement.ai",
- "warehouse-size-tuner": "https://warehouse-size-tuner.demo.tanglement.ai"
+ "warehouse-size-tuner": "https://warehouse-size-tuner.demo.tanglement.ai",
+ "search-node-autoscaler": "https://search-node-autoscaler.demo.tanglement.ai"
 }
