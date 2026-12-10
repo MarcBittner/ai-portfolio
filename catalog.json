@@ -3518,5 +3518,15 @@
     "name": "tenant-onboarding-isolation-proof",
     "tag": "One pipeline run puts a new tenant on a shared Google Cloud / GKE platform, then proves it cannot reach its neighbours.",
     "url": "https://tenant-onboarding-isolation-proof.demo.tanglement.ai"
+  },
+  {
+    "name": "attack-range-as-code",
+    "tag": "A disposable copy of an AI support assistant, defined in one file. Rebuild it, replay the same prompt-injection and tool-abuse attacks, and see which security controls actually held.",
+    "url": "https://attack-range-as-code.demo.tanglement.ai"
+  },
+  {
+    "name": "drug-label-answer-gate",
+    "tag": "An assistant that answers physicians' questions about a medicine, and the release gate that decides whether a change to it may ship.",
+    "url": "https://drug-label-answer-gate.demo.tanglement.ai"
   }
 ]
