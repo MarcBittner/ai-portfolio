@@ -1,0 +1,40 @@
+{{- range $name := list "web" "api" "identity" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vault-{{ $name }}
+spec:
+  replicas: {{ $.Values.replicas }}
+  selector:
+    matchLabels: {app: vault-{{ $name }}}
+  template:
+    metadata:
+      labels: {app: vault-{{ $name }}}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.image.registry }}/{{ $name }}:{{ $.Values.image.tag }}"
+          ports: [{containerPort: 5000}]
+          env:
+            - name: DB_HOST
+              value: {{ if $.Values.database.internal }}vault-db{{ else }}{{ $.Values.database.externalHost | quote }}{{ end }}
+          securityContext:
+            {{- include "vault.securityContext" $ | nindent 12 }}
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          {{- if eq $name "api" }}
+          volumeMounts: [{name: attachments, mountPath: /etc/vault/attachments}]
+      volumes:
+        - name: attachments
+          persistentVolumeClaim: {claimName: vault-attachments}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vault-{{ $name }}
+spec:
+  selector: {app: vault-{{ $name }}}
+  ports: [{port: 5000}]
+{{- end }}
