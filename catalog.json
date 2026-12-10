@@ -2638,5 +2638,15 @@
     "name": "hotel-platform-control-tracker",
     "tag": "One piece of evidence mapped to SOC 2, PCI DSS and GDPR controls, and used to answer a hotel group's security questionnaire.",
     "url": "https://hotel-platform-control-tracker.demo.tanglement.ai"
+  },
+  {
+    "name": "assumed-breach-redteam-agent",
+    "tag": "An agent runs a red team operation against a made-up payments platform. It starts with read access to build logs and tries to redirect a merchant's payout.",
+    "url": "https://assumed-breach-redteam-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "rag-step-scorecard",
+    "tag": "A working demo for a team that runs an AI agent in production: it shows how long each step of the agent takes, what it costs, how often it passes its own check, and which step a change broke.",
+    "url": "https://rag-step-scorecard.demo.tanglement.ai"
   }
 ]

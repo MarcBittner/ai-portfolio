@@ -523,5 +523,9 @@
  "group-health-quote-engine": "https://group-health-quote-engine.demo.tanglement.ai",
  "subagent-run-console": "https://subagent-run-console.demo.tanglement.ai",
  "filing-agent-permission-platform": "https://filing-agent-permission-platform.demo.tanglement.ai",
- "month-end-close-agent-evals": "https://month-end-close-agent-evals.demo.tanglement.ai"
+ "month-end-close-agent-evals": "https://month-end-close-agent-evals.demo.tanglement.ai",
+ "assumed-breach-redteam-agent": "https://assumed-breach-redteam-agent.demo.tanglement.ai",
+ "hotel-platform-control-tracker": "https://hotel-platform-control-tracker.demo.tanglement.ai",
+ "rag-step-scorecard": "https://rag-step-scorecard.demo.tanglement.ai",
+ "terraform-standing-access-gate": "https://terraform-standing-access-gate.demo.tanglement.ai"
 }

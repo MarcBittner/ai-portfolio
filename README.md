@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 526 demos run as free
+environment variables. All 530 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 526 demos run as **free live demos on Render**. The LLM-backed demos route
+All 530 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -708,6 +708,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 522 | **filing-agent-permission-platform** | One permission check and audit trail shared by people and AI agents on tax filings: roles, jurisdiction and dollar scopes, second-person approval and a policy change gate. | FastAPI · UI · LLM | [open ↗](https://filing-agent-permission-platform.demo.tanglement.ai) | [README](projects/filing-agent-permission-platform/README.md) |
 | 523 | **month-end-close-agent-evals** | An agent does accounting work: it reconciles a month, prepares a tax add-back schedule and drafts a variance memo. | FastAPI · UI · LLM | [open ↗](https://month-end-close-agent-evals.demo.tanglement.ai) | [README](projects/month-end-close-agent-evals/README.md) |
 | 524 | **hotel-platform-control-tracker** | One piece of evidence mapped to SOC 2, PCI DSS and GDPR controls, and used to answer a hotel group's security questionnaire. | FastAPI · UI · LLM | [open ↗](https://hotel-platform-control-tracker.demo.tanglement.ai) | [README](projects/hotel-platform-control-tracker/README.md) |
+| 525 | **assumed-breach-redteam-agent** | An agent runs a red team operation against a made-up payments platform. It starts with read access to build logs and tries to redirect a merchant's payout. | FastAPI · UI · LLM | [open ↗](https://assumed-breach-redteam-agent.demo.tanglement.ai) | [README](projects/assumed-breach-redteam-agent/README.md) |
+| 526 | **rag-step-scorecard** | A working demo for a team that runs an AI agent in production: it shows how long each step of the agent takes, what it costs, how often it passes its own check, and which step a change broke. | FastAPI · UI · LLM | [open ↗](https://rag-step-scorecard.demo.tanglement.ai) | [README](projects/rag-step-scorecard/README.md) |
+| 527 | **terraform-standing-access-gate** | Zero standing privilege as policy-as-code: a Terraform change granting permanent AWS access is blocked and a time-boxed, MFA-required just-in-time grant is written to replace it (Go). | Go · UI · LLM | [open ↗](https://terraform-standing-access-gate.demo.tanglement.ai) | [README](projects/terraform-standing-access-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
