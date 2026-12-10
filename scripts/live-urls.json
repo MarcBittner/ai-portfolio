@@ -663,5 +663,6 @@
  "phi-database-terraform-gate": "https://phi-database-terraform-gate.demo.tanglement.ai",
  "cloud-baseline-evidence-checker": "https://cloud-baseline-evidence-checker.demo.tanglement.ai",
  "two-cloud-golden-path": "https://two-cloud-golden-path.demo.tanglement.ai",
- "class-booking-delivery-review": "https://class-booking-delivery-review.demo.tanglement.ai"
+ "class-booking-delivery-review": "https://class-booking-delivery-review.demo.tanglement.ai",
+ "care-infra-scorecard-desk": "https://care-infra-scorecard-desk.demo.tanglement.ai"
 }
