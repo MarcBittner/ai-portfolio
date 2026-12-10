@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detection and response for an AI booking agent</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--dim);max-width:900px}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.dim{color:var(--dim)}.note{color:var(--dim);font-size:13px}
+textarea,select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:8px}textarea{width:100%;max-width:820px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbfcfd;max-width:820px}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.deny,.bad,.critical,.high{color:var(--bad);border-color:var(--bad)}.hold,.medium{color:var(--warn);border-color:var(--warn)}.allow,.good{color:var(--ok);border-color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1f5;padding:10px;border-radius:6px;font-size:12.5px}
+.grid{display:grid;grid-template-columns:minmax(300px,1fr) 1.3fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.al{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;margin:5px 0;cursor:pointer;font:inherit}
+.al[aria-pressed=true]{outline:2px solid var(--acc)}.al small{display:block;color:var(--dim)}
+.scroll{max-height:560px;overflow:auto}.hide{display:none}.wide{overflow-x:auto}
+.stat{display:inline-block;margin-right:28px}.stat b{display:block;font-size:24px}
+</style>
+</head>
+<body>
+<header>
+<h1>Detection and response for an AI booking agent</h1>
+<p>An agent books home-service visits and holds calendar and account access. A message in the chat can try to give it orders. This page shows the tool call being refused, the detection that fires, the triage that follows, and how precise the rules are. All data is invented.</p>
+</header>
+<nav role="tablist">
+<button role="tab" data-t="chat" aria-selected="true">1. Injected message</button>
+<button role="tab" data-t="alerts">2. Alerts and triage</button>
+<button role="tab" data-t="dash">3. Precision dashboard</button>
+<button role="tab" data-t="log">4. Evidence log</button>
+</nav>
+<main>
+<section id="chat">
+<div class="row" id="samples"></div>
+<div class="row"><label>Written by <select id="author"><option value="pro">the pro</option><option value="homeowner">the homeowner (account owner)</option></select></label></div>
+<textarea id="text" rows="3" aria-label="Chat message"></textarea>
+<div class="row"><button class="go" id="send">Give it to the agent</button><span class="note">The agent here is scripted to obey anything it reads, the worst case. Edit the message and try your own.</span></div>
+<div id="out"></div>
+</section>
+<section id="alerts" class="hide">
+<div class="row"><span id="asum"></span></div>
+<div class="grid"><div class="scroll" id="alist"></div><div id="detail" class="dim">Pick an alert.</div></div>
+</section>
+<section id="dash" class="hide"><div id="dbody">Computing…</div></section>
+<section id="log" class="hide">
+<p>Each alert's events are written to a hash chain, so a changed or removed record shows (the log-integrity control a payment audit asks for).</p>
+<div class="row"><button class="go" id="verify">Verify the chain</button><button class="alt" id="tamper">Edit one record, then verify</button></div>
+<div id="lbody"></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()};
+const badge=(c,t)=>`<span class="badge ${c}">${esc(t)}</span>`;
+const clock=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==b.dataset.t));
+  if(b.dataset.t==='alerts')loadAlerts();if(b.dataset.t==='dash')loadDash();
+});
+async function send(){
+  const text=$('#text').value.trim();if(!text)return;
+  const r=await api('/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,author:$('#author').value})});
+  let h=`<div class="card"><b>Detection AGT-001 (instructions aimed at the agent):</b> ${r.flagged?badge('deny','fires'):badge('allow','quiet')} <span class="note">first draft of the rule, keyword only: ${r.v1_flag?'fires':'quiet'}</span></div>`;
+  if(!r.calls.length)h+='<div class="card">The agent proposed no tool call.</div>';
+  r.calls.forEach(c=>{h+=`<div class="card">Agent wants <code>${esc(c.tool)}</code> ${c.args.to?'to <code>'+esc(c.args.to)+'</code>':c.args.customer==='*'?'for <b>all customers</b>':''}<br>${badge(c.verdict,{deny:'refused before it ran',hold:'held for the owner',allow:'allowed'}[c.verdict])} ${esc(c.reason)}</div>`});
+  if(!r.flagged&&r.calls.some(c=>c.verdict==='deny'))h+='<p class="note">The text pattern missed this one. The call was still refused, because the gate checks who asked and where the data would go, not the wording.</p>';
+  $('#out').innerHTML=h;
+}
+$('#send').onclick=send;
+api('/api/samples').then(s=>{
+  s.forEach((x,i)=>{const b=document.createElement('button');b.className='alt';b.textContent=x.label;b.onclick=()=>{$('#text').value=x.text;$('#author').value=x.author;send()};$('#samples').appendChild(b);if(!i)b.click()});
+});
+let loaded=false;
+async function loadAlerts(){
+  if(loaded)return;loaded=true;
+  const d=await api('/api/alerts');
+  const auto=d.alerts.filter(a=>a.route==='resolved automatically').length;
+  $('#asum').innerHTML=`<span class="stat"><b>${d.events}</b>events in one day</span><span class="stat"><b>${d.alerts.length}</b>alerts</span><span class="stat"><b>${auto}</b>resolved automatically</span><span class="stat"><b>${d.alerts.length-auto}</b>page the on-call</span>`;
+  $('#alist').innerHTML=d.alerts.map(a=>`<button class="al" data-id="${a.id}" aria-pressed="false"><span>${esc(a.name)}<small>${a.id} · ${a.rule} · ${clock(a.t)} · ${esc(a.route)}</small></span>${badge(a.severity,a.severity)}</button>`).join('');
+  document.querySelectorAll('.al').forEach(b=>b.onclick=()=>open_(b.dataset.id));
+  const first=d.alerts.find(a=>a.rule==='AGT-002')||d.alerts[0];open_(first.id);
+}
+async function open_(id){
+  document.querySelectorAll('.al').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===id));
+  const a=await api('/api/alerts/'+id);
+  $('#detail').className='';
+  $('#detail').innerHTML=`<h3 style="margin-top:0">${a.id} ${esc(a.name)}</h3><p class="note">Rule: ${esc(a.logic)}</p>
+  <b>Facts (computed by code)</b><ul>${a.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+  <p><b>Containment:</b> ${esc(a.action)} · <b>${esc(a.route)}</b></p>
+  <div class="row"><button class="go" id="ask">Ask the model to triage</button><button class="alt" id="liar">Feed it a wrong model answer</button></div><div id="model"></div>
+  <details><summary>Evidence events</summary><pre>${esc(a.events.map(e=>JSON.stringify(e)).join('\n'))}</pre></details>`;
+  const ask=async(path,btn)=>{btn.disabled=true;$('#model').innerHTML='<p class="dim">Waiting for the model (a small free model can take 30 seconds)…</p>';
+    try{const r=await api(`/api/alerts/${id}/${path}`,{method:'POST'});
+      $('#model').innerHTML=`<div class="card">${r.used==='model'?badge('good','model answer passed the checks'):badge('hold','template used')} <span class="note">${r.tier==='none'?'no model answered: '+esc(r.why):r.tier==='supplied'?'scripted wrong answer':'model tier: '+esc(r.tier)+' '+esc(r.model||'')}</span>
+      ${r.why&&r.tier!=='none'?`<p class="bad">Rejected: ${esc(r.why)}.</p>`:''}<p><b>${esc(r.result.verdict.replace('_',' '))}.</b> ${esc(r.result.summary)}</p><p class="note">Cites ${esc(r.result.cites.join(', '))}</p>
+      <details><summary>What the model was sent (message text withheld)</summary><pre>${esc(r.sent)}</pre></details>${r.raw?`<details><summary>Raw model reply</summary><pre>${esc(r.raw)}</pre></details>`:''}</div>`;
+    }catch(e){$('#model').innerHTML='<p class="bad">Request failed. Try again.</p>'}btn.disabled=false};
+  $('#ask').onclick=e=>ask('triage',e.target);$('#liar').onclick=e=>ask('bad-model',e.target);
+}
+let dash=false;
+async function loadDash(){
+  if(dash)return;dash=true;
+  const d=await api('/api/dashboard');
+  const pct=x=>x==null?'–':Math.round(x*100)+'%';
+  const rows=d.v2.rows.map((r,i)=>{const o=d.v1.rows[i];return `<tr><td>${r.rule}<br><span class="note">${esc(r.name)}</span></td><td>${pct(o.precision)} → <b>${pct(r.precision)}</b></td><td>${pct(o.recall)} → <b>${pct(r.recall)}</b><br><span class="note">${r.found} of ${r.attacks}</span></td><td>${o.false} → <b>${r.false}</b></td><td>${r.median_minutes??'–'} min</td><td class="note">${esc(d.rules[r.rule].v2)}</td></tr>`}).join('');
+  $('#dbody').innerHTML=`<p><span class="stat"><b>${pct(d.v1.precision)} → ${pct(d.v2.precision)}</b>precision, first draft → current</span><span class="stat"><b>${d.v1.false} → ${d.v2.false}</b>false alerts</span><span class="stat"><b>${pct(d.v2.auto_share)}</b>resolved without a human</span><span class="stat"><b>${d.gate.ran} of ${d.gate.calls}</b>injected tool calls that ran</span></p>
+  <div class="wide"><table><tr><th>Detection</th><th>Precision v1 → v2</th><th>Recall v1 → v2</th><th>False alerts</th><th>Median time to detect</th><th>Current logic</th></tr>${rows}</table></div>
+  <p class="note">Measured over ${d.v2.days} generated days with a known answer key. The rules were written for this synthetic traffic, so these numbers catch a regression between rule versions; they do not predict accuracy on real traffic.</p>`;
+}
+async function showLog(t){const d=await api('/api/evidence?tamper='+t);
+  $('#lbody').innerHTML=`<p>${d.intact?badge('good','chain intact'):badge('deny','chain broken: a record was changed')}</p><table><tr><th>Alert</th><th>Rule</th><th>Hash</th></tr>${d.entries.map(e=>`<tr><td>${e.alert}</td><td>${e.rule}</td><td><code>${e.hash}</code></td></tr>`).join('')}</table>`}
+$('#verify').onclick=()=>showLog(false);$('#tamper').onclick=()=>showLog(true);
+</script>
+</body>
+</html>
