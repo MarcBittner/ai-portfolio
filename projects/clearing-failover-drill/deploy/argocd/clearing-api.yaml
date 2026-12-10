@@ -1,0 +1,26 @@
+# One Application per region. Sync is manual so a drill or incident can freeze every region at once.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: clearing-api
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - region: us-east-1
+          - region: us-west-2
+          - region: eu-west-1
+          - region: eu-central-1
+  template:
+    metadata:
+      name: "clearing-api-{{region}}"
+    spec:
+      project: clearing
+      source:
+        repoURL: https://example.com/clearing/deploy.git
+        targetRevision: main
+        path: "overlays/{{region}}"
+      destination:
+        name: "clearing-{{region}}"
+        namespace: clearing
