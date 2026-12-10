@@ -20,26 +20,28 @@ func (e *Environment) Facts(kind string) (facts, fallback string, ok bool) {
 			i.From, i.To, i.ErrorPct, i.LimitPct, i.NodesMoved, i.NodesTotal, i.Cause)
 		return facts, fallback, true
 	case "security":
-		var mods, asks []string
-		for _, m := range e.Plan.Modules {
-			mods = append(mods, m.Name)
-		}
+		var open []string
 		for _, f := range e.Plan.Findings {
-			asks = append(asks, f.Code+": "+f.Fix)
+			open = append(open, f.Detail+" "+f.Fix)
 		}
-		open := "none"
-		if len(asks) > 0 {
-			open = strings.Join(asks, " ")
+		need := "We need nothing from you except approval of this plan."
+		if len(open) > 0 {
+			need = "Before we can apply anything: " + strings.Join(open, " ")
 		}
-		model := "a dedicated deployment in your own cloud account"
+		where := "a dedicated deployment in your own " + strings.ToUpper(s.Cloud) + " account"
 		if !e.dedicated() {
-			model = "a tenant on the shared platform"
+			where = "a tenant on our shared " + strings.ToUpper(s.Cloud) + " platform"
 		}
-		facts = fmt.Sprintf("We will provision %s on %s in region %s. Standard modules, in order: %s. Open items: %s",
-			model, strings.ToUpper(s.Cloud), s.Region, strings.Join(mods, ", "), open)
-		fallback = fmt.Sprintf("We plan %s on %s in %s, built from %d standard modules. Open items before we can apply: %s",
-			model, strings.ToUpper(s.Cloud), s.Region, len(mods), open)
-		return facts, fallback, true
+		var guard map[string]string
+		for _, m := range e.Plan.Modules {
+			if m.Name == "guardrails" {
+				guard = m.Vars
+			}
+		}
+		build := fmt.Sprintf("We will build %s in %s from %d standard modules.", where, s.Region, len(e.Plan.Modules))
+		safe := fmt.Sprintf("Network traffic is denied by default, data is encrypted with a %s-managed key, and audit logs are kept for %s days.", guard["kms_key"], guard["audit_retention_days"])
+		fallback = build + " " + safe + " " + need
+		return fallback, fallback, true
 	}
 	return "", "", false
 }
