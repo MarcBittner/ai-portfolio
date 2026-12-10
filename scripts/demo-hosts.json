@@ -137,6 +137,7 @@
  "onprem-to-gcp-migration-planner": "B",
  "operator-run-console": "B",
  "outage-replay-pilot-workbench": "A",
+ "patient-record-access-monitor": "A",
  "paved-road-service-scaffolder": "A",
  "pay-app-reconciliation-agent": "A",
  "payer-call-agent-desk": "A",
