@@ -3833,5 +3833,10 @@
     "name": "spec-coverage-journey-gate",
     "tag": "When coding agents write the code, someone has to decide what ships. This demo takes a written task for a small driver-compliance app, lets an agent write the tests and then the code, and puts the result through a gate that no model can talk its way past.",
     "url": "https://spec-coverage-journey-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "therapy-benefits-check-desk",
+    "tag": "Reads an insurance card, the insurer's benefits page and an intake note, scores every coverage field from its evidence and hands uncertain checks to a person with the question to ask.",
+    "url": "https://therapy-benefits-check-desk.demo.tanglement.ai"
   }
 ]
