@@ -746,5 +746,6 @@
  "agent-vendor-scorecard": "https://agent-vendor-scorecard.demo.tanglement.ai",
  "market-api-slow-query-tracer": "https://market-api-slow-query-tracer.demo.tanglement.ai",
  "restricted-network-control-evidence": "https://restricted-network-control-evidence.demo.tanglement.ai",
- "security-request-intake-desk": "https://security-request-intake-desk.demo.tanglement.ai"
+ "security-request-intake-desk": "https://security-request-intake-desk.demo.tanglement.ai",
+ "agent-change-delivery-board": "https://agent-change-delivery-board.demo.tanglement.ai"
 }
