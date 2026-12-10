@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily restore and alert evidence for regulated cloud environments</title>
+<link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:23px;margin:0 0 6px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:16px;margin-top:16px}
+button{font:inherit;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;margin:0 6px 6px 0}
+button.alt{background:#fff;color:#1d4ed8}button.on{background:#1d4ed8;color:#fff}
+select{font:inherit;padding:4px;margin:0 6px 6px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ee;vertical-align:top}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{border:1px solid #dde1e7;border-left:6px solid #15803d;border-radius:6px;padding:10px}
+.card.notmet{border-left-color:#b91c1c}.card.unproven{border-left-color:#a16207}
+.pass,.proven{color:#15803d;font-weight:600}.fail,.notmet{color:#b91c1c;font-weight:600}.unproven{color:#a16207;font-weight:600}
+.card.proven,.card.notmet,.card.unproven{color:#1b2430;font-weight:400}
+.note{color:#5b6776;font-size:13px}.msg{background:#eef2ff;border-radius:6px;padding:8px 10px;margin-top:8px}
+.err{color:#b91c1c}
+.dot{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:3px;background:#15803d}
+.dot.notmet{background:#b91c1c}.dot.unproven{background:#d4a017}
+pre{background:#101826;color:#d7e0ee;padding:10px;border-radius:6px;max-height:320px;overflow:auto;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can you prove it today? Restore and alert evidence for regulated clouds</h1>
+<p>For a team running several regulated cloud environments. Every morning this job <b>restores each backup</b> and compares it with what was backed up, <b>fires a test alert</b> and follows it to the person on call, and writes the result as a <b>machine-readable record</b> mapped to NIST 800-53 controls. A check that did not report counts as unproven, never as a pass.</p>
+<p class="note">All environments are made up. The restore and comparison really run on a small database; restore minutes are modelled from each environment's stated size. This is not a FedRAMP assessment.</p>
+
+<section>
+<h2>1. Today's run</h2>
+<div id="samples"></div>
+<div class="note">Or break something yourself: <select id="env"></select><select id="fault"></select><button id="inject" class="alt">Inject and re-run</button></div>
+<div id="err" class="err"></div>
+<p id="summary"></p>
+<div class="cards" id="posture"></div>
+</section>
+
+<section>
+<h2>2. What failed, and the runbook fix</h2>
+<p class="note">"Draft on-call note" asks a model to write the handover. Code rejects a draft that adds a number or suggests weakening the check.</p>
+<div id="fails"></div>
+</section>
+
+<section>
+<h2>3. Last 14 days</h2>
+<p class="note">One square per day, oldest first. Green proven, red not met, yellow unproven. Earlier days are scripted sample data.</p>
+<div class="scroll"><table id="history"></table></div>
+</section>
+
+<section>
+<h2>4. The evidence record</h2>
+<p class="note">One record per check per environment, passes included, each carrying the hash of the one before it. Exported in the OSCAL assessment-results layout (not validated against the official schema).</p>
+<button id="show" class="alt">Show OSCAL JSON</button><button id="dl" class="alt">Download</button><button id="ver" class="alt">Verify chain</button><button id="tamper" class="alt">Edit a record, then verify</button>
+<div id="verout"></div>
+<pre id="json" hidden></pre>
+<div class="scroll"><table><thead><tr><th>#</th><th>Environment</th><th>Check</th><th>Result</th><th>NIST 800-53</th><th>Record hash</th></tr></thead><tbody id="records"></tbody></table></div>
+</section>
+
+<section>
+<h2>5. Check the checks</h2>
+<p class="note">Each fault is injected into each environment on three days. A run counts only if the right check flags it and nothing else does.</p>
+<button id="eval" class="alt">Run the test set</button><div id="evalout"></div>
+</section>
+<p class="note">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/daily-restore-alert-evidence">README</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cls = s => s.replace(' ', '');
+let setup, report, faults = {};
+async function api(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'request rejected');
+  return j;
+}
+async function run() {
+  $('err').textContent = '';
+  try { report = await api('/api/run', {faults}); render(); } catch (e) { $('err').textContent = e.message; }
+}
+const envName = k => report.posture.find(p => p.environment === k).name;
+function render() {
+  const s = report.summary;
+  $('summary').innerHTML = `<b>${report.day}</b>: <span class="pass">${s.pass} passed</span>, <span class="fail">${s.fail} failed</span>, <span class="unproven">${s.unproven} unproven</span>`;
+  $('posture').innerHTML = report.posture.map(p => `<div class="card ${cls(p.state)}"><b>${esc(p.name)}</b><br><span class="note">${esc(p.about)} · ${esc(p.cloud)}</span><br>
+    <span class="${cls(p.state)}">${p.state === 'proven' ? 'Proven today' : p.state === 'not met' ? 'Standard not met' : 'Unproven today'}</span><br>
+    <span class="note">${[['rpo_hours', 'lose at most', 'h'], ['rto_minutes', 'restore in', 'min'], ['alert_minutes', 'page in', 'min']].map(([k, l, u]) => `${l} ${p.targets[k]} ${u}${p.overrides.includes(k) ? ' (client override)' : ''}`).join('<br>')}</span></div>`).join('');
+  const bad = report.records.filter(r => r.status !== 'pass');
+  $('fails').innerHTML = bad.map(r => `<div class="msg"><span class="${r.status}">${r.status.toUpperCase()}</span> <b>${esc(envName(r.environment))}</b>: ${esc(setup.checks[r.check].title)}
+    <ul>${r.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${r.runbook_steps.map(x => `<div><b>Runbook fix:</b> ${esc(x)}</div>`).join('')}
+    <button class="alt" data-n="${r.record}">Draft on-call note</button><div id="n${r.record}"></div></div>`).join('') || '<p class="pass">Nothing failed. Every environment has proof for today.</p>';
+  $('history').innerHTML = report.posture.map(p => `<tr><td>${esc(p.name)}</td><td style="white-space:nowrap">${report.history.map(d => `<span class="dot ${cls(d.states[p.environment])}" title="${d.day}: ${d.states[p.environment]}"></span>`).join('')}</td><td class="note">${report.history.filter(d => d.states[p.environment] === 'proven').length} of ${report.history.length} days proven</td></tr>`).join('');
+  $('records').innerHTML = report.records.map(r => `<tr><td>${r.record}</td><td>${esc(envName(r.environment))}</td><td>${r.check}</td><td class="${r.status}">${r.status}</td><td>${r.controls.join(', ')}</td><td><code>${r.hash.slice(0, 12)}</code></td></tr>`).join('');
+  $('verout').innerHTML = ''; $('json').hidden = true;
+}
+$('fails').onclick = async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const r = report.records[b.dataset.n - 1], box = $('n' + r.record);
+  box.textContent = 'Asking the model (a small free model, can take half a minute)...';
+  try {
+    const out = await api('/api/note', {faults, environment:r.environment, check:r.check});
+    box.innerHTML = `<p>${esc(out.text)}</p><span class="note">${esc(out.label || out.tier)}</span>`;
+  } catch (e) { box.textContent = e.message; }
+};
+function choose(key) {
+  faults = JSON.parse(JSON.stringify(setup.samples[key].faults));
+  document.querySelectorAll('#samples button').forEach(b => b.classList.toggle('on', b.dataset.s === key));
+  run();
+}
+$('samples').onclick = ev => { const b = ev.target.closest('button'); if (b) choose(b.dataset.s); };
+$('inject').onclick = () => {
+  const e = $('env').value, f = $('fault').value;
+  faults[e] = [...new Set([...(faults[e] || []), f])];
+  document.querySelectorAll('#samples button').forEach(b => b.classList.remove('on'));
+  run();
+};
+async function showVerify(records) {
+  const v = await api('/api/verify', {records});
+  $('verout').innerHTML = `<div class="msg ${v.intact ? 'pass' : 'fail'}">${v.intact ? `Chain intact: ${v.checked} records.` : `Chain broken at record ${v.broken_at}. The edit is detected.`}</div>`;
+}
+$('ver').onclick = () => showVerify(report.records);
+$('tamper').onclick = () => {
+  const copy = JSON.parse(JSON.stringify(report.records));
+  const t = copy.find(r => r.status !== 'pass') || copy[0];
+  t.status = t.status === 'pass' ? 'fail' : 'pass';
+  showVerify(copy);
+};
+$('show').onclick = async () => { $('json').textContent = JSON.stringify(await api('/api/oscal', {faults}), null, 2); $('json').hidden = false; };
+$('dl').onclick = async () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(await api('/api/oscal', {faults}), null, 2)], {type:'application/json'}));
+  a.download = `assessment-results-${report.day}.json`; a.click();
+};
+$('eval').onclick = async () => {
+  const e = await api('/api/eval');
+  $('evalout').innerHTML = '<table>' + e.rows.map(r => `<tr><td>${esc(r.case)}</td><td class="${r.caught === r.runs ? 'pass' : 'fail'}">${r.caught} of ${r.runs}</td></tr>`).join('') + '</table>';
+};
+(async () => {
+  setup = await api('/api/setup');
+  $('samples').innerHTML = Object.entries(setup.samples).map(([k, v]) => `<button class="alt" data-s="${k}">${esc(v.label)}</button>`).join('');
+  $('env').innerHTML = [['benefits', 'Benefits portal'], ['casework', 'Case management'], ['grants', 'Grants ledger'], ['records', 'Records archive']].map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('fault').innerHTML = Object.entries(setup.faults).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+  choose('bad_day');
+})();
+</script>
+</body>
+</html>
