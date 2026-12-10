@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freight invoice auditor: demurrage and detention charges checked against terminal and carrier events</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:16px}header span{display:block;color:var(--dim);font-size:13px}
+main{max-width:1150px;margin:0 auto;padding:18px 24px 60px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:2px 4px 2px 0}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.b{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#2a3350}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+select,textarea,input{font:inherit;font-size:13px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+textarea{width:100%;min-height:70px}
+.note{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--s2)}
+.label{font-size:12px;color:var(--warn)}.hint{color:var(--dim);font-size:13px;margin:0 0 8px}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;max-height:240px}
+.cal{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.day{border:1px solid var(--line);border-radius:6px;padding:4px 7px;font-size:11.5px;min-width:92px;background:var(--s2)}.day b{display:block}.day.CHARGEABLE{border-color:var(--ok)}.day.bad2{border-color:var(--bad)}
+tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:var(--s2)}.big{display:flex;gap:26px;flex-wrap:wrap;margin:8px 0}.big div b{display:block;font-size:22px}.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><b>Freight invoice auditor</b><span>Is this demurrage and detention invoice right? Two event feeds that do not quite agree, one carrier invoice, and the rule behind every disputed dollar. Code decides every amount; the model only reads notices and words the dispute. All data is fictional.</span></header>
+<main>
+<div class="card" id="s1"><h2>1. Audit the invoice</h2>
+<p class="hint" id="invline"></p>
+<button id="run">Audit invoice</button>
+<div id="totals"></div><div class="scroll" id="lines"></div><div id="detail"></div></div>
+
+<div class="card" id="s2"><h2>2. What the data feeds sent</h2>
+<p class="hint">One feed uses terminal codes and timestamps, the other carrier event names and dates. Repeats are dropped, unknown codes are listed, and a disagreement that changes money goes to a person.</p>
+<div id="feeds" class="dim">Run the audit to see what arrived.</div></div>
+
+<div class="card" id="s3"><h2>3. A notice arrives as plain text</h2>
+<p class="hint">The model turns it into a dated exception. Code accepts it only if every date is actually written in the notice. A person applies it, and the invoice is re-audited.</p>
+<button id="n1">Yard-full advisory</button><button id="n2">Vague advisory</button>
+<textarea id="notice"></textarea>
+<button id="read">Read the notice</button> <input id="who" placeholder="your name" value="Demo reviewer"> <button id="apply" disabled>Apply and re-audit</button>
+<div id="nout"></div></div>
+
+<div class="card" id="s4"><h2>4. Dispute the overcharges</h2>
+<p class="hint">The model writes the opening. Code rejects any amount or container that the audit did not produce. Nothing is sent without a named person, and lines under review are held back.</p>
+<button id="draft">Draft the dispute</button> <button id="sendno" disabled>Try sending with no approver</button> <button id="send" disabled>Approve and send (simulated)</button>
+<div id="dout"></div></div>
+
+<div class="card" id="s5"><h2>5. Does the audit hold up?</h2>
+<button id="eval">Run the eval</button> <button id="log">Show the log</button>
+<div id="evalout"></div></div>
+<p class="dim">How it works: <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/demurrage-invoice-auditor#technical-details">technical details</a>.</p>
+</main>
+<script>
+const SID=Math.random().toString(36).slice(2,12);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=n=>'$'+Number(n).toLocaleString('en-US');
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({detail:'server error '+r.status}));if(!r.ok)throw new Error(j.detail||r.status);return j}
+function wire(id,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){alertIn(b,e.message)}finally{b.disabled=false}}}
+function alertIn(b,msg){const c=b.closest('.card');let n=c.querySelector('.err');if(!n){n=document.createElement('div');n.className='note err bad';c.appendChild(n)}n.textContent=msg}
+const clearErr=id=>$(id).querySelector('.err')?.remove();
+let STATE,RESULT,SEL;
+const cls={ok:'ok',dispute:'bad',review:'warn'};
+function render(res){RESULT=res;const t=res.totals;
+  $('totals').innerHTML=`<div class="big"><div>Billed<b>${usd(t.billed)}</b></div><div class="bad">To dispute<b id="tdis">${usd(t.dispute)}</b></div><div class="warn">Needs a person<b>${usd(t.review)}</b></div><div class="ok">Lines correct<b>${t.lines_ok} of ${res.lines.length}</b></div></div><p class="hint">Click a line to see it day by day.</p>`;
+  $('lines').innerHTML='<table><tr><th>Line</th><th>Container</th><th>Charge</th><th>Billed days</th><th>Billed</th><th>Allowed</th><th>Verdict</th><th>Rule that fired</th></tr>'+res.lines.map(r=>`<tr class="pick" data-l="${r.line}"><td>${r.line}</td><td>${r.container}</td><td>${r.charge}</td><td>${r.from.slice(5)} to ${r.to.slice(5)}</td><td>${usd(r.billed)}</td><td>${r.verdict==='review'?usd(r.range?r.range[0]:0)+' or '+usd(r.range?r.range[1]:r.billed):usd(r.allowed)}</td><td class="${cls[r.verdict]}"><b>${r.verdict==='ok'?'correct':r.verdict}</b></td><td>${r.findings.map(f=>`<span class="b">${f.rule}</span> ${esc(f.text)} (${usd(f.amount)})`).join('<br>')}</td></tr>`).join('')+'</table>';
+  document.querySelectorAll('tr.pick').forEach(tr=>tr.onclick=()=>detail(tr.dataset.l));
+  detail(SEL||'L3');
+  const f=res.feeds;
+  $('feeds').className='';
+  $('feeds').innerHTML=`<div class="big"><div>Terminal rows<b>${f.terminal_rows}</b></div><div>Carrier rows<b>${f.carrier_rows}</b></div><div>Confirmed by both<b>${f.confirmed_by_both}</b></div><div>Repeats dropped<b>${f.repeats_dropped}</b></div></div>`+f.conflicts.map(c=>`<div class="note warn">Feeds disagree: ${c.container} ${c.event.replace('_',' ')} on ${c.dates.join(' vs ')}</div>`).join('')+f.unmapped.map(u=>`<div class="note dim">Unknown ${u.source} code "${esc(u.code)}" for ${u.container}: listed, not guessed.</div>`).join('')}
+function detail(id){SEL=id;const r=RESULT.lines.find(x=>x.line===id);if(!r)return;
+  document.querySelectorAll('tr.pick').forEach(tr=>tr.classList.toggle('sel',tr.dataset.l===id));
+  $('detail').innerHTML=`<div class="note"><b>${r.line} · ${r.container} · ${r.charge}</b>`+(r.calendar.length&&r.verdict!=='review'?'<div class="cal">'+r.calendar.map(d=>`<div class="day ${d.status==='CHARGEABLE'?'CHARGEABLE':'bad2'}"><b>${d.date.slice(5)}</b>${d.status.toLowerCase().replace('_',' ')}<br>${usd(d.billed)} billed<br>${usd(d.allowed)} owed</div>`).join('')+'</div>':'<p>'+r.findings.map(f=>esc(f.text)).join('; ')+(r.verdict==='review'?'. Not disputed automatically.':'.')+'</p>')+'</div>'}
+wire('run',async()=>render(await api('/api/audit',{})));
+$('n1').onclick=()=>{$('notice').value=STATE.notices.congestion};
+$('n2').onclick=()=>{$('notice').value=STATE.notices.vague};
+wire('read',async()=>{clearErr('s3');$('nout').innerHTML='<div class="note dim">Reading…</div>';
+  const o=await api('/api/notice/read',{text:$('notice').value});
+  $('nout').innerHTML=`<div class="note" id="prop">${o.proposal?`<b class="ok">Proposed:</b> no empty return appointments ${o.proposal.from} to ${o.proposal.to}`:'<b class="warn">Nothing to apply.</b>'}<br><span class="dim">Check: ${esc(o.check)}</span><br><span class="label">read by ${esc(o.source)} · ${esc(o.tier)} · ${esc(o.label)}</span></div>`;
+  setTimeout(()=>{$('apply').disabled=!o.proposal},0)});
+wire('apply',async()=>{clearErr('s3');const o=await api('/api/notice/apply',{approver:$('who').value});render(o.audit);SEL='L6';detail('L6');
+  $('nout').innerHTML+=`<div class="note ok" id="applied">Applied. Amount to dispute went from ${usd(o.before)} to ${usd(o.after)}.</div>`;$('dout').innerHTML='';
+  setTimeout(()=>{$('apply').disabled=true;$('send').disabled=$('sendno').disabled=true},0)});
+wire('draft',async()=>{clearErr('s4');$('dout').innerHTML='<div class="note dim">Drafting…</div>';
+  const o=await api('/api/dispute/draft',{});
+  $('dout').innerHTML=`<pre id="letter" style="white-space:pre-wrap">${esc(o.text)}</pre><div class="${o.checks_passed?'ok':'bad'}">${esc(o.check)}</div><div class="label">opening: ${esc(o.tier)} · ${esc(o.label)}</div>`;
+  $('send').disabled=$('sendno').disabled=!o.checks_passed});
+wire('sendno',async()=>{clearErr('s4');await api('/api/dispute/send',{approver:''})});
+wire('send',async()=>{clearErr('s4');const o=await api('/api/dispute/send',{approver:$('who').value});
+  $('dout').innerHTML+=`<div class="note ok" id="sent">Sent (simulated). Held for review: ${o.held_for_review.join(', ')||'none'}.</div>`});
+wire('eval',async()=>{const e=await api('/api/eval');
+  $('evalout').innerHTML=`<div class="note ${e.passed?'ok':'bad'}" id="gate">Regression gate ${e.passed?'PASS':'FAIL'}: ${e.cases} hand-labelled invoice lines, notices ${e.notices} on the date rules, invented amount ${e.invented_amount_refused?'refused':'accepted'}.</div><table><tr><th>Rule</th><th>Expected</th><th>Found</th><th>Correct</th></tr>${e.per_rule.map(p=>`<tr><td>${p.rule}</td><td>${p.expected}</td><td>${p.found}</td><td>${p.correct}</td></tr>`).join('')}</table><p class="dim">A small synthetic set: it catches regressions in the rules, it does not measure accuracy on real invoices.</p>`});
+wire('log',async()=>{const l=await api('/api/log');$('evalout').innerHTML=`<div class="note">Hash chain ${l.chain_ok?'verifies':'is broken'}.</div><pre>${l.entries.map(e=>`${e.n}. ${esc(e.who)} · ${e.action} · ${esc(e.detail)} · ${e.hash}`).join('\n')||'empty'}</pre>`});
+api('/api/state').then(s=>{STATE=s;$('notice').value=s.notices.congestion;
+  $('invline').textContent=`Invoice ${s.invoice.number} from ${s.invoice.carrier}, issued ${s.invoice.issued}. Tariff: demurrage ${usd(s.tariff.demurrage.rate)} a day after ${s.tariff.demurrage.free_days} free working days; detention ${usd(s.tariff.detention.rate)} a day after ${s.tariff.detention.free_days} free days.`;
+  $('lines').innerHTML='<table><tr><th>Line</th><th>Container</th><th>Charge</th><th>Billed days</th><th>Billed</th></tr>'+s.lines.map(r=>`<tr><td>${r.line}</td><td>${r.container}</td><td>${r.charge}</td><td>${r.from.slice(5)} to ${r.to.slice(5)}</td><td>${usd(r.rate*((new Date(r.to)-new Date(r.from))/864e5+1))}</td></tr>`).join('')+'</table>'});
+</script>
+</body>
+</html>
