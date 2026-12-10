@@ -7,7 +7,7 @@ Live: https://grid-command-path-tracer.demo.tanglement.ai
 ## Try it (about three minutes)
 
 1. The page opens on a command that never reached the site gateway, four minutes before the event. The hop is outlined in red and the current response is "wait".
-2. Press "Ask the model" (or "Use the rule planner"). A passing answer fails over to the cellular link and pages nobody, because the fix lands in time. Each rule shows pass or fail, and the page says which one answered.
+2. Press "Use the rule planner" (or "Ask the model"). It fails over to the cellular link and pages nobody, because the fix lands in time. Each rule shows pass or fail, and the page says which one answered.
 3. Press "Approve" to get the runbook step, with how to verify it and a timeline ready for the postmortem.
 4. Click Site B, where the battery controller did not accept the command, then press 'Try "just resend it, page nobody" by hand'. It is blocked, because the command may already have run, and Approve returns an error.
 5. Click Site E: the command is still inside its time budget, so the page that was sent for it is flagged as noise.
