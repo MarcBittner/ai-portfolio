@@ -7,6 +7,7 @@
  "agent-action-incident-gateway": "A",
  "agent-action-trace-auditor": "A",
  "agent-capability-harness": "B",
+ "agent-change-delivery-board": "B",
  "agent-code-security-control-plane": "B",
  "agent-explanation-trace-desk": "A",
  "agent-fleet-enterprise-controls": "B",
