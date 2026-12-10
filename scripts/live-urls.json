@@ -697,5 +697,6 @@
  "drug-label-answer-gate": "https://drug-label-answer-gate.demo.tanglement.ai",
  "source-collection-replay-desk": "https://source-collection-replay-desk.demo.tanglement.ai",
  "detections-in-git": "https://detections-in-git.demo.tanglement.ai",
- "sealed-model-installer": "https://sealed-model-installer.demo.tanglement.ai"
+ "sealed-model-installer": "https://sealed-model-installer.demo.tanglement.ai",
+ "artifact-promotion-gate": "https://artifact-promotion-gate.demo.tanglement.ai"
 }
