@@ -99,7 +99,7 @@ async function pick(key){
 $('#apply').onclick=async()=>{
   try{
     const r=await api('/api/apply',{scenario:scen,fix,approver:$('#who').value.trim()});
-    chart(r.lag);const h=$('#headline');h.className='status ok';h.textContent=`Recovered ${r.recovered_in} minutes after approval. No events lost.`;
+    chart(r.lag);const h=$('#headline');h.className='status ok';h.textContent=(r.recovered_in?`Recovered ${r.recovered_in} minutes after approval.`:'Recovered within a minute of approval.')+' No events lost.';
     $('#review').textContent=r.review.markdown;$('#tf').textContent=r.review.terraform;$('#after').classList.remove('hidden');$('#amsg').textContent='Applied (simulated).';
   }catch(e){$('#amsg').textContent=e.message}
 };

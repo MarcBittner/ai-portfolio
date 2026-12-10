@@ -34,15 +34,18 @@ def metrics(key: str) -> dict:
 
 def evidence(key: str) -> list[dict]:
     m = metrics(key)
-    release = ("31 minutes ago" if m["parser_release_min_ago"] < 60 else "3 days ago")
-    connector = (f"{m['silent'][0]} {m['silent'][1]} connector: 0 events for 30 minutes; last API reply 401 token expired."
-                 if m["silent"] else "All connectors delivered events in the last minute.")
+    silent = m["silent"]
+    connector = (f"{silent[0]} {silent[1]} connector sent 0 events for {sim.NOW - sim.FAULT_AT + 1} minutes; last API reply 401 token expired."
+                 if silent else "All connectors delivered events in the last minute: normal.")
+    share = m["top_share"]
+    parse, detect, p95 = m["parse_cap"], m["detect_cap"], m["enrich_p95_ms"]
+    recent = m["parser_release_min_ago"] < 60
     lines = [
-        ("queue", f"Largest customer is {m['top_customer']} with {m['top_share']}% of incoming events."),
-        ("parser", f"Parse stage capacity is {m['parse_cap']}k events/min (normal {sim.PARSE_CAP}k)."),
-        ("deploy", f"Last parser release shipped {release}."),
-        ("detect", f"Detection stage capacity is {m['detect_cap']}k events/min (normal {sim.DETECT_CAP}k)."),
-        ("model", f"AI enrichment call p95 is {m['enrich_p95_ms']} ms (normal 420 ms); rules wait for it."),
+        ("queue", f"Largest customer is {m['top_customer']} with {share}% of incoming events: {'far above the usual 26%' if share > 40 else 'normal'}."),
+        ("parser", f"Parse stage capacity is {parse}k events/min: " + (f"down from {sim.PARSE_CAP}k." if parse < sim.PARSE_CAP else "normal.")),
+        ("deploy", "A new parser release shipped 31 minutes ago." if recent else "No parser release in the last 3 days."),
+        ("detect", f"Detection stage capacity is {detect}k events/min: " + (f"down from {sim.DETECT_CAP}k." if detect < sim.DETECT_CAP else "normal.")),
+        ("model", f"AI enrichment call p95 is {p95} ms: " + ("20 times slower than usual, and rules wait for it." if p95 > 2000 else "normal.")),
         ("connector", connector),
     ]
     return [{"id": f"E{i}", "kind": k, "text": t} for i, (k, t) in enumerate(lines, 1)]
@@ -61,8 +64,14 @@ def rules(key: str) -> dict:
     return {"cause": cause, "text": CAUSES[cause], "cites": cites}
 
 
-SYSTEM = ("You triage a security event pipeline incident. Reply on one line exactly as: CAUSE=<id> EVIDENCE=<ids>. "
-          "Cause ids: " + "; ".join(f"{k} = {v}" for k, v in CAUSES.items()) + ". Cite only the evidence lines that show the fault.")
+SYSTEM = "You triage a security event pipeline incident. Find the reading that is abnormal."
+
+
+def prompt(ev: list[dict]) -> str:
+    readings = "\n".join(f"{e['id']} {e['text']}" for e in ev)
+    causes = "\n".join(f"{k}: {v}" for k, v in CAUSES.items())
+    return (f"{readings}\n\nPossible causes:\n{causes}\n\nAnswer with one line in this form and nothing else:\n"
+            "CAUSE=<cause id> EVIDENCE=<the one or two E numbers that are abnormal>")
 
 
 def parse_reply(text: str, ids: set[str]) -> dict | None:
@@ -78,7 +87,7 @@ def triage(key: str, visitor: str = "") -> dict:
     verdict = rules(key)
     model: dict = {"used": False}
     try:
-        reply = llm.chat(SYSTEM, "\n".join(f"{e['id']} {e['text']}" for e in ev), visitor, max_tokens=40, timeout=25)
+        reply = llm.chat(SYSTEM, prompt(ev), visitor, max_tokens=30, timeout=30)
         read = parse_reply(reply.text, {e["id"] for e in ev})
         if read is None:
             model = {"used": False, "why": "the reply did not name a known cause with real evidence ids", "label": reply.label}
@@ -149,7 +158,7 @@ def review(key: str, fix: str, approver: str) -> dict:
         f"- Fault began at minute {sim.FAULT_AT}; paged at minute {minute} ({minute - sim.FAULT_AT} minutes to detect).",
         f"- First customers paging: {', '.join(first)}. Customers outside the objective: {len(hit)}.",
         f"- Cause: {CAUSES[cause]}.",
-        f"- Fix: {result['title']}, approved by {approver}. Recovery {result['recovered_in']} minutes after approval.",
+        f"- Fix: {result['title']}, approved by {approver}. Minutes to recover after approval: {max(1, result['recovered_in'])}.",
         "- Events lost: 0.",
         "",
         "## So it does not come back",
