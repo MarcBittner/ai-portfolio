@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 583 demos run as free
+environment variables. All 585 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 583 demos run as **free live demos on Render**. The LLM-backed demos route
+All 585 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -764,6 +764,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 578 | **posting-stack-graph** | Job posts say a lot about a company: what it runs, and whether it is starting a GenAI project or moving to the cloud. | FastAPI · UI · LLM | [open ↗](https://posting-stack-graph.demo.tanglement.ai) | [README](projects/posting-stack-graph/README.md) |
 | 579 | **rx-patient-agent-safety-desk** | An AI agent for a specialty pharmacy that answers patients by phone and text while their prior authorization is stuck. | FastAPI · UI · LLM | [open ↗](https://rx-patient-agent-safety-desk.demo.tanglement.ai) | [README](projects/rx-patient-agent-safety-desk/README.md) |
 | 580 | **tenant-record-ingest-replay** | A multi-tenant ingestion service for patient lab results. When one customer sends a huge backfill, the others stay inside their latency target. | Go · UI · LLM | [open ↗](https://tenant-record-ingest-replay.demo.tanglement.ai) | [README](projects/tenant-record-ingest-replay/README.md) |
+| 581 | **fleet-posture-remediation-agent** | An agent that does the repeatable part of cluster and cloud security: it lists every cluster and instance, finds what is misconfigured or has drifted from Terraform, and fixes what is safe to fix. | FastAPI · UI · LLM | [open ↗](https://fleet-posture-remediation-agent.demo.tanglement.ai) | [README](projects/fleet-posture-remediation-agent/README.md) |
+| 582 | **issue-to-ship-agent** | A platform that deploys and observes AI agents gets four reports at once: stuck deploys, missing traces, a customer with timeouts, and "the dashboard feels slow". | Python · UI · LLM | [open ↗](https://issue-to-ship-agent.demo.tanglement.ai) | [README](projects/issue-to-ship-agent/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
