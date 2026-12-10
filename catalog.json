@@ -1,5 +1,10 @@
 [
   {
+    "name": "inherited-codebase-first-weeks",
+    "tag": "First six weeks in an inherited SaaS codebase: scan the gaps, fix one thing and ship one thing each week, and block an agent patch that changes a bill nobody asked to change.",
+    "url": "https://inherited-codebase-first-weeks.demo.tanglement.ai"
+  },
+  {
     "name": "rpc-node-failover-router",
     "tag": "Break a blockchain RPC node and compare round robin with a Go router that excludes lagging nodes, hedges slow reads and never resends a write.",
     "url": "https://rpc-node-failover-router.demo.tanglement.ai"
