@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bioreactor run deviation desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0e1116;--card:#171c24;--line:#2a313c;--text:#e6e9ee;--dim:#9aa4b2;--bad:#ff7b72;--warn:#e3b341;--ok:#56d364;--accent:#79c0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 60px}h1{font-size:25px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:0 0 10px;color:var(--dim)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+button{background:#21314a;color:var(--text);border:1px solid #3b5378;border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}button.on{border-color:var(--accent);background:#2c4570}
+input{background:#0e1116;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 9px;font-size:12px;color:var(--dim)}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ok)}code{font-size:12.5px}
+svg{width:100%;height:92px;display:block;background:#0b0e13;border:1px solid var(--line);border-radius:8px}
+.chart{margin-bottom:8px}.chart span{font-size:13px;color:var(--dim)}
+.alert{border-left:3px solid var(--bad);padding:6px 0 6px 12px;margin:10px 0}.alert.flat{border-color:var(--warn)}
+.box{background:#0b0e13;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Bioreactor run deviation desk</h1>
+<p>A bioreactor controller and a lab analyzer record the same run with different IDs, clocks and units. This desk merges them, catches deviations, and has a model explain each alert from the exact rows that triggered it. All data is made up.</p>
+
+<section>
+<h2>1. Pick a run</h2>
+<div class="row" id="runs"></div>
+<div id="merge"></div>
+<div id="charts"></div>
+</section>
+
+<section>
+<h2>2. Alerts, with their source rows</h2>
+<p>Rules decide that something is wrong. The model only explains it, and its answer is thrown out if it cites a row it was not given, states a number that is not in the data, or names a cause the rows do not support.</p>
+<div id="alerts"></div>
+</section>
+
+<section>
+<h2>3. Ask the run history</h2>
+<p>Fourteen runs. The question is turned into a filter, the filter is run by code.</p>
+<div class="row" id="samples"></div>
+<div class="row"><input id="q" size="52" value="Which runs lost dissolved oxygen?" aria-label="question"><button id="ask">Ask</button></div>
+<div id="answer"></div>
+</section>
+
+<section>
+<h2>4. Checks</h2>
+<p>Forty synthetic runs per fault class plus clean runs, and five checks on the guard around the model. A regression gate, not a measure of real-world accuracy.</p>
+<div class="row"><button id="eval">Run checks</button></div>
+<div class="wrap"><table id="evals"></table></div>
+</section>
+</main>
+<script>
+const sid = Math.random().toString(36).slice(2);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path, body) {
+  const r = await fetch(path, {method: body === undefined ? 'GET' : 'POST', headers: {'x-session': sid, 'content-type': 'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'request failed');
+  return d;
+}
+const SIGNALS = [['do','Dissolved oxygen %',30,null],['temp','Temperature °C',36.5,37.5],['ph','pH',6.85,7.25],['glucose','Glucose g/L (lab)',1.5,null],['agitation','Stirrer rpm',null,null]];
+function chart(points, alerts, [key, label, lo, hi]) {
+  const s = points.filter(p => key in p), v = s.map(p => p[key]);
+  const min = Math.min(...v, lo ?? Infinity), max = Math.max(...v, hi ?? -Infinity), span = (max - min) || 1;
+  const x = h => h / 240 * 1000, y = n => 84 - (n - min) / span * 76;
+  const bands = alerts.filter(a => a.signal === key).map(a => `<rect x="${x(a.start_hour)}" y="0" width="${Math.max(x(a.end_hour - a.start_hour), 8)}" height="92" fill="${a.kind === 'flat' ? '#e3b341' : '#ff7b72'}" opacity=".22"/>`).join('');
+  const limits = [lo, hi].filter(n => n !== null).map(n => `<line x1="0" x2="1000" y1="${y(n)}" y2="${y(n)}" stroke="#ff7b72" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>`).join('');
+  return `<div class="chart"><span>${label}</span><svg viewBox="0 0 1000 92" preserveAspectRatio="none">${bands}${limits}<polyline fill="none" stroke="#79c0ff" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${s.map(p => x(p.hour) + ',' + y(p[key])).join(' ')}"/></svg></div>`;
+}
+const rowsTable = rows => `<div class="wrap"><table><tr>${Object.keys(rows[0]).map(k => `<th>${esc(k)}</th>`).join('')}</tr>${rows.map(r => `<tr>${Object.values(r).map(v => `<td><code>${esc(v)}</code></td>`).join('')}</tr>`).join('')}</table></div>`;
+async function show(id) {
+  const d = await api('/api/runs/' + id);
+  document.querySelectorAll('#runs button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  const c = d.raw_sample.controller[0], l = d.raw_sample.lab[0];
+  $('merge').innerHTML = `<p>Merged ${d.points.length} readings. Controller says <code>${esc(c.batch)}</code> at <code>${esc(c.ts_utc)}</code>; the analyzer says <code>${esc(l.sample_id)}</code> at <code>${esc(l.drawn_local)}</code> local time, in mg/dL.</p>` +
+    d.quarantined.map(q => `<p class="warn">Held back: <code>${esc(q.row)}</code> “${esc(q.sample_id || q.batch)}” — ${esc(q.reason)}.</p>`).join('');
+  $('charts').innerHTML = SIGNALS.map(s => chart(d.points, d.alerts, s)).join('');
+  $('alerts').innerHTML = d.alerts.length ? d.alerts.map(a => `<div class="alert ${a.kind}"><b>${esc(a.title)}</b> <span class="tag">caught at hour ${esc(a.caught_hour)}</span> <span class="tag">${a.kind === 'flat' ? 'sensor fault, not the culture' : esc(a.samples) + (a.samples > 1 ? ' samples' : ' sample') + ' out of limit'}</span>
+    ${rowsTable(a.evidence)}
+    <div class="row"><button data-explain="${esc(a.id)}">Explain with the model</button><input data-who="${esc(a.id)}" value="process scientist" aria-label="approver"><button data-record="${esc(a.id)}">Approve deviation record</button></div>
+    <div id="out-${esc(a.id)}"></div><div id="rec-${esc(a.id)}"></div></div>`).join('') : '<p class="ok">No deviation in this run.</p>';
+}
+$('alerts').addEventListener('click', async e => {
+  const x = e.target.dataset.explain, rec = e.target.dataset.record;
+  if (x) {
+    const out = $('out-' + x); out.innerHTML = '<p>Asking the model… (a free model on a CPU, this can take a few seconds)</p>';
+    try {
+      const d = await api('/api/explain', {alert: x});
+      const why = d.rejected.length ? `<p class="warn">Model answer rejected: ${esc(d.rejected.join('; '))}.${d.model_text ? ' It said: “' + esc(d.model_text) + '”' : ''} Showing the rule-built explanation.</p>` : '';
+      out.innerHTML = `<div class="box">${why}<div>${esc(d.text)}</div><p style="margin:6px 0 0"><span class="tag">${d.source === 'model' ? 'written by the model, passed all checks' : 'written by rules'}</span> <span class="tag">${esc(d.label)}</span></p></div>`;
+    } catch (err) { out.innerHTML = `<p class="bad">${esc(err.message)}</p>`; }
+  }
+  if (rec) {
+    const who = document.querySelector(`[data-who="${rec}"]`).value;
+    try {
+      const d = await api('/api/records', {alert: rec, approver: who});
+      $('rec-' + rec).innerHTML = `<div class="box"><b class="ok">${esc(d.number)} opened</b> by ${esc(d.approved_by)}, ${esc(d.opened)}<br>${esc(d.summary)}<br>Source rows: <code>${esc(d.source_rows.join(', '))}</code></div>`;
+    } catch (err) { $('rec-' + rec).innerHTML = `<p class="bad">${esc(err.message)}</p>`; }
+  }
+});
+async function ask() {
+  $('answer').innerHTML = '<p>Searching…</p>';
+  try {
+    const d = await api('/api/ask', {question: $('q').value});
+    $('answer').innerHTML = `<div class="box"><b>${esc(d.answer)}</b>` + (d.filter ? `<p style="margin:6px 0"><span class="tag">filter: ${esc(d.filter.signal)} ${esc(d.filter.kind)}</span> <span class="tag">chosen by ${esc(d.source)}</span> <span class="tag">${esc(d.label)}</span></p>` : '') +
+      (d.matches.length ? rowsTable(d.matches.map(m => ({run: m.run, 'from hour': m.start_hour, 'to hour': m.end_hour, value: m.value + ' ' + m.unit, 'first row': m.evidence[0].row}))) : '') + '</div>';
+  } catch (err) { $('answer').innerHTML = `<p class="bad">${esc(err.message)}</p>`; }
+}
+$('ask').onclick = ask;
+$('samples').innerHTML = ['Which runs lost dissolved oxygen?', 'When did temperature run high?', 'Any run where the glucose feed starved?', 'What was the final antibody titer?'].map(q => `<button>${q}</button>`).join('');
+$('samples').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') { $('q').value = e.target.textContent; ask(); } });
+$('eval').onclick = async () => {
+  const d = await api('/api/eval');
+  $('evals').innerHTML = '<tr><th>Class</th><th>Passed</th></tr>' + d.table.map(r => `<tr><td>${esc(r.class)}</td><td class="${r.passed === r.total ? 'ok' : 'bad'}">${r.passed}/${r.total}</td></tr>`).join('') + `<tr><th>Gate</th><th class="${d.gate === 'pass' ? 'ok' : 'bad'}">${esc(d.gate)}</th></tr>`;
+};
+api('/api/runs').then(runs => {
+  $('runs').innerHTML = runs.map(r => `<button data-id="${r.id}">${r.id} · ${r.alerts.length ? r.alerts.map(a => a.title.toLowerCase().replace('ph ', 'pH ')).join(', ') : 'clean'}</button>`).join('');
+  $('runs').onclick = e => e.target.dataset.id && show(e.target.dataset.id);
+  show(runs[0].id);
+});
+</script>
+</body>
+</html>
