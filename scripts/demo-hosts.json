@@ -94,6 +94,7 @@
  "content-enrichment-pipeline": "B",
  "contribution-freshness-lineage-board": "A",
  "conversation-agent-runtime-lab": "B",
+ "convoy-plan-event-gate": "A",
  "credential-issuance-review": "B",
  "customer-ai-reference-deployment": "B",
  "cyber-range-cloud-reliability-planner": "A",
