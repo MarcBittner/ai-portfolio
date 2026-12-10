@@ -15,6 +15,12 @@ def test_backlog_starves_the_alert_without_a_priority_lane():
     assert sim.summary(sim.run("newsletter", frozenset({"priority_lane"})))["meets_slo"]
 
 
+def test_queue_depth_counts_the_alert_while_it_waits_behind_the_backlog():
+    stuck = sim.run("newsletter").depth
+    assert stuck[0][0] == sim.FAMILIES and stuck[-1] == (0, 0)
+    assert sim.run("newsletter", frozenset({"priority_lane"})).depth[30][0] == 0
+
+
 def test_more_workers_do_not_fix_a_slow_carrier():
     assert not sim.summary(sim.run("carrier", frozenset({"more_workers"})))["meets_slo"]
 

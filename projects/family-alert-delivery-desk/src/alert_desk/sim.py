@@ -158,6 +158,7 @@ def run(scenario_id: str, plan: frozenset[str] = frozenset(), seed: int = 1) -> 
         (urgent if priority else inbound).append(Job(i, f.allowed[0]))
     lanes = {c: (deque(), deque()) for c in CHANNELS}
     bulk_left = sc.backlog
+    alerts_waiting = len(fams)
     retries: dict[int, list[Job]] = {}
 
     def put(job: Job) -> None:
@@ -166,6 +167,7 @@ def run(scenario_id: str, plan: frozenset[str] = frozenset(), seed: int = 1) -> 
 
     for t in range(1, HORIZON + 1):
         for job in retries.pop(t, []):
+            alerts_waiting += 1
             put(job)
         budget = DISPATCH * (2 if "more_workers" in plan else 1)
         for source in (urgent, inbound):
@@ -193,6 +195,7 @@ def run(scenario_id: str, plan: frozenset[str] = frozenset(), seed: int = 1) -> 
                     if not bulk_left:
                         res.bulk_done_at = t
                     continue
+                alerts_waiting -= 1
                 f = fams[job.family]
                 if channel not in f.allowed:
                     res.consent_breaks += 1
@@ -214,9 +217,7 @@ def run(scenario_id: str, plan: frozenset[str] = frozenset(), seed: int = 1) -> 
                 elif job.tries < 2:
                     retries.setdefault(t + 3, []).append(
                         Job(job.family, channel, job.tries + 1, job.used))
-        waiting_urgent = len(urgent) + sum(len(h) for h, _ in lanes.values())
-        waiting_other = len(inbound) + sum(len(n) for _, n in lanes.values())
-        res.depth.append((waiting_urgent, waiting_other))
+        res.depth.append((alerts_waiting, bulk_left))
     return res
 
 
