@@ -86,3 +86,11 @@ def test_busy_gateway_is_retried_then_reported(monkeypatch):
     monkeypatch.setattr(review.llm, "chat", busy)
     monkeypatch.setattr(review, "RETRY_S", 0)
     assert "busy" in review.review(BY_ID["PR-201"])["source"] and len(calls) == 3
+
+
+def test_unescaped_quotes_from_a_small_model_still_parse():
+    reply = '{"concerns":[{"quote":"@router.get("/members/{member_id}/diary/export")\\ndef export_diary(","risk":"no owner check"}]}'
+    good, bad = review.validate(BY_ID["PR-201"], reply)
+    assert good[0]["quote"] == '@router.get("/members/{member_id}/diary/export")' and not bad
+    assert review.validate(BY_ID["PR-201"], '{"concerns": []}') == ([], [])
+    assert review.validate(BY_ID["PR-201"], "looks fine")[1]

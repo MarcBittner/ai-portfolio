@@ -1,7 +1,6 @@
 """Model half: a second reader. It must quote an added line, and it can only make the lane stricter."""
 from __future__ import annotations
 
-import json
 import re
 import time
 from typing import Any
@@ -24,20 +23,20 @@ def prompt(p: PR) -> str:
     return f"Title: {p.title}\nAuthor says: {p.agent_says}\n{body}"
 
 
+# Small models often leave the quotes inside a quoted code line unescaped, so strict JSON parsing loses good answers.
+PAIR_RE = re.compile(r'"quote"\s*:\s*"(.*?)"\s*,\s*"risk"\s*:\s*"(.*?)"\s*\}', re.S)
+
+
 def validate(p: PR, text: str) -> tuple[list[dict[str, str]], list[str]]:
-    m = re.search(r"\{.*\}", text, re.S)
-    try:
-        items = json.loads(m.group(0))["concerns"] if m else None
-    except (ValueError, KeyError, TypeError):
-        items = None
-    if not isinstance(items, list):
-        return [], ["reply was not the requested JSON"]
+    pairs = PAIR_RE.findall(text)
+    if not pairs:
+        return [], [] if re.search(r'"concerns"\s*:\s*\[\s*\]', text) else ["reply was not in the requested format"]
     good, bad = [], []
-    for c in items[:2]:
-        quote = str(c.get("quote", "")).strip().lstrip("+ ") if isinstance(c, dict) else ""
+    for raw, risk in pairs[:2]:
+        quote = raw.replace('\\"', '"').split("\\n")[0].split("\n")[0].strip().lstrip("+ ")
         path = next((f.path for f in p.files for ln in f.added if len(quote) >= 6 and quote in ln), None)
-        if path and str(c.get("risk", "")).strip():
-            good.append({"path": path, "quote": quote, "risk": str(c["risk"])[:200]})
+        if path and risk.strip():
+            good.append({"path": path, "quote": quote, "risk": risk.strip()[:200]})
         else:
             bad.append("a concern quoted text that is not in the change")
     return good, bad
