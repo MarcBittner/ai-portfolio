@@ -142,7 +142,7 @@ class Result:
     consent_breaks: int = 0
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=24)  # a Result holds every family's log; the host has 256 MB
 def run(scenario_id: str, plan: frozenset[str] = frozenset(), seed: int = 1) -> Result:
     sc = SCENARIOS[scenario_id]
     fams = families(seed)

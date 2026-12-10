@@ -15,7 +15,7 @@ def options(scenario_id: str, seed: int = 1) -> tuple[dict, ...]:
     keys = list(sim.CHANGES)
     for n in range(len(keys) + 1):
         for combo in combinations(keys, n):
-            s = sim.summary(sim.run(scenario_id, frozenset(combo), seed), seed)
+            s = sim.summary(sim.run.__wrapped__(scenario_id, frozenset(combo), seed), seed)
             out.append({"changes": list(combo), **s})
     return tuple(out)
 
