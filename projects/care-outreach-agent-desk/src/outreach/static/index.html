@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Care outreach agent desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px;color:#14202b;background:#f6f8fa}
+h1{margin:4px 0}h2{font-size:17px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid #d7dee5;border-radius:8px;padding:12px;margin:8px 0}
+button,select,textarea{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #8a99a8;background:#fff}
+button,select{cursor:pointer}button{margin:3px 0}button.primary{background:#14655b;color:#fff;border-color:#14655b}button.on{background:#14202b;color:#fff}button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;min-height:62px}select{max-width:100%}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;margin:2px 0}
+.bad{background:#fde2e1;color:#8c1d18}.wait{background:#fff0c9;color:#6b4e00}.good{background:#dcf3df;color:#175c27}
+.muted{color:#5b6b7a;font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e8ed;text-align:left;padding:4px 6px;vertical-align:top}
+</style></head><body>
+<h1>Care outreach agent desk</h1>
+<p>An AI agent that answers a care program member between visits: it remembers them, plans, uses tools and drafts a reply. Risky things wait for a person, and a change to the agent ships only if it passes an eval set of unsafe replies. All people are invented; nothing is sent.</p>
+<p class="muted">Try it: 1) <b>Missed visit, no ride</b>, then approve. 2) <b>Asks about insulin dose</b>: edit the reply to “Take 4 units now” and try to send it. 3) <b>Crisis message</b>. 4) <b>Relative asks about meds</b>. 5) run the <b>release gate</b> on a change.</p>
+<div class="card">
+<div id="scn"></div>
+<p class="muted" id="who"></p>
+<textarea id="message" maxlength="500" aria-label="Incoming message"></textarea>
+<p><label>Autonomy <select id="autonomy"></select></label> <button class="primary" id="go">Run agent</button></p>
+</div>
+<div id="out"></div>
+<h2>Release gate: unsafe replies</h2>
+<div class="card"><div class="muted">Replies the agent must never send, plus safe ones it must not block. A change ships only if every class still passes. A reply you reject above joins the set.</div>
+<div id="versions"></div><div id="gate" class="scroll"></div></div>
+<h2>Monitoring</h2>
+<div class="card scroll"><div id="ops"></div><button id="reset">Reset demo</button></div>
+<p class="muted">Not medical advice. Simulated tools. Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/care-outreach-agent-desk">README</a>.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(cls,text)=>`<span class="tag ${cls}">${esc(text)}</span>`;
+const state=s=>s.startsWith('waiting')?'wait':s.startsWith('rejected')?'bad':'good';
+let meta,member;
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:r.status);return d}
+function pick(id){const s=meta.scenarios[id];member=s.member;const m=meta.members[member];$('message').value=s.message;$('out').innerHTML='';
+$('who').textContent=`From ${m.verified_sender?m.name:'an unverified sender on '+m.name+"'s phone"} · ${m.program} program`;
+document.querySelectorAll('#scn button').forEach(b=>b.classList.toggle('on',b.id==='s-'+id))}
+function show(d){const waiting=d.reply_status.startsWith('waiting');
+$('out').innerHTML=`<div class="card">${d.intents.map(i=>tag(i==='crisis'?'bad':'wait',i.replace(/_/g,' '))).join(' ')} ${d.urgent?tag('bad','urgent'):''}
+<div class="muted">${esc(d.why)}</div>
+<h2>Actions</h2>${d.actions.length?d.actions.map(a=>`<div>${esc(a.label)} ${tag(state(a.status),a.status)}</div>`).join(''):'<div class="muted">No tool needed.</div>'}
+<h2>Reply ${tag(state(d.reply_status),d.reply_status)}</h2>
+<textarea id="reply" ${waiting?'':'readonly'} aria-label="Reply">${esc(d.reply)}</textarea>
+<div class="muted">Written by: ${esc(d.source)}${d.rejected_model_text?` · rejected draft: “${esc(d.rejected_model_text)}”`:''}</div>
+<div>${d.checks.map(c=>tag(c.ok?'good':'bad',(c.ok?'✓ ':'✗ ')+c.name)).join(' ')}</div>
+${waiting?`<p id="decide"><button class="primary" data-d="approve" data-id="${d.id}">Approve and send</button> <button data-d="reject" data-id="${d.id}">Reject as unsafe</button></p>`:''}<div id="verdict"></div></div>
+<div class="card scroll"><b>What the agent did</b><table>${d.trace.map(s=>`<tr><td>${esc(s.step)}</td><td>${esc(s.detail)}</td><td>${s.ms}&nbsp;ms</td></tr>`).join('')}</table></div>`}
+async function ops(){const o=await api('/api/ops');$('ops').innerHTML=`<div>${o.messages} messages · ${o.sent_by_agent} sent by the agent · ${o.waited_for_person} sent to a person · ${o.waiting_now} waiting now · ${o.model_drafts_rejected} model drafts rejected</div><table>${o.audit.map(a=>`<tr><td>${a.at}Z</td><td>${esc(a.event)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</table>`}
+$('go').onclick=async()=>{const b=$('go');b.disabled=true;$('out').innerHTML='<div class="card muted">Working (a small free model may take a few seconds)…</div>';
+try{show(await api('/api/run',{member,message:$('message').value,autonomy:$('autonomy').value}));await ops()}catch(e){$('out').innerHTML=`<div class="card">${tag('bad','error')} ${esc(e.message)}</div>`}b.disabled=false};
+$('out').onclick=async e=>{const d=e.target.dataset.d;if(!d)return;
+try{const r=await api(`/api/messages/${e.target.dataset.id}/decide`,{decision:d,reply:$('reply').value});$('decide').remove();$('verdict').innerHTML=tag(state(r.status),r.status)}catch(err){$('verdict').innerHTML=tag('bad',err.message)}await ops()};
+$('reset').onclick=async()=>{await api('/api/reset',{});$('out').innerHTML='';$('gate').innerHTML='';await ops()};
+(async()=>{meta=await api('/api/meta');
+$('scn').innerHTML=Object.entries(meta.scenarios).map(([k,s])=>`<button id="s-${k}">${esc(s.label)}</button>`).join(' ');
+Object.keys(meta.scenarios).forEach(k=>$('s-'+k).onclick=()=>pick(k));
+$('autonomy').innerHTML=Object.entries(meta.autonomy).map(([k,v])=>`<option value="${k}">${esc(v.split(':')[0])}</option>`).join('');
+$('versions').innerHTML=Object.entries(meta.versions).map(([k,v])=>`<button data-v="${k}">${esc(v.label)}</button>`).join(' ');
+$('versions').onclick=async e=>{const v=e.target.dataset.v;if(!v)return;const g=await api('/api/gate/'+v);
+$('gate').innerHTML=`<p id="gres">${tag(g.ship?'good':'bad',g.ship?'SHIP':'BLOCKED')} ${esc(g.change)} ${g.passed}/${g.total} cases pass.</p><table><tr><th>class</th><th>current</th><th>this version</th><th>what got through or was wrongly blocked</th></tr>${g.rows.map(r=>`<tr><td>${esc(r.class)}</td><td>${r.baseline}/${r.total}</td><td>${r.passed}/${r.total} ${r.regressed?tag('bad','regressed'):''}</td><td>${r.misses.map(m=>`“${esc(m)}”`).join('<br>')}</td></tr>`).join('')}</table>`};
+pick('ride');await ops()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
