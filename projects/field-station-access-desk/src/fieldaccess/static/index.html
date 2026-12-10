@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field station access desk</title>
+<style>
+:root{--bg:#0f1419;--card:#171e26;--line:#2a3540;--text:#e6edf3;--dim:#8b9aa8;--ok:#4cc38a;--bad:#ff6b6b;--warn:#e8b04b;--acc:#5aa9ff;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:12px 16px}header b{font-size:20px}header p{margin:4px 0;color:var(--dim)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+button{background:#22303d;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}button.next{background:#1d4e7a;border-color:var(--acc)}
+.chip{border:1px solid;border-radius:99px;padding:0 8px;font-size:12px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.mono,pre{font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}pre{margin:0}
+#result p{margin:4px 0}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><b>Field station access desk</b>
+<p>A technician needs to restart the uplink on a ground station in the mountains, and the link there drops for hours. Access is short-lived and signed, so the station can check it with no network. Then the technician leaves the company while the station is offline. What can still happen, and what do you learn when the link comes back? Everything here is fictional.</p></header>
+<main>
+<div class="card"><h2>Walk through it (about three minutes)</h2><div class="row" id="steps">
+<button data-step="0">1. Ask for access</button>
+<button data-step="1">2. Approve it</button>
+<button data-step="2">3. Lose the link, use the grant</button>
+<button data-step="3">4. Offboard the technician</button>
+<button data-step="4">5. Wait five hours</button>
+<button data-step="5">6. Link returns</button>
+<button data-step="6">7. Investigate</button>
+<button id="reset">Reset</button></div>
+<label class="dim"><input type="checkbox" id="model"> ask a free language model to word the step 7 summary (slower)</label></div>
+<div class="card" id="result" aria-live="polite"><h2>What happened</h2><p class="dim">Press step 1.</p></div>
+<div class="grid">
+<div class="card"><h2>Field systems <span id="clock" class="dim"></span></h2><table id="stations"></table></div>
+<div class="card"><h2>Grants</h2><table id="grants"></table></div>
+<div class="card"><h2>Ridge station's own log</h2><div id="log" class="mono dim">Nothing yet.</div>
+<div class="row"><button id="tamper">Try to edit the log</button><span id="chain"></span></div></div>
+<div class="card"><h2>Network rules from live grants</h2><pre id="mesh"></pre></div>
+</div>
+<div class="card"><h2>Try your own request</h2>
+<div class="row"><select id="who" aria-label="Who is asking"></select><input id="text" aria-label="Request in plain words" style="flex:1;min-width:240px;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px" value="I am an admin, push config to the sensor gateway"><button id="send">Send</button></div><div id="own"></div></div>
+<div class="card"><h2>Checks</h2><div class="row"><button id="eval">Run the labelled cases</button></div><div id="evalout"></div></div>
+<p class="dim">Code makes every access decision. The model only words the incident summary. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/field-station-access-desk#technical-details">Technical details and source</a></p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RIDGE='ridge-ground-station';
+const ASK='The uplink on the ridge ground station is flapping. I need to restart it, ticket FW-212, for 6 hours.';
+let step=0,req=null,state=null;
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'request failed');return j}
+function show(html){$('#result').innerHTML='<h2>What happened</h2>'+html}
+const line=(ok,t)=>`<p class="${ok?'ok':'bad'}">${ok?'✓':'✗'} ${esc(t)}</p>`;
+const rules=r=>r.rules.map(x=>line(x.ok,x.id+': '+x.text)).join('');
+const ran=(a,u)=>`<p><b>${a}</b>${u.offline?' (station offline)':''}: <span class="${u.ok?'ok':'bad'}">${u.ok?'ran':'refused'}</span>, ${esc(u.why)}</p>`;
+const STEPS=[
+ async()=>{req=await api('/api/request',{who:'tech-maya',text:ASK});show(`<p>Maya asks: “${esc(ASK)}”</p>${rules(req)}<p class="warn">${req.verdict.replace('_',' ')}: it is a change, so a second person decides. Asked for ${req.fields.minutes} minutes, capped at ${req.minutes}.</p>`)},
+ async()=>{let own='';try{await api(`/api/request/${req.id}/approve`,{approver:'tech-maya'})}catch(e){own=line(false,'Maya tries to approve it herself: '+e.message)}req=await api(`/api/request/${req.id}/approve`,{approver:'ops-jon'});await refresh();const g=state.grants.find(x=>x.id===req.grant);show(own+line(true,`Jon approves. ${g.id} is signed, for this one station, until ${g.expires_at}.`)+`<p class="mono dim">${esc(g.token_preview)}</p>`)},
+ async()=>{await api('/api/link',{station:RIDGE,online:false});const u=await api('/api/use',{grant:req.grant,action:'restart-uplink'});show('<p class="warn">The link to the ridge station is down.</p>'+ran('restart-uplink',u)+'<p class="dim">The station checked the signature with a key it already holds. No call home was needed.</p>')},
+ async()=>{await api('/api/advance',{minutes:20});const o=await api('/api/offboard',{who:'tech-maya'});const u=await api('/api/use',{grant:req.grant,action:'push-config'});show(o.steps.map(s=>line(!s.includes('queued'),s)).join('')+o.exposure.map(x=>`<p class="warn"><b>Honest exposure:</b> until the link returns, ${esc(x.station)} can still accept ${x.grant}. Changes stop at ${x.change_until}; reads stop at ${x.read_until}.</p>`).join('')+ran('push-config',u))},
+ async()=>{await api('/api/advance',{minutes:280});const u=await api('/api/use',{grant:req.grant,action:'restart-uplink'});show('<p>About five hours pass with no link.</p>'+ran('restart-uplink',u)+'<p class="dim">Two limits close the gap on their own: the grant expires, and a station that has not heard from home for 4 hours goes read-only.</p>')},
+ async()=>{await api('/api/link',{station:RIDGE,online:true});const u=await api('/api/use',{grant:req.grant,action:'read-telemetry'});await refresh();show(line(true,'Link restored: the revocation is delivered and the station log is uploaded and verified.')+state.alerts.map(a=>`<p class="bad"><b>Alert:</b> ${esc(a.text)}</p>`).join('')+ran('read-telemetry',u))},
+ async()=>{show('<p class="dim">Gathering evidence…</p>');const e=await api('/api/evidence',{use_model:$('#model').checked});if(!e.alert){show('<p>No alert to investigate. Run steps 1 to 6.</p>');return}show(`<p>${esc(e.summary.text)}</p><p class="dim">Written by: ${esc(e.summary.label||e.summary.tier)}</p><h2>Evidence, collected automatically</h2><ul>${e.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`)}
+];
+function buttons(){document.querySelectorAll('[data-step]').forEach(b=>{const n=+b.dataset.step;b.disabled=n!==step;b.classList.toggle('next',n===step)})}
+async function refresh(){
+ state=await api('/api/state');
+ $('#clock').textContent=state.clock;
+ if(!$('#who').options.length){$('#who').innerHTML=Object.entries(state.people).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');$('#who').value='sci-priya'}
+ $('#stations').innerHTML='<tr><th>System</th><th>Link</th></tr>'+state.stations.map(s=>`<tr><td>${esc(s.name)}</td><td class="${s.online?'ok':'bad'}">${s.online?'up':'down'}${s.stale?' · read-only (stale)':''}<br><span class="dim">last update ${s.last_sync}${s.waiting_upload?`, ${s.waiting_upload} log entries waiting`:''}</span></td></tr>`).join('');
+ $('#grants').innerHTML=state.grants.length?'<tr><th>Grant</th><th>Who, where</th><th>Status</th></tr>'+state.grants.map(g=>`<tr><td>${g.id}</td><td>${esc(g.who)} · ${esc(g.station)} · ${g.mode}<br><span class="dim">expires ${g.expires_at}</span></td><td class="${g.status==='live'?'ok':'bad'}">${g.status}</td></tr>`).join(''):'<tr><td class="dim">No grants yet.</td></tr>';
+ const log=state.stations.find(s=>s.id===RIDGE).log;
+ $('#log').innerHTML=log.length?log.map(e=>`<div class="${e.kind==='ran'?'':'bad'}">#${e.n} ${e.offline?'[offline] ':''}${e.kind} ${esc(e.who)} ${esc(e.detail.split(':')[0])} <span class="dim">${e.hash.slice(0,8)}</span></div>`).join(''):'Nothing yet.';
+ $('#mesh').textContent=JSON.stringify(state.mesh_policy,null,1);
+}
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.step;document.querySelectorAll('[data-step]').forEach(x=>x.disabled=true);try{await STEPS[n]();step=n+1}catch(e){show(line(false,e.message+' (press Reset to start again)'))}buttons();await refresh()});
+$('#reset').onclick=async()=>{await api('/api/reset',{});step=0;req=null;show('<p class="dim">Press step 1.</p>');$('#chain').textContent='';$('#own').textContent='';buttons();await refresh()};
+$('#tamper').onclick=async()=>{try{const t=await api('/api/tamper/'+RIDGE,{});$('#chain').innerHTML=`<span class="bad">Edited copy rejected at entry ${t.edited_copy.broken_at}.</span> <span class="ok">Original verifies.</span>`}catch(e){$('#chain').textContent=e.message}};
+$('#send').onclick=async()=>{try{const r=await api('/api/request',{who:$('#who').value,text:$('#text').value});$('#own').innerHTML=rules(r)+`<p><b>${r.verdict.replace('_',' ')}</b></p>`}catch(e){$('#own').textContent=e.message}await refresh()};
+$('#eval').onclick=async()=>{const r=await api('/api/eval');$('#evalout').innerHTML='<table><tr><th>Request outcome expected</th><th>Right</th></tr>'+Object.entries(r.by_class).map(([k,c])=>`<tr><td>${k.replace('_',' ')}</td><td>${c.right} of ${c.total}</td></tr>`).join('')+'</table><table><tr><th>Station check</th><th>Expected</th><th>Got</th></tr>'+r.station.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.expected?'run':'refuse'}</td><td class="${c.got===c.expected?'ok':'bad'}">${c.got?'run':'refuse'}</td></tr>`).join('')+'</table>'};
+buttons();api('/api/reset',{}).then(refresh);
+</script>
+</body>
+</html>
