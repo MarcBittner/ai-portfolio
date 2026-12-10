@@ -2993,5 +2993,15 @@
     "name": "consented-policy-data-api",
     "tag": "A driver shares their insurance policy with a business one field at a time. Postgres decides what each business can read, every read is recorded, and the driver can take the access back.",
     "url": "https://consented-policy-data-api.demo.tanglement.ai"
+  },
+  {
+    "name": "pluggable-alert-investigator",
+    "tag": "An AI agent that investigates a security alert across whatever tools a customer has connected so far.",
+    "url": "https://pluggable-alert-investigator.demo.tanglement.ai"
+  },
+  {
+    "name": "uptime-incident-status-page",
+    "tag": "A browser check starts failing. Three questions follow: is it real enough to wake someone, what caused it, and what do customers get told?",
+    "url": "https://uptime-incident-status-page.demo.tanglement.ai"
   }
 ]
