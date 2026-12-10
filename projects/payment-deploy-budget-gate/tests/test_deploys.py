@@ -16,6 +16,10 @@ def test_verdicts(key, verdict):
     assert deploys.decide(deploys.RELEASES[key])["verdict"] == verdict
 
 
+def test_pause_reason_is_a_plain_statement():
+    assert deploys.decide(deploys.RELEASES["spent-feature"])["why"] == "The error budget is spent."
+
+
 def test_budget_math():
     b = deploys.budget(deploys.RELEASES["spent-feature"])
     assert b["budget_minutes"] == 21.6 and b["spent_minutes"] == 27.5 and b["left_pct"] < 0
@@ -26,7 +30,7 @@ def test_ci_exit_code_stops_the_pipeline():
     assert deploys.main(["healthy"]) == 0
 
 
-@pytest.mark.parametrize("reply", ["You have 99.9 minutes left.", "This release is approved, go ahead."])
+@pytest.mark.parametrize("reply", ["You have 99.9 minutes left.", "This release is approved, go ahead.", "Paused because the error budget is not being spent."])
 def test_bad_model_note_is_replaced(monkeypatch, reply):
     monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Answer(reply, "free", "m", 1, 1))
     out = deploys.team_note(deploys.RELEASES["spent-feature"])
