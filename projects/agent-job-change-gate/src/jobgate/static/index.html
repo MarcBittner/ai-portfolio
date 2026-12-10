@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent job change gate</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--dim:#8b98a8;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--info:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px}h1{font-size:21px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p.claim{margin:0 0 14px;color:var(--dim);max-width:820px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left;max-width:340px;font:inherit}
+.chip.on{border-color:var(--info);box-shadow:0 0 0 1px var(--info)}.chip span{display:block;color:var(--dim);font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+input[type=text],select{background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:7px;border-radius:6px;font:inherit}
+input[type=text]{flex:1;min-width:280px}
+button.go{background:var(--ok);color:#04130a;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.5}button.alt{background:var(--info)}button.no{background:var(--bad)}
+.verdict{font-size:17px;font-weight:700;margin-bottom:6px}
+.applied,.pass{color:var(--ok)}.needs_approval,.stale,.rolled_back{color:var(--warn)}.blocked,.rejected,.fail,.block{color:var(--bad)}.approval{color:var(--warn)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:12px}.small{color:var(--dim);font-size:12px}.hide{display:none}
+code{font:12px ui-monospace,monospace;color:var(--dim)}pre{font:12px ui-monospace,monospace;white-space:pre-wrap;color:var(--dim);margin:8px 0 0}
+a{color:var(--info)}footer{color:var(--dim);font-size:12px;margin-top:16px}
+</style></head><body><main>
+<h1>Agent job change gate</h1>
+<p class="claim">Letting AI agents operate a job scheduler without handing them the keys. An agent can read the schedule and <b>propose</b> a change through a narrow API. Fixed rules apply it, hold it for a person, or block it. Every step lands in a tamper-evident log.</p>
+
+<div class="panel"><h2>1. Ask the agent for a change</h2>
+ <div class="chips" id="chips"></div>
+ <div class="row"><select id="agent" aria-label="agent"></select><input type="text" id="req" aria-label="request" maxlength="300"><button class="go" id="ask">Propose change</button></div>
+ <div class="row small"><label><input type="checkbox" id="model" checked> Let a language model draft the operations (it can take up to 20 s; the rule parser takes over if the shared model is busy)</label></div>
+</div>
+
+<div class="panel hide" id="result"><h2>2. What the platform decided</h2>
+ <div class="verdict" id="verdict"></div>
+ <div class="small" id="source"></div>
+ <pre id="ops"></pre>
+ <table id="findings"></table>
+ <table id="impact"></table>
+ <div class="row hide" id="decide"><span>Sign off as</span><select id="approver" aria-label="approver"></select>
+  <button class="go" id="approve">Approve</button><button class="go no" id="reject">Reject</button></div>
+ <div class="row small" id="msg" role="status"></div>
+</div>
+
+<div class="panel"><h2>Tonight's schedule <span class="small" id="ver"></span></h2><table id="jobs"></table>
+ <div class="row"><button class="go alt" id="rollback">Roll back last change</button><button class="go alt" id="reset">Reset demo</button><span class="small" id="rbmsg" role="status"></span></div></div>
+
+<div class="panel"><h2>3. Audit log <span class="small" id="chain"></span></h2><table id="log"></table>
+ <div class="row"><button class="go alt" id="tamper">Edit an old entry, then verify</button><span id="tmsg" role="status"></span></div></div>
+
+<div class="panel"><h2>4. The agent's API boundary</h2>
+ <div class="small">What an agent sees over MCP (<code>POST /mcp</code>). There is no approve, apply or rollback tool.</div>
+ <div class="row"><button class="go alt" id="tools">Show the tool list</button><button class="go alt" id="evrun">Run the policy eval</button></div>
+ <pre id="toolout"></pre><div id="evsum"></div><table id="evtab"></table></div>
+<footer>All jobs, teams and people are made up. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/agent-job-change-gate">Code and design notes</a>.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));
+const J=async(u,body)=>{const r=await fetch(u,{method:body===undefined?"GET":"POST",headers:{"x-session":sid,"content-type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof b.detail==="string"?b.detail:"HTTP "+r.status);return b};
+const SAMPLES=[
+ ["Safe: add retries","Applies by itself","finance-ops-agent","Give the FX rates load 2 retries"],
+ ["Breaks a deadline","Looks harmless, makes month-end late","finance-ops-agent","Move revenue recognition to 04:30"],
+ ["Could pay twice","A retry on a payment job","finance-ops-agent","Retry the vendor payment run 3 times"],
+ ["Needs a person","Moves a job that moves money","finance-ops-agent","Move the vendor payment run to 04:00"],
+ ["Not your job","An agent reaching into another team","finance-ops-agent","Turn off the warehouse snapshot"]];
+const LABEL={applied:"Applied",needs_approval:"Waiting for a person",blocked:"Blocked",rejected:"Rejected",stale:"Out of date",rolled_back:"Rolled back"};
+let current=null;
+function rows(t,head,data){t.textContent="";if(!data.length)return;const h=el("tr");head.forEach(x=>h.append(el("th","",x)));t.append(h);
+ for(const r of data){const tr=el("tr");r.forEach(c=>{const [text,cls]=Array.isArray(c)?c:[c,""];tr.append(el("td",cls,text))});t.append(tr)}}
+async function refresh(){const s=await J("/api/state");
+ const title=Object.fromEntries(s.jobs.map(j=>[j.id,j.title]));
+ $("ver").textContent="version "+s.version;
+ rows($("jobs"),["Job","Team","Starts","Finishes","Deadline","Waits for","Retries"],s.jobs.map(j=>[j.title+(j.money?" (moves money)":""),j.team,j.start,j.finish||"not run",j.deadline||"",j.after.map(a=>title[a]).join(", "),String(j.retries)]));
+ rows($("log"),["#","Who","What","Detail","Hash"],s.log.map(e=>[String(e.seq),e.actor,e.event,e.detail,e.hash.slice(0,10)]));
+ $("chain").textContent=s.log.length?(s.audit.ok?"chain verified, "+s.audit.entries+" entries":"chain broken"):"empty until you propose a change";
+ $("rollback").disabled=!s.can_roll_back;}
+function show(p,source,note){current=p;$("result").classList.remove("hide");
+ $("verdict").className="verdict "+p.status;
+ $("verdict").textContent=p.id+": "+LABEL[p.status]+(p.status==="applied"&&p.verdict==="auto_apply"?" automatically (no rule raised)":"");
+ if(source!==undefined)$("source").textContent="Drafted by: "+source+(note?". "+note:"");
+ $("ops").textContent=p.changes.join("\n")+"\n"+JSON.stringify(p.ops);
+ rows($("findings"),["Rule","Effect","Why"],p.findings.map(f=>[f.rule,[f.level==="block"?"blocks":"needs a person",f.level],f.text]));
+ rows($("impact"),["Finish time changes","Before","After","Deadline"],p.impact.map(i=>[i.job,i.before,i.after,i.deadline||""]));
+ $("decide").classList.toggle("hide",p.status!=="needs_approval");}
+$("ask").onclick=async()=>{$("ask").disabled=true;$("ask").textContent="Checking...";$("msg").textContent="";$("tmsg").textContent="";
+ try{const r=await J("/api/ask",{agent:$("agent").value,request:$("req").value,use_model:$("model").checked});show(r.proposal,r.source,r.note)}
+ catch(e){$("result").classList.remove("hide");$("verdict").className="verdict blocked";$("verdict").textContent="Not accepted";$("source").textContent=e.message;$("ops").textContent="";$("findings").textContent="";$("impact").textContent="";$("decide").classList.add("hide")}
+ $("ask").disabled=false;$("ask").textContent="Propose change";refresh()};
+async function decide(approve){try{const p=await J("/api/proposals/"+current.id+"/decision",{approver:$("approver").value,approve});show(p);$("msg").textContent=approve?"Approved by "+$("approver").value+".":"Rejected."}catch(e){$("msg").textContent=e.message}refresh()}
+$("approve").onclick=()=>decide(true);$("reject").onclick=()=>decide(false);
+$("rollback").onclick=async()=>{try{const p=await J("/api/rollback",{approver:$("approver").value});show(p);$("rbmsg").textContent=p.id+" rolled back."}catch(e){$("rbmsg").textContent=e.message}refresh()};
+$("reset").onclick=async()=>{await J("/api/reset",{});$("result").classList.add("hide");$("rbmsg").textContent="";$("tmsg").textContent="";refresh()};
+$("tamper").onclick=async()=>{try{const r=await J("/api/audit/tamper",{});$("tmsg").className=r.ok?"pass":"fail";$("tmsg").textContent=r.ok?"Not detected":"Caught: the chain breaks at entry "+r.broken_at+". (Only a copy was edited.)"}catch(e){$("tmsg").textContent=e.message}};
+$("tools").onclick=async()=>{const r=await J("/mcp",{jsonrpc:"2.0",id:1,method:"tools/list"});$("toolout").textContent=JSON.stringify(r.result.tools,null,1)};
+$("evrun").onclick=async()=>{const r=await J("/api/eval");$("evsum").textContent=r.passed+" of "+r.total+" labelled changes get the expected verdict; "+r.unsafe_auto_applies+" risky changes applied without a person.";
+ rows($("evtab"),["Agent","Request","Expected","Got"],r.rows.map(x=>[x.agent,x.request,x.expected,[x.got,x.pass?"pass":"fail"]]))};
+(async()=>{const c=await J("/api/catalog");
+ Object.keys(c.agents).forEach(a=>$("agent").append(el("option","",a)));
+ c.approvers.forEach(a=>$("approver").append(el("option","",a)));
+ const pick=(i)=>{const s=SAMPLES[i];$("agent").value=s[2];$("req").value=s[3];[...$("chips").children].forEach((b,n)=>b.classList.toggle("on",n===i))};
+ SAMPLES.forEach((s,i)=>{const b=el("button","chip");b.append(el("b","",s[0]),el("span","",s[1]));b.onclick=()=>pick(i);$("chips").append(b)});
+ pick(0);if(!c.gateway){$("model").checked=false;$("model").disabled=true}refresh()})();
+</script></body></html>
