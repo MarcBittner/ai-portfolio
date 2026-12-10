@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site log vs change order</title>
+<style>
+*{box-sizing:border-box}
+body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#f5f5f2;color:#1d232b}
+main{max-width:1120px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 6px}
+.sub{color:#55606c;margin-bottom:12px;max-width:760px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{border:1px solid #8a4b08;background:#fff;color:#8a4b08;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+button.on,button.primary{background:#8a4b08;color:#fff}button:disabled{opacity:.5}
+input,select{font:inherit;padding:5px 7px;border:1px solid #bbb;border-radius:6px;max-width:100%}
+textarea{width:100%;font:12px/1.5 ui-monospace,monospace;padding:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #ddd8cf;border-radius:8px;padding:10px 12px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{border-bottom:1px solid #eee;padding:4px 6px;text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:700}
+.hold{background:#fde2e2;color:#9b1c1c}.review{background:#fff1cc;color:#7a5200}.match{background:#d9f3df;color:#17632a}
+.finding{border-left:4px solid #d99a00;padding:6px 8px;margin:6px 0;background:#fafaf8;cursor:pointer}
+.finding.block{border-color:#b42318}.finding.sel{background:#ffe9a8}
+.tag{font:700 11px ui-monospace,monospace;color:#55606c}
+.src{font:12px/1.55 ui-monospace,monospace}
+.src div{padding:1px 4px;display:flex;gap:8px}.src div b{color:#98a;min-width:22px;text-align:right}
+.src div.hit{background:#ffe08a}
+.muted{font-size:12px;color:#55606c}.err{color:#9b1c1c}
+</style></head><body><main>
+<h1>Does the change order match what was built?</h1>
+<div class="sub">Pick a job. The app reads its change order and the site's daily log, compares the quantities line by line, and shows the exact lines behind every mismatch.</div>
+<div class="row" id="sites"></div>
+<div class="muted" id="blurb"></div>
+<div class="grid">
+ <div class="card"><b>Change order</b> <span class="muted">item | quantity unit | unit price</span>
+  <textarea id="co" rows="6" spellcheck="false"></textarea>
+  <b>Daily log</b> <span class="muted">editable</span>
+  <textarea id="log" rows="11" spellcheck="false"></textarea>
+  <div class="row"><button class="primary" id="run">Check quantities</button>
+   <label><input type="checkbox" id="usemodel" checked> ask a model about entries that name no material</label></div>
+  <div id="err" class="err"></div></div>
+ <div class="card" id="out"><i>Press Check quantities.</i></div>
+</div>
+<div id="after" hidden>
+ <h2>Source lines <span class="muted">(click a finding to highlight its lines)</span></h2>
+ <div class="grid"><div class="card src scroll" id="srcco"></div><div class="card src scroll" id="srclog"></div></div>
+ <h2>Sign off</h2>
+ <div class="card"><div class="row"><input id="who" placeholder="your name" size="18">
+  <input id="why" placeholder="reason (needed to approve over a mismatch)" size="40">
+  <button id="approve">Approve change order</button><button id="back">Send back to the field</button></div>
+  <div id="signed" class="muted"></div></div>
+</div>
+<h2>All jobs</h2>
+<div class="card"><div class="muted">Rules only, no model. Sorted by money in question.</div><div class="scroll" id="portfolio"></div></div>
+<h2>Test the rules</h2>
+<div class="card"><div class="row"><button id="ev">Run the labelled cases</button>
+ <label>Switch off a rule: <select id="dis"><option value="">(none)</option></select></label></div><div id="evout" class="scroll"></div></div>
+<h2>What is code and what is the model</h2>
+<div class="card"><div class="scroll"><table>
+<tr><th>Step</th><th>Done by</th></tr>
+<tr><td>Read quantities and units</td><td>code, from the text as written</td></tr>
+<tr><td>Add up, compare, price the difference</td><td>code</td></tr>
+<tr><td>Place an entry that names no material ("22 boards on the north wall")</td><td>model, choosing only among lines code offers; otherwise a person</td></tr>
+<tr><td>Approve a change order</td><td>a person; a mismatch needs a written reason</td></tr></table></div>
+<p class="muted">All jobs, people and prices are made up.</p></div>
+</main>
+<p style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models. When they are busy, the page flags the entry for a person instead.</p>
+<script>
+const $=s=>document.querySelector(s);let sites=[],last=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=c=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const word={hold:'DOES NOT MATCH',review:'NEEDS A LOOK',match:'MATCHES'};
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+ const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request refused');return d}
+function pick(id,run){const s=sites.find(x=>x.id===id);
+ document.querySelectorAll('#sites button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ $('#co').value=s.change_order;$('#log').value=s.daily_log;$('#blurb').textContent=s.blurb;
+ $('#after').hidden=true;$('#err').textContent='';$('#out').innerHTML='<i>Press Check quantities.</i>';if(run)go()}
+async function go(){$('#err').textContent='';$('#run').disabled=true;$('#after').hidden=true;
+ $('#out').innerHTML='<i>Checking... (an entry that needs the model can take up to a minute)</i>';
+ const co=$('#co').value,log=$('#log').value;
+ try{last=await post('api/check',{change_order:co,daily_log:log,use_model:$('#usemodel').checked});show(last,co,log)}
+ catch(e){$('#err').textContent=e.message;$('#out').innerHTML=''}finally{$('#run').disabled=false}}
+function show(d,co,log){
+ const placed=d.entries.filter(e=>e.by==='model');
+ $('#out').innerHTML=`<span class="badge ${d.decision}" id="decision">${word[d.decision]}</span>
+ <div class="row"><span><b>${usd(d.unwritten_cents)}</b> built, not written up</span><span><b>${usd(d.unsupported_cents)}</b> claimed, not in the log</span></div>
+ <div class="scroll"><table><tr><th>item</th><th class="n">order</th><th class="n">log</th><th class="n">difference</th></tr>
+ ${d.rows.map(r=>`<tr><td>${esc(r.name)} <span class="muted">${r.unit}</span></td><td class="n">${r.ordered}</td><td class="n">${r.logged}</td><td class="n">${r.difference>0?'+':''}${r.difference}</td></tr>`).join('')}</table></div>
+ <p><b>Findings (${d.findings.length})</b></p>
+ ${d.findings.map((f,i)=>`<div class="finding ${f.severity}" data-i="${i}"><span class="tag">${f.check.replaceAll('_',' ')}</span><br>${esc(f.message)}<br><span class="muted">change order line ${f.co_lines.join(', ')||'none'} · log line ${f.log_lines.join(', ')||'none'}</span></div>`).join('')||'<div class="muted">Every line of the change order is supported by the log.</div>'}
+ ${placed.map(e=>`<div class="muted" data-model>Log line ${e.line}: ${esc(e.note)}</div>`).join('')}`;
+ const src=(t,id,title)=>{$(id).innerHTML=`<strong>${title}</strong>`+t.replace(/\r/g,'').trim().split('\n').map((l,i)=>`<div data-n="${i+1}"><b>${i+1}</b><span>${esc(l)}</span></div>`).join('')};
+ src(co,'#srcco','Change order');src(log,'#srclog','Daily log');
+ $('#after').hidden=false;$('#signed').textContent='';
+ document.querySelectorAll('.finding').forEach(el=>el.onclick=()=>mark(+el.dataset.i));
+ if(d.findings.length)mark(0)}
+function mark(i){const f=last.findings[i];
+ document.querySelectorAll('.finding').forEach((el,j)=>el.classList.toggle('sel',i===j));
+ for(const [box,ls] of [['#srcco',f.co_lines],['#srclog',f.log_lines]])
+  document.querySelectorAll(box+' div[data-n]').forEach(el=>el.classList.toggle('hit',ls.includes(+el.dataset.n)))}
+async function sign(action){try{const s=await post('api/decide',{id:last.id,action,name:$('#who').value,reason:$('#why').value});
+ $('#signed').textContent=`Recorded: ${s.action==='approve'?'approved':'sent back'} by ${s.by}${s.override?' over '+s.findings+' findings: '+s.reason:''}.`}
+ catch(e){$('#signed').innerHTML='<span class="err">'+esc(e.message)+'</span>'}}
+async function load(){const d=await (await fetch('api/sites')).json();sites=d.sites;
+ $('#sites').innerHTML=sites.map(s=>`<button data-id="${s.id}">${esc(s.title)}</button>`).join('');
+ document.querySelectorAll('#sites button').forEach(b=>b.onclick=()=>pick(b.dataset.id,true));
+ $('#dis').innerHTML+=d.checks.filter(c=>c).map(c=>`<option>${c}</option>`).join('');
+ pick('harbor',true);
+ const p=await (await fetch('api/portfolio')).json();
+ $('#portfolio').innerHTML=`<table><tr><th>job</th><th>result</th><th class="n">findings</th><th class="n">not written up</th><th class="n">not in log</th></tr>${p.sites.map(s=>`<tr><td>${esc(s.title)}</td><td><span class="badge ${s.decision}">${word[s.decision]}</span></td><td class="n">${s.findings}</td><td class="n">${usd(s.unwritten_cents)}</td><td class="n">${usd(s.unsupported_cents)}</td></tr>`).join('')}</table>`}
+$('#run').onclick=go;$('#approve').onclick=()=>sign('approve');$('#back').onclick=()=>sign('send_back');
+$('#ev').onclick=async()=>{const d=await (await fetch('api/eval?disable='+$('#dis').value)).json();
+ $('#evout').innerHTML=`<p><span class="badge ${d.passed?'match':'hold'}" id="gate">${d.passed?'ALL RULES PASS':'FAILED: '+d.failed.join(', ')}</span></p>
+ <table><tr><th>case</th><th>expected</th><th>found</th><th></th></tr>${d.cases.map(c=>`<tr><td>${c.case}</td><td>${c.expected.join(', ')||'-'}</td><td>${c.found.join(', ')||'-'}</td><td class="${c.ok?'':'err'}">${c.ok?'ok':'FAIL'}</td></tr>`).join('')}</table>`};
+load();
+</script></body></html>
