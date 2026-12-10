@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 660 demos run as free
+environment variables. All 670 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -165,7 +165,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 660 demos run as **free live demos on Render**. The LLM-backed demos route
+All 670 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -844,6 +844,14 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 657 | **selfhost-chart-test-matrix** | When customers install your password vault on their own Kubernetes, the first time you hear about their cluster is the support ticket. | FastAPI · UI · LLM | [open ↗](https://selfhost-chart-test-matrix.demo.tanglement.ai) | [README](projects/selfhost-chart-test-matrix/README.md) |
 | 658 | **verification-carrier-trace-pager** | A phone-based identity check calls a mobile carrier on every request. This page pages on error budget burn per carrier, follows traces to the failing hop, and refuses a fix the traces do not support. | FastAPI · UI · LLM | [open ↗](https://verification-carrier-trace-pager.demo.tanglement.ai) | [README](projects/verification-carrier-trace-pager/README.md) |
 | 659 | **billing-credit-triage-desk** | A support agent reads a billing ticket, proposes a credit and waits for a person to approve it, logging handling time before and after. | FastAPI · UI · LLM · MCP | [open ↗](https://billing-credit-triage-desk.demo.tanglement.ai) | [README](projects/billing-credit-triage-desk/README.md) |
+| 660 | **agent-job-change-gate** | Companies want AI agents to run their scheduled jobs: move a start time, add a retry, change what waits for what. | FastAPI · UI · LLM | [open ↗](https://agent-job-change-gate.demo.tanglement.ai) | [README](projects/agent-job-change-gate/README.md) |
+| 661 | **aws-design-tradeoff-planner** | A client says what they need: traffic, uptime, how long they can be down, compliance, budget, team size. | FastAPI · UI · LLM | [open ↗](https://aws-design-tradeoff-planner.demo.tanglement.ai) | [README](projects/aws-design-tradeoff-planner/README.md) |
+| 662 | **benefits-coach-desk** | An AI coach that helps someone understand their mental-health coverage and find care. The risk with such a coach is not that it crashes. | Python · UI · LLM | [open ↗](https://benefits-coach-desk.demo.tanglement.ai) | [README](projects/benefits-coach-desk/README.md) |
+| 663 | **cloud-run-level-one-triage** | An alert arrives. This does the first ten minutes of on-call work: it decides whether anyone should be woken, how bad it is, what most likely broke, and writes the hand-off. | FastAPI · UI · LLM | [open ↗](https://cloud-run-level-one-triage.demo.tanglement.ai) | [README](projects/cloud-run-level-one-triage/README.md) |
+| 664 | **code-synced-part-modeler** | A small CAD app in the browser where the part is a program. Edit the code, click the 3D view, or ask for a change in plain words, and all of them stay in step. | Python · UI · LLM | [open ↗](https://code-synced-part-modeler.demo.tanglement.ai) | [README](projects/code-synced-part-modeler/README.md) |
+| 665 | **fresh-dc-buy-order-desk** | A produce buyer decides every morning what to buy, how much and when. Buy too little and store shelves go empty; buy too much and food spoils. | FastAPI · UI · LLM | [open ↗](https://fresh-dc-buy-order-desk.demo.tanglement.ai) | [README](projects/fresh-dc-buy-order-desk/README.md) |
+| 666 | **health-agent-merge-gate** | When coding agents write the code, the code cannot also be the thing that says it is safe. | FastAPI · UI · LLM | [open ↗](https://health-agent-merge-gate.demo.tanglement.ai) | [README](projects/health-agent-merge-gate/README.md) |
+| 667 | **single-tenant-launch-review** | Selling to a large bank usually means giving it its own copy of the product, then getting through its security review. | FastAPI · UI · LLM | [open ↗](https://single-tenant-launch-review.demo.tanglement.ai) | [README](projects/single-tenant-launch-review/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
