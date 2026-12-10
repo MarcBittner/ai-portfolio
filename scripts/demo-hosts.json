@@ -244,6 +244,7 @@
  "synth-data": "B",
  "synthetic-market-research-agents": "B",
  "team-agent-leverage-review": "A",
+ "telecommand-fuzz-gate": "A",
  "telemetry-cardinality-budget-desk": "B",
  "tenant-fleet-drift-board": "A",
  "tenant-inference-decision-desk": "A",
