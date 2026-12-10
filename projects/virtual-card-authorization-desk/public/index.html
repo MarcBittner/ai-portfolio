@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual card authorization: charge right, once</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px}
+  .card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:16px;margin-top:12px}
+  button{font:inherit;border:1px solid #c5cbd3;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+  button.on{background:#17202a;color:#fff;border-color:#17202a}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .big{font-size:21px;font-weight:700}.ok{color:#12703b}.bad{color:#b3261e}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #eceff2;vertical-align:top}
+  .scroll{overflow-x:auto}.muted{color:#5b6673;font-size:13px}
+  code{background:#eef0f3;padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Virtual card authorization: charge right, once</h1>
+<p>A cardholder's card is asked to pay. The answer has about a quarter of a second, and it must not charge twice, pass a limit, or decline a good purchase. Pick a failure and see what the cardholder is charged. All data is made up.</p>
+
+<div class="card">
+  <div class="row" id="scenarios"></div>
+  <p id="story"></p>
+  <label><input type="checkbox" id="safe" checked> Protections on (idempotency keys, one decision per card at a time, deadline fallback)</label>
+</div>
+
+<div class="card" aria-live="polite">
+  <div class="big" id="verdict">Running…</div>
+  <div class="scroll"><table id="decisions"></table></div>
+  <div id="why" hidden>
+    <p><button id="explain">Explain this decline to the cardholder</button></p>
+    <p id="message"></p><p class="muted" id="source"></p>
+  </div>
+</div>
+
+<h2>Reliability: 1,000 authorizations</h2>
+<div class="card">
+  <p class="muted">The same simulated traffic, including network retries and a slow risk service. Timings are simulated. This panel follows the Protections box above.</p>
+  <div class="big" id="health"></div>
+  <div class="scroll"><table id="targets"></table></div>
+  <p id="latency"></p>
+  <div class="scroll"><table id="declines"></table></div>
+</div>
+
+<h2>Before a rule change ships</h2>
+<div class="card">
+  <p>Replay the same traffic through the new rule and count good charges it would break.</p>
+  <div class="row" id="changes"></div>
+  <p id="summary"></p>
+  <div class="big" id="gate"></div>
+  <p id="gatewhy"></p>
+</div>
+
+<h2>Every failure, protections on and off</h2>
+<div class="card scroll"><table id="eval"></table><p id="score"></p></div>
+
+<p class="muted">API: <code>POST /v1/authorizations</code> with an <code>Idempotency-Key</code> header · <a href="/v1/cards">GET /v1/cards</a> · <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/virtual-card-authorization-desk#technical-details">Code and technical details</a></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const get = async (url) => (await fetch(url)).json();
+const post = async (url, body) => (await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json();
+const el = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
+const table = (node, head, rows) => {
+  node.replaceChildren();
+  for (const [i, cells] of [head, ...rows].entries()) {
+    const tr = document.createElement("tr");
+    tr.append(...cells.map((c) => (c instanceof Node ? c : el(i ? "td" : "th", c))));
+    node.append(tr);
+  }
+};
+const money = (c) => "$" + (c / 100).toFixed(2);
+const mark = (ok, yes, no) => el("td", ok ? yes : no, ok ? "ok" : "bad");
+const words = (s) => s.replaceAll("_", " ");
+let scenarios = [], current = "retry", panel = null;
+
+async function run(id) {
+  current = id;
+  const s = scenarios.find((x) => x.id === id);
+  for (const b of $("scenarios").children) b.classList.toggle("on", b.dataset.id === id);
+  $("story").textContent = s.story;
+  const safe = $("safe").checked;
+  const r = await post("/api/run", { scenario: id, safe });
+  if (id !== current) return;
+  const v = $("verdict");
+  v.textContent = `Charged ${money(r.chargedCents)}, should be ${money(r.expectCents)}` + (r.correct ? " ✓ correct" : " ✗ wrong");
+  v.className = "big " + (r.correct ? "ok" : "bad");
+  table($("decisions"), ["Request", "Merchant", "Amount", "Answer", "Why", "Time"],
+    r.decisions.map((d) => [d.key, d.merchant, money(d.amountCents), mark(d.approved, "approve", "decline"),
+      d.replay ? "retry: first answer sent again, not charged again" : words(d.reason), d.ms + " ms"]));
+  $("why").hidden = !(safe && r.decisions.some((d) => !d.approved));
+  $("message").textContent = ""; $("source").textContent = "";
+}
+
+function showPanel() {
+  const p = $("safe").checked ? panel.on : panel.off;
+  const met = p.targets.filter((t) => t.met).length;
+  $("health").textContent = `${met} of ${p.targets.length} service targets met`;
+  $("health").className = "big " + (met === p.targets.length ? "ok" : "bad");
+  table($("targets"), ["Target", "Goal", "Measured", ""], p.targets.map((t) => [t.name, t.target, t.value, mark(t.met, "met", "missed: page on-call")]));
+  $("latency").textContent = `${p.approved} of ${p.requests} approved. Answer time: half under ${p.p50} ms, 95% under ${p.p95} ms, 99% under ${p.p99} ms.`;
+  table($("declines"), ["Why declined", "Count"], p.declines.map((d) => [d.label, d.n]));
+}
+
+async function check(change) {
+  for (const b of $("changes").children) b.classList.toggle("on", b.dataset.id === change);
+  const r = await post("/api/release", { change });
+  $("summary").textContent = r.summary;
+  $("gate").textContent = r.ship ? "Safe to ship" : "Blocked: do not ship";
+  $("gate").className = "big " + (r.ship ? "ok" : "bad");
+  $("gatewhy").textContent = r.why + ` Newly declined: ${r.newlyDeclined} of ${r.approvedBefore}.` + (r.examples.length ? ` For example: ${r.examples.join(", ")}.` : "");
+}
+
+$("safe").onchange = () => { run(current); showPanel(); };
+$("explain").onclick = async () => {
+  const asked = current;
+  $("explain").disabled = true;
+  $("message").textContent = "Writing… (the free model can take up to 45 seconds)";
+  $("source").textContent = "";
+  const r = await post("/api/explain", { scenario: asked });
+  $("explain").disabled = false;
+  if (asked !== current) return;
+  $("message").textContent = r.text ?? r.error;
+  $("source").textContent = r.source ? "Source: " + r.source : "";
+};
+
+(async () => {
+  scenarios = await get("/api/scenarios");
+  for (const s of scenarios) {
+    const b = el("button", s.title); b.dataset.id = s.id; b.onclick = () => run(s.id); $("scenarios").append(b);
+  }
+  await run(current);
+  panel = await get("/api/reliability");
+  showPanel();
+  for (const c of await get("/api/changes")) {
+    const b = el("button", c.title); b.dataset.id = c.id; b.onclick = () => check(c.id); $("changes").append(b);
+  }
+  const e = await get("/api/eval");
+  table($("eval"), ["Failure", "Should charge", "Protections on", "Protections off"],
+    e.rows.map((r) => [r.title, money(r.expectCents), mark(r.onCorrect, money(r.on) + " ✓", money(r.on) + " ✗"), mark(r.offCorrect, money(r.off) + " ✓", money(r.off) + " ✗")]));
+  $("score").textContent = `Correct with protections on: ${e.onPassed} of ${e.total}. Off: ${e.offPassed} of ${e.total}.`;
+})();
+</script>
+</body>
+</html>
