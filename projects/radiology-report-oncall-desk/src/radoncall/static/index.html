@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radiology report on-call desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:940px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;border-top:1px solid #ddd;padding-top:14px}h3{font-size:14px;margin:14px 0 4px}
+button{font:inherit;padding:6px 10px;margin:0 6px 6px 0;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#1b1f24;color:#fff}button.go{background:#0a66c2;color:#fff;border-color:#0a66c2}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e3e3;padding:5px 6px;text-align:left;vertical-align:top}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px 14px;margin:8px 0}.dim{color:#666;font-size:13px}
+.bad{color:#b42318}.good{color:#067647}
+.bar{height:10px;background:#9bb8d6;border-radius:3px;min-width:2px}.slow .bar{background:#d92d20}
+pre{background:#f6f8fa;padding:10px;border-radius:6px;overflow:auto;font-size:12px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 ui-monospace,monospace;padding:8px}
+input{font:inherit;padding:5px 8px}
+</style>
+<h1>Radiology report on-call desk</h1>
+<div>A radiologist is waiting for an AI impression and it has not arrived. This desk follows the study from the hospital's HL7 message to the model on Kubernetes and back, names a cause only when the evidence proves it, and writes the blameless review. <span class="dim">All data is synthetic; nothing real is touched.</span></div>
+<h2>1. The page</h2><div id="tabs"></div>
+<div class="card" id="page"></div>
+<h3>Where the time went (one study, traced hop by hop)</h3><table id="trace"></table>
+<div class="card" id="cause"></div>
+<details><summary>Checks behind that answer</summary><table id="checks"></table></details>
+<h3>Timeline</h3><table id="events"></table>
+<div class="card" id="action"></div>
+<h2>2. Blameless review</h2>
+<div class="dim">A model can draft it. Code decides whether it can be filed: no patient identifiers, no blaming a person, cites the timeline, no invented figures, has an owner. Edit the text and check it again.</div>
+<textarea id="draft" rows="8"></textarea>
+<button class="go" id="ask">Ask the model to draft it</button><button id="check">Check my edit</button><button id="blame">Try a bad draft</button>
+<span id="source" class="dim"></span><table id="rules"></table><div id="filed"></div>
+<details><summary>What the model never sees: the patient identifiers in the HL7 message</summary>
+<h3>As received</h3><pre id="raw"></pre><h3>As logged</h3><pre id="red"></pre></details>
+<h2>3. Alert strategy: who gets woken, and why</h2>
+<div class="dim">The same synthetic day, replayed twice: paging on causes (CPU, restarts, queue depth) against paging on the thing radiologists feel (reports missing the 20 second target).</div>
+<table id="alerts"></table><details><summary>Prometheus rules for the second row</summary><pre id="yaml"></pre></details>
+<h2>4. Eval</h2><div id="gate"></div><table id="eval"></table>
+<p class="dim">Try: INC-1 and approve the fix. Then "Try a bad draft". Then INC-5, where the desk refuses to guess.</p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+const table=(el,head,rows)=>el.innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const mark=ok=>ok?'<span class="good">pass</span>':'<span class="bad">fail</span>';
+const secs=ms=>ms>=1000?(ms/1000).toFixed(1)+' s':ms+' ms';
+let sel='INC-1', list=[];
+function showReview(v,source){
+  $('draft').value=v.text;if(source)$('source').textContent='written by: '+source;
+  table($('rules'),['rule','result','detail'],v.checks.map(c=>[c.rule,mark(c.passed),esc(c.detail)]));
+  $('filed').innerHTML=v.can_file?'<b class="good">Ready to file</b>':'<b class="bad">Blocked: cannot be filed as written</b>';
+}
+async function pick(id){
+  sel=id;
+  document.querySelectorAll('[data-id]').forEach(b=>b.className=b.dataset.id===id?'on':'');
+  const i=list.find(x=>x.id===id), [d,v]=await Promise.all([get('/api/incidents/'+id),get(`/api/incidents/${id}/review`)]);
+  if(sel!==id)return;
+  $('page').innerHTML=`<b>${esc(i.page)}</b><div class="dim">owning team: ${esc(i.team)} · ${i.delayed_studies} studies delayed · ${i.minutes} minutes</div>`;
+  const max=Math.max(...d.trace.map(t=>t.ms));
+  $('trace').innerHTML='<tr><th>hop</th><th>this study</th><th>normal</th><th style="width:40%"></th></tr>'+d.trace.map(t=>`<tr class="${t.slow?'slow':''}"><td>${t.hop}</td><td class="${t.slow?'bad':''}">${secs(t.ms)}</td><td class="dim">${secs(t.baseline_ms)}</td><td><div class="bar" style="width:${Math.max(1,100*t.ms/max)}%"></div></td></tr>`).join('');
+  $('cause').innerHTML=`<b>Cause: <span id="causename">${esc(d.cause_name)}</span></b><div class="dim">${d.cause==='unproven'?'No explanation passed all of its checks.':'Every check for this explanation passed; no other explanation did.'}</div>`;
+  table($('checks'),['explanation','check','observed','result'],d.hypotheses.flatMap(h=>h.checks.map(c=>[esc(h.name),esc(c.check),esc(c.observed),mark(c.passed)])));
+  table($('events'),['id','time','event'],d.events.map(e=>[e.id,e.time,esc(e.text)]));
+  const a=d.action;
+  $('action').innerHTML=`<b>${esc(a.title)}</b>${a.command?`<pre>${esc(a.command)}</pre>`:'<br>'}<div class="dim">${esc(a.not_this)}</div>`+(a.needs_approval?'<div style="margin-top:8px"><input id="who" placeholder="your name"> <button class="go" id="approve">Approve and run (simulated)</button></div><div id="ran"></div>':'');
+  if(a.needs_approval)$('approve').onclick=async()=>{const r=await post(`/api/incidents/${id}/approve`,{approver:$('who').value});$('ran').innerHTML=`<span class="${r.ran?'good':'bad'}">${esc(r.why)}</span>`};
+  showReview(v,v.source);
+  $('blame').onclick=()=>{$('draft').value=v.blaming_example;$('source').textContent='written by: a deliberately bad example';$('check').click()};
+}
+$('check').onclick=async()=>showReview(await post(`/api/incidents/${sel}/review/check`,{text:$('draft').value}));
+$('ask').onclick=async()=>{
+  const id=sel;$('ask').disabled=true;$('source').textContent='asking a free model, this can take a minute…';
+  try{const r=await post(`/api/incidents/${id}/review/model`);if(sel===id)showReview(r,r.source)}catch(e){$('source').textContent='request failed: '+e.message}
+  $('ask').disabled=false;
+};
+async function boot(){
+  list=(await get('/api/incidents')).incidents;
+  $('tabs').innerHTML=list.map(i=>`<button data-id="${i.id}">${i.id} · ${esc(i.title)}</button>`).join('');
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  await pick(sel);
+  const h=await get('/api/hl7');$('raw').textContent=h.raw;$('red').textContent=h.redacted;
+  const a=await get('/api/alerts');
+  table($('alerts'),['strategy','pages in a day','false pages','real incidents caught','mean minutes to page'],[['Page on causes',a.cause_thresholds],['Page on report SLO burn rate',a.slo_burn_rate]].map(([n,s])=>[n,s.pages,s.false_pages,`${s.incidents_caught} of ${s.incidents}`,s.mean_minutes_to_page]));
+  $('yaml').textContent=a.rules_yaml;
+  const e=await get('/api/eval');
+  $('gate').innerHTML=`<b class="${e.gate==='pass'?'good':'bad'}">gate ${e.gate}</b>: ${e.passed} of ${e.total} labelled cases`;
+  table($('eval'),['case','expected','got'],e.rows.map(r=>[esc(r.case),r.expected,`<span class="${r.ok?'good':'bad'}">${r.got}</span>`]));
+}
+boot();
+</script>
+</html>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
