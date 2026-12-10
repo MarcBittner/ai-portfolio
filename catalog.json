@@ -2688,5 +2688,10 @@
     "name": "service-cert-rotation-desk",
     "tag": "Find failing service certificates, plan rotation as a Git change, and prove it with a TLS handshake",
     "url": "https://service-cert-rotation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "build-cache-miss-explainer",
+    "tag": "A customer writes in: \"I changed one line and the build took minutes again. Is your cache broken?\" Answering that well is product work as much as infrastructure: find the exact line, say why in plain words, offer a change that is known to help, and say so honestly when nothing should change.",
+    "url": "https://build-cache-miss-explainer.demo.tanglement.ai"
   }
 ]

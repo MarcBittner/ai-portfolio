@@ -534,5 +534,7 @@
  "integration-app-maintenance-agent": "https://integration-app-maintenance-agent.demo.tanglement.ai",
  "forensic-agent-eval-bench": "https://forensic-agent-eval-bench.demo.tanglement.ai",
  "ci-runner-farm-triage": "https://ci-runner-farm-triage.demo.tanglement.ai",
- "airgap-release-readiness": "https://airgap-release-readiness.demo.tanglement.ai"
+ "airgap-release-readiness": "https://airgap-release-readiness.demo.tanglement.ai",
+ "build-cache-miss-explainer": "https://build-cache-miss-explainer.demo.tanglement.ai",
+ "service-cert-rotation-desk": "https://service-cert-rotation-desk.demo.tanglement.ai"
 }
