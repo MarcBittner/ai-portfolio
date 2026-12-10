@@ -3028,5 +3028,10 @@
     "name": "lab-pipeline-recovery-drill-tracker",
     "tag": "A clinical lab that is moving from research to commercial work has to show, not just say, that it can recover.",
     "url": "https://lab-pipeline-recovery-drill-tracker.demo.tanglement.ai"
+  },
+  {
+    "name": "money-app-engineering-scorecard",
+    "tag": "For the person who leads engineering at a consumer banking and borrowing app. One page answers four questions: which teams are delivering reliably, whether the customer number each team owns is moving, what breaks when the audience grows, and whether a change that moves money may ship.",
+    "url": "https://money-app-engineering-scorecard.demo.tanglement.ai"
   }
 ]
