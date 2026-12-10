@@ -32,7 +32,7 @@ PROFILE_WORDS = {
 }
 
 SYSTEM = ("You triage issues for a self-hosted Helm chart. Pick the one candidate that explains the issue. Reply in exactly two lines:\n"
-          "PICK: <candidate id>\nREPLY: <two short friendly sentences to the reporter saying the cause and the fix>\n"
+          "PICK: <one capital letter from the candidate list>\nREPLY: <two short friendly sentences to the reporter saying the cause and the fix>\n"
           "Do not add numbers that are not in the candidates.")
 
 
@@ -46,7 +46,10 @@ def keyword_pick(text: str, candidates: list[dict]) -> dict:
 
 
 def shortlist(text: str, candidates: list[dict], n: int = 4) -> list[dict]:
-    return sorted(candidates, key=lambda c: -_score(text, c))[:n]
+    unique: dict = {}
+    for c in sorted(candidates, key=lambda c: -_score(text, c)):
+        unique.setdefault((c["profile"], c["check"]), c)
+    return list(unique.values())[:n]
 
 
 def template(c: dict) -> str:
@@ -59,9 +62,13 @@ def grounded(reply: str, facts: str) -> bool:
 
 
 def parse(reply: str) -> tuple[str, str]:
-    pick = re.search(r"PICK:\s*\[?([a-z0-9]+:[a-z]+)", reply)
-    text = re.search(r"REPLY:\s*(.+)", reply, re.S)
-    return (pick.group(1) if pick else ""), (text.group(1).strip() if text else "")
+    pick = re.search(r"PICK:\s*[\[(*]*([A-D])\b", reply)
+    if pick:
+        text = re.search(r"REPLY:\s*(.+)", reply, re.S)
+        return pick.group(1), (text.group(1).strip() if text else "")
+    # small models often answer "A: <reply>" instead of the two-line form
+    bare = re.match(r"\s*([A-D])[:.)]\s*(.*?)(?=\n\s*[A-D][:.)]|\Z)", reply, re.S)
+    return (bare.group(1), bare.group(2).strip()) if bare else ("", "")
 
 
 def _gateway(prompt: str, visitor: str) -> tuple[str, str, str]:
@@ -87,8 +94,7 @@ def triage(issue: str, candidates: list[dict], visitor: str = "") -> dict:
 
     if not os.environ.get("LLM_GATEWAY_URL"):
         return offline("deterministic template (no gateway configured)")
-    short = shortlist(issue, candidates)
-    by_id = {f"{c['profile']}:{c['check']}": c for c in short}
+    by_id = dict(zip("ABCD", shortlist(issue, candidates), strict=False))
     listing = "\n".join(f"{i}: {c['profile_name']}. {c['why']}" for i, c in by_id.items())
     try:
         raw, tier, label = _gateway(f"Issue: {issue}\n\nCandidates:\n{listing}", visitor)
