@@ -2923,5 +2923,15 @@
     "name": "issue-to-ship-agent",
     "tag": "A platform that deploys and observes AI agents gets four reports at once: stuck deploys, missing traces, a customer with timeouts, and \"the dashboard feels slow\".",
     "url": "https://issue-to-ship-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "permit-scraper-fleet-monitor",
+    "tag": "A scraper fleet that pulls building permits from county sites breaks in two ways. The loud way is a scraper that returns nothing.",
+    "url": "https://permit-scraper-fleet-monitor.demo.tanglement.ai"
+  },
+  {
+    "name": "practice-event-replay-desk",
+    "tag": "A medical practice platform takes bookings, cancellations, copays and refunds as events. They arrive twice, out of order, and sometimes in a new shape because a payment processor changed its API.",
+    "url": "https://practice-event-replay-desk.demo.tanglement.ai"
   }
 ]
