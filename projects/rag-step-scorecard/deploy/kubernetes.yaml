@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: rag-step-scorecard}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: rag-step-scorecard}}
+  template:
+    metadata:
+      labels: {app: rag-step-scorecard}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080", prometheus.io/path: /metrics}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 1001}
+      containers:
+        - name: app
+          image: rag-step-scorecard:latest
+          ports: [{containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /health, port: 8080}}
+          livenessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 20}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: rag-step-scorecard}
+spec:
+  selector: {app: rag-step-scorecard}
+  ports: [{port: 80, targetPort: 8080}]

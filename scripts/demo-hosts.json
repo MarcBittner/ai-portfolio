@@ -131,6 +131,7 @@
  "product-feed-channel-pipeline": "A",
  "provider-event-orchestrator": "B",
  "pulumi-preview-risk-reviewer": "B",
+ "rag-step-scorecard": "A",
  "realtime-media-posture-desk": "A",
  "reasoning-step-tutor": "A",
  "recovery-negotiation-agent": "A",
