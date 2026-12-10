@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Run level-one triage</title>
+<style>
+:root{--ink:#1a2330;--mute:#5d6b7d;--line:#dde3ea;--bg:#f6f8fa;--blue:#1a5fd0;--red:#b3261e;--amber:#8a5a00;--green:#1c7c43}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1100px;margin:0 auto;padding:16px 20px}h1{font-size:23px;margin:8px 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0 8px}.mute{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:290px 1fr;gap:16px}@media(max-width:780px){main{grid-template-columns:1fr}}
+section.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px;overflow-x:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 10px}
+.alert{display:block;width:100%;text-align:left;margin-bottom:8px}.alert small{display:block;color:var(--mute)}
+.alert.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sev{display:inline-block;font-weight:700;border-radius:4px;padding:2px 9px;color:#fff;background:var(--green)}
+.SEV1{background:var(--red)}.SEV2{background:var(--amber)}.SEV3{background:var(--blue)}
+.tiles{display:flex;gap:10px;flex-wrap:wrap}.tile{border:1px solid var(--line);border-radius:6px;padding:6px 14px;min-width:100px}
+.tile b{display:block;font-size:21px}.tile.over b{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+pre{background:#101722;color:#dbe5f3;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px}
+svg{width:100%;height:150px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Level-one triage for services on Cloud Run</h1>
+  <p>An alert arrives. Is it a SEV, what broke, and who gets paged? Percentiles and burn rates decide; an AI model writes the hand-off and is checked before you see it.</p>
+  <p class="mute">A fictional telehealth platform. All traffic is synthetic and no command is executed.</p>
+</header>
+<main>
+  <aside>
+    <h2>Alerts</h2>
+    <div id="alerts"></div>
+    <button id="evalbtn" class="alert">Run the eval<small>Replay every incident with new traffic</small></button>
+  </aside>
+  <div>
+    <div id="eval"></div>
+    <div id="out"><section class="card">Loading…</section></div>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let current = null;
+
+function chart(series, slo) {
+  const top = Math.max(slo * 1.2, ...series.map(p => p.p99)), W = 700, H = 140;
+  const y = v => H - 6 - v / top * (H - 16);
+  const path = k => series.map((p, i) => `${i ? 'L' : 'M'}${(i / (series.length - 1) * W).toFixed(1)},${y(p[k]).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="latency over six hours">
+    <line x1="0" x2="${W}" y1="${y(slo)}" y2="${y(slo)}" stroke="#b3261e" stroke-dasharray="5 4"/>
+    <path d="${path('p99')}" fill="none" stroke="#1a5fd0" stroke-width="2"/><path d="${path('mean')}" fill="none" stroke="#8895a7" stroke-width="2"/></svg>
+    <p class="mute">Last six hours. Blue: p99. Grey: average. Dashed red: the ${slo} ms target.</p>`;
+}
+
+function render(t) {
+  const tile = (n, v) => `<div class="tile${v > t.slo_ms ? ' over' : ''}">${n}<b>${v} ms</b></div>`;
+  const sevClass = t.severity.startsWith('SEV') ? t.severity : '';
+  const cause = t.causes.find(c => c.key === t.verdict);
+  const headline = t.action === 'none' ? 'No page needed' : cause ? cause.name : 'Cause not proven: a person decides';
+  $('#out').innerHTML = `
+  <section class="card" id="verdict"><span class="sev ${sevClass}">${esc(t.severity)}</span>
+    <h2 style="margin-top:8px">${esc(t.service)}: ${esc(headline)}</h2><p>${esc(t.route)}</p>
+    <button class="go" id="sum">Write the incident summary</button><div id="summary"></div></section>
+  <section class="card"><h2>Latency while it was happening</h2>
+    <div class="tiles">${tile('Average', t.latency.mean)}${tile('p50', t.latency.p50)}${tile('p95', t.latency.p95)}${tile('p99', t.latency.p99)}
+    <div class="tile">Errors<b>${(t.error_rate * 100).toFixed(1)}%</b></div></div>${chart(t.series, t.slo_ms)}</section>
+  <section class="card"><h2>Does it page? Error budget burn (99% objective)</h2>
+    <table><tr><th>Rule</th><th>Long window</th><th>Short window</th><th>Limit</th><th>Result</th></tr>
+    ${t.rules.map(r => `<tr><td>${r.name} (${r.long / 60}h and ${r.short}m)</td><td>${r.long_burn}x</td><td>${r.short_burn}x</td><td>${r.limit}x</td><td>${r.fires ? '<b>' + r.action + '</b>' : 'quiet'}</td></tr>`).join('')}</table></section>
+  ${t.causes.length ? `<section class="card"><h2>What broke? Each cause scored against evidence</h2>
+    <table><tr><th>Cause</th><th>Score</th><th>Evidence</th></tr>
+    ${t.causes.map(c => `<tr><td>${c.key === t.verdict ? '<b>' + c.name + '</b>' : c.name}</td><td>${c.score.toFixed(2)}</td><td>${c.evidence.join(' ')}</td></tr>`).join('')}</table>
+    <p class="mute">A cause needs 0.60 and a 0.25 lead over the next one.</p>
+    ${t.evidence.map(e => `<div class="mute"><b>${e.id}</b> ${esc(e.text)}</div>`).join('')}</section>` : ''}
+  ${t.fix ? `<section class="card"><h2>Proposed fix (shown, not run)</h2><p>${esc(t.fix.why)}</p><pre>${esc(t.fix.change)}</pre></section>` : ''}
+  ${t.pagerduty ? `<section class="card"><h2>PagerDuty event this would send</h2><pre>${esc(JSON.stringify(t.pagerduty, null, 2))}</pre></section>` : ''}
+  <section class="card"><h2>Logs</h2><pre>${esc(t.logs.concat(t.events).join('\n'))}</pre></section>`;
+  $('#sum').onclick = async e => {
+    const key = t.key; e.target.disabled = true;
+    $('#summary').innerHTML = '<p class="mute">Writing…</p>';
+    try {
+      const r = await fetch('api/summary/' + key, {method: 'POST'});
+      if (!r.ok) throw new Error(r.status);
+      const s = await r.json();
+      if (current === key) $('#summary').innerHTML = `<p id="text">${esc(s.text)}</p><p class="mute">${esc(s.note)}</p>`;
+    } catch (err) {
+      if (current === key) { $('#summary').innerHTML = '<p class="mute">The request failed. Try again.</p>'; e.target.disabled = false; }
+    }
+  };
+}
+
+async function open_(key) {
+  current = key;
+  document.querySelectorAll('[data-key]').forEach(b => b.classList.toggle('on', b.dataset.key === key));
+  const t = await (await fetch('api/triage/' + key)).json();
+  if (current === key) render(t);
+}
+
+$('#evalbtn').onclick = async () => {
+  $('#eval').innerHTML = '<section class="card">Replaying…</section>';
+  const r = await (await fetch('api/eval')).json();
+  $('#eval').innerHTML = `<section class="card"><h2>Eval: ${r.correct} of ${r.runs} replays reached the right call</h2>
+    <table><tr><th>Incident</th><th>Right call</th><th>Matched</th></tr>
+    ${r.rows.map(x => `<tr><td>${esc(x.incident)}</td><td>${x.expected.replace(/_/g, ' ')}</td><td>${x.correct}/${x.runs}</td></tr>`).join('')}</table></section>`;
+};
+
+(async () => {
+  const list = await (await fetch('api/alerts')).json();
+  $('#alerts').innerHTML = list.map(a => `<button class="alert" data-key="${a.key}">${esc(a.title)}<small>${esc(a.alert)}</small></button>`).join('');
+  document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => open_(b.dataset.key));
+  open_(list[0].key);
+})();
+</script>
+</body>
+</html>
