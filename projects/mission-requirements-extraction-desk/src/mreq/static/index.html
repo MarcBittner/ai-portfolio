@@ -50,7 +50,7 @@ function docs(){return cur.docs.map(d=>({id:d.id,title:d.title,text:$("doc-"+d.i
 async function pick(id){cur=missions.find(m=>m.id==id);document.querySelectorAll(".missions button").forEach(b=>b.classList.toggle("on",b.dataset.id==id));
  $("docs").innerHTML=cur.docs.map(d=>`<label class="doc" for="doc-${d.id}">${esc(d.title)} · ${d.id}</label><textarea id="doc-${d.id}" rows="${d.text.split("\n").length+1}">${esc(d.text)}</textarea>`).join("");
  $("modelout").innerHTML="";await extract()}
-async function extract(){run=await call("/api/extract",{mission:cur.id,docs:docs()});render()}
+async function extract(){run=await call("/api/extract",{mission:cur.id,docs:docs()});$("audit").textContent="Nothing reviewed yet.";render()}
 function render(){
  $("summary").innerHTML=run.open?`<b class="unclear">${run.open} of ${run.fields.length} fields need an engineer.</b>`:`<b class="ok">All ${run.fields.length} fields are settled.</b>`;
  $("fields").innerHTML=run.fields.map(f=>`<div class="field" data-key="${f.key}"><div class="top"><b>${esc(f.label)}${f.value!==null?`: ${f.value} ${f.unit}`:""}</b><span class="chip ${f.status}">${f.status}</span></div>
