@@ -1,0 +1,3 @@
+# GitHub Actions step an application team adds before its deploy job. Exit 1 stops the pipeline.
+- name: Error budget gate
+  run: python -m deploygate.deploys "$RELEASE_KEY"
