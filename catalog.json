@@ -3238,5 +3238,10 @@
     "name": "telecommand-fuzz-gate",
     "tag": "An attacker's test that runs on every release of a spacecraft command parser, so a weakness is found before the release ships and stays found afterwards.",
     "url": "https://telecommand-fuzz-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "negotiated-rate-explorer",
+    "tag": "What each payer pays for the same procedure: a Go API over 1.2 million synthetic price transparency rates with a Vue and Chart.js payer comparison, provider drill-down, placeholder rates removed, plain-English questions turned into checked filters, and model summaries whose numbers are code-checked.",
+    "url": "https://negotiated-rate-explorer.demo.tanglement.ai"
   }
 ]
