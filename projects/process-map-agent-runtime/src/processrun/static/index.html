@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From process map to an agent that survives a crash</title>
+<style>
+:root{--bg:#0f1218;--card:#181d26;--line:#2a3240;--text:#e8ebf0;--dim:#9aa4b5;--ok:#3ecf8e;--run:#5aa9ff;--bad:#ff6b6b;--old:#b69cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:4px 0 10px}.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button,select{font:inherit;background:#222a37;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 12px;cursor:pointer;max-width:100%}
+button.primary{background:#2563c9;border-color:#2563c9}button.kill{background:#8c2f39;border-color:#8c2f39}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:center}.col{display:flex;flex-direction:column;gap:10px}
+.step{border:2px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;font-size:13px;min-height:84px}
+.step small{display:block;color:var(--dim);font-size:11px}.step.running{border-color:var(--run)}.step.ok{border-color:var(--ok)}
+.step.lost{border-color:var(--bad)}.step.replayed{border-color:var(--old)}.step.sel{background:#232b39}
+.tag{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.span{display:grid;grid-template-columns:170px 1fr 90px;gap:8px;font-size:12px;align-items:center;margin:2px 0}
+.track{position:relative;height:12px;background:#11151c;border-radius:3px}.bar{position:absolute;top:0;height:12px;border-radius:3px;min-width:4px}
+.bar.ok{background:var(--ok)}.bar.running{background:var(--run)}.bar.lost{background:var(--bad)}.bar.replayed{background:var(--old)}
+pre{background:#11151c;border-radius:8px;padding:10px;overflow:auto;font-size:12px;max-height:260px;margin:0;white-space:pre-wrap;word-break:break-word}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.big{font-size:17px;font-weight:600}
+table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 14px 6px 0;text-align:left}
+a{color:var(--run)}
+@media(max-width:760px){.map{grid-template-columns:1fr}.two{grid-template-columns:1fr}.span{grid-template-columns:120px 1fr 64px}}
+</style>
+</head>
+<body>
+<main>
+<h1>From process map to an agent that survives a crash</h1>
+<p class="dim">A team handles supplier invoices by hand. The recorded work became the map below, and an async Python runtime runs it as an agent. Kill its worker at the worst moment and see that no payment is lost or made twice. All data is synthetic.</p>
+
+<div class="card">
+  <div class="row"><label for="case">Incoming case</label><select id="case"></select></div>
+  <p id="email" class="dim"></p>
+  <div class="row">
+    <button class="primary" data-kill="">Run the agent</button>
+    <button class="kill" data-kill="find_order">Kill the worker during the parallel steps</button>
+    <button class="kill" data-kill="post_payment">Kill it right after the payment is made</button>
+  </div>
+  <p id="result" class="big" aria-live="polite"></p>
+</div>
+
+<div class="card">
+  <h2>Process map</h2>
+  <div class="map" id="map"></div>
+  <p class="dim" style="font-size:12px">Blue running · green saved · red lost with its worker · purple restored from saved state. Click a step to see exactly what it was given and what it returned.</p>
+  <pre id="detail">Run the agent, then click a step.</pre>
+</div>
+
+<div class="card">
+  <h2>Trace <span class="dim" id="traceid"></span></h2>
+  <div id="trace" class="dim">No run yet.</div>
+</div>
+
+<div class="two">
+  <div class="card"><h2>What it changed in the outside world</h2><div id="effects" class="dim">Nothing yet.</div></div>
+  <div class="card"><h2>Structured logs</h2><pre id="logs">No run yet.</pre></div>
+</div>
+
+<div class="card">
+  <h2>Does it hold at every step?</h2>
+  <p class="dim">Runs all three cases, killing a real worker process after each of the eight steps, plus once with no kill. Takes under a minute the first time.</p>
+  <button id="evalbtn">Run the 27-case check</button>
+  <div id="eval"></div>
+</div>
+
+<div class="card">
+  <h2>Metrics</h2>
+  <p class="dim">Prometheus format at <a href="/metrics">/metrics</a>.</p>
+  <pre id="metrics">Run the agent first.</pre>
+</div>
+<p class="dim"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/process-map-agent-runtime">Code and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let proc, run, selected = 'extract_invoice', polling = 0;
+const columns = [['read_email'],['extract_invoice','find_vendor','find_order'],['match'],['post_payment','reply_supplier'],['run_note']];
+
+function drawMap() {
+  const state = {};
+  for (const s of run?.spans || []) state[s.step] = s.status;
+  $('map').innerHTML = columns.map(col => '<div class="col">' + col.map(id => {
+    const s = proc.steps.find(x => x.id === id);
+    return `<div class="step ${state[id] || ''} ${selected === id ? 'sel' : ''}" data-step="${id}" tabindex="0">
+      <span class="tag">${s.kind}</span><br>${esc(s.label)}<small>${esc(s.observed)}</small></div>`;
+  }).join('') + '</div>').join('');
+}
+
+function drawDetail() {
+  if (!run) return;
+  const spans = run.spans.filter(s => s.step === selected && s.status !== 'replayed');
+  const given = spans.length ? spans[spans.length - 1].context : {};
+  $('detail').textContent = `${selected}\n\ngiven:\n${JSON.stringify(given, null, 1)}\n\nreturned:\n${JSON.stringify(run.journal[selected] ?? 'not saved yet', null, 1)}`;
+}
+
+function drawTrace() {
+  if (!run.spans.length) return;
+  const t0 = run.created, now = Date.now() / 1000;
+  const last = Math.max(...run.spans.map(s => s.end || now));
+  const total = Math.max(last - t0, 0.1);
+  const workers = [...new Set(run.spans.map(s => s.worker))];
+  $('traceid').textContent = run.id;
+  $('trace').innerHTML = run.spans.map(s => {
+    const end = s.end || (run.done ? last : now);
+    const left = Math.max(0, (s.start - t0) / total * 100), width = Math.max(0, (end - s.start) / total * 100);
+    const what = {replayed:'restored', lost:'lost', running:'running'}[s.status] || (end - s.start).toFixed(2) + ' s';
+    return `<div class="span"><span>w${workers.indexOf(s.worker) + 1} ${esc(s.step)}</span><div class="track"><div class="bar ${s.status}" style="left:${Math.min(left, 99)}%;width:${Math.min(width, 100 - left)}%"></div></div><span>${what}</span></div>`;
+  }).join('');
+}
+
+function drawResult() {
+  const m = run.journal.match;
+  const crash = run.restarts ? `Worker killed. A new one restored ${run.spans.filter(s => s.status === 'replayed').length} saved steps and carried on. ` : '';
+  if (!run.done) $('result').textContent = crash || 'Running…';
+  else if (run.status === 'completed') $('result').textContent = `${crash}Paid ${m.invoice} once: ${m.amount_usd.toLocaleString('en-US',{minimumFractionDigits:2})} USD.`;
+  else if (run.status === 'held') $('result').textContent = `${crash}Held ${m.invoice} for a person, no payment: it ${m.why}.`;
+  else $('result').textContent = 'The run failed. See the logs.';
+}
+
+function drawSide() {
+  $('effects').innerHTML = run.effects.length ? '<table><tr><th>Write</th><th>Detail</th></tr>' + run.effects.map(e =>
+    `<tr><td>${esc(e.kind)}</td><td>${esc(e.detail.text || e.detail.invoice + ' · ' + e.detail.amount_usd + ' USD')}</td></tr>`).join('') + '</table>' : 'Nothing yet.';
+  if (run.logs.some(l => l.msg === 'duplicate write blocked')) $('effects').innerHTML += '<p>The replacement worker tried to write again. Its idempotency key already existed, so nothing happened twice.</p>';
+  const ex = run.journal.extract_invoice;
+  if (ex) $('effects').innerHTML += `<p class="dim">Invoice read by: ${esc(ex.source)}${ex.fallback_reason ? ' — ' + esc(ex.fallback_reason) : ''}</p>`;
+  $('logs').textContent = run.logs.map(l => JSON.stringify(l)).join('\n');
+}
+
+async function start(kill) {
+  const buttons = document.querySelectorAll('button[data-kill]');
+  buttons.forEach(b => b.disabled = true);
+  const mine = ++polling;
+  try {
+    const res = await fetch('/api/runs', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({case:$('case').value, kill_at:kill || null})});
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.detail || res.status);
+    for (let i = 0; i < 400 && mine === polling; i++) {
+      run = await (await fetch('/api/runs/' + body.id)).json();
+      drawResult(); drawMap(); drawTrace(); drawSide(); drawDetail();
+      if (run.done) break;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    $('metrics').textContent = await (await fetch('/metrics')).text();
+  } catch (e) {
+    $('result').textContent = 'Could not run: ' + e.message;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+$('evalbtn').onclick = async () => {
+  $('evalbtn').disabled = true; $('eval').textContent = 'Killing workers…';
+  try {
+    const r = await (await fetch('/api/eval')).json();
+    $('eval').innerHTML = '<table><tr><th>Cases that</th><th>Passed</th></tr>' + Object.entries(r.classes).map(([k, v]) =>
+      `<tr><td>${k}</td><td>${v.passed} of ${v.total}</td></tr>`).join('') + `</table><p>${r.passed ? 'Every case ended with the right decision, one email, and at most one payment.' : 'Some cases failed.'}</p>`;
+  } catch (e) { $('eval').textContent = 'The check did not finish: ' + e.message; }
+  $('evalbtn').disabled = false;
+};
+document.querySelectorAll('button[data-kill]').forEach(b => b.onclick = () => start(b.dataset.kill));
+$('map').onclick = e => { const s = e.target.closest('[data-step]'); if (s) { selected = s.dataset.step; drawMap(); drawDetail(); } };
+$('case').onchange = () => { const c = proc.cases[$('case').value]; $('email').textContent = `From ${c.from}: “${c.email}”`; };
+fetch('/api/process').then(r => r.json()).then(p => {
+  proc = p;
+  $('case').innerHTML = Object.entries(p.cases).map(([k, v]) => `<option value="${k}">${esc(v.title)}</option>`).join('');
+  $('case').onchange(); drawMap();
+});
+</script>
+</body>
+</html>
