@@ -14,7 +14,7 @@ textarea{width:100%;box-sizing:border-box;height:180px;font:12px ui-monospace,mo
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ed;vertical-align:top}
 .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;color:#fff}
 .block{background:#b91c1c}.needs-approval{background:#b45309}.auto-apply{background:#15803d}
-code{font-size:12.5px}.muted{color:#5c6773;font-size:13px}.alarm{color:#b91c1c;font-weight:600}
+code{font-size:12.5px;overflow-wrap:anywhere}select{max-width:100%}.card{overflow-x:auto}.muted{color:#5c6773;font-size:13px}.alarm{color:#b91c1c;font-weight:600}
 label{display:block;margin:4px 0}
 </style>
 </head>
@@ -84,9 +84,9 @@ $('drill').onclick = async () => {
   } catch (e) { $('steps').innerHTML = `<tr><td class="alarm">${esc(e.message)}</td></tr>`; }
 };
 $('note').onclick = async () => {
-  $('note').disabled = true; $('ntext').textContent = 'The model is writing (it runs on a small CPU box, so this can take half a minute)...'; $('nsrc').textContent = '';
+  $('note').disabled = true; $('ntext').textContent = ''; $('nsrc').textContent = 'The model is writing. It runs on a small shared CPU box, so this can take a minute or two; the rest of the page keeps working.';
   try { const n = await api('/api/note', {plan: current}); $('ntext').textContent = n.text; $('nsrc').textContent = n.source; }
-  catch (e) { $('ntext').textContent = e.message; }
+  catch (e) { $('ntext').textContent = e.message; $('nsrc').textContent = ''; }
   $('note').disabled = false;
 };
 $('eval').onclick = async () => {
