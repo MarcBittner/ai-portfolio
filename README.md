@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 707 demos run as free
+environment variables. All 708 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 707 demos run as **free live demos on Render**. The LLM-backed demos route
+All 708 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -890,6 +890,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 702 | **drug-label-answer-gate** | An assistant that answers physicians' questions about a medicine, and the release gate that decides whether a change to it may ship. | FastAPI · UI · LLM | [open ↗](https://drug-label-answer-gate.demo.tanglement.ai) | [README](projects/drug-label-answer-gate/README.md) |
 | 703 | **source-collection-replay-desk** | Collecting data from other people's systems fails in ways you do not control. A web page is redesigned. | FastAPI · UI · LLM | [open ↗](https://source-collection-replay-desk.demo.tanglement.ai) | [README](projects/source-collection-replay-desk/README.md) |
 | 704 | **detections-in-git** | A threat detection programme for one client, small enough to read in one sitting. Four raw log feeds (endpoint, network, cloud audit, sign-in) are normalised into one schema and enriched. | FastAPI · UI · LLM | [open ↗](https://detections-in-git.demo.tanglement.ai) | [README](projects/detections-in-git/README.md) |
+| 705 | **sealed-model-installer** | A drug company will not send its compound structures to a software vendor, so the vendor's models have to run inside the company's own environment. | FastAPI · UI · LLM | [open ↗](https://sealed-model-installer.demo.tanglement.ai) | [README](projects/sealed-model-installer/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
