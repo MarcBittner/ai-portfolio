@@ -106,3 +106,11 @@ def test_correct_leak_record_is_kept(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
     monkeypatch.setattr(llm, "_gateway", lambda p, v: (reply, "fallback", "Qwen"))
     assert llm.change_record(SCN, LEAK).text == reply
+
+
+def test_thin_window_called_enough_is_rejected(monkeypatch):
+    res = {"verdict": "hold", "reasons": ["Only 40 canary requests, 600 needed for a verdict. Extend the window; do not promote or roll back on this."]}
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://x")
+    monkeypatch.setattr(llm, "_gateway", lambda p, v: ("hold. Only 40 canary requests meet the requirement of 600.", "fallback", "Qwen"))
+    n = llm.change_record(SCN, res)
+    assert not n.grounded and "contradicts" in n.label
