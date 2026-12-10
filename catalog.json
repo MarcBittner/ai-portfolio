@@ -3723,5 +3723,15 @@
     "name": "site-log-change-order-check",
     "tag": "A construction job records what was built in a daily log and what will be paid for in a change order.",
     "url": "https://site-log-change-order-check.demo.tanglement.ai"
+  },
+  {
+    "name": "detection-containment-sandbox",
+    "tag": "Two intrusions are caught by detections written in Go. An agent proposes how to contain them, and the plan is rehearsed in a sandbox before a person lets it touch anything.",
+    "url": "https://detection-containment-sandbox.demo.tanglement.ai"
+  },
+  {
+    "name": "pr-environment-teardown-proof",
+    "tag": "A platform that serves many clients needs each client's environment to appear the same way every time, stay apart from the others, and disappear completely when the work ends.",
+    "url": "https://pr-environment-teardown-proof.demo.tanglement.ai"
   }
 ]
