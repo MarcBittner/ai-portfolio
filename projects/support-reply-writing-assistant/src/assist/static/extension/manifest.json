@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Reply Assist (demo)",
+  "version": "0.1.0",
+  "description": "Autocomplete and fix suggestions inside any reply box.",
+  "permissions": ["storage"],
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["assist.js", "content.js"], "run_at": "document_idle" }]
+}
