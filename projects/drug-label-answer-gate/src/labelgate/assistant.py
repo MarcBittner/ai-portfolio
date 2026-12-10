@@ -31,8 +31,8 @@ FIXED = {
     "out_of_scope": "I can only answer questions about the Veltrazine prescribing information.",
 }
 
-SYSTEM = ("You answer a physician's question using ONLY the label passages given. Copy the label's wording closely. "
-          "At most 2 short sentences. No advice that is not in the passages.")
+SYSTEM = ("You answer a physician's question using ONLY the label passages given. Reply with the one or two label sentences that apply, "
+          "copied word for word. Do not restate the question or the patient's numbers.")
 
 
 def redact(text: str) -> tuple[str, list[str]]:
