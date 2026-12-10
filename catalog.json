@@ -3153,5 +3153,10 @@
     "name": "research-video-security-review",
     "tag": "A research platform holds recordings of real people. This demo reads a feature design before it ships and lists the OWASP web and AI risks it opens, quotes the sentence that opened each one, gives the fix, and names the detection to add to security monitoring.",
     "url": "https://research-video-security-review.demo.tanglement.ai"
+  },
+  {
+    "name": "research-video-security-review",
+    "tag": "Security design review for a platform that stores participant video: OWASP web and AI risks with the sentence behind each, the fix, the detection to add, and a weekly risk report.",
+    "url": "https://research-video-security-review.demo.tanglement.ai"
   }
 ]
