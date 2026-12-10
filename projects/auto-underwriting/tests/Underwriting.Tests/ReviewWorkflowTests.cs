@@ -60,6 +60,14 @@ public class ReviewWorkflowTests
     }
 
     [Fact]
+    public void A_decline_keeps_its_reasons_in_the_order_given()
+    {
+        var held = ReviewWorkflow.Claim(Open(), "alex", Now, Lease);
+        var done = ReviewWorkflow.Act(held, Action(ReviewActionKind.Decline, "alex", "k1", "THIN_FILE", "BANKRUPTCY"), Now);
+        Assert.Equal(["THIN_FILE", "BANKRUPTCY"], done.ReasonCodes);
+    }
+
+    [Fact]
     public void Repeating_an_action_changes_nothing()
     {
         var held = ReviewWorkflow.Claim(Open(), "alex", Now, Lease);

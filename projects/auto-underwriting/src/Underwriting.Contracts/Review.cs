@@ -80,9 +80,10 @@ namespace Underwriting.Contracts
         /// <summary>Returns <paramref name="c"/> itself when this exact action has already been applied.</summary>
         public static ReviewCase Act(ReviewCase c, ReviewAction action, DateTimeOffset now)
         {
-            var codes = action.ReasonCodes.Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
+            // Kept in the order given: a notice lists the principal reasons by weight.
+            var codes = action.ReasonCodes.Distinct().ToList();
             var request = Hash(action.Reviewer + "\n" + action.IdempotencyKey);
-            var key = request + "." + Hash(action.Kind + "\n" + action.Reason.Trim() + "\n" + string.Join(",", codes));
+            var key = request + "." + Hash(action.Kind + "\n" + action.Reason.Trim() + "\n" + string.Join(",", codes.OrderBy(x => x, StringComparer.Ordinal)));
             if (c.LastActionKey == key) return c;
             if (c.LastActionKey?.StartsWith(request + ".", StringComparison.Ordinal) == true)
                 throw new ReviewRuleException(KeyReuse, "That Idempotency-Key was already used for a different action");
