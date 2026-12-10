@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benefits intake and lawyer matching</title>
+<style>
+:root{--bg:#f6f5f1;--s:#fff;--line:#e2dfd6;--ink:#1c2230;--dim:#667085;--acc:#1f5fd1;--ok:#17794a;--warn:#9a6200;--bad:#b4232f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 22px;background:var(--s);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;flex:1}
+.pill{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+nav{display:flex;gap:4px;padding:0 22px;background:var(--s);border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;color:var(--dim)}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1120px;margin:0 auto;padding:18px 22px 60px}
+button{font:inherit;font-size:13.5px;cursor:pointer;background:var(--s);color:var(--ink);border:1px solid #cfcbc0;border-radius:8px;padding:7px 13px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea,input,select{font:inherit;font-size:14px;border:1px solid #cfcbc0;border-radius:8px;padding:8px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:92px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.step{background:var(--s);border:1px solid var(--line);border-top:4px solid var(--dim);border-radius:10px;padding:10px 12px}
+.step.pass{border-top-color:var(--ok)}.step.unknown{border-top-color:var(--warn)}.step.fail,.step.urgent{border-top-color:var(--bad)}
+.step b{display:block;font-size:12px;text-transform:uppercase;color:var(--dim)}
+blockquote{margin:6px 0 0;padding-left:8px;border-left:2px solid var(--line);color:var(--dim);font-size:13px}
+.verdict{font-size:20px;font-weight:650}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.dim{color:var(--dim)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+tr.off td{color:#98a0ad}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stats div{background:var(--s);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font-size:24px}
+.note{border:1px solid #e8c9cc;background:#fdf1f2;border-radius:8px;padding:9px 12px;margin-top:10px;font-size:13.5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Benefits intake and lawyer matching</h1>
+  <span class="pill">invented people and firms · not legal advice</span>
+  <span class="pill" id="gw">checking…</span>
+</header>
+<nav>
+  <button class="on" id="tab-intake">Intake</button>
+  <button id="tab-team">Team dashboard</button>
+  <button id="tab-matcher">Matching release gate</button>
+  <button id="tab-eval">Eval</button>
+</nav>
+<main>
+<section id="p-intake">
+  <div class="card">
+    <h2>Try one</h2>
+    <p class="dim" style="margin:0 0 10px">Someone in trouble describes what happened. Four checks run side by side, code makes the call and shows the sentence it relied on, and a person approves before anything goes out.</p>
+    <div class="row" id="guided"></div>
+  </div>
+  <div class="card">
+    <h2>Their story</h2>
+    <textarea id="story" placeholder="Pick an example above, or type your own (invented) story"></textarea>
+    <div class="row">
+      <select id="state"><option>CA</option><option>TX</option><option>NY</option><option>AZ</option><option>NJ</option></select>
+      <button class="primary" id="run">Run intake</button>
+      <label class="dim"><input type="checkbox" id="badmodel"> make the model say something wrong</label>
+      <span class="dim" id="status"></span>
+    </div>
+  </div>
+  <div id="result" hidden>
+    <div class="card"><div class="verdict" id="verdict"></div><div id="why"></div></div>
+    <div class="steps" id="steps"></div>
+    <div class="card" id="matchcard"><h2>Suggested lawyers</h2><div class="wrap"><table id="matches"></table></div></div>
+    <div class="card" id="msgcard"><h2>Draft message to the client</h2><div id="message"></div></div>
+    <div class="card"><h2>Your call</h2>
+      <div class="row"><input id="reason" placeholder="Reason, if you pick a different firm" style="flex:1;min-width:220px">
+      <button class="primary" id="send">Approve and send (simulated)</button><button id="called" hidden>I called them</button></div>
+      <div id="decided"></div>
+    </div>
+  </div>
+</section>
+<section id="p-team" hidden>
+  <div class="stats" id="stats"></div>
+  <div class="card"><h2>Waiting for a person (most urgent first)</h2><div class="wrap"><table id="queue"></table></div></div>
+  <div class="card"><h2>Who did what</h2><div class="wrap"><table id="audit"></table></div></div>
+</section>
+<section id="p-matcher" hidden>
+  <div class="card"><h2>A new way of ranking lawyers has to earn its release</h2>
+    <p class="dim">Each version replays the same 60 cases against current firm capacity. Live now: <b id="live"></b></p>
+    <div class="row"><button data-v="v2" class="try">Check v2 · chases win rate</button><button data-v="v3" class="try">Check v3 · in-house team backs up appeals</button></div>
+  </div>
+  <div class="card" id="gatecard" hidden><div class="verdict" id="gatehead"></div><div class="wrap"><table id="gate"></table></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="ship">Ship it</button><span id="shipmsg"></span></div></div>
+</section>
+<section id="p-eval" hidden>
+  <div class="card"><h2>Screening accuracy on labelled stories</h2><div class="wrap"><table id="evaltable"></table></div><div id="evalgate"></div></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAMES = {match:["Send to a lawyer","ok"], need_info:["Ask for more information","warn"], decline:["Not a case we can take today","warn"], call_now:["Call this person now","bad"]};
+const STEP = {safety:"Safety", medical:"Medical evidence", work:"Work and earnings", deadline:"Deadline"};
+let current = null, candidate = null;
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "request failed");
+  return d;
+}
+async function run() {
+  $("run").disabled = true; $("status").textContent = "running the checks, then drafting the message…"; $("result").hidden = true;
+  try {
+    current = await api("/api/intakes", {story:$("story").value, state:$("state").value, simulate_bad_model:$("badmodel").checked});
+    render(); $("status").textContent = "";
+  } catch (e) { $("status").textContent = e.message; }
+  $("run").disabled = false;
+}
+function render() {
+  const c = current, [name, cls] = NAMES[c.verdict];
+  $("result").hidden = false;
+  $("verdict").textContent = name; $("verdict").className = "verdict " + cls;
+  $("why").textContent = c.why;
+  $("steps").innerHTML = Object.entries(c.steps).map(([k, s]) => `<div class="step ${s.status}"><b>${STEP[k]}</b>${esc(s.finding)}${s.evidence ? `<blockquote>“${esc(s.evidence)}”</blockquote>` : ""}</div>`).join("");
+  $("matchcard").hidden = !c.matches.length;
+  $("matches").innerHTML = "<tr><th></th><th>Firm</th><th>Score</th><th>Why</th><th>Open slots</th></tr>" + c.matches.map(m => `<tr class="${m.blocked.length ? "off" : ""}"><td><input type="radio" name="firm" value="${m.id}" ${m.id === c.firm ? "checked" : ""} ${m.blocked.length ? "disabled" : ""}></td><td>${esc(m.name)}${m.id === c.suggested ? " <span class='pill'>suggested</span>" : ""}</td><td>${m.score}</td><td>${esc(m.blocked.length ? m.blocked.join(", ") : Object.entries(m.parts).map(([k, v]) => k + " " + v).join(" · "))}</td><td>${m.open_slots}</td></tr>`).join("");
+  $("msgcard").hidden = !c.message;
+  if (c.message) {
+    const m = c.message;
+    $("message").innerHTML = `<p>${esc(m.text)}</p><span class="pill">${m.source === "model" ? "written by: " + esc(m.model.label) + " · passed the checks" : "standard wording · " + esc(m.rejected ? "model reply rejected" : m.model.label)}</span>` + (m.rejected ? `<div class="note">The model wrote: “${esc(m.rejected.reply)}”<br><b>Blocked:</b> ${esc(m.rejected.problems.join("; "))}</div>` : "");
+  }
+  const call = c.verdict === "call_now", open = c.status === "waiting";
+  $("send").hidden = call; $("reason").hidden = call; $("called").hidden = !call;
+  $("send").disabled = $("called").disabled = !open;
+  $("decided").innerHTML = open ? (call ? "<p class='bad'>No message is drafted or sent. This goes to the top of the team queue.</p>" : "") : `<p class="ok">Done: ${c.status === "sent" ? "sent (simulated)" : "handled by phone"}. It is in the team dashboard log.</p>`;
+}
+async function decide(action) {
+  const firm = document.querySelector("input[name=firm]:checked")?.value ?? null;
+  try { current = await api(`/api/intakes/${current.id}/decision`, {action, firm, reason:$("reason").value}); render(); }
+  catch (e) { $("decided").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+async function team() {
+  const d = await api("/api/dashboard"), log = await api("/api/audit");
+  $("stats").innerHTML = [["Intakes", d.total], ["Waiting for a person", d.waiting], ["Urgent among them", d.urgent_waiting], ["Reviewer changed the firm", d.override_rate === null ? "—" : Math.round(d.override_rate * 100) + "%"], ["Model drafts blocked", `${d.drafts_rejected} of ${d.drafts}`]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
+  $("queue").innerHTML = d.queue.length ? "<tr><th>#</th><th>Next step</th><th>State</th><th>Why</th><th>Deadline</th></tr>" + d.queue.map(q => `<tr><td>${q.id}</td><td class="${NAMES[q.verdict][1]}">${NAMES[q.verdict][0]}</td><td>${q.state}</td><td>${esc(q.why)}</td><td>${esc(q.deadline)}</td></tr>`).join("") : "<tr><td class='dim'>Nothing waiting. Run an intake first.</td></tr>";
+  $("audit").innerHTML = log.slice(0, 20).map(l => `<tr><td class="dim">${l.at}</td><td>${esc(l.who)}</td><td>${l.case ? "#" + l.case + " " : ""}${esc(l.what)}</td></tr>`).join("");
+}
+async function check(v) {
+  candidate = v; const g = await api("/api/matcher/" + v);
+  $("gatecard").hidden = false; $("shipmsg").textContent = "";
+  $("gatehead").textContent = g.ship ? `${v} may ship` : `${v} is blocked`; $("gatehead").className = "verdict " + (g.ship ? "ok" : "bad");
+  $("gate").innerHTML = "<tr><th>Check</th><th>v1 → " + v + "</th><th></th></tr>" + g.checks.map(c => `<tr><td>${c.name}</td><td>${c.detail}</td><td class="${c.ok ? "ok" : "bad"}">${c.ok ? "pass" : "fail"}</td></tr>`).join("");
+}
+async function ship() {
+  try { await api(`/api/matcher/${candidate}/ship`, {}); $("shipmsg").textContent = candidate + " is live."; $("shipmsg").className = "ok"; $("live").textContent = candidate; }
+  catch (e) { $("shipmsg").textContent = e.message; $("shipmsg").className = "bad"; }
+}
+async function evaluation() {
+  const e = await api("/api/eval");
+  $("evaltable").innerHTML = "<tr><th>Right answer</th><th>This screen</th><th>Keyword baseline</th></tr>" + e.rows.map(r => `<tr><td>${NAMES[r.class][0]}</td><td>${r.correct} of ${r.cases}</td><td>${r.baseline} of ${r.cases}</td></tr>`).join("");
+  $("evalgate").innerHTML = Object.entries(e.gate).map(([k, v]) => `<p class="${v ? "ok" : "bad"}">${v ? "✓" : "✗"} ${k}</p>`).join("") + e.misses.map(m => `<div class="note"><b>Known miss:</b> “${esc(m.story)}” should be “${NAMES[m.expected][0]}”, got “${NAMES[m.got][0]}”.</div>`).join("");
+}
+const LOAD = {team, matcher: async () => { $("live").textContent = (await api("/api/dashboard")).matcher; }, eval: evaluation, intake: () => {}};
+for (const k of Object.keys(LOAD)) $("tab-" + k).onclick = () => {
+  for (const o of Object.keys(LOAD)) { $("p-" + o).hidden = o !== k; $("tab-" + o).classList.toggle("on", o === k); }
+  LOAD[k]();
+};
+document.querySelectorAll(".try").forEach(b => b.onclick = () => check(b.dataset.v));
+$("run").onclick = run; $("send").onclick = () => decide("send"); $("called").onclick = () => decide("called"); $("ship").onclick = ship;
+api("/health").then(h => $("gw").textContent = h.gateway ? "shared free model connected" : "offline: standard wording");
+api("/api/guided").then(g => {
+  g.cases.forEach((c, i) => {
+    const b = document.createElement("button"); b.textContent = `${i + 1} · ${c.title}`; b.id = "g-" + c.key;
+    b.onclick = () => { $("story").value = c.story; $("state").value = c.state; run(); };
+    $("guided").appendChild(b);
+  });
+  $("story").value = g.cases[0].story;
+});
+</script>
+</body>
+</html>
