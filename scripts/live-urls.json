@@ -580,5 +580,7 @@
  "rx-patient-agent-safety-desk": "https://rx-patient-agent-safety-desk.demo.tanglement.ai",
  "tenant-record-ingest-replay": "https://tenant-record-ingest-replay.demo.tanglement.ai",
  "fleet-posture-remediation-agent": "https://fleet-posture-remediation-agent.demo.tanglement.ai",
- "issue-to-ship-agent": "https://issue-to-ship-agent.demo.tanglement.ai"
+ "issue-to-ship-agent": "https://issue-to-ship-agent.demo.tanglement.ai",
+ "permit-scraper-fleet-monitor": "https://permit-scraper-fleet-monitor.demo.tanglement.ai",
+ "practice-event-replay-desk": "https://practice-event-replay-desk.demo.tanglement.ai"
 }
