@@ -253,7 +253,8 @@ def plan(req: dict) -> dict:
     diff = a["monthly_usd"] - b["monthly_usd"]
     ra, rb = DESIGNS[a["id"]]["region_rto"], DESIGNS[b["id"]]["region_rto"]
     trade = (f"\"{a['name']}\" costs ${abs(diff):,} a month {'more' if diff >= 0 else 'less'} than \"{b['name']}\". "
-             f"If a region fails it is back in {ra} min against {rb} min.")
+             f"If a region fails, \"{a['name']}\" is back in {ra} min and \"{b['name']}\" in {rb} min, "
+             f"so \"{(a if ra <= rb else b)['name']}\" recovers sooner.")
     return {"verdict": verdict, "designs": [a, b], "pushback": pushback, "trade_off": trade}
 
 
