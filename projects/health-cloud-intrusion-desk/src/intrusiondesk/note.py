@@ -5,14 +5,15 @@ import re
 from . import gateway
 
 SYSTEM = (
-    "You write a short security incident update for engineering and compliance. Use only the facts given. "
-    "Three sentences, plain English. Cite event ids like [E05] after each claim. Do not say the incident is contained or resolved."
+    "Rewrite these security findings as a short update for engineering and compliance: one short sentence per finding. "
+    "End every sentence with the event id it came from, in square brackets, exactly like [E05]. Add no other facts. "
+    "Do not say the incident is contained or resolved."
 )
 
 
 def facts(inc: dict) -> str:
-    lines = [f"{e['id']} {e['time']} {e['actor']} {e['action']}: {'; '.join(e['alerts']) or 'no alert'}" for e in inc["timeline"]]
-    return f"Severity {inc['severity']}. Patient data involved: {inc['patient_data']}.\n" + "\n".join(lines)
+    lines = [f"[{e['id']}] {e['alerts'][0]} ({e['actor']}, {e['time']})." for e in inc["timeline"] if e["alerts"]]
+    return "\n".join(lines[1:])
 
 
 def template(inc: dict) -> str:
@@ -32,6 +33,9 @@ def check(text: str, inc: dict) -> list[str]:
         problems.append("cites no evidence")
     if cited - known:
         problems.append("cites events that are not in this incident: " + ", ".join(sorted(cited - known)))
+    leak = {e["id"] for e in inc["timeline"] if e["action"] == "ModifyDBSnapshotAttribute"}
+    if inc["patient_data"] and not leak & cited:
+        problems.append("leaves out that patient data was shared")
     if re.search(r"\b(contained|resolved|remediated|no (patient )?data (was )?(accessed|exposed|affected))\b", text, re.I):
         problems.append("claims an outcome the evidence does not show")
     return problems
@@ -42,7 +46,7 @@ BAD_DRAFT = "The alert on [E99] was a false positive. The incident is contained 
 
 def draft(inc: dict, simulate_bad: bool = False, visitor: str = "") -> dict:
     bad = {"text": BAD_DRAFT, "tier": "simulated", "label": "deliberately wrong draft"}
-    reply = bad if simulate_bad else gateway.chat(SYSTEM, facts(inc), max_tokens=130, visitor=visitor)
+    reply = bad if simulate_bad else gateway.chat(SYSTEM, facts(inc), max_tokens=150, visitor=visitor)
     if not reply or not reply["text"].strip():
         return {"text": template(inc), "written_by": "rules (no model answered)", "rejected": None}
     problems = check(reply["text"], inc)
