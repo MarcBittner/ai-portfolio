@@ -590,5 +590,6 @@
  "pms-agent-integration-desk": "https://pms-agent-integration-desk.demo.tanglement.ai",
  "agent-run-tracing-runbooks": "https://agent-run-tracing-runbooks.demo.tanglement.ai",
  "site-security-mcp-gateway": "https://site-security-mcp-gateway.demo.tanglement.ai",
- "bom-shortage-checker": "https://bom-shortage-checker.demo.tanglement.ai"
+ "bom-shortage-checker": "https://bom-shortage-checker.demo.tanglement.ai",
+ "marketplace-infra-fix-queue": "https://marketplace-infra-fix-queue.demo.tanglement.ai"
 }

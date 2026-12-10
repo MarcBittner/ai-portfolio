@@ -2978,5 +2978,10 @@
     "name": "bom-shortage-checker",
     "tag": "Can we build 500 of these boards, and if not, what is stopping us?",
     "url": "https://bom-shortage-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "marketplace-infra-fix-queue",
+    "tag": "A home exchange marketplace runs on AWS, one person owns the infrastructure, and there are only so many engineer days in a month.",
+    "url": "https://marketplace-infra-fix-queue.demo.tanglement.ai"
   }
 ]
