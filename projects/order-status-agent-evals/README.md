@@ -9,7 +9,7 @@ A shopper at an online apparel store asks where an order is. This agent answers 
 ## Try this (about 3 minutes)
 
 1. Open the page. A split order is already answered: one parcel delivered, one late. The **Trace** shows the three tool calls and what each returned.
-2. Press **Ask the agent** with the live model ticked. The trace now shows the plan the model proposed and whether code followed or overruled it, and the page says which model worded the reply (or why its draft was rejected). The free model runs on a CPU, so this can take a minute.
+2. Tick **use a live model** and press **Ask the agent**. The trace now shows the plan the model proposed and whether code followed or overruled it, and the page says which model worded the reply (or why its draft was rejected). The free model runs on a CPU, so this can take a minute; if it is busy or offline the page says so and the rule path answers.
 3. Ask **and why is the other one late?** It remembers which order you meant.
 4. Ask **Where is order A1001?** A plain lookup does not need an agent, so it runs a fixed two-step pipeline with no model.
 5. Ask for **someone else's order** (refused), **Why is B2002 late?** (the carrier note tries to make the agent promise a refund, and is held back) and **a refund** (handed to a person).
