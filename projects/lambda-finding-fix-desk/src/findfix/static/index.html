@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lambda finding fix desk</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5d6d7e;--line:#dde3ea;--bg:#f6f8fa;--red:#b03a2e;--amb:#9a6400;--grn:#1e7d4c;--blue:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{margin:6px 0 2px;font-size:24px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:8px 0 4px}
+p{margin:4px 0}.mute{color:var(--mute)}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:#eaf1fb}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap;background:var(--mute)}
+.P1,.bad{background:var(--red)}.P2{background:var(--amb)}.good{background:var(--grn)}
+button{font:inherit;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;margin:6px 6px 0 0}
+button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}button:disabled{opacity:.5;cursor:wait}
+pre{background:#10161d;color:#e6edf3;border-radius:6px;padding:10px;overflow-x:auto;font-size:12.5px;margin:4px 0;white-space:pre-wrap;word-break:break-word}
+textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:130px;padding:8px;border:1px solid var(--line);border-radius:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.two>div{min-width:0}
+.box{border-left:4px solid var(--blue);background:#f3f7fd;padding:10px 12px;margin-top:10px}.warn{border-color:var(--red);background:#fdf1f0}.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>Lambda finding fix desk</h1>
+<p>Findings from code scanning, code review and a penetration test on Python Lambdas, ranked by what each service really exposes. For each one: the defect explained, the attack replayed against the old and the fixed code, a note to the owning team, and a required check so it does not come back. All data is invented.</p>
+<p class="mute">Try it: <b>1</b> click the top finding · <b>2</b> “Replay the attack” · <b>3</b> “Write the note to the engineer” · <b>4</b> run the required check on new code at the bottom.</p>
+<section><h2>Queue, ranked with service context</h2><p class="mute" id="count"></p><div class="scroll"><table id="q"></table></div></section>
+<section id="detail" hidden><h2 id="title"></h2><p id="defect"></p><p id="context" class="mute"></p><p id="parts" class="mute"></p>
+<div class="two"><div><h3>As reported</h3><pre id="before"></pre></div><div><h3>Proposed fix</h3><pre id="after"></pre></div></div>
+<p id="fix"></p>
+<button id="replay">Replay the attack</button><button id="note">Write the note to the engineer</button><button id="bad" class="alt">Show a bad draft being caught</button>
+<div id="replayOut"></div><div id="noteOut"></div></section>
+<section><h2>Required check for pull requests</h2><p class="mute">One rule per defect class above. It reads the code and never runs it. Edit the handler and check again.</p>
+<textarea id="src" spellcheck="false"></textarea><button id="check">Run the required check</button><div id="checkOut"></div></section>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(ok,yes,no)=>`<span class="tag ${ok?'good':'bad'}">${ok?yes:no}</span>`;
+let current=null;
+async function call(url,body){
+  const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');
+  return d;
+}
+async function load(){
+  const d=await call('/api/queue');
+  $('count').textContent=`${d.reports} reports, merged into ${d.items.length} findings. The scanner's "critical" is not at the top.`;
+  $('q').innerHTML='<tr><th>Priority</th><th>Finding</th><th>Service / owner</th><th>Reported by</th><th>Fix within</th></tr>'+d.items.map(i=>
+    `<tr class="pick" data-id="${i.id}"><td><span class="tag ${i.priority}">${i.priority} · ${i.score}</span></td><td>${esc(i.title)}</td><td>${esc(i.service)}<br><span class="mute">${esc(i.team)}</span></td><td>${i.sources.map(esc).join('<br>')}</td><td>${i.fix_within_days} days</td></tr>`).join('');
+  document.querySelectorAll('tr.pick').forEach(tr=>tr.onclick=()=>open_(tr.dataset.id));
+  $('src').value=d.sample;
+}
+async function open_(id){
+  current=id;
+  const f=await call('/api/finding/'+id);
+  document.querySelectorAll('tr.pick').forEach(tr=>tr.classList.toggle('sel',tr.dataset.id===id));
+  $('detail').hidden=false;$('title').textContent=f.id+' · '+f.title;$('defect').textContent=f.defect;
+  $('context').textContent=`Service context: ${f.service}, exposure ${f.reach}, data ${f.data}, IAM ${f.iam.join(', ')}`;
+  $('parts').textContent='Score '+f.score+' = '+f.parts.map(p=>`${p[0]>0?'+':''}${p[0]} ${p[1]}`).join(' · ');
+  $('before').textContent=f.code.before;$('after').textContent=f.code.after;
+  $('fix').innerHTML='<b>Change:</b> '+esc(f.fix);$('replayOut').innerHTML='';$('noteOut').innerHTML='';
+  $('detail').scrollIntoView({behavior:'smooth'});
+}
+async function run(button,target,fn){
+  button.disabled=true;
+  try{await fn()}catch(e){$(target).innerHTML=`<div class="box warn">${esc(e.message)}</div>`}
+  button.disabled=false;
+}
+$('replay').onclick=()=>run($('replay'),'replayOut',async()=>{
+  const id=current,r=await call('/api/replay/'+id,{});
+  if(id!==current)return;
+  const side=(name,s)=>`<div><h3>${name}</h3><p>${tag(!s.attack_worked,'attack blocked','attack works')} ${tag(s.legit_works,'normal request works','normal request broken')} ${tag(!s.check.length,'required check passes','required check fails')}</p><p class="mute">attack</p><pre>${esc(s.attack)}</pre><p class="mute">normal request</p><pre>${esc(s.legit)}</pre></div>`;
+  $('replayOut').innerHTML=`<div class="box ${r.verified?'':'warn'}"><b>${r.verified?'Fix verified':'Fix not verified'}</b> · ${esc($('title').textContent)}</div><div class="two">${side('Old code',r.before)}${side('Fixed code',r.after)}</div>`;
+});
+async function writeNote(bad){
+  const id=current;
+  $('noteOut').innerHTML='<div class="box">Writing… the free model can take up to a minute.</div>';
+  const n=await call('/api/note/'+id,{sample_bad_draft:bad});
+  if(id!==current)return;
+  $('noteOut').innerHTML=(n.note?`<div class="box warn">${esc(n.note)}${n.rejected_draft?'<br><s>'+esc(n.rejected_draft)+'</s>':''}</div>`:'')+
+    `<div class="box">${esc(n.text)}<p class="mute">Written by: ${esc(n.written_by)}${n.model?' · '+esc(n.model.label||n.model.model)+' · '+n.model.ms+' ms':''}</p></div>`;
+}
+$('note').onclick=()=>run($('note'),'noteOut',()=>writeNote(false));
+$('bad').onclick=()=>run($('bad'),'noteOut',()=>writeNote(true));
+$('check').onclick=()=>run($('check'),'checkOut',async()=>{
+  const r=await call('/api/check',{code:$('src').value});
+  $('checkOut').innerHTML=`<div class="box ${r.passed?'':'warn'}">${tag(r.passed,'check passes','merge blocked')}${r.hits.map(h=>`<p>line ${h.line}: <b>${esc(h.rule)}</b>, ${esc(h.why)}</p>`).join('')}</div>`;
+});
+load();
+</script></body></html>
