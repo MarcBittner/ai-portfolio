@@ -1,0 +1,4 @@
+image: example.invalid/reconciliation-matcher:v1
+replicas: 3
+serviceAccountName: reconciliation-matcher
+subscription: card-transactions-matcher
