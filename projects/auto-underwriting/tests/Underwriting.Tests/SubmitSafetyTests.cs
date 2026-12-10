@@ -173,6 +173,18 @@ public sealed class SubmitSafetyTests
     }
 
     [Fact]
+    public async Task A_busy_database_is_503_with_a_time_to_retry()
+    {
+        var store = DispatchProxy.Create<IUnderwritingStore, BusyStore>();
+        using var host = new ApiHost { ExtraServices = s => s.AddSingleton(store) };
+
+        var response = await host.CreateClient().Send(HttpMethod.Post, "/api/applications", Presets.All[0].Application, key: "busy-key-1");
+
+        Assert.Equal(TimeSpan.FromSeconds(5), response.Headers.RetryAfter?.Delta);
+        await Task.FromResult(response).Fails(503, "busy");
+    }
+
+    [Fact]
     public async Task Rule_sets_are_cached_for_a_short_time()
     {
         var store = DispatchProxy.Create<IUnderwritingStore, CountingStore>();
@@ -221,6 +233,14 @@ public sealed class SubmitSafetyTests
             Interlocked.Increment(ref Calls);
             return pull(inner, subject, ct);
         }
+    }
+
+    public class BusyStore : DispatchProxy
+    {
+        protected override object? Invoke(MethodInfo? method, object?[]? args) =>
+            method!.Name == nameof(IUnderwritingStore.FindSubmission)
+                ? Task.FromException<SaveResult?>(new StoreBusyException())
+                : throw new NotSupportedException(method.Name);
     }
 
     public class CountingStore : DispatchProxy
