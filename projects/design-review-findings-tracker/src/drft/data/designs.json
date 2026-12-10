@@ -1,0 +1,114 @@
+[
+ {
+  "id": "D01",
+  "title": "Suspicious-site crawler",
+  "split": "dev",
+  "text": "When a customer reports a lookalike domain, a worker fetches the URL, renders the page and saves a screenshot to a public bucket. The worker runs as the default compute service account, which has the editor role on the project. A model reads the page text and classifies it as phishing or benign.",
+  "gaps": [
+   "T03",
+   "T04",
+   "T05",
+   "T07"
+  ],
+  "addressed": []
+ },
+ {
+  "id": "D02",
+  "title": "Takedown request service",
+  "split": "dev",
+  "text": "Analysts open a takedown by case id at /cases/{case_id}. The service submits the takedown to the registrar using an API key stored in the deployment config. Each organization sees its own cases.",
+  "gaps": [
+   "T01",
+   "T06",
+   "T08"
+  ],
+  "addressed": []
+ },
+ {
+  "id": "D03",
+  "title": "Phishing report triage agent",
+  "split": "dev",
+  "text": "An agent reads forwarded emails and triages them. The email text is treated as untrusted data, the reading step has no tools, and a human approves any block. The service logs the full email body for debugging.",
+  "gaps": [
+   "T10"
+  ],
+  "addressed": [
+   "T04"
+  ]
+ },
+ {
+  "id": "D04",
+  "title": "Customer threat dashboard",
+  "split": "dev",
+  "text": "Customers search their alerts in a dashboard backed by a shared BigQuery dataset. A tenant filter is injected by the data layer using row-level security.",
+  "gaps": [],
+  "addressed": [
+   "T02"
+  ]
+ },
+ {
+  "id": "D05",
+  "title": "Evidence sharing links",
+  "split": "dev",
+  "text": "Analysts share evidence with a registrar through a signed URL that expires after one day. Public access prevention is enabled on the bucket, so no public link can be created.",
+  "gaps": [],
+  "addressed": [
+   "T07"
+  ]
+ },
+ {
+  "id": "D06",
+  "title": "Training campaign sender",
+  "split": "dev",
+  "text": "The platform sends simulated phishing email to employees. The SMTP password is read from Secret Manager and rotated monthly. A customer admin approves each campaign and the approval is written to an audit log.",
+  "gaps": [],
+  "addressed": [
+   "T06",
+   "T08"
+  ]
+ },
+ {
+  "id": "D07",
+  "title": "Alert webhooks",
+  "split": "holdout",
+  "text": "Customers register a webhook so we can post new alerts to it. Deliveries go through an egress proxy that blocks private and link-local ranges.",
+  "gaps": [],
+  "addressed": [
+   "T03"
+  ]
+ },
+ {
+  "id": "D08",
+  "title": "Executive exposure monitor",
+  "split": "holdout",
+  "text": "The monitor stores each executive's home address and phone number and writes them to the application log when a match is found. It pulls results with a new open-source library the team added this week.",
+  "gaps": [
+   "T09",
+   "T10"
+  ],
+  "addressed": []
+ },
+ {
+  "id": "D09",
+  "title": "Brand search export",
+  "split": "holdout",
+  "text": "Customers can export search results across tenants for their subsidiaries. The export is fetched by alert id at /alerts/{alert_id}/export.",
+  "gaps": [
+   "T01",
+   "T02"
+  ],
+  "addressed": []
+ },
+ {
+  "id": "D10",
+  "title": "Deploy pipeline for the scanner",
+  "split": "holdout",
+  "text": "The build uses a JSON key for a service account with the owner role. A coding agent opens most pull requests and they merge when tests pass.",
+  "gaps": [
+   "T05",
+   "T06",
+   "T09"
+  ],
+  "addressed": []
+ }
+]

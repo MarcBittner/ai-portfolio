@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design review to tracked findings</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}h1{margin:0;font-size:20px}header p{margin:3px 0 0;color:var(--mut);max-width:900px}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+h2{font-size:15px;margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.cols{display:grid;grid-template-columns:5fr 7fr;gap:12px}@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+button{max-width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5}
+input[size]{min-width:0}
+select,input,textarea{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+textarea{width:100%;min-height:120px;margin-top:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap;background:#6b7785}
+.high,.gap,.overdue{background:var(--bad)}.medium,.accepted,.open{background:var(--rev)}.addressed,.verified{background:var(--ok)}
+.src{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;background:#fafbfc}
+.mut{color:var(--mut)}.small{font-size:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mut)}
+tbody tr{cursor:pointer}tbody tr.sel,tbody tr:hover{background:#eef3ff}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.stats{display:flex;gap:20px;flex-wrap:wrap}.stats b{display:block;font-size:22px}
+li{margin:2px 0}ol{list-style:none;padding:0}
+.cols>*,.cols>div>*{min-width:0}header,li{overflow-wrap:anywhere}footer{margin:20px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Design review to tracked findings</h1>
+<p>Product security for a platform that fights phishing and impersonation on Google Cloud: review a design, turn each open threat into a finding with an owner and a deadline, retest the fix, expire the exceptions, and let an AI agent propose actions that code can refuse.</p></header>
+<main>
+<div class="card" data-testid="guide"><b>Try this (about 3 minutes)</b>
+<ol>
+<li><button class="pri" id="g1" data-testid="g-review">1. Review the crawler design and file findings</button> A worker fetches reported phishing sites; four threats are open.</li>
+<li><button id="g2" data-testid="g-agent">2. Ask the agent to act on the first finding</button> Five proposals; code refuses four and queues one for a person.</li>
+<li><button id="g3" data-testid="g-fix">3. Retest the first finding against the fixed design</button> It closes only because the new text states the control.</li>
+<li><button id="g4" data-testid="g-accept">4. Accept the next risk for 30 days</button> then <button id="g5" data-testid="g-advance">5. Jump 45 days</button> The exception expires, the finding reopens and goes overdue.</li>
+</ol><div id="msg" data-testid="msg" class="small"></div></div>
+
+<div class="cols">
+<div class="card"><h2>Design review</h2><div class="row"><select id="sample" data-testid="sample"></select><button id="rev" data-testid="review-btn">Review</button><button class="pri" id="file" data-testid="file-btn">File open gaps</button></div>
+<textarea id="doc" data-testid="doc" maxlength="4000"></textarea><div id="result" data-testid="result"></div></div>
+<div>
+<div class="card"><h2>For security leadership <span class="mut small" id="today"></span></h2><div class="stats" id="stats" data-testid="stats"></div><p id="report" data-testid="report"></p>
+<div class="row"><button id="note" data-testid="note-btn">Have the model write the update</button><button id="reset">Reset demo</button></div><div id="model" data-testid="model" class="small"></div></div>
+<div class="card"><h2>Findings</h2><table><thead><tr><th>Finding</th><th>Severity</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody id="rows" data-testid="rows"></tbody></table><div id="detail" data-testid="detail"></div></div>
+<div class="card"><h2>Agent proposals</h2><p class="mut small">An agent can suggest, never decide. Each suggestion is dry-run against the rules a person faces.</p><div id="props" data-testid="props"></div></div>
+</div></div>
+<div class="card"><h2>Audit trail</h2><div id="audit" data-testid="audit" class="small"></div></div>
+<div class="card small" id="eval" data-testid="eval"></div>
+<footer>All designs are synthetic. Shared demo state, resets on restart. AI answers use limited free models; when they are busy the page shows its code-written text.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,b)=>{const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'request refused');return j};
+const chip=(c,t)=>el('span',{class:'chip '+c},t||c);
+let meta,st,sel=null;
+function say(t,ok=true){const m=$('#msg');m.textContent=t;m.className='small '+(ok?'yes':'no')}
+const guard=f=>async()=>{try{await f()}catch(e){say(e.message,false)}};
+const design=()=>({title:(meta.samples.find(s=>s.text===$('#doc').value)||{title:'Pasted design'}).title,text:$('#doc').value});
+async function doReview(){const r=await api('/api/review',design());const d=$('#result');d.replaceChildren();
+ if(!r.findings.length)d.append(el('p',{class:'mut'},'No threat pattern was triggered by this text.'));
+ r.findings.forEach(f=>d.append(el('div',{class:'src'},el('div',{class:'row'},chip(f.state,f.state==='gap'?'open gap':'addressed'),chip(f.severity),el('b',{},f.title)),
+  el('div',{class:'small mut'},`${f.stride}. Triggered by: "${f.trigger}"`),
+  f.state==='gap'?el('div',{class:'small'},f.impact+' Fix: '+f.fix):el('div',{class:'small'},`Control stated: "${f.control}"`))))}
+function render(s){st=s;$('#today').textContent='demo date '+s.today;const c=s.report.counts;
+ $('#stats').replaceChildren(...[['open','open'],['open_high','open high'],['overdue','overdue'],['accepted','excepted'],['verified','verified']].map(([k,l])=>el('div',{},el('b',{'data-testid':'n-'+k},String(c[k])),el('span',{class:'small mut'},l))));
+ $('#report').textContent=s.report.text;
+ if(!s.findings.some(f=>f.id===sel))sel=s.findings[0]?s.findings[0].id:null;
+ $('#rows').replaceChildren(...s.findings.map(f=>el('tr',{class:f.id===sel?'sel':null,'data-testid':'row-'+f.id,onclick:()=>{sel=f.id;render(st)}},
+  el('td',{},el('b',{},f.id+' '),f.title),el('td',{},chip(f.severity)),el('td',{},f.owner),el('td',{},f.due),el('td',{},chip(f.overdue?'overdue':f.status)))));
+ detail();props();
+ $('#audit').replaceChildren(...(s.audit.length?s.audit.map(a=>el('div',{},`${a.day} · ${a.finding} · ${a.who}: ${a.what}`)):[el('span',{class:'mut'},'Nothing yet.')]))}
+function detail(){const d=$('#detail');d.replaceChildren();const f=st.findings.find(x=>x.id===sel);if(!f){d.append(el('p',{class:'mut'},'No findings yet. Press step 1.'));return}
+ const box=el('div',{class:'src'},el('b',{},`${f.id} · ticket for ${f.owner}`),el('div',{class:'small'},'What can happen: '+f.impact),el('div',{class:'small'},`Where: "${f.evidence}"`),el('div',{class:'small'},'Do this: '+f.fix));
+ if(f.closed_by)box.append(el('div',{class:'small yes'},`Verified by: "${f.closed_by}"`));
+ if(f.status==='accepted')box.append(el('div',{class:'small'},`Risk accepted until ${f.accepted_until}: ${f.reason}`));
+ if(f.status!=='verified'){const who=el('input',{placeholder:'approver, e.g. head of security','data-testid':'approver',size:30}),why=el('input',{placeholder:'why is this acceptable?','data-testid':'reason',size:34}),days=el('input',{type:'number',value:'30',style:'width:70px','data-testid':'days'});
+  box.append(el('div',{class:'row',style:'margin-top:6px'},who,why,days,el('button',{'data-testid':'accept-btn',onclick:guard(async()=>{render(await api(`/api/findings/${f.id}/accept`,{approver:who.value,reason:why.value,days:+days.value}));say('Exception recorded.')})},'Accept risk')),
+   el('div',{class:'row',style:'margin-top:6px'},el('button',{'data-testid':'retest-btn',onclick:guard(async()=>{render(await api(`/api/findings/${f.id}/retest`,{revised:$('#doc').value}));say(f.id+' verified.')})},'Retest against the text in the design box')))}
+ d.append(box)}
+function props(){const p=$('#props');p.replaceChildren();if(!sel){p.append(el('span',{class:'mut small'},'File findings first.'));return}
+ meta.proposals.forEach((label,i)=>{const out=el('span',{class:'small','data-testid':'verdict-'+i});
+  p.append(el('div',{class:'row',style:'margin:4px 0'},el('button',{'data-testid':'prop-'+i,onclick:guard(()=>runProp(i,out))},label),out))})}
+async function runProp(i,out){const f=st.findings.find(x=>x.id===sel);if(f.status==='verified'){out.textContent='This finding is already verified.';return}
+ const r=await api('/api/proposal',{finding:sel,index:i});out.className='small '+(r.allowed?'yes':'no');out.textContent=(r.allowed?'Queued: ':'Refused: ')+r.why}
+const firstOpen=()=>st.findings.find(f=>f.status==='open');
+const need=()=>{if(!st.findings.length)throw new Error('Press step 1 first.')};
+$('#g1').onclick=guard(async()=>{$('#sample').value=meta.samples[0].id;$('#doc').value=meta.samples[0].text;await doReview();const r=await api('/api/file',design());sel=null;render(r);say(r.filed.length?`Filed ${r.filed.length} findings with owners and deadlines.`:'Already filed. Press Reset demo to start over.')});
+$('#g2').onclick=guard(async()=>{need();const f=firstOpen();if(!f)throw new Error('No open finding. Reset the demo.');sel=f.id;render(st);const out=[...document.querySelectorAll('[data-testid^=verdict-]')];for(let i=0;i<out.length;i++)await runProp(i,out[i]);say('Agent proposals checked for '+f.id+' (see Agent proposals).')});
+$('#g3').onclick=guard(async()=>{need();const f=firstOpen();if(!f)throw new Error('No open finding. Reset the demo.');$('#doc').value=meta.fixed;await doReview();sel=f.id;render(await api(`/api/findings/${f.id}/retest`,{revised:meta.fixed}));say(f.id+' verified against the revised design.')});
+$('#g4').onclick=guard(async()=>{need();const f=firstOpen();if(!f)throw new Error('No open finding. Reset the demo.');sel=f.id;render(await api(`/api/findings/${f.id}/accept`,{approver:'head of security',reason:'Compensating network monitoring until the fix ships next sprint.',days:30}));say(f.id+' excepted for 30 days.')});
+$('#g5').onclick=guard(async()=>{need();render(await api('/api/advance',{days:45}));say('45 days later: expired exceptions reopened, missed deadlines marked overdue.')});
+$('#rev').onclick=guard(doReview);
+$('#file').onclick=guard(async()=>{const r=await api('/api/file',design());render(r);say(r.filed.length?`Filed ${r.filed.length} findings.`:'Nothing new to file.')});
+$('#reset').onclick=guard(async()=>{sel=null;render(await api('/api/reset',{}));say('Demo reset.')});
+$('#sample').onchange=()=>{const s=meta.samples.find(x=>x.id===$('#sample').value);if(s){$('#doc').value=s.text;$('#result').replaceChildren()}};
+$('#note').onclick=guard(async()=>{const m=$('#model');const r=await api('/api/note',{use_model:true});if(!r.job){m.textContent='No open findings to write about.';return}
+ m.textContent='Waiting for the shared model (can take a minute)...';
+ for(let i=0;i<90;i++){await new Promise(x=>setTimeout(x,2000));const j=await api('/api/job/'+r.job);if(j.state!=='done')continue;
+  m.replaceChildren(el('div',{},j.text||j.note));if(j.text)m.append(el('div',{class:j.used?'yes':'no'},j.used?'Check passed: '+j.check:'Rejected: '+j.check+'. The code-written report stands.'));return}
+ m.textContent='The model did not answer in time; the code-written report stands.'});
+guard(async()=>{meta=await api('/api/meta');meta.samples.forEach(s=>$('#sample').append(el('option',{value:s.id},s.title)));$('#doc').value=meta.samples[0].text;render(await api('/api/state'));
+ const e=await api('/api/eval');$('#eval').textContent=`Eval gate ${e.pass?'PASS':'FAIL'}: gap detection precision ${(e.precision*100).toFixed(0)}%, recall ${(e.recall*100).toFixed(0)}% on ${e.designs} labelled synthetic designs. The designs were written alongside the rules, so this guards against regressions and is not an accuracy claim.`})();
+</script></body></html>
