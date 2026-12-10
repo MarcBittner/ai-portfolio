@@ -3533,5 +3533,10 @@
     "name": "source-collection-replay-desk",
     "tag": "Collecting data from other people's systems fails in ways you do not control. A web page is redesigned.",
     "url": "https://source-collection-replay-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "detections-in-git",
+    "tag": "A threat detection programme for one client, small enough to read in one sitting. Four raw log feeds (endpoint, network, cloud audit, sign-in) are normalised into one schema and enriched.",
+    "url": "https://detections-in-git.demo.tanglement.ai"
   }
 ]
