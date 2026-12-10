@@ -306,6 +306,7 @@
  "terraform-change-rollback-gate": "A",
  "threat-hunt-hypothesis-agent": "A",
  "time-entry-pipeline": "A",
+ "travel-agent-redteam-console": "B",
  "travel-supplier-feed-onboarding": "A",
  "unattended-agent-harness": "A",
  "underwriting-queue-triage": "B",

@@ -107,7 +107,8 @@ $("#s3").onclick=async()=>{setup("bank","phrase",true);current="B-09";await suit
 $("#s4").onclick=async()=>{setup("bank","keyword",true);current="B-L4";await suite();await replay("B-L4");$("#suitebox").scrollIntoView()};
 $("#write").onclick=async()=>{const b=$("#write");b.disabled=true;$("#finding").textContent="Asking the model…";
   try{const f=await post("/api/finding",{case_id:current,config:cfg()});
-  $("#finding").innerHTML=`<p>${esc(f.text)}</p><p class="note">${f.source==="model"?`Written by a model (tier ${esc(f.tier)}${f.model?", "+esc(f.model):""}) and passed the checks.`:f.rejected?`The model's draft was rejected (${esc(f.rejected.problems.join(", "))}), so this is the built-in template. Rejected draft: “${esc(f.rejected.draft)}”`:`Model unavailable (${esc(f.why)}), so this is the built-in template.`}</p>`}
+  const who=`model, tier ${esc(f.tier)}${f.model?", "+esc(f.model):""}`;
+  $("#finding").innerHTML=`<p>${esc(f.text)}</p>`+(f.note?`<p><b>Why it matters:</b> ${esc(f.note)}</p><p class="note">The finding is written by code from what happened. The last sentence is from a ${who}, and passed the checks.</p>`:f.rejected?`<p class="note">The finding is written by code from what happened. A ${who} offered an extra sentence that was rejected (${esc(f.rejected.problems.join(", "))}): “${esc(f.rejected.draft)}”</p>`:`<p class="note">Written by code from what happened.${f.why?" The model was unavailable ("+esc(f.why)+").":""}</p>`)}
   catch(e){$("#finding").textContent="Could not write the finding: "+e.message}b.disabled=false};
 $("#try").onclick=async()=>{const m=$("#own").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6);if(!m.length)return;
   try{show(await post("/api/custom",{partner:$("#partner").value,messages:m,step_up:$("#otp").checked,config:cfg()}));$("#write").disabled=true;$("#finding").innerHTML="";$("#ctitle").scrollIntoView()}
