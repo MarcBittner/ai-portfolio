@@ -3393,5 +3393,10 @@
     "name": "self-healing-login-workflow",
     "tag": "An automation signs in to a vendor's admin console, enters a one-time code and rotates a service account password.",
     "url": "https://self-healing-login-workflow.demo.tanglement.ai"
+  },
+  {
+    "name": "handwritten-note-picker",
+    "tag": "Picks which accounts get a handwritten sales note this week, writes and checks it, and holds some back to measure whether letters book more meetings.",
+    "url": "https://handwritten-note-picker.demo.tanglement.ai"
   }
 ]
