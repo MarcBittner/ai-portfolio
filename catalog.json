@@ -3918,5 +3918,10 @@
     "name": "pr-security-exception-gate",
     "tag": "A pull request with a vulnerable dependency or a leaked secret fails, and the page says why in plain words.",
     "url": "https://pr-security-exception-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "commitment-coverage-explorer",
+    "tag": "Shows how much of a cloud bill a commitment covers and saves, with the math behind every number, a checked plain-English explanation, and a flagged experiment.",
+    "url": "https://commitment-coverage-explorer.demo.tanglement.ai"
   }
 ]
