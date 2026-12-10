@@ -129,9 +129,11 @@ public class SqlGuardTests
         {
             while (!stop.IsCancellationRequested) await step();
         }
+        // StoreBusyException is the intended answer (503, retry) when a loaded machine cannot give up the submit lock in time.
         var work = Enumerable.Range(0, 3).Select(i => Loop(async () =>
         {
-            await store.Save(Application($"r{i}-{Interlocked.Increment(ref submitted)}", Thin));
+            try { await store.Save(Application($"r{i}-{Interlocked.Increment(ref submitted)}", Thin)); }
+            catch (StoreBusyException) { }
             await store.ClaimNext("alex" + i, Now, Lease);
             await store.Queue(20);
             await store.Audit(null, 20);
@@ -139,7 +141,6 @@ public class SqlGuardTests
         var resets = Loop(async () =>
         {
             try { await store.Reset(); }
-            // The intended answer (503, retry) when a loaded machine cannot give up the submit lock in time.
             catch (StoreBusyException) { }
             await Task.Delay(100);
         });
