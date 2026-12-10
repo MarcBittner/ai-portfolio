@@ -3468,5 +3468,10 @@
     "name": "agent-terraform-fix-gate",
     "tag": "An AI agent drafts a Terraform fix for a cloud security finding. A gate blocks invented resources, over-broad IAM, unsafe defaults and keys in code, and only the owning team can merge what passes.",
     "url": "https://agent-terraform-fix-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "daily-restore-alert-evidence",
+    "tag": "Every morning it restores each backup, fires a test alert to the person on call, and writes machine-readable evidence mapped to security controls.",
+    "url": "https://daily-restore-alert-evidence.demo.tanglement.ai"
   }
 ]
