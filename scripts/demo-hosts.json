@@ -18,6 +18,7 @@
  "ai-spend-key-desk": "B",
  "ai-tool-security-intake-desk": "A",
  "ai-usage-sensor-risk-pipeline": "A",
+ "airgap-release-readiness": "A",
  "airgapped-llm-ops-desk": "A",
  "app-database-quota-control-plane": "A",
  "ar-cash-application-agent": "B",
