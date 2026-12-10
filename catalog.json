@@ -3893,5 +3893,10 @@
     "name": "ad-request-latency-slo-board",
     "tag": "An ad decision service on Kubernetes misses its 100 ms budget: page on burn rate, trace the slow request to the cache, bidders, campaign rules or CPU throttling, and try the manifest change before it ships.",
     "url": "https://ad-request-latency-slo-board.demo.tanglement.ai"
+  },
+  {
+    "name": "portfolio-ai-coding-scorecard",
+    "tag": "A group that owns many SaaS companies wants every team building with coding agents: per company, where agents help, where the bar must rise, and which workshop to run next.",
+    "url": "https://portfolio-ai-coding-scorecard.demo.tanglement.ai"
   }
 ]
