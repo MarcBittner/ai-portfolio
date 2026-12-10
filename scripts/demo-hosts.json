@@ -221,6 +221,7 @@
  "security-issues-triage-desk": "A",
  "security-program-assessment-assistant": "A",
  "security-questionnaire-agent": "B",
+ "self-healing-login-workflow": "B",
  "selfhost-chart-test-matrix": "A",
  "serverless-gpu-console": "A",
  "service-cert-rotation-desk": "A",
