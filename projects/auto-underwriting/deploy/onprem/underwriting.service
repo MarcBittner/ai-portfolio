@@ -1,0 +1,23 @@
+[Unit]
+Description=Automated underwriting demo
+After=network-online.target
+
+[Service]
+WorkingDirectory=@PREFIX@
+ExecStart=/usr/bin/dotnet @PREFIX@/Underwriting.Api.dll
+EnvironmentFile=/etc/underwriting/underwriting.env
+User=underwriting
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
