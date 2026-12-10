@@ -2983,5 +2983,10 @@
     "name": "marketplace-infra-fix-queue",
     "tag": "A home exchange marketplace runs on AWS, one person owns the infrastructure, and there are only so many engineer days in a month.",
     "url": "https://marketplace-infra-fix-queue.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-provider-gpu-fleet-console",
+    "tag": "A console for a lab that runs GPU clusters at several providers and on its own site. It shows every GPU as one fleet, sells the hours nobody is using, takes them back when a training run needs them, and keeps each customer's data and clusters walled off.",
+    "url": "https://multi-provider-gpu-fleet-console.demo.tanglement.ai"
   }
 ]
