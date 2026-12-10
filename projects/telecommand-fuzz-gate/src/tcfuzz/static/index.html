@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telecommand fuzz gate: attack the spacecraft command parser on every release</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;--bad:#f85149;--ok:#3fb950;--warn:#d29922;--accent:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}.dim{color:var(--dim)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button{background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}button.on{background:#1f6feb;border-color:#1f6feb}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.verdict{font-size:22px;font-weight:700;padding:4px 14px;border-radius:6px}
+.BLOCK{background:#3d1418;color:var(--bad)}.PASS{background:#12361f;color:var(--ok)}
+.finding{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 9px;font-size:12px;margin-right:4px}
+.critical,.radio{color:var(--bad);border-color:var(--bad)}.high{color:var(--warn);border-color:var(--warn)}
+code{display:block;background:#010409;border-radius:6px;padding:8px;font-size:12px;overflow-wrap:anywhere;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.step{border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;max-width:230px}
+.step:last-child{border-color:var(--bad);color:var(--bad)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Telecommand fuzz gate</h1>
+<p>An attacker's test that runs on <b>every release</b> of a spacecraft command parser. It fuzzes the uplink, shrinks each crash to a reproducer, chains weaknesses from the radio to flight software, and blocks the release while any crash still replays.</p>
+<p class="dim">Simulated spacecraft with defects planted on purpose. Nothing here talks to real hardware or radios.</p>
+
+<section>
+<h2>1. Run the release gate</h2>
+<div class="row" id="releases"></div>
+<p class="dim" id="note"></p>
+<div class="row"><span class="verdict" id="verdict">running…</span><span id="stats" class="dim"></span></div>
+<div id="regressions"></div>
+</section>
+
+<section>
+<h2>2. Crashes, each one reproducible</h2>
+<div id="findings"></div>
+</section>
+
+<section>
+<h2>3. Attack paths across the boundary</h2>
+<p class="dim">Defects that need the ground station's signing key, retried from a bare radio by stacking them on the authentication bypass. Each chain shown was executed.</p>
+<div id="chains"></div>
+</section>
+
+<section>
+<h2>4. Agent-driven test planning</h2>
+<p class="dim">A model reads the release note and picks which fields to mutate hardest. Code checks the plan, runs it, and keeps it only if it beats uniform mutation.</p>
+<div class="row"><button id="planModel">Ask the model to plan</button><button id="planOffline">Plan with offline rules</button><button id="planBad">Try a bad plan</button></div>
+<div id="plan"></div>
+</section>
+
+<section>
+<h2>5. Does it actually find things?</h2>
+<div class="row"><button id="evalBtn">Run the evaluation</button></div>
+<div id="eval"></div>
+</section>
+<p class="dim">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/telecommand-fuzz-gate">README</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let current = "1.0", result = null, releases = [];
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+  return r.json();
+}
+
+async function run(rel) {
+  current = rel;
+  document.querySelectorAll("#releases button").forEach(b => b.classList.toggle("on", b.dataset.r === rel));
+  $("note").textContent = releases.find(r => r.id === rel).note;
+  $("verdict").textContent = "fuzzing…"; $("verdict").className = "verdict"; $("plan").innerHTML = "";
+  result = await api("/api/gate", {release: rel});
+  $("verdict").textContent = result.verdict === "BLOCK" ? "BLOCK release " + rel : "PASS release " + rel;
+  $("verdict").className = "verdict " + result.verdict;
+  $("stats").textContent = `${result.executions} test cases · ${result.branches} parser branches reached · ${result.live_defects.length} live defect(s)`;
+  $("regressions").innerHTML = result.regressions.length ? `<p><b>Old crashes replayed against this release</b></p><table><tr><th>Defect</th><th>First seen</th><th>Now</th></tr>${result.regressions.map(x => `<tr><td>${esc(x.defect)}</td><td>${x.first_seen}</td><td style="color:var(--${x.still_crashes ? "bad" : "ok"})">${x.still_crashes ? "still crashes" : "fixed"}</td></tr>`).join("")}</table>` : "";
+  $("findings").innerHTML = result.findings.map((f, i) => `<div class="finding">
+    <b>${esc(f.title)}</b><br>
+    <span class="pill ${f.severity}">${f.severity}</span><span class="pill ${f.access}">${f.access === "radio" ? "reachable from radio" : "needs ground signing key"}</span><span class="pill">SPARTA tactic: ${esc(f.tactic)}</span>${f.new ? "" : '<span class="pill">seen in an earlier release</span>'}
+    <p class="dim">${esc(f.detail)} · found at test case ${f.found_at} · reproducer shrunk ${f.bytes_before} → ${f.bytes_after} bytes</p>
+    <p>Fix: ${esc(f.fix)}</p>
+    <div class="row"><button onclick="replayOn(${i})">Replay it</button><button onclick="ticket(${i})">Approve and file ticket</button></div>
+    <div id="out${i}"></div></div>`).join("") || '<p class="dim">No crash found, and every old reproducer is now rejected.</p>';
+  $("chains").innerHTML = result.chains.map(c => `<div class="chain">${c.steps.map(s => `<div class="step">${esc(s)}</div>`).join("<span>→</span>")}</div>`).join("") || '<p class="dim">No path from the radio on this release: the authentication bypass is gone.</p>';
+}
+
+async function replayOn(i) {
+  const f = result.findings[i];
+  const r = await api("/api/replay", {release: current, frames: f.frames});
+  $("out" + i).innerHTML = `<code>$ ${esc(f.replay)}\n</code><code>${r.fault ? "CRASH " + esc(r.fault) + " at frame " + r.frame + ": " + esc(r.detail) : "no crash"}</code>`;
+}
+
+async function ticket(i) {
+  const t = await api("/api/tickets", {release: current, defect: result.findings[i].defect, approver: "demo reviewer"});
+  $("out" + i).innerHTML = `<p style="color:var(--ok)">${t.duplicate ? "Already filed as " : "Filed "}<b>${t.id}</b> (${esc(t.severity)}), approved by ${esc(t.approved_by)} at ${t.at}</p><code>${esc(t.replay)}</code>`;
+}
+
+async function plan(useModel) {
+  const btns = [$("planModel"), $("planOffline")]; btns.forEach(b => b.disabled = true);
+  $("plan").innerHTML = '<p class="dim">planning and measuring…</p>';
+  try {
+    const p = await api("/api/plan", {release: current, use_model: useModel});
+    const m = p.measured;
+    $("plan").innerHTML = `${p.rejected ? `<p style="color:var(--warn)">${esc(p.rejected)}</p>` : ""}
+      <p>Planned by <span class="pill">${esc(p.source.tier)}${p.source.model ? " · " + esc(p.source.model) : ""}</span> Focus: ${p.focus.map(x => `<span class="pill">${esc(x)}</span>`).join("")}</p>
+      <p class="dim">${esc(p.why)}</p>
+      <table><tr><th>Release ${current}, mean of ${m.seeds} runs</th><th>Defects found (of ${m.present})</th><th>Test cases to find all</th></tr>
+      <tr><td>Uniform mutation</td><td>${m.uniform.defects_per_run}</td><td>${m.present ? m.uniform.executions_to_all : "-"}</td></tr>
+      <tr><td>With this plan</td><td>${m.planned.defects_per_run}</td><td>${m.present ? m.planned.executions_to_all : "-"}</td></tr></table>
+      <p><b>${esc(m.verdict)}</b></p>`;
+  } catch (e) { $("plan").innerHTML = `<p style="color:var(--bad)">${esc(e.message)}</p>`; }
+  btns.forEach(b => b.disabled = false);
+}
+
+$("planModel").onclick = () => plan(true);
+$("planOffline").onclick = () => plan(false);
+$("planBad").onclick = async () => {
+  const b = await api("/api/bad-plan");
+  $("plan").innerHTML = `<code>${esc(b.proposal)}</code><p style="color:var(--bad)"><b>Rejected:</b> ${esc(b.rejected)}</p>`;
+};
+$("evalBtn").onclick = async () => {
+  $("eval").innerHTML = '<p class="dim">running all four releases…</p>';
+  const e = await api("/api/eval");
+  $("eval").innerHTML = `<table><tr><th>Planted defect</th><th>Found / releases that have it</th><th>False alarms / releases without it</th></tr>${e.rows.map(r => `<tr><td>${esc(r.defect)}</td><td>${r.found} / ${r.planted}</td><td>${r.false_alarms} / ${r.clean}</td></tr>`).join("")}</table>
+    <p>Reproducers that replay: ${e.reproducers_replayed} / ${e.reproducers}.</p>
+    <p>Same ${e.baseline_budget} test cases on release 1.0: the format-aware fuzzer found <b>${e.structured_found} of ${e.total_defects}</b>; flipping random bytes found <b>${e.baseline_found}</b>, because ${e.baseline_rejected} cases died at the checksum.</p>
+    <p><span class="verdict ${e.passed ? "PASS" : "BLOCK"}">${e.passed ? "regression gate PASS" : "regression gate FAIL"}</span></p>`;
+};
+
+(async () => {
+  releases = await api("/api/releases");
+  $("releases").innerHTML = releases.map(r => `<button data-r="${r.id}">Release ${r.id}</button>`).join("");
+  document.querySelectorAll("#releases button").forEach(b => b.onclick = () => run(b.dataset.r));
+  run("1.0");
+})();
+</script>
+</body>
+</html>
