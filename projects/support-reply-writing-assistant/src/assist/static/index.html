@@ -57,7 +57,7 @@ async function check(){try{const d=await assist.check();$("privacy").hidden=fals
  $("status").textContent=`${d.edits.length} suggestion(s) in ${d.latency_ms} ms.`}catch(e){$("status").textContent=e.message}}
 $("check").onclick=check;
 $("model").onclick=async()=>{if(!box.value.trim()){$("status").textContent="Write a reply first.";return}
- $("model").disabled=true;$("status").textContent="Asking a small shared model. On this free server it can take up to a minute...";
+ $("model").disabled=true;$("status").textContent="Asking a small shared model. On this free server it can take half a minute...";
  try{const d=await assist.askModel(),o=$("modelout");o.hidden=false;
   o.innerHTML=`<h2>Language model</h2>`+(d.available?`<p class="note">${esc(d.label||d.model)} · ${(d.latency_ms/1000).toFixed(1)} s · ${d.edits.length} edit(s) passed the checks and are listed above, ${d.rejected.length} blocked. ${esc(d.note)}</p>`+d.rejected.map(r=>`<div><span class="no">Blocked:</span> “${esc(r.original)}” → “${esc(r.replacement)}” <span class="note">${esc(r.rejected_because)}</span></div>`).join("")+`<details><summary class="note">Raw model answer</summary><pre>${esc(d.raw)}</pre></details>`:`<p>${esc(d.note)}</p>`)+`<p class="note">Sent to the model:</p><pre>${esc(d.sent_to_model)}</pre>`;
   $("status").textContent="Done."}catch(e){$("status").textContent=e.message}finally{$("model").disabled=false}};

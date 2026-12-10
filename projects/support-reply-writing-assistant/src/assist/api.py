@@ -90,7 +90,7 @@ def from_model(req: TextReq, request: Request) -> dict:
     start = time.perf_counter()
     try:
         visitor = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-        reply = llm.chat(model_edits.SYSTEM, f"Reply:\n{safe}", visitor, max_tokens=220, timeout=75)
+        reply = llm.chat(model_edits.SYSTEM, f"Reply:\n{safe}", visitor, max_tokens=220, timeout=30)
     except llm.GatewayUnavailable:
         return {"available": False, "edits": [], "rejected": [], "sent_to_model": safe,
                 "note": "No model answered. The instant suggestions above do not need one."}
