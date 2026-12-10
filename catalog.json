@@ -3553,5 +3553,15 @@
     "name": "research-agent-tenant-gateway",
     "tag": "An AI agent works on unpublished research: every tool call is scoped to one tenant, checked by code, and blocked exfiltration lands in a hash-chained log.",
     "url": "https://research-agent-tenant-gateway.demo.tanglement.ai"
+  },
+  {
+    "name": "fund-flyer-claim-review",
+    "tag": "Marketing from an asset manager has to be checked sentence by sentence before it goes out, and later someone has to show who approved what and why.",
+    "url": "https://fund-flyer-claim-review.demo.tanglement.ai"
+  },
+  {
+    "name": "zero-ticket-tenant-onboarding",
+    "tag": "A product team asks for a cloud environment in plain English and gets one without filing a ticket: an Azure landing zone, an AKS namespace with a quota, access groups, a repository from a template, dashboards, a cost budget and an AI token budget.",
+    "url": "https://zero-ticket-tenant-onboarding.demo.tanglement.ai"
   }
 ]
