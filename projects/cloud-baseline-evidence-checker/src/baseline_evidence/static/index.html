@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud baseline checker: platform security evidence from a Terraform plan</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:23px;margin:0 0 6px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:16px;margin-top:16px}
+button{font:inherit;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;margin:0 6px 6px 0}
+button.alt{background:#fff;color:#1d4ed8}
+textarea{width:100%;box-sizing:border-box;height:150px;font:12px ui-monospace,monospace}
+input{font:inherit;padding:5px;border:1px solid #c5ccd6;border-radius:5px;margin:0 6px 6px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ee;vertical-align:top;overflow-wrap:anywhere}
+.pass{color:#15803d;font-weight:600}.fail{color:#b91c1c;font-weight:600}.excepted{color:#a16207;font-weight:600}
+.stat{display:inline-block;margin-right:22px}.stat b{font-size:24px;display:block}
+.note{color:#5b6776;font-size:13px}.msg{background:#eef2ff;border-radius:6px;padding:8px 10px;margin-top:8px}
+.err{color:#b91c1c}
+</style>
+</head>
+<body>
+<main>
+<h1>Cloud baseline checker</h1>
+<p>For a small platform team that owns AWS and Google Cloud for design and research engineers: put in a Terraform plan, get the <b>failed controls</b> and an <b>evidence record</b> for every check, before anything is applied. Resources no control covers are listed, not assumed safe.</p>
+<p class="note">Synthetic sample data. Code decides pass or fail; a language model only rewrites a finding in plain words.</p>
+
+<section>
+<h2>1. Check a plan</h2>
+<button id="s1">Check the sample plan</button><button id="s2" class="alt">Check the remediated plan</button><button id="own" class="alt">Paste your own</button>
+<div id="paste" hidden><textarea id="plan" placeholder="Output of: terraform show -json plan.out"></textarea><button id="run">Check this plan</button></div>
+<div id="err" class="err"></div>
+</section>
+
+<div id="out" hidden>
+<section><div id="stats"></div><div id="track"></div></section>
+<section>
+<h2>2. Failed controls</h2>
+<p class="note">"Explain" asks the model to write the finding for the engineer who owns the resource. "Accept risk" records a time-boxed exception: named owner, reason, at most 90 days.</p>
+<table><thead><tr><th>Control</th><th>Resource</th><th>Found / expected</th><th>Actions</th></tr></thead><tbody id="fails"></tbody></table>
+<div id="exform" class="msg" hidden>
+<b id="exfor"></b><br>
+<input id="exowner" placeholder="Owner name"><input id="exreason" size="40" placeholder="Reason (10+ characters)"><input id="exdate" type="date"><button id="exsave">Record exception</button><span id="exerr" class="err"></span>
+</div>
+</section>
+<section><h2>3. Recurring findings: fix the cause once</h2><div id="recurring"></div></section>
+<section>
+<h2>4. Evidence records</h2>
+<p class="note">One record per control per resource, passes included. Each carries the plan's SHA-256 and the hash of the record before it.</p>
+<button id="dl" class="alt">Download JSON</button><button id="ver" class="alt">Verify chain</button><button id="tamper" class="alt">Edit a record, then verify</button>
+<div id="verout"></div>
+<table><thead><tr><th>#</th><th>Result</th><th>Control (NIST 800-53)</th><th>Resource</th><th>Record hash</th></tr></thead><tbody id="records"></tbody></table>
+</section>
+<section><h2>5. Not assessed</h2><div id="gaps"></div></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let plan = null, report = null, exceptions = [], pending = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(url, body) {
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'request rejected');
+  return j;
+}
+async function check(doc) {
+  $('err').textContent = '';
+  try {
+    const previous = report ? report.open : null;
+    const next = await post('/api/check', {plan:doc, exceptions, previous});
+    plan = doc; report = next; render();
+  } catch (e) { $('err').textContent = e.message; }
+}
+async function sample(name) { await check(await (await fetch('/api/sample/' + name)).json()); }
+function render() {
+  const s = report.summary;
+  $('out').hidden = false; $('exform').hidden = true; $('verout').innerHTML = '';
+  $('stats').innerHTML = [['fail','failed'],['pass','passed'],['excepted','accepted exceptions'],['not_assessed','resources not assessed']]
+    .map(([k, l]) => `<span class="stat"><b class="${k}">${s[k]}</b>${l}</span>`).join('');
+  const t = report.tracking;
+  $('track').innerHTML = t ? `<div class="msg">Since the last run: <b>${t.closed.length} closed</b>, ${t.still_open.length} still open, ${t.new.length} new, ${t.missing_from_plan.length} gone from the plan (not counted as fixed).</div>` : '';
+  const bad = report.records.filter(r => r.result !== 'pass');
+  $('fails').innerHTML = bad.map(r => `<tr><td><b>${r.control}</b><br>${esc(r.title)}</td><td>${esc(r.resource)}</td>
+    <td>${esc(JSON.stringify(r.observed))}<br><span class="note">expected: ${esc(r.expected)}</span>${r.exception ? `<br><span class="excepted">Excepted until ${r.exception.expires}, owner ${esc(r.exception.owner)}</span>` : ''}<div id="x${r.record}"></div></td>
+    <td><button class="alt" data-ex="${r.record}">Explain</button>${r.result === 'fail' ? `<button class="alt" data-acc="${r.record}">Accept risk</button>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="pass">No failed controls.</td></tr>';
+  $('recurring').innerHTML = report.recurring.map(g => `<p><b>${g.control} ${esc(g.title)}</b> fails on ${g.resources.length} resources (${g.resources.map(esc).join(', ')}).<br>${esc(g.systemic_fix)}</p>`).join('') || '<p class="note">No control fails on more than one resource.</p>';
+  $('records').innerHTML = report.records.map(r => `<tr><td>${r.record}</td><td class="${r.result}">${r.result}</td><td>${r.control} (${r.nist_800_53})</td><td>${esc(r.resource)}</td><td><code>${r.hash.slice(0, 12)}</code></td></tr>`).join('');
+  $('gaps').innerHTML = report.gaps.length ? '<p class="note">No control applies to these yet. They are a coverage gap, not a pass.</p><ul>' + report.gaps.map(g => `<li>${esc(g.resource)}</li>`).join('') + '</ul>' : '<p class="note">Every resource has at least one control.</p>';
+}
+$('fails').onclick = async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const r = report.records[(b.dataset.ex || b.dataset.acc) - 1];
+  if (b.dataset.acc) {
+    pending = r; $('exform').hidden = false; $('exerr').textContent = '';
+    $('exfor').textContent = `Exception for ${r.control} on ${r.resource}`;
+    $('exdate').value = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+    $('exowner').focus(); return;
+  }
+  const box = $('x' + r.record); box.className = 'msg'; box.textContent = 'Asking the model...';
+  try {
+    const out = await post('/api/explain', {plan, control:r.control, resource:r.resource});
+    box.innerHTML = `${esc(out.text)}<br><span class="note">${esc(out.label || out.tier)}</span>`;
+  } catch (e) { box.textContent = e.message; }
+};
+$('exsave').onclick = async () => {
+  const exc = {control:pending.control, resource:pending.resource, owner:$('exowner').value, reason:$('exreason').value, expires:$('exdate').value};
+  try {
+    const next = await post('/api/check', {plan, exceptions:[...exceptions, exc]});
+    exceptions.push(exc); report = next; render();
+  } catch (e) { $('exerr').textContent = ' ' + e.message; }
+};
+async function showVerify(records) {
+  const v = await post('/api/verify', {records});
+  $('verout').innerHTML = `<div class="msg ${v.intact ? 'pass' : 'fail'}">${v.intact ? `Chain intact: ${v.checked} records.` : `Chain broken at record ${v.broken_at}.`}</div>`;
+}
+$('ver').onclick = () => showVerify(report.records);
+$('tamper').onclick = () => {
+  const copy = JSON.parse(JSON.stringify(report.records));
+  const target = copy.find(r => r.result === 'fail') || copy[0];
+  target.result = target.result === 'pass' ? 'fail' : 'pass';
+  showVerify(copy);
+};
+$('dl').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(report.records, null, 2)], {type:'application/json'}));
+  a.download = 'evidence-records.json'; a.click();
+};
+$('s1').onclick = () => { report = null; exceptions = []; sample('before'); };
+$('s2').onclick = () => sample('after');
+$('own').onclick = () => { $('paste').hidden = !$('paste').hidden; };
+$('run').onclick = () => {
+  let doc; try { doc = JSON.parse($('plan').value); } catch { $('err').textContent = 'That is not valid JSON.'; return; }
+  check(doc);
+};
+</script>
+</body>
+</html>

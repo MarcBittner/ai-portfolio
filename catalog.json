@@ -3353,5 +3353,10 @@
     "name": "single-tenant-launch-review",
     "tag": "Selling to a large bank usually means giving it its own copy of the product, then getting through its security review.",
     "url": "https://single-tenant-launch-review.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-baseline-evidence-checker",
+    "tag": "Terraform plan in, failed AWS and Google Cloud security controls out, with a hash-chained evidence record for every check, time-boxed exceptions and visible coverage gaps.",
+    "url": "https://cloud-baseline-evidence-checker.demo.tanglement.ai"
   }
 ]
