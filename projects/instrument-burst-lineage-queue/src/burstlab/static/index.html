@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab instrument burst and sample lineage</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#5d6b7c;--line:#dde2e8;--acc:#0b5cad;--ok:#146c43;--warn:#8a5a00;--bad:#a4262c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0 0 4px}
+p{margin:4px 0 10px;color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+textarea{width:100%;height:150px;font:13px/1.45 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px}
+button{font:inherit;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+label{display:flex;gap:6px;align-items:center}
+select{font:inherit;padding:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.matched{color:var(--ok);font-weight:600}.review{color:var(--warn);font-weight:600}.no_match{color:var(--bad);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.tile{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tile b{display:block;font-size:22px}.tile.bad b{color:var(--bad)}.tile.good b{color:var(--ok)}
+small{color:var(--mute)}
+.chain{display:flex;gap:6px;flex-wrap:wrap}.node{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;max-width:210px}.node b{display:block}.answer{border-left:4px solid var(--acc);padding:8px 12px;background:#f3f7fc;color:var(--ink)}.rej{border-left:4px solid var(--bad);padding:8px 12px;background:#fdf3f3;color:var(--ink)}input[type=text]{font:inherit;padding:7px;border:1px solid var(--line);border-radius:7px;flex:1;min-width:240px}
+</style>
+</head>
+<body>
+<main>
+<h1>Lab instruments, one big burst, nothing lost</h1>
+<p>Plate readers, sequencers and chromatography machines dump results all at once. Every result has to be stored exactly once, scientists using the app must not wait, and each sample must stay traceable. All data is made up. The queue is a small model of a message broker with acks, redelivery and a dead-letter queue.</p>
+
+<section>
+<h2>1. Send the burst</h2>
+<p>1,200 instrument results arrive in 12 seconds while people use the app. Consumers crash, the database errors, instruments resend. Switch one protection off and run it again.</p>
+<div class="row">
+<label><input type="checkbox" id="ack_after_write" checked> ack after the write</label>
+<label><input type="checkbox" id="idempotent" checked> one row per instrument run</label>
+<label><input type="checkbox" id="separate_lanes" checked> separate queue for user requests</label>
+<label><input type="checkbox" id="dead_letter" checked> dead-letter bad files</label>
+</div>
+<div class="row"><label>Consumers <select id="consumers"><option>4</option><option selected>8</option><option>16</option><option>32</option></select></label>
+<button class="go" id="run">Run the burst</button>
+<button id="break">Turn all protections off and run</button></div>
+<div id="result" aria-live="polite"></div>
+<div id="findings"></div>
+<div class="row"><button id="write" disabled>Draft the incident note with AI</button></div>
+<div id="note" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>2. Ask about a sample</h2>
+<p>The trace is built by code and filtered by your lab before the model sees it. The answer is shown only if it cites those records and adds no numbers of its own.</p>
+<div class="row"><label>Signed in as <select id="user"><option>alpha scientist</option><option>beta scientist</option><option>platform auditor</option></select></label>
+<label>Sample <select id="sample"><option>S-100</option><option>S-200</option></select></label></div>
+<div class="row"><input type="text" id="q" value="Did this sample pass QC, and what is still a problem?" aria-label="Question">
+<button class="go" id="ask">Ask</button>
+<button id="other">Try another lab's sample</button></div>
+<div id="answer" aria-live="polite"></div>
+<div id="trace" class="chain"></div>
+</section>
+
+<section>
+<h2>3. Audit trail</h2>
+<p>Every question is logged with what it returned, and each entry is hashed with the one before it.</p>
+<div class="row"><button id="tamper">Try to edit the log</button></div>
+<div id="tampered" aria-live="polite"></div>
+<div id="audit"></div>
+</section>
+
+<section>
+<h2>4. Checks</h2>
+<div class="row"><button id="eval">Run the checks</button></div>
+<div id="evalout" aria-live="polite"></div>
+<small>How it works and what it leaves out: see Technical details in the project README.</small>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const FLAGS = ["ack_after_write", "idempotent", "separate_lanes", "dead_letter"];
+async function call(url, body) {
+  const r = await fetch(url, body === undefined ? undefined : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "HTTP " + r.status);
+  return d;
+}
+function table(heads, rows) {
+  const wrap = el("div", undefined, "scroll"), t = el("table"), h = el("tr");
+  heads.forEach(x => h.append(el("th", x)));
+  t.append(h);
+  rows.forEach(cells => { const tr = el("tr"); cells.forEach(c => tr.append(el("td", String(c)))); t.append(tr); });
+  wrap.append(t);
+  return wrap;
+}
+async function busy(button, out, work) {
+  button.disabled = true;
+  try { await work(); } catch (e) { $(out).replaceChildren(el("p", "That did not work: " + e.message)); }
+  button.disabled = false;
+}
+const settings = () => Object.assign({consumers: +$("consumers").value}, ...FLAGS.map(f => ({[f]: $(f).checked})));
+let last = null;
+async function runBurst() {
+  await busy($("run"), "result", async () => {
+    last = settings();
+    $("note").replaceChildren();
+    const d = await call("/api/burst", last), r = d.result;
+    const tiles = el("div", undefined, "tiles");
+    [["results sent", r.sent, ""], ["stored once", r.stored, "good"], ["lost", r.lost, r.lost ? "bad" : "good"],
+     ["duplicates", r.duplicates, r.duplicates ? "bad" : "good"],
+     ["user wait, p95", r.user_p95_wait_s + " s", r.user_p95_wait_s > 5 ? "bad" : "good"],
+     ["bad files set aside", r.dead_lettered, ""], ["stuck forever", r.stuck_unprocessed, r.stuck_unprocessed ? "bad" : "good"],
+     ["peak queue depth", r.peak_queue_depth, ""]].forEach(([k, v, c]) => {
+      const t = el("div", undefined, "tile " + c); t.append(el("b", String(v)), el("small", k)); tiles.append(t); });
+    $("result").replaceChildren(tiles, el("small", r.consumer_crashes + " consumer crashes and " + r.redeliveries_and_retries + " retries along the way; queue drained in " + r.drained_in_s + " simulated seconds."));
+    $("findings").replaceChildren(d.findings.length
+      ? table(["What went wrong", "Root cause", "Fix"], d.findings.map(f => [f.fact, f.cause, f.fix]))
+      : el("p", "Nothing lost, nothing duplicated, nobody waiting."));
+    $("write").disabled = false;
+  });
+}
+$("run").onclick = runBurst;
+$("break").onclick = () => { FLAGS.forEach(f => $(f).checked = false); runBurst(); };
+function rejected(rej) {
+  const box = el("div", undefined, "rej");
+  box.append(el("b", "The model's text was held back: " + rej.problems.join("; ")), el("div", rej.text), el("small", rej.model));
+  return box;
+}
+$("write").onclick = () => busy($("write"), "note", async () => {
+  $("note").replaceChildren(el("p", "Asking the model (a small free one can take a while)..."));
+  const d = await call("/api/note", {settings: last});
+  const by = d.written_by === "code" ? "written by code" + (d.unavailable ? " (model unavailable: " + d.unavailable + ")" : "") : "written by " + d.written_by + ", numbers checked";
+  $("note").replaceChildren(el("div", d.note, "answer"), el("small", by));
+  if (d.rejected) $("note").append(rejected(d.rejected));
+});
+async function ask() {
+  await busy($("ask"), "answer", async () => {
+    $("answer").replaceChildren(el("p", "Tracing the sample and asking the model..."));
+    $("trace").replaceChildren();
+    const d = await call("/api/ask", {user: $("user").value, sample: $("sample").value, question: $("q").value});
+    const by = d.written_by === "code" ? "written by code" + (d.note ? " (" + d.note + ")" : "") : "written by " + d.written_by + ", citations and numbers checked";
+    $("answer").replaceChildren(el("div", d.answer, "answer"), el("small", by));
+    if (d.rejected) $("answer").append(rejected(d.rejected));
+    $("trace").replaceChildren(...d.records.map(r => { const n = el("div", undefined, "node"); n.append(el("b", r.id + " " + r.kind), el("span", r.label), el("small", r.from.length ? " from " + r.from.join(", ") : " origin")); return n; }));
+    await showAudit();
+  });
+}
+$("ask").onclick = ask;
+$("other").onclick = () => { $("user").value = "alpha scientist"; $("sample").value = "S-200"; ask(); };
+async function showAudit() {
+  const d = await call("/api/audit");
+  $("audit").replaceChildren(table(["Who", "Asked for", "Records returned", "Entry hash"],
+    d.rows.map(r => [r.user, r.sample, r.returned.join(", ") || "refused", r.hash.slice(0, 12)])),
+    el("small", d.intact ? "Chain intact." : "Chain broken."));
+}
+$("tamper").onclick = () => busy($("tamper"), "tampered", async () => {
+  const d = await call("/api/audit/tamper", {});
+  $("tampered").replaceChildren(el("p", "Changed the " + d.edited + " in a copy of the log. Chain check: " + (d.intact ? "passed" : "FAILED, the edit is detected") + "."));
+});
+$("eval").onclick = () => busy($("eval"), "evalout", async () => {
+  const d = await call("/api/eval");
+  $("evalout").replaceChildren(table(["Check", "Passed"], d.rows.map(r => [r.class, r.passed + " of " + r.total])));
+});
+runBurst();
+</script>
+</body>
+</html>
