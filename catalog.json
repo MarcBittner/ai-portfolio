@@ -3313,5 +3313,10 @@
     "name": "verification-carrier-trace-pager",
     "tag": "A phone-based identity check calls a mobile carrier on every request. This page pages on error budget burn per carrier, follows traces to the failing hop, and refuses a fix the traces do not support.",
     "url": "https://verification-carrier-trace-pager.demo.tanglement.ai"
+  },
+  {
+    "name": "document-agent-platform-scorecard",
+    "tag": "Run an AI agent pipeline over contracts and invoices: trace each document, watch SLO burn and cost per document, and approve the fix when a release, a backlog or duplicate writes break it.",
+    "url": "https://document-agent-platform-scorecard.demo.tanglement.ai"
   }
 ]
