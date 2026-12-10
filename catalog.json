@@ -2938,5 +2938,10 @@
     "name": "practice-event-replay-desk",
     "tag": "Payment and scheduling events for a medical practice platform: idempotency, ordering, a model-proposed fix for a changed payload that code checks, safe replay.",
     "url": "https://practice-event-replay-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pediatric-well-visit-desk",
+    "tag": "Gets a children's check-up ready. Code reads the chart and lists the vaccines and screenings that are due and flags a fall in weight percentile.",
+    "url": "https://pediatric-well-visit-desk.demo.tanglement.ai"
   }
 ]

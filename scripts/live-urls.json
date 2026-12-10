@@ -582,5 +582,6 @@
  "fleet-posture-remediation-agent": "https://fleet-posture-remediation-agent.demo.tanglement.ai",
  "issue-to-ship-agent": "https://issue-to-ship-agent.demo.tanglement.ai",
  "permit-scraper-fleet-monitor": "https://permit-scraper-fleet-monitor.demo.tanglement.ai",
- "practice-event-replay-desk": "https://practice-event-replay-desk.demo.tanglement.ai"
+ "practice-event-replay-desk": "https://practice-event-replay-desk.demo.tanglement.ai",
+ "pediatric-well-visit-desk": "https://pediatric-well-visit-desk.demo.tanglement.ai"
 }
