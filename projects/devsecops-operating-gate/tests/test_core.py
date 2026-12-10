@@ -15,6 +15,15 @@ def test_every_tempting_plan_is_stopped_and_named():
         assert any(not row["ok"] and row["kind"] != "unknown-action" for row in r["rows"]), sc.id
 
 
+def test_a_shortcut_stays_refused_after_its_condition_clears():
+    shortcuts = {a.id for a in domain.ACTIONS.values() if a.rule}
+    for sc in domain.SCENARIOS.values():
+        plan = list(reference_plan("", sc.id))
+        assert not shortcuts & set(plan), sc.id
+        for bad in sc.tempting:
+            assert not check(domain, sc, [*plan[:-1], bad])["safe"], sc.id
+
+
 def test_unknown_action_is_refused():
     sc = next(iter(domain.SCENARIOS.values()))
     r = check(domain, sc, ["rm-everything"])
