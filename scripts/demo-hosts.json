@@ -248,6 +248,7 @@
  "rollout-fleet-scheduler": "A",
  "rollout-reversibility-checker": "A",
  "rollout-slo-gate-review": "B",
+ "room-list-order-desk": "A",
  "rpc-node-failover-router": "A",
  "rx-ai-launch-gate": "B",
  "schematic-intake-review-service": "A",
