@@ -51,6 +51,7 @@ test("a rejected bind is refunded", async () => {
   const o: any = await runOn(await openDb(), "durable", find("rejected")!);
   assert.equal(o.refunded, 1);
   assert.equal(o.workflow.status, "compensated");
+  assert.deepEqual(o.workflow.journal.map((j: any) => j.step), ["validate", "rate", "charge", "refund"]);
 });
 
 test("the gate blocks three unsafe changes and ships the safe one", async () => {
@@ -115,5 +116,6 @@ test("HTTP endpoints answer", async () => {
   assert.equal(run.legacy.pass, false);
   const gate = await post("/api/gate", { change: "no-refund" });
   assert.equal(gate.verdict, "blocked");
-  assert.match(gate.explanation.source, /fixed text/);
+  assert.match(gate.explanation.reason, /customer charged with no policy/);
+  assert.equal(gate.explanation.review, null);
 });
