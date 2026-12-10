@@ -634,5 +634,6 @@
  "property-marketplace-vuln-desk": "https://property-marketplace-vuln-desk.demo.tanglement.ai",
  "dev-agent-mcp-governance": "https://dev-agent-mcp-governance.demo.tanglement.ai",
  "inherited-codebase-first-weeks": "https://inherited-codebase-first-weeks.demo.tanglement.ai",
- "interview-evidence-matrix": "https://interview-evidence-matrix.demo.tanglement.ai"
+ "interview-evidence-matrix": "https://interview-evidence-matrix.demo.tanglement.ai",
+ "document-agent-platform-scorecard": "https://document-agent-platform-scorecard.demo.tanglement.ai"
 }
