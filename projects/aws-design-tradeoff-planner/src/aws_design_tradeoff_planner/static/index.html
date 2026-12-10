@@ -113,7 +113,7 @@ $('summary').onclick = async () => {
   const box = $('summaryOut'); box.hidden = false; box.textContent = 'writing… the shared free model can take half a minute';
   try {
     const s = await post('/api/summary', {brief:$('brief').value, overrides});
-    box.replaceChildren(el('p', s.text), el('p', s.source === 'model' ? 'Written by the model (' + (s.label || s.tier) + '); every number was checked against the plan.' : 'Template text, not the model: ' + s.reason, 'mute'));
+    box.replaceChildren(el('p', s.text), el('p', s.source === 'model' ? 'Written by the model (' + (s.label || s.tier) + '); its numbers were checked against the plan, its wording was not.' : 'Template text, not the model: ' + s.reason, 'mute'));
   } catch (e) { box.textContent = 'Request failed: ' + e.message; }
 };
 $('eval').onclick = async () => {
