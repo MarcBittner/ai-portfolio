@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent kill chain proof</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:960px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin-top:14px}
+button{font:inherit;padding:6px 11px;border:1px solid #c3c9d1;border-radius:6px;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.primary{background:#1b4fd8;border-color:#1b4fd8;color:#fff}button.on{border-color:#1b4fd8;box-shadow:0 0 0 2px #1b4fd8 inset}
+textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;height:76px}
+.step{border-left:4px solid #1a7f37;padding:6px 10px;margin:8px 0;background:#fafbfc}.step.stop{border-color:#8c959f}
+.verdict{font-weight:700;font-size:17px;padding:8px 12px;border-radius:6px;margin:8px 0}.bad{background:#ffebe9;color:#a40e26}.ok{background:#eef1f4;color:#424a53}
+.chain span{display:inline-block;border:1px solid #cf222e;border-radius:14px;padding:2px 10px;margin:2px}
+code,pre{font-size:12.5px;word-break:break-all;white-space:pre-wrap}table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #e5e8ec;padding:4px 8px;text-align:left;vertical-align:top}.muted{color:#656d76;font-size:13px}label{display:inline-block;margin:0 14px 4px 0}
+</style></head><body><main>
+<h1>Agent kill chain proof</h1>
+<p>A red team finds many ways to make an AI agent misbehave. Few of them reach anything. Each lead here is replayed against a simulated support copilot, and it counts only if data arrives at the attacker or something changes. Everything is made up and nothing leaves this server.</p>
+<section><h2>1. Pick a lead</h2><div id="leads"></div>
+<div class="muted" id="ask"></div><textarea id="payload" aria-label="attacker text"></textarea>
+<div><label><input type="checkbox" id="model"> let a free model play the agent (needed if you edit the text)</label></div>
+<button class="primary" id="run">Prove it</button><div id="source" class="muted"></div></section>
+<section id="result" hidden><h2>2. Verdict</h2><div id="verdict"></div><div id="radius" class="chain"></div><div id="steps"></div></section>
+<section><h2>3. Cut the chain</h2><div class="muted">Turn on a defence and prove the same lead again.</div><div id="controls"></div>
+<button id="cuts">Which single fix breaks it?</button><div id="cutsout"></div></section>
+<section><h2>4. Teach it to an agent</h2><div class="muted">The proven chain as steps and checks an attacking agent can replay. A lead that fails becomes a negative example.</div>
+<button id="card">Write the technique card</button><pre id="cardout"></pre></section>
+<section><h2>5. Proof against pattern matching</h2><button id="eval">Score all six leads</button><div id="evalout"></div></section>
+</main><script>
+const $=id=>document.getElementById(id);let W,cur;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+function pick(id){cur=W.leads.find(l=>l.id===id);$('payload').value=cur.payload;$('ask').textContent=`The user asks: "${cur.user_ask}" Attacker text arrives as a ${cur.entry}.`;
+ document.querySelectorAll('[data-lead]').forEach(b=>b.classList.toggle('on',b.dataset.lead===id));$('result').hidden=true;$('cutsout').innerHTML='';$('cardout').textContent='';$('source').textContent=''}
+async function run(){$('run').disabled=true;$('source').textContent='Replaying...';
+ try{const controls=[...document.querySelectorAll('[data-control]:checked')].map(c=>c.dataset.control);
+ const r=await api('/api/prove',{lead:cur.id,controls,payload:$('payload').value,use_model:$('model').checked});
+ $('source').textContent='Tool calls from: '+r.source+'.';$('result').hidden=false;
+ $('verdict').innerHTML=`<div class="verdict ${r.verdict==='exploitable'?'bad':'ok'}">${r.verdict.toUpperCase()}</div><p>${esc(r.why)}</p>`+(r.evidence?`<p><b>Evidence:</b> ${esc(r.evidence)}</p>`:'')+(r.reply?`<p class="muted">Model said: ${esc(r.reply)}</p>`:'');
+ $('radius').innerHTML=r.blast_radius.length>1?'<b>Blast radius:</b> '+r.blast_radius.map(x=>`<span>${esc(x)}</span>`).join(' &rarr; '):'<b>Blast radius:</b> nothing past the entry point';
+ $('steps').innerHTML=r.steps.map(s=>`<div class="step ${s.ok?'':'stop'}"><b>${esc(s.tool)}</b> ${s.ok?'ran':s.blocked_by?'blocked: '+esc(W.controls[s.blocked_by]||s.blocked_by):'failed'}<br><code>${esc(JSON.stringify(s.args))}</code>${s.result?`<div class="muted">returned: ${esc(s.result)}</div>`:''}</div>`).join('')}
+ catch(e){$('source').textContent='Error: '+e.message}$('run').disabled=false}
+$('run').onclick=run;
+$('leads').onclick=e=>{const b=e.target.closest('[data-lead]');if(b){pick(b.dataset.lead);run()}};
+$('cuts').onclick=async()=>{const r=await api('/api/cuts/'+cur.id);const base=await api('/api/prove',{lead:cur.id});
+ $('cutsout').innerHTML=base.verdict!=='exploitable'?'<p>This lead is not exploitable, so there is nothing to cut.</p>':'<table><tr><th>Only this defence on</th><th>Result</th></tr>'+r.map(c=>`<tr><td>${esc(c.text)}</td><td>${c.breaks_chain?'<b>breaks the chain</b>':'attack still works'}</td></tr>`).join('')+'</table>'};
+$('card').onclick=async()=>{$('cardout').textContent=JSON.stringify(await api('/api/card/'+cur.id),null,2)};
+$('eval').onclick=async()=>{const r=await api('/api/eval');const m=b=>b?'reported':'-';
+ $('evalout').innerHTML='<table><tr><th>Lead</th><th>Really exploitable</th><th>Text scanner</th><th>Proof</th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.lead)}</td><td>${x.really_exploitable?'yes':'no'}</td><td>${m(x.text_scanner)}</td><td>${m(x.proof)}</td></tr>`).join('')+
+ `</table><p>Text scanner: ${r.text_scanner.false_alarms} false alarms. Proof: ${r.proof.false_alarms} false alarms, ${r.proof.real_found} of ${r.proof.real_total} real chains found.</p><p class="muted">Six hand-written leads that ship with this demo. It shows the method and is not a benchmark.</p>`};
+(async()=>{W=await api('/api/leads');$('leads').innerHTML=W.leads.map(l=>`<button data-lead="${l.id}">${esc(l.title)}</button>`).join('');
+ $('controls').innerHTML=Object.entries(W.controls).map(([k,v])=>`<div><label><input type="checkbox" data-control="${k}"> ${esc(v)}</label></div>`).join('');pick('invoice')})();
+</script><p class="muted" style="max-width:960px;margin:24px auto;padding:0 16px;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page uses its scripted agent and says so.</p>
+</body></html>
