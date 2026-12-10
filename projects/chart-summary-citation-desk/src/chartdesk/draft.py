@@ -4,14 +4,14 @@ import re
 
 from chartdesk import charts
 
-SYSTEM = ("You prepare a doctor for a visit. Write at most 5 short bullet lines about this patient: "
-          "problems, current medications, allergies. End every line with the chart line it came from, "
-          "like [L3]. Use only the chart. No headings.")
+SYSTEM = ("You prepare a doctor for a visit. Pick the 5 chart lines that matter most today: problems, "
+          "current medications, allergies. Rewrite each as one short line and keep its tag in square "
+          "brackets at the end. Skip anything that was stopped. No headings.")
 MEDS = re.compile(r"\b(taking|takes|medication|started|continue|increased|current)\b|\d+\s?(mg|mcg)", re.I)
 
 
 def build_prompt(pid: str) -> tuple[str, str]:
-    body = "\n".join(f"[{ln['id']}] {ln['date']} {ln['source']}: {ln['text']}" for ln in charts.lines(pid))
+    body = "\n".join(f"{ln['date']} {ln['source']}: {ln['text']} [{ln['id']}]" for ln in charts.lines(pid))
     return SYSTEM, f"Patient chart:\n{body}"
 
 
