@@ -75,7 +75,7 @@ def template_brief(scenario_id: str) -> str:
     fix = " and ".join(x[0].lower() + x[1:] for x in f["actions"])
     return (
         f"As set up today, this alert reaches only {b['on_time_pct']}% of families within "
-        f"5 minutes; our promise is 99%. The fix is to {fix}. With that change it reaches "
+        f"5 minutes; our promise is 99%. The fix: {fix}. With that change it reaches "
         f"{a['on_time_pct']}%, and {a['call']} families with no working contact need a call "
         "from the school office."
     )
