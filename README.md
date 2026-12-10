@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 623 demos run as free
+environment variables. All 626 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 623 demos run as **free live demos on Render**. The LLM-backed demos route
+All 626 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -804,6 +804,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 618 | **self-serve-ship-rollback** | An engineer, or an AI agent working for one, wants to release a change to a platform that handles returns, exchanges and refunds. | FastAPI · UI · LLM | [open ↗](https://self-serve-ship-rollback.demo.tanglement.ai) | [README](projects/self-serve-ship-rollback/README.md) |
 | 619 | **it-config-as-code-pipeline** | An IT team's settings usually live in four admin consoles, and changes happen by clicking. | FastAPI · UI · LLM | [open ↗](https://it-config-as-code-pipeline.demo.tanglement.ai) | [README](projects/it-config-as-code-pipeline/README.md) |
 | 620 | **sim-swap-port-out-guard** | Whoever controls a phone number receives its one-time codes, so moving a number to a new SIM or another carrier is one of the most dangerous things a mobile network does. | FastAPI · UI · LLM | [open ↗](https://sim-swap-port-out-guard.demo.tanglement.ai) | [README](projects/sim-swap-port-out-guard/README.md) |
+| 621 | **appointment-partner-api** | An outside app wants into a salon's appointment book. This is the platform side of that: a GraphQL API that gives each app only what the business agreed to, webhooks a partner can trust, an audit trail, and a way to turn partner requests into a roadmap. | FastAPI · UI · LLM | [open ↗](https://appointment-partner-api.demo.tanglement.ai) | [README](projects/appointment-partner-api/README.md) |
+| 622 | **client-agent-bakeoff** | A mid-size distributor wants AI to clear its accounts-payable exception queue. Before anything is deployed, someone has to answer the client's real question: which approach should we run, what will it cost, and how will it fail? | FastAPI · UI · LLM | [open ↗](https://client-agent-bakeoff.demo.tanglement.ai) | [README](projects/client-agent-bakeoff/README.md) |
+| 623 | **eye-photo-timeline-review** | Eye problems change between visits. In this demo a patient sends a phone photo of their eye from home, the pipeline checks that the photo is readable, measures redness and any pale spot on the cornea against the patient's first photo, adds what the patient reported, and proposes a next step. | FastAPI · UI · LLM | [open ↗](https://eye-photo-timeline-review.demo.tanglement.ai) | [README](projects/eye-photo-timeline-review/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
