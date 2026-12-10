@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recovery drill tracker for a regulated lab pipeline</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--line:#d9dee6;--fg:#18212d;--mute:#5d6b7c;--ok:#17743a;--bad:#b3261e;--warn:#8a5a00;--acc:#1856b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header,main,footer{max-width:1100px;margin:auto;padding:16px 20px}h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:var(--mute);max-width:760px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px;min-width:0}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.pick{cursor:pointer}tr.pick:hover,tr.on{background:#eaf1fc}
+.pill{display:inline-block;padding:0 9px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.passed{color:var(--ok)}.failed{color:var(--bad)}.overdue{color:var(--warn)}.note{color:var(--mute);font-size:13px}
+button{font:inherit;border-radius:6px;padding:7px 14px;cursor:pointer;border:1px solid var(--acc);background:#fff;color:var(--acc);margin:0 6px 6px 0}
+button.main{background:var(--acc);color:#fff}button:disabled{opacity:.5}
+input,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;max-width:100%}textarea{width:100%;min-height:90px}
+label{display:inline-block;margin:0 14px 8px 0;font-size:13px;color:var(--mute)}label input{display:block;color:var(--fg)}
+.msg{padding:8px 12px;border-radius:6px;margin:8px 0;border:1px solid currentColor}
+pre{background:#f1f3f6;border-radius:6px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12.5px}
+</style></head><body>
+<header><h1>Recovery drill tracker for a regulated lab pipeline</h1>
+<p>Each service in a clinical lab has a recovery time and data-loss objective. Run a drill, and code measures it against both, a second person signs it, and the result goes into an evidence log that shows if anyone edits it later.</p></header>
+<main>
+<section class="panel"><h2>1. Which services can we actually recover?</h2><div class="scroll"><table id="board"></table></div>
+<p class="note" id="cadence"></p></section>
+<section class="panel" id="detail"></section>
+<section class="panel"><h2>3. Evidence an auditor can read</h2><div id="chain" class="note"></div><div class="scroll"><table id="log"></table></div>
+<p><button id="tamper">Try to edit history</button><button id="report">Show the audit report</button><button id="reset">Reset the demo</button></p>
+<div id="tout"></div><pre id="rout" hidden></pre></section>
+<section class="panel"><h2>Summaries the checks refuse</h2><p class="note">Wording that would mislead an auditor. Code compares every summary with the drill record before it can be signed.</p><div id="bad"></div></section>
+</main>
+<footer class="note">All services, people and drills are made up. AI wording comes from limited free models (a free hosted tier, then a small CPU model on a shared demo server); when they are busy the page shows the summary written by code.</footer>
+<script>
+const $=id=>document.getElementById(id);let cur="DR-042";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=u=>fetch(u).then(r=>r.json());
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return{ok:r.ok,data:await r.json()}}
+const pill=s=>`<span class="pill ${s}">${s}</span>`;
+async function board(){const b=await get("/api/board");
+ $("board").innerHTML="<tr><th>Service</th><th>Last drill</th><th>Recovery time / objective</th><th>Data loss window / objective</th><th>State</th></tr>"+b.services.map(s=>`<tr class="pick ${s.drill==cur?'on':''}" data-id="${s.drill}" tabindex="0"><td><b>${esc(s.name)}</b><br><span class="note">${esc(s.what)}</span></td><td>${s.drill}<br><span class="note">${s.date}${s.signed?' · signed':''}</span></td><td>${s.rto_min} / ${s.rto} min</td><td>${s.rpo_min} / ${s.rpo} min</td><td>${pill(s.state)}</td></tr>`).join("");
+ $("cadence").textContent=`Today in this demo is ${b.today}. A drill older than ${b.cadence_days} days is overdue. Click a row to open its drill.`;
+ document.querySelectorAll("tr.pick").forEach(r=>r.onclick=r.onkeydown=e=>{if(e.type=="keydown"&&e.key!="Enter")return;open_(r.dataset.id);board();$("detail").scrollIntoView({behavior:"smooth"})})}
+async function open_(id){cur=id;const{drill:d,service:s,score:c}=await get("/api/drill/"+id);
+ $("detail").innerHTML=`<h2>2. ${d.id}: ${esc(s.name)} ${pill(c.result)}</h2><p>${esc(d.scenario)}. Run by <b>${esc(d.operator)}</b> under change ticket ${d.ticket}.</p>
+ <div class="scroll"><table><tr><th>Check</th><th>Evidence</th><th>Met?</th></tr>${c.checks.map(k=>`<tr><td>${esc(k.name)}</td><td>${esc(k.detail)}</td><td class="${k.ok?'passed':'failed'}">${k.ok?'yes':'no'}</td></tr>`).join("")}</table></div>
+ ${c.actions.length?`<h3>Corrective actions</h3><ul>${c.actions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}
+ <h3>Summary for the auditor</h3><p><button class="main" id="ai">Draft it with AI</button><button id="code">Write it from the record</button></p><p class="note" id="snote"></p><div id="rej"></div><textarea id="summary" aria-label="Summary for the auditor"></textarea>
+ <h3>Second-person sign-off</h3><label>Reviewer<input id="reviewer" value="${esc(d.operator)}"></label>${c.actions.length?`<label>Action owner<input id="owner" placeholder="who fixes it"></label><label>Due date<input id="due" type="date"></label>`:""}
+ <p><button class="main" id="sign">Sign into the evidence log</button></p><div id="sout"></div>`;
+ $("ai").onclick=()=>write(true);$("code").onclick=()=>write(false);$("sign").onclick=sign;write(false)}
+async function write(m){const id=cur;$("snote").textContent=m?"Asking the model (a small shared one, can take up to a minute)...":"";$("ai").disabled=true;
+ const{data:r}=await post("/api/summary/"+id,{use_model:m});if(id!=cur)return;$("ai").disabled=false;$("summary").value=r.text;$("snote").textContent=r.note;
+ $("rej").innerHTML=r.rejected?`<div class="msg failed"><b>Model draft refused:</b> ${esc(r.rejected.problems.join("; "))}<br><span class="note">${esc(r.rejected.text)}</span></div>`:""}
+async function sign(){const r=await post("/api/sign/"+cur,{reviewer:$("reviewer").value,summary:$("summary").value,owner:$("owner")?.value||"",due:$("due")?.value||""});
+ $("sout").innerHTML=r.ok?`<div class="msg passed">Signed as record ${r.data.n}. Hash ${r.data.hash.slice(0,16)}…</div>`:`<div class="msg failed">${esc(typeof r.data.detail=="string"?r.data.detail:"Check the fields and try again.")}</div>`;
+ if(r.ok){evidence();board()}}
+async function evidence(){const e=await get("/api/evidence");
+ $("chain").innerHTML=e.records.length?`<span class="${e.chain.intact?'passed':'failed'}">Hash chain ${e.chain.intact?'intact':'broken'}</span> across ${e.chain.records} record(s).`:"Nothing signed yet. Sign a drill above.";
+ $("log").innerHTML=e.records.length?"<tr><th>#</th><th>Drill</th><th>Result</th><th>Run by / reviewed by</th><th>Hash</th></tr>"+e.records.map(r=>`<tr><td>${r.n}</td><td>${r.drill} ${esc(r.service)}</td><td>${pill(r.result)}</td><td>${esc(r.operator)} / ${esc(r.reviewer)}</td><td><code>${r.hash.slice(0,12)}</code></td></tr>`).join(""):""}
+$("tamper").onclick=async()=>{const r=await post("/api/tamper-test");$("tout").innerHTML=r.ok?`<div class="msg ${r.data.intact?'passed':'failed'}">${esc(r.data.edit)} ${r.data.intact?'The chain did not notice.':`The chain check caught it at record ${r.data.broken_at}.`}</div>`:`<div class="msg overdue">${esc(r.data.detail)}</div>`};
+$("report").onclick=async()=>{$("rout").textContent=await fetch("/api/report.md").then(r=>r.text());$("rout").hidden=false};
+$("reset").onclick=async()=>{await post("/api/reset");$("tout").innerHTML="";$("rout").hidden=true;evidence();board();open_(cur)};
+get("/api/bad-drafts").then(b=>$("bad").innerHTML=b.map(x=>`<p><b>${esc(x.title)}</b> (${x.drill})<br>“${esc(x.text)}”<br><span class="failed">Refused: ${esc(x.problems.join("; "))}</span></p>`).join(""));
+board();open_(cur);evidence();
+</script></body></html>
