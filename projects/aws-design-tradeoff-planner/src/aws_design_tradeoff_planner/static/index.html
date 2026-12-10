@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS design trade-off planner</title>
+<style>
+  :root{--bg:#0f1420;--card:#181f2e;--line:#2a3448;--text:#e7ecf5;--mute:#9aa7bd;--accent:#6ea8fe;--ok:#4cc38a;--bad:#f2777a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}h3{margin:0 0 6px;font-size:16px}
+  p{margin:6px 0}.mute{color:var(--mute)}
+  textarea{width:100%;min-height:96px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+  button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 13px;font:inherit;cursor:pointer}
+  button.go{background:var(--accent);border-color:var(--accent);color:#08101f;font-weight:600}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  .reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+  .reqs label{display:block;font-size:13px;color:var(--mute)}
+  .reqs input:not([type=checkbox]){width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+  .tag{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:0 7px;margin-left:6px}
+  .price{font-size:26px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-top:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+  td.n{text-align:right;white-space:nowrap}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}
+  .push{border-color:var(--bad)}.pick{border-color:var(--ok)}
+  ul{margin:6px 0;padding-left:18px}
+</style>
+</head>
+<body>
+<main>
+  <h1>AWS design trade-off planner</h1>
+  <p class="mute">Write what the client needs in plain words. Get two AWS designs, what each costs a month, how each one fails, and where to push back. All data is made up; prices are rough planning figures.</p>
+  <div class="row" id="samples"></div>
+  <textarea id="brief" aria-label="Client brief"></textarea>
+  <div class="row">
+    <button class="go" id="plan">Compare designs</button>
+    <label class="mute"><input type="checkbox" id="useModel"> let the model fill gaps the parser missed</label>
+    <span class="mute" id="status"></span>
+  </div>
+  <div id="out" hidden>
+    <h2>What we heard <span class="mute">(edit any value and the designs update)</span></h2>
+    <div class="reqs card" id="reqs"></div>
+    <h2 id="verdictTitle"></h2>
+    <div class="card" id="verdict"></div>
+    <div class="row"><button id="summary">Explain it to an executive</button></div>
+    <div class="card" id="summaryOut" hidden></div>
+    <h2>Two designs</h2>
+    <div class="two" id="designs"></div>
+    <h2>How each one fails</h2>
+    <div class="card"><table id="failures"></table></div>
+  </div>
+  <div class="row" style="margin-top:28px"><button id="eval">Run the labelled-brief eval</button><span id="evalOut" class="mute"></span></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let fields = {}, overrides = {};
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const post = (url, body) => fetch(url, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+const money = n => '$' + n.toLocaleString('en-US');
+
+async function run(useModel) {
+  $('status').textContent = useModel ? 'asking the model…' : 'working…';
+  $('summaryOut').hidden = true;
+  try {
+    const d = await post('/api/plan', {brief:$('brief').value, overrides, use_model:useModel});
+    render(d);
+    $('status').textContent = d.model ? (d.model.ok ? 'model read it: ' + (d.model.label || d.model.tier) : 'model unavailable (' + d.model.error + '), parser only') : '';
+  } catch (e) { $('status').textContent = 'Request failed: ' + e.message; }
+}
+
+function render(d) {
+  $('out').hidden = false;
+  $('reqs').replaceChildren(...Object.entries(fields).map(([key, name]) => {
+    const box = el('label', name);
+    box.append(el('span', d.source[key], 'tag'));
+    const input = document.createElement('input');
+    const v = d.requirements[key];
+    if (key === 'region_survival') { input.type = 'checkbox'; input.checked = v; box.prepend(input); input.onchange = () => { overrides[key] = input.checked; run(false); }; return box; }
+    if (key === 'compliance') { input.value = v.join(', '); input.placeholder = 'SOC 2, PCI, HIPAA'; input.onchange = () => { overrides[key] = input.value.split(',').map(s => s.trim()).filter(Boolean); run(false); }; }
+    else { input.type = 'number'; input.value = v; input.onchange = () => { if (input.value !== '') { overrides[key] = Number(input.value); run(false); } }; }
+    box.append(input);
+    return box;
+  }));
+  const [a, b] = d.designs, push = d.verdict === 'push back';
+  $('verdictTitle').textContent = push ? 'Push back: this cannot be had as asked' : 'Recommended: ' + a.name;
+  $('verdict').className = 'card ' + (push ? 'push' : 'pick');
+  $('verdict').replaceChildren(...d.pushback.map(t => el('p', t)), el('p', d.trade_off));
+  $('designs').replaceChildren(...d.designs.map((x, i) => {
+    const c = el('div', undefined, 'card' + (i === 0 && !push ? ' pick' : ''));
+    c.append(el('div', i === 0 ? (push ? 'Closest to the ask' : 'Recommended') : 'Alternative', 'mute'), el('h3', x.name), el('div', money(x.monthly_usd) + ' / month', 'price'));
+    const ul = el('ul'); x.stack.forEach(s => ul.append(el('li', s))); c.append(ul);
+    const checks = el('table');
+    x.checks.forEach(k => { const tr = el('tr'); tr.append(el('td', k.ok ? '✓' : '✗', k.ok ? 'ok' : 'bad'), el('td', k.check), el('td', k.detail)); checks.append(tr); });
+    c.append(checks, el('p', 'What you give up: ' + x.gives_up, 'mute'));
+    const det = el('details'); det.append(el('summary', 'Cost lines'));
+    const t = el('table'); x.cost.forEach(l => { const tr = el('tr'); tr.append(el('td', l.item), el('td', money(l.usd), 'n')); t.append(tr); }); det.append(t); c.append(det);
+    return c;
+  }));
+  const head = el('tr'); head.append(el('th', 'What goes wrong'), el('th', a.name), el('th', b.name));
+  $('failures').replaceChildren(head, ...a.failure_modes.map((f, i) => {
+    const tr = el('tr'); tr.append(el('td', f.event));
+    [f, b.failure_modes[i]].forEach(m => tr.append(el('td', m.effect + '. Down ' + m.outage_min + ' min, loses ' + m.loss_min + ' min of data.')));
+    return tr;
+  }));
+}
+
+$('plan').onclick = () => { overrides = {}; run($('useModel').checked); };
+$('summary').onclick = async () => {
+  const box = $('summaryOut'); box.hidden = false; box.textContent = 'writing… the shared free model can take half a minute';
+  try {
+    const s = await post('/api/summary', {brief:$('brief').value, overrides});
+    box.replaceChildren(el('p', s.text), el('p', s.source === 'model' ? 'Written by the model (' + (s.label || s.tier) + '); every number was checked against the plan.' : 'Template text, not the model: ' + s.reason, 'mute'));
+  } catch (e) { box.textContent = 'Request failed: ' + e.message; }
+};
+$('eval').onclick = async () => {
+  const r = await fetch('/api/eval').then(x => x.json());
+  $('evalOut').textContent = 'Briefs read correctly ' + r.briefs_read_correctly + ' · should recommend ' + r.verdicts['recommend'] + ' · should push back ' + r.verdicts['push back'];
+};
+fetch('/api/config').then(r => r.json()).then(c => {
+  fields = c.fields;
+  $('samples').replaceChildren(el('span', 'Try:', 'mute'), ...c.samples.map(s => { const b = el('button', s.title); b.onclick = () => { $('brief').value = s.brief; overrides = {}; run(false); }; return b; }));
+  $('brief').value = c.samples[0].brief; run(false);
+});
+</script>
+</body>
+</html>
