@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat delivery lab: ordering, read state and safe retries</title>
+<style>
+  :root { --ink:#1a1c22; --dim:#5d6270; --line:#e2e3e8; --ok:#17713b; --bad:#b3261e; --accent:#2b4acb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:#f7f7f9; }
+  main { max-width:1000px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:23px; margin:0 0 4px; } h2 { font-size:17px; margin:28px 0 8px; }
+  p { margin:4px 0 10px; color:var(--dim); }
+  button, select, input { font:inherit; padding:7px 12px; border:1px solid var(--line); border-radius:7px; background:#fff; max-width:100%; }
+  button { cursor:pointer; } button.main { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+  @media (max-width:720px) { .two { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; min-width:0; }
+  .card h3 { margin:0 0 8px; font-size:15px; }
+  .bubble { display:table; max-width:85%; padding:5px 11px; margin:4px 0; border-radius:14px; background:#eceef3; }
+  .me { margin-left:auto; background:#dfe6ff; }
+  .bubble small { color:var(--dim); margin-right:6px; }
+  ul.checks { list-style:none; padding:0; margin:10px 0 0; }
+  .checks li { padding:4px 0; border-top:1px solid var(--line); }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; }
+  details { margin-top:8px; } ol { margin:6px 0; padding-left:20px; font-size:13px; }
+  pre { overflow:auto; font-size:12px; background:#f2f3f6; padding:8px; border-radius:6px; }
+  table { border-collapse:collapse; width:100%; background:#fff; font-size:14px; }
+  td, th { border:1px solid var(--line); padding:5px 8px; text-align:left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Chat delivery lab</h1>
+  <p>Two members chat on bad networks. The same messages go through a naive backend and a guarded one: server-assigned order per conversation, safe retries, forward-only read state and push only when needed. Real Postgres, synthetic people.</p>
+  <div class="row">
+    <select id="scenario" aria-label="Scenario"></select>
+    <button class="main" id="run">Send the conversation</button>
+  </div>
+  <p id="blurb"></p>
+  <div class="two">
+    <section class="card"><h3>Naive backend: Theo's phone</h3><div id="unguarded"></div></section>
+    <section class="card"><h3>Guarded backend: Theo's phone</h3><div id="guarded"></div></section>
+  </div>
+
+  <h2>Triage a member complaint</h2>
+  <p>A model reads the complaint and names a suspect. Code then checks that suspect against what the naive backend actually did in the scenario above.</p>
+  <div class="row">
+    <select id="report" aria-label="Complaint"></select>
+    <label><input type="checkbox" id="model" checked> use the model</label>
+    <button id="triage">Triage</button>
+  </div>
+  <div class="card" id="triaged" style="margin-top:10px">No complaint triaged yet.</div>
+
+  <h2>Loading a chat: does the index matter?</h2>
+  <p>One page of history out of 200,000 messages, with and without a composite index. Postgres reports its own plan and timing.</p>
+  <button id="plan">Run EXPLAIN ANALYZE</button>
+  <div id="plans"></div>
+
+  <h2>The check that runs on every start</h2>
+  <p id="evalnote"></p>
+  <table id="eval"></table>
+  <p style="margin-top:20px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/chat-delivery-ordering-lab#technical-details">Technical details and code</a></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const api = async (path, body) => {
+  const res = await fetch(path, body ? { method: "POST", body: JSON.stringify(body) } : undefined);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+};
+const phone = (r) =>
+  r.screen.map((m) => `<div class="bubble ${m.sender === "Theo" ? "me" : ""}"><small>#${m.seq}</small>${esc(m.body)}</div>`).join("") +
+  `<ul class="checks">` + r.checks.map((c) => `<li><span class="${c.ok ? "ok" : "bad"}">${c.ok ? "PASS" : "FAIL"}</span> ${esc(c.label)}<br><small>${esc(c.detail)}</small></li>`).join("") + `</ul>` +
+  `<details><summary>What happened, step by step</summary><ol>` + r.trace.map((t) => `<li>${esc(t)}</li>`).join("") + `</ol></details>`;
+let scenarios = [];
+async function run() {
+  $("run").disabled = true;
+  try {
+    const out = await api("/api/run", { scenario: $("scenario").value });
+    $("unguarded").innerHTML = phone(out.unguarded);
+    $("guarded").innerHTML = phone(out.guarded);
+  } catch (e) { $("blurb").textContent = "Run failed: " + e.message; }
+  $("run").disabled = false;
+}
+$("run").onclick = run;
+$("scenario").onchange = () => { $("blurb").textContent = scenarios.find((s) => s.id === $("scenario").value).blurb; $("triaged").textContent = "No complaint triaged yet."; run(); };
+$("triage").onclick = async () => {
+  $("triage").disabled = true;
+  $("triaged").textContent = "Reading the complaint (the free model can take a few seconds)...";
+  try {
+    const t = await api("/api/triage", { scenario: $("scenario").value, report: $("report").value, model: $("model").checked });
+    $("triaged").innerHTML = `<span class="${t.supported ? "ok" : "bad"}">${t.supported ? "Confirmed by this run" : "Not supported by this run"}</span><br>${esc(t.evidence)}<br><b>Fix:</b> ${esc(t.fix)}<br><small>Suspect named by ${esc(t.source)}</small>`;
+  } catch (e) { $("triaged").textContent = "Triage failed: " + e.message; }
+  $("triage").disabled = false;
+};
+$("plan").onclick = async () => {
+  $("plan").disabled = true;
+  $("plans").textContent = "Loading 200,000 rows...";
+  try {
+    const p = await api("/api/query-plan");
+    const card = (title, x) => `<section class="card"><h3>${title}: ${x.ms.toFixed(2)} ms</h3><div>${esc(x.node)}${x.rowsDiscarded ? ", " + x.rowsDiscarded.toLocaleString() + " rows read and thrown away" : ""}</div><pre>${esc(x.text)}</pre></section>`;
+    $("plans").innerHTML = `<pre>${esc(p.query)};\n\n${esc(p.index)};</pre><div class="two">${card("Without the index", p.without)}${card("With the index", p.with)}</div>`;
+  } catch (e) { $("plans").textContent = "Failed: " + e.message; }
+  $("plan").disabled = false;
+};
+(async () => {
+  const data = await api("/api/scenarios");
+  scenarios = data.scenarios;
+  $("scenario").innerHTML = scenarios.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  $("report").innerHTML = data.reports.map((r) => `<option>${esc(r)}</option>`).join("");
+  $("blurb").textContent = scenarios[0].blurb;
+  await run();
+  const e = await api("/api/eval");
+  $("evalnote").innerHTML = `${e.runs} random mixes of network faults, each run through both backends. Result: <span class="${e.passed ? "ok" : "bad"}">${e.passed ? "PASS" : "FAIL"}</span>`;
+  $("eval").innerHTML = "<tr><th>Promise</th><th>Naive: runs broken</th><th>Guarded: runs broken</th></tr>" +
+    e.rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${r.unguardedFailures} of ${e.runs}</td><td>${r.guardedFailures} of ${e.runs}</td></tr>`).join("");
+})();
+</script>
+</body>
+</html>
