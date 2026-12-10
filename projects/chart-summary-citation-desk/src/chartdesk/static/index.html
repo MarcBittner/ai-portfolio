@@ -63,7 +63,7 @@ async function load(){
 $('#version').onchange=e=>{version=e.target.value;load()};
 $('#check').onclick=async()=>{const c={text:$('#claim').value,cites:$('#cite').value.split(/[ ,]+/).filter(Boolean)};const r=await post('/api/check/'+pid,c);
   $('#verdict').replaceChildren(r.problems.length?el('p',{class:'bad'},'Held back: '+r.problems.join('; ')):el('p',{class:'good'},'Supported by the cited line.'))};
-$('#draft').onclick=async()=>{const b=$('#draft'),out=$('#model'),who=pid;b.disabled=true;out.replaceChildren(el('p',{class:'mut'},'Asking the model (a small shared CPU model; can take up to a minute)…'));
+$('#draft').onclick=async()=>{const b=$('#draft'),out=$('#model'),who=pid;b.disabled=true;out.replaceChildren(el('p',{class:'mut'},'Asking the model (a small shared CPU model; can take a minute or two)…'));
   try{const {job}=await post('/api/draft/'+who);let j;
     for(let i=0;i<120;i++){j=await api('/api/job/'+job);if(j.state==='done')break;await new Promise(r=>setTimeout(r,1500))}
     if(j.state!=='done')throw new Error('timed out');
