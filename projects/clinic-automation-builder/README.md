@@ -1,5 +1,7 @@
 # clinic-automation-builder
 
+![clinic-automation-builder](docs/screenshot.png)
+
 Clinics lose hours to the same follow-ups: a client misses a session, a card fails, a screening score comes back high. This demo lets a clinic build that follow-up itself ("when X happens in a client's record, do Y"), and runs it so that a bad day at a provider never means a client gets the same text three times or silently gets nothing.
 
 **Live:** https://clinic-automation-builder.demo.tanglement.ai (fictional clients; nothing is really sent or charged)

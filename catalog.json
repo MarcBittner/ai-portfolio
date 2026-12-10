@@ -2698,5 +2698,10 @@
     "name": "billing-webhook-filing-once",
     "tag": "Billing webhooks to tax filings, exactly one return per period through replays, timeouts and crashes; Node, Postgres, MCP",
     "url": "https://billing-webhook-filing-once.demo.tanglement.ai"
+  },
+  {
+    "name": "clinic-automation-builder",
+    "tag": "Clinic staff build 'when X happens in a client's record, do Y' workflows in plain English; checked drafting, once-only delivery, retries, failure messages and approval for money and chart writes.",
+    "url": "https://clinic-automation-builder.demo.tanglement.ai"
   }
 ]
