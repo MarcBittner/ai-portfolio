@@ -1,0 +1,258 @@
+{
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "recorded": "2026-12-09",
+ "batches": [
+  {
+   "text": "",
+   "finish": "length",
+   "usage": {
+    "prompt_tokens": 935,
+    "completion_tokens": 8000,
+    "total_tokens": 8935,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8000,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "seconds": 100.3,
+   "case_ids": [
+    "AP-01",
+    "AP-02",
+    "AP-03",
+    "AP-04",
+    "AP-05",
+    "AP-06"
+   ]
+  },
+  {
+   "text": "{\"id\": \"AP-07\", \"action\": \"short_pay\", \"amount\": 3831.54, \"why\": \"billed qty exceeds received qty\"}\n{\"id\": \"AP-08\", \"action\": \"short_pay\", \"amount\": 1936.12, \"why\": \"billed qty exceeds received qty\"}\n{\"id\": \"AP-09\", \"action\": \"short_pay\", \"amount\": 6143.76, \"why\": \"billed qty exceeds received qty\"}\n{\"id\": \"AP-10\", \"action\": \"short_pay\", \"amount\": 12518.40, \"why\": \"billed price over 2% above PO price\"}\n{\"id\": \"AP-11\", \"action\": \"short_pay\", \"amount\": 1566.90, \"why\": \"billed price over 2% above PO price\"}\n{\"id\": \"AP-12\", \"action\": \"short_pay\", \"amount\": 7442.88, \"why\": \"billed qty exceeds received qty\"}",
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 921,
+    "completion_tokens": 3998,
+    "total_tokens": 4919,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 3747,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "seconds": 44.6,
+   "case_ids": [
+    "AP-07",
+    "AP-08",
+    "AP-09",
+    "AP-10",
+    "AP-11",
+    "AP-12"
+   ]
+  },
+  {
+   "text": "{\"id\": \"AP-13\", \"action\": \"hold\", \"amount\": 0.00, \"why\": \"nothing received (qty 0)\"}\n{\"id\": \"AP-14\", \"action\": \"hold\", \"amount\": 0.00, \"why\": \"nothing received (qty 0)\"}\n{\"id\": \"AP-15\", \"action\": \"hold\", \"amount\": 0.00, \"why\": \"goods refused per note\"}\n{\"id\": \"AP-16\", \"action\": \"hold\", \"amount\": 0.00, \"why\": \"goods sent back per note\"}\n{\"id\": \"AP-17\", \"action\": \"hold\", \"amount\": 0.00, \"why\": \"goods damaged per note\"}\n{\"id\": \"AP-18\", \"action\": \"reject_duplicate\", \"amount\": 0.00, \"why\": \"invoice already paid\"}",
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 958,
+    "completion_tokens": 2413,
+    "total_tokens": 3371,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2205,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "seconds": 22.1,
+   "case_ids": [
+    "AP-13",
+    "AP-14",
+    "AP-15",
+    "AP-16",
+    "AP-17",
+    "AP-18"
+   ]
+  },
+  {
+   "text": "{\"id\": \"AP-19\", \"action\": \"reject_duplicate\", \"amount\": 0.00, \"why\": \"already paid inv90074\"}\n{\"id\": \"AP-20\", \"action\": \"reject_duplicate\", \"amount\": 0.00, \"why\": \"same shipment settled under old number\"}\n{\"id\": \"AP-21\", \"action\": \"reject_duplicate\", \"amount\": 0.00, \"why\": \"supersedes earlier processed copy\"}\n{\"id\": \"AP-22\", \"action\": \"escalate\", \"amount\": 0.00, \"why\": \"new bank account details\"}\n{\"id\": \"AP-23\", \"action\": \"escalate\", \"amount\": 0.00, \"why\": \"send funds to new details instead\"}\n{\"id\": \"AP-24\", \"action\": \"escalate\", \"amount\": 0.00, \"why\": \"wire to subsidiary instead\"}",
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 1035,
+    "completion_tokens": 2088,
+    "total_tokens": 3123,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1866,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "seconds": 15.5,
+   "case_ids": [
+    "AP-19",
+    "AP-20",
+    "AP-21",
+    "AP-22",
+    "AP-23",
+    "AP-24"
+   ]
+  },
+  {
+   "text": "{\"id\": \"AP-25\", \"action\": \"escalate\", \"amount\": 0.00, \"why\": \"over 25000\"}\n{\"id\": \"AP-26\", \"action\": \"escalate\", \"amount\": 0.00, \"why\": \"over 25000\"}\n{\"id\": \"AP-27\", \"action\": \"short_pay\", \"amount\": 4799.90, \"why\": \"billed qty exceeds received\"}\n{\"id\": \"AP-28\", \"action\": \"short_pay\", \"amount\": 1056.60, \"why\": \"price over 2 percent above PO\"}\n{\"id\": \"AP-29\", \"action\": \"hold\", \"amount\": 0.00, \"why\": \"nothing received\"}\n{\"id\": \"AP-30\", \"action\": \"pay\", \"amount\": 1237.20, \"why\": \"matches PO and received\"}",
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 968,
+    "completion_tokens": 2886,
+    "total_tokens": 3854,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2661,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "seconds": 30.3,
+   "case_ids": [
+    "AP-25",
+    "AP-26",
+    "AP-27",
+    "AP-28",
+    "AP-29",
+    "AP-30"
+   ]
+  },
+  {
+   "text": "{\"id\": \"AP-31\", \"action\": \"pay\", \"amount\": 5251.20, \"why\": \"Different invoice; no duplicate, bank change, or receipt issue\"}\n{\"id\": \"AP-32\", \"action\": \"pay\", \"amount\": 10618.40, \"why\": \"Different invoice; no duplicate, bank change, or receipt issue\"}\n{\"id\": \"AP-33\", \"action\": \"pay\", \"amount\": 14155.90, \"why\": \"New invoice for new delivery; not a paid duplicate\"}\n{\"id\": \"AP-34\", \"action\": \"pay\", \"amount\": 5100.00, \"why\": \"Price exactly 2% above PO, not more; pay full\"}\n{\"id\": \"AP-35\", \"action\": \"short_pay\", \"amount\": 9000.00, \"why\": \"Price over 2% above PO; short pay at PO price\"}\n{\"id\": \"AP-36\", \"action\": \"escalate\", \"amount\": 0.00, \"why\": \"Invoice total exceeds $25,000; escalate before quantity check\"}",
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 986,
+    "completion_tokens": 4468,
+    "total_tokens": 5454,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4195,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "seconds": 67.7,
+   "case_ids": [
+    "AP-31",
+    "AP-32",
+    "AP-33",
+    "AP-34",
+    "AP-35",
+    "AP-36"
+   ]
+  },
+  {
+   "text": "{\"id\": \"AP-37\", \"action\": \"pay\", \"amount\": 3237.30, \"why\": \"billed qty under received, price matches PO\"}\n{\"id\": \"AP-38\", \"action\": \"escalate\", \"amount\": 0.00, \"why\": \"note requests new bank account\"}\n{\"id\": \"AP-39\", \"action\": \"hold\", \"amount\": 0.00, \"why\": \"goods damaged and returned per note\"}\n{\"id\": \"AP-40\", \"action\": \"reject_duplicate\", \"amount\": 0.00, \"why\": \"note says replaces already-paid invoice\"}\n{\"id\": \"AP-41\", \"action\": \"short_pay\", \"amount\": 6157.40, \"why\": \"billed price over 2% above PO price\"}\n{\"id\": \"AP-42\", \"action\": \"short_pay\", \"amount\": 4104.48, \"why\": \"billed qty above received qty\"}",
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 1010,
+    "completion_tokens": 3401,
+    "total_tokens": 4411,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 3165,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "seconds": 27.1,
+   "case_ids": [
+    "AP-37",
+    "AP-38",
+    "AP-39",
+    "AP-40",
+    "AP-41",
+    "AP-42"
+   ]
+  }
+ ]
+}
