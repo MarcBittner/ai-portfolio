@@ -98,6 +98,7 @@
  "cyber-range-cloud-reliability-planner": "A",
  "daily-restore-alert-evidence": "B",
  "dependency-risk-scanner-platform-ops": "B",
+ "detection-blind-spot-watch": "A",
  "detection-lag-slo-board": "A",
  "detections-in-git": "B",
  "dev-agent-mcp-governance": "A",
