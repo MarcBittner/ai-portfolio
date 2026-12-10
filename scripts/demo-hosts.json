@@ -30,6 +30,7 @@
  "aws-posture-fix-pr-bot": "B",
  "azure-customer-stamp-auditor": "A",
  "bank-release-safety-desk": "B",
+ "billing-webhook-filing-once": "B",
  "biotech-filing-alert-desk": "B",
  "bitemporal-market-data-lake": "A",
  "bom-carbon-footprint-agent": "B",
