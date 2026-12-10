@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 561 demos run as free
+environment variables. All 562 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 561 demos run as **free live demos on Render**. The LLM-backed demos route
+All 562 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -742,6 +742,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 556 | **rpc-node-failover-router** | Break a blockchain RPC node and compare round robin with a Go router that excludes lagging nodes, hedges slow reads and never resends a write. | Go · JSON-RPC · UI · LLM | [open ↗](https://rpc-node-failover-router.demo.tanglement.ai) | [README](projects/rpc-node-failover-router/README.md) |
 | 557 | **bioreactor-run-deviation-desk** | Merge the two systems that watch a cell culture run, catch deviations while the run is still going, and have a model explain each alert from the exact rows that triggered it. | FastAPI · UI · LLM | [open ↗](https://bioreactor-run-deviation-desk.demo.tanglement.ai) | [README](projects/bioreactor-run-deviation-desk/README.md) |
 | 558 | **case-record-access-auditor** | Can a caseworker in one county read a child's case record in another? This demo calls every endpoint of a sample social-services API as every user, shows each leak, then closes that whole class of bug with controls built into the product. | FastAPI · UI · LLM | [open ↗](https://case-record-access-auditor.demo.tanglement.ai) | [README](projects/case-record-access-auditor/README.md) |
+| 559 | **care-outreach-agent-desk** | An AI agent that takes part in care coordination: a member texts between visits, and the agent remembers them, plans, uses tools (a ride request, a food pantry referral, a nurse task, a page to the on-call clinician) and drafts a reply. | FastAPI · UI · LLM | [open ↗](https://care-outreach-agent-desk.demo.tanglement.ai) | [README](projects/care-outreach-agent-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
