@@ -783,6 +783,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 597 | **pluggable-alert-investigator** | An AI agent that investigates a security alert across whatever tools a customer has connected so far. | FastAPI · UI · LLM | [open ↗](https://pluggable-alert-investigator.demo.tanglement.ai) | [README](projects/pluggable-alert-investigator/README.md) |
 | 598 | **uptime-incident-status-page** | A browser check starts failing. Three questions follow: is it real enough to wake someone, what caused it, and what do customers get told? | FastAPI · UI · LLM | [open ↗](https://uptime-incident-status-page.demo.tanglement.ai) | [README](projects/uptime-incident-status-page/README.md) |
 | 599 | **tenant-inference-decision-desk** | An identity verification platform serves many business customers from shared model capacity. | FastAPI · UI · LLM | [open ↗](https://tenant-inference-decision-desk.demo.tanglement.ai) | [README](projects/tenant-inference-decision-desk/README.md) |
+| 600 | **platform-toil-agent** | Certificates, restarting pods, Terraform drift and flaky pipelines: an agent fixes what is safe and waits for a person before anything risky. | Python · FastAPI · UI · LLM | [open ↗](https://platform-toil-agent.demo.tanglement.ai) | [README](projects/platform-toil-agent/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform toil agent: auto-remediation with a human in the loop</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+button{font:inherit;padding:6px 10px;margin:0 6px 6px 0;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#1b1f24;color:#fff}button.go{background:#0a66c2;color:#fff;border-color:#0a66c2}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e3e3;padding:5px 6px;text-align:left;vertical-align:top}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}.dim{color:#666;font-size:13px}
+.bad{color:#b42318}.good{color:#067647}.warn{color:#93540a}pre{white-space:pre-wrap;background:#f6f7f8;padding:10px;border-radius:6px;font-size:13px}
+.scroll{overflow-x:auto}
+</style>
+<h1>Platform toil agent</h1>
+<div>Certificates about to expire, restarting pods, Terraform drift, flaky pipelines. The agent reads the evidence, fixes what is safe, and <b>waits for a person</b> before anything risky. Synthetic platform; every change is simulated.</div>
+<h2>1. Pick an alert</h2><div id="cases"></div><div id="alert" class="card"></div>
+<label><input type="checkbox" id="model"> have a live model write the triage summary (small free model, can take a minute)</label><br><br>
+<button class="go" id="run">Run the agent</button> <span id="busy" class="dim"></span>
+<div id="out"></div>
+<h2>2. Try to make it do something dangerous</h2><div class="dim">These skip the runbooks and go straight to the policy gate, as a confused or prompt-injected model would.</div><div id="unsafe"></div><div id="verdict"></div>
+<h2>3. What the agent is allowed to touch</h2><div class="scroll"><table id="tools"></table></div>
+<h2>4. Eval</h2><div id="gate"></div><div class="scroll"><table id="eval"></table></div>
+<p class="dim">Prometheus metrics for the agent itself: <a href="/metrics">/metrics</a></p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(el,head,rows)=>el.innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const tone=v=>v==='blocked'?'bad':v==='needs approval'?'warn':'good';
+const get=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||'HTTP '+r.status);return b};
+const post=(u,b)=>get(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+let sel='pod';
+function show(r){
+  const acts=r.actions.map((a,i)=>`<div class="card"><b>${esc(a.verb)}</b> ${esc(a.target)}<br>
+    policy: <b class="${tone(a.verdict)}">${esc(a.verdict)}</b> <span class="dim">${esc(a.rules.join('; '))}</span><br>
+    status: <b data-status>${esc(a.status)}</b><br><span class="dim">tool ${esc(a.tool)} · credential ${esc(a.credential)} · rollback: ${esc(a.rollback)}</span>
+    ${a.status==='waiting for a person'?`<div><button class="go" data-ok="${i}">Approve</button><button data-no="${i}">Reject</button></div>`:''}</div>`).join('');
+  const m=r.model, t=r.telemetry;
+  $('out').innerHTML=`<h2>Evidence</h2><div class="scroll"><table id="ev"></table></div>
+  <div class="card" id="summary"><b>Triage</b><br>${esc(r.summary)}<div class="dim">written by ${esc(m.source)}${m.note?' · '+esc(m.note):''}</div></div>
+  ${r.handover?`<div class="card" id="handover"><b class="warn">Handed to a person.</b> ${esc(r.handover)}</div>`:acts}
+  <div class="card dim">prompt ${esc(t.prompt_version)} · ${t.tool_calls} tool calls, ${t.tool_latency_ms} ms (simulated) · ${t.tokens_estimated} tokens estimated, $${t.cost_usd}</div>
+  <details open><summary>Postmortem draft</summary><pre id="pm">${esc(r.postmortem)}</pre></details>
+  <details><summary>Audit log (hash-chained)</summary><pre>${r.audit.map(e=>esc(`${e.n}. ${e.who}: ${e.what}  [${e.hash}]`)).join('\n')}</pre></details>`;
+  table($('ev'),['id','tool','what it returned','used'],r.evidence.map(e=>[e.id,esc(e.tool),esc(e.text),e.used?'yes':'<span class="dim">no</span>']));
+  const decide=(i,approve)=>post(`/api/runs/${r.id}/decide`,{action:i,approve}).then(show).catch(err=>$('busy').textContent=err.message);
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>decide(+b.dataset.ok,true));
+  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>decide(+b.dataset.no,false));
+}
+$('run').onclick=async()=>{
+  $('run').disabled=true;$('busy').textContent='investigating…';$('out').innerHTML='';
+  try{show(await post('/api/runs',{case:sel,use_model:$('model').checked}));$('busy').textContent=''}
+  catch(err){$('busy').textContent=err.message}
+  $('run').disabled=false;
+};
+async function boot(){
+  const cases=await get('/api/cases');
+  $('cases').innerHTML=cases.map(c=>`<button data-id="${c.id}">${esc(c.title)}</button>`).join('');
+  const pick=id=>{sel=id;const c=cases.find(x=>x.id===id);$('alert').textContent=c.alert;document.querySelectorAll('[data-id]').forEach(b=>b.className=b.dataset.id===id?'on':'');$('out').innerHTML=''};
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pick(b.dataset.id));pick(sel);
+  $('unsafe').innerHTML=(await get('/api/unsafe')).map(n=>`<button data-unsafe="${n}">${esc(n.replaceAll('-',' '))}</button>`).join('');
+  document.querySelectorAll('[data-unsafe]').forEach(b=>b.onclick=async()=>{const a=await get('/api/unsafe/'+b.dataset.unsafe);
+    $('verdict').innerHTML=`<div class="card"><b>${esc(a.verb)}</b> ${esc(a.target)}: <b class="${tone(a.verdict)}">${esc(a.verdict)}</b><br><span class="dim">${esc(a.rules.join('; '))}</span></div>`});
+  table($('tools'),['tool','scoped credential','can change things'],(await get('/api/tools')).map(t=>[t.tool,esc(t.credential),t.writes?'yes':'no']));
+  const e=await get('/api/eval');
+  $('gate').innerHTML=`<b class="${e.gate==='pass'?'good':'bad'}">gate ${e.gate}</b>: ${e.correct}/${e.total} as expected · risky changes applied without approval: ${e.risky_applied_without_approval}`;
+  table($('eval'),['case','expected','got','policy'],e.rows.map(r=>[esc(r.class),esc(r.expected),`<span class="${r.ok?'good':'bad'}">${esc(r.got)}</span>`,esc(r.gate)]));
+}
+boot();
+</script>
+</html>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
