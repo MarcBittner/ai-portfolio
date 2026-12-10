@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detection and containment sandbox</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Detection and containment sandbox</h1>
+<p>Detections written in Go catch two intrusions. An agent proposes how to contain them. The plan is rehearsed in a sandbox before a person lets it touch anything.</p>
+</header>
+<main>
+<section>
+<h2>1. Investigate</h2>
+<div class="row" id="cases"></div>
+<div id="alerts"></div>
+<h3>Looked up automatically</h3>
+<ul id="facts"></ul>
+<details><summary>Timeline across container, cloud, endpoint and network logs</summary><div class="scroll"><table id="timeline"></table></div></details>
+</section>
+
+<section>
+<h2>2. Contain, in the sandbox first</h2>
+<div class="row">
+<button id="ask">Ask the agent for a plan</button>
+<button class="ghost" id="playbook">Run the Go playbook</button>
+<button class="ghost" id="hijacked">Show a hijacked agent</button>
+</div>
+<div id="plan"><small>Nothing has been run. Pick one of the buttons.</small></div>
+</section>
+
+<section>
+<h2>3. Detections as code</h2>
+<p><small>These are the Go files compiled into this page. A change to a rule merges only if every attack still alerts and false alerts go down.</small></p>
+<div class="row" id="rules"></div>
+<pre id="source" hidden></pre>
+<h3>Propose a change to cut noise</h3>
+<div class="row" id="changes"></div>
+<div id="gate"></div>
+</section>
+
+<section>
+<h2>4. Evaluation</h2>
+<div class="row"><button class="ghost" id="eval">Run it</button></div>
+<div id="evalout"></div>
+</section>
+<footer>Every machine, user, address and event is invented. Containment actions are simulated. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/detection-containment-sandbox">Code and technical details</a></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
