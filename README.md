@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 781 demos run as free
+environment variables. All 783 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 781 demos run as **free live demos on Render**. The LLM-backed demos route
+All 783 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -966,6 +966,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 777 | **warehouse-size-tuner** | Cut cloud warehouse credits without slowing queries: a day of query history is replayed at every size and auto-suspend, a model may propose, and a change ships only if p95 holds and nothing spills; apply, watch, auto-revert, eval | FastAPI · UI · LLM | [open ↗](https://warehouse-size-tuner.demo.tanglement.ai) | [README](projects/warehouse-size-tuner/README.md) |
 | 778 | **search-node-autoscaler** | A control loop for a Lucene-style search cluster, in Go: it adds data nodes on query p95, drains one at a time when calm, respects replica and disk-watermark floors, reports when a fixed node cap blocks it, and explains each decision | Go · UI · LLM | [open ↗](https://search-node-autoscaler.demo.tanglement.ai) | [README](projects/search-node-autoscaler/README.md) |
 | 779 | **charging-depot-stall-agent** | A live board for an electric truck fleet's charging depots: 120 chargers stream status, code flags stalled, faulted and offline chargers and trucks that will leave short of their route's charge; a model drafts the fix, code checks it, an operator approves; GraphQL API, eval | TypeScript · GraphQL · UI · LLM | [open ↗](https://charging-depot-stall-agent.demo.tanglement.ai) | [README](projects/charging-depot-stall-agent/README.md) |
+| 780 | **pr-security-exception-gate** | A pull request with a vulnerable dependency or a leaked secret fails, and the page says why in plain words. | FastAPI · UI · LLM | [open ↗](https://pr-security-exception-gate.demo.tanglement.ai) | [README](projects/pr-security-exception-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
