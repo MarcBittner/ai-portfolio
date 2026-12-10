@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>byoc-environment-lifecycle: onboard a customer environment the same way every time</title>
+<style>
+:root{--bg:#0d1117;--s:#161b22;--s2:#1f2630;--line:#2d3644;--ink:#e6edf3;--dim:#8d99a8;--acc:#58a6ff;--ok:#3fb980;--warn:#e3a947;--bad:#f0586a;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:16px}header span{color:var(--dim);font-size:13px;margin-left:10px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 40px}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.45;cursor:not-allowed}button.on{border-color:var(--acc);background:#16293f}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+textarea,input{font:inherit;font-size:13px;color:var(--ink);background:#0a0e13;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{width:100%;min-height:96px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mono{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}.dim{color:var(--dim)}.small{font-size:12.5px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;text-transform:uppercase}
+.good{background:#1c3a2c;color:#7fe0ae}.bad{background:#5a1824;color:#ff9aa6}.mid{background:#4d4318;color:#f0d36b}
+.item{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0}.item.bad-i{border-color:var(--bad)}.item.mid-i{border-color:var(--warn)}.item.good-i{border-color:var(--ok)}
+.review{white-space:pre-wrap;background:#0a0e13;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px}
+.err{color:var(--bad)}.hide{display:none}
+</style>
+</head>
+<body>
+<header><b>byoc-environment-lifecycle</b><span>Synthetic customers. No cloud account is touched; applies are simulated.</span></header>
+<main>
+<p style="margin:0 0 12px">An enterprise customer wants their own environment. Paste the discovery notes: you get one plan built only from standard Terraform modules and Helm charts, what has to be refused, and what is new platform work. Then provision it, upgrade it, watch a bad upgrade roll itself back, and retire it. Code decides; AI writes the notes to the customer.</p>
+<div class="row" style="margin-bottom:12px"><button class="on" id="tab-a">Environment</button><button id="tab-e">Eval</button></div>
+<section id="app">
+ <div class="card"><h2>1. Discovery notes</h2><div class="row" id="samples"></div>
+  <textarea id="notes" aria-label="Discovery notes"></textarea>
+  <button id="go">Build the plan</button> <span class="dim small">Edit the notes or write your own.</span></div>
+ <div class="grid">
+  <div class="card"><h2>What was read</h2><div id="read"></div></div>
+  <div class="card"><h2>Decisions <span id="ready"></span></h2><div id="decide"></div></div>
+ </div>
+ <div class="card"><h2>2. Plan <span class="dim mono" id="hash"></span></h2><div id="plan"></div>
+  <div class="row" style="margin-top:10px"><button id="n-sec">Draft the note to their security team (AI)</button></div><div id="sec"></div></div>
+ <div class="card"><h2>3. Lifecycle <span id="status"></span> <span class="dim small" id="versions"></span></h2>
+  <div class="row"><label class="small">Approver <input id="who" placeholder="your name" size="14"></label>
+   <button id="provision">Approve and provision</button>
+   <button id="bad">Upgrade (inject a failure)</button>
+   <button id="up">Upgrade</button>
+   <button id="down">Decommission</button></div>
+  <p class="err small" id="err" role="alert"></p>
+  <div id="incident"></div>
+  <div id="audit" class="dim">Nothing has been applied.</div></div>
+</section>
+<section id="evalsec" class="hide"><div class="card"><h2>Eval: intake and guardrails against labelled notes</h2><div id="evalout"></div></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null;
+async function j(url,body){
+ const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d;
+}
+function item(cls,title,text){return `<div class="item ${cls}"><b>${esc(title)}</b><div class="small dim">${text}</div></div>`}
+function render(){
+ const e=cur.env,i=e.intake,p=e.plan;
+ $('read').innerHTML=i.evidence.length?`<table><tr><th>Field</th><th>Value</th><th>From the sentence</th></tr>${i.evidence.map(v=>`<tr><td>${esc(v.field)}</td><td class="mono">${esc(v.value)}</td><td class="dim small">${esc(v.sentence)}</td></tr>`).join('')}</table>`:'<span class="dim">Nothing could be read.</span>';
+ $('ready').innerHTML=p.ready?'<span class="pill good">ready to approve</span>':'<span class="pill bad">blocked</span>';
+ $('decide').innerHTML=p.findings.map(f=>item('bad-i','Blocked: '+f.code,esc(f.detail)+'<br>Answer: '+esc(f.fix))).join('')
+  +i.questions.map(q=>item('mid-i','Ask the customer',esc(q))).join('')
+  +i.features.map(a=>item('mid-i','New platform feature, not a one-off',esc('"'+a.sentence+'"')+'<br>'+esc(a.answer))).join('')
+  +i.covered.map(a=>item('good-i','Covered by a standard option: '+a.code,esc(a.answer))).join('')||'<span class="dim">No special requests.</span>';
+ $('hash').textContent='plan '+p.hash;
+ $('plan').innerHTML=`<table><tr><th>#</th><th>Module</th><th>What it does</th><th>This customer's variables</th><th>Command</th></tr>${p.modules.map((m,n)=>`<tr><td>${n+1}</td><td><b>${esc(m.name)}</b> <span class="dim small">${m.tool}</span></td><td>${esc(m.does)}</td><td class="mono">${Object.entries(m.vars).map(([k,v])=>esc(k+'='+v)).join('<br>')}</td><td class="mono dim">${esc(cur.commands[n])}</td></tr>`).join('')}</table>`;
+ const s=e.status,ded=i.spec.model==='dedicated-byoc',on=s==='live'||s==='rolled-back';
+ $('status').innerHTML=`<span class="pill ${s==='live'?'good':s==='rolled-back'?'mid':''}">${s}</span>`;
+ $('versions').textContent=e.controlPlane?`control plane ${e.controlPlane} · node pool ${e.nodePool}`:'';
+ $('provision').disabled=!(p.ready&&s==='planned');
+ $('bad').disabled=$('up').disabled=!(on&&ded);
+ $('down').disabled=!on;
+ $('incident').innerHTML=e.incident?`<div class="item mid-i"><b>Upgrade ${e.incident.from} → ${e.incident.to} rolled back</b><div class="small dim">Error rate ${e.incident.errorPct}% against a ${e.incident.limitPct}% limit after ${e.incident.nodesMoved} of ${e.incident.nodesTotal} nodes.</div><button id="n-rca" style="margin-top:6px">Draft the root-cause note (AI)</button><div id="rca"></div></div>`:'';
+ if(e.incident)$('n-rca').onclick=()=>note('rca','rca','n-rca');
+ $('audit').innerHTML=e.audit.length?`<table><tr><th>#</th><th>Step</th><th>Result</th><th>Chain hash</th></tr>${[...e.audit].reverse().map(a=>`<tr><td>${a.n}</td><td>${esc(a.step)}</td><td class="${a.ok?'':'err'}">${esc(a.note)}</td><td class="mono dim">${a.hash}</td></tr>`).join('')}</table>`:'Nothing has been applied.';
+}
+async function build(){
+ $('err').textContent='';$('sec').innerHTML='';
+ try{cur=await j('/api/plan',{notes:$('notes').value});render()}catch(e){$('err').textContent=e.message}
+}
+async function act(action,extra){
+ $('err').textContent='';
+ try{cur=await j(`/api/env/${cur.id}/${action}`,{approver:$('who').value,...extra});render()}catch(e){$('err').textContent=e.message}
+}
+async function note(kind,out,btn){
+ $(btn).disabled=true;$(out).innerHTML='<p class="dim small">Asking the shared model… (a small CPU model; it can take a few seconds)</p>';
+ try{
+  const r=await j(`/api/env/${cur.id}/note`,{kind});
+  $(out).innerHTML=`<div class="review">${esc(r.text)}</div><div class="small ${r.source==='model'?'dim':''}" style="${r.source==='model'?'':'color:var(--warn)'}">${r.source==='model'?`Written by a model, tier ${esc(r.tier)} (${esc(r.label)}). Every number was checked against the computed facts.`:'Not model-written: '+esc(r.label)}</div>`;
+ }catch(e){$(out).innerHTML=`<p class="err">${esc(e.message)}</p>`}
+ $(btn).disabled=false;
+}
+$('go').onclick=build;
+$('n-sec').onclick=()=>note('security','sec','n-sec');
+$('provision').onclick=()=>act('provision',{hash:cur.env.plan.hash});
+$('bad').onclick=()=>act('upgrade',{fault:true});
+$('up').onclick=()=>act('upgrade',{fault:false});
+$('down').onclick=()=>{const c=window.prompt('Type decommission to confirm');if(c!==null)act('decommission',{confirm:c})};
+function tab(ev){$('app').classList.toggle('hide',ev);$('evalsec').classList.toggle('hide',!ev);$('tab-a').classList.toggle('on',!ev);$('tab-e').classList.toggle('on',ev)}
+$('tab-a').onclick=()=>tab(false);
+$('tab-e').onclick=async()=>{tab(true);const e=await j('/api/eval');$('evalout').innerHTML=`<table><tr><th>Check</th><th>Correct</th></tr>${e.classes.map(c=>`<tr><td>${c.class}</td><td class="mono">${c.correct}/${c.total}</td></tr>`).join('')}</table><p>Gate: <span class="pill ${e.pass?'good':'bad'}">${e.pass?'pass':'fail'}</span></p><p class="dim small">${e.cases} hand-labelled notes, written alongside the rules. This is a regression gate that catches a rule change breaking a known case; it is not a measure of accuracy on unseen customers.</p>`};
+(async()=>{
+ const s=await j('/api/samples');
+ s.forEach((x,n)=>{const b=document.createElement('button');b.textContent=x.title;b.onclick=()=>{[...$('samples').children].forEach(c=>c.classList.remove('on'));b.classList.add('on');$('notes').value=x.notes;build()};$('samples').appendChild(b);if(!n)b.click()});
+})();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
