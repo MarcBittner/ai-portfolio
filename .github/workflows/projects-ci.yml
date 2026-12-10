@@ -1076,3 +1076,18 @@ jobs:
       - run: bun test
       - run: bun run eval
       - run: bun run build
+
+  change-order-bid-reconciler:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/change-order-bid-reconciler
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
