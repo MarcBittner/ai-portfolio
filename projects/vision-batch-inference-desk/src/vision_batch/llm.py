@@ -42,9 +42,9 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
         ).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
-    for attempt in (1, 2, 3):
+    for attempt in (1, 2):
         try:
-            with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "40"))) as r:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=int(os.environ.get("LLM_TIMEOUT", "25"))) as r:  # noqa: S310
                 d = json.loads(r.read())
             break
         except urllib.error.HTTPError as e:
@@ -53,7 +53,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
                 return None
             if '"hourly"' in body or '"daily"' in body:
                 raise LimitReached from e
-            if attempt == 3:
+            if attempt == 2 or '"busy"' in body:
                 return None
             time.sleep(min(int(e.headers.get("Retry-After", "5") or 5), 10))
         except (urllib.error.URLError, TimeoutError, OSError):
