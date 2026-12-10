@@ -3473,5 +3473,10 @@
     "name": "daily-restore-alert-evidence",
     "tag": "Every morning it restores each backup, fires a test alert to the person on call, and writes machine-readable evidence mapped to security controls.",
     "url": "https://daily-restore-alert-evidence.demo.tanglement.ai"
+  },
+  {
+    "name": "register-payment-outage-desk",
+    "tag": "A shop checkout rides out a card processor outage without charging anyone twice; a model reads unfamiliar errors and fixed rules check its answer.",
+    "url": "https://register-payment-outage-desk.demo.tanglement.ai"
   }
 ]
