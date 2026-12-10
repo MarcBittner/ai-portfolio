@@ -3843,5 +3843,15 @@
     "name": "deed-reader-clerk-queue",
     "tag": "When a property changes hands, a tax assessor's office has to move the new owner onto the tax roll, usually by retyping the deed.",
     "url": "https://deed-reader-clerk-queue.demo.tanglement.ai"
+  },
+  {
+    "name": "inbound-mail-verdict-replay",
+    "tag": "Is this message really risky? Inbound mail triage that combines what is normal for this sender, how the message arrived and what it asks for into one verdict with reasons, then replays labelled mail to measure how often the verdict is right.",
+    "url": "https://inbound-mail-verdict-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "visit-eligibility-ops-queue",
+    "tag": "Every upcoming dietitian visit needs an insurance eligibility check. Payer systems time out, rate-limit and go down, and the answer often hides a condition in a free-text note.",
+    "url": "https://visit-eligibility-ops-queue.demo.tanglement.ai"
   }
 ]
