@@ -674,5 +674,8 @@
  "family-alert-delivery-desk": "https://family-alert-delivery-desk.demo.tanglement.ai",
  "jobsite-offline-sync-desk": "https://jobsite-offline-sync-desk.demo.tanglement.ai",
  "marketplace-rebuild-or-refactor-desk": "https://marketplace-rebuild-or-refactor-desk.demo.tanglement.ai",
- "rails-query-plan-gate": "https://rails-query-plan-gate.demo.tanglement.ai"
+ "rails-query-plan-gate": "https://rails-query-plan-gate.demo.tanglement.ai",
+ "cloudformation-zero-change-import": "https://cloudformation-zero-change-import.demo.tanglement.ai",
+ "guardrail-gateway-desk": "https://guardrail-gateway-desk.demo.tanglement.ai",
+ "radiology-report-oncall-desk": "https://radiology-report-oncall-desk.demo.tanglement.ai"
 }
