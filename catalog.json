@@ -3148,5 +3148,10 @@
     "name": "brief-to-board-assistant",
     "tag": "Paste a product brief and get a planning board where every note points back to its source line, with a quality gate and a cost per board.",
     "url": "https://brief-to-board-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "research-video-security-review",
+    "tag": "A research platform holds recordings of real people. This demo reads a feature design before it ships and lists the OWASP web and AI risks it opens, quotes the sentence that opened each one, gives the fix, and names the detection to add to security monitoring.",
+    "url": "https://research-video-security-review.demo.tanglement.ai"
   }
 ]
