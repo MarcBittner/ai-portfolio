@@ -12,6 +12,7 @@
  "agent-fleet-enterprise-controls": "B",
  "agent-integration-sandbox": "B",
  "agent-job-change-gate": "B",
+ "agent-kill-chain-prover": "A",
  "agent-native-issue-tracker": "A",
  "agent-onsite-rollout-desk": "A",
  "agent-platform-sdk": "B",
