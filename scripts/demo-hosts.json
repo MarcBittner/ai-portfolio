@@ -35,6 +35,7 @@
  "audit-evidence-drift-monitor": "A",
  "auth-platform-failure-mode-explorer": "A",
  "authorization-policy-reviewer": "A",
+ "aws-design-tradeoff-planner": "A",
  "aws-posture-fix-pr-bot": "B",
  "azure-customer-stamp-auditor": "A",
  "bank-release-safety-desk": "B",
