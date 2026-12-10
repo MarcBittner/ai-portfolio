@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-downtime node rotation, promoted by Git</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0 0 2px}h2{font-size:15px;margin:22px 0 8px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}main{padding:16px 20px;max-width:1100px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ok)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+pre,textarea{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace;color:var(--fg);white-space:pre-wrap;margin:6px 0}
+pre{max-height:260px;overflow:auto}textarea{width:100%;height:200px}input[type=text]{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:10px 12px}
+.add{color:var(--ok)}.del{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+<h1>Zero-downtime node rotation, promoted by Git</h1>
+<p>Patch every node in a Kubernetes cluster without dropping a request: prove it on a self-managed staging cluster, then promote the same change to production on EKS. Synthetic clusters. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/node-rotation-promotion-desk" target="_blank" rel="noopener">Code and technical details</a></p>
+</header>
+<main>
+<div class="guide"><b>The job:</b> a kernel patch means replacing every node. <b>Try it (3 minutes), left to right:</b>
+<div class="bar">
+<button class="p" id="g1">1. Force-drain staging</button>
+<button class="p" id="g2">2. Rotate staging properly</button>
+<button class="p" id="g3">3. Fix what staging showed</button>
+<button class="p" id="g4">4. Try to promote</button>
+<button class="p" id="g5">5. Fix production's problems</button>
+</div></div>
+<div id="result" class="card" style="margin-top:10px"><span class="dim">Press 1 to see what the shortcut costs.</span></div>
+
+<h2>What would break the rotation</h2>
+<p class="dim">Ticked fixes go into the Git change. Any edit gives the change a new id, and staging has to prove that id again.</p>
+<div class="grid" id="findings"></div>
+<div class="bar">
+<button id="drain-staging">Force-drain staging</button>
+<button id="rotate-staging">Rotate staging</button>
+<button id="brief-staging">Brief the approver (model): staging</button>
+<button id="brief-production">Brief the approver (model): production</button>
+</div>
+<div id="brief"></div>
+
+<h2>Promote staging → production <span class="dim" id="digest"></span></h2>
+<div class="card">
+<div class="bar">Author: <b>release-bot</b> · Approver: <input type="text" id="approver" placeholder="your name" maxlength="80">
+<label><input type="checkbox" id="handedit"> someone hand-edited production with kubectl</label>
+<button class="p" id="promote">Approve and promote</button></div>
+<div id="gate"><span class="dim">Five checks must pass. None can be skipped.</span></div>
+</div>
+
+<h2>The Git change</h2>
+<div class="grid"><div><b>envs/staging/values.yaml</b><pre id="diff-staging"></pre></div><div><b>envs/production/values.yaml</b><pre id="diff-production"></pre></div></div>
+
+<h2>Check your own cluster</h2>
+<textarea id="own" spellcheck="false">cluster: self-managed
+nodes: 3
+node_cpu: 8
+rotation: {max_surge: 0, surge_same_zone: true}
+workloads:
+  api: {replicas: 2, min_available: 2}
+  worker: {replicas: 3, min_available: 1, readiness_probe: false, start_seconds: 40}
+</textarea>
+<div class="bar"><button id="analyze">Check my YAML</button></div>
+<div id="own-out"></div>
+
+<h2>Eval</h2>
+<div class="bar"><button id="eval">Run the labelled cases</button></div>
+<div id="eval-out"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let fixes=new Set(), change=null, stagingDigest="";
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const j=await r.json().catch(()=>({detail:'HTTP '+r.status}));
+  if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail));
+  return j;
+}
+function diff(a,b){
+  const x=a.split('\n'),y=b.split('\n');
+  return x.map((line,i)=>line===y[i]?esc(line):`<span class="del">- ${esc(line)}</span>\n<span class="add">+ ${esc(y[i]??'')}</span>`).join('\n');
+}
+async function load(){
+  change=await api('/api/change',{fixes:[...fixes]});
+  $('digest').textContent='change '+change.digest;
+  $('findings').innerHTML=Object.entries(change.environments).map(([env,e])=>`<div class="card"><b>${env}</b> <span class="dim">${esc(e.cluster)}, ${e.nodes} nodes</span>
+    ${e.findings.map(f=>`<div style="margin-top:8px"><label><input type="checkbox" data-fix="${esc(f.id)}" ${fixes.has(f.id)?'checked':''}> <span class="${f.fixed?'ok':'bad'}">${f.fixed?'fixed':'open'}</span> ${esc(f.problem)}</label><div class="dim" style="margin-left:22px">Fix: ${esc(f.fix)}</div></div>`).join('')}</div>`).join('');
+  document.querySelectorAll('[data-fix]').forEach(box=>box.onchange=async()=>{box.checked?fixes.add(box.dataset.fix):fixes.delete(box.dataset.fix);await load();});
+  for(const env of ['staging','production']) $('diff-'+env).innerHTML=diff(change.environments[env].before,change.environments[env].after);
+}
+function summary(r,title){
+  const down=Object.entries(r.outage_seconds).map(([k,v])=>`<li class="bad">${esc(k)}: down ${v}s</li>`).join('');
+  const errs=Object.entries(r.error_seconds).map(([k,v])=>`<li class="warn">${esc(k)}: errors for ${v}s</li>`).join('');
+  const head=!r.completed?`<b class="bad">STUCK after ${r.nodes_replaced} of ${r.nodes_total} nodes.</b> ${esc(r.stuck_reason)}`
+    :r.clean?`<b class="ok">${r.nodes_replaced} of ${r.nodes_total} nodes replaced. No outage, no errors.</b>`
+    :`<b class="bad">${r.nodes_replaced} of ${r.nodes_total} nodes replaced, but users noticed.</b>`;
+  return `<div><b>${esc(title)}</b></div><div>${head}</div><ul>${down}${errs}</ul><details><summary class="dim">${r.events.length} steps</summary><pre>${r.events.map(esc).join('\n')}</pre></details>`;
+}
+async function drain(){ $('result').innerHTML=summary(await api('/api/naive',{env:'staging',fixes:[...fixes]}),'Staging, a script that force-drains node after node without waiting for new pods'); }
+async function rotateStaging(){
+  const r=await api('/api/rotate',{env:'staging',fixes:[...fixes]});
+  stagingDigest=r.digest;
+  $('result').innerHTML=summary(r,`Staging, surge → cordon → evict through the disruption budget (change ${r.digest})`);
+}
+async function promote(){
+  const r=await api('/api/promote',{fixes:[...fixes],staging_digest:stagingDigest,approver:$('approver').value,hand_edit:$('handedit').checked});
+  $('gate').innerHTML=`<table>${r.checks.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'BLOCKED'}</td><td>${esc(c.name)}</td><td class="dim">${esc(c.detail)}</td></tr>`).join('')}</table>`
+    +(r.allowed?`<pre>${esc(r.commit)}</pre>${summary(r.rotation,'Production rotation after Argo CD sync (simulated)')}`:`<p class="bad"><b>Not promoted.</b></p>`);
+  return r;
+}
+async function brief(env){
+  $('brief').innerHTML='<div class="card dim">Asking the model… the free CPU model can take up to a minute.</div>';
+  try{const r=await api('/api/brief',{env,fixes:[...fixes]});
+    $('brief').innerHTML=`<div class="card">${esc(r.text)}<div class="dim">Written by: ${esc(r.label)}</div></div>`;
+  }catch(e){$('brief').innerHTML=`<div class="card bad">${esc(e.message)}</div>`}
+}
+const show=id=>$(id).scrollIntoView({behavior:'smooth',block:'nearest'});
+async function addFixes(env){
+  for(const f of change.environments[env].findings) fixes.add(f.id);
+  await load();
+}
+$('g1').onclick=async()=>{fixes=new Set();stagingDigest="";$('gate').innerHTML='';await load();await drain();show('result')};
+$('g2').onclick=async()=>{await rotateStaging();show('result')};
+$('g3').onclick=async()=>{await addFixes('staging');await rotateStaging();show('result')};
+$('g4').onclick=async()=>{if(!$('approver').value)$('approver').value='platform-lead';await promote();show('gate')};
+$('g5').onclick=async()=>{await addFixes('production');await rotateStaging();if(!$('approver').value)$('approver').value='platform-lead';await promote();show('gate')};
+$('drain-staging').onclick=async()=>{await drain();show('result')};
+$('rotate-staging').onclick=async()=>{await rotateStaging();show('result')};
+$('brief-staging').onclick=()=>brief('staging');
+$('brief-production').onclick=()=>brief('production');
+$('promote').onclick=promote;
+$('analyze').onclick=async()=>{
+  try{const r=await api('/api/analyze',{yaml:$('own').value});
+    $('own-out').innerHTML=`<div class="card"><ul>${r.findings.map(f=>`<li>${esc(f.problem)} <span class="dim">Fix: ${esc(f.fix)}</span></li>`).join('')||'<li class="ok">No problems found.</li>'}</ul>${summary(r.rotation,'Your cluster')}</div>`;
+  }catch(e){$('own-out').innerHTML=`<div class="card bad">${esc(e.message)}</div>`}
+};
+$('eval').onclick=async()=>{
+  const r=await api('/api/eval');
+  $('eval-out').innerHTML=`<div class="card"><b class="${r.passed===r.total?'ok':'bad'}">${r.passed} of ${r.total} cases match the hand-written expectation</b><table><tr><th>Case</th><th>Expected</th><th>Got</th><th></th></tr>${r.rows.map(x=>`<tr><td>${esc(x.case)}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td class="${x.pass?'ok':'bad'}">${x.pass?'pass':'fail'}</td></tr>`).join('')}</table></div>`;
+};
+load();
+</script>
+</body>
+</html>
