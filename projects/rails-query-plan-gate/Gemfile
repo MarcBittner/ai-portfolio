@@ -1,0 +1,6 @@
+source "https://rubygems.org"
+
+gem "activerecord", "~> 7.2"
+gem "pg", "~> 1.6"
+gem "webrick", "~> 1.8"
+gem "minitest", "~> 5.20"
