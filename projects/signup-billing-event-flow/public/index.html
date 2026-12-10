@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join once, charge once</title>
+<link rel="icon" href="data:,">
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 4px}h3{font-size:15px;margin:16px 0 4px}
+  .card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:16px;margin-top:10px}
+  button{font:inherit;border:1px solid #c5cbd3;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+  button.on{background:#17202a;color:#fff;border-color:#17202a}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .big{font-size:21px;font-weight:700}.ok{color:#12703b}.bad{color:#b3261e}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #eceff2;vertical-align:top}
+  .scroll{overflow-x:auto}
+  pre{background:#eef0f3;padding:10px;border-radius:8px;overflow-x:auto;font-size:12.5px;white-space:pre}
+  .bar{height:7px;border-radius:4px;background:#12703b;min-width:2px}.bar.bad{background:#b3261e}
+</style>
+</head>
+<body>
+<main>
+<h1>Join once, charge once</h1>
+<p>A person joins a paid membership. Behind that button sit an account, a payment, and a conversion that marketing pays for. This page shows what breaks, how fast each design stays under load, and the written proposal for fixing it. All data is made up.</p>
+
+<h2>1. Break the signup</h2>
+<div class="card">
+  <div class="row" id="scenarios"></div>
+  <p id="story"></p>
+  <label><input type="checkbox" id="safe" checked> Protections on (idempotency keys and an outbox)</label>
+</div>
+<div class="card" aria-live="polite">
+  <div class="big" id="verdict">Running…</div>
+  <div class="scroll"><table id="trace"></table></div>
+</div>
+
+<h2>2. Latency under load</h2>
+<p id="targets"></p>
+<div class="card">
+  <div class="row" id="profiles"></div>
+  <p id="profilestory"></p>
+  <div class="scroll"><table id="board"></table></div>
+</div>
+
+<h2>3. The proposal</h2>
+<div class="card" id="rfc"></div>
+
+<h2>4. The short version for Product</h2>
+<div class="card">
+  <p>A model writes three sentences from the measured results. Code rejects the draft if it uses a number that was not measured or recommends something else.</p>
+  <div class="row"><button id="write">Ask the model to write it</button><button id="planted">Show a bad draft being rejected</button></div>
+  <p id="summary" aria-live="polite"></p>
+  <p id="source"></p>
+  <div id="rejected"></div>
+</div>
+
+<h2>5. Every failure, protections on and off</h2>
+<div class="card scroll"><table id="failures"></table></div>
+<p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/signup-billing-event-flow#technical-details">Code and technical details</a></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const get = async (url) => (await fetch(url)).json();
+const post = async (url, data) => (await fetch(url, { method: "POST", body: JSON.stringify(data) })).json();
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const tr = (cells, head) => { const r = el("tr"); for (const c of cells) { const td = el(head ? "th" : "td"); td.append(c instanceof Node ? c : String(c)); r.append(td); } return r; };
+const pickButton = (box, button) => { for (const b of box.children) b.classList.toggle("on", b === button); };
+
+let scenario = "processor_timeout";
+async function run() {
+  const o = await post("/api/run", { scenario, safe: $("safe").checked });
+  $("verdict").textContent = (o.ok ? "✓ " : "✗ ") + o.verdict;
+  $("verdict").className = "big " + (o.ok ? "ok" : "bad");
+  $("trace").replaceChildren(tr(["Time", "Who", "What happened"], true), ...o.steps.map((s) => tr([s.at + " s", s.who, s.what])));
+}
+
+async function init() {
+  const scenarios = await get("/api/scenarios");
+  for (const s of scenarios) {
+    const b = el("button", s.name);
+    b.onclick = () => { scenario = s.id; pickButton($("scenarios"), b); $("story").textContent = s.story; run(); };
+    $("scenarios").append(b);
+    if (s.id === scenario) { b.classList.add("on"); $("story").textContent = s.story; }
+  }
+  $("safe").onchange = run;
+  run();
+
+  const board = await get("/api/dashboard");
+  $("targets").textContent = `Targets: Join replies within ${board.slo.p95_ms} ms at p95, under ${board.slo.error_pct}% errors, member active within ${board.slo.active_p95_s} s. Simulated with a fixed random seed.`;
+  const show = (p, button) => {
+    pickButton($("profiles"), button);
+    $("profilestory").textContent = p.story;
+    const rows = board.results.filter((r) => r.profile === p.id);
+    $("board").replaceChildren(tr(["Design", "Join p95", "p99", "Errors", "Apdex", "Active (p95)", "Peak backlog", "Targets"], true), ...rows.map((r) => {
+      const cell = el("div", r.p95_ms + " ms");
+      const bar = el("div", null, "bar" + (r.p95_ms > board.slo.p95_ms ? " bad" : ""));
+      bar.style.width = Math.max(2, (r.p95_ms / 5000) * 100) + "%";
+      cell.append(bar);
+      return tr([board.designs.find((d) => d.id === r.design).name, cell, r.p99_ms + " ms", r.error_pct + "%", r.apdex, r.active_p95_s + " s", r.peak_backlog, el("strong", r.meets_slo ? "met" : "missed", r.meets_slo ? "ok" : "bad")]);
+    }));
+  };
+  for (const p of board.profiles) {
+    const b = el("button", p.name);
+    b.onclick = () => show(p, b);
+    $("profiles").append(b);
+    if (p.id === "spike") show(p, b);
+  }
+
+  const doc = await get("/api/rfc");
+  const list = (items, tag = "ul") => { const l = el(tag); l.append(...items.map((i) => el("li", i))); return l; };
+  const options = el("table");
+  options.append(tr(["Option", "How it works", "Traffic cases passed", "Tradeoff"], true), ...doc.options.map((o) => tr([o.name, o.how, o.profiles_passed, o.tradeoff])));
+  const wrap = el("div", null, "scroll");
+  wrap.append(options);
+  $("rfc").append(el("strong", `${doc.title} (${doc.status})`), el("h3", "Problem"), el("p", doc.problem), el("h3", "Targets"), list(doc.targets),
+    el("h3", "Recommendation"), el("p", doc.recommendation), el("pre", doc.diagram), el("h3", "Options"), wrap,
+    el("h3", "When not to stop here"), el("p", doc.not_yet), el("h3", "Migration, each step reversible"), list(doc.migration, "ol"), el("h3", "What we watch"), list(doc.watch));
+
+  const failures = await get("/api/failures");
+  const mark = (x) => el("span", (x.ok ? "✓ " : "✗ ") + x.verdict, x.ok ? "ok" : "bad");
+  $("failures").append(tr(["Failure", "Protections on", "Protections off"], true), ...failures.map((f) => tr([f.name, mark(f.on), mark(f.off)])));
+}
+
+async function summary(mode) {
+  $("write").disabled = $("planted").disabled = true;
+  $("summary").textContent = mode === "model" ? "Writing… the model runs on a small free server and can take a minute." : "";
+  $("source").textContent = "";
+  $("rejected").replaceChildren();
+  try {
+    const s = await post("/api/summary", { mode });
+    $("summary").textContent = s.text;
+    $("source").textContent = "Source: " + s.source;
+    if (s.rejected) $("rejected").append(el("p", "Rejected draft: " + s.rejected.text, "bad"), el("p", "Why: " + s.rejected.reasons.join("; ")));
+  } catch {
+    $("summary").textContent = "The request failed. Try again.";
+  }
+  $("write").disabled = $("planted").disabled = false;
+}
+$("write").onclick = () => summary("model");
+$("planted").onclick = () => summary("bad");
+init();
+</script>
+</body>
+</html>
