@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video model launch gate</title>
+<style>
+:root{--bg:#0f1015;--panel:#191b23;--line:#2e3140;--fg:#ecedf3;--dim:#9a9fb0;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#a78bfa}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:16px 20px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}
+header p{margin:0;color:var(--dim);max-width:900px}a{color:var(--acc)}
+main{padding:14px 20px;max-width:1200px;margin:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.on{border-color:var(--acc);color:var(--acc)}button.p{background:var(--acc);color:#140b2e;border:0;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.call{font-size:20px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.plat{cursor:pointer;margin:0}.plat.on{border-color:var(--acc)}.plat b{display:block}
+.v{font-weight:700;text-transform:uppercase;font-size:13px}.ship{color:var(--ok)}.hold{color:var(--warn)}.rollback,.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.dim{color:var(--dim)}.scroll{overflow-x:auto}
+input,select{background:#0b0c11;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+</style>
+</head>
+<body>
+<header>
+<h1>Video model launch gate</h1>
+<p>A new video generation model is ready. Should it ship, and where? Render jobs run through a queue with a fallback provider, code decides <b>ship, hold or roll back</b> for each platform, a model drafts the update for leadership, and a person approves. All traffic is synthetic. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/video-render-launch-gate#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<main>
+<div class="bar" id="scenarios"></div>
+<div class="dim" id="story"></div>
+<h2>Launch call</h2>
+<div class="card"><div class="call" id="call">Loading…</div></div>
+<div class="grid" id="platforms"></div>
+<h2 id="detailTitle">Why</h2>
+<div class="card scroll" id="detail"></div>
+<h2>Render queue: sample jobs on the new model</h2>
+<div class="card scroll" id="trace"></div>
+<h2>Update for leadership</h2>
+<div class="card"><div id="update" class="dim">…</div></div>
+<h2>Approve</h2>
+<div class="card">
+<div class="bar"><input id="who" value="eng-lead" maxlength="40" aria-label="approver">
+<select id="action" aria-label="action"><option value="follow">follow the call</option><option value="launch anyway">launch anyway (override)</option></select>
+<input id="reason" placeholder="reason, needed to override" maxlength="200" style="min-width:240px">
+<button class="p" id="approve">Record decision</button></div>
+<div id="msg"></div><div id="audit"></div>
+</div>
+<h2>How often is the gate right?</h2>
+<div class="bar"><button id="evalbtn">Run the eval</button></div>
+<div class="card scroll" id="eval"><span class="dim">180 generated launches, labelled by how each one was built.</span></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let data=null,picked=null,seq=0;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function table(head,rows){const t=el('table'),h=el('tr');head.forEach(x=>h.append(el('th',x)));t.append(h);rows.forEach(r=>{const tr=el('tr');r.forEach(c=>{const td=el('td');td.append(c instanceof Node?c:String(c));tr.append(td)});t.append(tr)});return t}
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'HTTP '+r.status);return j}
+const cls=v=>v.replace(' ','');
+async function run(id){
+ const mine=++seq;
+ document.querySelectorAll('#scenarios button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ try{const d=await api('/api/run',{scenario:id});if(mine!==seq)return;data=d}catch(e){$('call').textContent='Error: '+e.message;return}
+ $('story').textContent=data.story;$('call').textContent=data.call;$('msg').textContent='';$('audit').textContent='';
+ const keys=Object.keys(data.platforms);picked=keys.find(k=>data.platforms[k].verdict!=='ship')||keys[0];draw();
+ $('update').textContent='Drafting…';$('update').className='dim';
+ try{const u=await api('/api/update/'+data.run,{});if(mine!==seq)return;$('update').className='';$('update').textContent='';$('update').append(el('div',u.text),el('div',(u.from_model?'written by a model':'not model-written')+' · '+u.label,'dim'))}
+ catch(e){if(mine===seq)$('update').textContent='Update unavailable: '+e.message}}
+function draw(){
+ const g=$('platforms');g.textContent='';
+ Object.entries(data.platforms).forEach(([k,p])=>{const c=el('div',undefined,'card plat'+(k===picked?' on':''));c.dataset.platform=k;c.append(el('b',p.label),el('span',p.verdict,'v '+cls(p.verdict)),el('div',p.why,'dim'));c.onclick=()=>{picked=k;draw()};g.append(c)});
+ const p=data.platforms[picked];$('detailTitle').textContent='Why: '+p.label;
+ const d=$('detail');d.textContent='';
+ d.append(table(['check','new model','today','result'],p.checks.map(c=>[c.label,c.candidate,c.baseline,el('span',c.failed?'failed':'ok',c.failed?'bad':'ship')])));
+ d.append(el('p','Owner: '+p.owner+'. Next step: '+p.action));
+ const t=$('trace');t.textContent='';t.append(table(['job','route','served by','seconds','result'],data.traces[picked].map(j=>[j.job,j.route,j.served_by,j.seconds,j.result])))}
+$('approve').onclick=async()=>{const m=$('msg');m.textContent='';try{const r=await api('/api/decide',{run:data.run,action:$('action').value,approver:$('who').value,reason:$('reason').value});m.className='ship';m.textContent='Recorded.';const a=$('audit');a.textContent='';a.append(table(['who','decision','reason'],r.audit.map(x=>[x.who,x.what,x.why])))}catch(e){m.className='bad';m.textContent=e.message}};
+$('evalbtn').onclick=async()=>{const b=$('eval');b.textContent='Running…';try{const j=await api('/api/eval');b.textContent='';b.append(el('p',j.passed?'Gate passed.':'Gate FAILED.',j.passed?'ship':'bad'),table(['scenario','correct verdicts','accuracy'],j.rows.map(r=>[r.scenario,r.correct+' / '+r.total,(r.accuracy*100).toFixed(1)+'%'])))}catch(e){b.textContent=e.message}};
+(async()=>{const s=await api('/api/scenarios');s.forEach(x=>{const b=el('button',x.title);b.dataset.id=x.id;b.onclick=()=>run(x.id);$('scenarios').append(b)});run(s[0].id)})();
+</script>
+<p class="dim" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
