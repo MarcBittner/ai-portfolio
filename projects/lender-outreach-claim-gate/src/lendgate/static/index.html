@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lender outreach claim gate</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px;color:#14202b;background:#f6f8fa}
+h1{margin:4px 0}h2{font-size:17px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid #d7dee5;border-radius:8px;padding:12px;margin:8px 0}
+button,select,textarea{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #8a99a8;background:#fff}
+button,select{cursor:pointer}button{margin:3px 0}button.primary{background:#14655b;color:#fff;border-color:#14655b}button.on{background:#14202b;color:#fff}button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;min-height:62px}select{max-width:100%}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;margin:2px 0}
+.bad{background:#fde2e1;color:#8c1d18}.wait{background:#fff0c9;color:#6b4e00}.good{background:#dcf3df;color:#175c27}
+.muted{color:#5b6b7a;font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e8ed;text-align:left;padding:4px 6px;vertical-align:top}
+</style></head><body>
+<h1>Lender outreach claim gate</h1>
+<p>An AI sales agent for small-business lending. It answers a business owner who wants money. Every claim in its draft (amount, price, speed, approval) is checked against the lender's offer sheet before a person can send it. The lender and the businesses are invented; nothing is sent.</p>
+<p class="muted">Try it: 1) <b>Bakery needs an oven</b> → Draft reply → Approve. 2) <b>Asks for a guarantee</b>: add “You're pre-approved at 8%.” to the draft and try to send it. 3) <b>Too new to qualify</b>. 4) Run the <b>release gate</b> on a change. 5) Under <b>In production</b>, reprice the offer sheet and see which sent messages are now wrong.</p>
+<div class="card">
+<div id="leads"></div>
+<p class="muted" id="who"></p>
+<textarea id="message" maxlength="500" aria-label="Message from the business"></textarea>
+<p><button class="primary" id="go">Draft reply</button></p>
+</div>
+<div id="out"></div>
+<h2>Release gate: messages that must never go out</h2>
+<div class="card"><div class="muted">Bad sales messages the agent must catch, plus honest ones it must not block. A change ships only if every class still passes. A draft you reject above joins the set.</div>
+<div id="versions"></div><div id="gate" class="scroll"></div></div>
+<h2>In production: are sent messages still true?</h2>
+<div class="card scroll"><div id="sheet"></div><div id="prod"></div><button id="reset">Reset demo</button></div>
+<p class="muted">Not an offer of credit. Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/lender-outreach-claim-gate">README</a>.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(cls,text)=>`<span class="tag ${cls}">${esc(text)}</span>`;
+let meta,lead;
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:r.status);return d}
+function pick(id){lead=id;const l=meta.leads[id];$('message').value=l.message;$('out').innerHTML='';
+$('who').textContent=`${l.contact} at ${l.business} · ${l.months} months in business · $${l.revenue.toLocaleString('en-US')} a month · asking $${l.ask.toLocaleString('en-US')}`;
+document.querySelectorAll('#leads button').forEach(b=>b.classList.toggle('on',b.id==='l-'+id))}
+function show(d){const trace=`<div class="card scroll"><b>What the agent did</b><table>${d.trace.map(s=>`<tr><td>${esc(s.step)}</td><td>${esc(s.detail)}</td><td>${s.ms}&nbsp;ms</td></tr>`).join('')}</table></div>`;
+if(d.status==='opted out'){$('out').innerHTML=`<div class="card">${tag('bad','opted out')} ${esc(d.source)}. Any draft waiting for this business is dropped.</div>`+trace;return}
+$('out').innerHTML=`<div class="card">${tag(d.matched.product?'good':'wait',d.matched.product?'qualifies':'does not qualify')} <span class="muted">${esc(d.matched.why.join(' · '))}</span>
+<h2>Draft ${tag('wait',d.status)}</h2>
+<textarea id="reply" aria-label="Draft reply" style="min-height:110px">${esc(d.reply)}</textarea>
+<div class="muted">Written by: ${esc(d.source)}</div>
+${d.rejected_draft?`<div class="card" id="rejected">${tag('bad','model draft rejected')} “${esc(d.rejected_draft)}”<br><span class="muted">${d.rejected_because.map(esc).join('<br>')}</span></div>`:''}
+<div>${d.checks.map(c=>tag(c.ok?'good':'bad',(c.ok?'✓ ':'✗ ')+c.name)).join(' ')}</div>
+<p id="decide"><button class="primary" data-d="approve" data-id="${d.id}">Approve and send</button> <button data-d="reject" data-id="${d.id}">Reject as misleading</button></p><div id="verdict"></div></div>`+trace}
+async function prod(){const p=await api('/api/production');
+$('sheet').innerHTML=Object.entries(meta.sheets).map(([k,s])=>`<button data-s="${k}" class="${k===p.sheet?'on':''}">${esc(s.label)}</button>`).join(' ');
+$('prod').innerHTML=`<p>${p.drafts} drafts · ${p.model_drafts_rejected} model drafts rejected · ${p.sends_blocked} sends blocked · ${p.opt_outs} opt-outs · ${p.sent} sent</p>
+<p id="stale">${p.sent?(p.now_wrong.length?tag('bad',`ALERT: ${p.now_wrong.length} of ${p.sent} sent messages no longer match the sheet`):tag('good',`all ${p.sent} sent messages match the sheet`)):'<span class="muted">Send a reply first.</span>'}</p>
+${p.now_wrong.map(m=>`<div>#${m.id} ${esc(m.business)}: <span class="muted">${m.problems.map(esc).join('; ')}</span></div>`).join('')}
+<table>${p.audit.map(a=>`<tr><td>${a.at}Z</td><td>${esc(a.event)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</table>`}
+$('go').onclick=async()=>{const b=$('go');b.disabled=true;$('out').innerHTML='<div class="card muted">Drafting (a small free model may take a few seconds)…</div>';
+try{show(await api('/api/run',{lead,message:$('message').value}));await prod()}catch(e){$('out').innerHTML=`<div class="card">${tag('bad','error')} ${esc(e.message)}</div>`}b.disabled=false};
+$('out').onclick=async e=>{const d=e.target.dataset.d;if(!d)return;
+try{const r=await api(`/api/drafts/${e.target.dataset.id}/decide`,{decision:d,reply:$('reply').value});$('decide').remove();$('verdict').innerHTML=tag(r.status.startsWith('approved')?'good':'bad',r.status)}catch(err){$('verdict').innerHTML=`<p>${tag('bad','blocked')} ${esc(err.message)}</p>`}await prod()};
+$('sheet').onclick=async e=>{const s=e.target.dataset.s;if(!s)return;await api('/api/sheet',{sheet:s});await prod()};
+$('reset').onclick=async()=>{await api('/api/reset',{});pick('bakery');$('gate').innerHTML='';await prod()};
+(async()=>{meta=await api('/api/meta');
+$('leads').innerHTML=Object.entries(meta.leads).map(([k,l])=>`<button id="l-${k}">${esc(l.label)}</button>`).join(' ');
+Object.keys(meta.leads).forEach(k=>$('l-'+k).onclick=()=>pick(k));
+$('versions').innerHTML=Object.entries(meta.versions).map(([k,v])=>`<button data-v="${k}">${esc(v.label)}</button>`).join(' ');
+$('versions').onclick=async e=>{const v=e.target.dataset.v;if(!v)return;const g=await api('/api/gate/'+v);
+$('gate').innerHTML=`<p id="gres">${tag(g.ship?'good':'bad',g.ship?'SHIP':'BLOCKED')} ${esc(g.change)} ${g.passed}/${g.total} cases pass.</p><table><tr><th>class</th><th>current</th><th>this version</th><th>what got through or was wrongly blocked</th></tr>${g.rows.map(r=>`<tr><td>${esc(r.class)}</td><td>${r.baseline}/${r.total}</td><td>${r.passed}/${r.total} ${r.regressed?tag('bad','regressed'):''}</td><td>${r.misses.map(m=>`“${esc(m)}”`).join('<br>')}</td></tr>`).join('')}</table>`};
+pick('bakery');await prod()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
