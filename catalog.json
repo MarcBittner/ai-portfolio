@@ -3478,5 +3478,45 @@
     "name": "register-payment-outage-desk",
     "tag": "A shop checkout rides out a card processor outage without charging anyone twice; a model reads unfamiliar errors and fixed rules check its answer.",
     "url": "https://register-payment-outage-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "benefit-status-plain-language-api",
+    "tag": "Someone applies for food benefits and their status reads VERIF_PEND. What they need to hear is which two documents to send, and by what date.",
+    "url": "https://benefit-status-plain-language-api.demo.tanglement.ai"
+  },
+  {
+    "name": "chart-summary-citation-desk",
+    "tag": "A summary of a patient's chart for a doctor to read before the visit. Every statement points to the line it came from, and anything the chart does not support is struck out with the reason.",
+    "url": "https://chart-summary-citation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "health-cloud-intrusion-desk",
+    "tag": "Detection and incident response for a therapy marketplace on AWS. A support laptop runs a fake invoice viewer; two hours later a copy of the session notes database is shared with an outside cloud account.",
+    "url": "https://health-cloud-intrusion-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "newsroom-ai-release-gate",
+    "tag": "A security check that runs before a newsroom's AI app ships. It stops a release that has a password or key in the code, an AI that can be tricked by text hidden in a news story, or cloud permissions that are far too wide.",
+    "url": "https://newsroom-ai-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "partner-onboarding-as-config",
+    "tag": "A pet benefits program that sells through employers gets a member file from every benefits administrator, and each one is different: its own file format, its own renewal cadence, its own group structure, its own rules about who can buy what.",
+    "url": "https://partner-onboarding-as-config.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-vuln-lasting-fix-desk",
+    "tag": "A platform that hosts other companies' regulated apps gets findings from image scans, cloud config scans, dependency scans, penetration tests and on-call pages.",
+    "url": "https://platform-vuln-lasting-fix-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "signup-billing-event-flow",
+    "tag": "A paid membership signup, from the Join button to the first charge. The page shows what goes wrong when the network misbehaves, how fast three designs stay under load, and the written proposal for moving from one design to another.",
+    "url": "https://signup-billing-event-flow.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-onboarding-isolation-proof",
+    "tag": "One pipeline run puts a new tenant on a shared Google Cloud / GKE platform, then proves it cannot reach its neighbours.",
+    "url": "https://tenant-onboarding-isolation-proof.demo.tanglement.ai"
   }
 ]
