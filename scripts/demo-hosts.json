@@ -95,6 +95,7 @@
  "dispatch-ask-ship-loop": "B",
  "distributor-order-intake-queue": "A",
  "draw-request-work-verifier": "B",
+ "drug-label-answer-gate": "A",
  "durable-agent-run-sandbox": "A",
  "durable-runtime-fleet-lab": "B",
  "embedded-analytics-sdk": "A",
