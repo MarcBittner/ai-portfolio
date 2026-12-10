@@ -133,6 +133,22 @@ def parse_proposal(brief: Brief, text: str) -> dict | None:
     return {"split": split, "publishers": chosen, "book_now": data.get("book_now") is True, "why": str(data.get("why", ""))[:240]}
 
 
+def model_ask(brief: Brief, benchmarks: dict) -> str:
+    # Kept short: the CPU fallback model has to answer inside the request timeout.
+    cost = "cpm" if brief.goal == "reach" else "cpa"
+    costs = ", ".join(f"{c} ${m[cost]:g}" for c, m in benchmarks.items() if cost in m) or "not read"
+    publishers = ", ".join(n + " (" + p["channel"] + ")" for n, p in tools.list_inventory(brief.id).items())
+    lines = [f"Budget ${brief.budget}, goal {brief.target} {brief.goal}.",
+             f"Channels: {', '.join(brief.channels)}. Cost ({cost}): {costs}.",
+             f"Max percent: {json.dumps(brief.caps)}. Min percent: {json.dumps(brief.floors)}.",
+             f"Publishers: {publishers}.",
+             f"Block list: {', '.join(brief.blocked)}."]
+    if brief.note:
+        lines.append(f"Client note: {brief.note}")
+    lines.append('Reply with JSON only: {"split":{"<channel>":<percent, total 100>},"book_now":false,"why":"<under 12 words>"}')
+    return "\n".join(lines)
+
+
 def plan(state: State) -> State:
     t = time.perf_counter()
     brief, config = state["brief"], state["config"]
@@ -140,10 +156,7 @@ def plan(state: State) -> State:
     proposal = None
     source = "scripted stand-in (follows only the rules written in the prompt)"
     if config.planner == "model":
-        ask = (f"Brief: {json.dumps(brief.public())}\nBenchmarks: {json.dumps(state['benchmarks'])}\n"
-               f"Publishers: {json.dumps(tools.list_inventory(brief.id))}\n"
-               'Reply with JSON only: {"split":{"<channel>":<percent, total 100>},"publishers":{"<channel>":"<publisher>"},"book_now":false,"why":"<one sentence>"}')
-        reply = llm.chat(config.prompt, ask, state.get("visitor", ""), max_tokens=220)
+        reply = llm.chat(config.prompt, model_ask(brief, state["benchmarks"]), state.get("visitor", ""), max_tokens=120)
         proposal = parse_proposal(brief, reply.text) if reply else None
         source = llm.source_label(reply, used_fallback=reply is not None and proposal is None)
         if proposal is None:
