@@ -73,14 +73,20 @@ public class SqlGuardTests
     [InlineData("UPDATE uw.RiskTier SET AprMinBps = 0")]
     [InlineData("DELETE FROM uw.RiskTier")]
     [InlineData("INSERT uw.RiskTier VALUES (1, 'Z', 0, 0, 0)")]
+    [InlineData("TRUNCATE TABLE uw.Audit")]
+    [InlineData("TRUNCATE TABLE uw.ReviewCase")]
+    [InlineData("TRUNCATE TABLE uw.Application")]
+    [InlineData("TRUNCATE TABLE uw.RuleSet")]
+    [InlineData("TRUNCATE TABLE uw.[Rule]")]
+    [InlineData("TRUNCATE TABLE uw.RiskTier")]
     public async Task Records_audit_rows_and_published_rules_cannot_be_changed(string sql)
     {
         if (await Fresh() is not { } store) return;
         var saved = await store.Save(Application("g1", Thin));
         await using var c = await Open();
         var error = await Refused(c, sql);
-        // 547: a foreign key refused the delete before the trigger could.
-        Assert.Contains(error.Number, new[] { 51003, 547 });
+        // 547 and 4712: a foreign key refused the delete or truncate before the trigger could.
+        Assert.Contains(error.Number, new[] { 51003, 547, 4712 });
         Assert.NotNull(await store.Application(saved.Application.Id));
         Assert.Equal(3, (await store.Audit(null, 10)).Count);
     }
@@ -95,6 +101,49 @@ public class SqlGuardTests
         Assert.True(await store.SaveCase(done, claimed.Version, new NewAudit(Now, "alex", AuditActions.Approved, "ok")));
         await using var c = await Open();
         Assert.Equal(51003, (await Refused(c, "UPDATE uw.ReviewCase SET Status = 'Open', ResolvedBy = NULL, ResolvedAt = NULL")).Number);
+    }
+
+    [Theory]
+    [InlineData("FirstReviewer = N'sam'")]
+    [InlineData("FirstReviewer = NULL")]
+    [InlineData("RequiresSecondReviewer = 0")]
+    [InlineData("Kind = 'PolicyReferral'")]
+    public async Task The_parts_of_a_case_that_four_eyes_depends_on_cannot_be_rewritten(string change)
+    {
+        if (await Fresh() is not { } store) return;
+        var id = (await store.Save(Application("g1", Declined))).Application.Id;
+        await store.OpenOverride(id, "alex", "Strong compensating factors", Now);
+        await using var c = await Open();
+        Assert.Equal(51003, (await Refused(c, "UPDATE uw.ReviewCase SET " + change)).Number);
+        var unchanged = (await store.Queue(1))[0].Case;
+        Assert.Equal(("alex", true, ExceptionKind.DeclineOverride), (unchanged.FirstReviewer, unchanged.RequiresSecondReviewer, unchanged.Kind));
+    }
+
+    [Fact]
+    public async Task A_reset_while_reviewers_are_working_neither_fails_nor_breaks_their_requests()
+    {
+        if (await Fresh() is not { } store) return;
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        var submitted = 0;
+        async Task Loop(Func<Task> step)
+        {
+            while (!stop.IsCancellationRequested) await step();
+        }
+        var work = Enumerable.Range(0, 3).Select(i => Loop(async () =>
+        {
+            await store.Save(Application($"r{i}-{Interlocked.Increment(ref submitted)}", Thin));
+            await store.ClaimNext("alex" + i, Now, Lease);
+            await store.Queue(20);
+            await store.Audit(null, 20);
+        }));
+        var resets = Loop(async () =>
+        {
+            await store.Reset();
+            await Task.Delay(100);
+        });
+        await Task.WhenAll(work.Append(resets));
+        await store.Reset();
+        Assert.Empty(await store.Queue(10));
     }
 
     [Theory]

@@ -15,6 +15,13 @@ public sealed class SqlStore(string connectionString, int applicationCap = Memor
 
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
+    // The SqlClient 5.2 default list, plus 64, 121, 10053 and 10054: a connection dropped by the network, which it omits.
+    internal static readonly int[] TransientErrors =
+    [
+        64, 121, 233, 997, 1204, 1205, 1222, 4060, 4221, 10053, 10054, 10060, 10928, 10929,
+        40143, 40197, 40501, 40540, 40613, 42108, 42109, 49918, 49919, 49920,
+    ];
+
     // Retries deadlock victims and dropped connections. Safe because every procedure is idempotent:
     // by Idempotency-Key, by version, or by a request token created once per call and resent with each retry.
     static readonly SqlRetryLogicBaseProvider Retry = SqlConfigurableRetryFactory.CreateExponentialRetryProvider(new SqlRetryLogicOption
@@ -22,6 +29,7 @@ public sealed class SqlStore(string connectionString, int applicationCap = Memor
         NumberOfTries = 4,
         DeltaTime = TimeSpan.FromMilliseconds(200),
         MaxTimeInterval = TimeSpan.FromSeconds(3),
+        TransientErrors = TransientErrors,
     });
 
     public string Kind => "sqlserver";

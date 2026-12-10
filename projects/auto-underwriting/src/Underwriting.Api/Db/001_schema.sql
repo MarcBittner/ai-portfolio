@@ -118,8 +118,21 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Audit_RequestToken' AND object_id = OBJECT_ID('uw.Audit'))
 CREATE UNIQUE INDEX UX_Audit_RequestToken ON uw.Audit (RequestToken) INCLUDE (CaseId) WHERE RequestToken IS NOT NULL;
 GO
+-- TRUNCATE TABLE skips triggers, but SQL Server refuses it on a table that a foreign key references. This table stays empty.
+IF OBJECT_ID('uw.TruncateGuard') IS NULL
+CREATE TABLE uw.TruncateGuard (
+    AuditId bigint NULL CONSTRAINT FK_TruncateGuard_Audit REFERENCES uw.Audit(Id),
+    Version int NULL,
+    RuleId varchar(40) NULL,
+    TierName varchar(8) NULL,
+    CONSTRAINT FK_TruncateGuard_Rule FOREIGN KEY (Version, RuleId) REFERENCES uw.[Rule](Version, RuleId),
+    CONSTRAINT FK_TruncateGuard_RiskTier FOREIGN KEY (Version, TierName) REFERENCES uw.RiskTier(Version, Name),
+    CONSTRAINT CK_TruncateGuard_Empty CHECK (1 = 0)
+);
+GO
 -- Published rule sets, decision records and the audit trail cannot be changed (record retention, Regulation B, 12 CFR 1002.12).
--- Only uw.usp_DemoReset sets the 'uw_maintenance' session flag.
+-- The 'uw_maintenance' session flag, set by uw.usp_DemoReset, lifts these guards. They stop application bugs,
+-- not a login with rights on the tables: production logins get EXECUTE only (deploy/sql/least-privilege.sql).
 CREATE OR ALTER TRIGGER uw.trg_Application_Immutable ON uw.Application AFTER UPDATE, DELETE
 AS
 BEGIN
@@ -144,6 +157,11 @@ BEGIN
     IF EXISTS (SELECT 1 FROM deleted WHERE Status IN ('Approved','Declined'))
        OR (EXISTS (SELECT 1 FROM deleted) AND NOT EXISTS (SELECT 1 FROM inserted))
         THROW 51003, N'immutable|Resolved cases cannot be changed and no case can be deleted', 1;
+    -- Four-eyes depends on these: rewriting the first reviewer would let that person give the second approval too.
+    IF EXISTS (SELECT 1 FROM deleted d JOIN inserted i ON i.Id = d.Id
+               WHERE i.ApplicationId <> d.ApplicationId OR i.Kind <> d.Kind OR i.RequiresSecondReviewer <> d.RequiresSecondReviewer
+                  OR (d.FirstReviewer IS NOT NULL AND (i.FirstReviewer IS NULL OR i.FirstReviewer <> d.FirstReviewer)))
+        THROW 51003, N'immutable|The first reviewer and the identity of a case cannot be changed', 1;
 END
 GO
 CREATE OR ALTER TRIGGER uw.trg_RuleSet_Immutable ON uw.RuleSet AFTER UPDATE, DELETE
