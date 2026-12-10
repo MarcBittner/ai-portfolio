@@ -3243,5 +3243,10 @@
     "name": "negotiated-rate-explorer",
     "tag": "What each payer pays for the same procedure: a Go API over 1.2 million synthetic price transparency rates with a Vue and Chart.js payer comparison, provider drill-down, placeholder rates removed, plain-English questions turned into checked filters, and model summaries whose numbers are code-checked.",
     "url": "https://negotiated-rate-explorer.demo.tanglement.ai"
+  },
+  {
+    "name": "leaked-key-investigator",
+    "tag": "A cloud key leaks. This agent takes the one alert, works through the logs, and answers what a responder is asked in the first hour: what did the intruder do, what can they reach, and are they out now?",
+    "url": "https://leaked-key-investigator.demo.tanglement.ai"
   }
 ]
