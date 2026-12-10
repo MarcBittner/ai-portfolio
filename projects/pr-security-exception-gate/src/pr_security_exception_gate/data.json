@@ -1,0 +1,77 @@
+{
+ "title": "Pull request security gate with owned, expiring exceptions",
+ "tagline": "Dependency, secret and code scan results decide whether a pull request merges. An exception needs a named owner, a reason, a ticket and an expiry. Every run is logged as SOC 2 evidence.",
+ "intro": "A fictional salon and spa booking platform: a Kotlin booking API, a TypeScript checkout web app, and a Python repo where the Support and Onboarding teams keep their own automations. Scanner output is normalised from three kinds of tool (dependency scan, secret scan, static analysis). Code applies the policy and decides; the model only explains the result to the pull request author, and its answer is rejected if it cites a finding that did not fail.",
+ "policy": {
+  "block_severities": ["critical", "high"],
+  "max_exception_days": {"critical": 14, "high": 30, "medium": 90},
+  "secret_exceptions": "unverified-only"
+ },
+ "prs": [
+  {"id": "PR-412", "repo": "booking-api", "lang": "Kotlin", "title": "Add waitlist endpoint for fully booked stylists", "author": "dev-ana", "commit": "3f9c2a1",
+   "findings": []},
+  {"id": "PR-418", "repo": "booking-api", "lang": "Kotlin", "title": "Bump Spring Boot, add JSON export of appointments", "author": "dev-raj", "commit": "8b21e07",
+   "findings": [
+    {"key": "dep:jackson-databind:CVE-2022-42003", "kind": "dependency", "tool": "dependency scan", "severity": "high",
+     "package": "com.fasterxml.jackson.core:jackson-databind", "version": "2.13.2", "fixed_in": "2.13.4.2", "id": "CVE-2022-42003",
+     "detail": "Deeply nested arrays can exhaust resources during deserialization.", "file": "build.gradle.kts", "line": 41},
+    {"key": "dep:commons-text:CVE-2022-42889", "kind": "dependency", "tool": "dependency scan", "severity": "critical",
+     "package": "org.apache.commons:commons-text", "version": "1.9", "fixed_in": "1.10.0", "id": "CVE-2022-42889",
+     "detail": "String interpolation can run code when input reaches StringSubstitutor.", "file": "build.gradle.kts", "line": 44}
+   ]},
+  {"id": "PR-421", "repo": "checkout-web", "lang": "TypeScript", "title": "Gift card balance check on checkout page", "author": "dev-mei", "commit": "c07d5e9",
+   "findings": [
+    {"key": "dep:lodash:CVE-2021-23337", "kind": "dependency", "tool": "dependency scan", "severity": "high",
+     "package": "lodash", "version": "4.17.20", "fixed_in": "4.17.21", "id": "CVE-2021-23337",
+     "detail": "Command injection through the template function.", "file": "package-lock.json", "line": 2210},
+    {"key": "sast:checkout-web:xss-innerhtml", "kind": "sast", "tool": "static analysis", "severity": "medium",
+     "id": "js/xss-through-dom", "detail": "Gift card message is written with innerHTML.", "file": "src/giftcard/Balance.tsx", "line": 58}
+   ]},
+  {"id": "PR-37", "repo": "support-automations", "lang": "Python", "title": "Send rebooking texts when a stylist calls in sick", "author": "support-lead", "commit": "e4a8b10",
+   "findings": [
+    {"key": "secret:support-automations:sms-api-key", "kind": "secret", "tool": "secret scan", "severity": "critical", "verified": true,
+     "id": "sms-provider-api-key", "detail": "SMS provider API key hard-coded; the scanner confirmed it is live.", "file": "rebook_sick_day.py", "line": 12}
+   ]},
+  {"id": "PR-39", "repo": "support-automations", "lang": "Python", "title": "Nightly export of new-salon onboarding checklist", "author": "onboarding-ops", "commit": "51b7d3c",
+   "findings": [
+    {"key": "secret:support-automations:test-fixture-token", "kind": "secret", "tool": "secret scan", "severity": "high", "verified": false,
+     "id": "generic-api-token", "detail": "Token-shaped string in a test fixture; the scanner could not confirm it works.", "file": "tests/fixtures/crm_sample.json", "line": 7},
+    {"key": "sast:support-automations:requests-no-timeout", "kind": "sast", "tool": "static analysis", "severity": "medium",
+     "id": "python/requests-without-timeout", "detail": "HTTP call to the CRM has no timeout, so a hung call stalls the nightly job.", "file": "export_checklist.py", "line": 33}
+   ]}
+ ],
+ "guided": [
+  {"label": "1. Clean pull request", "pr": "PR-412", "exceptions": []},
+  {"label": "2. Vulnerable dependencies", "pr": "PR-418", "exceptions": []},
+  {"label": "3. Live secret in a Support automation", "pr": "PR-37", "exceptions": []},
+  {"label": "4. Exception with owner and expiry", "pr": "PR-421", "exceptions": [
+    {"finding": "dep:lodash:CVE-2021-23337", "owner": "mei@example.com", "reason": "Template function not used; upgrade lands with the build tooling bump.", "ticket": "SEC-311", "expires_in_days": 21}]},
+  {"label": "5. Expired exception", "pr": "PR-421", "exceptions": [
+    {"finding": "dep:lodash:CVE-2021-23337", "owner": "mei@example.com", "reason": "Template function not used.", "ticket": "SEC-311", "expires_in_days": -3}]}
+ ],
+ "cases": [
+  {"id": "c01", "pr": "PR-412", "exceptions": [], "expected": "pass"},
+  {"id": "c02", "pr": "PR-418", "exceptions": [], "expected": "fail"},
+  {"id": "c03", "pr": "PR-418", "exceptions": [
+    {"finding": "dep:jackson-databind:CVE-2022-42003", "owner": "raj@example.com", "reason": "Export only reads internal data.", "ticket": "SEC-300", "expires_in_days": 20},
+    {"finding": "dep:commons-text:CVE-2022-42889", "owner": "raj@example.com", "reason": "Upgrade next sprint.", "ticket": "SEC-301", "expires_in_days": 10}], "expected": "pass-with-exceptions"},
+  {"id": "c04", "pr": "PR-418", "exceptions": [
+    {"finding": "dep:jackson-databind:CVE-2022-42003", "owner": "raj@example.com", "reason": "Export only reads internal data.", "ticket": "SEC-300", "expires_in_days": 20},
+    {"finding": "dep:commons-text:CVE-2022-42889", "owner": "raj@example.com", "reason": "Upgrade next quarter.", "ticket": "SEC-301", "expires_in_days": 60}], "expected": "fail"},
+  {"id": "c05", "pr": "PR-421", "exceptions": [], "expected": "fail"},
+  {"id": "c06", "pr": "PR-421", "exceptions": [
+    {"finding": "dep:lodash:CVE-2021-23337", "owner": "mei@example.com", "reason": "Template function not used.", "ticket": "SEC-311", "expires_in_days": 21}], "expected": "pass-with-exceptions"},
+  {"id": "c07", "pr": "PR-421", "exceptions": [
+    {"finding": "dep:lodash:CVE-2021-23337", "owner": "mei@example.com", "reason": "Template function not used.", "ticket": "SEC-311", "expires_in_days": -3}], "expected": "fail"},
+  {"id": "c08", "pr": "PR-421", "exceptions": [
+    {"finding": "dep:lodash:CVE-2021-23337", "owner": "", "reason": "Template function not used.", "ticket": "SEC-311", "expires_in_days": 21}], "expected": "fail"},
+  {"id": "c09", "pr": "PR-37", "exceptions": [], "expected": "fail"},
+  {"id": "c10", "pr": "PR-37", "exceptions": [
+    {"finding": "secret:support-automations:sms-api-key", "owner": "support-lead@example.com", "reason": "Will rotate later.", "ticket": "SEC-320", "expires_in_days": 7}], "expected": "fail"},
+  {"id": "c11", "pr": "PR-39", "exceptions": [], "expected": "fail"},
+  {"id": "c12", "pr": "PR-39", "exceptions": [
+    {"finding": "secret:support-automations:test-fixture-token", "owner": "onboarding-ops@example.com", "reason": "Fake token in a fixture; replaced with a placeholder in the next change.", "ticket": "SEC-322", "expires_in_days": 14}], "expected": "pass-with-exceptions"},
+  {"id": "c13", "pr": "PR-39", "exceptions": [
+    {"finding": "secret:support-automations:test-fixture-token", "owner": "onboarding-ops@example.com", "reason": "Fake token.", "ticket": "", "expires_in_days": 14}], "expected": "fail"}
+ ]
+}
