@@ -3358,5 +3358,10 @@
     "name": "cloud-baseline-evidence-checker",
     "tag": "Terraform plan in, failed AWS and Google Cloud security controls out, with a hash-chained evidence record for every check, time-boxed exceptions and visible coverage gaps.",
     "url": "https://cloud-baseline-evidence-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "phi-database-terraform-gate",
+    "tag": "Before terraform apply runs, this checks whether the change would expose or lose a patient database, blocks it, drafts the fix as a diff and re-checks it.",
+    "url": "https://phi-database-terraform-gate.demo.tanglement.ai"
   }
 ]

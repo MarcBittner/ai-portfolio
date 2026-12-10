@@ -852,6 +852,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 665 | **fresh-dc-buy-order-desk** | A produce buyer decides every morning what to buy, how much and when. Buy too little and store shelves go empty; buy too much and food spoils. | FastAPI · UI · LLM | [open ↗](https://fresh-dc-buy-order-desk.demo.tanglement.ai) | [README](projects/fresh-dc-buy-order-desk/README.md) |
 | 666 | **health-agent-merge-gate** | When coding agents write the code, the code cannot also be the thing that says it is safe. | FastAPI · UI · LLM | [open ↗](https://health-agent-merge-gate.demo.tanglement.ai) | [README](projects/health-agent-merge-gate/README.md) |
 | 667 | **single-tenant-launch-review** | Selling to a large bank usually means giving it its own copy of the product, then getting through its security review. | FastAPI · UI · LLM | [open ↗](https://single-tenant-launch-review.demo.tanglement.ai) | [README](projects/single-tenant-launch-review/README.md) |
+| 668 | **phi-database-terraform-gate** | Before terraform apply runs, this checks whether the change would expose or lose a patient database, blocks it, drafts the fix as a diff and re-checks it. | FastAPI · UI · LLM | [open ↗](https://phi-database-terraform-gate.demo.tanglement.ai) | [README](projects/phi-database-terraform-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
