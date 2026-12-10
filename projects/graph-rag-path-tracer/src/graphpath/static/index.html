@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph RAG path tracer</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+h2{font-size:14px;margin:0 0 8px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+button{background:#21303f;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;margin:0 6px 6px 0;font:inherit}
+button:hover{border-color:var(--acc)}button.go{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+input,textarea{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit;width:100%}
+textarea{font-family:ui-monospace,monospace;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+pre{background:#0f1419;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px;margin:0 4px 4px 0}
+.path{margin:4px 0;font-size:13px}.n{display:inline-block;padding:2px 8px;border-radius:12px;background:#21303f;border:1px solid var(--line)}
+.n.a{border-color:var(--acc)}.n.r{border-color:var(--ok);color:var(--ok)}.e{color:var(--dim);font-size:11px;margin:0 4px}
+.ans{font-size:15px;margin:6px 0}
+</style></head><body><main>
+<h1>Graph RAG path tracer</h1>
+<p class="sub">Some questions need two facts joined: which products depend on a supplier is in two different documents. Text retrieval finds the documents that mention the supplier and stops. Here a model writes a Cypher query over a knowledge graph, code checks the query before it runs, and every answer comes with the graph paths that prove it. The supply chain is invented.</p>
+<div class="card"><h2>1 · Ask a question</h2><div id="sc"></div>
+<input id="q" placeholder="Name a supplier, component, product, customer or region, and what you want back">
+<p><button class="go" id="mod">Ask the model to write the query</button><button id="rul">Use the rule planner</button> <span class="dim" id="busy"></span></p></div>
+<div class="two" id="res" hidden>
+<div class="card"><h2>2a · Text retrieval only (top 3 notes)</h2><div id="txt"></div></div>
+<div class="card"><h2>2b · Graph retrieval</h2><div id="gr"></div></div>
+</div>
+<div class="card"><h2>3 · Write or break a query yourself</h2>
+<p class="dim">The validator checks labels, relationship directions, the named anchor and that nothing writes to the graph. This one has a wrong relationship; try fixing it to <code>[:SUPPLIES]->(:Component)-[:PART_OF]-></code>, or add <code>DETACH DELETE</code>.</p>
+<textarea id="cq" rows="2"></textarea><p><button id="run">Run query</button></p><div id="cr"></div></div>
+<div class="card"><h2>4 · Evaluation</h2><p class="dim">Hand-labelled questions by hop count, plus validator cases. Runs offline on the rule planner, so the numbers are repeatable.</p>
+<button id="ev">Run evaluation</button><div id="evr"></div></div>
+<div class="card"><h2>Graph</h2><p class="dim" id="schema"></p><div id="nodes"></div></div>
+</main><script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const api=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.detail?JSON.stringify(j.detail):r.status);return j});
+let M;
+function checks(cs){return cs&&cs.length?`<table>${cs.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</td><td>${E(c.rule)}</td><td class="dim">${E(c.detail)}</td></tr>`).join('')}</table>`:''}
+function paths(g){const vals=new Set(g.values);return g.paths.slice(0,14).map(p=>`<div class="path">${p.nodes.map((n,i)=>(i?`<span class="e">${p.hops[i-1].forward?'-['+E(p.hops[i-1].type)+']→':'←['+E(p.hops[i-1].type)+']-'}</span>`:'')+`<span class="n ${i==0?'a':''} ${vals.has(n)?'r':''}">${E(n)}</span>`).join('')}</div>`).join('')+(g.paths.length>14?`<p class="dim">+${g.paths.length-14} more paths</p>`:'')}
+function graphView(g){const who=g.answer_by==='model'?`model · ${E(g.label)} · tier ${E(g.tier)}`:'checked template';
+ return `<p><span class="tag">query by ${E(g.source)}${g.source==='model'?' · '+E(g.label)+' · tier '+E(g.tier):''}</span><span class="tag">answer by ${who}</span></p>
+ ${g.notes.map(n=>`<p class="warn">${E(n)}</p>`).join('')}
+ ${g.attempts.map((a,i)=>`<p class="dim">Attempt ${i+1} by ${E(a.by)}: <span class="${a.ok?'ok':'bad'}">${a.ok?'accepted':'rejected'}</span></p><pre>${E(a.query)}</pre>${a.ok?'':checks(a.checks)}`).join('')}
+ <p class="ans"><b>${E(g.answer)}</b></p>${g.answer_checks.length?checks(g.answer_checks):''}
+ <p class="dim">Paths (answer nodes in green):</p>${paths(g)}`}
+function textView(t,g){const miss=g.values.filter(v=>!t.values.includes(v));
+ return `${t.chunks.map(c=>`<pre>${E(c.id)} · score ${c.score}\n${E(c.text)}</pre>`).join('')||'<p class="dim">No note matched.</p>'}
+ <p class="ans">Found: <b>${E(t.values.join(', ')||'nothing')}</b></p>
+ ${g.ok&&miss.length?`<p class="bad">Missed ${miss.length} of ${g.values.length}: ${E(miss.join(', '))}. No single note links the question to the answer.</p>`:g.ok?'<p class="ok">Matches the graph answer.</p>':''}`}
+async function ask(use_model){const q=$('q').value.trim();if(!q)return;$('busy').textContent=use_model?'The model is writing a query (a small CPU model can take 10-30 s)...':'Working...';
+ document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{const r=await api('/api/ask',{question:q,use_model});$('res').hidden=false;$('gr').innerHTML=graphView(r.graph);$('txt').innerHTML=textView(r.text,r.graph)}
+ catch(e){$('gr').innerHTML=`<p class="bad">${E(e.message)}</p>`;$('res').hidden=false}
+ document.querySelectorAll('button').forEach(b=>b.disabled=false);$('busy').textContent=''}
+$('mod').onclick=()=>ask(true);$('rul').onclick=()=>ask(false);
+$('run').onclick=async()=>{const r=await api('/api/query',{query:$('cq').value});
+ $('cr').innerHTML=`<p class="${r.ok?'ok':'bad'}">${r.ok?'Accepted and run':'Refused, nothing was run'}</p>${checks(r.checks)}${r.ok?`<p class="ans"><b>${E(r.answer)}</b></p>${paths(r)}`:''}`};
+$('ev').onclick=async()=>{const r=await api('/api/eval');$('evr').innerHTML=`<p>${Object.entries(r.summary).map(([k,s])=>`<span class="tag ${s.n==s.pass?'ok':'bad'}">${E(k)} ${s.pass}/${s.n}</span>`).join('')}</p>
+ <table><tr><th>class</th><th>method</th><th>case</th><th>expected</th><th>got</th></tr>${r.rows.map(x=>`<tr><td>${E(x.class)}</td><td>${E(x.method)}</td><td>${E(x.case)}</td><td class="dim">${E(x.expected)}</td><td class="${x.pass?'ok':'bad'}">${E(x.got)}</td></tr>`).join('')}</table>`};
+api('/api/meta').then(m=>{M=m;$('cq').value=m.bad_query;$('schema').textContent=`${m.schema} ${m.edges} relationships, built from ${m.docs} one-line notes (the same notes text retrieval searches).`;
+ $('nodes').innerHTML=Object.entries(m.nodes).map(([l,ns])=>`<p><b>${E(l)}</b>: ${ns.map(n=>`<span class="tag">${E(n)}</span>`).join('')}</p>`).join('');
+ $('sc').innerHTML=m.samples.map((s,i)=>`<button data-i="${i}">${E(s.label)}</button>`).join('');
+ $('sc').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('q').value=m.samples[b.dataset.i].q;ask(false)});
+ $('q').value=m.samples[0].q;ask(false)});
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
