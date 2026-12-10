@@ -23,6 +23,7 @@
  "ai-usage-sensor-risk-pipeline": "A",
  "airgap-release-readiness": "A",
  "airgapped-llm-ops-desk": "A",
+ "alert-rule-migration-desk": "A",
  "app-database-quota-control-plane": "A",
  "ar-cash-application-agent": "B",
  "assumed-breach-redteam-agent": "A",
