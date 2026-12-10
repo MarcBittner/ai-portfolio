@@ -128,6 +128,7 @@
  "merchant-risk-signal-pipeline": "A",
  "metered-llm-queue-slice": "B",
  "metrics-support-expert-agent": "A",
+ "money-app-engineering-scorecard": "B",
  "month-end-close-agent-evals": "B",
  "msp-ai-agent-platform": "A",
  "msp-service-offer-builder": "B",
