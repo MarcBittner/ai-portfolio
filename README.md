@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 774 demos run as free
+environment variables. All 775 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 774 demos run as **free live demos on Render**. The LLM-backed demos route
+All 775 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -958,6 +958,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 769 | **meeting-context-api** | Turns a conversation transcript into decisions and action items that software can act on. Every item points at the line that proves it, and speaker names can be redacted before anything is stored. | FastAPI · UI · LLM | [open ↗](https://meeting-context-api.demo.tanglement.ai) | [README](projects/meeting-context-api/README.md) |
 | 770 | **client-document-request-tracker** | An accounting firm asks a client for year-end documents. Uploads are matched to the list, checked for period, date and signature, and one reminder covers what is still open. | TypeScript · React · LLM | [open ↗](https://client-document-request-tracker.demo.tanglement.ai) | [README](projects/client-document-request-tracker/README.md) |
 | 771 | **tenant-app-runner** | AI-generated apps share one host. Each runs in its own limited process, and a live load test shows whether the neighbor notices a leak, a runaway regex or a traffic burst. | TypeScript · React · LLM | [open ↗](https://tenant-app-runner.demo.tanglement.ai) | [README](projects/tenant-app-runner/README.md) |
+| 772 | **model-upgrade-rollback-installer** | A model company's software often runs inside the customer's own data platform, so every release has to upgrade safely with nobody from the company watching. | FastAPI · UI · LLM | [open ↗](https://model-upgrade-rollback-installer.demo.tanglement.ai) | [README](projects/model-upgrade-rollback-installer/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
