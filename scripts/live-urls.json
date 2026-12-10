@@ -1,4 +1,5 @@
 {
+ "airgap-package-agent": "https://airgap-package-agent.demo.tanglement.ai",
  "agent-mandate-cryptogram-api": "https://agent-mandate-cryptogram-api.demo.tanglement.ai",
  "rpc-node-failover-router": "https://rpc-node-failover-router.demo.tanglement.ai",
  "support-agent-blast-radius": "https://support-agent-blast-radius.demo.tanglement.ai",
