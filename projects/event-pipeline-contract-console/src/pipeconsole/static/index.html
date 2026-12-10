@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event pipeline contract console</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--dim:#66665f;--line:#e2e2dc;--bad:#b3261e;--warn:#8a5a00;--ok:#1d6b34;--accent:#2d4ea8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--dim);font-weight:600}
+tbody.pick tr{cursor:pointer}tbody.pick tr.on{background:#eef1fb}
+.tag{font-weight:600;white-space:nowrap}.contract_broken,.bad{color:var(--bad)}.lagging,.cost_spike{color:var(--warn)}.healthy,.good{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;margin:6px 6px 0 0}
+button.alt{background:#fff;color:var(--accent)}button:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;min-height:150px;font:12px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+code{font-size:12px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Event pipeline contract console</h1>
+<p>Which pipeline is behind, which one broke its data contract, and which one costs too much. Code decides, a model explains, you approve.</p>
+<p class="dim">Fictional pipelines for a membership platform for creators. Nothing real is changed.</p>
+
+<section>
+<table><thead><tr><th>Pipeline</th><th>Status</th><th>Behind</th><th>Contract breaks</th><th>Cost a day</th><th>Who hears</th></tr></thead><tbody class="pick" id="list"></tbody></table>
+</section>
+
+<section id="detail">
+<h2 id="title"></h2>
+<p class="dim" id="route"></p>
+<p id="note"></p>
+<p class="dim" id="source"></p>
+<p><b>Proposed fix:</b> <span id="fix"></span></p>
+<button id="ask">Ask the model</button><button class="alt" id="approve">Approve</button><button class="alt" id="reject">Reject</button>
+<p class="dim" id="log"></p>
+</section>
+
+<div class="grid">
+<section><h2>Lag</h2><table id="lag"></table></section>
+<section><h2>Cost</h2><table id="cost"></table></section>
+</div>
+
+<section>
+<h2>Data contract</h2>
+<p class="dim" id="schema"></p>
+<div id="breaks"></div>
+<p>Edit the sample events and check them against the contract:</p>
+<textarea id="events" spellcheck="false" aria-label="Sample events"></textarea>
+<button id="check">Check events</button> <span class="bad" id="error"></span>
+</section>
+
+<section><h2 id="evaltitle">Eval</h2><table id="eval"></table></section>
+<p class="dim"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/event-pipeline-contract-console">Code and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const label = s => s.replace(/_/g, ' ');
+const span = s => s >= 3600 ? (s/3600).toFixed(1)+' h' : s >= 60 ? Math.round(s/60)+' min' : s+' s';
+let actions = {}, current = null, proposed = null;
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+  return r.json();
+}
+const rows = pairs => pairs.map(([k,v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+function setFix(id) { proposed = id; $('fix').textContent = actions[id]; $('approve').disabled = $('reject').disabled = id === 'no_action'; }
+function showContract(c) {
+  $('breaks').innerHTML = c.broken
+    ? `<p class="bad tag">${c.broken} of ${c.checked} events break the contract</p><table><tr><th>Field</th><th>Problem</th><th>Events</th><th>Who reads it</th></tr>${c.breaks.map(b => `<tr><td><code>${esc(b.field)}</code></td><td>${esc(b.problem)}</td><td>${b.events}</td><td>${esc(b.readers.join(', ') || 'no known reader')}</td></tr>`).join('')}</table>`
+    : `<p class="good tag">All ${c.checked} events match the contract</p>`;
+  if (c.new_fields.length) $('breaks').innerHTML += `<p class="dim">New fields, allowed: ${esc(c.new_fields.join(', '))}</p>`;
+}
+async function pick(id) {
+  const a = await api('/api/pipelines/' + id);
+  current = id;
+  document.querySelectorAll('#list tr').forEach(t => t.classList.toggle('on', t.dataset.id === id));
+  $('title').textContent = a.title + ': ' + label(a.status);
+  $('route').textContent = a.route;
+  $('note').textContent = a.story;
+  $('source').textContent = '';
+  $('log').textContent = '';
+  $('error').textContent = '';
+  setFix(a.fixes[0]);
+  const l = a.lag, c = a.cost;
+  $('lag').innerHTML = rows([['Events waiting', l.events_waiting.toLocaleString()], ['Behind', span(l.seconds_behind)+' (target '+span(l.slo_seconds)+')'], ['Arriving', l.arriving_per_s.toLocaleString()+' a second'], ['Handled', l.capacity_per_s.toLocaleString()+' a second'], ['Consumers / partitions', l.consumers+' / '+l.partitions], ['Consumers needed', l.consumers_needed]]);
+  $('cost').innerHTML = rows([['Today', '$'+c.per_day_usd+' a day'], ['Usual', '$'+c.usual_usd+' a day'], ['Times usual', c.times_usual+'x'], ['Per million events', '$'+c.usd_per_million_events], ['Small files', c.small_files.toLocaleString()]]);
+  $('schema').innerHTML = Object.entries(a.schema).map(([k,r]) => `<code>${esc(k)}: ${esc(r.type)}${r.values ? ' ('+esc(r.values.join(' | '))+')' : ''}</code>`).join(' &middot; ');
+  showContract(a.contract);
+  $('events').value = '[\n' + a.sample.map(e => ' ' + JSON.stringify(e)).join(',\n') + '\n]';
+}
+async function start() {
+  const d = await api('/api/pipelines');
+  actions = d.actions;
+  $('list').innerHTML = d.pipelines.map(a => `<tr data-id="${a.id}" tabindex="0"><td>${esc(a.title)}<br><span class="dim">${a.kind}</span></td><td class="tag ${a.status}">${label(a.status)}</td><td>${span(a.lag.seconds_behind)}</td><td>${a.contract.broken} of ${a.contract.checked}</td><td>$${a.cost.per_day_usd} (${a.cost.times_usual}x)</td><td>${a.page === 'page' ? 'page on-call' : a.page === 'ticket' ? 'ticket' : 'nobody'}</td></tr>`).join('');
+  $('list').querySelectorAll('tr').forEach(t => { t.onclick = () => pick(t.dataset.id); t.onkeydown = e => { if (e.key === 'Enter') pick(t.dataset.id); }; });
+  await pick(d.pipelines[0].id);
+  const e = await api('/api/eval');
+  $('evaltitle').textContent = `Eval: ${e.passed} of ${e.total} labelled cases pass`;
+  $('eval').innerHTML = '<tr><th>Pipeline</th><th>Expected</th><th>Got</th><th></th></tr>' + e.rows.map(r => `<tr><td>${esc(r.pipeline)}</td><td>${esc(label(r.expected))}</td><td>${esc(label(r.got))}</td><td class="tag ${r.pass ? 'good' : 'bad'}">${r.pass ? 'pass' : 'fail'}</td></tr>`).join('');
+}
+$('ask').onclick = async () => {
+  const id = current;
+  $('ask').disabled = true;
+  $('source').textContent = 'Asking the model (a small free one, it can take a while)...';
+  try {
+    const r = await api(`/api/pipelines/${id}/explain`, {});
+    if (id === current) { $('note').textContent = r.note; $('source').textContent = r.source; setFix(r.action); }
+  } catch (e) { $('source').textContent = 'Could not ask: ' + e.message; }
+  $('ask').disabled = false;
+};
+async function decide(approve) {
+  const r = await api(`/api/pipelines/${current}/decide`, {action: proposed, approve});
+  $('log').textContent = `${r.entry.at}: ${r.entry.decision} "${label(r.entry.action)}" on ${r.entry.pipeline}; ${r.entry.effect}.`;
+}
+$('approve').onclick = () => decide(true);
+$('reject').onclick = () => decide(false);
+$('check').onclick = async () => {
+  $('error').textContent = '';
+  try {
+    const events = JSON.parse($('events').value);
+    if (!Array.isArray(events)) throw new Error('give a list of events');
+    showContract((await api(`/api/pipelines/${current}/check`, {events})).contract);
+  } catch (e) { $('error').textContent = e.message; }
+};
+start();
+</script>
+</body>
+</html>
