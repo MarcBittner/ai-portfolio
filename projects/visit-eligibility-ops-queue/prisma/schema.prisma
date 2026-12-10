@@ -1,0 +1,42 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Check {
+  id         Int       @id @default(autoincrement())
+  batch      String
+  visitRef   String
+  patient    String
+  payer      String
+  visitAt    DateTime
+  status     String    @default("QUEUED")
+  attempts   Int       @default(0)
+  round      Int       @default(1)
+  runAt      DateTime  @default(now())
+  leaseUntil DateTime?
+  worker     String?
+  reasons    String[]  @default([])
+  response   Json?
+  createdAt  DateTime  @default(now())
+  events     Event[]
+
+  @@unique([batch, visitRef])
+  @@index([status, runAt])
+}
+
+model Event {
+  id      Int      @id @default(autoincrement())
+  checkId Int
+  at      DateTime @default(now())
+  actor   String
+  detail  String
+  check   Check    @relation(fields: [checkId], references: [id], onDelete: Cascade)
+
+  @@index([checkId])
+}

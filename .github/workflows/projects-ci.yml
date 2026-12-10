@@ -183,6 +183,29 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  visit-eligibility-ops-queue:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/visit-eligibility-ops-queue
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npx prisma db execute --file prisma/migrations/0001_init/migration.sql --schema prisma/schema.prisma
+      - run: npm test
+      - run: npm run eval
+
   signup-billing-event-flow:
     runs-on: ubuntu-latest
     defaults:
