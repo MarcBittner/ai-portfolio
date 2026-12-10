@@ -66,6 +66,7 @@
  "device-trust-gate-desk": "A",
  "diligence-memo-agent": "A",
  "dispatch-ask-ship-loop": "B",
+ "distributor-order-intake-queue": "A",
  "draw-request-work-verifier": "B",
  "durable-agent-run-sandbox": "A",
  "durable-runtime-fleet-lab": "B",
