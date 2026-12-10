@@ -859,6 +859,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 672 | **care-infra-scorecard-desk** | An infrastructure manager usually has the error budgets in one dashboard, the incident writeups in a folder and the cloud bill in a spreadsheet. | FastAPI · UI · LLM | [open ↗](https://care-infra-scorecard-desk.demo.tanglement.ai) | [README](projects/care-infra-scorecard-desk/README.md) |
 | 673 | **cloud-ai-activity-triage** | Alert triage for the AI inside a cloud account: detections as code catch agents, integrations and model API keys misbehaving, a model drafts the note, and a person approves containment. | FastAPI · UI · LLM | [open ↗](https://cloud-ai-activity-triage.demo.tanglement.ai) | [README](projects/cloud-ai-activity-triage/README.md) |
 | 674 | **self-healing-login-workflow** | An automation signs in to a vendor's admin console, enters a one-time code and rotates a service account password. | FastAPI · UI · LLM | [open ↗](https://self-healing-login-workflow.demo.tanglement.ai) | [README](projects/self-healing-login-workflow/README.md) |
+| 675 | **agent-run-engine** | A distributed engine for AI agent runs on MongoDB: kill or freeze a worker mid-run and watch leases, fencing and checkpoints keep the run correct. | FastAPI · MongoDB · UI · LLM | [open ↗](https://agent-run-engine.demo.tanglement.ai) | [README](projects/agent-run-engine/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
