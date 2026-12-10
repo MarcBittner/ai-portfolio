@@ -80,3 +80,11 @@ def test_review_rejects_invented_numbers(monkeypatch):
         "text": "There were 999 incidents.", "tier": "free", "label": "m"})
     out = review.write(r, b.record, use_model=True)
     assert "999" not in out["text"] and "not in the record" in out["by"]
+
+
+def test_review_rejects_commands_that_never_ran(monkeypatch):
+    b = Broker()
+    r = ask(b)
+    monkeypatch.setattr(review.llm, "chat", lambda *a, **k: {
+        "text": "Commands were run, but one was blocked.", "tier": "free", "label": "m"})
+    assert "none did" in review.write(r, b.record, use_model=True)["by"]
