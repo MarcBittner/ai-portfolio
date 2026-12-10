@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commitment coverage explorer</title>
+<style>
+:root { --ink:#1b2430; --mute:#5b6675; --line:#d9dee5; --ok:#1d7a46; --bad:#b3261e; --acc:#1f5fbf; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:#f6f7f9; }
+header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; }
+h1 { font-size:20px; margin:0 0 2px; }
+header p { margin:0; color:var(--mute); }
+nav { display:flex; gap:4px; padding:0 24px; background:#fff; border-bottom:1px solid var(--line); }
+nav button { border:0; background:none; padding:10px 14px; font:inherit; cursor:pointer; border-bottom:3px solid transparent; }
+nav button[aria-selected="true"] { border-color:var(--acc); font-weight:600; }
+main { padding:20px 24px; max-width:1100px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; }
+.card .v { font-size:24px; font-weight:650; margin:4px 0; }
+.card .l { color:var(--mute); font-size:13px; }
+.math { font-size:13px; background:#f1f4f8; border-radius:6px; padding:8px; margin-top:8px; }
+.math dt { color:var(--mute); }
+.row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+button.b { font:inherit; font-size:13px; padding:5px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+button.p { background:var(--acc); color:#fff; border-color:var(--acc); }
+table { border-collapse:collapse; width:100%; background:#fff; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); font-size:14px; }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+.ok { color:var(--ok); } .bad { color:var(--bad); }
+.hint { border-left:4px solid var(--acc); background:#eef3fc; padding:8px 12px; border-radius:4px; margin:10px 0; }
+.explain { font-size:14px; margin-top:8px; border-top:1px dashed var(--line); padding-top:8px; }
+.tag { display:inline-block; font-size:12px; padding:1px 6px; border-radius:10px; background:#eef0f3; color:var(--mute); }
+label { font-size:14px; }
+section { margin-bottom:22px; }
+h2 { font-size:16px; margin:0 0 10px; }
+.steps { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:14px; }
+.steps ol { margin:4px 0 0; padding-left:20px; }
+svg { background:#fff; border:1px solid var(--line); border-radius:8px; }
+footer { padding:16px 24px; color:var(--mute); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Commitment coverage explorer</h1>
+  <p>How much of a cloud bill a commitment covers, what it saves, and the math behind every number. All data is synthetic.</p>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="coverage" aria-selected="true">1. Coverage today</button>
+  <button role="tab" data-tab="plan" aria-selected="false">2. Plan a commitment</button>
+  <button role="tab" data-tab="exp" aria-selected="false">3. Flag and experiment</button>
+</nav>
+<main>
+  <div class="steps"><b>Try this (3 minutes)</b><ol>
+    <li>Coverage today: press <i>Show math</i> on Coverage, then <i>Explain</i>. The model writes the sentence; code checks every figure in it.</li>
+    <li>Plan a commitment: pick a term, read the recommendation, then raise <i>usage drop</i> to 30% and see the downside.</li>
+    <li>Flag and experiment: read the hypothesis, press <i>Accept recommendation</i> on the plan tab, and watch the counts move.</li>
+  </ol></div>
+  <div id="coverage"></div>
+  <div id="plan" hidden></div>
+  <div id="exp" hidden></div>
+</main>
+<footer>Model answers come from a shared gateway and are labelled with the tier that answered. <button class="b" id="reset">Reset</button></footer>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const state = { term: "1y", drop: 0 };
+async function j(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(url + " " + r.status);
+  return r.json();
+}
+const post = (url, body) => j(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+function card(m) {
+  const inputs = Object.entries(m.inputs).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  return `<div class="card" data-metric="${m.id}">
+    <div class="l">${esc(m.label)}</div><div class="v">${esc(m.value)}</div>
+    <div class="row"><button class="b" data-act="math">Show math</button><button class="b" data-act="explain">Explain</button></div>
+    <div class="math" hidden><div><b>${esc(m.formula)}</b></div><dl>${inputs}</dl></div>
+    <div class="explain" hidden></div></div>`;
+}
+
+function wireCards(root) {
+  root.querySelectorAll(".card[data-metric]").forEach(c => {
+    $('[data-act="math"]', c).onclick = () => { const m = $(".math", c); m.hidden = !m.hidden; };
+    $('[data-act="explain"]', c).onclick = async () => {
+      const box = $(".explain", c); box.hidden = false; box.textContent = "Asking the model...";
+      try {
+        const r = await post("/api/explain", { metric: c.dataset.metric, term: state.term, drop: state.drop });
+        const checks = r.checks.map(k => `<li class="${k.ok ? "ok" : "bad"}">${k.ok ? "pass" : "fail"}: ${esc(k.check)}${k.detail ? " (" + esc(k.detail) + ")" : ""}</li>`).join("");
+        box.innerHTML = `<div>${esc(r.text)}</div>
+          <div class="row"><span class="tag">source: ${esc(r.source)}</span><span class="tag">tier: ${esc(r.tier)}</span><span class="tag">${esc(r.label)}</span></div>
+          ${r.note ? `<div class="l">${esc(r.note)}</div>` : ""}
+          ${r.rejected ? `<div class="l">Rejected draft: <i>${esc(r.rejected)}</i></div>` : ""}
+          <ul class="l">${checks}</ul>`;
+      } catch (e) { box.textContent = "Explain failed: " + e.message; }
+    };
+  });
+}
+
+async function renderCoverage() {
+  const d = await j("/api/overview");
+  const rows = d.services.map(s => `<tr><td>${esc(s.name)}</td><td>${s.eligible ? "yes" : "no"}</td><td class="n">${s.total_s}</td><td class="n">${s.share_s}</td></tr>`).join("");
+  const checks = d.checks.map(c => `<li class="${c.ok ? "ok" : "bad"}">${c.ok ? "pass" : "FAIL"}: ${esc(c.check)}</li>`).join("");
+  const el = $("#coverage");
+  el.innerHTML = `<section><h2>Current commitment: ${esc(d.current.term)} at ${d.current.per_hour}/hour</h2>
+    <div class="grid">${d.metrics.map(card).join("")}</div></section>
+    <section><h2>Last 30 days by service (bill ${d.grand_s}, eligible for commitments ${d.eligible_s})</h2>
+    <table><thead><tr><th>Service</th><th>Commitment-eligible</th><th class="n">On-demand cost</th><th class="n">Share</th></tr></thead><tbody>${rows}</tbody></table></section>
+    <section><h2>Accuracy checks run on every load</h2><ul>${checks}</ul></section>`;
+  wireCards(el);
+}
+
+function curve(points, pick) {
+  const w = 520, h = 160, maxX = points[points.length - 1].cph || 1;
+  const ys = points.map(p => p.savings), lo = Math.min(0, ...ys), hi = Math.max(...ys) || 1;
+  const X = x => 30 + (x / maxX) * (w - 40), Y = y => h - 20 - ((y - lo) / (hi - lo)) * (h - 40);
+  const path = points.map((p, i) => (i ? "L" : "M") + X(p.cph).toFixed(1) + " " + Y(p.savings).toFixed(1)).join(" ");
+  return `<svg width="${w}" height="${h}" role="img" aria-label="Net savings by commitment level">
+    <line x1="30" x2="${w - 10}" y1="${Y(0)}" y2="${Y(0)}" stroke="#bbb"/>
+    <path d="${path}" fill="none" stroke="#1f5fbf" stroke-width="2"/>
+    <line x1="${X(pick)}" x2="${X(pick)}" y1="10" y2="${h - 20}" stroke="#1d7a46" stroke-dasharray="4 3"/>
+    <text x="34" y="14" font-size="11" fill="#5b6675">net savings vs commitment per hour (dashed: recommended)</text></svg>`;
+}
+
+async function renderPlan() {
+  const d = await j(`/api/recommend?term=${state.term}&drop=${state.drop}`);
+  const el = $("#plan");
+  const terms = [["30d", "30 days"], ["1y", "1 year"], ["3y", "3 years"]].map(([k, l]) =>
+    `<label><input type="radio" name="term" value="${k}" ${k === state.term ? "checked" : ""}> ${l}</label>`).join(" ");
+  const be = d.metrics.find(m => m.id === "breakeven");
+  const hint = d.arm === "hint" ? `<div class="hint" id="be-hint">Break-even: this commitment pays off as long as you use at least <b>${be.value}</b> of it. Last 30 days you would have used ${d.metrics.find(m => m.id === "rec_util").value}.</div>` : "";
+  el.innerHTML = `<section><h2>Plan a ${esc(d.term)}</h2>
+    <div class="row">${terms}</div>
+    <div class="row"><label>Usage drop to test: <input id="drop" type="range" min="0" max="0.6" step="0.05" value="${state.drop}"> <b>${Math.round(state.drop * 100)}%</b></label></div>
+    ${hint}
+    ${d.stressed_negative ? `<div class="hint bad">At this drop the commitment loses money versus staying on-demand.</div>` : ""}
+    <div class="grid">${d.metrics.map(card).join("")}</div>
+    <div class="row"><button class="b p" id="accept">Accept recommendation</button><span class="l" id="accepted"></span></div></section>
+    <section>${curve(d.curve, d.cph)}</section>
+    <p class="l">Experiment arm for this browser: <b>${esc(d.arm)}</b> (flag mode ${esc(d.flag.mode)}).</p>`;
+  el.querySelectorAll('input[name="term"]').forEach(r => r.onchange = () => { state.term = r.value; renderPlan(); });
+  $("#drop", el).onchange = e => { state.drop = Number(e.target.value); if (state.drop > 0) post("/api/event", { event: "stress_viewed" }); renderPlan(); };
+  $("#accept", el).onclick = async () => { await post("/api/event", { event: "accepted" }); $("#accepted").textContent = "Recorded. See tab 3."; };
+  wireCards(el);
+}
+
+async function renderExp() {
+  const d = await j("/api/experiment");
+  const row = (k, a) => `<tr><td>${k}</td><td class="n">${a.exposed}</td><td class="n">${a.accepted}</td><td class="n">${(a.accept_rate * 100).toFixed(1)}%</td><td class="n">${(a.stress_rate * 100).toFixed(1)}%</td><td class="n">${a.live_exposed}</td></tr>`;
+  const modes = ["off", "on", "experiment"].map(m => `<label><input type="radio" name="mode" value="${m}" ${m === d.flag.mode ? "checked" : ""}> ${m}</label>`).join(" ");
+  const el = $("#exp");
+  el.innerHTML = `<section><h2>Flag <code>${esc(d.flag.key)}</code></h2><div class="row">${modes}</div>
+    <p class="l">off: nobody sees the break-even hint · on: everyone does · experiment: a stable 50/50 split by browser.</p></section>
+    <section><h2>Hypothesis</h2><p>${esc(d.hypothesis)}</p>
+    <table><thead><tr><th>Arm</th><th class="n">Exposed</th><th class="n">Accepted</th><th class="n">Accept rate</th><th class="n">Checked downside</th><th class="n">Live exposures</th></tr></thead>
+    <tbody>${row("control (no hint)", d.arms.control)}${row("hint", d.arms.hint)}</tbody></table>
+    <p>z (acceptance) = <b>${d.z_accept}</b> · z (guardrail: checked downside) = <b>${d.z_guardrail}</b></p>
+    <p><b>${esc(d.verdict)}</b></p><p class="l">${esc(d.note)}</p></section>`;
+  el.querySelectorAll('input[name="mode"]').forEach(r => r.onchange = async () => { await post("/api/flag", { mode: r.value }); renderExp(); });
+}
+
+const renders = { coverage: renderCoverage, plan: renderPlan, exp: renderExp };
+document.querySelectorAll("nav button").forEach(b => b.onclick = async () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  for (const k of Object.keys(renders)) $("#" + k).hidden = k !== b.dataset.tab;
+  if (b.dataset.tab === "plan") await post("/api/event", { event: "exposed" });
+  await renders[b.dataset.tab]();
+});
+$("#reset").onclick = async () => { await post("/api/reset", {}); state.term = "1y"; state.drop = 0; renderCoverage(); };
+renderCoverage();
+</script>
+</body>
+</html>
