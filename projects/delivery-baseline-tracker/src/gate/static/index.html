@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team delivery baseline</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px 24px;max-width:1200px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.case{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--fg);padding:8px 10px;border-radius:6px;margin-bottom:6px;cursor:pointer}
+.case.on{border-color:var(--acc);background:#1b2838}.case small{display:block;color:var(--mute)}
+button.act{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;margin-right:8px}
+button.alt{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 14px;cursor:pointer;margin-right:8px}
+pre{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:6px 0}
+.chk{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.chk b{min-width:18px}.ok{color:var(--ok)}.no{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute);margin-left:6px}
+.note{color:var(--mute);font-size:13px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.card{border:1px solid var(--line);border-radius:8px;padding:10px}.card b{display:block;font-size:26px}.card span{color:var(--mute);font-size:12px}
+.bar{display:grid;grid-template-columns:150px 1fr 110px;gap:8px;align-items:center;margin:4px 0;font-size:13px}.bar i{display:block;height:14px;border-radius:3px;background:var(--acc)}.bar.slow i{background:var(--bad)}.bar.slow{font-weight:700}
+.weeks{display:flex;gap:8px;align-items:flex-end;height:76px;margin:6px 0}.weeks div{flex:1;background:#2f4f73;border-radius:3px 3px 0 0;text-align:center;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+</style></head><body>
+<header><h1 id="t"></h1><p id="tag"></p></header>
+<main><aside>
+<div class="panel"><h2>Teams</h2><div id="cases"></div></div>
+<div class="panel"><h2>Bad proposals</h2><p class="note">Hand-made wrong answers. Each must be rejected.</p><div id="bad"></div><div id="badout"></div></div>
+</aside><section>
+<div class="panel"><h2 id="il"></h2><div id="body"></div>
+<p><button class="act" id="go">Set targets</button><button class="alt" id="gom">Ask the model first</button></p><p class="note" id="hint"></p></div>
+<div class="panel" id="res" hidden></div>
+<div class="panel"><h2>Audit</h2><div id="audit" class="note">Nothing approved yet.</div></div>
+<div class="panel"><h2>Eval (offline, reproducible)</h2><div id="eval" class="note">loading</div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let cases=[],cur=null,meta={},run=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+async function init(){
+ meta=await j("/api/meta");document.title=meta.title;$("t").textContent=meta.title;$("tag").textContent=meta.tagline;$("il").textContent=meta.input_label;
+ cases=await j("/api/cases");$("cases").innerHTML=cases.map(c=>`<button class="case" data-id="${c.id}"><b>${esc(c.title)}</b>${c.guided?'<span class="tag">start here</span>':''}<small>${esc(c.blurb)}</small></button>`).join("");
+ document.querySelectorAll(".case").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+ pick(cases[0].id);
+ const bad=await j("/api/bad-proposals");$("bad").innerHTML=bad.map(b=>`<button class="alt" style="margin-bottom:6px;width:100%;text-align:left" data-id="${b.id}">${esc(b.title)}</button>`).join("");
+ document.querySelectorAll("#bad button").forEach(b=>b.onclick=async()=>{const r=await post("/api/bad-proposals",{id:b.dataset.id});$("badout").innerHTML=`<pre><b class="${r.accepted?'no':'ok'}">${r.accepted?'ACCEPTED (gate failed)':'REJECTED'}</b> ${esc(r.title)}\n${esc(r.reason)}</pre>`});
+ loadEval();loadAudit();
+}
+function pick(id){cur=cases.find(c=>c.id==id);document.querySelectorAll(".case").forEach(b=>b.classList.toggle("on",b.dataset.id==id));
+ $("body").innerHTML=`<p class="note">${esc(cur.blurb)}</p>`+dash(cur);$("res").hidden=true;$("hint").textContent=""}
+function dash(c){const m=c.metrics,L=meta.stage_labels,max=Math.max(...Object.values(m.stages)),top=Math.max(...m.weekly);
+ const card=(v,l)=>`<div class="card"><b>${v}</b><span>${l}</span></div>`;
+ return `<div class="cards">${card(m.cycle_time_hours+"h","cycle time, median")}${card(m.prs_per_week,"throughput: merged PRs a week")}${card(m.deploys_per_week,"deploys a week")}</div>
+ <h2>Where the time goes (median hours per pull request)</h2>${Object.entries(m.stages).map(([k,v])=>`<div class="bar ${k==m.bottleneck?'slow':''}"><span>${L[k]}</span><span><i style="width:${v*100/max}%"></i></span><span>${v}h${k==m.bottleneck?' · bottleneck':''}</span></div>`).join("")}
+ <h2 style="margin-top:12px">Merged per week</h2><div class="weeks">${m.weekly.map((n,i)=>`<div style="height:${top?n*100/top:0}%">${n}</div>`).join("")}</div>
+ <details><summary class="note">First 8 of ${m.prs} pull requests</summary><table><tr><th>PR</th><th>title</th><th>author</th><th>coding</th><th>review wait</th><th>CI</th><th>release wait</th></tr>${c.sample.map(p=>`<tr><td>#${p.id}</td><td>${esc(p.title)}</td><td>${p.author}</td><td>${p.coding}h</td><td>${p.review_wait}h</td><td>${p.ci}h</td><td>${p.release_wait}h</td></tr>`).join("")}</table></details>`}
+async function go(m){$("hint").textContent=m?"Asking the shared small model (CPU, can take up to a minute)...":"";$("go").disabled=$("gom").disabled=true;
+ try{run=await post("/api/run",{case:cur.id,use_model:m});show(run)}finally{$("go").disabled=$("gom").disabled=false;$("hint").textContent=""}}
+$("go").onclick=()=>go(false);$("gom").onclick=()=>go(true);
+function checks(r){return r.checks.map(c=>`<div class="chk"><b class="${c.ok?'ok':'no'}">${c.ok?'✓':'✗'}</b><div><b>${esc(c.name)}</b><br><span class="note">${esc(c.detail)}</span></div></div>`).join("")}
+function show(r){let h="";
+ if(r.abstain){h=`<h2>Result</h2><p><b>No change proposed.</b> ${esc(r.deterministic.reason)}</p>`}
+ else{const ch=r.chosen,e=ch&&r[ch];
+  if(r.model)h+=`<p class="note"><b>Model:</b> ${esc(r.model.label)}</p>`;
+  if(e){h+=`<h2>${ch=="model"?"Model proposal":"Deterministic proposal"} <span class="tag">verified</span></h2><pre>${esc(JSON.stringify(e.proposal,null,2))}</pre>
+  <h2>Checks run by code</h2>${checks(e.result)}<p><b>${esc(e.result.summary)}</b></p>
+  <h2>${esc(meta.plan_label)}</h2><pre>${esc(e.result.plan.map((s,i)=>(i+1)+". "+s).join("\n"))}</pre>
+  <p id="dec"><button class="act" id="ap">${esc(meta.approve_label)}</button><button class="alt" id="rj">Reject</button></p>`}
+  else h+=`<p class="no"><b>No proposal passed verification.</b> ${esc(r.deterministic.reason||"")}</p>`}
+ $("res").innerHTML=h;$("res").hidden=false;
+ if($("ap")){$("ap").onclick=()=>decide(true);$("rj").onclick=()=>decide(false)}}
+async function decide(a){const r=await post("/api/decide",{run:run.id,approve:a});$("dec").innerHTML=`<b>${r.decision}</b> (simulated, nothing external changed)`;loadAudit()}
+async function loadAudit(){const a=await j("/api/audit");if(a.length)$("audit").innerHTML="<table><tr><th>time (UTC)</th><th>case</th><th>decision</th><th>steps</th></tr>"+a.map(x=>`<tr><td>${x.at}</td><td>${esc(x.case)}</td><td>${x.decision}</td><td>${x.steps}</td></tr>`).join("")+"</table>"}
+async function loadEval(){const e=await j("/api/eval");$("eval").innerHTML=`<b class="${e.gate?'ok':'no'}">${e.passed}/${e.total} pass, gate ${e.gate?'passes':'FAILS'}</b><table><tr><th>kind</th><th>id</th><th>want</th><th>got</th></tr>`+e.rows.map(r=>`<tr><td>${r.kind}</td><td>${esc(r.id)}</td><td>${r.want}</td><td class="${r.ok?'ok':'no'}">${r.got}</td></tr>`).join("")+"</table>"}
+init();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
