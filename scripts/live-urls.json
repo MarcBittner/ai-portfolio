@@ -514,6 +514,7 @@
  "booking-change-safety-gate": "https://booking-change-safety-gate.demo.tanglement.ai",
  "ci-failure-repair-agent": "https://ci-failure-repair-agent.demo.tanglement.ai",
  "node-pool-autoscaling-planner": "https://node-pool-autoscaling-planner.demo.tanglement.ai",
+ "lambda-finding-fix-desk": "https://lambda-finding-fix-desk.demo.tanglement.ai",
  "psirt-advisory-desk": "https://psirt-advisory-desk.demo.tanglement.ai",
  "soc-investigation-agent": "https://soc-investigation-agent.demo.tanglement.ai",
  "marketplace-security-agent-desk": "https://marketplace-security-agent-desk.demo.tanglement.ai",
