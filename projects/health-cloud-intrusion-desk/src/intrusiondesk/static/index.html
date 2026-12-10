@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detection and response for a therapy marketplace</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5d6b79;--line:#dde2e8;--bad:#b3261e;--ok:#17703a;--acc:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:24px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.tag{display:inline-block;border-radius:5px;padding:0 7px;font-size:12px;font-weight:600;background:#eef1f5}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.sev{background:var(--bad);color:#fff}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;margin:3px 6px 3px 0;cursor:pointer}
+button.alt{background:#e5e9f0;color:var(--ink)}
+label{display:block;margin:6px 0}pre{background:#f0f2f5;padding:8px;border-radius:6px;overflow-x:auto;font-size:12px}
+.box{border-left:4px solid var(--acc);padding:8px 12px;background:#f3f6ff;margin-top:8px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Detection and incident response for a therapy marketplace</h1>
+<p>A support laptop runs a fake invoice viewer. Two hours later a copy of the therapy session notes database is shared with a stranger's cloud account. This page shows how it is caught, what the responder does, and which guardrail would have stopped it earlier.</p>
+<p class="mute">Every company, person, account and event here is invented. No action touches a real system.</p>
+
+<section><h2>1. The incident, joined across laptop, network and cloud</h2><p id="summary"></p><div class="tablewrap"><table id="timeline"></table></div></section>
+
+<section><h2>2. Where the architecture is exposed</h2>
+<p>Switch on a guardrail and the same attack is replayed against it. Earlier is better, and each one has a price.</p>
+<div id="guards"></div><p id="verdict" aria-live="polite"></p><div class="tablewrap"><table id="steps"></table></div></section>
+
+<section><h2>3. Tell engineering and compliance</h2>
+<p>A language model drafts the update. Code checks every cited event and refuses claims the evidence does not support.</p>
+<button id="draft">Draft update</button><button id="bad" class="alt">Simulate a wrong model draft</button><div id="note" aria-live="polite"></div></section>
+
+<section><h2>4. Contain it, with approval</h2>
+<label><input type="checkbox" id="ic"> I am the incident commander</label><div id="contain"></div><div id="contained" aria-live="polite"></div></section>
+
+<section><h2>5. Detections as code</h2><p class="mute">Each rule ships with events that must fire it, events that must not, and what it misses.</p><div class="tablewrap"><table id="rules"></table></div></section>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+async function replay(){
+  const on=[...document.querySelectorAll('.g:checked')].map(x=>x.value);
+  const r=await(await post('/api/replay',{guardrails:on})).json();
+  $('steps').innerHTML='<tr><th>Time</th><th>Attack step</th><th>Outcome</th></tr>'+r.steps.map(s=>`<tr><td>${s.time}</td><td>${s.event} ${esc(s.action)}</td><td class="${s.outcome==='succeeds'?'bad':'ok'}">${s.outcome}</td></tr>`).join('');
+  $('verdict').innerHTML=(r.patient_data_leaves?'<b class="bad">Patient data leaves the company.</b>':'<b class="ok">Patient data stays inside.</b>')+(r.stopped_at?` Attack stopped at ${r.stopped_at}.`:'')+` Normal work blocked: ${r.normal_work_blocked.join(', ')||'none'}.`;
+}
+async function draft(bad){
+  $('note').innerHTML='<p class="mute">Writing…</p>';
+  const r=await(await post('/api/note',{simulate_bad:bad})).json();
+  $('note').innerHTML=(r.rejected?`<p class="bad"><b>Draft rejected:</b> ${esc(r.rejected.reasons.join('; '))}</p><pre style="white-space:pre-wrap">${esc(r.rejected.draft)}</pre>`:'')+`<div class="box">${esc(r.text)}</div><p class="mute">Written by ${esc(r.written_by)}</p>`;
+}
+(async()=>{
+  const s=await(await fetch('/api/state')).json(), i=s.incident;
+  $('summary').innerHTML=`<span class="tag sev">${i.severity}</span> ${i.alerts} alerts across ${i.surfaces.join(', ')} are one incident: ${esc(i.identities.join(' → '))}. Patient data involved.`;
+  $('timeline').innerHTML='<tr><th>Time</th><th>Event</th><th>Who</th><th>What happened</th><th>Detection</th></tr>'+i.timeline.map(e=>`<tr><td>${e.time}</td><td>${e.id} <span class="tag">${e.source}</span></td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td class="bad">${esc(e.alerts.join('; '))}</td></tr>`).join('');
+  $('guards').innerHTML=s.guardrails.map(g=>`<label><input type="checkbox" class="g" value="${g.id}"> <b>${esc(g.title)}</b><br><span class="mute">Cost: ${esc(g.cost)}</span><details><summary class="mute">${g.kind} (sketch)</summary><pre>${esc(JSON.stringify(g.policy,null,2))}</pre></details></label>`).join('');
+  document.querySelectorAll('.g').forEach(x=>x.onchange=replay);
+  $('contain').innerHTML=s.containment.map(c=>`<button class="alt" data-a="${c.id}">${esc(c.title)}</button>`).join('');
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+    const res=await post('/api/contain',{action:b.dataset.a,approver:$('ic').checked?'incident-commander':''}), r=await res.json();
+    $('contained').insertAdjacentHTML('afterbegin',`<p class="${res.ok?'ok':'bad'}">${esc(r.message||r.detail)}</p>`);
+  });
+  $('rules').innerHTML='<tr><th>Detection</th><th>ATT&CK</th><th>Tests</th><th>Misses</th></tr>'+s.detections.map(d=>`<tr><td>${esc(d.title)}</td><td>${d.technique}</td><td class="${d.tests.passed===d.tests.total?'ok':'bad'}">${d.tests.passed}/${d.tests.total}</td><td>${esc(d.misses)}</td></tr>`).join('');
+  $('draft').onclick=()=>draft(false);$('bad').onclick=()=>draft(true);
+  replay();
+})();
+</script></body></html>
