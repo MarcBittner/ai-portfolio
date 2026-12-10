@@ -615,5 +615,7 @@
  "ai-adoption-ledger": "https://ai-adoption-ledger.demo.tanglement.ai",
  "rollout-reversibility-checker": "https://rollout-reversibility-checker.demo.tanglement.ai",
  "card-pack-wallet-ledger": "https://card-pack-wallet-ledger.demo.tanglement.ai",
- "self-serve-ship-rollback": "https://self-serve-ship-rollback.demo.tanglement.ai"
+ "self-serve-ship-rollback": "https://self-serve-ship-rollback.demo.tanglement.ai",
+ "it-config-as-code-pipeline": "https://it-config-as-code-pipeline.demo.tanglement.ai",
+ "sim-swap-port-out-guard": "https://sim-swap-port-out-guard.demo.tanglement.ai"
 }
