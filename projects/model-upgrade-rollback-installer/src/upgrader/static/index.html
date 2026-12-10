@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model service upgrade installer with automatic rollback</title>
+<style>
+:root{--ink:#17202a;--mute:#5d6b79;--line:#d9e0e7;--bg:#f5f7f9;--ok:#0f7a43;--bad:#b3261e;--warn:#8a5a00;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:960px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}p{margin:4px 0}
+.mute{color:var(--mute);font-size:13px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;overflow-x:auto}
+button,select,input{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px}button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.on,button.go{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.verdict{font-size:20px;font-weight:700;display:inline-block}.verdict::first-letter{text-transform:uppercase}code{font-size:12px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--mute)}.tag:empty{display:none}
+</style></head><body><main>
+<h1>Model service upgrade installer with automatic rollback</h1>
+<p>A clinical risk model runs inside a hospital's own environment. This upgrades it, tests the new version on the hospital's own patients before any traffic moves, and puts everything back if it is not healthy. All patients are synthetic.</p>
+<div class="card"><h2>1. Pick a customer environment</h2><div class="row" id="sites"></div><p class="mute" id="blurb"></p>
+<div class="row" style="margin-top:6px"><label class="mute" for="fault">Break something:</label><select id="fault"></select></div></div>
+<div class="card"><h2>2. Preflight: before anything is touched</h2><table><tbody id="pre"></tbody></table></div>
+<div class="card"><h2>3. Upgrade</h2><div class="row"><input id="approver" aria-label="customer operator" value="J. Rivera (hospital platform team)" size="32"><button class="go" id="run">Approve and upgrade to <span class="rel"></span></button></div>
+<div id="out"></div></div>
+<div class="card" id="notecard" hidden><h2>4. Handoff note to the customer's team</h2><div class="row"><button id="note">Write the note</button><span class="tag" id="notelabel"></span></div><p id="notetext"></p></div>
+<div class="card"><h2>Does the installer get it right?</h2><p class="mute">Nine labelled runs. Anything that does not upgrade must leave the database exactly as it was.</p><button id="eval">Run the eval</button><div id="evalout"></div></div>
+<p class="mute">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/model-upgrade-rollback-installer">README, technical details</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let data,site="regional",unitMap=false,epoch=0;
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||j.error||"request failed ("+r.status+")");return j}
+const mark=s=>s==="ok"||s===true?'<span class="ok">pass</span>':s==="warn"?'<span class="warn">recovered</span>':'<span class="bad">fail</span>';
+const rows=list=>list.map(c=>`<tr><td>${mark(c.ok)}</td><td>${esc(c.check)}</td><td class="mute">${esc(c.detail)}</td></tr>`).join("");
+const body=()=>({site,fault:$("fault").value,unit_map:unitMap,approver:$("approver").value});
+async function refresh(){const mine=++epoch;unitMap=false;$("out").innerHTML="";$("notecard").hidden=true;
+ document.querySelectorAll("#sites button").forEach(b=>b.classList.toggle("on",b.dataset.id===site));
+ $("blurb").textContent=data.sites.find(s=>s.id===site).blurb;
+ const p=await api("/api/preflight",{site,fault:$("fault").value});if(mine===epoch)$("pre").innerHTML=rows(p.checks)}
+async function upgrade(){const mine=++epoch;$("run").disabled=true;$("notecard").hidden=true;$("out").innerHTML='<p class="mute">Upgrading…</p>';
+ try{const r=await api("/api/upgrade",body());if(mine!==epoch)return;
+  const cls=r.outcome==="upgraded"?"ok":r.outcome==="blocked"?"warn":"bad";
+  let h=`<p><span class="verdict ${cls}">${esc(r.outcome)}</span> <span class="mute">${r.reason?"failed check: "+esc(r.reason):""}</span></p><table><tbody>`+
+   r.steps.map(s=>`<tr><td>${mark(s.state)}</td><td>${esc(s.step)}</td><td>${esc(s.detail)}</td></tr>`).join("")+"</tbody></table>";
+  if(r.health.length)h+='<h2 style="margin-top:12px">Health checks on their own data</h2><table><tbody>'+rows(r.health)+"</tbody></table>";
+  h+=`<p class="mute" style="margin-top:8px">Live version: <b>${esc(r.active_version)}</b>. Database hash before <code>${r.fingerprint_before}</code>, after <code>${r.fingerprint_after}</code>${r.restored?" (identical)":""}.</p>`;
+  if(site==="regional"&&r.outcome==="rolled back"&&!unitMap&&$("fault").value==="none")h+='<p><b>Cause:</b> the new version reads creatinine as mg/dL; this site sends µmol/L.</p><button class="go" id="fix">Add the unit mapping to this site\'s config and upgrade again</button>';
+  if(unitMap)h+='<p class="mute">Ran with the unit mapping in this site\'s config.</p>';
+  $("out").innerHTML=h;$("notecard").hidden=false;$("notetext").textContent="";$("notelabel").textContent="";
+  if($("fix"))$("fix").onclick=()=>{unitMap=true;upgrade()};
+ }catch(e){if(mine===epoch)$("out").innerHTML=`<p class="bad">${esc(e.message)}</p>`}finally{$("run").disabled=false}}
+$("run").onclick=()=>upgrade();
+$("note").onclick=async()=>{const mine=epoch;$("note").disabled=true;$("notelabel").textContent="writing…";
+ try{const n=await api("/api/note",body());if(mine===epoch){$("notetext").textContent=n.text;$("notelabel").textContent=n.label}}
+ catch(e){$("notelabel").textContent=e.message}finally{$("note").disabled=false}};
+$("eval").onclick=async()=>{$("eval").disabled=true;$("evalout").innerHTML='<p class="mute">Running…</p>';
+ try{const r=await api("/api/eval");
+  $("evalout").innerHTML="<p>"+Object.entries(r.classes).map(([k,c])=>`${esc(k)}: <b>${c.passed}/${c.total}</b>`).join(" · ")+"</p><table><tr><th></th><th>Environment</th><th>Fault</th><th>Expected</th><th>Got</th></tr>"+
+  r.rows.map(x=>`<tr><td>${mark(x.ok)}</td><td>${esc(x.site)}${x.unit_map?" + unit mapping":""}</td><td>${esc(data.faults[x.fault])}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td></tr>`).join("")+"</table>"}
+ catch(e){$("evalout").innerHTML=`<p class="bad">${esc(e.message)}</p>`}finally{$("eval").disabled=false}};
+(async()=>{data=await api("/api/sites");document.querySelectorAll(".rel").forEach(e=>e.textContent=data.release);
+ $("sites").innerHTML=data.sites.map(s=>`<button data-id="${s.id}">${esc(s.name)}</button>`).join("");
+ $("fault").innerHTML=Object.entries(data.faults).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+ document.querySelectorAll("#sites button").forEach(b=>b.onclick=()=>{site=b.dataset.id;refresh()});$("fault").onchange=refresh;refresh()})();
+</script></body></html>
