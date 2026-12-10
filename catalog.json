@@ -1,5 +1,10 @@
 [
   {
+    "name": "billing-credit-triage-desk",
+    "tag": "A support agent reads a billing ticket, proposes a credit and waits for a person to approve it, logging handling time before and after.",
+    "url": "https://billing-credit-triage-desk.demo.tanglement.ai"
+  },
+  {
     "name": "agent-mandate-cryptogram-api",
     "tag": "A payment API for AI agents: the user signs a mandate, code decides each purchase, and the agent gets a single-use cryptogram without ever seeing the card number.",
     "url": "https://agent-mandate-cryptogram-api.demo.tanglement.ai"
