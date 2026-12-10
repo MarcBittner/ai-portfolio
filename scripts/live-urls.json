@@ -722,5 +722,6 @@
  "behavior-graph-hunt-agent": "https://behavior-graph-hunt-agent.demo.tanglement.ai",
  "demurrage-invoice-auditor": "https://demurrage-invoice-auditor.demo.tanglement.ai",
  "field-station-access-desk": "https://field-station-access-desk.demo.tanglement.ai",
- "support-reply-writing-assistant": "https://support-reply-writing-assistant.demo.tanglement.ai"
+ "support-reply-writing-assistant": "https://support-reply-writing-assistant.demo.tanglement.ai",
+ "instrument-burst-lineage-queue": "https://instrument-burst-lineage-queue.demo.tanglement.ai"
 }
