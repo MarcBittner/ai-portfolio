@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First six weeks in an inherited codebase</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--ink:#e6edf3;--mut:#8b98a5;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1050px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border-radius:8px;padding:14px;margin:12px 0}.mut{color:var(--mut)}.small{font-size:13px}
+button{background:#21303f;color:var(--ink);border:1px solid #33475b;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button.on{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px}.ok{background:#12351d;color:var(--ok)}.bad{background:#3d1517;color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 8px;border-bottom:1px solid #2a3846;text-align:left;vertical-align:top}
+pre{background:#0f1419;border-radius:6px;padding:10px;overflow:auto;font-size:12px;margin:8px 0 0;white-space:pre-wrap}
+textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #33475b;border-radius:6px;padding:8px;font:12px monospace}
+</style></head><body><main>
+<h1>First six weeks in an inherited codebase</h1>
+<p class="mut">You join a profitable software company as its lead engineer. The code is old, the team is small and customers still want features. This shows what to fix first, what ships the same week, and how to let a coding agent change a billing rule without changing anyone's bill by accident. All companies are made up.</p>
+
+<div class="card"><h2>1. Pick the company you just joined</h2><div id="pick" class="row"></div><p id="about" class="small mut"></p></div>
+<div class="card"><h2>2. What the repository is missing</h2><div id="gaps" class="small">loading</div></div>
+<div class="card"><h2>3. Six weeks: fix one thing, ship one thing</h2><div id="weeks" class="small"></div>
+<div class="row" style="margin-top:10px"><button id="notebtn">Write my week-one note to the GM</button></div><div id="note"></div></div>
+<div class="card"><h2>4. A coding agent takes the first customer request</h2>
+<p id="request" class="small"></p>
+<p class="small mut">Before anything changes, today's rule is run over a grid of inputs and the results are recorded. Each proposed change runs over the same inputs. It ships only if every difference is one the customer asked for. The three patches are prepared examples of what an agent returns; the rules are written in Python here so they can run on this page.</p>
+<div id="patches" class="row"></div><div id="patchout"></div></div>
+<div class="card"><h2>5. Try it on your own repository</h2>
+<p class="small mut">Paste the output of <code>git ls-files</code>. Only file names are read, nothing is stored.</p>
+<textarea id="paths" rows="5">README.md
+app/models/order.rb
+.github/workflows/ci.yml
+spec/models/order_spec.rb</textarea>
+<div class="row" style="margin-top:8px"><button id="scanbtn">Scan these paths</button></div><div id="own" class="small"></div></div>
+<div class="card"><h2>6. Checks on the checker</h2><div id="eval" class="small mut">loading</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let CUR=null,ALL=[];
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+async function get(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:r.status);return d}
+const gapTable=g=>g.length?`<table><tr><th>gap</th><th>what the scan saw</th></tr>${g.map(x=>`<tr><td><b>${esc(x.title)}</b></td><td class="mut">${esc(x.evidence)}</td></tr>`).join("")}</table>`:'<span class="pill ok">no gaps found</span>';
+const weekTable=(w,ship)=>`<table><tr><th>week</th><th>fix</th>${ship?"<th>ships to customers</th>":""}</tr>${w.map(x=>`<tr><td>${x.week}</td><td>${x.fix.map(f=>`<b>${esc(f.title)}</b><br><span class="mut">${esc(f.why)}</span>`).join("<br>")||'<span class="mut">nothing new; keep shipping</span>'}</td>${ship?`<td>${esc(x.ship)}</td>`:""}</tr>`).join("")}</table>`;
+async function select(id){CUR=id;const c=ALL.find(x=>x.id===id);
+[...$("pick").children].forEach(b=>b.className=b.dataset.id===id?"on":"");
+$("about").textContent=`${c.stack}. ${c.team}. Files: ${c.files.join(", ")}`;
+$("request").innerHTML=`Request from the general manager: <b>${esc(c.request)}</b>`;
+$("note").innerHTML="";$("patchout").innerHTML="";
+$("patches").innerHTML=["a","b","c"].map(p=>`<button data-p="${p}">Run patch ${p.toUpperCase()}</button>`).join("");
+[...$("patches").children].forEach(b=>b.onclick=()=>patch(b));
+const d=await get(`/api/companies/${id}/plan`);if(CUR!==id)return;$("gaps").innerHTML=gapTable(d.gaps);$("weeks").innerHTML=weekTable(d.weeks,true)}
+async function patch(btn){const id=CUR,d=await get(`/api/companies/${id}/patches/${btn.dataset.p}`);if(CUR!==id)return;
+[...$("patches").children].forEach(b=>b.className=b===btn?"on":"");
+const money=c=>"$"+(c/100).toFixed(2);
+$("patchout").innerHTML=`<p><span class="pill ${d.verdict==="ship"?"ok":"bad"}">${d.verdict==="ship"?"SAFE TO SHIP":"BLOCKED"}</span> <b>${esc(d.title)}</b></p>
+<p class="small">${d.recorded} recorded inputs · ${d.intended_changes} changed as requested · <b>${d.unasked_changes} changed that nobody asked for</b> · ${d.missed_changes} requested changes missed</p>
+${d.examples.length?`<table><tr><th>input</th><th>charged today</th><th>after the patch</th></tr>${d.examples.map(e=>`<tr><td>${esc(Object.entries(e.input).map(([k,v])=>k+"="+v).join(", "))}</td><td>${money(e.today)}</td><td>${money(e.patched)}</td></tr>`).join("")}</table>`:""}
+<div class="grid"><div><p class="small mut">Today</p><pre>${esc(d.today_source)}</pre></div><div><p class="small mut">Proposed</p><pre>${esc(d.source)}</pre></div></div>`}
+$("notebtn").onclick=async()=>{const id=CUR;$("note").innerHTML='<p class="mut small">writing (a small model can take up to a minute)...</p>';
+try{const d=await get(`/api/companies/${id}/note`,{method:"POST"});if(CUR!==id)return;
+$("note").innerHTML=`<pre>${esc(d.text)}</pre><p class="small">Written by: <b>${esc(d.source)}</b>. ${d.rejected.length?"The model's draft was rejected ("+esc(d.rejected.join(", "))+"), so the template is shown.":"Checked: no invented numbers or promises."}</p>`}catch(e){$("note").textContent=e.message}};
+$("scanbtn").onclick=async()=>{try{const d=await get("/api/scan-paths",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({paths:$("paths").value})});
+$("own").innerHTML=`<p>${d.files} paths read.</p>${gapTable(d.gaps)}${d.gaps.length?weekTable(d.weeks,false):""}`}catch(e){$("own").textContent=e.message}};
+get("/api/companies").then(d=>{ALL=d;$("pick").innerHTML=d.map(c=>`<button data-id="${c.id}">${esc(c.name)}</button>`).join("");[...$("pick").children].forEach(b=>b.onclick=()=>select(b.dataset.id));select(d[0].id)});
+get("/api/eval").then(r=>{$("eval").innerHTML=`<p><span class="pill ${r.passed===r.total?"ok":"bad"}">${r.passed} of ${r.total} labelled cases pass</span></p><table>${r.cases.map(c=>`<tr><td>${c.ok?"pass":"FAIL"}</td><td>${esc(c.case)}</td></tr>`).join("")}</table>`});
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
