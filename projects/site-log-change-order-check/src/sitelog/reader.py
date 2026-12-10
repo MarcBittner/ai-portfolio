@@ -26,6 +26,7 @@ QTY = re.compile(
     re.I,
 )
 DELIVERY = re.compile(r"\b(delivered|delivery|received|dropped off|stocked)\b", re.I)
+PLURAL = {"sheet": "sheets"}
 MAX_LINES = 80
 MAX_LINE = 240
 
@@ -157,7 +158,7 @@ def daily_log(text: str, items: list[Item], use_model: bool = True, visitor: str
             elif matched:
                 entries.append(
                     Entry(n, "unit", line, item=matched[0].line, qty=qty, unit=unit,
-                          note=f"log says {unit}, change order measures {matched[0].unit}")
+                          note=f"log says {unit}, change order measures {PLURAL.get(matched[0].unit, matched[0].unit)}")
                 )
             elif named:
                 entries.append(
