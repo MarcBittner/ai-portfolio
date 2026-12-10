@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Telecommand fuzz gate: attack the spacecraft command parser on every release</title>
+<title>Telecommand fuzzing gate: attack the spacecraft command parser on every release</title>
 <style>
 :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;--bad:#f85149;--ok:#3fb950;--warn:#d29922;--accent:#58a6ff}
 *{box-sizing:border-box}
@@ -31,7 +31,7 @@ a{color:var(--accent)}
 </head>
 <body>
 <main>
-<h1>Telecommand fuzz gate</h1>
+<h1>Telecommand fuzzing gate</h1>
 <p>An attacker's test that runs on <b>every release</b> of a spacecraft command parser. It fuzzes the uplink, shrinks each crash to a reproducer, chains weaknesses from the radio to flight software, and blocks the release while any crash still replays.</p>
 <p class="dim">Simulated spacecraft with defects planted on purpose. Nothing here talks to real hardware or radios.</p>
 
