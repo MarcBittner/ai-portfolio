@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 715 demos run as free
+environment variables. All 719 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 715 demos run as **free live demos on Render**. The LLM-backed demos route
+All 719 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -898,6 +898,10 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 710 | **leave-eligibility-citation-desk** | An employee writes, in their own words, why they need time off. The app reads the facts, applies the leave rules and either answers with a citation for each rule, or sends the request to a leave specialist and says exactly why. | FastAPI · UI · LLM | [open ↗](https://leave-eligibility-citation-desk.demo.tanglement.ai) | [README](projects/leave-eligibility-citation-desk/README.md) |
 | 711 | **loan-intake-release-gate** | An engineering team that uses AI to read mortgage documents has two questions every week: is it safe to ship this change to the AI workflow, and are the AI tools the team uses actually helping it deliver? | FastAPI · UI · LLM | [open ↗](https://loan-intake-release-gate.demo.tanglement.ai) | [README](projects/loan-intake-release-gate/README.md) |
 | 712 | **orbit-data-freshness-slo** | A reliability desk for a radar network that tracks objects in orbit. If radar data arrives late, a collision warning is late too. | FastAPI · UI · LLM | [open ↗](https://orbit-data-freshness-slo.demo.tanglement.ai) | [README](projects/orbit-data-freshness-slo/README.md) |
+| 713 | **agent-task-identity-sandbox** | An agent is only as trustworthy as what it can reach and how its work is checked. Here a coding agent fixes an overflow bug in a chip instruction simulator. | FastAPI · UI · LLM | [open ↗](https://agent-task-identity-sandbox.demo.tanglement.ai) | [README](projects/agent-task-identity-sandbox/README.md) |
+| 714 | **detection-lag-slo-board** | A security monitoring service can be fully up and still be blind: the events arrive, wait in a queue, and no rule looks at them for twenty minutes. | FastAPI · UI · LLM | [open ↗](https://detection-lag-slo-board.demo.tanglement.ai) | [README](projects/detection-lag-slo-board/README.md) |
+| 715 | **fiber-link-drain-controller** | A fiber link that is slow but not down hurts every packet that crosses it, and no "link down" alert fires. | Go · UI · LLM | [open ↗](https://fiber-link-drain-controller.demo.tanglement.ai) | [README](projects/fiber-link-drain-controller/README.md) |
+| 716 | **vision-batch-inference-desk** | Running a detection model once is easy. Running it over a huge pile of images on rented GPUs is where the money goes: nodes get reclaimed mid-batch, a batch does not fit in memory, storage times out, some files are corrupt, and the GPUs sit idle waiting for data. | FastAPI · UI · LLM | [open ↗](https://vision-batch-inference-desk.demo.tanglement.ai) | [README](projects/vision-batch-inference-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
