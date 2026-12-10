@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 649 demos run as free
+environment variables. All 652 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -165,7 +165,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 649 demos run as **free live demos on Render**. The LLM-backed demos route
+All 652 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -832,6 +832,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 645 | **negotiated-rate-explorer** | What each payer pays for the same procedure: a Go API over 1.2 million synthetic price transparency rates with a Vue and Chart.js payer comparison, provider drill-down, placeholder rates removed, plain-English questions turned into checked filters, and model summaries whose numbers are code-checked. | Go · Vue · UI · LLM | [open ↗](https://negotiated-rate-explorer.demo.tanglement.ai) | [README](projects/negotiated-rate-explorer/README.md) |
 | 646 | **leaked-key-investigator** | A cloud key leaks. This agent takes the one alert, works through the logs, and answers what a responder is asked in the first hour: what did the intruder do, what can they reach, and are they out now? | FastAPI · UI · LLM | [open ↗](https://leaked-key-investigator.demo.tanglement.ai) | [README](projects/leaked-key-investigator/README.md) |
 | 647 | **stolen-token-detection-replay** | A stolen session token replayed across identity, cloud and build logs, caught by detections written as tested code and revoked after an analyst approves. | FastAPI · UI · LLM | [open ↗](https://stolen-token-detection-replay.demo.tanglement.ai) | [README](projects/stolen-token-detection-replay/README.md) |
+| 648 | **verification-carrier-trace-pager** | A phone-based identity check calls a mobile carrier on every request. When checks start failing, the on-call engineer needs to know two things fast: is this worth waking someone for, and is it the carrier or us? | FastAPI · UI · LLM | [open ↗](https://verification-carrier-trace-pager.demo.tanglement.ai) | [README](projects/verification-carrier-trace-pager/README.md) |
+| 649 | **video-render-launch-gate** | A new video generation model is ready. Should it ship, and on which platforms? | FastAPI · UI · LLM | [open ↗](https://video-render-launch-gate.demo.tanglement.ai) | [README](projects/video-render-launch-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
