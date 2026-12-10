@@ -83,7 +83,7 @@ function pick(m){
 }
 $('apply').onclick=grade;
 $('write').onclick=async()=>{
-  const mine=seq;$('write').disabled=true;$('busy').textContent='Asking the model. A small free model can take up to a minute.';
+  const mine=seq;$('write').disabled=true;$('busy').textContent='Asking the model. A small free model can take a minute or two when busy.';
   try{
     const s=await api('/api/summary',conditions());
     if(mine!==seq)return;
