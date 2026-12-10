@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 593 demos run as free
+environment variables. All 595 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 593 demos run as **free live demos on Render**. The LLM-backed demos route
+All 595 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -774,6 +774,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 588 | **agent-vs-hand-change-scorecard** | A team that already codes with agents has to answer one question with numbers: is the agent-written code as good as the hand-written code, and where is it not? | FastAPI · UI · LLM | [open ↗](https://agent-vs-hand-change-scorecard.demo.tanglement.ai) | [README](projects/agent-vs-hand-change-scorecard/README.md) |
 | 589 | **distributor-order-intake-queue** | Turns emailed purchase orders into ERP-ready lines, and keeps doing it when a big new customer arrives, the ERP errors and workers crash. | FastAPI · UI · LLM | [open ↗](https://distributor-order-intake-queue.demo.tanglement.ai) | [README](projects/distributor-order-intake-queue/README.md) |
 | 590 | **pms-agent-integration-desk** | A guest of a short-term rental asks for a late checkout. An agent has to change the booking and add a fee in the property management system (PMS). | FastAPI · UI · LLM | [open ↗](https://pms-agent-integration-desk.demo.tanglement.ai) | [README](projects/pms-agent-integration-desk/README.md) |
+| 591 | **agent-run-tracing-runbooks** | AI agents fail in ways request logs do not show. A tool times out in step three, or an agent calls the same tool ten times, spends five times the money and still reports success. | FastAPI · UI · LLM | [open ↗](https://agent-run-tracing-runbooks.demo.tanglement.ai) | [README](projects/agent-run-tracing-runbooks/README.md) |
+| 592 | **site-security-mcp-gateway** | AI agents are starting to touch systems that open doors and show camera footage. This is a small gateway that sits between them: one MCP endpoint in front of access control, video, the staff directory and site runbooks. | FastAPI · UI · LLM | [open ↗](https://site-security-mcp-gateway.demo.tanglement.ai) | [README](projects/site-security-mcp-gateway/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
