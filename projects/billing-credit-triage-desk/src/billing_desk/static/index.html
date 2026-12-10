@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Billing credit triage desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px;color:#14202b;background:#f6f8fa}
+h1{margin:4px 0}h2{font-size:17px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid #d7dee5;border-radius:8px;padding:12px;margin:8px 0;overflow-x:auto}
+button,select,input,textarea{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #8a99a8;background:#fff}
+button{cursor:pointer}button.primary{background:#1658a8;color:#fff;border-color:#1658a8}button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;height:70px;margin:8px 0}input{width:70px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.bad{background:#fde2e1;color:#8c1d18}.wait{background:#fff0c9;color:#6b4e00}.good{background:#dcf3df;color:#175c27}
+.muted{color:#5b6b7a;font-size:13px}.msg{background:#eef3f8;border-radius:8px;padding:8px 10px}.amount{font-size:26px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e8ed;text-align:left;padding:4px 6px;vertical-align:top}
+</style></head><body>
+<h1>Billing credit triage desk</h1>
+<p>A support agent for billing tickets from medical practices. It reads the ticket, checks the account, <b>proposes</b> a credit and waits for a person to approve it. Each decision logs handling time before and after. All practices and figures are invented.</p>
+<p class="muted">Try it: 1) press <b>Triage ticket</b>, then approve (large credits need a billing lead). 2) pick <b>Patient details in ticket</b>. 3) pick <b>Instructions hidden in ticket</b>. 4) see which problems are worth building for at all.</p>
+<div class="card">
+<label>Sample <select id="sample"></select></label>
+<label>Account <select id="account"></select></label>
+<textarea id="text" aria-label="Ticket text"></textarea>
+<button class="primary" id="run">Triage ticket</button>
+</div>
+<div id="result"></div>
+<h2>Handling time, before and after</h2>
+<div class="card" id="log"></div>
+<h2>Should this be built at all?</h2>
+<div class="card"><div class="muted">Business case per problem type, written before building. Change the volume or minutes and the verdict recalculates. Baselines are sample values; labor at $42 an hour; anything that takes over 12 months to pay back is not built.</div><div id="cases"></div></div>
+<h2>Eval gate</h2>
+<div class="card"><button id="eval">Run labelled cases</button><div id="evalout"></div></div>
+<h2>Audit trail</h2>
+<div class="card" id="audit"></div>
+<p class="muted">Also an MCP server at <code>POST /mcp</code> (tools: check_credit, triage_ticket; no tool can issue money). Nothing real is charged or refunded. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/billing-credit-triage-desk">Source and technical details</a>.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(c,t)=>`<span class="tag ${c}">${esc(t)}</span>`;
+const money=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const session=Math.random().toString(36).slice(2)+Date.now().toString(36);
+let tickets=[],current=null;
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:r.status);return d}
+function pick(){const t=tickets[$('sample').selectedIndex];$('account').value=t.account;$('text').value=t.text;$('result').innerHTML=''}
+async function logs(){const d=await api('/api/log?session='+session);
+$('log').innerHTML=d.log.length?`<table><tr><th>practice</th><th>problem</th><th>credit</th><th>outcome</th><th>before</th><th>after</th></tr>${d.log.map(l=>`<tr><td>${esc(l.account)}</td><td>${esc(l.category.replace(/_/g,' '))}</td><td>${money(l.amount)}</td><td>${esc(l.outcome)}</td><td>${l.before_min} min</td><td><b>${l.after_min} min</b></td></tr>`).join('')}</table><div class="muted">Before: sample baseline for a person doing it by hand. After: measured here, from ticket to your decision.</div>`:'<span class="muted">Approve or reject a proposal to add a row.</span>';
+$('audit').innerHTML=d.audit.length?`<table>${d.audit.map(a=>`<tr><td>${a.at}Z</td><td>${esc(a.event)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</table>`:'<span class="muted">Nothing yet.</span>'}
+function show(d){current=d;
+$('result').innerHTML=`<div class="card"><b>${esc(d.account_name)}</b> · ${esc(d.category.replace(/_/g,' '))} ${d.status==='needs_approval'?'<span id="state">'+tag('wait','waiting for approval')+'</span>':tag('bad','no credit proposed: a person takes it')}
+<div class="amount">${money(d.amount)}</div><div>${esc(d.evidence)}</div>
+${d.flags.map(f=>`<div>${tag('bad',f)}</div>`).join('')}
+${d.flags.length?`<div class="muted">Ticket text after screening: “${esc(d.text_seen_by_model)}”</div>`:''}
+<p class="msg">${esc(d.reply)}</p><div class="muted">Ticket read by: ${esc(d.read_by)} · amount computed by policy code · ${d.agent_seconds} s${d.note?' · '+esc(d.note):''}</div>
+${d.status==='needs_approval'?`<p>Approve as <select id="role"><option>support agent</option><option ${d.approver==='billing lead'?'selected':''}>billing lead</option></select> <button class="primary" data-ok="1">Approve credit</button> <button data-ok="0">Reject</button></p><div id="verdict"></div>`:''}</div>`}
+$('run').onclick=async()=>{const b=$('run');b.disabled=true;b.textContent='Reading (a small CPU model may take a few seconds)…';
+try{show(await api('/api/triage',{session,account:$('account').value,text:$('text').value}));await logs()}catch(e){$('result').innerHTML=`<div class="card">${tag('bad','error')} ${esc(e.message)}</div>`}b.disabled=false;b.textContent='Triage ticket'};
+$('result').onclick=async e=>{const ok=e.target.dataset.ok;if(ok===undefined)return;
+try{const r=await api(`/api/proposals/${current.id}/decide`,{session,approve:ok==='1',role:$('role').value});e.target.parentElement.remove();$('state').remove();$('verdict').innerHTML=`${tag(ok==='1'?'good':'bad',r.status)} handled in ${r.after_min} min against ${r.before_min} min by hand`}catch(err){$('verdict').innerHTML=tag('bad',err.message)}await logs()};
+function caseRow(c){return `<td>${esc(c.category.replace(/_/g,' '))}</td><td><input type="number" min="0" value="${c.tickets}" data-f="tickets" aria-label="tickets a month"></td><td><input type="number" min="0" value="${c.minutes}" data-f="minutes" aria-label="minutes each"></td><td>${tag(c.verdict==='do not build'?'bad':'good',c.verdict)}<div class="muted">${esc(c.why)}</div></td><td>${money(c.net_saving_month)}/mo</td><td>${c.payback_months??'never'}${c.payback_months?' mo':''}</td>`}
+$('cases').onchange=async e=>{const tr=e.target.closest('tr');const v=f=>tr.querySelector(`[data-f=${f}]`).value||0;try{tr.innerHTML=caseRow(await api(`/api/cases/${tr.dataset.c}?tickets=${v('tickets')}&minutes=${v('minutes')}`))}catch{}};
+$('eval').onclick=async()=>{const d=await api('/api/eval');$('evalout').innerHTML=`<p>${tag(d.ship?'good':'bad',d.ship?'SHIP':'BLOCKED')}</p><table>${d.rows.map(r=>`<tr><td>${esc(r.class)}</td><td>${r.passed}/${r.total}</td></tr>`).join('')}</table>`};
+(async()=>{const d=await api('/api/samples');tickets=d.tickets;$('sample').innerHTML=tickets.map(t=>`<option>${esc(t.label)}</option>`).join('');
+$('account').innerHTML=Object.entries(d.accounts).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('sample').onchange=pick;pick();
+$('cases').innerHTML=`<table><tr><th>problem</th><th>tickets / mo</th><th>minutes each</th><th>verdict</th><th>net saving</th><th>payback</th></tr>${(await api('/api/cases')).map(c=>`<tr data-c="${c.category}">${caseRow(c)}</tr>`).join('')}</table>`;await logs()})();
+</script><p class="muted" style="text-align:center;margin-top:24px">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page uses its built-in rules instead.</p>
+</body></html>
