@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>credit-alert-posting-desk: every bureau event accounted for, every consumer alert posted once</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 24px;border-bottom:1px solid var(--line)}header b{font-size:16px}header span{display:block;color:var(--dim);font-size:13px}
+main{max-width:1150px;margin:0 auto;padding:18px 24px 60px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:2px 4px 2px 0}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.b{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#2a3350}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+select,textarea,input{font:inherit;font-size:13px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+textarea{width:100%;min-height:70px}
+.note{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--s2)}
+.label{font-size:12px;color:var(--warn)}.hint{color:var(--dim);font-size:13px;margin:0 0 8px}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;max-height:240px}
+</style>
+</head>
+<body>
+<header><b>credit-alert-posting-desk</b><span>A credit and identity monitoring pipeline for one day, as of <span id="asof" style="display:inline"></span>. Three bureaus deliver events at least once; the pipeline posts each fact to the consumer once and reconciles every delivery. Code decides; the model only writes the words, and code checks them. Fictional data.</span></header>
+<main>
+<div class="card" id="s1"><h2>1. Run the day's feed</h2>
+<p class="hint">20 deliveries: retries of the same event, the same inquiry from three bureaus with differently spelled creditor names, a score move under the threshold, an unknown consumer, an event with no creditor and one dated in the future.</p>
+<button id="run">Run the pipeline</button> <button id="showfeed">Show the raw feed</button>
+<div id="feed"></div><div id="runout"></div></div>
+
+<div class="card" id="s2"><h2>2. One fact, one alert, one message</h2>
+<p class="hint">Each alert lists the bureaus that reported it. Draft the consumer's message: the model writes it; code rejects a draft that states a number it was not given, names another consumer, or claims fraud or an action the product does not take.</p>
+<div id="alerts" class="dim">Run the pipeline first.</div><div id="noticeout"></div></div>
+
+<div class="card" id="s3"><h2>3. Break it: redelivery and a crash</h2>
+<p class="hint">A bureau re-sends the whole file. Then the process dies after posting an alert but before acknowledging the event, and resumes from the last acknowledged offset. With keyed posting the alert id is a hash of the fact, so the retry finds it. With naive posting (a counter id) the consumer is told twice.</p>
+<button id="replay">Replay the whole feed</button>
+<button id="crashk">Crash, keyed posting</button> <button id="crashn">Crash, naive posting</button> <button id="resume" disabled>Resume</button>
+<div id="breakout"></div></div>
+
+<div class="card" id="s4"><h2>4. Reconciliation report</h2>
+<p class="hint">Every delivery has one disposition, every event id is resolved, no fact has two alerts, each consumer is told once per fact, every alert traces to acknowledged events. The on-call brief is model-written and checked against these numbers.</p>
+<div id="report" class="dim">Run the pipeline first.</div>
+<button id="brief">Write the on-call brief</button><div id="briefout"></div></div>
+
+<div class="card" id="s5"><h2>5. Offline eval</h2>
+<button id="eval">Run the eval</button><div id="evalout"></div></div>
+</main>
+<script>
+const SID=Math.random().toString(36).slice(2,12);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};}
+function lab(o){return o.tier==='offline'||o.tier==='fallback'?`<div class="label">${esc(o.label)} (tier: ${esc(o.tier)})</div>`:`<div class="dim">tier: ${esc(o.tier)} ${esc(o.label)}</div>`;}
+const DC={posted:'ok',merged:'dim',redelivery:'dim',suppressed:'warn',held:'warn',interrupted:'bad'};
+let ST,V;
+async function init(){ST=(await api('/api/state')).j;$('asof').textContent=ST.as_of;}
+$('showfeed').onclick=()=>{$('feed').innerHTML='<pre>'+esc(ST.feed.map((e,i)=>`${String(i+1).padStart(2)} ${e.bureau} ${e.event_id} ${e.consumer} ${e.type} "${e.subject}" ${e.reported_on}${e.score_delta!=null?' delta '+e.score_delta:''}`).join('\n'))+'</pre>';};
+function deliveries(v,only){const rows=only?v.deliveries.filter(only):v.deliveries;
+  return '<table id="deltab"><tr><th>#</th><th>Run</th><th>Event</th><th>Bureau</th><th>Disposition</th><th>Alert</th><th>Why</th></tr>'+rows.map(d=>`<tr><td>${d.n}</td><td>${esc(d.run)}</td><td>${esc(d.event_id)}</td><td>${esc(d.bureau)}</td><td class="${DC[d.disposition]||''}"><span class="b">${d.disposition}</span></td><td>${esc(d.alert_id||'')}</td><td>${esc(d.why)}</td></tr>`).join('')+'</table>';}
+function render(v){V=v;const r=v.report;
+  $('alerts').innerHTML='<table><tr><th>Alert</th><th>Consumer</th><th>What</th><th>Subject</th><th>Reported</th><th>Bureaus</th><th></th></tr>'+v.alerts.map(a=>`<tr><td>${esc(a.alert_id)}</td><td>${esc(ST.consumers[a.consumer])}</td><td>${esc(ST.types[a.type])}${a.score_delta!=null?' ('+a.score_delta+')':''}</td><td>${esc(a.subject)}</td><td>${a.reported_on}</td><td>${a.sources.map(esc).join(', ')}</td><td><button class="nb" data-a="${a.alert_id}">Draft message</button></td></tr>`).join('')+'</table>';
+  document.querySelectorAll('.nb').forEach(b=>b.onclick=()=>draft(b));
+  const d=r.by_disposition;
+  $('report').innerHTML=`<p id="repsum" class="${r.ok?'ok':'bad'}"><b>${r.ok?'Reconciled':'NOT reconciled'}</b> (${esc(r.mode)} posting): ${r.deliveries} deliveries, ${r.distinct_events} distinct events, ${r.alerts} alerts, ${r.notifications} notifications.</p>`
+   +`<p class="dim">posted ${d.posted} · merged ${d.merged} · redelivery ${d.redelivery} · suppressed ${d.suppressed} · held ${d.held} · interrupted ${d.interrupted}</p>`
+   +'<table><tr><th>Bureau</th>'+['posted','merged','redelivery','suppressed','held','interrupted'].map(k=>`<th>${k}</th>`).join('')+'</tr>'+Object.entries(r.by_bureau).map(([b,c])=>`<tr><td>${esc(b)}</td>`+['posted','merged','redelivery','suppressed','held','interrupted'].map(k=>`<td>${c[k]||0}</td>`).join('')+'</tr>').join('')+'</table>'
+   +'<table id="checks"><tr><th>Check</th><th></th><th>Detail</th></tr>'+r.checks.map(c=>`<tr><td>${esc(c.id)}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</td><td>${esc(c.detail)}</td></tr>`).join('')+'</table>';
+  $('resume').disabled=!v.crashed;}
+$('run').onclick=async()=>{const v=(await api('/api/run',{mode:'keyed'})).j;render(v);
+  $('runout').innerHTML=`<p>${v.report.alerts} alerts from ${v.report.deliveries} deliveries.</p>`+deliveries(v);};
+async function draft(b){b.disabled=true;$('noticeout').innerHTML='<p class="dim">asking the model…</p>';
+  const r=await api('/api/notice',{alert_id:b.dataset.a});b.disabled=false;
+  if(!r.ok){$('noticeout').innerHTML=`<p class="bad">${esc(r.j.detail)}</p>`;return;}
+  const j=r.j;$('noticeout').innerHTML=`<div class="note" id="notice"><b>${esc(j.alert.alert_id)} to ${esc(ST.consumers[j.alert.consumer])}</b><br>${esc(j.text)}${lab(j)}</div>`
+   +(j.rejected?`<div class="note"><span class="bad">Model draft rejected:</span> ${esc(j.rejected.errors.join('; '))}<pre>${esc(j.rejected.text)}</pre></div>`:'')
+   +`<pre>facts given: ${esc(JSON.stringify(j.facts))}</pre>`;}
+$('replay').onclick=async()=>{let r=await api('/api/replay',{});if(!r.ok){$('breakout').innerHTML=`<p class="bad">${esc(r.j.detail)}</p>`;return;}
+  const before=V?V.report.alerts:0;render(r.j);
+  $('breakout').innerHTML=`<p id="breakmsg" class="${r.j.report.ok?'ok':'bad'}">Replayed 20 deliveries: ${r.j.deliveries.slice(-20).filter(d=>d.disposition==='redelivery').length} of 20 recognised as redeliveries, alerts ${before} to ${r.j.report.alerts}, notifications ${r.j.report.notifications}.</p>`+deliveries(r.j,d=>d.run==='replay');};
+async function crash(mode){const v=(await api('/api/run',{mode,crash:true})).j;render(v);
+  $('breakout').innerHTML=`<p id="breakmsg" class="warn">${esc(mode)} posting: the process stopped at delivery ${v.deliveries.length} (${esc(v.deliveries.at(-1).event_id)}) after posting ${esc(v.deliveries.at(-1).alert_id)}, before acknowledging it. Press Resume.</p>`+deliveries(v,d=>d.n>=v.deliveries.length-2);}
+$('crashk').onclick=()=>crash('keyed');$('crashn').onclick=()=>crash('naive');
+$('resume').onclick=async()=>{const r=await api('/api/resume',{});if(!r.ok){$('breakout').innerHTML=`<p class="bad">${esc(r.j.detail)}</p>`;return;}
+  const v=r.j;render(v);const i=v.deliveries.findIndex(d=>d.disposition==='interrupted');
+  $('breakout').innerHTML=`<p id="breakmsg" class="${v.report.ok?'ok':'bad'}">Resumed (${esc(v.mode)} posting): ${v.report.alerts} alerts, ${v.report.notifications} notifications. ${v.report.ok?'Every check passes: the retried event found its alert.':'The report fails: the retried event posted a second alert, so a consumer is told twice.'}</p>`+deliveries(v,d=>d.n>=i&&d.n<=i+3);};
+$('brief').onclick=async()=>{$('brief').disabled=true;$('briefout').innerHTML='<p class="dim">asking the model…</p>';
+  const r=await api('/api/brief',{});$('brief').disabled=false;
+  if(!r.ok){$('briefout').innerHTML=`<p class="bad">${esc(r.j.detail)}</p>`;return;}
+  $('briefout').innerHTML=`<div class="note" id="brieftext">${esc(r.j.text)}${lab(r.j)}</div>`+(r.j.rejected?`<div class="note"><span class="bad">Model draft rejected:</span> ${esc(r.j.rejected.errors.join('; '))}<pre>${esc(r.j.rejected.text)}</pre></div>`:'');};
+$('eval').onclick=async()=>{const r=(await api('/api/eval')).j;$('evalout').innerHTML=`<p class="${r.gate?'ok':'bad'}">gate ${r.gate?'passes':'FAILS'}</p><pre id="evaljson">${esc(JSON.stringify(r,null,1))}</pre>`;};
+init();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
