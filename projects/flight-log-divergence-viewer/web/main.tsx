@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { analyze } from "../src/analyze";
 import type { Telemetry } from "../src/log";
@@ -95,22 +95,28 @@ function App() {
   const [card, setCard] = useState<Card>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const latest = useRef(0);
 
   const run = async (source: string, d: string) => {
+    const mine = ++latest.current;
     setError("");
     setNote(undefined);
     try {
       const r: Result = await post("/api/analyze", { log: source, detector: d });
+      if (mine !== latest.current) return;
       setResult(r);
       setCursor(r.first?.t ?? 0);
     } catch (e) {
+      if (mine !== latest.current) return;
       setResult(undefined);
       setError((e as Error).message);
     }
   };
   const load = async (name: string) => {
     setFlight(name);
+    const mine = ++latest.current;
     const { log } = await get(`/api/sample?scenario=${name}`);
+    if (mine !== latest.current) return;
     setLog(log);
     await run(log, detector);
   };
