@@ -14,7 +14,7 @@ COMPANIES = {
             "app/controllers/bookings_controller.rb": "class BookingsController < ApplicationController; end",
         },
         "next_module": "app/models/invoice.rb",
-        "backlog": ["Waive the late fee on a customer's first late invoice", "Text owners the day before drop-off",
+        "backlog": ["Text owners the day before drop-off", "Waive the late fee on a customer's first late invoice",
                     "Vaccination expiry warning at check-in", "Deposit for holiday bookings"],
     },
     "dentallab": {
@@ -30,7 +30,7 @@ COMPANIES = {
             ".github/workflows/build.yml": "on: push\njobs:\n  build:\n    runs-on: windows-latest\n    steps:\n      - run: msbuild LabTracker.sln",
         },
         "next_module": "Billing/RushPricing.cs",
-        "backlog": ["No rush surcharge on remakes that are the lab's fault", "Dentist portal shows case status",
+        "backlog": ["Dentist portal shows case status", "No rush surcharge on remakes that are the lab's fault",
                     "Photo upload on a case", "Monthly statement as PDF"],
     },
     "marina": {
@@ -46,7 +46,7 @@ COMPANIES = {
             "tests/smoke_test.php": "<?php assert(true);",
         },
         "next_module": "billing/proration.php",
-        "backlog": ["Prorate a boat that leaves mid-month", "Online payment link on invoices",
+        "backlog": ["Online payment link on invoices", "Prorate a boat that leaves mid-month",
                     "Waiting list for large slips", "Export for the accountant"],
     },
 }
