@@ -1,0 +1,14 @@
+{
+  "name": "shift-staffing-decision-engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "eval": "bun run src/cli.ts",
+    "build": "bun build web/app.tsx --outdir dist --minify --define process.env.NODE_ENV='\"production\"'",
+    "start": "bun run src/server.ts"
+  },
+  "dependencies": { "effect": "^3.10.0", "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": { "@types/bun": "^1.1.0", "@types/react": "^18.3.0", "@types/react-dom": "^18.3.0", "typescript": "^5.6.0" }
+}

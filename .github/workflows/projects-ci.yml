@@ -1062,3 +1062,17 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - run: go run ./cmd/rpcrouter eval
+
+  shift-staffing-decision-engine:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/shift-staffing-decision-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run eval
+      - run: bun run build
