@@ -578,5 +578,7 @@
  "mission-requirements-extraction-desk": "https://mission-requirements-extraction-desk.demo.tanglement.ai",
  "posting-stack-graph": "https://posting-stack-graph.demo.tanglement.ai",
  "rx-patient-agent-safety-desk": "https://rx-patient-agent-safety-desk.demo.tanglement.ai",
- "tenant-record-ingest-replay": "https://tenant-record-ingest-replay.demo.tanglement.ai"
+ "tenant-record-ingest-replay": "https://tenant-record-ingest-replay.demo.tanglement.ai",
+ "fleet-posture-remediation-agent": "https://fleet-posture-remediation-agent.demo.tanglement.ai",
+ "issue-to-ship-agent": "https://issue-to-ship-agent.demo.tanglement.ai"
 }
