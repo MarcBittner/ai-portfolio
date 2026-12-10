@@ -3093,5 +3093,10 @@
     "name": "rollout-reversibility-checker",
     "tag": "Before a rollout runs, someone has to say which steps can be taken back and which cannot. This page reads a ledger node rollout (sequencer, provers, settlement contract), labels each step reversible or one-way, and says no-go when the order is unsafe: a one-way step taken before anything was verified, one that nothing validates afterwards, or a step that runs before something it depends on.",
     "url": "https://rollout-reversibility-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "card-pack-wallet-ledger",
+    "tag": "A card-pack wallet on a double-entry ledger: no double credits, no double spend, AI-proposed reconciliation fixes.",
+    "url": "https://card-pack-wallet-ledger.demo.tanglement.ai"
   }
 ]
