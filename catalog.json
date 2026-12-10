@@ -3823,5 +3823,15 @@
     "name": "vpc-ml-stack-installer",
     "tag": "Install an ML serving stack into a customer's own cloud account, and keep it the way it was approved.",
     "url": "https://vpc-ml-stack-installer.demo.tanglement.ai"
+  },
+  {
+    "name": "chat-delivery-ordering-lab",
+    "tag": "A message sent once shows up twice. A reply lands above the question.",
+    "url": "https://chat-delivery-ordering-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "spec-coverage-journey-gate",
+    "tag": "When coding agents write the code, someone has to decide what ships. This demo takes a written task for a small driver-compliance app, lets an agent write the tests and then the code, and puts the result through a gate that no model can talk its way past.",
+    "url": "https://spec-coverage-journey-gate.demo.tanglement.ai"
   }
 ]

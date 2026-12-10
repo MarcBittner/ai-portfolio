@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 764 demos run as free
+environment variables. All 766 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 764 demos run as **free live demos on Render**. The LLM-backed demos route
+All 766 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -948,6 +948,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 759 | **imagery-api-authz-gate** | Can one customer download the satellite scenes another customer paid for, or see which site they are watching? | FastAPI · UI · LLM | [open ↗](https://imagery-api-authz-gate.demo.tanglement.ai) | [README](projects/imagery-api-authz-gate/README.md) |
 | 760 | **polite-crawl-quality-board** | Collecting data from the web goes wrong in two ways. The crawler pushes too hard and gets blocked. | FastAPI · UI · LLM | [open ↗](https://polite-crawl-quality-board.demo.tanglement.ai) | [README](projects/polite-crawl-quality-board/README.md) |
 | 761 | **vpc-ml-stack-installer** | Install an ML serving stack into a customer's own cloud account, and keep it the way it was approved. | Go · UI · LLM | [open ↗](https://vpc-ml-stack-installer.demo.tanglement.ai) | [README](projects/vpc-ml-stack-installer/README.md) |
+| 762 | **chat-delivery-ordering-lab** | A message sent once shows up twice. A reply lands above the question. | Python · UI · LLM | [open ↗](https://chat-delivery-ordering-lab.demo.tanglement.ai) | [README](projects/chat-delivery-ordering-lab/README.md) |
+| 763 | **spec-coverage-journey-gate** | When coding agents write the code, someone has to decide what ships. This demo takes a written task for a small driver-compliance app, lets an agent write the tests and then the code, and puts the result through a gate that no model can talk its way past. | FastAPI · UI · LLM | [open ↗](https://spec-coverage-journey-gate.demo.tanglement.ai) | [README](projects/spec-coverage-journey-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
