@@ -3103,5 +3103,15 @@
     "name": "self-serve-ship-rollback",
     "tag": "An engineer, or an AI agent working for one, wants to release a change to a platform that handles returns, exchanges and refunds.",
     "url": "https://self-serve-ship-rollback.demo.tanglement.ai"
+  },
+  {
+    "name": "it-config-as-code-pipeline",
+    "tag": "An IT team's settings usually live in four admin consoles, and changes happen by clicking.",
+    "url": "https://it-config-as-code-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "sim-swap-port-out-guard",
+    "tag": "Whoever controls a phone number receives its one-time codes, so moving a number to a new SIM or another carrier is one of the most dangerous things a mobile network does.",
+    "url": "https://sim-swap-port-out-guard.demo.tanglement.ai"
   }
 ]
