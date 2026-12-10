@@ -1,0 +1,23 @@
+{
+  "name": "visit-eligibility-ops-queue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Insurance eligibility checks for upcoming visits: a Postgres work queue with retries and a human review screen.",
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "typecheck": "prisma generate && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "eval": "tsc -p tsconfig.build.json && node dist/eval.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "prisma": "^6.1.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.8"
+  }
+}
