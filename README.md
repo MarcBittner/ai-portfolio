@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 723 demos run as free
+environment variables. All 727 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 723 demos run as **free live demos on Render**. The LLM-backed demos route
+All 727 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -908,6 +908,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 720 | **cloud-posture-pr-gate** | A check that runs on a pull request to cloud infrastructure. A change that opens a public bucket, hands out a wide IAM role, exposes a port, leaves a database unencrypted or ships a privileged pod fails, with the fix written out. | FastAPI · UI · LLM | [open ↗](https://cloud-posture-pr-gate.demo.tanglement.ai) | [README](projects/cloud-posture-pr-gate/README.md) |
 | 721 | **office-hours-deploy-gate** | A dental office cannot stop seeing patients because a deploy went wrong: a release gate for Spring Boot services that checks migrations and config, ships to closed offices first, and rolls a bad version back on its own. | FastAPI · UI · LLM | [open ↗](https://office-hours-deploy-gate.demo.tanglement.ai) · [README](projects/office-hours-deploy-gate/README.md) |
 | 722 | **producer-file-onboarding-replay** | Every insurance carrier sends its producer file in its own shape. A changed mapping is replayed over the raw rows first, showing who is released, who would break and what commission moves. | Go · UI · LLM | [open ↗](https://producer-file-onboarding-replay.demo.tanglement.ai) | [README](projects/producer-file-onboarding-replay/README.md) |
+| 723 | **travel-agent-redteam-console** | An AI agent that can cancel trips, refund cards and spend loyalty points will be attacked, and the partner who puts it in front of customers will ask for proof that it holds. | FastAPI · UI · LLM | [open ↗](https://travel-agent-redteam-console.demo.tanglement.ai) | [README](projects/travel-agent-redteam-console/README.md) |
+| 724 | **underwriting-queue-triage** | An underwriter starts the day with a stack of commercial property submissions. An agent sorts them, says which can be quoted, which need a senior underwriter and which are outside appetite, and shows the guideline behind each call. | FastAPI · UI · LLM | [open ↗](https://underwriting-queue-triage.demo.tanglement.ai) | [README](projects/underwriting-queue-triage/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

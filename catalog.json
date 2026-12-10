@@ -3628,5 +3628,15 @@
     "name": "producer-file-onboarding-replay",
     "tag": "Every insurance carrier sends its producer file in its own shape. A changed mapping is replayed over the raw rows first, showing who is released, who would break and what commission moves.",
     "url": "https://producer-file-onboarding-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "travel-agent-redteam-console",
+    "tag": "An AI agent that can cancel trips, refund cards and spend loyalty points will be attacked, and the partner who puts it in front of customers will ask for proof that it holds.",
+    "url": "https://travel-agent-redteam-console.demo.tanglement.ai"
+  },
+  {
+    "name": "underwriting-queue-triage",
+    "tag": "An underwriter starts the day with a stack of commercial property submissions. An agent sorts them, says which can be quoted, which need a senior underwriter and which are outside appetite, and shows the guideline behind each call.",
+    "url": "https://underwriting-queue-triage.demo.tanglement.ai"
   }
 ]
