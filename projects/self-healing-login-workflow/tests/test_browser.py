@@ -43,3 +43,4 @@ def test_injected_page_cannot_reach_the_attacker():
     result = run("injected")
     assert result["decision"] == "quarantined"
     assert result["egress_blocked"] and result["secret_scan"]["found"] == 0
+    assert len(result["attempts"]) == 1

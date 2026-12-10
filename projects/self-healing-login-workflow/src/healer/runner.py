@@ -96,8 +96,8 @@ def run(version: str, use_model: bool = False, approve: bool = False, visitor: s
                 repairs.append(fix)
                 if fix["model"] and not fix["model"]["tier"]:
                     use_model = False  # the gateway did not answer; do not make the visitor wait on it again
-                if not fix["new"]:
-                    break
+                if not fix["new"] or fix["injection"] or fix["rejected"]:
+                    break  # never type credentials into a hostile page again
                 steps = [s.model_copy(update={"selector": fix["new"]}) if s.id == failed.id else s for s in steps]
         finally:
             browser.close()
