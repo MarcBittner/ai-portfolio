@@ -31,6 +31,8 @@ if (Test-Path $web) {
   $wwwroot = Join-Path $publish 'wwwroot'
   if (Test-Path $wwwroot) { Remove-Item $wwwroot -Recurse -Force }
   Copy-Item $web $wwwroot -Recurse
+} else {
+  Write-Warning "$web not found: deploying without the UI. Build the web app first."
 }
 
 # A new pepper would orphan every stored SSN hash, so a redeploy keeps the old one.
@@ -80,7 +82,7 @@ Set-ItemProperty "IIS:\AppPools\$SiteName" -Name managedRuntimeVersion -Value ''
 # Stopping the site leaves the worker process running, with the old DLLs locked.
 if ((Get-WebAppPoolState -Name $SiteName).Value -ne 'Stopped') { Stop-WebAppPool -Name $SiteName }
 for ($i = 0; $i -lt 30 -and (Get-WebAppPoolState -Name $SiteName).Value -ne 'Stopped'; $i++) { Start-Sleep 1 }
-robocopy $publish $Path /MIR /R:3 /W:5 /NFL /NDL /NJH /NJS | Out-Null
+robocopy $publish $Path /MIR /XD (Join-Path $Path 'logs') /R:3 /W:5 /NFL /NDL /NJH /NJS | Out-Null
 # robocopy: 0-7 are success, 8 and up mean files were not copied.
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" }
 # web.config holds the connection string and pepper: readable by administrators and the app pool only.
