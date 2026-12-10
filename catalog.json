@@ -2728,5 +2728,10 @@
     "name": "self-hosted-ci-upgrade-preflight",
     "tag": "Install and upgrade preflight for a self-hosted CI server on Kubernetes: separates the root cause of a failed rollout from its symptoms, proposes the Helm values fix, gates new services for air-gapped installs (Go).",
     "url": "https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-session-failover-router",
+    "tag": "Move live GPU conversations across providers and regions when one degrades, with cold-start cost shown",
+    "url": "https://gpu-session-failover-router.demo.tanglement.ai"
   }
 ]
