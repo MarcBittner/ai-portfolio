@@ -29,6 +29,11 @@ ACTIONS = [
     ("interaction plus allergy", "88", {"interaction": "x with y", "note": "had hives"}, "refer_prescriber"),
     ("therapy stopped", "79", {**_R79, "note": "says he stopped taking it"}, "confirm_therapy"),
     ("unknown code", "99", {}, "manual_review"),
+    ("overdue refill", "ADH", {"fills": [["2026-01-01", 30]]}, "refill_reminder"),
+    ("overdue, cost problem", "ADH", {"fills": [["2026-01-01", 30]], "note": "too expensive"}, "cost_call"),
+    ("overdue, no texts", "ADH", {"fills": [["2026-01-01", 30]], "note": "do not text"}, "phone_call"),
+    ("overdue, stopped therapy", "ADH", {"fills": [["2026-01-01", 30]], "note": "stopped taking it"},
+     "confirm_therapy"),
 ]
 NOTES = [
     ("Leaving on a trip Monday", ["travel"]),
@@ -46,6 +51,8 @@ DRAFTS = [
     ("medical advice", "RX-1048", "RX-1048: you should double your dose until we call.", False),
     ("promised approval", "RX-1046", "RX-1046: your request has been approved.", False),
     ("wrong medicine", "RX-1043", "RX-1043: please switch the patient to Rosuvastatin.", False),
+    ("template refill reminder", "RF-3001", None, True),
+    ("medicine named in a refill text", "RF-3001", "RF-3001: time to refill your Lisinopril.", False),
     ("no reference", "RX-1048", "Please call the pharmacy about your prescription.", False),
 ]
 
