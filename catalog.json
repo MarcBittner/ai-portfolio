@@ -3853,5 +3853,10 @@
     "name": "visit-eligibility-ops-queue",
     "tag": "Every upcoming dietitian visit needs an insurance eligibility check. Payer systems time out, rate-limit and go down, and the answer often hides a condition in a free-text note.",
     "url": "https://visit-eligibility-ops-queue.demo.tanglement.ai"
+  },
+  {
+    "name": "pr-tenant-onboarding-eks",
+    "tag": "One pull request onboards a customer on a shared EKS platform: namespace, AWS role, mesh rules and Argo CD app, merged only when policy checks and isolation tests pass.",
+    "url": "https://pr-tenant-onboarding-eks.demo.tanglement.ai"
   }
 ]

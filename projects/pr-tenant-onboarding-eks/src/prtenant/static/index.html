@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onboard a customer tenant with one pull request (EKS)</title>
+<style>
+:root{--bg:#0f1319;--card:#171d26;--line:#2a3341;--ink:#e8edf4;--dim:#93a0b4;--ok:#56c98a;--bad:#ff7b72;--warn:#e8b84a;--acc:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
+.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+button{background:#222b38;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.p{background:var(--acc);border-color:var(--acc);color:#07101f;font-weight:600}button.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+textarea{width:100%;background:#0b0f14;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+#yaml{font-family:ui-monospace,monospace;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.badge{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;color:var(--dim)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;max-height:340px;overflow:auto;font-size:12px}
+a{color:var(--acc)}
+</style></head><body><main>
+<h1>Onboard a customer tenant with one pull request</h1>
+<div class="dim">A shared Kubernetes platform on AWS (EKS). Someone in customer success describes the customer in plain words. The app drafts the one file the pull request adds, runs the policy checks and isolation probes, and only lets a clean change merge. Synthetic data; nothing touches a real cluster.</div>
+
+<h2>1. Describe the customer</h2>
+<div class="card">
+ <div class="bar" id="samples"></div>
+ <div class="bar"><textarea id="req" rows="3" maxlength="600" aria-label="request"></textarea></div>
+ <div class="bar"><button class="p" id="go">Open pull request</button><span class="dim" id="busy"></span><span class="bad" id="err"></span></div>
+</div>
+<div id="result" hidden>
+ <h2>2. The pull request</h2>
+ <div class="card">
+  <b id="status"></b> <span class="badge" id="tier"></span><div class="warn" id="rejected"></div>
+  <div class="dim">tenant.yaml (edit it and re-run the checks)</div>
+  <textarea id="yaml" rows="15" maxlength="2000" aria-label="tenant.yaml"></textarea>
+  <div class="bar"><button id="recheck">Re-run checks</button><button id="fix">Apply suggested fixes</button><button class="p" id="merge">Merge and deploy</button><span class="bad" id="acterr"></span></div>
+  <div id="changed" class="warn"></div><div id="deploy"></div>
+ </div>
+ <div class="card"><b>Review comment</b> <span class="badge" id="revtier"></span><div id="review"></div></div>
+ <h2>3. Policy checks</h2><div class="card scroll"><table id="policies"></table></div>
+ <h2>4. Isolation probes</h2><div class="card scroll"><table id="probes"></table></div>
+ <h2>5. What merging applies</h2><div class="card"><div class="bar" id="tabs"></div><pre id="file"></pre></div>
+</div>
+<h2>How often the gate is right</h2>
+<div class="card"><button id="evalbtn">Run the evaluation</button><div class="scroll"><table id="evalbox"></table></div></div>
+<p class="dim">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/pr-tenant-onboarding-eks#technical-details">technical details</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'request failed ('+r.status+')');return j}
+function rows(table,head,data){table.textContent='';const h=el('tr');head.forEach(x=>h.append(el('th','',x)));table.append(h);
+ data.forEach(r=>{const tr=el('tr');r.forEach(c=>{const o=c&&typeof c==='object';tr.append(el('td',o?c.c:'',String(o?c.v:c)))});table.append(tr)})}
+const mark=ok=>({v:ok?'pass':'FAIL',c:ok?'ok':'bad'});
+let seq=0,current='';
+function show(j){
+ $('result').hidden=false;$('yaml').value=current=j.tenant_yaml;$('acterr').textContent='';$('deploy').textContent='';$('changed').textContent='';
+ const failed=j.policies.filter(p=>!p.ok).length,leaks=j.probes.filter(p=>!p.ok).length;
+ $('status').textContent=j.mergeable?'All checks passed. Ready to merge.':'Blocked: '+failed+' policy check(s) and '+leaks+' probe(s) failed.';
+ $('status').className=j.mergeable?'ok':'bad';$('merge').disabled=!j.mergeable;$('fix').disabled=j.mergeable;
+ rows($('policies'),['check','enforced by','result','found','fix'],j.policies.map(p=>[p.title,p.tool,mark(p.ok),p.detail,p.fix]));
+ rows($('probes'),['probe','should be','is','result'],j.probes.map(p=>[p.title,p.expect,p.got,mark(p.ok)]));
+ const open=$('tabs').querySelector('.on');const keep=open?open.textContent:'';$('tabs').textContent='';
+ Object.entries(j.files).forEach(([n,body],i)=>{const b=el('button','',n);b.onclick=()=>{$('file').textContent=body;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b))};$('tabs').append(b);if(n===keep||(!keep&&!i))b.click()});
+ review(j.tenant_yaml);
+}
+async function review(text){const mine=++seq;$('review').textContent='';$('revtier').textContent='a small CPU model is writing (up to half a minute)…';
+ try{const j=await api('/api/review',{tenant_yaml:text});if(mine!==seq)return;$('review').textContent=j.text;$('revtier').textContent=j.tier+' · '+j.label}
+ catch(e){if(mine===seq)$('revtier').textContent=e.message}}
+$('go').onclick=async()=>{$('go').disabled=true;$('err').textContent='';$('busy').textContent='Reading the request (a small CPU model; up to half a minute)…';
+ try{const j=await api('/api/draft',{request:$('req').value});$('tier').textContent='request read by: '+j.model.tier+' · '+j.model.label;
+  $('rejected').textContent=j.rejected.length?'Model values dropped because the request does not say them: '+j.rejected.join('; '):'';show(j)}
+ catch(e){$('err').textContent=e.message}finally{$('go').disabled=false;$('busy').textContent=''}};
+$('yaml').oninput=()=>{const dirty=$('yaml').value!==current;if(dirty){$('merge').disabled=true;$('fix').disabled=false;$('status').textContent='File edited. Re-run the checks.';$('status').className='warn'}};
+$('recheck').onclick=async()=>{try{show(await api('/api/check',{tenant_yaml:$('yaml').value}))}catch(e){$('acterr').textContent=e.message}};
+$('fix').onclick=async()=>{try{const j=await api('/api/fix',{tenant_yaml:$('yaml').value});show(j);$('changed').textContent=j.changed.length?'Changed: '+j.changed.join(' | '):'Nothing could be fixed automatically.'}catch(e){$('acterr').textContent=e.message}};
+$('merge').onclick=async()=>{try{const j=await api('/api/merge',{tenant_yaml:$('yaml').value});const ol=el('ol','ok');j.steps.forEach(s=>ol.append(el('li','',s)));$('deploy').textContent='';$('deploy').append(ol,el('div','dim',j.note));$('merge').disabled=true;$('status').textContent='Merged and deployed (simulated).'}catch(e){$('acterr').textContent=e.message}};
+$('evalbtn').onclick=async()=>{const j=await api('/api/eval');rows($('evalbox'),['case','correct'],j.rows.map(r=>[r.class,{v:r.passed+' / '+r.total,c:r.passed===r.total?'ok':'bad'}]))};
+api('/api/samples').then(j=>{j.samples.forEach((s,i)=>{const b=el('button','',s.title);b.onclick=()=>{$('req').value=s.request;[...$('samples').children].forEach(x=>x.classList.toggle('on',x===b))};$('samples').append(b);if(!i)b.click()})});
+</script></body></html>
