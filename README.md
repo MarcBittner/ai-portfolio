@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 746 demos run as free
+environment variables. All 748 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 746 demos run as **free live demos on Render**. The LLM-backed demos route
+All 748 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -930,6 +930,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 742 | **detection-containment-sandbox** | Two intrusions are caught by detections written in Go. An agent proposes how to contain them, and the plan is rehearsed in a sandbox before a person lets it touch anything. | Go · UI · LLM | [open ↗](https://detection-containment-sandbox.demo.tanglement.ai) | [README](projects/detection-containment-sandbox/README.md) |
 | 743 | **pr-environment-teardown-proof** | A platform that serves many clients needs each client's environment to appear the same way every time, stay apart from the others, and disappear completely when the work ends. | FastAPI · UI · LLM | [open ↗](https://pr-environment-teardown-proof.demo.tanglement.ai) | [README](projects/pr-environment-teardown-proof/README.md) |
 | 744 | **virtual-card-authorization-desk** | A virtual card is asked to pay while retries, races and a slow dependency try to break it; a rule change is replayed against traffic before it ships. | TypeScript · UI · LLM | [open ↗](https://virtual-card-authorization-desk.demo.tanglement.ai) | [README](projects/virtual-card-authorization-desk/README.md) |
+| 745 | **order-status-agent-evals** | A shopper at an online apparel store asks where an order is. This agent answers through two read-only tools, shows every step it took, and carries an eval score that has to be 100% before a change ships. | FastAPI · UI · LLM | [open ↗](https://order-status-agent-evals.demo.tanglement.ai) | [README](projects/order-status-agent-evals/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

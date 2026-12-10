@@ -3738,5 +3738,10 @@
     "name": "virtual-card-authorization-desk",
     "tag": "A virtual card is asked to pay. Retries, races and slow dependencies are thrown at it, and a rule change is replayed against traffic before it ships.",
     "url": "https://virtual-card-authorization-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "order-status-agent-evals",
+    "tag": "A shopper at an online apparel store asks where an order is. This agent answers through two read-only tools, shows every step it took, and carries an eval score that has to be 100% before a change ships.",
+    "url": "https://order-status-agent-evals.demo.tanglement.ai"
   }
 ]
