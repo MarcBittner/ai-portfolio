@@ -151,6 +151,7 @@
  "managed-cluster-lifecycle-controller": "A",
  "marketing-incrementality-readout": "A",
  "marketplace-infra-fix-queue": "A",
+ "marketplace-rebuild-or-refactor-desk": "B",
  "marketplace-security-agent-desk": "B",
  "mcp-fleet-control-plane": "B",
  "media-plan-agent-gate": "A",
