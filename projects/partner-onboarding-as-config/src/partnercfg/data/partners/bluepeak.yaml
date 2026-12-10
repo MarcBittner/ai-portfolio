@@ -1,0 +1,19 @@
+partner: bluepeak
+file:
+  format: json
+  records: enrollment.employees
+  date_format: "%Y%m%d"
+fields:
+  member_id: id
+  employer: org.name
+  hire_date: hired
+  employment: type
+  state: home.state
+  pet_species: pet.kind
+  pet_age: pet.years
+values:
+  employment: {salaried: full_time, hourly: part_time}
+renewal: {cadence: annual, month: 7}
+eligibility:
+  wellness: {employment: [full_time], species: [dog, cat]}
+  telehealth: {employment: [full_time, part_time]}

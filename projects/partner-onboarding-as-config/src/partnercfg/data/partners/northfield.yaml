@@ -1,0 +1,19 @@
+partner: northfield
+file:
+  format: csv
+  delimiter: ","
+  date_format: "%m/%d/%Y"
+fields:
+  member_id: EmpID
+  employer: Company
+  hire_date: HireDate
+  employment: Status
+  state: State
+  pet_species: PetType
+  pet_age: PetAge
+values:
+  employment: {FT: full_time, PT: part_time, CT: contractor}
+renewal: {cadence: annual, month: 1}
+eligibility:
+  wellness: {employment: [full_time, part_time]}
+  accident_illness: {employment: [full_time], min_tenure_days: 60, max_pet_age: 12}
