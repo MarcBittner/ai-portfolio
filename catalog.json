@@ -3908,5 +3908,10 @@
     "name": "search-node-autoscaler",
     "tag": "A control loop for a Lucene-style search cluster, in Go: it adds data nodes on query p95, drains one at a time when calm, respects replica and disk-watermark floors, reports when a fixed node cap blocks it, and explains each decision",
     "url": "https://search-node-autoscaler.demo.tanglement.ai"
+  },
+  {
+    "name": "charging-depot-stall-agent",
+    "tag": "A live board for an electric truck fleet's charging depots: 120 chargers stream status, code flags stalled, faulted and offline chargers and trucks that will leave short of their route's charge; a model drafts the fix, code checks it, an operator approves; GraphQL API, eval",
+    "url": "https://charging-depot-stall-agent.demo.tanglement.ai"
   }
 ]

@@ -768,5 +768,6 @@
  "ad-request-latency-slo-board": "https://ad-request-latency-slo-board.demo.tanglement.ai",
  "portfolio-ai-coding-scorecard": "https://portfolio-ai-coding-scorecard.demo.tanglement.ai",
  "warehouse-size-tuner": "https://warehouse-size-tuner.demo.tanglement.ai",
- "search-node-autoscaler": "https://search-node-autoscaler.demo.tanglement.ai"
+ "search-node-autoscaler": "https://search-node-autoscaler.demo.tanglement.ai",
+ "charging-depot-stall-agent": "https://charging-depot-stall-agent.demo.tanglement.ai"
 }
