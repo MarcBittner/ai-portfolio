@@ -17,6 +17,7 @@
  "agent-runtime-isolation-planner": "B",
  "agent-sandbox-lifecycle": "A",
  "agent-swarm-map-reduce-lab": "B",
+ "agent-terraform-fix-gate": "B",
  "agent-trace-eval-demo": "A",
  "agent-vs-hand-change-scorecard": "A",
  "agentic-coding-rubric-lab": "B",
