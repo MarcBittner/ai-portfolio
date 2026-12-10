@@ -3415,6 +3415,11 @@
     "url": "https://family-alert-delivery-desk.demo.tanglement.ai"
   },
   {
+    "name": "matter-wall-document-qa",
+    "tag": "A law firm's assistant must never answer from a matter the person is screened from. Permissions and ethical walls apply before search, every answer cites the page, and access is checked again before it is shown.",
+    "url": "https://matter-wall-document-qa.demo.tanglement.ai"
+  },
+  {
     "name": "jobsite-offline-sync-desk",
     "tag": "Construction crews edit tasks on plan sheets in places with no signal. When they reconnect, the cloud has to merge everyone's work without losing an edit, applying it twice, or breaking the older app still installed on someone's phone.",
     "url": "https://jobsite-offline-sync-desk.demo.tanglement.ai"
