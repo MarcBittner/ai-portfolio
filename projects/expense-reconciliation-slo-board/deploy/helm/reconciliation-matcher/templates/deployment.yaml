@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {app: {{ .Release.Name }}}
+  template:
+    metadata:
+      labels: {app: {{ .Release.Name }}}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      containers:
+        - name: reconciliation-matcher
+          image: {{ .Values.image }}
+          env:
+            - name: PUBSUB_SUBSCRIPTION
+              value: {{ .Values.subscription }}
+          ports:
+            - {name: metrics, containerPort: 9090}
+          # /healthz is expected to fail when no message has been acked while a backlog exists.
+          livenessProbe:
+            httpGet: {path: /healthz, port: metrics}
+            periodSeconds: 30
+            failureThreshold: 4
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {memory: 256Mi}
