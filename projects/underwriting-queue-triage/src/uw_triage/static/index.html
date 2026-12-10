@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Underwriting queue triage</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:18px;margin:0 0 8px}section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:14px 0;overflow-x:auto}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #1f5fbf;background:#1f5fbf;color:#fff;cursor:pointer;margin:2px 4px 2px 0}button.alt{background:#fff;color:#1f5fbf}button:disabled{opacity:.5}
+input{font:inherit;padding:5px;width:100%;max-width:460px}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px}td,th{border-bottom:1px solid #e5e8ec;padding:6px;text-align:left;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover,tr.sel{background:#eef4ff}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;white-space:nowrap}.quote,.pass,.passed{background:#d9f2e1}.decline,.blocked{background:#fbdada}.refer{background:#fdf0c8}.need{background:#e4e7ff}
+small,.muted{color:#5c6773}
+</style></head><body><main>
+<h1>Underwriting queue triage</h1>
+<div class="muted">An agent works a commercial property queue: every call cites a guideline, a person makes the final decision, and no change to the agent ships if it loosens one. All accounts and guidelines are fictional.</div>
+
+<section><h2>1. This morning's queue</h2>
+<div id="summary" class="muted"></div><div id="queue"></div></section>
+
+<section id="detailbox"><h2>2. Why the agent said that</h2><div id="detail" class="muted">Pick an account above.</div></section>
+
+<section><h2>3. Ship a change to the agent?</h2>
+<div class="muted">Each proposed change replays the labelled queue before release. Speed does not count if a decision gets looser.</div>
+<p id="versions"></p><div id="gate"></div></section>
+
+<p class="muted">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/underwriting-queue-triage">README</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error('request failed ('+r.status+')');return r.json()};
+const tag=s=>`<span class="tag ${s.split(' ')[0]}">${esc(s)}</span>`;
+const money=n=>'$'+n.toLocaleString();
+let rows=[];
+function open_(id){const r=rows.find(x=>x.id===id);
+ document.querySelectorAll('tr.row').forEach(t=>t.classList.toggle('sel',t.dataset.id===id));
+ $('detail').className='';
+ $('detail').innerHTML=`<p><b>${esc(r.name)}</b> ${tag(r.decision)}<br><small>Broker note (treated as untrusted): “${esc(r.broker_note)}”</small></p>
+ <table><tr><th>Check</th><th>What it found</th><th>Result</th></tr>${r.trace.map(t=>`<tr><td>${esc(t.step)}</td><td>${esc(t.detail)}${t.result==='pass'?'':`<br><small><b>${t.rule}</b> ${esc(r.findings.find(f=>f.rule===t.rule).guideline)}</small>`}</td><td>${tag(t.result)}</td></tr>`).join('')}</table>
+ <p><button id="note">Write the underwriter note</button></p><div id="noteout"></div>
+ <p><b>Your call:</b> ${['quote','need info','refer','decline'].map(a=>`<button class="alt act" data-a="${a}">${a}</button>`).join('')}<br><input id="reason" placeholder="Reason, required if you loosen the agent's call" aria-label="reason"></p><div id="decided"></div>`;
+ $('note').onclick=async()=>{$('note').disabled=true;$('noteout').textContent='Writing… a shared CPU model can take a minute.';
+  try{const n=await api(`/api/submissions/${id}/note`,{});$('noteout').innerHTML=`<p>${esc(n.note)}</p><small>Written by: ${esc(n.source)}</small>`+(n.rejected?`<details open><summary><small>Model draft thrown out: ${esc(n.rejected.reason)}</small></summary><small>${esc(n.rejected.draft)}</small></details>`:'')}catch(e){$('noteout').textContent=e.message}$('note').disabled=false};
+ document.querySelectorAll('.act').forEach(b=>b.onclick=async()=>{const d=await api(`/api/submissions/${id}/decide`,{action:b.dataset.a,reason:$('reason').value});
+  $('decided').innerHTML=`<p>${tag(d.recorded?'passed':'blocked').replace(/>(passed|blocked)</,d.recorded?'>recorded<':'>not recorded<')} ${esc(d.message)}</p>`});
+}
+api('/api/queue').then(q=>{rows=q.rows;
+ const n=d=>rows.filter(r=>r.decision===d).length;
+ $('summary').textContent=`${rows.length} submissions: ${n('quote')} ready to quote, ${n('need info')} waiting on information, ${n('refer')} for a senior underwriter, ${n('decline')} outside appetite.`;
+ $('queue').innerHTML='<table><tr><th>Account</th><th>Insured value</th><th>Target premium</th><th>Agent says</th><th>Rules</th></tr>'+rows.map(r=>`<tr class="row" data-id="${r.id}" tabindex="0"><td>${esc(r.name)}<br><small>${esc(r.occupancy)}, ${esc(r.county)} County</small></td><td>${money(r.tiv)}</td><td>${money(r.premium)}</td><td>${tag(r.decision)}</td><td>${r.findings.map(f=>f.rule).join(', ')}</td></tr>`).join('')+'</table>';
+ document.querySelectorAll('tr.row').forEach(t=>{t.onclick=()=>open_(t.dataset.id);t.onkeydown=e=>{if(e.key==='Enter')open_(t.dataset.id)}});
+ open_('S-102');});
+api('/api/versions').then(v=>{$('versions').innerHTML=Object.entries(v).map(([k,d])=>`<button class="alt ver" data-v="${k}">${esc(k)}</button> <small>${esc(d)}</small><br>`).join('');
+ document.querySelectorAll('.ver').forEach(b=>b.onclick=async()=>{const g=await api('/api/gate/'+b.dataset.v);
+  $('gate').innerHTML=`<p><b>${esc(g.version)}</b>: ${tag(g.passed?'passed':'blocked')} ${g.passed?'every labelled account still gets the right call.':`${g.looser} account(s) get a looser call than the guidelines allow${g.premium_on_wrong_terms?`, ${money(g.premium_on_wrong_terms)} of premium would be quoted that should not be`:''}.`}</p>`+
+  (g.flips.length?`<table><tr><th>Account</th><th>Should be</th><th>Today</th><th>With this change</th></tr>${g.flips.map(f=>`<tr><td>${esc(f.name)}</td><td>${tag(f.expected)}</td><td>${tag(f.before)}</td><td>${tag(f.after)}</td></tr>`).join('')}</table>`:'')+
+  `<table><tr><th>Expected call</th><th>Accounts</th><th>Still correct</th></tr>${Object.entries(g.per_class).map(([k,c])=>`<tr><td>${tag(k)}</td><td>${c.cases}</td><td>${c.correct}</td></tr>`).join('')}</table>`})});
+</script><p class="muted" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;text-align:center">AI notes in this demo come from limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in note instead.</p>
+</body></html>
