@@ -1,0 +1,9 @@
+EmpID,Company,HireDate,Status,State,PetType,PetAge
+N1001,Acme Tools,03/14/2021,FT,NY,dog,4
+N1002,Acme Tools,11/02/2024,PT,NJ,cat,9
+N1003,Acme Tools,06/10/2026,FT,NY,dog,2
+N1004,Acme Tools,01/05/2018,FT,CT,dog,14
+N1005,Acme Tools,09/09/2023,CT,NY,cat,3
+N1006,Acme Tools,02/30/2022,FT,NY,dog,5
+N1007,Acme Tools,07/19/2020,FT,PA,cat,6
+N1008,Acme Tools,04/22/2022,FT,NJ,dog,1

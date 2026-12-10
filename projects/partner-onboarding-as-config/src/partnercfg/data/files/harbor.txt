@@ -1,0 +1,8 @@
+WorkerID|GroupName|Dept|DOH|EmpType|WorkState|Animal|AgeYrs
+H-77|Lakeside Clinic|Nursing|2019-05-01|F|CA|canine|2
+H-78|Lakeside Clinic|Front Desk|2026-06-15|P|WA|feline|13
+H-79|Lakeside Clinic|Nursing|2023-10-12|F|WA|canine|6
+H-80|Lakeside Clinic|Lab|2025-02-03|F|OR|feline|4
+H-81|Lakeside Clinic|Lab|2024-08-19|P|CA|canine|8
+H-81|Lakeside Clinic|Lab|2024-08-19|P|CA|canine|8
+H-82|Lakeside Clinic|Nursing|2021-03-30|F|CA|feline|11

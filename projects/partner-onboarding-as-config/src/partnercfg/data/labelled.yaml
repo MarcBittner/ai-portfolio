@@ -1,0 +1,47 @@
+- name: northfield
+  columns:
+    EmpID: [N1001, N1002]
+    Company: [Acme Tools, Acme Tools]
+    HireDate: [03/14/2021, 11/02/2024]
+    Status: [FT, PT]
+    State: [NY, NJ]
+    PetType: [dog, cat]
+    PetAge: [4, 9]
+  truth: {member_id: EmpID, employer: Company, hire_date: HireDate, employment: Status, state: State,
+          pet_species: PetType, pet_age: PetAge}
+- name: harbor
+  columns:
+    WorkerID: [H-77, H-78]
+    GroupName: [Lakeside Clinic, Lakeside Clinic]
+    DOH: ["2019-05-01", "2026-06-15"]
+    EmpType: [F, P]
+    WorkState: [CA, WA]
+    Animal: [canine, feline]
+    AgeYrs: [2, 13]
+  truth: {member_id: WorkerID, employer: GroupName, hire_date: DOH, employment: EmpType, state: WorkState,
+          pet_species: Animal, pet_age: AgeYrs}
+- name: cedar
+  columns:
+    Subscriber No: [C0001, C0002]
+    Client: [Birch Labs, Birch Labs]
+    Enrollment Date: ["2026-06-01", "2026-06-01"]
+    Date Hired: ["2022-02-10", "2023-08-21"]
+    Class: [FT, FT]
+    Residence State: [TX, NY]
+    Pet Status: [active, active]
+    Species: [dog, cat]
+    Age Yrs: [3, 7]
+  truth: {member_id: Subscriber No, employer: Client, hire_date: Date Hired, employment: Class,
+          state: Residence State, pet_species: Species, pet_age: Age Yrs}
+- name: elm
+  columns:
+    Last Updated: ["2026-06-30", "2026-06-30"]
+    EEID: [E55, E56]
+    Org: [Quarry Co, Quarry Co]
+    Start Date: ["2018-01-08", "2025-04-30"]
+    Status: [FT, CT]
+    ST: [OH, PA]
+    Species: [dog, dog]
+    Pet Age: [1, 11]
+  truth: {member_id: EEID, employer: Org, hire_date: Start Date, employment: Status, state: ST,
+          pet_species: Species, pet_age: Pet Age}
