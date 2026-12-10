@@ -558,5 +558,8 @@
  "bioreactor-run-deviation-desk": "https://bioreactor-run-deviation-desk.demo.tanglement.ai",
  "case-record-access-auditor": "https://case-record-access-auditor.demo.tanglement.ai",
  "care-outreach-agent-desk": "https://care-outreach-agent-desk.demo.tanglement.ai",
- "marketing-review-client-gate": "https://marketing-review-client-gate.demo.tanglement.ai"
+ "marketing-review-client-gate": "https://marketing-review-client-gate.demo.tanglement.ai",
+ "ai-feature-security-release-gate": "https://ai-feature-security-release-gate.demo.tanglement.ai",
+ "booking-call-review-desk": "https://booking-call-review-desk.demo.tanglement.ai",
+ "self-serve-demo-environments": "https://self-serve-demo-environments.demo.tanglement.ai"
 }

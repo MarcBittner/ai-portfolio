@@ -2813,5 +2813,20 @@
     "name": "marketing-review-client-gate",
     "tag": "An AI that reviews fund marketing is read by compliance officers, and each client has its own rules.",
     "url": "https://marketing-review-client-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-feature-security-release-gate",
+    "tag": "A release gate for AI features in a learning platform. Before a feature ships, the gate tries three things against it: text that tries to hijack the AI (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether its search can show one student another student's records.",
+    "url": "https://ai-feature-security-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "booking-call-review-desk",
+    "tag": "An AI voice agent answers leads for a moving company and books moves. When a call goes wrong, someone has to find it, work out why, fix it, and make sure the fix does not break the calls that were fine.",
+    "url": "https://booking-call-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "self-serve-demo-environments",
+    "tag": "A customer engineering team that sells a Kubernetes platform needs a working demo on short notice, without anyone setting up a cluster by hand.",
+    "url": "https://self-serve-demo-environments.demo.tanglement.ai"
   }
 ]
