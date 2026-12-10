@@ -1,0 +1,172 @@
+package preflight
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+)
+
+type Finding struct {
+	Code      string   `json:"code"`
+	Component string   `json:"component"`
+	Title     string   `json:"title"`
+	Evidence  []string `json:"evidence"`
+	Owner     string   `json:"owner"`
+	Action    string   `json:"action"`
+	// Set holds Helm values that clear the finding; nil when only a person can.
+	Set map[string]any `json:"set,omitempty"`
+}
+
+type Check struct {
+	Code   string `json:"code"`
+	Name   string `json:"name"`
+	OK     bool   `json:"ok"`
+	Detail string `json:"detail"`
+}
+
+const (
+	ops      = "customer operator"
+	config   = "values file"
+	privCA   = "corp-root-ca"
+	publicCA = "public"
+)
+
+func minor(v string) int {
+	_, m, _ := strings.Cut(v, ".")
+	n, _ := strconv.Atoi(m)
+	return n
+}
+
+// Preflight runs every check against what is known before anything is applied.
+func Preflight(in Install, v Values) ([]Check, []Finding) {
+	var checks []Check
+	var found []Finding
+	add := func(code, name, okDetail string, f *Finding) {
+		if f == nil {
+			checks = append(checks, Check{code, name, true, okDetail})
+			return
+		}
+		f.Code = code
+		found = append(found, *f)
+		checks = append(checks, Check{code, name, false, f.Title})
+	}
+	c := in.Cluster
+
+	var f *Finding
+	if in.From != "" && minor(in.From) < minor(Target.MinFrom) {
+		f = &Finding{Component: "migrator", Owner: ops,
+			Title:    fmt.Sprintf("Upgrade from %s to %s skips the required stop at %s", in.From, Target.Version, Target.MinFrom),
+			Evidence: []string{"installed release: " + in.From, fmt.Sprintf("%s database migrations assume the %s schema", Target.Version, Target.MinFrom)},
+			Action:   fmt.Sprintf("Upgrade to %s first, let its migrations finish, then upgrade to %s.", Target.MinFrom, Target.Version)}
+	}
+	add("UPGRADE_PATH", "Upgrade path", "installed release can move straight to "+Target.Version, f)
+
+	f = nil
+	if c.KubeMinor < Target.KubeMin || c.KubeMinor > Target.KubeMax {
+		f = &Finding{Component: "api", Owner: ops, Title: fmt.Sprintf("Kubernetes 1.%d is outside the supported 1.%d to 1.%d", c.KubeMinor, Target.KubeMin, Target.KubeMax),
+			Evidence: []string{fmt.Sprintf("server version: 1.%d", c.KubeMinor)}, Action: "Move the cluster into the supported range before upgrading."}
+	}
+	add("KUBE_VERSION", "Kubernetes version", fmt.Sprintf("1.%d is supported", c.KubeMinor), f)
+
+	f = nil
+	if c.AirGapped {
+		var missing []string
+		for _, img := range Target.Images {
+			if !slices.Contains(c.MirrorImages, img) {
+				missing = append(missing, img)
+			}
+		}
+		if v.Global.Registry == "" {
+			f = &Finding{Component: "artifacts", Owner: config, Title: "No private registry set on an air-gapped cluster",
+				Evidence: []string{"global.imageRegistry is empty", "the cluster has no route to the public registry"},
+				Action:   "Point global.imageRegistry at the internal mirror.", Set: map[string]any{"global.imageRegistry": "registry.internal/ci"}}
+		} else if len(missing) > 0 {
+			f = &Finding{Component: strings.Split(missing[0], ":")[0], Owner: ops,
+				Title:    fmt.Sprintf("%d of %d release images are not in the internal mirror: %s", len(missing), len(Target.Images), strings.Join(missing, ", ")),
+				Evidence: []string{"mirror: " + v.Global.Registry, "missing: " + strings.Join(missing, ", ")},
+				Action:   "Load the missing images from the offline bundle into the mirror."}
+		}
+	}
+	add("IMAGE_MIRROR", "Images reachable", "every release image can be pulled", f)
+
+	f = nil
+	if c.StoreIssuer != publicCA && !slices.Contains(v.Global.TrustedCAs, c.StoreIssuer) {
+		f = &Finding{Component: "artifacts", Owner: config, Title: "Object store uses a private certificate authority the pods do not trust",
+			Evidence: []string{"object store certificate issuer: " + c.StoreIssuer, fmt.Sprintf("global.trustedCAs: %v", v.Global.TrustedCAs)},
+			Action:   "Add the authority to global.trustedCAs.", Set: map[string]any{"global.trustedCAs": append(slices.Clone(v.Global.TrustedCAs), c.StoreIssuer)}}
+	}
+	add("PRIVATE_CA", "Object store TLS", "the object store certificate is trusted", f)
+
+	f = nil
+	if len(c.StorageClasses) == 0 {
+		f = &Finding{Component: "postgres", Owner: ops, Title: "The cluster has no storage class", Evidence: []string{"storage classes: none"},
+			Action: "Create a storage class for the database volume."}
+	} else if !slices.Contains(c.StorageClasses, v.Persistence.StorageClass) {
+		f = &Finding{Component: "postgres", Owner: config, Title: fmt.Sprintf("Storage class %q does not exist on this cluster", v.Persistence.StorageClass),
+			Evidence: []string{"persistence.storageClass: " + v.Persistence.StorageClass, "available: " + strings.Join(c.StorageClasses, ", ")},
+			Action:   "Use a storage class the cluster has.", Set: map[string]any{"persistence.storageClass": c.StorageClasses[0]}}
+	}
+	add("STORAGE_CLASS", "Storage class", "the configured storage class exists", f)
+
+	f = nil
+	if c.RestrictedPods && !v.SecurityContext.RunAsNonRoot {
+		f = &Finding{Component: "dispatcher", Owner: config, Title: "Namespace enforces restricted pod security and pods may run as root",
+			Evidence: []string{"pod-security.kubernetes.io/enforce: restricted", "securityContext.runAsNonRoot: false"},
+			Action:   "Run the pods as a non-root user.", Set: map[string]any{"securityContext.runAsNonRoot": true}}
+	}
+	add("POD_SECURITY", "Pod security", "pod settings are admitted by the namespace", f)
+
+	f = nil
+	if c.FreeMemoryGi < Target.MemoryNeedGi {
+		f = &Finding{Component: "scheduler", Owner: ops, Title: fmt.Sprintf("The upgrade needs %d GiB free and the cluster has %d GiB", Target.MemoryNeedGi, c.FreeMemoryGi),
+			Evidence: []string{"old and new pods run side by side during a rolling upgrade"}, Action: "Add node capacity before upgrading."}
+	}
+	add("CAPACITY", "Headroom for a rolling upgrade", fmt.Sprintf("%d GiB free, %d GiB needed", c.FreeMemoryGi, Target.MemoryNeedGi), f)
+
+	f = nil
+	if in.From != "" && c.BackupAgeHours > 24 {
+		f = &Finding{Component: "migrator", Owner: ops, Title: fmt.Sprintf("Last database backup is %d hours old", c.BackupAgeHours),
+			Evidence: []string{"schema migrations are not reversible without a restore"}, Action: "Take a database backup before upgrading."}
+	}
+	add("DB_BACKUP", "Database backup", "a recent backup exists, or this is a first install", f)
+
+	f = nil
+	if e := v.Telemetry.OTLPEndpoint; c.AirGapped && e != "" && !strings.Contains(e, ".internal") && !strings.Contains(e, ".svc") {
+		f = &Finding{Component: "otel-collector", Owner: config, Title: "Telemetry is sent to an address outside the air gap",
+			Evidence: []string{"telemetry.otlpEndpoint: " + e, "the cluster has no route out"},
+			Action:   "Send OTLP to the collector the customer already runs.", Set: map[string]any{"telemetry.otlpEndpoint": "http://otel-collector.observability.svc:4317"}}
+	}
+	add("OTLP_ENDPOINT", "OpenTelemetry endpoint", "the OTLP endpoint is reachable, or telemetry is off", f)
+	return checks, found
+}
+
+// Apply sets dotted keys in a values file and returns the new YAML.
+func Apply(text string, findings []Finding) (string, error) {
+	root := map[string]any{}
+	if err := yaml.Unmarshal([]byte(text), &root); err != nil {
+		return "", err
+	}
+	if root == nil {
+		root = map[string]any{}
+	}
+	for _, f := range findings {
+		for key, val := range f.Set {
+			parts := strings.Split(key, ".")
+			m := root
+			for _, p := range parts[:len(parts)-1] {
+				next, ok := m[p].(map[string]any)
+				if !ok {
+					next = map[string]any{}
+					m[p] = next
+				}
+				m = next
+			}
+			m[parts[len(parts)-1]] = val
+		}
+	}
+	out, err := yaml.Marshal(root)
+	return string(out), err
+}
