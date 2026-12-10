@@ -1,4 +1,5 @@
 {
+ "support-agent-blast-radius": "https://support-agent-blast-radius.demo.tanglement.ai",
  "gpu-session-failover-router": "https://gpu-session-failover-router.demo.tanglement.ai",
  "persona-twin": "https://persona-twin.demo.tanglement.ai",
  "pii-redactor": "https://pii-redactor.demo.tanglement.ai",

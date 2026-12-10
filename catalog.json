@@ -1,5 +1,10 @@
 [
   {
+    "name": "support-agent-blast-radius",
+    "tag": "What a prompt injection can reach through an AI support agent on a patient account: toggle the controls, see which actions stay reachable and which control to build first.",
+    "url": "https://support-agent-blast-radius.demo.tanglement.ai"
+  },
+  {
     "name": "persona-twin",
     "tag": "RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, ob…",
     "url": "https://persona-twin.demo.tanglement.ai"
