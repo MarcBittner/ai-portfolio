@@ -3013,5 +3013,10 @@
     "name": "tenant-inference-decision-desk",
     "tag": "An identity verification platform serves many business customers from shared model capacity.",
     "url": "https://tenant-inference-decision-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "patient-record-access-monitor",
+    "tag": "Who opened a patient's chart without a reason to? This demo reads two weeks of access logs from a made-up virtual care practice, cuts 553 chart opens down to 5 cases worth a person's time, explains each one, and shows the control that would have stopped it.",
+    "url": "https://patient-record-access-monitor.demo.tanglement.ai"
   }
 ]

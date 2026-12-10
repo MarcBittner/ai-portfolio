@@ -596,5 +596,7 @@
  "consented-policy-data-api": "https://consented-policy-data-api.demo.tanglement.ai",
  "pluggable-alert-investigator": "https://pluggable-alert-investigator.demo.tanglement.ai",
  "uptime-incident-status-page": "https://uptime-incident-status-page.demo.tanglement.ai",
- "tenant-inference-decision-desk": "https://tenant-inference-decision-desk.demo.tanglement.ai"
+ "tenant-inference-decision-desk": "https://tenant-inference-decision-desk.demo.tanglement.ai",
+ "patient-record-access-monitor": "https://patient-record-access-monitor.demo.tanglement.ai",
+ "platform-toil-agent": "https://platform-toil-agent.demo.tanglement.ai"
 }
