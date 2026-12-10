@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uptime check to status page</title>
+<style>
+:root{--bg:#0d1017;--card:#161b26;--line:#273044;--text:#e8ebf2;--dim:#93a0b8;--ok:#2fbf71;--bad:#ef5b5b;--warn:#e8b13a;--accent:#7b8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
+p{margin:6px 0}.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:14px}
+.tab{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);cursor:pointer;font:inherit}
+.tab.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tab small{display:block;color:var(--dim)}
+button.go{background:var(--accent);border:0;color:#0b0e14;font:600 14px system-ui;border-radius:8px;padding:9px 18px;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:wait}
+pre{background:#0a0d13;border-radius:8px;padding:10px;overflow:auto;margin:0;font:12px/1.7 ui-monospace,monospace}
+.fail{color:var(--bad)}
+.strip{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:5px 0}
+.ticks{display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+.tick{height:22px;border-radius:3px;background:var(--line);transition:background .15s}
+.tick.ok{background:var(--ok)}.tick.bad{background:var(--bad)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid>div{min-width:0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:600;font-size:12px;background:var(--line)}
+.pill.outage{background:var(--bad);color:#190606}.pill.degraded{background:var(--warn);color:#1c1503}.pill.operational{background:var(--ok);color:#04190d}
+.ev{border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0}
+.ev.cited{border-color:var(--accent);background:#1c2237}
+.by{font-size:12px;color:var(--dim)}
+.rej{border-left:3px solid var(--warn);padding:6px 10px;margin:8px 0;background:#221d10;border-radius:0 6px 6px 0}
+textarea{width:100%;min-height:96px;background:#0a0d13;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+.link{background:none;border:1px solid var(--line);color:var(--dim);border-radius:6px;padding:4px 9px;cursor:pointer;font:12px system-ui;margin:0 4px 4px 0}
+.public{background:#fff;color:#141821;border-radius:10px;padding:18px}
+.public .banner{border-radius:8px;padding:10px 14px;font-weight:600;background:#e3f6ea;color:#10663a}
+.public .banner.outage{background:#fde5e5;color:#a11d1d}.public .banner.degraded{background:#fdf1d8;color:#855a00}
+.days{display:grid;grid-template-columns:repeat(90,1fr);gap:1px;margin:6px 0 12px}
+.days i{height:24px;background:var(--ok);border-radius:1px}.days i.outage{background:var(--bad)}.days i.degraded{background:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>From a failing browser check to a status page update</h1>
+<p class="dim">A Playwright check fails. Is it real enough to wake someone? What caused it, and what do you tell customers? Code makes those calls, a model drafts the words, and nothing reaches the public page without passing checks and your click. All data is made up.</p>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="card">
+  <div class="grid">
+    <div><h2>The check</h2><pre id="script"></pre><p class="fail" id="error"></p></div>
+    <div><h2>Last 8 minutes, by region</h2><div id="strips"></div>
+      <p style="margin-top:12px"><button class="go" id="run">Investigate</button>
+      <label class="dim" style="margin-left:10px"><input type="checkbox" id="model"> let a model draft the text</label></p>
+    </div>
+  </div>
+</div>
+
+<div id="result" hidden>
+  <div class="grid">
+    <div class="card"><h2>Is this an incident?</h2><p id="verdict"></p><p class="dim" id="rule"></p><div id="paging"></div></div>
+    <div class="card" id="causecard"><h2>Root cause</h2><p id="cause"></p><p id="action"></p><div id="summary"></div></div>
+  </div>
+  <div class="card"><h2>Evidence</h2><p class="dim" id="evnote"></p><div id="evidence"></div></div>
+  <div class="card" id="compose">
+    <h2>Status page update</h2>
+    <div id="updmeta"></div>
+    <textarea id="update" aria-label="Status page update"></textarea>
+    <p class="dim">Edit it, or try to publish something you should not:
+      <button class="link" data-bad="Checkout and sign-in are fixed and back to normal.">claim it is fixed</button>
+      <button class="link" data-bad="Our latest release 4f9c2ab broke checkout-api with a TypeError.">leak internals</button>
+      <button class="link" data-bad="Checkout and sign-in will be fixed within 10 minutes.">promise a time</button>
+    </p>
+    <p><button class="go" id="publish">Publish</button></p>
+    <div id="problems"></div>
+  </div>
+</div>
+
+<div class="card"><h2>What customers see</h2>
+  <div class="public">
+    <div class="banner" id="banner">All systems operational</div>
+    <p style="margin-top:12px"><b id="svc">Service</b> · last 90 days</p>
+    <div class="days" id="days"></div>
+    <div id="posts"><p style="color:#697386">No incidents reported today.</p></div>
+  </div>
+</div>
+
+<div class="card"><h2>Does it hold up on noisy data?</h2>
+  <p class="dim">40 seeded variants of each situation, with stray failures, unrelated releases and sometimes a missing piece of evidence. When the proof is missing the right answer is "not proven".</p>
+  <div style="overflow:auto"><table id="eval"></table></div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const api = async (path, body) => {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+};
+const clock = s => '+' + Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's';
+let meta, current, run = 0;
+
+function days(today) {
+  $('days').replaceChildren(...Array.from({length: 90}, (_, i) => el('i', null, i === 89 ? today : '')));
+}
+
+function select(sc) {
+  current = sc; const mine = ++run;
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.id === sc.id));
+  $('script').replaceChildren(...sc.script.map((l, i) => el('div', (i === sc.failing_step ? '✗ ' : '  ') + l, i === sc.failing_step ? 'fail' : '')));
+  $('error').textContent = sc.error;
+  const cells = [];
+  $('strips').replaceChildren(...meta.regions.map(r => {
+    const row = el('div', null, 'strip'), t = el('div', null, 'ticks');
+    row.append(el('span', r, 'dim'), t);
+    for (let i = 0; i < meta.ticks; i++) {
+      const c = el('div', null, 'tick'); c.title = r + ' ' + clock(i * meta.interval);
+      t.append(c); cells.push([c, i, (sc.failures[r] || []).includes(i)]);
+    }
+    return row;
+  }));
+  cells.forEach(([c, i, bad]) => setTimeout(() => { if (mine === run) c.classList.add(bad ? 'bad' : 'ok'); }, i * 55));
+  $('result').hidden = true; $('run').disabled = false;
+  $('banner').textContent = 'All systems operational'; $('banner').className = 'banner';
+  $('svc').textContent = sc.feature[0].toUpperCase() + sc.feature.slice(1);
+  days('');
+  $('posts').innerHTML = '<p style="color:#697386">No incidents reported today.</p>';
+}
+
+function rejected(d) {
+  const box = el('div', null, 'rej');
+  box.append(el('b', "The model's draft was rejected"), el('p', d.draft, 'dim'));
+  d.problems.forEach(p => box.append(el('div', '• ' + p)));
+  return box;
+}
+
+async function investigate() {
+  const mine = run;
+  $('run').disabled = true; $('run').textContent = $('model').checked ? 'Asking the model…' : 'Investigating…';
+  try {
+    const r = await api('/api/investigate', {scenario: current.id, use_model: $('model').checked});
+    if (mine !== run) return;
+    const inc = r.incident;
+    $('verdict').replaceChildren(el('span', inc.declared ? 'Incident: ' + inc.status : 'Not an incident', 'pill ' + inc.status),
+      el('span', inc.declared ? '  declared at ' + clock(inc.declared_at) + ', confirmed in ' + inc.regions.join(', ') : '  nobody is paged'));
+    $('rule').textContent = 'Rule: ' + inc.rule + '.';
+    $('paging').replaceChildren(...r.paging.map(p => el('div', (p.at == null ? '' : clock(p.at) + '  ') + p.who + ': ' + p.what, 'ev')));
+    $('causecard').hidden = $('compose').hidden = !inc.declared;
+    const cites = r.cause ? r.cause.cites : [];
+    $('evidence').replaceChildren(...r.evidence.map(e => el('div', '[' + e.id + '] ' + e.kind + ' · ' + e.text, 'ev' + (cites.includes(e.id) ? ' cited' : ''))));
+    $('evnote').textContent = cites.length ? 'Highlighted items are the proof.' : r.cause ? 'Nothing here adds up to proof.' : '';
+    if (r.cause) {
+      $('cause').replaceChildren(el('b', r.cause.title), el('span', '  ' + r.cause.scores.map(s => s.title.toLowerCase() + ' ' + s.score + '/' + r.cause.proof_needed).join(' · '), 'by'));
+      $('action').textContent = 'Next step: ' + r.cause.action + '.';
+      const s = r.drafts.summary, u = r.drafts.update;
+      $('summary').replaceChildren(el('div', s.text, 'ev'), el('div', 'Written by ' + s.by + '. ' + r.drafts.model.note, 'by'), ...(s.rejected ? [rejected(s.rejected)] : []));
+      $('update').value = u.text;
+      $('updmeta').replaceChildren(el('div', 'Draft written by ' + u.by + '.', 'by'), ...(u.rejected ? [rejected(u.rejected)] : []));
+      $('problems').replaceChildren();
+    }
+    $('result').hidden = false;
+  } catch (e) {
+    alert('Request failed: ' + e.message);
+  } finally {
+    $('run').disabled = false; $('run').textContent = 'Investigate';
+  }
+}
+
+async function publish() {
+  const text = $('update').value;
+  const r = await api('/api/publish', {scenario: current.id, text});
+  if (!r.published) {
+    const box = el('div', null, 'rej');
+    box.append(el('b', 'Not published'));
+    r.problems.forEach(p => box.append(el('div', '• ' + p)));
+    $('problems').replaceChildren(box);
+    return;
+  }
+  $('problems').replaceChildren(el('div', 'Published to the status page below.', 'ev cited'));
+  $('banner').textContent = r.status === 'outage' ? 'Major outage: ' + current.feature : 'Partial outage: ' + current.feature;
+  $('banner').className = 'banner ' + r.status;
+  days(r.status);
+  const post = el('div'); post.append(el('b', 'Investigating'), el('p', text));
+  $('posts').replaceChildren(post);
+}
+
+(async () => {
+  meta = await api('/api/scenarios');
+  $('tabs').replaceChildren(...meta.scenarios.map(s => {
+    const b = el('button', null, 'tab'); b.dataset.id = s.id;
+    b.append(el('b', s.title), el('small', s.blurb));
+    b.onclick = () => select(s);
+    return b;
+  }));
+  select(meta.scenarios[0]);
+  $('run').onclick = investigate;
+  $('publish').onclick = publish;
+  document.querySelectorAll('[data-bad]').forEach(b => b.onclick = () => { $('update').value = b.dataset.bad; $('problems').replaceChildren(); });
+  const ev = await api('/api/eval');
+  const head = el('tr');
+  ['Situation', 'Runs', 'Page or not: right', 'Cause: right', 'Wrong cause named'].forEach(h => head.append(el('th', h)));
+  $('eval').replaceChildren(head, ...ev.rows.map(r => {
+    const tr = el('tr');
+    [r.class, r.runs, r.page_decision_right + '/' + r.runs, r.cause_right == null ? 'n/a' : r.cause_right + '/' + r.cause_runs, r.wrong_cause_named].forEach(v => tr.append(el('td', v)));
+    return tr;
+  }));
+})();
+</script>
+</body>
+</html>
