@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebuild or refactor: a three-year plan for a wholesale marketplace</title>
+<style>
+:root{--bg:#f7f7f4;--card:#fff;--ink:#1b1e22;--mut:#5c636b;--line:#dcdcd5;--bad:#a32018;--ok:#17663a;--warn:#8a5a00;--acc:#1f4e8c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1060px;margin:0 auto;padding:20px}h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+button{font:inherit;padding:7px 13px;border:1px solid var(--acc);background:var(--card);color:var(--acc);border-radius:6px;cursor:pointer}
+button.on{background:var(--acc);color:#fff}button:disabled{opacity:.5}tr.row{cursor:pointer}tr.sel{background:#eaf0f8}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-weight:600;font-size:13px;border:1px solid currentColor}
+.rebuild{color:var(--bad)}.refactor{color:var(--warn)}.trim{color:var(--acc)}.leave{color:var(--ok)}
+.verdict{font-weight:600;padding:10px 14px;border-radius:8px;border:1px solid currentColor;margin:10px 0}
+.nums{display:flex;gap:10px;flex-wrap:wrap}.nums div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+.nums b{display:block;font-size:19px}.note{border-left:3px solid var(--line);padding-left:10px;margin:10px 0}mark{background:#ffe9a8}
+</style></head><body><main>
+<h1>Rebuild, refactor or leave it?</h1>
+<p class="mut">A B2B wholesale marketplace for licensed brands and retailers. Six platform areas, their delivery numbers, cloud bill, SOC 2 gaps and what the engineers wrote about them. All data is made up.</p>
+<div id="caps" style="margin:12px 0">
+ <button data-n="36" class="on">36 engineers</button> <button data-n="60">Grow to 60</button> <button data-n="8">Cut to 8</button>
+</div>
+<div id="verdict" class="verdict">Loading</div>
+<div class="nums" id="nums"></div>
+
+<h2>The call for each area <span class="mut">(click a row for the evidence)</span></h2>
+<div class="card"><table><thead><tr><th>Area</th><th>Call</th><th>Failed changes</th><th>Lead time</th><th>Incidents</th><th>Cloud / month</th><th>SOC 2 gaps</th></tr></thead><tbody id="areas"></tbody></table></div>
+
+<h2 id="evh">Evidence</h2>
+<div class="card" id="evidence"></div>
+
+<h2>Roadmap</h2>
+<div class="card"><table><thead><tr><th>Quarters</th><th>Work</th><th>Item</th><th>Engineer-quarters</th></tr></thead><tbody id="road"></tbody></table><p id="team" class="mut"></p></div>
+
+<h2>Board memo</h2>
+<div class="card"><button id="memo">Write the board memo</button><p id="memoText"></p><p class="mut" id="memoStatus">A model words it. Code rejects any number that is not in the plan.</p></div>
+
+<h2>How the note reader is tested</h2>
+<div class="card"><button id="ev">Run the eval</button><div id="evo"></div></div>
+<p class="mut" style="margin-top:20px">The calls, the roadmap and every number are computed by code. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/marketplace-rebuild-or-refactor-desk#technical-details">Technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const visitor=Math.random().toString(36).slice(2);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json','x-visitor-id':visitor},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+let P,sel='orders',engineers=36;
+const money=k=>k>=1000?'$'+(k/1000).toFixed(1)+'M':'$'+k+'k';
+async function load(){
+  P=await (await fetch('/api/plan?engineers='+engineers)).json();
+  const v=$('verdict');v.className='verdict '+(P.approved?'leave':'rebuild');
+  v.textContent=P.approved?`Plan can be approved: ${P.platform_engineers} engineers on platform work, done in quarter ${P.quarters}.`:`Plan blocked: ${P.blockers.join('; ')}.`;
+  const b=P.budget;
+  $('nums').innerHTML=[[money(b.people_k_year),'engineering payroll a year'],[money(b.cloud_k_year),'cloud bill a year'],[money(b.cloud_saving_k_year),'cloud saving a year'],[money(b.plan_cost_k),'engineer time for this plan']].map(([n,l])=>`<div><b>${n}</b><span class="mut">${l}</span></div>`).join('');
+  $('areas').innerHTML=P.areas.map(a=>`<tr class="row ${a.id===sel?'sel':''}" data-id="${a.id}"><td><b>${esc(a.name)}</b><br><span class="mut">${esc(a.stack)}</span></td><td><span class="tag ${a.call}">${a.call}</span></td><td>${a.cfr}%</td><td>${a.lead} days</td><td>${a.inc}</td><td>$${a.cloud}k</td><td>${a.soc2.length||'none'}</td></tr>`).join('');
+  $('road').innerHTML=P.roadmap.map(i=>`<tr><td>Q${i.start_q}${i.end_q>i.start_q?' to Q'+i.end_q:''}</td><td>${esc(i.kind)}</td><td>${esc(i.title)}</td><td>${i.eq}</td></tr>`).join('');
+  $('team').textContent=P.second_team||'';
+  $('memoText').textContent='';$('memoStatus').textContent='A model words it. Code rejects any number that is not in the plan.';
+  evidence();
+}
+function marked(n,q){const i=n.toLowerCase().indexOf((q||'').toLowerCase());return !q||i<0?esc(n):esc(n.slice(0,i))+'<mark>'+esc(n.slice(i,i+q.length))+'</mark>'+esc(n.slice(i+q.length));}
+function evidence(){
+  const a=P.areas.find(x=>x.id===sel);
+  $('evh').textContent='Evidence: '+a.name;
+  $('evidence').innerHTML=`<p><span class="tag ${a.call}">${a.call}</span> ${esc(a.why)}</p>`+
+   (a.pain.length?'<ul>'+a.pain.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p class="mut">All delivery numbers are inside the bar.</p>')+
+   a.soc2.map(g=>`<p class="rebuild">SOC 2 gap: ${esc(g)}</p>`).join('')+
+   a.readings.map((r,i)=>`<div class="note"><p>${marked(r.note,r.quote)}</p><p class="mut">Rules read this as: <b>${esc(r.label)}</b> <button data-note="${i}">Ask the model</button> <span id="m${i}"></span></p></div>`).join('');
+}
+$('areas').onclick=e=>{const r=e.target.closest('tr');if(!r)return;sel=r.dataset.id;document.querySelectorAll('tr.row').forEach(t=>t.classList.toggle('sel',t.dataset.id===sel));evidence()};
+$('caps').onclick=e=>{const b=e.target.closest('button');if(!b)return;engineers=+b.dataset.n;document.querySelectorAll('#caps button').forEach(x=>x.classList.toggle('on',x===b));load()};
+$('evidence').onclick=async e=>{const b=e.target.closest('button[data-note]');if(!b)return;const i=+b.dataset.note,out=$('m'+i);b.disabled=true;out.textContent='Model is reading (up to a minute)';
+  try{const r=await post('/api/read-note',{area:sel,index:i});
+    out.textContent=!r.ran?`Model unavailable (${r.why}). The rule reading stands.`:r.refused?`Model answer rejected: ${r.refused}.`:`${r.model} says: ${r.label}, quoting "${r.quote}". The call stays with the rules.`}
+  catch(err){out.textContent='Request failed: '+err.message}b.disabled=false};
+$('memo').onclick=async()=>{const b=$('memo');b.disabled=true;$('memoStatus').textContent='Writing (up to a minute)';
+  try{const r=await post('/api/memo',{engineers});$('memoText').textContent=r.memo;$('memoStatus').textContent=r.status+(r.model?' · '+r.model:'')+(r.rejected?' · '+r.rejected.join('; '):'')}
+  catch(err){$('memoStatus').textContent='Request failed: '+err.message}b.disabled=false};
+$('ev').onclick=async()=>{const r=await (await fetch('/api/eval')).json();
+  $('evo').innerHTML=`<p class="${r.pass?'leave':'rebuild'}" id="gate"><b>${r.right} of ${r.of} labelled notes read correctly. Gate (${Math.round(r.floor*100)}%): ${r.pass?'pass':'fail'}.</b></p><table><tr><th>Kind</th><th>Right</th></tr>`+Object.entries(r.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.right} of ${v.of}</td></tr>`).join('')+'</table>'+r.misses.map(m=>`<p class="mut">Missed: "${esc(m.note)}" (expected ${m.expected}, read as ${m.got})</p>`).join('')+'<p class="mut">A small hand-written set that catches regressions; it is not an accuracy claim about real notes.</p>'};
+load();
+</script></body></html>
