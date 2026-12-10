@@ -3363,5 +3363,10 @@
     "name": "phi-database-terraform-gate",
     "tag": "Before terraform apply runs, this checks whether the change would expose or lose a patient database, blocks it, drafts the fix as a diff and re-checks it.",
     "url": "https://phi-database-terraform-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "two-cloud-golden-path",
+    "tag": "A golden path for a small platform team that runs on both Google Cloud and AWS and holds sensitive support-line conversations.",
+    "url": "https://two-cloud-golden-path.demo.tanglement.ai"
   }
 ]
