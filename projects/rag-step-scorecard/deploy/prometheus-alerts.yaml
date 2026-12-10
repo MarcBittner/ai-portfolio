@@ -1,0 +1,13 @@
+groups:
+  - name: rag-steps
+    rules:
+      - alert: RagStepPassRateLow
+        expr: rag_step_pass_ratio{version="v1-prod"} < 0.85
+        for: 10m
+        labels: {severity: page}
+        annotations: {summary: "RAG step {{ $labels.step }} passes {{ $value | humanizePercentage }} of eval questions"}
+      - alert: RagStepSlow
+        expr: rag_step_latency_p95_seconds{version="v1-prod"} > 3
+        for: 10m
+        labels: {severity: ticket}
+        annotations: {summary: "RAG step {{ $labels.step }} p95 is {{ $value }}s"}
