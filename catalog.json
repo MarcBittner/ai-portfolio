@@ -3368,5 +3368,10 @@
     "name": "two-cloud-golden-path",
     "tag": "A golden path for a small platform team that runs on both Google Cloud and AWS and holds sensitive support-line conversations.",
     "url": "https://two-cloud-golden-path.demo.tanglement.ai"
+  },
+  {
+    "name": "class-booking-delivery-review",
+    "tag": "Class reservations that never double-book, plus a delivery review that tells a backend leader what each team should fix first. C#, ASP.NET Core.",
+    "url": "https://class-booking-delivery-review.demo.tanglement.ai"
   }
 ]
