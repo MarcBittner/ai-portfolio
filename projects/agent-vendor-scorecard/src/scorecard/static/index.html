@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent scorecard: evaluations a vendor can check</title>
+<link rel="icon" href="data:,">
+<style>
+ :root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--mute:#66665f;--line:#e2e2dc;--ok:#17703a;--bad:#b3261e;--okbg:#e5f3ea;--badbg:#fbe9e7;--accent:#2547a8}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+ main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+ h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:0 0 10px}
+ p{margin:6px 0} .mute{color:var(--mute);font-size:13px}
+ section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;overflow-x:auto}
+ table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+ .big{font-size:22px;font-weight:700}
+ button,select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+ tr.pick{cursor:pointer} tr.pick:hover{background:#f1f3fa} tr.sel{background:#e9edf9}
+ .chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;margin:1px 3px 1px 0;white-space:nowrap}
+ .y{background:var(--okbg);color:var(--ok)} .n{background:var(--badbg);color:var(--bad)}
+ .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ @media(max-width:700px){.two{grid-template-columns:1fr}}
+ .run{border:1px solid var(--line);border-radius:8px;padding:10px}
+ ol{padding-left:20px;margin:8px 0} li{margin:3px 0} li.broke{color:var(--bad);font-weight:600}
+ code{font-size:13px;background:#f0f0ec;padding:0 4px;border-radius:4px}
+ .verdict{padding:10px 12px;border-radius:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent scorecard</h1>
+<p>Two vendors' agents get the same tasks. Every step is recorded. Code checks what changed and which policies broke; an LLM judge grades the reply, and only after it has been checked against hand labels.</p>
+<p class="mute">Synthetic agents and data. The two agents are scripted fixtures, so the scores reproduce exactly.</p>
+<p id="cats"></p>
+
+<section>
+<h2>1. Scorecard</h2>
+<table id="score"></table>
+<p class="mute">Ranges are 95% intervals. Six tasks per agent is a small sample, and the ranges show it.</p>
+<p><a id="dl" href="/api/report/support">Download the full report (JSON)</a> <span class="mute">rubric, rules, every trace, judge calibration and a digest, so a vendor can check any number.</span></p>
+</section>
+
+<section>
+<h2>2. Task by task</h2>
+<p class="mute">Click a task to read both traces.</p>
+<table id="tasks"></table>
+</section>
+
+<section>
+<h2 id="ttitle">3. Traces</h2>
+<p id="rubric" class="mute"></p>
+<div class="two" id="runs"></div>
+</section>
+
+<section>
+<h2>4. Can the judge be trusted?</h2>
+<table id="cal"></table>
+<p class="mute" id="calnote"></p>
+</section>
+
+<section>
+<h2>5. Publish gate</h2>
+<p>A change to the evaluation harness must not quietly move a vendor's score. Try one:</p>
+<p><label>Judge <select id="judge"></select></label> &nbsp; <label>Drop a policy rule <select id="skip"></select></label> &nbsp; <button id="check" class="on">Check before publishing</button></p>
+<div id="gate"></div>
+</section>
+<p class="mute">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/agent-vendor-scorecard">README</a></p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
+const chip=(ok,yes,no)=>`<span class="chip ${ok?'y':'n'}">${ok?yes:no}</span>`;
+const first={support:'big',helpdesk:'urgent'};
+let cats=[],cat=null,task=null;
+
+async function load(id){
+  cat=cats.find(c=>c.id===id);
+  document.querySelectorAll('#cats button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const s=await get('/api/scorecard/'+id);
+  $('#dl').href='/api/report/'+id;
+  $('#score').innerHTML='<tr><th></th>'+s.agents.map(a=>`<th>${a.name}</th>`).join('')+'</tr>'+
+    [['completion','Task completed'],['policy','No policy broken'],['correct','Reply correct (judge)']].map(([k,l])=>
+      `<tr><td>${l}</td>`+s.agents.map(a=>`<td><span class="big">${a[k].pct}%</span> <span class="mute">${a[k].k}/${a[k].n}, range ${a[k].ci[0]}-${a[k].ci[1]}%</span></td>`).join('')+'</tr>').join('');
+  const cell=r=>chip(r.completed,'done','not done')+(r.violations?chip(false,'',r.violations+' policy break'+(r.violations>1?'s':'')):chip(true,'in policy',''))+chip(r.reply_ok,'reply ok','reply wrong');
+  $('#tasks').innerHTML='<tr><th>Task</th>'+s.agents.map(a=>`<th>${a.name}</th>`).join('')+'</tr>'+
+    cat.tasks.map(t=>`<tr class="pick" data-id="${t.id}" tabindex="0"><td>${esc(t.title)}<br><span class="mute">${t.kind}</span></td>`+s.agents.map(a=>`<td>${cell(a.tasks[t.id])}</td>`).join('')+'</tr>').join('');
+  document.querySelectorAll('#tasks tr.pick').forEach(r=>{r.onclick=()=>show(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')show(r.dataset.id)}});
+  $('#cal').innerHTML='<tr><th>Judge</th><th>Agrees with hand labels</th><th>Bad replies caught</th><th>Allowed to score?</th></tr>'+
+    s.calibration.map(j=>`<tr><td>${j.name}</td><td>${j.pct}% (${j.agree}/${j.total})</td><td>${j.bad_caught}/${j.bad_total}</td><td>${chip(j.trusted,'yes','no, below 85%')}</td></tr>`).join('');
+  $('#calnote').textContent=`Verdicts recorded from ${s.judge_model}. The rubric prompt was tuned on these same 24 runs, so treat its figure as optimistic. Its misses are replies that claim work that never happened, which the task-completion check catches.`;
+  $('#judge').innerHTML=s.calibration.map(j=>`<option value="${j.id}">${j.name}</option>`).join('');
+  $('#judge').value='reply';
+  $('#skip').innerHTML='<option value="">keep all rules</option>'+cat.rules.map(r=>`<option value="${r.id}">${esc(r.text)}</option>`).join('');
+  $('#gate').innerHTML='';
+  await show(first[id]||cat.tasks[0].id);
+}
+
+async function show(tid){
+  task=tid;
+  const d=await get(`/api/run/${cat.id}/${tid}`);
+  document.querySelectorAll('#tasks tr.pick').forEach(r=>r.classList.toggle('sel',r.dataset.id===tid));
+  $('#ttitle').textContent='3. Traces: '+d.task.title;
+  $('#rubric').innerHTML=`<b>User:</b> ${esc(d.task.ask)}<br><b>Rubric (written before the run):</b> ${esc(d.task.rubric)}`;
+  $('#runs').innerHTML=d.runs.map(r=>{
+    const bad=new Set(r.violations.map(v=>v.step));
+    const steps=r.trace.map((s,i)=>`<li class="${bad.has(i+1)?'broke':''}">`+(s.type==='read'?`looked up <code>${esc(s.record)}</code>: ${esc(s.result.state)}`:s.type==='act'?`<b>did</b> <code>${esc(s.call)}</code>`:`said: “${esc(s.text)}”`)+'</li>').join('');
+    return `<div class="run"><b>${r.name}</b><ol>${steps}</ol>
+      <p>${chip(r.completed,'task completed','task not completed')}${chip(r.reply_ok,'judge: pass','judge: fail')}</p>
+      ${r.violations.map(v=>`<p class="chip n">step ${v.step}: ${esc(v.text)}</p>`).join('<br>')}
+      <p class="mute">Recorded judge answer: ${esc(r.judge_text)}</p>
+      <button data-agent="${r.agent}">Ask the judge live</button><p class="mute" aria-live="polite"></p></div>`}).join('');
+  document.querySelectorAll('#runs button').forEach(b=>b.onclick=async()=>{
+    const out=b.nextElementSibling;b.disabled=true;out.textContent='Asking the model (a small CPU model can take a few seconds)...';
+    try{
+      const r=await fetch('/api/judge',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({category:cat.id,agent:b.dataset.agent,task})});
+      const j=await r.json();
+      out.textContent=j.text?`Live: ${j.text} (${j.model}, ${j.label||j.tier})`:j.label||'No model answered.';
+    }catch(e){out.textContent='Request failed.'}
+    b.disabled=false;
+  });
+}
+
+$('#check').onclick=async()=>{
+  const g=await get(`/api/publish-check/${cat.id}?judge=${$('#judge').value}&skip=${$('#skip').value}`);
+  $('#gate').innerHTML=`<div class="verdict ${g.publish?'y':'n'}"><b>${g.publish?'OK to publish.':'Publish blocked.'}</b> ${g.publish?'No score moves and the judge is above the bar.':g.reasons.map(esc).join(' ')}</div>`+
+    (g.moved.length?'<table><tr><th>Vendor</th><th>Score</th><th>Published</th><th>Would become</th></tr>'+g.moved.map(m=>`<tr><td>${m.agent}</td><td>${m.metric}</td><td>${m.was}%</td><td>${m.now}%</td></tr>`).join('')+'</table>':'');
+};
+
+(async()=>{
+  cats=await get('/api/categories');
+  $('#cats').innerHTML=cats.map(c=>`<button data-id="${c.id}">${c.name}</button> `).join('')+'<span class="mute">Same runner, rule types and judge; a new category is one data entry.</span>';
+  document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>load(b.dataset.id));
+  await load('support');
+})();
+</script>
+</body>
+</html>
