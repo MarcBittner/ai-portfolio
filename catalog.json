@@ -3878,5 +3878,10 @@
     "name": "model-upgrade-rollback-installer",
     "tag": "A model company's software often runs inside the customer's own data platform, so every release has to upgrade safely with nobody from the company watching.",
     "url": "https://model-upgrade-rollback-installer.demo.tanglement.ai"
+  },
+  {
+    "name": "durable-quote-bind-workflow",
+    "tag": "A small business buys general liability insurance: the quote is priced, the card is charged, the policy is issued and the certificate is emailed.",
+    "url": "https://durable-quote-bind-workflow.demo.tanglement.ai"
   }
 ]
