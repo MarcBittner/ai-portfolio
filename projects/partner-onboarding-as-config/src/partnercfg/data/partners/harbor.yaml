@@ -1,0 +1,23 @@
+partner: harbor
+file:
+  format: csv
+  delimiter: "|"
+  date_format: "%Y-%m-%d"
+fields:
+  member_id: WorkerID
+  employer: GroupName
+  division: Dept
+  hire_date: DOH
+  employment: EmpType
+  state: WorkState
+  pet_species: Animal
+  pet_age: AgeYrs
+values:
+  employment: {F: full_time, P: part_time}
+  pet_species: {canine: dog, feline: cat}
+group: {levels: [employer, division]}
+renewal: {cadence: monthly}
+eligibility:
+  wellness: {employment: [full_time, part_time], min_tenure_days: 30}
+  telehealth: {}
+  accident_illness: {employment: [full_time], min_tenure_days: 90, max_pet_age: 10, exclude_states: [WA]}
