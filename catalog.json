@@ -3208,5 +3208,10 @@
     "name": "inherited-codebase-first-weeks",
     "tag": "You join an established software company as its lead engineer. The code is ten years old, one person knows how to deploy it, and customers still want features this week.",
     "url": "https://inherited-codebase-first-weeks.demo.tanglement.ai"
+  },
+  {
+    "name": "document-agent-platform-scorecard",
+    "tag": "AI agents read contracts, invoices and purchase orders and write what they find into one graph of spend.",
+    "url": "https://document-agent-platform-scorecard.demo.tanglement.ai"
   }
 ]
