@@ -1,0 +1,16 @@
+default: &default
+  adapter: sqlite3
+  max_connections: 5
+  timeout: 5000
+
+development:
+  <<: *default
+  database: tmp/development.sqlite3
+
+test:
+  <<: *default
+  database: tmp/test.sqlite3
+
+production:
+  <<: *default
+  database: <%= ENV.fetch("DB_PATH", "/tmp/jobsite_sync.sqlite3") %>
