@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 670 demos run as free
+environment variables. All 673 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -165,7 +165,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 670 demos run as **free live demos on Render**. The LLM-backed demos route
+All 673 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -853,6 +853,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 666 | **health-agent-merge-gate** | When coding agents write the code, the code cannot also be the thing that says it is safe. | FastAPI · UI · LLM | [open ↗](https://health-agent-merge-gate.demo.tanglement.ai) | [README](projects/health-agent-merge-gate/README.md) |
 | 667 | **single-tenant-launch-review** | Selling to a large bank usually means giving it its own copy of the product, then getting through its security review. | FastAPI · UI · LLM | [open ↗](https://single-tenant-launch-review.demo.tanglement.ai) | [README](projects/single-tenant-launch-review/README.md) |
 | 668 | **phi-database-terraform-gate** | Before terraform apply runs, this checks whether the change would expose or lose a patient database, blocks it, drafts the fix as a diff and re-checks it. | FastAPI · UI · LLM | [open ↗](https://phi-database-terraform-gate.demo.tanglement.ai) | [README](projects/phi-database-terraform-gate/README.md) |
+| 669 | **cloud-baseline-evidence-checker** | Terraform plan in, failed AWS and Google Cloud security controls out, with a hash-chained evidence record for every check, time-boxed exceptions and visible coverage gaps. | FastAPI · UI · LLM | [open ↗](https://cloud-baseline-evidence-checker.demo.tanglement.ai) | [README](projects/cloud-baseline-evidence-checker/README.md) |
+| 670 | **two-cloud-golden-path** | A golden path for a small platform team that runs on both Google Cloud and AWS and holds sensitive support-line conversations. | FastAPI · UI · LLM | [open ↗](https://two-cloud-golden-path.demo.tanglement.ai) | [README](projects/two-cloud-golden-path/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
