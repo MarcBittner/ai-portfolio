@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negotiated rate explorer: what each payer pays for the same procedure</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#16203a;--dim:#566184;--line:#d8dfec;--accent:#2f5fd8;--soft:#e8eefc}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:24px 18px 48px}
+  h1{margin:0 0 4px;font-size:26px}
+  h2{margin:0 0 10px;font-size:16px}
+  p{margin:6px 0}
+  .dim{color:var(--dim);font-size:13.5px}
+  .card{overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+  input{flex:1;min-width:220px}
+  button{cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.chip{background:var(--soft);font-size:13.5px}
+  button:disabled{opacity:.6;cursor:wait}
+  label{font-size:12.5px;color:var(--dim);display:flex;flex-direction:column;gap:3px}
+  select{max-width:100%;width:100%}
+  .row>label{min-width:0;max-width:100%}
+  button.chip{max-width:100%;text-align:left}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:22px}
+  .chart{position:relative;height:320px}
+  .scroll{overflow-x:auto;max-height:340px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  tbody tr.pick{cursor:pointer}
+  tbody tr.pick:hover,tbody tr.on{background:var(--soft)}
+  td button{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
+  .error{color:#a8202f}
+  .tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:12.5px}
+</style>
+</head>
+<body>
+<main id="app" v-cloak>
+  <h1>What does each payer pay for the same procedure?</h1>
+  <p class="dim">Negotiated rate explorer over {{ meta ? meta.rows.toLocaleString() : '…' }} synthetic price transparency rows from {{ meta ? meta.providers : '…' }} fictional providers. Go API, Vue front end.</p>
+
+  <section class="card">
+    <h2>1. Ask a question</h2>
+    <form class="row" @submit.prevent="ask()">
+      <input v-model="question" maxlength="300" aria-label="Question about rates" placeholder="How much does Crestline pay for a head CT in the South?">
+      <button class="primary" :disabled="asking">{{ asking ? 'Reading…' : 'Show rates' }}</button>
+    </form>
+    <div class="row" style="margin-top:8px">
+      <button class="chip" v-for="e in examples" :key="e" type="button" :disabled="asking" @click="question=e; ask()">{{ e }}</button>
+    </div>
+    <p v-if="reader" class="dim">Question read by: <span class="tag" id="reader">{{ reader }}</span> The filters below show what was understood.</p>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+  </section>
+
+  <section class="card" v-if="meta">
+    <div class="row">
+      <label>Procedure<select v-model="f.code" @change="load()"><option v-for="c in meta.codes" :key="c.code" :value="c.code">{{ c.type }} {{ c.code }}: {{ c.name }}</option></select></label>
+      <label>Region<select v-model="f.region" @change="load()"><option value="">All regions</option><option v-for="r in meta.regions" :key="r">{{ r }}</option></select></label>
+      <label>Plan type<select v-model="f.plan" @change="load()"><option value="">All plans</option><option v-for="p in meta.plans" :key="p">{{ p }}</option></select></label>
+    </div>
+  </section>
+
+  <div class="stats" v-if="res">
+    <div class="stat"><span class="dim">Median rate</span><b id="median">{{ money(res.market.median) }}</b></div>
+    <div class="stat"><span class="dim">Middle half of rates</span><b>{{ money(res.market.p25) }} to {{ money(res.market.p75) }}</b></div>
+    <div class="stat"><span class="dim">Rates compared</span><b>{{ res.market.n.toLocaleString() }}</b><span class="dim">in {{ res.elapsed_ms }} ms</span></div>
+    <div class="stat"><span class="dim">Placeholder values removed</span><b>{{ res.rows_excluded.toLocaleString() }}</b><span class="dim">such as $0.01 or $999,999.99</span></div>
+  </div>
+
+  <section class="card" v-show="res">
+    <h2>2. Compare payers</h2>
+    <p class="dim">Bar: middle half of each payer's rates (25th to 75th percentile). Dot: median. Select a payer to see rates by provider.</p>
+    <div class="chart"><canvas ref="canvas" role="img" aria-label="Rate range and median by payer. The same numbers are in the table below."></canvas></div>
+    <div class="scroll" v-if="res">
+      <table>
+        <thead><tr><th>Payer</th><th>25th</th><th>Median</th><th>75th</th><th>Against market</th><th>Rates</th></tr></thead>
+        <tbody>
+          <tr class="pick" v-for="p in res.payers" :key="p.name" :class="{on: p.name===f.payer}" @click="pick(p.name)">
+            <td><button type="button" @click.stop="pick(p.name)">{{ p.name }}</button></td>
+            <td>{{ money(p.p25) }}</td><td>{{ money(p.median) }}</td><td>{{ money(p.p75) }}</td>
+            <td>{{ p.vs_market_pct > 0 ? '+' : '' }}{{ p.vs_market_pct }}%</td><td>{{ p.n.toLocaleString() }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" v-if="providers.length" id="providers">
+    <h2>3. {{ f.payer }} by provider</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Provider</th><th>Median</th><th>Against this payer's median</th><th>Rates</th></tr></thead>
+        <tbody><tr v-for="p in providers" :key="p.name"><td>{{ p.name }}</td><td>{{ money(p.median) }}</td><td>{{ p.vs_market_pct > 0 ? '+' : '' }}{{ p.vs_market_pct }}%</td><td>{{ p.n }}</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" v-if="res">
+    <h2>4. Put it in plain words</h2>
+    <button class="primary" id="explain" :disabled="explaining" @click="explain()">{{ explaining ? 'Writing… (the free model is slow)' : 'Summarize this comparison' }}</button>
+    <div v-if="summary" id="summary"><p>{{ summary.text }}</p><p class="dim">Written by: {{ summary.label }}. Numbers come from the query; a reply with any other number is rejected.</p></div>
+  </section>
+
+  <p class="dim">All providers, rates and results are synthetic. Payer names are invented. AI answers come from limited free models and may fall back to code.</p>
+</main>
+<script src="vendor/vue.global.prod.js"></script>
+<script src="vendor/chart.umd.js"></script>
+<script>
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : undefined);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'request failed (' + r.status + ')');
+  return data;
+}
+let chart;
+Vue.createApp({
+  data: () => ({
+    meta: null, f: {code: '73721', region: '', plan: '', payer: ''}, res: null, providers: [], question: '', reader: '', error: '',
+    summary: null, asking: false, explaining: false, seq: 0,
+    examples: ['What do payers pay for a knee MRI in the West?', 'Colonoscopy rates on PPO plans in the Midwest', 'How much does Crestline pay for a head CT in the South?']
+  }),
+  async mounted() {
+    try { this.meta = await api('api/meta'); await this.load(); } catch (e) { this.error = e.message; }
+  },
+  methods: {
+    money: v => '$' + Math.round(v).toLocaleString('en-US'),
+    query() { return new URLSearchParams(this.f).toString(); },
+    async load() {
+      const seq = ++this.seq;
+      this.summary = null;
+      try {
+        const res = await api('api/compare?' + this.query());
+        const list = this.f.payer ? (await api('api/providers?' + this.query())).providers : [];
+        if (seq !== this.seq) return;
+        this.res = res; this.providers = list;
+        await this.$nextTick();
+        this.draw();
+      } catch (e) { this.error = e.message; }
+    },
+    pick(name) { this.f.payer = this.f.payer === name ? '' : name; this.load(); },
+    async ask() {
+      if (!this.question.trim()) return;
+      this.asking = true; this.error = ''; this.reader = '';
+      try {
+        const a = await api('api/ask', {question: this.question});
+        this.f = a.filter; this.reader = a.label;
+        await this.load();
+      } catch (e) { this.error = e.message; }
+      this.asking = false;
+    },
+    async explain() {
+      this.explaining = true;
+      const seq = this.seq;
+      try { const s = await api('api/explain', this.f); if (seq === this.seq) this.summary = s; } catch (e) { this.error = e.message; }
+      this.explaining = false;
+    },
+    draw() {
+      const p = this.res.payers, money = this.money;
+      if (chart) chart.destroy();
+      chart = new Chart(this.$refs.canvas, {
+        data: {
+          labels: p.map(x => x.name),
+          datasets: [
+            {type: 'line', label: 'Median', data: p.map(x => x.median), showLine: false, pointRadius: 7, backgroundColor: '#16203a', borderColor: '#16203a'},
+            {type: 'bar', label: '25th to 75th percentile', data: p.map(x => [x.p25, x.p75]), backgroundColor: p.map(x => x.name === this.f.payer ? '#2f5fd8' : '#a9bdf0'), borderRadius: 5}
+          ]
+        },
+        options: {
+          maintainAspectRatio: false, animation: false,
+          onClick: (_, els) => { if (els.length) this.pick(p[els[0].index].name); },
+          scales: {y: {ticks: {callback: v => money(v)}}},
+          plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ': ' + [].concat(c.raw).map(money).join(' to ')}}}
+        }
+      });
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
