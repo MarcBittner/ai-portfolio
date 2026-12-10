@@ -206,6 +206,7 @@
  "onprem-to-gcp-migration-planner": "B",
  "open-enrollment-release-desk": "A",
  "operator-run-console": "B",
+ "order-status-agent-evals": "A",
  "ot-remote-access-desk": "A",
  "outage-replay-pilot-workbench": "A",
  "patient-record-access-monitor": "A",
