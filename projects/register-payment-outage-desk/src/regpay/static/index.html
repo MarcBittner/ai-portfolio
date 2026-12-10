@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout through a payment outage</title>
+<style>
+:root{--ink:#17201b;--mute:#5d6b62;--line:#dde4df;--bg:#f5f7f5;--go:#17663a;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+label{display:block;margin:6px 0;cursor:pointer}
+button{font:inherit;background:var(--go);color:#fff;border:0;border-radius:7px;padding:8px 16px;cursor:pointer}
+button.plain{background:#eef2ef;color:var(--ink);border:1px solid var(--line);font-size:13px;padding:5px 10px;margin:0 6px 6px 0}
+button:disabled{opacity:.5}
+select,input[type=text]{font:inherit;padding:7px;border:1px solid var(--line);border-radius:7px}
+input[type=text]{width:100%;margin:6px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px}
+.card b{display:block;font-size:26px}
+.card.bad{border-color:var(--bad)}.card.bad b{color:var(--bad)}.card.good b{color:var(--go)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr.sale{cursor:pointer}tbody tr.sale:hover{background:#eef5f0}
+.twice{color:var(--bad);font-weight:600}.held{color:var(--warn)}
+.detail{background:#fafbfa}
+.scroll{max-height:360px;overflow:auto}
+#verdict{margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Checkout through a payment outage</h1>
+<p>Three dispensary registers, 90 sales in half an hour. From minute 8 to minute 20 the main card processor
+refuses some requests and times out on others, sometimes <em>after</em> taking the money.
+The line has to keep moving and nobody can be charged twice.</p>
+
+<section>
+<h2>1. Run the rush</h2>
+<label><input type="checkbox" id="key" checked> Retry with the same idempotency key</label>
+<label><input type="checkbox" id="check" checked> Treat a timeout as "unknown": never switch processors until it is settled</label>
+<label>Release goods on an unsettled card up to
+<select id="limit"><option value="0">$0</option><option value="5000">$50</option><option value="7500" selected>$75</option><option value="15000">$150</option></select></label>
+<button id="run">Run the rush</button>
+<div class="cards" id="cards"></div>
+<p class="mute" id="summary" style="margin-top:10px"></p>
+</section>
+
+<section>
+<h2>2. Follow any sale hit by the outage</h2>
+<p class="mute">Click a row to see every request, what the register saw and what really happened.</p>
+<div class="scroll"><table><thead><tr><th>Sale</th><th>Minute</th><th>Register</th><th>Total</th><th>At end</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section>
+<h2>3. A processor error nobody has seen before</h2>
+<p class="mute">Every integration words its failures differently. A model reads the message; fixed rules decide
+whether its answer is safe to act on. It can make the register more careful, never less.</p>
+<div id="samples"></div>
+<input type="text" id="msg" maxlength="300">
+<button id="ask">Triage this error</button>
+<div id="verdict"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const money = c => '$' + (c / 100).toLocaleString('en-US', {minimumFractionDigits: 2});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post = async (url, body) => {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+};
+const card = (n, label, cls) => `<div class="card ${cls || ''}"><b>${n}</b>${label}</div>`;
+
+async function run() {
+  $('run').disabled = true;
+  try {
+    const d = await post('/api/run', {same_key_on_retry: $('key').checked, check_before_switch: $('check').checked, offline_limit_cents: +$('limit').value});
+    const a = d.at_register;
+    $('cards').innerHTML =
+      card(d.double_charged, 'customers charged twice', d.double_charged ? 'bad' : 'good') +
+      card(money(d.overcharged_cents), 'taken that should not have been', d.overcharged_cents ? 'bad' : 'good') +
+      card(a.paid, 'paid at the register') +
+      card(a.held, 'goods released, settled after recovery') +
+      card(a.other_tender, 'asked for cash') +
+      card(d.left_unpaid, 'released and never paid', d.left_unpaid ? 'bad' : 'good');
+    $('summary').textContent = d.double_charged
+      ? 'Untick one safeguard and the same outage charges real customers twice. Open a red row to see how.'
+      : `All ${d.sales} sales accounted for. Unknown payments were settled against the processor's record after it recovered.`;
+    const rows = [...d.rows].sort((x, y) => (y.charges > 1) - (x.charges > 1) || x.minute - y.minute);
+    $('rows').innerHTML = rows.map(s => {
+      const end = s.charges > 1 ? `<span class="twice">charged ${s.charges} times</span>`
+        : s.state === 'other_tender' ? '<span class="held">paid in cash</span>'
+        : s.notes.some(n => n.startsWith('Reconciled')) ? '<span class="held">held, then settled once</span>' : 'charged once';
+      const steps = s.attempts.map(t => `<li>${esc(t.provider)} · key <code>${esc(t.key)}</code> · register saw: ${esc(t.saw)} · money taken: <b>${t.charged ? 'yes' : 'no'}</b></li>`).join('');
+      return `<tr class="sale"><td>${s.id}</td><td>${s.minute}</td><td>${s.register}</td><td>${money(s.cents)}</td><td>${end}</td></tr>
+        <tr class="detail" hidden><td colspan="5"><ol>${steps}</ol>${s.notes.map(n => `<div>${esc(n)}</div>`).join('')}</td></tr>`;
+    }).join('');
+  } catch (e) { $('summary').textContent = 'Could not run: ' + e.message; }
+  $('run').disabled = false;
+}
+$('rows').addEventListener('click', e => {
+  const tr = e.target.closest('tr.sale');
+  if (tr) tr.nextElementSibling.hidden = !tr.nextElementSibling.hidden;
+});
+$('run').onclick = run;
+['key', 'check', 'limit'].forEach(id => $(id).onchange = run);
+
+const label = {not_charged: 'Not charged', may_have_charged: 'May have charged', declined: 'Declined'};
+async function ask() {
+  $('ask').disabled = true;
+  $('verdict').innerHTML = '<p class="mute">Reading the error…</p>';
+  try {
+    const d = await post('/api/triage', {message: $('msg').value});
+    $('verdict').innerHTML = `<div class="card"><b style="font-size:20px">${label[d.final]}</b>${esc(d.action)}</div>
+      <p style="margin-top:8px">Model: ${d.model ? esc(label[d.model]) + '. ' + esc(d.model_reason) : 'no usable answer'}<br>
+      Rules: ${esc(label[d.rules])}<br>Check: ${esc(d.gate)}<br><span class="mute">Answered by ${esc(d.source)}</span></p>`;
+  } catch (e) { $('verdict').textContent = 'Could not triage: ' + e.message; }
+  $('ask').disabled = false;
+}
+$('ask').onclick = ask;
+fetch('/api/samples').then(r => r.json()).then(d => {
+  $('samples').innerHTML = d.samples.map(s => `<button class="plain">${esc(s)}</button>`).join('');
+  $('msg').value = d.samples[0];
+  [...$('samples').children].forEach(b => b.onclick = () => { $('msg').value = b.textContent; ask(); });
+});
+run();
+</script>
+</body>
+</html>
