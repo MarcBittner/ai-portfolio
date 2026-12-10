@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner API for youth sports teams</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace;width:110px}
+select{width:auto;max-width:100%}textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>A partner API for youth sports teams</h1>
+<p>An outside app wants a team's schedule, scores and roster, and the roster is children. This page shows what the API platform has to get right: a GraphQL API that gives each app only what the team agreed to, a rate limit per install, a way to retire a field without breaking anyone, webhooks a partner can trust, an audit trail, and a way to turn partner requests into a roadmap. A model reads plain English; code decides what is allowed. All names and numbers are made up.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<div class="row"><label>App <select id="app"></select></label><label>installed on <select id="biz"></select></label></div>
+<p class="dim" id="pitch"></p>
+<div class="row"><button class="try" id="s1">1. Review what the app asks for</button>
+<button class="try" id="s2">2. Install and query</button>
+<button class="try" id="s3">3. Try to get more</button>
+<button class="try" id="s4">4. Flood it</button>
+<button class="try" id="s5">5. Retire a field</button>
+<button class="try" id="s6">6. Break the webhooks</button>
+<button class="try" id="s7">7. Edit the audit log</button>
+<button class="try" id="s8">8. Triage a partner request</button></div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> use the free model (a small CPU model may take up to a minute; each answer says who wrote it)</label> <span id="busy" class="warn"></span></p></div>
+
+<div class="card" id="c1"><h2>App review: least privilege</h2>
+<div id="scopes"></div>
+<div class="row" style="margin-top:8px"><button id="review">Review the request</button></div><div id="r1" style="margin-top:8px"></div></div>
+
+<div class="card" id="c2"><h2>GraphQL API <span class="dim">POST /graphql, a scope check on every field, a cost limit before anything runs</span></h2>
+<div class="row"><button class="sec" id="install">Install with the ticked scopes</button>
+<select id="sample"><option value="book">games with lineup and guardian phones</option><option value="fees">registration fee payments</option><option value="other">postpone another team's game</option><option value="huge">very expensive nested query</option><option value="old">old field: Game.location</option></select>
+<button id="run">Run query</button></div>
+<div class="two" style="margin-top:8px"><textarea id="query" rows="11"></textarea><div id="r2"></div></div>
+<details><summary class="dim">schema</summary><pre id="sdl"></pre></details></div>
+
+<div class="card" id="c3"><h2>Rate limit <span class="dim" id="policy"></span></h2>
+<div class="row"><button id="burst">Send 15 requests in 1.5 seconds</button></div>
+<div id="r3" style="margin-top:8px"></div></div>
+
+<div class="card" id="c7"><h2>Retiring a field <span class="dim">deprecated in the schema, reported on every call, tracked per partner</span></h2>
+<div class="row"><button class="sec" id="olduse">Who still calls deprecated fields</button></div>
+<div id="r7" style="margin-top:8px"></div></div>
+
+<div class="card" id="c4"><h2>Webhooks <span class="dim">signed, retried, dead-lettered</span></h2>
+<div class="row"><select id="mode"><option value="slow">receiver is slow (times out after doing the work)</option><option value="outage">receiver is down for a while</option><option value="old_secret">receiver has an old signing secret</option><option value="healthy">receiver healthy</option></select>
+<label><input type="checkbox" id="dedupe"> receiver ignores repeated event ids</label><button id="hooks">Deliver 12 game updates</button></div>
+<div id="r4" style="margin-top:8px"></div></div>
+
+<div class="card" id="c5"><h2>Audit trail <span class="dim">each row is hashed with the one before it</span></h2>
+<div class="row"><button class="sec" id="loadaudit">Show and verify</button><button class="sec" id="tamper">Quietly edit one row</button></div>
+<div id="r5" style="margin-top:8px;overflow-x:auto"></div></div>
+
+<div class="card" id="c6"><h2>Partner request to roadmap</h2>
+<div class="row"><select id="reqs"></select></div><textarea id="ask" rows="2"></textarea>
+<div class="row"><button id="triage">Triage it</button></div><div id="r6" style="margin-top:8px"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let vid=sessionStorage.vid||(sessionStorage.vid=Math.random().toString(36).slice(2));
+let O;
+async function call(url,body){
+  $('busy').textContent='working…';
+  try{
+    const r=await fetch(url,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-visitor-id':vid},body:body?JSON.stringify(body):undefined});
+    const d=await r.json().catch(()=>({detail:'server error '+r.status}));
+    if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'request refused');
+    return d;
+  }finally{$('busy').textContent=''}
+}
+const fail=(el,e)=>$(el).innerHTML=`<span class="bad">${esc(e.message)}</span>`;
+const pills=(a,c)=>a.length?a.map(s=>`<span class="pill ${c}">${esc(s)}</span>`).join(' '):'<span class="dim">none</span>';
+const target=()=>({app:$('app').value,team:$('biz').value});
+const ticked=()=>[...document.querySelectorAll('#scopes input:checked')].map(i=>i.value);
+const QUERIES={
+ book:`{\n  games(first: 3) {\n    startsAt\n    opponent\n    lineup(first: 3) { firstName jersey guardianPhone }\n  }\n}`,
+ fees:`{\n  payments(first: 3) { day total }\n}`,
+ other:()=>`mutation {\n  postponeGame(id: "${$('biz').value==='hawks'?'rockets':'hawks'}-g5") {\n    id status\n  }\n}`,
+ huge:`{\n  players(first: 50) {\n    games(first: 50) {\n      lineup { firstName guardianEmail }\n    }\n  }\n}`,
+ old:`{\n  games(first: 2) {\n    startsAt\n    location\n  }\n}`};
+function setQuery(){const q=QUERIES[$('sample').value];$('query').value=typeof q==='function'?q():q}
+function setApp(){
+  const a=O.apps[$('app').value];
+  $('pitch').textContent=`${a.name}: "${a.pitch}"`;
+  $('scopes').innerHTML='The app asks for:<br>'+a.requested.map(s=>`<label style="display:block"><input type="checkbox" value="${s}" checked> <code>${s}</code> <span class="dim">${esc(O.scopes[s])}</span></label>`).join('');
+  $('r1').innerHTML='';$('r2').innerHTML='';
+}
+async function review(){
+  const a=O.apps[$('app').value];
+  try{
+    const d=await call('/api/review',{pitch:a.pitch,requested:a.requested,use_model:$('llm').checked});
+    document.querySelectorAll('#scopes input').forEach(i=>i.checked=d.grant.includes(i.value));
+    $('r1').innerHTML=`<p>Grant: ${pills(d.grant,'ok')}</p><p>Asked for but not needed: ${pills(d.over_asked,'bad')}</p>${d.missing.length?`<p>Needed but not asked for: ${pills(d.missing,'warn')}</p>`:''}<p class="dim">Read by: ${esc(d.source)}. Only scopes that exist and that the app asked for can be granted. Unneeded boxes are now unticked.</p>`;
+  }catch(e){fail('r1',e)}
+}
+async function install(){
+  const d=await call('/api/install',{...target(),scopes:ticked()});
+  $('r2').innerHTML=`<p class="ok">Installed with ${pills(d.granted,'ok')}</p>`;
+}
+async function run(){
+  try{
+    const d=await call('/graphql',{...target(),query:$('query').value});
+    $('r2').innerHTML=`<p><span class="pill ${d.status==='ok'?'ok':'bad'}">${esc(d.status)}</span> <span class="dim">cost ${d.cost} of ${O.max_cost}</span></p>${d.errors.map(e=>`<div class="bad">${esc(e)}</div>`).join('')}${d.deprecated.map(x=>`<div class="warn">Deprecated: ${esc(x.field)}. ${esc(x.reason)} The response carries Deprecation and Sunset headers.</div>`).join('')}<pre>${esc(JSON.stringify(d.data,null,1))}</pre>`;
+  }catch(e){fail('r2',e)}
+}
+async function burst(){
+  try{
+    const d=await call('/api/burst',{n:15});
+    $('r3').innerHTML=`<div class="kpi"><div>answered<b class="ok">${d.ok}</b></div><div>429 Too Many Requests<b class="${d.limited?'warn':'ok'}">${d.limited}</b></div></div><table><tr><th>#</th><th>sent at</th><th>status</th><th>Retry-After</th></tr>${d.rows.map(r=>`<tr class="${r.status===429?'warn':''}"><td>${r.n}</td><td>${r.at} s</td><td>${r.status}</td><td>${r.status===429?r.retry_after+' s':''}</td></tr>`).join('')}</table><p class="dim">The limit is per install, so one partner's runaway loop cannot slow another team's scoreboard. Every 429 says when to come back, so a well-behaved client never has to guess.</p>`;
+  }catch(e){fail('r3',e)}
+}
+async function olduse(){
+  try{
+    const d=await call('/api/deprecations');
+    $('r7').innerHTML=d.usage.length?`<p>Sunset date <b>${esc(d.sunset)}</b>. These installs still call a field that goes away then; they get the notice and a migration note before anything changes:</p><table><tr><th>field</th><th>app</th><th>team</th><th>calls</th></tr>${d.usage.map(u=>`<tr><td>${esc(u.field)}</td><td>${esc(O.apps[u.app]?O.apps[u.app].name:u.app)}</td><td>${esc(O.teams[u.team]||u.team)}</td><td>${u.calls}</td></tr>`).join('')}</table>`:'<p class="ok">No install has called a deprecated field.</p>';
+  }catch(e){fail('r7',e)}
+}
+async function hooks(){
+  try{
+    const d=await call('/api/webhooks',{team:$('biz').value,mode:$('mode').value,dedupe:$('dedupe').checked});
+    $('r4').innerHTML=`<div class="kpi"><div>delivered<b>${d.delivered}/${d.events}</b></div><div>applied twice<b class="${d.duplicates_applied?'bad':'ok'}">${d.duplicates_applied}</b></div><div>dead-lettered<b class="${d.dead_letters.length?'bad':'ok'}">${d.dead_letters.length}</b></div></div><details open><summary class="dim">attempts that did not succeed first time</summary><table>${d.attempts.filter(a=>a.attempt>1||!a.outcome.startsWith('200')).slice(0,12).map(a=>`<tr><td>${a.event}</td><td>attempt ${a.attempt}</td><td>${esc(a.outcome)}</td></tr>`).join('')||'<tr><td class="ok">every event arrived on the first try</td></tr>'}</table></details>`;
+  }catch(e){fail('r4',e)}
+}
+async function audit(url){
+  try{
+    const d=await call(url,url.endsWith('tamper')?{}:null);
+    $('r5').innerHTML=`<p>${d.broken_at?`<span class="pill bad">chain broken at row ${d.broken_at}</span>`:'<span class="pill ok">chain verified</span>'} <span class="dim">${d.health.calls} API calls, ${d.health.refused} refused</span></p><table><tr><th>#</th><th>app</th><th>team</th><th>action</th><th>result</th><th>scopes</th><th>old fields</th><th>hash</th></tr>${d.rows.map(r=>`<tr class="${d.broken_at===r.seq?'bad':''}"><td>${r.seq}</td><td>${esc(r.app)}</td><td>${esc(r.team)}</td><td>${r.action}</td><td>${r.result}</td><td>${esc(r.scopes.join(', '))}</td><td class="warn">${esc((r.deprecated||[]).join(', '))}</td><td class="dim">${r.hash.slice(0,10)}</td></tr>`).join('')}</table>`;
+  }catch(e){fail('r5',e)}
+}
+async function triage(){
+  try{
+    const d=await call('/api/triage',{request:$('ask').value,use_model:$('llm').checked});
+    const head=d.kind==='shipped'?'<span class="pill ok">already shipped</span>':d.kind==='gap'?'<span class="pill warn">platform gap</span>':'<span class="pill bad">unmatched</span>';
+    let h=`<p>${head} <b>${esc(d.title)}</b></p>`;
+    if(d.kind==='gap') h+=`<p>${d.partners_asking} partners asking · about ${d.weeks} weeks · main risk: ${esc(d.risk)}</p><table><tr><th>proposal</th><th>partners</th><th>weeks</th><th>partners per week of work</th></tr>${d.backlog.map(r=>`<tr class="${r.this_one?'warn':''}"><td>${esc(r.title)}</td><td>${r.partners_asking}</td><td>${r.weeks}</td><td>${r.score}</td></tr>`).join('')}</table>`;
+    $('r6').innerHTML=h+`<p class="dim">Matched by: ${esc(d.source)}. Counts and estimates are made-up sample data; the ranking is code.</p>`;
+  }catch(e){fail('r6',e)}
+}
+const go=id=>$(id).scrollIntoView({behavior:'smooth'});
+(async()=>{
+  O=await call('/api/overview');
+  $('app').innerHTML=Object.entries(O.apps).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+  $('biz').innerHTML=Object.entries(O.teams).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('reqs').innerHTML=O.requests.map(r=>`<option>${esc(r)}</option>`).join('');
+  $('ask').value=O.requests[0];$('sdl').textContent=O.sdl;$('policy').textContent=O.rate_policy;
+  $('app').onchange=setApp;$('biz').onchange=setQuery;$('sample').onchange=setQuery;$('reqs').onchange=()=>$('ask').value=$('reqs').value;
+  setApp();setQuery();
+  $('review').onclick=review;$('install').onclick=()=>install().catch(e=>fail('r2',e));$('run').onclick=run;
+  $('hooks').onclick=hooks;$('loadaudit').onclick=()=>audit('/api/audit');$('tamper').onclick=()=>audit('/api/audit/tamper');$('triage').onclick=triage;$('burst').onclick=burst;$('olduse').onclick=olduse;
+  $('s1').onclick=()=>{go('c1');review()};
+  $('s2').onclick=async()=>{go('c2');try{await install();$('sample').value='book';setQuery();await run()}catch(e){fail('r2',e)}};
+  $('s3').onclick=async()=>{go('c2');try{await install();$('sample').value='fees';if(ticked().includes('payments:read'))$('sample').value='huge';setQuery();await run()}catch(e){fail('r2',e)}};
+  $('s4').onclick=()=>{go('c3');burst()};
+  $('s5').onclick=async()=>{go('c2');try{await install();$('sample').value='old';setQuery();await run();await olduse();go('c7')}catch(e){fail('r2',e)}};
+  $('s6').onclick=()=>{go('c4');$('mode').value='slow';$('dedupe').checked=false;hooks()};
+  $('s7').onclick=()=>{go('c5');audit('/api/audit/tamper')};
+  $('s8').onclick=()=>{go('c6');triage()};
+})();
+</script></body></html>
