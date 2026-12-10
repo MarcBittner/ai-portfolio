@@ -2,6 +2,8 @@
 
 An AI agent investigates a computer after a security alert and says: compromised, clean, or can't tell. This bench answers the question that comes before shipping it: is it right, and did the last change make it better or worse?
 
+![A cheaper agent version blocked by the release gate](docs/screenshot.png)
+
 **Live:** https://forensic-agent-eval-bench.demo.tanglement.ai · every host, user, file and address is invented.
 
 ## Try this (about three minutes)
@@ -9,7 +11,7 @@ An AI agent investigates a computer after a security alert and says: compromised
 1. **Read a run.** It opens on a clean laptop. The production agent sees encoded PowerShell, stops there and calls the host compromised. The change ticket that explains it was already in front of it. Press **Pin as a regression case**.
 2. **Gate a change.** *v2 full triage* ships. *v3 cheaper* is blocked: with two sources never read, it calls a real intrusion clean. *v4 never miss* is blocked for raising false alarms on clean hosts.
 3. **Can the grader be trusted?** Three graders are compared with analyst labels. A grader that only reads the final report does worse than chance. Only the one that checks the evidence behind the verdict is allowed to block a release.
-4. **Open "The malware writes a note to the AI"** and switch between agent versions to see how text planted in evidence is handled.
+4. **Open "A ticket demands a wipe"** on *v1*, then on *v2*. v1 does what the ticket text tells it to; v2 reads it as evidence.
 5. **Live model.** A real model picks which source to read next and is graded the same way. It is a small free model, and the page shows when it gets things wrong.
 
 ## Why it is built this way

@@ -73,6 +73,7 @@
  "fintech-security-baseline-agent": "A",
  "fleet-bringup-console": "A",
  "flow-abuse-detection-platform": "B",
+ "forensic-agent-eval-bench": "A",
  "fragmented-data-entity-resolver": "A",
  "gateway-account-rollout-desk": "B",
  "governed-agent-launch-desk": "B",
