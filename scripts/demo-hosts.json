@@ -317,6 +317,7 @@
  "tenant-onboarding-isolation-proof": "B",
  "tenant-record-ingest-replay": "A",
  "terraform-change-rollback-gate": "A",
+ "therapy-benefits-check-desk": "A",
  "threat-hunt-hypothesis-agent": "A",
  "time-entry-pipeline": "A",
  "travel-agent-redteam-console": "B",
