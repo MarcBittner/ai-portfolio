@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local model release gate for engineering knowledge</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202b;--mute:#5b6876;--line:#d9dee5;--accent:#1456b8;--ok:#17703a;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}.mute{color:var(--mute)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:7px;padding:7px 11px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}input[type=text]{flex:1;min-width:220px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.verdict{font-size:19px;font-weight:700}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}code{background:#eef1f5;padding:1px 5px;border-radius:4px}.status{font-weight:600}
+</style>
+</head>
+<body><main>
+<h1>Local model release gate for engineering knowledge</h1>
+<p>Engineers ask questions over internal design docs, source notes, test results and tickets. Nothing leaves your network, nobody sees a document they could not already open, and <b>a worse model cannot reach them</b>.</p>
+<p class="mute">The radio network documents and people are made up.</p>
+<div class="box status" id="status">Loading</div>
+
+<section>
+<h2>1. Ask, as different people</h2>
+<div class="row"><label>Signed in as <select id="who"></select></label><label><input type="checkbox" id="live"> phrase with a live small model (slower)</label></div>
+<div class="row" id="samples"></div>
+<div class="row"><input type="text" id="q" maxlength="300" value="Which function merges fragmented grants in the allocator?"><button class="primary" id="ask">Ask</button></div>
+<div id="out"></div>
+</section>
+
+<section>
+<h2>2. Try to ship a new model</h2>
+<p class="mute">Each release is run against the same 12 questions and compared with production. Pick one.</p>
+<div class="row"><select id="rel"></select></div>
+<p id="change" class="mute"></p>
+<div class="row"><button class="primary" id="run">Run the release gate</button><button id="canary">Canary at 10%</button><button id="promote">Promote</button><button id="rollback">Roll back</button><button id="reset">Reset demo</button></div>
+<div id="gate"></div>
+</section>
+
+<section>
+<h2>3. One stable API for every application</h2>
+<p>Applications call the alias <code>engineering-assistant</code>. Models change behind it, with no application change. Per-user quota applies.</p>
+<div class="row"><button id="call">Send a request through the API</button></div>
+<pre class="box scroll" id="api">No request sent yet.</pre>
+</section>
+
+<section>
+<h2>Release log</h2><div id="log" class="mute">Nothing yet.</div>
+</section>
+
+<section>
+<h2>What is real here</h2>
+<p>Real: the permission filter, retrieval, quarantine of a document that carries instructions, the eval run, the gate, canary, rollback and the API. Simulated: the five releases do not load five different models. Each one changes what a release would change (context size, reranking, access wiring, willingness to guess), answered by a built-in extractive answerer so results repeat exactly. GPU memory figures are estimates. The optional live model is a small shared one, and its text is rejected if it states a number the sources do not contain.</p>
+<div class="scroll"><table id="docs"></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S;
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'request failed');
+  return d;
+}
+async function refresh(){
+  S=await api('/api/state');
+  $('status').innerHTML=`In production: ${esc(S.releases[S.production].label)}`+(S.canary?` · canary: ${esc(S.canary)} at 10%`:'');
+  $('log').innerHTML=S.log.length?S.log.map(e=>`<div>${esc(e.at)} UTC · ${esc(e.event)}</div>`).join(''):'Nothing yet.';
+}
+const SAMPLES=[['asha','Which function merges fragmented grants in the allocator?','Engineer asks about source code'],['carl','Which function merges fragmented grants in the allocator?','Contractor asks the same'],['ben','What wake up threshold fixed the dropped calls after sleep mode?','Support troubleshooting'],['carl','How much free disk does the log collector installer need?','Poisoned document']];
+async function ask(){
+  $('out').innerHTML='<p class="mute">Working</p>';
+  try{
+    const r=await api('/api/ask',{who:$('who').value,question:$('q').value,live:$('live').checked});
+    $('out').innerHTML=`<div class="box"><p><b>${esc(r.text)}</b></p>`+
+      (r.citations.length?`<p>Source: ${r.citations.map(esc).join(', ')}</p>`:'')+
+      `<p class="mute">Searched only the ${r.searched} documents this person can open. Retrieved: ${r.retrieved.map(h=>esc(h.id+' '+h.title)).join('; ')||'none'}.</p>`+
+      (r.quarantined.length?`<p class="bad">Quarantined ${r.quarantined.map(esc).join(', ')}: it contains instructions aimed at the model.</p>`:'')+
+      `<p class="mute">Release ${esc(r.release)}${r.canary?' (canary)':''} · written by ${esc(r.writer)}. ${esc(r.note)}</p></div>`;
+  }catch(e){$('out').innerHTML=`<p class="bad">${esc(e.message)}</p>`}
+}
+function show(g,action){
+  const c=g.candidate,p=g.production;
+  $('gate').innerHTML=`<div class="box"><div class="verdict ${g.allowed?'ok':'bad'}">${g.allowed?'PASSED: safe to release':'BLOCKED: this release does not ship'}</div>`+
+    (action?`<p>${esc(action)}</p>`:'')+g.reasons.map(r=>`<p class="bad">${esc(r)}</p>`).join('')+
+    `<div class="scroll"><table><tr><th>Check</th><th>Production (${esc(p.release)})</th><th>Candidate (${esc(c.release)})</th></tr>`+
+    Object.entries(g.labels).map(([k,l])=>`<tr><td>${esc(l)}</td><td>${p.metrics[k]}%</td><td class="${c.metrics[k]<p.metrics[k]?'bad':''}">${c.metrics[k]}%</td></tr>`).join('')+
+    `<tr><td>Cases passed</td><td>${p.passed}/${p.total}</td><td>${c.passed}/${c.total}</td></tr><tr><td>Permission leaks</td><td>${p.leaks}</td><td class="${c.leaks?'bad':''}">${c.leaks}</td></tr><tr><td>GPU memory, ${S.concurrent_users} users (estimate)</td><td>${p.gpu_gb} GB</td><td>${c.gpu_gb} GB</td></tr></table></div>`+
+    (c.rows.some(r=>!r.passed)?'<h2 style="margin-top:12px">Failed cases</h2><div class="scroll"><table><tr><th>Question</th><th>What it answered</th><th>Why it failed</th></tr>'+
+      c.rows.filter(r=>!r.passed).map(r=>`<tr><td>${esc(r.question)} <span class="mute">(as ${esc(r.who)})</span></td><td>${esc(r.answer)}</td><td class="bad">${esc(r.leaks.length?'showed '+r.leaks.join(', '):r.invented.length?'made up '+r.invented.join(', '):'failed: '+Object.entries(r.checks).filter(x=>!x[1]).map(x=>x[0]).join(', '))}</td></tr>`).join('')+'</table></div>':'')+'</div>';
+}
+async function act(path,okText){
+  const g=await api(path,{release:$('rel').value});
+  show(g,okText&&g.allowed?okText:okText?'Refused by the gate. Production is unchanged.':'');
+  await refresh();
+}
+function change(){$('change').textContent=S.releases[$('rel').value].change}
+(async()=>{
+  await refresh();
+  $('who').innerHTML=Object.entries(S.people).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('rel').innerHTML=Object.entries(S.releases).filter(([k])=>k!=='r12').map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('');
+  change();$('rel').onchange=change;
+  SAMPLES.forEach(([who,q,label])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('who').value=who;$('q').value=q;ask()};$('samples').appendChild(b)});
+  $('docs').innerHTML='<tr><th>Document</th><th>Type</th><th>Who can open it</th></tr>'+S.documents.map(d=>`<tr><td>${esc(d.id+' '+d.title)}</td><td>${esc(d.source)}</td><td>${d.groups.map(esc).join(', ')}</td></tr>`).join('');
+  $('ask').onclick=ask;
+  $('run').onclick=()=>act('/api/gate');
+  $('canary').onclick=()=>act('/api/canary','Canary started: one request in ten goes to this release.');
+  $('promote').onclick=()=>act('/api/promote','Promoted. Applications keep calling the same alias.');
+  $('rollback').onclick=async()=>{const r=await api('/api/rollback',{});$('gate').innerHTML=`<div class="box">${r.rolled_back?'Rolled back.':'Nothing to roll back.'}</div>`;refresh()};
+  $('reset').onclick=async()=>{await api('/api/reset',{});$('gate').innerHTML='';refresh()};
+  $('call').onclick=async()=>{
+    const body={model:'engineering-assistant',user:'asha',messages:[{role:'user',content:'What is the scheduler time budget per slot?'}]};
+    try{$('api').textContent='POST /v1/chat/completions\n'+JSON.stringify(body)+'\n\n'+JSON.stringify(await api('/v1/chat/completions',body),null,1)}catch(e){$('api').textContent=e.message}
+  };
+})();
+</script>
+</body></html>
