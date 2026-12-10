@@ -1,0 +1,27 @@
+{
+  "name": "code-synced-part-modeler",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
+    "build:web": "mkdir -p dist/public && esbuild web/main.tsx web/worker.ts --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --entry-names=[name] --outdir=dist/public && mv dist/public/main.js dist/public/app.js && cp web/index.html dist/public/",
+    "build": "tsc && npm run build:web",
+    "test": "tsc && node --test dist/test/*.test.js",
+    "eval": "tsc && node dist/src/eval-cli.js",
+    "start": "node dist/src/main.js"
+  },
+  "devDependencies": {
+    "@codemirror/state": "^6.4.1",
+    "@codemirror/view": "^6.34.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "codemirror": "^6.0.1",
+    "esbuild": "^0.25.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0",
+    "typescript": "^5.7.2"
+  }
+}
