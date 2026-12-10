@@ -527,5 +527,9 @@
  "assumed-breach-redteam-agent": "https://assumed-breach-redteam-agent.demo.tanglement.ai",
  "hotel-platform-control-tracker": "https://hotel-platform-control-tracker.demo.tanglement.ai",
  "rag-step-scorecard": "https://rag-step-scorecard.demo.tanglement.ai",
- "terraform-standing-access-gate": "https://terraform-standing-access-gate.demo.tanglement.ai"
+ "terraform-standing-access-gate": "https://terraform-standing-access-gate.demo.tanglement.ai",
+ "byoc-environment-lifecycle": "https://byoc-environment-lifecycle.demo.tanglement.ai",
+ "design-review-findings-tracker": "https://design-review-findings-tracker.demo.tanglement.ai",
+ "hostile-document-replay-bench": "https://hostile-document-replay-bench.demo.tanglement.ai",
+ "integration-app-maintenance-agent": "https://integration-app-maintenance-agent.demo.tanglement.ai"
 }
