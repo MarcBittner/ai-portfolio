@@ -9,7 +9,7 @@ A security review for a storage feature before any code exists. Paste a short de
 1. Press **1. A public upload relay with open doors**. REDESIGN BEFORE CODING: reads are returned unchecked, anyone can upload anything of any size, success is reported after one node answers, and one shared token runs every node. Each finding quotes its line.
 2. Press **2. A certified write path with one gap**. Seven controls are found in the text and one finding is left: the cache.
 3. Press **3. Private sharing that is not private**. Encryption happens on the server, the signature never expires, and knowing a share's id is enough to delete it.
-4. Press **4. Score the reviewer on labelled cases**. Per-flaw results on known cases, which gate the build, and on wording the rules were not written against, including what it misses.
+4. Press **4. Score the reviewer on labeled cases**. Per-flaw results on known cases, which gate the build, and on wording the rules were not written against, including what it misses.
 5. Edit a design (add "Readers verify the hash") and review again to watch the finding close. Tick the optional box to have a free hosted model suggest risks outside the rules.
 
 ## Why it is built this way

@@ -3456,7 +3456,7 @@
   },
   {
     "name": "storage-design-security-review",
-    "tag": "Security review of a storage feature at design time: reads a short design doc, names the trust boundaries at risk, lists flaws with the sentence that shows each one, and scores itself on labelled cases.",
+    "tag": "Security review of a storage feature at design time: reads a short design doc, names the trust boundaries at risk, lists flaws with the sentence that shows each one, and scores itself on labeled cases.",
     "url": "https://storage-design-security-review.demo.tanglement.ai"
   },
   {

@@ -1,4 +1,4 @@
-"""Labelled cases. The label is the set of flaws a reviewer marked when writing the text.
+"""Labeled cases. The label is the set of flaws a reviewer marked when writing the text.
 
 CORE gates the build. HELD_OUT uses wording the rules were not written against; it is reported,
 not gated, so the page shows where a pattern reader falls short.

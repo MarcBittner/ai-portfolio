@@ -27,7 +27,7 @@ textarea{width:100%;min-height:170px;background:#0f1419;color:var(--ink);border:
 <button class="tryit-b" data-run="upload-relay">1. A public upload relay with open doors</button>
 <button class="tryit-b" data-run="certified-write">2. A certified write path with one gap</button>
 <button class="tryit-b" data-run="private-share">3. Private sharing that is not private</button>
-<button class="tryit-b" data-run="eval">4. Score the reviewer on labelled cases</button>
+<button class="tryit-b" data-run="eval">4. Score the reviewer on labeled cases</button>
 </div>
 <p class="dim" style="margin:8px 0 0">Optional: <label><input type="checkbox" id="llm"> ask a free hosted model for risks outside the rules (shown separately, each must cite a real line)</label>
 <span id="llmnote" class="dim"></span></p></div>
@@ -65,7 +65,7 @@ async function doReview(){$('out').textContent=$('llm').checked?'Reviewing (the 
     if(s.dropped)h+=`<p class="dim">${s.dropped} line(s) of model output dropped: no valid line citation.</p>`}
   $('out').innerHTML=h}catch(e){$('out').innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
 function block(title,s){return `<h2 style="margin-top:12px">${title}: ${s.cases} cases · precision ${s.precision} · recall ${s.recall}</h2>
-  <table><tr><th>Flaw</th><th>labelled</th><th>found</th><th>false alarms</th></tr>${s.per_flaw.map(r=>`<tr><td>${esc(r.flaw)}</td><td>${r.labelled}</td><td>${r.found}</td><td>${r.false_alarms}</td></tr>`).join('')}</table>
+  <table><tr><th>Flaw</th><th>labeled</th><th>found</th><th>false alarms</th></tr>${s.per_flaw.map(r=>`<tr><td>${esc(r.flaw)}</td><td>${r.labeled}</td><td>${r.found}</td><td>${r.false_alarms}</td></tr>`).join('')}</table>
   <p class="dim">Wrong: ${s.wrong.map(w=>`${esc(w.case)} (missed ${esc(w.missed.join(', ')||'none')}; extra ${esc(w.extra.join(', ')||'none')})`).join('; ')||'none'}</p>`}
 async function evalRun(){$('evalr').textContent='Running...';try{const d=await api('/api/eval');
   $('evalr').innerHTML=`<p>Gate on known cases: <span class="pill ${d.gate_passed?'ok':'bad'}" id="gate">${d.gate_passed?'PASS':'FAIL'}</span></p>`+block('Known cases (gated)',d.core)+block('Held-out wording (reported, not gated)',d.held_out)}

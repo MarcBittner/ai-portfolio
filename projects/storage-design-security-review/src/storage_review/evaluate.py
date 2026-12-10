@@ -1,4 +1,4 @@
-"""Offline eval over the labelled cases, per flaw class. Core cases gate; held-out ones report."""
+"""Offline eval over the labeled cases, per flaw class. Core cases gate; held-out ones report."""
 
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ def score(cases: list[tuple[str, str, set[str]]]) -> dict[str, Any]:
         if got != want:
             wrong.append({"case": cid, "missed": sorted(want - got), "extra": sorted(got - want)})
     t, p, n = sum(tp.values()), sum(fp.values()), sum(fn.values())
-    per = [{"flaw": i, "labelled": tp[i] + fn[i], "found": tp[i], "false_alarms": fp[i]} for i in BY_ID]
-    return {"cases": len(cases), "labelled": t + n, "found": t, "false_alarms": p,
+    per = [{"flaw": i, "labeled": tp[i] + fn[i], "found": tp[i], "false_alarms": fp[i]} for i in BY_ID]
+    return {"cases": len(cases), "labeled": t + n, "found": t, "false_alarms": p,
             "precision": round(t / (t + p), 3) if t + p else 1.0,
             "recall": round(t / (t + n), 3) if t + n else 1.0, "per_flaw": per, "wrong": wrong}
 
