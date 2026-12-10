@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search node autoscaler: scale on query latency, show every decision</title>
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a333f;--text:#e7ecf2;--dim:#95a2b3;--ok:#4cc38a;--no:#f2777a;--warn:#e6b450;--accent:#6aa9ff;--violet:#b48cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:4px 0}.dim{color:var(--dim)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button,input{font:inherit;color:var(--text);background:#202936;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover,button.on{border-color:var(--accent)}button.go{background:#1d4ed8;border-color:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.form label{display:flex;flex-direction:column;font-size:12px;color:var(--dim);gap:3px}.form input{width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.kpi b{display:block;font-size:20px}
+.answer{margin-top:8px;padding:8px 10px;background:#111a26;border-radius:6px}.label{font-size:12px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}.a-scale-up{color:var(--ok)}.a-scale-down{color:var(--accent)}.a-blocked{color:var(--no)}
+pre{background:#111a26;border-radius:6px;padding:10px;overflow-x:auto;font-size:13px}
+svg text{fill:var(--dim);font-size:11px}.legend span{margin-right:14px;font-size:13px}
+.bad{color:var(--no)}.good{color:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+<h1>Search node autoscaler</h1>
+<p class="dim">A control loop for a Lucene-style search cluster. Every minute it reads query load and p95 latency on the data nodes, then adds nodes, drains one, holds, or says it cannot act, and writes down why. New nodes restore their shards from an object-store snapshot before they take queries. Simulated cluster; nothing touches a real one.</p>
+
+<section>
+<h2>1. Pick a situation</h2>
+<div class="row" id="scenarios"></div>
+<p class="dim" id="story"></p>
+<div class="form" id="form"></div>
+<button class="go" id="run">Run the controller</button>
+</section>
+
+<section aria-live="polite">
+<h2>2. What happened</h2>
+<div class="kpis" id="kpis"></div>
+<div class="legend"><span style="color:var(--accent)">― queries per second</span><span style="color:var(--warn)">― p95 ms</span><span style="color:var(--no)">- - target</span><span style="color:var(--ok)">▮ serving nodes</span><span style="color:var(--violet)">▮ warming</span></div>
+<svg id="chart" viewBox="0 0 1000 260" width="100%" role="img" aria-label="load, latency and nodes by minute"></svg>
+<div class="row"><button id="summary">Review this run</button><span class="label">A small model reviews the run from the numbers above. If it states a number the controller did not compute, its text is replaced by a fixed template and the page says so.</span></div>
+<div id="summaryOut"></div>
+</section>
+
+<section>
+<h2>3. Every decision, with the rule and the numbers</h2>
+<label class="dim"><input type="checkbox" id="all"> show every minute (default: only minutes where something changed or was refused)</label>
+<div class="scroll"><table><thead><tr><th>Min</th><th>QPS</th><th>Serving</th><th>Warming</th><th>p95</th><th>Action</th><th>Why</th><th></th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+
+<section>
+<h2>4. The resource the operator reconciles</h2>
+<p class="dim">The policy above, as the custom resource a user would apply. Change a value in step 1 and run again to see it here.</p>
+<pre id="cr"></pre>
+</section>
+
+<section>
+<h2>5. Check the controller</h2>
+<p class="dim">Seven cases with answers worked out by hand from the latency and disk model.</p>
+<button id="eval">Run the cases</button>
+<div class="scroll" id="cases"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fields=[["target_p95_ms","Target p95 (ms)"],["min_nodes","Min nodes"],["max_nodes","Max nodes"],["up_cooldown_min","Scale-up cooldown (min)"],["down_cooldown_min","Scale-down cooldown (min)"],["stable_min","Calm window before shrinking (min)"],["scale_down_below_pct","Shrink when p95 below (% of target)"],["disk_watermark_pct","Disk watermark (%)"]];
+let scenarios=[],cur=null,last=null;
+async function post(path,body){const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function policy(){const p={};for(const[k]of fields)p[k]=Number($("f-"+k).value);return p}
+function pick(id){cur=scenarios.find(s=>s.id===id);document.querySelectorAll("#scenarios button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));$("story").textContent=cur.story;
+$("form").innerHTML=fields.map(([k,l])=>`<label>${l}<input id="f-${k}" type="number" value="${cur.policy[k]}"></label>`).join("");run()}
+function answer(a){return `<div class="answer">${esc(a.text)}<div class="label">${a.source==="model"?"Model: "+esc(a.label):"Not from the model: "+esc(a.label)}</div></div>`}
+function chart(ds,target){const W=1000,H=260,L=40,R=64,T=10,B=24,n=ds.length,x=i=>L+(W-L-R)*i/(n-1);
+const qmax=Math.max(...ds.map(d=>d.qps))*1.1,pmax=Math.max(target*2,Math.min(2000,Math.max(...ds.map(d=>d.p95_ms)))),nmax=Math.max(...ds.map(d=>d.serving+d.warming+Math.max(d.delta,0)))+1;
+const y=(v,m)=>T+(H-T-B)*(1-Math.min(v,m)/m),bw=(W-L-R)/n*0.7;let s="";
+ds.forEach((d,i)=>{const h1=(H-T-B)*d.serving/nmax,h2=(H-T-B)*d.warming/nmax;s+=`<rect x="${x(i)-bw/2}" y="${H-B-h1}" width="${bw}" height="${h1}" fill="#4cc38a" opacity=".35"/><rect x="${x(i)-bw/2}" y="${H-B-h1-h2}" width="${bw}" height="${h2}" fill="#b48cff" opacity=".5"/>`});
+s+=`<polyline fill="none" stroke="#6aa9ff" stroke-width="2" points="${ds.map((d,i)=>x(i)+","+y(d.qps,qmax)).join(" ")}"/>`;
+s+=`<polyline fill="none" stroke="#e6b450" stroke-width="2" points="${ds.map((d,i)=>x(i)+","+y(d.p95_ms,pmax)).join(" ")}"/>`;
+s+=`<line x1="${L}" x2="${W-R}" y1="${y(target,pmax)}" y2="${y(target,pmax)}" stroke="#f2777a" stroke-dasharray="6 5"/>`;
+s+=`<text x="${W-R+4}" y="${y(target,pmax)+4}">${target}ms</text><text x="${L}" y="${H-6}">min 0</text><text x="${W-R-40}" y="${H-6}">min ${n-1}</text><text x="2" y="${T+10}">${Math.round(qmax)} qps</text><text x="${W-R+4}" y="${T+10}">${nmax} nodes</text>`;
+$("chart").innerHTML=s}
+function table(){const ds=last.run.decisions,all=$("all").checked,quiet=["in-band","warming","settling"];const rows=[];
+for(const d of ds){const prev=rows[rows.length-1];if(!all&&quiet.includes(d.rule))continue;if(!all&&d.action!=="scale-up"&&d.action!=="scale-down"&&prev&&prev.d.rule===d.rule&&prev.to===d.minute-1){prev.to=d.minute;continue}rows.push({d,to:d.minute})}
+$("log").innerHTML=rows.map(({d,to})=>`<tr><td>${d.minute}${to>d.minute?"–"+to:""}</td><td>${d.qps}</td><td>${d.serving}</td><td>${d.warming}</td><td class="${d.p95_ms>last.policy.target_p95_ms?"bad":""}">${d.p95_ms}</td><td class="a-${d.action}">${d.action}${d.delta?" "+(d.delta>0?"+":"")+d.delta:""}<div class="label">${esc(d.rule)}</div></td><td>${esc(d.reason)}${to>d.minute?`<div class="label">Same decision every minute through minute ${to}; first minute shown.</div>`:""}<div id="ex-${d.minute}"></div></td><td><button data-m="${d.minute}" class="why">Explain</button></td></tr>`).join("")}
+async function run(){try{last=await post("/api/run",{scenario:cur.id,policy:policy()})}catch(e){$("kpis").innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
+const s=last.run.summary;$("summaryOut").innerHTML="";
+$("kpis").innerHTML=[["Minutes over target",`${s.minutes_over_target} of ${s.duration_min}`,s.minutes_over_target?"bad":"good"],["Worst p95",`${s.worst_p95_ms} ms`,s.worst_p95_ms>s.target_p95_ms?"bad":"good"],["Nodes: start / peak / end",`${s.starting_nodes} / ${s.peak_nodes} / ${s.final_nodes}`,""],["Scale-ups / downs / blocked",`${s.scale_ups} / ${s.scale_downs} / ${s.blocked}`,s.blocked?"bad":""],["Cost, autoscaled",`$${s.cost_usd.toFixed(2)}`,""],[`Cost, ${s.static_nodes} nodes always on`,`$${s.static_cost_usd.toFixed(2)}`,""],["Shards moved",`${s.moved_gb} GB`,""],["Floor",`${s.floor_nodes} nodes`,""]].map(([k,v,c])=>`<div class="kpi"><span class="label">${k}</span><b class="${c}">${v}</b></div>`).join("")+`<p class="dim" style="grid-column:1/-1">Floor: ${esc(s.floor_reason)}.</p>`;
+chart(last.run.decisions,last.policy.target_p95_ms);table();$("cr").textContent=last.resource}
+$("run").onclick=run;$("all").onchange=table;
+$("log").onclick=async e=>{const b=e.target.closest("button.why");if(!b)return;const m=+b.dataset.m;b.disabled=true;b.textContent="Asking…";
+try{const j=await post("/api/explain",{scenario:cur.id,policy:policy(),minute:m});$("ex-"+m).innerHTML=answer(j.answer)}catch(err){$("ex-"+m).innerHTML=`<p class="bad">${esc(err.message)}</p>`}b.disabled=false;b.textContent="Explain"};
+$("summary").onclick=async()=>{const b=$("summary");b.disabled=true;b.textContent="Asking…";try{const j=await post("/api/summary",{scenario:cur.id,policy:policy()});$("summaryOut").innerHTML=answer(j.answer)}catch(err){$("summaryOut").innerHTML=`<p class="bad">${esc(err.message)}</p>`}b.disabled=false;b.textContent="Review this run"};
+$("eval").onclick=async()=>{const c=await (await fetch("/api/eval")).json();$("cases").innerHTML=`<p>${c.filter(x=>x.pass).length} of ${c.length} pass</p><table><tr><th></th><th>Case</th><th>Want</th><th>Got</th></tr>${c.map(x=>`<tr><td class="${x.pass?"good":"bad"}">${x.pass?"pass":"FAIL"}</td><td>${esc(x.name)}</td><td>${esc(x.want)}</td><td>${esc(x.got)}</td></tr>`).join("")}</table>`};
+(async()=>{scenarios=await (await fetch("/api/scenarios")).json();$("scenarios").innerHTML=scenarios.map(s=>`<button data-id="${s.id}">${esc(s.name)}</button>`).join("");
+$("scenarios").onclick=e=>{const b=e.target.closest("button");if(b)pick(b.dataset.id)};pick("flash-spike")})();
+</script>
+</body>
+</html>
