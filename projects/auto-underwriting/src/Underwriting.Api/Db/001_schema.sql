@@ -162,6 +162,10 @@ BEGIN
                WHERE i.ApplicationId <> d.ApplicationId OR i.Kind <> d.Kind OR i.RequiresSecondReviewer <> d.RequiresSecondReviewer
                   OR (d.FirstReviewer IS NOT NULL AND (i.FirstReviewer IS NULL OR i.FirstReviewer <> d.FirstReviewer)))
         THROW 51003, N'immutable|The first reviewer and the identity of a case cannot be changed', 1;
+    -- The first approval must be an earlier write, or one save could record both people at once.
+    IF EXISTS (SELECT 1 FROM deleted d JOIN inserted i ON i.Id = d.Id
+               WHERE i.Status = 'Approved' AND i.RequiresSecondReviewer = 1 AND d.FirstReviewer IS NULL)
+        THROW 51003, N'immutable|A two-person case needs a first approval before the second', 1;
 END
 GO
 CREATE OR ALTER TRIGGER uw.trg_RuleSet_Immutable ON uw.RuleSet AFTER UPDATE, DELETE

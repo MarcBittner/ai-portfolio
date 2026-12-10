@@ -230,6 +230,56 @@ WHERE OBJECT_SCHEMA_NAME(object_id) = 'uw' AND name LIKE '%ssn%'"));
     }
 
     [Fact]
+    public async Task A_two_person_case_cannot_be_approved_in_one_write()
+    {
+        if (await Fresh() is not { } store) return;
+        var twoPeople = Application("g1", Thin);
+        await store.Save(twoPeople with { Case = twoPeople.Case! with { RequiresSecondReviewer = true } });
+        await using var c = await Open();
+        var error = await Refused(c, "UPDATE uw.ReviewCase SET Status = 'Approved', FirstReviewer = N'ghost', ResolvedBy = N'alex', ResolvedAt = SYSDATETIMEOFFSET()");
+        Assert.Equal(51003, error.Number);
+    }
+
+    [Fact]
+    public async Task A_submit_that_cannot_get_the_lock_reports_busy()
+    {
+        if (await Fresh() is not { } store) return;
+        await using var c = await Open();
+        await Exec(c, "BEGIN TRAN; EXEC sys.sp_getapplock @Resource = N'uw.submit', @LockMode = 'Exclusive';");
+        try
+        {
+            await Assert.ThrowsAsync<StoreBusyException>(() => store.Save(Application("busy1")));
+        }
+        finally
+        {
+            await Exec(c, "ROLLBACK");
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_dropped_connection_is_retried_and_the_write_happens_once(bool afterTheServerHasIt)
+    {
+        if (await Fresh() is not { } direct) return;
+        await direct.Save(Application("g1", Thin));
+        await direct.Save(Application("g2", Thin));
+        await using var proxy = new DroppingProxy(new SqlConnectionStringBuilder(Sql.Conn).DataSource);
+        var through = new SqlStore(new SqlConnectionStringBuilder(Sql.Conn)
+        {
+            DataSource = "127.0.0.1," + proxy.Port,
+            Encrypt = false,
+        }.ConnectionString);
+        await through.RuleSets();
+
+        proxy.DropNextCall(afterTheServerHasIt);
+        Assert.NotNull(await through.ClaimNext("alex", Now, Lease));
+
+        Assert.True(proxy.Dropped);
+        Assert.Single(await direct.Audit(null, 20), e => e.Action == AuditActions.Claimed);
+    }
+
+    [Fact]
     public async Task With_no_cap_submissions_are_saved()
     {
         if (await Fresh(cap: int.MaxValue) is not { } store) return;
