@@ -2600,6 +2600,11 @@
     "url": "https://ci-failure-repair-agent.demo.tanglement.ai"
   },
   {
+    "name": "unattended-agent-harness",
+    "tag": "What has to be true before a coding agent can change code with nobody watching: sandbox, CI, behaviour checks and an eval loop that decide merge, person or reject.",
+    "url": "https://unattended-agent-harness.demo.tanglement.ai"
+  },
+  {
     "name": "node-pool-autoscaling-planner",
     "tag": "An autoscaling and capacity planner for Kubernetes node pools. It replays a day of traffic against your pools and workloads, finds what leaves pods waiting for a node or money sitting idle, proposes a fix, and replays the day again to show what the fix does.",
     "url": "https://node-pool-autoscaling-planner.demo.tanglement.ai"
