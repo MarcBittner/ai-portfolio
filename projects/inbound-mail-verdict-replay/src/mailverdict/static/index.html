@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbound mail verdicts, scored by replay</title>
+<style>
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f141a;color:#e6edf3}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:#9fb0c0;max-width:900px}
+nav{padding:10px 24px 0}button{background:#223040;color:#e6edf3;border:1px solid #3a4a5c;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit;margin:0 4px 6px 0}
+button:hover{border-color:#6ea8fe}button.on,button.primary{background:#1f6feb;border-color:#1f6feb}
+main{padding:14px 24px 40px}.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}main,header{padding-left:12px;padding-right:12px}nav{padding-left:12px}}
+.card{background:#161d26;border:1px solid #2b3540;border-radius:8px;padding:12px 14px;margin-bottom:12px;overflow-x:auto;overflow-wrap:anywhere}
+.item{cursor:pointer}.item.on{border-color:#6ea8fe}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:0 0 6px;color:#9fb0c0}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600}.bad{background:#5c1d22;color:#ffb3b8}.mid{background:#574112;color:#ffdf8a}.good{background:#143d26;color:#9be9b3}.info{background:#1d3555;color:#a9ccff}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2b3540;padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:normal}
+.muted{color:#9fb0c0;font-size:13px}.mail{white-space:pre-wrap;background:#0f141a;border-radius:6px;padding:10px}
+.big{display:flex;gap:28px;flex-wrap:wrap}.big div b{display:block;font-size:30px}input[type=range]{width:260px;max-width:100%;vertical-align:middle}
+</style></head><body>
+<header><h1>Is this message really risky?</h1>
+<p>Each inbound message gets one verdict from what is normal for this sender, how it arrived, and what it asks for. The same words can be fine from one sender and fraud from another. Then replay 334 labelled messages to see how often the verdicts are right. All organisations, people and mail are invented.</p></header>
+<nav><button data-tab="inbox" class="on">Inbox verdicts</button> <button data-tab="replay">Replay: how often is it right?</button></nav>
+<main>
+<section id="inbox"><div class="grid"><div id="list">Loading…</div><div id="detail"></div></div></section>
+<section id="replay" hidden>
+<div class="card">Hold a message when its score is at least <b id="tv">60</b> <input type="range" id="th" min="20" max="95" step="5" value="60"><div class="muted">Lower catches more attacks and stops more good mail.</div></div>
+<div id="results"></div>
+<div class="card"><h2>Release gate for a detector change</h2><p class="muted">A change ships only if no kind of attack is caught less often and no more good mail is stopped.</p>
+<button data-gate="lookalike">Test candidate A: swapped-letter domains</button> <button data-gate="urgency">Test candidate B: weigh urgency heavily</button><div id="gate"></div></div>
+</section>
+</main>
+<script>
+const SID = Math.random().toString(36).slice(2);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get = (u, o={}) => fetch(u, {...o, headers:{'content-type':'application/json','x-session':SID}}).then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+const post = (u, b) => get(u, {method:'POST', body:JSON.stringify(b)});
+const tone = a => a === 'deliver' ? 'good' : a === 'deliver with warning' ? 'mid' : 'bad';
+const badge = v => `<span class="tag ${tone(v.action)}">${v.action} · ${v.score}</span>`;
+let msgs = [], sel = 'fraud', reads = {}, note = '';
+function render(){
+  $('#list').innerHTML = msgs.map(m => `<div class="card item ${m.id===sel?'on':''}" data-id="${m.id}" role="button" tabindex="0">${badge(m.verdict)}<br><b>${esc(m.story)}</b><div class="muted">${esc(m.subject)}</div></div>`).join('');
+  const m = msgs.find(x => x.id === sel), v = m.verdict, r = reads[sel];
+  const groups = [['history','What is normal for this sender'],['infrastructure','How it arrived'],['content','What it asks for']];
+  $('#detail').innerHTML = `<div class="card"><h2>${badge(v)} ${esc(m.subject)}</h2><p>${esc(m.explanation)}</p><div class="muted">Confidence ${esc(v.confidence)}</div></div>
+  <div class="card"><div class="muted">From ${esc(m.from_name)} &lt;${esc(m.from_addr)}&gt; to ${esc(m.org_name)} (${esc(m.org_age)}) · via ${esc(m.network)} · ${String(m.hour).padStart(2,'0')}:00 UTC${m.account?' · names '+esc(m.account):''}</div><p class="mail">${esc(m.body)}</p>
+  <div class="muted">${m.baseline ? `Normal for this address: ${m.baseline.messages} earlier messages, from ${m.baseline.networks.map(esc).join(', ')}${m.baseline.accounts.length?', paid to '+m.baseline.accounts.map(esc).join(', '):''}.` : 'This address has never written before.'}</div></div>
+  <div class="card"><h3>Why: each point added or taken away</h3><table>${groups.map(([g,t]) => `<tr><th colspan="2">${t}</th></tr>` + (v.signals.filter(s=>s.group===g).map(s => `<tr><td style="width:48px">${s.points>0?'+':''}${s.points.toFixed(1)}</td><td>${esc(s.why)}</td></tr>`).join('') || '<tr><td></td><td class="muted">nothing</td></tr>')).join('')}</table></div>
+  <div class="card"><h3>Second reader: a language model</h3><p class="muted">It reads the body for requests the patterns miss. It can raise a score, never lower it, and must quote words that are really in the mail.</p><button class="primary" id="read">Read with model</button><button id="badread">Simulate a model that makes things up</button>
+  ${r ? (r.busy ? '<p class="muted">Asking the model… this can take up to a minute on a free server.</p>' : r.error ? `<p>${esc(r.error)}</p>` : `<p>${r.used ? (r.answer.ask==='none' ? 'The model found no risky request. Score unchanged.' : `The model read a request: <b>${esc(r.answer.ask.replace('_',' '))}</b>, quoting “${esc(r.answer.quote)}”.`) : '<b>Model answer not used.</b> Score unchanged.'}</p><p>${badge(r.before)} → ${badge(r.after)}</p><div class="muted">${esc(r.why)} · model tier: ${esc(r.tier)}</div>`) : ''}</div>
+  <div class="card"><h3>Your feedback updates what is normal</h3><button data-fb="safe">This was safe</button><button data-fb="attack">This was an attack</button><button data-fb="reset">Reset</button>${note ? `<p class="muted">${esc(note)}</p>` : ''}</div>`;
+}
+const pct = x => x === null ? 'n/a' : Math.round(x*100)+'%';
+async function replay(){
+  const t = $('#th').value; $('#tv').textContent = t;
+  const d = await get('/api/replay?threshold='+t), x = d.result, names = {all:'All three together', content:'Only what it asks for', history:'Only history and delivery'};
+  $('#results').innerHTML = `<div class="card"><div class="big"><div><b>${pct(x.precision)}</b>precision: held mail that really was an attack</div><div><b>${pct(x.recall)}</b>recall: ${x.caught} of ${x.attacks} attacks caught</div><div><b>${x.wrongly_stopped}</b>good messages wrongly held, of ${x.benign}</div></div><div class="muted">${x.messages} messages · ${d.ms_per_message} ms per message · no model in the replay</div></div>
+  <div class="card"><h2>Why combine the signals</h2><table><tr><th>detector uses</th><th>precision</th><th>recall</th><th>good mail held</th></tr>${d.compare.map(c => `<tr><td>${names[c.mode]}</td><td>${pct(c.precision)}</td><td>${pct(c.recall)}</td><td>${c.wrongly_stopped}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>By kind of message</h2><table><tr><th>kind</th><th>truth</th><th>held</th><th>result</th></tr>${x.classes.map(c => { const wrong = c.attack ? c.total-c.stopped : c.stopped; return `<tr><td>${esc(c.label)}</td><td>${c.attack?'attack':'good'}</td><td>${c.stopped} of ${c.total}</td><td><span class="tag ${wrong?'mid':'good'}">${wrong ? wrong+(c.attack?' missed':' wrongly held') : 'all correct'}</span></td></tr>`; }).join('')}</table></div>`;
+}
+async function gate(c){
+  const g = await get(`/api/gate?candidate=${c}&threshold=${$('#th').value}`);
+  $('#gate').innerHTML = `<p><span class="tag ${g.ship?'good':'bad'}">${g.ship?'passes: safe to ship':'blocked'}</span> ${esc(g.label)}</p><table><tr><th></th><th>precision</th><th>recall</th><th>good mail held</th></tr><tr><td>current</td><td>${pct(g.current.precision)}</td><td>${pct(g.current.recall)}</td><td>${g.current.wrongly_stopped}</td></tr><tr><td>candidate</td><td>${pct(g.new.precision)}</td><td>${pct(g.new.recall)}</td><td>${g.new.wrongly_stopped}</td></tr></table>${g.reasons.map(x => `<div class="muted">${esc(x)}</div>`).join('')}`;
+}
+document.addEventListener('click', async ev => {
+  const t = ev.target;
+  if (t.dataset.tab) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b===t)); ['inbox','replay'].forEach(i => $('#'+i).hidden = i!==t.dataset.tab); if (t.dataset.tab==='replay') replay(); return; }
+  if (t.dataset.gate) return gate(t.dataset.gate);
+  const card = t.closest('.item');
+  if (card) { sel = card.dataset.id; note = ''; render(); return; }
+  if (t.id === 'read' || t.id === 'badread') { const id = sel; reads[id] = {busy:true}; render();
+    try { reads[id] = await post('/api/read', {message_id:id, simulate_bad:t.id==='badread'}); } catch(e) { reads[id] = {error:'The request failed ('+e.message+'). Try again.'}; }
+    render(); return; }
+  if (t.dataset.fb) { const r = await post('/api/feedback', {message_id:sel, label:t.dataset.fb}); note = r.note; reads = {}; msgs = (await get('/api/inbox')).messages; render(); }
+});
+$('#th').addEventListener('input', () => { $('#gate').innerHTML = ''; replay(); });
+(async () => { msgs = (await get('/api/inbox')).messages; render(); })().catch(e => $('#list').textContent = 'Could not load: ' + e.message);
+</script></body></html>
