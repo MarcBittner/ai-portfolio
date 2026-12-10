@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: status-board
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: status-board}
+  template:
+    metadata:
+      labels: {app: status-board}
+    spec:
+      securityContext: {runAsNonRoot: true}
+      initContainers:
+        - name: migrate
+          image: registry.example/status-board-migrate:1.4.0
+      containers:
+        - name: web
+          image: registry.example/status-board:1.4.0
+          ports: [{containerPort: 8080}]

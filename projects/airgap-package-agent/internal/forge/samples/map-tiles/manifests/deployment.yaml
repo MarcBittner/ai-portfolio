@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: map-tiles
+spec:
+  selector:
+    matchLabels: {app: map-tiles}
+  template:
+    metadata:
+      labels: {app: map-tiles}
+    spec:
+      securityContext: {runAsNonRoot: true}
+      containers:
+        - name: tiles
+          image: registry.example/map-tiles:2.1.0
+          ports: [{containerPort: 8081}]
