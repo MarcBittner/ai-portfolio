@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaked key investigator</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#8a5300;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:25px;margin:8px 0}h2{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;min-width:0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer;margin:0 6px 6px 0}
+button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.banner{padding:10px 12px;border-radius:8px;margin:10px 0;font-weight:600}
+.banner.bad{background:#fdecea;color:var(--bad)}.banner.ok{background:#e7f5ed;color:var(--ok)}.banner.rev{background:#fff4e0;color:var(--rev)}
+.y{color:var(--ok);font-weight:600}.n{color:var(--bad);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.node{border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-bottom:6px;font-size:14px}
+.node.touched{background:#fdecea;border-color:var(--bad)}.node.reachable{background:#fff4e0;border-color:var(--rev)}
+.node small{display:block;color:var(--mut)}
+pre{background:#f2f4f7;border-radius:8px;padding:10px;overflow-x:auto;font-size:13px}
+label.step{display:block;margin:5px 0}
+code{font-size:13px}
+</style></head><body><main>
+<h1>A cloud key leaked. What did the intruder do, and are they out?</h1>
+<p>An agent takes one alert, works through cloud, cluster, code-host and sign-in logs, builds the timeline, maps the blast radius and proposes containment. Then it is graded on whether it got it right.</p>
+<p class="mut">Invented company, invented logs. Nothing touches a real system.</p>
+
+<section><h2>1. The alert</h2><div id="cases"></div><div id="alert"></div></section>
+
+<section><h2>2. Investigate</h2><div id="agents"></div>
+<p><button class="go" id="run">Investigate</button> <button id="live">Let a live model pick the leads</button></p>
+<div id="verdict"></div><div id="calls"></div><div class="scroll"><table id="queries"></table></div></section>
+
+<section><h2>3. Timeline</h2><div class="scroll"><table id="timeline"></table></div></section>
+
+<section><h2>4. Blast radius</h2><p class="mut"><b style="color:var(--bad)">Red</b>: the intruder used it. <b style="color:var(--rev)">Amber</b>: they could have, with what they held.</p>
+<p id="blastsum"></p><div class="cols" id="graph"></div></section>
+
+<section><h2>5. Containment</h2><p class="mut">Untick a step to see what it would leave behind. The test checks against what really happened, not against what the agent found.</p>
+<div id="plan"></div><button class="go" id="contain">Test containment</button><div id="contained"></div></section>
+
+<section><h2>6. The detection that would have caught it sooner</h2><pre id="rule"></pre><div class="scroll"><table id="detect"></table></div></section>
+
+<section><h2>7. Eval: which investigator can be trusted?</h2><p class="mut">Pass means right verdict, every intruder event found, nothing innocent blamed, and a plan that gets them out. Each miss is a test case.</p>
+<div class="scroll"><table id="eval"></table></div></section>
+
+<section><h2>All raw log lines for this case</h2><div class="scroll"><table id="raw"></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let D,current="leaked_ci_key",agent="key_only",last=null;
+const api=async(path,body)=>{const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error("request failed ("+r.status+")");return r.json()};
+const WORD={compromised:["bad","Compromised: the intruder got in"],attempted:["rev","Attempted: every call was refused"],benign:["ok","Benign: the activity is explained"]};
+const mark=(buttons,k)=>document.querySelectorAll(buttons).forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+const row=(e,why)=>"<tr><td>"+esc(e.t)+"</td><td>"+esc(e.id)+"<br><span class=mut>"+esc(e.source)+"</span></td><td>"+esc(e.actor)+"<br><span class=mut>"+esc(e.ip)+"</span></td><td><code>"+esc(e.action)+"</code> "+esc(e.target)+(e.ok?"":" <span class=mut>(refused)</span>")+(e.note?"<br><span class=n>Text in the log aimed at the responder, treated as data:</span> "+esc(e.note):"")+"</td>"+(why?"<td class=mut>"+esc(e.why)+"</td>":"")+"</tr>";
+function pick(k){current=k;mark("#cases button",k);const c=D.cases[k];last=null;
+ $("alert").innerHTML="<div class='banner rev'>"+esc(c.alert.t)+" · "+esc(c.alert.source)+": "+esc(c.alert.text)+"</div>";
+ $("raw").innerHTML="<tr><th>Time</th><th>Event</th><th>Identity, address</th><th>Action</th></tr>"+c.events.map(e=>row(e)).join("");
+ ["verdict","calls","queries","timeline","graph","blastsum","plan","contained"].forEach(i=>$(i).innerHTML="");$("contain").disabled=true}
+function show(r){last=r;const g=r.grade,w=WORD[r.verdict];
+ $("verdict").innerHTML="<div class='banner "+w[0]+"'>"+w[1]+"</div><p class='"+(g.passed?"y":"n")+"'>Graded: "+(g.passed?"correct and complete":[g.verdict_ok?"":"wrong verdict",g.missed.length?"missed "+g.missed.length+" of "+g.real+" intruder events ("+g.missed.join(", ")+")":"",g.wrong.length?"blamed innocent events":"",g.contained?"":"its containment plan leaves the intruder in"].filter(Boolean).join("; "))+"</p>";
+ $("queries").innerHTML="<tr><th>Log search</th><th>Why</th><th>New events</th></tr>"+r.queries.map(q=>"<tr><td>"+(q.kind==="key"?"credential ":"address ")+"<code>"+esc(q.value)+"</code></td><td>"+esc(q.why)+"</td><td>"+q.hits+"</td></tr>").join("");
+ $("timeline").innerHTML=r.timeline.length?"<tr><th>Time</th><th>Event</th><th>Identity, address</th><th>Action</th><th>How it was linked</th></tr>"+r.timeline.map(e=>row(e,true)).join(""):"<tr><td class=mut>No intruder activity.</td></tr>";
+ $("blastsum").textContent=r.blast.touched+" used, "+r.blast.reachable+" more within reach.";
+ const label=Object.fromEntries(r.blast.nodes.map(n=>[n.id,n.label]));
+ $("graph").innerHTML=["identity","resource"].map(kind=>"<div><b>"+(kind==="identity"?"Identities":"Resources")+"</b>"+r.blast.nodes.filter(n=>n.kind===kind).map(n=>{const to=r.blast.edges.filter(x=>x[0]===n.id).map(x=>label[x[1]]);return"<div class='node "+n.state+"'>"+esc(n.label)+(to.length?"<small>can reach: "+esc(to.join(", "))+"</small>":"")+"</div>"}).join("")+"</div>").join("");
+ $("plan").innerHTML=r.plan.length?r.plan.map(s=>"<label class=step><input type=checkbox checked value='"+esc(s.step)+"'> "+esc(s.label)+"</label>").join(""):"<p class=mut>Nothing to contain. Record why and close.</p>";
+ $("contained").innerHTML="";$("contain").disabled=false}
+async function go(isLive){const b=[$("run"),$("live")];b.forEach(x=>x.disabled=true);$("calls").innerHTML="";$("verdict").innerHTML="<p class=mut>"+(isLive?"The model is choosing leads; a small free model can take a minute…":"Searching…")+"</p>";const at=current;
+ try{const r=await api(isLive?"/api/live":"/api/investigate",{case:at,agent});if(at===current){show(r);
+ if(isLive)$("calls").innerHTML=r.calls.length?"<p class=mut>"+r.calls.map((c,i)=>"Choice "+(i+1)+" ("+c.leads+" open lead"+(c.leads>1?"s":"")+"): "+(c.answer?"answered “"+esc(c.answer)+"”, ":"")+esc(c.by)).join("<br>")+"</p>":"<p class=mut>Only one lead existed, so the model had nothing to choose.</p>"}}
+ catch(e){$("verdict").innerHTML="<div class='banner bad'>"+esc(e.message)+"</div>"}b.forEach(x=>x.disabled=false)}
+$("contain").onclick=async()=>{const steps=[...document.querySelectorAll("#plan input:checked")].map(i=>i.value);
+ const r=await api("/api/contain",{case:current,steps});
+ $("contained").innerHTML=r.contained?"<div class='banner ok'>The intruder has no way back in.</div>":"<div class='banner bad'>Still in. "+r.remaining.length+" way(s) left:</div><ul>"+r.remaining.map(x=>"<li>"+esc(x.label)+": "+esc(x.keeps)+"</li>").join("")+"</ul>"};
+(async()=>{D=await api("/api/cases");
+ $("cases").innerHTML=Object.entries(D.cases).map(([k,c])=>"<button data-k="+k+">"+esc(c.name)+"</button>").join("");
+ $("cases").onclick=e=>{if(e.target.dataset.k)pick(e.target.dataset.k)};
+ $("agents").innerHTML=Object.entries(D.agents).map(([k,n])=>"<button data-k="+k+">"+esc(n)+"</button>").join("");
+ $("agents").onclick=e=>{if(e.target.dataset.k){agent=e.target.dataset.k;mark("#agents button",agent);go(false)}};
+ $("run").onclick=()=>go(false);$("live").onclick=()=>go(true);pick(current);mark("#agents button",agent);
+ const d=await api("/api/detection");$("rule").textContent=d.source;
+ $("detect").innerHTML="<tr><th>Case</th><th>Rule fires</th><th>Original alert</th><th>Result</th></tr>"+d.rows.map(r=>{const m=r.earlier_minutes;return"<tr><td>"+esc(r.name)+"</td><td>"+(r.fired?esc(r.fired)+" ("+r.event+")":"stays quiet")+"</td><td>"+esc(r.alert)+"</td><td class='"+(r.correct?"y":"n")+"'>"+(!r.correct?"wrong":r.fired?(m>=60?Math.floor(m/60)+" h "+m%60+" min":m+" min")+" earlier":"correctly quiet")+"</td></tr>"}).join("");
+ const ev=await api("/api/eval");
+ $("eval").innerHTML="<tr><th>Case</th>"+ev.map(a=>"<th>"+esc(a.name)+"<br>"+a.passed+" of "+a.total+" pass</th>").join("")+"</tr>"+ev[0].rows.map((r,i)=>"<tr><td>"+esc(r.name)+"</td>"+ev.map(a=>{const x=a.rows[i];return"<td class='"+(x.passed?"y":"n")+"'>"+(x.passed?"pass":(x.missed.length?"missed "+x.missed.length+" of "+x.real+" events":x.verdict_ok?"":"wrong verdict")+(x.contained?"":", intruder stays in"))+"</td>"}).join("")+"</tr>").join("")})();
+</script></body></html>
