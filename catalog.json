@@ -3888,5 +3888,10 @@
     "name": "hris-config-sync-desk",
     "tag": "HRIS and payroll connectors defined as config: retries through expired tokens, 429s and 5xx, field ownership, held records, a per-employee trace, and a model that drafts and repairs connector mappings.",
     "url": "https://hris-config-sync-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ad-request-latency-slo-board",
+    "tag": "An ad decision service on Kubernetes misses its 100 ms budget: page on burn rate, trace the slow request to the cache, bidders, campaign rules or CPU throttling, and try the manifest change before it ships.",
+    "url": "https://ad-request-latency-slo-board.demo.tanglement.ai"
   }
 ]
