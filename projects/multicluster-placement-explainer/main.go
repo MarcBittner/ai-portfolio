@@ -20,7 +20,7 @@ import (
 //go:embed web
 var web embed.FS
 
-const system = "You explain a Kubernetes placement decision to the developer who owns the service. Use only the facts given. Address them as you. Answer in at most 3 short sentences, including what they could change if anything. Do not invent numbers or cluster names."
+const system = "You explain a Kubernetes placement decision to the developer who owns the service; call them you. Use only the facts given. Sentence 1 must start with the cluster name and say why it was or was not chosen. Sentence 2, optional, says what could change. At most 50 words. Do not invent numbers or cluster names."
 
 type request struct {
 	Service place.Service `json:"service"`
