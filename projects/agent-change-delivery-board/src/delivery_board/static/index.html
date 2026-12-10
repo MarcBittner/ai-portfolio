@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent-written changes, spec to production: can the date be trusted?</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202b;--mute:#5d6b7a;--line:#dde3ea;--ok:#146c43;--warn:#8a5a00;--bad:#a8201a;--accent:#1f4e8c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:20px 16px}h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;overflow-x:auto}
+.mute{color:var(--mute)}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}tr.row{cursor:pointer}tr.row:hover,tr.sel{background:#eaf1fb}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.on_track,.ok{color:var(--ok)}.at_risk{color:var(--warn)}.late,.bad{color:var(--bad)}.t1{color:var(--ok)}.t2{color:var(--warn)}.t3{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.tile{border:1px solid var(--line);border-radius:8px;padding:10px}.tile b{display:block;font-size:24px}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}button.on{background:var(--accent);color:#fff}button:disabled{opacity:.6}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px}
+.lab{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase}
+</style>
+</head>
+<body>
+<main>
+<h1>Agents write the code. Can Product trust the date?</h1>
+<p class="mute">Every change from spec to production, the review it needs, what escaped, and whether each promised date will hold. A fictional enterprise platform that syncs financial advisor software, as of <span id="asof"></span>.</p>
+
+<div class="card"><h2>1. Promised dates</h2>
+<div class="btns"><span class="mute">Owner and security sign-off reviewers:</span><span id="rev"></span></div>
+<div id="summary"></div><table id="ms"></table></div>
+
+<div class="card" id="detail"></div>
+
+<div class="card"><h2>2. Tell Product and GTM before the date slips</h2>
+<div id="note"></div><div class="btns"><button id="mb">Write with the model</button><button class="alt" id="atk">Try to break the checks</button></div><div id="why" class="mute"></div><div id="attacks"></div></div>
+
+<div class="card"><h2>3. New spec: which review does it need?</h2>
+<p class="mute">Code sets the lowest tier allowed. A model can raise it, never lower it.</p>
+<div class="btns" id="samples"></div><textarea id="spec" rows="3" aria-label="Change spec"></textarea>
+<div class="btns"><button id="tri">Set the tier</button><button class="alt" id="trim">Ask the model too</button></div><div id="tier"></div></div>
+
+<div class="card"><h2>4. What escaped to production last quarter</h2><div class="tiles" id="tiles"></div><table id="tiers"></table><div id="escapes"></div></div>
+
+<div class="card"><h2>5. Does the tiering work?</h2><p class="mute">Labelled specs, scored per tier. A tier set too low is the failure that matters.</p><button id="ev">Run the eval</button><div id="eval"></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const LABEL={on_track:'On track',at_risk:'At risk',late:'Will miss'};
+let reviewers=1,drop=new Set(),sel=null,board;
+async function load(){
+ board=await j(`/api/board?reviewers=${reviewers}&drop=${[...drop].join(',')}`);
+ $('#asof').textContent=board.as_of;
+ $('#rev').innerHTML=[1,2,3].map(n=>`<button class="alt ${n===reviewers?'on':''}" data-n="${n}">${n}</button> `).join('');
+ document.querySelectorAll('#rev button').forEach(b=>b.onclick=()=>{reviewers=+b.dataset.n;load()});
+ const ms=board.milestones,miss=ms.filter(m=>m.status==='late').length;
+ $('#summary').innerHTML=`<p><b class="${miss?'bad':'ok'}">${miss?miss+' of '+ms.length+' dates will be missed':'No date will be missed'}</b>${drop.size?' <span class="mute">with '+[...drop].join(', ')+' moved out of scope</span>':''}</p>`;
+ $('#ms').innerHTML='<tr><th>Commitment</th><th>Promised</th><th>Forecast</th><th>Status</th><th>Why</th></tr>'+ms.map(m=>`<tr class="row ${m.key===sel?'sel':''}" data-k="${m.key}" tabindex="0"><td>${esc(m.name)}<br><span class="mute">${esc(m.audience)}</span></td><td style="white-space:nowrap">${m.promised}</td><td style="white-space:nowrap">${m.forecast}</td><td><span class="tag ${m.status}">${LABEL[m.status]}</span></td><td>${esc(m.cause)}</td></tr>`).join('');
+ document.querySelectorAll('#ms tr.row').forEach(tr=>tr.onclick=()=>{sel=tr.dataset.k;load()});
+ if(!sel)sel=(ms.find(m=>m.status==='late')||ms[0]).key,document.querySelector(`tr[data-k="${sel}"]`).classList.add('sel');
+ detail(ms.find(m=>m.key===sel));
+ quality(board.quality);
+ const n=await post('/api/note',{reviewers,drop:[...drop]});note(n.note);$('#why').textContent='';
+}
+function detail(m){
+ const out=[...drop];
+ $('#detail').innerHTML=`<h2>${esc(m.name)}: changes from spec to production</h2><table><tr><th>Change</th><th>Written by</th><th>Stage</th><th>Review needed</th><th>Days left</th><th></th></tr>`+
+ m.changes.map(c=>`<tr><td>${c.id} ${esc(c.title)}${c.under_reviewed?'<br><b class="bad">Held: reviewed at T'+c.reviewed+', needs T'+c.tier+'. It cannot be released.</b>':''}</td><td>${c.author}<br><span class="mute">${esc(c.owner)}</span></td><td>${c.stage}</td><td><span class="tag t${c.tier}">T${c.tier} ${esc(c.tier_name)}</span><br><span class="mute">${c.why.map(esc).join('; ')}</span></td><td>${c.days_left}</td><td><button class="alt" data-d="${c.id}">Cut from scope</button></td></tr>`).join('')+'</table>'+
+ (out.length?`<div class="btns"><button class="alt" id="undo">Put cut changes back</button></div>`:'');
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{drop.add(b.dataset.d);load()});
+ const u=$('#undo');if(u)u.onclick=()=>{drop.clear();load()};
+}
+function quality(q){
+ const tile=(l,v,s)=>`<div class="tile"><span class="mute">${l}</span><b>${v}</b><span class="mute">${s}</span></div>`;
+ $('#tiles').innerHTML=tile('Released changes written by agents',q.agent_share_pct+'%',q.released+' changes released')+
+ tile('Median days, spec to production',q.agent.median_days,'agent; engineer-written: '+q.engineer.median_days)+
+ tile('Escaped defects per 100, agent',q.agent.escaped_per_100,'engineer-written: '+q.engineer.escaped_per_100)+
+ tile('Escaped per 100 when review was skipped',q.skipped_review.escaped_per_100,'with the required review: '+q.full_review.escaped_per_100);
+ $('#tiers').innerHTML='<tr><th>Tier</th><th>Rule</th><th>Released</th><th>Review skipped</th><th>Escaped per 100</th><th>Median days</th></tr>'+q.by_tier.map(t=>`<tr><td><span class="tag t${t.tier}">T${t.tier} ${esc(t.name)}</span></td><td>${esc(t.rule)}</td><td>${t.n}</td><td>${t.skipped_review}</td><td>${t.escaped_per_100}</td><td>${t.median_days}</td></tr>`).join('');
+ $('#escapes').innerHTML='<p class="lab">Defects that escaped from changes that skipped their review</p><table>'+q.escapes.map(c=>`<tr><td>${c.id}</td><td>${esc(c.title)}</td><td>${c.author}</td><td>needed T${c.tier}, got T${c.reviewed}</td></tr>`).join('')+'</table>';
+}
+function note(n){$('#note').innerHTML=['headline','risk','action'].map((k,i)=>`<p><span class="lab">${['Dates','Risk','What happens next'][i]}</span><br>${esc(n[k])}</p>`).join('')}
+$('#mb').onclick=async()=>{const b=$('#mb');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+ try{const r=await post('/api/note',{reviewers,drop:[...drop],model:true});note(r.note);
+  $('#why').innerHTML=`<b>${r.source==='model'?'Model wording ('+esc(r.label)+', tier '+esc(r.tier)+')':'Code-written note'}.</b> ${esc(r.why||'')}${r.rejected?'<br><span class="bad">Rejected: '+r.rejected.map(esc).join('; ')+'</span>':''}`;
+ }catch(e){$('#why').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Write with the model'};
+$('#atk').onclick=async()=>{const r=await j('/api/attacks');
+ $('#attacks').innerHTML='<p class="mute">Five replies a model could give, run through the same checks.</p><table><tr><th>Reply</th><th>Result</th><th>Why</th></tr>'+r.cases.map(c=>`<tr><td>${esc(c.case)}</td><td class="${c.accepted?'ok':'bad'}">${c.accepted?'accepted':'rejected'}</td><td>${c.problems.map(esc).join('; ')}</td></tr>`).join('')+'</table>'};
+async function triage(model){
+ const b=model?$('#trim'):$('#tri'),t=b.textContent;b.disabled=true;if(model)b.textContent='Asking the model...';
+ try{const r=await post('/api/triage',{spec:$('#spec').value,model}),x=r.result;
+  $('#tier').innerHTML=`<p><span class="tag t${x.tier}">${x.code} ${esc(x.name)}</span> ${esc(x.rule)}</p><ul>${x.why.map(w=>'<li>'+esc(w)+'</li>').join('')}</ul>`+(x.outcome?`<p><b>${esc(x.outcome)}</b> <span class="mute">(${esc(r.label)}, tier ${esc(r.tier)})</span></p>`:'')+(r.note?`<p class="mute">${esc(r.note)}</p>`:'');
+ }catch(e){$('#tier').innerHTML='<p class="bad">Could not read that spec ('+esc(e.message)+').</p>'}b.disabled=false;b.textContent=t}
+$('#tri').onclick=()=>triage(false);$('#trim').onclick=()=>triage(true);
+j('/api/samples').then(s=>{$('#samples').innerHTML=s.map((x,i)=>`<button class="alt" data-i="${i}">${esc(x.name)}</button>`).join('');
+ document.querySelectorAll('#samples button').forEach(b=>b.onclick=()=>{$('#spec').value=s[+b.dataset.i].spec;triage(false)});$('#spec').value=s[3].spec});
+$('#ev').onclick=async()=>{const d=await j('/api/eval');
+ $('#eval').innerHTML='<table><tr><th>Correct tier</th><th>Exact</th><th>Set too low</th><th>Set too high</th><th>Missed spec</th></tr>'+d.rows.map(r=>`<tr><td>T${r.tier}</td><td>${r.exact}/${r.n}</td><td class="${r.too_low?'bad':'ok'}">${r.too_low}</td><td>${r.too_high}</td><td class="mute">${r.missed.map(esc).join('; ')||'none'}</td></tr>`).join('')+`</table><p>Gate (at most one set too low): <b class="${d.pass?'ok':'bad'}">${d.pass?'pass':'fail'}</b></p>`};
+load();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
