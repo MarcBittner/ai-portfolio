@@ -2633,5 +2633,10 @@
     "name": "month-end-close-agent-evals",
     "tag": "An agent does accounting work: it reconciles a month, prepares a tax add-back schedule and drafts a variance memo.",
     "url": "https://month-end-close-agent-evals.demo.tanglement.ai"
+  },
+  {
+    "name": "hotel-platform-control-tracker",
+    "tag": "One piece of evidence mapped to SOC 2, PCI DSS and GDPR controls, and used to answer a hotel group's security questionnaire.",
+    "url": "https://hotel-platform-control-tracker.demo.tanglement.ai"
   }
 ]
