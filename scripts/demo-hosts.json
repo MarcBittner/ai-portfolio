@@ -57,6 +57,7 @@
  "ci-cd-supply-chain-guard": "A",
  "citizen-automation-safety-gate": "A",
  "claim-denial-agent-core": "A",
+ "client-agent-bakeoff": "A",
  "clinic-automation-builder": "A",
  "clinical-intake-agent-review-desk": "A",
  "cloud-cost-guardrail": "A",
