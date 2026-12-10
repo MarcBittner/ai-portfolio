@@ -631,5 +631,8 @@
  "factory-env-reliability-proof": "https://factory-env-reliability-proof.demo.tanglement.ai",
  "flight-deck-document-assistant": "https://flight-deck-document-assistant.demo.tanglement.ai",
  "ot-remote-access-desk": "https://ot-remote-access-desk.demo.tanglement.ai",
- "property-marketplace-vuln-desk": "https://property-marketplace-vuln-desk.demo.tanglement.ai"
+ "property-marketplace-vuln-desk": "https://property-marketplace-vuln-desk.demo.tanglement.ai",
+ "dev-agent-mcp-governance": "https://dev-agent-mcp-governance.demo.tanglement.ai",
+ "inherited-codebase-first-weeks": "https://inherited-codebase-first-weeks.demo.tanglement.ai",
+ "interview-evidence-matrix": "https://interview-evidence-matrix.demo.tanglement.ai"
 }
