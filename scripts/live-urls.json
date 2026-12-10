@@ -567,5 +567,16 @@
  "rx-ai-launch-gate": "https://rx-ai-launch-gate.demo.tanglement.ai",
  "shift-staffing-decision-engine": "https://shift-staffing-decision-engine.demo.tanglement.ai",
  "terraform-iam-reach-review": "https://terraform-iam-reach-review.demo.tanglement.ai",
- "close-agent-builder": "https://close-agent-builder.demo.tanglement.ai"
+ "close-agent-builder": "https://close-agent-builder.demo.tanglement.ai",
+ "change-order-bid-reconciler": "https://change-order-bid-reconciler.demo.tanglement.ai",
+ "dispatch-path-gap-watch": "https://dispatch-path-gap-watch.demo.tanglement.ai",
+ "grid-command-path-tracer": "https://grid-command-path-tracer.demo.tanglement.ai",
+ "hipaa-posture-fix-pr-bot": "https://hipaa-posture-fix-pr-bot.demo.tanglement.ai",
+ "laptop-to-prod-gates": "https://laptop-to-prod-gates.demo.tanglement.ai",
+ "lender-outreach-claim-gate": "https://lender-outreach-claim-gate.demo.tanglement.ai",
+ "media-plan-agent-gate": "https://media-plan-agent-gate.demo.tanglement.ai",
+ "mission-requirements-extraction-desk": "https://mission-requirements-extraction-desk.demo.tanglement.ai",
+ "posting-stack-graph": "https://posting-stack-graph.demo.tanglement.ai",
+ "rx-patient-agent-safety-desk": "https://rx-patient-agent-safety-desk.demo.tanglement.ai",
+ "tenant-record-ingest-replay": "https://tenant-record-ingest-replay.demo.tanglement.ai"
 }
