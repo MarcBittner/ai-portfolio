@@ -211,6 +211,7 @@
  "synthetic-market-research-agents": "B",
  "team-agent-leverage-review": "A",
  "telemetry-cardinality-budget-desk": "B",
+ "tenant-fleet-drift-board": "A",
  "tenant-inference-decision-desk": "A",
  "tenant-record-ingest-replay": "A",
  "terraform-change-rollback-gate": "A",
