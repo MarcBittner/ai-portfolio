@@ -3373,5 +3373,10 @@
     "name": "class-booking-delivery-review",
     "tag": "Class reservations that never double-book, plus a delivery review that tells a backend leader what each team should fix first. C#, ASP.NET Core.",
     "url": "https://class-booking-delivery-review.demo.tanglement.ai"
+  },
+  {
+    "name": "care-infra-scorecard-desk",
+    "tag": "An infrastructure manager usually has the error budgets in one dashboard, the incident writeups in a folder and the cloud bill in a spreadsheet.",
+    "url": "https://care-infra-scorecard-desk.demo.tanglement.ai"
   }
 ]
