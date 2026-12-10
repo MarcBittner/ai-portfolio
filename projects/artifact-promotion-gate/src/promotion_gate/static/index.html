@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artifact promotion gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5b6775;--line:#dde2e8;--ok:#11703c;--bad:#b3261e;--warn:#8a5a00;--accent:#1f4fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}
+p{margin:6px 0}.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:7px;padding:6px 12px;cursor:pointer}
+button.alt{background:#fff;color:var(--accent)}button:disabled{opacity:.5;cursor:wait}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{background:#fff;color:var(--ink);border-color:var(--line);text-align:left}
+.tabs button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:1px 9px;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.verdict{font-size:20px;font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;vertical-align:top}
+textarea,input,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:7px;padding:6px}
+input[type=number]{width:90px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+pre{background:#0f1720;color:#dce6f0;padding:10px;border-radius:8px;overflow:auto;max-height:280px;font-size:12px}
+.msg{margin-top:6px;font-weight:600}
+ol{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Artifact promotion gate</h1>
+<p>Before a build is promoted to customers: is it what the pipeline signed, what is inside it, which vulnerabilities actually matter, and who accepted the rest, until when.</p>
+<div class="card"><b>Try it (3 minutes)</b>
+<ol>
+<li><b>telemetry-relay</b> is blocked by two findings. On the critical one, press <b>Draft statement from the note</b>, then <b>Publish as AppSec</b>.</li>
+<li>On the high one there is no fix. Press <b>Request exception</b>, try <b>Approve as the developer</b>, then <b>Approve as AppSec</b>. The release promotes.</li>
+<li>Press <b>Jump 31 days</b>: the exception runs out and the release is blocked again.</li>
+<li>Open <b>ground-console</b> and <b>sensor-fusion</b>: problems no exception can wave through.</li>
+</ol>
+<p class="mute">Synthetic releases, packages and advisories. Your changes are private to this browser tab.</p></div>
+
+<div class="tabs" id="tabs"></div>
+<div id="view" aria-live="polite"></div>
+
+<h2>Program view</h2>
+<div class="card" id="metrics"></div>
+<div class="row">
+<button class="alt" id="jump">Jump 31 days</button>
+<button class="alt" id="reset">Reset</button>
+<span class="mute" id="today"></span>
+</div>
+<h2>Evidence</h2>
+<div class="row"><button class="alt" id="record">Show signed decision record</button><button class="alt" id="sbom">Show bill of materials</button></div>
+<pre id="raw" hidden></pre>
+</main>
+<script>
+const SID = Math.random().toString(36).slice(2) + Date.now().toString(36);
+let current = "telemetry-relay", days = 0;
+const drafts = {}, messages = {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? "POST" : "GET",
+    headers: {"x-session": SID, "content-type": "application/json"},
+    body: body ? JSON.stringify(body) : undefined});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Request failed (" + r.status + ")");
+  return d;
+}
+function findingCard(f) {
+  const cls = f.state === "open" ? (f.blocks ? "bad" : "warn") : "ok";
+  let h = `<div class="card" data-id="${f.id}"><div><span class="tag ${f.severity === "medium" ? "warn" : "bad"}">${f.severity}</span> <b>${esc(f.title)}</b></div>
+  <div class="mute">${f.id} · ${esc(f.component)}${f.via ? " (pulled in by " + esc(f.via) + ")" : ""} · open ${f.age_days} of ${f.sla_days} days allowed${f.past_sla ? ' <b class="bad">past deadline</b>' : ""}</div>
+  <p><span class="tag ${cls}">${f.state}</span> ${esc(f.why)}</p><p><b>Developer fix:</b> ${esc(f.fix)}</p>`;
+  if (f.state === "open" && f.note) {
+    const d = drafts[f.id];
+    h += `<p class="mute">Engineer's note</p><textarea rows="3" data-note>${esc(f.note)}</textarea>
+    <div class="row"><button data-act="draft">Draft statement from the note</button></div>`;
+    if (d) {
+      h += `<div class="card"><b>Draft:</b> ${esc(d.status.replace(/_/g, " "))}${d.justification ? " · " + esc(d.justification.replace(/_/g, " ")) : ""}
+      <p>Based on: “${esc(d.quote)}”</p><p class="mute">${d.by === "model" ? "Written by a model (" + esc(d.model) + "), quote checked against the note." : "Written by keyword rules. " + esc(d.rejected)}</p>
+      <div class="row"><button data-act="publish">Publish as AppSec</button></div></div>`;
+    }
+  }
+  if (f.state === "open") {
+    h += `<p class="mute">Or accept the risk for a limited time (at most ${f.max_exception_days} days)</p>
+    <input data-control value="${esc(f.exception ? f.exception.control : "Rate limit the listener and alert on every restart.")}" aria-label="compensating control">
+    <div class="row"><input type="number" data-days value="${Math.min(30, f.max_exception_days)}" aria-label="days"> days
+    <button data-act="request">Request exception</button>
+    <button class="alt" data-act="self">Approve as the developer</button>
+    <button class="alt" data-act="approve">Approve as AppSec</button></div>`;
+  }
+  return h + `<div class="msg bad">${esc(messages[f.id] || "")}</div></div>`;
+}
+async function render() {
+  const [list, r, m] = await Promise.all([api("/api/releases"), api("/api/releases/" + current), api("/api/metrics")]);
+  $("tabs").innerHTML = list.releases.map((x) => `<button class="${x.name === current ? "on" : ""}" data-name="${x.name}"><b>${x.name}</b> ${x.version}<br><span class="${x.decision === "promote" ? "ok" : "bad"}">${x.decision === "promote" ? "can promote" : "blocked"}</span></button>`).join("");
+  const ok = r.decision === "promote";
+  $("view").innerHTML = `<div class="card"><div class="verdict ${ok ? "ok" : "bad"}" id="verdict">${ok ? "PROMOTE" : "BLOCKED"}: ${r.name} ${r.version}</div>
+   <div class="mute">${esc(r.summary)} · team ${esc(r.team)} · sha256 ${r.digest.slice(0, 16)}</div>
+   <table><tr><th></th><th>Release control</th><th>Observed</th><th>NIST SSDF</th></tr>${r.checks.map((c) => `<tr><td class="${c.ok ? "ok" : "bad"}"><b>${c.ok ? "pass" : "fail"}</b></td><td>${esc(c.title)}${c.fix ? "<br><b>Fix:</b> " + esc(c.fix) : ""}</td><td>${esc(c.detail)}</td><td>${c.ssdf}</td></tr>`).join("")}</table></div>
+   <h2>Vulnerabilities from the bill of materials</h2>${r.findings.map(findingCard).join("") || '<div class="card">None.</div>'}
+   ${r.log.length ? `<h2>Audit log</h2><div class="card">${r.log.map(esc).join("<br>")}</div>` : ""}`;
+  $("metrics").innerHTML = `<b>${m.promotable} of ${m.total}</b> releases can promote · <b>${m.open_findings}</b> open findings · <b>${m.past_sla}</b> past deadline · <b>${m.active_exceptions}</b> active exceptions
+   <table><tr><th>Control coverage</th><th>Releases passing</th><th>SSDF</th></tr>${Object.entries(m.coverage).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.passing} of ${v.of}</td><td>${v.ssdf}</td></tr>`).join("")}</table>`;
+  $("today").textContent = "Demo date: " + r.today;
+}
+$("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { current = b.dataset.name; $("raw").hidden = true; render(); } };
+$("view").onclick = async (e) => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const card = b.closest("[data-id]"), id = card.dataset.id, act = b.dataset.act;
+  const target = {release: current, finding: id};
+  messages[id] = ""; b.disabled = true;
+  try {
+    if (act === "draft") { b.textContent = "Reading the note…"; drafts[id] = await api("/api/vex/draft", {...target, note: card.querySelector("[data-note]").value}); }
+    if (act === "publish") { const d = drafts[id]; await api("/api/vex", {...target, status: d.status, justification: d.justification, statement: d.quote, role: "appsec"}); delete drafts[id]; }
+    if (act === "request") { await api("/api/exceptions", {...target, control: card.querySelector("[data-control]").value, days: Number(card.querySelector("[data-days]").value), requester: "developer"}); }
+    if (act === "self") await api("/api/exceptions/approve", {...target, role: "developer"});
+    if (act === "approve") await api("/api/exceptions/approve", {...target, role: "appsec"});
+  } catch (err) { messages[id] = err.message; }
+  render();
+};
+$("jump").onclick = async () => { days = Math.min(365, days + 31); await api("/api/clock", {days}); render(); };
+$("reset").onclick = async () => { await api("/api/reset", {}); days = 0; for (const k in drafts) delete drafts[k]; for (const k in messages) delete messages[k]; $("raw").hidden = true; render(); };
+async function show(path) { const d = await api(path); $("raw").hidden = false; $("raw").textContent = JSON.stringify(d, null, 2); }
+$("record").onclick = () => show("/api/releases/" + current + "/record");
+$("sbom").onclick = () => show("/api/releases/" + current + "/sbom");
+render();
+</script>
+</body>
+</html>
