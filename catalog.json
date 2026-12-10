@@ -2913,5 +2913,15 @@
     "name": "tenant-record-ingest-replay",
     "tag": "A multi-tenant ingestion service for patient lab results. When one customer sends a huge backfill, the others stay inside their latency target.",
     "url": "https://tenant-record-ingest-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "fleet-posture-remediation-agent",
+    "tag": "An agent that does the repeatable part of cluster and cloud security: it lists every cluster and instance, finds what is misconfigured or has drifted from Terraform, and fixes what is safe to fix.",
+    "url": "https://fleet-posture-remediation-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "issue-to-ship-agent",
+    "tag": "A platform that deploys and observes AI agents gets four reports at once: stuck deploys, missing traces, a customer with timeouts, and \"the dashboard feels slow\".",
+    "url": "https://issue-to-ship-agent.demo.tanglement.ai"
   }
 ]
