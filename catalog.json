@@ -3078,5 +3078,20 @@
     "name": "sculpture-fleet-health-board",
     "tag": "Hundreds of Linux controllers drive kinetic sculptures on other people's networks, and each one calls home over a VPN.",
     "url": "https://sculpture-fleet-health-board.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-registry-control-desk",
+    "tag": "Once a company has several AI agents in daily use, the questions change: what has been built, who owns it, what data can it read, how do we know it is safe to ship, and how do we switch it off.",
+    "url": "https://agent-registry-control-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-adoption-ledger",
+    "tag": "One table of every AI workflow in a company: does it pass its tests, what does it cost each week, and do people use it.",
+    "url": "https://ai-adoption-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "rollout-reversibility-checker",
+    "tag": "Before a rollout runs, someone has to say which steps can be taken back and which cannot. This page reads a ledger node rollout (sequencer, provers, settlement contract), labels each step reversible or one-way, and says no-go when the order is unsafe: a one-way step taken before anything was verified, one that nothing validates afterwards, or a step that runs before something it depends on.",
+    "url": "https://rollout-reversibility-checker.demo.tanglement.ai"
   }
 ]

@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 616 demos run as free
+environment variables. All 619 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 616 demos run as **free live demos on Render**. The LLM-backed demos route
+All 619 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -797,6 +797,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 611 | **trade-copilot-order-preview** | A copilot that can place orders is only usable if a trader can trust every action it takes. | FastAPI · UI · LLM | [open ↗](https://trade-copilot-order-preview.demo.tanglement.ai) | [README](projects/trade-copilot-order-preview/README.md) |
 | 612 | **route-exception-supervisor-agent** | A truck breaks down with 62 homes still to collect. A dumpster is blocked for the third time. | FastAPI · UI · LLM | [open ↗](https://route-exception-supervisor-agent.demo.tanglement.ai) | [README](projects/route-exception-supervisor-agent/README.md) |
 | 613 | **sculpture-fleet-health-board** | Hundreds of Linux controllers drive kinetic sculptures on other people's networks, and each one calls home over a VPN. | FastAPI · UI · LLM | [open ↗](https://sculpture-fleet-health-board.demo.tanglement.ai) | [README](projects/sculpture-fleet-health-board/README.md) |
+| 614 | **agent-registry-control-desk** | Once a company has several AI agents in daily use, the questions change: what has been built, who owns it, what data can it read, how do we know it is safe to ship, and how do we switch it off. | FastAPI · UI · LLM | [open ↗](https://agent-registry-control-desk.demo.tanglement.ai) | [README](projects/agent-registry-control-desk/README.md) |
+| 615 | **ai-adoption-ledger** | One table of every AI workflow in a company: does it pass its tests, what does it cost each week, and do people use it. | FastAPI · UI · LLM | [open ↗](https://ai-adoption-ledger.demo.tanglement.ai) | [README](projects/ai-adoption-ledger/README.md) |
+| 616 | **rollout-reversibility-checker** | Before a rollout runs, someone has to say which steps can be taken back and which cannot. This page reads a ledger node rollout (sequencer, provers, settlement contract), labels each step reversible or one-way, and says no-go when the order is unsafe: a one-way step taken before anything was verified, one that nothing validates afterwards, or a step that runs before something it depends on. | FastAPI · UI · LLM | [open ↗](https://rollout-reversibility-checker.demo.tanglement.ai) | [README](projects/rollout-reversibility-checker/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
