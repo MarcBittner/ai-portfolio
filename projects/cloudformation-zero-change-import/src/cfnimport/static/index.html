@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudFormation to Terraform, with zero changes</title>
+<link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 4px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:16px;overflow-x:auto}
+button,select,input[type=text]{font:inherit;padding:7px 12px;border:1px solid #b8c0c8;border-radius:6px;background:#fff;cursor:pointer;max-width:100%}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;box-sizing:border-box;height:220px;font:12px ui-monospace,monospace}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;font-size:12px;overflow:auto;max-height:420px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ed;vertical-align:top}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;color:#fff;font-size:13px;white-space:nowrap}
+.blocked,.replace{background:#b91c1c}.changes,.update{background:#b45309}.ready,.import{background:#15803d}.unverified{background:#64748b}
+code{font-size:12.5px;overflow-wrap:anywhere}.muted{color:#5c6773;font-size:13px}.bad{color:#b91c1c;font-weight:600}.good{color:#15803d;font-weight:600}
+</style>
+</head>
+<body><main>
+<h1>CloudFormation to Terraform, with zero changes</h1>
+<p>Moving an old stack into Terraform is only safe if the first plan changes nothing. This writes the Terraform with <code>import</code> blocks, compares it with what is actually running, and keeps the apply locked until the two agree. The examples are a fictional classroom-supplies fundraising site. Nothing touches a real cloud.</p>
+
+<div class="card">
+  <h2>1. Pick a stack</h2>
+  <select id="sample" aria-label="Example stack"></select>
+  <button class="primary" id="go">Plan the import</button>
+  <details><summary>Template and running state (edit them, or paste your own)</summary>
+    <h3>CloudFormation template (YAML or JSON)</h3><textarea id="template" aria-label="CloudFormation template"></textarea>
+    <h3>What is running now (JSON, by logical id; leave {} if unknown)</h3><textarea id="live" aria-label="Running state"></textarea>
+  </details>
+</div>
+
+<div class="card" id="result" hidden>
+  <h2>2. The plan</h2>
+  <p><span class="badge" id="state"></span> <b id="headline"></b></p>
+  <p><code id="summary"></code></p>
+  <p id="fix" hidden><button class="primary" id="adopt">Change the code to match what is running</button> <span class="muted">Edits the Terraform only. Nothing running is touched.</span></p>
+  <table id="resources"></table>
+  <div id="unsupported"></div>
+  <div id="adopted"></div>
+  <div id="followups"></div>
+  <details><summary>Generated Terraform</summary><pre id="hcl"></pre></details>
+</div>
+
+<div class="card" id="actions" hidden>
+  <h2>3. Import, then retire the old stack</h2>
+  <p><input type="text" id="approver" placeholder="Your name" aria-label="Approver name"> <button id="import">Approve and import</button></p>
+  <p id="imsg" role="status"></p>
+  <p><label><input type="checkbox" id="retain"> The stack was updated with <code>DeletionPolicy: Retain</code> first</label></p>
+  <p><button id="retire">Delete the old stack</button></p>
+  <p id="rmsg" role="status"></p>
+  <h3>Pull request description</h3>
+  <p><button id="note">Ask the model to write it</button></p>
+  <p id="ntext"></p><p class="muted" id="nsrc"></p>
+</div>
+
+<div class="card">
+  <h2>Does it get it right?</h2>
+  <button id="eval">Run the labelled cases</button>
+  <p id="esum"></p><table id="etable"></table>
+</div>
+<div class="card">
+  <h2>The same procedure as a Claude skill</h2>
+  <p class="muted">So an agent doing this work follows the same stops a person would.</p>
+  <button id="skill">Show the skill file</button><pre id="skilltext" hidden></pre>
+</div>
+<p class="muted">The Terraform, the plan prediction and every refusal come from tested code. The model only writes the pull request text, and it is thrown away if it disagrees with the plan. The plan shown here is predicted from the running state; on a real account <code>terraform plan</code> has the last word. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/cloudformation-zero-change-import">Code and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let samples = {}, stack = null, receipt = '';
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'request failed');
+  return d;
+}
+const val = v => {
+  if (Array.isArray(v)) return v.length ? v.map(x => x && x.from_port !== undefined ? `port ${x.from_port} from ${(x.cidr_blocks || []).join(', ')}` : JSON.stringify(x)).join('; ') : 'none';
+  if (v === null) return 'not set';
+  return typeof v === 'string' ? (v || 'empty') : JSON.stringify(v);
+};
+const LABEL = {ready:'Ready', changes:'Has changes', blocked:'Blocked', unverified:'Unverified', import:'import only', update:'would change', replace:'would DESTROY and recreate'};
+const list = (title, items) => items.length ? `<h3>${title}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '';
+function pick() { const s = samples[$('sample').value]; $('template').value = s.template; $('live').value = JSON.stringify(s.live, null, 1); plan(false); }
+async function plan(adopt) {
+  receipt = ''; for (const id of ['imsg','rmsg','ntext','nsrc']) $(id).textContent = ''; $('retain').checked = false;
+  let p;
+  try { stack = {template: $('template').value, live: JSON.parse($('live').value || '{}'), adopt}; p = await api('/api/plan', stack); }
+  catch (e) { $('result').hidden = false; $('actions').hidden = true; $('state').textContent = 'Unreadable'; $('state').className = 'badge blocked'; $('headline').textContent = e.message; $('summary').textContent = ''; $('fix').hidden = true; for (const id of ['resources','unsupported','adopted','followups','hcl']) $(id).innerHTML = ''; return; }
+  $('result').hidden = false; $('actions').hidden = false;
+  $('state').textContent = LABEL[p.state]; $('state').className = 'badge ' + p.state;
+  $('headline').textContent = p.headline; $('summary').textContent = p.summary;
+  $('fix').hidden = adopt || !['blocked','changes'].includes(p.state);
+  $('resources').innerHTML = '<tr><th>Terraform resource</th><th>Apply would</th><th>Where code and reality differ</th></tr>' + p.resources.map(r => `<tr><td><code>${esc(r.address)}</code></td><td><span class="badge ${r.action}">${LABEL[r.action]}</span></td><td>${r.diffs.map(d => `<div${d.replaces ? ' class="bad"' : ''}><code>${esc(d.attr)}</code>: code says ${esc(val(d.code))}, running is ${esc(val(d.live))}</div>`).join('') || '<span class="muted">no difference</span>'}</td></tr>`).join('');
+  $('unsupported').innerHTML = list('Stays in CloudFormation', p.unsupported.map(u => `${u.logical_id} (${u.cfn_type}): ${u.why}`));
+  $('adopted').innerHTML = list('Code changed to match reality (goes in the pull request)', p.adopted);
+  $('followups').innerHTML = list('Kept as is for now, fix afterwards as separate changes', p.followups);
+  $('hcl').textContent = p.hcl;
+}
+$('sample').onchange = pick;
+$('go').onclick = () => plan(false);
+$('adopt').onclick = () => plan(true);
+$('import').onclick = async () => {
+  try { const d = await api('/api/import', {...stack, approver: $('approver').value}); receipt = d.receipt || receipt; $('imsg').textContent = d.message; $('imsg').className = d.imported ? 'good' : 'bad'; }
+  catch (e) { $('imsg').textContent = e.message; $('imsg').className = 'bad'; }
+};
+$('retire').onclick = async () => {
+  try { const d = await api('/api/retire', {...stack, receipt, retain: $('retain').checked}); $('rmsg').textContent = d.message; $('rmsg').className = d.allowed ? 'good' : 'bad'; }
+  catch (e) { $('rmsg').textContent = e.message; $('rmsg').className = 'bad'; }
+};
+$('note').onclick = async () => {
+  $('note').disabled = true; $('ntext').textContent = ''; $('nsrc').textContent = 'The model is writing. It runs on a small shared CPU box, so this can take a minute or two; the rest of the page keeps working.';
+  try { const n = await api('/api/note', stack); $('ntext').textContent = n.text; $('nsrc').textContent = n.source; }
+  catch (e) { $('ntext').textContent = e.message; $('nsrc').textContent = ''; }
+  $('note').disabled = false;
+};
+$('eval').onclick = async () => {
+  const d = await api('/api/eval');
+  $('esum').textContent = `This tool: ${d.correct} of ${d.total} correct. The shortcut "convert the template and apply it": ${d.baseline_correct} of ${d.total}. By kind: ` + Object.entries(d.classes).map(([k, c]) => `${LABEL[k].toLowerCase()} ${c.tool}/${c.cases} (shortcut ${c.shortcut}/${c.cases})`).join(', ') + '.';
+  $('etable').innerHTML = '<tr><th>Case</th><th>Correct answer</th><th>This tool</th><th>Shortcut</th></tr>' + d.rows.map(r => `<tr><td>${esc(r.case)}</td><td>${LABEL[r.expected]}</td><td class="${r.ok ? '' : 'bad'}">${LABEL[r.got]}</td><td class="${r.baseline_ok ? '' : 'bad'}">${LABEL[r.baseline]}</td></tr>`).join('');
+};
+$('skill').onclick = async () => { $('skilltext').textContent = await (await fetch('/api/skill')).text(); $('skilltext').hidden = false; };
+api('/api/samples').then(s => { samples = s; $('sample').innerHTML = Object.entries(s).map(([k, v]) => `<option value="${k}">${esc(v.title)}</option>`).join(''); pick(); });
+</script>
+</body></html>
