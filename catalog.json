@@ -3673,5 +3673,10 @@
     "name": "support-reply-writing-assistant",
     "tag": "A support agent types a reply. The assistant finishes their phrases, fixes spelling, tone and risky promises, and can ask a language model for more.",
     "url": "https://support-reply-writing-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "instrument-burst-lineage-queue",
+    "tag": "Lab instruments dump results all at once.",
+    "url": "https://instrument-burst-lineage-queue.demo.tanglement.ai"
   }
 ]

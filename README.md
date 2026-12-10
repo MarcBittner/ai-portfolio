@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 734 demos run as free
+environment variables. All 735 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 734 demos run as **free live demos on Render**. The LLM-backed demos route
+All 735 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -917,6 +917,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 729 | **demurrage-invoice-auditor** | Is this freight invoice right? Shippers are billed demurrage when a container sits at the terminal too long and detention when the empty box comes back late. | FastAPI · UI · LLM | [open ↗](https://demurrage-invoice-auditor.demo.tanglement.ai) | [README](projects/demurrage-invoice-auditor/README.md) |
 | 730 | **field-station-access-desk** | A technician needs to restart the uplink on a ground station in the mountains, and the link there drops for hours. | FastAPI · UI · LLM | [open ↗](https://field-station-access-desk.demo.tanglement.ai) | [README](projects/field-station-access-desk/README.md) |
 | 731 | **support-reply-writing-assistant** | A support agent types a reply. The assistant finishes their phrases, fixes spelling, tone and risky promises, and can ask a language model for more. | FastAPI · UI · LLM | [open ↗](https://support-reply-writing-assistant.demo.tanglement.ai) | [README](projects/support-reply-writing-assistant/README.md) |
+| 732 | **instrument-burst-lineage-queue** | Lab instruments dump results all at once. | FastAPI · UI · LLM | [open ↗](https://instrument-burst-lineage-queue.demo.tanglement.ai) | [README](projects/instrument-burst-lineage-queue/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
