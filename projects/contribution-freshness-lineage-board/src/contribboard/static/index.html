@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retirement contributions: is the data fresh, right and private?</title>
+<link rel="icon" href="data:,">
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:960px;margin:0 auto;padding:20px}
+  h1{font-size:24px;margin:0 0 4px}
+  h2{font-size:17px;margin:0 0 8px}
+  section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:14px 0}
+  button{font:inherit;padding:7px 12px;border:1px solid #b8c0ca;border-radius:6px;background:#fff;cursor:pointer}
+  button.on{background:#17324d;color:#fff;border-color:#17324d}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .card{border:1px solid #dde1e6;border-radius:6px;padding:10px;border-left:6px solid #2e8b57}
+  .card.bad{border-left-color:#c0392b;background:#fdf1ef}
+  .card b{display:block;font-size:20px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  td,th{border-bottom:1px solid #e5e8ec;padding:5px 8px;text-align:left}
+  .scroll{overflow-x:auto}
+  .tag{display:inline-block;padding:0 7px;border-radius:10px;background:#e8ecf1;font-size:12px}
+  .tag.bad{background:#c0392b;color:#fff}
+  .tag.good{background:#2e8b57;color:#fff}
+  input,select{font:inherit;padding:7px;border:1px solid #b8c0ca;border-radius:6px}
+  input[type=text]{flex:1;min-width:240px}
+  svg{width:100%;height:90px;background:#fafbfc;border:1px solid #e5e8ec;border-radius:6px}
+  small{color:#5d6b7a}
+</style>
+</head>
+<body>
+<main>
+<h1>Retirement contributions: is the data fresh, right and private?</h1>
+<p>One hour of payroll contribution events moving from an event log into a warehouse, a daily model and a recordkeeper feed. Break it, then turn the safeguards on. All data is made up.</p>
+
+<section>
+  <h2>1. Pick what goes wrong</h2>
+  <div class="row" id="scenarios"></div>
+  <p class="row"><label><input type="checkbox" id="safe"> Safeguards on: idempotent writes, scale on backlog, hold unclassified columns</label></p>
+</section>
+
+<section>
+  <h2>2. What happened</h2>
+  <div class="cards" id="cards"></div>
+  <p><small>Loader delay by minute. The dashed line is the 5 minute freshness promise.</small></p>
+  <svg id="lag" viewBox="0 0 600 90" preserveAspectRatio="none"></svg>
+  <ul id="notes"></ul>
+</section>
+
+<section>
+  <h2>3. Ask a model what is wrong</h2>
+  <p>The model sees three measurements. Its answer counts only if code reaches the same cause from the data.</p>
+  <button id="triage">Triage this run</button>
+  <div id="triageOut"></div>
+</section>
+
+<section>
+  <h2>4. Where personal data goes</h2>
+  <p id="leak"></p>
+  <div class="scroll"><table id="lineage"></table></div>
+</section>
+
+<section>
+  <h2>5. Let an AI agent query it, within limits</h2>
+  <p>The model only picks from a short list of read-only queries. Masking is applied by role after it picks.</p>
+  <div class="row" id="samples"></div>
+  <p class="row">
+    <select id="role" aria-label="Role"><option value="ai_agent">AI agent</option><option value="analyst">Analyst</option><option value="finance">Finance</option></select>
+    <input type="text" id="q" aria-label="Question" value="Show me participants and their SSN">
+    <button id="ask">Ask</button>
+  </p>
+  <div id="askOut" class="scroll"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = c => (c < 0 ? '-' : '') + '$' + (Math.abs(c) / 100).toLocaleString(undefined, {maximumFractionDigits: 0});
+let scenario = 'redelivery';
+const visitor = Math.random().toString(36).slice(2, 12);
+
+async function post(url, body) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json', 'x-visitor-id': visitor}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error('request failed: ' + r.status);
+  return r.json();
+}
+const state = () => ({scenario, safeguards: $('safe').checked});
+const card = (label, value, bad, sub) => `<div class="card${bad ? ' bad' : ''}">${label}<b>${value}</b><small>${sub}</small></div>`;
+
+async function refresh() {
+  $('triageOut').innerHTML = ''; $('askOut').innerHTML = '';
+  const {pipeline: p, lineage: l} = await post('/api/run', state());
+  $('cards').innerHTML =
+    card('Money in warehouse vs ledger', money(p.drift_cents), p.drift_cents !== 0, p.drift_cents ? 'off from the ledger' : 'matches to the cent') +
+    card('Duplicate contributions', p.duplicates, p.duplicates > 0, `${p.redundant_skipped} repeats safely ignored`) +
+    card('Worst freshness delay', p.peak_lag_min + ' min', p.peak_lag_min > p.slo_min, `promise ${p.slo_min} min; ${p.task_minutes} loader task-minutes`) +
+    card('Personal data leaks', l.leaks.length, l.leaks.length > 0, l.held.length ? 'new column held at ingest' : 'by consumer');
+  const max = Math.max(10, ...p.lag_series);
+  const pts = p.lag_series.map((v, i) => `${i * 600 / 59},${85 - v * 80 / max}`).join(' ');
+  const slo = 85 - p.slo_min * 80 / max;
+  $('lag').innerHTML = `<line x1="0" x2="600" y1="${slo}" y2="${slo}" stroke="#c0392b" stroke-dasharray="6 4"/><polyline points="${pts}" fill="none" stroke="#17324d" stroke-width="2"/>`;
+  $('notes').innerHTML = (p.notes.length ? p.notes : ['Nothing unusual this hour.']).map(n => `<li>${esc(n)}</li>`).join('');
+  $('leak').innerHTML = l.leaks.length ? `<span class="tag bad">leak</span> ${esc(l.leaks.join('; '))}` :
+    l.held.length ? `<span class="tag good">held</span> ${esc(l.held.join(', '))} stops at the event log until someone classifies it.` :
+    '<span class="tag good">ok</span> Every column has a class, and every consumer sees only what that class allows.';
+  $('lineage').innerHTML = '<tr><th>Column</th><th>Class</th><th>Flows to</th><th>Finance sees</th><th>Analyst sees</th><th>AI agent sees</th></tr>' +
+    l.columns.map(c => `<tr><td>${esc(c.name)}</td><td><span class="tag${c.class === 'unclassified' ? ' bad' : ''}">${esc(c.class)}</span></td><td>${esc(c.path[c.path.length - 1])}</td>` +
+      ['finance', 'analyst', 'ai_agent'].map(w => `<td>${esc(c.access[w])}</td>`).join('') + '</tr>').join('');
+}
+
+const who = r => r.source === 'model' ? `model (${esc(r.tier)} tier)` : 'rules, no model reachable';
+
+$('triage').onclick = async () => {
+  $('triage').disabled = true;
+  $('triageOut').innerHTML = '<p>Asking the model…</p>';
+  try {
+    const r = await post('/api/triage', state());
+    const badge = r.source !== 'model' ? '<span class="tag">rules answer</span>' :
+      r.accepted ? '<span class="tag good">accepted: matches the data</span>' : '<span class="tag bad">rejected: the data says otherwise</span>';
+    $('triageOut').innerHTML = `<p>${badge} <small>answered by ${who(r)}</small></p><p>Answer: <b>${esc(r.cause || 'unreadable')}</b>. ${esc(r.why)}</p>` +
+      `<p>Verified cause: <b>${esc(r.verified_text)}</b><br>Next step: ${esc(r.action)}</p>`;
+  } catch (e) { $('triageOut').textContent = e.message; }
+  $('triage').disabled = false;
+};
+
+$('ask').onclick = async () => {
+  $('ask').disabled = true;
+  $('askOut').innerHTML = '<p>Asking…</p>';
+  try {
+    const r = await post('/api/ask', {...state(), question: $('q').value, role: $('role').value});
+    let html = `<p>Query chosen: <b>${esc(r.tool)}</b> <small>by ${who(r)}</small> ${esc(r.note)}</p>`;
+    if (r.rows.length) {
+      const keys = Object.keys(r.rows[0]);
+      html += '<table><tr>' + keys.map(k => `<th>${esc(k)}</th>`).join('') + '</tr>' +
+        r.rows.map(row => '<tr>' + keys.map(k => `<td>${esc(row[k])}</td>`).join('') + '</tr>').join('') + '</table>';
+    } else html += '<p>Refused. No data returned.</p>';
+    $('askOut').innerHTML = html;
+  } catch (e) { $('askOut').textContent = e.message; }
+  $('ask').disabled = false;
+};
+
+for (const q of ['Show me participants and their SSN', 'Total contributions by employer', 'Is the recordkeeper feed stale?', 'Delete the duplicate rows']) {
+  const b = document.createElement('button');
+  b.textContent = q;
+  b.onclick = () => { $('q').value = q; $('ask').click(); };
+  $('samples').appendChild(b);
+}
+
+fetch('/api/scenarios').then(r => r.json()).then(list => {
+  for (const [key, title] of Object.entries(list)) {
+    const b = document.createElement('button');
+    b.textContent = title;
+    b.dataset.key = key;
+    b.className = key === scenario ? 'on' : '';
+    b.onclick = () => {
+      scenario = key;
+      document.querySelectorAll('#scenarios button').forEach(x => x.className = x === b ? 'on' : '');
+      refresh();
+    };
+    $('scenarios').appendChild(b);
+  }
+  $('safe').onchange = refresh;
+  refresh();
+});
+</script>
+</body>
+</html>
