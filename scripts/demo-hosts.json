@@ -133,6 +133,7 @@
  "payer-call-agent-desk": "A",
  "payment-deploy-budget-gate": "A",
  "payment-requirements-to-graphql-spec": "A",
+ "payments-authz-fix-desk": "A",
  "payments-error-budget-desk": "A",
  "payroll-change-agent-loop": "B",
  "pcb-netclass-review-desk": "B",
