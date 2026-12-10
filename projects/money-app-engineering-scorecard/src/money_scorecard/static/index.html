@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money app engineering scorecard</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#8a5200;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1040px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+button,select{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.good{background:#d9f2e4;color:var(--ok)}.wait{background:#fdebd0;color:var(--warn)}.stop{background:#f9d7d4;color:var(--bad)}
+.bad{color:var(--bad);font-weight:600}.note{font-size:13px;color:var(--mute);margin-top:8px}
+pre{background:#fafbfd;border:1px solid var(--line);border-radius:6px;padding:8px 0;overflow:auto;font-size:13px}
+pre div{padding:0 10px;white-space:pre}pre div.add{background:#eaf7ef}pre div.hit{background:#fdebd0}
+label{margin-right:14px;white-space:nowrap}
+</style></head><body>
+<header><h1>Money app engineering scorecard</h1>
+<p>Four engineering teams behind a consumer banking and borrowing app: is each one delivering reliably, is the customer number it owns moving, what breaks when the audience grows, and may a change that moves money ship? Code decides; a model reads diffs and drafts wording. All data is synthetic.</p></header>
+<main>
+<nav><button id="t-teams" class="on">1. Teams and outcomes</button><button id="t-gate">2. Money-moving release gate</button><button id="t-note">3. Weekly note to the CTO</button></nav>
+<section id="v-teams"></section><section id="v-gate" hidden></section><section id="v-note" hidden></section>
+<p class="note"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/money-app-engineering-scorecard">Code and README</a></p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error('request failed: '+r.status);return r.json()});
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const cls={'ON TRACK':'good','CLEARED':'good','UNBLOCK DELIVERY':'wait','SCALE FIRST':'wait','NEEDS APPROVAL':'wait','STABILIZE':'stop','BLOCKED':'stop'};
+const tag=v=>`<span class="tag ${cls[v]}">${v}</span>`;
+let growth=1;
+async function teams(){
+ const d=await j('/api/teams?growth='+growth);
+ $('#v-teams').innerHTML=`<div class="card"><b>Audience:</b> ${[1,3,5].map(g=>`<button data-g="${g}" class="${g===growth?'on':''}">${g===1?'today':g+'x users'}</button>`).join(' ')}
+ <div class="note">${d.engineers} engineers. <b>${d.on_track} of 4 teams on track</b>, ${d.outcomes_met} of 4 customer outcomes at target.</div></div>
+ <div class="card"><table><tr><th>Team</th><th>Customer outcome</th><th>Deploys / week</th><th>Lead time</th><th>Failed deploys</th><th>Error budget used</th><th>Peak load</th><th>Call</th></tr>`+
+ d.teams.map(t=>`<tr><td><b>${t.name}</b><br><span class="note">${t.engineers} engineers</span></td><td>${t.outcome}<br><span class="${t.outcome_met?'':'bad'}">${t.now}%</span> <span class="note">target ${t.target}%</span></td><td>${t.deploys_week}</td><td>${t.lead_days} d</td><td class="${t.fail_pct>15?'bad':''}">${t.fail_pct}%</td><td class="${t.budget_used>100?'bad':''}">${t.budget_used}%</td><td class="${t.peak_at_growth>80?'bad':''}">${t.peak_at_growth}%</td><td>${tag(t.status)}</td></tr>`).join('')+`</table></div>
+ <div class="card"><b>What I would do next</b>`+d.teams.map(t=>`<p><b>${t.name}.</b> ${t.move}${t.problems.length?' <span class="note">Why: '+t.problems.map(esc).join('; ')+'.</span>':''}</p>`).join('')+`</div>`;
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{growth=+b.dataset.g;teams()});
+}
+let cid='MM-101';
+async function gateView(){
+ const d=await j('/api/changes'),c=d.changes.find(x=>x.id===cid);let concerns=0;
+ $('#v-gate').innerHTML=`<div class="card"><label>Change <select id="sel">${d.changes.map(x=>`<option value="${x.id}" ${x.id===cid?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select></label>
+ <div class="note">Author: ${c.author}</div><pre id="diff">${c.diff.map((l,i)=>`<div class="${l[0]==='+'?'add':''}" data-n="${i+1}">${String(i+1).padStart(2)}  ${esc(l)}</div>`).join('')}</pre></div>
+ <div class="card"><div id="verdict"></div><p><b>Approvals:</b> ${Object.entries(d.approvers).map(([n,r])=>`<label><input type="checkbox" value="${n}"> ${n} (${r})</label>`).join('')}</p></div>
+ <div class="card"><button id="ask">Ask the model to read the diff</button><div id="model" class="note">The rules cannot see every bug. Try MM-104.</div></div>`;
+ const mark=f=>f.forEach(x=>$(`#diff [data-n="${x.line}"]`)?.classList.add('hit'));
+ const run=async()=>{const approvals=[...document.querySelectorAll('#v-gate input:checked')].map(i=>i.value);
+  const v=await post(`/api/changes/${c.id}/gate`,{approvals,concerns});mark(v.findings);
+  $('#verdict').innerHTML=`<p>${tag(v.state)} ${esc(v.reason)}</p>`+v.findings.map(f=>`<p class="bad">Line ${f.line}: ${esc(f.why)}</p>`).join('')+v.refused.map(r=>`<p class="bad">${esc(r)}</p>`).join('')};
+ document.querySelectorAll('#v-gate input').forEach(i=>i.onchange=run);
+ $('#sel').onchange=e=>{cid=e.target.value;gateView()};
+ $('#ask').onclick=async()=>{const b=$('#ask');b.disabled=true;$('#model').textContent='Asking the model (up to a minute)...';
+  try{const m=await post(`/api/changes/${c.id}/model`);concerns=m.findings.length;mark(m.findings);
+   $('#model').innerHTML=!m.ran?esc(m.note):(m.findings.map(f=>`<p>Line ${f.line}: ${esc(f.why)}</p>`).join('')||'<p>The model found nothing. That is not proof of no bug.</p>')+`Model: ${esc(m.label)} (tier ${esc(m.tier)}). A small model can be wrong; it can add caution, never clear a block.`;
+   run()}catch(e){$('#model').textContent=e.message}b.disabled=false};
+ run();
+}
+function noteView(){
+ $('#v-note').innerHTML=`<div class="card"><b>Draft this week's note</b> from the scorecard at ${growth===1?"today's audience":growth+'x users'}. <button id="draft">Draft</button><div id="n"></div></div>`;
+ $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;$('#n').innerHTML='<p class="note">Asking the model (up to a minute)...</p>';
+  try{const r=await post('/api/note',{growth});$('#n').innerHTML=`<p>${esc(r.note)}</p><div class="note">${esc(r.status)}${r.label?' · '+esc(r.label)+' (tier '+esc(r.tier)+')':''}${r.rejected?'<br>'+r.rejected.map(esc).join('; '):''}</div>`}catch(e){$('#n').textContent=e.message}b.disabled=false};
+}
+const views={teams,gate:gateView,note:noteView};
+for(const k in views)$('#t-'+k).onclick=()=>{for(const v in views){$('#v-'+v).hidden=v!==k;$('#t-'+v).classList.toggle('on',v===k)}views[k]()};
+teams();
+</script></body></html>
