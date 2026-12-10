@@ -8,7 +8,7 @@ Lab instruments dump results all at once. This shows what it takes to store ever
 
 ## Try it (about three minutes)
 
-1. The page runs a burst of 1,200 instrument results on load: consumers crash, the database errors, instruments resend. Nothing is lost or duplicated and user requests do not wait.
+1. The page runs a burst of 1,200 instrument results on load: consumers crash, the database errors, instruments resend. Nothing is lost or duplicated and user requests do not wait. Below the totals: queue lag over the run, and the dead-letter queue with the reason each file was set aside.
 2. Press **Turn all protections off and run**. Results go missing, duplicates appear, users wait behind the backlog and bad files loop forever. The table names each root cause and fix. Switch them back on one at a time.
 3. Press **Draft the incident note with AI**. A note that leaves a finding out, or states a number the run did not produce, is held back.
 4. Under **Ask about a sample**, press **Ask**. The answer cites the records it used. Press **Try another lab's sample**: nothing is returned and the model is never called.
