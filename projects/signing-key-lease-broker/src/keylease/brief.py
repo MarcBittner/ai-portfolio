@@ -35,9 +35,10 @@ def write(d: dict, visitor: str = "") -> dict:
     r = llm.chat("You write short, plain incident notes for a chief operating officer. Use only the facts given.",
                  f"Rewrite in at most three sentences, keeping the host name and the word drill: {base}",
                  base, visitor, max_tokens=110)
-    if r["tier"] != "offline":
-        why = acceptable(r["text"], d)
-        if why:
-            return {"text": base, "tier": "offline", "label": f"written by code (model draft rejected: it {why})",
-                    "rejected_draft": r["text"]}
+    if r["tier"] == "offline":
+        return {"text": base, "tier": "offline", "label": "written by code (no model answered)"}
+    why = acceptable(r["text"], d)
+    if why:
+        return {"text": base, "tier": "offline", "label": f"written by code (model draft rejected: it {why})",
+                "rejected_draft": r["text"]}
     return r
