@@ -3528,5 +3528,10 @@
     "name": "drug-label-answer-gate",
     "tag": "An assistant that answers physicians' questions about a medicine, and the release gate that decides whether a change to it may ship.",
     "url": "https://drug-label-answer-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "source-collection-replay-desk",
+    "tag": "Collecting data from other people's systems fails in ways you do not control. A web page is redesigned.",
+    "url": "https://source-collection-replay-desk.demo.tanglement.ai"
   }
 ]
