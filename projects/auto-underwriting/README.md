@@ -148,7 +148,7 @@ CI runs:
 <h3>Deploy</h3>
 
 - Live demo: a Docker container on an Oracle Cloud server (`scripts/deploy-oracle.sh auto-underwriting` from the repository root). The database is SQL Server on MonsterASP.NET's free plan, in its own `uw` schema, with no uptime guarantee and no backups.
-- Before either on-premises script, build the web app (`npm ci && npm run build` in `web/`), or it deploys with no UI and no warning.
+- Before either on-premises script, build the web app (`npm ci && npm run build` in `web/`), or it deploys with no UI.
 - Windows and IIS: `deploy/onprem/deploy-iis.ps1`. CI runs its publish step.
 - Linux and systemd: `deploy/onprem/deploy-systemd.sh`. Not run in production.
 - Both on-premises scripts turn the demo off, so nobody can submit or review until real sign-in exists. A redeploy keeps the connection string and the SSN hash key.
