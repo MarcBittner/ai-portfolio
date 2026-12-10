@@ -1,0 +1,60 @@
+{
+ "id": "lsass_dump",
+ "title": "Credential dump through comsvcs MiniDump",
+ "technique": "T1003.001",
+ "severity": "critical",
+ "event_class": "process_activity",
+ "where": [
+  {
+   "field": "cmdline",
+   "op": "contains",
+   "value": "comsvcs"
+  },
+  {
+   "field": "cmdline",
+   "op": "contains",
+   "value": "MiniDump"
+  }
+ ],
+ "group_by": "id",
+ "min_count": 1,
+ "window_min": 60,
+ "tests": [
+  {
+   "name": "MiniDump through comsvcs fires",
+   "expect": true,
+   "events": [
+    {
+     "class": "process_activity",
+     "process": "rundll32.exe",
+     "cmdline": "rundll32.exe comsvcs.dll, MiniDump 600 a.dmp full"
+    }
+   ]
+  },
+  {
+   "name": "ordinary rundll32 is quiet",
+   "expect": false,
+   "events": [
+    {
+     "class": "process_activity",
+     "process": "rundll32.exe",
+     "cmdline": "rundll32.exe shell32.dll,Control_RunDLL"
+    }
+   ]
+  }
+ ],
+ "playbook": [
+  {
+   "step": "Isolate the host in EDR",
+   "approval": true
+  },
+  {
+   "step": "Reset credentials used on the host",
+   "approval": true
+  },
+  {
+   "step": "Collect the dump file as evidence",
+   "approval": false
+  }
+ ]
+}
