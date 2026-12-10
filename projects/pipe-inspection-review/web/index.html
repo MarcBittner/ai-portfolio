@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe inspection review: AI finds sewer defects, a person confirms them</title>
+<style>
+  :root { --ink:#17222b; --mute:#5c6b76; --line:#d8e0e5; --accent:#0b6e75; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:#f4f7f8; }
+  header { padding:16px 20px 4px; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  h2 { margin:0 0 8px; font-size:16px; }
+  p { margin:4px 0; }
+  .mute { color:var(--mute); font-size:13px; }
+  main { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:14px; padding:12px 20px 24px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; min-width:0; }
+  .wide { grid-column:1 / -1; }
+  @media (max-width:900px) { main { grid-template-columns:minmax(0,1fr); padding:8px; } }
+  canvas { width:100%; display:block; border-radius:6px; }
+  .map { cursor:pointer; background:#eef3ee; }
+  .views { display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:center; margin-bottom:6px; }
+  button, select { font:inherit; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:5px 6px; border-top:1px solid var(--line); }
+  tr.sel { background:#eaf6f7; }
+  pre { background:#17222b; color:#e7eef2; padding:10px; border-radius:6px; font-size:12px; overflow-x:auto; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#e8eef1; }
+  .high { background:#fbdada; color:#8a1616; } .medium { background:#fdebc8; color:#7a4b00; } .low { background:#dcefdc; color:#1f5e20; }
+  .note { border-left:3px solid var(--accent); padding:6px 10px; background:#f1f8f9; }
+  .warn { border-left-color:#c77700; background:#fff7e8; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/app.js"></script>
+</body>
+</html>
