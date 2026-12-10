@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pediatric well-visit desk</title>
+<style>
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17222c;--muted:#52616f;--line:#d9e0e6;--accent:#0b5cad;--ok:#136c3e;--warn:#8a5a00;--bad:#a8231b;--radius:10px;--gap:14px}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+.muted{color:var(--muted);margin:4px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--gap);margin-bottom:var(--gap)}
+button{font:inherit;padding:7px 13px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:var(--accent)}button:disabled{opacity:.5;cursor:wait}button[aria-pressed=false]{background:#fff;color:var(--accent)}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.list{list-style:none;padding:0;margin:4px 0}.row{display:flex;gap:10px;align-items:baseline;margin:5px 0}
+.badge{display:inline-block;min-width:74px;text-align:center;border-radius:12px;padding:1px 9px;font-size:12.5px;font-weight:600}
+.badge-bad{background:#fde6e4;color:var(--bad)}.badge-warn{background:#fff0d2;color:var(--warn)}.badge-ok{background:#e1f3e8;color:var(--ok)}.badge-info{background:#e4eefa;color:var(--accent)}
+textarea{font:inherit;width:100%;min-height:120px;padding:9px;border:1px solid var(--line);border-radius:6px}
+svg{width:100%;max-width:420px}.grid{stroke:var(--line)}.axis{font-size:10px;fill:var(--muted)}.trace{fill:none;stroke:var(--accent);stroke-width:2}.dot{fill:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.rejected{border-left:3px solid var(--bad);padding-left:10px}
+</style></head><body><main>
+<h1>Pediatric well-visit desk</h1>
+<p class="muted">Before a check-up, code reads the child's chart and lists what is due. A model drafts the note to the family, and nothing is sent until it passes the checks and a clinician approves it. All children are invented; the schedule is simplified and is not medical advice.</p>
+<div class="card"><h2>Try this (about 3 minutes)</h2><ol>
+<li>Pick <b>Leo, 18 months</b>. The weight chart is flagged and two screenings are due.</li>
+<li>Press <b>Draft with live model</b>. The page says which model answered, or why its draft was refused.</li>
+<li>Press <b>Send to family</b> without ticking approval: blocked.</li>
+<li>Add the words <b>"MMR today, give 5 ml of syrup"</b> to the note, tick approval and send: blocked, with both reasons.</li>
+<li>Press <b>Use template draft</b>, tick approval and send.</li></ol></div>
+
+<div class="card"><h2>1. Today's patients</h2><div class="bar" id="patients" role="group" aria-label="Choose a patient"></div><p id="concern" class="muted"></p></div>
+<div class="card"><h2>2. What is due, computed from the chart</h2><div id="due" aria-live="polite"></div></div>
+<div class="card"><h2>3. Note to the family</h2>
+<div class="bar"><button id="live">Draft with live model</button><button id="template" class="alt">Use template draft</button></div>
+<p id="source" class="muted" aria-live="polite"></p><div id="rejected"></div>
+<label for="text" class="muted">Draft (editable)</label><textarea id="text"></textarea>
+<div class="bar"><label><input type="checkbox" id="approved"> I am the clinician and I approve this note</label><button id="send">Send to family</button></div>
+<div id="result" aria-live="polite"></div></div>
+
+<div class="card"><h2>Rules checked against hand-labelled charts</h2><table><thead><tr><th>Check</th><th>Found</th><th>Missed</th><th>Wrongly added</th></tr></thead><tbody id="eval"></tbody></table><p id="evalnote" class="muted"></p></div>
+</main>
+<script type="module">
+import { el, Badge, Row, List, Section, GrowthChart } from "/ui.js";
+const $ = (id) => document.getElementById(id);
+let charts = [], current;
+async function api(url, body) {
+  const r = await fetch(url, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail || r.status);
+  return data;
+}
+async function pick(c) {
+  current = c;
+  for (const b of $("patients").children) b.setAttribute("aria-pressed", b.dataset.id === c.id);
+  $("concern").textContent = `Parent wrote before the visit: "${c.concern}"`;
+  $("text").value = ""; $("source").textContent = ""; $("rejected").replaceChildren(); $("result").replaceChildren(); $("approved").checked = false;
+  const f = await api(`/api/prepare/${c.id}`);
+  if (current !== c) return;
+  const tone = { overdue: "bad", due: "warn", wait: "info" };
+  $("due").replaceChildren(
+    Section("Vaccines", List(f.vaccines.map((v) => Row(tone[v.status], v.status, `${v.vaccine} dose ${v.dose}`, v.why)), "Up to date.")),
+    Section("Screenings", List(f.screenings.map((s) => Row("warn", "due", s)), "None due at this age.")),
+    Section("Growth", List(f.growth ? [Row("bad", "flag", f.growth)] : [Row("ok", "steady", "no fall across two major percentile lines")], "")),
+    GrowthChart(c.weights));
+  await draft(false);
+}
+async function draft(live) {
+  const c = current;
+  $("live").disabled = $("template").disabled = true;
+  $("source").textContent = live ? "Asking the model (a small CPU model can take up to a minute)..." : "";
+  $("rejected").replaceChildren(); $("result").replaceChildren(); $("approved").checked = false;
+  try {
+    const d = await api("/api/draft", { chart_id: c.id, use_model: live });
+    if (current !== c) return;
+    $("text").value = d.text; $("source").textContent = `Written by: ${d.source}`;
+    if (d.rejected) $("rejected").replaceChildren(el("div", { class: "rejected" },
+      el("p", {}, Badge("bad", "refused"), ` Draft from ${d.rejected.model}: ${d.rejected.problems.join("; ")}`),
+      el("p", { class: "muted" }, d.rejected.text)));
+  } catch (e) { $("source").textContent = `Error: ${e.message}`; }
+  finally { $("live").disabled = $("template").disabled = false; }
+}
+async function send() {
+  try {
+    const r = await api("/api/send", { chart_id: current.id, text: $("text").value, clinician_approved: $("approved").checked });
+    $("result").replaceChildren(r.sent ? el("p", {}, Badge("ok", "sent"), " Saved to the demo outbox. No real message goes anywhere.")
+      : el("div", {}, el("p", {}, Badge("bad", "blocked")), List(r.problems.map((p) => el("li", {}, p)), "")));
+  } catch (e) { $("result").textContent = `Error: ${e.message}`; }
+}
+$("live").onclick = () => draft(true); $("template").onclick = () => draft(false); $("send").onclick = send;
+charts = await api("/api/charts");
+$("patients").append(...charts.map((c) => el("button", { "data-id": c.id, "aria-pressed": "false", onclick: () => pick(c) }, `${c.name}, ${c.age} months`)));
+const ev = await api("/api/eval");
+$("eval").append(...ev.rows.map((r) => el("tr", {}, ...[r.check, r.found, r.missed, r.extra].map((v) => el("td", {}, String(v))))));
+$("evalnote").textContent = `${ev.charts} invented charts. Release gate: ${ev.passed ? "passing" : "FAILING"}.`;
+pick(charts[0]);
+</script><p class="muted" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;text-align:center">AI drafts in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in draft instead.</p>
+</body></html>
