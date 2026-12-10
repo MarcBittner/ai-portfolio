@@ -773,5 +773,11 @@
  "pr-security-exception-gate": "https://pr-security-exception-gate.demo.tanglement.ai",
  "commitment-coverage-explorer": "https://commitment-coverage-explorer.demo.tanglement.ai",
  "index-methodology-chat": "https://index-methodology-chat.demo.tanglement.ai",
- "youth-team-partner-api": "https://youth-team-partner-api.demo.tanglement.ai"
+ "youth-team-partner-api": "https://youth-team-partner-api.demo.tanglement.ai",
+ "ad-copy-flag-tracer": "https://ad-copy-flag-tracer.demo.tanglement.ai",
+ "credit-alert-posting-desk": "https://credit-alert-posting-desk.demo.tanglement.ai",
+ "game-event-cost-slo-desk": "https://game-event-cost-slo-desk.demo.tanglement.ai",
+ "graph-rag-path-tracer": "https://graph-rag-path-tracer.demo.tanglement.ai",
+ "mesh-canary-judge": "https://mesh-canary-judge.demo.tanglement.ai",
+ "repair-shop-day-board": "https://repair-shop-day-board.demo.tanglement.ai"
 }
