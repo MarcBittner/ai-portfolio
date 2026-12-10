@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 709 demos run as free
+environment variables. All 712 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 709 demos run as **free live demos on Render**. The LLM-backed demos route
+All 712 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -893,6 +893,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 705 | **sealed-model-installer** | A drug company will not send its compound structures to a software vendor, so the vendor's models have to run inside the company's own environment. | FastAPI · UI · LLM | [open ↗](https://sealed-model-installer.demo.tanglement.ai) | [README](projects/sealed-model-installer/README.md) |
 | 706 | **artifact-promotion-gate** | Should this build ship? Signature, provenance and bill of materials are checked, a model drafts the exploitability statement for each finding, and risk exceptions expire. | FastAPI · UI · LLM | [open ↗](https://artifact-promotion-gate.demo.tanglement.ai) | [README](projects/artifact-promotion-gate/README.md) |
 | 707 | **research-agent-tenant-gateway** | An AI agent works on unpublished research: every tool call is scoped to one tenant, checked by code, and blocked exfiltration lands in a hash-chained log. | FastAPI · UI · LLM | [open ↗](https://research-agent-tenant-gateway.demo.tanglement.ai) | [README](projects/research-agent-tenant-gateway/README.md) |
+| 708 | **fund-flyer-claim-review** | Marketing from an asset manager has to be checked sentence by sentence before it goes out, and later someone has to show who approved what and why. | FastAPI · UI · LLM | [open ↗](https://fund-flyer-claim-review.demo.tanglement.ai) | [README](projects/fund-flyer-claim-review/README.md) |
+| 709 | **zero-ticket-tenant-onboarding** | A product team asks for a cloud environment in plain English and gets one without filing a ticket: an Azure landing zone, an AKS namespace with a quota, access groups, a repository from a template, dashboards, a cost budget and an AI token budget. | FastAPI · UI · LLM | [open ↗](https://zero-ticket-tenant-onboarding.demo.tanglement.ai) | [README](projects/zero-ticket-tenant-onboarding/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
