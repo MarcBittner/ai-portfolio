@@ -3313,5 +3313,45 @@
     "name": "verification-carrier-trace-pager",
     "tag": "A phone-based identity check calls a mobile carrier on every request. This page pages on error budget burn per carrier, follows traces to the failing hop, and refuses a fix the traces do not support.",
     "url": "https://verification-carrier-trace-pager.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-job-change-gate",
+    "tag": "Companies want AI agents to run their scheduled jobs: move a start time, add a retry, change what waits for what.",
+    "url": "https://agent-job-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "aws-design-tradeoff-planner",
+    "tag": "A client says what they need: traffic, uptime, how long they can be down, compliance, budget, team size.",
+    "url": "https://aws-design-tradeoff-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "benefits-coach-desk",
+    "tag": "An AI coach that helps someone understand their mental-health coverage and find care. The risk with such a coach is not that it crashes.",
+    "url": "https://benefits-coach-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-run-level-one-triage",
+    "tag": "An alert arrives. This does the first ten minutes of on-call work: it decides whether anyone should be woken, how bad it is, what most likely broke, and writes the hand-off.",
+    "url": "https://cloud-run-level-one-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "code-synced-part-modeler",
+    "tag": "A small CAD app in the browser where the part is a program. Edit the code, click the 3D view, or ask for a change in plain words, and all of them stay in step.",
+    "url": "https://code-synced-part-modeler.demo.tanglement.ai"
+  },
+  {
+    "name": "fresh-dc-buy-order-desk",
+    "tag": "A produce buyer decides every morning what to buy, how much and when. Buy too little and store shelves go empty; buy too much and food spoils.",
+    "url": "https://fresh-dc-buy-order-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "health-agent-merge-gate",
+    "tag": "When coding agents write the code, the code cannot also be the thing that says it is safe.",
+    "url": "https://health-agent-merge-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "single-tenant-launch-review",
+    "tag": "Selling to a large bank usually means giving it its own copy of the product, then getting through its security review.",
+    "url": "https://single-tenant-launch-review.demo.tanglement.ai"
   }
 ]

@@ -651,5 +651,13 @@
  "flight-log-divergence-viewer": "https://flight-log-divergence-viewer.demo.tanglement.ai",
  "ground-pass-scheduling-service": "https://ground-pass-scheduling-service.demo.tanglement.ai",
  "selfhost-chart-test-matrix": "https://selfhost-chart-test-matrix.demo.tanglement.ai",
- "verification-carrier-trace-pager": "https://verification-carrier-trace-pager.demo.tanglement.ai"
+ "agent-job-change-gate": "https://agent-job-change-gate.demo.tanglement.ai",
+ "aws-design-tradeoff-planner": "https://aws-design-tradeoff-planner.demo.tanglement.ai",
+ "benefits-coach-desk": "https://benefits-coach-desk.demo.tanglement.ai",
+ "billing-credit-triage-desk": "https://billing-credit-triage-desk.demo.tanglement.ai",
+ "cloud-run-level-one-triage": "https://cloud-run-level-one-triage.demo.tanglement.ai",
+ "code-synced-part-modeler": "https://code-synced-part-modeler.demo.tanglement.ai",
+ "fresh-dc-buy-order-desk": "https://fresh-dc-buy-order-desk.demo.tanglement.ai",
+ "health-agent-merge-gate": "https://health-agent-merge-gate.demo.tanglement.ai",
+ "single-tenant-launch-review": "https://single-tenant-launch-review.demo.tanglement.ai"
 }
