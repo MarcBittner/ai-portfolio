@@ -3963,5 +3963,10 @@
     "name": "repair-shop-day-board",
     "tag": "An auto repair shop's day board, and the release gate for the engineering team that builds it.",
     "url": "https://repair-shop-day-board.demo.tanglement.ai"
+  },
+  {
+    "name": "ad-creative-learning-loop",
+    "tag": "An agent writes three ads for a brand, reads its own simulated results, proposes lessons a person approves, and writes the next batch from them; brand-fact checks on every line, per-channel playbooks, eval",
+    "url": "https://ad-creative-learning-loop.demo.tanglement.ai"
   }
 ]
