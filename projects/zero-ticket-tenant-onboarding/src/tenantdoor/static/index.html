@@ -37,7 +37,7 @@ async function api(path,body){const r=await fetch(path,body?{method:'POST',heade
 const cls=d=>d==='self-service'?'ok':d==='blocked'?'bad':'warn';
 for(const t of ['new','fleet','eval'])$('#t-'+t).onclick=()=>{for(const u of ['new','fleet','eval']){$('#s-'+u).hidden=u!==t;$('#t-'+u).classList.toggle('on',u===t)}if(t==='fleet')loadFleet();if(t==='eval')loadEval()};
 api('/api/samples').then(j=>{j.samples.forEach((s,i)=>{const b=document.createElement('button');b.id='x-'+s.id;b.textContent=s.title;b.onclick=()=>{$('#req').value=s.request;$('#out').innerHTML=''};$('#samples').appendChild(b);if(!i)b.click()})});
-$('#go').onclick=async()=>{const go=$('#go');go.disabled=true;$('#out').innerHTML='<div class="card">Reading the request… a model call can take half a minute.</div>';
+$('#go').onclick=async()=>{const go=$('#go');go.disabled=true;$('#out').innerHTML='<div class="card">Reading the request… the free CPU model can take up to a minute on new text.</div>';
  try{render(await api('/api/request',{request:$('#req').value}))}catch(e){$('#out').innerHTML='<div class="card bad">'+esc(e.message)+'</div>'}go.disabled=false};
 function render(r){
  const labels={team:'Team',owner:'Owner',environment:'Environment',cpu:'CPU cores',cloud_budget:'Cloud budget ($/month)',token_budget:'AI tokens (M/month)',handles_phi:'Patient data',region:'Region'};
