@@ -34,11 +34,14 @@ namespace Underwriting.Contracts
             var referred = outcomes.Where(o => o.Verdict == Verdict.Refer).ToList();
 
             // If identity is in doubt the bureau and income data may be someone else's, so they cannot support a decline.
-            var identityInDoubt = referred.Concat(failed).Any(o => ruleSet.Rules.Any(r => r.Id == o.RuleId && r.Metric is Metric.IdentityScore or Metric.FraudAlertCount));
+            var doubted = referred.Concat(failed).ToList();
+            var identityInDoubt = Includes(ruleSet, doubted, Metric.IdentityScore, Metric.FraudAlertCount);
+            // Likewise a ratio over income that the applicant and the verifier disagree about.
+            var disputedIncomeDecides = Includes(ruleSet, doubted, Metric.IncomeVariance) && Includes(ruleSet, failed, Metric.DebtToIncome, Metric.PaymentToIncome);
 
             Outcome outcome;
             // Missing data is never decided automatically, in either direction.
-            if (unavailableSources.Count > 0 || identityInDoubt) outcome = Outcome.Refer;
+            if (unavailableSources.Count > 0 || identityInDoubt || disputedIncomeDecides) outcome = Outcome.Refer;
             else if (failed.Count > 0) outcome = Outcome.Decline;
             else if (referred.Count > 0 || tier == null) outcome = Outcome.Refer;
             else outcome = conditions.Count > 0 ? Outcome.ApproveWithConditions : Outcome.Approve;
@@ -57,7 +60,7 @@ namespace Underwriting.Contracts
                 outcomes,
                 reasons,
                 approved ? conditions : new List<string>(),
-                outcome == Outcome.Refer ? Classify(ruleSet, referred, unavailableSources) : (ExceptionKind?)null,
+                outcome == Outcome.Refer ? Classify(ruleSet, doubted, unavailableSources) : (ExceptionKind?)null,
                 unavailableSources.OrderBy(s => s, StringComparer.Ordinal).ToList());
         }
 
@@ -118,11 +121,15 @@ namespace Underwriting.Contracts
         static bool Beyond(Direction direction, decimal value, decimal bound) =>
             direction == Direction.AtLeast ? value < bound : value > bound;
 
-        static ExceptionKind Classify(RuleSet ruleSet, List<RuleOutcome> referred, IReadOnlyList<string> unavailableSources)
+        static bool Includes(RuleSet ruleSet, List<RuleOutcome> outcomes, params Metric[] metrics) =>
+            outcomes.Any(o => ruleSet.Rules.Any(r => r.Id == o.RuleId && metrics.Contains(r.Metric)));
+
+        static ExceptionKind Classify(RuleSet ruleSet, List<RuleOutcome> doubted, IReadOnlyList<string> unavailableSources)
         {
             if (unavailableSources.Count > 0) return ExceptionKind.PullFailure;
-            var conflict = ruleSet.Rules.Where(r => r.Metric is Metric.IncomeVariance or Metric.IdentityScore or Metric.FraudAlertCount).Select(r => r.Id);
-            return referred.Any(o => conflict.Contains(o.RuleId)) ? ExceptionKind.DataConflict : ExceptionKind.PolicyReferral;
+            return Includes(ruleSet, doubted, Metric.IncomeVariance, Metric.IdentityScore, Metric.FraudAlertCount)
+                ? ExceptionKind.DataConflict
+                : ExceptionKind.PolicyReferral;
         }
     }
 }

@@ -78,6 +78,23 @@ public class RulesEngineTests
     }
 
     [Fact]
+    public void A_decline_never_rests_on_disputed_income()
+    {
+        var r = Samples.Evaluate(Samples.Clean with { VerifiedMonthlyIncomeCents = 400_000, MonthlyDebtCents = 150_000 });
+        Assert.Equal((Outcome.Refer, ExceptionKind.DataConflict), (r.Outcome, r.Exception!.Value));
+        Assert.Contains(r.Rules, o => o.Verdict == Verdict.Fail && o.ReasonCode == "DEBT_TO_INCOME");
+        Assert.Empty(r.AdverseActionReasons);
+    }
+
+    [Fact]
+    public void A_fail_that_does_not_depend_on_income_still_declines_despite_an_income_conflict()
+    {
+        var r = Samples.Evaluate(Samples.Clean with { VerifiedMonthlyIncomeCents = 500_000, BankruptcyCount = 1 });
+        Assert.Equal(Outcome.Decline, r.Outcome);
+        Assert.NotEmpty(r.AdverseActionReasons);
+    }
+
+    [Fact]
     public void A_broken_rule_set_decides_nothing()
     {
         var good = Samples.Rules;
