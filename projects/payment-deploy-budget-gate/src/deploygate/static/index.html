@@ -53,7 +53,7 @@ $('ev').onclick=async()=>{const d=await api('/api/eval');$('evout').innerHTML=`<
 function showRelease(r,btn){document.querySelectorAll('#rels button').forEach(b=>b.classList.toggle('on',b===btn));
  const x=r.release,b=r.budget,cls=r.verdict==='PAUSE'?'no':r.verdict==='SHIP'?'ok':'ticket',used=Math.min(100,100*b.spent_minutes/b.budget_minutes);
  $('gate').innerHTML=`<p style="font-size:19px;margin:12px 0 4px"><b class="${cls}" id="verdictword">${esc(r.verdict)}</b> ${esc(x.service)} ${esc(x.version)}</p><div class="m">${esc(x.kind.replace('_',' '))}, ${esc(x.strategy.replace('_','/'))} rollout${x.reversible?'':', irreversible'}. ${esc(r.why)}</div>
- <p style="margin:12px 0 4px">Error budget (SLO ${b.slo_pct}% over ${b.window_days} days): <b>${b.spent_minutes}</b> of ${b.budget_minutes} minutes used, ${b.left_pct}% left</p>
+ <p style="margin:12px 0 4px">Error budget (SLO ${b.slo_pct}% over ${b.window_days} days): <b>${b.spent_minutes}</b> of ${b.budget_minutes} minutes used, ${b.left_pct<0?'overspent by '+(-b.left_pct)+'%':b.left_pct+'% left'}</p>
  <div style="background:#0b0e12;border-radius:6px;height:12px;overflow:hidden"><div style="height:12px;width:${used}%;background:var(--${b.left_pct<=0?'r':b.left_pct<25?'y':'g'})"></div></div>
  <div class="m">${x.incidents.map(i=>esc(i[0])+' ('+i[1]+' min)').join(' · ')}</div>
  <table style="margin-top:10px"><tr><th>Guardrail</th><th>Result</th><th>Why</th></tr>${r.checks.map(c=>`<tr><td>${esc(c.rule)}</td><td class="${c.pass?'ok':'no'}">${c.pass?'pass':'fail'}</td><td>${esc(c.detail)}</td></tr>`).join('')}</table>

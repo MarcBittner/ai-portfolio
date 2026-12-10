@@ -11,6 +11,7 @@ from . import llm, slo
 from .record import unsupported_numbers
 
 CAUTION_PCT = 25.0
+PAUSE_CONTRADICTIONS = ("approved", "safe to ship", "go ahead", "not spent", "not being spent", "budget is healthy")
 # What a failed guardrail means, in check order.
 REASONS = ("The error budget is spent.", "Little error budget is left and the rollout is not staged.",
            "Little error budget is left and the change cannot be rolled back.", "An irreversible change would roll out in place.")
@@ -51,6 +52,10 @@ def budget(release: Release) -> dict:
             "spent_minutes": spent, "left_pct": round(100 * (allowed - spent) / allowed, 1)}
 
 
+def _left(b: dict) -> str:
+    return f"overspent by {-b['left_pct']}%" if b["left_pct"] < 0 else f"{b['left_pct']}% left"
+
+
 def decide(release: Release) -> dict:
     """Verdicts: SHIP, CANARY ONLY (needs the burn-rate analysis step), PAUSE."""
     b = budget(release)
@@ -59,7 +64,7 @@ def decide(release: Release) -> dict:
     staged = release.strategy in ("canary", "blue_green")
     checks = [
         {"rule": "Error budget is not spent", "pass": not spent or fix,
-         "detail": f"{b['spent_minutes']} of {b['budget_minutes']} minutes used, {b['left_pct']}% left"
+         "detail": f"{b['spent_minutes']} of {b['budget_minutes']} minutes used, {_left(b)}"
                    + ("; a reliability fix is the one change allowed through" if spent and fix else "")},
         {"rule": f"Under {CAUTION_PCT:.0f}% budget, the rollout is staged", "pass": not low or staged,
          "detail": f"strategy is {release.strategy.replace('_', '/')}"},
@@ -101,8 +106,8 @@ def team_note(release: Release, visitor: str = "") -> dict:
     b = d["budget"]
     facts = {"service": release.service, "version": release.version, "decision": d["verdict"], "reason": d["why"],
              "budget_left_pct": b["left_pct"], "next_steps": d["next_steps"]}
-    plain = (f"{release.service} {release.version}: {d['verdict']}. {b['left_pct']}% of the error budget is left. "
-             f"{d['why']} " + " ".join(s + "." for s in d["next_steps"])).strip()
+    used = f"{b['spent_minutes']} of {b['budget_minutes']} error budget minutes are used."
+    plain = (f"{release.service} {release.version}: {d['verdict']}. {used} {d['why']} " + " ".join(s + "." for s in d["next_steps"])).strip()
     try:
         answer = llm.chat(NOTE_SYSTEM, json.dumps(facts), visitor, max_tokens=90, timeout=45)
     except llm.LLMUnavailable as exc:
@@ -110,7 +115,7 @@ def team_note(release: Release, visitor: str = "") -> dict:
     bad = unsupported_numbers(answer.text, facts)
     if bad:
         return {"note": plain, "source": f"model draft rejected (numbers not in the facts: {', '.join(bad[:3])}); written by code", "model": None}
-    other = {"SHIP": ("pause",), "CANARY ONLY": ("pause",), "PAUSE": ("approved", "safe to ship", "go ahead", "not spent", "not being spent", "budget is healthy")}[d["verdict"]]
+    other = {"SHIP": ("pause",), "CANARY ONLY": ("pause",), "PAUSE": PAUSE_CONTRADICTIONS}[d["verdict"]]
     if any(w in answer.text.lower() for w in other):
         return {"note": plain, "source": "model draft rejected (it contradicts the gate); written by code", "model": None}
     return {"note": answer.text.strip(), "source": "written by the model, numbers checked by code", "model": answer.label}
