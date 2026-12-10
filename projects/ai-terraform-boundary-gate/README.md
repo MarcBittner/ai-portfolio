@@ -4,6 +4,8 @@ Let an AI assistant draft AWS changes without letting it decide what ships. Ever
 
 **Live:** https://ai-terraform-boundary-gate.demo.tanglement.ai · All data is made up. Nothing touches a real cloud.
 
+![A public bucket change blocked by the boundary and by policy](docs/screenshot.png)
+
 ## Try it (about three minutes)
 
 1. The page opens on "a partner needs the export files". The assistant proposes making the bucket public. **Blocked** twice over: the boundary denies the call that lifts the public access block, and the policy check sees `Principal "*"`.
