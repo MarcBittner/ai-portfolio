@@ -252,12 +252,19 @@ CREATE OR ALTER PROCEDURE uw.usp_DemoReset
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
+    -- If the table locks below deadlock with a request in flight, the reset is the one retried.
+    SET DEADLOCK_PRIORITY LOW;
     BEGIN TRY
         EXEC sys.sp_set_session_context N'uw_maintenance', 1;
         BEGIN TRAN;
         DECLARE @lock int;
         EXEC @lock = sys.sp_getapplock @Resource = N'uw.submit', @LockMode = 'Exclusive', @LockTimeout = 10000;
         IF @lock < 0 THROW 51002, N'busy|Timed out waiting to reset', 1;
+        -- Claims and case saves do not take that lock: without these, rows they insert mid-reset break the foreign keys.
+        DECLARE @n int;
+        SELECT @n = COUNT(*) FROM uw.ReviewCase WITH (TABLOCKX, HOLDLOCK);
+        SELECT @n = COUNT(*) FROM uw.Application WITH (TABLOCKX, HOLDLOCK);
+        SELECT @n = COUNT(*) FROM uw.Audit WITH (TABLOCKX, HOLDLOCK);
         DELETE FROM uw.Audit;
         DELETE FROM uw.ReviewCase;
         DELETE FROM uw.Application;
