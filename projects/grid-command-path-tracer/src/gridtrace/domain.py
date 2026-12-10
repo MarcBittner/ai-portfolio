@@ -163,7 +163,7 @@ def analyze(inp: dict) -> dict:
     if broken and act == "page_oncall" and best != "page_oncall" and not misses_event(inp, best):
         add(f"{best.replace('_', ' ')} fixes this in {FIX_S[best]}s, before the event; waiting for a person would miss it or waste the margin")
     if page_required(inp, act) and inp["page"] != "yes":
-        add("a person is needed to save this event and nobody has been paged")
+        add("nothing under way will save this event, and nobody has been paged")
     if misses_event(inp, act) and inp["notice"] != "yes":
         add(f"the event starts in {inp['event_s']:g}s and this will not be fixed by then: tell the control room now")
     if not f:
