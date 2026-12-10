@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 563 demos run as free
+environment variables. All 566 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 563 demos run as **free live demos on Render**. The LLM-backed demos route
+All 566 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -744,6 +744,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 558 | **case-record-access-auditor** | Can a caseworker in one county read a child's case record in another? This demo calls every endpoint of a sample social-services API as every user, shows each leak, then closes that whole class of bug with controls built into the product. | FastAPI · UI · LLM | [open ↗](https://case-record-access-auditor.demo.tanglement.ai) | [README](projects/case-record-access-auditor/README.md) |
 | 559 | **care-outreach-agent-desk** | An AI agent that takes part in care coordination: a member texts between visits, and the agent remembers them, plans, uses tools (a ride request, a food pantry referral, a nurse task, a page to the on-call clinician) and drafts a reply. | FastAPI · UI · LLM | [open ↗](https://care-outreach-agent-desk.demo.tanglement.ai) | [README](projects/care-outreach-agent-desk/README.md) |
 | 560 | **marketing-review-client-gate** | An AI that reviews fund marketing is read by compliance officers, and each client has its own rules. | FastAPI · UI · LLM | [open ↗](https://marketing-review-client-gate.demo.tanglement.ai) | [README](projects/marketing-review-client-gate/README.md) |
+| 561 | **ai-feature-security-release-gate** | A release gate for AI features in a learning platform. Before a feature ships, the gate tries three things against it: text that tries to hijack the AI (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether its search can show one student another student's records. | FastAPI · UI · LLM | [open ↗](https://ai-feature-security-release-gate.demo.tanglement.ai) | [README](projects/ai-feature-security-release-gate/README.md) |
+| 562 | **booking-call-review-desk** | An AI voice agent answers leads for a moving company and books moves. When a call goes wrong, someone has to find it, work out why, fix it, and make sure the fix does not break the calls that were fine. | FastAPI · UI · LLM | [open ↗](https://booking-call-review-desk.demo.tanglement.ai) | [README](projects/booking-call-review-desk/README.md) |
+| 563 | **self-serve-demo-environments** | A customer engineering team that sells a Kubernetes platform needs a working demo on short notice, without anyone setting up a cluster by hand. | FastAPI · UI · LLM | [open ↗](https://self-serve-demo-environments.demo.tanglement.ai) | [README](projects/self-serve-demo-environments/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
