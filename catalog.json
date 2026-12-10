@@ -2948,5 +2948,10 @@
     "name": "schematic-intake-review-service",
     "tag": "The first step in turning an existing schematic into a board you can manufacture. Upload a KiCad netlist.",
     "url": "https://schematic-intake-review-service.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-vs-hand-change-scorecard",
+    "tag": "A team that already codes with agents has to answer one question with numbers: is the agent-written code as good as the hand-written code, and where is it not?",
+    "url": "https://agent-vs-hand-change-scorecard.demo.tanglement.ai"
   }
 ]
