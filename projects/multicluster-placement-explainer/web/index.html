@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did my service land on that cluster?</title>
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a333f;--text:#e7ecf2;--dim:#95a2b3;--ok:#4cc38a;--no:#f2777a;--warn:#e6b450;--accent:#6aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:4px 0}.dim{color:var(--dim)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button,input,select{font:inherit;color:var(--text);background:#202936;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover,button.on{border-color:var(--accent)}button.go{background:#1d4ed8;border-color:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.form label{display:flex;flex-direction:column;font-size:12px;color:var(--dim);gap:3px}.form input,.form select{width:100%}
+.v{border:1px solid var(--line);border-left:4px solid var(--no);border-radius:8px;padding:10px 12px;margin-top:8px}
+.v.chosen{border-left-color:var(--ok)}.v.fits{border-left-color:var(--warn)}
+.v header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:0 8px}
+.bars{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--dim);margin-top:6px}
+.bar{width:110px;height:5px;background:#2a333f;border-radius:3px}.bar i{display:block;height:5px;background:var(--accent);border-radius:3px}
+.answer{margin-top:8px;padding:8px 10px;background:#111a26;border-radius:6px}
+.summary{font-size:17px}.bad{color:var(--no)}.good{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Why did my service land on that cluster?</h1>
+<p class="dim">A placement planner for a multi-cloud Kubernetes platform (AWS and GCP). A developer describes a service; the platform picks clusters and gives a reason for every one it did and did not pick. Synthetic fleet.</p>
+
+<section>
+<h2>1. Pick a service, or change any value</h2>
+<div class="row" id="samples"></div>
+<div class="form" id="form"></div>
+<button class="go" id="run">Place service</button>
+</section>
+
+<section aria-live="polite">
+<h2>2. The decision, cluster by cluster</h2>
+<p class="summary" id="summary"></p>
+<div id="fixes"></div>
+<div id="verdicts"></div>
+</section>
+
+<section>
+<h2>3. Drain a cluster: who moves?</h2>
+<p class="dim">Places all four sample services in order, with and without the cluster.</p>
+<div class="row"><select id="drainPick" aria-label="cluster to drain"></select><button id="drain">Simulate drain</button></div>
+<div class="scroll" id="moves"></div>
+</section>
+
+<section>
+<h2>4. Check the checker</h2>
+<p class="dim">Six cases with answers worked out by hand.</p>
+<button id="eval">Run the cases</button>
+<div class="scroll" id="cases"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fields = [["name","Name","text"],["replicas","Replicas","number"],["cpu","vCPU per replica","number"],["memGi","GiB per replica","number"],["gpu","GPUs per replica","number"],["clusters","Clusters","number"],["users","Users are in",["us-east","us-west","europe"]],["maxLatencyMs","Latency budget (ms)","number"],["residency","Data must stay in",["","us","eu"]],["pci","Card data (PCI)",["no","yes"]],["minZones","Zones needed","number"],["minK8sMinor","Min Kubernetes 1.x","number"],["datastore","Datastore",["","posts-postgres","payments-postgres","feature-store","eu-messages-postgres"]]];
+let samples = [], current = {};
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) k === "text" ? e.textContent = v : e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+}
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+function fill(s) {
+  $("form").replaceChildren(...fields.map(([k, label, type]) => {
+    let input;
+    if (Array.isArray(type)) {
+      input = el("select", {id: "f-" + k}, ...type.map(o => el("option", {value: o, text: o || "any"})));
+      input.value = k === "pci" ? (s.pci ? "yes" : "no") : s[k];
+    } else {
+      input = el("input", {id: "f-" + k, type, step: "any"});
+      input.value = s[k];
+    }
+    return el("label", {text: label}, input);
+  }));
+  current = s;
+}
+function service() {
+  const s = {team: current.team};
+  for (const [k, , type] of fields) {
+    const v = $("f-" + k).value;
+    s[k] = k === "pci" ? v === "yes" : type === "number" ? Number(v) : v;
+  }
+  return s;
+}
+async function run() {
+  const s = service();
+  let d;
+  try { d = await api("/api/place", {service: s}); }
+  catch (e) { $("summary").textContent = e.message; $("summary").className = "summary bad"; $("verdicts").replaceChildren(); $("fixes").replaceChildren(); return; }
+  $("summary").textContent = d.summary + (d.placed ? ` Any one cluster can fail and ${s.clusters > 1 ? "all " + s.replicas + " replicas still run" : "the service goes down"}. About $${d.hourlyUsd} per hour.` : "");
+  $("summary").className = "summary " + (d.placed ? "good" : "bad");
+  $("fixes").replaceChildren(...(d.fixes && d.fixes.length ? [el("p", {text: "Changes that were tried and do work:"}), el("ul", {}, ...d.fixes.map(f => el("li", {text: f})))] : []));
+  $("verdicts").replaceChildren(...d.verdicts.map(v => card(s, v)));
+}
+function card(s, v) {
+  const state = v.chosen ? "chosen" : v.eligible ? "fits" : "ruled out";
+  const out = el("div", {class: "answer"});
+  out.hidden = true;
+  const ask = el("button", {text: v.chosen ? "Why here?" : "Why not here?"});
+  ask.onclick = async () => {
+    ask.disabled = true; out.hidden = false; out.textContent = "Asking the model (a small shared one; this can take up to a minute)...";
+    try {
+      const {answer} = await api("/api/explain", {service: s, cluster: v.cluster});
+      out.replaceChildren(el("p", {text: answer.text}), el("p", {class: "dim", text: "Written by: " + (answer.source === "model" ? "model, " + answer.label + ". Numbers and cluster names checked against the decision." : answer.label)}));
+    } catch (e) { out.textContent = e.message; }
+    ask.disabled = false;
+  };
+  const box = el("div", {class: "v " + (v.chosen ? "chosen" : v.eligible ? "fits" : "")},
+    el("header", {}, el("span", {}, el("strong", {text: v.cluster + " "}), el("span", {class: "dim", text: v.cloud + " "}), el("span", {class: "tag", text: state})), ask),
+    el("p", {text: v.why}));
+  for (const b of (v.blocked || []).slice(1)) box.append(el("p", {class: "dim", text: "Also: " + b.detail}));
+  if (v.parts) box.append(el("div", {class: "bars"}, ...v.parts.map(p => {
+    const fillBar = el("i");
+    fillBar.style.width = (100 * p.points / p.max) + "%";
+    return el("div", {title: p.detail}, el("div", {text: `${p.name} ${p.points}/${p.max}`}), el("div", {class: "bar"}, fillBar));
+  })));
+  box.append(out);
+  return box;
+}
+function table(head, rows) {
+  return el("table", {}, el("tr", {}, ...head.map(h => el("th", {text: h}))), ...rows.map(r => el("tr", {}, ...r.map(c => el("td", {text: c})))));
+}
+$("run").onclick = run;
+$("drain").onclick = async () => {
+  const moves = await api("/api/drain", {cluster: $("drainPick").value});
+  $("moves").replaceChildren(table(["Service", "Before", "After", "Result"], moves.map(m => [m.service, m.before.join(", ") || "not placed", m.after.join(", ") || "not placed", !m.placed ? m.note : m.moved ? "moves" : "stays"])));
+};
+$("eval").onclick = async () => {
+  const cases = await api("/api/eval");
+  $("cases").replaceChildren(table(["Case", "Expected", "Got", ""], cases.map(c => [c.name, c.want, c.got, c.pass ? "pass" : "FAIL"])));
+};
+api("/api/state").then(state => {
+  samples = state.services;
+  $("samples").replaceChildren(...samples.map((s, i) => {
+    const b = el("button", {text: s.name});
+    b.onclick = () => { for (const x of $("samples").children) x.classList.remove("on"); b.classList.add("on"); fill(s); run(); };
+    if (!i) b.classList.add("on");
+    return b;
+  }), (() => {
+    const b = el("button", {text: "feed-ranker at 4x size (does not fit)"});
+    b.onclick = () => { for (const x of $("samples").children) x.classList.remove("on"); b.classList.add("on"); fill({...samples[3], replicas: 80}); run(); };
+    return b;
+  })());
+  $("drainPick").replaceChildren(...state.fleet.map(c => el("option", {value: c.id, text: c.id})));
+  $("drainPick").value = "eks-usw2";
+  fill(samples[0]); run();
+});
+</script>
+</body>
+</html>
