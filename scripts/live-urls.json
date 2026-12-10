@@ -547,5 +547,8 @@
  "heat-pump-quote-builder": "https://heat-pump-quote-builder.demo.tanglement.ai",
  "multicluster-placement-explainer": "https://multicluster-placement-explainer.demo.tanglement.ai",
  "payment-deploy-budget-gate": "https://payment-deploy-budget-gate.demo.tanglement.ai",
- "self-hosted-ci-upgrade-preflight": "https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai"
+ "self-hosted-ci-upgrade-preflight": "https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai",
+ "branch-environment-planner": "https://branch-environment-planner.demo.tanglement.ai",
+ "coding-agent-change-evals": "https://coding-agent-change-evals.demo.tanglement.ai",
+ "steering-file-replay-gate": "https://steering-file-replay-gate.demo.tanglement.ai"
 }
