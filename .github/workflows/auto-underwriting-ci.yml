@@ -42,6 +42,7 @@ jobs:
 
   web:
     runs-on: [self-hosted, paradox]
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: projects/auto-underwriting/web
@@ -58,6 +59,7 @@ jobs:
 
   framework48:
     runs-on: windows-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: projects/auto-underwriting
@@ -74,6 +76,7 @@ jobs:
 
   security:
     runs-on: [self-hosted, paradox]
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: projects/auto-underwriting
@@ -103,6 +106,7 @@ jobs:
 
   codeql:
     runs-on: [self-hosted, paradox]
+    timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
