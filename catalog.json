@@ -3943,5 +3943,10 @@
     "name": "credit-alert-posting-desk",
     "tag": "Three bureaus deliver credit and identity alerts at least once; the pipeline posts each fact to the consumer once, survives a crash between posting and acknowledging, and a reconciliation report catches the double post a naive design makes. A model writes the consumer message and on-call brief; code checks its words.",
     "url": "https://credit-alert-posting-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "graph-rag-path-tracer",
+    "tag": "Two-hop and three-hop questions over a supply-chain knowledge graph: a model writes a Cypher query, code validates it against the schema before it runs, and every answer shows its supporting paths, side by side with text retrieval that misses them.",
+    "url": "https://graph-rag-path-tracer.demo.tanglement.ai"
   }
 ]
