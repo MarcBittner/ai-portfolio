@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schematic to board-ready: intake and review</title>
+<style>
+  :root { --bg:#0f1419; --panel:#182028; --line:#2a3642; --text:#e6edf3; --dim:#93a4b5; --bad:#ff7b7b; --ok:#4fd18b; --accent:#6cb6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, sans-serif; }
+  header { padding:16px 20px 4px; }
+  h1 { margin:0 0 4px; font-size:20px; }
+  h2 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
+  p { margin:4px 0; }
+  a { color:var(--accent); }
+  .dim { color:var(--dim); }
+  main { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:14px; padding:12px 20px 24px; }
+  @media (max-width:900px) { main { grid-template-columns:minmax(0,1fr); } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:14px; min-width:0; }
+  button { background:#223041; color:var(--text); border:1px solid #3a4b5e; border-radius:6px; padding:6px 12px; cursor:pointer; font:inherit; margin-right:6px; }
+  button.go { background:#1f6f43; border-color:#2f9a60; }
+  button:disabled { opacity:.5; cursor:default; }
+  .item { border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:6px; cursor:pointer; }
+  .item.sel { border-color:var(--accent); background:#1d2a38; }
+  .item b { color:var(--bad); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  pre, textarea { background:#0b1015; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; overflow:auto; font-size:12px; width:100%; }
+  pre { white-space:pre-wrap; margin:6px 0; max-height:260px; }
+  .scroll { max-height:300px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  td, th { text-align:left; padding:3px 6px; border-bottom:1px solid var(--line); }
+  tr.hit { background:#3a2326; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Schematic to board-ready: intake and review</h1>
+  <p>Upload a KiCad netlist. Parts and nets are stored, physics checks find what would fail on a real board, a model proposes a fix, and you approve it only after the checks have re-run.</p>
+  <p class="dim">Invented sensor board, already loaded. Try: <b>Propose a fix</b> → <b>Approve</b> → repeat until the release unlocks. <a href="/docs">REST API</a> · <a href="/metrics">metrics</a></p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2 id="count">Findings</h2>
+      <div id="list">Loading the sample board…</div>
+    </section>
+    <section>
+      <h2>Review</h2>
+      <div id="detail" class="dim">Pick a finding.</div>
+    </section>
+    <section>
+      <h2>Release</h2>
+      <p id="gate" class="dim"></p>
+      <button id="release" disabled>Get bill of materials</button>
+      <pre id="bom" hidden></pre>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2 id="partsTitle">Parsed parts</h2>
+      <div class="scroll"><table id="parts"></table></div>
+      <p class="dim" id="stored"></p>
+    </section>
+    <section>
+      <h2>Your own netlist</h2>
+      <textarea id="text" rows="6" aria-label="KiCad netlist"></textarea>
+      <p><input type="file" id="file" accept=".net,.txt" aria-label="Netlist file"></p>
+      <button id="upload">Check this netlist</button><button id="reset">Reload sample</button>
+      <p id="error" class="bad" role="alert"></p>
+    </section>
+    <section>
+      <h2>Decisions</h2>
+      <ol id="log"></ol>
+    </section>
+    <section>
+      <h2>Eval: planted faults</h2>
+      <button id="evalbtn">Run eval</button>
+      <div id="eval"></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let design = null, selected = null;
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? n[k] = v : n.setAttribute(k, v);
+  n.append(...kids);
+  return n;
+}
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  const type = r.headers.get("content-type") || "";
+  const data = type.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "request failed");
+  return data;
+}
+function describe(c) {
+  if (c.action === "add_decoupling") return `+ add ${c.value} capacitor from ${c.net} to GND`;
+  const old = design.parts[c.ref];
+  if (c.action === "set_value") return `- ${c.ref} value ${old.value}\n+ ${c.ref} value ${c.value}`;
+  return `- ${c.ref} ${c.field} ${old.fields[c.field]}\n+ ${c.ref} ${c.field} ${c.value}`;
+}
+function render() {
+  const f = design.findings;
+  if (!f.some(x => x.id === selected)) selected = f[0]?.id ?? null;
+  $("count").textContent = `Findings (${f.length})`;
+  $("list").replaceChildren(...(f.length ? f.map(x => el("div", { class: "item" + (x.id === selected ? " sel" : ""), role: "button", tabindex: "0",
+    onclick: () => { selected = x.id; render(); } }, el("b", {}, x.title), el("div", { class: "dim" }, x.detail)))
+    : [el("p", { class: "ok" }, "No open findings.")]));
+  const hit = new Set(f.map(x => x.ref));
+  const refs = Object.keys(design.parts).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  $("partsTitle").textContent = `Parsed parts (${refs.length}) · ${Object.keys(design.nets).length} nets`;
+  $("parts").replaceChildren(el("tr", {}, el("th", {}, "Ref"), el("th", {}, "Value"), el("th", {}, "Fields")),
+    ...refs.map(r => el("tr", hit.has(r) ? { class: "hit" } : {}, el("td", {}, r), el("td", {}, design.parts[r].value),
+      el("td", {}, Object.entries(design.parts[r].fields).map(([k, v]) => `${k} ${v}`).join(", ")))));
+  $("stored").textContent = `Stored in ${design.storage.database}; original file kept on ${design.storage.files} as ${design.file_sha.slice(0, 12)}.`;
+  $("gate").textContent = design.releasable ? "All checks pass. The release is unlocked." : `Blocked: ${f.length} open findings.`;
+  $("gate").className = design.releasable ? "ok" : "dim";
+  $("release").disabled = !design.releasable;
+  if (!design.releasable) $("bom").hidden = true;
+  $("log").replaceChildren(...design.proposals.filter(p => p.status !== "pending")
+    .map(p => el("li", {}, `${p.status}: ${p.finding_id.split(":").slice(0, 2).join(" ")} (proposed by ${p.source})`)));
+  detail();
+}
+function detail() {
+  const box = $("detail"), f = design.findings.find(x => x.id === selected);
+  box.className = f ? "" : "dim";
+  if (!f) { box.textContent = "Nothing left to review."; return; }
+  const out = el("div", { id: "proposal" });
+  const btn = el("button", { id: "propose", onclick: async () => {
+    btn.disabled = true; out.textContent = "Asking the model… (a small CPU model, this can take 20 seconds)";
+    try { show(out, await api(`/api/designs/${design.id}/proposals`, { finding_id: f.id })); }
+    catch (e) { out.textContent = e.message; }
+    btn.disabled = false;
+  } }, "Propose a fix");
+  box.replaceChildren(el("p", {}, f.detail), btn, out);
+}
+function show(out, p) {
+  const m = p.model;
+  out.replaceChildren(el("p", { class: "dim" }, p.source === "model"
+    ? `Proposed by ${m.label || "the model"} (tier: ${m.tier}) in ${m.seconds} s.`
+    : `Proposed by the built-in rules. Model answer not used: ${m.rejected?.why}.`));
+  if (!p.change) { out.append(el("p", { class: "bad" }, p.check)); return; }
+  const decide = async d => {
+    try {
+      design = await api(`/api/proposals/${p.id}/decision`, { decision: d });
+      render();
+    } catch (e) { out.append(el("p", { class: "bad" }, e.message)); }
+  };
+  out.append(el("pre", {}, describe(p.change)), el("p", {}, p.reason), el("p", { class: "ok" }, "Verified: " + p.check),
+    el("button", { class: "go", id: "approve", onclick: () => decide("approve") }, "Approve"),
+    el("button", { id: "reject", onclick: () => decide("reject") }, "Reject"));
+}
+async function send(name, text) {
+  $("error").textContent = "";
+  try { design = await api("/api/designs", { name, netlist: text }); selected = null; render(); }
+  catch (e) { $("error").textContent = "Rejected: " + e.message; }
+}
+async function loadSample() {
+  const text = await api("/api/sample");
+  $("text").value = text;
+  await send("sensor-board.net", text);
+}
+$("upload").onclick = () => send("upload.net", $("text").value);
+$("reset").onclick = loadSample;
+$("file").onchange = async e => { const f = e.target.files[0]; if (f) $("text").value = await f.text(); };
+$("release").onclick = async () => { $("bom").textContent = await api(`/api/designs/${design.id}/release`); $("bom").hidden = false; };
+$("evalbtn").onclick = async () => {
+  const r = await api("/api/eval");
+  $("eval").replaceChildren(el("table", {}, el("tr", {}, ...["Rule", "Caught", "Fixed", "False alarms"].map(h => el("th", {}, h))),
+    ...Object.entries(r.rules).map(([k, v]) => el("tr", {}, el("td", {}, k), el("td", {}, `${v.caught}/${v.faults}`),
+      el("td", {}, `${v.fixed}/${v.faults}`), el("td", {}, `${v.false_alarms}/${v.safe}`)))),
+    el("p", { class: r.passed ? "ok" : "bad" }, r.passed ? "Release gate: PASS" : "Release gate: FAIL"));
+};
+loadSample();
+</script>
+</body>
+</html>
