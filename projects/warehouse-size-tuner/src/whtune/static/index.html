@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse size tuner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a323d;--ink:#e6e9ee;--dim:#8b95a3;--accent:#f5b83d;--ok:#4cc38a;--bad:#ef6a5b;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0}.sub{color:var(--dim);font-size:12px;max-width:780px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{display:grid;grid-template-columns:290px 1fr;gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.sc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.sc.on{border-color:var(--accent);background:#1f2630}.sc small{color:var(--dim);display:block}
+.star{color:var(--accent);font-weight:600}
+button.primary{background:var(--accent);color:#1a1300;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+button.sec{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+pre{white-space:pre-wrap;margin:4px 0;font:12px ui-monospace,monospace;color:#cfd6df;background:#0c1015;border:1px solid var(--line);border-radius:6px;padding:8px}
+.tag{font-size:12px;color:var(--dim)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.verdict{border-left:4px solid var(--ok);padding:8px 12px;border-radius:4px;background:#17261f}
+.verdict.no{border-color:var(--bad);background:#2a1b1b}.verdict.nothing{border-color:var(--dim);background:#1d232b}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:6px 8px}.kpi b{display:block;font-size:15px}
+.strip{position:relative;height:16px;background:#0c1015;border:1px solid var(--line);border-radius:3px;margin:3px 0 8px}
+.strip i{position:absolute;top:0;bottom:0;background:var(--blue)}.strip.after i{background:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+tr.pick td{background:#1f2a22}
+.good{color:var(--ok)}.warn{color:var(--accent)}.badc{color:var(--bad)}.hidden{display:none}
+details summary{cursor:pointer;color:var(--dim);font-size:12px}
+@media(max-width:860px){main{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Warehouse size tuner</h1>
+  <div class="sub">Cut cloud warehouse credits without slowing queries. A day of query history is replayed at every candidate size and auto-suspend; a change ships only if credits drop, p95 latency stays within 10% and no query spills. A model may propose; the replay decides. All data is synthetic.</div></div>
+  <nav><button id="tab-tune" class="on">Tune</button><button id="tab-eval">Eval</button></nav>
+</header>
+
+<main id="view-tune">
+  <aside><div class="panel">
+    <div class="tag" style="margin-bottom:8px">Pick a warehouse. <span class="star">★</span> marks the guided path, in order.</div>
+    <div id="whs"></div></div></aside>
+  <section>
+    <div class="panel"><b id="wh-name"></b> <span class="tag" id="wh-now"></span><div class="tag" id="wh-purpose"></div>
+      <details><summary>Workload profile SQL over the query history</summary><pre id="profile-sql"></pre></details>
+      <div class="row">
+        <button id="run" class="primary">Replay and tune</button>
+        <button id="run-model" class="sec">Ask the model first</button>
+        <span class="tag" id="status">The replay answers instantly; the model path may take up to a minute on the small CPU model.</span></div></div>
+    <div id="out"></div>
+    <div class="panel"><b>Try a bad proposal</b>
+      <div class="tag">Wrong-on-purpose settings, the kind an agent or a hurried engineer might suggest. Each goes through the same replay and guard.</div>
+      <div id="bad" class="row"></div><div id="bad-out"></div></div>
+    <div class="panel"><b>Audit</b><div class="tag">Approving simulates the change. Nothing runs against a real warehouse.</div><div id="audit"></div></div>
+  </section>
+</main>
+
+<main id="view-eval" class="hidden"><section style="grid-column:1/-1"><div class="panel">
+  <b>Offline eval</b>
+  <div class="tag">Every warehouse through the deterministic tuner, plus every bad proposal through the guard. Reproducible: <code>./run.sh eval</code>. Synthetic history, so this gates the replay and the guard, not real-world accuracy.</div>
+  <div id="eval-out">Loading</div></div></section></main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(p,b)=>{const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.statusText);return j};
+const GUIDE={BI_DASHBOARDS:1,ADHOC_ANALYST:2,ETL_NIGHTLY:3};
+let whs=[],cur=null;
+
+function renderWhs(){
+  $('#whs').innerHTML=whs.map(w=>`<button class="sc ${cur&&cur.name===w.name?'on':''}" id="wh-${w.name}" data-id="${w.name}">
+    <span class="star">★ ${GUIDE[w.name]}</span> <b>${esc(w.name)}</b><small>${w.size}, suspend ${w.auto_suspend}s · ${w.queries} queries/day</small></button>`).join('');
+  document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+}
+function pick(n){cur=whs.find(w=>w.name===n);renderWhs();
+  $('#wh-name').textContent=cur.name;$('#wh-now').textContent=`now ${cur.size}, auto_suspend ${cur.auto_suspend}s`;
+  $('#wh-purpose').textContent=`${cur.purpose}. ${cur.queries} queries, ${cur.gb_scanned} GB scanned, peak memory ${cur.peak_mem_units}x an XSMALL node.`;
+  $('#profile-sql').textContent=cur.profile_sql;$('#out').innerHTML='';}
+
+const strip=(segs,cls)=>`<div class="strip ${cls}">${segs.map(([a,b])=>`<i style="left:${100*a/86400}%;width:${Math.max(.15,100*(b-a)/86400)}%"></i>`).join('')}</div>`;
+const kpi=(label,a,b,unit='')=>`<div class="kpi"><span class="tag">${label}</span><b>${a}${unit} → ${b}${unit}</b></div>`;
+function render(r){
+  let h='';
+  if(r.model){h+=`<div class="panel" id="model-note"><b>Model path</b><div class="${r.model.result?'good':'warn'}">${esc(r.model.label)}${r.model.result?'':' Showing the replay tuner\'s answer.'}</div>${r.model.raw?`<pre>${esc(r.model.raw)}</pre>`:''}</div>`}
+  const c=r.current;
+  if(r.abstain){
+    h+=`<div class="panel"><div class="verdict nothing" id="verdict"><b>Leave it as it is.</b> No setting saves 5% or more without spilling or slowing p95. ${c.credits} credits/day, p95 ${c.p95_s}s.</div>${grid(r,null)}</div>`;
+    $('#out').innerHTML=h;return}
+  const res=r[r.chosen].result,p=res.proposed;
+  const who=r.chosen==='model'?'the model (replayed and accepted)':'the replay tuner';
+  h+=`<div class="panel"><div class="verdict" id="verdict"><b>${c.size} / ${c.auto_suspend}s → ${p.size} / ${p.auto_suspend}s: ${res.saving_pct}% fewer credits, from ${who}.</b>
+    Replayed over ${c.queries} queries: p95 ${c.p95_s}s → ${p.p95_s}s, no new spills.</div>
+    <div class="kpis">${kpi('credits/day',c.credits,p.credits)}${kpi('$/day at $3',c.dollars,p.dollars)}${kpi('billed hours',c.billed_hours,p.billed_hours)}${kpi('p95 latency',c.p95_s,p.p95_s,'s')}${kpi('cold resumes',c.cold_starts,p.cold_starts)}</div>
+    <div style="margin-top:10px"><span class="tag">Billed time over 24 h, now</span>${strip(c.segments,'')}<span class="tag">Billed time over 24 h, proposed</span>${strip(p.segments,'after')}</div>
+    ${grid(r,p)}</div>`;
+  h+=`<div class="panel"><b>Rollout plan</b> <span class="tag">applied after approval, watched, reverted on regression</span>
+    <table><tr><th>#</th><th>Step</th><th>SQL</th></tr>${r.rollout.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.step)}</td><td><code>${esc(m.sql)}</code></td></tr>`).join('')}</table>
+    <div class="row"><button class="primary" id="approve">Approve (simulated)</button><button class="sec" id="reject">Reject</button><span class="tag" id="decision"></span></div></div>`;
+  $('#out').innerHTML=h;
+  const dec=async ok=>{try{const e=await api('/api/decide',{run:r.id,approve:ok});
+    $('#decision').textContent=`${e.decision}: logged as a simulated change`;$('#approve').disabled=$('#reject').disabled=true;loadAudit()}catch(x){$('#decision').textContent=x.message}};
+  $('#approve').onclick=()=>dec(true);$('#reject').onclick=()=>dec(false);
+}
+function grid(r,p){
+  return `<details ${p?'':'open'} style="margin-top:8px"><summary>Every candidate replayed (${r.candidates.length})</summary><table><tr><th>size</th><th>suspend</th><th>credits/day</th><th>p95</th><th>spills</th><th>guard</th></tr>${r.candidates.map(g=>`<tr class="${p&&g.size===p.size&&g.auto_suspend===p.auto_suspend?'pick':''}"><td>${g.size}</td><td>${g.auto_suspend}s</td><td>${g.credits}</td><td>${g.p95_s}s</td><td>${g.spills}</td><td class="${g.ok?'good':'tag'}">${g.ok?'passes':esc(g.reason)}</td></tr>`).join('')}</table></details>`}
+async function go(model){if(!cur)return;$('#run').disabled=$('#run-model').disabled=true;
+  $('#status').textContent=model?'Asking the model, then replaying its proposal (can take up to a minute)...':'Replaying...';
+  try{const r=await api('/api/tune',{warehouse:cur.name,use_model:model});render(r);$('#status').textContent='Done.'}
+  catch(e){$('#status').textContent='Error: '+e.message}
+  $('#run').disabled=$('#run-model').disabled=false}
+$('#run').onclick=()=>go(false);$('#run-model').onclick=()=>go(true);
+
+async function loadAudit(){const a=await api('/api/audit');
+  $('#audit').innerHTML=a.length?'<table><tr><th>time (UTC)</th><th>warehouse</th><th>setting</th><th>saving</th><th>decision</th></tr>'+a.map(e=>`<tr><td>${e.at}</td><td>${esc(e.warehouse)}</td><td>${esc(e.setting)}</td><td>${e.saving_pct}%</td><td>${e.decision}</td></tr>`).join('')+'</table>':'<div class="tag">No decisions yet.</div>'}
+async function loadBad(){const b=await api('/api/bad-proposals');
+  $('#bad').innerHTML=b.map(x=>`<button class="sec bad" id="bad-${x.id}" data-id="${x.id}">${esc(x.label)}</button>`).join('');
+  document.querySelectorAll('.bad').forEach(el=>el.onclick=async()=>{const r=await api('/api/bad-proposals',{id:el.dataset.id});
+    $('#bad-out').innerHTML=`<div class="verdict ${r.accepted?'':'no'}" id="bad-verdict"><b>${r.accepted?'Accepted (unexpected)':'Rejected'}:</b> ${esc(r.reason)}</div><pre>${esc(r.warehouse+' '+JSON.stringify(r.proposal))}</pre>`})}
+async function loadEval(){const e=await api('/api/eval');
+  $('#eval-out').innerHTML=`<p><b>${e.passed}/${e.total}</b> checks pass. Gate: <b class="${e.gate?'good':'badc'}">${e.gate?'pass':'FAIL'}</b></p>
+  <table><tr><th>warehouse</th><th>expected</th><th>got</th><th>saving</th><th></th></tr>${e.warehouses.map(c=>`<tr><td>${esc(c.warehouse)}</td><td>${c.expected}</td><td>${c.got}</td><td>${c.saving_pct==null?'':c.saving_pct+'%'}</td><td class="${c.pass?'good':'badc'}">${c.pass?'pass':'FAIL'}</td></tr>`).join('')}</table>
+  <table style="margin-top:10px"><tr><th>bad proposal</th><th>rejected</th><th>reason</th></tr>${e.bad_proposals.map(b=>`<tr><td>${esc(b.label)}</td><td class="${b.rejected?'good':'badc'}">${b.rejected}</td><td>${esc(b.reason)}</td></tr>`).join('')}</table>`}
+for(const t of ['tune','eval'])$('#tab-'+t).onclick=()=>{for(const u of ['tune','eval']){$('#view-'+u).classList.toggle('hidden',u!==t);$('#tab-'+u).classList.toggle('on',u===t)}if(t==='eval')loadEval()};
+(async()=>{whs=await api('/api/warehouses');renderWhs();pick(whs[0].name);loadBad();loadAudit()})();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
