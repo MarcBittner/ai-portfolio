@@ -3113,5 +3113,20 @@
     "name": "sim-swap-port-out-guard",
     "tag": "Whoever controls a phone number receives its one-time codes, so moving a number to a new SIM or another carrier is one of the most dangerous things a mobile network does.",
     "url": "https://sim-swap-port-out-guard.demo.tanglement.ai"
+  },
+  {
+    "name": "appointment-partner-api",
+    "tag": "An outside app wants into a salon's appointment book. This is the platform side of that: a GraphQL API that gives each app only what the business agreed to, webhooks a partner can trust, an audit trail, and a way to turn partner requests into a roadmap.",
+    "url": "https://appointment-partner-api.demo.tanglement.ai"
+  },
+  {
+    "name": "client-agent-bakeoff",
+    "tag": "A mid-size distributor wants AI to clear its accounts-payable exception queue. Before anything is deployed, someone has to answer the client's real question: which approach should we run, what will it cost, and how will it fail?",
+    "url": "https://client-agent-bakeoff.demo.tanglement.ai"
+  },
+  {
+    "name": "eye-photo-timeline-review",
+    "tag": "Eye problems change between visits. In this demo a patient sends a phone photo of their eye from home, the pipeline checks that the photo is readable, measures redness and any pale spot on the cornea against the patient's first photo, adds what the patient reported, and proposes a next step.",
+    "url": "https://eye-photo-timeline-review.demo.tanglement.ai"
   }
 ]
