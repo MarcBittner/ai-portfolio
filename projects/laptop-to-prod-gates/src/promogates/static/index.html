@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laptop-to-prod gates for Python services</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+main{padding:16px 20px;max-width:1280px;margin:auto}h2{font-size:15px;margin:18px 0 8px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.on{border-color:var(--acc)}button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}
+select,input,textarea{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{width:100%;height:330px;font:12px/1.5 ui-monospace,monospace}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}.grid>div{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.dim{color:var(--dim)}
+.loc{background:none;border:0;padding:0;color:var(--acc);font:12px ui-monospace,monospace}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+</style>
+</head>
+<body>
+<header>
+<h1>Will it ship? Promotion gates for Python services, same on your laptop and in CI</h1>
+<p>A small home-care software team: pick a service, see exactly what blocks it from production, fix the file, run again. All data is synthetic and nothing is deployed. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/laptop-to-prod-gates#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<main>
+<div class="bar" id="samples"></div>
+<div class="bar">Promote to <select id="target"><option>dev</option><option>staging</option><option selected>prod</option></select>
+<button class="p" id="run">Run gates</button><button id="standard">Show the standard-path files</button><span id="verdict"></span></div>
+<div class="grid">
+<div>
+<div class="bar"><select id="file"></select><span class="dim">editable: change it and run again</span></div>
+<textarea id="text" spellcheck="false"></textarea>
+<h2>Why can't I ship?</h2>
+<div class="bar"><button id="explain">Ask the model</button></div>
+<div class="card" id="note"><span class="dim">Gates decide. The model only puts the findings in plain words, and its answer is thrown out if it names a file or number that is not in them.</span></div>
+<h2>Promote</h2>
+<div class="bar"><input id="who" placeholder="approver name (needed for prod)" maxlength="60"><button id="promote">Promote (simulated)</button></div>
+<div class="card" id="promo"><span class="dim">Refused while any gate fails.</span></div>
+</div>
+<div><div id="gates"></div></div>
+</div>
+<h2>Same command, laptop and CI</h2>
+<pre id="cli"></pre>
+<h2>Does the checker work?</h2>
+<div class="bar"><button id="evalbtn">Run the labelled breakages</button></div>
+<div id="eval"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+let samples=[],files={},current="",sample="";
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"request failed ("+r.status+")");
+  return j;
+}
+function show(name){current=name;$("file").value=name;$("text").value=files[name]}
+function load(id){
+  const s=samples.find(x=>x.id===id);sample=id;files={...s.files};
+  document.querySelectorAll("#samples button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  $("file").replaceChildren(...Object.keys(files).map(n=>el("option",n)));
+  show("helm/values-prod.yaml");
+  $("note").replaceChildren(el("span","Gates decide. The model only words the findings.","dim"));
+  $("promo").replaceChildren(el("span","Refused while any gate fails.","dim"));
+  run();
+}
+function jump(file,line){
+  show(file);const t=$("text"),lines=t.value.split("\n");
+  const start=lines.slice(0,line-1).join("\n").length+(line>1?1:0);
+  t.focus();t.setSelectionRange(start,start+(lines[line-1]||"").length);t.scrollTop=Math.max(0,(line-5)*18);
+}
+const body=()=>({files,target:$("target").value});
+async function run(){
+  $("cli").textContent="# laptop\n$ promogates check . --to "+$("target").value+"\n\n# CI (ci.yaml), same package, same gates\n- run: promogates check . --to "+$("target").value+"\n\nThe verdict id is a hash of the results: same files, same id, wherever it runs.";
+  try{
+    const r=await api("/api/check",body());
+    const bad=r.gates.filter(g=>!g.passed).length;
+    $("verdict").className=r.passed?"pass":"fail";
+    $("verdict").textContent=(r.passed?"PASSED: ready for "+r.target:"BLOCKED: "+bad+" of "+r.gates.length+" gates fail")+" · verdict "+r.verdict_id;
+    $("gates").replaceChildren(...r.gates.map(g=>{
+      const c=el("div",undefined,"card");c.append(el("strong",(g.passed?"✓ ":"✗ ")+g.title,g.passed?"pass":"fail"));
+      g.findings.forEach(f=>{const d=el("div");const a=el("button",f.file+":"+f.line,"loc");a.onclick=()=>jump(f.file,f.line);d.append(a,el("div",f.problem),el("div","Fix: "+f.fix,"dim"));c.append(d)});
+      return c}));
+  }catch(e){$("verdict").className="fail";$("verdict").textContent=e.message;$("gates").replaceChildren()}
+}
+$("file").onchange=e=>show(e.target.value);
+$("text").oninput=e=>{files[current]=e.target.value};
+$("run").onclick=run;$("target").onchange=run;
+$("standard").onclick=()=>load("care-plan");
+$("explain").onclick=async()=>{
+  $("note").textContent="Asking the model (a small free one, can take half a minute)…";
+  try{const n=await api("/api/explain",body());$("note").replaceChildren(el("div",n.text),el("div",n.label,"dim"))}catch(e){$("note").textContent=e.message}
+};
+$("promote").onclick=async()=>{
+  try{const p=await api("/api/promote",{...body(),approver:$("who").value});$("promo").replaceChildren(el("div",(p.promoted?"Promoted: ":"Refused: ")+p.reason,p.promoted?"pass":"fail"))}catch(e){$("promo").textContent=e.message}
+};
+$("evalbtn").onclick=async()=>{
+  const r=await api("/api/eval");const t=el("table");
+  const row=(cells,tag="td")=>{const tr=el("tr");cells.forEach(c=>tr.append(el(tag,c)));t.append(tr)};
+  row(["case","should fail","failed","result"],"th");r.rows.forEach(x=>row([x.case,x.expected,x.got,x.ok?"ok":"MISS"]));
+  $("eval").replaceChildren(el("p",r.caught+" of "+r.broken+" breakages caught by the right gate; "+r.left_alone+" of "+r.healthy+" healthy services left alone.",r.passed?"pass":"fail"),t);
+};
+api("/api/samples").then(s=>{samples=s;$("samples").append(...s.map(x=>{const b=el("button",x.title);b.dataset.id=x.id;b.onclick=()=>load(x.id);return b}));load(s[0].id)});
+</script>
+</body>
+</html>
