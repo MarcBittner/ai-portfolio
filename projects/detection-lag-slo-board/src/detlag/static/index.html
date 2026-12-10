@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detection lag SLO board</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--ink:#e6edf3;--dim:#9da7b3;--bad:#ff7b72;--ok:#56d364;--hi:#58a6ff;--warn:#e3b341}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p.lead{color:var(--dim);margin:0 0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;min-width:0}
+button{font:inherit;background:#21262d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--hi)}button.on{border-color:var(--hi);background:#13233a}button.go{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.status{font-weight:600;padding:10px 12px;border-radius:8px;border:1px solid}
+.status.bad{color:var(--bad);border-color:var(--bad)}.status.ok{color:var(--ok);border-color:var(--ok)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bad-t{color:var(--bad);font-weight:600}.ok-t{color:var(--ok)}.dim{color:var(--dim)}svg{width:100%;height:auto;display:block}
+ul.ev{list-style:none;padding:0;margin:0}ul.ev li{padding:5px 8px;border:1px solid transparent;border-radius:6px}ul.ev li.cited{border-color:var(--warn);background:#2b2410}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:13px;white-space:pre-wrap}
+input{font:inherit;background:#0b0f14;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px}.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Detection lag SLO board</h1>
+<p class="lead">In a managed detection service, a pipeline that falls behind is an attack nobody is looking at yet. Each customer gets an objective: every log source reporting, and detections under 5 minutes behind. All customers and data are fictional.</p>
+<div class="row" id="tabs"></div>
+<p class="dim" id="blurb"></p>
+<div id="headline" class="status bad">Loading…</div>
+<section class="card"><h2>1. Detection lag by customer, minutes</h2><div id="chart"></div><div class="scroll"><table id="board"></table></div></section>
+<section class="card"><h2>2. Triage</h2>
+<div class="row"><button class="go" id="triage">Run triage</button><span class="dim">Rules give a verdict; a model gives a second reading and must cite evidence.</span></div>
+<div id="verdict"></div><ul class="ev" id="evidence"></ul></section>
+<section class="card"><h2>3. Pick a fix</h2><p class="dim">Each fix is replayed against the pipeline before anyone can approve it.</p>
+<div class="row" id="fixes"></div><div id="gate"></div>
+<div id="approve" class="row hidden" style="margin-top:10px"><input id="who" placeholder="Your name" maxlength="40" aria-label="Your name"><button class="go" id="apply">Approve and apply</button><span id="amsg" class="dim"></span></div></section>
+<section class="card hidden" id="after"><h2>4. Post-incident review</h2><pre id="review"></pre><h2>Alert that would have caught it sooner (Terraform)</h2><pre id="tf"></pre></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let scen='flood',data=null,fix='',fixes=[];
+const colors=['#58a6ff','#d2a8ff','#ff7b72','#56d364','#e3b341','#79c0ff'];
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const j=await r.json();
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Enter your name (2 to 40 characters).');
+  return j;
+}
+function chart(lag){
+  const names=Object.keys(lag),n=lag[names[0]].length,W=900,H=230,end=90;
+  const max=Math.max(10,...names.flatMap(k=>lag[k]))*1.1;
+  const x=m=>40+m*(W-50)/end,y=v=>H-24-v*(H-36)/max;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Detection lag over time">`;
+  s+=`<line x1="40" x2="${W-10}" y1="${y(data.limit)}" y2="${y(data.limit)}" stroke="#e3b341" stroke-dasharray="5 4"/><text x="44" y="${y(data.limit)-5}" fill="#e3b341" font-size="12">5 minute objective</text>`;
+  for(const [m,label,c] of [[data.fault_at,'fault','#9da7b3'],[data.opened,'paged','#ff7b72'],[data.now,'now','#58a6ff']])
+    s+=`<line x1="${x(m)}" x2="${x(m)}" y1="10" y2="${H-24}" stroke="${c}" stroke-dasharray="2 3"/><text x="${x(m)+3}" y="18" fill="${c}" font-size="12">${label}</text>`;
+  names.forEach((k,i)=>{s+=`<polyline fill="none" stroke="${colors[i]}" stroke-width="2" points="${lag[k].slice(0,n).map((v,m)=>x(m)+','+y(v)).join(' ')}"/>`});
+  s+=`<text x="4" y="${y(max/1.1)+4}" fill="#9da7b3" font-size="12">${Math.round(max/1.1)}</text><text x="20" y="${y(0)+4}" fill="#9da7b3" font-size="12">0</text><text x="${W-80}" y="${H-6}" fill="#9da7b3" font-size="12">minute ${n-1}</text></svg>`;
+  $('#chart').innerHTML=s+'<div class="row" style="font-size:13px">'+names.map((k,i)=>`<span style="color:${colors[i]}">● ${esc(k)}</span>`).join('')+'</div>';
+}
+async function open_(key){
+  scen=key;fix='';
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===key));
+  data=await api('/api/open',{scenario:key});
+  if(scen!==key)return;
+  const quiet=data.board.filter(b=>b.silent>10),late=data.board.filter(b=>b.lag>data.limit);
+  const h=$('#headline');h.className='status bad';
+  h.textContent=`Incident opened at minute ${data.opened}. `+(quiet.length?`${quiet[0].customer} has sent nothing from one source for ${quiet[0].silent} minutes, while lag reads ${quiet[0].lag}.`
+    :`${late.length} of ${data.board.length} customers are up to ${Math.max(...late.map(b=>b.lag))} minutes behind.`);
+  chart(data.lag);
+  $('#board').innerHTML='<tr><th>Customer</th><th>Lag (min)</th><th>Source silent (min)</th><th>Events unchecked</th><th>Burn 1h</th><th>Burn 5m</th><th>State</th></tr>'+
+    data.board.map(b=>`<tr><td>${esc(b.customer)}</td><td class="${b.lag>data.limit?'bad-t':''}">${b.lag}</td><td class="${b.silent>10?'bad-t':''}">${b.silent}</td><td>${b.unchecked?b.unchecked.toLocaleString()+'k':'0'}</td><td>${b.burn_1h}x</td><td>${b.burn_5m}x</td><td class="${b.paging?'bad-t':'ok-t'}">${b.paging?'paging':'ok'}</td></tr>`).join('');
+  $('#evidence').innerHTML=data.evidence.map(e=>`<li id="${e.id}"><b>${e.id}</b> ${esc(e.text)}</li>`).join('');
+  $('#verdict').innerHTML='';$('#gate').innerHTML='';$('#approve').classList.add('hidden');$('#after').classList.add('hidden');$('#amsg').textContent='';
+  document.querySelectorAll('#fixes button').forEach(b=>b.classList.remove('on'));
+}
+$('#triage').onclick=async()=>{
+  const key=scen;$('#triage').disabled=true;$('#verdict').innerHTML='<p class="dim">Reading the evidence…</p>';
+  try{
+    const r=await api('/api/triage',{scenario:key});
+    if(scen!==key)return;
+    const m=r.model;
+    $('#verdict').innerHTML=`<p><b>Rules:</b> ${esc(r.rules.text)} (cites ${r.rules.cites.join(', ')}).</p>`+
+      (m.used?`<p><b>Model</b> <span class="dim">(${esc(m.label)}, ${esc(m.tier)} tier)</span>: ${esc(m.text)} (cites ${m.cites.join(', ')}). <b class="${m.agrees?'ok-t':'bad-t'}">${m.agrees?'Agrees with the rules.':'Disagrees; the rules stand.'}</b></p>`
+        :`<p class="dim"><b>Model:</b> no second reading (${esc(m.why)}). The rules verdict stands.</p>`);
+    document.querySelectorAll('#evidence li').forEach(li=>li.classList.toggle('cited',r.rules.cites.includes(li.id)));
+  }catch(e){$('#verdict').innerHTML=`<p class="bad-t">${esc(e.message)}</p>`}
+  finally{$('#triage').disabled=false}
+};
+async function pick(key){
+  fix=key;const s=scen;
+  document.querySelectorAll('#fixes button').forEach(b=>b.classList.toggle('on',b.dataset.k===key));
+  const r=await api('/api/preview',{scenario:s,fix:key});
+  if(scen!==s||fix!==key)return;
+  $('#gate').innerHTML=`<p class="status ${r.passes?'ok':'bad'}">${r.passes?'Allowed.':'Blocked.'} ${esc(r.reason)}</p>`;
+  $('#approve').classList.toggle('hidden',!r.passes);$('#after').classList.add('hidden');$('#amsg').textContent='';chart(data.lag);
+}
+$('#apply').onclick=async()=>{
+  try{
+    const r=await api('/api/apply',{scenario:scen,fix,approver:$('#who').value.trim()});
+    chart(r.lag);const h=$('#headline');h.className='status ok';h.textContent=`Recovered ${r.recovered_in} minutes after approval. No events lost.`;
+    $('#review').textContent=r.review.markdown;$('#tf').textContent=r.review.terraform;$('#after').classList.remove('hidden');$('#amsg').textContent='Applied (simulated).';
+  }catch(e){$('#amsg').textContent=e.message}
+};
+(async()=>{
+  const s=await api('/api/scenarios');
+  for(const x of s.scenarios){const b=document.createElement('button');b.textContent=x.title;b.dataset.k=x.key;b.onclick=()=>{$('#blurb').textContent=x.blurb;open_(x.key)};$('#tabs').append(b)}
+  for(const x of s.fixes){const b=document.createElement('button');b.textContent=x.title;b.dataset.k=x.key;b.onclick=()=>pick(x.key);$('#fixes').append(b)}
+  $('#blurb').textContent=s.scenarios[0].blurb;open_('flood');
+})();
+</script>
+</body>
+</html>
