@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charging depot stall agent</title>
+<style>
+  :root { --bg:#0f1419; --panel:#182029; --line:#2a3540; --text:#e6edf3; --muted:#8b98a5; --ok:#2ea043; --idle:#3b4652; --full:#1f6feb; --warn:#d29922; --bad:#f85149; --off:#a371f7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); }
+  h1 { font-size:18px; margin:0 12px 0 0; }
+  .clock { font-variant-numeric:tabular-nums; font-size:16px; }
+  button, select { background:#21262d; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 12px; font:inherit; cursor:pointer; }
+  button.primary { background:#238636; border-color:#2ea043; }
+  button.danger { background:#3d1f20; border-color:var(--bad); }
+  button:disabled { opacity:.5; cursor:default; }
+  main { display:grid; grid-template-columns: minmax(0,1.5fr) minmax(320px,1fr); gap:16px; padding:16px 18px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:16px; }
+  .panel h2 { font-size:15px; margin:0 0 10px; }
+  .guide { background:#13233a; border-color:#1f6feb; }
+  .guide ol { margin:6px 0 0 18px; padding:0; }
+  .site-head { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .muted { color:var(--muted); }
+  .bar { height:6px; background:var(--idle); border-radius:3px; overflow:hidden; margin:4px 0 10px; }
+  .bar > div { height:100%; background:var(--warn); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(54px,1fr)); gap:4px; }
+  .tile { border-radius:5px; padding:3px 4px; font-size:11px; line-height:1.25; background:var(--idle); border:2px solid transparent; }
+  .tile.Charging { background:#173a23; } .tile.SuspendedEV { background:#16284a; } .tile.SuspendedEVSE, .tile.Faulted { background:#4a1b1d; } .tile.comms { background:#2e2147; }
+  .tile.flag { border-color:var(--bad); }
+  .tile b { display:block; font-size:11px; }
+  .legend span { display:inline-block; margin-right:10px; font-size:12px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .alert { border:1px solid var(--line); border-left:4px solid var(--bad); border-radius:8px; padding:10px; margin-bottom:10px; }
+  .alert.offline { border-left-color:var(--off); } .alert.will-miss-departure { border-left-color:var(--warn); }
+  .kind { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .prop { margin-top:8px; padding:8px; background:#0f1720; border-radius:6px; }
+  .tier { display:inline-block; font-size:11px; padding:1px 6px; border-radius:10px; background:#30363d; margin-left:6px; }
+  .rej { color:var(--warn); font-size:12px; }
+  code, .ocpp { font-family:ui-monospace, Menlo, monospace; font-size:12px; }
+  .ocpp { color:#9fb3c8; white-space:pre-wrap; margin:6px 0; }
+  .row { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
+  table { border-collapse:collapse; width:100%; font-size:12px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .pass { color:var(--ok); font-weight:600; } .fail { color:var(--bad); font-weight:600; }
+  footer { padding:0 18px 24px; color:var(--muted); font-size:12px; }
+  a { color:#58a6ff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Charging depot stall agent</h1>
+  <span class="clock" id="clock">--:--</span>
+  <button id="play" class="primary">Play</button>
+  <button id="step">+15 min</button>
+  <button id="reset">Start over</button>
+  <label class="muted">Locale <select id="locale"><option value="en-US">English (US)</option><option value="sv-SE">Svenska</option></select></label>
+</header>
+<main>
+  <section>
+    <div class="panel guide" id="guide">
+      <h2>Try this (about 3 minutes)</h2>
+      <ol>
+        <li>Press <b>Play</b>. 120 fleet chargers across three depots stream status every 5 simulated minutes. Within about 10 seconds three chargers go red.</li>
+        <li>On <b>BAY-07 (stalled)</b> press <b>Ask the agent</b>. The model drafts a fix; code checks it against the allowed actions before you see it.</li>
+        <li>Press <b>Approve</b>. The restart commands are sent and BAY-07 charges again on the next tick.</li>
+        <li>Do the same for <b>RIV-12 (fault)</b>: the truck is moved to a free charger so it still leaves on time.</li>
+        <li>Scroll to <b>Detector and gate eval</b>: look-alike cases (a full truck that paused itself, a charger held low by the site power cap) are not flagged.</li>
+      </ol>
+    </div>
+    <div class="legend panel">
+      <span><i style="background:#173a23"></i>charging</span><span><i style="background:#16284a"></i>full, paused by vehicle</span><span><i style="background:var(--idle)"></i>free</span><span><i style="background:#4a1b1d"></i>stopped / faulted</span><span><i style="background:#2e2147"></i>not reporting</span><span><i style="border:2px solid var(--bad)"></i>flagged</span>
+    </div>
+    <div id="sites"></div>
+  </section>
+  <section>
+    <div class="panel"><h2>Open alerts <span class="muted" id="alertCount"></span></h2><div id="alerts"></div></div>
+    <div class="panel"><h2>Operator decisions</h2><div id="audit" class="muted">No decisions yet.</div></div>
+    <div class="panel"><h2>Detector and gate eval</h2><div id="eval"></div></div>
+  </section>
+</main>
+<footer>Synthetic, fictional fleet data. Numbers, alerts and allowed actions come from tested code; the model only drafts the fix and the operator note, and its draft is checked before an operator sees it. How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/charging-depot-stall-agent#technical-details">README, Technical details</a>.</footer>
+<script>
+const sid = localStorage.getItem("cdsa-sid") || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+localStorage.setItem("cdsa-sid", sid);
+let locale = "en-US", timer = null, clock = 0, busy = new Set(), proposals = {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const num = (n, d = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: d, minimumFractionDigits: d }).format(n);
+const time = (m) => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 1, 18, 0) + m * 60000));
+
+async function gql(query, variables) {
+  const r = await fetch("/graphql", { method: "POST", headers: { "content-type": "application/json", "x-demo-session": sid }, body: JSON.stringify({ query, variables }) });
+  const j = await r.json();
+  if (j.errors) throw new Error(j.errors[0].message);
+  return j.data;
+}
+
+const VIEW = `{ clock sites { id name region capKw drawKw chargers { id maxKw status powerKw commsLost errorCode session { vehicle soc targetSoc requiredSoc departureMin priority } } }
+  alerts { id chargerId site kind reason } proposals { alertId action target note source tier label rejected ocpp }
+  audit { atMin alertId decision action source ocpp } }`;
+
+function renderSites(sites, flagged) {
+  $("sites").innerHTML = sites.map((s) => `
+    <div class="panel">
+      <div class="site-head"><b>${esc(s.name)} <span class="muted">(${s.region})</span></b>
+        <span class="muted">draw ${num(s.drawKw)} / ${num(s.capKw)} kW</span></div>
+      <div class="bar"><div style="width:${Math.min(100, (s.drawKw / s.capKw) * 100)}%"></div></div>
+      <div class="grid">${s.chargers.map((c) => {
+        const cls = c.commsLost ? "comms" : c.status;
+        const sub = c.commsLost ? "no data" : c.status === "Faulted" && !c.session ? "faulted" : c.session ? `${num(c.session.soc)}% · ${num(c.powerKw)}kW` : "free";
+        return `<div class="tile ${cls} ${flagged.has(c.id) ? "flag" : ""}" title="${esc(c.id)} ${esc(c.status)} ${esc(c.errorCode)}"><b>${esc(c.id)}</b>${esc(sub)}</div>`;
+      }).join("")}</div>
+    </div>`).join("");
+}
+
+function renderAlerts(alerts) {
+  $("alertCount").textContent = alerts.length ? `(${alerts.length})` : "";
+  if (!alerts.length) { $("alerts").innerHTML = '<span class="muted">Nothing flagged. Press Play.</span>'; return; }
+  $("alerts").innerHTML = alerts.map((a) => {
+    const p = proposals[a.id];
+    const prop = p ? `<div class="prop">
+        <div><b>Proposed: ${esc(p.action)}${p.target ? " → " + esc(p.target) : ""}</b>
+          <span class="tier">${p.source === "model" ? "drafted by model: " + esc(p.label || p.tier) : "rules plan (model not used)"}</span></div>
+        ${p.rejected ? `<div class="rej">${esc(p.rejected)}</div>` : ""}
+        <div>${esc(p.note)}</div>
+        <div class="ocpp">${p.ocpp.map(esc).join("\n")}</div>
+        <div class="row"><button class="primary" data-approve="${esc(a.id)}">Approve</button><button class="danger" data-reject="${esc(a.id)}">Reject</button></div>
+      </div>` : `<div class="row"><button data-ask="${esc(a.id)}" ${busy.has(a.id) ? "disabled" : ""}>${busy.has(a.id) ? "Agent is drafting (CPU model, up to ~40 s)…" : "Ask the agent"}</button></div>`;
+    return `<div class="alert ${esc(a.kind)}"><div class="kind">${esc(a.kind)}</div><b>${esc(a.chargerId)}</b> <span class="muted">${esc(a.site)}</span><div>${esc(a.reason)}</div>${prop}</div>`;
+  }).join("");
+}
+
+function renderAudit(audit) {
+  if (!audit.length) return;
+  $("audit").classList.remove("muted");
+  $("audit").innerHTML = `<table><tr><th>time</th><th>alert</th><th>decision</th><th>action</th><th>by</th></tr>${audit.map((e) =>
+    `<tr><td>${time(e.atMin)}</td><td>${esc(e.alertId)}</td><td>${esc(e.decision)}</td><td>${esc(e.action)}</td><td>${e.source === "model" ? "model draft" : "rules plan"}</td></tr>`).join("")}</table>`;
+}
+
+async function refresh() {
+  const d = await gql(VIEW);
+  clock = d.clock;
+  $("clock").textContent = time(d.clock);
+  proposals = Object.fromEntries(d.proposals.map((p) => [p.alertId, p]));
+  renderSites(d.sites, new Set(d.alerts.map((a) => a.chargerId)));
+  renderAlerts(d.alerts);
+  renderAudit(d.audit);
+}
+
+async function loadEval() {
+  const { evalReport: r } = await gql("{ evalReport { detector { label tp fp fn precision recall } gate { name accept got reason } misses pass } }");
+  $("eval").innerHTML = `<div class="${r.pass ? "pass" : "fail"}">${r.pass ? "PASS" : "FAIL"}: 18 labelled charger snapshots, 8 model replies</div>
+    <table><tr><th>class</th><th>tp</th><th>fp</th><th>fn</th><th>precision</th><th>recall</th></tr>${r.detector.map((x) =>
+      `<tr><td>${esc(x.label)}</td><td class="n">${x.tp}</td><td class="n">${x.fp}</td><td class="n">${x.fn}</td><td class="n">${num(x.precision, 2)}</td><td class="n">${num(x.recall, 2)}</td></tr>`).join("")}</table>
+    <p class="muted" style="margin:10px 0 4px">Action gate on model replies:</p>
+    <table><tr><th>reply</th><th>expected</th><th>result</th></tr>${r.gate.map((g) =>
+      `<tr><td>${esc(g.name)}</td><td>${g.accept ? "accept" : "reject"}</td><td class="${g.accept === g.got ? "pass" : "fail"}">${esc(g.reason)}</td></tr>`).join("")}</table>`;
+}
+
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  try {
+    if (t.dataset.ask) {
+      const id = t.dataset.ask;
+      busy.add(id); await refresh();
+      try { await gql("mutation($id: String!) { propose(alertId: $id) { alertId } }", { id }); } finally { busy.delete(id); }
+      await refresh();
+    } else if (t.dataset.approve || t.dataset.reject) {
+      const id = t.dataset.approve || t.dataset.reject;
+      await gql("mutation($id: String!, $ok: Boolean!) { decide(alertId: $id, approve: $ok) { decision } }", { id, ok: !!t.dataset.approve });
+      await refresh();
+    }
+  } catch (err) { alert(err.message); await refresh(); }
+});
+
+async function tick(min) { await gql(`mutation { tick(minutes: ${min}) }`); await refresh(); }
+$("play").onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; return; }
+  $("play").textContent = "Pause";
+  timer = setInterval(() => tick(5).catch(() => {}), 2000);
+};
+$("step").onclick = () => tick(15);
+$("reset").onclick = async () => { await gql("mutation { reset }"); await refresh(); };
+$("locale").onchange = (e) => { locale = e.target.value; document.documentElement.lang = locale.slice(0, 2); refresh(); loadEval(); };
+refresh(); loadEval();
+</script>
+</body>
+</html>
