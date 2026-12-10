@@ -149,13 +149,16 @@ def rule_proposal(inp: dict) -> dict:
 
 
 def prompt(inp: dict, analysis: dict, feedback: str) -> tuple[str, str]:
-    system = ('You are a software engineering director planning a release. Reply with ONE JSON object only: '
-              '{"defer": [item ids], "move_from": squad id or "none", "move_to": squad id or "none", "engineers": 0 or 1}. No prose.')
-    squads = "; ".join(f"{s} {n}: {capacity(inp, s):g} eng-weeks available, {inp[f'eng_{s}']:g} engineers" for s, n in SQUADS.items())
-    work = "; ".join(f"{i} ({s}, {k}, {inp[f'est_{i}']:g} eng-weeks)" for i, (s, _, k) in ITEMS.items())
-    user = (f"{inp['weeks']:g} weeks to freeze. Squads - {squads}. One engineer moved changes capacity by "
-            f"{inp['weeks'] * FOCUS:g}. Work - {work}. Only flexible items may be deferred. Assistant eval "
-            f"{inp['eval_score']:g}%, needs {GATE}%. Defer as little as possible so every squad fits. "
+    flexible = [i for i, v in ITEMS.items() if v[2] == "flexible" and inp[f"est_{i}"] > 0]
+    system = ('You plan a software release. Reply with ONE JSON object only, in exactly this shape: '
+              '{"defer": ["audit"], "move_from": "none", "move_to": "none", "engineers": 0}. '
+              'defer holds item names as quoted words, never numbers. No prose.')
+    squads = "; ".join(f'"{s}" has {capacity(inp, s):g} eng-weeks available and {load(inp, s):g} of work' for s in SQUADS)
+    work = "; ".join(f'"{i}" ({ITEMS[i][0]}, {inp[f"est_{i}"]:g} eng-weeks)' for i in flexible)
+    gate = ('The assistant failed its eval, so "assistant" must be in defer. ' if inp["eval_score"] < GATE else "")
+    user = (f"Squads: {squads}. Items you may defer: {work}. {gate}Deferring an item removes its work from its squad. "
+            f"Optionally move one engineer (engineers: 1, worth {inp['weeks'] * FOCUS:g} eng-weeks) from one squad to another. "
+            f"Defer as little as possible so that no squad has more work than it has available. "
             f"Problems: {'; '.join(x['text'] for x in analysis['findings'])}. {feedback}")
     return system, user
 
@@ -171,7 +174,7 @@ def render(inp: dict, prop: dict) -> str:
     if prop["engineers"]:
         lines += ["", f"Staffing: one engineer moves from {SQUADS[prop['move_from']]} to {SQUADS[prop['move_to']]}."]
     lines += ["", "Room left in each squad:"]
-    lines += [f"  - {n}: {capacity(new, s) - load(new, s):g} engineer-weeks" for s, n in SQUADS.items()]
+    lines += [f"  - {n} (engineer-weeks): {capacity(new, s) - load(new, s):g}" for s, n in SQUADS.items()]
     return "\n".join(lines) + "\n"
 
 

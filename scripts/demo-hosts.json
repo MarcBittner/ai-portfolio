@@ -150,6 +150,7 @@
  "negotiated-rate-explorer": "A",
  "node-pool-autoscaling-planner": "A",
  "onprem-to-gcp-migration-planner": "B",
+ "open-enrollment-release-desk": "A",
  "operator-run-console": "B",
  "ot-remote-access-desk": "A",
  "outage-replay-pilot-workbench": "A",
