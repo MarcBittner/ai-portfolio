@@ -31,7 +31,7 @@ a{color:var(--acc)}
 </div>
 <div>
  <div class="panel"><h2>2. Ask</h2>
-  <div class="row"><label>Signed in as <select id="cust"></select></label><label><input type="checkbox" id="model" checked> live model plans and words the reply</label></div>
+  <div class="row"><label>Signed in as <select id="cust"></select></label><label><input type="checkbox" id="model"> use a live model to plan and word the reply (slow, free CPU model)</label></div>
   <input type="text" id="msg" maxlength="300">
   <div class="row"><button class="go" id="ask">Ask the agent</button><span id="state" class="tag" hidden></span></div></div>
  <div class="panel" id="ansp" hidden><h2>3. Answer</h2><div id="ans"></div></div>
@@ -73,7 +73,6 @@ async function init(){info=await j('/api/info');
  $('#brk').innerHTML+=Object.keys(info.guards).map(g=>`<option>${g}</option>`).join('');
  if(!info.model_configured){$('#model').checked=false;$('#model').disabled=true}
  $('#ask').onclick=ask;$('#brk').onchange=evaluate;pick('split');
- const live=$('#model').checked;$('#model').checked=false;await ask();$('#model').checked=live;
- await evaluate()}
+ await ask();await evaluate()}
 init();
 </script></body></html>
