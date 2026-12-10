@@ -1,0 +1,50 @@
+<header id="top"><h1>Jobsite offline sync desk</h1>
+<p>Crews edit tasks on plans with no signal. When they reconnect, the cloud has to merge everyone's work without losing an edit, applying it twice, or breaking the old app still on someone's phone. Press steps 1 to 3, then ask why an update "disappeared". Synthetic data.</p>
+<% if flash[:notice] %><p class="warn"><%= flash[:notice] %></p><% end %></header>
+<main>
+<div class="card" id="offline"><h2>1 · The crew loses signal and keeps working</h2>
+  <div class="row"><%= button_to "1 · Go offline and edit", demo_offline_path %><%= button_to "Reset", demo_reset_path, class: "alt" %></div>
+  <table><tr><th>Client</th><th>API</th><th>Network</th><th>Edits waiting on the device</th></tr>
+  <% @devices.each do |d| %>
+    <tr><td><%= d.name %></td><td><%= d.api_version %></td>
+    <td><%= tag.span(d.online ? "online" : "offline", class: d.online ? "ok" : "bad") %></td>
+    <td><% d.outbox.each do |op| %><div><%= op["task_id"] %>: <%= op["fields"].map { |k, v| "#{k} = #{v}" }.join(", ") %></div><% end %><%= "none" if d.outbox.empty? %></td></tr>
+  <% end %></table></div>
+
+<div class="card" id="foreman"><h2>2 and 3 · Reconnect over a bad connection</h2>
+  <div class="row"><%= button_to "2 · Foreman tablet reconnects", reconnect_path("foreman") %>
+  <%= button_to "3 · Old phone reconnects", reconnect_path("electrician") %></div>
+  <div id="phone">
+  <% @events.each do |e| %><div class="dim"><%= e.text %></div><% end %></div></div>
+
+<div class="card" id="review"><h2>Tasks in the cloud</h2>
+  <table><tr><th>Task</th><th>Plan sheet</th><th>Title</th><th>Status</th><th>Assignee</th><th>Priority (v2)</th><th>Note (v2)</th></tr>
+  <% @tasks.each do |t| %>
+    <tr><td><%= t.uid %></td><td><%= t.sheet %></td><td><%= t.title %></td><td><%= t.status %></td><td><%= t.assignee %></td><td><%= t.priority %></td><td><%= t.note %></td></tr>
+  <% end %></table>
+  <% @conflicts.each do |c| %>
+    <div class="result"><span class="warn">Held for a person:</span> <%= c.task_uid %> <%= c.field %>. Cloud says <b><%= c.server_value %></b>, the field device says <b><%= c.device_value %></b>.
+      <div class="row"><%= button_to "Keep cloud value", resolve_path(c.id, choice: "server"), class: "alt" %>
+      <%= button_to "Take field value", resolve_path(c.id, choice: "device"), class: "alt" %></div></div>
+  <% end %></div>
+
+<div class="card" id="explain"><h2>4 · Debug the support ticket</h2>
+  <p><%= Explain::TICKET %></p>
+  <%= button_to "4 · Explain from the change log", demo_explain_path %>
+  <% if (x = flash[:explain]) %><div class="result"><%= x["answer"] %><div class="dim">Source: <%= x["source"] %></div></div><% end %></div>
+
+<div class="card" id="contract"><h2>5 · Ship an API change without breaking old apps</h2>
+  <p class="dim">The phone in step 3 still calls <code>/api/v1</code>. Check a proposed change to its response before it ships.</p>
+  <div class="row"><% Contract::PROPOSALS.each do |key, (label, _)| %><%= button_to label, demo_contract_path(proposal: key), class: "alt" %><% end %></div>
+  <% if (r = flash[:contract]) %><div class="result"><b><%= r["label"] %>:</b>
+    <% if r["compatible"] %><span class="ok">safe to ship</span><%= " (new fields old apps ignore: #{r['added'].join(', ')})" if r["added"].any? %>
+    <% else %><span class="bad">blocked</span><% r["breaks"].each do |b| %><div><%= b %></div><% end %><% end %></div><% end %></div>
+
+<div class="card" id="load"><h2>6 · Catch up after 10,000 changes</h2>
+  <%= button_to "6 · Run it", demo_load_path %>
+  <% if (l = flash[:load]) %><div class="result"><%= l["synced"] %> of <%= l["changes"] %> changes synced in <%= l["pages"] %> pages; median page <%= l["median_ms"] %> ms, worst <%= l["worst_ms"] %> ms.<div class="dim">Query plan: <%= l["plan"] %></div></div><% end %></div>
+
+<div class="card"><h2>Labelled cases, run on this page load</h2>
+  <table><tr><th>Class</th><th>Passed</th></tr>
+  <% @evals.each do |r| %><tr><td><%= r[:kind] %></td><td class="<%= r[:passed] == r[:total] ? "ok" : "bad" %>"><%= r[:passed] %> / <%= r[:total] %></td></tr><% end %></table></div>
+</main>
