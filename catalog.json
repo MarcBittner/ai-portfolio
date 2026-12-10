@@ -3638,5 +3638,10 @@
     "name": "underwriting-queue-triage",
     "tag": "An underwriter starts the day with a stack of commercial property submissions. An agent sorts them, says which can be quoted, which need a senior underwriter and which are outside appetite, and shows the guideline behind each call.",
     "url": "https://underwriting-queue-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "advance-statement-underwriter",
+    "tag": "Reads a business bank statement for a cash advance: AI suggests what unclear deposits are, tested code makes the decision and shows the lines behind every rule.",
+    "url": "https://advance-statement-underwriter.demo.tanglement.ai"
   }
 ]
