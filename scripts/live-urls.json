@@ -622,6 +622,7 @@
  "appointment-partner-api": "https://appointment-partner-api.demo.tanglement.ai",
  "client-agent-bakeoff": "https://client-agent-bakeoff.demo.tanglement.ai",
  "eye-photo-timeline-review": "https://eye-photo-timeline-review.demo.tanglement.ai",
+ "stolen-token-detection-replay": "https://stolen-token-detection-replay.demo.tanglement.ai",
  "secops-alert-enrichment-desk": "https://secops-alert-enrichment-desk.demo.tanglement.ai",
  "brief-to-board-assistant": "https://brief-to-board-assistant.demo.tanglement.ai",
  "research-video-security-review": "https://research-video-security-review.demo.tanglement.ai",

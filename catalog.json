@@ -3248,5 +3248,10 @@
     "name": "leaked-key-investigator",
     "tag": "A cloud key leaks. This agent takes the one alert, works through the logs, and answers what a responder is asked in the first hour: what did the intruder do, what can they reach, and are they out now?",
     "url": "https://leaked-key-investigator.demo.tanglement.ai"
+  },
+  {
+    "name": "stolen-token-detection-replay",
+    "tag": "A stolen session token replayed across identity, cloud and build logs, caught by detections written as tested code and revoked after an analyst approves.",
+    "url": "https://stolen-token-detection-replay.demo.tanglement.ai"
   }
 ]
