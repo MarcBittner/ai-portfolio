@@ -40,6 +40,8 @@ def test_nothing_is_diagnosed_without_a_reviewer():
 
 def test_invented_number_is_rejected():
     assert not llm.grounded("There are 99 problems.", "Release 2.5. 9 checks.")
+    assert not llm.grounded("Release 2.5.9 failed.", "Release 2.5. 9 checks.")
+    assert llm.grounded("Release 2.5 failed 9 checks.", "Release 2.5. 9 checks.")
 
 
 def test_pages_and_errors():
