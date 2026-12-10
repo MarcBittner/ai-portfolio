@@ -94,7 +94,7 @@ $("apply").onclick = async () => {
 };
 $("ask").onclick = async () => {
   const at = scenario;
-  $("model").textContent = "Asking… the free model can take a few seconds.";
+  $("model").textContent = "Asking… the free model can take up to 45 seconds.";
   const r = await api("/api/investigate", {scenario});
   if (scenario === at) $("model").textContent = r.note + (r.answered ? ` (answered by ${r.model}, ${r.tier} tier)` : "");
 };
