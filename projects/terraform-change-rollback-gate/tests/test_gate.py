@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from rollgate import evaluate
 from rollgate.api import app
-from rollgate.narrate import problem_with
+from rollgate.narrate import problem_with, whole_sentences
 from rollgate.rules import review
 from rollgate.samples import SAMPLES
 
@@ -47,6 +47,11 @@ def test_model_note_is_rejected_when_it_contradicts_the_review():
     assert problem_with("The risk is aws_s3_bucket.logs.", r)
     assert problem_with("You can simply revert it.", r)
     assert not problem_with("aws_db_instance.jobs is destroyed and its data is lost.", r)
+
+
+def test_cut_off_sentence_is_trimmed():
+    assert whole_sentences("The database is destroyed. Roll back by") == "The database is destroyed."
+    assert whole_sentences("Done.") == "Done."
 
 
 def test_note_falls_back_to_code_without_a_model(monkeypatch):
