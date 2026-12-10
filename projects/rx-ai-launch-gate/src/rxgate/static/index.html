@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI launch gate for a prescription savings app</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:24px 0 6px}.sub{color:#555;margin:0 0 16px}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}
+input,textarea{font:inherit;padding:5px;border:1px solid #bbb;border-radius:6px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:12px;margin:10px 0}
+.pods{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.pod{cursor:pointer;text-align:left;color:#1b1f24;background:#fff;border:1px solid #dde1e6;padding:12px}
+.pod.on{border:2px solid #2b5fd9}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#e8eaf0;margin-right:6px}
+.bad{background:#fde8e8;color:#8a1111}.ok{background:#e1f5e5;color:#17692b}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e6ea;padding:5px 6px;text-align:left;vertical-align:top}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}small{color:#666}label{display:block;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+</style></head><body><main>
+<h1>One launch gate for every AI feature</h1>
+<p class="sub">Three product teams want to ship AI in a prescription savings app. Each release runs the same evals, sensitive-data guardrails, agent tool policy and budgets before a person can sign it off. All data is invented.</p>
+<div class="pods" id="pods"></div>
+<div class="card"><b id="pname"></b> <span class="tag" id="ptier"></span><div id="pwhat"></div><div id="pchange"></div>
+<div class="cols" style="margin-top:8px"><div><b>Prompt rules</b><div id="clauses"></div></div><div><b>Shared guardrails</b><div id="guards"></div></div><div><b>Agent tools</b><div id="tools"></div></div></div>
+<div class="row" style="margin-top:10px"><button id="run">Run the launch gate</button><button class="alt" id="fix">Apply the fixes</button><button class="alt" id="reset">Reset to the team's release</button></div></div>
+<div id="report"></div>
+<h2>Try the sensitive-data guardrail on a live model</h2>
+<div class="card"><textarea id="q" rows="2" style="width:100%">My member ID is MBR-0048213 and my phone is 555-201-8890. What is metformin at Corner Drug?</textarea>
+<div class="row"><button id="ask">Send through the guardrails</button></div><div id="answer"></div></div>
+<h2>Audit log</h2><div class="card" id="audit"><small>Nothing yet. Run the gate.</small></div>
+<p><small>The pass or block decision is code, never a model. The pods' eval runs use a built-in stand-in assistant so the result repeats exactly; the box above calls a live model.</small></p>
+<script>
+const sid=crypto.randomUUID();let board,pod;
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})}:undefined);
+ const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:r.status);return j}
+const vcls=v=>v==='BLOCKED'?'tag bad':'tag ok';
+function cards(){$('pods').replaceChildren(...board.pods.map(p=>{const b=el('button','','pod'+(p===pod?' on':''));b.dataset.pod=p.id;
+ b.append(el('b',p.name),el('br'),el('small',`${p.owner} · ${p.production.version} → ${p.candidate.version}`),el('br'),el('span',p.verdict,vcls(p.verdict)));
+ b.onclick=()=>select(p);return b}))}
+function boxes(id,all,on){$(id).replaceChildren(...Object.entries(all).map(([k,v])=>{const l=el('label'),i=el('input');i.type='checkbox';i.value=k;i.checked=on.includes(k);l.append(i,' '+v);return l}))}
+const toolMap=()=>Object.fromEntries(board.tools.map(t=>[t,t.replaceAll('_',' ')]));
+function fill(rel){boxes('clauses',board.clauses,rel.clauses);boxes('guards',board.guards,rel.guards);boxes('tools',toolMap(),rel.tools)}
+function select(p){pod=p;cards();$('pname').textContent=`${p.name} ${p.candidate.version}`;$('ptier').textContent=p.tier+' risk';$('pwhat').textContent=p.what;
+ $('pchange').textContent='In this release: '+p.change;fill(p.candidate);$('report').replaceChildren()}
+const picked=id=>[...$(id).querySelectorAll('input:checked')].map(i=>i.value);
+async function run(){const r=await api('/api/gate',{pod:pod.id,clauses:picked('clauses'),guards:picked('guards'),tools:picked('tools')});
+ const c=el('div','','card');c.append(el('span',r.verdict,vcls(r.verdict)),el('b',` ${pod.name} ${r.version}`));
+ const t=el('table'),h=el('tr');for(const k of['Check','NIST AI RMF','Result','Detail'])h.append(el('th',k));t.append(h);
+ for(const x of r.checks){const tr=el('tr'),res=el('td');res.append(el('span',x.ok?'pass':'fail','tag '+(x.ok?'ok':'bad')));tr.append(el('td',x.check),el('td',x.rmf),res,el('td',x.detail));t.append(tr)}c.append(t);
+ if(r.failures.length){const d=el('details');d.open=true;d.append(el('summary',`${r.failures.length} failing test cases`));
+  for(const f of r.failures.slice(0,6))d.append(el('div',`${f.id}: “${f.input}” → ${f.category==='sensitive_data'?'model saw the raw data':'“'+f.reply+'”'}`));c.append(d)}
+ if(r.verdict!=='BLOCKED'){const row=el('div','','row'),msg=el('div');c.append(el('p','Required sign-off: '+r.approvers.join(' and ')));
+  for(const role of r.approvers){const n=el('input');n.placeholder=role+' name';const b=el('button','Sign as '+role);
+   b.onclick=async()=>{try{const s=await api('/api/signoff',{pod:pod.id,role,name:n.value});msg.textContent=s.shipped?`Shipped ${r.version}.`:'Waiting for '+s.waiting_for.join(', ')}catch(e){msg.textContent=e.message}audit()};row.append(n,b)}
+  c.append(row,msg)}
+ $('report').replaceChildren(c);audit()}
+async function audit(){const a=await api('/api/audit?session_id='+sid);$('audit').replaceChildren(el('div',a.intact?'Hash chain intact':'Hash chain BROKEN','tag '+(a.intact?'ok':'bad')),
+ ...a.entries.map(e=>el('div',`#${e.n} ${e.who}: ${e.action} — ${e.subject} (${e.hash.slice(0,10)})`)))}
+$('run').onclick=run;
+$('reset').onclick=()=>select(pod);
+$('fix').onclick=()=>{fill({clauses:Object.keys(board.clauses),guards:Object.keys(board.guards),tools:pod.candidate.tools.filter(t=>t!=='change_prescription')});run()};
+$('ask').onclick=async()=>{const a=$('answer');a.textContent='Asking the model…';try{const r=await api('/api/ask',{text:$('q').value});
+ a.replaceChildren(el('p',`Removed before the model saw it: ${r.redacted.join(', ')||'nothing'}`),el('p','Model saw: '+r.model_saw));
+ if(r.caught.length)a.append(el('p','Reply blocked ('+r.caught.join(', ')+'). Model said: '+r.raw_reply,'tag bad'));
+ a.append(el('p','Answer: '+r.reply),el('small','['+r.label+']'))}catch(e){a.textContent=e.message}};
+(async()=>{board=await api('/api/board');select(board.pods[0])})();
+</script></main><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
