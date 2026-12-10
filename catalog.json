@@ -3023,5 +3023,10 @@
     "name": "terraform-change-rollback-gate",
     "tag": "Before terraform apply touches AWS, this answers two questions: how risky is the change, and how will you undo it if it goes wrong.",
     "url": "https://terraform-change-rollback-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "lab-pipeline-recovery-drill-tracker",
+    "tag": "A clinical lab that is moving from research to commercial work has to show, not just say, that it can recover.",
+    "url": "https://lab-pipeline-recovery-drill-tracker.demo.tanglement.ai"
   }
 ]

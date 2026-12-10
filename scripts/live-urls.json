@@ -599,5 +599,6 @@
  "tenant-inference-decision-desk": "https://tenant-inference-decision-desk.demo.tanglement.ai",
  "patient-record-access-monitor": "https://patient-record-access-monitor.demo.tanglement.ai",
  "platform-toil-agent": "https://platform-toil-agent.demo.tanglement.ai",
- "terraform-change-rollback-gate": "https://terraform-change-rollback-gate.demo.tanglement.ai"
+ "terraform-change-rollback-gate": "https://terraform-change-rollback-gate.demo.tanglement.ai",
+ "lab-pipeline-recovery-drill-tracker": "https://lab-pipeline-recovery-drill-tracker.demo.tanglement.ai"
 }
