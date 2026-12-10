@@ -116,7 +116,7 @@ $('aa').onclick = async () => {
   $('changes').querySelectorAll('button').forEach(b => b.onclick = () => select(b.dataset.key));
   const r = await get('/api/compare/trim');
   $('livetask').innerHTML = r.tasks.map(t => `<option value="${t.id}">${t.id} ${esc(t.title)}</option>`).join('');
-  $('livetask').value = 'T02';
+  $('livetask').value = 'T03';
   select('trim');
 })();
 </script>
