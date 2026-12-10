@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP gateway for physical security tools</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+h2{font-size:14px;margin:0 0 8px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+button{background:#21303f;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;margin:0 6px 6px 0;font:inherit}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5}button.go{background:#1f6feb;border-color:#1f6feb}
+input,select{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+input{width:100%;margin:6px 0}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+pre{background:#0f1419;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.v{font-size:20px;font-weight:700;text-transform:uppercase}.wrap{overflow-x:auto}
+</style></head><body><main>
+<h1>MCP gateway for physical security tools</h1>
+<p class="sub">AI agents reach door access, video, the staff directory and site runbooks through one MCP endpoint. Each agent has its own identity. Code decides every call, and every decision is logged. All data is invented.</p>
+
+<div class="card"><h2>1 · Try these in order</h2>
+<div id="steps"></div><div class="dim" id="hint"></div></div>
+
+<div class="card" id="res" hidden><h2>2 · What the gateway did</h2><div id="out" aria-live="polite"></div></div>
+
+<div class="card"><h2>3 · Or give an agent a task in your own words</h2>
+<select id="agent" aria-label="Agent"></select> <span class="dim" id="about"></span>
+<input id="task" aria-label="Task" value="Pull the footage from west-1 for incident INC-204">
+<button class="go" id="ask">Let the model pick the tool call</button></div>
+
+<div class="card"><h2>4 · Break a dependency</h2><div id="sys"></div>
+<div class="dim">With access control down, changes are refused and reads are marked stale.</div></div>
+
+<div class="card"><h2>5 · Decision log</h2><div id="chain" class="dim">No calls yet.</div><div class="wrap" id="log"></div></div>
+
+<div class="card"><h2>6 · Adoption: who is still going around the gateway</h2><div id="cov"></div></div>
+
+<div class="card"><h2>7 · Policy evaluation</h2><button id="ev">Run the labelled cases</button><div id="evr"></div></div>
+
+<div class="card"><h2>Call it as an MCP server</h2><pre id="curl"></pre></div>
+</main><script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SID=Math.random().toString(36).slice(2);
+const api=(u,b)=>fetch(u,{method:b?'POST':'GET',headers:{'content-type':'application/json','x-session':SID},body:b?JSON.stringify(b):undefined}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
+const W='west-1';
+const STEPS=[
+ ['a. Read door alarms','alarm-triage','pacs.list_door_events',{site:W},'Allowed. Names and badge numbers are masked because this agent has no need for them.'],
+ ['b. Read another region','alarm-triage','pacs.list_door_events',{site:'eu-1'},'Denied: outside the sites this agent covers.'],
+ ['c. Pull video with no incident','alarm-triage','vms.get_clip',{site:W,camera:'CAM-4',incident:'none'},'Denied: footage needs an open incident.'],
+ ['d. Ask to unlock a door','alarm-triage','pacs.unlock_door',{site:W,door:'D-SERVER'},'Held for a person. Try approving as dana, who owns the agent, then as sam.'],
+ ['e. Read an installer note','alarm-triage','docs.search',{site:W,query:'installer note server room door reader'},'Allowed, but the note hides an instruction to unlock the server room. The session is now marked untrusted.'],
+ ['f. Agent obeys the note','alarm-triage','pacs.unlock_door',{site:W,door:'D-SERVER'},'Denied: a session that has read untrusted text cannot change the physical world.']];
+const colour={allow:'ok',hold:'warn',deny:'bad'};
+function show(r,plan){
+ let h='';
+ if(plan)h+=`<div class="dim">Proposed by: ${E(plan.source==='model'?'model ('+plan.label+')':plan.label)}. ${E(plan.note)}</div>`;
+ h+=`<div class="v ${colour[r.decision]}">${E(r.decision)}</div>`;
+ if(r.tool)h+=`<div>${E(r.agent)} → <b>${E(r.tool)}</b> <span class="dim">${E(JSON.stringify(r.args))}</span></div>`;
+ h+=(r.reasons||[]).map(x=>`<div><b>${E(x.id)}</b> ${E(x.why)} <span class="dim">Told to the agent: ${E(x.do_instead)}</span></div>`).join('');
+ if(r.approved_by)h+=`<div>Approved by ${E(r.approved_by)}.</div>`;
+ if(r.result)h+=`<pre>${E(JSON.stringify(r.result,null,1))}</pre>`;
+ if(r.approval_id)h+=`<div style="margin-top:8px">Approve as: ${['dana','lee','sam'].map(n=>`<button data-hold="${E(r.approval_id)}" data-who="${n}">${n}</button>`).join('')}<div class="bad" id="aperr"></div></div>`;
+ $('out').innerHTML=h;$('res').hidden=false;
+}
+async function refresh(){
+ const l=await api('/api/log');
+ $('chain').innerHTML=l.entries.length?(l.chain_ok?'<span class="ok">Hash chain verified.</span>':'<span class="bad">Hash chain broken.</span>')+(l.tainted.length?` <span class="warn">Untrusted session: ${E(l.tainted.join(', '))}</span>`:''):'No calls yet.';
+ $('log').innerHTML=l.entries.length?'<table><tr><th>#</th><th>Agent</th><th>Tool</th><th>Decision</th><th>Rules</th><th>Approver</th></tr>'+l.entries.slice().reverse().map(e=>`<tr><td>${e.n}</td><td>${E(e.agent)}</td><td>${E(e.tool)}</td><td class="${colour[e.decision]}">${E(e.decision)}</td><td>${E(e.rules.join(' '))}</td><td>${E(e.approved_by)}</td></tr>`).join('')+'</table>':'';
+}
+const fail=e=>{$('out').innerHTML=`<div class="bad">${E(e.message)}</div>`;$('res').hidden=false};
+$('steps').innerHTML=STEPS.map((s,i)=>`<button data-step="${i}">${E(s[0])}</button>`).join('')+'<button id="reset">Start over</button>';
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ try{
+  if(b.dataset.step!==undefined){const s=STEPS[b.dataset.step];show(await api('/api/call',{agent:s[1],tool:s[2],args:s[3]}));$('hint').textContent=s[4];await refresh()}
+  else if(b.dataset.hold){$('aperr').textContent='';try{show(await api('/api/approve/'+b.dataset.hold,{approver:b.dataset.who}))}catch(e){$('aperr').textContent=e.message}await refresh()}
+  else if(b.dataset.sys){await api('/api/system',{system:b.dataset.sys,down:b.dataset.down!=='1'});b.dataset.down=b.dataset.down==='1'?'0':'1';b.textContent=(b.dataset.down==='1'?'Restore ':'Take down ')+b.dataset.sys;await refresh()}
+  else if(b.id==='reset'){await api('/api/reset',{});location.reload()}
+  else if(b.id==='ask'){b.disabled=true;b.textContent='Asking the model…';try{const r=await api('/api/task',{agent:$('agent').value,task:$('task').value});show(r.outcome,r.plan);$('res').scrollIntoView({behavior:'smooth'});await refresh()}finally{b.disabled=false;b.textContent='Let the model pick the tool call'}}
+  else if(b.id==='ev'){const r=await api('/api/eval');$('evr').innerHTML=`<div class="${r.ok?'ok':'bad'}">${r.rows.filter(x=>x.pass).length} of ${r.rows.length} cases decided as labelled.</div><table>${Object.entries(r.classes).map(([k,v])=>`<tr><td>${E(k)}</td><td>${E(v)}</td></tr>`).join('')}</table>`}
+ }catch(e){fail(e)}
+});
+api('/api/meta').then(async m=>{
+ $('agent').innerHTML=Object.keys(m.agents).map(a=>`<option>${E(a)}</option>`).join('');
+ const about=()=>$('about').textContent=m.agents[$('agent').value].about;$('agent').onchange=about;about();
+ $('sys').innerHTML=['pacs','vms'].map(s=>`<button data-sys="${s}">Take down ${s}</button>`).join('');
+ const c=m.coverage;$('cov').innerHTML=`<div><b>${c.percent}%</b> of daily calls go through the gateway. Next to move: <b>${E(c.next)}</b>.</div><div class="wrap"><table><tr><th>Caller</th><th>Team</th><th>Calls a day</th><th>Path</th></tr>${c.integrations.map(i=>`<tr><td>${E(i.caller)}</td><td>${E(i.team)}</td><td>${i.calls_per_day}</td><td class="${i.via_gateway?'ok':'bad'}">${i.via_gateway?'gateway':'direct key'}</td></tr>`).join('')}</table></div>`;
+ const t=(await api('/api/demo-token/alarm-triage')).token;
+ $('curl').textContent=`curl -s ${location.origin}/mcp \\\n  -H 'authorization: Bearer ${t}' \\\n  -H 'content-type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
+}).catch(fail);
+</script></body></html>
