@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cash advance statement underwriter</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;padding:18px 24px;max-width:1200px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+button{cursor:pointer;font:inherit}
+.case{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--fg);padding:8px 10px;border-radius:6px;margin-bottom:6px}
+.case.on{border-color:var(--acc);background:#1b2838}.case small{display:block;color:var(--mute)}
+.act{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 14px;font-weight:600;margin-right:8px}
+.alt{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:6px 12px;margin-right:8px}
+textarea{width:100%;height:150px;background:#0b1016;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+select,input{background:#0b1016;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+.verdict{font-size:26px;font-weight:700}.OFFER{color:var(--ok)}.DECLINE{color:var(--bad)}.REFER{color:var(--warn)}
+.rule{display:flex;gap:8px;padding:6px;border-bottom:1px solid var(--line);cursor:pointer}.rule:hover,.rule.on{background:#1b2838}.rule b.m{min-width:18px}
+.ok{color:var(--ok)}.no{color:var(--bad)}.note{color:var(--mute);font-size:13px}
+.scroll{max-height:340px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+tr.hit{background:#2b3a1f}pre{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;font-size:12.5px}
+.q{padding:8px 0;border-bottom:1px solid var(--line)}
+</style></head><body>
+<header><h1>Cash advance statement underwriter</h1><p>Reads a business bank statement and decides: offer, decline, or send to a person. The AI suggests what unclear deposits are. Code does every sum. Every rule shows the lines behind it.</p></header>
+<main><aside>
+<div class="panel"><h2>Applications</h2><div id="cases"></div></div>
+<div class="panel"><h2>Tests (run now, no model)</h2><div id="eval" class="note">loading</div></div>
+</aside><section>
+<div class="panel" id="res"><p class="note">Reading the statement...</p></div>
+<div class="panel" id="unclear" hidden></div>
+<div class="panel"><h2>Statement lines <span class="note" id="hl"></span></h2><div class="scroll" id="lines"></div></div>
+<div class="panel"><h2>Statement text (edit it or paste your own)</h2><textarea id="text" spellcheck="false"></textarea><p><button class="act" id="go">Underwrite this text</button><span class="note">All data is made up. Do not paste a real statement.</span></p></div>
+<div class="panel"><h2>Approved offers (CRM and email are simulated)</h2><div id="audit" class="note">Nothing approved yet.</div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let cases=[],confirmed={},result=null,sugg={},source="";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>"$"+n.toLocaleString("en-US");
+async function api(u,b){const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:undefined);const d=await r.json();if(!r.ok)throw new Error(typeof d.detail=="string"?d.detail:"request rejected");return d}
+async function init(){
+ cases=await api("/api/cases");$("cases").innerHTML=cases.map(c=>`<button class="case" data-id="${c.id}"><b>${esc(c.title)}</b><small>${esc(c.blurb)}</small></button>`).join("");
+ document.querySelectorAll(".case").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+ await pick(cases[0].id);loadAudit();
+ const e=await api("/api/eval");$("eval").innerHTML=`<b class="${e.gate?'ok':'no'}">${e.passed}/${e.total} pass</b><table>`+e.rows.map(r=>`<tr><td>${esc(r.id)}</td><td class="${r.ok?'ok':'no'}">${esc(r.got)}</td></tr>`).join("")+"</table>";
+}
+async function pick(id){const c=cases.find(c=>c.id==id);document.querySelectorAll(".case").forEach(b=>b.classList.toggle("on",b.dataset.id==id));$("text").value=c.text;await fresh()}
+async function fresh(){confirmed={};sugg={};source="";await run()}
+async function run(){
+ try{result=await api("/api/underwrite",{text:$("text").value,confirmed})}catch(e){$("res").innerHTML=`<p class="no">${esc(e.message)}</p>`;$("lines").innerHTML="";$("unclear").hidden=true;return}
+ const r=result,o=r.offer;
+ $("res").innerHTML=`<h2>${esc(r.business)} · ${r.months} months</h2><div class="verdict ${r.decision}" id="verdict">${r.decision}</div><p>${esc(r.why)}</p>`+
+ (o?`<p><b>Advance ${money(o.advance)}</b> · payback ${money(o.payback)} · ${money(o.daily_debit)} per business day</p><p><input id="who" placeholder="Your name" value="Reviewer"> <button class="act" id="ap">Approve offer</button></p><div id="sent"></div>`:"")+
+ `<h2>Rules (click one to see its lines)</h2>`+r.rules.map((x,i)=>`<div class="rule" data-i="${i}"><b class="m ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'}</b><div style="flex:1"><b>${esc(x.name)}</b>: ${esc(x.value)} <span class="note">(${esc(x.limit)})</span></div><span class="note">${x.lines.length?x.lines.length+" lines":""}</span></div>`).join("");
+ document.querySelectorAll(".rule").forEach(d=>d.onclick=()=>{document.querySelectorAll(".rule").forEach(e=>e.classList.toggle("on",e==d));const x=r.rules[d.dataset.i];lines(x.lines);$("hl").textContent=x.lines.length?"· highlighted: "+x.name:"· this figure uses every day's closing balance"});
+ if($("ap"))$("ap").onclick=async()=>{$("ap").disabled=true;try{const a=await api("/api/approve",{text:$("text").value,confirmed,reviewer:$("who").value||"Reviewer"});$("sent").innerHTML=`<p class="ok"><b>Approved.</b> Nothing was sent: this is what would go out.</p><pre>CRM note\n${esc(a.crm_note)}\n\nEmail draft\n${esc(a.email_draft)}</pre>`;loadAudit()}catch(e){$("sent").innerHTML=`<p class="no">${esc(e.message)}</p>`}};
+ unclear();lines([]);$("hl").textContent="";
+}
+function unclear(){
+ const open=result.lines.filter(l=>l.amount>0&&(l.label=="unknown"||l.by=="person"));$("unclear").hidden=!open.length;if(!open.length)return;
+ $("unclear").innerHTML=`<h2>Unclear deposits: a person decides</h2><p><button class="alt" id="ask">Ask the AI what these are</button><span class="note" id="src">${esc(source)}</span></p>`+open.map(l=>{const s=sugg[l.n];return `<div class="q">Line ${l.n} · ${money(l.amount)} · ${esc(l.desc)}<br>${s?`<span class="note">AI suggests <b>${esc(s.label)}</b>: ${esc(s.reason)}</span><br>`:""}<select data-n="${l.n}">${["unknown","sales","transfer","advance"].map(v=>`<option ${l.label==v?"selected":""}>${v}</option>`).join("")}</select> <span class="note">your call</span></div>`}).join("");
+ $("ask").onclick=async()=>{$("ask").disabled=true;$("src").textContent="Asking the shared small model (can take up to a minute)...";try{const d=await api("/api/suggest",{text:$("text").value});source=d.source;sugg=Object.fromEntries(d.suggestions.map(s=>[s.line,s]));unclear()}catch(e){$("src").textContent=e.message;$("ask").disabled=false}};
+ document.querySelectorAll("#unclear select").forEach(s=>s.onchange=()=>{if(s.value=="unknown")delete confirmed[s.dataset.n];else confirmed[s.dataset.n]=s.value;run()});
+}
+function lines(hit){
+ $("lines").innerHTML="<table><tr><th>#</th><th>date</th><th>description</th><th>amount</th><th>balance</th><th>deposit is</th></tr>"+result.lines.map(l=>`<tr id="l${l.n}" class="${hit.includes(l.n)?'hit':''}"><td>${l.n}</td><td>${l.date}</td><td>${esc(l.desc)}</td><td>${l.amount.toFixed(2)}</td><td>${l.balance.toFixed(2)}</td><td>${esc(l.label)}${l.by=="person"?" (person)":""}</td></tr>`).join("")+"</table>";
+ if(hit.length){const row=$("l"+hit[0]);$("lines").scrollTop=row.offsetTop-40}
+}
+async function loadAudit(){const a=await api("/api/audit");if(a.length)$("audit").innerHTML="<table><tr><th>time (UTC)</th><th>business</th><th>advance</th><th>approved by</th></tr>"+a.map(x=>`<tr><td>${x.at}</td><td>${esc(x.business)}</td><td>${money(x.advance)}</td><td>${esc(x.reviewer)}</td></tr>`).join("")+"</table>"}
+$("go").onclick=()=>{document.querySelectorAll(".case").forEach(b=>b.classList.remove("on"));fresh()};
+init();
+</script><p style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;opacity:.75;text-align:center">AI suggestions are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
