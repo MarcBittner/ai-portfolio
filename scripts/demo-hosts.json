@@ -274,6 +274,7 @@
  "signup-billing-event-flow": "B",
  "sim-swap-port-out-guard": "A",
  "single-tenant-launch-review": "A",
+ "site-log-change-order-check": "B",
  "site-security-mcp-gateway": "B",
  "soc2-evidence-collector": "A",
  "social-signal-mcp": "B",
