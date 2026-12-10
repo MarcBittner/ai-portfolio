@@ -1,0 +1,45 @@
+v1:
+  note: Live. Exact header names only.
+  author: sam
+  prompt: Map each field to the column that holds it, using the column names.
+  match: exact
+  check_values: false
+  hints:
+    member_id: [empid, employeeid, memberid]
+    employer: [company, employer, employername]
+    hire_date: [hiredate, startdate]
+    employment: [status, employmenttype]
+    state: [state, st, workstate]
+    pet_species: [pettype, species]
+    pet_age: [petage]
+v2:
+  note: Candidate. Wider header list, and every pick must agree with the values.
+  author: priya
+  prompt: >-
+    Map each field to the column that holds it. Judge by the sample values as well as the name.
+    Omit a field if no column clearly holds it.
+  match: exact
+  check_values: true
+  infer_from_values: [pet_species, state]
+  hints:
+    member_id: [empid, employeeid, memberid, eeid, subscriberno, workerid]
+    employer: [company, employer, employername, groupname, client, org]
+    hire_date: [hiredate, startdate, doh, datehired, servicedate]
+    employment: [status, employmenttype, class, emptype, worktype]
+    state: [state, st, workstate, residencestate]
+    pet_species: [pettype, species, animal]
+    pet_age: [petage, animalage, ageyrs]
+v3:
+  note: Candidate. "Always answer" prompt with loose name matching.
+  author: sam
+  prompt: Map every field to a column. Always give your best guess; never leave a field out.
+  match: contains
+  check_values: false
+  hints:
+    member_id: [id, "no"]
+    employer: [company, employer, group, client, org]
+    hire_date: [date, doh, hired]
+    employment: [status, type, class]
+    state: [st]
+    pet_species: [pet, species, animal]
+    pet_age: [age]

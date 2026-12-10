@@ -1,0 +1,6 @@
+{"enrollment": {"employees": [
+  {"id": "BP-1", "org": {"name": "Summit Freight"}, "hired": "20200117", "type": "salaried", "home": {"state": "CO"}, "pet": {"kind": "dog", "years": 5}},
+  {"id": "BP-2", "org": {"name": "Summit Freight"}, "hired": "20240503", "type": "hourly", "home": {"state": "UT"}, "pet": {"kind": "cat", "years": 2}},
+  {"id": "BP-3", "org": {"name": "Summit Freight"}, "hired": "20220908", "type": "salaried", "home": {"state": "CO"}, "pet": {"kind": "rabbit", "years": 3}},
+  {"id": "BP-4", "org": {"name": "Summit Freight"}, "hired": "20180226", "type": "salaried", "home": {"state": "AZ"}, "pet": {"kind": "cat", "years": 10}}
+]}}

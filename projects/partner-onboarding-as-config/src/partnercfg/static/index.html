@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner onboarding as configuration</title>
+<style>
+:root{--ink:#1c2430;--mut:#5d6878;--line:#d9dee7;--ok:#17703f;--bad:#a8261d;--acc:#2a4fb0}
+body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:#f6f7f9;margin:0}
+main{max-width:1040px;margin:0 auto;padding:20px}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
+.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+button{font:inherit;padding:6px 13px;border-radius:6px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff}button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+textarea{width:100%;box-sizing:border-box;height:330px;font:12.5px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.wide{overflow-x:auto}input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Partner onboarding as configuration</h1>
+<p class="mut">A pet benefits program sold through employers: each benefits administrator sends its own file, renews on its own cadence and has its own eligibility rules. Here all of that is one YAML file per partner, run by one engine. All data is invented.</p>
+
+<section><h2>1. Three partners, one engine</h2>
+<div class="row" id="tabs"></div>
+<div class="two"><div><b>Partner file</b><textarea id="file" spellcheck="false"></textarea></div>
+<div><b>Partner config (edit it)</b><textarea id="cfg" spellcheck="false"></textarea></div></div>
+<div class="row"><button class="main" id="run">Run file through config</button>
+<button id="propose" hidden>Draft a config from this file</button>
+<button id="activate" disabled>Activate partner</button><span id="status" class="mut"></span></div>
+<div id="proposal"></div><div id="result" class="wide"></div></section>
+
+<section><h2>2. Who may change what the model does</h2>
+<p class="mut">The prompt that drafts a mapping is versioned. A new version replaces the live one only if it scores no worse on labelled partner files, makes no mistake on a field that decides eligibility, and someone other than its author approves it. Scores here come from each version's deterministic strategy, so they are the same on every run.</p>
+<div id="versions" class="wide"></div>
+<div class="row"><label>Approver <input id="approver" value="lee"></label></div>
+<div id="log"></div></section>
+<p class="mut">Code and design notes: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/partner-onboarding-as-config">README, technical details</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const visitor=Math.random().toString(36).slice(2);
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-visitor-id':visitor},body:body&&JSON.stringify(body)});return r.json()}
+let partners=[],current;
+function select(p){current=p;$('file').value=p.file;$('cfg').value=p.config;$('result').innerHTML='';$('proposal').innerHTML='';$('status').textContent='';$('activate').disabled=true;
+ $('propose').hidden=p.id!=='cedar';$('run').disabled=!p.config;
+ if(!p.config)$('status').textContent='No config yet. Draft one from the file.';
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.id===p.id)}
+async function run(){const r=await api('api/run',{config:$('cfg').value,file:$('file').value});$('activate').disabled=!r.can_activate;
+ if(r.errors.length){$('status').innerHTML='<span class="bad">Config refused</span>';$('result').innerHTML='<ul class="bad">'+r.errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';return}
+ const names=r.members.length?Object.keys(r.members[0].products):[];
+ $('status').innerHTML=`${r.members.length} members loaded, ${r.rejects.length} rejected, next renewal ${r.renewal_date}. `+(r.can_activate?'<span class="ok">Ready to activate</span>':'<span class="bad">Too many rejects to activate</span>');
+ $('result').innerHTML=(r.rejects.length?'<ul class="bad">'+r.rejects.map(x=>`<li>Row ${x.row}: ${esc(x.reason)}</li>`).join('')+'</ul>':'')+
+ '<table><tr><th>Member</th><th>Group</th><th>Pet</th>'+names.map(n=>'<th>'+esc(n.replace('_',' and '))+'</th>').join('')+'</tr>'+
+ r.members.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.group)}</td><td>${esc(m.pet)}</td>`+names.map(n=>m.products[n].length?`<td class="bad">no: ${esc(m.products[n].join('; '))}</td>`:'<td class="ok">eligible</td>').join('')+'</tr>').join('')+'</table>'}
+async function propose(){$('propose').disabled=true;$('status').textContent='Asking the model (a small free model, this can take a minute)…';
+ const r=await api('api/propose',{file:$('file').value});$('propose').disabled=false;
+ if(r.error){$('status').textContent=r.error;return}
+ $('cfg').value=r.config;$('run').disabled=false;
+ const m=r.model;const who=m&&!m.error?`Model answered (${esc(m.label||m.tier)}).`:`No model answer (${esc(m?m.error:'off')}); the rules of prompt ${r.version} drafted this.`;
+ $('status').textContent='Draft ready. Review it, then run.';
+ $('proposal').innerHTML=`<p>${who} Live prompt: <b>${r.version}</b>.</p><table><tr><th>Field</th><th>Column</th><th>Decided by</th></tr>`+
+ ['member_id','employer','hire_date','employment','state','pet_species','pet_age'].map(f=>{const x=r.fields[f];return `<tr><td>${f}</td><td>${x?esc(x.column):'<span class="bad">TODO: type the column name in the config</span>'}</td><td>${x?x.by:'a person'}</td></tr>`}).join('')+'</table>'+
+ (r.refused.length?'<p>Model picks refused by code:</p><ul class="bad">'+r.refused.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>':'')}
+function board(b){$('versions').innerHTML='<table><tr><th>Version</th><th>Fields correct</th><th>Wrong</th><th>Left blank</th><th>Est. cost per 1,000 decisions</th><th>Gate</th><th></th></tr>'+
+ b.versions.map(v=>`<tr><td><b>${v.id}</b> by ${esc(v.author)}<br><span class="mut">${esc(v.note)}</span><br><details><summary>prompt</summary>${esc(v.prompt)}</details></td><td>${v.correct}/${v.total}</td><td>${v.wrong}</td><td>${v.missing}</td><td>$${v.usd_per_1000_decisions.toFixed(3)} <span class="mut">(${v.tokens_per_decision} tokens each, at an assumed $${b.usd_per_million_tokens}/M)</span></td><td>${v.live?'<b class="ok">live</b>':v.blocked.length?`<span class="bad">blocked</span><details><summary>${v.blocked.length} reasons</summary><ul>${v.blocked.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:'<span class="ok">passes</span>'}</td><td>${v.live?'':`<button data-v="${v.id}">Promote ${v.id}</button>`}</td></tr>`).join('')+'</table>';
+ $('log').innerHTML=b.log.length?'<b>Decision log</b><ul>'+b.log.slice().reverse().map(e=>`<li class="${e.result==='promoted'?'ok':'bad'}">#${e.n} ${e.version} over ${e.replaces}, approver ${esc(e.approver)}: ${e.result}${e.reasons.length?'. '+esc(e.reasons[0])+(e.reasons.length>1?` (+${e.reasons.length-1} more)`:''):''}</li>`).join('')+'</ul>':'';
+ for(const btn of $('versions').querySelectorAll('button'))btn.onclick=async()=>board(await api('api/promote',{version:btn.dataset.v,approver:$('approver').value}))}
+$('run').onclick=run;$('propose').onclick=propose;
+$('activate').onclick=()=>{$('status').innerHTML=`<span class="ok">${esc(current.id)} activated from config. No code changed.</span>`;$('activate').disabled=true};
+$('cfg').oninput=()=>{$('activate').disabled=true;$('run').disabled=!$('cfg').value.trim()};
+(async()=>{partners=(await api('api/partners')).partners;
+ for(const p of partners){const b=document.createElement('button');b.textContent=p.label;b.dataset.id=p.id;b.onclick=()=>{select(p);if(p.config)run()};$('tabs').appendChild(b)}
+ select(partners[0]);run();board(await api('api/prompts'))})();
+</script></body></html>

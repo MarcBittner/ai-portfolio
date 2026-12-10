@@ -1,0 +1,7 @@
+Subscriber No|Client|Enrollment Date|Date Hired|Class|Residence State|Pet Status|Species|Age Yrs
+C0001|Birch Labs|2026-06-01|2022-02-10|FT|TX|active|dog|3
+C0002|Birch Labs|2026-06-01|2023-08-21|FT|NY|active|cat|7
+C0003|Birch Labs|2026-06-01|2026-06-12|PT|NY|active|dog|1
+C0004|Birch Labs|2026-06-01|2015-11-04|FT|TX|active|dog|13
+C0005|Birch Labs|2026-06-01|2020-04-17|CT|FL|active|cat|5
+C0006|Birch Labs|2026-06-01|2021-09-29|FT|FL|active|cat|2
