@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 727 demos run as free
+environment variables. All 734 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 727 demos run as **free live demos on Render**. The LLM-backed demos route
+All 734 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -911,6 +911,12 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 723 | **travel-agent-redteam-console** | An AI agent that can cancel trips, refund cards and spend loyalty points will be attacked, and the partner who puts it in front of customers will ask for proof that it holds. | FastAPI · UI · LLM | [open ↗](https://travel-agent-redteam-console.demo.tanglement.ai) | [README](projects/travel-agent-redteam-console/README.md) |
 | 724 | **underwriting-queue-triage** | An underwriter starts the day with a stack of commercial property submissions. An agent sorts them, says which can be quoted, which need a senior underwriter and which are outside appetite, and shows the guideline behind each call. | FastAPI · UI · LLM | [open ↗](https://underwriting-queue-triage.demo.tanglement.ai) | [README](projects/underwriting-queue-triage/README.md) |
 | 725 | **advance-statement-underwriter** | Reads a business bank statement for a cash advance: AI suggests what unclear deposits are, tested code makes the decision and shows the lines behind every rule. | FastAPI · UI · LLM | [open ↗](https://advance-statement-underwriter.demo.tanglement.ai) | [README](projects/advance-statement-underwriter/README.md) |
+| 726 | **advisor-lead-routing-desk** | A family fills in a form asking for help finding senior care. This app captures the lead once, has a model summarise it, routes it to the right advisor, and shows every step as it happens. | Python · UI · LLM | [open ↗](https://advisor-lead-routing-desk.demo.tanglement.ai) | [README](projects/advisor-lead-routing-desk/README.md) |
+| 727 | **agent-kill-chain-prover** | A prompt injection that makes an AI agent say something odd is not yet a finding. This demo replays each attack against a support copilot with real-looking tools and counts it only when something happens: customer data arrives at the attacker's server, a note lands in the agent's memory, or money moves. | FastAPI · UI · LLM | [open ↗](https://agent-kill-chain-prover.demo.tanglement.ai) | [README](projects/agent-kill-chain-prover/README.md) |
+| 728 | **behavior-graph-hunt-agent** | A hunting agent for the attacker who is already inside, using a valid account and no malware. | FastAPI · UI · LLM | [open ↗](https://behavior-graph-hunt-agent.demo.tanglement.ai) | [README](projects/behavior-graph-hunt-agent/README.md) |
+| 729 | **demurrage-invoice-auditor** | Is this freight invoice right? Shippers are billed demurrage when a container sits at the terminal too long and detention when the empty box comes back late. | FastAPI · UI · LLM | [open ↗](https://demurrage-invoice-auditor.demo.tanglement.ai) | [README](projects/demurrage-invoice-auditor/README.md) |
+| 730 | **field-station-access-desk** | A technician needs to restart the uplink on a ground station in the mountains, and the link there drops for hours. | FastAPI · UI · LLM | [open ↗](https://field-station-access-desk.demo.tanglement.ai) | [README](projects/field-station-access-desk/README.md) |
+| 731 | **support-reply-writing-assistant** | A support agent types a reply. The assistant finishes their phrases, fixes spelling, tone and risky promises, and can ask a language model for more. | FastAPI · UI · LLM | [open ↗](https://support-reply-writing-assistant.demo.tanglement.ai) | [README](projects/support-reply-writing-assistant/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
