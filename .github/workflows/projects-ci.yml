@@ -1445,3 +1445,17 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - run: go run ./cmd/containbox eval
+
+  virtual-card-authorization-desk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/virtual-card-authorization-desk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval
