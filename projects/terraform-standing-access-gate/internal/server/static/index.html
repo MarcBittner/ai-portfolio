@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform standing access gate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Terraform standing access gate</h1>
+  <p>Zero standing privilege, enforced as policy-as-code in the pull request. A Terraform change that grants permanent AWS access is blocked, and a just-in-time grant is written to replace it. <b>Rules decide. The model only reads the request.</b></p>
+</header>
+<main>
+<section>
+  <h2>1. The pull request</h2>
+  <div id="prs" class="row"></div>
+  <div id="verdict" class="verdict"></div>
+  <p id="about"></p>
+  <div id="files"></div>
+</section>
+<section>
+  <h2>2. Suggested instead: a just-in-time grant</h2>
+  <p>The model reads what the person needs. Code picks the actions and resources, caps the time at 4 hours, requires MFA and a second person, and runs the same gate over the Terraform it writes.</p>
+  <label>Requester <input id="who" value="dana"></label>
+  <textarea id="need" rows="2" aria-label="What is needed"></textarea>
+  <div class="row">
+    <button id="suggest">Suggest a just-in-time grant</button>
+    <button class="ghost" id="broad">Try an over-broad ask</button>
+  </div>
+  <div id="grant"></div>
+  <pre id="audit" hidden></pre>
+</section>
+<section>
+  <h2>3. Check your own Terraform</h2>
+  <textarea id="own" rows="6" spellcheck="false">resource "aws_iam_role" "ci" {
+  max_session_duration = 43200
+}</textarea>
+  <div class="row"><button id="check">Run the gate</button></div>
+  <div id="ownOut"></div>
+</section>
+<section>
+  <h2>4. Kubernetes admission: the same engine at the cluster door</h2>
+  <p>This posts a real <code>AdmissionReview</code> to <code>/admit</code>. Edit the pod and try again.</p>
+  <textarea id="pod" rows="9" spellcheck="false"></textarea>
+  <div class="row"><button id="admit">Send to admission webhook</button></div>
+  <pre id="admitOut" hidden></pre>
+</section>
+<section>
+  <h2>5. Policy tests</h2>
+  <p>Labelled cases written alongside the rules. A full score means nothing broke; it is not an accuracy benchmark.</p>
+  <table id="eval"></table>
+</section>
+<footer>All names and accounts are invented. Nothing here touches a real cloud or cluster. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/terraform-standing-access-gate#technical-details">Technical details</a></footer>
+</main>
+<script src="app.js"></script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>

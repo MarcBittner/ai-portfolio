@@ -1725,6 +1725,11 @@
     "url": "https://risk-agent-eval-gate.demo.tanglement.ai"
   },
   {
+    "name": "terraform-standing-access-gate",
+    "tag": "Zero standing privilege as policy-as-code: a Terraform change granting permanent AWS access is blocked and a time-boxed, MFA-required just-in-time grant is written to replace it (Go).",
+    "url": "https://terraform-standing-access-gate.demo.tanglement.ai"
+  },
+  {
     "name": "access-change-pr-gate",
     "tag": "Merge gate for IAM, Kubernetes RBAC and workload changes: rules block, model-proposed fixes are re-checked, admission webhook, approved just-in-time access (Go).",
     "url": "https://access-change-pr-gate.demo.tanglement.ai"
