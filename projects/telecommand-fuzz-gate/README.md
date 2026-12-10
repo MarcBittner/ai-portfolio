@@ -1,4 +1,4 @@
-# Telecommand fuzz gate
+# Telecommand fuzzing gate
 
 An attacker's test that runs on every release of a spacecraft command parser, so a weakness is found
 before the release ships and stays found afterwards.
