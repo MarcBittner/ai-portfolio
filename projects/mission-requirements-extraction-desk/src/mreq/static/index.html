@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission requirements desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0b0f17;--panel:#141b27;--line:#273247;--fg:#e7edf6;--mute:#8d9bb3;--ok:#3fb950;--bad:#f85149;--warn:#e3b341;--acc:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:var(--mute);max-width:820px}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;padding:18px 24px;max-width:1280px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:12px}header{padding:14px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 10px}
+button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.act{background:var(--acc);color:#04101f;border-color:var(--acc);font-weight:600}button:disabled{opacity:.5;cursor:default}
+.missions button{display:block;width:100%;text-align:left;margin-bottom:6px}.missions button.on{border-color:var(--acc);background:#1a2740}.missions small{display:block;color:var(--mute)}
+textarea,input{width:100%;background:#080c13;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px/1.5 ui-monospace,monospace}
+label.doc{display:block;color:var(--mute);font-size:13px;margin:8px 0 3px}
+.field{border:1px solid var(--line);border-radius:7px;padding:10px;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;border-radius:10px;padding:1px 9px;border:1px solid currentColor}
+.confirmed,.reviewed,.ok{color:var(--ok)}.unclear,.missing{color:var(--warn)}.conflict,.no{color:var(--bad)}
+.quote{font-size:13px;color:var(--mute);border-left:2px solid var(--line);padding-left:8px;margin-top:5px;overflow-wrap:anywhere}
+.review{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px;margin-top:8px}
+@media(max-width:560px){.review{grid-template-columns:minmax(0,1fr)}}
+.cands{margin-top:8px}.cands button{margin:0 6px 4px 0;font-size:13px;padding:3px 10px}
+.bus{border:1px solid var(--line);border-radius:7px;padding:10px;margin-bottom:8px}.bus.pick{border-color:var(--ok);background:#12241a}
+.bus div{font-size:13px}.note{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+</style></head><body>
+<header><h1>Mission requirements desk</h1><p>Turns the documents a satellite customer sends into a requirement set an engineer can trust. Conflicting, vague and missing numbers go to a person; a spacecraft bus is sized only when every field is settled. All data is made up.</p></header>
+<main>
+<section>
+<div class="panel missions"><h2>1. Pick a mission</h2><div id="missions"></div></div>
+<div class="panel"><h2>2. The documents (editable)</h2><div id="docs"></div>
+<p><button class="act" id="go">Extract requirements</button> <button id="gom">Ask the model too</button></p><div id="modelout" class="note"></div></div>
+<div class="panel"><h2>Try to fool the checker</h2><p class="note">Wrong answers a model could give. Each must be rejected.</p><div id="bad"></div><div id="badout" class="note"></div></div>
+</section>
+<section>
+<div class="panel"><h2>3. Requirements and review</h2><p id="summary"></p><div id="fields"></div></div>
+<div class="panel"><h2>4. Spacecraft bus sizing</h2><div id="design"></div></div>
+<div class="panel"><h2>Review log</h2><div id="audit" class="note">Nothing reviewed yet.</div></div>
+<div class="panel"><h2>Eval (offline, reproducible)</h2><div id="eval" class="note">loading</div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let missions=[],cur=null,run=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function call(url,body,method){const r=await fetch(url,{method:method||(body?"POST":"GET"),headers:{"content-type":"application/json"},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail=="string"?d.detail:"check the value and add a short note");return d}
+function docs(){return cur.docs.map(d=>({id:d.id,title:d.title,text:$("doc-"+d.id).value}))}
+async function pick(id){cur=missions.find(m=>m.id==id);document.querySelectorAll(".missions button").forEach(b=>b.classList.toggle("on",b.dataset.id==id));
+ $("docs").innerHTML=cur.docs.map(d=>`<label class="doc" for="doc-${d.id}">${esc(d.title)} · ${d.id}</label><textarea id="doc-${d.id}" rows="${d.text.split("\n").length+1}">${esc(d.text)}</textarea>`).join("");
+ $("modelout").innerHTML="";await extract()}
+async function extract(){run=await call("/api/extract",{mission:cur.id,docs:docs()});render()}
+function render(){
+ $("summary").innerHTML=run.open?`<b class="unclear">${run.open} of ${run.fields.length} fields need an engineer.</b>`:`<b class="ok">All ${run.fields.length} fields are settled.</b>`;
+ $("fields").innerHTML=run.fields.map(f=>`<div class="field" data-key="${f.key}"><div class="top"><b>${esc(f.label)}${f.value!==null?`: ${f.value} ${f.unit}`:""}</b><span class="chip ${f.status}">${f.status}</span></div>
+ <div class="note">${esc(f.why)}</div>${f.evidence.map(e=>`<div class="quote">${esc(e.doc)}: “${esc(e.quote)}”</div>`).filter((v,i,a)=>a.indexOf(v)==i).join("")}
+ ${f.value===null&&!run.approved?`${f.candidates.length?`<div class="cands">${f.candidates.map(c=>`<button data-c="${c}">use ${c} ${f.unit}</button>`).join("")}</div>`:""}
+ <form class="review"><input name="value" type="number" step="any" min="0" required placeholder="${f.unit}" aria-label="${esc(f.label)} value"><input name="note" required minlength="3" placeholder="who confirmed it, or why" aria-label="${esc(f.label)} reason"><button>Settle</button></form><div class="no note err"></div>`:""}</div>`).join("");
+ document.querySelectorAll(".field").forEach(el=>{const key=el.dataset.key,form=el.querySelector("form");if(!form)return;
+  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{form.value.value=b.dataset.c;if(!form.note.value)form.note.value="picked from the source documents"});
+  form.onsubmit=async ev=>{ev.preventDefault();try{run=await call(`/api/runs/${run.id}/answer`,{field:key,value:+form.value.value,note:form.note.value});render();audit()}catch(e){el.querySelector(".err").textContent=e.message}}});
+ design()}
+function design(){const d=run.design;
+ if(!d){$("design").innerHTML=`<p><b>Not sized yet.</b> A bus picked on a guessed number is worse than no answer.</p><p class="note">Questions to send back to the customer:</p><ul class="note">${run.questions.map(q=>`<li><b>${esc(q.label)}:</b> ${esc(q.ask)}</li>`).join("")}</ul>`;return}
+ const best=d.options.find(o=>o.id==d.chosen);
+ $("design").innerHTML=`<p><b class="${best?'ok':'no'}">${best?"Smallest bus that fits: "+esc(best.name):"No bus in the catalogue fits. Escalate to design."}</b></p>`+
+ d.options.map(o=>`<div class="bus ${o.id==d.chosen?'pick':''}"><b>${esc(o.name)}</b> <span class="chip ${o.fits?'ok':'no'}">${o.fits?'fits':'does not fit'}</span>${o.checks.map(c=>`<div><span class="${c.ok?'ok':'no'}">${c.ok?'✓':'✗'}</span> ${c.name}: ${c.detail}</div>`).join("")}</div>`).join("")+
+ (best?(run.approved?`<p class="ok"><b>Baseline approved</b> (simulated, nothing external changed).</p>`:`<p><button class="act" id="approve">Approve this baseline</button></p>`):"");
+ if($("approve"))$("approve").onclick=async()=>{run=await call(`/api/runs/${run.id}/approve`,null,"POST");render();audit()}}
+async function audit(){const a=await call("/api/audit");const mine=a.filter(x=>x.run==run.id);if(mine.length)$("audit").innerHTML="<table><tr><th>time (UTC)</th><th>action</th></tr>"+mine.map(x=>`<tr><td>${x.at}</td><td>${esc(x.what)}</td></tr>`).join("")+"</table>"}
+async function askModel(){$("gom").disabled=true;$("modelout").textContent="Asking the shared small model (can take up to a minute)...";
+ try{await extract();const m=await call(`/api/runs/${run.id}/model`,null,"POST");let h=`<p><b>${esc(m.label)}</b></p>`;
+  if(m.used)h+=m.accepted.map(a=>`<div><span class="ok">✓ verified</span> ${a.field} = ${a.value} (${esc(a.doc)})</div>`).join("")+m.rejected.map(r=>`<div><span class="no">✗ rejected</span> ${esc(r.claim.field)} = ${esc(r.claim.value)}: ${esc(r.reason)}</div>`).join("")+"<p>A model value never settles a field by itself.</p>";
+  $("modelout").innerHTML=h}catch(e){$("modelout").textContent=e.message}finally{$("gom").disabled=false}}
+async function init(){missions=await call("/api/missions");
+ $("missions").innerHTML=missions.map(m=>`<button data-id="${m.id}"><b>${esc(m.title)}</b><small>${esc(m.blurb)}</small></button>`).join("");
+ document.querySelectorAll(".missions button").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+ $("go").onclick=extract;$("gom").onclick=askModel;
+ const bad=await call("/api/bad-proposals");$("bad").innerHTML=bad.map(b=>`<button style="display:block;width:100%;text-align:left;margin-bottom:6px" data-id="${b.id}">${esc(b.title)}</button>`).join("");
+ document.querySelectorAll("#bad button").forEach(b=>b.onclick=async()=>{const r=await call(`/api/bad-proposals/${b.dataset.id}`,null,"POST");$("badout").innerHTML=`<b class="${r.accepted?'no':'ok'}">${r.accepted?'ACCEPTED (checker failed)':'REJECTED'}</b> ${esc(r.title)}: ${esc(r.reason)}`});
+ await pick(missions[0].id);
+ const e=await call("/api/eval");$("eval").innerHTML=`<p><b class="${e.gate?'ok':'no'}">${e.passed}/${e.total} pass, gate ${e.gate?'passes':'FAILS'}</b></p><table><tr><th>class</th><th>correct</th></tr>`+Object.entries(e.classes).map(([k,v])=>`<tr><td>${k}</td><td>${v[0]}/${v[1]}</td></tr>`).join("")+"</table>"}
+init();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
