@@ -28,7 +28,7 @@ class Explanation:
 
 
 def _numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+", text))
+    return set(re.findall(r"\d+(?:\.\d+)*", text))
 
 
 def grounded(reply: str, facts: str) -> bool:

@@ -2703,5 +2703,10 @@
     "name": "clinic-automation-builder",
     "tag": "Clinic staff build 'when X happens in a client's record, do Y' workflows in plain English; checked drafting, once-only delivery, retries, failure messages and approval for money and chart writes.",
     "url": "https://clinic-automation-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "airgap-release-readiness",
+    "tag": "A release gate for air-gapped installs: signed offline bundle, SBOMs, upgrade path and Kubernetes distribution checks, a computed compatibility matrix, and diagnosis from a file the site reviews before sending.",
+    "url": "https://airgap-release-readiness.demo.tanglement.ai"
   }
 ]
