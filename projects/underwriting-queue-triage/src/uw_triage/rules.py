@@ -32,7 +32,7 @@ def assess(sub: dict, version: str = "current") -> dict:
         step("Loss history", "No carrier loss run attached.", "G-07", "need info")
     else:
         bad = claims >= 3 or incurred > 250_000
-        step("Loss history", f"{claims} claims, ${incurred:,} incurred in five years.", "G-03", "refer" if bad else "")
+        step("Loss history", f"Claims in five years: {claims}, with ${incurred:,} incurred.", "G-03", "refer" if bad else "")
 
     step("Insured value", f"Total insured value ${sub['tiv']:,}.", "G-02", "refer" if sub["tiv"] > data.TIV_REFER else "")
 
