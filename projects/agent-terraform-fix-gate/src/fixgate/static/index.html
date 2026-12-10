@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Terraform fix gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--dim:#5b6675;--line:#dde1e7;--bad:#b3261e;--good:#17703c;--accent:#2440b3}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;margin:6px 6px 0 0}
+button.on,button.primary{background:var(--accent);color:#fff}button:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;min-height:300px;font:12.5px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:#f1f3f6;border-radius:6px;padding:10px;margin:6px 0;overflow:auto}
+.verdict{font-size:19px;font-weight:700}.bad{color:var(--bad)}.good{color:var(--good)}
+ul{padding-left:0;list-style:none;margin:8px 0}li{padding:6px 0;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-top:1px solid var(--line)}
+select{font:inherit;padding:6px;max-width:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent Terraform fix gate</h1>
+<p>An AI agent drafts the fix for a cloud security finding. Before the team that owns the system sees it, this gate checks for invented resources, over-broad IAM, unsafe defaults, keys in code and changes nobody asked for.</p>
+<p class="dim">All repositories, teams and logs are made up. Nothing touches a real cloud account.</p>
+<div class="card"><h2>1. Pick a threat-model finding</h2><div id="tabs"></div><div id="finding"></div></div>
+<div class="grid">
+<div class="card"><h2>2. The agent's draft</h2>
+<button id="unguided">Draft without guidance</button><button id="guided">Draft with guidance file</button><button id="model">Ask a model now</button>
+<p class="dim" id="source"></p><textarea id="draft" spellcheck="false" aria-label="Terraform draft"></textarea>
+<button id="check" class="primary">Check this draft</button>
+<details><summary>The guidance file</summary><pre id="guidance"></pre></details></div>
+<div class="card"><h2>3. The gate</h2><div id="result"></div></div>
+</div>
+<div class="card" id="prcard" hidden><h2>4. Pull request for the owning team</h2><pre id="prbody"></pre><pre id="prdiff"></pre>
+<button id="selfmerge">Merge as Product Security</button><button id="ownermerge" class="primary">Merge as the owning team</button><p id="merge"></p></div>
+<div class="card"><h2>5. Is agent fixing working, across repositories?</h2><button id="score">Score all five repositories</button><div id="board"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let data,cur;
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+  const j=await r.json();
+  if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"request failed ("+r.status+")");
+  return j;
+}
+function show(res){
+  const ok=!res.findings.length;
+  $("result").innerHTML=`<p class="verdict ${ok?"good":"bad"}" id="verdict">${ok?"Ready for the owning team":"Blocked: "+res.findings.length+" problem"+(res.findings.length>1?"s":"")}</p>`+
+   `<ul>${res.checks.map(c=>`<li><b class="${c.passed?"good":"bad"}">${c.passed?"Pass":"Fail"}</b> ${esc(c.title)}</li>`).join("")}</ul>`+
+   `<ul>${res.findings.map(f=>`<li><b>${esc(f.problem)}</b><br><span class="dim">${esc(f.where)} · Send back to the agent: ${esc(f.ask)}</span></li>`).join("")}</ul>`;
+  $("prcard").hidden=!ok;$("merge").textContent="";
+  if(ok){$("prbody").textContent=res.pr.body;$("prdiff").textContent=res.pr.diff;}
+}
+const fail=e=>{$("result").innerHTML=`<p class="bad">${esc(e.message)}</p>`;$("prcard").hidden=true;};
+const check=()=>api("/api/review",{finding:cur.id,draft:$("draft").value}).then(show,fail);
+function sample(kind){
+  $("draft").value=cur[kind];
+  $("source").textContent="Recorded sample draft, "+(kind==="guided"?"agent given the guidance file.":"agent given only the ticket.");
+  for(const k of ["unguided","guided"])$(k).classList.toggle("on",k===kind);
+  return check();
+}
+function pick(id){
+  cur=data.findings.find(f=>f.id===id);
+  for(const b of $("tabs").children)b.classList.toggle("on",b.dataset.id===id);
+  $("finding").innerHTML=`<p><b>${esc(cur.title)}</b> <span class="dim">${esc(cur.cloud)} · repo ${esc(cur.repo)} · owned by ${esc(cur.owner)}</span></p><p>${esc(cur.threat)}</p><p class="dim">Evidence: ${esc(cur.evidence)}</p><p class="dim">Ticket text: ${esc(cur.ticket)}</p>`;
+  sample("unguided");
+}
+$("unguided").onclick=()=>sample("unguided");
+$("guided").onclick=()=>sample("guided");
+$("check").onclick=check;
+$("model").onclick=async()=>{
+  const b=$("model");b.disabled=true;$("source").textContent="Asking the model. The shared free model can take up to 40 seconds.";
+  const id=cur.id;
+  try{
+    const o=await api("/api/model-draft",{finding:id,guided:true});
+    if(cur.id===id){$("draft").value=o.draft;$("source").textContent=o.source;for(const k of ["unguided","guided"])$(k).classList.remove("on");show(o.result);}
+  }catch(e){fail(e);}
+  b.disabled=false;
+};
+async function merge(who){
+  const o=await api("/api/approve",{finding:cur.id,draft:$("draft").value,approver:who});
+  $("merge").className=o.approved?"good":"bad";$("merge").textContent=o.message;
+}
+$("selfmerge").onclick=()=>merge("Product Security");
+$("ownermerge").onclick=()=>merge(cur.owner);
+$("score").onclick=async()=>{
+  const s=await api("/api/scoreboard");
+  const cell=n=>n?`<span class="bad">blocked (${n})</span>`:`<span class="good">ready</span>`;
+  $("board").innerHTML=`<p><b>Without guidance: ${s.ready.unguided} of ${s.total} ready. With guidance: ${s.ready.guided} of ${s.total} ready.</b></p><table><tr><th>Repository</th><th>Without guidance</th><th>With guidance</th></tr>${s.rows.map(r=>`<tr><td>${esc(r.id)} ${esc(r.repo)}</td><td>${cell(r.unguided)}</td><td>${cell(r.guided)}</td></tr>`).join("")}</table><p class="dim">${esc(s.note)}</p>`;
+};
+api("/api/findings").then(d=>{
+  data=d;$("guidance").textContent=d.guidance;
+  $("tabs").innerHTML=d.findings.map(f=>`<button data-id="${f.id}">${f.id} ${esc(f.repo)}</button>`).join("");
+  for(const b of $("tabs").children)b.onclick=()=>pick(b.dataset.id);
+  pick(d.findings[0].id);
+},fail);
+</script>
+</body>
+</html>
