@@ -891,6 +891,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 703 | **source-collection-replay-desk** | Collecting data from other people's systems fails in ways you do not control. A web page is redesigned. | FastAPI · UI · LLM | [open ↗](https://source-collection-replay-desk.demo.tanglement.ai) | [README](projects/source-collection-replay-desk/README.md) |
 | 704 | **detections-in-git** | A threat detection programme for one client, small enough to read in one sitting. Four raw log feeds (endpoint, network, cloud audit, sign-in) are normalised into one schema and enriched. | FastAPI · UI · LLM | [open ↗](https://detections-in-git.demo.tanglement.ai) | [README](projects/detections-in-git/README.md) |
 | 705 | **sealed-model-installer** | A drug company will not send its compound structures to a software vendor, so the vendor's models have to run inside the company's own environment. | FastAPI · UI · LLM | [open ↗](https://sealed-model-installer.demo.tanglement.ai) | [README](projects/sealed-model-installer/README.md) |
+| 706 | **artifact-promotion-gate** | Should this build ship? Signature, provenance and bill of materials are checked, a model drafts the exploitability statement for each finding, and risk exceptions expire. | FastAPI · UI · LLM | [open ↗](https://artifact-promotion-gate.demo.tanglement.ai) | [README](projects/artifact-promotion-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
