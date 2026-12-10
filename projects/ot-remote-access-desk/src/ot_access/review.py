@@ -34,6 +34,11 @@ def grounded(text: str, f: dict) -> bool:
     return set(re.findall(r"\d+(?:\.\d+)?", text)) <= allowed
 
 
+def contradicts(text: str, f: dict) -> bool:
+    claims_run = re.search(r"commands? (?:were|was) (?:run|executed)|ran successfully", text, re.I)
+    return bool(claims_run) and not f["commands_run"]
+
+
 def write(r: dict, record: list[dict], use_model: bool, visitor: str = "") -> dict:
     f = facts(r, record)
     plain = template(f)
@@ -48,4 +53,6 @@ def write(r: dict, record: list[dict], use_model: bool, visitor: str = "") -> di
         return {"text": plain, "by": got["label"], "facts": f}
     if not grounded(got["text"], f):
         return {"text": plain, "by": "deterministic template (model stated a number not in the record)", "facts": f}
+    if contradicts(got["text"], f):
+        return {"text": plain, "by": "deterministic template (model said commands ran; none did)", "facts": f}
     return {"text": got["text"], "by": f"model ({got['label'] or got['tier']})", "facts": f}
