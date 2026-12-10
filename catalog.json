@@ -2683,5 +2683,10 @@
     "name": "airgap-release-readiness",
     "tag": "Software that runs inside a customer's disconnected network has to work the first time: there is no internet, no shell access for the vendor, and no telemetry coming back.",
     "url": "https://airgap-release-readiness.demo.tanglement.ai"
+  },
+  {
+    "name": "service-cert-rotation-desk",
+    "tag": "Find failing service certificates, plan rotation as a Git change, and prove it with a TLS handshake",
+    "url": "https://service-cert-rotation-desk.demo.tanglement.ai"
   }
 ]
