@@ -2803,5 +2803,10 @@
     "name": "case-record-access-auditor",
     "tag": "Can a caseworker in one county read a child's case record in another? This demo calls every endpoint of a sample social-services API as every user, shows each leak, then closes that whole class of bug with controls built into the product.",
     "url": "https://case-record-access-auditor.demo.tanglement.ai"
+  },
+  {
+    "name": "care-outreach-agent-desk",
+    "tag": "An AI agent that takes part in care coordination: a member texts between visits, and the agent remembers them, plans, uses tools (a ride request, a food pantry referral, a nurse task, a page to the on-call clinician) and drafts a reply.",
+    "url": "https://care-outreach-agent-desk.demo.tanglement.ai"
   }
 ]
