@@ -2828,5 +2828,25 @@
     "name": "self-serve-demo-environments",
     "tag": "A customer engineering team that sells a Kubernetes platform needs a working demo on short notice, without anyone setting up a cluster by hand.",
     "url": "https://self-serve-demo-environments.demo.tanglement.ai"
+  },
+  {
+    "name": "local-model-release-gate",
+    "tag": "A company that runs its own language model over source code, design documents, test results and tickets has two things to get right: nobody may see through the assistant what they could not already open, and a new model must not quietly be worse than the old one.",
+    "url": "https://local-model-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "payments-authz-fix-desk",
+    "tag": "Who can move, read or approve money that is not theirs? This takes a small payments API, replays that question against every endpoint, and fixes the whole class of bug with one shared library, shown as a diff.",
+    "url": "https://payments-authz-fix-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "rx-ai-launch-gate",
+    "tag": "One launch gate that every AI feature in a prescription savings app has to pass. Three product teams submit a release: a consumer price-finder chat, a refill reminder agent and a copilot for pharmacy partner support.",
+    "url": "https://rx-ai-launch-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "shift-staffing-decision-engine",
+    "tag": "A nurse calls out sick an hour before the night shift. Who should move over from another unit, who should be called in on their day off, and why?",
+    "url": "https://shift-staffing-decision-engine.demo.tanglement.ai"
   }
 ]
