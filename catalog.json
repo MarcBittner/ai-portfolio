@@ -3763,5 +3763,10 @@
     "name": "dispensing-anomaly-explainer",
     "tag": "Rules flag odd controlled-substance dispensing in a hospital pharmacy, a model explains each case, and code blocks any explanation that does not match the numbers.",
     "url": "https://dispensing-anomaly-explainer.demo.tanglement.ai"
+  },
+  {
+    "name": "govcloud-promotion-check",
+    "tag": "Compares a staging database platform with its government cloud region copy and lists what must change before release, with a model-drafted note back to the platform team.",
+    "url": "https://govcloud-promotion-check.demo.tanglement.ai"
   }
 ]
