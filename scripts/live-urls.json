@@ -738,5 +738,6 @@
  "order-status-agent-evals": "https://order-status-agent-evals.demo.tanglement.ai",
  "delivery-baseline-tracker": "https://delivery-baseline-tracker.demo.tanglement.ai",
  "upload-match-review-queue": "https://upload-match-review-queue.demo.tanglement.ai",
- "virtual-card-authorization-desk": "https://virtual-card-authorization-desk.demo.tanglement.ai"
+ "virtual-card-authorization-desk": "https://virtual-card-authorization-desk.demo.tanglement.ai",
+ "community-answer-finder": "https://community-answer-finder.demo.tanglement.ai"
 }
