@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rails query gate: slow queries fail the pull request</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5d6b7a;--line:#dde2e8;--bad:#b42318;--badbg:#fdecea;--good:#146c43;--goodbg:#e7f4ec;--accent:#1f4fd1}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px 8px;max-width:1200px;margin:auto}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:var(--mute);max-width:760px}
+main{max-width:1200px;margin:auto;padding:12px 24px 40px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;min-width:0}
+nav button{display:block;width:100%;text-align:left;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
+nav button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}nav small{color:var(--mute);display:block}
+h2{margin:0 0 4px;font-size:18px}h3{margin:0 0 8px;font-size:15px}.mute{color:var(--mute)}
+pre{margin:0;background:#101828;color:#e4e7ec;border-radius:8px;padding:12px;overflow:auto;font-size:13px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}.cols>div{min-width:0}
+button.go{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer;margin:12px 8px 0 0}
+button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}button:disabled{opacity:.5;cursor:wait}
+.verdict{font-weight:700;padding:10px 14px;border-radius:8px;margin-bottom:10px}.fail{background:var(--badbg);color:var(--bad)}.pass{background:var(--goodbg);color:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:14px}#eval{overflow-x:auto}pre,code{overflow-wrap:normal}footer code{white-space:nowrap}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td.over{color:var(--bad);font-weight:700}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
+footer{max-width:1200px;margin:auto;padding:0 24px 30px;color:var(--mute)}a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+<h1>A slow Rails query fails the pull request, with its query plan attached</h1>
+<p>Six sample pull requests against a fleet maintenance database (2,000 vehicles, 200,000 fuel entries). The gate runs the real ActiveRecord code on a real PostgreSQL, reads <code>EXPLAIN ANALYZE</code> and decides. All data is invented.</p>
+</header>
+<main>
+<nav id="list"></nav>
+<section>
+<div class="card">
+<h2 id="title">Loading…</h2>
+<div class="mute" id="story"></div>
+<div class="cols" style="margin-top:10px">
+<div><h3>Before</h3><pre id="base"></pre></div>
+<div><h3 id="headlabel">This pull request</h3><pre id="head"></pre></div>
+</div>
+<button class="go" id="run">Run the gate</button>
+<button class="go alt" id="fix">Apply the suggested fix and re-run</button>
+<button class="go alt" id="review">Ask the model to explain it</button>
+</div>
+<div class="card" id="result" hidden></div>
+<div class="card" id="ai" hidden></div>
+<div class="card">
+<h3>Does the gate get all six right?</h3>
+<div class="mute">Each sample is labelled with the rule it should trip. Each fix must pass and return the same answer as the slow code.</div>
+<button class="go alt" id="evalbtn">Run the check now</button>
+<div id="eval"></div>
+</div>
+</section>
+</main>
+<footer>In CI the same gate is one command, <code>bin/gate</code>, which exits 1 and prints the comment above. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/rails-query-plan-gate#technical-details">Technical details and code</a></footer>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+let changes = [], current;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error("The server answered " + r.status);
+  return r.json();
+}
+
+async function busy(button, target, work) {
+  button.disabled = true;
+  try { await work(); }
+  catch (e) { target.hidden = false; target.replaceChildren(el("div", e.message + ". Try again.", "verdict fail")); }
+  finally { button.disabled = false; }
+}
+
+function select(c) {
+  current = c;
+  [...$("list").children].forEach(b => b.classList.toggle("on", b.dataset.id === c.id));
+  $("title").textContent = `#${c.number} ${c.title}`;
+  $("story").textContent = `${c.endpoint} · ${c.story}`;
+  $("base").textContent = c.base;
+  $("head").textContent = c.head;
+  $("headlabel").textContent = "This pull request";
+  $("fix").hidden = !c.fix;
+  $("result").hidden = $("ai").hidden = true;
+}
+
+async function run(variant) {
+  const c = current;
+  const r = await api("/api/run", {id: c.id, variant});
+  if (c !== current) return;
+  $("headlabel").textContent = variant === "fix" ? "With the suggested fix" : "This pull request";
+  $("head").textContent = variant === "fix" ? c.fix : c.head;
+  const box = $("result");
+  box.hidden = false;
+  box.replaceChildren(el("div", r.passed ? "PASS: safe to merge on query cost" : "FAIL: merge blocked", "verdict " + (r.passed ? "pass" : "fail")));
+  if (variant === "fix") {
+    box.append(el("p", c.fix_note));
+    if (c.fix_migration) box.append(el("pre", c.fix_migration + ";"));
+    box.append(el("p", r.same_answer ? "Returns exactly the same answer as the slow version." : "The answer differs from the slow version."));
+  }
+  const t = el("table");
+  const h = el("tr"); ["Check", "Measured", "Budget"].forEach(x => h.append(el("th", x))); t.append(h);
+  r.checks.forEach(k => {
+    const tr = el("tr");
+    tr.append(el("td", k.label), el("td", k.value.toLocaleString(), k.ok ? "" : "over"), el("td", k.budget.toLocaleString()));
+    t.append(tr);
+  });
+  box.append(t, el("p", `Database time ${r.db_ms} ms (shown, never gated: timing varies between runners).`, "mute"));
+  if (r.plan) {
+    box.append(el("h3", r.passed ? "Query plan" : "The query to blame" + (r.repeated ? `, run ${r.repeated} times` : "")));
+    box.append(el("pre", r.sql), el("div", " "), el("pre", r.plan));
+  }
+  const d = el("details"); d.append(el("summary", "Show the comment CI would post"), el("pre", r.comment)); box.append(d);
+}
+
+$("run").onclick = () => busy($("run"), $("result"), () => run("head"));
+$("fix").onclick = () => busy($("fix"), $("result"), () => run("fix"));
+$("review").onclick = () => busy($("review"), $("ai"), async () => {
+  const c = current;
+  $("ai").hidden = false;
+  $("ai").replaceChildren(el("div", "Asking the model… the free model can take up to a minute.", "mute"));
+  const r = await api("/api/review", {id: c.id});
+  if (c !== current) return;
+  const who = r.source === "model" ? "Written by a model: " + r.label : r.source === "template" ? "Built-in wording" : "From the gate";
+  $("ai").replaceChildren(el("h3", "Note to the author"), el("p", r.text), el("span", who, "tag"));
+  if (r.note) $("ai").append(el("p", r.note, "mute"));
+  $("ai").append(el("p", "The model only explains. Pass or fail comes from the measurements above.", "mute"));
+});
+$("evalbtn").onclick = () => busy($("evalbtn"), $("eval"), async () => {
+  const r = await api("/api/eval");
+  const t = el("table");
+  const h = el("tr"); ["Pull request", "Should trip", "Tripped", "Fix passes", "Same answer"].forEach(x => h.append(el("th", x))); t.append(h);
+  const yn = v => v === undefined ? "—" : v ? "yes" : "NO";
+  r.rows.forEach(x => {
+    const tr = el("tr");
+    [`#${x.number} ${x.title}`, x.expected, x.got, yn(x.fix_passes), yn(x.same_answer)].forEach(v => tr.append(el("td", v)));
+    t.append(tr);
+  });
+  $("eval").replaceChildren(el("div", r.ok ? "All six behave as labelled." : "At least one sample does not match its label.", "verdict " + (r.ok ? "pass" : "fail")), t);
+});
+
+(async () => {
+  try {
+    changes = await api("/api/changes");
+    changes.forEach(c => {
+      const b = el("button"); b.dataset.id = c.id;
+      b.append(el("small", `Pull request #${c.number}`), document.createTextNode(c.title));
+      b.onclick = () => { select(c); busy($("run"), $("result"), () => run("head")); };
+      $("list").append(b);
+    });
+    select(changes[0]);
+    busy($("run"), $("result"), () => run("head"));
+  } catch (e) { $("title").textContent = "Could not load. Refresh the page."; }
+})();
+</script>
+</body>
+</html>
