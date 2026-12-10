@@ -5,7 +5,7 @@ import { openDb } from "./db.ts";
 import { evaluate } from "./evaluate.ts";
 import { comparePlans, type Plans } from "./queryplan.ts";
 import { SCENARIOS, simulate } from "./sim.ts";
-import { classify, REPORTS, verdict } from "./triage.ts";
+import { classify, REPORTS, rules, verdict } from "./triage.ts";
 
 const page = readFileSync(new URL("../public/index.html", import.meta.url));
 
@@ -84,7 +84,7 @@ export async function createApp() {
       const found = await classify(text, body.model !== false);
       metrics[found.source.startsWith("keyword") ? "triage_rules" : "triage_model"]++;
       const run = await locked(() => simulate(db, ALL_OFF, scenario.faults));
-      return send(res, 200, { ...found, ...verdict(found.cause, run.checks) });
+      return send(res, 200, { ...found, rulesCause: rules(text), ...verdict(found.cause, run.checks) });
     }
     send(res, 404, { error: "not found" });
   }

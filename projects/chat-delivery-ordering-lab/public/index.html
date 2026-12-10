@@ -92,7 +92,7 @@ $("triage").onclick = async () => {
   $("triaged").textContent = "Reading the complaint (the free model can take a few seconds)...";
   try {
     const t = await api("/api/triage", { scenario: $("scenario").value, report: $("report").value, model: $("model").checked });
-    $("triaged").innerHTML = `<span class="${t.supported ? "ok" : "bad"}">${t.supported ? "Confirmed by this run" : "Not supported by this run"}</span><br>${esc(t.evidence)}<br><b>Fix:</b> ${esc(t.fix)}<br><small>Suspect named by ${esc(t.source)}</small>`;
+    $("triaged").innerHTML = `<span class="${t.supported ? "ok" : "bad"}">${t.supported ? "This run shows that fault" : "This run does not show that fault"}</span><br>${esc(t.evidence)}<br><b>Fix:</b> ${esc(t.fix)}<br><small>Suspect named by ${esc(t.source)}</small>${t.cause === t.rulesCause ? "" : `<br><span class="bad">The keyword rules point somewhere else (${esc(t.rulesCause)}): have a person check.</span>`}`;
   } catch (e) { $("triaged").textContent = "Triage failed: " + e.message; }
   $("triage").disabled = false;
 };
