@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One GPU fleet console: every cluster, every provider, idle capacity sold and recalled</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#2d333b;--ink:#e6edf3;--dim:#9aa4b2;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--sell:#a371f7;--act:#2f81f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px}h2{font-size:18px;margin:0 0 4px}
+p{margin:4px 0 10px}.dim{color:var(--dim)}
+header{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
+header>div:first-child{flex:1 1 520px}
+select,button,textarea{font:inherit;color:var(--ink);background:#21262d;border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button{cursor:pointer}button.go{background:var(--act);border-color:var(--act);color:#fff}button:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;min-height:56px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.tile b{display:block;font-size:24px}
+.clusters{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;margin-top:10px}
+.cluster{border:1px solid var(--line);border-radius:8px;padding:10px}
+.node{display:grid;grid-template-columns:1fr 100px 78px;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+.node small{display:block;color:var(--dim);line-height:1.3}
+.chip{font-size:12px;border-radius:20px;padding:1px 8px;border:1px solid;text-align:center}
+.busy{color:var(--ok)}.sellable{color:var(--sell)}.leased{color:var(--sell);background:#a371f722}.idle,.free,.cordoned{color:var(--dim)}.stalled{color:var(--warn)}.broken{color:var(--bad)}
+svg{width:100%;height:22px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.alert{border-left:3px solid var(--warn);padding:6px 12px;margin-top:10px}.alert.page{border-color:var(--bad)}
+.note{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:10px}
+.src{font-size:12px;color:var(--dim)}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--dim);max-height:220px;overflow:auto}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#30363d;border:1px solid var(--line);border-radius:8px;padding:9px 16px;max-width:92vw;display:none;z-index:2}
+#toast.err{border-color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>One fleet: every GPU you own or rent, in one console</h1>
+    <p class="dim">A lab runs clusters at four places, each with its own login and dashboard, and pays for GPUs that sit idle between runs. Here it is one fleet: see every GPU, sell the idle hours, take them back when a run needs them.</p>
+    <p class="dim">Synthetic clusters. No real GPUs, money or customers.</p>
+  </div>
+  <div>
+    <label>Signed in through SSO as<br><select id="who"></select></label>
+    <div id="roles" class="src"></div>
+    <button id="reset">Reset demo</button>
+  </div>
+</header>
+
+<div class="tiles" id="tiles"></div>
+
+<section id="fleet">
+  <h2>1. See the whole fleet</h2>
+  <p class="dim">Each row is an 8 GPU node. The line is its utilization over the last four days.</p>
+  <div class="clusters" id="clusters"></div>
+</section>
+
+<section id="market">
+  <h2>2. Sell the idle hours</h2>
+  <p class="dim">Idle nodes are cordoned and offered on a marketplace. Broken nodes and the site with restricted data are left out, and a node with a booked job is only offered until that job needs it.</p>
+  <button class="go" id="sell">Sell idle GPUs</button>
+  <div id="offers"></div>
+</section>
+
+<section id="run">
+  <h2>3. Ask for GPUs in plain words</h2>
+  <p class="dim">A model reads the sentence, code checks the reading against your words, then checks every cluster. If the GPUs are rented out, it tells you what to take back.</p>
+  <textarea id="text">I need 16 H100s for 8 hours tonight to finetune on the speech corpus</textarea>
+  <button class="go" id="ask">Find me GPUs</button>
+  <button id="ask2">Try restricted data</button>
+  <div id="plan"></div>
+</section>
+
+<section id="alerts">
+  <h2>4. A quieter pager</h2>
+  <p class="dim" id="alertsum"></p>
+  <div id="pages"></div>
+</section>
+
+<section id="access">
+  <h2>5. One login, strict walls between customers</h2>
+  <p class="dim">SSO groups map to roles. Switch person above to see what changes. Another company's cluster answers "not found".</p>
+  <button id="peek">Try to open another company's cluster</button>
+  <div id="peekout"></div>
+  <h3>Audit log</h3>
+  <div class="scroll" id="audit"></div>
+  <details><summary>Requests sent to the clusters' Kubernetes API</summary><pre id="calls"></pre></details>
+</section>
+</main>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
