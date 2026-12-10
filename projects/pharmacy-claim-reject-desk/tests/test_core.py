@@ -5,7 +5,7 @@ from django.test import Client
 
 from rxdesk import drafts, evals, llm
 from rxdesk.data import CLAIMS
-from rxdesk.resolver import earliest_refill, resolve
+from rxdesk.resolver import adherence, earliest_refill, resolve
 
 ELM = {"HTTP_X_PHARMACY": "elm-street"}
 HARBOR = {"HTTP_X_PHARMACY": "harbor"}
@@ -29,6 +29,13 @@ def test_every_template_passes_the_checker(claim):
     view = {**claim, "pharmacy": "Elm Street Pharmacy"}
     fix = resolve(claim["reject_code"], claim["facts"])
     assert drafts.check(drafts.template(view, fix), view, fix) == []
+
+
+def test_adherence_counts_gaps_and_carries_early_refills():
+    run_out, pdc = adherence([["2026-01-01", 30], ["2026-01-21", 30]])
+    assert (run_out.isoformat(), pdc) == ("2026-03-02", 100)
+    run_out, pdc = adherence([["2026-01-01", 30]])
+    assert (run_out.isoformat(), pdc) == ("2026-01-31", 50)
 
 
 def test_bad_model_draft_is_replaced(monkeypatch):
@@ -69,6 +76,7 @@ def test_edited_message_is_checked_again(seeded):
 
 @pytest.mark.parametrize("ref,status", [
     ("RX-1041", "paid"), ("RX-1045", "paid"), ("RX-1046", "waiting"), ("RX-1047", "waiting"), ("RX-1048", "scheduled"),
+    ("RF-3001", "waiting"), ("RF-3002", "waiting"),
 ])
 def test_outcomes(seeded, ref, status):
     msg = post(f"/api/claims/{ref}/work").json()["draft"]["text"]

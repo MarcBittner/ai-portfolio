@@ -1,8 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { call, Claim, EvalReport, Pharmacy } from "./api";
 import { ClaimPanel } from "./ClaimPanel";
 
 const README = "https://github.com/MarcBittner/ai-portfolio/tree/main/projects/pharmacy-claim-reject-desk#technical-details";
+
+const GROUPS: [string, (c: Claim) => boolean][] = [
+  ["Overdue refills", (c) => c.reject_code === "ADH"],
+  ["Rejected claims", (c) => c.reject_code !== "ADH"],
+];
 
 export function App() {
   const [pharmacies, setPharmacies] = useState<Pharmacy[]>([]);
@@ -34,10 +39,11 @@ export function App() {
   return (
     <main>
       <header>
-        <h1>Pharmacy claim reject desk</h1>
+        <h1>Pharmacy follow-up desk</h1>
         <p>
-          An insurer rejected these prescriptions. Code picks the fix, a model writes the message, a checker blocks
-          unsafe wording, and nothing is sent until a pharmacist approves. All data is invented.
+          Patients overdue for a refill, and prescriptions the insurer rejected. Code picks the next step, a model writes
+          the message, a checker blocks unsafe wording, and nothing is sent until a pharmacist approves. All data is
+          invented.
         </p>
         <div className="buttons">
           <label>
@@ -64,28 +70,37 @@ export function App() {
               setRound((r) => r + 1);
             }}
           >
-            Reset sample claims
+            Reset sample data
           </button>
         </div>
       </header>
       {error && <p className="blocked">{error}</p>}
       <div className="columns">
         <nav aria-label="rejected claims">
-          {claims.map((c) => (
-            <button
-              key={c.ref}
-              className={c.ref === current?.ref ? "row active" : "row"}
-              onClick={() => setSelected(c.ref)}
-            >
-              <span>
-                <b>{c.ref}</b> {c.patient}
-              </span>
-              <span className="muted">
-                {c.reject_code} {c.reject_text}
-              </span>
-              <span className={`status ${c.status}`}>{c.status}</span>
-            </button>
-          ))}
+          {GROUPS.map(([title, match]) => {
+            const rows = claims.filter(match);
+            if (!rows.length) return null;
+            return (
+              <Fragment key={title}>
+                <h3>{title}</h3>
+                {rows.map((c) => (
+                  <button
+                    key={c.ref}
+                    className={c.ref === current?.ref ? "row active" : "row"}
+                    onClick={() => setSelected(c.ref)}
+                  >
+                    <span>
+                      <b>{c.ref}</b> {c.patient}
+                    </span>
+                    <span className="muted">
+                      {c.reject_code === "ADH" ? c.drug : `${c.reject_code} ${c.reject_text}`}
+                    </span>
+                    <span className={`status ${c.status}`}>{c.status}</span>
+                  </button>
+                ))}
+              </Fragment>
+            );
+          })}
         </nav>
         {current && <ClaimPanel key={`${pharmacy}-${current.ref}-${round}`} claim={current} pharmacy={pharmacy} onChange={load} />}
       </div>

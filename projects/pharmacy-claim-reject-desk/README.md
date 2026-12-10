@@ -1,19 +1,22 @@
-# Pharmacy claim reject desk
+# Pharmacy follow-up desk: overdue refills and rejected claims
 
-When an insurer rejects a prescription, someone at the counter has to work out why, fix it, and tell the right
-person. This desk does the first pass: it picks the fix, writes the message, and waits for a pharmacist to approve.
+Two lists land on an independent pharmacy's counter every morning: patients who have run out and not refilled, and
+prescriptions the insurer rejected. This desk does the first pass on both: it picks the next step, writes the
+message, waits for a pharmacist to approve, and keeps an audit log.
 
 **Live demo:** https://pharmacy-claim-reject-desk.demo.tanglement.ai
 
-![A rejected refill with the proposed fix and the drafted message](docs/screenshot.png)
+![An overdue refill with the proposed next step and the drafted text](docs/screenshot.png)
 
 ## Try it (about three minutes)
 
-1. **RX-1041** is open: a refill rejected as too soon, with a counter note about a trip. Click **Work this claim**.
-2. Click **Try an unsafe message**. The checker blocks it and says why. Click **Restore draft**.
-3. Type a reason and click **Approve**. The simulated insurer pays the claim, and the audit log records who did what.
-4. Open **RX-1047**. A note mentions hives, so the interaction override is locked and the claim goes to the prescriber.
-5. Switch to **Harbor Drug**. Each pharmacy sees only its own claims.
+1. **RF-3001** is open: a patient whose supply ran out, with the share of days covered. Click **Work this item**.
+2. Click **Try an unsafe message**. The checker blocks it and says why. Click **Restore draft**, then **Approve**.
+3. Open **RF-3002**. A note says the copay is too high, so the desk asks for a pharmacist call, not a reminder text.
+4. Open **RX-1041**, a refill rejected as too soon before a trip. Work it, type a reason and approve. The simulated
+   insurer pays the claim.
+5. Open **RX-1047**. A note mentions hives, so the interaction override is locked and the claim goes to the prescriber.
+6. Switch to **Harbor Drug**. Each pharmacy sees only its own items.
 
 All pharmacies, patients, plans and IDs are invented. Nothing is sent anywhere.
 
@@ -53,7 +56,8 @@ cd web && npm install && npm run dev                # React front end with an AP
 | Database | SQLite by default; Postgres when `DATABASE_URL` is set (the test suite runs on both) |
 | Model | `LLM_GATEWAY_URL`, any OpenAI-compatible endpoint; unset means templates only |
 
-- `src/rxdesk/resolver.py`: reject code and claim facts to one proposed fix. Handles codes 07, 65, 70, 75, 76, 79, 88.
+- `src/rxdesk/resolver.py`: claim facts to one proposed step: overdue refills (days covered, cost and contact notes)
+  and reject codes 07, 65, 70, 75, 76, 79, 88.
 - `src/rxdesk/drafts.py`: prompt, template and the message checker.
 - `src/rxdesk/service.py`: the workflow. Every lookup is scoped to a pharmacy; approval is a conditional update, so
   two simultaneous approvals cannot both succeed.

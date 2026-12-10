@@ -29,6 +29,8 @@ def facts_for(claim: dict, fix: Fix) -> list[str]:
         lines += [f"Pharmacy: {claim['pharmacy']}", "Ask the patient to call the pharmacy."]
         if fix.send_on:
             lines.append(f"Refill date {fix.send_on}")
+        if fix.action == "refill_reminder":
+            lines.append(f"Their refill was due {fix.changes['due']}")
         if fix.action == "quote_cash":
             lines.append(f"Cash price ${claim['facts']['cash_price']}")
         if fix.action == "reduce_quantity":
@@ -47,6 +49,8 @@ def template(claim: dict, fix: Fix) -> str:
         extra = ""
         if fix.send_on:
             extra = f" We can fill it again on {fix.send_on}."
+        elif fix.action == "refill_reminder":
+            extra = f" Your refill was due {fix.changes['due']}."
         elif fix.action == "quote_cash":
             extra = f" Your plan did not pay for it; the cash price is ${claim['facts']['cash_price']}."
         elif fix.action == "reduce_quantity":

@@ -10,6 +10,7 @@ TODAY = date(2026, 3, 2)
 REFILL_THRESHOLD = 0.75
 
 REJECTS = {
+    "ADH": "Refill overdue",
     "07": "M/I Cardholder ID",
     "65": "Patient Is Not Covered",
     "70": "Product/Service Not Covered",
@@ -26,6 +27,8 @@ NOTE_FLAGS = {
     ),
     "allergy": r"\b(allerg\w+|anaphyla\w+|hives|swelled|swelling)\b",
     "stopped": r"\b(stopped taking|no longer takes?|quit taking|discontinued)\b",
+    "cost": r"\b(cost\w*|expensive|afford\w*|copay)\b",
+    "no_text": r"\b(no texts?|do not text|don't text|call only)\b",
 }
 
 
@@ -52,6 +55,18 @@ def earliest_refill(last_fill: str, last_days_supply: int) -> date:
     return date.fromisoformat(last_fill) + timedelta(days=math.ceil(last_days_supply * REFILL_THRESHOLD))
 
 
+def adherence(fills: list[list]) -> tuple[date, int]:
+    """Run-out date and proportion of days covered (%) from the first fill to today. Early refills carry over."""
+    start = covered_until = date.fromisoformat(fills[0][0])
+    covered = 0
+    for filled, days in fills:
+        begin = max(date.fromisoformat(filled), covered_until)
+        covered_until = begin + timedelta(days=days)
+        covered += max(0, (min(covered_until, TODAY) - begin).days)
+    period = (TODAY - start).days
+    return covered_until, round(100 * covered / period) if period else 100
+
+
 def resolve(reject_code: str, facts: dict) -> Fix:
     note = facts.get("note", "")
     flags = set(note_flags(note))
@@ -60,6 +75,17 @@ def resolve(reject_code: str, facts: dict) -> Fix:
     if "stopped" in flags:
         return Fix("confirm_therapy", "Confirm the patient is still on this medicine", "prescriber",
                    noted + ["A note says therapy may have stopped, so the claim is not reworked."])
+
+    if reject_code == "ADH":
+        run_out, pdc = adherence(facts["fills"])
+        ev = [f"Supply ran out {run_out.isoformat()}, {(TODAY - run_out).days} days ago",
+              f"Covered {pdc}% of days since {facts['fills'][0][0]} (80% is the usual adherence target)"]
+        if "cost" in flags:
+            return Fix("cost_call", "Pharmacist calls the patient about cost", "pharmacist", ev + noted)
+        if "no_text" in flags:
+            return Fix("phone_call", "Call the patient: they asked not to be texted", "pharmacist", ev + noted)
+        return Fix("refill_reminder", "Send a refill reminder text", "patient", ev + noted,
+                   {"due": run_out.isoformat()})
 
     if reject_code == "07":
         card = facts.get("card_member_id")

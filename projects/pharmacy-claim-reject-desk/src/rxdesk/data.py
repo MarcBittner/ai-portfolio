@@ -16,6 +16,12 @@ def _c(ref, patient, drug, plan, code, **facts):
 
 CLAIMS = {
     "elm-street": [
+        _c("RF-3001", "Walt Jensen", "Lisinopril 10 mg", "Northfield Part D", "ADH",
+           fills=[["2025-11-03", 30], ["2025-12-08", 30], ["2026-01-19", 30]]),
+        _c("RF-3002", "Ana Sol", "Metformin 500 mg", "Meridian Commercial", "ADH",
+           fills=[["2025-12-01", 30], ["2026-01-02", 30]], note="Said the copay went up and she cannot afford it."),
+        _c("RF-3003", "Otis Greer", "Atorvastatin 20 mg", "Cascade Health", "ADH",
+           fills=[["2025-11-20", 30], ["2025-12-22", 30], ["2026-01-21", 30]], note="Call only, no texts."),
         _c("RX-1041", "Dana Ruiz", "Atorvastatin 20 mg", "Northfield Part D", "79",
            last_fill="2026-02-14", last_days_supply=30,
            note="Leaving on a three week trip Thursday, asked to pick up early."),
