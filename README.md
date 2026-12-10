@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 786 demos run as free
+environment variables. All 792 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 786 demos run as **free live demos on Render**. The LLM-backed demos route
+All 792 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -973,6 +973,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 784 | **ad-copy-flag-tracer** | A compliance flag on an ad is only useful if the reviewer can see where it came from and trust that the same ad gets the same answer next week. | FastAPI · UI · LLM | [open ↗](https://ad-copy-flag-tracer.demo.tanglement.ai) | [README](projects/ad-copy-flag-tracer/README.md) |
 | 785 | **credit-alert-posting-desk** | Three bureaus deliver credit and identity alerts at least once; the pipeline posts each fact to the consumer once, survives a crash between posting and acknowledging, and a reconciliation report catches the double post a naive design makes. A model writes the consumer message and on-call brief; code checks its words. | FastAPI · UI · LLM | [open ↗](https://credit-alert-posting-desk.demo.tanglement.ai) | [README](projects/credit-alert-posting-desk/README.md) |
 | 786 | **graph-rag-path-tracer** | Two-hop and three-hop questions over a supply-chain knowledge graph: a model writes a Cypher query, code validates it against the schema before it runs, and every answer shows its supporting paths, side by side with text retrieval that misses them. | FastAPI · UI · LLM | [open ↗](https://graph-rag-path-tracer.demo.tanglement.ai) | [README](projects/graph-rag-path-tracer/README.md) |
+| 787 | **game-event-cost-slo-desk** | A cost desk for game telemetry pipelines on AWS and Snowflake. A day of game events, including a live-ops tournament that nearly triples traffic, is replayed through every candidate setting for the stream (Kinesis shards or on-demand), the S3 buffer (Firehose), Snowpipe and the scheduled Snowflake merge. | FastAPI · UI · LLM | [open ↗](https://game-event-cost-slo-desk.demo.tanglement.ai) | [README](projects/game-event-cost-slo-desk/README.md) |
+| 788 | **mesh-canary-judge** | A progressive-delivery gate for a service that sits in the customer path behind an Istio service mesh. | FastAPI · UI · LLM | [open ↗](https://mesh-canary-judge.demo.tanglement.ai) | [README](projects/mesh-canary-judge/README.md) |
+| 789 | **repair-shop-day-board** | An auto repair shop's day board, and the release gate for the engineering team that builds it. | FastAPI · UI · LLM | [open ↗](https://repair-shop-day-board.demo.tanglement.ai) | [README](projects/repair-shop-day-board/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
