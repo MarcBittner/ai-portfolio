@@ -78,7 +78,7 @@ for (const [id, by] of [['ask', 'model'], ['playbook', 'playbook'], ['hijacked',
   $(id).onclick = async () => {
     const b = $(id), caseID = current.id;
     b.disabled = true;
-    $('plan').replaceChildren(el('small', by === 'model' ? 'Asking the model. The free model can take about a minute; after 75 s the Go playbook answers instead.' : 'Rehearsing…'));
+    $('plan').replaceChildren(el('small', by === 'model' ? 'Asking the model. The free model can take a minute or two; if it does not answer, the Go playbook does.' : 'Rehearsing…'));
     try {
       const p = await api(`/api/plan/${caseID}/${by}`);
       if (current.id === caseID) showPlan(caseID, p);
