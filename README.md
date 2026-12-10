@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 539 demos run as free
+environment variables. All 551 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 539 demos run as **free live demos on Render**. The LLM-backed demos route
+All 551 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -726,6 +726,12 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 540 | **lambda-finding-fix-desk** | AppSec findings on Python Lambdas, ranked by what each service exposes. Replays the attack to prove the fix, writes the note to the owning team and blocks the defect class in pull requests. | FastAPI · UI · LLM | [open ↗](https://lambda-finding-fix-desk.demo.tanglement.ai) | [README](projects/lambda-finding-fix-desk/README.md) |
 | 541 | **forensic-evidence-quarantine** | A gate in front of an AI breach investigator. Forensic files that carry instructions for the model, even hidden ones, are quarantined, secrets are masked, and every finding points at a real line of evidence. | FastAPI · UI · LLM | [open ↗](https://forensic-evidence-quarantine.demo.tanglement.ai) | [README](projects/forensic-evidence-quarantine/README.md) |
 | 542 | **gpu-session-failover-router** | Move live GPU conversations across providers and regions when one degrades, with cold-start cost shown. | Python · FastAPI · UI · LLM | [open ↗](https://gpu-session-failover-router.demo.tanglement.ai) | [README](projects/gpu-session-failover-router/README.md) |
+| 543 | **ad-creative-hook-analyst** | Which opening lines are making your ads money? This agent reads each ad's first line, tags the kind of hook it uses, works out which hooks are winning, and proposes rules for the team playbook that a person approves or rejects. | Python · UI · LLM | [open ↗](https://ad-creative-hook-analyst.demo.tanglement.ai) | [README](projects/ad-creative-hook-analyst/README.md) |
+| 544 | **borrower-assistant-handoff-lab** | One assistant for a borrower, with separate agents for the loan application, payments and hardship behind it. | FastAPI · UI · LLM | [open ↗](https://borrower-assistant-handoff-lab.demo.tanglement.ai) | [README](projects/borrower-assistant-handoff-lab/README.md) |
+| 545 | **heat-pump-quote-builder** | Site-visit notes to a heat pump quote where every figure traces to a rule and the words in the notes, with a crew and install date proposed. | Python · UI · LLM | [open ↗](https://heat-pump-quote-builder.demo.tanglement.ai) | [README](projects/heat-pump-quote-builder/README.md) |
+| 546 | **multicluster-placement-explainer** | On a platform that spans several Kubernetes clusters in two clouds, the question developers keep asking is "why did my service land there, and why not here?" This planner places a service and answers that for every cluster. | Go · UI · LLM | [open ↗](https://multicluster-placement-explainer.demo.tanglement.ai) | [README](projects/multicluster-placement-explainer/README.md) |
+| 547 | **payment-deploy-budget-gate** | A release gate for payment services. Before a deploy runs, it reads the service's 30-day error budget. | FastAPI · UI · LLM | [open ↗](https://payment-deploy-budget-gate.demo.tanglement.ai) | [README](projects/payment-deploy-budget-gate/README.md) |
+| 548 | **self-hosted-ci-upgrade-preflight** | Install and upgrade preflight for a self-hosted CI server on Kubernetes: separates the root cause of a failed rollout from its symptoms, proposes the Helm values fix, gates new services for air-gapped installs (Go). | Go · UI · LLM | [open ↗](https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai) | [README](projects/self-hosted-ci-upgrade-preflight/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

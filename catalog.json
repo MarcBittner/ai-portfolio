@@ -2719,11 +2719,11 @@
     "tag": "Site-visit notes to a heat pump quote where every figure traces to a rule and the words in the notes, with a crew and install date proposed.",
     "url": "https://heat-pump-quote-builder.demo.tanglement.ai"
   },
- {
-  "name": "forensic-evidence-quarantine",
-  "tag": "A gate in front of an AI breach investigator. Forensic files that carry instructions for the model, even hidden ones, are quarantined, secrets are masked, and every finding points at a real line of evidence.",
-  "url": "https://forensic-evidence-quarantine.demo.tanglement.ai"
- },
+  {
+    "name": "forensic-evidence-quarantine",
+    "tag": "A gate in front of an AI breach investigator. Forensic files that carry instructions for the model, even hidden ones, are quarantined, secrets are masked, and every finding points at a real line of evidence.",
+    "url": "https://forensic-evidence-quarantine.demo.tanglement.ai"
+  },
   {
     "name": "self-hosted-ci-upgrade-preflight",
     "tag": "Install and upgrade preflight for a self-hosted CI server on Kubernetes: separates the root cause of a failed rollout from its symptoms, proposes the Helm values fix, gates new services for air-gapped installs (Go).",
@@ -2733,5 +2733,25 @@
     "name": "gpu-session-failover-router",
     "tag": "Move live GPU conversations across providers and regions when one degrades, with cold-start cost shown",
     "url": "https://gpu-session-failover-router.demo.tanglement.ai"
+  },
+  {
+    "name": "ad-creative-hook-analyst",
+    "tag": "Which opening lines are making your ads money? This agent reads each ad's first line, tags the kind of hook it uses, works out which hooks are winning, and proposes rules for the team playbook that a person approves or rejects.",
+    "url": "https://ad-creative-hook-analyst.demo.tanglement.ai"
+  },
+  {
+    "name": "borrower-assistant-handoff-lab",
+    "tag": "One assistant for a borrower, with separate agents for the loan application, payments and hardship behind it.",
+    "url": "https://borrower-assistant-handoff-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "multicluster-placement-explainer",
+    "tag": "On a platform that spans several Kubernetes clusters in two clouds, the question developers keep asking is \"why did my service land there, and why not here?\" This planner places a service and answers that for every cluster.",
+    "url": "https://multicluster-placement-explainer.demo.tanglement.ai"
+  },
+  {
+    "name": "payment-deploy-budget-gate",
+    "tag": "A release gate for payment services. Before a deploy runs, it reads the service's 30-day error budget.",
+    "url": "https://payment-deploy-budget-gate.demo.tanglement.ai"
   }
 ]
