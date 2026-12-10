@@ -2778,5 +2778,15 @@
     "name": "support-agent-blast-radius",
     "tag": "An AI support agent at an online pharmacy can read prescriptions, redirect shipments, refund money and change logins.",
     "url": "https://support-agent-blast-radius.demo.tanglement.ai"
+  },
+  {
+    "name": "petite-fit-box-desk",
+    "tag": "Built for a styling-box service for women 5 ft 4 in and under, where length is usually what goes wrong.",
+    "url": "https://petite-fit-box-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "roadside-sensor-gap-watch",
+    "tag": "A network of roadside cameras reads passing trucks, and customers rely on that stream. When one camera goes quiet, the team has to answer three questions before the customer notices: is it broken or is the road just empty, can it be fixed from the desk, and who needs to be told.",
+    "url": "https://roadside-sensor-gap-watch.demo.tanglement.ai"
   }
 ]
