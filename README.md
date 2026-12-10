@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 760 demos run as free
+environment variables. All 764 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 760 demos run as **free live demos on Render**. The LLM-backed demos route
+All 764 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -944,6 +944,10 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 755 | **restricted-network-control-evidence** | One service often has to run in a commercial cloud, a government cloud and a network with no way out. | FastAPI · UI · LLM | [open ↗](https://restricted-network-control-evidence.demo.tanglement.ai) | [README](projects/restricted-network-control-evidence/README.md) |
 | 756 | **security-request-intake-desk** | One front door for what engineering asks of security: design reviews, access requests, vendor reviews, leaks and scanner findings. | FastAPI · UI · LLM | [open ↗](https://security-request-intake-desk.demo.tanglement.ai) | [README](projects/security-request-intake-desk/README.md) |
 | 757 | **agent-change-delivery-board** | When agents write most of the code, the engineering leader still has to answer for two things: will it ship on the promised date, and is it safe. | FastAPI · UI · LLM | [open ↗](https://agent-change-delivery-board.demo.tanglement.ai) | [README](projects/agent-change-delivery-board/README.md) |
+| 758 | **ai-crawler-toll-meter** | AI crawlers read publishers' pages and the publisher often gets nothing. A gate in front of the site can charge for each read, but the money is only as good as the count: a retried request must not be billed twice, and someone pretending to be a paying crawler must not get in or run up its bill. | Go · UI · LLM | [open ↗](https://ai-crawler-toll-meter.demo.tanglement.ai) | [README](projects/ai-crawler-toll-meter/README.md) |
+| 759 | **imagery-api-authz-gate** | Can one customer download the satellite scenes another customer paid for, or see which site they are watching? | FastAPI · UI · LLM | [open ↗](https://imagery-api-authz-gate.demo.tanglement.ai) | [README](projects/imagery-api-authz-gate/README.md) |
+| 760 | **polite-crawl-quality-board** | Collecting data from the web goes wrong in two ways. The crawler pushes too hard and gets blocked. | FastAPI · UI · LLM | [open ↗](https://polite-crawl-quality-board.demo.tanglement.ai) | [README](projects/polite-crawl-quality-board/README.md) |
+| 761 | **vpc-ml-stack-installer** | Install an ML serving stack into a customer's own cloud account, and keep it the way it was approved. | Go · UI · LLM | [open ↗](https://vpc-ml-stack-installer.demo.tanglement.ai) | [README](projects/vpc-ml-stack-installer/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
