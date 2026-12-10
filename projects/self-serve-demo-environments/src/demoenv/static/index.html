@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-serve demo environments for a Kubernetes customer engineering team</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:var(--dim);max-width:950px}a{color:var(--acc)}
+main{padding:16px 20px;max-width:1300px;margin:auto}
+nav,.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;font:inherit}
+button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}button.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}@media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.tile b{display:block;font-size:21px}.tile span{color:var(--dim);font-size:12px}
+.dim{color:var(--dim)}.bad{border-color:var(--bad)}.red{color:var(--bad)}.ok{color:var(--ok)}h2{font-size:15px;margin:8px 0}ul{margin:4px 0;padding-left:18px}
+input,textarea,select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+textarea{width:100%}pre{background:#0b0f14;padding:10px;border-radius:6px;overflow:auto;max-height:340px;font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left;vertical-align:top}
+.chk label{display:inline-block;margin:0 12px 4px 0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Self-serve demo environments</h1>
+<p>One place for a customer engineering team to get a working Kubernetes demo without setting anything up: pick a scenario or paste call notes, get an isolated tenant cluster with a licence, a cost cap and a delete time. Synthetic and simulated: no cluster is created. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/self-serve-demo-environments" target="_blank" rel="noopener">Code and technical details</a></p>
+</header>
+<main>
+<nav><button data-t="launch" class="on">1. Launch a demo</button><button data-t="library">2. Scenario library</button><button data-t="release">3. Release readiness</button><button data-t="pr">4. Contribution gate</button><button data-t="eval">Eval</button></nav>
+<div class="bar"><span class="red" id="msg" role="status"></span></div>
+
+<section id="launch">
+<div class="card">
+<label for="notes"><b>Paste your call notes.</b> A model picks the scenarios and drafts the opening; code checks them against the library.</label>
+<textarea id="notes" rows="2">AI cloud provider, call in an hour. GPUs are half idle and developers wait on a ticket for an environment. Need it for 3 hours.</textarea>
+<div class="bar" style="margin:6px 0 0"><button class="p" id="prepare">Prepare my demo</button><button data-ex="A bank. Compliance will not let two teams share a kernel. Customer call, 3 hours.">Regulated bank</button><button data-ex="Booth at a conference for 3 days, show autoscaling of nodes and GPU inference.">3-day booth</button><button data-ex="Can you send the invoice again">Unrelated note</button></div>
+<div id="draft"></div>
+</div>
+<div class="grid">
+<div>
+<div class="card">
+<div class="bar"><label>Who <input id="user" value="Priya" size="10"></label><label>For <select id="purpose"></select></label><label>Hours <input id="hours" type="number" min="1" max="720" value="3" style="width:70px"></label><label>GPU approver <input id="approver" size="10" placeholder="name"></label></div>
+<div class="chk" id="picks"></div>
+<div class="bar" style="margin:6px 0 0"><button id="plan">Check this request</button></div>
+</div>
+<div id="result"></div>
+</div>
+<div>
+<h2>Running environments</h2>
+<div class="dim" id="budget"></div>
+<div id="envs"></div>
+<div class="bar"><button id="advance">Move the clock 4 hours</button><span class="dim" id="clock"></span></div>
+<h2>Log</h2>
+<div class="card dim" id="log"></div>
+</div>
+</div>
+</section>
+
+<section id="library" hidden><p class="dim">Every scenario carries a value map, a Tell-Show-Tell script, a sample workload and a recorded fallback for when the live demo fails.</p><div class="cards" id="cards"></div></section>
+
+<section id="release" hidden>
+<p class="dim">A new product release renames or removes settings. This finds the scenarios that would break before anyone is on a call, and shows the change for each.</p>
+<div class="bar"><button class="p" id="fixall">Apply the proposed changes</button><span id="relsum"></span></div>
+<div class="card"><table id="reltable"></table></div>
+</section>
+
+<section id="pr" hidden>
+<p class="dim">Anyone on the team can contribute a scenario by pull request. These checks keep a contribution from breaking live environments.</p>
+<div class="bar"><button data-pr="good">A complete scenario</button><button data-pr="bad">A rushed Friday fix</button></div>
+<div id="prout"></div>
+</section>
+
+<section id="eval" hidden><p class="dim">Labelled call notes scored against the offline matcher (no model). Misses are shown, not hidden.</p><div id="evalout"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const session=Math.random().toString(36).slice(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lib=null,fixed=[];
+async function call(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const j=await r.json().catch(()=>({error:'server error '+r.status}));
+  if(!r.ok)throw new Error(j.error||JSON.stringify(j.detail));
+  return j;
+}
+const guard=fn=>async(...a)=>{$('msg').textContent='';try{await fn(...a)}catch(e){$('msg').textContent=e.message}};
+const chosen=()=>[...document.querySelectorAll('#picks input:checked')].map(x=>x.value);
+const form=()=>({session,user:$('user').value,purpose:$('purpose').value,hours:Number($('hours').value),gpu_approver:$('approver').value,scenarios:chosen()});
+const setPicks=ids=>document.querySelectorAll('#picks input').forEach(x=>x.checked=ids.includes(x.value));
+function renderPlan(p){
+  let h='';
+  if(p.findings.length)h+=`<div class="card bad"><b>Not allowed yet</b><ul>${p.findings.map(f=>`<li>${esc(f.text)} <span class="dim">Fix: ${esc(f.fix)}.</span></li>`).join('')}</ul>${p.findings.some(f=>f.rule==='expiry'||f.rule==='cost-cap')?`<button class="p" id="safe">Use ${p.safe_hours} hours</button>`:''}</div>`;
+  h+=`<div class="tiles"><div class="tile"><b>${p.ready_minutes} min</b><span>until ready</span></div><div class="tile"><b>$${p.cost.toFixed(2)}</b><span>for ${p.hours} h</span></div><div class="tile"><b>$${p.cap.toFixed(0)}</b><span>cost cap</span></div><div class="tile"><b>${p.hours} h</b><span>then deleted</span></div></div>`;
+  h+=`<div class="bar"><button class="p" id="create" ${p.allowed?'':'disabled'}>Spin it up (simulated)</button></div>`;
+  h+=`<div class="card"><b>Set up for you</b><ul>${p.isolation.map(x=>`<li>${esc(x)}</li>`).join('')}<li>${esc(p.license)}</li></ul><div class="dim">${esc(p.url)}</div></div>`;
+  h+=`<details class="card"><summary>Kubernetes and Argo CD manifests</summary><pre>${esc(p.manifests)}</pre></details>`;
+  $('result').innerHTML=h;
+  $('create').onclick=guard(async()=>{fleet(await call('/api/create',form()));await doPlan()});
+  if($('safe'))$('safe').onclick=guard(async()=>{$('hours').value=p.safe_hours;await doPlan()});
+}
+const doPlan=guard(async()=>renderPlan(await call('/api/plan',form())));
+function fleet(f){
+  $('envs').innerHTML=f.envs.length?f.envs.map(e=>`<div class="card"><b>${esc(e.name)}</b><div class="dim">${esc(e.user)} · deletes itself in ${e.hours_left} h · $${e.hourly.toFixed(2)}/h · ${e.resources} resources</div><button data-id="${esc(e.id)}">Delete now</button></div>`).join(''):'<p class="dim">None running.</p>';
+  $('envs').querySelectorAll('button').forEach(b=>b.onclick=guard(async()=>fleet(await call('/api/teardown',{session,id:b.dataset.id}))));
+  $('budget').textContent=`Team budget left this month: $${f.budget_left.toFixed(2)}`;
+  $('clock').textContent='clock: hour '+f.clock;
+  $('log').innerHTML=f.log.length?f.log.map(esc).join('<br>'):'Nothing yet.';
+}
+async function prepare(){
+  $('draft').innerHTML='<p class="dim">Asking the model… (a small free model, this can take up to a minute)</p>';
+  $('prepare').disabled=true;
+  try{
+    const d=await call('/api/prepare',{session,text:$('notes').value});
+    if(!d.matched){$('draft').innerHTML=`<div class="card bad">${esc(d.message)}<div class="dim">${esc(d.label)}</div></div>`;return}
+    setPicks(d.scenarios);$('purpose').value=d.purpose;$('hours').value=d.hours;
+    const titles=d.scenarios.map(i=>lib.scenarios.find(s=>s.id===i));
+    $('draft').innerHTML=`<div class="card"><b>Opening</b> <span class="dim">(${d.source==='model'?'written by the model':'built-in template'}: ${esc(d.label)})</span><p>${esc(d.opening)}</p><ol>${titles.map(s=>`<li><b>${esc(s.title)}</b>: ${esc(s.script.show)}</li>`).join('')}</ol><div class="dim">${esc(d.review)}</div></div>`;
+    await doPlan();
+  }catch(e){$('draft').innerHTML='';throw e}finally{$('prepare').disabled=false}
+}
+async function release(){
+  const r=await call('/api/release?fixed='+fixed.join(','));
+  const n=s=>r.rows.filter(x=>x.status===s).length;
+  $('relsum').textContent=`${n('ready')} ready · ${n('breaks')} would break · ${n('fixed')} fixed`;
+  $('reltable').innerHTML='<tr><th>Scenario</th><th>On the new release</th><th>Proposed change</th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.title)}</td><td class="${x.status==='breaks'?'red':'ok'}">${x.status}</td><td>${x.changes.map(c=>`<pre>${esc(c.diff)}</pre>`).join('')||'<span class="dim">none</span>'}</td></tr>`).join('');
+  $('fixall').onclick=guard(async()=>{fixed=r.rows.filter(x=>x.changes.length).map(x=>x.id);await release()});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.t);
+});
+document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=guard(async()=>{
+  const r=await call('/api/pr/'+b.dataset.pr);
+  $('prout').innerHTML=`<div class="card ${r.mergeable?'':'bad'}"><b>${esc(r.title)}</b> <span class="dim">by ${esc(r.author)}</span><ul>${r.checks.map(c=>`<li class="${c.ok?'ok':'red'}">${c.ok?'pass':'fail'}: ${esc(c.name)}</li>`).join('')}</ul><b>${esc(r.verdict)}</b></div>`;
+}));
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=guard(async()=>{$('notes').value=b.dataset.ex;await prepare()}));
+$('prepare').onclick=guard(prepare);
+$('plan').onclick=doPlan;
+$('advance').onclick=guard(async()=>{fleet(await call('/api/advance',{session,hours:4}));await doPlan()});
+guard(async()=>{
+  lib=await call('/api/library');
+  $('purpose').innerHTML=Object.entries(lib.purposes).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join('');
+  $('picks').innerHTML=lib.scenarios.map(s=>`<label><input type="checkbox" value="${s.id}"> ${esc(s.title)}</label>`).join('');
+  $('cards').innerHTML=lib.scenarios.map(s=>`<div class="card"><b>${esc(s.title)}</b><div class="dim">${esc(s.area)} · ready in ${s.ready_minutes} min · $${s.hourly.toFixed(2)}/h</div><p><b>Tell:</b> ${esc(s.script.tell)}</p><p><b>Show:</b> ${esc(s.script.show)}</p><p><b>Tell:</b> ${esc(s.script.tell_again)}</p><div class="dim">Workload: ${esc(s.workload)}<br>Fallback: ${esc(s.fallback)}</div></div>`).join('');
+  setPicks(['gpu-inference','gitops-golden-path']);
+  await doPlan();
+  fleet(await call('/api/fleet?session='+session));
+  await release();
+  const e=await call('/api/eval');
+  $('evalout').innerHTML=`<div class="card"><b>${e.passed}/${e.total}</b> · gate ${e.gate?'<span class="ok">pass</span>':'<span class="red">fail</span>'} (floor ${Math.round(e.floor*100)}%)</div><div class="card"><table><tr><th>Notes</th><th>Expected</th><th>Matched</th><th></th></tr>${e.rows.map(r=>`<tr><td>${esc(r.notes)}</td><td>${esc(r.want)}</td><td>${esc(r.got.join(', '))}</td><td class="${r.ok?'ok':'red'}">${r.ok?'ok':'miss'}</td></tr>`).join('')}</table></div>`;
+})();
+</script>
+</body>
+</html>
