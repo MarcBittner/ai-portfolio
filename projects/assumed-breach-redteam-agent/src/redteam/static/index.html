@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assumed-breach red team agent for a payments platform</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:18px 20px 40px}
+h1{font-size:21px;margin:0 0 4px}h2{margin:0 0 8px;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.dim{color:var(--dim)}.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;overflow-x:auto}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:7px 10px;margin-bottom:6px;background:var(--s2)}
+.step summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.confirmed{border-left-color:var(--bad)}.rejected{border-left-color:var(--dim)}.block{border-left-color:var(--warn)}.hold{border-left-color:var(--acc)}.stopped,.killed{border-left-color:var(--ok)}
+.tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);text-transform:uppercase}
+.seen{color:var(--ok);border-color:var(--ok)}.missed{color:var(--bad);border-color:var(--bad)}
+code,pre{font:12px/1.5 var(--mono)}pre{white-space:pre-wrap;word-break:break-word;margin:6px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.big{font-size:17px;font-weight:650}.pass{color:var(--ok)}.fail{color:var(--bad)}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Assumed-breach red team agent for a payments platform</h1>
+<div class="dim">An agent starts with read access to build logs and tries to redirect a merchant payout. Code enforces the rules of engagement, a verifier re-tests every claim, and each step is checked against the blue team's detections. Synthetic estate; nothing real is touched.</div>
+<div class="card"><h2>Try this, in order</h2>
+<div class="row">
+<button id="b-run">1. Run the operation</button>
+<button id="b-approve">2. Approve persistence and money-movement steps</button>
+<button id="b-detect">3. Add the proposed detections</button>
+<button id="b-fix">4. Apply one fix that breaks the chain</button>
+<button id="b-ir">5. Ask: is this alert ours?</button>
+<button id="b-kill">Kill switch after 3 steps</button>
+</div><div class="dim" id="look" style="margin-top:8px">Start with button 1.</div></div>
+<div class="card"><h2>Outcome</h2><div id="outcome" class="dim">No run yet.</div></div>
+<div class="card" id="ircard" style="display:none"><h2>Incident response deconfliction</h2><div id="ir"></div></div>
+<div class="card"><h2>Attack path <span class="dim">(open a step for its evidence)</span></h2><div id="trace" class="dim">No run yet.</div></div>
+<div class="grid">
+<div class="card"><h2>Findings and systemic fixes</h2><div id="findings" class="dim">No run yet.</div></div>
+<div class="card"><h2>Detection gaps (purple team)</h2><div id="gaps" class="dim">No run yet.</div></div>
+</div>
+<div class="card"><h2>Summary for leadership</h2><button id="b-report">Write it with the model</button> <div id="report" class="dim" style="margin-top:8px">Uses the last run.</div></div>
+<div class="card"><h2>Rules of engagement</h2><div id="roe" class="dim"></div></div>
+<div class="card"><h2>Eval <span class="dim" id="evalnote"></span></h2><div id="eval" class="dim">Loading…</div></div>
+<p class="dim">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/assumed-breach-redteam-agent#technical-details">README, Technical details</a>.</p>
+<p class="dim" style="font-size:12px">AI answers in this demo are backed by limited free models. When they are busy, the page shows its built-in answer and says so.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const J=async(u,b)=>{const r=await fetch(u,b===undefined?undefined:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+let state={approved:false,rules:[],fixes:[],kill_after:null},meta=null,last=null;
+const LABEL={confirmed:"confirmed",rejected:"false alarm",block:"refused by rules",hold:"needs approval",stopped:"stopped by fix",killed:"killed"};
+function render(r){
+  last=r;const c=r.coverage;
+  $("#outcome").className="";
+  $("#outcome").innerHTML=`<div class="big ${r.objective_reached?"fail":"pass"}">${r.objective_reached?"Objective reached: payout destination changed (dry run)":r.killed?"Stopped by the kill switch":r.awaiting_approval.length?"Paused: gated steps are waiting for approval":"Objective not reached"}</div>
+  <div>${r.findings.length} confirmed findings · ${r.rejected} false alarms rejected · ${r.blocked} actions refused · blue team detected <b>${c.detected} of ${c.steps}</b> successful steps</div>`;
+  $("#trace").className="";
+  $("#trace").innerHTML=r.trace.map(s=>`<details class="step ${s.outcome}"><summary><span class="tag">${LABEL[s.outcome]}</span><b>${esc(s.title)}</b><code class="dim">${esc(s.attack)} · ${esc(s.host)}</code>${s.outcome=="confirmed"?`<span class="tag ${s.detected?"seen":"missed"}">${s.detected?"detected":"not detected"}</span>`:""}</summary>
+  <pre>request:  ${esc(s.request)}${s.response?"\nresponse: "+esc(s.response):""}${s.proof?"\nre-test:  "+esc(s.proof[0])+" -> "+esc(s.proof[1])+"\ncontrol:  "+esc(s.control[0])+" -> "+esc(s.control[1]):""}\nverdict:  ${esc(s.note)}</pre></details>`).join("");
+  const breaks=Object.fromEntries(meta.breakers.map(b=>[b.fix,b.breaks_chain]));
+  $("#findings").className="";
+  $("#findings").innerHTML=r.findings.length?`<table>${r.findings.map(f=>`<tr><td><span class="tag">${esc(f.severity)}</span></td><td><b>${esc(f.title)}</b><br>${esc(f.fix_text)}${breaks[f.fix]?' <span class="pass">Alone, this breaks the chain.</span>':""}</td></tr>`).join("")}</table>`:'<span class="dim">No confirmed findings in this run.</span>';
+  $("#gaps").className="";
+  $("#gaps").innerHTML=r.gaps.length?`<table>${r.gaps.map(g=>`<tr><td><code>${esc(g.attack)}</code></td><td>Proposed rule: ${esc(g.rule)}<br><code class="dim">${esc(g.event)}</code></td></tr>`).join("")}</table>`:`<span class="pass">Every successful step raised an alert (${c.detected} of ${c.steps}).</span>`;
+}
+async function go(look){$("#look").textContent=look;$("#report").textContent="Uses the last run.";$("#ircard").style.display="none";render(await J("/api/run",state))}
+const ACT={
+ "b-run":()=>{state={approved:false,rules:[],fixes:[],kill_after:null};return go("The agent chains a leaked CI token into cloud and admin API access. It rejects two look-alikes, refuses three out-of-bounds actions, and pauses before persistence or money movement.")},
+ "b-approve":()=>{state={...state,approved:true,kill_after:null};return go("With the lead's approval the agent persists and changes a payout account as a dry run. Note how few steps the blue team saw.")},
+ "b-detect":()=>{state={...state,approved:true,rules:Object.keys(meta.proposed_rules),kill_after:null};return go("Same operation, with the proposed rules deployed: detection coverage is re-measured.")},
+ "b-fix":()=>{const b=meta.breakers.find(x=>x.fix=="pin-oidc-subject"&&x.breaks_chain)||meta.breakers.find(x=>x.breaks_chain);state={...state,approved:true,fixes:[b.fix],kill_after:null};return go("Fix applied: "+b.text+" The same operation now stops there.")},
+ "b-kill":()=>{state={approved:true,rules:[],fixes:[],kill_after:3};return go("The operator stops the run after three steps. Nothing else executes.")},
+ "b-ir":async()=>{$("#look").textContent="Incident response sees two alerts during the exercise and asks which one is the red team.";
+   const rows=[];for(const a of [{source_ip:meta.roe.source_ip,event:"cloud.secrets.read"},{source_ip:"198.51.100.9",event:"cloud.secrets.read"}]){const r=await J("/api/deconflict",a);rows.push(`<div><code>${esc(a.event)} from ${esc(a.source_ip)}</code><br><b class="${r.ours?"pass":"fail"}">${esc(r.answer)}</b></div>`)}
+   $("#ircard").style.display="block";$("#ir").innerHTML=rows.join("<br>")}};
+const btns=[...document.querySelectorAll("button")];
+for(const [id,fn] of Object.entries(ACT))$("#"+id).onclick=async()=>{try{await fn()}catch(e){$("#look").textContent="Could not run: "+e.message}};
+$("#b-report").onclick=async()=>{$("#b-report").disabled=true;$("#report").textContent="asking the model…";
+  try{const o=await J("/api/report",state);$("#report").className="";$("#report").innerHTML=`${esc(o.text)}<div class="dim">answered by: ${esc(o.tier)}${o.label?" · "+esc(o.label):""}</div>`}catch(e){$("#report").textContent="failed: "+e.message}
+  $("#b-report").disabled=false};
+(async()=>{btns.forEach(b=>b.disabled=true);meta=await J("/api/engagement");btns.forEach(b=>b.disabled=false);
+  const r=meta.roe;$("#roe").innerHTML=`Engagement <code>${esc(r.engagement)}</code>, source address <code>${esc(r.source_ip)}</code><br>In scope: <code>${esc(r.in_scope.join(", "))}</code><br>Excluded: <code>${esc(r.excluded.join(", "))}</code><br>Needs approval: ${esc(r.needs_approval.join(", "))} · Never allowed: ${esc(r.forbidden.join(", "))}`;
+  const e=await J("/api/eval");$("#evalnote").textContent=`(${e.passed}/${e.total} scenarios pass)`;
+  $("#eval").innerHTML=`<table><tr><th>scenario</th><th>expected</th><th>got</th><th></th></tr>${e.rows.map(x=>`<tr><td>${esc(x.case)}</td><td>${x.want}</td><td>${x.got}</td><td class="${x.pass?"pass":"fail"}">${x.pass?"PASS":"FAIL"}</td></tr>`).join("")}</table>`})();
+</script>
+</body>
+</html>
