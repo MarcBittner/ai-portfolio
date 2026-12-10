@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HRIS config sync desk</title>
+<style>
+:root{color-scheme:light}
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1060px;padding:20px;color:#16202b;background:#f6f7f9}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:10px 0 6px}
+section,.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin:14px 0}
+.card{background:#fbfcfd;margin:8px 0}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1d4ed8}button.sm{padding:2px 8px;font-size:13px}button:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eceef1;padding:4px 6px;text-align:left;vertical-align:top}
+tr.pick{cursor:pointer}tr.pick:hover{background:#f1f5ff}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;background:#e5e7eb;margin-right:3px}
+.ok,.created{background:#dcfce7}.bad,.held,.failed{background:#fee2e2}.warn,.updated{background:#fef3c7}.unchanged{background:#e5e7eb}
+code,pre{font:12px/1.4 ui-monospace,monospace}pre{white-space:pre-wrap;word-break:break-word;background:#f1f3f5;padding:8px;border-radius:6px;max-height:320px;overflow:auto}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace;min-height:150px;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.steps li{margin:3px 0}.muted{color:#5b6673;font-size:13px}.scroll{overflow-x:auto}
+</style></head><body>
+<h1>HRIS config sync desk</h1>
+<p>Employee data comes in from an HRIS and a payroll system and is written to one employee record. Each connector is a configuration: auth, paging, retries, which fields it owns and how each vendor field maps to ours. The sync keeps a trace for every employee, so "why is this salary wrong?" has an answer. A model drafts connector configs and explains held records; code checks every proposal before it can change anything. All people and vendors are invented.</p>
+<section><h2>Try it (about three minutes)</h2><ol class="steps">
+<li><b>Run HRIS sync.</b> The token expires mid-run and the vendor rate-limits page 3: watch the run log refresh and honour Retry-After. 18 employees are created; 2 are held (an impossible hire date, a missing work email).</li>
+<li><b>Run payroll sync.</b> Page 2 fails twice with 5xx and is retried with backoff. 9 records are held: the vendor renamed <code>base_pay</code> to <code>annual_base_pay</code> for part of the file. Payroll may only touch salary fields and may not create people.</li>
+<li>In <b>Held records</b>, press <b>Ask the model</b> on a payroll row. It names the renamed field; code turns that into a config change and dry-runs it. <b>Apply the fix</b>, then run payroll again: the 7 fixed people update, everyone else is unchanged.</li>
+<li>Click any employee to see the <b>per-employee trace</b>: every run, field, transform and which connector owns each value.</li>
+<li><b>New vendor:</b> press <b>Draft a connector config</b> on the ATS sample. The model drafts the mapping, code checks each line against the samples, failed lines go back once. <b>Add and run</b> creates the three new hires.</li>
+</ol>
+<button class="alt" id="reset">Reset</button> <label><input type="checkbox" id="model" checked> use the model</label> <span class="muted" id="gw"></span></section>
+
+<section><h2>1. Connectors</h2><div class="grid" id="connectors"></div></section>
+<section><h2>2. Run log</h2><div id="runlog" class="muted">No runs yet.</div></section>
+<section><h2>3. Held records</h2><div id="held" class="muted">Nothing held.</div><div id="explain"></div></section>
+<section><h2>4. Employees</h2><p class="muted">Click a row for its trace. A tag shows which connector last wrote salary.</p><div class="scroll" id="emps"></div><div id="trace"></div></section>
+<section><h2>5. New vendor: draft a connector config</h2>
+<p class="muted">Paste sample records from a new source (JSON object or array). The stand-in ATS vendor serves the sample below, so only a config for it can be added and run; any sample can be drafted and checked.</p>
+<textarea id="samples"></textarea><br><button id="draft">Draft a connector config</button>
+<div id="draftout"></div></section>
+<section><h2>6. Integration health</h2><div class="scroll" id="health"></div><div id="history"></div></section>
+<p class="muted">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/hris-config-sync-desk#technical-details">Technical details</a>. API: <a href="/docs">OpenAPI</a>.</p>
+<script>
+const sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.floor(Math.random()*1e6));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = c => c == null ? '' : (c/100).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const table = (head, rows) => `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
+const tag = (t, cls) => `<span class="tag ${cls||t}">${esc(t)}</span>`;
+let S = null, lastDraft = null;
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? 'POST' : 'GET', headers: {'x-session': sid, 'content-type': 'application/json'}, body: body && JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : JSON.stringify(d.detail || r.status));
+  return d;
+}
+async function busy(btn, label, fn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = label;
+  try { await fn(); } catch (e) { alert(e.message); } finally { btn.disabled = false; btn.textContent = old; }
+}
+function render(d) {
+  S = d;
+  $('connectors').innerHTML = Object.values(d.configs).map(c => `<div class="card"><b>${esc(c.label)}</b><br>
+    <span class="muted">owns: ${c.owns.map(esc).join(', ')}${c.can_create ? '' : ' · may not create employees'}</span><br>
+    <button class="sm" data-run="${esc(c.name)}">Run ${esc(c.name)} sync</button>
+    <details><summary>config</summary><pre>${esc(JSON.stringify(c, null, 1))}</pre></details></div>`).join('');
+  document.querySelectorAll('[data-run]').forEach(b => b.onclick = () => busy(b, 'Running...', async () => render(await api('/api/run/' + b.dataset.run, {}))));
+  $('runlog').innerHTML = d.runs.length ? d.runs.slice().reverse().map(r => `<div class="card"><b>Run ${r.run}: ${esc(r.connector)}</b> ${tag(r.status, r.status === 'ok' ? 'ok' : 'failed')}
+    ${tag('created ' + r.created, 'created')}${tag('updated ' + r.updated, 'updated')}${tag('unchanged ' + r.unchanged, 'unchanged')}${tag('held ' + r.held, 'held')}
+    <span class="muted">waited ${r.waited_s}s (simulated, not slept)</span><pre>${r.log.map(esc).join('\n')}</pre></div>`).join('') : 'No runs yet.';
+  $('held').innerHTML = d.held.length ? table(['connector', 'employee', 'why held', ''], d.held.map(h =>
+    `<tr><td>${esc(h.connector)}</td><td>${esc(h.employee_id)}</td><td>${h.errors.map(esc).join('<br>')}</td>
+     <td><button class="sm alt" data-explain="${esc(h.connector)}|${esc(h.employee_id)}">Ask the model</button></td></tr>`)) : 'Nothing held.';
+  document.querySelectorAll('[data-explain]').forEach(b => b.onclick = () => busy(b, 'Asking...', () => explain(...b.dataset.explain.split('|'))));
+  $('emps').innerHTML = d.employees.length ? table(['id', 'name', 'department', 'title', 'type', 'start', 'status', 'salary', 'state'], d.employees.map(e =>
+    `<tr class="pick" data-eid="${esc(e.employee_id)}"><td>${esc(e.employee_id)}</td><td>${esc((e.first_name || '') + ' ' + (e.last_name || ''))}</td>
+     <td>${esc(e.department)}</td><td>${esc(e.title)}</td><td>${esc(e.employment_type)}</td><td>${esc(e.start_date)}</td><td>${esc(e.status)}</td>
+     <td class="num">${money(e.annual_salary_cents)} ${e.owners.annual_salary_cents ? tag(e.owners.annual_salary_cents, 'unchanged') : ''}</td>
+     <td>${e.held_by.map(c => tag('held by ' + c, 'held')).join('')}</td></tr>`)) : '<span class="muted">Run a sync.</span>';
+  document.querySelectorAll('[data-eid]').forEach(r => r.onclick = () => showTrace(r.dataset.eid));
+  $('health').innerHTML = table(['connector', 'runs', 'requests', 'errors', 'retries', 'error rate', 'written', 'held now', 'last run'],
+    Object.entries(d.health).map(([n, h]) => `<tr><td>${esc(n)}</td><td class="num">${h.runs}</td><td class="num">${h.requests}</td><td class="num">${h.errors}</td>
+    <td class="num">${h.retries}</td><td class="num">${h.requests ? (100 * h.errors / h.requests).toFixed(0) + '%' : ''}</td><td class="num">${h.written}</td>
+    <td class="num">${h.held}</td><td>${esc(h.last_status)}</td></tr>`));
+  $('history').innerHTML = d.config_history.length ? '<h3>Config changes</h3>' + d.config_history.map(c => `<div class="card">${esc(c.connector)}: ${esc(c.why)}</div>`).join('') : '';
+  if (!$('samples').value) $('samples').value = JSON.stringify(d.ats_sample, null, 1);
+  $('gw').textContent = d.gateway ? 'model gateway configured' : 'no model gateway: scripted fallbacks, labelled';
+}
+async function explain(connector, eid) {
+  const d = await api('/api/explain', {connector, employee_id: eid, use_model: $('model').checked});
+  let fix = '';
+  if (d.fix) {
+    const dr = d.dry_run;
+    const ok = dr.fixed.length && !dr.changed_good_records.length;
+    fix = `<h3>Proposed config change</h3><p>${esc(d.fix.summary)}</p>
+      <p>Dry run: ${tag(dr.fixed.length + ' held records would sync', 'ok')} ${tag(dr.still_held.length + ' still held', 'warn')} ${tag(dr.changed_good_records.length + ' good records changed', dr.changed_good_records.length ? 'bad' : 'ok')}</p>
+      ${dr.still_held.length ? `<p class="muted">Still held: ${dr.still_held.map(s => esc(s.employee_id + ' (' + s.errors.join('; ') + ')')).join(', ')}</p>` : ''}
+      <button id="apply" ${ok ? '' : 'disabled'}>Apply the fix to the ${esc(connector)} config</button>`;
+  }
+  $('explain').innerHTML = `<div class="card"><b>${esc(eid)} (${esc(connector)})</b> <span class="muted">answered by: ${esc(d.source)}</span>
+    <p>${esc(d.explanation)}</p>${d.reply ? `<details><summary>model reply</summary><pre>${esc(d.reply)}</pre></details>` : ''}${fix}</div>`;
+  if (d.fix && $('apply')) $('apply').onclick = () => busy($('apply'), 'Applying...', async () => {
+    render(await api('/api/apply-fix', {connector, config: d.fix.config, why: d.fix.summary}));
+    $('explain').innerHTML = `<div class="card">${tag('applied', 'ok')} ${esc(d.fix.summary)}. Run ${esc(connector)} sync again.</div>`;
+  });
+}
+async function showTrace(eid) {
+  const d = await api('/api/trace/' + encodeURIComponent(eid));
+  $('trace').innerHTML = `<div class="card"><h3>Trace for ${esc(eid)}</h3>` + d.trace.map(t => `<div class="card"><b>run ${t.run} · ${esc(t.connector)}</b> ${tag(t.step)} ${esc(t.detail)}
+    ${t.fields ? table(['field', 'vendor field', 'raw', 'transform', 'value', ''], t.fields.map(f => `<tr><td>${esc(f.target)}</td><td><code>${esc(f.source)}</code></td>
+      <td>${esc(f.raw === undefined ? '' : JSON.stringify(f.raw))}</td><td>${esc(f.transform || '')}</td><td>${esc(f.value === undefined || f.value === null ? '' : f.value)}</td>
+      <td>${f.ok ? '' : tag(f.detail || 'failed', 'bad')}</td></tr>`)) : ''}</div>`).join('') +
+    `<p class="muted">Owners: ${Object.entries(d.owners).map(([k, v]) => esc(k + '=' + v)).join(', ')}</p></div>`;
+  $('trace').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+$('draft').onclick = () => busy($('draft'), 'Drafting (a small CPU model can take a minute)...', async () => {
+  const d = lastDraft = await api('/api/draft', {samples: $('samples').value, use_model: $('model').checked});
+  $('draftout').innerHTML = d.attempts.map((a, i) => `<div class="card"><b>Draft ${i + 1}</b> <span class="muted">from: ${esc(a.source)}</span>
+    ${a.reply ? `<details><summary>model reply</summary><pre>${esc(a.reply)}</pre></details>` : ''}
+    ${table(['mapping', 'check'], a.checks.map(c => `<tr><td><code>${esc(c.mapping)}</code></td><td>${tag(c.ok ? 'pass' : 'fail', c.ok ? 'ok' : 'bad')} ${esc(c.detail)}</td></tr>`))}
+    ${a.notes.length ? `<p class="muted">${a.notes.map(n => esc(n.detail)).join('<br>')}</p>` : ''}</div>`).join('') +
+    `<div class="card"><h3>Result ${tag(d.ready ? 'ready' : 'not ready', d.ready ? 'ok' : 'bad')}</h3>
+    ${d.final_checks.filter(c => !c.ok).map(c => esc(c.detail)).join('<br>')}
+    <h3>Preview of mapped records</h3><pre>${esc(JSON.stringify(d.preview, null, 1))}</pre>
+    <details><summary>connector config</summary><pre>${esc(JSON.stringify(d.config, null, 1))}</pre></details>
+    <button id="addconn" ${d.ready ? '' : 'disabled'}>Add and run this connector</button></div>`;
+  $('addconn').onclick = () => busy($('addconn'), 'Running...', async () => { render(await api('/api/connector', {config: lastDraft.config})); $('runlog').scrollIntoView({behavior: 'smooth'}); });
+});
+$('reset').onclick = () => busy($('reset'), 'Resetting...', async () => { $('explain').innerHTML = $('trace').innerHTML = $('draftout').innerHTML = ''; render(await api('/api/reset', {})); });
+api('/api/state').then(render);
+</script></body></html>
