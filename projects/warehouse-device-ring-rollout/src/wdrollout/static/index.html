@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse device ring rollout</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+h2{font-size:14px;margin:0 0 8px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+button{background:#21303f;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;margin:0 6px 6px 0;font:inherit}
+button:hover{border-color:var(--acc)}button.go{background:#1f6feb;border-color:#1f6feb}button.sel{border-color:var(--acc);background:#16385f}button:disabled{opacity:.5}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+pre{background:#0f1419;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px}
+.ring{margin:10px 0}.dev{display:inline-block;width:92px;margin:0 4px 4px 0;padding:3px 6px;border-radius:5px;border:1px solid var(--ok);font-size:12px;cursor:pointer}
+.dev.x{border-color:var(--bad);background:#3a1d1f}
+.big{font-size:16px;font-weight:600}
+</style></head><body><main>
+<h1>Warehouse device ring rollout</h1>
+<p class="sub">A new screen build is going out to pack stations, scale kiosks and scanners that talk to your API. The pipeline updates a test bench, then one warehouse, then the rest. Health checks stop it and roll it back before most devices are touched. AI reads the failed logs and names the cause; code checks that answer against the logs. Devices, sites and logs are invented.</p>
+<div class="card"><h2>1 · Pick a release and ship it</h2><div id="rel"></div><p class="dim" id="chg"></p><button class="go" id="ship">Ship it</button></div>
+<div class="card" id="r" hidden><h2>2 · Pipeline and rings</h2><div id="rr"></div></div>
+<div class="card" id="d" hidden><h2>3 · Why did it fail?</h2><button class="go" id="mod">Ask the model</button><button id="rul">Use the log rules only</button><div id="dr"></div></div>
+<div class="card" id="f" hidden><h2>4 · After the fix</h2><div id="fr"></div></div>
+<div class="card"><h2>How well do the checks work?</h2><button id="ev">Run evaluation</button><div id="evr"></div></div>
+<p class="dim">A simulation: no real device is contacted. Code decides what rolls back; the model only explains, and a person approves the fix.</p>
+</main><script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let M,sel,run;
+const api=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
+function pick(id){sel=id;document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('sel',b.dataset.r===id));$('chg').textContent=M.releases.find(r=>r.id===id).change}
+function draw(r){const s=r.summary;
+ let h=r.stages.map(x=>`<span class="tag ok">✓ ${E(x.name)}</span> `).join('');
+ h+=r.rings.map((g,i)=>`<div class="ring"><b>${E(g.name)}</b> <span class="tag ${g.status==='healthy'?'ok':g.status==='rolled back'?'bad':'dim'}">${E(g.status)}</span> <span class="dim">gate: at most ${g.max_failed} unhealthy</span><div>${g.devices.map((d,j)=>`<span class="dev ${d.healthy?'':'x'}" data-d="${i}.${j}">${E(d.id)}</span>`).join('')}</div></div>`).join('');
+ h+=`<pre id="log" hidden></pre><p class="big ${r.halted?'bad':'ok'}">${r.halted?`Stopped: ${s.devices_failed} devices failed. Rolled back to ${E(s.running)}. ${s.devices_never_touched} of ${s.devices_total} devices were never touched.`:`All ${s.devices_total} devices are healthy on ${E(s.running)}.`}</p><p class="dim">Click a device to see its checks and log.</p>`;
+ return h}
+function wire(el,r){el.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const [i,j]=x.dataset.d.split('.'),d=r.rings[i].devices[j],p=el.querySelector('pre');p.hidden=false;p.textContent=`${d.id} · ${d.kind}\n`+M.checks.map(c=>(d.checks[c.key]?'pass  ':'FAIL  ')+c.label).join('\n')+'\n\n'+d.log})}
+function diag(d){let h=`<p><span class="tag">${E(d.source)} · ${E(d.label)}${d.tier!=='-'?' · tier '+E(d.tier):''}</span> <span class="dim">${E(d.note)}</span></p>`;
+ if(d.rejected)h+=`<p class="bad">Rejected model answer:</p><pre>${E(d.rejected.text)}</pre><p class="dim">${E(d.rejected.checks.filter(c=>!c.ok).map(c=>c.rule+': '+c.detail).join(' · '))}</p>`;
+ h+=`<p class="big">${E(d.cause_text)}</p><p>${E(d.why)}</p><p class="dim">Evidence from: ${E(d.devices.join(', '))}</p><table>${d.checks.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</td><td>${E(c.rule)}</td><td class="dim">${E(c.detail)}</td></tr>`).join('')}</table>`;
+ if(d.fix)h+=`<p><b>Proposed fix:</b> ${E(d.fix.text)}</p><pre>${E(d.fix.diff)}</pre><button class="go" id="ap">Approve fix and ship again</button>`;
+ return h}
+async function busy(b,out,fn){b.disabled=true;const t=b.textContent;b.textContent='Working...';try{await fn()}catch(e){out.innerHTML=`<p class="bad">${E(e.message)}</p>`}b.disabled=false;b.textContent=t}
+$('ship').onclick=()=>busy($('ship'),$('rr'),async()=>{$('r').hidden=false;$('d').hidden=$('f').hidden=true;$('dr').innerHTML='';run=await api('/api/rollout',{release:sel});$('rr').innerHTML=draw(run);wire($('rr'),run);$('d').hidden=!run.halted});
+const ask=(b,use)=>busy(b,$('dr'),async()=>{$('f').hidden=true;$('dr').innerHTML='<p class="dim">Reading the logs. A free model can take up to a minute.</p>';$('dr').innerHTML=diag(await api('/api/diagnose/'+run.id,{use_model:use}));
+ const ap=$('ap');if(ap)ap.onclick=()=>busy(ap,$('fr'),async()=>{const r=await api('/api/approve/'+run.id,{});$('f').hidden=false;$('fr').innerHTML=draw(r);wire($('fr'),r)})});
+$('mod').onclick=()=>ask($('mod'),true);$('rul').onclick=()=>ask($('rul'),false);
+$('ev').onclick=()=>busy($('ev'),$('evr'),async()=>{const r=await api('/api/eval');$('evr').innerHTML=`<p>${Object.entries(r.summary).map(([k,s])=>`<span class="tag ${s.n==s.pass?'ok':'bad'}">${E(k)} ${s.pass}/${s.n}</span>`).join(' ')}</p><table>${r.rows.map(x=>`<tr><td>${E(x.class)}</td><td>${E(x.case)}</td><td>${E(x.expected)}</td><td class="${x.pass?'ok':'bad'}">${E(x.got)}</td></tr>`).join('')}</table>`});
+api('/api/meta').then(m=>{M=m;$('rel').innerHTML=m.releases.map(r=>`<button data-r="${r.id}">${E(r.label)}</button>`).join('');document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>pick(b.dataset.r));pick(m.releases[0].id)});
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
