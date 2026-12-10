@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room list to material orders</title>
+<style>
+  body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f5f2;color:#1d1d1b}
+  main{max-width:1000px;margin:0 auto;padding:20px}
+  h1{margin:0 0 4px;font-size:25px} h2{font-size:18px;margin:0 0 8px}
+  section{background:#fff;border:1px solid #e2ded5;border-radius:10px;padding:16px;margin-top:14px}
+  textarea{width:100%;box-sizing:border-box;height:190px;font:13px/1.5 ui-monospace,monospace;padding:8px}
+  button{background:#1f4d3a;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit;margin:4px 6px 4px 0}
+  button.alt{background:#e9e5db;color:#1d1d1b} button:disabled{opacity:.45;cursor:default}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px} td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}
+  .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;background:#eee}
+  .matched,.confirmed,.shipped,.delivered{background:#d9efdf;color:#155b2c}
+  .review,.retry-wait,.needs-re-approval,.submitting{background:#fdeecb;color:#7a5200}
+  .no-match,.dead-letter{background:#f8d7d3;color:#8d1f14}
+  .muted{color:#6b675e;font-size:13px}
+  .order{border:1px solid #e2ded5;border-radius:8px;padding:10px;margin-top:10px}
+  .events{font:12px/1.5 ui-monospace,monospace;color:#444;margin:6px 0 0;padding-left:18px;overflow-wrap:anywhere}
+  #error{color:#8d1f14;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Room list to material orders</h1>
+  <p>A project's room list goes in. Search matches each line to a supplier catalog, doubtful lines wait for a person, and one purchase order per supplier is sent with retries. A nightly job refreshes prices. All suppliers and products are made up.</p>
+  <div id="error" role="alert"></div>
+
+  <section>
+    <h2>1. Room list</h2>
+    <textarea id="list" aria-label="Room list, one item per line"></textarea>
+    <button id="match">Match to catalog</button>
+  </section>
+
+  <section id="linesBox" hidden>
+    <h2>2. Matches</h2>
+    <p class="muted" id="summary"></p>
+    <div class="scroll"><table><thead><tr><th>Room and request</th><th>Result</th><th>Product or choice</th></tr></thead><tbody id="lines"></tbody></table></div>
+    <button id="build">Build purchase orders</button>
+  </section>
+
+  <section id="ordersBox" hidden>
+    <h2>3. Orders</h2>
+    <p class="muted">Two suppliers misbehave on purpose: Harbor times out and then drops the reply after accepting, Alder is down. Time is simulated.</p>
+    <button id="night">Run nightly price job</button>
+    <button id="again" class="alt" disabled>Run the same night again</button>
+    <button id="submit">Send orders</button>
+    <button id="tick" class="alt">Advance time</button>
+    <div id="report"></div>
+    <div id="orders"></div>
+  </section>
+
+  <section>
+    <h2>Matching accuracy</h2>
+    <button id="eval" class="alt">Run the labelled test set</button>
+    <div id="evalOut"></div>
+  </section>
+  <p class="muted"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/room-list-order-desk">Code and technical details</a> · <a href="/metrics">Service metrics</a></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const sid = Math.random().toString(36).slice(2);
+const money = (c) => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const tag = (s) => el("span", { className: "tag " + s.replace(/ /g, "-"), textContent: s });
+
+async function api(path, body) {
+  $("error").textContent = "";
+  const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json", "x-session": sid }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({ error: "The server did not answer" }));
+  if (!res.ok) { $("error").textContent = data.error || "Request failed"; throw new Error(data.error); }
+  return data;
+}
+
+function renderLines(v) {
+  const n = (s) => v.lines.filter((l) => l.status === s).length;
+  $("summary").textContent = `${n("matched")} matched, ${n("review")} waiting for a person, ${n("no match")} not carried.`;
+  $("lines").replaceChildren(...v.lines.map((l) => {
+    const cell = el("td");
+    if (l.status === "matched") {
+      cell.append(el("div", { textContent: l.product.name }), el("div", { className: "muted", textContent: `${l.product.sku} · order ${l.orderedQty} ${l.product.unit} · ${money(l.orderedQty * l.product.priceCents)} · ${l.product.leadDays} day lead` }));
+    } else if (l.status === "review") {
+      const pick = el("select", { ariaLabel: "Choice for line " + l.n }, ...l.options.map((p) => el("option", { value: p.sku, textContent: `${p.name} (${money(p.priceCents)}/${p.unit})` })));
+      const use = el("button", { textContent: "Use this", disabled: v.orders.length > 0 });
+      use.onclick = async () => render(await api("/api/choose", { line: l.n, sku: pick.value, qty: l.qty }));
+      const note = el("div", { className: "muted" });
+      const ask = el("button", { className: "alt", textContent: "Ask the model" });
+      ask.onclick = async () => {
+        ask.disabled = true; note.textContent = "Asking…";
+        try {
+          const s = await api("/api/suggest", { line: l.n });
+          if (s.accepted) pick.value = s.sku;
+          note.textContent = s.reason + (s.tier !== "none" ? ` (answered by: ${s.label || s.tier})` : "");
+        } finally { ask.disabled = false; }
+      };
+      cell.append(pick, el("br"), use, ask, note);
+    }
+    return el("tr", {}, el("td", {}, el("b", { textContent: l.room }), el("div", { textContent: l.text })), el("td", {}, tag(l.status), el("div", { className: "muted", textContent: l.reason })), cell);
+  }));
+}
+
+function renderOrders(v) {
+  $("orders").replaceChildren(...v.orders.map((o) => {
+    const box = el("div", { className: "order" },
+      el("div", {}, el("b", { textContent: `${o.id} · ${o.supplierName} · ${money(o.totalCents)} ` }), tag(o.state)),
+      el("div", { className: "muted", textContent: o.items.map((i) => `${i.orderedQty} ${i.unit} ${i.name}`).join("; ") }),
+      el("ul", { className: "events" }, ...o.events.map((e) => el("li", { textContent: `t+${e.at}s  ${e.state}: ${e.note}` }))));
+    if (o.state === "dead letter") {
+      const b = el("button", { textContent: "Supplier is back: replay" });
+      b.onclick = async () => render(await api("/api/replay", { order: o.id }));
+      box.append(b);
+    }
+    if (o.state === "needs re-approval") {
+      const b = el("button", { textContent: `Approve new total (was ${money(o.approvedCents)})` });
+      b.onclick = async () => render(await api("/api/approve", { order: o.id }));
+      box.append(b);
+    }
+    return box;
+  }));
+}
+
+function render(v) {
+  $("linesBox").hidden = false;
+  renderLines(v);
+  $("ordersBox").hidden = !v.orders.length;
+  $("build").disabled = v.orders.length > 0;
+  renderOrders(v);
+}
+
+async function night(again) {
+  const v = await api("/api/nightly", { again });
+  const r = v.report;
+  const rows = r.skipped ? [el("p", { textContent: `${r.runDate} was already applied. Nothing changed.` })] : [
+    el("p", {}, el("b", { textContent: `${r.runDate}: ${r.applied.length} prices updated, ${r.quarantined.length} rows quarantined, ${r.repriced.filter((x) => x.held).length} order(s) held for re-approval.` })),
+    el("ul", { className: "events" }, ...r.quarantined.map((q) => el("li", { textContent: `quarantined ${q.sku}: ${q.reason}` }))),
+  ];
+  $("report").replaceChildren(...rows);
+  $("again").disabled = false;
+  render(v);
+}
+
+const run = async () => { $("report").replaceChildren(); $("again").disabled = true; render(await api("/api/match", { list: $("list").value })); };
+$("match").onclick = run;
+$("build").onclick = async () => { render(await api("/api/orders", {})); $("ordersBox").scrollIntoView({ behavior: "smooth" }); };
+$("submit").onclick = async () => render(await api("/api/submit", {}));
+$("tick").onclick = async () => render(await api("/api/tick", {}));
+$("night").onclick = () => night(false);
+$("again").onclick = () => night(true);
+$("eval").onclick = async () => {
+  const r = await api("/api/eval");
+  $("evalOut").replaceChildren(
+    el("table", {}, el("tr", {}, el("th", { textContent: "Expected result" }), el("th", { textContent: "Correct" })),
+      ...r.classes.map((c) => el("tr", {}, el("td", { textContent: c.class }), el("td", { textContent: `${c.correct} of ${c.total}` })))),
+    el("p", { textContent: `Wrong products picked: ${r.wrongSku}. Gate: ${r.pass ? "pass" : "fail"}.` }));
+};
+api("/api/sample").then((d) => { $("list").value = d.list; return run(); });
+</script>
+</body>
+</html>
