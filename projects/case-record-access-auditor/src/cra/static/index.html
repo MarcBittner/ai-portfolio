@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case record access auditor</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}h2{font-size:15px;margin:0 0 8px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1100px;margin:0 auto;padding:14px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+select{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut)}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.critical{background:var(--bad)}.high{background:var(--warn)}.clean{background:var(--ok)}
+.big{font-size:17px;font-weight:700}.bad{color:var(--bad)}.good{color:var(--ok)}.mut{color:var(--mut)}.small{font-size:12px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+pre{white-space:pre-wrap;margin:6px 0 0;font-size:12px;background:#f1f3f5;padding:8px;border-radius:6px}
+code{font-size:12px}ol{margin:6px 0 0;padding-left:20px}footer{margin:20px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Case record access auditor</h1>
+<p>Can a caseworker in one county read a child's case record in another? This audit calls every endpoint of a sample social-services API as every user, shows each leak, then closes the whole class of bug with controls inside the product.</p></header>
+<main>
+<div class="card" data-testid="guide"><b>Try this (about 3 minutes)</b>
+<ol><li>The audit below has already run with no controls: read the leaks and replay one.</li>
+<li>Tick <b>Row guard</b>. Most leaks close without touching any endpoint. One hand-written query still gets through.</li>
+<li>Tick <b>Egress check</b> too. Nothing leaks, and legitimate users still get the same rows.</li>
+<li>Press <b>Write leadership brief</b>, then look at the scorecard at the bottom.</li></ol></div>
+<div class="card row"><b>Controls:</b>
+<label><input type="checkbox" id="rg" data-testid="row-guard"> Row guard (data layer scopes every query)</label>
+<label><input type="checkbox" id="eg" data-testid="egress"> Egress check (every response row is re-checked)</label>
+<button id="run" data-testid="run">Run audit</button></div>
+<div class="card" data-testid="result" id="result">Running…</div>
+<div class="card"><h2>Replay one request</h2>
+<div class="row"><select id="ep" data-testid="ep"></select><select id="prm" data-testid="prm"></select><select id="usr" data-testid="usr"></select><button id="send" data-testid="send">Send</button></div>
+<div id="try" data-testid="try"></div></div>
+<div class="card"><h2>Leadership brief</h2>
+<div class="row"><button id="briefbtn" data-testid="brief-btn">Write leadership brief</button><span class="small mut">Code writes it first. A shared CPU model then rephrases it (can take a minute); code rejects any invented finding or number.</span></div>
+<div id="brief" data-testid="brief"></div></div>
+<div class="card" id="eval" data-testid="eval"></div>
+<footer>All people, counties and records are synthetic. Write requests are simulated. Design notes: README, "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const controls=()=>({row_guard:$('#rg').checked,egress_check:$('#eg').checked});
+const table=(head,rows)=>el('table',{},el('tr',{},head.map(h=>el('th',{},h))),rows.map(r=>el('tr',{},r.map(c=>el('td',{},c)))));
+let state;
+async function run(){
+  const a=await post('/api/audit',controls());
+  const n=a.findings.length;
+  $('#result').replaceChildren(
+    el('div',{class:'big '+(n?'bad':'good'),'data-testid':'headline'},n?`${n} of ${a.endpoints.length} endpoints leak another county's records`:`No cross-county leaks across ${a.endpoints.length} endpoints`),
+    el('div',{class:'mut small'},`${a.requests} requests replayed · ${a.legitimate_rows_served} legitimate rows served`),
+    n?table(['','Severity','Endpoint','What leaks','Fix in code',''],a.findings.map(f=>[f.id,el('span',{class:'chip '+f.severity},f.severity),el('code',{},f.route),
+      `${f.records.length} records${f.write?' can be changed':''}${f.fields.length?': '+f.fields.join(', '):''}`,f.fix,
+      el('button',{'data-testid':'replay-'+f.key,onclick:()=>replay(f)},'Replay')])):null);
+}
+function fillParams(){const e=state.endpoints.find(x=>x.key===$('#ep').value);$('#prm').replaceChildren(...e.params.map((p,i)=>el('option',{value:i},Object.values(p).join(' ')||'(no parameter)')))}
+async function replay(f){
+  $('#ep').value=f.key;fillParams();$('#usr').value=f.example.user;
+  const e=state.endpoints.find(x=>x.key===f.key);
+  $('#prm').value=e.params.findIndex(p=>JSON.stringify(p)===JSON.stringify(f.example.params));
+  await send();$('#try').scrollIntoView({block:'center'});
+}
+async function send(){
+  const r=await post('/api/try',{...controls(),endpoint:$('#ep').value,user:$('#usr').value,param:+$('#prm').value});
+  let msg,cls;
+  if(r.leaked.length){msg=`LEAK: returned ${r.leaked.join(', ')}, which this user may not access`;cls='bad'}
+  else if(r.withheld_by_egress.length){msg=`Stopped by the egress check: withheld ${r.withheld_by_egress.join(', ')}`;cls='good'}
+  else if(!r.rows.length){msg='Nothing returned';cls='good'}
+  else{msg=`Allowed: ${r.rows.length} row(s), all inside this user's scope`;cls='good'}
+  $('#try').replaceChildren(el('p',{class:'big '+cls},msg),el('pre',{},JSON.stringify(r.rows.slice(0,3),null,1)));
+}
+async function writeBrief(){
+  const a=await post('/api/audit',{...controls(),use_model:true});
+  const box=el('div',{},el('p',{},a.brief));$('#brief').replaceChildren(box);
+  if(!a.job)return;
+  const m=el('div',{class:'model'},'Asking the model…');box.append(m);
+  for(let i=0;i<90;i++){
+    await new Promise(r=>setTimeout(r,2000));
+    const j=await api('/api/job/'+a.job);
+    if(j.state!=='done')continue;
+    m.replaceChildren(j.note?j.note:el('div',{},el('b',{},j.used?'Model version':'Model version rejected, code brief kept'),el('p',{},j.text),el('div',{class:'small mut'},`${j.check} · ${j.model} · tier ${j.tier}`)));
+    return;
+  }
+  m.textContent='The model did not answer in time; the code-written brief stands.';
+}
+async function scorecard(){
+  const v=await api('/api/eval');
+  const s=(n,x)=>[n,`${x.vulnerable_caught} / ${x.vulnerable_total}`,`${x.safe_flagged} / ${x.safe_total}`];
+  $('#eval').replaceChildren(el('h2',{},'Scorecard ',el('span',{class:'chip '+(v.gate_pass?'clean':'critical')},v.gate_pass?'regression gate passes':'regression gate fails')),
+    table(['Detector','Vulnerable endpoints caught','Safe endpoints wrongly flagged'],[s('Replay every endpoint as every user',v.replay),s('Keyword scan of handler source',v.keyword_scan)]),
+    table(['Controls','Endpoints still leaking','Legitimate rows served'],v.layers.map(l=>[l.name,l.leaking_endpoints,l.legitimate_rows_served])),
+    el('p',{class:'small mut'},`${v.labelled_endpoints} hand-labelled endpoints in one sample API: a regression check, not a benchmark.`));
+}
+(async()=>{
+  state=await api('/api/state');
+  $('#ep').replaceChildren(...state.endpoints.map(e=>el('option',{value:e.key},e.route)));
+  $('#usr').replaceChildren(...state.users.map(u=>el('option',{value:u.id},u.name)));
+  $('#ep').onchange=fillParams;fillParams();
+  $('#run').onclick=run;$('#rg').onchange=run;$('#eg').onchange=run;$('#send').onclick=send;$('#briefbtn').onclick=writeBrief;
+  await run();await scorecard();
+})();
+</script></body></html>
