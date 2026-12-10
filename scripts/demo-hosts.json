@@ -156,6 +156,7 @@
  "perf-test-self-service-kit": "A",
  "permission-aware-rag-connector": "B",
  "pharma-feed-incident-desk": "A",
+ "pharmacy-claim-reject-desk": "A",
  "phone-request-concierge": "A",
  "pitr-recovery-drill-desk": "B",
  "platform-toil-agent": "A",
