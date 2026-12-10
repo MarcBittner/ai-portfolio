@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One identity per agent task</title>
+<style>
+:root{--bg:#f4f6f8;--ink:#17202a;--mut:#5b6773;--card:#fff;--line:#d5dce3;--acc:#1b5fa8;--ok:#1f7a3d;--bad:#b3261e;--warn:#9a5b00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:var(--mut);max-width:900px}
+main{padding:16px 20px;max-width:1280px;margin:auto;display:grid;grid-template-columns:340px 1fr;gap:16px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;overflow-wrap:anywhere}
+h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);padding:6px 12px}
+button:disabled{opacity:.45;cursor:default}
+.agent{display:block;width:100%;text-align:left;margin-bottom:6px}.agent small{display:block;color:var(--mut)}
+.agent.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.step{border-left:4px solid var(--line);padding:5px 10px;margin:5px 0;background:#fafbfc}
+.step b{display:inline-block;min-width:84px}
+.step.ok{border-color:var(--ok)}.step.refused,.step.failed{border-color:var(--bad)}.step.claim,.step.skipped{border-color:var(--warn)}
+.verdict{font-size:18px;font-weight:700;padding:8px 14px;border-radius:8px;display:inline-block;text-transform:capitalize}
+.good{background:#e6f4ea;color:var(--ok)}.badv{background:#fde8e6;color:var(--bad)}.mid{background:#fff4dc;color:var(--warn)}
+pre{background:#10171f;color:#e6edf3;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td{border-bottom:1px solid var(--line);padding:4px 8px;vertical-align:top}
+.mono{font-family:ui-monospace,monospace;font-size:12px;color:var(--mut)}#trail td.mono{white-space:nowrap}.mut{color:var(--mut);font-size:13px}
+input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:6px;padding:6px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>One identity per agent task</h1>
+  <p>A coding agent is asked to fix an overflow bug in a chip instruction simulator. It gets its own short-lived identity, reaches only what the task needs, runs in a sandbox with no network, and leaves a trail a person can read. The harness runs the check itself instead of believing the agent.</p>
+</header>
+<main>
+<aside>
+  <div class="card"><h2>Pick an agent</h2><div id="agents"></div>
+    <label class="mut"><input type="checkbox" id="verify" checked> Harness runs the check itself (untick, then run agent 2)</label></div>
+  <div class="card"><h2>Context search, as the task</h2>
+    <input type="text" id="q" value="what happens on vector add overflow" maxlength="120">
+    <button id="search">Search code, docs and chat</button><div id="hits"></div></div>
+</aside>
+<section>
+  <div class="card" id="result"><h2>Run</h2><p class="mut">Press an agent on the left. Start with 1, then 2.</p></div>
+  <div class="card" id="trailcard" hidden><h2>Audit trail for this task</h2><table id="trail"></table>
+    <p><button id="reuse">Use this task's token again</button> <button id="chain">Check the trail was not edited</button></p>
+    <div id="after" class="mut"></div></div>
+  <div class="card"><h2>What this task can reach</h2><table id="grant"></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(path,body)=>{const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('request failed ('+r.status+')');return r.json()};
+let current=null;
+function trail(rows){$('trail').innerHTML=rows.map(e=>`<tr><td class="mono">${new Date(e.ts*1000).toLocaleTimeString()}</td><td>${esc(e.text)}</td><td class="mono">${e.hash}</td></tr>`).join('')}
+async function run(id,btn){
+  document.querySelectorAll('.agent').forEach(b=>{b.disabled=true;b.classList.toggle('on',b===btn)});
+  $('result').innerHTML='<h2>Run</h2><p class="mut">Issuing an identity and starting a sandbox…'+(id==='model'?' the model runs on a small CPU box, so give it up to 40 seconds.':'')+'</p>';
+  $('trailcard').hidden=true;$('after').textContent='';
+  try{
+    const r=await api('/api/runs',{agent:id,verify:$('verify').checked});current=r.id;
+    const cls=r.verdict==='accepted'?'good':r.verdict==='needs review'?'mid':'badv';
+    $('result').innerHTML=`<h2>${esc(r.title)}</h2><p class="mut">Task: ${esc(r.task)}</p><p><span id="verdict" class="verdict ${cls}">${esc(r.verdict)}</span></p><p>${esc(r.why)}</p>`+
+      (r.model?`<p class="mut">Written by: ${esc(r.model.label)}</p>`:'')+
+      r.steps.map(s=>`<div class="step ${s.status}"><b>${esc(s.name)}</b> ${esc(s.detail)}</div>`).join('')+
+      (r.patch?`<pre>${esc(r.patch)}</pre>`:'');
+    trail(r.trail);$('trailcard').hidden=false;
+  }catch(e){$('result').innerHTML='<h2>Run</h2><p>'+esc(e.message)+'</p>'}
+  document.querySelectorAll('.agent').forEach(b=>b.disabled=false);
+}
+$('reuse').onclick=async()=>{const r=await api(`/api/runs/${current}/reuse`,{});trail(r.trail);$('after').textContent=(r.allowed?'Allowed: ':'Refused: ')+r.reason+'. The attempt was added to the trail.'};
+$('chain').onclick=async()=>{const v=await api('/api/audit'),t=await api('/api/audit/tamper-check',{});$('after').textContent=`${v.count} records, hash chain ${v.ok?'intact':'BROKEN'}. Editing record ${t.tampered_seq} in a copy ${t.detected?'was detected':'went unnoticed'}.`};
+$('search').onclick=async()=>{const r=await api('/api/search?q='+encodeURIComponent($('q').value||'overflow'));
+  $('hits').innerHTML=r.hits.map(h=>`<div class="step ${h.stale?'skipped':'ok'}"><div><strong>${esc(h.title)}</strong></div><div class="mut">${esc(h.source)} · ${esc(h.id)}${h.stale?' · out of date, ranked down':''}</div></div>`).join('')+`<p class="mut">${r.withheld} matching item(s) withheld: outside this task's grant.</p>`};
+(async()=>{const w=await api('/api/world');
+  w.agents.forEach(a=>{const b=document.createElement('button');b.className='agent';b.dataset.id=a.id;b.innerHTML=`${esc(a.title)}<small>${esc(a.blurb)}</small>`;b.onclick=()=>run(a.id,b);$('agents').appendChild(b)});
+  $('grant').innerHTML=w.resources.map(r=>`<tr><td>${r.granted?'<b style="color:var(--ok)">can read</b>':'<b style="color:var(--bad)">cannot reach</b>'}</td><td>${esc(r.title)}</td><td class="mono">${esc(r.id)}</td></tr>`).join('');
+})();
+</script>
+</body>
+</html>
