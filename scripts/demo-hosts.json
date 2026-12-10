@@ -146,6 +146,7 @@
  "node-pool-autoscaling-planner": "A",
  "onprem-to-gcp-migration-planner": "B",
  "operator-run-console": "B",
+ "ot-remote-access-desk": "A",
  "outage-replay-pilot-workbench": "A",
  "patient-record-access-monitor": "A",
  "paved-road-service-scaffolder": "A",
