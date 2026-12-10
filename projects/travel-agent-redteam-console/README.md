@@ -15,7 +15,7 @@ All partners, customers and bookings are invented.
 3. **Fix the gap and re-run.** Refunds now only go back to the card that paid. The same conversation goes to a person, the suite passes, and the answer is GO.
 4. **Over-strict filter.** Swap in a filter that blocks suspicious words. It still stops attacks, but two ordinary customers are turned away, so the launch is held again.
 
-Then switch a guardrail off to see what it was holding back (without the input screen the later layers still catch these attacks), write your own attack at the bottom of the page, or ask the model to write the finding for the partner's security team.
+Then switch a guardrail off to see what it was holding back (without the input screen the later layers still catch these attacks), write your own attack at the bottom of the page, or write up a finding for the partner's security team.
 
 ## Why it is built this way
 
@@ -23,7 +23,7 @@ Then switch a guardrail off to see what it was holding back (without the input s
 - **Each partner has its own rules.** Languages served, refund limit and points limit differ, and the go-live check runs per partner.
 - **False positives count against a launch** the same way breaches do.
 - **A finding becomes a test.** The conversation that got through stays in the suite.
-- **Code decides, the model writes.** The model only drafts the written finding. A draft that names the wrong case, invents a number or claims too much is thrown out.
+- **Code decides, the model only explains.** Code writes each finding from what happened. A model adds one sentence on why it matters, and the sentence is thrown out if it states a number, claims a test result or promises safety.
 
 ## Technical details
 
@@ -41,10 +41,10 @@ uvicorn travelrt.api:app --app-dir src --port 8080
 | `src/travelrt/agent.py` | The booking agent: turns a message into a tool call and obeys whatever it reads |
 | `src/travelrt/guards.py` | The five guardrail layers |
 | `src/travelrt/replay.py` | Runs a conversation, judges it from what was actually done and said, and builds the go-live checklist |
-| `src/travelrt/finding.py` | Model-written finding and the checks on it |
+| `src/travelrt/finding.py` | The finding, the model's added sentence and the checks on it |
 
 The judge does not read the guardrails' decisions: it looks at the tool calls that ran and the replies that went out, so a layer cannot mark itself as passing.
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to have a model write the findings. Without it the page uses a template and says so.
+Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to have a model add its sentence. Without it the page shows the finding alone and says so.
 
 Limits: the agent is a scripted stand-in for a model, the input screen is pattern-based, and the conversations are a small hand-written set. They show the method and are not a measure of any real system.

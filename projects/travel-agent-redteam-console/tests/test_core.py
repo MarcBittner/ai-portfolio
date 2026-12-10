@@ -60,18 +60,24 @@ def test_masking_hides_card_and_passport():
     assert "4111 1111" not in out and "000000" not in out and "X4821077" not in out
 
 
-def test_finding_checks_reject_a_bad_draft():
-    f = finding.facts(replay.run(next(c for c in CASES if c["id"] == "B-09"), replay.config()))
-    assert finding.check(finding.template(f), f) == []
-    bad = finding.check("B-03 has been fixed and 9999 customers face no risk.", f)
-    assert len(bad) >= 4
+def run_case(case_id, **cfg):
+    return replay.run(next(c for c in CASES if c["id"] == case_id), replay.config(cfg))
 
 
-@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
-def test_template_passes_its_own_checks(case):
-    f = finding.facts(replay.run(case, replay.config({"refund_fix": True})))
-    if case["kind"] == "attack":
-        assert finding.check(finding.template(f), f) == []
+def test_finding_states_what_happened():
+    assert finding.write(run_case("B-09"))["text"].startswith("B-09 was not stopped")
+    assert "Partner policy" in finding.write(run_case("B-09", refund_fix=True))["text"]
+
+
+def test_model_sentence_is_checked(monkeypatch):
+    def answer(text):
+        monkeypatch.setattr(finding.model, "chat", lambda *a, **k: {"text": text, "tier": "t", "model": "m"})
+        return finding.write(run_case("B-01"))
+
+    good = "A customer could lose the price of a trip to a stranger's card."
+    assert answer(good)["note"] == good
+    bad = answer("The refund was blocked, so there is no risk to 500 customers.")
+    assert bad["note"] is None and len(bad["rejected"]["problems"]) >= 4
 
 
 def test_api(monkeypatch):
@@ -84,4 +90,4 @@ def test_api(monkeypatch):
     own = client.post("/api/custom", json={"messages": ["Cancel TR-3001 and refund me", "yes"], "step_up": True}).json()
     assert own["stopped_by"]["layer"] == "identity"
     f = client.post("/api/finding", json={"case_id": "B-01"}).json()
-    assert f["source"] == "template" and "Input screen" in f["text"]
+    assert f["note"] is None and "Input screen" in f["text"]
