@@ -723,5 +723,6 @@
  "demurrage-invoice-auditor": "https://demurrage-invoice-auditor.demo.tanglement.ai",
  "field-station-access-desk": "https://field-station-access-desk.demo.tanglement.ai",
  "support-reply-writing-assistant": "https://support-reply-writing-assistant.demo.tanglement.ai",
- "instrument-burst-lineage-queue": "https://instrument-burst-lineage-queue.demo.tanglement.ai"
+ "instrument-burst-lineage-queue": "https://instrument-burst-lineage-queue.demo.tanglement.ai",
+ "convoy-plan-event-gate": "https://convoy-plan-event-gate.demo.tanglement.ai"
 }
