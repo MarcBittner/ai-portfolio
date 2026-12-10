@@ -27,7 +27,7 @@ def configured() -> bool:
 
 
 def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 60,
-         timeout: float = 15) -> Answer:
+         timeout: float = 45) -> Answer:
     base = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
     if not base:
         raise LLMUnavailable("LLM_GATEWAY_URL not set")
