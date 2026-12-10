@@ -48,6 +48,7 @@ def test_note_with_invented_number_is_rejected():
     findings = [{"fact": "18 results were lost", "cause": "c", "fix": "f"}]
     assert ai.check_note("We lost 18 results.", findings) == []
     assert ai.check_note("We lost 900 results.", findings)
+    assert ai.check_note("Something broke.", findings)
 
 
 def test_audit_detects_edits():
