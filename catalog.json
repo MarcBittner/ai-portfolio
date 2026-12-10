@@ -3383,5 +3383,10 @@
     "name": "care-infra-scorecard-desk",
     "tag": "An infrastructure manager usually has the error budgets in one dashboard, the incident writeups in a folder and the cloud bill in a spreadsheet.",
     "url": "https://care-infra-scorecard-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "self-healing-login-workflow",
+    "tag": "An automation signs in to a vendor's admin console, enters a one-time code and rotates a service account password.",
+    "url": "https://self-healing-login-workflow.demo.tanglement.ai"
   }
 ]
