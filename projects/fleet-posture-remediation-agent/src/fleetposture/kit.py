@@ -14,7 +14,7 @@ def available() -> bool:
     return bool(os.environ.get("LLM_GATEWAY_URL"))
 
 
-def chat(system: str, prompt: str, max_tokens: int = 160, visitor: str = "") -> dict | None:
+def chat(system: str, prompt: str, max_tokens: int = 220, visitor: str = "") -> dict | None:
     base = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
     if not base:
         return None
@@ -43,7 +43,8 @@ def json_obj(text: str) -> dict | None:
     if not m:
         return None
     try:
-        out = json.loads(m.group(0))
+        # small models often leave finding ids unquoted
+        out = json.loads(re.sub(r"(?<=[\[,])\s*(F\d+)\s*(?=[,\]])", r'"\1"', m.group(0)))
     except ValueError:
         return None
     return out if isinstance(out, dict) else None

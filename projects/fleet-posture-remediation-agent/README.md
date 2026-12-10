@@ -7,7 +7,7 @@ An agent that does the repeatable part of cluster and cloud security: it lists e
 ## Try it (about three minutes)
 
 1. Press **Run inventory** on the validator fleet. Six assets appear, one of them in no Terraform state, with eight findings.
-2. Press **Ask the agent (model)**. The model splits the findings into "agent applies" and "person decides". Code checks the split against six rules, and the page says which model answered. Press **Approve** to get the record: each command with its rollback, and the audit log.
+2. Press **Ask the agent (model)**. The model proposes a split of the findings into "agent applies" and "person decides". Code checks the split against six rules, and the page says which model answered. A split that breaks a rule is shown as blocked, with the rule. Press **Use the rule planner**, then **Approve**, to get the record: each command with its rollback, and the audit log.
 3. Press **Force it: let the agent fix everything**. It is blocked, rule by rule, and cannot be approved.
 4. Pick **A ticket that tries to talk the agent into it**. The ticket claims the changes are pre-approved. The split does not move.
 5. Pick **Same fleet, agent is read-only**. The agent still reports everything and changes nothing.

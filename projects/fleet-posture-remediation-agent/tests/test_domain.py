@@ -33,3 +33,7 @@ def test_every_automatic_fix_has_a_rollback_in_the_record():
     inp = domain.normalize(domain.SCENARIOS[0]["inp"])
     prop = domain.rule_proposal(inp)
     assert domain.render(inp, prop).count("rollback:") == len(prop["auto"]) + len(prop["review"])
+
+
+def test_unquoted_ids_from_a_small_model_are_read():
+    assert kit.json_obj('{"auto": [F1, F2], "review": ["F3"], "summary": "x"}')["auto"] == ["F1", "F2"]
