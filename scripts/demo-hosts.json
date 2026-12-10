@@ -242,6 +242,7 @@
  "service-resolution-copilot": "B",
  "sharded-postgres-query-router": "B",
  "shift-staffing-decision-engine": "A",
+ "signup-billing-event-flow": "B",
  "sim-swap-port-out-guard": "A",
  "single-tenant-launch-review": "A",
  "site-security-mcp-gateway": "B",
