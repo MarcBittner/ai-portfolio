@@ -216,6 +216,7 @@
  "reasoning-step-tutor": "A",
  "recovery-negotiation-agent": "A",
  "redteam-finding-review-desk": "A",
+ "register-payment-outage-desk": "B",
  "relaytoken": "A",
  "rl-env-platform": "B",
  "roadside-sensor-gap-watch": "B",
