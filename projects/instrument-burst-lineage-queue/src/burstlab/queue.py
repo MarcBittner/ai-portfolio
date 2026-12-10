@@ -55,6 +55,7 @@ def run(burst=1200, consumers=8, ack_after_write=True, idempotent=True, separate
     busy: list[tuple[int, int, str]] = []
     blocked = crashes = retries = poison_tries = 0
     peak = now = i = 0
+    lag = []
     # Without a dead-letter queue a bad file is retried forever, so the run needs a horizon.
     horizon = 900
     while now <= horizon:
@@ -140,6 +141,10 @@ def run(burst=1200, consumers=8, ack_after_write=True, idempotent=True, separate
 
         depth = db.execute("SELECT COUNT(*) FROM msg WHERE state='ready'").fetchone()[0]
         peak = max(peak, depth)
+        if now % 10 == 0:
+            oldest = db.execute("SELECT MIN(arrived) FROM msg WHERE state='ready'").fetchone()[0]
+            lag.append({"t": now, "waiting": depth,
+                        "oldest_s": 0 if oldest is None else now - oldest})
         if i == len(traffic) and not busy and not db.execute(
                 "SELECT 1 FROM msg WHERE state IN ('ready','unacked') LIMIT 1").fetchone():
             break
@@ -163,7 +168,12 @@ def run(burst=1200, consumers=8, ack_after_write=True, idempotent=True, separate
         "stuck_unprocessed": one("SELECT COUNT(*) FROM msg WHERE state IN ('ready','unacked')"),
         "wasted_tries_on_bad_files": poison_tries, "peak_queue_depth": peak,
         "user_p95_wait_s": percentile(waits, 0.95), "drained_in_s": min(now, horizon),
-        "consumers": consumers,
+        "consumers": consumers, "lag": lag,
+        "dead_letters": [
+            {"run": k, "attempts": a, "reason": "result file failed validation" if b else
+             "database error on every attempt"}
+            for k, a, b in db.execute("SELECT key, MAX(attempts), MAX(bad) FROM msg "
+                                      "WHERE state='dead' GROUP BY key ORDER BY key")],
     }
     db.close()
     return out
