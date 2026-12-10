@@ -1,0 +1,43 @@
+# Argo Rollouts: a card-authorization release is aborted automatically if it burns budget at paging speed.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: authorization-burn
+spec:
+  metrics:
+    - name: burn-5m
+      interval: 1m
+      count: 5
+      failureLimit: 1
+      successCondition: result[0] < 14.4
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: slo:error_ratio:rate5m{service="card-authorization"} / 0.0005
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: card-authorization
+spec:
+  replicas: 6
+  selector:
+    matchLabels: {app: card-authorization}
+  strategy:
+    canary:
+      steps:
+        - setWeight: 10
+        - analysis:
+            templates: [{templateName: authorization-burn}]
+        - setWeight: 50
+        - pause: {duration: 5m}
+  template:
+    metadata:
+      labels: {app: card-authorization}
+    spec:
+      containers:
+        - name: app
+          image: example.invalid/card-authorization:v1
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {memory: 512Mi}
