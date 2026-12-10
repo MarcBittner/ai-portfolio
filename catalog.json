@@ -3433,5 +3433,15 @@
     "name": "cloudformation-zero-change-import",
     "tag": "Moves an old CloudFormation stack into Terraform and keeps the apply locked until the plan changes nothing.",
     "url": "https://cloudformation-zero-change-import.demo.tanglement.ai"
+  },
+  {
+    "name": "guardrail-gateway-desk",
+    "tag": "AI guardrails are only useful if they stay up, stay fast and can be upgraded without breaking the caller.",
+    "url": "https://guardrail-gateway-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "radiology-report-oncall-desk",
+    "tag": "A radiologist is waiting for an AI-written impression and it has not arrived. This is the desk the on-call infrastructure engineer would use: it follows a study from the hospital's HL7 message to a GPU model on Kubernetes and back, names a cause only when the evidence proves it, waits for a person before changing anything, and writes the blameless review.",
+    "url": "https://radiology-report-oncall-desk.demo.tanglement.ai"
   }
 ]

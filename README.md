@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 685 demos run as free
+environment variables. All 688 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 685 demos run as **free live demos on Render**. The LLM-backed demos route
+All 688 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -869,6 +869,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 681 | **marketplace-rebuild-or-refactor-desk** | The first big call a new engineering leader gets at a wholesale marketplace: which parts do we rebuild, which do we refactor, and which do we leave alone? | FastAPI · UI · LLM | [open ↗](https://marketplace-rebuild-or-refactor-desk.demo.tanglement.ai) | [README](projects/marketplace-rebuild-or-refactor-desk/README.md) |
 | 682 | **rails-query-plan-gate** | A CI check that blocks a Rails pull request when its database queries are too expensive, and attaches the query plan so the author can see why. | Ruby on Rails · UI · LLM | [open ↗](https://rails-query-plan-gate.demo.tanglement.ai) | [README](projects/rails-query-plan-gate/README.md) |
 | 683 | **cloudformation-zero-change-import** | Moves an old CloudFormation stack into Terraform and keeps the apply locked until the plan changes nothing. | FastAPI · UI · LLM | [open ↗](https://cloudformation-zero-change-import.demo.tanglement.ai) | [README](projects/cloudformation-zero-change-import/README.md) |
+| 684 | **guardrail-gateway-desk** | AI guardrails are only useful if they stay up, stay fast and can be upgraded without breaking the caller. | FastAPI · UI · LLM | [open ↗](https://guardrail-gateway-desk.demo.tanglement.ai) | [README](projects/guardrail-gateway-desk/README.md) |
+| 685 | **radiology-report-oncall-desk** | A radiologist is waiting for an AI-written impression and it has not arrived. This is the desk the on-call infrastructure engineer would use: it follows a study from the hospital's HL7 message to a GPU model on Kubernetes and back, names a cause only when the evidence proves it, waits for a person before changing anything, and writes the blameless review. | FastAPI · UI · LLM | [open ↗](https://radiology-report-oncall-desk.demo.tanglement.ai) | [README](projects/radiology-report-oncall-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
