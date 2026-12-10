@@ -160,6 +160,7 @@
  "rollout-fleet-scheduler": "A",
  "rollout-slo-gate-review": "B",
  "rpc-node-failover-router": "A",
+ "rx-ai-launch-gate": "B",
  "scoring-pipeline-diligence-desk": "A",
  "secure-delivery-policy-desk": "B",
  "security-issues-triage-desk": "A",
