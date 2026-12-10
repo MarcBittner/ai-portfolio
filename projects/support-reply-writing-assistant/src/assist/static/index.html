@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support reply writing assistant</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding:16px 24px;max-width:1240px;margin:auto}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;overflow-x:auto}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.tab{background:none;border:1px solid var(--line);color:var(--fg);padding:6px 12px;border-radius:16px;margin:0 6px 6px 0;cursor:pointer;font:inherit;font-size:13px}
+.tab.on{border-color:var(--acc);background:#1b2838}
+.msg{background:#0b1016;border-radius:8px;padding:10px 12px;margin:4px 0 10px}
+textarea{width:100%;min-height:110px;background:#0b1016;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+button.act{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;margin:4px 8px 4px 0;font-size:14px}
+button.alt{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 14px;cursor:pointer;margin:4px 8px 4px 0;font-size:14px}
+button:disabled{opacity:.5;cursor:wait}
+pre{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:6px 0;overflow-wrap:anywhere}
+.note{color:var(--mute);font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.kpi{background:#0b1016;border-radius:6px;padding:8px}.kpi b{display:block;font-size:22px}
+.ok{color:var(--ok)}.no{color:var(--bad)}a{color:var(--acc)}
+</style></head><body>
+<header><h1>Support reply writing assistant</h1><p>Autocomplete and fixes inside the reply box, served by one small API to a dashboard and a browser extension. Personal data is removed before any model sees the text.</p></header>
+<main><section>
+<div class="panel"><h2>1. Pick a ticket</h2><div id="tickets"></div>
+<div class="note" id="who"></div><div class="msg" id="msg"></div>
+<h2>2. The agent's reply</h2><textarea id="reply" aria-label="Reply"></textarea>
+<div><button class="act" id="check">Check reply</button><button class="alt" id="model">Ask the language model</button></div>
+<div class="note" id="status"></div></div>
+<div class="panel" id="privacy" hidden><h2>What a model is allowed to see</h2><pre id="redacted"></pre><div class="note" id="redcount"></div></div>
+<div class="panel" id="modelout" hidden></div>
+<div class="panel"><h2>3. Can a bad model answer get through?</h2><p class="note">A hand-written model answer that invents a promise, a number, a quote and drops redacted data. Code checks every edit before an agent sees it.</p><button class="alt" id="bad">Run the bad answer</button><div id="badout"></div></div>
+</section><aside>
+<div class="panel"><h2>Dashboard (this server, live)</h2><div class="kpis"><div class="kpi"><b id="k-acc">0</b>accepted</div><div class="kpi"><b id="k-rate">–</b>accept rate</div><div class="kpi"><b id="k-red">0</b>personal items removed</div></div>
+<table id="lat"></table><div class="note" id="surf"></div></div>
+<div class="panel"><h2>Should this autocomplete change ship?</h2><div id="eval" class="note">loading</div></div>
+<div class="panel"><h2>Browser extension</h2><p>The same suggestions in any text box on any site.</p>
+<p><a href="/extension.zip">Download the extension</a></p><p class="note">Unzip, open chrome://extensions, turn on Developer mode, "Load unpacked", pick the folder. Click into any multi-line reply box.</p></div>
+<div class="panel"><h2>Use the API</h2><pre id="curl"></pre><p class="note"><a href="/docs">All endpoints</a></p></div>
+</aside></main>
+<script src="/static/extension/assist.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const box=$("reply");
+const assist=ReplyAssist.attach(box,{api:"",surface:"dashboard",onChange:()=>refresh()});
+async function refresh(){const s=await fetch("/v1/stats").then(r=>r.json());
+ $("k-acc").textContent=s.accepted;$("k-rate").textContent=s.accept_rate_pct==null?"–":s.accept_rate_pct+"%";$("k-red").textContent=s.redactions;
+ const names={complete:"Autocomplete",edits:"Instant checks",model:"Language model"},f=v=>v==null?"–":(v>=1000?(v/1000).toFixed(1)+" s":v+" ms");
+ $("lat").innerHTML="<tr><th>Latency</th><th>requests</th><th>typical (p50)</th><th>slow (p95)</th></tr>"+Object.entries(s.latency).map(([k,v])=>`<tr><td>${names[k]}</td><td>${v.requests}</td><td>${f(v.p50_ms)}</td><td>${f(v.p95_ms)}</td></tr>`).join("");
+ const from=Object.entries(s.by_surface).map(([k,v])=>`${k} ${v}`).join(" · ");$("surf").textContent=from?"Requests by source: "+from:"Nothing served yet."}
+function pick(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.id==t.id));
+ $("who").textContent=t.customer+" wrote:";$("msg").textContent=t.message;box.value=t.draft;assist.reset();$("privacy").hidden=$("modelout").hidden=true;
+ $("status").textContent=t.draft?"Press Check reply.":"Type: Thanks for reach — then keep pressing Tab."}
+async function check(){try{const d=await assist.check();$("privacy").hidden=false;$("redacted").textContent=d.redacted_text;
+ $("redcount").textContent=d.redactions.length?`${d.redactions.length} personal item(s) replaced with placeholders.`:"No personal data found in this reply.";
+ $("status").textContent=`${d.edits.length} suggestion(s) in ${d.latency_ms} ms.`}catch(e){$("status").textContent=e.message}}
+$("check").onclick=check;
+$("model").onclick=async()=>{if(!box.value.trim()){$("status").textContent="Write a reply first.";return}
+ $("model").disabled=true;$("status").textContent="Asking a small shared model. On this free server it can take up to a minute...";
+ try{const d=await assist.askModel(),o=$("modelout");o.hidden=false;
+  o.innerHTML=`<h2>Language model</h2>`+(d.available?`<p class="note">${esc(d.label||d.model)} · ${(d.latency_ms/1000).toFixed(1)} s · ${d.edits.length} edit(s) passed the checks and are listed above, ${d.rejected.length} blocked. ${esc(d.note)}</p>`+d.rejected.map(r=>`<div><span class="no">Blocked:</span> “${esc(r.original)}” → “${esc(r.replacement)}” <span class="note">${esc(r.rejected_because)}</span></div>`).join("")+`<details><summary class="note">Raw model answer</summary><pre>${esc(d.raw)}</pre></details>`:`<p>${esc(d.note)}</p>`)+`<p class="note">Sent to the model:</p><pre>${esc(d.sent_to_model)}</pre>`;
+  $("status").textContent="Done."}catch(e){$("status").textContent=e.message}finally{$("model").disabled=false}};
+$("bad").onclick=async()=>{const d=await fetch("/api/bad-model-answer").then(r=>r.json());
+ $("badout").innerHTML=d.rejected.map(r=>`<div><span class="no">Blocked</span> “${esc(r.original)}” → “${esc(r.replacement)}” <span class="note">${esc(r.rejected_because)}</span></div>`).join("")+d.accepted.map(r=>`<div><span class="ok">Allowed</span> “${esc(r.original)}” → “${esc(r.replacement)}”</div>`).join("")};
+async function init(){const ts=await fetch("/api/tickets").then(r=>r.json());
+ $("tickets").innerHTML=ts.map(t=>`<button class="tab" data-id="${t.id}">${esc(t.title)}</button>`).join("");
+ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>pick(ts.find(t=>t.id==b.dataset.id)));pick(ts[0]);refresh();
+ const e=await fetch("/api/eval").then(r=>r.json());
+ const row=(r,v)=>`<tr><td>${esc(r.name)}</td><td>${r.keystrokes_saved_pct}%</td><td>${r.precision_pct}%</td><td>${v}</td></tr>`;
+ $("eval").innerHTML=`<table><tr><th>Model</th><th>typing saved</th><th>guesses right</th><th></th></tr>${row(e.baseline,"baseline")}${e.candidates.map(c=>row(c,c.ship?'<span class="ok">ship</span>':'<span class="no">block</span>')).join("")}</table><p>Replayed keystroke by keystroke on ${e.baseline.replies} replies the model never saw. A change ships only if it saves at least as much typing as the baseline and at least 9 in 10 guesses are right.</p>`;
+ $("curl").textContent=`curl -s ${location.origin}/v1/edits \\\n  -H 'content-type: application/json' \\\n  -d '{"text":"i will recieve it"}'`;
+ setInterval(refresh,5000)}
+init();
+</script></body></html>
