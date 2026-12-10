@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy without stopping the dental chairs: Spring Boot release gate</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0 0 4px}
+header p{margin:0;color:var(--dim);max-width:900px}a{color:var(--acc)}
+main{display:grid;grid-template-columns:390px 1fr;gap:16px;padding:16px 20px;max-width:1320px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.item{display:block;width:100%;text-align:left;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px;cursor:pointer;font:inherit}
+.item.on{border-color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.self_serve,.shipped,.pass{color:var(--ok);border-color:var(--ok)}.needs_approval,.paused,.pause{color:var(--warn);border-color:var(--warn)}.blocked,.rolled_back,.rollback{color:var(--bad);border-color:var(--bad)}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.dim{color:var(--dim)}.err{color:var(--bad)}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.verdict{font-size:18px;font-weight:700;padding:10px 14px;border-radius:8px;border:1px solid;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>Deploy without stopping the dental chairs</h1>
+<p>A release gate for Spring Boot services that dental practices use all day. It reads the Flyway migration and application.properties before anything ships, sends a new version to closed offices first, rolls a bad one back on its own, and asks a person only when a change wants new access. Synthetic data; nothing touches a cluster. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/office-hours-deploy-gate" target="_blank" rel="noopener">Code and notes</a></p>
+</header>
+<main>
+<aside>
+<div class="card"><label>Release time (Pacific) <select id="hour"><option value="5">5 AM</option><option value="10" selected>10 AM</option><option value="16">4 PM</option><option value="20">8 PM</option></select></label><div id="offices" class="dim"></div></div>
+<div class="card" id="tally"></div>
+<div id="queue"></div>
+<div class="card"><h3>Audit log</h3><div id="audit" class="dim">Nothing released yet.</div></div>
+</aside>
+<div><section id="detail"><div class="card">Start with <b>D-101</b> and press <b>Ship it</b>. Then try <b>D-103</b> (an agent's change that breaks; ship it at 10 AM, reload, ship it at 5 AM and compare), <b>D-102</b> (a migration that would break the front desk) and <b>D-106</b> (an agent asking to file claims).</div></section>
+<details class="card"><summary><b>Check your own migration and application.properties</b></summary>
+<p class="dim">Flyway SQL</p><textarea id="ownsql" rows="3" style="width:100%">ALTER TABLE invoice DROP COLUMN legacy_code;
+CREATE INDEX idx_invoice_patient ON invoice (patient_id);</textarea>
+<p class="dim">application.properties</p><textarea id="ownprops" rows="4" style="width:100%">spring.datasource.password=hunter2
+spring.datasource.hikari.maximum-pool-size=50</textarea>
+<p><label>replicas <input id="ownrep" type="number" value="6" min="1" max="100" style="width:80px"></label> <button class="s" id="owncheck">Run the checks</button></p><div id="ownout"></div></details></div>
+</main>
+<script>
+const sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const words = {self_serve:'ready: no one to ask', needs_approval:'needs a person', blocked:'blocked by a check', shipped:'shipped', rolled_back:'rolled back automatically', paused:'paused'};
+let current = null, state = null;
+const badge = s => `<span class="badge ${s}">${words[s] || s}</span>`;
+
+function drawQueue(){
+  const t = state.tally;
+  $('tally').innerHTML = `<b>${t.released}</b> released · <b>${t.without_a_person}</b> without asking anyone · <b>${t.rolled_back}</b> rolled back automatically`;
+  $('queue').innerHTML = state.queue.map(c => `<button class="item ${c.id===current?'on':''}" data-id="${c.id}"><b>${c.id}</b> ${esc(c.title)}<br><span class="badge">${c.author==='agent'?'AI agent':'engineer'}</span><span class="badge">${c.service}</span>${badge(c.state)}</button>`).join('');
+  document.querySelectorAll('.item').forEach(b => b.onclick = () => open_(b.dataset.id));
+  if (state.audit.length) $('audit').innerHTML = state.audit.slice().reverse().map(a => `<div>${esc(a)}</div>`).join('');
+}
+
+function drawChange(v, msg){
+  const failed = v.checks.filter(c => !c.ok);
+  let h = `<div class="card"><h3>${v.id} · ${esc(v.title)}</h3><span class="dim">${v.service} (${esc(v.about.stack)}, ${v.about.replicas} replicas): ${esc(v.about.does)}. Owner: ${esc(v.about.owner)}. Written by ${v.author==='agent'?'an AI agent':'an engineer'}.</span></div>`;
+  h += `<div class="card"><h3>What is changing</h3>${v.sql?`<span class="dim">Flyway migration</span><pre>${esc(v.sql)}</pre>`:''}<span class="dim">application.properties</span><pre>${esc(v.properties)}</pre></div>`;
+  h += `<div class="card"><h3>1. Deploy checks</h3><table>${v.checks.map(c => `<tr><td><span class="badge ${c.ok?'pass':'rollback'}">${c.ok?'pass':'fail'}</span></td><td>${esc(c.label)}${c.ok?'':`<br><span class="dim">Fix: ${esc(c.fix)}</span>`}</td></tr>`).join('')}</table>${failed.length?'<p><button class="s" id="fix">Apply the suggested fix</button></p>':''}</div>`;
+  if (v.permissions.length) h += `<div class="card"><h3>2. New access requested</h3><p>${v.permissions.map(esc).join(', ')}</p>` + (v.approved_by ? `<span class="badge pass">approved by ${esc(v.approved_by)}</span>` : `<div class="bar"><input id="who" maxlength="40" value="release-agent" aria-label="approver"><button class="s" id="approve">Approve</button><span class="dim">Try it as the agent first, then type a person's name.</span></div>`) + `</div>`;
+  h += `<div class="bar" style="margin-bottom:10px"><button class="p" id="ship" ${v.rollout?'disabled':''}>Ship it</button><span class="err" id="msg">${msg?esc(msg):''}</span></div>`;
+  const r = v.rollout;
+  if (r) {
+    h += `<div class="verdict ${r.outcome}">${words[r.outcome]}: ${esc(r.reason)}</div><div class="card">${esc(r.action)}<table><tr><th>traffic</th><th>practices (open now)</th><th>errors old / new</th><th>p95 ms old / new</th><th>restarts new</th><th></th></tr>${r.steps.map(s => `<tr><td>${s.traffic}%</td><td>${s.practices} (${s.open_practices})</td><td>${s.old.errors}% / ${s.new.errors}%</td><td>${s.old.p95} / ${s.new.p95}</td><td>${s.new.restarts}</td><td><span class="badge ${s.result}">${s.result==='rollback'?'roll back':s.result}</span></td></tr>`).join('')}</table></div>`;
+    if (r.logs.length) h += `<div class="card"><h3>What the engineer sees</h3><pre>${r.logs.map(esc).join('\n')}</pre><button class="s" id="explain">Ask the model what happened</button><div id="note"></div></div>`;
+  }
+  h += `<details class="card"><summary>Generated GitHub Actions pipeline and Kubernetes deployment</summary><pre>${esc(v.pipeline)}</pre></details>`;
+  $('detail').innerHTML = h;
+  if ($('fix')) $('fix').onclick = () => act('fix');
+  if ($('approve')) $('approve').onclick = () => act('approve', {approver: $('who').value});
+  $('ship').onclick = () => act('ship');
+  if ($('explain')) $('explain').onclick = async () => {
+    $('explain').disabled = true; $('note').textContent = 'Asking the model (a small one on CPU, can take up to a minute)…';
+    const res = await post('explain'), d = await res.json();
+    $('note').innerHTML = res.ok ? `<p>${esc(d.text)}</p><span class="badge">${esc(d.label)}</span>` : `<p class="err">${esc(d.error)}</p>`;
+  };
+}
+
+const post = (path, extra={}) => fetch('/api/'+path, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({session:sid, change:current, hour:Number($('hour').value), ...extra})});
+
+async function act(path, extra){
+  const res = await post(path, extra), d = await res.json();
+  if (!res.ok) { await refresh(); const v = await getChange(); drawChange(v, d.error); return; }
+  state = d; drawQueue(); drawChange(d.change);
+}
+const getChange = async () => (await fetch(`/api/change?session=${sid}&change=${current}`)).json();
+async function refresh(){ state = await (await fetch('/api/state?session='+sid)).json(); drawQueue(); }
+async function open_(id){ current = id; drawQueue(); drawChange(await getChange()); }
+let offices = {};
+function drawOffices(){
+  const o = offices[$('hour').value];
+  if (o) $('offices').innerHTML = `<b>${o.open}</b> of ${o.total} practices are open. New versions go to the closed ones first.<br>` + o.zones.map(z => `${z.zone} ${String(z.local_hour).padStart(2,'0')}:00 ${z.open?'open':'closed'}`).join(' · ');
+}
+$('hour').onchange = drawOffices;
+fetch('/api/offices').then(r => r.json()).then(d => { offices = d; drawOffices(); });
+$('owncheck').onclick = async () => {
+  const res = await fetch('/api/review', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({sql:$('ownsql').value, properties:$('ownprops').value, replicas:Number($('ownrep').value)||6})});
+  const d = await res.json();
+  $('ownout').innerHTML = res.ok ? `<table>${d.checks.map(c => `<tr><td><span class="badge ${c.ok?'pass':'rollback'}">${c.ok?'pass':'fail'}</span></td><td>${esc(c.label)}${c.ok?'':`<br><span class="dim">Fix: ${esc(c.fix)}</span>`}</td></tr>`).join('')}</table>` : '<p class="err">Could not read that input.</p>';
+};
+refresh();
+</script>
+</body>
+</html>
