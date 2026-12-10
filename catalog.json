@@ -2933,5 +2933,10 @@
     "name": "practice-event-replay-desk",
     "tag": "A medical practice platform takes bookings, cancellations, copays and refunds as events. They arrive twice, out of order, and sometimes in a new shape because a payment processor changed its API.",
     "url": "https://practice-event-replay-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "practice-event-replay-desk",
+    "tag": "Payment and scheduling events for a medical practice platform: idempotency, ordering, a model-proposed fix for a changed payload that code checks, safe replay.",
+    "url": "https://practice-event-replay-desk.demo.tanglement.ai"
   }
 ]
