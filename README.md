@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 620 demos run as free
+environment variables. All 621 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 620 demos run as **free live demos on Render**. The LLM-backed demos route
+All 621 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -801,6 +801,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 615 | **ai-adoption-ledger** | One table of every AI workflow in a company: does it pass its tests, what does it cost each week, and do people use it. | FastAPI · UI · LLM | [open ↗](https://ai-adoption-ledger.demo.tanglement.ai) | [README](projects/ai-adoption-ledger/README.md) |
 | 616 | **rollout-reversibility-checker** | Before a rollout runs, someone has to say which steps can be taken back and which cannot. This page reads a ledger node rollout (sequencer, provers, settlement contract), labels each step reversible or one-way, and says no-go when the order is unsafe: a one-way step taken before anything was verified, one that nothing validates afterwards, or a step that runs before something it depends on. | FastAPI · UI · LLM | [open ↗](https://rollout-reversibility-checker.demo.tanglement.ai) | [README](projects/rollout-reversibility-checker/README.md) |
 | 617 | **card-pack-wallet-ledger** | A card-pack wallet on a double-entry ledger: no double credits, no double spend, AI-proposed reconciliation fixes. | Python · UI · LLM | [open ↗](https://card-pack-wallet-ledger.demo.tanglement.ai) | [README](projects/card-pack-wallet-ledger/README.md) |
+| 618 | **self-serve-ship-rollback** | An engineer, or an AI agent working for one, wants to release a change to a platform that handles returns, exchanges and refunds. | FastAPI · UI · LLM | [open ↗](https://self-serve-ship-rollback.demo.tanglement.ai) | [README](projects/self-serve-ship-rollback/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

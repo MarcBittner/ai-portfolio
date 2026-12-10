@@ -3098,5 +3098,10 @@
     "name": "card-pack-wallet-ledger",
     "tag": "A card-pack wallet on a double-entry ledger: no double credits, no double spend, AI-proposed reconciliation fixes.",
     "url": "https://card-pack-wallet-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "self-serve-ship-rollback",
+    "tag": "An engineer, or an AI agent working for one, wants to release a change to a platform that handles returns, exchanges and refunds.",
+    "url": "https://self-serve-ship-rollback.demo.tanglement.ai"
   }
 ]
