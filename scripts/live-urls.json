@@ -533,5 +533,6 @@
  "hostile-document-replay-bench": "https://hostile-document-replay-bench.demo.tanglement.ai",
  "integration-app-maintenance-agent": "https://integration-app-maintenance-agent.demo.tanglement.ai",
  "forensic-agent-eval-bench": "https://forensic-agent-eval-bench.demo.tanglement.ai",
- "ci-runner-farm-triage": "https://ci-runner-farm-triage.demo.tanglement.ai"
+ "ci-runner-farm-triage": "https://ci-runner-farm-triage.demo.tanglement.ai",
+ "airgap-release-readiness": "https://airgap-release-readiness.demo.tanglement.ai"
 }
