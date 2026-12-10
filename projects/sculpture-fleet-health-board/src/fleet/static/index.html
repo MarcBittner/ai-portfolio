@@ -61,7 +61,8 @@ function show(out,r,pending){
   out.innerHTML=`<p><span class="tag ${r.source==='model'?'ok':'warn'}" id="who">answered by ${r.source==='model'?'model · '+E(r.label):'built-in rules'}</span> <span class="dim" id="note">${E(pending||r.note)}</span></p>
   ${r.rejected?`<p class="dim">Rejected model answer: layer "${E(r.rejected.answer.layer)}". Failed: ${E(r.rejected.failed.join('; '))}.</p>`:''}
   <p>Failed layer: <b id="layer">${E(r.layers[r.answer.layer])}</b> <span class="dim">from ${E(r.answer.evidence.join(', '))}</span></p>
-  <p class="rec"><b>Recommendation:</b> ${E(r.answer.recommendation)}</p>
+  <p class="rec"><b>Recommendation:</b> ${E(r.playbook)}</p>
+  ${r.source==='model'?`<p class="dim" id="said">The model suggested: ${E(r.answer.recommendation)}</p>`:''}
   <table>${r.checks.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</td><td>${E(c.rule)}</td></tr>`).join('')}</table>`;
   if(!pending)out.dataset.final='1';else delete out.dataset.final;
 }
