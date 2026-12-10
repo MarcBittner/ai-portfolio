@@ -11,7 +11,6 @@ jobs:
   build-test:
     runs-on: [self-hosted, paradox]
     timeout-minutes: 15
-    concurrency: { group: auto-underwriting-sql-port, cancel-in-progress: false }
     defaults:
       run:
         working-directory: projects/auto-underwriting
@@ -22,13 +21,11 @@ jobs:
         env:
           ACCEPT_EULA: "Y"
           MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
-        # Not 1433: other jobs on the same machine publish it.
-        ports: ["14339:1433"]
+        # A random host port: a fixed one collides with other containers on the self-hosted machine.
+        ports: ["1433/tcp"]
         options: >-
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
           --health-interval 5s --health-timeout 5s --health-retries 24
-    env:
-      UNDERWRITING_SQL: Server=localhost,14339;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -38,6 +35,8 @@ jobs:
       - name: Build the shared contracts library for .NET Framework 4.8 and .NET Standard 2.0
         run: dotnet build src/Underwriting.Contracts -c Release -warnaserror
       - run: dotnet test tests/Underwriting.Tests --logger "console;verbosity=normal"
+        env:
+          UNDERWRITING_SQL: Server=localhost,${{ job.services.mssql.ports['1433'] }};Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
       - run: dotnet build benchmarks/Underwriting.Bench -c Release -warnaserror
       - run: docker build -t auto-underwriting .
 

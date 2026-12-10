@@ -20,5 +20,8 @@
     "@angular/cli": "^21.2.0",
     "@angular/compiler-cli": "^21.2.27",
     "typescript": "~5.9.0"
+  },
+  "overrides": {
+    "tar": "^8.1.6"
   }
 }

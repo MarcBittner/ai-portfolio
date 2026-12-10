@@ -49,7 +49,8 @@ if (-not $PiiPepper) {
 }
 
 $store = if ($SqlConnection) { 'sqlserver' } else { 'memory' }
-$migrate = if ($NoMigrate) { 'false' } else { 'true' }
+# Not $migrate: names are case-insensitive, so that would be the -Migrate switch.
+$migrateValue = if ($NoMigrate) { 'false' } else { 'true' }
 $webConfig = @"
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
@@ -61,7 +62,7 @@ $webConfig = @"
         <environmentVariable name="ConnectionStrings__Sql" value="$([System.Security.SecurityElement]::Escape($SqlConnection))" />
         <environmentVariable name="Pii__Pepper" value="$([System.Security.SecurityElement]::Escape($PiiPepper))" />
         <environmentVariable name="Demo__Enabled" value="false" />
-        <environmentVariable name="Db__Migrate" value="$migrate" />
+        <environmentVariable name="Db__Migrate" value="$migrateValue" />
       </environmentVariables>
     </aspNetCore>
   </system.webServer>
