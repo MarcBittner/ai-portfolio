@@ -59,7 +59,7 @@ docker build -t auto-underwriting . && docker run -p 8080:8080 -e Demo__Enabled=
 - **Windows and IIS:** `deploy/onprem/deploy-iis.ps1`. CI runs its publish step.
 - **Linux and systemd:** `deploy/onprem/deploy-systemd.sh`. Written, not run in production.
 
-Both on-premises scripts turn the demo off, so nobody can submit as a reviewer until real sign-in exists. A redeploy keeps the connection string and the SSN hash key. For the restricted database login: deploy once as the database owner, run `deploy/sql/least-privilege.sql`, then redeploy with that login and `--no-migrate` (`-NoMigrate` on Windows).
+Both on-premises scripts turn the demo off, so nobody can submit as a reviewer until real sign-in exists. A redeploy keeps the connection string and the SSN hash key. For the restricted database login: deploy once as the database owner, run `deploy/sql/least-privilege.sql`, then redeploy with that login and `--no-migrate` (`-NoMigrate` on Windows). Later redeploys keep that setting; to upgrade the schema, redeploy once with the owner login and `--migrate` (`-Migrate`).
 
 The data providers are fakes. Picking a reviewer name stands in for single sign-on.
 
@@ -76,7 +76,7 @@ The data providers are fakes. Picking a reviewer name stands in for single sign-
 - `src/Underwriting.Contracts`: rules engine, money math and review workflow. Pure, `netstandard2.0` and `net48`.
 - `src/Underwriting.Api`: ASP.NET Core 8 minimal API, data-pull adapters, SQL Server and in-memory stores that pass the same contract tests.
 - `src/Underwriting.Api/Db`: schema and stored procedures, applied at start (`Db__Migrate=false` turns that off).
-- `web/`: Angular 20.
+- `web/`: Angular 21.
 - [`docs/api.md`](docs/api.md): the HTTP API.
 
 **Decision record and replay**

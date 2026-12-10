@@ -230,6 +230,15 @@ WHERE OBJECT_SCHEMA_NAME(object_id) = 'uw' AND name LIKE '%ssn%'"));
     }
 
     [Fact]
+    public async Task With_no_cap_submissions_are_saved()
+    {
+        if (await Fresh(cap: int.MaxValue) is not { } store) return;
+        await store.Save(Application("n1"));
+        await store.Save(Application("n2"));
+        Assert.Equal(2, (await store.Applications(10)).Count);
+    }
+
+    [Fact]
     public async Task A_key_longer_than_the_column_is_refused_rather_than_truncated()
     {
         if (await Fresh() is not { } store) return;

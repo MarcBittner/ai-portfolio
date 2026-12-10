@@ -33,6 +33,12 @@ public sealed class DecisionService(IUnderwritingStore store, RuleSetCache ruleS
             return await store.FindSubmission(id.Key, id.RequestHash, timeout.Token)
                 ?? await Decide(id.Key, id.RequestHash, s, timeout.Token);
         }
+        // Every caller may have gone, so a failure after the bureau was queried is logged here. Type only: a message can hold PII.
+        catch (Exception e) when (e is not (DemoCapException or IdempotencyConflictException))
+        {
+            log.LogError("Submission failed: {Error}", e.GetType().Name);
+            throw;
+        }
         finally
         {
             inFlight.TryRemove(id, out _);

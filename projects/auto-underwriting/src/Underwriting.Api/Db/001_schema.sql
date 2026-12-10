@@ -37,7 +37,7 @@ CREATE TABLE uw.RiskTier (
 );
 GO
 -- The application and its decision record are one immutable row.
--- Only the last four digits and a salted hash of the SSN are stored (data minimisation, GLBA Safeguards Rule, 16 CFR 314.4(c)(6)).
+-- Only the last four digits and a keyed hash (HMAC-SHA256) of the SSN are stored (data minimisation, GLBA Safeguards Rule, 16 CFR 314.4(c)(6)).
 IF OBJECT_ID('uw.Application') IS NULL
 CREATE TABLE uw.Application (
     Id bigint IDENTITY(1,1) NOT NULL CONSTRAINT PK_Application PRIMARY KEY,

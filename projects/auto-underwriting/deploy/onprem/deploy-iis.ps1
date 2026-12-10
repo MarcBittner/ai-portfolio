@@ -3,7 +3,7 @@
  Run in an elevated PowerShell:
    .\deploy-iis.ps1 -SqlConnection 'Server=SQLHOST;Database=Underwriting;Integrated Security=True;TrustServerCertificate=True'
  -PiiPepper is the secret key for SSN hashes. When omitted, the deployed one is kept, or a random one is made.
- -NoMigrate is for a restricted database login (deploy\sql\least-privilege.sql).
+ -NoMigrate is for a restricted database login (deploy\sql\least-privilege.sql). -Migrate turns schema migration back on.
  A redeploy keeps the connection string and -NoMigrate. The demo is always off: its controls are anonymous and destructive.
  -SkipIis publishes and writes web.config only (used by CI on a hosted Windows runner, which has no IIS site to manage).
 #>
@@ -11,6 +11,7 @@ param(
   [string]$SqlConnection = '',
   [string]$PiiPepper = '',
   [switch]$NoMigrate,
+  [switch]$Migrate,
   [string]$SiteName = 'Underwriting',
   [string]$Path = 'C:\inetpub\Underwriting',
   [int]$Port = 8080,
@@ -18,6 +19,7 @@ param(
   [switch]$SkipIis
 )
 $ErrorActionPreference = 'Stop'
+if ($Migrate -and $NoMigrate) { throw 'use -Migrate or -NoMigrate, not both' }
 
 $publish = Join-Path $env:TEMP 'underwriting-publish'
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
@@ -38,7 +40,7 @@ if (Test-Path $deployed) {
   function Get-Kept($name) { $old.SelectSingleNode("//environmentVariable[@name='$name']").value }
   if (-not $PiiPepper) { $PiiPepper = Get-Kept 'Pii__Pepper' }
   if (-not $SqlConnection) { $SqlConnection = Get-Kept 'ConnectionStrings__Sql' }
-  if ((Get-Kept 'Db__Migrate') -eq 'false') { $NoMigrate = $true }
+  if (-not $Migrate -and (Get-Kept 'Db__Migrate') -eq 'false') { $NoMigrate = $true }
 }
 if (-not $PiiPepper) {
   $bytes = New-Object byte[] 32

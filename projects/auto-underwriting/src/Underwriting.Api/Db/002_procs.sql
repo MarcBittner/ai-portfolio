@@ -91,7 +91,8 @@ BEGIN
         RETURN;
     END
 
-    IF (SELECT COUNT(*) FROM uw.Application) >= @Cap
+    -- No cap outside the demo, and then no count: it would scan the table while every other submit waits.
+    IF @Cap < 2147483647 AND (SELECT COUNT(*) FROM uw.Application) >= @Cap
         THROW 51001, N'demo_cap|The demo is full', 1;
 
     INSERT uw.Application (IdempotencyKey, RequestHash, ApplicantName, SsnLast4, SsnHash, LoanAmountCents, TermMonths,
