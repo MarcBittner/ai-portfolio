@@ -704,5 +704,9 @@
  "zero-ticket-tenant-onboarding": "https://zero-ticket-tenant-onboarding.demo.tanglement.ai",
  "leave-eligibility-citation-desk": "https://leave-eligibility-citation-desk.demo.tanglement.ai",
  "loan-intake-release-gate": "https://loan-intake-release-gate.demo.tanglement.ai",
- "orbit-data-freshness-slo": "https://orbit-data-freshness-slo.demo.tanglement.ai"
+ "orbit-data-freshness-slo": "https://orbit-data-freshness-slo.demo.tanglement.ai",
+ "agent-task-identity-sandbox": "https://agent-task-identity-sandbox.demo.tanglement.ai",
+ "detection-lag-slo-board": "https://detection-lag-slo-board.demo.tanglement.ai",
+ "fiber-link-drain-controller": "https://fiber-link-drain-controller.demo.tanglement.ai",
+ "vision-batch-inference-desk": "https://vision-batch-inference-desk.demo.tanglement.ai"
 }
