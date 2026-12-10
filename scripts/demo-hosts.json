@@ -210,6 +210,7 @@
  "team-agent-leverage-review": "A",
  "telemetry-cardinality-budget-desk": "B",
  "tenant-record-ingest-replay": "A",
+ "terraform-change-rollback-gate": "A",
  "threat-hunt-hypothesis-agent": "A",
  "time-entry-pipeline": "A",
  "travel-supplier-feed-onboarding": "A",
