@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 679 demos run as free
+environment variables. All 685 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 679 demos run as **free live demos on Render**. The LLM-backed demos route
+All 685 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -862,6 +862,12 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 674 | **self-healing-login-workflow** | An automation signs in to a vendor's admin console, enters a one-time code and rotates a service account password. | FastAPI · UI · LLM | [open ↗](https://self-healing-login-workflow.demo.tanglement.ai) | [README](projects/self-healing-login-workflow/README.md) |
 | 675 | **agent-run-engine** | A distributed engine for AI agent runs on MongoDB: kill or freeze a worker mid-run and watch leases, fencing and checkpoints keep the run correct. | FastAPI · MongoDB · UI · LLM | [open ↗](https://agent-run-engine.demo.tanglement.ai) | [README](projects/agent-run-engine/README.md) |
 | 676 | **handwritten-note-picker** | Picks which accounts get a handwritten sales note this week, writes and checks it, and holds some back to measure whether letters book more meetings. | Python · UI | [open ↗](https://handwritten-note-picker.demo.tanglement.ai) | [README](projects/handwritten-note-picker/README.md) |
+| 677 | **ai-terraform-boundary-gate** | Let an AI assistant draft AWS changes without letting it decide what ships. Every change it proposes has to fit inside its IAM permission boundary, pass the policy checks and be approved by a person. | FastAPI · UI · LLM | [open ↗](https://ai-terraform-boundary-gate.demo.tanglement.ai) | [README](projects/ai-terraform-boundary-gate/README.md) |
+| 678 | **airgap-package-agent** | AI coding tools make it easy to write an app. Getting that app into a disconnected, locked-down cluster still takes someone who knows the packaging rules. | Go · UI · LLM | [open ↗](https://airgap-package-agent.demo.tanglement.ai) | [README](projects/airgap-package-agent/README.md) |
+| 679 | **family-alert-delivery-desk** | A school closes early and every family has to know within five minutes. This shows which families the alert would miss, why, and the smallest change that fixes it. | FastAPI · UI · LLM | [open ↗](https://family-alert-delivery-desk.demo.tanglement.ai) | [README](projects/family-alert-delivery-desk/README.md) |
+| 680 | **jobsite-offline-sync-desk** | Construction crews edit tasks on plan sheets in places with no signal. When they reconnect, the cloud has to merge everyone's work without losing an edit, applying it twice, or breaking the older app still installed on someone's phone. | Ruby on Rails · LLM | [open ↗](https://jobsite-offline-sync-desk.demo.tanglement.ai) | [README](projects/jobsite-offline-sync-desk/README.md) |
+| 681 | **marketplace-rebuild-or-refactor-desk** | The first big call a new engineering leader gets at a wholesale marketplace: which parts do we rebuild, which do we refactor, and which do we leave alone? | FastAPI · UI · LLM | [open ↗](https://marketplace-rebuild-or-refactor-desk.demo.tanglement.ai) | [README](projects/marketplace-rebuild-or-refactor-desk/README.md) |
+| 682 | **rails-query-plan-gate** | A CI check that blocks a Rails pull request when its database queries are too expensive, and attaches the query plan so the author can see why. | Ruby on Rails · UI · LLM | [open ↗](https://rails-query-plan-gate.demo.tanglement.ai) | [README](projects/rails-query-plan-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
