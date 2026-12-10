@@ -6,13 +6,13 @@ import re
 from . import domain, llm
 
 SYSTEM = (
-    "You troubleshoot kinetic sculptures driven by Linux controllers. Pick the one layer that failed:\n"
-    "client_network = every controller at a site went quiet together and certificates are still valid\n"
-    "certificate = the log says a certificate has expired\n"
-    "bus = several motors went silent together, with checksum errors\n"
-    "motor = exactly one motor stalls and its neighbours answer\n"
-    "controller = the Linux machine itself: disk full, restarts, heat\n"
-    "data_feed = the upstream data is old or its API fails while motors answer\n"
+    "Match the log lines to the first sign that fits and answer with its layer.\n"
+    '1. "certificate has expired" -> certificate\n'
+    '2. "all controllers at this site went quiet" -> client_network\n'
+    '3. "checksum errors" above zero, many motors stopped -> bus\n'
+    '4. one motor reports a stall -> motor\n'
+    '5. "last data received hours ago" or "upstream API answers HTTP 503" -> data_feed\n'
+    '6. disk full or service restarting -> controller\n'
     'Reply with JSON only: {"layer": "...", "evidence": ["E1"], "recommendation": "one short sentence saying what to do, not a question"}'
 )
 
