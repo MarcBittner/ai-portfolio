@@ -753,5 +753,7 @@
  "polite-crawl-quality-board": "https://polite-crawl-quality-board.demo.tanglement.ai",
  "vpc-ml-stack-installer": "https://vpc-ml-stack-installer.demo.tanglement.ai",
  "chat-delivery-ordering-lab": "https://chat-delivery-ordering-lab.demo.tanglement.ai",
- "spec-coverage-journey-gate": "https://spec-coverage-journey-gate.demo.tanglement.ai"
+ "spec-coverage-journey-gate": "https://spec-coverage-journey-gate.demo.tanglement.ai",
+ "deed-reader-clerk-queue": "https://deed-reader-clerk-queue.demo.tanglement.ai",
+ "therapy-benefits-check-desk": "https://therapy-benefits-check-desk.demo.tanglement.ai"
 }
