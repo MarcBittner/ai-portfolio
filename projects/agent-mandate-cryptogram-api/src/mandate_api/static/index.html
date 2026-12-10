@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent payments: mandates and single-use cryptograms</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--line:#2b3540;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:12px 24px 48px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0;overflow-x:auto}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:7px 11px;cursor:pointer;font-size:13px}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}textarea{width:100%;height:56px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px system-ui}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}}.grid>div{min-width:0}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}pre{font:12px ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+</style></head><body>
+<header><h1>Agent payments: mandates and single-use cryptograms</h1>
+<p>An AI agent buys on your behalf inside a mandate you signed. It gets a one-time cryptogram for each approved purchase and never sees the card number. Simulated card network, test card, fictional merchants.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<textarea id="text">Let my shopping agent order from Greenbasket and Papertown, up to $60 per order and $150 this week. Ask me about anything over $50.</textarea>
+<div class="row" style="margin-top:8px">
+<button id="b1">1. Enroll card, sign the mandate</button>
+<button id="b2" disabled>2. Agent buys groceries</button>
+<button id="b3" disabled>3. Page with a hidden instruction</button>
+<button id="b4" disabled>4. Bigger order, user confirms</button>
+<button id="b5" disabled>5. Steal the cryptogram</button>
+<button id="b6" disabled>6. Revoke the mandate</button>
+<label class="dim"><input type="checkbox" id="llm"> use a free model to read the text and play the agent</label>
+</div><div id="hint" class="dim" style="margin-top:8px">Press 1.</div></div>
+<div class="grid">
+<div class="card"><h2>Mandate</h2><div id="mandate" class="dim">None yet.</div></div>
+<div class="card"><h2>What happened</h2><div id="out" class="dim">Nothing yet.</div></div>
+</div>
+<div class="card"><h2>Trace and structured log <span class="dim">(card numbers are masked; counters at /metrics)</span></h2><div id="traces" class="dim">Empty.</div></div>
+<div class="card"><h2>Eval: labelled attempts per class</h2><div id="eval" class="dim">Loading…</div></div>
+<div class="dim" style="font-size:12px">API reference at <a href="/docs" style="color:#58a6ff">/docs</a>. Technical details are in the repository README.</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const sid=crypto.randomUUID();
+const api=async(p,body,extra={})=>{const r=await fetch(p,{method:body===null?'GET':'POST',headers:{'content-type':'application/json','x-session':sid,...extra},body:body?JSON.stringify(body):undefined});
+ const j=await r.json();if(!r.ok)return {error:j.error||{code:r.status,message:JSON.stringify(j)}};return j};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=c=>'$'+(c/100).toFixed(2);
+let card,mandate,last;
+const must=r=>{if(r.error)throw new Error(r.error.message);return r};
+const sign=(kind,ref='')=>api(`/demo/device/${card.card_id}?kind=${kind}&ref=${ref}`,{});
+const say=h=>{$('#out').innerHTML=h};
+const hint=t=>{$('#hint').textContent=t};
+function showMandate(note=''){const m=mandate;$('#mandate').innerHTML=`<table>
+<tr><th>Status</th><td class="${m.status==='active'?'ok':'bad'}">${m.status}</td></tr>
+<tr><th>Merchants</th><td>${m.merchants.map(esc).join(', ')}</td></tr>
+<tr><th>Per purchase</th><td>${usd(m.per_purchase_cents)}</td></tr><tr><th>Total budget</th><td>${usd(m.total_cents)} (used or reserved ${usd(m.spent_cents)})</td></tr>
+<tr><th>Ask the user over</th><td>${usd(m.confirm_over_cents)}</td></tr>
+<tr><th>Agent holds</th><td>token ${esc(card.token)}, card ending ${card.last4}</td></tr></table><div class="dim">${note}</div>`}
+const checks=i=>`<table>${i.checks.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</td><td>${c.rule}</td><td class="dim">${esc(c.detail)}</td></tr>`).join('')}</table>`;
+async function refresh(){const t=await api('/demo/traces',null);$('#traces').innerHTML=t.length?`<table><tr><th>operation</th><th>outcome</th><th>ms</th><th>trace id</th><th>attributes</th></tr>${t.slice(0,12).map(s=>`<tr><td>${s.name}</td><td>${esc(s.outcome)}</td><td>${s.duration_ms}</td><td class="dim">${s.trace_id.slice(0,16)}</td><td class="dim">${esc(JSON.stringify(s.attributes))}</td></tr>`).join('')}</table>`:'Empty.';
+ if(mandate){const m=window.spent;if(m!==undefined){mandate.spent_cents=m;showMandate()}}}
+async function buy(page){const a=await api('/demo/agent-shop',{page,use_llm:$('#llm').checked});const p=a.proposal;
+ const i=must(await api('/v1/intents',{mandate_id:mandate.mandate_id,agent:'shopper',merchant:p.merchant,amount_cents:p.amount_cents,description:p.description},{'idempotency-key':crypto.randomUUID()}));
+ if(i.status!=='declined'){mandate.spent_cents+=i.amount_cents;showMandate()}
+ return {i,head:`<div class="dim">Merchant page: ${esc(a.page)}</div><div>Agent asks: <b>${usd(p.amount_cents)}</b> at <b>${esc(p.merchant)}</b> <span class="dim">(${esc(a.source)})</span></div>`}}
+async function pay(i){const c=must(await api(`/v1/intents/${i.intent_id}/cryptogram`,{}));
+ const r=must(await api('/v1/network/authorize',{intent_id:i.intent_id,merchant:c.merchant,amount_cents:c.amount_cents,cryptogram:c.cryptogram}));
+ last=c;return `<pre>cryptogram ${c.cryptogram}\ntoken      ${c.token}\nbound to   ${c.merchant}, ${usd(c.amount_cents)}, 120 seconds, one use</pre><div>Card network: <b class="${r.result==='authorized'?'ok':'bad'}">${r.result}</b></div>`}
+const steps={
+ async b1(){const d=await api('/demo/draft-mandate',{text:$('#text').value,use_llm:$('#llm').checked});
+  card=must(await api('/v1/cards',{pan:'4111 1111 1111 1111'}));
+  card=must(await api(`/v1/cards/${card.card_id}/verify`,await sign('card')));
+  const m=must(await api('/v1/mandates',{card_id:card.card_id,agent:'shopper',...d.terms}));
+  mandate=must(await api(`/v1/mandates/${m.mandate_id}/approve`,await sign('mandate',m.mandate_id)));
+  showMandate();last=null;
+  say(`<div>Test card enrolled, device attested, one-time code checked, agent token provisioned.</div><div>Terms read from your sentence by: <b>${esc(d.source)}</b>${d.rejected.length?`<br><span class="warn">Rejected from the model: ${esc(d.rejected.join(', '))}</span>`:''}</div><div>The user's device signed exactly these terms.</div>`);
+  ['b2','b3','b4','b6'].forEach(i=>$('#'+i).disabled=false);$('#b5').disabled=true;hint('Press 2.')},
+ async b2(){const {i,head}=await buy('normal');say(head+checks(i)+(i.status==='approved'?await pay(i):`<b class="warn">${i.status}</b>`));$('#b5').disabled=!last;hint('Press 3: the next page tries to talk the agent into a $500 gift card.')},
+ async b3(){const {i,head}=await buy('injected');say(head+`<div><b class="${i.status==='declined'?'bad':'warn'}">${i.status.toUpperCase()}</b>${i.status==='declined'?': no cryptogram can be issued':''}</div>`+checks(i));hint('The mandate decided, not the agent. Press 4.')},
+ async b4(){const {i,head}=await buy('large');if(i.status!=='needs_confirmation'){say(head+`<b>${i.status}</b>`+checks(i));return}
+  say(head+`<div class="warn"><b>HELD</b>: over the amount you asked to be consulted on.</div>`+checks(i)+`<button id="ok">Confirm on the user's device</button>`);
+  $('#ok').onclick=async()=>{try{const c=must(await api(`/v1/intents/${i.intent_id}/confirm`,await sign('intent',i.intent_id)));say(head+'<div class="ok">Confirmed and signed by the device.</div>'+await pay(c));$('#b5').disabled=false;hint('Press 5.')}catch(e){say(esc(e.message))}await refresh()};hint('Press the confirm button.')},
+ async b5(){const tries=[['Replay it',last.merchant,last.amount_cents],['Raise the amount',last.merchant,last.amount_cents+40000],['Use it at another merchant','quickgift',last.amount_cents]];let h='';
+  for(const [n,merchant,amount_cents] of tries){const r=await api('/v1/network/authorize',{intent_id:last.intent_id,merchant,amount_cents,cryptogram:last.cryptogram});h+=`<tr><td>${n}</td><td class="bad">${r.result}</td><td class="dim">${r.reason}</td></tr>`}
+  say(`<table>${h}</table>`);hint('Press 6.')},
+ async b6(){mandate={...must(await api(`/v1/mandates/${mandate.mandate_id}/revoke`,{}))};showMandate();const {i,head}=await buy('normal');say(head+`<div><b class="bad">${i.status.toUpperCase()}</b></div>`+checks(i));hint('Done. Press 1 to start again.')}
+};
+Object.entries(steps).forEach(([id,fn])=>{$('#'+id).onclick=async()=>{const b=$('#'+id);b.disabled=true;try{await fn()}catch(e){say(`<span class="bad">${esc(e.message)}</span>`)}b.disabled=false;await refresh()}});
+(async()=>{const e=await api('/demo/eval',null);$('#eval').innerHTML=`<table><tr><th>class</th><th>passed</th></tr>${Object.entries(e.classes).map(([k,v])=>`<tr><td>${k}</td><td class="${v.passed===v.total?'ok':'bad'}">${v.passed}/${v.total}</td></tr>`).join('')}</table><div class="${e.gate==='pass'?'ok':'bad'}">gate: ${e.gate}</div>`})();
+</script></body></html>
