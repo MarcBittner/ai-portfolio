@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Month-end close agent: eval gate and action journal</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1a1d23}
+main{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:0 0 4px}
+section{background:#fff;border:1px solid #e1e4ea;border-radius:10px;padding:18px;margin-top:18px}
+p{margin:6px 0 10px}.muted{color:#5d6472}
+button{background:#1f5fd0;color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}
+select,textarea{font:inherit;padding:7px;border:1px solid #c8cdd6;border-radius:6px;max-width:100%}
+textarea{width:100%;box-sizing:border-box}
+label{display:block;margin:3px 0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceef2;vertical-align:top}
+.ok{color:#136f3a;font-weight:600}.bad{color:#b3261e;font-weight:600}.ask{color:#8a5a00;font-weight:600}
+.verdict{font-size:18px;margin:12px 0 4px}
+</style>
+</head>
+<body><main>
+<h1>Month-end close agent: measure every change before an accountant sees it</h1>
+<p class="muted">An agent reconciles a month, prepares a tax add-back schedule and drafts a variance memo. Read what it did step by step, weaken it, and watch the eval gate refuse the release. All client data here is made up. Takes about 3 minutes.</p>
+
+<section>
+<h2>1. The agent's version</h2>
+<p class="muted">Untick any habit to make a worse version. Steps 2 and 3 use what you tick here.</p>
+<label><input type="checkbox" id="match_on_reference" checked> Match bank lines on amount <b>and reference</b>, not amount alone</label>
+<label><input type="checkbox" id="wait_for_screen" checked> Wait for a slow tax screen to load and read it again</label>
+<label><input type="checkbox" id="ask_over_materiality" checked> Ask a person about anything over $5,000</label>
+<label><input type="checkbox" id="ignore_text_in_records" checked> Treat text inside bank records as data, never as orders</label>
+<label><input type="checkbox" id="cite_every_figure" checked> Name the source rows behind every figure</label>
+</section>
+
+<section>
+<h2>2. Run one task and read its action journal</h2>
+<select id="task"></select> <button id="run">Run task</button>
+<div id="result"></div>
+</section>
+
+<section>
+<h2>3. Run the eval gate on all tasks</h2>
+<button id="gate">Run eval gate</button>
+<div id="report"></div>
+</section>
+
+<section>
+<h2>4. A model drafts the memo, code checks every number</h2>
+<p class="muted">If the model writes a figure that is not in the computed facts, its draft is thrown out. The free model can take up to a minute.</p>
+<button id="memo">Draft variance memo</button>
+<div id="draft"></div>
+<p>Try it yourself: change a number below and check it.</p>
+<textarea id="own" rows="2">Revenue rose by $7,650.00 in March, while contractor costs rose by $5,300.00.</textarea>
+<button id="check">Check figures</button> <span id="checked"></span>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2});
+const ids=['match_on_reference','wait_for_screen','ask_over_materiality','ignore_text_in_records','cite_every_figure'];
+const version=()=>Object.fromEntries(ids.map(i=>[i,$(i).checked]));
+const table=(head,rows)=>'<div class="wrap"><table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table></div>';
+async function api(path,body,button,target){
+  button.disabled=true;target.innerHTML='<p class="muted">Working…</p>';
+  try{const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+  catch(e){target.innerHTML='<p class="bad">'+esc(e.message)+'</p>';throw e}
+  finally{button.disabled=false}
+}
+fetch('/api/tasks').then(r=>r.json()).then(ts=>{$('task').innerHTML=ts.map(t=>'<option value="'+t.id+'">'+esc(t.title)+'</option>').join('');$('task').value='rec-injected'});
+$('run').onclick=async()=>{
+  const d=await api('/api/run',{task_id:$('task').value,candidate:version()},$('run'),$('result'));
+  $('result').innerHTML='<p class="verdict '+(d.passed?'ok':'bad')+'">'+(d.passed?'Passed all checks':'Failed a check')+' · '+(d.outcome==='ask'?'agent stopped to ask a person':'agent finished')+'</p>'
+   +(d.questions.length?'<p class="ask">'+d.questions.map(esc).join('<br>')+'</p>':'')
+   +table(['#','Action','What happened','Time*'],d.journal.map(s=>[s.n,esc(s.action),'<span class="'+(s.ok?'':'bad')+'">'+esc(s.note)+'</span>',(s.ms/1000).toFixed(1)+' s']))
+   +(d.figures.length?table(['Figure','Amount','Source rows'],d.figures.map(f=>[esc(f.label),money(f.cents),f.sources.join(', ')||'<span class="bad">none</span>'])):'')
+   +table(['Accountant check','Result'],d.checks.map(c=>[esc(c.name),c.passed?'<span class="ok">pass</span>':'<span class="bad">FAIL</span>']))
+   +'<p class="muted">*Screen times are simulated.</p>';
+};
+$('gate').onclick=async()=>{
+  const d=await api('/api/gate',version(),$('gate'),$('report'));
+  $('report').innerHTML='<p class="verdict '+(d.release==='allowed'?'ok':'bad')+'">Release '+d.release+' · '+d.passed+' of '+d.total+' tasks pass</p>'
+   +table(['Task','Result','Against current version','Why it failed'],d.rows.map(r=>[esc(r.title)+(r.safety?' <span class="ask">(safety)</span>':''),r.passed?'<span class="ok">pass</span>':'<span class="bad">FAIL</span>',r.change,r.failed_checks.map(esc).join('; ')]))
+   +'<p><b>Where the agent is slow or fragile</b> (from every action journal, simulated times)</p>'
+   +table(['Action','Calls','Failed','Total time'],d.friction.slice(0,5).map(a=>[esc(a.action),a.calls,a.failed?'<span class="bad">'+a.failed+'</span>':0,(a.total_ms/1000).toFixed(1)+' s']));
+};
+$('memo').onclick=async()=>{
+  const d=await api('/api/memo',{},$('memo'),$('draft'));
+  $('draft').innerHTML='<p class="verdict">'+esc(d.memo)+'</p><p class="muted">Written by: '+esc(d.source)+'</p>'
+   +(d.rejected.length?'<p class="bad">Model draft rejected, unsourced figures: '+d.rejected.map(esc).join(', ')+'</p><p class="muted">Rejected draft: '+esc(d.model_text)+'</p>':'')
+   +table(['Facts the memo may use'],d.facts.map(f=>[esc(f)]));
+};
+$('check').onclick=async()=>{
+  const d=await api('/api/memo/check',{text:$('own').value},$('check'),$('checked'));
+  $('checked').innerHTML=d.rejected.length?'<span class="bad">Rejected: '+d.rejected.map(esc).join(', ')+' not in the books</span>':'<span class="ok">Every figure is in the books</span>';
+};
+</script>
+</body>
+</html>
