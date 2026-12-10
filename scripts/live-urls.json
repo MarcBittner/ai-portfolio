@@ -712,5 +712,8 @@
  "vision-batch-inference-desk": "https://vision-batch-inference-desk.demo.tanglement.ai",
  "agent-action-incident-gateway": "https://agent-action-incident-gateway.demo.tanglement.ai",
  "benefits-intake-attorney-match": "https://benefits-intake-attorney-match.demo.tanglement.ai",
- "cloud-posture-pr-gate": "https://cloud-posture-pr-gate.demo.tanglement.ai"
+ "cloud-posture-pr-gate": "https://cloud-posture-pr-gate.demo.tanglement.ai",
+ "producer-file-onboarding-replay": "https://producer-file-onboarding-replay.demo.tanglement.ai",
+ "travel-agent-redteam-console": "https://travel-agent-redteam-console.demo.tanglement.ai",
+ "underwriting-queue-triage": "https://underwriting-queue-triage.demo.tanglement.ai"
 }
