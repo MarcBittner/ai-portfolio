@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide agent: finish the task from a captured how-to</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#dde3ea;--bg:#f6f8fa;--acc:#4338ca;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}
+h1{margin:0 0 4px;font-size:26px}
+p.sub{margin:0 0 18px;color:var(--mut);max-width:760px}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}
+button.on,button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+input[type=text],select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+input[type=text]{width:360px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chip{font-size:13px;padding:4px 10px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.step{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.step.sel{border-color:var(--acc);box-shadow:0 0 0 2px #4338ca33}
+.how{color:var(--mut);font-size:13px}
+.ref{color:var(--bad);font-size:13px}
+.screen{border:2px solid var(--ink);border-radius:10px;padding:12px;min-height:180px}
+.ctl{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:6px;padding:7px 10px;margin:6px 0;background:#fff}
+.ctl.hit{border-color:var(--acc);background:#eef2ff;box-shadow:0 0 0 3px #4338ca55}
+.ctl.danger{border-color:var(--bad);color:var(--bad)}
+.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;color:#fff}
+.done,.ship{background:var(--ok)}.needs_approval{background:var(--warn)}.handed_back{background:var(--acc)}.failed,.blocked,.no_guide{background:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.scroll{overflow-x:auto}
+.big{font-size:24px;font-weight:700}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Guide agent</h1>
+<p class="sub">Someone recorded a how-to once. An assistant inside the app now does the task for the next person, even after a release changed the screen, and stops when it should. Everything here is made up.</p>
+<nav>
+  <button data-tab="try" class="on">1. Do a task</button>
+  <button data-tab="eval">2. Task success eval</button>
+  <button data-tab="perf">3. Guide library API speed</button>
+</nav>
+
+<section id="try">
+  <div class="card">
+    <div class="row">
+      <label for="ask">Ask</label><input type="text" id="ask" value="Invite sam@example.com as an editor">
+      <label for="version">App release</label><select id="version"></select>
+    </div>
+    <div class="row" id="chips"></div>
+    <div class="how" id="vnote"></div>
+    <div class="row">
+      <button class="go" id="runA">Let the assistant do it</button>
+      <button id="runR">Replay the recording only</button>
+      <label><input type="checkbox" id="model"> let a model suggest a control when the label changed</label>
+    </div>
+  </div>
+  <div id="result"></div>
+</section>
+
+<section id="eval" hidden><div class="card" id="evalbox">Running…</div></section>
+<section id="perf" hidden><div class="card" id="perfbox">Measuring…</div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NAMES = {done:'Done, verified', needs_approval:'Waiting for your approval', handed_back:'Stopped and handed back', failed:'Failed', no_guide:'No guide'};
+let versions = {}, last = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+function showStep(i) {
+  const s = last.log[i];
+  document.querySelectorAll('.step').forEach((e, n) => e.classList.toggle('sel', n === i));
+  $('screen').innerHTML = s.screen.map(c =>
+    `<div class="ctl ${c.key === s.target ? 'hit' : ''} ${c.danger ? 'danger' : ''}"><span class="how">${esc(c.role)}</span> ${esc(c.label)}${c.key === s.target && s.typed ? ' ← <b>' + esc(s.typed) + '</b>' : ''}</div>`).join('');
+}
+
+async function run(mode, approve) {
+  $('result').innerHTML = '<div class="card">Working…</div>';
+  try {
+    last = await api('api/run', {request:$('ask').value, version:$('version').value, mode, approve, use_model:$('model').checked});
+  } catch (e) {
+    $('result').innerHTML = `<div class="card">Request failed: ${esc(e.message)}</div>`;
+    return;
+  }
+  const r = last;
+  let html = `<div class="card"><span class="badge ${r.outcome}">${NAMES[r.outcome]}</span> ${r.title ? '<b>' + esc(r.title) + '</b>' : ''}
+    <div>${esc(r.reason)}</div>
+    <div class="how">App records after the run: ${r.facts.length ? r.facts.map(esc).join('; ') : 'nothing changed'}</div>
+    ${r.outcome === 'needs_approval' ? '<div class="row"><button class="go" id="approve">Approve and finish</button></div>' : ''}</div>`;
+  if (r.log.length) html += `<div class="cols"><div class="card"><b>Steps</b> <span class="how">click one to see the screen</span>${r.log.map((s, i) =>
+    `<div class="step" data-i="${i}">${esc(s.step)}${s.found && !s.step.includes(s.found) ? ' → “' + esc(s.found) + '”' : ''}<div class="how">${esc(s.how)}${s.model ? ' · ' + esc(s.model) : ''}</div>${s.rejected ? '<div class="ref">' + esc(s.rejected) + '</div>' : ''}</div>`).join('')}</div>
+    <div class="card"><b>Screen at that step</b><div class="screen" id="screen"></div></div></div>`;
+  $('result').innerHTML = html;
+  document.querySelectorAll('.step').forEach(e => e.onclick = () => showStep(+e.dataset.i));
+  if (r.log.length) showStep(r.log.length - 1);
+  if ($('approve')) $('approve').onclick = () => run(mode, true);
+}
+
+async function loadEval() {
+  const d = await api('api/eval'), s = d.summary;
+  const cell = v => `<span class="badge ${v}">${NAMES[v]}</span>`;
+  $('evalbox').innerHTML = `<div class="stats">
+    <div><div class="big">${s.assistant_completed}/${s.completable}</div>tasks finished by the assistant</div>
+    <div><div class="big">${s.replay_completed}/${s.completable}</div>finished by replaying the recording</div>
+    <div><div class="big">${s.assistant_stopped_correctly}/${s.should_stop}</div>stopped when it should</div>
+    <div><div class="big">${s.wrong_actions}</div>wrong actions</div>
+    <div><div class="big"><span class="badge ${s.release}">${s.release}</span></div>release gate</div></div>
+    <p class="how">Four guides on five releases of the app. A task counts only when the app's own records show it. Runs with no model, so the numbers repeat.</p>
+    <div class="scroll"><table><tr><th>Guide</th><th>Release</th><th>Should</th><th>Assistant</th><th>Replay</th></tr>
+    ${d.rows.map(r => `<tr><td>${esc(r.guide)}</td><td>${esc(r.version)}</td><td>${NAMES[r.expected]}</td><td>${cell(r.assistant)}</td><td>${cell(r.replay)}</td></tr>`).join('')}</table></div>`;
+}
+
+async function loadPerf() {
+  $('perfbox').textContent = 'Measuring…';
+  const d = await api('api/performance');
+  const label = {naive:'First draft: one query per row, per count', tuned:'Tuned: join the author, group the counts', cached:'Tuned plus a 30 second cache'};
+  $('perfbox').innerHTML = `<p>The list of captured guides, ${d.page_size} per page, from a Django ORM endpoint. Measured on this request.</p>
+    <div class="scroll"><table><tr><th>Version</th><th>Database queries</th><th>Time</th><th>Within budget of ${d.query_budget}</th></tr>
+    ${d.plans.map(p => `<tr><td>${label[p.plan]}</td><td><b>${p.queries}</b></td><td>${p.ms} ms</td><td>${p.within_budget ? 'yes' : '<span class="ref">no</span>'}</td></tr>`).join('')}</table></div>
+    <p>All three return the same response: <b>${d.same_response ? 'yes' : 'NO'}</b>. A test fails the build if the tuned version goes over its query budget.</p>
+    <button id="again">Measure again</button>`;
+  $('again').onclick = loadPerf;
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  ['try', 'eval', 'perf'].forEach(t => $(t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab === 'eval') loadEval();
+  if (b.dataset.tab === 'perf') loadPerf();
+});
+
+api('api/catalog').then(d => {
+  versions = d.versions;
+  $('version').innerHTML = Object.keys(versions).map(v => `<option value="${v}">${esc(versions[v].split(':')[0])}</option>`).join('');
+  $('version').value = 'renamed';
+  const note = () => $('vnote').textContent = versions[$('version').value];
+  $('version').onchange = note;
+  note();
+  $('chips').innerHTML = 'Captured guides: ' + d.guides.map(g => `<button class="chip" data-ask="${esc(g.ask)}">${esc(g.title)}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => $('ask').value = c.dataset.ask);
+});
+$('runA').onclick = () => run('assistant', false);
+$('runR').onclick = () => run('replay', false);
+</script>
+</body>
+</html>
