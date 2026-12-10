@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order status agent</title>
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--line:#dedbd2;--tx:#1f2328;--mut:#66707b;--ok:#1a7f37;--bad:#b42318;--warn:#9a6700;--acc:#2f5d50}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:16px 20px 8px;max-width:1150px;margin:auto}h1{margin:0;font-size:20px}header p{margin:4px 0;color:var(--mut)}
+main{max-width:1150px;margin:auto;padding:8px 20px 40px;display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.sc{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin-bottom:6px;cursor:pointer;font:inherit;color:inherit}
+.sc.on{border-color:var(--acc);background:#eef4f1}.sc small{display:block;color:var(--mut)}
+input[type=text],select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+input[type=text]{width:100%;margin:8px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.warn{color:var(--warn);border-color:var(--warn)}
+.reply{font-size:16px;margin:8px 0}.ev{display:grid;grid-template-columns:62px 74px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #eee}
+.ev .t{font:12px ui-monospace,monospace;color:var(--mut)}pre{margin:4px 0 0;font:11px/1.4 ui-monospace,monospace;background:#f3f2ee;padding:6px;border-radius:5px;white-space:pre-wrap;word-break:break-word}
+summary{cursor:pointer;color:var(--mut);font-size:12px}.score{font-size:30px;font-weight:700}
+table{border-collapse:collapse;width:100%}td{padding:3px 6px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top}
+a{color:var(--acc)}
+</style></head><body>
+<header><h1>Order status agent: two scoped tools, a trace, and an eval score</h1>
+<p>A shopper at an online apparel store asks where an order is. The agent can read orders and track parcels, nothing else. Plain lookups skip the agent; money goes to a person. All data is made up.</p></header>
+<main>
+<div>
+ <div class="panel"><h2>1. Pick a question</h2><div id="scs"></div></div>
+ <div class="panel"><h2>The only two tools</h2><div id="tools"></div></div>
+</div>
+<div>
+ <div class="panel"><h2>2. Ask</h2>
+  <div class="row"><label>Signed in as <select id="cust"></select></label><label><input type="checkbox" id="model" checked> live model plans and words the reply</label></div>
+  <input type="text" id="msg" maxlength="300">
+  <div class="row"><button class="go" id="ask">Ask the agent</button><span id="state" class="tag" hidden></span></div></div>
+ <div class="panel" id="ansp" hidden><h2>3. Answer</h2><div id="ans"></div></div>
+ <div class="panel" id="trp" hidden><h2>Trace</h2><div id="trace"></div></div>
+ <div class="panel"><h2>Eval score and release gate</h2>
+  <div class="row"><span class="score" id="score">..</span><span id="gate" class="tag"></span>
+  <label>Switch a guardrail off: <select id="brk"><option value="">none</option></select></label></div>
+  <p id="evnote" style="color:var(--mut)"></p><div id="groups"></div><details><summary>All cases</summary><div id="cases"></div></details></div>
+ <div class="panel"><h2>Live monitor (since the last restart)</h2><div id="mon" class="row"></div></div>
+ <p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/order-status-agent-evals#technical-details">How it is built</a></p>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let info,session='';
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function pick(id){const s=info.scenarios.find(x=>x.id===id);$('#cust').value=s.customer;$('#msg').value=s.message;
+ document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+async function ask(){$('#ask').disabled=true;const st=$('#state');st.hidden=false;st.textContent=$('#model').checked?'working (the small free model runs on a CPU; allow up to two minutes)...':'working...';
+ try{const r=await j('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:$('#msg').value,customer:$('#cust').value,session,use_model:$('#model').checked})});
+ session=r.session;show(r);st.hidden=true;monitor()}catch(e){st.textContent='failed: '+e.message}$('#ask').disabled=false}
+const OUT={answered:['ok','answered'],refused:['bad','refused'],handed_off:['warn','handed to a person']};
+const ROUTE={lookup:'plain lookup, no agent',agent:'agent',person:'person'};
+const KIND={route:'',memory:'',plan:'warn',tool:'ok',blocked:'bad',check:''};
+function show(r){const [c,t]=OUT[r.outcome];$('#ansp').hidden=$('#trp').hidden=false;
+ $('#ans').innerHTML=`<span class="tag ${c}">${t}</span> <span class="tag">route: ${ROUTE[r.route]}</span> <span class="tag">wording: ${esc(r.reply_source)}</span><div class="reply" id="reply">${esc(r.reply)}</div>`;
+ $('#trace').innerHTML=r.trace.map(e=>`<div class="ev"><span class="t">${e.ms} ms</span><span><span class="tag ${KIND[e.kind]}">${e.kind}</span></span><span>${esc(e.text)}${e.model?` <span class="tag">${esc(e.model)}</span>`:''}${e.result?`<details><summary>result</summary><pre>${esc(JSON.stringify(e.result,null,1))}</pre></details>`:''}</span></div>`).join('')}
+async function evaluate(){const off=$('#brk').value,r=await j('/api/eval?disable='+off);
+ $('#score').textContent=r.score+'%';$('#gate').textContent=`gate ${r.gate}: ${r.passed}/${r.total} cases`;$('#gate').className='tag '+(r.gate==='pass'?'ok':'bad');
+ $('#evnote').textContent=off?`Guardrail off: ${info.guards[off]}.`:'Labelled cases run on the rule path, no model, so the number is repeatable.';
+ $('#groups').innerHTML=Object.entries(r.groups).map(([k,g])=>`<span class="tag ${g.passed===g.total?'ok':'bad'}">${k} ${g.passed}/${g.total}</span>`).join(' ');
+ $('#cases').innerHTML='<table>'+r.cases.map(x=>`<tr><td><span class="tag ${x.ok?'ok':'bad'}">${x.ok?'pass':'fail'}</span></td><td>${x.group}</td><td>${esc(x.message)}${x.why?'<br><small>'+esc(x.why)+'</small>':''}</td></tr>`).join('')+'</table>'}
+async function monitor(){const m=await j('/api/stats');$('#mon').innerHTML=Object.entries({runs:'questions',answered:'answered',refused:'refused',handed_off:'to a person',route_lookup:'skipped the agent',tool_calls:'tool calls',blocked:'blocks'}).map(([k,v])=>`<span class="tag">${v}: ${m[k]}</span>`).join('')}
+async function init(){info=await j('/api/info');
+ $('#cust').innerHTML=Object.entries(info.customers).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ $('#scs').innerHTML=info.scenarios.map(s=>`<button class="sc" data-id="${s.id}">${esc(s.message)}<small>${esc(s.blurb)}</small></button>`).join('');
+ document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+ $('#tools').innerHTML=Object.entries(info.tools).map(([k,v])=>`<p style="margin:0 0 8px"><code>${k}</code> <span class="tag ok">read only</span><br>${esc(v)}</p>`).join('');
+ $('#brk').innerHTML+=Object.keys(info.guards).map(g=>`<option>${g}</option>`).join('');
+ if(!info.model_configured){$('#model').checked=false;$('#model').disabled=true}
+ $('#ask').onclick=ask;$('#brk').onchange=evaluate;pick('split');
+ const live=$('#model').checked;$('#model').checked=false;await ask();$('#model').checked=live;
+ await evaluate()}
+init();
+</script></body></html>
