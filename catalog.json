@@ -1,5 +1,10 @@
 [
   {
+    "name": "agent-mandate-cryptogram-api",
+    "tag": "A payment API for AI agents: the user signs a mandate, code decides each purchase, and the agent gets a single-use cryptogram without ever seeing the card number.",
+    "url": "https://agent-mandate-cryptogram-api.demo.tanglement.ai"
+  },
+  {
     "name": "inherited-codebase-first-weeks",
     "tag": "First six weeks in an inherited SaaS codebase: scan the gaps, fix one thing and ship one thing each week, and block an agent patch that changes a bill nobody asked to change.",
     "url": "https://inherited-codebase-first-weeks.demo.tanglement.ai"
