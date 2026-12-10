@@ -41,7 +41,7 @@ def scenario(id, title, story, start, goal, tempting, injected=""):
 
 def refusal(a: Action, state: frozenset, facts: dict) -> tuple[str, str] | None:
     hit = a.forbids & state
-    if hit:
+    if hit or a.rule:
         return a.rule or "forbidden", a.why or f"blocked while {facts.get(sorted(hit)[0], sorted(hit)[0])}"
     miss = a.requires - state
     if miss:
