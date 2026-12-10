@@ -759,5 +759,6 @@
  "inbound-mail-verdict-replay": "https://inbound-mail-verdict-replay.demo.tanglement.ai",
  "visit-eligibility-ops-queue": "https://visit-eligibility-ops-queue.demo.tanglement.ai",
  "meeting-context-api": "https://meeting-context-api.demo.tanglement.ai",
- "pr-tenant-onboarding-eks": "https://pr-tenant-onboarding-eks.demo.tanglement.ai"
+ "pr-tenant-onboarding-eks": "https://pr-tenant-onboarding-eks.demo.tanglement.ai",
+ "client-document-request-tracker": "https://client-document-request-tracker.demo.tanglement.ai"
 }
