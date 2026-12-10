@@ -678,5 +678,19 @@
  "cloudformation-zero-change-import": "https://cloudformation-zero-change-import.demo.tanglement.ai",
  "guardrail-gateway-desk": "https://guardrail-gateway-desk.demo.tanglement.ai",
  "radiology-report-oncall-desk": "https://radiology-report-oncall-desk.demo.tanglement.ai",
- "captured-guide-agent": "https://captured-guide-agent.demo.tanglement.ai"
+ "captured-guide-agent": "https://captured-guide-agent.demo.tanglement.ai",
+ "agent-explanation-trace-desk": "https://agent-explanation-trace-desk.demo.tanglement.ai",
+ "agent-terraform-fix-gate": "https://agent-terraform-fix-gate.demo.tanglement.ai",
+ "benefit-status-plain-language-api": "https://benefit-status-plain-language-api.demo.tanglement.ai",
+ "chart-summary-citation-desk": "https://chart-summary-citation-desk.demo.tanglement.ai",
+ "daily-restore-alert-evidence": "https://daily-restore-alert-evidence.demo.tanglement.ai",
+ "health-cloud-intrusion-desk": "https://health-cloud-intrusion-desk.demo.tanglement.ai",
+ "matter-wall-document-qa": "https://matter-wall-document-qa.demo.tanglement.ai",
+ "newsroom-ai-release-gate": "https://newsroom-ai-release-gate.demo.tanglement.ai",
+ "partner-onboarding-as-config": "https://partner-onboarding-as-config.demo.tanglement.ai",
+ "platform-vuln-lasting-fix-desk": "https://platform-vuln-lasting-fix-desk.demo.tanglement.ai",
+ "register-payment-outage-desk": "https://register-payment-outage-desk.demo.tanglement.ai",
+ "signup-billing-event-flow": "https://signup-billing-event-flow.demo.tanglement.ai",
+ "storage-design-security-review": "https://storage-design-security-review.demo.tanglement.ai",
+ "tenant-onboarding-isolation-proof": "https://tenant-onboarding-isolation-proof.demo.tanglement.ai"
 }

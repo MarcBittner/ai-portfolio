@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 688 demos run as free
+environment variables. All 703 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 688 demos run as **free live demos on Render**. The LLM-backed demos route
+All 703 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -878,6 +878,14 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 690 | **agent-terraform-fix-gate** | Checks an AI agent's Terraform security fix for invented resources, over-broad IAM and unsafe defaults before the owning team sees it. | FastAPI · UI · LLM | [open ↗](https://agent-terraform-fix-gate.demo.tanglement.ai) | [README](projects/agent-terraform-fix-gate/README.md) |
 | 691 | **daily-restore-alert-evidence** | Every morning it restores each backup, fires a test alert to the person on call, and writes machine-readable evidence mapped to security controls. | FastAPI · UI · LLM | [open ↗](https://daily-restore-alert-evidence.demo.tanglement.ai) | [README](projects/daily-restore-alert-evidence/README.md) |
 | 692 | **register-payment-outage-desk** | A shop checkout rides out a card processor outage without charging anyone twice; a model reads unfamiliar errors and fixed rules check its answer. | FastAPI · UI · LLM | [open ↗](https://register-payment-outage-desk.demo.tanglement.ai) | [README](projects/register-payment-outage-desk/README.md) |
+| 693 | **benefit-status-plain-language-api** | Someone applies for food benefits and their status reads VERIF_PEND. What they need to hear is which two documents to send, and by what date. | FastAPI · UI · LLM | [open ↗](https://benefit-status-plain-language-api.demo.tanglement.ai) | [README](projects/benefit-status-plain-language-api/README.md) |
+| 694 | **chart-summary-citation-desk** | A summary of a patient's chart for a doctor to read before the visit. Every statement points to the line it came from, and anything the chart does not support is struck out with the reason. | FastAPI · UI · LLM | [open ↗](https://chart-summary-citation-desk.demo.tanglement.ai) | [README](projects/chart-summary-citation-desk/README.md) |
+| 695 | **health-cloud-intrusion-desk** | Detection and incident response for a therapy marketplace on AWS. A support laptop runs a fake invoice viewer; two hours later a copy of the session notes database is shared with an outside cloud account. | FastAPI · UI · LLM | [open ↗](https://health-cloud-intrusion-desk.demo.tanglement.ai) | [README](projects/health-cloud-intrusion-desk/README.md) |
+| 696 | **newsroom-ai-release-gate** | A security check that runs before a newsroom's AI app ships. It stops a release that has a password or key in the code, an AI that can be tricked by text hidden in a news story, or cloud permissions that are far too wide. | FastAPI · UI · LLM | [open ↗](https://newsroom-ai-release-gate.demo.tanglement.ai) | [README](projects/newsroom-ai-release-gate/README.md) |
+| 697 | **partner-onboarding-as-config** | A pet benefits program that sells through employers gets a member file from every benefits administrator, and each one is different: its own file format, its own renewal cadence, its own group structure, its own rules about who can buy what. | Python · UI · LLM | [open ↗](https://partner-onboarding-as-config.demo.tanglement.ai) | [README](projects/partner-onboarding-as-config/README.md) |
+| 698 | **platform-vuln-lasting-fix-desk** | A platform that hosts other companies' regulated apps gets findings from image scans, cloud config scans, dependency scans, penetration tests and on-call pages. | FastAPI · UI · LLM | [open ↗](https://platform-vuln-lasting-fix-desk.demo.tanglement.ai) | [README](projects/platform-vuln-lasting-fix-desk/README.md) |
+| 699 | **signup-billing-event-flow** | A paid membership signup, from the Join button to the first charge. The page shows what goes wrong when the network misbehaves, how fast three designs stay under load, and the written proposal for moving from one design to another. | Python · UI · LLM | [open ↗](https://signup-billing-event-flow.demo.tanglement.ai) | [README](projects/signup-billing-event-flow/README.md) |
+| 700 | **tenant-onboarding-isolation-proof** | One pipeline run puts a new tenant on a shared Google Cloud / GKE platform, then proves it cannot reach its neighbours. | FastAPI · UI · LLM | [open ↗](https://tenant-onboarding-isolation-proof.demo.tanglement.ai) | [README](projects/tenant-onboarding-isolation-proof/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
