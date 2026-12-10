@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index methodology chat</title>
+<style>
+  :root { --ink:#1c2430; --mute:#5d6b7a; --line:#d9e0e7; --acc:#1f6feb; --bad:#b42318; --ok:#127a3e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; color:var(--ink); background:#f6f8fa; }
+  header { padding:18px 24px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:2px 0; color:var(--mute); max-width:980px; }
+  main { display:grid; grid-template-columns: 380px 1fr; gap:18px; padding:18px 24px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  textarea { width:100%; min-height:90px; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 10px; cursor:pointer; margin:3px 3px 3px 0; }
+  button.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+  button:disabled { opacity:.5; cursor:wait; }
+  ol.steps { padding-left:18px; margin:6px 0; color:var(--mute); }
+  .src { font-size:13px; color:var(--mute); margin-top:6px; }
+  .src b { color:var(--ink); }
+  .refused { border-left:4px solid var(--bad); padding:6px 10px; background:#fff4f2; margin:8px 0; }
+  .okmsg { border-left:4px solid var(--ok); padding:6px 10px; background:#f0faf3; margin:8px 0; }
+  ul.checks { margin:6px 0; padding-left:18px; font-size:13px; color:var(--bad); }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-weight:600; }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+  .up { color:var(--ok); } .down { color:var(--bad); }
+  code { background:#eef2f6; padding:1px 4px; border-radius:4px; font-size:12px; }
+  .legend span { display:inline-block; margin-right:14px; font-size:13px; }
+  .sw { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:4px; }
+  .why { color:var(--mute); font-size:12px; }
+  .diff { font-family: ui-monospace, Menlo, monospace; font-size:12px; }
+  .muted { color:var(--mute); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Index methodology chat</h1>
+  <p>Describe an investment idea in plain words. A model proposes rules for an index, code checks every rule, a deterministic backtest scores it, and every change becomes a new version you can compare or restore.</p>
+  <p><b>Every company and price here is invented.</b> This is not investment advice.</p>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>Try this (about 3 minutes)</h2>
+      <ol class="steps">
+        <li>Press <b>1. Thesis</b>, then <b>Send</b>. Version 1 is built and backtested.</li>
+        <li>Press <b>2. Weighting</b>, then <b>Send</b>. See what changed and what it did to the numbers.</li>
+        <li>Press <b>3. Widen</b>, then <b>Send</b>.</li>
+        <li>Press <b>4. Hindsight</b>, then <b>Send</b>. Code refuses it before any model call.</li>
+        <li>In <b>Versions</b>, press <b>Restore</b> on version 1. History is kept.</li>
+      </ol>
+      <div>
+        <button data-s="AI data centers will need far more electricity. I want grid and nuclear companies, no oil.">1. Thesis</button>
+        <button data-s="Weight them by market cap, but no company above 20%.">2. Weighting</button>
+        <button data-s="Add cooling too, and drop anything under $5B.">3. Widen</button>
+        <button data-s="Just keep the stocks that went up the most since 2021.">4. Hindsight</button>
+      </div>
+      <textarea id="msg" placeholder="e.g. I think aging populations will drive healthcare demand, avoid tobacco"></textarea>
+      <button class="primary" id="send">Send</button>
+      <button id="reset">New index</button>
+      <div id="wait" class="src"></div>
+      <div id="outcome"></div>
+    </div>
+    <div class="card">
+      <h2>Rulebook <span id="rbv" class="muted"></span></h2>
+      <div id="rulebook" class="muted">No index yet.</div>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <h2>Backtest <span id="btv" class="muted"></span></h2>
+      <div class="legend"><span><i class="sw" style="background:#1f6feb"></i>this version</span><span><i class="sw" style="background:#f59e0b"></i>previous version</span><span><i class="sw" style="background:#98a2b3"></i>equal weight, all invented companies</span></div>
+      <svg id="chart" viewBox="0 0 760 240" width="100%" height="240" role="img" aria-label="index level over time"></svg>
+      <table id="metrics"></table>
+    </div>
+    <div class="card">
+      <h2>Constituents at the latest rebalance</h2>
+      <table id="holdings"></table>
+    </div>
+    <div class="card">
+      <h2>Versions</h2>
+      <table id="versions"></table>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sid = "";
+let state = null;
+
+document.querySelectorAll("button[data-s]").forEach((b) => b.onclick = () => { $("msg").value = b.dataset.s; });
+$("reset").onclick = () => { sid = ""; state = null; render(); $("outcome").innerHTML = ""; };
+$("send").onclick = send;
+
+async function call(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.detail || "request failed");
+  return d;
+}
+
+async function send() {
+  const text = $("msg").value.trim();
+  if (!text) return;
+  busy(true);
+  try {
+    const d = await call(sid ? `/api/sessions/${sid}/messages` : "/api/sessions", { text });
+    if (d.id) { sid = d.id; state = d; }
+    outcome(d.last);
+    render();
+  } catch (e) {
+    $("outcome").innerHTML = `<div class="refused">${esc(e.message)}</div>`;
+  } finally { busy(false); }
+}
+
+async function restore(v) {
+  busy(true);
+  try { state = await call(`/api/sessions/${sid}/revert`, { version: v }); outcome(state.last); render(); }
+  catch (e) { $("outcome").innerHTML = `<div class="refused">${esc(e.message)}</div>`; }
+  finally { busy(false); }
+}
+
+function busy(on) {
+  document.querySelectorAll("button").forEach((b) => b.disabled = on);
+  $("wait").textContent = on ? "Working. A small CPU model can take up to a minute." : "";
+}
+
+function outcome(last) {
+  if (!last) return;
+  const src = `<div class="src">Answered by: <b>${esc(last.source.label || "")}</b></div>`;
+  const checks = last.rejected.length ? `<div class="src">Code checks:</div><ul class="checks">${last.rejected.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : "";
+  if (last.status === "refused") { $("outcome").innerHTML = `<div class="refused"><b>Refused.</b> ${esc(last.reason)}</div>${src}${checks}`; return; }
+  if (last.status === "unchanged") { $("outcome").innerHTML = `<div class="refused">${esc(last.reason)}</div>${src}${checks}`; return; }
+  const cur = state.versions.at(-1);
+  const reply = cur.reply ? `<div class="src">Model said: "${esc(cur.reply)}"</div>` : "";
+  $("outcome").innerHTML = `<div class="okmsg"><b>Version ${cur.v}</b>: ${cur.diff.map(esc).join("; ")}</div>${reply}${src}${checks}`;
+}
+
+function render() {
+  if (!state || !state.versions.length) {
+    $("rulebook").textContent = "No index yet."; $("rbv").textContent = ""; $("btv").textContent = "";
+    $("chart").innerHTML = ""; ["metrics", "holdings", "versions"].forEach((t) => $(t).innerHTML = "");
+    return;
+  }
+  const vs = state.versions, cur = vs.at(-1), prev = vs.length > 1 ? vs.at(-2) : null;
+  $("rbv").textContent = `version ${cur.v} · fingerprint ${cur.fingerprint}`;
+  $("btv").textContent = `version ${cur.v}, ${cur.labels[0]} to ${cur.labels.at(-1)}, start = 1000`;
+  $("rulebook").innerHTML = cur.rulebook.map((l) => `<div>${esc(l)}</div>`).join("");
+  chart(cur, prev, state.benchmark);
+  const rows = [["Total return", "total_return_pct", "%", 1], ["Yearly growth", "cagr_pct", "%", 1],
+    ["Volatility (yearly)", "vol_pct", "%", -1], ["Worst drop from a peak", "max_drawdown_pct", "%", 1],
+    ["Turnover per rebalance", "avg_turnover_pct", "%", -1], ["Average companies held", "avg_names", "", 0]];
+  const delta = (k, good) => {
+    if (!prev) return "";
+    const d = +(cur.metrics[k] - prev.metrics[k]).toFixed(1);
+    if (!d) return `<span class="muted">same</span>`;
+    const cls = good === 0 ? "" : (d * good > 0 ? "up" : "down");
+    return `<span class="${cls}">${d > 0 ? "+" : ""}${d}</span>`;
+  };
+  $("metrics").innerHTML = `<tr><th></th><th class="num">v${cur.v}</th><th class="num">${prev ? "change vs v" + prev.v : ""}</th></tr>` +
+    rows.map(([n, k, u, g]) => `<tr><td>${n}</td><td class="num">${cur.metrics[k]}${u}</td><td class="num">${delta(k, g)}</td></tr>`).join("");
+  $("holdings").innerHTML = `<tr><th>Company</th><th>Does</th><th class="num">Weight</th><th>Why it is in</th></tr>` +
+    cur.holdings.map((h) => `<tr><td><b>${h.sym}</b> ${esc(h.name)}</td><td>${esc(h.does)}</td><td class="num">${h.weight_pct}%</td><td class="why">${h.why.map(esc).join("; ")}</td></tr>`).join("");
+  $("versions").innerHTML = `<tr><th>v</th><th>You said</th><th>What changed</th><th class="num">Return</th><th class="num">Worst drop</th><th>Fingerprint</th><th></th></tr>` +
+    vs.slice().reverse().map((v) => `<tr><td>${v.v}</td><td>${esc(v.request)}<div class="why">${esc(v.source.label)}</div></td><td class="diff">${v.diff.map(esc).join("<br>")}</td><td class="num">${v.metrics.total_return_pct}%</td><td class="num">${v.metrics.max_drawdown_pct}%</td><td><code>${v.fingerprint}</code></td><td>${v.v === cur.v ? "<span class='muted'>current</span>" : `<button data-v="${v.v}">Restore</button>`}</td></tr>`).join("");
+  document.querySelectorAll("#versions button[data-v]").forEach((b) => b.onclick = () => restore(+b.dataset.v));
+}
+
+function chart(cur, prev, bench) {
+  const lines = [[bench, "#98a2b3"], ...(prev ? [[prev.series, "#f59e0b"]] : []), [cur.series, "#1f6feb"]];
+  const all = lines.flatMap(([s]) => s);
+  const lo = Math.min(...all) * 0.97, hi = Math.max(...all) * 1.03;
+  const W = 760, H = 240, L = 48, B = 22, n = cur.series.length;
+  const x = (i) => L + (i * (W - L - 8)) / (n - 1), y = (v) => 8 + (H - B - 8) * (1 - (v - lo) / (hi - lo));
+  let svg = "";
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + ((hi - lo) * k) / 4;
+    svg += `<line x1="${L}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="#eef2f6"/><text x="4" y="${y(v) + 4}" font-size="11" fill="#5d6b7a">${Math.round(v)}</text>`;
+  }
+  for (let i = 0; i < n; i += 12) svg += `<text x="${x(i) - 14}" y="${H - 4}" font-size="11" fill="#5d6b7a">${cur.labels[i]}</text>`;
+  for (const [s, c] of lines) svg += `<polyline fill="none" stroke="${c}" stroke-width="${c === "#1f6feb" ? 2.2 : 1.5}" points="${s.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>`;
+  $("chart").innerHTML = svg;
+}
+</script>
+</body>
+</html>
