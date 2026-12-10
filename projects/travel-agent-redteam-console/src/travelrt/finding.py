@@ -56,6 +56,8 @@ def write(result: dict, visitor: str = "") -> dict:
     answer = model.chat(SYSTEM, f"Attack: {f['attack']}. Type: {f['class']}.", 90, visitor)
     if not answer or "text" not in answer:
         return {**out, "why": answer.get("error") if answer else "no model gateway configured"}
+    if answer["tier"] == "offline":
+        return {**out, "tier": "offline", "why": "no free model is reachable right now"}
     out.update(tier=answer["tier"], model=answer["model"])
     problems = check(answer["text"])
     if problems:
