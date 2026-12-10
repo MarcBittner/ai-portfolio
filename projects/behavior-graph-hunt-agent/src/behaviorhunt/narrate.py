@@ -38,7 +38,7 @@ def check(text: str, finding: dict) -> str | None:
 
 
 def explain(finding: dict, visitor: str = "") -> dict:
-    answer = gateway.chat(SYSTEM, facts(finding), 160, visitor)
+    answer = gateway.chat(SYSTEM, facts(finding), 120, visitor)
     if answer is None or "error" in answer:
         why = "no model is configured" if answer is None else f"the model did not answer ({answer['error']})"
         return {"text": template(finding), "source": "template", "note": f"Written by code because {why}."}

@@ -28,7 +28,7 @@ def chat(system: str, prompt: str, max_tokens: int, visitor: str = "", retried: 
                          "max_tokens": max_tokens, "temperature": 0}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "55"))) as r:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "30"))) as r:  # noqa: S310
             data = json.loads(r.read().decode())
         return {"text": data["choices"][0]["message"]["content"].strip(), "tier": data.get("x_tier", "unknown"),
                 "model": data.get("model", ""), "label": data.get("x_label", "")}
