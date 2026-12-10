@@ -1,0 +1,18 @@
+[
+ {"id": "D01", "title": "AI summaries of participant video interviews", "gaps": ["T01","T02","T03","T09","T10","T13"],
+  "text": "Participants record a video interview on their phone and the recordings are stored in an S3 bucket. Researchers open a recording by recording id in the URL. Each transcript is sent to a model to write a summary of what the participant said. A researcher can create a share link so a stakeholder can watch a clip."},
+ {"id": "D02", "title": "Research assistant agent that follows up with participants", "gaps": ["T09","T10","T12"],
+  "text": "A research assistant agent reads participant answers and can send follow-up emails and share clips with stakeholders. The model reads each transcript before it decides what to do."},
+ {"id": "D03", "title": "Participant sign-up and invite links", "gaps": ["T05"],
+  "text": "Participants join a study from an invite link and sign in with a one-time code. Incentive payments are released after the first session."},
+ {"id": "D04", "title": "Results dashboard and CSV export", "gaps": ["T04","T08"],
+  "text": "The results page renders participant text answers as HTML so formatting is kept. Researchers can export all responses and transcripts as a CSV file."},
+ {"id": "D05", "title": "Customer webhook when a study completes", "gaps": ["T06","T07"],
+  "text": "A customer enters a webhook address and we call it when a study completes. The workers run in a public subnet with an admin role so they can read any queue."},
+ {"id": "D06", "title": "Interview summaries, hardened version", "gaps": [],
+  "text": "Recordings are stored in an S3 bucket that is encrypted at rest with KMS and has block public access on. A recording is opened by recording id only after a study-level ownership check. A share link requires sign-in and expires after 24 hours. Names and contact details are redacted, then the transcript is sent to a model which treats it as untrusted data and cannot call any tool. Calls are capped by a per-workspace quota."},
+ {"id": "D07", "title": "Support access to recordings, hardened version", "gaps": [],
+  "text": "Support staff can view a recording only with a time-boxed grant, and every view is written to an audit log that is shipped to the SIEM."},
+ {"id": "D08", "title": "AI theme tags shown inside the report", "gaps": ["T09","T11"],
+  "text": "A model reads participant comments and proposes theme tags. The model output is inserted into the report page as HTML."}
+]

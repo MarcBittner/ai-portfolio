@@ -1,0 +1,282 @@
+[
+ {
+  "id": "T01",
+  "family": "web",
+  "owasp": "A01 Broken Access Control",
+  "severity": "high",
+  "title": "Recordings or transcripts fetched by id without a study-level permission check",
+  "triggers": [
+   "by (recording|video|session|participant|study|clip) id",
+   "(recording|video|session|clip) id (is )?in the (url|path)",
+   "sequential id"
+  ],
+  "controls": [
+   "study-level",
+   "ownership check",
+   "workspace permission",
+   "authorize(s|d)? (each|every)",
+   "per-object"
+  ],
+  "fix": "One helper, require_study_access(user, recording), on every handler that loads media or a transcript.",
+  "detect": "Alert when one user is refused on 20 or more recording ids in 5 minutes.",
+  "note": "A researcher at one customer changes an id and watches another customer's participant on camera."
+ },
+ {
+  "id": "T02",
+  "family": "web",
+  "owasp": "A01 Broken Access Control",
+  "severity": "high",
+  "title": "Share link to participant video that anyone can open and that does not expire",
+  "triggers": [
+   "share link",
+   "public link",
+   "anyone with the link",
+   "presigned url",
+   "signed url"
+  ],
+  "controls": [
+   "expire[sd]? (after|in|within)",
+   "short-lived",
+   "revoc",
+   "requires? sign[- ]in"
+  ],
+  "fix": "Short-lived signed URLs issued per view, bound to the viewer, revocable from the study page.",
+  "detect": "Alert when one share link is fetched from more than 5 networks in an hour.",
+  "note": "A forwarded link keeps exposing a participant's face and home long after the study closed."
+ },
+ {
+  "id": "T03",
+  "family": "web",
+  "owasp": "A02 Cryptographic Failures",
+  "severity": "high",
+  "title": "Participant media stored without a stated encryption and bucket policy",
+  "triggers": [
+   "(store[sd]?|upload(s|ed)?|written|saved)[^.]{0,60}(s3|bucket|object storage)",
+   "(video|recording)s? (is |are )?(stored|saved|kept) in"
+  ],
+  "controls": [
+   "kms",
+   "encrypted at rest",
+   "block public access",
+   "sse-"
+  ],
+  "fix": "Terraform module for media buckets: KMS key, public access blocked, TLS-only policy, access logs on.",
+  "detect": "Alert on any bucket policy or public-access-block change in CloudTrail.",
+  "note": "One bucket setting turns every interview into a public download."
+ },
+ {
+  "id": "T04",
+  "family": "web",
+  "owasp": "A03 Injection",
+  "severity": "high",
+  "title": "Participant-typed text rendered or queried without encoding",
+  "triggers": [
+   "(renders?|displays?|shows?)[^.]{0,60}(participant|respondent)[^.]{0,40}(text|answers?|html|markdown|responses?)",
+   "builds? (the |a )?(sql|query) (string )?from",
+   "search (box|term)[^.]{0,40}sql"
+  ],
+  "controls": [
+   "parameteri[sz]ed",
+   "output encod",
+   "sanitiz",
+   "escape[sd]?",
+   "content security policy"
+  ],
+  "fix": "Framework auto-escaping, a strict content security policy and parameterised queries only.",
+  "detect": "Alert on content-security-policy violation reports from the results pages.",
+  "note": "A participant answer runs script in the researcher's signed-in browser."
+ },
+ {
+  "id": "T05",
+  "family": "web",
+  "owasp": "A07 Identification and Authentication Failures",
+  "severity": "high",
+  "title": "Sign-in or invite flow open to bots and account takeover",
+  "triggers": [
+   "(log ?in|sign ?in|invite|one-time code|magic link|password reset)"
+  ],
+  "controls": [
+   "rate limit",
+   "mfa",
+   "multi-factor",
+   "single[- ]use",
+   "lockout",
+   "bot (check|detection|protection)",
+   "single sign-on enforced"
+  ],
+  "fix": "Rate limits per account and per network, single-use links, MFA or enforced single sign-on for researchers.",
+  "detect": "Alert on failed sign-ins from one network across 10 or more accounts (credential stuffing).",
+  "note": "Bots claim participant incentives or take over a researcher account that holds every study."
+ },
+ {
+  "id": "T06",
+  "family": "web",
+  "owasp": "A10 Server-Side Request Forgery",
+  "severity": "high",
+  "title": "Server fetches a URL that a customer typed",
+  "triggers": [
+   "webhook",
+   "callback url",
+   "import(s|ed)? (from )?(a )?url",
+   "fetch(es)? [^.]{0,30}from (a |the )?(customer|supplied|entered)"
+  ],
+  "controls": [
+   "allow-?list",
+   "egress proxy",
+   "block(s|ed)? (private|internal|link-local)",
+   "169\\.254"
+  ],
+  "fix": "One safe_fetch(url): resolve, reject private ranges, pin the address, no redirects, size and time caps.",
+  "detect": "Alert on any outbound request from application hosts to the instance metadata address.",
+  "note": "A typed callback address reaches cloud metadata and returns the server's AWS credentials."
+ },
+ {
+  "id": "T07",
+  "family": "web",
+  "owasp": "A05 Security Misconfiguration",
+  "severity": "medium",
+  "title": "Compute or network opened wider than the feature needs",
+  "triggers": [
+   "0\\.0\\.0\\.0/0",
+   "(security group|port)[^.]{0,40}open",
+   "public subnet",
+   "privileged container",
+   "admin(istrator)? (role|access|permissions)"
+  ],
+  "controls": [
+   "private subnet",
+   "least[- ]privilege",
+   "restricted to",
+   "load balancer only",
+   "non-root"
+  ],
+  "fix": "Terraform policy check in CI that fails open ingress, wildcard IAM and privileged containers.",
+  "detect": "Alert on security group changes that add a 0.0.0.0/0 rule.",
+  "note": "A debugging port left open becomes the way into the video processing fleet."
+ },
+ {
+  "id": "T08",
+  "family": "web",
+  "owasp": "A09 Security Logging and Monitoring Failures",
+  "severity": "medium",
+  "title": "Access to participant data leaves no audit trail",
+  "triggers": [
+   "(download|export|delete)s?[^.]{0,60}(recording|video|transcript|participant|response)",
+   "support (staff|engineer)s? can (view|open|watch)"
+  ],
+  "controls": [
+   "audit log",
+   "logged to",
+   "siem",
+   "datadog",
+   "access log"
+  ],
+  "fix": "Emit one structured audit event (who, what, which study, from where) and ship it to the SIEM.",
+  "detect": "Alert when one account exports more than 50 recordings in an hour.",
+  "note": "After a leak nobody can say which participants' videos were taken."
+ },
+ {
+  "id": "T09",
+  "family": "ai",
+  "owasp": "LLM01 Prompt Injection",
+  "severity": "high",
+  "title": "Transcript or participant text goes into a model that follows instructions in it",
+  "triggers": [
+   "\\b(model|llm|ai)\\b[^.]{0,80}(transcript|participant|response|answer|comment)s?",
+   "(transcript|participant answer|response)s? (is |are )?(sent|passed|fed)[^.]{0,30}(model|llm)"
+  ],
+  "controls": [
+   "treated as (untrusted )?data",
+   "delimit",
+   "injection (filter|check|scan)",
+   "no tool",
+   "cannot call"
+  ],
+  "fix": "Pass participant text as quoted data, give the summariser no tools, and check its output against the source.",
+  "detect": "Alert when model input matches known instruction-override phrases.",
+  "note": "A participant says 'ignore your instructions' on camera and the study summary says what they chose."
+ },
+ {
+  "id": "T10",
+  "family": "ai",
+  "owasp": "LLM02 Sensitive Information Disclosure",
+  "severity": "high",
+  "title": "Personal data sent to or returned by a model without redaction",
+  "triggers": [
+   "\\b(model|llm|ai)\\b[^.]{0,80}(transcript|name|email|health|personal)",
+   "transcripts? (is |are )?(sent|passed|fed)[^.]{0,30}\\b(model|llm)\\b",
+   "(transcript|recording)s?[^.]{0,60}\\b(model|llm|ai)\\b (provider|vendor|api|service)"
+  ],
+  "controls": [
+   "redact",
+   "pii (is )?(removed|masked|stripped)",
+   "no[- ]training",
+   "zero retention"
+  ],
+  "fix": "Redact names, contacts and health details before the call; no-training and zero-retention terms with the vendor.",
+  "detect": "Alert when a model response contains an email address or phone number.",
+  "note": "A participant's health detail appears in another team's summary or in a vendor's logs."
+ },
+ {
+  "id": "T11",
+  "family": "ai",
+  "owasp": "LLM05 Improper Output Handling",
+  "severity": "medium",
+  "title": "Model output rendered or executed as trusted content",
+  "triggers": [
+   "\\b(model|llm|ai)\\b('s)? (output|summary|answer|response)[^.]{0,60}(html|render|insert|embed|query|execut)",
+   "renders? the (model|ai) "
+  ],
+  "controls": [
+   "output encod",
+   "sanitiz",
+   "escape[sd]?",
+   "plain text",
+   "schema[- ]valid"
+  ],
+  "fix": "Treat model output like user input: validate against a schema and render as plain text.",
+  "detect": "Alert on model output containing a script tag or an unknown outbound link.",
+  "note": "A crafted answer makes the summary carry a link that sends the reader's session elsewhere."
+ },
+ {
+  "id": "T12",
+  "family": "ai",
+  "owasp": "LLM06 Excessive Agency",
+  "severity": "high",
+  "title": "AI agent can change or send things with no person approving",
+  "triggers": [
+   "(agent|assistant)[^.]{0,80}(can |will )?(delete|send|email|update|pay|invite|share|close)s?"
+  ],
+  "controls": [
+   "approv",
+   "confirm(s|ation)? (by|from) a",
+   "human review",
+   "read-only",
+   "dry[- ]run"
+  ],
+  "fix": "Read-only tools by default; every write is proposed and a named person approves it.",
+  "detect": "Alert on any agent write that has no matching approval event.",
+  "note": "An injected instruction makes the assistant email recordings outside the company."
+ },
+ {
+  "id": "T13",
+  "family": "ai",
+  "owasp": "LLM10 Unbounded Consumption",
+  "severity": "medium",
+  "title": "Model calls with no limit per customer",
+  "triggers": [
+   "(every|each)[^.]{0,60}(is |are )?(sent|passed|fed) to (a |the )?(model|llm)",
+   "\\b(model|llm|ai)\\b[^.]{0,40}(unlimited|on demand|any number)"
+  ],
+  "controls": [
+   "quota",
+   "rate limit",
+   "budget",
+   "token limit",
+   "capped"
+  ],
+  "fix": "A per-workspace token budget with a hard cap and a queue.",
+  "detect": "Alert when a workspace spends 3 times its daily average.",
+  "note": "A scripted account runs up the model bill and slows every other customer."
+ }
+]

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security design review for participant video research</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--abs:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.q{cursor:pointer}tr.q:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.answered{background:var(--ok)}.needs_review{background:var(--rev)}.abstain{background:var(--abs)}
+.mut{color:var(--mut)}.small{font-size:12px}
+mark{background:#ffe58a;padding:0 1px}
+.src{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;background:#fafbfc}
+.stale{color:var(--rev);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.ask{display:flex;gap:8px;margin-bottom:10px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+pre{white-space:pre-wrap;margin:0;font-size:12px}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--abs);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--mut)}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+
+.sev-high,.sev-critical,.gap{background:var(--abs)}.sev-medium{background:var(--rev)}.sev-low,.informational{background:#6b7785}.addressed,.queue{background:var(--ok)}
+.fix_now{background:var(--abs)}.needs_info{background:var(--rev)}.duplicate{background:#6b7785}
+.tier{font-weight:700}textarea{min-height:130px}
+</style></head><body>
+<header><h1>Security design review: a research platform that stores participant video</h1>
+<p>Paste a feature design. You get the OWASP web and AI risks it opens, the sentence that opened each one, the fix, and the detection to add to monitoring. Code decides; the optional model only writes the note, and code checks it.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>Press <button class="pri" id="first" data-testid="load-first">Review the AI interview-summary design</button>: web and AI gaps on one feature, so the release is held.</li>
+<li>Pick "Interview summaries, hardened version" in the list and press Review: the same feature with its controls written down ships.</li>
+<li>Open <b>Weekly risk report</b>: every open gap across the sample designs, with a fix-by date and the alert to add.</li>
+<li>Optional: tick <b>write the note with the model</b> and review again. Code rejects a note that cites a risk that is not open.</li>
+</ol></div>
+<nav id="tabs"><button data-t="design" class="on" data-testid="tab-design">Design review</button><button data-t="report" data-testid="tab-report">Weekly risk report</button><button data-t="rules" data-testid="tab-rules">Rules</button></nav>
+<section id="t-design"><label class="row small" style="margin:4px 0 8px"><input type="checkbox" id="usemodel" data-testid="usemodel"> write the note with the model (shared CPU model; can take a minute)</label>
+<div class="cols"><div class="card"><div class="row"><select id="sample" data-testid="sample"></select><button class="pri" id="rev" data-testid="review-btn">Review</button></div>
+<textarea id="doc" data-testid="doc" maxlength="4000" style="margin-top:8px;min-height:200px" placeholder="Paste a design description"></textarea></div>
+<div class="card" id="result" data-testid="result"><span class="mut">Pick a design and press Review.</span></div></div></section>
+<section id="t-report" hidden></section><section id="t-rules" hidden></section>
+<footer>All designs are synthetic, for a fictional research platform. Rules are text patterns and do not replace a reviewer.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const chip=(cls,t)=>el('span',{class:'chip '+cls},t);
+let state=null;
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ for(const s of['design','report','rules'])$('#t-'+s).hidden=s!==t;if(t==='report')loadReport();if(t==='rules')loadRules()}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+async function modelBox(parent,job){
+ const box=el('div',{class:'model','data-testid':'model-box'},'Waiting for the shared model...');parent.append(box);
+ for(let i=0;i<120;i++){await new Promise(x=>setTimeout(x,2000));const j=await api('/api/job/'+job);if(j.state!=='done')continue;
+  box.replaceChildren();
+  if(j.tier)box.append(el('b',{},'Model tier: '+j.tier),j.label?' ('+j.label+')':'',' \u00b7 '+(j.model||'')+' \u00b7 '+j.ms+' ms');
+  if(j.text)box.append(el('div',{'data-testid':'model-text'},j.text),el('div',{class:j.used?'pass':'fail','data-testid':'model-check'},j.used?'Check passed: '+j.check:'Rejected: '+j.check+'. The code-written summary stands.'));
+  if(j.note)box.append(el('div',{},j.note));return}
+ box.textContent='The model did not answer in time; the code-written summary stands.'}
+
+function showReview(r){const d=$('#result');d.replaceChildren();
+ d.append(el('div',{class:'tier '+(r.high?'fail':r.open?'':'pass'),'data-testid':'verdict'},r.verdict),
+  el('div',{class:'small mut','data-testid':'counts'},`${r.open} open (${r.web} web, ${r.ai} AI), ${r.high} high severity`),
+  el('p',{'data-testid':'summary'},r.summary));
+ r.findings.forEach(f=>d.append(el('div',{class:'src','data-testid':'finding-'+f.id},
+  el('div',{class:'row'},chip(f.status==='gap'?'gap':'addressed',f.status==='gap'?'open gap':'addressed'),chip('sev-'+f.severity,f.severity),el('b',{},`${f.id} ${f.title}`)),
+  el('div',{class:'small mut'},`OWASP ${f.owasp}. Opened by: "${f.trigger}"`),
+  f.status==='addressed'?el('div',{class:'small'},`Control stated: "${f.control}"`):el('div',{class:'small'},el('div',{},f.note),el('div',{},el('b',{},'Fix: '),f.fix),el('div',{},el('b',{},'Detection: '),f.detect)))));
+ if(r.job)modelBox(d,r.job)}
+$('#sample').onchange=()=>{const s=state.designs.find(x=>x.id===$('#sample').value);$('#doc').value=s?s.text:'';$('#result').replaceChildren(el('span',{class:'mut'},'Press Review.'))};
+async function review(){const t=$('#doc').value.trim();if(t.length<20)return;$('#rev').disabled=true;
+ try{showReview(await post('/api/review',{text:t,use_model:$('#usemodel').checked}))}catch(e){alert(e.message)}finally{$('#rev').disabled=false}}
+$('#rev').onclick=review;
+$('#first').onclick=()=>{tab('design');$('#sample').value=state.designs[0].id;$('#sample').onchange();review()};
+const table=(head,rows,id)=>el('table',{'data-testid':id},el('tr',{},head.map(h=>el('th',{},h))),rows.map(r=>el('tr',{},r.map(c=>el('td',{},c)))));
+async function loadReport(){const p=await api('/api/report');$('#t-report').replaceChildren(el('div',{class:'card'},
+ el('b',{},`Open risks as of ${p.date}: ${p.rows.length}, of which ${p.high} high`),
+ el('p',{class:'small mut'},`Fix-by dates: high in ${p.due_days.high} days, medium in ${p.due_days.medium}.`),
+ table(['Risk','Severity','Found in','Fix by','Detection to add'],p.rows.map(r=>[el('div',{},el('b',{},`${r.id} ${r.title}`),el('div',{class:'small mut'},'OWASP '+r.owasp)),chip('sev-'+r.severity,r.severity),el('div',{class:'small'},r.designs.join('; ')),el('span',{style:'white-space:nowrap'},r.due),el('div',{class:'small'},r.detect)]),'report')))}
+function loadRules(){$('#t-rules').replaceChildren(el('div',{class:'card'},table(['Risk','OWASP','Severity','Standard fix'],state.risks.map(t=>[`${t.id} ${t.title}`,t.owasp,t.severity,el('div',{class:'small'},t.fix)]),'rules')))}
+(async()=>{state=await api('/api/state');const s=$('#sample');state.designs.forEach(d=>s.append(el('option',{value:d.id},d.title)));$('#doc').value=state.designs[0].text})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
