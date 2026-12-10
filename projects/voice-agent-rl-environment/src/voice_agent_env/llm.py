@@ -6,7 +6,7 @@ import os
 import urllib.error
 import urllib.request
 
-DEFAULT_URL = "https://llm-gateway-s19b.onrender.com"
+DEFAULT_URL = "https://llm-gateway.demo.tanglement.ai"
 
 
 class GatewayError(Exception):
