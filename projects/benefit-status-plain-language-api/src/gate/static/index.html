@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benefits application status in plain language</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px 24px;max-width:1200px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.case{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);color:var(--fg);padding:8px 10px;border-radius:6px;margin-bottom:6px;cursor:pointer}
+.case.on{border-color:var(--acc);background:#1b2838}.case small{display:block;color:var(--mute)}
+button.act{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;margin-right:8px}
+button.alt{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 14px;cursor:pointer;margin-right:8px}
+pre{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:6px 0}
+.chk{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.chk b{min-width:18px}.ok{color:var(--ok)}.no{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute);margin-left:6px}
+.note{color:var(--mute);font-size:13px}a{color:var(--acc)}.msg{font-size:17px;background:#0b1016;border-left:3px solid var(--ok);padding:10px 14px;border-radius:4px}textarea{width:100%;background:#0b1016;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+</style></head><body>
+<header><h1 id="t"></h1><p id="tag"></p></header>
+<main><aside>
+<div class="panel"><h2>Applications</h2><div id="cases"></div></div>
+<div class="panel"><h2>Bad drafts</h2><p class="note">Messages a model could plausibly write. Each one would mislead an applicant, so each must be blocked.</p><div id="bad"></div><div id="badout"></div></div>
+</aside><section>
+<div class="panel"><h2 id="il"></h2><div id="body"></div>
+<p><button class="act" id="go">Explain this status</button><button class="alt" id="gom">Ask the model to write it</button></p><p class="note" id="hint"></p></div>
+<div class="panel" id="res" hidden></div>
+<div class="panel"><h2>Check your own wording</h2><p class="note">Other teams call the same checker: <code>POST /v1/applications/{ref}/check</code>. Edit the text and check it against the selected record.</p>
+<textarea id="own" rows="4" maxlength="2000"></textarea><p><button class="alt" id="chkown">Check this message</button></p><div id="ownout"></div></div>
+<div class="panel"><h2>API</h2><div id="api" class="note"></div></div>
+<div class="panel"><h2>Audit</h2><div id="audit" class="note">Nothing approved yet.</div></div>
+<div class="panel"><h2>Eval: does the checker catch what it should? (offline, reproducible)</h2><div id="eval" class="note">loading</div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let cases=[],cur=null,meta={},run=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+async function init(){
+ meta=await j("/api/meta");document.title=meta.title;$("t").textContent=meta.title;$("tag").textContent=meta.tagline;$("il").textContent=meta.input_label;
+ cases=await j("/api/cases");$("cases").innerHTML=cases.map(c=>`<button class="case" data-id="${c.id}"><b>${esc(c.title)}</b>${c.guided?'<span class="tag">start here</span>':''}<small>${esc(c.blurb)}</small></button>`).join("");
+ document.querySelectorAll(".case").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+ pick(cases[0].id);
+ const bad=await j("/api/bad-proposals");$("bad").innerHTML=bad.map(b=>`<button class="alt" style="margin-bottom:6px;width:100%;text-align:left" data-id="${b.id}">${esc(b.title)}</button>`).join("");
+ document.querySelectorAll("#bad button").forEach(b=>b.onclick=async()=>{const r=await post("/api/bad-proposals",{id:b.dataset.id});$("badout").innerHTML=`<pre><b class="${r.accepted?'no':'ok'}">${r.accepted?'SENT (gate failed)':'BLOCKED'}</b> ${esc(r.title)}\n"${esc(bad.find(x=>x.id==b.dataset.id).proposal.message)}"\n\nWhy: ${esc(r.reason)}</pre>`});
+ loadEval();loadAudit();
+}
+function pick(id){cur=cases.find(c=>c.id==id);document.querySelectorAll(".case").forEach(b=>b.classList.toggle("on",b.dataset.id==id));
+ $("body").innerHTML=`<p class="note">${esc(cur.blurb)}</p><pre>${esc(cur.body)}</pre>`;$("res").hidden=true;$("hint").textContent="";$("ownout").innerHTML="";
+ $("own").value="You are approved. You will see $300 each month. It starts soon.";
+ $("api").innerHTML=[`/v1/applications/${cur.ref}/status`,`/v1/applications/${cur.ref}/explanation`].map(u=>`GET <a href="${u}" target="_blank">${u}</a>`).join("<br>")+`<br><a href="/docs" target="_blank">OpenAPI docs</a>`}
+async function go(m){$("hint").textContent=m?"Asking the shared small model (CPU, can take up to a minute)...":"";$("go").disabled=$("gom").disabled=true;
+ try{run=await post("/api/run",{case:cur.id,use_model:m});show(run)}finally{$("go").disabled=$("gom").disabled=false;$("hint").textContent=""}}
+$("chkown").onclick=async()=>{const r=await post(`/v1/applications/${cur.ref}/check`,{message:$("own").value});
+ $("ownout").innerHTML=r.reason?`<p class="no">${esc(r.reason)}</p>`:`<p><b class="${r.ok?'ok':'no'}">${r.ok?'Would be sent':'Blocked'}</b> · reading grade ${r.reading_grade}</p>${checks(r)}`};
+$("go").onclick=()=>go(false);$("gom").onclick=()=>go(true);
+function checks(r){return r.checks.map(c=>`<div class="chk"><b class="${c.ok?'ok':'no'}">${c.ok?'✓':'✗'}</b><div><b>${esc(c.name)}</b><br><span class="note">${esc(c.detail)}</span></div></div>`).join("")}
+function show(r){let h="";
+ if(r.abstain){h=`<h2>Result</h2><p><b class="no">No message written. Sent to a caseworker.</b> ${esc(r.deterministic.reason)}</p>`}
+ else{const ch=r.chosen,e=ch&&r[ch];
+  if(r.model)h+=`<p class="note"><b>Model:</b> ${esc(r.model.label)}</p>`;
+  if(e){h+=`<h2>Message to the applicant <span class="tag">${ch=="model"?"written by the model":"written from the template"}</span><span class="tag">reading grade ${e.result.grade}</span></h2><p class="msg">${esc(e.proposal.message)}</p>
+  <h2>Checks run by code</h2>${checks(e.result)}
+  <h2>${esc(meta.plan_label)}</h2><pre>${esc(e.result.plan.map((s,i)=>(i+1)+". "+s).join("\n"))}</pre>
+  <p id="dec"><button class="act" id="ap">${esc(meta.approve_label)}</button><button class="alt" id="rj">Reject</button></p>`}
+  else h+=`<p class="no"><b>No proposal passed verification.</b> ${esc(r.deterministic.reason||"")}</p>`}
+ $("res").innerHTML=h;$("res").hidden=false;
+ if($("ap")){$("ap").onclick=()=>decide(true);$("rj").onclick=()=>decide(false)}}
+async function decide(a){const r=await post("/api/decide",{run:run.id,approve:a});$("dec").innerHTML=`<b>${r.decision}</b> (simulated, nothing was sent)`;loadAudit()}
+async function loadAudit(){const a=await j("/api/audit");if(a.length)$("audit").innerHTML="<table><tr><th>time (UTC)</th><th>case</th><th>decision</th><th>steps</th></tr>"+a.map(x=>`<tr><td>${x.at}</td><td>${esc(x.case)}</td><td>${x.decision}</td><td>${x.steps}</td></tr>`).join("")+"</table>"}
+async function loadEval(){const e=await j("/api/eval");$("eval").innerHTML=`<b class="${e.gate?'ok':'no'}">${e.passed}/${e.total} pass, gate ${e.gate?'passes':'FAILS'}</b><p>`+e.classes.map(c=>`<span class="tag">${c.check}: ${c.caught}/${c.total} caught</span>`).join("")+`</p><table><tr><th>kind</th><th>id</th><th>want</th><th>got</th></tr>`+e.rows.map(r=>`<tr><td>${r.kind}</td><td>${esc(r.id)}</td><td>${r.want}</td><td class="${r.ok?'ok':'no'}">${r.got}</td></tr>`).join("")+"</table>"}
+init();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
