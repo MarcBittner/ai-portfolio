@@ -221,6 +221,7 @@
  "pharmacy-claim-reject-desk": "A",
  "phi-database-terraform-gate": "B",
  "phone-request-concierge": "A",
+ "pipe-inspection-review": "B",
  "pitr-recovery-drill-desk": "B",
  "platform-toil-agent": "A",
  "platform-vuln-lasting-fix-desk": "A",

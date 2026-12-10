@@ -3688,5 +3688,10 @@
     "name": "room-list-order-desk",
     "tag": "A project's room list has to become exact products and one order per supplier, sent exactly once even when a supplier times out or prices change overnight.",
     "url": "https://room-list-order-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pipe-inspection-review",
+    "tag": "An AI detector marks cracks, roots and shifted joints on sewer inspection footage, a person confirms each label, and only then does the pipe get a risk score on the map and a work order.",
+    "url": "https://pipe-inspection-review.demo.tanglement.ai"
   }
 ]

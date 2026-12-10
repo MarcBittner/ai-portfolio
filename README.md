@@ -920,6 +920,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 732 | **instrument-burst-lineage-queue** | Lab instruments dump results all at once. | FastAPI · UI · LLM | [open ↗](https://instrument-burst-lineage-queue.demo.tanglement.ai) | [README](projects/instrument-burst-lineage-queue/README.md) |
 | 733 | **convoy-plan-event-gate** | An AI drafts a resupply convoy plan; a schema check, field constraints and human review decide whether it reaches the NATS event stream. | FastAPI · NATS · UI · LLM | [open ↗](https://convoy-plan-event-gate.demo.tanglement.ai) | [README](projects/convoy-plan-event-gate/README.md) |
 | 734 | **room-list-order-desk** | A project's room list has to become exact products and one order per supplier, sent exactly once even when a supplier times out or prices change overnight. | TypeScript · Express · LLM | [open ↗](https://room-list-order-desk.demo.tanglement.ai) | [README](projects/room-list-order-desk/README.md) |
+| 735 | **pipe-inspection-review** | An AI detector marks cracks, roots and shifted joints on sewer inspection footage, a person confirms each label, and only then does the pipe get a risk score on the map and a work order. | TypeScript · Fastify · React · LLM | [open ↗](https://pipe-inspection-review.demo.tanglement.ai) | [README](projects/pipe-inspection-review/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
