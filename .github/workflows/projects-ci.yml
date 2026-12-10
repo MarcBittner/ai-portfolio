@@ -444,6 +444,21 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/envctl eval
 
+  vpc-ml-stack-installer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/vpc-ml-stack-installer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/vpc-ml-stack-installer/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run . eval
+
   booking-change-safety-gate:
     runs-on: ubuntu-latest
     defaults:
