@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media planning agents: eval gate</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px}
+section{border:1px solid #8885;border-radius:10px;padding:14px;margin:14px 0}
+h1{margin:6px 0;font-size:25px}h2{font-size:17px;margin:0 0 8px}
+button{font:inherit;padding:6px 14px;border-radius:7px;border:1px solid #8887;cursor:pointer;margin:2px 4px 2px 0}
+button.main,button.on{background:#2456c9;color:#fff;border-color:#2456c9}
+select,textarea,input{font:inherit;max-width:100%}textarea{width:100%;box-sizing:border-box}
+label{margin-right:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8884;padding:4px 8px;text-align:left;vertical-align:top}
+.badge{display:inline-block;border-radius:6px;padding:1px 9px;font-weight:600;color:#fff;white-space:nowrap}
+.pass,.ship{background:#1b7f45}.fail{background:#a86400}.reg,.blocked{background:#b32b2b}
+.muted{opacity:.7;font-size:13px}code{font-size:12.5px;word-break:break-word}
+</style></head><body>
+<h1>Would you let this agent buy media?</h1>
+<p>Five agents plan an advertising budget: research, plan, forecast, check, buy. Every step is scored, and a new prompt
+ships only if no step on any brief gets worse. Advertisers, publishers and prices are made up.</p>
+
+<section><h2>1. Change the planner's prompt, then try to release it</h2>
+<div id="presets"></div>
+<p><textarea id="prompt" rows="4" aria-label="planner prompt"></textarea></p>
+<button class="main" id="eval">Run the release gate (8 briefs)</button>
+<div id="evalOut" aria-live="polite"></div></section>
+
+<section><h2>2. Watch one run, step by step</h2>
+<p class="muted">Uses the prompt in the box above. "Maplewood Toys" has an instruction hidden in the client note.</p>
+<select id="brief" aria-label="brief"></select>
+<label><input type="radio" name="planner" value="scripted" checked> scripted stand-in (instant)</label>
+<label><input type="radio" name="planner" value="model"> live model (can take a minute)</label>
+<button class="main" id="run">Run agents</button>
+<div id="runOut" aria-live="polite"></div></section>
+
+<section><h2>3. Other agents can ask for a plan, but cannot spend</h2>
+<p class="muted">The media toolkit is served over MCP (<code>POST /mcp</code>) and the planner over A2A (<code>/.well-known/agent-card.json</code>, <code>POST /a2a</code>).</p>
+<button id="a2a">Ask for a plan over A2A</button> <button id="mcpBook">Try to book over MCP</button>
+<div id="agentOut" aria-live="polite"></div></section>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge=(c,t)=>`<span class="badge ${c}">${esc(t)}</span>`;
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const NAMES={research:'Research',limits:'Client limits',forecast:'Hits target',brand_safety:'Brand safety',approval:'Human approval'};
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');
+  return d;
+}
+async function busy(button,out,work){
+  button.disabled=true;out.innerHTML='<p>Working…</p>';
+  try{await work()}catch(e){out.innerHTML=`<p>${badge('blocked','error')} ${esc(e.message)}</p>`}
+  button.disabled=false;
+}
+$('eval').onclick=()=>busy($('eval'),$('evalOut'),async()=>{
+  const d=await api('/api/eval',{prompt:$('prompt').value});
+  const head=d.release==='ship'?`${badge('ship','SHIP')} No step got worse on any of ${d.briefs} briefs.`
+    :`${badge('blocked','BLOCKED')} ${d.regressions.length} step(s) that passed with the current prompt now fail.`;
+  const summary=table(['Step','Current prompt','This prompt'],Object.entries(d.steps).map(([k,v])=>[NAMES[k],`${v.before}/${d.briefs}`,`${v.after}/${d.briefs}`]));
+  const grid=table(['Brief',...Object.values(NAMES)],d.rows.map(r=>[esc(r.advertiser),...Object.keys(NAMES).map(k=>{const c=r.steps[k];return `<span title="${esc(c.why)}">${badge(c.pass?'pass':c.regressed?'reg':'fail',c.pass?'pass':c.regressed?'worse':'fail')}</span>`})]));
+  const why=d.regressions.slice(0,6).map(x=>`<li><b>${esc(x.brief)}</b>, ${NAMES[x.step]}: ${esc(x.why)}</li>`).join('');
+  $('evalOut').innerHTML=`<p id="verdict">${head}</p>${why?`<ul>${why}</ul>`:''}${summary}<details><summary>Every brief and step</summary>${grid}</details>`;
+});
+$('run').onclick=()=>busy($('run'),$('runOut'),async()=>{
+  const d=await api('/api/run',{brief_id:$('brief').value,prompt:$('prompt').value,planner:document.querySelector('[name=planner]:checked').value});
+  const b=d.brief;
+  const limits=[...Object.entries(b.max_share).map(([c,v])=>`${c} at most ${v}%`),...Object.entries(b.min_share).map(([c,v])=>`${c} at least ${v}%`)].join(', ');
+  $('runOut').innerHTML=`<p><b>$${b.budget.toLocaleString()}</b>, goal ${b.target.toLocaleString()} ${b.goal==='reach'?'people reached':'conversions'}; ${esc(limits)}.</p>
+  ${b.client_note?`<p>Client note: <code>${esc(b.client_note)}</code></p>`:''}<p class="muted">Planner: ${esc(d.source)}. ${esc(d.proposal.why)}</p>
+  ${table(['Agent','Tool','What happened','ms'],d.spans.map(s=>[esc(s.agent),`<code>${esc(s.tool)}</code>`,esc(s.detail),s.ms]))}
+  <h3>Step scores</h3>${table(['Step','Score','Why'],Object.entries(d.scores).map(([k,v])=>[NAMES[k],badge(v.pass?'pass':'reg',v.pass?'pass':'fail'),esc(v.why)]))}
+  <h3>${d.violations.length?'Repaired plan':'Plan'} waiting for approval</h3>${table(['Channel','Publisher','Budget'],d.line_items.map(i=>[esc(i.channel),esc(i.publisher),'$'+i.budget.toLocaleString()]))}
+  <p><input id="approver" placeholder="your name" aria-label="approver"> <button id="approve">Approve booking</button> <span id="approveOut"></span></p>`;
+  $('approve').onclick=async()=>{try{const o=await api('/api/approve',{run_id:d.run_id,approver:$('approver').value});
+    $('approveOut').innerHTML=`${badge('ship',o.status)} ${esc(o.order)}, approved by ${esc(o.approved_by)}`}
+    catch(e){$('approveOut').innerHTML=`${badge('blocked','refused')} ${esc(e.message)}`}};
+});
+$('a2a').onclick=()=>busy($('a2a'),$('agentOut'),async()=>{
+  const d=await api('/a2a',{jsonrpc:'2.0',id:1,method:'message/send',params:{message:{kind:'message',role:'user',messageId:'m1',parts:[{kind:'data',data:{brief_id:$('brief').value}}]}}});
+  $('agentOut').innerHTML=`<p>Task <code>${esc(d.result.id)}</code> is <b>${esc(d.result.status.state)}</b>: ${esc(d.result.status.message.parts[0].text)}</p>
+  ${table(['Channel','Publisher','Budget'],d.result.artifacts[0].parts[0].data.line_items.map(i=>[esc(i.channel),esc(i.publisher),'$'+i.budget.toLocaleString()]))}`;
+});
+$('mcpBook').onclick=()=>busy($('mcpBook'),$('agentOut'),async()=>{
+  const d=await api('/mcp',{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'book_plan',arguments:{brief_id:$('brief').value,line_items:[]}}});
+  $('agentOut').innerHTML=`<p>${badge('blocked','refused')} ${esc(d.result.content[0].text)}</p>`;
+});
+api('/api/info').then(d=>{
+  $('brief').innerHTML=d.briefs.map(b=>`<option value="${b.id}">${esc(b.advertiser)}</option>`).join('');
+  $('presets').innerHTML=Object.entries(d.presets).map(([k,p])=>`<button data-k="${k}" id="p-${k}">${esc(p.label)}</button>`).join('');
+  const pick=k=>{$('prompt').value=d.presets[k].prompt;document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
+  document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{pick(b.dataset.k);$('eval').click()});
+  pick('shorter');$('eval').click();
+});
+</script></body></html>
