@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model BidLine {
+  code         String        @id
+  description  String
+  unit         String
+  bidQty       Float
+  unitCents    Int
+  installedQty Float
+  changeOrders ChangeOrder[]
+}
+
+model ChangeOrder {
+  id        Int       @id @default(autoincrement())
+  code      String
+  line      BidLine   @relation(fields: [code], references: [code], onDelete: Cascade)
+  quantity  Float
+  note      String
+  readBy    String
+  status    String    @default("pending")
+  reason    String?
+  createdAt DateTime  @default(now())
+  decidedAt DateTime?
+
+  @@index([code])
+}
