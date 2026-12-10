@@ -44,7 +44,7 @@ async function replay(){
   $('verdict').innerHTML=(r.patient_data_leaves?'<b class="bad">Patient data leaves the company.</b>':'<b class="ok">Patient data stays inside.</b>')+(r.stopped_at?` Attack stopped at ${r.stopped_at}.`:'')+` Normal work blocked: ${r.normal_work_blocked.join(', ')||'none'}.`;
 }
 async function draft(bad){
-  $('note').innerHTML='<p class="mute">Writing…</p>';
+  $('note').innerHTML='<p class="mute">Writing… the shared model can take a minute or two.</p>';
   const r=await(await post('/api/note',{simulate_bad:bad})).json();
   $('note').innerHTML=(r.rejected?`<p class="bad"><b>Draft rejected:</b> ${esc(r.rejected.reasons.join('; '))}</p><pre style="white-space:pre-wrap">${esc(r.rejected.draft)}</pre>`:'')+`<div class="box">${esc(r.text)}</div><p class="mute">Written by ${esc(r.written_by)}</p>`;
 }
