@@ -3138,5 +3138,10 @@
     "name": "secops-alert-enrichment-desk",
     "tag": "The daily work of security operations in one page: a managed-detection escalation, a cloud posture finding, a lookalike domain, a leaked model API key and a prompt injection all land in the same queue.",
     "url": "https://secops-alert-enrichment-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "brief-to-board-assistant",
+    "tag": "Paste a product brief and get a planning board: goals, audience, ideas, risks, open questions and next steps, each as a sticky note.",
+    "url": "https://brief-to-board-assistant.demo.tanglement.ai"
   }
 ]
