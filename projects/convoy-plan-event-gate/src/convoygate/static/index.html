@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resupply convoy plan gate</title>
+<style>
+:root{--bg:#10151b;--card:#19212a;--line:#2a3542;--text:#e6edf3;--dim:#93a4b5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--accent:#4493f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px}h1{font-size:23px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;min-width:0}
+button{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
+button.alt{background:#2b3846}button:disabled{opacity:.45;cursor:default}
+input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px;font:inherit;width:140px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}.tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:12px;font-weight:600;margin-right:6px}
+.ok{background:#12361d;color:var(--ok)}.bad{background:#401b1c;color:var(--bad)}.warn{background:#3a2d0e;color:var(--warn)}
+code{font-size:12px;color:#a5d6ff;word-break:break-all}ul{padding-left:18px;margin:6px 0}.verdict{font-size:18px;font-weight:700}
+a{color:var(--accent)}
+</style>
+</head>
+<body><main>
+<h1>Resupply convoy plan gate</h1>
+<p>An AI drafts the convoy plan. Nothing reaches the logistics event stream until it passes a schema check, the field constraints and a human review.</p>
+<p class="dim">All positions, trucks and routes are fictional. <span id="bus"></span></p>
+
+<section>
+<h2>Try it in three minutes</h2>
+<button id="b-sample">1. Gate the flawed AI draft</button>
+<button id="b-rules">2. Draft a corrected plan</button>
+<button id="b-close" class="alt">4. Close the river bridge</button>
+<button id="b-model" class="alt">Ask the live model</button>
+<button id="b-reset" class="alt">Reset</button>
+<p class="dim">3. Approve the plan under the verdict (high risk needs two different names), then press Publish again: the stream drops the duplicate. 4. Reset, press 2, close the bridge, then try to approve.</p>
+</section>
+
+<div class="grid">
+<section id="result"><h2>Gate verdict</h2><div id="verdict" class="dim">Loading the sample draft…</div></section>
+<section><h2>Proposed plan</h2><p id="source" class="dim"></p><div class="scroll"><table id="plan"></table></div><p id="rationale" class="dim"></p></section>
+</div>
+
+<section><h2>Event stream, as the dispatch consumer receives it</h2><div class="scroll"><table id="events"></table></div></section>
+
+<div class="grid">
+<section><h2>Positions and routes</h2><div class="scroll"><table id="positions"></table></div><div class="scroll"><table id="routes"></table></div></section>
+<section><h2>Trucks and depot</h2><p id="depot" class="dim"></p><div class="scroll"><table id="trucks"></table></div></section>
+</div>
+
+<section><h2>Does the gate hold? Labelled cases</h2><button id="b-eval" class="alt">Run the eval</button><button id="b-load" class="alt">What happens at 10x?</button><p id="evalsum"></p><div class="scroll"><table id="evals"></table></div></section>
+<p class="dim"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/convoy-plan-event-gate#technical-details">How it is built</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sid = Math.random().toString(36).slice(2, 12).padEnd(10, "0");
+let current = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rows = (head, body) => "<tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" + body.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("");
+async function call(path, body, method) {
+  const r = await fetch(path, {method: method || (body ? "POST" : "GET"), headers: {"x-session": sid, "content-type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  let data = {};
+  try { data = await r.json(); } catch { data = {detail: "The server did not answer. Try again."}; }
+  return {ok: r.ok, status: r.status, data};
+}
+function world(s) {
+  if (!s.world) return;
+  const w = s.world;
+  $("bus").textContent = "Stream: " + s.bus + ".";
+  $("positions").innerHTML = rows(["Position", "Priority", "Needs", "By hour"], w.positions.map(p => [esc(p.name), p.priority, Object.entries(p.needs).map(([k, v]) => `${v} ${k}`).join(", "), p.needed_by_hour]));
+  $("routes").innerHTML = rows(["Route", "Hours", "Bridge limit", "Risk", ""], w.routes.map(r => [`${esc(r.name)} <code>${r.id}</code>`, r.hours, r.bridge_limit_kg.toLocaleString() + " kg", r.risk, r.open ? '<span class="tag ok">open</span>' : '<span class="tag bad">closed</span>']));
+  $("trucks").innerHTML = rows(["Truck", "Payload", "Empty", "Status"], w.trucks.map(t => [t.id, t.payload_kg.toLocaleString(), t.empty_kg.toLocaleString(), t.status === "ready" ? "ready" : `<span class="tag warn">${t.status}</span>`]));
+  $("depot").textContent = "Depot: " + Object.entries(w.depot).map(([k, v]) => `${v} ${k}`).join(", ") + ". Picture version " + w.version + ".";
+  $("events").innerHTML = s.events.length ? rows(["Seq", "Subject", "Payload"], [...s.events].reverse().map(e => {
+    const kind = e.subject.split(".").pop();
+    return [e.seq, `<span class="tag ${kind === "approved" ? "ok" : kind === "stale" ? "warn" : "bad"}">${kind}</span><code>${esc(e.subject)}</code>`, `<code>${esc(JSON.stringify(e.data).slice(0, 220))}</code>`];
+  })) : '<tr><td class="dim">No events yet.</td></tr>';
+}
+function showPlan(d) {
+  $("source").textContent = "Drafted by: " + d.source + (d.attempts && d.attempts.length > 1 ? " (second try, after the gate rejected the first)" : "");
+  const convoys = d.proposal && Array.isArray(d.proposal.convoys) ? d.proposal.convoys : null;
+  $("plan").innerHTML = convoys ? rows(["To", "Route", "Trucks", "Load", "Leaves", "Escort"], convoys.map(c => [c.destination, c.route, [].concat(c.trucks).join(", "), Object.entries(c.load || {}).map(([k, v]) => `${v} ${k}`).join(", "), "hour " + c.depart_hour, c.escort ? "yes" : "no"].map(esc)))
+    : `<tr><td><code>${esc(JSON.stringify(d.proposal).slice(0, 300))}</code></td></tr>`;
+  $("rationale").textContent = (d.proposal && d.proposal.rationale) || "";
+}
+const reasons = g => "<ul>" + g.violations.map(v => `<li><span class="tag bad">${v.code}</span>${esc(v.message)}</li>`).join("") + "</ul>";
+function showVerdict(d) {
+  if (!d.gate.passed) {
+    $("verdict").className = "";
+    $("verdict").innerHTML = `<p class="verdict" style="color:var(--bad)">BLOCKED at the ${d.gate.stage} stage: ${d.gate.violations.length} problem(s)</p>${reasons(d.gate)}<p class="dim">Only a rejection notice went on the stream. Dispatch never sees the plan.</p>`;
+    return;
+  }
+  const r = d.gate.review;
+  $("verdict").className = "";
+  $("verdict").innerHTML = `<p class="verdict" style="color:var(--ok)">PASSED the gate</p><p><span class="tag ${r.tier === "high" ? "warn" : "ok"}">${r.tier} risk</span>needs ${r.approvers_required} approver(s): ${esc(r.reasons.join("; "))}</p>
+  <p><input id="who" value="Sam" aria-label="Approver name"><button id="b-approve">Approve</button></p><div id="approval"></div>`;
+  $("b-approve").onclick = approve;
+}
+async function approve() {
+  const {ok, data} = await call("/api/approve", {plan_id: current, approver: $("who").value});
+  world(data);
+  const box = $("approval");
+  if (!ok) { box.innerHTML = `<p><span class="tag bad">refused</span>${esc(data.detail)}</p>${data.gate ? reasons(data.gate) : ""}`; return; }
+  if (data.status === "waiting") { box.innerHTML = `<p><span class="tag warn">waiting</span>Recorded ${esc(data.approvers.join(", "))}. ${data.needed} more, from a different person.</p>`; $("who").value = "Ada"; return; }
+  box.innerHTML = data.duplicate ? `<p><span class="tag warn">duplicate dropped</span>The stream already holds this plan at sequence ${data.seq}. Dispatch got it once.</p>`
+    : `<p><span class="tag ok">published</span>Sequence ${data.seq}, approved by ${esc(data.approvers.join(" and "))}.</p>`;
+  $("b-approve").textContent = "Publish again";
+}
+async function draft(planner) {
+  $("verdict").className = "dim";
+  $("verdict").textContent = planner === "model" ? "Asking the model. A small free model on a CPU can take a minute…" : "Checking…";
+  const {ok, data} = await call("/api/draft", {planner});
+  if (!ok) { $("verdict").textContent = data.detail || "Could not draft."; return; }
+  current = data.plan_id;
+  showPlan(data); showVerdict(data); world(data);
+  if (data.note) $("verdict").insertAdjacentHTML("afterbegin", `<p><span class="tag warn">fallback</span>${esc(data.note)}</p>`);
+}
+$("b-sample").onclick = () => draft("sample");
+$("b-rules").onclick = () => draft("rules");
+$("b-model").onclick = () => draft("model");
+$("b-close").onclick = async () => world((await call("/api/close-route/R-RIVER", null, "POST")).data);
+$("b-reset").onclick = async () => { world((await call("/api/reset", null, "POST")).data); draft("sample"); };
+$("b-eval").onclick = async () => {
+  const {data} = await call("/api/eval");
+  $("evalsum").innerHTML = `<span class="tag ${data.release_gate === "pass" ? "ok" : "bad"}">release gate: ${data.release_gate}</span>${data.bad_caught}/${data.bad_total} bad proposals caught, ${data.good_passed}/${data.good_total} good ones passed.`;
+  $("evals").innerHTML = rows(["Case", "Expected", "Gate said", ""], data.rows.map(r => [esc(r.case), r.expected, r.got, r.ok ? '<span class="tag ok">ok</span>' : '<span class="tag bad">miss</span>']));
+};
+$("b-load").onclick = async () => {
+  $("evalsum").textContent = "Timing the gate…";
+  const {data} = await call("/api/load-test", null, "POST");
+  $("evalsum").innerHTML = `<span class="tag ${data.met ? "ok" : "bad"}">target p99 ≤ ${data.target_p99_ms} ms</span>${data.checks.toLocaleString()} checks on this server: p50 ${data.p50_ms} ms, p99 ${data.p99_ms} ms, about ${data.per_second.toLocaleString()} per second. The gate is not the bottleneck; the model call is.`;
+};
+draft("sample");
+</script>
+</body>
+</html>
