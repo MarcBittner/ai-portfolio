@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vault
+  {{- if .Values.tls.certManager }}
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls: [{hosts: [{{ .Values.ingress.host | quote }}], secretName: {{ .Values.tls.secretName }}}]
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          - {path: /api, pathType: Prefix, backend: {service: {name: vault-api, port: {number: 5000}}}}
+          - {path: /identity, pathType: Prefix, backend: {service: {name: vault-identity, port: {number: 5000}}}}
+          - {path: /, pathType: Prefix, backend: {service: {name: vault-web, port: {number: 5000}}}}
