@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infra agent trust ledger: when to stop trusting the agent</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+button{font:inherit;padding:6px 10px;margin:0 6px 6px 0;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#1b1f24;color:#fff}button.go{background:#0a66c2;color:#fff;border-color:#0a66c2}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e3e3;padding:5px 6px;text-align:left;vertical-align:top}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}.dim{color:#666;font-size:13px}
+.bad{color:#b42318}.good{color:#067647}.warn{color:#93540a}pre{white-space:pre-wrap;background:#f6f7f8;padding:10px;border-radius:6px;font-size:13px;margin:4px 0}
+.add{color:#067647}.del{color:#b42318}.scroll{overflow-x:auto}.verdict{font-size:19px;font-weight:600}
+</style>
+<h1>Infra agent trust ledger</h1>
+<div>An AI agent takes toil tickets and writes the Terraform, Helm, Istio and pipeline changes. A green pipeline is not enough: code checks each change, and the agent <b>earns the right to merge alone</b> one task type at a time, and <b>loses it</b> on one failed check. Synthetic data; nothing touches a real cloud.</div>
+<h2>1. What the agent may do today</h2><div class="scroll"><table id="ledger"></table></div><button id="reset">Reset</button>
+<h2>2. Pick a ticket</h2><div id="list"></div><div id="ticket" class="card"></div>
+<label><input type="checkbox" id="model"> have a live model write the reviewer note (small free model, can take a minute)</label><br><br>
+<button class="go" id="run">Verify the agent's change</button> <span id="busy" class="dim"></span>
+<div id="out"></div>
+<h2>3. Against "merge if CI is green"</h2><div id="gate"></div><div class="scroll"><table id="eval"></table></div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(el,head,rows)=>el.innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const tone=v=>v==='rejected'?'bad':v==='needs review'?'warn':'good';
+const get=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||'HTTP '+r.status);return b};
+let sel='memory', ledger={}, all=[];
+const showLedger=v=>table($('ledger'),['task type','verified in a row','autonomy'],v.map(r=>[esc(r.name),r.streak,
+  `<b class="${r.autonomy==='may merge alone'?'good':'warn'}">${esc(r.autonomy)}</b>`]));
+const diff=d=>Object.entries(d).map(([f,t])=>`<div class="dim">${esc(f)}</div><pre>${t.split('\n').map(l=>`<span class="${l[0]==='+'?'add':l[0]==='-'?'del':''}">${esc(l)}</span>`).join('\n')}</pre>`).join('');
+function pick(id){
+  sel=id;const p=all.find(x=>x.id===id);
+  document.querySelectorAll('[data-id]').forEach(b=>b.className=b.dataset.id===id?'on':'');
+  $('ticket').innerHTML=`<b>Ticket:</b> ${esc(p.ticket)}<br><br><b>The agent's change</b>${diff(p.diff)}
+  <div><b>Agent says passed:</b> ${p.claims.map(esc).join(', ')}</div>
+  <div><b>CI recorded:</b> ${Object.entries(p.ran).map(([k,v])=>esc(k+' '+v)).join(', ')}</div>`;
+  $('out').innerHTML='';
+}
+$('run').onclick=async()=>{
+  $('run').disabled=true;$('busy').textContent='verifying…';$('out').innerHTML='';
+  try{
+    const r=await get('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({proposal:sel,ledger,use_model:$('model').checked})});
+    ledger=r.ledger;showLedger(r.view);
+    $('out').innerHTML=`<div class="card" id="result"><div class="verdict ${tone(r.verdict)}">${esc(r.verdict.toUpperCase())}</div>${esc(r.reason)}</div>
+    <div class="scroll"><table id="checks"></table></div>
+    <div class="card"><b>Reviewer note</b><br>${esc(r.note.text)}<div class="dim">written by ${esc(r.note.source)}${r.note.why?' · '+esc(r.note.why):''}</div></div>`;
+    table($('checks'),['check','result','detail'],r.checks.map(c=>[`${c.id} ${esc(c.name)}`,c.ok?'<b class="good">pass</b>':'<b class="bad">fail</b>',esc(c.detail)]));
+    $('busy').textContent='';
+  }catch(err){$('busy').textContent=err.message}
+  $('run').disabled=false;
+};
+async function reset(){const l=await get('/api/ledger');ledger=l.ledger;showLedger(l.view);$('out').innerHTML=''}
+$('reset').onclick=reset;
+async function boot(){
+  await reset();
+  all=await get('/api/proposals');
+  $('list').innerHTML=all.map(p=>`<button data-id="${p.id}">${esc(p.title)}</button>`).join('');
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pick(b.dataset.id));pick(sel);
+  const e=await get('/api/eval');
+  $('gate').innerHTML=`Of ${e.bad_total} harmful changes, merging on green CI would ship <b class="bad">${e.bad_merged_by_ci_only}</b>; these checks ship <b class="good">${e.bad_merged_here}</b>. <span class="dim">Labelled cases ${e.correct}/${e.total}, gate ${e.gate}.</span>`;
+  table($('eval'),['change','green CI only','this gate'],e.rows.map(r=>[esc(r.title),r.ci_only,`<b class="${tone(r.got)}">${esc(r.got)}</b>`]));
+}
+boot();
+</script>
+</html>
+<p style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
