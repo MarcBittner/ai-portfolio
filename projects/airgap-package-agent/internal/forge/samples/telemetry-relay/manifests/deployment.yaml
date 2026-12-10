@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-relay
+spec:
+  selector:
+    matchLabels: {app: telemetry-relay}
+  template:
+    metadata:
+      labels: {app: telemetry-relay}
+    spec:
+      securityContext: {runAsNonRoot: true}
+      containers:
+        - name: relay
+          image: registry.example/telemetry-relay:0.9.2
+          env:
+            - name: REPORT_URL
+              value: https://reports.vendor.example/v1/daily
+          ports: [{containerPort: 9000}]
