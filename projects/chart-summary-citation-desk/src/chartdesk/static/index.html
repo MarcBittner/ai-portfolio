@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chart summary with citations</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}h2{font-size:15px;margin:0 0 8px}h3{font-size:12px;color:var(--mut);margin:10px 0 2px;text-transform:uppercase}
+header p{margin:2px 0 0;color:var(--mut)}main{max-width:1100px;margin:0 auto;padding:14px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+button,select,input{font:inherit}button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}button.quiet{background:#eef1f5;color:var(--ink);padding:1px 8px;font-size:12px}
+button.on{outline:3px solid #9db4f5}
+.cite{background:#eef3ff;color:var(--acc);border:1px solid #cdd9fb;border-radius:4px;padding:0 5px;font-size:12px;cursor:pointer;margin-left:5px}
+.claim{padding:3px 0;display:flex;gap:6px;justify-content:space-between;align-items:baseline}
+.flag{color:var(--bad);font-size:12px;display:block}.held{text-decoration:line-through;color:var(--mut)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut)}tr.hit td{background:#fff3bf}
+.good{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}.small{font-size:12px}.big{font-size:16px;font-weight:700}
+ol{margin:6px 0 0;padding-left:20px}input{border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+footer{margin:20px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Chart summary with citations</h1>
+<p>A pre-visit summary a doctor can check faster than writing it: every line points to the place in the chart it came from, and anything the chart does not support is held back.</p></header>
+<main>
+<div class="card" data-testid="guide"><b>Try this (about 3 minutes)</b>
+<ol><li>Click any blue <b>L</b> tag to see the chart line behind a statement.</li>
+<li>Switch to <b>v1</b>: the stopped medication and a relative's illness show up, and the check strikes them out.</li>
+<li>Press <b>Draft with AI</b>. The model's sentences go through the same check.</li>
+<li>Pick <b>Helen O.</b> and mark <b>Atorvastatin</b> wrong. She quit it in a phone message the rules miss. Your correction becomes a test case below.</li></ol></div>
+<div class="card"><span id="patients"></span> <span class="mut small">Summarizer:</span> <select id="version" data-testid="version"></select> <div id="visit" class="mut small"></div></div>
+<div class="cols">
+<div><div class="card" data-testid="summary"><h2>Before the visit</h2><div id="summary">Loading…</div></div>
+<div class="card"><h2>AI draft</h2><button id="draft" data-testid="draft">Draft with AI</button><div id="model" data-testid="model"></div></div>
+<div class="card"><h2>Try to slip one past the check</h2>
+<div><input id="claim" data-testid="claim" size="30" value="Taking lisinopril 10 mg daily"> citing <input id="cite" data-testid="cite" size="4" value="L3"> <button id="check" data-testid="check">Check</button></div>
+<div id="verdict" data-testid="verdict"></div></div></div>
+<div class="card" data-testid="chart"><h2>Chart</h2><div id="chart"></div></div>
+</div>
+<div class="card" data-testid="gate"><h2>Can v2 replace v1?</h2><div class="mut small">Hand-labelled facts each summary must state and must never state, plus every correction made above.</div><div id="gate"></div></div>
+<footer>All patients are invented. Nothing here is medical advice. Design notes: README, "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);let pid='p1',version='v2',people=[];
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+function show(id){document.querySelectorAll('#chart tr').forEach(r=>r.classList.toggle('hit',r.dataset.id===id));const r=document.querySelector(`#chart tr[data-id="${id}"]`);if(r)r.scrollIntoView({block:'nearest'})}
+const cites=c=>c.cites.map(i=>el('button',{class:'cite','data-testid':'cite-'+i,onclick:()=>show(i)},i));
+function claimView(c,canMark){
+  const body=el('div',{},el('span',{class:c.problems.length?'held':''},c.text),cites(c),c.problems.map(p=>el('span',{class:'flag'},'Held back: '+p)));
+  let mark=null;
+  if(canMark){mark=el('button',{class:'quiet','data-testid':'wrong-'+c.term},'Wrong');mark.onclick=async()=>{await post('/api/wrong',{patient:pid,section:c.section,term:c.term});mark.textContent='Added to tests';mark.disabled=true;gate()}}
+  return el('div',{class:'claim','data-testid':'claim-row'},body,mark)}
+async function load(){
+  const d=await api(`/api/chart/${pid}?version=${version}`);
+  $('#version').replaceChildren(...Object.entries(d.versions).map(([k,v])=>el('option',{value:k},v)));$('#version').value=version;
+  $('#patients').replaceChildren(...people.map(p=>el('button',{class:p.id===pid?'on':'','data-testid':'patient-'+p.id,onclick:()=>{pid=p.id;$('#model').replaceChildren();$('#verdict').replaceChildren();load()}},p.name)));
+  const p=people.find(x=>x.id===pid);$('#visit').textContent=`${p.age} years old · today: ${p.visit}`;
+  $('#summary').replaceChildren(...Object.entries(d.sections).flatMap(([k,title])=>{const rows=d.claims.filter(c=>c.section===k);return rows.length?[el('h3',{},title),...rows.map(c=>claimView(c,true))]:[]}));
+  $('#chart').replaceChildren(el('table',{},el('tr',{},['Line','Date','From','Text'].map(h=>el('th',{},h))),d.lines.map(l=>el('tr',{'data-id':l.id},[l.id,l.date,l.source,l.text].map(x=>el('td',{},x))))))}
+$('#version').onchange=e=>{version=e.target.value;load()};
+$('#check').onclick=async()=>{const c={text:$('#claim').value,cites:$('#cite').value.split(/[ ,]+/).filter(Boolean)};const r=await post('/api/check/'+pid,c);
+  $('#verdict').replaceChildren(r.problems.length?el('p',{class:'bad'},'Held back: '+r.problems.join('; ')):el('p',{class:'good'},'Supported by the cited line.'))};
+$('#draft').onclick=async()=>{const b=$('#draft'),out=$('#model'),who=pid;b.disabled=true;out.replaceChildren(el('p',{class:'mut'},'Asking the model (a small shared CPU model; can take up to a minute)…'));
+  try{const {job}=await post('/api/draft/'+who);let j;
+    for(let i=0;i<120;i++){j=await api('/api/job/'+job);if(j.state==='done')break;await new Promise(r=>setTimeout(r,1500))}
+    if(j.state!=='done')throw new Error('timed out');
+    if(who===pid){const held=j.claims.filter(c=>c.problems.length).length;
+      out.replaceChildren(j.note?el('p',{},j.note):el('p',{class:'big'},`${j.claims.length-held} of ${j.claims.length} sentences supported, ${held} held back`),...j.claims.map(c=>claimView(c,false)),el('div',{class:'small mut'},j.tier?`Answered by: ${j.label||j.model||j.tier} (${j.tier} tier, ${(j.ms/1000).toFixed(1)}s)`:''))}
+  }catch(e){out.replaceChildren(el('p',{},'Model not available: '+e.message+'. The rule-built summary stands.'))}
+  b.disabled=false};
+const names=list=>list.map(w=>`${w.term} (${people.find(p=>p.id===w.patient).name})`).join(', ')||'none';
+async function gate(){const g=await api('/api/gate');const row=(label,s)=>el('tr',{},[label,`${s.found} of ${s.needed}`,`${s.wrong.length}: ${names(s.wrong)}`].map(x=>el('td',{},x)));
+  const reset=el('button',{class:'quiet','data-testid':'reset',onclick:async()=>{await post('/api/reset');load();gate()}},'Clear corrections');
+  $('#gate').replaceChildren(el('table',{},el('tr',{},['Summarizer','Required facts found','Wrong facts stated'].map(h=>el('th',{},h))),row('v1 (in use)',g.production),row('v2 (candidate)',g.candidate)),
+    el('p',{class:'big '+(g.ship?'good':'bad'),'data-testid':'decision'},g.ship?'Ship v2: no new wrong facts, nothing lost.':'Do not ship v2: '+g.reasons.join('; ')),
+    el('div',{class:'small mut'},`${g.added.length} correction(s) added by visitors. `,reset))}
+(async()=>{people=await api('/api/patients');await load();await gate()})().catch(e=>{$('#summary').textContent='Could not load: '+e.message});
+</script></body></html>
