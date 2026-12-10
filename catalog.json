@@ -3883,5 +3883,10 @@
     "name": "durable-quote-bind-workflow",
     "tag": "A small business buys general liability insurance: the quote is priced, the card is charged, the policy is issued and the certificate is emailed.",
     "url": "https://durable-quote-bind-workflow.demo.tanglement.ai"
+  },
+  {
+    "name": "hris-config-sync-desk",
+    "tag": "HRIS and payroll connectors defined as config: retries through expired tokens, 429s and 5xx, field ownership, held records, a per-employee trace, and a model that drafts and repairs connector mappings.",
+    "url": "https://hris-config-sync-desk.demo.tanglement.ai"
   }
 ]
