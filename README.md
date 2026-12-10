@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 605 demos run as free
+environment variables. All 606 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 605 demos run as **free live demos on Render**. The LLM-backed demos route
+All 606 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -786,6 +786,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 600 | **platform-toil-agent** | Certificates, restarting pods, Terraform drift and flaky pipelines: an agent fixes what is safe and waits for a person before anything risky. | Python · FastAPI · UI · LLM | [open ↗](https://platform-toil-agent.demo.tanglement.ai) | [README](projects/platform-toil-agent/README.md) |
 | 601 | **patient-record-access-monitor** | Who opened a patient's chart without a reason to? This demo reads two weeks of access logs from a made-up virtual care practice, cuts 553 chart opens down to 5 cases worth a person's time, explains each one, and shows the control that would have stopped it. | FastAPI · UI · LLM | [open ↗](https://patient-record-access-monitor.demo.tanglement.ai) | [README](projects/patient-record-access-monitor/README.md) |
 | 602 | **terraform-change-rollback-gate** | Before terraform apply touches AWS, this answers two questions: how risky is the change, and how will you undo it if it goes wrong. | FastAPI · UI · LLM | [open ↗](https://terraform-change-rollback-gate.demo.tanglement.ai) | [README](projects/terraform-change-rollback-gate/README.md) |
+| 603 | **lab-pipeline-recovery-drill-tracker** | A clinical lab that is moving from research to commercial work has to show, not just say, that it can recover. | FastAPI · UI · LLM | [open ↗](https://lab-pipeline-recovery-drill-tracker.demo.tanglement.ai) | [README](projects/lab-pipeline-recovery-drill-tracker/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
