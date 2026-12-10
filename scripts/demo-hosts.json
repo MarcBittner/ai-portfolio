@@ -178,6 +178,7 @@
  "multi-provider-gpu-fleet-console": "A",
  "multicluster-placement-explainer": "A",
  "negotiated-rate-explorer": "A",
+ "newsroom-ai-release-gate": "B",
  "node-pool-autoscaling-planner": "A",
  "onprem-to-gcp-migration-planner": "B",
  "open-enrollment-release-desk": "A",
