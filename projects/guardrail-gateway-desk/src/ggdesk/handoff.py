@@ -45,16 +45,17 @@ def facts(ticket_id: str) -> dict:
     }
 
 
+def next_step(f: dict) -> str:
+    if f["verdict"] == "blocked":
+        return "Reproduce with the text above, then narrow the rule without losing attacks."
+    return "Run the decoding detector through the release gate and promote it if green."
+
+
 def template(f: dict) -> str:
-    step = (
-        "Reproduce with the text above, then narrow the rule without losing attacks."
-        if f["verdict"] == "blocked"
-        else "Run the decoding detector through the release gate and promote it if green."
-    )
     return (
         f"What happened: {f['ticket']} from {f['tenant']}: {f['customer_says']}\n"
         f"What we know: {f['request_id']} was {f['verdict']} ({f['rule']}). "
-        f"Text: {f['request_text']!r}\nNext step: {step}"
+        f"Text: {f['request_text']!r}\nNext step: {next_step(f)}"
     )
 
 
@@ -94,6 +95,7 @@ def _ask_model(prompt: str) -> tuple[str, str]:
 def draft(ticket_id: str, ask=_ask_model) -> dict:
     f = facts(ticket_id)
     prompt = "\n".join(f"{k}: {v}" for k, v in f.items() if k != "trace")
+    prompt += f"\nnext_step: {next_step(f)}"
     try:
         note, model = ask(prompt)
     except (OSError, ValueError, KeyError) as exc:
