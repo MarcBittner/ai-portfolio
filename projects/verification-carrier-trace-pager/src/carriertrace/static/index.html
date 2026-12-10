@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verification API: which carrier is burning the error budget?</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mut:#5d6b7a;--line:#dde2e8;--bad:#c0362c;--warn:#a86400;--ok:#1d7a46;--accent:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p{margin:0 0 8px}.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+button.on,button.go{background:var(--accent);border-color:var(--accent);color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.tile{border:1px solid var(--line);border-radius:6px;padding:10px}
+.tile b{display:block;font-size:24px}.page{color:var(--bad)}.ticket{color:var(--warn)}.quiet{color:var(--ok)}
+.tile.page{border:2px solid var(--bad)}.tile.ticket{border:2px solid var(--warn)}
+.span{display:grid;grid-template-columns:minmax(150px,260px) 1fr 70px;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.track{position:relative;height:14px;background:#eef1f4;border-radius:3px}.bar{position:absolute;height:14px;background:#8aa6c9;border-radius:3px;min-width:3px}
+.span.err .bar{background:#e39a94}.span.origin{outline:2px solid var(--bad);border-radius:4px}.span.origin .bar{background:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+pre{overflow:auto;background:#eef1f4;padding:10px;border-radius:6px;font-size:12px}
+</style>
+<main>
+<h1>Which carrier is burning the error budget?</h1>
+<p class="mut">A phone-based identity check API calls a carrier on every request. This page alerts on how fast the 99.9% objective is being spent, follows the traces to the hop that is failing, and only allows the fix those traces support. All carriers and traffic are invented.</p>
+<div class="row" id="tabs"></div>
+<p class="mut" id="blurb" style="margin-top:8px"></p>
+<div class="card"><h2>1. Should anyone be paged?</h2><p id="decision"></p><div class="grid" id="carriers"></div></div>
+<div class="card"><h2>2. Where is it failing?</h2><p id="finding"></p><div id="trace"></div></div>
+<div class="card"><h2>3. Second opinion from a model</h2><p class="mut">It reads two traces and the on-call notes, some of which are misleading. Its answer counts only if the trace it cites really shows the hop it names.</p>
+<button id="ask">Ask the model</button><div id="model" style="margin-top:8px"></div><div id="notes" class="mut" style="margin-top:8px;font-size:13px"></div></div>
+<div class="card"><h2>4. Apply a fix (simulated)</h2><div class="row" id="fixes"></div><p id="result" style="margin-top:8px"></p></div>
+<div class="card"><h2>Checks</h2><div class="row"><button id="eval">Run the eval</button><button id="rules">Show the alert rules</button></div><div id="extra"></div></div>
+<p class="mut" style="margin-top:16px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/verification-carrier-trace-pager">Code and technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+const post=async(url,body)=>{const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+let current;
+const WORDS={page:"Page the on-call engineer now.",ticket:"Open a ticket. Nobody needs waking.",quiet:"Stay quiet."};
+async function open_(key){
+  current=key;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.key===key));
+  $("blurb").textContent=$("tabs").querySelector(`[data-key="${key}"]`).dataset.blurb;
+  $("model").replaceChildren();$("result").textContent="";
+  const d=await post("/api/open",{scenario:key});
+  if(current!==key)return;
+  $("decision").replaceChildren(el("strong",WORDS[d.overall.decision],d.overall.decision),el("span",` The whole API spent budget at ${d.overall.burn_1h}x the sustainable rate over the last hour.`));
+  $("carriers").replaceChildren(...d.carriers.map(c=>{const t=el("div",undefined,"tile "+c.decision);t.append(el("span",c.name),el("b",c.burn_1h+"x",c.decision),el("span",`1 hour burn · ${c.decision}`,"mut"));return t}));
+  $("finding").textContent=`${d.verdict.why} Example trace ${d.trace.trace_id}, outlined span is where it started.`;
+  const total=d.trace.duration_ms;
+  $("trace").replaceChildren(...d.trace.spans.map(s=>{
+    const row=el("div",undefined,"span"+(s.status==="error"?" err":"")+(s.span_id===d.origin_span?" origin":""));
+    const name=el("span",(s.parent_id?"↳ ":"")+s.service+" · "+s.name);
+    if(s.attributes["error.message"])name.title=s.attributes["error.message"];
+    const track=el("div",undefined,"track"),bar=el("div",undefined,"bar");
+    bar.style.left=100*s.start_ms/total+"%";bar.style.width=Math.min(100*s.duration_ms/total,100-100*s.start_ms/total)+"%";
+    track.append(bar);row.append(name,track,el("span",s.duration_ms+" ms"));return row}));
+  const o=d.trace.spans.find(s=>s.span_id===d.origin_span);
+  if(o&&o.attributes["error.message"])$("trace").append(el("p",o.service+": "+o.attributes["error.message"],"page"));
+  $("notes").replaceChildren(...d.notes.map(n=>el("div",`Note (${n.kind}): ${n.text}`)));
+  $("fixes").replaceChildren(...d.fixes.map(f=>{const b=el("button",f.text);b.dataset.fix=f.key;b.onclick=async()=>{
+    const r=await post("/api/act",{scenario:key,action:f.key});
+    $("result").className=r.allowed?"quiet":"page";
+    $("result").textContent=r.allowed?`Allowed (simulated): ${r.simulated}. ${r.why}`:r.why};return b}));
+}
+$("ask").onclick=async()=>{
+  const key=current;$("ask").disabled=true;$("model").textContent="Asking. The free model runs on a CPU and can take up to 40 seconds.";
+  try{const m=await post("/api/investigate",{scenario:key});if(current!==key)return;
+    if(!m.used)$("model").textContent=m.note;
+    else if(m.rejected)$("model").replaceChildren(el("p",`Answer rejected: ${m.rejected}.`,"page"),el("pre",m.raw),el("p",`Model tier: ${m.tier} (${m.label})`,"mut"));
+    else $("model").replaceChildren(el("p",`Model says ${m.hop}, citing ${m.trace}: ${m.why}`),el("p",m.agrees?"Agrees with the trace analysis.":"Disagrees with the trace analysis, which decides.",m.agrees?"quiet":"page"),el("p",`Model tier: ${m.tier} (${m.label})`,"mut"));
+  }catch(e){$("model").textContent="The request failed: "+e.message}finally{$("ask").disabled=false}
+};
+$("eval").onclick=async()=>{
+  const r=await(await fetch("/api/eval")).json(),t=el("table");
+  for(const [k,v] of Object.entries(r.scores)){const tr=el("tr");tr.append(el("td",k.replaceAll("_"," ")),el("td",v));t.append(tr)}
+  $("extra").replaceChildren(t,el("p",r.passed?"All checks pass.":"A check is failing.",r.passed?"quiet":"page"));
+};
+$("rules").onclick=async()=>$("extra").replaceChildren(el("pre",await(await fetch("/api/rules.yaml")).text()));
+(async()=>{
+  const list=await(await fetch("/api/scenarios")).json();
+  $("tabs").replaceChildren(...list.map(s=>{const b=el("button",s.title);b.dataset.key=s.key;b.dataset.blurb=s.blurb;b.onclick=()=>open_(s.key);return b}));
+  open_(list[0].key);
+})();
+</script>
+</html>
