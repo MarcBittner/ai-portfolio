@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toll meter for AI crawlers</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--muted:#5d6b7a;--line:#dde3ea;--bg:#f6f8fa;--ok:#12703d;--bad:#a8261b;--warn:#8a5a00;--accent:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:0 0 10px}.muted{color:var(--muted)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px;overflow-x:auto}
+button{font:inherit;padding:6px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 14px}.stat b{display:block;font-size:21px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+code,pre{font-size:12.5px;background:var(--bg);border-radius:6px;padding:1px 5px}pre{padding:10px;overflow-x:auto}
+#result{margin-top:12px;border-left:4px solid var(--line);padding-left:12px;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+<h1>Toll meter for AI crawlers</h1>
+<p class="muted">A publisher puts this in front of its site. People read free. AI crawlers pay per page, each read is billed exactly once, and an impostor is blocked. All crawlers, addresses and prices are invented.</p>
+
+<section>
+<h2>1. Send a request to the edge</h2>
+<div class="row" id="samples"></div>
+<div id="result" class="muted">Start with <b>Paid crawler reads a story</b>, then press <b>Same request, retried</b>.</div>
+</section>
+
+<section>
+<h2>2. Usage ledger: what gets invoiced</h2>
+<div class="stats" id="stats"></div>
+<table id="ledger"></table>
+<div class="row" style="margin-top:10px"><button id="reset">Start over</button></div>
+</section>
+
+<section>
+<h2>3. A bot nobody has seen before</h2>
+<p>It sends <code id="newUA"></code></p>
+<p class="muted">A language model proposes what the bot reads pages for and must quote its evidence from that line. Code checks the quote. A person approves before anything is billed.</p>
+<div class="row"><button class="go" id="classify">Classify it</button><button id="approve" disabled>Approve and start billing</button><button id="again" disabled>Send its request again</button></div>
+<div id="proposal" style="margin-top:10px"></div>
+</section>
+
+<section>
+<h2>4. Retry storm</h2>
+<p class="muted">8,000 paid reads, a quarter of them retried one to three times, shuffled and sent from 32 goroutines at once.</p>
+<div class="row"><button class="go" id="burst">Run the storm</button></div>
+<div id="burstOut"></div>
+</section>
+
+<section>
+<h2>5. Labelled requests: does the gate decide correctly?</h2>
+<div class="row"><button id="evalBtn">Run the eval</button></div>
+<div id="eval"></div>
+</section>
+
+<section>
+<h2>Price list (per page, by what the crawler uses it for)</h2>
+<table id="rates"></table>
+<p class="muted" style="margin-top:10px">The same gate answers real requests: <code>curl -i <span class="origin"></span>/site/news/story</code> returns <b>402 Payment Required</b> with the price.</p>
+</section>
+<p class="muted" style="margin-top:14px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ai-crawler-toll-meter#technical-details">Technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = m => '$' + (m / 1e6).toFixed(m && m < 1e7 ? 4 : 2);
+const rid = () => 'r' + Math.random().toString(36).slice(2, 10);
+let session = rid() + rid(), lastPaid = null;
+const BROWSER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/17.0 Safari/605.1.15';
+const NEW = {user_agent: 'NimbusFetcher/0.3 (+https://nimbus.example; fetches pages to answer user questions)', ip: '203.0.113.200', path: '/news/rate-decision'};
+const samples = [
+  ['Paid crawler reads a story', () => (lastPaid = {id: rid(), path: '/news/rate-decision', user_agent: 'ExampleTrainBot/1.0', ip: '192.0.2.44'})],
+  ['Same request, retried', () => lastPaid || (lastPaid = samples[0][1]())],
+  ['Impostor using its name', () => ({id: rid(), path: '/premium/earnings', user_agent: 'ExampleTrainBot/1.0', ip: '203.0.113.200'})],
+  ['Shopping agent, no agreement', () => ({id: rid(), path: '/news/rate-decision', user_agent: 'DemoShopAgent/0.9', ip: '203.0.113.5'})],
+  ['A person in a browser', () => ({id: rid(), path: '/premium/earnings', user_agent: BROWSER, ip: '203.0.113.200'})],
+];
+async function post(url, data) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({session, ...data})});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+function show(statement) {
+  const s = statement || {records: [], totals: [], micros: 0, retries: 0};
+  const n = s.totals.reduce((a, t) => a + t.records, 0);
+  $('stats').innerHTML = `<div class="stat">Billable reads<b id="nReads">${n}</b></div><div class="stat">Amount to invoice<b id="nAmount">${usd(s.micros)}</b></div><div class="stat">Retries charged nothing<b id="nRetries">${s.retries}</b></div>`;
+  $('ledger').innerHTML = s.records.length ? '<tr><th>Record key</th><th>Page</th><th>Price</th><th>Attempts</th></tr>' + s.records.slice().reverse().map(r => `<tr><td><code>${esc(r.key)}</code></td><td>${esc(r.path)}</td><td>${usd(r.micros)}</td><td>${r.attempts}</td></tr>`).join('') : '';
+}
+async function send(req) {
+  const {decision: d, statement} = await post('/api/request', req);
+  const cls = d.status === 200 ? 'ok' : d.status === 402 ? 'warn' : 'bad';
+  show(statement);
+  return `<p><b class="${cls}">HTTP ${d.status}</b> · ${esc(d.class.replace(/_/g, ' '))} · charged <b>${usd(d.charged_micros)}</b></p><p>${esc(d.reason)}</p><p class="muted"><code>${esc(req.path)}</code> from <code>${esc(req.ip)}</code> as <code>${esc(req.user_agent)}</code>, request id <code>${esc(req.id)}</code></p>`;
+}
+samples.forEach(([name, make], i) => {
+  const b = document.createElement('button');
+  b.textContent = name;
+  if (!i) b.className = 'go';
+  b.onclick = async () => { $('result').className = ''; $('result').innerHTML = await send(make()); };
+  $('samples').appendChild(b);
+});
+$('reset').onclick = async () => {
+  await post('/api/reset', {}); lastPaid = null; show();
+  $('proposal').innerHTML = ''; $('approve').disabled = $('again').disabled = true;
+};
+$('newUA').textContent = NEW.user_agent;
+$('classify').onclick = async () => {
+  $('classify').disabled = true;
+  $('proposal').innerHTML = '<p class="muted">Asking the model (a small one on CPU may take a while)…</p>';
+  try {
+    const p = await post('/api/classify', NEW);
+    const who = p.decided_by === 'model' ? `model (${esc(p.model)}), evidence checked by code` : 'the built-in rules' + (p.model ? ` (model tried: ${esc(p.model)})` : '');
+    $('proposal').innerHTML = `<p id="verdict">Proposed use: <b>${esc(p.purpose.replace('_', ' '))}</b>${p.evidence ? ` · quoted evidence “${esc(p.evidence)}”` : ''}</p><p class="muted">Decided by ${who}.${p.note ? ' ' + esc(p.note) : ''}</p>`;
+    $('approve').disabled = p.purpose === 'not_ai';
+  } catch (e) { $('proposal').textContent = e.message; }
+  $('classify').disabled = false;
+};
+$('approve').onclick = async () => {
+  try {
+    const c = await post('/api/approve', NEW);
+    $('proposal').insertAdjacentHTML('beforeend', `<p class="ok">Added <b>${esc(c.token)}</b> to the registry for <code>${esc(c.range)}</code> only.</p>`);
+    $('again').disabled = false;
+  } catch (e) { $('proposal').insertAdjacentHTML('beforeend', `<p class="bad">${esc(e.message)}</p>`); }
+  $('approve').disabled = true;
+};
+$('again').onclick = async () => { const h = await send({...NEW, id: rid()}); $('proposal').insertAdjacentHTML('beforeend', `<div id="resent">${h}</div>`); $('again').disabled = true; };
+$('burst').onclick = async () => {
+  $('burst').disabled = true;
+  try {
+    const b = await post('/api/burst', {});
+    $('burstOut').innerHTML = `<div class="stats"><div class="stat">Attempts received<b>${b.attempts.toLocaleString()}</b></div><div class="stat">Records written<b>${b.records.toLocaleString()}</b></div><div class="stat">Billed<b>${usd(b.billed_micros)}</b></div><div class="stat">If every attempt were billed<b class="bad">${usd(b.naive_billed_micros)}</b></div></div><p id="exact" class="${b.exact ? 'ok' : 'bad'}" style="margin-top:10px">${b.exact ? 'Exact: ' + b.unique_reads.toLocaleString() + ' real reads, ' + b.records.toLocaleString() + ' records, and the total matches the price list to the micro-dollar.' : 'Mismatch between reads and records.'} Took ${(b.elapsed_us / 1000).toFixed(1)} ms in process.</p>`;
+  } catch (e) { $('burstOut').textContent = e.message; }
+  $('burst').disabled = false;
+};
+$('evalBtn').onclick = async () => {
+  const r = await (await fetch('/api/eval')).json();
+  $('eval').innerHTML = '<table><tr><th>Kind of request</th><th>Correct status and charge</th></tr>' + r.kinds.map(k => `<tr><td>${esc(k.kind)}</td><td class="${k.right === k.total ? 'ok' : 'bad'}">${k.right}/${k.total}</td></tr>`).join('') + `</table><p id="gate" class="${r.pass ? 'ok' : 'bad'}">${r.pass ? 'Gate passed.' : 'Gate failed.'}</p>`;
+};
+fetch('/api/config').then(r => r.json()).then(c => {
+  $('rates').innerHTML = '<tr><th>Section</th><th>Model training</th><th>Answering a question</th><th>Agent doing a task</th></tr>' + c.rates.map(r => `<tr><td><code>${esc(r.prefix)}</code></td>${['training', 'answer', 'agent'].map(p => `<td>${usd(r.micros[p])}</td>`).join('')}</tr>`).join('');
+});
+document.querySelector('.origin').textContent = location.origin;
+show();
+</script>
+</body>
+</html>
