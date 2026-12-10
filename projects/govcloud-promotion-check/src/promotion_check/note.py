@@ -31,7 +31,7 @@ def write(result, visitor=""):
     lines = "\n".join(f"{f['id']} {f['severity']} {f['component']}.{f['setting']}: {f['why']}"
                       for f in result["findings"][:10])
     text, _, label = llm.chat(SYSTEM, lines, visitor=visitor, max_tokens=260, timeout=60,
-                              retries=1, wait=5)
+                              retries=3, wait=10)
     if text and check(text, result):
         return {"text": text.strip(), "source": "model", "label": label}
     if text:

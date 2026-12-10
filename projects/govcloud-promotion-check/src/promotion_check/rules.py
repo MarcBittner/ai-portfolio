@@ -71,7 +71,8 @@ def _check(key, value, staging):
                 "AWS calls must use the FIPS endpoint in the government region.")
     if key.endswith("_url") and not _internal(text):
         name = key.removesuffix("_url").replace("_", "-")
-        return ("egress", f"https://{name}.platform.internal",
+        validated = staging is not None and _internal(str(staging))
+        return ("egress", staging if validated else f"https://{name}.platform.internal",
                 "Data would leave the boundary to an outside service.")
     if key == "tls_min_version" and float(text) < MIN_TLS:
         return ("tls", str(MIN_TLS), f"TLS below {MIN_TLS} is not allowed.")
