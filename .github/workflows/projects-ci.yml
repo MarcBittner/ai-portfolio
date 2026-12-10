@@ -1133,3 +1133,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  multi-provider-gpu-fleet-console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/multi-provider-gpu-fleet-console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/multi-provider-gpu-fleet-console/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
