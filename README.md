@@ -877,6 +877,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 689 | **captured-guide-agent** | An in-app assistant that finishes a task from a recorded how-to, even after the buttons change, and stops when the only match would break something. | Django · UI · LLM | [open ↗](https://captured-guide-agent.demo.tanglement.ai) | [README](projects/captured-guide-agent/README.md) |
 | 690 | **agent-terraform-fix-gate** | Checks an AI agent's Terraform security fix for invented resources, over-broad IAM and unsafe defaults before the owning team sees it. | FastAPI · UI · LLM | [open ↗](https://agent-terraform-fix-gate.demo.tanglement.ai) | [README](projects/agent-terraform-fix-gate/README.md) |
 | 691 | **daily-restore-alert-evidence** | Every morning it restores each backup, fires a test alert to the person on call, and writes machine-readable evidence mapped to security controls. | FastAPI · UI · LLM | [open ↗](https://daily-restore-alert-evidence.demo.tanglement.ai) | [README](projects/daily-restore-alert-evidence/README.md) |
+| 692 | **register-payment-outage-desk** | A shop checkout rides out a card processor outage without charging anyone twice; a model reads unfamiliar errors and fixed rules check its answer. | FastAPI · UI · LLM | [open ↗](https://register-payment-outage-desk.demo.tanglement.ai) | [README](projects/register-payment-outage-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
