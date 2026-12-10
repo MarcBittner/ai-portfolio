@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Behavior graph hunt agent</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0f1319;color:#e6e9ee}
+main{max-width:1040px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
+p{margin:4px 0}.muted{color:#98a2b3}
+section{background:#171d26;border:1px solid #273041;border-radius:8px;padding:14px;margin-top:14px}
+button{background:#222b39;color:#e6e9ee;border:1px solid #3a465b;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.primary{background:#2f6fed;border-color:#2f6fed}button.on{border-color:#7aa7ff;background:#26344f}
+button:disabled{opacity:.5;cursor:default}
+input{background:#0f1319;color:#e6e9ee;border:1px solid #3a465b;border-radius:6px;padding:7px;font:inherit;width:100%;box-sizing:border-box;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid #273041;border-radius:6px;padding:9px 11px;margin-bottom:7px;cursor:pointer}.card.on{border-color:#7aa7ff}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;margin-left:6px}
+.lead{background:#7f1d2b}.explained{background:#1e4062}.weak{background:#374151}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid #273041}
+pre{background:#0f1319;padding:10px;border-radius:6px;overflow:auto;font-size:13px}
+svg text{fill:#e6e9ee;font-size:12px}
+.err{color:#ff9ba6}
+</style></head><body><main>
+<h1>Behavior graph hunt agent</h1>
+<p class="muted">Find an attacker who is already inside, using a valid account and no malware, by what is abnormal <em>for this company</em>. 30 days of invented activity; the first 27 are what the graph has learned as normal.</p>
+<section>
+<h2>1. Start from a hypothesis, not an alert</h2>
+<div class="row" id="chips"></div>
+<input id="text" maxlength="300" aria-label="Hypothesis" placeholder="or type your own, e.g. a stolen session is downloading data">
+<button class="primary" id="go">Run hunt</button> <span class="err" id="err"></span>
+<div id="steps"></div>
+</section>
+<div id="results" hidden>
+<div class="grid">
+<section><h2>2. What the parallel steps found</h2><div id="findings"></div></section>
+<section><h2>3. Their behavior graph</h2><div id="graph" class="muted">Pick a person.</div></section>
+</div>
+<section id="detail" hidden>
+<h2>4. Evidence</h2><div id="signals"></div><div style="overflow:auto"><table id="events"></table></div>
+<div class="row" style="margin-top:10px">
+<button id="explain">Explain it</button>
+<button id="detect">Write the detection and backtest it</button>
+<button id="accept">Mark as expected (re-baseline)</button>
+</div>
+<div id="explanation"></div><div id="detection"></div>
+</section>
+</div>
+<section id="accepted" hidden></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let hyps=[],current='',accepted=[],selected=null;
+const visitor=Math.random().toString(36).slice(2);
+async function post(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json','x-visitor-id':visitor},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'Request failed ('+r.status+')');
+  return d;
+}
+const guard=fn=>async(...a)=>{$('err').textContent='';try{await fn(...a)}catch(e){$('err').textContent=e.message}};
+function chip(id){current=id;$('text').value='';[...$('chips').children].forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+async function load(){
+  hyps=await (await fetch('/api/hypotheses')).json();
+  for(const h of hyps){const b=document.createElement('button');b.textContent=h.title;b.dataset.id=h.id;b.onclick=()=>chip(h.id);$('chips').append(b)}
+  chip(hyps[0].id);
+}
+const run=guard(async()=>{
+  const r=await post('/api/hunt',{hypothesis:$('text').value.trim()||current,accepted});
+  current=r.hypothesis;selected=null;$('results').hidden=false;$('detail').hidden=true;$('graph').textContent='Pick a person.';
+  $('steps').innerHTML='<p class="muted">'+esc(r.title)+'. Baseline: '+r.baseline.edges+' learned relationships. '+r.steps.length+' steps ran in parallel:</p>'+
+    '<table>'+r.steps.map(s=>'<tr><td>'+esc(s.question)+'</td><td>'+(s.users_hit.length?esc(s.users_hit.join(', ')):'nobody')+'</td><td class="muted">'+s.ms+' ms</td></tr>').join('')+'</table>';
+  $('findings').innerHTML=r.findings.map(f=>'<div class="card" tabindex="0" data-u="'+esc(f.user)+'"><b>'+esc(f.user)+'</b> <span class="muted">'+esc(f.team)+' · score '+f.score+'</span><span class="tag '+(f.verdict==='hunt lead'?'lead':f.verdict)+'">'+esc(f.verdict)+'</span></div>').join('')||'<p>Nothing abnormal.</p>';
+  for(const c of $('findings').querySelectorAll('.card')) c.onclick=c.onkeydown=()=>pick(c.dataset.u);
+});
+const pick=guard(async user=>{
+  const d=await post('/api/finding',{hypothesis:current,accepted,user});selected=d.finding;
+  for(const c of $('findings').querySelectorAll('.card'))c.classList.toggle('on',c.dataset.u===user);
+  draw(user,d.graph);$('detail').hidden=false;$('explanation').innerHTML='';$('detection').innerHTML='';
+  $('signals').innerHTML='<ul>'+d.finding.signals.map(s=>'<li>'+esc(s.text)+'</li>').join('')+'</ul>';
+  $('events').innerHTML='<tr><th>event</th><th>day</th><th>time</th><th>action</th><th>target</th><th>from</th><th>MB</th></tr>'+d.events.map(e=>'<tr><td>'+e.id+'</td><td>'+e.day+'</td><td>'+String(e.hour).padStart(2,'0')+':00</td><td>'+e.action+'</td><td>'+esc(e.target)+'</td><td>'+e.country+' · '+esc(e.device)+'</td><td>'+e.mb+'</td></tr>').join('');
+  $('detect').disabled=d.finding.verdict!=='hunt lead';
+});
+function draw(user,nodes){
+  const color={usual:'#64748b',team:'#3b82f6',new:'#ef4444'},h=Math.max(220,nodes.length*30+20),mid=h/2;
+  let s='<svg viewBox="0 0 440 '+h+'" width="100%" role="img" aria-label="behavior graph">';
+  nodes.forEach((n,i)=>{const y=22+i*30;s+='<path d="M80 '+mid+' C170 '+mid+' 170 '+y+' 260 '+y+'" fill="none" stroke="'+color[n.status]+'" stroke-width="'+(n.status==='new'?3:1.5)+'"'+(n.status==='new'?' stroke-dasharray="7 4"':'')+'/><circle cx="260" cy="'+y+'" r="6" fill="'+color[n.status]+'"/><text x="274" y="'+(y+4)+'">'+esc(n.target)+' ×'+n.count+'</text>'});
+  s+='<circle cx="80" cy="'+mid+'" r="9" fill="#e6e9ee"/><text x="20" y="'+(mid+28)+'">'+esc(user)+'</text></svg>';
+  $('graph').innerHTML=s+'<p class="muted"><span style="color:#94a3b8">grey: usual</span> · <span style="color:#60a5fa">blue: new, but their team does it</span> · <span style="color:#f87171">red dashed: new to them and their team</span></p>';
+}
+$('go').onclick=run;
+$('explain').onclick=guard(async()=>{
+  $('explanation').innerHTML='<p class="muted">Asking the model…</p>';
+  try{const d=await post('/api/explain',{hypothesis:current,accepted,user:selected.user});
+  $('explanation').innerHTML='<p>'+esc(d.text)+'</p><p class="muted">'+esc(d.note)+'</p>'}catch(e){$('explanation').innerHTML='';throw e}
+});
+$('detect').onclick=guard(async()=>{
+  const d=await post('/api/detection',{hypothesis:current,accepted,user:selected.user}),b=d.backtest;
+  const row=(n,g)=>'<tr><td>'+n+'</td><td>'+g.alerts+'</td><td>'+g.caught+'</td><td>'+g.false_alarms+'</td></tr>';
+  $('detection').innerHTML='<pre>'+esc(d.rule)+'</pre><p>Replayed over '+b.user_days+' person-days, each judged only on what came before it:</p><table><tr><th>rule</th><th>alerts</th><th>intrusions caught</th><th>false alarms</th></tr>'+row('"anything new" rule',b.naive)+row('behavioral detection',b.behavioral)+'</table>';
+});
+$('accept').onclick=guard(async()=>{
+  accepted.push(selected.user);
+  $('accepted').hidden=false;
+  $('accepted').innerHTML='<p>Accepted as expected, now part of the baseline: <b>'+esc(accepted.join(', '))+'</b> <button id="reset">Reset</button></p>';
+  $('reset').onclick=()=>{accepted=[];$('accepted').hidden=true;run()};
+  await run();
+});
+load();
+</script></body></html>
