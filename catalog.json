@@ -2708,5 +2708,10 @@
     "name": "airgap-release-readiness",
     "tag": "A release gate for air-gapped installs: signed offline bundle, SBOMs, upgrade path and Kubernetes distribution checks, a computed compatibility matrix, and diagnosis from a file the site reviews before sending.",
     "url": "https://airgap-release-readiness.demo.tanglement.ai"
+  },
+  {
+    "name": "heat-pump-quote-builder",
+    "tag": "Site-visit notes to a heat pump quote where every figure traces to a rule and the words in the notes, with a crew and install date proposed.",
+    "url": "https://heat-pump-quote-builder.demo.tanglement.ai"
   }
 ]
