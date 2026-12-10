@@ -14,7 +14,7 @@ from tcfuzz import __version__, evaluate, fuzzer, gate, llm, planner
 from tcfuzz import target as t
 
 STATIC = Path(__file__).parent / "static"
-app = FastAPI(title="Telecommand fuzz gate", version=__version__)
+app = FastAPI(title="Telecommand fuzzing gate", version=__version__)
 _tickets: list[dict] = []
 
 

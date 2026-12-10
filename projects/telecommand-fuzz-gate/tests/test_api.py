@@ -7,7 +7,7 @@ c = TestClient(app)
 
 def test_pages_and_health():
     assert c.get("/health").json()["status"] == "ok"
-    assert "Telecommand fuzz gate" in c.get("/").text
+    assert "Telecommand fuzzing gate" in c.get("/").text
 
 
 def test_gate_replay_and_ticket():
