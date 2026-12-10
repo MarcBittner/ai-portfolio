@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air-gap release readiness</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:0 4px 2px 0}
+.critical,.high,.fail,.bad,.block{color:var(--bad);border-color:var(--bad)}.medium,.warn,.flag{color:var(--warn);border-color:var(--warn)}.low{color:var(--acc);border-color:var(--acc)}.ok,.pass,.allow{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:380px}
+.dim{color:var(--dim)}.err{color:var(--bad)}.hidden{display:none}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.status{font-size:16px;font-weight:700;margin:6px 0}mark{background:#5a1d1d;color:var(--fg);border-radius:3px;padding:0 2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Air-gap release readiness</h1>
+<p>Can this release be installed at a site with no internet, no shell access for us and no telemetry coming back? A signed offline bundle is checked against the customer's cluster before it leaves the building. Code decides; the model only writes the note. Synthetic sites. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/airgap-release-readiness#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="gate" class="on">1. Ship gate</button>
+<button data-t="mx">2. Compatibility matrix</button>
+<button data-t="sup">3. Support file from the site</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) The OpenShift enclave is loaded with release 2.5: <b>do not ship</b>, with the evidence for each failed check. Click <i>Same enclave, patched release</i>: it passes. Then try <i>Bundle altered in transfer</i>. 2) Open <b>Compatibility matrix</b>: every cell is computed by the same checks. 3) Open <b>Support file from the site</b>: redact, review, release, and get the cause with the line that proves it.</div>
+<section id="t-gate"><div class="bar" id="cbar"></div><div id="gate"><p class="dim">Loading…</p></div></section>
+<section id="t-mx" class="hidden"><div class="bar" id="rbar"></div><div id="mx"></div></section>
+<section id="t-sup" class="hidden">
+<p>The site cannot send telemetry. A collector writes a local file, removes secrets, and a person there decides whether to send it.</p>
+<textarea id="log" rows="10" spellcheck="false"></textarea>
+<div class="bar"><button class="p" id="b-collect">1. Redact and preview</button></div>
+<div id="preview"></div>
+<div class="bar hidden" id="release"><input id="who" placeholder="reviewer at the site" style="background:#0b0f14;color:#e6edf3;border:1px solid #2a3541;border-radius:6px;padding:7px;width:220px"><button class="p" id="b-diag">2. I reviewed it: release and diagnose</button></div>
+<div id="diag"></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||(typeof j.detail==='string'?j.detail:'invalid input'));return j}
+const TABS=['gate','mx','sup','eval'];
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ TABS.forEach(x=>$('t-'+x).classList.toggle('hidden',x!==b.dataset.t));if(b.dataset.t==='eval')loadEval()});
+function table(head,rows){const t=el('table');const h=el('tr');head.forEach(x=>h.append(el('th','',x)));t.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(v=>{if(v instanceof Node){const td=el('td');td.append(v);tr.append(td)}else tr.append(el('td','',String(v)))});t.append(tr)});return t}
+const badge=(ok,a,b)=>el('span','badge '+(ok?'ok':'high'),ok?a:b);
+function noteInto(box,x){box.textContent='';box.append(el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label))}
+let seq=0;
+async function loadSite(id){
+ const mine=++seq;
+ document.querySelectorAll('#cbar button').forEach(b=>b.classList.toggle('sel',b.dataset.c===id));
+ const r=await api('/api/review',{case:id});if(mine!==seq)return;
+ const box=$('gate');box.textContent='';
+ const c=el('div','card');
+ c.append(el('h3','',r.title+' · release '+r.release+' · '+r.site.distro+' 1.'+r.site.k8s_minor+' · '+r.site.idp+' · installed now: '+(r.site.current_release||'nothing')));
+ c.append(el('div','dim','Offline bundle: '+r.bundle.images_carried+' of '+r.bundle.images_in_chart+' images, '+r.bundle.sboms+' SBOMs, Ed25519 signature '+(r.bundle.signature_valid?'valid':'INVALID')+' ('+r.bundle.signature+'…)'));
+ c.append(el('div','status '+(r.ship?'pass':'fail'),r.ship?'SHIP: all '+r.checks.length+' checks pass':'DO NOT SHIP: '+r.findings.length+' of '+r.checks.length+' checks fail'));
+ const n=el('div','','Model is drafting the note to the customer…');n.id='note';c.append(n);box.append(c);
+ r.findings.forEach(f=>{const k=el('div','card');k.append(el('h3','',f.title),el('span','badge high',f.code),el('span','badge medium',f.owner==='site'?'site must act':'we must fix the release'),el('div','',f.evidence),el('div','','Fix: '+f.fix));box.append(k)});
+ box.append(table(['ship criterion','result'],r.checks.map(x=>[x.code,badge(x.passed,'pass','fail')])));
+ api('/api/note',{case:id}).then(x=>{if(mine===seq)noteInto(n,x)}).catch(e=>{n.textContent='Note unavailable: '+e.message})}
+async function loadMatrix(rel){
+ document.querySelectorAll('#rbar button').forEach(b=>b.classList.toggle('sel',b.dataset.r===rel));
+ const m=await api('/api/matrix/'+rel);const box=$('mx');box.textContent='';
+ box.append(el('p','','Release '+m.release+', Kubernetes '+m.k8s+': '+m.supported+' of '+m.total+' combinations supported. Nobody types this table: each cell runs the ship checks.'));
+ box.append(table(['distribution',...m.idps],m.rows.map(r=>[r.distro,...r.cells.map(c=>badge(c.supported,'supported',c.blockers.join(', ')))])))}
+$('b-collect').onclick=async()=>{const x=await api('/api/collect',{text:$('log').value});const p=$('preview');p.textContent='';$('diag').textContent='';
+ p.append(el('p','','Removed before anyone sees it: '+(Object.entries(x.removed).map(([k,v])=>v+' '+k).join(', ')||'nothing')),el('pre','',x.redacted));$('release').classList.remove('hidden')};
+$('b-diag').onclick=async()=>{const d=$('diag');d.textContent='Diagnosing…';
+ try{const x=await api('/api/diagnose',{text:$('log').value,reviewed_by:$('who').value});d.textContent='';
+  d.append(el('div','status '+(x.unknown?'fail':'pass'),x.unknown?'No known cause: escalate':x.causes.length+' causes found (released by '+x.released_by+')'));
+  const n=el('div','card');noteInto(n,x.note);d.append(n);
+  x.causes.forEach(c=>{const k=el('div','card');k.append(el('h3','',c.title),el('span','badge high',c.code),el('div','','Fix: '+c.fix),el('pre','','line '+c.line+': '+c.quote));d.append(k)})}
+ catch(e){d.textContent='';d.append(el('div','status fail',e.message))}};
+$('log').oninput=()=>{$('release').classList.add('hidden');$('preview').textContent='';$('diag').textContent=''};
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','dim','Offline and deterministic, scored against hand-written expectations. The model is not in this loop.'));
+ for(const [name,rows] of [['site',j.sites],['log line',j.logs]]){const t=table([name,'expected','found','match'],rows.map(r=>[r.case,r.expected.join(', ')||'none',r.found.join(', ')||'none',badge(r.match,'yes','NO')]));t.style.marginBottom='12px';b.append(t)}
+ b.append(el('p','','Sample secrets left after redaction: '+j.secrets_leaked),el('p',j.passed?'ok':'err','Regression gate: '+(j.passed?'PASS':'FAIL')))}
+async function init(){
+ const s=await api('/api/sites');
+ s.sites.forEach((c,i)=>{const b=el('button','s',(i+1)+'. '+c.title);b.dataset.c=c.id;b.onclick=()=>loadSite(c.id);$('cbar').append(b)});
+ s.releases.forEach(r=>{const b=el('button','s','Release '+r);b.dataset.r=r;b.onclick=()=>loadMatrix(r);$('rbar').append(b)});
+ $('log').value=s.sample_log;loadSite(s.sites[0].id);loadMatrix('2.5.1')}
+init();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
