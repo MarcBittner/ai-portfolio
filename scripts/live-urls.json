@@ -735,5 +735,8 @@
  "site-log-change-order-check": "https://site-log-change-order-check.demo.tanglement.ai",
  "detection-containment-sandbox": "https://detection-containment-sandbox.demo.tanglement.ai",
  "pr-environment-teardown-proof": "https://pr-environment-teardown-proof.demo.tanglement.ai",
- "order-status-agent-evals": "https://order-status-agent-evals.demo.tanglement.ai"
+ "order-status-agent-evals": "https://order-status-agent-evals.demo.tanglement.ai",
+ "delivery-baseline-tracker": "https://delivery-baseline-tracker.demo.tanglement.ai",
+ "upload-match-review-queue": "https://upload-match-review-queue.demo.tanglement.ai",
+ "virtual-card-authorization-desk": "https://virtual-card-authorization-desk.demo.tanglement.ai"
 }

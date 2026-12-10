@@ -3743,5 +3743,15 @@
     "name": "order-status-agent-evals",
     "tag": "A shopper at an online apparel store asks where an order is. This agent answers through two read-only tools, shows every step it took, and carries an eval score that has to be 100% before a change ships.",
     "url": "https://order-status-agent-evals.demo.tanglement.ai"
+  },
+  {
+    "name": "delivery-baseline-tracker",
+    "tag": "A new engineering manager is usually given the same job: work out how fast the team delivers today, then make it measurably better without missing the roadmap.",
+    "url": "https://delivery-baseline-tracker.demo.tanglement.ai"
+  },
+  {
+    "name": "upload-match-review-queue",
+    "tag": "A backend service for the part of content safety that has to be boring and dependable: files come in from several services, each is hashed and compared with a known list, and anything that matches waits for a person to look at it.",
+    "url": "https://upload-match-review-queue.demo.tanglement.ai"
   }
 ]
