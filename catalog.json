@@ -2668,5 +2668,10 @@
     "name": "integration-app-maintenance-agent",
     "tag": "A creator platform's first-party apps break when partners change their APIs. One engineer cannot fix them all by hand.",
     "url": "https://integration-app-maintenance-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "forensic-agent-eval-bench",
+    "tag": "An AI agent investigates a computer after a security alert and says: compromised, clean, or can't tell.",
+    "url": "https://forensic-agent-eval-bench.demo.tanglement.ai"
   }
 ]
