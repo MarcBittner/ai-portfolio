@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did my build miss the cache?</title>
+<style>
+:root{--bg:#0f1216;--card:#181d24;--line:#2a323d;--fg:#e6e9ee;--dim:#93a0b0;--ok:#3fb97f;--bad:#f0806a;--acc:#7aa2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}h1{margin:0 0 4px;font-size:24px}h2{font-size:16px;margin:26px 0 8px}
+p.sub{color:var(--dim);margin:0 0 18px;max-width:70ch}button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+button.on{border-color:var(--acc);background:#1e2a44}button.go{background:var(--acc);color:#0b1020;border:0;font-weight:600}
+.tickets{display:flex;flex-wrap:wrap;gap:8px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-top:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+textarea,input[type=text]{width:100%;background:#0b0e12;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px/1.45 ui-monospace,monospace}
+label{display:block;color:var(--dim);font-size:13px;margin:8px 0 4px}label.inline{display:inline-flex;gap:6px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-top:1px solid var(--line);padding:6px 8px;vertical-align:top}
+td code{font-family:ui-monospace,monospace;word-break:break-word}.hit{color:var(--ok);font-weight:700}.miss{color:var(--bad);font-weight:700}
+.why{color:var(--dim)}.big{display:flex;gap:28px;flex-wrap:wrap}.big div b{display:block;font-size:26px}
+pre{overflow-x:auto;font:13px/1.45 ui-monospace,monospace;margin:0}.add{color:var(--ok)}.del{color:var(--bad)}
+#err{color:var(--bad);margin-top:8px}
+</style></head><body><main>
+<h1>Why did my build miss the cache?</h1>
+<p class="sub">A support desk for slow container builds. Pick a customer ticket (or paste your own Dockerfile), see the exact line where the cache broke and why, get a fix that has been replayed against the same commit, and send the reply.</p>
+<div class="tickets" id="tickets"></div>
+<div class="grid">
+ <div class="card"><div id="msg" class="why"></div><label for="df">Dockerfile</label><textarea id="df" rows="13" spellcheck="false"></textarea></div>
+ <div class="card">
+  <label for="changed">Files this commit changed (one per line)</label><textarea id="changed" rows="3" spellcheck="false"></textarea>
+  <label for="args">Build args with a new value (comma separated)</label><input type="text" id="args">
+  <label for="ig">.dockerignore</label><textarea id="ig" rows="3" spellcheck="false"></textarea>
+  <label class="inline"><input type="checkbox" id="cold"> runner starts with an empty cache</label>
+  <p><button class="go" id="run">Explain this build</button></p><div id="err" role="alert"></div>
+ </div>
+</div>
+<div id="out" hidden>
+ <h2>Result</h2><div class="card big" id="nums"></div>
+ <h2>Step by step</h2><div class="card"><table id="steps"></table></div>
+ <h2>Fix</h2><div class="card" id="fixes"></div>
+ <div class="card" id="diffbox" style="margin-top:8px"><pre id="diff"></pre></div>
+ <h2>Reply to the customer</h2><div class="card"><p id="reply" style="margin-top:0"></p><div class="why" id="note"></div><p style="margin-bottom:0"><button id="model">Reword with a language model</button></p></div>
+</div>
+<p class="why">Tickets and customers are invented. Cache rules follow Docker's layer caching; step times are fixed sample estimates, not measurements. <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/build-cache-miss-explainer">Source</a></p>
+</main><script>
+const $=id=>document.getElementById(id);let current=null;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const fmt=s=>s>=60?`${Math.floor(s/60)} min ${s%60} s`:`${s} s`;
+const body=()=>({dockerfile:$('df').value,dockerignore:$('ig').value,changed:$('changed').value.split('\n').map(s=>s.trim()).filter(Boolean),changed_args:$('args').value.split(',').map(s=>s.trim()).filter(Boolean),cold:$('cold').checked});
+async function post(url,data){const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'That input is too large. Trim it and try again.');return d}
+async function run(){
+ $('err').textContent='';
+ try{
+  const b=body(),r=await post('/api/analyze',b);
+  const reply=await post('/api/reply',{...b,message:current?current.message:''});
+  $('out').hidden=false;
+  $('nums').replaceChildren(...[['Build as it is',fmt(r.seconds_before)],['With the fix',r.fixes.length?fmt(r.seconds_after):'no change advised'],['Cache breaks at',r.first_miss?`line ${r.first_miss.line}`:'nowhere'],['Steps rebuilt',`${r.before.filter(s=>!s.hit).length} of ${r.before.length}`]].map(([k,v])=>{const d=el('div',k,'why');d.append(el('b',v));return d}));
+  $('steps').replaceChildren(...r.before.map(s=>{const tr=el('tr');tr.append(el('td',`line ${s.line}`,'why'),el('td',s.hit?'CACHED':'MISS',s.hit?'hit':'miss'));const td=el('td');td.append(el('code',s.text));if(s.why)td.append(el('div',s.why,'why'));tr.append(td,el('td',s.seconds?fmt(s.seconds):'','why'));return tr}));
+  $('fixes').replaceChildren(...(r.fixes.length?r.fixes.map(f=>{const p=el('p');p.append(el('b',`${f.title} (saves about ${fmt(f.saves)})`),el('div',f.detail,'why'));return p}):[el('div',r.first_miss?'No fix advised: the inputs of these steps really changed, so they have to run.':'Nothing to fix: every step came from cache.')]));
+  $('diffbox').hidden=!r.diff;$('diff').replaceChildren(...r.diff.split('\n').map(l=>el('div',l||' ',l.startsWith('+')?'add':l.startsWith('-')?'del':'')));
+  $('reply').textContent=reply.text;$('note').textContent=reply.note;
+ }catch(e){$('err').textContent=e.message;$('out').hidden=true}
+}
+function pick(t,btn){current=t;document.querySelectorAll('.tickets button').forEach(b=>b.classList.toggle('on',b===btn));$('msg').textContent=`${t.customer}: "${t.message}"`;$('df').value=t.dockerfile;$('ig').value=t.dockerignore;$('changed').value=t.changed.join('\n');$('args').value=t.changed_args.join(', ');$('cold').checked=t.cold;run()}
+$('run').onclick=run;
+$('model').onclick=async()=>{$('model').disabled=true;$('note').textContent='asking the model (a small CPU model, can take up to a minute)...';try{const r=await post('/api/reply',{...body(),message:current?current.message:'',use_model:true});$('reply').textContent=r.text;$('note').textContent=r.note}catch(e){$('note').textContent=e.message}$('model').disabled=false};
+fetch('/api/tickets').then(r=>r.json()).then(ts=>{ts.forEach((t,i)=>{const b=el('button',t.title);b.onclick=()=>pick(t,b);$('tickets').append(b);if(!i)pick(t,b)})});
+</script></body></html>
