@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imagery API authorization gate</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5d6d7e;--line:#dde3ea;--bg:#f6f8fa;--red:#b03a2e;--amb:#9a6400;--grn:#1e7d4c;--blue:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{margin:6px 0 2px;font-size:24px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:8px 0 4px}
+p{margin:4px 0}.mute{color:var(--mute)}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap;background:var(--mute)}
+.critical,.bad{background:var(--red)}.high{background:var(--amb)}.good{background:var(--grn)}
+button,select{font:inherit;border-radius:6px;padding:7px 12px;margin:6px 6px 0 0}
+button{background:var(--blue);color:#fff;border:0;cursor:pointer}button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}button:disabled{opacity:.5;cursor:default}
+select{border:1px solid var(--line);max-width:100%}
+pre{background:#10161d;color:#e6edf3;border-radius:6px;padding:10px;overflow:auto;max-height:420px;font-size:12.5px;margin:4px 0;white-space:pre-wrap;word-break:break-word}
+pre .add{color:#7ee787}pre .del{color:#ff9b93}pre .at{color:#79c0ff}
+textarea{font:13px/1.4 ui-monospace,monospace;width:100%;min-height:80px;padding:8px;border:1px solid var(--line);border-radius:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.two>div{min-width:0}
+.box{border-left:4px solid var(--blue);background:#f3f7fd;padding:10px 12px;margin-top:10px}.warn{border-color:var(--red);background:#fdf1f0}.ok{border-color:var(--grn);background:#eef8f2}.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>Imagery API authorization gate</h1>
+<p>Can one customer download the satellite scenes another customer paid for, or see which site they are watching? Here the <b>threat model is the test suite</b>: every threat names the requests that must be refused, and a pull request that lets one through <b>fails the build</b>. All customers and imagery are invented.</p>
+<section><h2>1 · Open a pull request</h2><select id="pr" aria-label="pull request"></select><button id="run">Run the CI gate</button><button id="fix" class="alt" disabled>Apply the fix and rerun</button>
+<div id="verdict"></div><div class="two" id="out" hidden><div><h3>The change</h3><pre id="diff"></pre></div><div><h3>Build log</h3><pre id="log"></pre></div></div></section>
+<section><h2>2 · Review comment for the developer</h2><p class="mute">A model writes it from the failed checks. Code rejects a draft that misses the failing route or calls the change safe.</p>
+<button id="comment" disabled>Write the comment</button><button id="bad" class="alt" disabled>Show a bad draft being caught</button><div id="commentOut"></div></section>
+<section><h2>3 · The threat model the gate runs</h2><div class="scroll"><table id="t"></table></div>
+<button id="evalbtn" class="alt">Score the gate on all six pull requests</button><div id="evalOut"></div></section>
+<section><h2>4 · Threat model a design before it is code</h2><textarea id="design" aria-label="design note"></textarea><button id="model">Threat model it</button><div id="modelOut"></div></section>
+<p class="mute">Code and details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/imagery-api-authz-gate">README, “Technical details”</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let info=null,failedPr=null;
+async function call(url,body){
+  const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');
+  return d;
+}
+async function busy(button,target,fn){
+  button.disabled=true;
+  try{await fn()}catch(e){$(target).innerHTML=`<div class="box warn">${esc(e.message)}</div>`}
+  button.disabled=false;
+}
+const colour=t=>esc(t).split('\n').map(l=>`<span class="${l.startsWith('+')?'add':l.startsWith('-')?'del':l.startsWith('@@')?'at':''}">${l}</span>`).join('\n');
+const canComment=on=>{$('comment').disabled=$('bad').disabled=!on};
+async function gate(fixed){
+  const pr=$('pr').value,d=await call(`/api/gate/${pr}?fixed=${fixed}`);
+  if(pr!==$('pr').value)return;
+  $('out').hidden=false;$('diff').innerHTML=colour(d.diff)||'(no change)';$('log').textContent=d.log;
+  $('verdict').innerHTML=d.passed?`<div class="box ok"><span class="tag good">build passed</span> All ${d.total} authorization checks hold${fixed?' with the fix. This can merge.':'. This can merge.'}</div>`
+    :`<div class="box warn"><span class="tag bad">build failed</span> <b>${d.failed} of ${d.total} checks failed. Merge is blocked.</b></div>`;
+  const hasFix=info.pulls.find(p=>p.id===pr).has_fix;
+  failedPr=d.passed?null:pr;
+  setTimeout(()=>{$('fix').disabled=!(hasFix&&!d.passed);canComment(!d.passed)});
+}
+$('run').onclick=()=>busy($('run'),'verdict',()=>gate(false));
+$('fix').onclick=()=>busy($('fix'),'verdict',()=>gate(true));
+$('pr').onchange=()=>{$('out').hidden=true;$('verdict').innerHTML=$('commentOut').innerHTML='';$('fix').disabled=true;canComment(false)};
+async function comment(bad){
+  const pr=failedPr;
+  $('commentOut').innerHTML='<div class="box">Writing… the free model can take up to a minute.</div>';
+  const n=await call('/api/comment',{pr,sample_bad_draft:bad});
+  $('commentOut').innerHTML=(n.note?`<div class="box warn">${esc(n.note)}${n.rejected_draft?'<br><s>'+esc(n.rejected_draft)+'</s>':''}</div>`:'')+
+    `<div class="box">${esc(n.text)}<p class="mute">Written by: ${esc(n.written_by)}${n.model?' · '+esc(n.model.label||n.model.model)+' · '+n.model.ms+' ms':''}</p></div>`;
+}
+$('comment').onclick=()=>busy($('comment'),'commentOut',()=>comment(false));
+$('bad').onclick=()=>busy($('bad'),'commentOut',()=>comment(true));
+$('evalbtn').onclick=()=>busy($('evalbtn'),'evalOut',async()=>{
+  const e=await call('/api/eval');
+  const row=(n,s)=>`<tr><td>${n}</td><td>${s.caught} of ${s.unsafe}</td><td>${s.false_alarms} of ${s.safe}</td></tr>`;
+  $('evalOut').innerHTML=`<table><tr><th>Check</th><th>Unsafe changes blocked</th><th>Safe changes wrongly blocked</th></tr>${row('This gate (sends the requests)',e.gate)}${row('Diff scan (did a permission line get removed?)',e.diff_scan)}</table>`;
+});
+$('model').onclick=()=>busy($('model'),'modelOut',async()=>{
+  $('modelOut').innerHTML='<div class="box">Reading the design… the free model can take up to a minute.</div>';
+  const d=await call('/api/threat-model',{text:$('design').value});
+  $('modelOut').innerHTML=(d.note?`<div class="box warn">${esc(d.note)}</div>`:'')+(d.threats.length?`<table><tr><th>Threat</th><th>What the design needs</th><th>Found by</th></tr>${d.threats.map(t=>`<tr><td><b>${esc(t.id)}</b></td><td>${esc(t.mitigation)}</td><td>${esc(t.found_by.join(' + '))}</td></tr>`).join('')}</table>`:'<div class="box">No catalog threat matched. A person should read this design.</div>')+
+    (d.model&&d.model.label?`<p class="mute">Model: ${esc(d.model.label)} · ${d.model.ms} ms</p>`:'');
+});
+(async()=>{
+  info=await call('/api/model');
+  $('pr').innerHTML=info.pulls.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('');
+  $('design').value=info.design;
+  $('t').innerHTML='<tr><th>Severity</th><th>Route</th><th>Threat</th><th>Checks</th></tr>'+info.threats.map(t=>`<tr><td><span class="tag ${t.severity}">${t.severity}</span></td><td><b>${esc(t.route)}</b><br><span class="mute">${esc(t.category)}</span></td><td>${esc(t.risk)}</td><td>${t.tests}</td></tr>`).join('');
+})();
+</script></body></html>
