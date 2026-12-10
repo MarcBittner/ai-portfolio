@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leave eligibility answers with citations</title>
+<style>
+:root{--bg:#f7f6f2;--panel:#fff;--line:#e2ded4;--fg:#1f2421;--mute:#6b726d;--ok:#1a7f45;--bad:#b3342b;--warn:#9a6700;--acc:#255f4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line);background:var(--panel)}h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;padding:18px 24px;max-width:1200px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}h3{font-size:15px;margin:14px 0 4px}
+button{font:inherit;cursor:pointer;border-radius:6px}
+.case{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);padding:8px 10px;margin-bottom:6px;color:var(--fg)}
+.case.on{border-color:var(--acc);background:#eaf2ee}.case small{display:block;color:var(--mute)}
+.act{background:var(--acc);color:#fff;border:0;padding:8px 14px;font-weight:600;margin:0 8px 6px 0}
+.alt{background:none;border:1px solid var(--line);padding:8px 14px;margin:0 8px 6px 0;color:var(--fg)}
+textarea,input,select{width:100%;background:#fff;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+.verdict{font-size:17px;padding:10px 14px;border-radius:4px;border-left:4px solid var(--ok);background:#eaf5ee}.verdict.person{border-color:var(--warn);background:#fbf3dc}
+.test{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}.unknown,.judgment{color:var(--warn);font-weight:700}
+.note{color:var(--mute);font-size:13px}q{background:#f1eee6;padding:0 3px}a{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+label{display:block;margin:8px 0 2px;font-size:13px}
+</style></head><body>
+<header><h1 id="t"></h1><p id="tag"></p></header>
+<main><aside>
+<div class="panel"><h2>1. Pick a request</h2><div id="cases"></div></div>
+<div class="panel"><h2>3. Try to fool it</h2><p class="note">Things a model could plausibly claim. Each must be refused.</p><div id="bad"></div><div id="badout"></div></div>
+</aside><section>
+<div class="panel"><h2>The employee writes</h2><textarea id="msg" rows="4" maxlength="1500"></textarea>
+<p><button class="act" id="go">Check eligibility</button><button class="alt" id="gom">Check with the model too</button></p><p class="note" id="hint">Edit the text to try your own. Made-up requests only.</p></div>
+<div class="panel" id="res" hidden></div>
+<div class="panel" id="review" hidden><h2>2. Specialist review</h2><div id="form"></div></div>
+<div class="panel"><h2>Review log</h2><div id="audit" class="note">Nothing decided yet.</div></div>
+<div class="panel"><h2>4. How accurate is it?</h2><button class="alt" id="ev">Run the labelled cases</button><div id="evalbox"></div></div>
+<p class="note">Simplified summaries of public law for demonstration. Not legal advice. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/leave-eligibility-citation-desk#technical-details">Technical details</a></p>
+</section></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Request failed');return d}
+let META,current;
+const MARK={pass:'Met',fail:'Not met',unknown:'Unknown',judgment:'Judgment'};
+const WORD={yes:'Qualifies',no:'Does not qualify',unknown:'Cannot tell yet',judgment:'Needs judgment'};
+function programs(d){return Object.values(d.programs).map(p=>`<h3>${esc(p.name)}: ${WORD[p.verdict]}</h3>`+p.tests.map(t=>{const f=t.fact&&d.facts[t.fact];return `<div class="test"><span class="${t.status}">${MARK[t.status]}</span><div>${esc(t.text)} <span class="note">[${esc(t.cite)}]</span><br><span class="note">${esc(t.detail)}${f?` From: <q>${esc(f.quote)}</q>`:''}</span></div></div>`}).join('')).join('')}
+function show(d){current=d;const person=d.route==='person';let h=`<h2>${person?'Sent to a person':'Answer'}</h2><div class="verdict ${person?'person':''}">${person?'A leave specialist will look at this before anyone is told yes or no.<ul>'+d.why.map(w=>`<li>${esc(w)}</li>`).join('')+'</ul>':esc(d.answer)}</div>`;
+if(d.model){h+=`<p class="note">${esc(d.model.label)}${d.model.used?`. Facts it quoted correctly: ${Object.keys(d.model.facts).length}.`:''}${d.model.refused.length?' Refused: '+d.model.refused.map(r=>esc(r.fact+' ('+r.why+')')).join(', '):''}</p>`}
+$('#res').innerHTML=h+programs(d);$('#res').hidden=false;$('#review').hidden=!person;if(person)form(d)}
+function form(d){const need=new Set();Object.values(d.programs).forEach(p=>p.tests.forEach(t=>{if(t.status==='unknown')need.add(t.fact)}));if(!d.facts.state)need.add('state');['hours_12mo','site_headcount','tenure_months'].forEach(n=>{if(d.why.some(w=>w.includes('close to'))&&d.facts[n])need.add(n)});
+const field=n=>{const label=`<label for="f-${n}">${esc(META.questions[n])}</label>`;const opts={state:['CA','NY','TX','OH','IL','WA','FL','CO','OR','GA'],reason:['bonding','own_health','family_care'],relation:['spouse','child','parent','grandparent','sibling','other']}[n];return label+(opts?`<select id="f-${n}" data-f="${n}"><option value="">choose</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="f-${n}" data-f="${n}" inputmode="numeric" placeholder="from the payroll record">`)};
+$('#form').innerHTML=[...need].map(field).join('')+`<label for="who">Your name</label><input id="who" maxlength="60"><label for="note">Note (required if the rule needs judgment)</label><textarea id="note" rows="2"></textarea><p><button class="act" id="save">Confirm and answer</button></p><div id="rmsg"></div>`;
+$('#save').onclick=async()=>{const facts={};document.querySelectorAll('[data-f]').forEach(e=>{if(e.value.trim())facts[e.dataset.f]=e.value.trim().replace(/,/g,'')});try{const r=await api('/api/resolve',{run:current.id,reviewer:$('#who').value,facts,note:$('#note').value});$('#form').innerHTML=`<div class="verdict">${esc(r.entry.outcome)}</div>`;log()}catch(e){$('#rmsg').innerHTML=`<p class="fail">${esc(e.message)}</p>`}}}
+async function log(){const a=await api('/api/audit');if(a.length)$('#audit').innerHTML='<table><tr><th>Time (UTC)</th><th>Reviewer</th><th>Outcome</th></tr>'+a.slice().reverse().map(e=>`<tr><td>${esc(e.at)}</td><td>${esc(e.reviewer)}</td><td>${esc(e.outcome)}</td></tr>`).join('')+'</table>'}
+async function check(use_model){const b=use_model?$('#gom'):$('#go');b.disabled=true;const label=b.textContent;if(use_model)b.textContent='Waiting for the model (up to a minute)';try{show(await api('/api/run',{message:$('#msg').value,use_model}))}catch(e){$('#res').hidden=false;$('#res').innerHTML=`<p class="fail">${esc(e.message)}</p>`}b.disabled=false;b.textContent=label}
+(async()=>{META=await api('/api/meta');$('#t').textContent=META.title;$('#tag').textContent=META.tagline;
+const cases=await api('/api/cases');cases.forEach(c=>{const b=document.createElement('button');b.className='case';b.dataset.id=c.id;b.innerHTML=`${esc(c.title)}<small>${esc(c.blurb)}</small>`;b.onclick=()=>{document.querySelectorAll('.case').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#msg').value=c.message;check(false)};$('#cases').appendChild(b)});
+$('#go').onclick=()=>check(false);$('#gom').onclick=()=>check(true);
+(await api('/api/bad-readings')).forEach(x=>{const b=document.createElement('button');b.className='case';b.dataset.bad=x.id;b.textContent=x.title;b.onclick=async()=>{const r=await api('/api/bad-readings',{id:x.id});$('#badout').innerHTML=`<p class="note">Employee wrote: <q>${esc(r.message)}</q></p><p>Claim: ${esc(META.facts[r.fact])} = <b>${esc(r.value)}</b>, quoting <q>${esc(r.quote)}</q></p><p class="${r.accepted?'pass':'fail'}">${r.accepted?'Accepted':'Refused: '+esc(r.refusal)}</p>`};$('#bad').appendChild(b)});
+$('#ev').onclick=async()=>{const e=await api('/api/eval');$('#evalbox').innerHTML=`<p class="${e.gate==='pass'?'pass':'fail'}">Release gate: ${e.gate}. Wrong answers given: ${e.wrong_answers.length}. Bad model claims refused: ${e.bad_readings_refused}.</p><table><tr><th>Kind of case</th><th>Cases</th><th>Handled correctly</th></tr>${Object.entries(e.classes).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.cases}</td><td>${v.correct}</td></tr>`).join('')}</table>${e.extra_routes.length?`<p class="note">Sent to a person although it could have been answered (safe, but costs time):</p>${e.extra_routes.map(m=>`<p class="note"><q>${esc(m)}</q></p>`).join('')}`:''}`};
+$('#cases button').click()})();
+</script></body></html>
