@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading copilot: preview, confirm, audit</title>
+<style>
+:root{--bg:#0f1419;--panel:#171d25;--line:#2a3340;--tx:#e6edf3;--mut:#8b98a8;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--mut);max-width:900px}
+main{padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:16px;align-content:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+button{background:#222b36;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button.go{background:var(--acc);color:#04111f;border:0;font-weight:600}button.ok{background:var(--ok);color:#04111f;border:0;font-weight:600}
+button:disabled{opacity:.45;cursor:default}input[type=text],select{background:#0b0f14;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+input[type=text]{flex:1;min-width:200px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut)}
+.chips button{font-size:12px;padding:4px 9px;border-radius:12px}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.warn{color:var(--warn);border-color:var(--warn)}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid #202833;text-align:left;font-size:13px;vertical-align:top}
+.step{font-size:13px;padding:3px 0;display:flex;gap:8px}.step b{width:62px;color:var(--mut);font-weight:500}
+.msg{margin-top:10px;padding:8px 10px;border-radius:6px;border:1px solid var(--line)}.msg.ok{border-color:var(--ok)}.msg.bad{border-color:var(--bad)}
+code{font-size:12px}
+</style></head><body>
+<header><h1>Trading copilot: the model proposes, code previews, you confirm</h1>
+<p>Type an order in plain words. The copilot streams what it did, then shows an exact preview computed by code. Nothing is sent until you confirm, a retry never sends twice, and every step can be replayed. Synthetic market and account.</p></header>
+<main>
+<div class="col">
+ <div class="panel"><h2>1. Ask the copilot</h2>
+  <div class="row"><input type="text" id="text" value="Buy 100 NOVA at 41.60" maxlength="300" aria-label="order request"><button class="go" id="askbtn">Preview order</button></div>
+  <div class="row chips" style="margin-top:8px" id="chips"></div>
+  <div class="row" style="margin-top:8px"><label><input type="checkbox" id="model" checked> Use the language model</label>
+   <label>Signed in as <select id="role"><option value="trader">trader</option><option value="viewer">read-only analyst</option></select></label>
+   <label><input type="checkbox" id="feed"> Break the primary quote feed</label></div></div>
+ <div class="panel" id="stepsp" hidden><h2>Streamed tool calls</h2><div id="steps"></div></div>
+ <div class="panel" id="pvp" hidden><h2>2. Preview and confirm</h2><div id="why"></div><div id="pv"></div><div id="result"></div></div>
+ <div class="panel"><h2>3. Audit log</h2><div class="row"><button id="replaybtn">Replay the log</button><button id="tamperbtn">Edit a record, then replay</button><span class="mut">Replay recomputes every preview from its recorded inputs.</span></div><div id="replay"></div><div id="log"></div></div>
+ <div class="panel"><h2>4. Eval and release gate</h2><div class="row"><button id="evbtn">Run the eval</button><label class="mut">Switch a safeguard off: <select id="brk"><option value="">none</option></select></label><span id="evsum"></span></div><div id="evout"></div></div>
+</div>
+<div class="col">
+ <div class="panel"><h2>Account</h2><div id="acct"></div></div>
+ <div class="panel"><h2>Market</h2><div id="mkt"></div><div class="row" style="margin-top:8px"><button id="movebtn">Move prices +1.5%</button><button id="resetbtn">Reset demo</button></div></div>
+ <div class="panel"><h2>Orders</h2><div id="orders" class="mut">None yet.</div></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2));
+const $$=c=>(c<0?'-$':'$')+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let current=null;
+async function api(u,body){const r=await fetch(u,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':sid},body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail?.message||d.detail||('HTTP '+r.status));return d}
+const SAMPLES=['Buy 100 NOVA at 41.60','sell all my KITE','buy 10 NOVA 45 calls','buy 100 NOVA at 51','sell 500 NOVA','buy some NOVA','buy 50 NOVA limit 40','buy 10 HLTD'];
+$('#chips').innerHTML=SAMPLES.map(s=>`<button>${esc(s)}</button>`).join('');
+$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#text').value=e.target.textContent;ask()}};
+function state(s){$('#acct').innerHTML=`<table><tr><td>Cash</td><td>${$$(s.cash)}</td></tr><tr><td>Buying power</td><td>${$$(s.buying_power)}</td></tr>${Object.entries(s.positions).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
+ $('#mkt').innerHTML='<table><tr><th></th><th>Bid</th><th>Ask</th></tr>'+s.quotes.map(q=>`<tr><td>${q.symbol}</td><td>${$$(q.bid)}</td><td>${$$(q.ask)}</td></tr>`).join('')+'</table>';
+ $('#feed').checked=s.feed_down;
+ $('#orders').innerHTML=s.orders.length?'<table>'+s.orders.map(o=>`<tr><td><b>${o.order_id}</b><br>${o.side} ${o.qty} ${o.symbol} @ ${$$(o.price)}</td><td><span class="tag ${o.status==='filled'?'ok':o.status==='working'?'warn':''}">${o.status}</span><br>${o.status==='working'?`<button data-cancel="${o.preview_id}">Cancel</button>`:o.status==='filled'?`<button data-undo="${o.side==='buy'?'sell':'buy'} ${o.qty} ${o.symbol==='NOVA45C'?'NOVA 45 calls':o.symbol}">Reverse</button>`:''}</td></tr>`).join('')+'</table>':'None yet.'}
+$('#orders').onclick=async e=>{const c=e.target.dataset.cancel,u=e.target.dataset.undo;
+ if(u){$('#text').value=u;ask();return}
+ if(c){try{await api('/api/cancel',{preview_id:c,role:$('#role').value})}catch(x){alert(x.message)}await refresh()}};
+async function refresh(){state(await api('/api/state'));await showLog()}
+async function ask(){const text=$('#text').value.trim();if(!text)return;$('#askbtn').disabled=true;current=null;
+ $('#stepsp').hidden=false;$('#pvp').hidden=true;$('#steps').innerHTML='';$('#why').innerHTML='';$('#pv').innerHTML='';$('#result').innerHTML='';
+ try{const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json','x-session':sid},body:JSON.stringify({text,use_model:$('#model').checked,role:$('#role').value})});
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();lines.filter(Boolean).forEach(l=>event(JSON.parse(l)))}
+ }catch(x){$('#steps').insertAdjacentHTML('beforeend',`<div class="msg bad">${esc(x.message)}</div>`)}
+ $('#askbtn').disabled=false;await refresh()}
+function event(e){if(e.type==='step')$('#steps').insertAdjacentHTML('beforeend',`<div class="step"><b>${e.tool}</b><span class="tag ${e.ok?'ok':'bad'}">${e.ok?'ok':'failed'}</span><span>${esc(e.detail)}</span></div>`);
+ else if(e.type==='clarify'||e.type==='refused')$('#steps').insertAdjacentHTML('beforeend',`<div class="msg bad" id="clarify"><b>${e.type==='clarify'?'Needs one more detail':'Refused'}:</b> ${esc(e.message)}</div>`);
+ else if(e.type==='why'){$('#pvp').hidden=false;$('#why').insertAdjacentHTML('beforeend',`<div>${esc(e.text)}</div>`)}
+ else if(e.type==='preview'){current=e;const p=e.preview,o=p.order;
+  $('#pv').innerHTML=`<p class="mut" style="font-size:12px">[Q1] quote tick ${p.quote.version} · [A1] account version ${p.account.version} · [R1] desk order limit</p>
+  <table><tr><th>Order</th><td>${o.side} ${o.qty} ${o.symbol} ${o.limit_price==null?'at market':'limit '+$$(o.limit_price)}</td></tr>
+  <tr><th>Estimated value</th><td>${$$(p.notional)}</td></tr><tr><th>Buying power</th><td>${$$(p.buying_power_before)} → ${$$(p.buying_power_after)}</td></tr>
+  <tr><th>Position</th><td>${p.position_before} → ${p.position_after}</td></tr>
+  <tr><th>Risk checks</th><td>${p.checks.map(c=>`<div><span class="tag ${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</span> ${esc(c.detail)}</div>`).join('')}</td></tr>
+  <tr><th>Read by</th><td>${esc(e.read_by)}${e.model_note?` <span class="tag warn">${esc(e.model_note)}</span>`:''}</td></tr>
+  <tr><th>Preview hash</th><td><code>${p.hash.slice(0,16)}</code> <span class="mut">${e.preview_id}, trace ${e.trace}</span></td></tr></table>
+  <div class="row" style="margin-top:10px"><button class="ok" id="confirmbtn" ${p.allowed?'':'disabled'}>Confirm and send</button><button id="retrybtn" ${p.allowed?'':'disabled'}>Send it 5 times at once (bad network retry)</button></div>`;
+  $('#confirmbtn').onclick=()=>send(1);$('#retrybtn').onclick=()=>send(5)}}
+async function send(n){const body={preview_id:current.preview_id,hash:current.preview.hash,role:$('#role').value};
+ const out=await Promise.allSettled(Array.from({length:n},()=>api('/api/confirm',body)));
+ const good=out.filter(x=>x.status==='fulfilled').map(x=>x.value),bad=out.find(x=>x.status==='rejected');
+ if(good.length){const ids=[...new Set(good.map(g=>g.order_id))];
+  $('#result').innerHTML=`<div class="msg ok">${n} request${n>1?'s':''}, <b>${ids.length} order</b>: ${ids.join(', ')} ${good[0].status}.${good.filter(g=>g.replayed).length?` ${good.filter(g=>g.replayed).length} repeat${good.filter(g=>g.replayed).length>1?'s':''} got the original order back.`:''}</div>`}
+ else $('#result').innerHTML=`<div class="msg bad"><b>Not sent:</b> ${esc(bad.reason.message)}</div>`;
+ await refresh()}
+async function showLog(){const d=await api('/api/audit');
+ $('#log').innerHTML=d.entries.length?'<table><tr><th>#</th><th>Event</th><th>Who</th><th>Detail</th><th>Hash</th></tr>'+d.entries.slice(-12).map(e=>{const x=e.data;
+  const t=e.kind==='preview'?`${x.preview_id} "${x.text}" ${x.preview.allowed?'allowed':'refused by risk checks'}`:e.kind==='order'?`${x.order_id} ${x.side} ${x.qty} ${x.symbol}`:e.kind==='question'?x.answer:`${x.preview_id} ${x.code||''}`;
+  return `<tr><td>${e.seq}</td><td>${e.kind}</td><td>${e.actor}</td><td>${esc(t)}</td><td><code>${e.hash.slice(0,8)}</code></td></tr>`}).join('')+'</table>':'<p class="mut">Empty.</p>'}
+function replayView(r,pre){$('#replay').innerHTML=`<div class="msg ${r.ok?'ok':'bad'}">${pre||''}<b>${r.ok?'Replay matches':'Replay failed'}</b>: ${r.entries} entries, ${r.previews_recomputed} previews recomputed, ${r.orders} orders.${r.problems.map(p=>'<br>'+esc(p)).join('')}</div>`}
+$('#replaybtn').onclick=async()=>replayView((await api('/api/audit')).replay);
+$('#tamperbtn').onclick=async()=>{try{const d=await api('/api/audit/tamper');replayView(d.replay,`Added 900 to the quantity in a copy of entry ${d.edited_entry}. `)}catch(x){$('#replay').innerHTML=`<div class="msg bad">${esc(x.message)}</div>`}};
+async function runEval(){$('#evsum').textContent='running...';const d=await api('/api/eval?disable='+$('#brk').value);
+ $('#evsum').innerHTML=`<span class="tag ${d.gate==='PASS'?'ok':'bad'}">gate ${d.gate}</span> ${d.passed}/${d.total}`;
+ $('#evout').innerHTML='<table><tr><th>Kind of case</th><th>Passed</th></tr>'+Object.entries(d.groups).map(([g,[a,b]])=>`<tr><td>${g}</td><td>${a}/${b}</td></tr>`).join('')+'</table>'+d.cases.filter(c=>!c.pass).map(c=>`<div class="msg bad">${esc(c.case)}: expected ${esc(c.expected)}, got ${esc(c.got)}</div>`).join('')}
+$('#evbtn').onclick=runEval;
+$('#askbtn').onclick=ask;$('#text').onkeydown=e=>{if(e.key==='Enter')ask()};
+$('#movebtn').onclick=async()=>{await api('/api/market/move',{});await refresh()};
+$('#feed').onchange=async()=>state(await api('/api/feed',{feed_down:$('#feed').checked}));
+$('#resetbtn').onclick=async()=>{await api('/api/reset',{});location.reload()};
+(async()=>{const d=await api('/api/eval');$('#brk').innerHTML+=d.guards.map(g=>`<option>${g}</option>`).join('');await refresh()})();
+</script></body></html>
