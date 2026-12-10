@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment and scheduling replay desk</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a333f;--t:#e6ebf1;--m:#93a1b3;--a:#5aa9ff;--r:#ff6b6b;--g:#4cd08a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}
+.m{color:var(--m)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;overflow-x:auto}
+button{background:#222b36;color:var(--t);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--a)}button.go{background:var(--a);color:#06121f;border:0;font-weight:600}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}th{color:var(--m);font-weight:500}
+.ok{color:var(--g)}.no{color:var(--r)}pre{white-space:pre-wrap;background:#0b0e12;padding:10px;border-radius:6px;font:12.5px ui-monospace,monospace}
+input{background:#0b0e12;color:var(--t);border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit}.hide{display:none}a{color:var(--a)}details{margin-top:8px}
+</style></head><body><main>
+<h1>Payment and scheduling replay desk</h1>
+<div class="m">One morning at a three-office dental group. Bookings, cancellations, copays and refunds arrive as events: some twice, some out of order, and the card processor has just changed its payload. Does every practice's ledger still match the money that moved? All data is made up.</div>
+
+<div class="card"><h2>1. The same events, two consumers</h2><table id="score"></table>
+<div class="m" style="margin-top:8px">Ledger lines that disagree with the processor's file:</div><table id="diffs"></table>
+<details><summary>What the safe consumer did with each unusual event</summary><table id="log"></table></details></div>
+
+<div class="card"><h2>2. Dead letters: the processor changed its payload</h2><div id="dead" class="m"></div><pre id="payload"></pre>
+<div class="row"><button class="go" id="ask">Ask the model how to read it</button><button id="wrong">Try a wrong mapping</button></div><div id="prop"></div></div>
+
+<div class="card hide" id="plancard"><h2>3. Change plan, then replay (needs a named approver)</h2><table id="plan"></table>
+<div class="row" style="margin-top:10px"><label>Approver <input id="who" value="payments lead" maxlength="40"></label><button class="go" id="replay">Replay the dead letters</button></div><div id="after"></div></div>
+
+<div class="card"><h2>Check the checker</h2><button id="ev">Run the eval</button><div id="evout"></div></div>
+<p class="m">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/practice-event-replay-desk#technical-details" target="_blank">README, technical details</a></p>
+</main><script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=c=>'$'+(c/100).toFixed(2);
+const table=(head,rows)=>'<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const cls=(v,good)=>`<span class="${good?'ok':'no'}">${v}</span>`;
+let current=null;
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:undefined);if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(typeof e.detail==='string'?e.detail:'request failed ('+r.status+')')}return r.json()}
+async function load(){const d=await api('/api/day'),n=d.naive,h=d.hardened;
+ const line=(label,k,f,good)=>[label,cls(f(n[k]),good(n[k])),cls(f(h[k]),good(h[k]))];
+ $('score').innerHTML=table([`${d.events} events`,'Naive consumer','Safe consumer'],[
+  line('Ledger lines that are wrong (target 0)','wrong_balances',v=>v,v=>!v),
+  line('Money mis-stated','dollars_off_cents',usd,v=>!v),
+  line('Events applied within 60 seconds (SLO 99%)','on_time_pct',v=>v+'%',v=>v>=99),
+  line('Set aside instead of guessed at','dead_letters',v=>v,v=>!v)]);
+ const nr=Object.fromEntries(d.naive_rows.map(r=>[r.appt,r])),hr=Object.fromEntries(d.hardened_rows.map(r=>[r.appt,r]));
+ $('diffs').innerHTML=table(['Visit','Office','Money that moved','Naive ledger','Safe ledger'],[...new Set([...Object.keys(nr),...Object.keys(hr)])].sort().map(a=>{const r=nr[a]||hr[a];
+  return [`${a} ${esc(r.patient)}`,esc(r.office),usd(r.processor_cents),nr[a]?cls(usd(nr[a].ledger_cents)+' '+nr[a].kind,false):cls('matches',true),hr[a]?cls(usd(hr[a].ledger_cents)+' '+hr[a].kind,false):cls('matches',true)]}));
+ $('log').innerHTML=table(['Event','Visit','Outcome','Why'],d.log.map(l=>[esc(l.type),l.appt,l.outcome,esc(l.why)]));
+ $('dead').textContent=`${d.dead.length} payments are in the dead-letter queue (${d.dead.map(x=>x.appt).join(', ')}). The naive consumer posted them as $0 without an error. Here is one:`;
+ $('payload').textContent=JSON.stringify(d.dead[0].payload,null,1)}
+function show(m,v){const rows=table(['Visit','Mapping reads','Booked copay','Result'],v.rows.map(r=>[r.appt,r.read_cents==null?'nothing':usd(r.read_cents),usd(r.booked_cents),cls(r.match?'match':'mismatch',r.match)]));
+ return `<p>Mapping: <code>${esc(m.path)}</code> × ${esc(m.multiply)}. Code check: ${cls(v.accepted?'ACCEPTED':'REJECTED',v.accepted)}, ${esc(v.reason)}.</p><table>${rows}</table>`}
+async function gate(m){const d=await api('/api/check',m);current=d.check.accepted?m:null;$('after').innerHTML='';
+ $('plancard').classList.toggle('hide',!d.plan);
+ if(d.plan){const p=d.plan;$('plan').innerHTML=table(['',''],[['In business terms',p.business],['Validation',p.validate],['Rollout',p.rollout],['Rollback',p.rollback],['Test added',p.test],['Tradeoff',p.tradeoff]].map(r=>r.map(esc)))}
+ return d}
+$('ask').onclick=async()=>{$('ask').disabled=true;$('prop').innerHTML='<p class="m">Asking. The free CPU model can take up to 30 seconds.</p>';
+ try{const d=await api('/api/propose',{}),m=d.model;
+ const who=d.source==='model'?`Proposed by the model <span class="m">(${esc(m.label)}, tier ${esc(m.tier)})</span>.`:m.used?`<span class="no">Model answer rejected by code: ${esc(m.rejected)}.</span> Using the fixed-rules mapping instead. <span class="m">(${esc(m.label)}, tier ${esc(m.tier)})</span>`:`<span class="m">${esc(m.note)}. This mapping comes from fixed rules.</span>`;
+ $('prop').innerHTML=`<p>${who}</p>`+show(d.mapping,d.check);await gate(d.mapping)}
+ catch(e){$('prop').textContent=e.message}finally{$('ask').disabled=false}};
+$('wrong').onclick=async()=>{const m={path:'amount.decimal',multiply:1};try{const d=await gate(m);$('prop').innerHTML='<p>A plausible mistake: dollars read as cents.</p>'+show(m,d.check)+'<p class="m">No plan and no replay for a mapping that fails the check.</p>'}catch(e){$('prop').textContent=e.message}};
+$('replay').onclick=async()=>{if(!current)return;$('replay').disabled=true;
+ try{const d=await api('/api/replay',{...current,approver:$('who').value}),a=d.after;
+ $('after').innerHTML=`<p class="ok" id="done">Approved by ${esc(d.approver)}. ${d.changed} ledger lines corrected; ${a.wrong_balances} wrong lines left; ${a.dead_letters} dead letters left.</p>
+ <p>Replayed the whole morning a second time: <b>${d.second_replay_changed}</b> balances changed.</p>
+ <p>On-time SLO for the day stays at <b>${a.on_time_pct}%</b>: replaying fixes the money, not the lateness.</p>`+
+ d.needs_person.map(p=>`<p><b>Still needs a person:</b> ${p.appt} ${esc(p.patient)}, ${esc(p.office)}, ${usd(p.cents)} ${esc(p.why)}.</p>`).join('')}
+ catch(e){$('after').textContent=e.message}finally{$('replay').disabled=false}};
+$('ev').onclick=async()=>{const d=await api('/api/eval');$('evout').innerHTML=`<p>${d.passed} of ${d.total} pass.</p><table>${table(['Case','Expected','Got'],d.rows.map(r=>[esc(r.case),r.expected,cls(r.got,r.got===r.expected)]))}</table>`};
+load().catch(e=>$('score').textContent=e.message);
+</script></body></html>
