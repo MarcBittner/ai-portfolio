@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed model installer</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:0 4px 2px 0}
+.critical,.high,.fail,.bad,.block{color:var(--bad);border-color:var(--bad)}.medium,.warn,.flag{color:var(--warn);border-color:var(--warn)}.low{color:var(--acc);border-color:var(--acc)}.ok,.pass,.allow{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:380px}
+.dim{color:var(--dim)}.err{color:var(--bad)}.hidden{display:none}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px monospace}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.status{font-size:16px;font-weight:700;margin:6px 0}mark{background:#5a1d1d;color:var(--fg);border-radius:3px;padding:0 2px}
+h3{font-size:14px;margin:8px 0 4px}p,.card{overflow-wrap:anywhere}.grid>div{min-width:0}td,th{overflow-wrap:anywhere}input,button{max-width:100%}.badge{white-space:normal}summary{cursor:pointer;margin:6px 0}table{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>Sealed model installer</h1>
+<p>Installs a drug-discovery model service inside a partner's own locked-down environment, with no data leaving, then hands the partner a signed security report it can check for itself. Code decides every verdict; the language model only words answers from the report. The partners and the install are synthetic. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/sealed-model-installer#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) The installer's defaults are loaded: seven checks fail, and the table shows every connection that would leave. 2) Press <b>Seal this install</b>: all checks pass. 3) Type your name and press <b>Approve and install</b>. 4) Press <b>Verify report</b>, then alter it three ways and watch each one get rejected. 5) Ask the report a security question, then ask whether the vendor is SOC 2 certified: it declines.</div>
+<div class="bar" id="cbar"></div>
+<h2>1. Pre-install check</h2>
+<div id="plan"><p class="dim">Loading…</p></div>
+<details><summary class="dim">Partner environment file (editable)</summary><textarea id="env" rows="16" spellcheck="false"></textarea><div class="bar"><button class="s" id="recheck">Check this file</button></div></details>
+<h2>2. Install</h2>
+<div class="bar"><input id="who" placeholder="your name (partner security approver)" style="background:#0b0f14;color:#e6edf3;border:1px solid #2a3541;border-radius:6px;padding:7px;width:280px"><button class="p" id="install" disabled>Approve and install</button><span id="imsg" class="dim"></span></div>
+<div id="evidence"></div>
+<div id="after" class="hidden">
+<h2>3. Security report the partner can check</h2>
+<div id="claims"></div>
+<div class="bar"><button class="p" id="verify">Verify report</button><button class="s" data-change="add-connection">Add a hidden outbound connection</button><button class="s" data-change="hide-evidence">Remove a piece of evidence</button><button class="s" data-change="resign">Edit and re-sign with another key</button><button class="s" id="download">Download report</button></div>
+<div id="vout"></div>
+<h2>4. Ask the report</h2>
+<div class="bar" id="qbar"></div>
+<div class="bar"><input id="q" placeholder="a security reviewer's question" style="background:#0b0f14;color:#e6edf3;border:1px solid #2a3541;border-radius:6px;padding:7px;width:420px;max-width:100%"><button class="p" id="ask">Ask</button></div>
+<div id="aout"></div>
+</div>
+<h2>Eval</h2>
+<div class="bar"><button class="s" id="eval">Run eval</button></div>
+<div id="evalbox"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let plan=null,report=null,key='',planned='';
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||(typeof j.detail==='string'?j.detail:'')||('HTTP '+r.status));return j}
+function table(head,rows){const t=el('table');const h=el('tr');head.forEach(x=>h.append(el('th','',x)));t.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(v=>{if(v instanceof Node){const td=el('td');td.append(v);tr.append(td)}else tr.append(el('td','',String(v)))});t.append(tr)});return t}
+const badge=(ok,a,b)=>el('span','badge '+(ok?'ok':'fail'),ok?a:b);
+function gate(){$('install').disabled=!(plan&&plan.ready&&$('who').value.trim()&&planned===$('env').value)}
+function reset(){report=null;$('after').classList.add('hidden');$('evidence').textContent='';$('vout').textContent='';$('aout').textContent='';$('imsg').textContent=''}
+async function check(){
+ reset();const box=$('plan');
+ try{const text=$('env').value;plan=await api('/api/plan',{text});planned=text}catch(e){plan=null;box.textContent='';box.append(el('div','status fail',e.message));gate();return}
+ box.textContent='';
+ const n=plan.findings.length;
+ box.append(el('div','status '+(plan.ready?'pass':'fail'),plan.partner+' · release '+plan.release+': '+(plan.ready?'all '+plan.checks.length+' checks pass. Ready for approval.':n+' of '+plan.checks.length+' checks fail. Install is refused.')));
+ if(n){const b=el('button','p','Seal this install');b.id='seal';b.onclick=async()=>{$('env').value=(await api('/api/seal',{text:$('env').value})).text;await check()};const bar=el('div','bar');bar.append(b,el('span','dim','applies each fix below, then runs every check again'));box.append(bar)}
+ const g=el('div','grid'),l=el('div'),r=el('div');
+ l.append(table(['check','result'],plan.checks.map(c=>[c.title,badge(c.status==='pass','pass','fail')])));
+ r.append(el('h3','','Connections this install would open'),table(['from','to','carries'],plan.connections.map(c=>[c.from,c.to,c.carries])));
+ r.append(el('h3','','Engines on GPUs'),table(['engine','needs','GPU'],plan.placement.map(p=>[p.engine,p.needs_gb+' GB','#'+p.gpu+' ('+p.gpu_gb+' GB)'])));
+ g.append(l,r);box.append(g);
+ plan.findings.forEach(f=>{const k=el('div','card');k.append(el('h3','',f.title),el('div','',f.detail),el('div','dim','Fix: '+f.fix));box.append(k)});
+ gate()}
+$('who').oninput=gate;$('env').oninput=gate;$('recheck').onclick=check;
+$('install').onclick=async()=>{
+ try{report=await api('/api/install',{text:$('env').value,approver:$('who').value,plan_hash:plan.plan_hash})}catch(e){$('imsg').textContent=e.message;return}
+ $('imsg').textContent='Installed (simulated). '+report.body.evidence.length+' pieces of evidence recorded.';
+ const d=el('details');d.append(el('summary','dim','Evidence recorded during install'),table(['id','what happened'],report.body.evidence.map(e=>[e.id,e.text])));$('evidence').textContent='';$('evidence').append(d);
+ $('claims').textContent='';$('claims').append(table(['claim','result','evidence'],report.body.claims.map(c=>[c.statement,badge(c.holds,'holds','does not hold'),c.evidence.join(', ')])));
+ $('claims').append(el('p','dim','Signed with Ed25519. Public key: '+key));
+ $('after').classList.remove('hidden')};
+async function verify(change){
+ const out=$('vout');out.textContent='';
+ const v=await api('/api/verify',{report,change});
+ out.append(el('div','status '+(v.valid?'pass':'fail'),(change?'Altered copy: ':'Report as issued: ')+(v.valid?'VERIFIED':'REJECTED')));
+ out.append(table(['check','result','detail'],v.steps.map(s=>[s.step,badge(s.ok,'ok','failed'),s.detail])))}
+$('verify').onclick=()=>verify('');
+document.querySelectorAll('[data-change]').forEach(b=>b.onclick=()=>verify(b.dataset.change));
+$('download').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({public_key:key,...report},null,2)],{type:'application/json'}));a.download='install-security-report.json';a.click()};
+async function ask(q){
+ $('q').value=q;const out=$('aout');out.textContent='Reading the report…';
+ try{const a=await api('/api/ask',{report,question:q});out.textContent='';const c=el('div','card');
+  c.append(el('h3','',a.verdict),el('div','',a.text),el('span','badge '+(a.answered?'ok':'warn'),a.answered?'answered from '+a.citations.join(', '):'declined'),el('span','badge',a.source));out.append(c)}
+ catch(e){out.textContent=e.message}}
+$('ask').onclick=()=>{if($('q').value.trim())ask($('q').value.trim())};
+['Does any of our data leave our environment?','Can your support team log in to our cluster?','Are you SOC 2 certified?'].forEach(q=>{const b=el('button','s',q);b.onclick=()=>ask(q);$('qbar').append(b)});
+$('eval').onclick=async()=>{const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(table(['environment','expected failures','found','match','open after fixes'],j.environments.map(e=>[e.environment,e.expected.join(', ')||'none',e.found.join(', ')||'none',badge(e.match,'yes','no'),e.left_after_fixes])));
+ b.append(table(['question class','correct','total'],Object.entries(j.questions).map(([k,v])=>[k,v.correct,v.total])));
+ b.append(table(['gate','result'],Object.entries(j.gate).map(([k,v])=>[k,badge(v,'pass','fail')])));
+ b.append(el('div','status '+(j.passed?'pass':'fail'),'Regression gate: '+(j.passed?'PASS':'FAIL')))};
+(async()=>{const s=await api('/api/scenarios');key=s.public_key;
+ s.scenarios.forEach((c,i)=>{const b=el('button','s'+(i?'':' sel'),(i+1)+'. '+c.title);b.onclick=()=>{document.querySelectorAll('#cbar button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('env').value=c.text;check()};$('cbar').append(b)});
+ $('env').value=s.scenarios[0].text;await check()})();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
