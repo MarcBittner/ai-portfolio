@@ -3753,5 +3753,10 @@
     "name": "upload-match-review-queue",
     "tag": "A backend service for the part of content safety that has to be boring and dependable: files come in from several services, each is hashed and compared with a known list, and anything that matches waits for a person to look at it.",
     "url": "https://upload-match-review-queue.demo.tanglement.ai"
+  },
+  {
+    "name": "community-answer-finder",
+    "tag": "Hybrid keyword and meaning search over a Slack-style community with cited answers, idempotent event ingest, and an agent that plans the week's events for a person to approve.",
+    "url": "https://community-answer-finder.demo.tanglement.ai"
   }
 ]
