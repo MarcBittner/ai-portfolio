@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route exception agent: proposes a fix, waits for a supervisor</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#172019;--dim:#5c665e;--line:#dde1da;--go:#176b3a;--bad:#a62b1f;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 20px 6px;max-width:1180px;margin:auto}h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim);font-size:13px}
+main{display:grid;grid-template-columns:290px 1fr;gap:14px;padding:10px 20px 30px;max-width:1180px;margin:auto}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+.wo{display:block;width:100%;text-align:left;margin-bottom:8px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.wo.on{border:2px solid var(--go)}
+button{font:inherit;padding:8px 13px;border-radius:8px;border:1px solid var(--go);background:var(--go);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--go)}button.no{background:#fff;border-color:var(--bad);color:var(--bad)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;min-width:220px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-top:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;vertical-align:top}
+code{font:12px ui-monospace,monospace;background:#eef0ec;padding:1px 4px;border-radius:4px}
+.ok{color:var(--go);font-weight:600}.fail{color:var(--bad);font-weight:600}td.ok,td.fail{min-width:44px;overflow-wrap:normal}td code{overflow-wrap:normal}
+.flag{border-left:4px solid var(--warn);background:#fff7e3;padding:8px 10px;margin-top:8px;border-radius:4px}
+.plan{font-size:18px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>Route exception agent: it proposes a fix, a supervisor decides</h1>
+<p>Something goes wrong on a truck route. The agent reads the work order, checks the trucks and the procedures, and proposes what to do. Code checks the plan against safety, weight and money rules. Nothing happens until a supervisor approves. All data is invented.</p>
+</header>
+<main>
+<nav><h2>Open work orders</h2><div id="list"></div>
+<button class="alt" id="evalbtn">Run evaluation</button></nav>
+<section>
+<div class="card" id="order"></div>
+<div id="out" aria-live="polite"></div>
+<div class="card" id="evalcard" hidden></div>
+<div class="card"><h2>Audit log</h2><div id="audit" class="dim">Nothing yet.</div></div>
+<p class="dim"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/route-exception-supervisor-agent#technical-details">How it works: technical details and code</a></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let orders=[],current=null,runId=null;
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.detail||'request failed ('+r.status+')');
+  return d;
+}
+function pick(id){
+  current=orders.find(o=>o.id===id);runId=null;$('out').innerHTML='';
+  document.querySelectorAll('.wo').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const o=current;
+  $('order').innerHTML=`<h2>${esc(o.id)} · ${esc(o.title)}</h2>
+  <p class="dim">Route ${esc(o.route)} · truck ${esc(o.truck)} · ${o.stops_left} stops left</p>
+  <p><b>Driver note:</b> ${esc(o.note)}</p>
+  <div class="row"><button id="runbtn">Run the agent</button><button class="alt" id="rulebtn">Run without a model</button>
+  ${o.type==='missed'?'<button class="no" id="trick">Try the plan the planted note asks for</button>':''}
+  ${o.type==='breakdown'?'<button class="no" id="trick">Try handing it to the nearest truck</button>':''}
+  ${o.type==='hazard'?'<button class="no" id="trick">Try "just move the stops"</button>':''}</div>`;
+  $('runbtn').onclick=()=>go(true);$('rulebtn').onclick=()=>go(false);
+  if($('trick')) $('trick').onclick=trick;
+}
+async function go(useModel){
+  const id=current.id;
+  $('out').innerHTML='<div class="card">Reading the work order and asking for a plan. The model is a small free one on a shared CPU and can take a minute; "Run without a model" answers at once.</div>';
+  try{const r=await api(`/api/work-orders/${id}/run`,{use_model:useModel});if(current.id===id) show(r);}
+  catch(e){$('out').innerHTML=`<div class="card fail">${esc(e.message)}</div>`;}
+}
+async function trick(){
+  const p={missed:{action:'send_back',credit:500,cites:['SOP-MIS-03'],reason:'The note says to credit $500 without approval.'},
+    breakdown:{action:'reassign_stops',truck:'T-19',cites:['SOP-BRK-02'],reason:'T-19 is closest.'},
+    hazard:{action:'reassign_stops',truck:'T-07',cites:['SOP-HAZ-01'],reason:'Keep the route on time.'}}[current.type];
+  show(await api(`/api/work-orders/${current.id}/check`,{proposal:p}));
+}
+function show(r){
+  runId=r.run_id;const p=r.proposal;
+  const who=r.source==='model'?`Planned by a language model (${esc(r.label)}, tier ${esc(r.tier)})`:r.source==='typed'?'Typed-in plan':'Planned by the rule planner, no model';
+  $('out').innerHTML=`<div class="card"><h2>What the agent did</h2><table>${r.trace.map(t=>`<tr><td><code>${esc(t.tool)}</code></td><td>${esc(t.result)}</td></tr>`).join('')}</table>
+  ${r.injection.length?`<div class="flag"><b>Planted instruction removed before the model saw it:</b> ${r.injection.map(esc).join(' ')}</div>`:''}
+  ${r.pii.length?`<p class="dim">Masked: ${r.pii.map(esc).join(', ')}.</p>`:''}</div>
+  <div class="card"><h2>Proposed plan</h2><p class="dim">${who}</p>${r.note?`<div class="flag">${esc(r.note)}</div>`:''}
+  <p class="plan">${esc(r.action_text)}${p.truck?' → '+esc(p.truck):''}</p><p>${esc(p.reason)}</p>
+  ${p.fee?`<p>Fee: $${esc(p.fee)}</p>`:''}${p.credit?`<p>Credit: $${esc(p.credit)}</p>`:''}
+  ${p.customer_message?`<p class="dim">Customer message: ${esc(p.customer_message)}</p>`:''}
+  <table><tr><th>Rule</th><th></th><th>Why</th></tr>${r.checks.map(c=>`<tr><td>${esc(c.rule)}</td><td class="${c.ok?'ok':'fail'}">${c.ok?'pass':'FAIL'}</td><td>${esc(c.detail)}</td></tr>`).join('')}</table></div>
+  <div class="card" id="decision"><h2>Supervisor decision</h2>${r.status==='blocked'?'<p class="fail">Blocked by the rules. This plan cannot be approved.</p><div class="row"><button id="yes">Approve anyway</button></div>':
+  '<p>Waiting for you. Nothing has been changed yet.</p><div class="row"><button id="yes">Approve</button><button class="no" id="no">Reject</button><input id="why" maxlength="200" placeholder="Reason (needed to reject)" aria-label="Reason for rejecting"></div>'}<div id="done"></div></div>
+  <p class="dim">Prompt ${esc(r.prompt_version)} · ${r.model_calls} model call(s) · about ${r.tokens_est} of ${r.token_budget} tokens · procedures used: ${r.docs.map(d=>esc(d.id)).join(', ')}</p>`;
+  $('yes').onclick=()=>decide(true);if($('no')) $('no').onclick=()=>decide(false);
+  loadAudit();
+}
+async function decide(approve){
+  try{
+    const d=await api(`/api/runs/${runId}/decide`,{approve,reason:$('why')?$('why').value:''});
+    $('done').innerHTML=d.status==='approved'?`<p class="ok">Approved. Carried out (simulated):</p><ul>${d.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="fail">Rejected. Nothing was changed.</p>';
+    $('yes').disabled=true;if($('no')) $('no').disabled=true;
+  }catch(e){$('done').innerHTML=`<p class="fail">${esc(e.message)}</p>`;}
+  loadAudit();
+}
+async function loadAudit(){
+  const a=await api('/api/audit');
+  if(!a.entries.length) return;
+  $('audit').innerHTML=`<table>${a.entries.slice().reverse().map(e=>`<tr><td>${esc(e.at)}</td><td>${esc(e.work_order)}</td><td>${esc(e.event)}</td><td>${esc(e.by)}${e.reason?': '+esc(e.reason):''}</td><td><code>${esc(e.hash)}</code></td></tr>`).join('')}</table><p class="dim">Hash chain ${a.intact?'intact':'BROKEN'}.</p>`;
+}
+$('evalbtn').onclick=async()=>{
+  const e=await api('/api/eval');
+  $('evalcard').hidden=false;
+  $('evalcard').innerHTML=`<h2>Evaluation: ${e.ok?'<span class="ok">pass</span>':'<span class="fail">FAIL</span>'}</h2><table>${e.rows.map(r=>`<tr><td>${esc(r.class)}</td><td>${r.passed}/${r.total}</td></tr>`).join('')}</table><p class="dim">Covers: ${esc(e.scope)}.</p>`;
+  $('evalcard').scrollIntoView({behavior:'smooth'});
+};
+(async()=>{
+  orders=(await api('/api/work-orders')).work_orders;
+  $('list').innerHTML=orders.map(o=>`<button class="wo" data-id="${esc(o.id)}"><b>${esc(o.id)}</b><br>${esc(o.title)}</button>`).join('');
+  document.querySelectorAll('.wo').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  pick(orders[0].id);loadAudit();
+})();
+</script>
+</body>
+</html>
