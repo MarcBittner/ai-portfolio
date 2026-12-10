@@ -18,6 +18,8 @@ builder.WebHost.ConfigureKestrel(k =>
     k.AddServerHeader = false;
     k.Limits.MaxRequestBodySize = Hosting.MaxBodyBytes;
 });
+// Hosted in-process by IIS, Kestrel's limit does not apply.
+builder.Services.Configure<IISServerOptions>(o => o.MaxRequestBodySize = Hosting.MaxBodyBytes);
 
 string? connectionString = null;
 if (kind == "sqlserver")
