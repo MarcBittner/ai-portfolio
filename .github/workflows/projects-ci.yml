@@ -1106,3 +1106,16 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - run: go run . eval
+
+  issue-to-ship-agent:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/issue-to-ship-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
