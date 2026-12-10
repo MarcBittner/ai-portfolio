@@ -44,7 +44,7 @@ function result(r,payload){$('#detail').className='panel';
  <div><b>Gate decision:</b> ${esc(r.reason)}. ${r.merges_itself?'<span class="yes">Merges itself.</span>':r.lane==='MERGE'?`<span class="no">Held: agents are at phase ${r.phase}.</span>`:''}</div>
  ${r.findings.map(f=>`<div class="note"><span class="no">${f.rule}</span> ${esc(f.why)}<br><code>${esc(f.path)} : ${esc(f.line)}</code><br><b>Fix:</b> ${esc(f.fix)}</div>`).join('')}
  <p><button id="ask">Ask a second model to review it</button></p><div id="rv"></div>`;
- $('#ask').onclick=async()=>{const b=$('#ask');b.disabled=true;$('#rv').innerHTML='<span class="mut">Asking (the free model can take 30 seconds)…</span>';
+ $('#ask').onclick=async()=>{const b=$('#ask');b.disabled=true;$('#rv').innerHTML='<span class="mut">Asking (the free model can take a minute)…</span>';
   try{const m=await api('/api/review',payload);const el=$('#rv');if(!el)return;el.innerHTML=`<div class="mut">Answered by: ${esc(m.source)}</div>${m.concerns.map(c=>`<div class="note"><b>${esc(c.risk)}</b><br><code>${esc(c.path)} : ${esc(c.quote)}</code></div>`).join('')||'<div>No concern with a quote that checks out.</div>'}${m.rejected.map(x=>`<div class="mut">Thrown away: ${esc(x)}.</div>`).join('')}<div>Lane before: ${badge(m.lane_before)} after: ${badge(m.lane_after)} <span class="mut">A model can tighten the lane, never loosen it.</span></div>`}catch(e){$('#rv').innerHTML=`<span class="no">${esc(e.message)}</span>`}b.disabled=false}}
 async function show(id){sel=id;drawQ();const n=wait('Checking…');try{const r=await api('/api/prs/'+id);if(n===seq)result(r,{id})}catch(e){fail(e)}}
 function phaseView(p,steps){sel=null;drawQ();$('#detail').className='panel';
