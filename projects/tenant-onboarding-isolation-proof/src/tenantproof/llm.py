@@ -9,7 +9,7 @@ import time
 import urllib.error
 import urllib.request
 
-TIMEOUT = 25
+TIMEOUT = 60
 BUSY_RETRIES, BUSY_WAIT = 1, 5
 
 

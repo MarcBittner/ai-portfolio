@@ -49,7 +49,7 @@ function rows(table,head,data){table.textContent='';const h=el('tr');head.forEac
 const mark=ok=>({v:ok?'pass':'FAIL',c:ok?'ok':'bad'});
 function status(s,by){$('status').textContent='Status: '+s+(by&&by.length?'. Failed: '+by.join(', '):'');$('status').className=s==='blocked'?'bad':s.startsWith('onboarded')?'ok':'';
  $('approve').disabled=s!=='awaiting approval';$('offboard').disabled=!s.startsWith('onboarded')}
-$('go').onclick=async()=>{$('go').disabled=true;$('err').textContent='';$('busy').textContent='Running (a small CPU model reads the request; up to 20 seconds)…';
+$('go').onclick=async()=>{$('go').disabled=true;$('err').textContent='';$('busy').textContent='Running (a small CPU model reads the request; up to a minute)…';
  try{const j=await api('/api/run',{session:sid,request:$('req').value,fault:$('fault').value});$('result').hidden=false;$('off').textContent='';$('acterr').textContent='';$('adrbox').hidden=true;$('adrtier').textContent='';
   status(j.status,j.blocked_by);
   rows($('tests'),['area','test','controls','result','detail'],j.tests.map(t=>[t.domain,t.title,t.controls.join(', '),mark(t.ok),t.detail]));
