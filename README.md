@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 614 demos run as free
+environment variables. All 616 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 614 demos run as **free live demos on Render**. The LLM-backed demos route
+All 616 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -795,6 +795,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 609 | **pharmacy-claim-reject-desk** | When an insurer rejects a prescription, someone at the counter has to work out why, fix it, and tell the right person. | Python · UI · LLM | [open ↗](https://pharmacy-claim-reject-desk.demo.tanglement.ai) | [README](projects/pharmacy-claim-reject-desk/README.md) |
 | 610 | **quote-api-release-gate** | A team that ships small changes every day needs to know which small change is not small. In an insurance quoting API, a tidy-up can quietly change a premium, show one agency another agency's quotes, break a client or slow every list. | FastAPI · UI · LLM | [open ↗](https://quote-api-release-gate.demo.tanglement.ai) | [README](projects/quote-api-release-gate/README.md) |
 | 611 | **trade-copilot-order-preview** | A copilot that can place orders is only usable if a trader can trust every action it takes. | FastAPI · UI · LLM | [open ↗](https://trade-copilot-order-preview.demo.tanglement.ai) | [README](projects/trade-copilot-order-preview/README.md) |
+| 612 | **route-exception-supervisor-agent** | A truck breaks down with 62 homes still to collect. A dumpster is blocked for the third time. | FastAPI · UI · LLM | [open ↗](https://route-exception-supervisor-agent.demo.tanglement.ai) | [README](projects/route-exception-supervisor-agent/README.md) |
+| 613 | **sculpture-fleet-health-board** | Hundreds of Linux controllers drive kinetic sculptures on other people's networks, and each one calls home over a VPN. | FastAPI · UI · LLM | [open ↗](https://sculpture-fleet-health-board.demo.tanglement.ai) | [README](projects/sculpture-fleet-health-board/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
