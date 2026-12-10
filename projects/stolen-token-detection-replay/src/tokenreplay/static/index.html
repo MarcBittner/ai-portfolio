@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stolen token detection replay</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0;overflow-x:auto}
+h2{font-size:14px;margin:0 0 8px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+button{background:#21303f;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;margin:0 6px 6px 0;font:inherit}
+button:hover{border-color:var(--acc)}button.go{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+.m{display:inline-block;margin:0 22px 8px 0}.m b{display:block;font-size:20px}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+pre{background:#0f1419;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;font-size:12px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px}
+</style></head><body><main>
+<h1>Stolen token detection replay</h1>
+<p class="sub">A session token is stolen and replayed across identity, cloud and build logs. Detections written as tested code catch it, a gate stops noise tuning from hiding it, and an analyst approves the revoke. All data is invented.</p>
+<div class="card"><h2>1 · Replay the day</h2><div id="metrics"></div><div id="blind"></div>
+<label><input type="checkbox" id="nocloud"> Cloud audit logs stop arriving</label>
+<table id="alerts"></table></div>
+<div class="card"><h2>2 · Cut the noise without losing the attack</h2><p class="dim">Each button is a proposed pull request against the detections. It merges only if tests pass, every attack still alerts and noise goes down.</p><div id="tunings"></div><div id="gate"></div></div>
+<div class="card"><h2>3 · Triage a session, then approve the response</h2><div id="sessions"></div><div id="triage"></div></div>
+<div class="card"><h2>4 · Detections: code, coverage and known misses</h2><div id="dets"></div></div>
+<div class="card"><h2>Evaluation</h2><button id="ev">Run evaluation</button><button id="reset">Reset the page</button><div id="evr"></div></div>
+</main><script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const V=Math.random().toString(36).slice(2);
+const api=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({visitor:V,...b})}:{}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
+const checks=c=>`<table>${c.map(x=>`<tr><td class="${x.ok?'ok':'bad'}">${x.ok?'pass':'FAIL'}</td><td>${E(x.check)}</td><td class="dim">${E(x.detail)}</td></tr>`).join('')}</table>`;
+const m=(l,v,c)=>`<span class="m"><span class="dim">${l}</span><b class="${c||''}">${E(v)}</b></span>`;
+async function replay(){const r=await api('/api/replay',{offline:$('nocloud').checked?['cloud']:[]});
+ $('metrics').innerHTML=m('Attack events caught',r.caught+' of '+r.attack_events,r.missed.length?'bad':'ok')+m('False alerts',r.false_alerts,r.false_alerts?'warn':'ok')+m('Tuning merged',r.applied.length);
+ $('blind').innerHTML=r.blind.map(b=>`<p class="bad">Blind spot: ${E(b)}</p>`).join('');
+ $('alerts').innerHTML='<tr><th>Time</th><th>Severity</th><th>Alert</th><th>Rule</th><th>Answer key</th></tr>'+r.alerts.map(a=>`<tr><td>${a.time}</td><td>${a.severity}</td><td>${E(a.title)}</td><td class="dim">${E(a.rule)}</td><td class="${a.truth==='attack'?'bad':'dim'}">${a.truth}</td></tr>`).join('');
+ const s=[...new Set(r.alerts.map(a=>a.session))];
+ $('sessions').innerHTML=s.map(x=>{const a=r.alerts.find(y=>y.session===x);return `<button data-s="${x}">${E(a.user)} · ${x}${r.revoked.includes(x)?' (revoked)':''}</button>`}).join('');
+ $('sessions').querySelectorAll('button').forEach(b=>b.onclick=()=>openSession(b.dataset.s))}
+async function openSession(s){$('triage').innerHTML='<p class="dim">Asking the model...</p>';
+ try{const r=await api('/api/triage',{session:s});const n=r.note;
+ $('triage').innerHTML=`<p><span class="tag ${n.verdict==='stolen token'?'bad':'ok'}">${E(n.verdict).toUpperCase()}</span> <span class="tag">written by ${E(r.source)}</span> <span class="dim">${E(r.why||'')}</span></p>
+ ${r.rejected?`<p class="warn">The model (${E(r.rejected.by)}) answered first and was rejected on: ${E(r.rejected.failed.join(', '))}.</p><pre>${E(JSON.stringify(r.rejected.note))}</pre>`:''}
+ <p>${E(n.summary||'')}</p><p class="dim">Evidence: ${E(n.cite.join(', '))}</p>${checks(r.checks)}
+ <p>Proposed: <b>${E(n.actions.join(', ')||'no action')}</b></p>
+ <button id="try">Attacker: use the token again</button><button class="go" id="rev">Approve and revoke (simulated)</button><div id="res"></div>`;
+ $('try').onclick=async()=>{const a=await api('/api/attacker',{session:s});$('res').innerHTML=`<p class="${a.status===401?'ok':'bad'}">HTTP ${a.status}: ${E(a.detail)}</p>`};
+ $('rev').onclick=async()=>{try{const o=await api('/api/revoke',{session:s});await replay();$('res').innerHTML=`<p class="ok">Done: ${E(o.done.join(', '))}</p><pre>${E(o.audit.join('\n'))}</pre>`}catch(e){$('res').innerHTML=`<p class="warn">${E(e.message)}</p>`}}
+ }catch(e){$('triage').innerHTML=`<p class="bad">${E(e.message)}</p>`}}
+async function gate(c){const g=await api('/api/gate',{change:c});
+ $('gate').innerHTML=`<p><b>${E(g.label)}</b> <span class="tag ${g.merge?'ok':'bad'}">${g.merge?'CAN MERGE':'BLOCKED'}</span></p>${checks(g.checks)}${g.merge?'<p><button class="go" id="mg">Merge</button></p>':''}`;
+ if(g.merge)$('mg').onclick=async()=>{await api('/api/merge',{change:c});await replay();$('gate').innerHTML=`<p class="ok">Merged: ${E(g.label)}. The replay above is updated.</p>`}}
+$('nocloud').onchange=replay;
+$('reset').onclick=async()=>{await api('/api/reset',{});$('gate').innerHTML=$('triage').innerHTML='';$('nocloud').checked=false;replay()};
+$('ev').onclick=async()=>{const r=await api('/api/eval');$('evr').innerHTML=`<p>${Object.entries(r.summary).map(([k,s])=>`<span class="tag ${s.n==s.pass?'ok':'bad'}">${E(k)} ${s.pass}/${s.n}</span>`).join(' ')}</p><table>${r.rows.map(x=>`<tr><td>${E(x.class)}</td><td>${E(x.case)}</td><td class="${x.pass?'ok':'bad'}">${x.pass?'pass':'FAIL'}</td></tr>`).join('')}</table>`};
+api('/api/meta').then(d=>{$('tunings').innerHTML=d.tunings.map(t=>`<button data-c="${t.id}">${E(t.label)}</button>`).join('');
+ $('tunings').querySelectorAll('button').forEach(b=>b.onclick=()=>gate(b.dataset.c));
+ $('dets').innerHTML=d.detections.map(x=>`<p><b>${E(x.id)}</b> <span class="tag">${x.severity}</span><br>Covers: ${E(x.covers)}<br><span class="warn">Misses: ${E(x.misses)}</span></p><details><summary class="dim">Rule and tests</summary><pre>${E(x.code)}</pre></details>`).join('')});
+replay();
+</script></body></html>
