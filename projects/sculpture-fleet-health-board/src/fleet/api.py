@@ -49,7 +49,7 @@ def run_diagnose(body: DiagnoseIn, request: Request):
         raise HTTPException(404, "no open incident for that controller")
     forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
     result = diagnose.diagnose(body.controller, body.use_model, forwarded)
-    return {**result, "layers": domain.LAYERS}
+    return {**result, "layers": domain.LAYERS, "playbook": domain.ADVICE[result["answer"]["layer"]]}
 
 
 @app.post("/api/rollout")

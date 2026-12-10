@@ -15,6 +15,7 @@ Live: https://sculpture-fleet-health-board.demo.tanglement.ai
 ## Why it is built this way
 
 - A model can propose which layer failed, but the telemetry rules have to agree, every log line it cites has to exist, and it has to end in a recommendation. Otherwise the page shows the rule answer and says why.
+- The recommendation in bold is the written playbook for that layer. The model's own wording is shown under it, because a small model can name the right layer and still give weak advice.
 - The rules read from the outside in. A controller that cannot be reached says nothing about its motors, and a whole site going quiet at once points at the venue's network, not at twenty broken machines.
 - A controller is left alone during show hours, with an open fault, or with a certificate about to expire, because an update that strands it means a site visit.
 
