@@ -149,6 +149,7 @@
  "security-program-assessment-assistant": "A",
  "security-questionnaire-agent": "B",
  "serverless-gpu-console": "A",
+ "service-cert-rotation-desk": "A",
  "service-resolution-copilot": "B",
  "sharded-postgres-query-router": "B",
  "soc2-evidence-collector": "A",

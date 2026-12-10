@@ -718,6 +718,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 532 | **forensic-agent-eval-bench** | An AI agent investigates a computer after a security alert and says: compromised, clean, or can't tell. | FastAPI · UI · LLM | [open ↗](https://forensic-agent-eval-bench.demo.tanglement.ai) | [README](projects/forensic-agent-eval-bench/README.md) |
 | 533 | **ci-runner-farm-triage** | You run CI on your own hardware: Docker build hosts on bare metal and a self-hosted Kubernetes cluster, all Debian, configured with Puppet. | FastAPI · UI · LLM | [open ↗](https://ci-runner-farm-triage.demo.tanglement.ai) | [README](projects/ci-runner-farm-triage/README.md) |
 | 534 | **airgap-release-readiness** | Software that runs inside a customer's disconnected network has to work the first time: there is no internet, no shell access for the vendor, and no telemetry coming back. | FastAPI · UI · LLM | [open ↗](https://airgap-release-readiness.demo.tanglement.ai) | [README](projects/airgap-release-readiness/README.md) |
+| 535 | **service-cert-rotation-desk** | Finds service certificates that are expired, revoked or expiring, plans rotation as a Git change, and proves each one with a real TLS handshake before applying it. | Python · FastAPI · PKI · cert-manager · LLM | [open ↗](https://service-cert-rotation-desk.demo.tanglement.ai) | [README](projects/service-cert-rotation-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
