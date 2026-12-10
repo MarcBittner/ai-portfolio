@@ -18,7 +18,7 @@ def write(result: dict, visitor: str = "") -> dict:
                 f"{'Fix first: ' + breakers[0] if breakers else 'No single open fix cuts the path.'}")
     prompt = ("Rewrite for a security leader in three sentences. Keep every number exactly and add none. "
               + fallback)
-    out = llm.chat("You write red team summaries. Plain words.", prompt, fallback, visitor, max_tokens=160)
+    out = llm.chat("You write red team summaries. Plain words.", prompt, fallback, visitor, max_tokens=100)
     allowed = {str(n) for n in (len(f), crit, c["detected"], c["steps"])}
     if set(re.findall(r"\d+", out["text"])) - allowed:
         out = {"text": fallback, "tier": "offline",
