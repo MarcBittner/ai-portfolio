@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 703 demos run as free
+environment variables. All 705 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -166,7 +166,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 703 demos run as **free live demos on Render**. The LLM-backed demos route
+All 705 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -886,6 +886,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 698 | **platform-vuln-lasting-fix-desk** | A platform that hosts other companies' regulated apps gets findings from image scans, cloud config scans, dependency scans, penetration tests and on-call pages. | FastAPI · UI · LLM | [open ↗](https://platform-vuln-lasting-fix-desk.demo.tanglement.ai) | [README](projects/platform-vuln-lasting-fix-desk/README.md) |
 | 699 | **signup-billing-event-flow** | A paid membership signup, from the Join button to the first charge. The page shows what goes wrong when the network misbehaves, how fast three designs stay under load, and the written proposal for moving from one design to another. | TypeScript · Postgres · UI · LLM | [open ↗](https://signup-billing-event-flow.demo.tanglement.ai) | [README](projects/signup-billing-event-flow/README.md) |
 | 700 | **tenant-onboarding-isolation-proof** | One pipeline run puts a new tenant on a shared Google Cloud / GKE platform, then proves it cannot reach its neighbours. | FastAPI · UI · LLM | [open ↗](https://tenant-onboarding-isolation-proof.demo.tanglement.ai) | [README](projects/tenant-onboarding-isolation-proof/README.md) |
+| 701 | **attack-range-as-code** | A disposable copy of an AI support assistant, defined in one file. Rebuild it, replay the same prompt-injection and tool-abuse attacks, and see which security controls actually held. | FastAPI · UI · LLM | [open ↗](https://attack-range-as-code.demo.tanglement.ai) | [README](projects/attack-range-as-code/README.md) |
+| 702 | **drug-label-answer-gate** | An assistant that answers physicians' questions about a medicine, and the release gate that decides whether a change to it may ship. | FastAPI · UI · LLM | [open ↗](https://drug-label-answer-gate.demo.tanglement.ai) | [README](projects/drug-label-answer-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
