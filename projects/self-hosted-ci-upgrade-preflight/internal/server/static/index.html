@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-hosted CI upgrade preflight</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim)}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.on{border-color:var(--acc)}button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}
+main{padding:16px 20px;max-width:1200px;margin:auto}.hidden{display:none}.dim{color:var(--dim)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+.cards button{text-align:left}.cards b{display:block;margin-bottom:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.grid>div{min-width:0}
+.banner{font-size:16px;padding:12px;border-radius:8px;border:1px solid;margin-bottom:12px;background:var(--panel)}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:6px}
+.bad{color:var(--bad);border-color:var(--bad)}.good{color:var(--ok);border-color:var(--ok)}.warn{color:var(--warn);border-color:var(--warn)}
+pre,textarea{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
+textarea{width:100%;min-height:210px}pre{overflow:auto;max-height:340px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.cause{border-left:3px solid var(--bad);padding-left:10px;margin:10px 0}.sym{color:var(--dim);margin-left:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Self-hosted CI upgrade preflight</h1>
+<p>Your customer runs the CI server in a cluster you will never see. Check the upgrade before it starts, and when a rollout is already red, get from a wall of red pods to the root cause. Synthetic clusters. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/self-hosted-ci-upgrade-preflight#technical-details">Technical details</a></p>
+</header>
+<nav>
+<button class="on" data-tab="upgrade">Preflight an upgrade</button>
+<button data-tab="gate">Ship a service into the bundle</button>
+<button data-tab="evalrep">Eval</button>
+</nav>
+<main>
+<section id="upgrade">
+<div class="cards" id="installs"></div>
+<div id="out" class="dim">Loading...</div>
+</section>
+<section id="gate" class="hidden">
+<p>A product team adds a service to the self-hosted release. These are the things that pass in the vendor's cloud and break at a customer.</p>
+<div class="grid">
+<div><textarea id="manifest" spellcheck="false" aria-label="service manifest"></textarea>
+<div class="bar"><button class="p" id="b-gate">Run release gate</button><button id="b-fixed">Load the fixed manifest</button></div></div>
+<div id="gateout" class="dim">Press Run release gate.</div>
+</div>
+</section>
+<section id="evalrep" class="hidden"><div id="evalout" class="dim">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let data, cur;
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:undefined);
+  const j=await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j;}
+const cls=s=>s==='ready'?'good':s==='blocked'?'bad':'warn';
+const checkTable=cs=>'<table>'+cs.map(c=>`<tr><td><span class="badge ${c.ok?'good':'bad'}">${c.ok?'pass':'fail'}</span></td><td>${esc(c.name)}<br><span class="dim">${esc(c.detail)}</span></td></tr>`).join('')+'</table>';
+function causes(r){
+  if(!r.causes.length) return '<p class="dim">No workload is failing.</p>';
+  return r.causes.map(c=>`<div class="cause"><span class="badge ${c.code?'bad':'warn'}">${c.code?'root cause':'unexplained'}</span><b>${esc(c.component)}</b>: ${esc(c.title)}
+  <pre>${esc(c.state+'\n'+c.log)}</pre><div><b>Do this:</b> ${esc(c.action)}</div>
+  ${c.symptoms.length?'<div class="sym">Downstream symptoms, no separate fix needed:<br>'+c.symptoms.map(esc).join('<br>')+'</div>':''}</div>`).join('');
+}
+async function show(id){
+  cur=data.installs.find(i=>i.id===id);
+  document.querySelectorAll('#installs button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const r=await api('/api/run',{install:id});
+  const red=cur.rollout.filter(s=>!s.healthy).length, failed=r.findings.length;
+  $('#out').className='';
+  $('#out').innerHTML=`<div class="banner ${cls(r.status)}"><b>${esc(r.status.toUpperCase())}</b> · ${esc(cur.from)} to ${esc(data.target)} · ${red} workload(s) red · ${r.causes.length} root cause(s) · ${failed} check(s) failed</div>
+  <div class="grid"><div>
+  <div class="card"><h3>From symptom to root cause</h3>${causes(r)}</div>
+  <div class="card"><h3>Operator note</h3><div class="bar"><button class="p" id="b-note">Write it with the model</button></div><div id="note" class="dim">Code decides the cause. The model only writes it up.</div></div>
+  </div><div>
+  <div class="card"><h3>Preflight: ${r.checks.length-failed} of ${r.checks.length} pass</h3>${checkTable(r.checks)}</div>
+  <div class="card"><h3>Rollout as reported</h3><table>${cur.rollout.map(s=>`<tr><td><span class="badge ${s.healthy?'good':'bad'}">${esc(s.state)}</span></td><td>${esc(s.component)}</td></tr>`).join('')}</table></div>
+  </div></div>
+  <div class="card"><h3>Helm values: edit and check again</h3>
+  <p class="dim">${r.applied.length?'The fixed file clears '+esc(r.applied.join(', '))+'. '+r.remaining.length+' problem(s) need a person, not a values change.':'No values change to propose.'}</p>
+  <textarea id="vals" spellcheck="false" aria-label="values file">${esc(cur.values)}</textarea>
+  <div class="bar"><button id="b-fix">Load the fixed values</button><button class="p" id="b-check">Check these values</button></div><div id="vout"></div></div>
+  <div class="card"><h3>Support bundle (credentials masked)</h3><details><summary>Show what the operator would send</summary><pre>${esc(r.bundle)}</pre></details></div>`;
+  $('#b-fix').onclick=()=>{$('#vals').value=r.fixedValues;$('#vout').innerHTML='<p class="dim">Loaded. Press Check these values.</p>';};
+  $('#b-check').onclick=async()=>{try{const v=await api('/api/run',{install:id,values:$('#vals').value});
+    $('#vout').innerHTML=`<div class="banner ${cls(v.status)}">${v.findings.length?'Still failing: '+esc(v.findings.map(f=>f.title+'. '+f.action).join(' | ')):'Every check passes on these values.'}</div>`;
+  }catch(e){$('#vout').innerHTML=`<div class="banner bad">${esc(e.message)}</div>`;}};
+  $('#b-note').onclick=async()=>{const b=$('#b-note'),n=$('#note');b.disabled=true;n.textContent='Asking the model. A small free model can take up to a minute.';
+    try{const x=await api('/api/note',{install:id});n.className='';n.innerHTML=`<p>${esc(x.text)}</p><div class="dim">Written by: ${esc(x.tier)} tier. ${esc(x.label)}</div>`;}
+    catch(e){n.textContent='Unavailable: '+e.message;}b.disabled=false;};
+}
+$('#b-gate').onclick=async()=>{try{const g=await api('/api/gate',{manifest:$('#manifest').value});
+  $('#gateout').className='';$('#gateout').innerHTML=`<div class="banner ${g.pass?'good':'bad'}"><b>${esc(g.service)}: ${g.pass?'can ship':'blocked from the release'}</b></div><div class="card">${checkTable(g.checks)}</div>`;
+}catch(e){$('#gateout').innerHTML=`<div class="banner bad">${esc(e.message)}</div>`;}};
+$('#b-fixed').onclick=()=>{$('#manifest').value=data.fixedService;$('#b-gate').click();};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));
+  if(b.dataset.tab==='evalrep'){const e=await api('/api/eval');$('#evalout').className='';
+    $('#evalout').innerHTML=`<div class="banner ${e.pass?'good':'bad'}">${e.hit} of ${e.rows.length} cases give the expected root cause and status. Gate ${e.pass?'PASS':'FAIL'}.</div>
+    <p class="dim">Each case is one fault injected by hand into a healthy install, with the answer written down first. Two cases require the tool to say it cannot explain the failure. This checks the logic on known cases, not coverage of real clusters.</p>
+    <div class="card"><table><tr><th>Case</th><th>Expected</th><th>Got</th><th>Status</th></tr>${e.rows.map(x=>`<tr><td>${esc(x.case)}</td><td>${esc(x.want.join(', ')||'none')}</td><td><span class="badge ${x.ok?'good':'bad'}">${esc(x.got.join(', ')||'none')}</span></td><td>${esc(x.status)}</td></tr>`).join('')}</table></div>`;}
+});
+(async()=>{data=await api('/api/installs');$('#manifest').value=data.service;
+  $('#installs').innerHTML=data.installs.map(i=>`<button data-id="${i.id}"><b>${esc(i.name)}</b><span class="dim">${esc(i.situation)}</span></button>`).join('');
+  document.querySelectorAll('#installs button').forEach(b=>b.onclick=()=>show(b.dataset.id));
+  show(data.installs[0].id);})();
+</script>
+<p class="dim" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
