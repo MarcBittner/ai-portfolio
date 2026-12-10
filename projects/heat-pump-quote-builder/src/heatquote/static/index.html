@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat pump quote builder</title>
+<style>
+:root { --ink:#17211c; --mute:#5d6b63; --line:#dbe3de; --bg:#f5f7f5; --card:#fff; --accent:#12684a; --warn:#9a5b00; --bad:#a32d2d; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
+h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
+p.sub { color:var(--mute); margin:0 0 16px; }
+nav { display:flex; gap:6px; margin-bottom:14px; }
+button { font:inherit; border:1px solid var(--line); background:var(--card); border-radius:7px; padding:7px 13px; cursor:pointer; }
+button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+button.go { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+button:disabled { opacity:.5; cursor:default; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+@media (max-width:800px) { .cols { grid-template-columns:1fr; } }
+textarea { width:100%; min-height:110px; font:inherit; padding:10px; border:1px solid var(--line); border-radius:7px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center; }
+table { width:100%; border-collapse:collapse; } td,th { text-align:left; padding:7px 6px; border-top:1px solid var(--line); vertical-align:top; }
+td.num, th.num { text-align:right; white-space:nowrap; }
+select, input { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:6px; width:100%; }
+.tag { font-size:12px; border-radius:20px; padding:1px 8px; border:1px solid var(--line); color:var(--mute); white-space:nowrap; }
+.tag.model, .tag.rules, .tag.edited { color:var(--accent); border-color:var(--accent); }
+.tag.assumed { color:var(--warn); border-color:var(--warn); } .tag.missing { color:var(--bad); border-color:var(--bad); }
+.quote { display:block; color:var(--mute); font-size:13px; font-style:italic; }
+tr.line { cursor:pointer; } .why { background:var(--bg); font-size:13px; }
+.total td { font-weight:700; font-size:17px; }
+.msg { border-left:4px solid var(--bad); background:#fbeeee; padding:10px 12px; border-radius:6px; margin-bottom:12px; }
+.ok { border-left-color:var(--accent); background:#e9f4ee; }
+.mute { color:var(--mute); font-size:13px; }
+</style>
+</head>
+<body>
+<main id="root">Loading…</main>
+<script src="/app.js"></script>
+</body>
+</html>
