@@ -4,6 +4,8 @@ A medical practice platform takes bookings, cancellations, copays and refunds as
 
 **Live demo:** https://practice-event-replay-desk.demo.tanglement.ai (all data is made up, no sign-in)
 
+![The replay desk comparing a naive and a safe consumer](docs/screenshot.png)
+
 ## Try it in three minutes
 
 1. **Compare two consumers.** The page opens with one morning at a three-office dental group, processed twice. The naive consumer double-posts retried payments, loses a refund that arrived early, and posts the new payload shape as $0 without an error. The safe consumer sets aside what it cannot read.

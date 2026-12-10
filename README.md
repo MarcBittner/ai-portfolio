@@ -768,6 +768,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 582 | **issue-to-ship-agent** | A platform that deploys and observes AI agents gets four reports at once: stuck deploys, missing traces, a customer with timeouts, and "the dashboard feels slow". | Python · UI · LLM | [open ↗](https://issue-to-ship-agent.demo.tanglement.ai) | [README](projects/issue-to-ship-agent/README.md) |
 | 583 | **permit-scraper-fleet-monitor** | A scraper fleet that pulls building permits from county sites breaks in two ways. The loud way is a scraper that returns nothing. | FastAPI · UI · LLM | [open ↗](https://permit-scraper-fleet-monitor.demo.tanglement.ai) | [README](projects/permit-scraper-fleet-monitor/README.md) |
 | 584 | **practice-event-replay-desk** | A medical practice platform takes bookings, cancellations, copays and refunds as events. They arrive twice, out of order, and sometimes in a new shape because a payment processor changed its API. | FastAPI · UI · LLM | [open ↗](https://practice-event-replay-desk.demo.tanglement.ai) | [README](projects/practice-event-replay-desk/README.md) |
+| 585 | **practice-event-replay-desk** | Payment and scheduling events replayed safely, so every practice ledger matches the money that moved. | FastAPI · UI · LLM | [open ↗](https://practice-event-replay-desk.demo.tanglement.ai) | [README](projects/practice-event-replay-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

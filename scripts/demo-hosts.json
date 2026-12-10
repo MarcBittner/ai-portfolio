@@ -149,6 +149,7 @@
  "playback-incident-triage": "B",
  "pod-health-review-desk": "B",
  "posting-stack-graph": "A",
+ "practice-event-replay-desk": "A",
  "product-feed-channel-pipeline": "A",
  "provider-event-orchestrator": "B",
  "pulumi-preview-risk-reviewer": "B",
