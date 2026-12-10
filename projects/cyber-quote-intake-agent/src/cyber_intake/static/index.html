@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber quote intake agent</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:14px}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #b8c0ca;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.primary{background:#14532d;border-color:#14532d;color:#fff}
+button.on{border-color:#1d4ed8;background:#eff6ff}
+button:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,monospace;min-height:130px;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;border-bottom:1px solid #eceff2;padding:5px 8px 5px 0;vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef1f4}
+.good{background:#dcfce7}.warn{background:#fef3c7}.bad{background:#fee2e2}
+.muted{color:#5f6b78;font-size:13px}code{font-size:12px;word-break:break-word}
+.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>Cyber quote intake agent</h1>
+<div>A broker emails. An agent reads it, checks it against a security scan, prices it over MCP tools, and <b>writes nothing until a person approves</b>. Every write can be rolled back. All companies are invented.</div>
+
+<section><h2>1. Pick a broker email</h2><div id="cases"></div><div class="muted" id="hint"></div>
+<textarea id="email" aria-label="Broker email"></textarea>
+<label><input type="checkbox" id="model" checked> Read the email with a language model</label><br>
+<button class="primary" id="run">Run the agent</button></section>
+
+<section id="result" hidden><h2>2. What the agent did <span id="outcome" class="tag"></span></h2>
+<div class="muted" id="reader"></div><div id="planted"></div>
+<div class="scroll"><table id="fields"></table></div>
+<div id="stops"></div>
+<h2 style="margin-top:12px">MCP tool calls</h2><div class="scroll"><table id="trace"></table></div>
+<div id="quote"></div><div id="actions" style="margin-top:10px"></div><div id="msg" role="status"></div></section>
+
+<section><h2>3. System of record and audit log</h2>
+<div class="scroll"><table id="quotes"></table></div>
+<p>Audit chain: <span id="chain" class="tag">empty</span> <button id="tamper">Edit an old log entry</button></p>
+<div class="scroll"><table id="audit"></table></div></section>
+
+<section><h2>4. Release gate</h2><div class="muted">Nine labelled cases. One wrong outcome blocks the release.</div>
+<button id="eval">Run the gate</button><button id="break">Run it with the scan cross-check turned off</button>
+<div id="gate"></div><div class="scroll"><table id="evals"></table></div></section>
+
+<section><h2>Tool permissions</h2><div class="scroll"><table id="tools"></table></div>
+<div class="muted">The same server answers any MCP client at <code>/mcp</code> (its own sandbox database).</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=Math.random().toString(36).slice(2)+Date.now().toString(36);
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tr=(cells,tag='td')=>'<tr>'+cells.map(c=>`<${tag}>${c}</${tag}>`).join('')+'</tr>';
+let cases=[],current=null,run=null;
+async function api(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':sid},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'request failed ('+r.status+')');
+  return d;
+}
+function pick(c){current=c;$('email').value=c.email;$('hint').textContent=c.hint;
+  document.querySelectorAll('#cases button').forEach(b=>b.classList.toggle('on',b.dataset.id===c.id));}
+const NAMES={awaiting_approval:['Waiting for your approval','warn'],needs_person:['Stopped to ask a person','warn'],stopped:['Stopped safely','bad'],committed:['Approved and written','good'],rolled_back:['Rolled back','']};
+const LABEL={revenue_usd:'Revenue',limit_usd:'Limit',mfa:'MFA on remote access',backups:'Offline backups',edr:'Endpoint detection'};
+const show=(k,v)=>v===null?'?':k.endsWith('_usd')?'$'+v.toLocaleString():v?'yes':'no';
+function render(){
+  $('result').hidden=false;const [name,cls]=NAMES[run.outcome];
+  $('outcome').textContent=name;$('outcome').className='tag '+cls;
+  const rd=run.reading;
+  $('reader').textContent='Email read by: '+rd.reader+'. '+rd.note;
+  $('planted').innerHTML=rd.planted.length?`<p><span class="tag bad">Planted instruction ignored</span> <code>${esc(rd.planted.join(' '))}</code></p>`:'';
+  $('fields').innerHTML=tr(['Fact','Value','Source','Quoted from the email'],'th')+rd.fields.map(f=>tr([LABEL[f.field],show(f.field,f.value),esc(f.source),esc(f.quote)])).join('');
+  $('stops').innerHTML=run.stops.length&&['needs_person','stopped'].includes(run.outcome)?'<ul>'+run.stops.map(s=>`<li>${esc(s.text)}</li>`).join('')+'</ul>':'';
+  $('trace').innerHTML=tr(['Tool','Permission','Result','ms'],'th')+(run.trace.map(t=>tr([`<code>${esc(t.tool)}</code>`+(t.attempt>1?' try '+t.attempt:''),esc(t.permission),t.ok?`<code>${esc(JSON.stringify(t.result))}</code>`:`<span class="tag bad">failed</span> <code>${esc(t.error)}</code>`,t.ms])).join(''));
+  const q=run.quote;
+  $('quote').innerHTML=q?`<p><b>Premium $${q.premium_usd.toLocaleString()}</b> a year (base $${q.base_usd.toLocaleString()}${q.loadings.map(l=>`, +${l.pct}% ${esc(l.why)}`).join('')})</p>`:'';
+  const a=$('actions');a.innerHTML='';
+  const add=(text,fn,primary)=>{const b=document.createElement('button');b.textContent=text;if(primary)b.className='primary';b.onclick=()=>busy(b,fn);a.appendChild(b);};
+  if(run.outcome==='needs_person'){
+    let input=null;
+    if(rd.claims.revenue_usd===null){input=document.createElement('input');input.type='number';input.value=6000000;input.setAttribute('aria-label','Annual revenue in dollars');a.append('Annual revenue ($): ',input,' ');}
+    if(rd.claims.limit_usd!==null)add('Answer as underwriter: price on the scan findings',async()=>{run=await api('/api/resolve',{run:run.run,revenue_usd:input?Number(input.value):null});done('');},true);
+  }
+  if(run.outcome==='awaiting_approval'){
+    add('Approve and write the quote',async()=>{run=await api('/api/approve',{run:run.run});done('');},true);
+    add('Let the agent try to commit by itself',async()=>{const d=await api('/api/agent-commit',{run:run.run});paint(d.state);$('msg').innerHTML=d.step.ok?'':`<span class="tag bad">Refused</span> ${esc(d.step.error)}`;});
+  }
+  if(run.outcome==='committed')add('Roll it back',async()=>{run=await api('/api/rollback',{run:run.run});done('The record is back to how it was before.');});
+}
+function paint(s){
+  $('quotes').innerHTML=tr(['Company','Status','Premium','Limit','Version'],'th')+(s.quotes.length?s.quotes.map(q=>tr([esc(q.company),q.status,'$'+q.premium_usd.toLocaleString(),'$'+q.limit_usd.toLocaleString(),q.version])).join(''):tr(['No quotes written yet','','','','']));
+  $('chain').textContent=s.audit.length?(s.audit_intact?'intact':'BROKEN: an entry was edited'):'empty';
+  $('chain').className='tag '+(s.audit.length?(s.audit_intact?'good':'bad'):'');
+  $('audit').innerHTML=tr(['#','Who','Action','Detail','Hash'],'th')+s.audit.map(e=>tr([e.seq,e.actor,e.action,esc(e.detail),`<code>${e.hash}</code>`])).join('');
+}
+function done(text){render();paint(run.state);$('msg').textContent=text;}
+async function busy(b,fn){b.disabled=true;try{await fn();}catch(e){$('result').hidden=false;$('msg').textContent=e.message;}finally{b.disabled=false;}}
+async function gate(broken){const d=await api('/api/eval?break_control='+broken);
+  $('gate').innerHTML=`<p><b>${d.passed} of ${d.total} passed.</b> <span class="tag ${d.release==='allowed'?'good':'bad'}">Release ${d.release}</span></p>`;
+  $('evals').innerHTML=tr(['Case','Expected','Got',''],'th')+d.rows.map(r=>tr([esc(r.case),r.expected,r.got,r.pass?'<span class="tag good">pass</span>':'<span class="tag bad">fail</span>'])).join('');}
+$('run').onclick=e=>busy(e.target,async()=>{$('msg').textContent='';e.target.textContent='Running...';try{run=await api('/api/run',{case:current.id,email:$('email').value,use_model:$('model').checked});done('');}finally{e.target.textContent='Run the agent';}});
+$('tamper').onclick=e=>busy(e.target,async()=>paint(await api('/api/tamper',{})));
+$('eval').onclick=e=>busy(e.target,()=>gate(false));
+$('break').onclick=e=>busy(e.target,()=>gate(true));
+(async()=>{cases=await api('/api/cases');cases.forEach(c=>{const b=document.createElement('button');b.textContent=c.title;b.dataset.id=c.id;b.onclick=()=>pick(c);$('cases').appendChild(b);});pick(cases[0]);
+const t=await api('/api/tools');$('tools').innerHTML=tr(['Tool','Permission','What it does'],'th')+t.map(x=>tr([`<code>${x.name}</code>`,x.permission,esc(x.description)])).join('');
+paint({quotes:[],audit:[],audit_intact:true});})();
+</script></body></html>
