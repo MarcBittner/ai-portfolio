@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install an ML serving stack into a customer's own VPC</title>
+<style>
+:root{--ink:#17202a;--mut:#5b6773;--line:#dde3ea;--bg:#f6f8fa;--ok:#11703c;--bad:#b3261e;--warn:#8a5a00;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}h1{font-size:25px;margin:0 0 6px}h2{font-size:17px;margin:0 0 10px}
+p{margin:6px 0}.mut{color:var(--mut)}section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button{font:inherit;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;max-width:100%}
+textarea{width:100%;height:220px;font:12px/1.4 ui-monospace,monospace}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.tag{display:inline-block;font-weight:600;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pass,.Ready,.healthy{color:var(--ok)}.fail,.Drifted,.Degraded,.degraded{color:var(--bad)}.Pending{color:var(--warn)}
+.layer{font-weight:600;background:var(--bg)}#err{color:var(--bad);font-weight:600}.hidden{display:none}
+pre{white-space:pre-wrap;font-size:12px;max-height:200px;overflow:auto;background:var(--bg);padding:10px;border-radius:7px}
+</style>
+</head>
+<body>
+<main>
+<h1>Install an ML serving stack into a customer's own VPC</h1>
+<p class="mut">An enterprise hands you a fresh cloud account. Check it against policy, install the stack in four layers, then let a controller keep it matching what was approved. Synthetic accounts; no cloud is touched.</p>
+
+<section>
+<h2>1. Check the account</h2>
+<select id="sample"></select> <button class="primary" id="check">Run policy checks</button>
+<details><summary class="mut">Account document (edit it and run again)</summary><textarea id="doc" spellcheck="false"></textarea></details>
+<p id="summary"></p>
+<table id="checks"></table>
+<button id="fix" class="hidden">Apply every fix and check again</button>
+</section>
+
+<section id="planbox" class="hidden">
+<h2>2. Review the plan and approve it</h2>
+<table id="plan"></table>
+<p><input id="approver" placeholder="Your name" value="Sam Reviewer"> <button class="primary" id="install">Approve and install</button></p>
+<p class="mut" id="gate"></p>
+</section>
+
+<section id="healthbox" class="hidden">
+<h2>3. Health report</h2>
+<p id="health"></p>
+<table id="resources"></table>
+<p>Break something by hand:
+<button data-act="mesh-drift">Turn off mutual TLS</button>
+<button data-act="public-drift">Open a public load balancer</button>
+<button data-act="gpu-node-lost">Lose a GPU node</button></p>
+<p><button class="primary" data-act="reconcile">Run the controller</button> <button id="note">Write the note to the customer</button></p>
+<p id="notetext"></p><p class="mut" id="notesrc"></p>
+<details open><summary class="mut">Event log</summary><pre id="events"></pre></details>
+</section>
+
+<p id="err" role="alert"></p>
+
+<section>
+<h2>4. Does it work?</h2>
+<p class="mut">Each check is broken one at a time, fixed and re-checked; each fault must be detected, repaired and then stay quiet.</p>
+<button id="eval">Run the eval</button> <span id="evalsum"></span>
+<table id="evalrows"></table>
+</section>
+<p class="mut">Code decides every verdict; a language model only words the note, and a note with a number the code did not compute is thrown away. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/vpc-ml-stack-installer">Source and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let samples = [], last = null, cluster = null;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = cells => { const tr = el('tr'); cells.forEach(c => { const td = el('td'); td.append(c); tr.append(td); }); return tr; };
+async function call(url, body) {
+  $('err').textContent = '';
+  const r = await fetch(url, body === undefined ? undefined : {method: 'POST', body});
+  const d = await r.json();
+  if (!r.ok) { $('err').textContent = d.error; throw new Error(d.error); }
+  return d;
+}
+function pick() {
+  $('doc').value = JSON.stringify(samples.find(s => s.id === $('sample').value).account, null, 2);
+  run();
+}
+function layered(table, items, cells) {
+  table.replaceChildren();
+  let layer = '';
+  for (const r of items) {
+    if (r.layer !== layer) { layer = r.layer; const tr = el('tr'), td = el('td', layer, 'layer'); td.colSpan = 3; tr.append(td); table.append(tr); }
+    table.append(row(cells(r)));
+  }
+}
+async function run() {
+  cluster = null; $('healthbox').classList.add('hidden');
+  last = await call('/api/check', $('doc').value);
+  const n = last.checks.length;
+  $('summary').replaceChildren(el('b', last.failed ? `${last.failed} of ${n} checks fail. Nothing can be installed yet.` : `All ${n} checks pass.`, last.failed ? 'fail' : 'pass'));
+  $('checks').replaceChildren(...last.checks.map(c => {
+    const what = el('div'); what.append(el('b', c.title), el('div', c.detail, 'mut'));
+    if (!c.pass) what.append(el('div', `Fix (${c.owner}): ${c.fix}`));
+    return row([el('span', c.pass ? 'PASS' : 'FAIL', 'tag ' + (c.pass ? 'pass' : 'fail')), what]);
+  }));
+  $('fix').classList.toggle('hidden', !last.failed);
+  $('planbox').classList.remove('hidden');
+  layered($('plan'), last.plan, r => [el('b', r.id), r.tool, r.spec]);
+  $('install').disabled = !!last.failed;
+  $('gate').textContent = last.failed ? 'Install is off until every check passes.' : `Your approval is bound to plan ${last.hash}.`;
+}
+function show(v) {
+  cluster = v;
+  const h = v.health;
+  $('healthbox').classList.remove('hidden');
+  $('health').replaceChildren(el('span', h.verdict.toUpperCase(), 'tag ' + h.verdict), document.createTextNode(` ${h.ready} of ${h.total} resources ready · ${h.gpus_used} of ${h.gpus_available} GPUs in use`));
+  layered($('resources'), v.cluster.resources, r => [el('b', r.id), el('span', r.phase, 'tag ' + r.phase), r.note || r.spec]);
+  $('events').textContent = v.cluster.events.map(e => `[${e.id}] ${e.text}`).reverse().join('\n');
+  $('notetext').textContent = $('notesrc').textContent = '';
+}
+$('sample').onchange = pick;
+$('check').onclick = run;
+$('fix').onclick = () => { $('doc').value = JSON.stringify(last.fixed, null, 2); run(); };
+$('install').onclick = async () => {
+  show(await call('/api/install', JSON.stringify({account: JSON.parse($('doc').value), approver: $('approver').value, hash: last.hash})));
+};
+$('doc').oninput = () => { $('install').disabled = true; $('gate').textContent = 'The document changed. Run the checks again.'; };
+document.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => show(await call(`/api/cluster/${cluster.id}/${b.dataset.act}`, '')));
+$('note').onclick = async () => {
+  $('note').disabled = true; $('notetext').textContent = 'Writing…'; $('notesrc').textContent = '';
+  try { const a = await call(`/api/cluster/${cluster.id}/note`, ''); $('notetext').textContent = a.text; $('notesrc').textContent = 'Written by: ' + a.label; }
+  catch { $('notetext').textContent = ''; }
+  finally { $('note').disabled = false; }
+};
+$('eval').onclick = async () => {
+  const r = await call('/api/eval');
+  $('evalsum').replaceChildren(el('b', `${r.rows.filter(x => x.pass).length} of ${r.rows.length} cases pass`, r.pass ? 'pass' : 'fail'));
+  $('evalrows').replaceChildren(...r.rows.map(x => row([el('span', x.pass ? 'PASS' : 'FAIL', 'tag ' + (x.pass ? 'pass' : 'fail')), x.case])));
+};
+call('/api/samples').then(s => { samples = s; $('sample').append(...s.map(x => { const o = el('option', x.title); o.value = x.id; return o; })); pick(); });
+</script>
+</body>
+</html>
