@@ -29,6 +29,6 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 120) -> 
             d = json.loads(r.read())
         return d["choices"][0]["message"]["content"], d.get("x_tier", "unknown"), d.get("x_label", "")
     except urllib.error.HTTPError as e:
-        raise GatewayError("rate-limited or busy (shared free gateway, 10 calls per visitor per hour)" if e.code == 429 else f"HTTP {e.code}") from e
+        raise GatewayError("the shared free model is busy, try again in a few seconds" if e.code == 429 else f"HTTP {e.code}") from e
     except (urllib.error.URLError, OSError, KeyError, ValueError, TimeoutError) as e:
         raise GatewayError(type(e).__name__) from e
