@@ -3173,5 +3173,25 @@
     "name": "open-enrollment-release-desk",
     "tag": "A Medicare broker platform has to be ready before open enrollment, and that date does not move.",
     "url": "https://open-enrollment-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "factory-env-reliability-proof",
+    "tag": "A hardware maker runs its factory floor on a dedicated, isolated cloud environment. The contract promises uptime, speed, recovery and fresh data.",
+    "url": "https://factory-env-reliability-proof.demo.tanglement.ai"
+  },
+  {
+    "name": "flight-deck-document-assistant",
+    "tag": "A pilot asks a question and gets the passage from the handbook, with the document, revision and page it came from.",
+    "url": "https://flight-deck-document-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "ot-remote-access-desk",
+    "tag": "A pump at a water plant is vibrating and an outside technician needs to change one setting on its controller.",
+    "url": "https://ot-remote-access-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "property-marketplace-vuln-desk",
+    "tag": "A commercial property marketplace holds confidential deal documents, and findings about it arrive from code scans, web app scans, AWS, identity and the office network.",
+    "url": "https://property-marketplace-vuln-desk.demo.tanglement.ai"
   }
 ]
