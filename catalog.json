@@ -3018,5 +3018,10 @@
     "name": "patient-record-access-monitor",
     "tag": "Who opened a patient's chart without a reason to? This demo reads two weeks of access logs from a made-up virtual care practice, cuts 553 chart opens down to 5 cases worth a person's time, explains each one, and shows the control that would have stopped it.",
     "url": "https://patient-record-access-monitor.demo.tanglement.ai"
+  },
+  {
+    "name": "terraform-change-rollback-gate",
+    "tag": "Before terraform apply touches AWS, this answers two questions: how risky is the change, and how will you undo it if it goes wrong.",
+    "url": "https://terraform-change-rollback-gate.demo.tanglement.ai"
   }
 ]
