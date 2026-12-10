@@ -734,5 +734,6 @@
  "process-map-agent-runtime": "https://process-map-agent-runtime.demo.tanglement.ai",
  "site-log-change-order-check": "https://site-log-change-order-check.demo.tanglement.ai",
  "detection-containment-sandbox": "https://detection-containment-sandbox.demo.tanglement.ai",
- "pr-environment-teardown-proof": "https://pr-environment-teardown-proof.demo.tanglement.ai"
+ "pr-environment-teardown-proof": "https://pr-environment-teardown-proof.demo.tanglement.ai",
+ "order-status-agent-evals": "https://order-status-agent-evals.demo.tanglement.ai"
 }
