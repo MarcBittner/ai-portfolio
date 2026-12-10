@@ -2648,5 +2648,10 @@
     "name": "rag-step-scorecard",
     "tag": "A working demo for a team that runs an AI agent in production: it shows how long each step of the agent takes, what it costs, how often it passes its own check, and which step a change broke.",
     "url": "https://rag-step-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "hostile-document-replay-bench",
+    "tag": "Can a client's document hijack an accounting agent? Booby-trapped invoices, statements and emails are replayed against it, guard off and on, and scored by the damage actually done.",
+    "url": "https://hostile-document-replay-bench.demo.tanglement.ai"
   }
 ]
