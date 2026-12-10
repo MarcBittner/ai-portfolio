@@ -635,5 +635,7 @@
  "dev-agent-mcp-governance": "https://dev-agent-mcp-governance.demo.tanglement.ai",
  "inherited-codebase-first-weeks": "https://inherited-codebase-first-weeks.demo.tanglement.ai",
  "interview-evidence-matrix": "https://interview-evidence-matrix.demo.tanglement.ai",
- "document-agent-platform-scorecard": "https://document-agent-platform-scorecard.demo.tanglement.ai"
+ "document-agent-platform-scorecard": "https://document-agent-platform-scorecard.demo.tanglement.ai",
+ "expense-reconciliation-slo-board": "https://expense-reconciliation-slo-board.demo.tanglement.ai",
+ "stolen-token-detection-replay": "https://stolen-token-detection-replay.demo.tanglement.ai"
 }
