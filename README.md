@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 631 demos run as free
+environment variables. All 634 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -165,7 +165,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 631 demos run as **free live demos on Render**. The LLM-backed demos route
+All 634 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -813,6 +813,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 626 | **brief-to-board-assistant** | Paste a product brief and get a planning board: goals, audience, ideas, risks, open questions and next steps, each as a sticky note. | Python · UI · LLM | [open ↗](https://brief-to-board-assistant.demo.tanglement.ai) | [README](projects/brief-to-board-assistant/README.md) |
 | 627 | **brief-to-board-assistant** | Paste a product brief and get a planning board where every note points back to its source line, with a quality gate and a cost per board. | TypeScript · React · LLM | [open ↗](https://brief-to-board-assistant.demo.tanglement.ai) | [README](projects/brief-to-board-assistant/README.md) |
 | 628 | **research-video-security-review** | A research platform holds recordings of real people. This demo reads a feature design before it ships and lists the OWASP web and AI risks it opens, quotes the sentence that opened each one, gives the fix, and names the detection to add to security monitoring. | FastAPI · UI · LLM | [open ↗](https://research-video-security-review.demo.tanglement.ai) | [README](projects/research-video-security-review/README.md) |
+| 629 | **factory-code-remediation-agent** | When the software being changed drives machines, a security finding needs two things: a priority that reflects what an attacker could reach, and a fix someone can trust without re-reading the whole file. | FastAPI · UI · LLM | [open ↗](https://factory-code-remediation-agent.demo.tanglement.ai) | [README](projects/factory-code-remediation-agent/README.md) |
+| 630 | **infra-agent-trust-ledger** | An AI agent can write the Terraform, Helm, Istio and pipeline changes that clear a platform team's toil. | FastAPI · UI · LLM | [open ↗](https://infra-agent-trust-ledger.demo.tanglement.ai) | [README](projects/infra-agent-trust-ledger/README.md) |
+| 631 | **open-enrollment-release-desk** | A Medicare broker platform has to be ready before open enrollment, and that date does not move. | FastAPI · UI · LLM | [open ↗](https://open-enrollment-release-desk.demo.tanglement.ai) | [README](projects/open-enrollment-release-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
