@@ -3198,5 +3198,15 @@
     "name": "interview-evidence-matrix",
     "tag": "An interview transcript becomes a skills matrix in which every rating quotes the candidate's own line.",
     "url": "https://interview-evidence-matrix.demo.tanglement.ai"
+  },
+  {
+    "name": "dev-agent-mcp-governance",
+    "tag": "Coding agents can now read repositories, run commands, deploy and ask for cloud access, mostly through MCP servers that anyone can install.",
+    "url": "https://dev-agent-mcp-governance.demo.tanglement.ai"
+  },
+  {
+    "name": "inherited-codebase-first-weeks",
+    "tag": "You join an established software company as its lead engineer. The code is ten years old, one person knows how to deploy it, and customers still want features this week.",
+    "url": "https://inherited-codebase-first-weeks.demo.tanglement.ai"
   }
 ]
