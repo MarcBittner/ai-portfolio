@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brief to Board: an AI canvas assistant with a quality gate</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#1c1c28;background:#f6f5f2}
+main{max-width:1240px;margin:0 auto;padding:20px}h1{margin:0 0 4px;font-size:26px}h2{font-size:18px;margin:28px 0 8px}p{margin:4px 0}
+textarea{width:100%;height:190px;padding:10px;border:1px solid #ccc;border-radius:8px;font:13px/1.5 ui-monospace,monospace}
+button,select{font:inherit;padding:7px 13px;border-radius:7px;border:1px solid #bbb;background:#fff;cursor:pointer}
+button.primary{background:#3b3bd1;border-color:#3b3bd1;color:#fff}button.on{outline:2px solid #3b3bd1}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.canvas{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:12px;border-radius:12px;background:#fff radial-gradient(#ddd 1px,transparent 1px) 0 0/18px 18px;border:1px solid #ddd}
+.lane h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.note{padding:9px;border-radius:4px;box-shadow:0 2px 5px #0002;margin-bottom:9px;font-size:13.5px;overflow-wrap:anywhere}
+.note small{display:flex;justify-content:space-between;gap:4px;margin-top:7px;color:#555}.note select{font-size:11px;padding:0 2px}.note button{font-size:11px;padding:0 5px}
+.goal{background:#d9f2d0}.audience{background:#d5e8ff}.idea{background:#fff1a8}.risk{background:#ffd6d1}.question{background:#ecdcff}.next{background:#ffe2bd}
+.flag{padding:9px 12px;border-radius:8px;background:#fff3cd;border:1px solid #e6c65c;margin:8px 0}.bad{background:#ffe3e0;border-color:#e2968c}.good{background:#e2f4dc;border-color:#9cc98c}
+.source{background:#fff;border:2px solid #3b3bd1;border-radius:8px;padding:9px 12px;margin:8px 0}
+table{border-collapse:collapse;background:#fff}td,th{border:1px solid #ddd;padding:5px 14px;text-align:right}td:first-child,th:first-child{text-align:left}
+.muted{color:#666;font-size:13px}
+@media(max-width:900px){.canvas{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><div id="root"></div><script src="/app.js"></script></body>
+</html>
