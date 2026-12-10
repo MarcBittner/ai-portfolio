@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loan intake release gate</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1040px;margin:auto;padding:18px 24px}h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 4px}.note{color:var(--mute);font-size:13px;margin:4px 0 10px}
+button,select{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 12px;cursor:pointer;margin:0 8px 8px 0;font:inherit}
+select{background:#0b1016}button.act{background:var(--acc);color:#04111f;border:0;font-weight:600}button.on{border-color:var(--acc);background:#1b2838}
+pre{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok)}.no{color:var(--bad)}.hm{color:var(--warn)}.big{font-size:18px;font-weight:700;margin:8px 0 2px}.wrap{overflow-x:auto}
+</style></head><body>
+<header><h1>Loan intake release gate</h1>
+<p>AI reads mortgage documents. A change to that workflow ships only if it reads them at least as well, and an AI tool stays in the team's process only if work gets faster without more incidents. All documents and team figures are made up.</p></header>
+<main>
+<section class="panel"><h2>1. Read a loan document</h2>
+<p class="note">A value is accepted only if it is printed on its own labelled line. Anything else goes to a processor.</p>
+<select id="doc" aria-label="Document"></select><button class="act" id="read">Read it</button><button id="readm">Ask the model</button>
+<pre id="text"></pre><div id="readout" class="wrap"></div></section>
+<section class="panel"><h2>2. Someone proposes a change to the intake workflow</h2>
+<p class="note">Each change is scored on the labelled documents and compared with what runs today. The three changes are fixed code stand-ins, so the result is the same every time.</p>
+<div id="versions"></div><div id="gateout" class="wrap"></div></section>
+<section class="panel"><h2>3. Is the team's AI workflow worth it?</h2>
+<p class="note">Changes made with and without each AI-assisted step. Faster alone is not enough, and a small sample gets no verdict.</p>
+<button class="act" id="score">Show the scorecard</button><div id="scoreout" class="wrap"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let docs=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:undefined);if(!r.ok)throw new Error(r.status);return r.json()};
+const cls={accepted:"ok",blocked:"no","to-person":"hm"};
+function pick(){$("text").textContent=docs.find(d=>d.id===$("doc").value).text;$("readout").innerHTML=""}
+async function read(model){$("read").disabled=$("readm").disabled=true;$("readout").innerHTML=`<p class="note">${model?"Asking the shared small model. It can take up to a minute.":"Reading."}</p>`;
+ const id=$("doc").value;
+ try{const r=await j("/api/read",{document:id,use_model:model});if(id!==$("doc").value)return;
+ $("readout").innerHTML=`<p class="note">Read by: ${esc(r.source)}</p><table><tr><th>Field</th><th>Value</th><th>Result</th><th>Why</th></tr>${r.fields.map(f=>`<tr><td>${esc(f.field)}</td><td>${f.proposed===null?"(blank)":esc(f.proposed)}</td><td class="${cls[f.status]}"><b>${esc(f.status)}</b></td><td>${esc(f.why)}</td></tr>`).join("")}</table>`}
+ catch(e){$("readout").innerHTML=`<p class="no">Request failed (${esc(e.message)}). Try again.</p>`}
+ finally{$("read").disabled=$("readm").disabled=false}}
+async function judge(id,btn){document.querySelectorAll("#versions button").forEach(b=>b.classList.toggle("on",b===btn));
+ const r=await j("/api/gate",{version:id});const row=(n,s)=>`<tr><td>${n}</td><td>${s.accuracy}%</td><td>${s.correct}/${s.total}</td><td>${s.missed}</td><td>${s.wrong}</td></tr>`;
+ $("gateout").innerHTML=`<p class="big ${r.ships?"ok":"no"}">${r.ships?"SHIPS":"BLOCKED"}</p><p>${r.ships?"No field got worse.":esc(r.reasons.join("; "))}</p><table><tr><th></th><th>Accuracy</th><th>Correct</th><th>Missed</th><th>Wrong</th></tr>${row("Running today",r.production)}${row("Proposed",r.candidate)}</table>${r.regressions.length?`<table><tr><th>Document</th><th>Field</th><th>Would record</th><th>Truth</th></tr>${r.regressions.map(g=>`<tr><td>${esc(g.document)}</td><td>${esc(g.field)}</td><td class="no">${g.got===null?"(blank)":esc(g.got)}</td><td>${g.expected===null?"(blank, ask a person)":esc(g.expected)}</td></tr>`).join("")}</table>`:""}`}
+async function score(){const rows=await j("/api/scorecard");const c={"roll out":"ok","fix before rollout":"no",drop:"no","keep measuring":"hm"};
+ const side=s=>`${s.median_cycle_days} days, ${s.incident_rate}% incidents, ${s.rework_rate}% rework (n=${s.changes})`;
+ $("scoreout").innerHTML=`<table><tr><th>Workflow step</th><th>Without AI</th><th>With AI</th><th>Call</th></tr>${rows.map(r=>`<tr><td>${esc(r.title)}</td><td>${side(r.without)}</td><td>${side(r.with)}</td><td class="${c[r.verdict]}"><b>${esc(r.verdict)}</b><br><span class="note">${esc(r.why)}</span></td></tr>`).join("")}</table>`}
+(async()=>{docs=await j("/api/documents");$("doc").innerHTML=docs.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join("");$("doc").onchange=pick;pick();
+ const v=await j("/api/versions");$("versions").innerHTML=v.map(x=>`<button data-id="${x.id}" title="${esc(x.pitch)}">${esc(x.title)}</button>`).join("");
+ document.querySelectorAll("#versions button").forEach(b=>b.onclick=()=>judge(b.dataset.id,b));
+ $("read").onclick=()=>read(false);$("readm").onclick=()=>read(true);$("score").onclick=score})();
+</script></body></html>
