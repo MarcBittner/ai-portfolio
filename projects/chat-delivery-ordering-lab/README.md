@@ -11,7 +11,7 @@ A message sent once shows up twice. A reply lands above the question. The unread
 1. The page opens on a bad night: lost replies, shuffled delivery, a phone in a tunnel, a wrong clock and a late read receipt. The left phone is a naive backend and breaks all five promises. The right one gets the same faults and keeps them all.
 2. Open **What happened, step by step** under each phone to see where they part ways.
 3. Pick one fault at a time from the list to see which promise it breaks.
-4. Under **Triage a member complaint**, pick a complaint. A model names the likely cause; code checks it against what the naive backend actually did and says whether the evidence supports it.
+4. Under **Triage a member complaint**, pick a complaint. A model names the likely cause; code says whether the naive backend actually showed that fault, and warns when keyword rules would have named a different one.
 5. Press **Run EXPLAIN ANALYZE** to load one page of chat history out of 60,000 messages with and without the index.
 
 ## Why it is built this way
@@ -24,7 +24,7 @@ A message sent once shows up twice. A reply lands above the question. The unread
 | The unread badge comes back | Read position is one number per member that only moves forward |
 | The phone buzzes for nothing | Push only if the member is not connected, has not read it and has not been pushed already |
 
-The model never changes data. It returns one word, and code decides whether the run supports it. If the model is unavailable, keyword rules answer and the page says so.
+The model never changes data. It returns one word, and code checks whether the run shows that fault. A small model can name the wrong one, which is why the page compares it with the rules. If the model is unavailable, keyword rules answer and the page says so.
 
 ## Run it
 
