@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 634 demos run as free
+environment variables. All 638 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -165,7 +165,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 634 demos run as **free live demos on Render**. The LLM-backed demos route
+All 638 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -816,6 +816,10 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 629 | **factory-code-remediation-agent** | When the software being changed drives machines, a security finding needs two things: a priority that reflects what an attacker could reach, and a fix someone can trust without re-reading the whole file. | FastAPI · UI · LLM | [open ↗](https://factory-code-remediation-agent.demo.tanglement.ai) | [README](projects/factory-code-remediation-agent/README.md) |
 | 630 | **infra-agent-trust-ledger** | An AI agent can write the Terraform, Helm, Istio and pipeline changes that clear a platform team's toil. | FastAPI · UI · LLM | [open ↗](https://infra-agent-trust-ledger.demo.tanglement.ai) | [README](projects/infra-agent-trust-ledger/README.md) |
 | 631 | **open-enrollment-release-desk** | A Medicare broker platform has to be ready before open enrollment, and that date does not move. | FastAPI · UI · LLM | [open ↗](https://open-enrollment-release-desk.demo.tanglement.ai) | [README](projects/open-enrollment-release-desk/README.md) |
+| 632 | **factory-env-reliability-proof** | A hardware maker runs its factory floor on a dedicated, isolated cloud environment. The contract promises uptime, speed, recovery and fresh data. | FastAPI · UI · LLM | [open ↗](https://factory-env-reliability-proof.demo.tanglement.ai) | [README](projects/factory-env-reliability-proof/README.md) |
+| 633 | **flight-deck-document-assistant** | A pilot asks a question and gets the passage from the handbook, with the document, revision and page it came from. | FastAPI · UI · LLM | [open ↗](https://flight-deck-document-assistant.demo.tanglement.ai) | [README](projects/flight-deck-document-assistant/README.md) |
+| 634 | **ot-remote-access-desk** | A pump at a water plant is vibrating and an outside technician needs to change one setting on its controller. | FastAPI · UI · LLM | [open ↗](https://ot-remote-access-desk.demo.tanglement.ai) | [README](projects/ot-remote-access-desk/README.md) |
+| 635 | **property-marketplace-vuln-desk** | A commercial property marketplace holds confidential deal documents, and findings about it arrive from code scans, web app scans, AWS, identity and the office network. | FastAPI · UI · LLM | [open ↗](https://property-marketplace-vuln-desk.demo.tanglement.ai) | [README](projects/property-marketplace-vuln-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
