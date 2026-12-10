@@ -29,6 +29,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertic
 .tile b{display:block;font-size:22px}.tile.bad b{color:var(--bad)}.tile.good b{color:var(--ok)}
 small{color:var(--mute)}
 .chain{display:flex;gap:6px;flex-wrap:wrap}.node{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;max-width:210px}.node b{display:block}.answer{border-left:4px solid var(--acc);padding:8px 12px;background:#f3f7fc;color:var(--ink)}.rej{border-left:4px solid var(--bad);padding:8px 12px;background:#fdf3f3;color:var(--ink)}input[type=text]{font:inherit;padding:7px;border:1px solid var(--line);border-radius:7px;flex:1;min-width:240px}
+.lag{display:flex;align-items:flex-end;gap:1px;height:80px;border-bottom:1px solid var(--line)}.lag i{flex:1;background:var(--acc);min-width:1px}h3{font-size:15px;margin:14px 0 6px}
 </style>
 </head>
 <body>
@@ -50,6 +51,8 @@ small{color:var(--mute)}
 <button id="break">Turn all protections off and run</button></div>
 <div id="result" aria-live="polite"></div>
 <div id="findings"></div>
+<div id="lag"></div>
+<div id="dlq"></div>
 <div class="row"><button id="write" disabled>Draft the incident note with AI</button></div>
 <div id="note" aria-live="polite"></div>
 </section>
@@ -104,6 +107,16 @@ async function busy(button, out, work) {
   try { await work(); } catch (e) { $(out).replaceChildren(el("p", "That did not work: " + e.message)); }
   button.disabled = false;
 }
+function showLag(points) {
+  const top = Math.max(1, ...points.map(p => p.waiting)), bars = el("div", undefined, "lag");
+  points.forEach(p => { const b = el("i"); b.style.height = Math.max(1, 100 * p.waiting / top) + "%"; b.title = "second " + p.t + ": " + p.waiting + " waiting, oldest " + p.oldest_s + " s"; bars.append(b); });
+  $("lag").replaceChildren(el("h3", "Queue lag over the run"), bars, el("small", "Messages waiting, every 10 simulated seconds. Peak " + top + ", oldest wait " + Math.max(0, ...points.map(p => p.oldest_s)) + " s."));
+}
+function showDeadLetters(rows) {
+  $("dlq").replaceChildren(el("h3", "Dead-letter queue (" + rows.length + ")"), rows.length
+    ? table(["Instrument run", "Attempts", "Why it was set aside"], rows.slice(0, 10).map(x => [x.run, x.attempts, x.reason]))
+    : el("p", "Empty. With dead-lettering off, bad files stay in the work queue and loop."));
+}
 const settings = () => Object.assign({consumers: +$("consumers").value}, ...FLAGS.map(f => ({[f]: $(f).checked})));
 let last = null;
 async function runBurst() {
@@ -122,6 +135,8 @@ async function runBurst() {
     $("findings").replaceChildren(d.findings.length
       ? table(["What went wrong", "Root cause", "Fix"], d.findings.map(f => [f.fact, f.cause, f.fix]))
       : el("p", "Nothing lost, nothing duplicated, nobody waiting."));
+    showLag(r.lag);
+    showDeadLetters(r.dead_letters);
     $("write").disabled = false;
   });
 }
