@@ -610,5 +610,8 @@
  "quote-api-release-gate": "https://quote-api-release-gate.demo.tanglement.ai",
  "trade-copilot-order-preview": "https://trade-copilot-order-preview.demo.tanglement.ai",
  "route-exception-supervisor-agent": "https://route-exception-supervisor-agent.demo.tanglement.ai",
- "sculpture-fleet-health-board": "https://sculpture-fleet-health-board.demo.tanglement.ai"
+ "sculpture-fleet-health-board": "https://sculpture-fleet-health-board.demo.tanglement.ai",
+ "agent-registry-control-desk": "https://agent-registry-control-desk.demo.tanglement.ai",
+ "ai-adoption-ledger": "https://ai-adoption-ledger.demo.tanglement.ai",
+ "rollout-reversibility-checker": "https://rollout-reversibility-checker.demo.tanglement.ai"
 }
