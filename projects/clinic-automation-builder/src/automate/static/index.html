@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinic automation builder</title>
+<style>
+:root{--ink:#17212b;--mute:#5d6b78;--line:#dde3e8;--accent:#0b6e6e;--bg:#f6f8f9;--bad:#a32d2d;--warn:#8a5a00;--ok:#1d6b34}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:920px;margin:0 auto;padding:22px 16px 50px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}p{margin:6px 0}
+.mute{color:var(--mute);font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px}
+button{font:inherit;padding:7px 13px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:7px;cursor:pointer;margin:4px 6px 0 0}
+button.go,button.on{background:var(--accent);color:#fff}button:disabled{opacity:.5;cursor:wait}
+.flow{margin-top:10px}.node{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:8px 12px;margin-top:6px}
+.node.hold{border-left-color:var(--warn)}.node b{display:block;font-size:12px;color:var(--mute);text-transform:uppercase}
+.msg{padding:10px 12px;border-radius:8px;margin:10px 0;border:1px solid var(--line)}
+.msg.completed{background:#edf7ef;color:var(--ok)}.msg.needs_attention,.msg.refused{background:#fbeeee;color:var(--bad)}
+.msg.needs_approval,.msg.unclear{background:#fdf5e4;color:var(--warn)}
+ol{list-style:none;padding:0;margin:8px 0 0}li{padding:4px 0;border-top:1px solid var(--line);font-size:14px}
+li span{display:inline-block;min-width:64px;color:var(--mute);font-size:12px}li.fail,li.crash{color:var(--bad)}li.hold,li.retry{color:var(--warn)}li.dedupe{color:var(--accent);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}td{border-top:1px solid var(--line);padding:4px 6px}
+a{color:var(--accent)}
+</style>
+</head>
+<body><main>
+<h1>Clinic automation builder</h1>
+<p>"When X happens in a client's record, do Y." A clinic types a rule in plain English, checks it, and switches it on. Then you break the delivery and watch nothing get sent twice.</p>
+<p class="mute">All clients and events are fictional. Nothing is really sent or charged.</p>
+
+<section>
+<h2>1. Describe the workflow</h2>
+<textarea id="text" rows="2" maxlength="500">When a client misses a therapy session, text them to reschedule, create a task for the front desk and tag them no-show</textarea>
+<div>
+<button class="go" id="draft">Draft the rule</button>
+<button data-ex="When a payment fails, email the client a payment link, retry the charge and create a task for billing">Failed payment</button>
+<button data-ex="When a client submits a PHQ-9 with a score of at least 15, create a task for the clinician and draft a chart note">High PHQ-9 score</button>
+<button data-ex="When a client misses a session, refund them">Something it must refuse</button>
+</div>
+<div id="rule" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>2. Run it, and break it</h2>
+<div id="scenarios"></div>
+<div id="run" aria-live="polite"><p class="mute">Draft a rule first.</p></div>
+</section>
+
+<section>
+<h2>3. Reliability checks</h2>
+<button id="eval">Run the checks</button>
+<div id="evals"></div>
+</section>
+
+<p class="mute">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/clinic-automation-builder">code and README</a>.</p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let rule = null, current = null;
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : {});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Request failed');
+  return d;
+}
+function showRule(d) {
+  if (d.status !== 'ok') {
+    rule = null;
+    $('#rule').innerHTML = `<div class="msg ${esc(d.status)}">${esc(d.reason)}</div><p class="mute">Answered by: ${esc(d.source)}</p>`;
+    $('#run').innerHTML = '<p class="mute">Draft a rule first.</p>';
+    return;
+  }
+  rule = d.rule;
+  const s = d.summary, x = d.dry_run;
+  $('#rule').innerHTML = `<div class="flow"><div class="node"><b>When</b>${esc(s.when)}</div>` +
+    s.then.map((a, i) => `<div class="node ${a.approval ? 'hold' : ''}"><b>Then ${i + 1}</b>${esc(a.text)}${a.approval ? ` — needs a person: ${esc(a.approval)}` : ''}</div>`).join('') +
+    `</div><p><strong>Before you switch it on:</strong> on a sample month of ${x.events} events this rule fires ${x.matched} times, takes ${x.actions} actions and asks for approval ${x.approvals} times.</p>` +
+    `<p class="mute">Drafted by: ${esc(d.source)}. Checked against the allowed list by code.${d.notes.map(n => '<br>' + esc(n)).join('')}</p>`;
+}
+async function draft(useModel) {
+  const b = $('#draft'); b.disabled = true; b.textContent = 'Drafting…';
+  try {
+    const d = await api('/api/draft', {text: $('#text').value, use_model: useModel});
+    showRule(d);
+    if (d.status === 'ok') await run('normal');
+  } catch (e) { $('#rule').innerHTML = `<div class="msg refused">${esc(e.message)}</div>`; }
+  b.disabled = false; b.textContent = 'Draft the rule';
+}
+function showRun(d) {
+  current = d;
+  let buttons = '';
+  if (d.status === 'needs_attention') buttons = '<button class="go" id="retry">Retry (provider is back)</button>';
+  if (d.status === 'needs_approval') buttons = '<button class="go" id="yes">Approve</button><button id="no">Decline</button>';
+  $('#run').innerHTML = `<div class="msg ${esc(d.status)}"><strong>What the clinic sees:</strong> ${esc(d.message)}</div>${buttons}` +
+    `<p class="mute">${d.runs} run(s) · ${d.sent} action(s) actually performed</p><ol>` +
+    d.log.map(l => `<li class="${esc(l.kind)}"><span>+${l.t}s</span>${esc(l.text)}</li>`).join('') + '</ol>';
+  const act = (path, approve) => async () => showRun(await api(path, {session: current.session, run: current.id, approve}));
+  if ($('#retry')) $('#retry').onclick = act('/api/retry', true);
+  if ($('#yes')) { $('#yes').onclick = act('/api/decide', true); $('#no').onclick = act('/api/decide', false); }
+}
+async function run(scenario) {
+  if (!rule) return;
+  document.querySelectorAll('#scenarios button').forEach(b => b.classList.toggle('on', b.dataset.s === scenario));
+  try { showRun(await api('/api/run', {rule, scenario})); }
+  catch (e) { $('#run').innerHTML = `<div class="msg refused">${esc(e.message)}</div>`; }
+}
+$('#draft').onclick = () => draft(true);
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { $('#text').value = b.dataset.ex; draft(true); });
+$('#eval').onclick = async () => {
+  const d = await api('/api/eval');
+  $('#evals').innerHTML = `<p><strong>${d.passed} of ${d.total} passed</strong></p><table>` +
+    d.rows.map(r => `<tr><td>${esc(r.group)}</td><td>${esc(r.name)}</td><td>${r.passed ? 'pass' : 'FAIL'}</td></tr>`).join('') + '</table>';
+};
+(async () => {
+  const c = await api('/api/catalog');
+  $('#scenarios').innerHTML = Object.entries(c.scenarios).map(([k, v]) => `<button data-s="${k}">${esc(v)}</button>`).join('');
+  document.querySelectorAll('#scenarios button').forEach(b => b.onclick = () => run(b.dataset.s));
+  await draft(false);
+})();
+</script>
+</body></html>
