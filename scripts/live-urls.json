@@ -764,5 +764,6 @@
  "tenant-app-runner": "https://tenant-app-runner.demo.tanglement.ai",
  "model-upgrade-rollback-installer": "https://model-upgrade-rollback-installer.demo.tanglement.ai",
  "durable-quote-bind-workflow": "https://durable-quote-bind-workflow.demo.tanglement.ai",
- "hris-config-sync-desk": "https://hris-config-sync-desk.demo.tanglement.ai"
+ "hris-config-sync-desk": "https://hris-config-sync-desk.demo.tanglement.ai",
+ "ad-request-latency-slo-board": "https://ad-request-latency-slo-board.demo.tanglement.ai"
 }
