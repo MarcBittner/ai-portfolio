@@ -53,19 +53,20 @@ export async function runGate(db: PGlite, id: string) {
   };
 }
 
-/** The model explains the verdict in plain words. The verdict itself comes only from the replayed scenarios. */
+/** The verdict and its reason come only from the replayed scenarios; the model adds a labelled review. */
 export async function explain(gate: NonNullable<Awaited<ReturnType<typeof runGate>>>, useModel: boolean) {
   const failed = gate.rows.filter((r) => !r.pass);
-  const fixed =
+  const reason =
     failed.length === 0
-      ? "Every failure scenario still ends with one charge, one policy and one certificate, or a clean refund, so the change is safe to ship."
-      : `Blocked: ${failed.map((r) => `${r.title.toLowerCase()} (${r.problems.join("; ")})`).join(", ")}.`;
-  if (!useModel) return { text: fixed, source: "fixed text (no model)" };
+      ? "Every failure scenario still ends with one charge, one policy and one certificate, or a clean refund."
+      : `Blocked by ${failed.map((r) => `${r.title.toLowerCase()} (${r.problems.join("; ")})`).join(", ")}.`;
+  if (!useModel) return { reason, review: null, source: "no model asked" };
   const r = await chat(
-    "You review changes to an insurance quote-to-bind workflow. In at most two short sentences, say why the test results below follow from the diff. Plain words, no lists.",
+    "You review changes to an insurance quote-to-bind workflow. Facts: a retry of a step must send the same idempotency key so the processor returns the first result instead of charging again; " +
+      "a declined card must not be retried; a charge with no policy must be refunded. In at most two short sentences, say why the test results follow from the diff. Plain words, no lists.",
     `Change: ${gate.change.title}\nDiff:\n${gate.change.diff}\nVerdict: ${gate.verdict}\nFailed scenarios: ${failed.map((f) => `${f.title}: ${f.problems.join("; ")}`).join(" | ") || "none"}`,
     90,
   );
-  if ("error" in r) return { text: fixed, source: `fixed text (${r.error})` };
-  return { text: r.text.slice(0, 600), source: r.source };
+  if ("error" in r) return { reason, review: null, source: r.error };
+  return { reason, review: r.text.slice(0, 600), source: r.source };
 }
