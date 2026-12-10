@@ -9,8 +9,8 @@ NUM = re.compile(r"\d+(?:\.\d+)?")
 
 SYSTEM = ("You answer a lab scientist's question using only the records given. Two short "
           "sentences. Cite record ids like [R-120]. Add no numbers of your own.")
-NOTE_SYSTEM = ("Write a two sentence incident note from the findings. Use only the numbers given. "
-               "Say what happened, then the fix.")
+NOTE_SYSTEM = ("Write a short incident note covering every finding, one sentence each, with its "
+               "number and its fix. Use only the numbers given.")
 
 
 def check_answer(text: str, records: list[dict]) -> list[str]:
@@ -61,8 +61,15 @@ def answer(question: str, records: list[dict], visitor: str = "", use_model: boo
 
 def check_note(text: str, findings: list[dict]) -> list[str]:
     known = set(NUM.findall(" ".join(f"{f['fact']} {f['cause']} {f['fix']}" for f in findings)))
-    extra = set(NUM.findall(text.replace(",", ""))) - known
-    return ["states numbers the run did not produce: " + ", ".join(sorted(extra))] if extra else []
+    said = set(NUM.findall(text.replace(",", "")))
+    problems = []
+    if said - known:
+        problems.append("states numbers the run did not produce: " +
+                        ", ".join(sorted(said - known)))
+    missed = [f["fact"] for f in findings if not set(NUM.findall(f["fact"])) & said]
+    if missed:
+        problems.append("leaves out: " + "; ".join(missed))
+    return problems
 
 
 def incident_note(findings: list[dict], visitor: str = "") -> dict:
@@ -73,7 +80,7 @@ def incident_note(findings: list[dict], visitor: str = "") -> dict:
     out = {"note": template, "written_by": "code", "rejected": None}
     try:
         facts = "\n".join(f"- {f['fact']}. Cause: {f['cause']}. Fix: {f['fix']}." for f in findings)
-        reply = llm.chat(NOTE_SYSTEM, facts, 110, visitor)
+        reply = llm.chat(NOTE_SYSTEM, facts, 200, visitor)
     except llm.Unavailable as e:
         out["unavailable"] = str(e)
         return out
