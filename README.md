@@ -820,6 +820,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 633 | **flight-deck-document-assistant** | A pilot asks a question and gets the passage from the handbook, with the document, revision and page it came from. | FastAPI · UI · LLM | [open ↗](https://flight-deck-document-assistant.demo.tanglement.ai) | [README](projects/flight-deck-document-assistant/README.md) |
 | 634 | **ot-remote-access-desk** | A pump at a water plant is vibrating and an outside technician needs to change one setting on its controller. | FastAPI · UI · LLM | [open ↗](https://ot-remote-access-desk.demo.tanglement.ai) | [README](projects/ot-remote-access-desk/README.md) |
 | 635 | **property-marketplace-vuln-desk** | A commercial property marketplace holds confidential deal documents, and findings about it arrive from code scans, web app scans, AWS, identity and the office network. | FastAPI · UI · LLM | [open ↗](https://property-marketplace-vuln-desk.demo.tanglement.ai) | [README](projects/property-marketplace-vuln-desk/README.md) |
+| 636 | **interview-evidence-matrix** | An interview transcript becomes a skills matrix in which every rating quotes the candidate's own line. | FastAPI · UI · LLM | [open ↗](https://interview-evidence-matrix.demo.tanglement.ai) | [README](projects/interview-evidence-matrix/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
