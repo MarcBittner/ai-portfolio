@@ -2853,5 +2853,10 @@
     "name": "terraform-iam-reach-review",
     "tag": "A pull request reviewer that looks past the diff. It takes a Terraform plan, traces it to the IAM permissions each service actually runs with, and shows the evidence behind every finding.",
     "url": "https://terraform-iam-reach-review.demo.tanglement.ai"
+  },
+  {
+    "name": "close-agent-builder",
+    "tag": "An accountant builds a month-end close agent without code: draft it in plain English, test it against months with known answers, publish, and run it with approval before anything is booked.",
+    "url": "https://close-agent-builder.demo.tanglement.ai"
   }
 ]
