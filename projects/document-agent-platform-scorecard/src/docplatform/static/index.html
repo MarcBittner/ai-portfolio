@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform scorecard for a document agent pipeline</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5d6b7a;--line:#dde2e8;--accent:#1f5fd1;--bad:#b3261e;--good:#1b7a3d}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+p{margin:6px 0;overflow-wrap:anywhere}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px}
+button,input[type=text]{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.tile{border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.tile.breach{border-color:var(--bad);background:#fdf1f0}
+.tile b{display:block;font-size:21px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+svg{width:100%;height:80px;background:#f3f5f8;border-radius:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+a.ev{cursor:pointer;color:var(--accent);text-decoration:underline}
+.span{display:grid;grid-template-columns:minmax(0,260px) minmax(60px,1fr) 80px;gap:8px;align-items:center;font-size:13px}
+.track{position:relative;height:10px;background:#eef1f5;border-radius:3px}
+.bar{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:3px;min-width:2px}
+@media(max-width:600px){.span{grid-template-columns:minmax(0,1fr) 60px 62px;font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Platform scorecard for a document agent pipeline</h1>
+<p>AI agents read contracts, invoices and purchase orders and write what they find into one graph of spend. This page is the platform engineer's view of that pipeline: is it fresh, is it correct, what does each document cost, and what should change when it is not.</p>
+<p class="mute">One simulated hour per scenario. Documents, prices and every infrastructure change are synthetic.</p>
+
+<section>
+<h2>1. Pick an hour</h2>
+<div class="row" id="scenarios"></div>
+<p class="mute" id="story"></p>
+<div class="tiles" id="slos"></div>
+<p id="totals"></p>
+<div class="charts" id="charts"></div>
+</section>
+
+<section>
+<h2>2. What is wrong, and what should change?</h2>
+<div class="row"><button class="primary" id="go">Diagnose</button><label><input type="checkbox" id="usemodel"> let a model word the incident note</label></div>
+<div id="result"></div>
+<div id="fix" hidden>
+<div class="row" style="margin-top:8px"><input type="text" id="approver" placeholder="Your name" aria-label="Approver name" maxlength="60"><button id="apply">Approve and apply</button></div>
+<div id="outcome"></div>
+</div>
+</section>
+
+<section>
+<h2>3. Follow one document through the agent</h2>
+<p class="mute">The costliest run, the slowest run, redeliveries and a few ordinary ones. Click one to see its trace.</p>
+<div class="scroll"><table id="runs"></table></div>
+<div id="trace"></div>
+</section>
+
+<section>
+<h2>4. Does the diagnosis hold up?</h2>
+<p class="mute">Fifteen seeded hours per failure class, scored against the fault that was injected. An error-rate alert is shown for comparison. This tests the rules against this simulator, not against real incidents.</p>
+<button id="evalbtn">Run the eval</button>
+<div class="scroll" id="eval"></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 0});
+let current, list = [];
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : {});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.detail || r.status);
+  return d;
+}
+function chart(title, values, mark) {
+  const max = Math.max(...values, 1e-9);
+  const pts = values.map((v, i) => `${(i / 59 * 300).toFixed(1)},${(76 - v / max * 68).toFixed(1)}`).join(' ');
+  const line = mark == null ? '' : `<line x1="${mark/59*300}" x2="${mark/59*300}" y1="0" y2="80" stroke="#1b7a3d" stroke-dasharray="4 3"/>`;
+  return `<div><b>${title}</b> <span class="mute">peak ${+max.toFixed(4)}</span><svg viewBox="0 0 300 80" preserveAspectRatio="none">${line}<polyline fill="none" stroke="#1f5fd1" stroke-width="2" points="${pts}"/></svg></div>`;
+}
+const charts = (m, mark) => chart('Queue depth', m.map(x => x.queue), mark) + chart('Cost per document ($)', m.map(x => x.cost_per_doc), mark);
+async function show(id) {
+  current = id;
+  document.querySelectorAll('#scenarios button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  $('#story').textContent = list.find(s => s.id === id).story;
+  $('#result').innerHTML = $('#outcome').innerHTML = $('#trace').innerHTML = '';
+  $('#fix').hidden = true;
+  const h = await api('/api/hour/' + id);
+  $('#slos').innerHTML = h.slos.map(s => `<div class="tile ${s.state}"><span class="mute">${esc(s.label)}</span><b>${(s.actual*100).toFixed(1)}%</b><span class="${s.state==='ok'?'good':'bad'}">${s.state==='ok'?'within budget':'budget burning '+s.burn+'x'}</span> <span class="mute">target ${s.target*100}%</span></div>`).join('');
+  const t = h.summary;
+  $('#totals').innerHTML = `${t.documents.toLocaleString()} documents, <b>$${t.cost_per_document.toFixed(4)}</b> each, $${t.total_cost} total. Savings the graph reports: <b>${money(t.savings_reported)}</b>${t.duplicate_rows ? ` <span class="bad">but the source documents support only ${money(t.savings_true)}</span>` : ''}.`;
+  $('#charts').innerHTML = charts(h.minutes);
+  $('#runs').innerHTML = '<tr><th>Run</th><th>Document</th><th>Type</th><th>Prompt</th><th>Delivery</th><th>Seconds</th><th>Cost</th></tr>' +
+    h.runs.map(r => `<tr><td><a class="ev" data-run="${r.id}">${r.id}</a></td><td>${r.doc}</td><td>${r.kind}</td><td>${r.release}</td><td>${r.delivery}</td><td>${r.seconds}</td><td>$${r.cost.toFixed(4)}</td></tr>`).join('');
+}
+$('#runs').onclick = async e => {
+  const id = e.target.dataset.run;
+  if (!id) return;
+  const t = await api(`/api/hour/${current}/runs/${id}`);
+  const end = Math.max(...t.spans.map(s => s.start_ms + s.duration_ms), 1);
+  $('#trace').innerHTML = `<p><b>${t.run}</b> on ${t.doc}</p>` + t.spans.map(s => `<div class="span"><span>${esc(s.name)}</span><span class="track"><span class="bar" style="left:${s.start_ms/end*100}%;width:${s.duration_ms/end*100}%"></span></span><span>${(s.duration_ms/1000).toFixed(1)} s</span></div><div class="mute" style="font-size:12px">${esc(Object.entries(s.attributes).map(([k,v]) => k+'='+v).join('  '))}</div>`).join('');
+};
+$('#go').onclick = async () => {
+  const asked = current, b = $('#go');
+  b.disabled = true;
+  $('#result').innerHTML = '<p class="mute">Working. A model call on the free tier can take half a minute.</p>';
+  try {
+    const d = await api('/api/diagnose/' + asked, {use_model: $('#usemodel').checked});
+    if (asked !== current) return;
+    $('#result').innerHTML = `<p><b>${esc(d.title)}.</b>${d.alert_minute != null ? ' Alert at minute ' + d.alert_minute + '.' : ''}</p><ul>` +
+      d.evidence.map(e => `<li><b>${e.id}</b> ${esc(e.text)}</li>`).join('') + `</ul><p>${esc(d.note.text)}</p><p class="mute">Note ${esc(d.note.source)}.</p>` +
+      (d.fix ? `<p>Proposed change: <b>${esc(d.fix.label)}</b>. It waits for a named person.</p>` : '<p class="good">No change proposed.</p>');
+    $('#fix').hidden = !d.fix;
+  } catch (e) { $('#result').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+  finally { b.disabled = false; }
+};
+$('#apply').onclick = async () => {
+  try {
+    const r = await api('/api/apply/' + current, {approver: $('#approver').value});
+    $('#outcome').innerHTML = `<p class="good">Applied at minute ${r.applied_at_minute} (simulated).</p><div class="scroll"><table><tr><th>Objective</th><th>If nothing changes</th><th>With the change</th></tr>` +
+      r.before.slos.map((s, i) => `<tr><td>${esc(s.label)}</td><td class="${s.state==='ok'?'':'bad'}">${(s.actual*100).toFixed(1)}%</td><td class="${r.after.slos[i].state==='ok'?'':'bad'}">${(r.after.slos[i].actual*100).toFixed(1)}%</td></tr>`).join('') +
+      `<tr><td>Model spend this hour</td><td>$${r.before.summary.total_cost}</td><td>$${r.after.summary.total_cost}</td></tr><tr><td>Duplicate graph rows</td><td>${r.before.summary.duplicate_rows}</td><td>${r.after.summary.duplicate_rows}</td></tr></table></div><p class="mute">An objective can still be red: the hour includes what happened before the change. The green line marks it.</p><div class="charts">${charts(r.after.minutes, r.applied_at_minute)}</div>`;
+  } catch (e) { $('#outcome').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+};
+$('#evalbtn').onclick = async () => {
+  const r = await api('/api/eval');
+  $('#eval').innerHTML = '<table><tr><th>Failure class</th><th>Diagnosed</th><th>Error-rate alert fired</th><th>Change lowered burn</th></tr>' +
+    r.rows.map(x => `<tr><td>${esc(list.find(s => s.id === x.class).title)}</td><td>${x.diagnosed}/${x.hours}</td><td>${x.error_rate_alert_fired}/${x.hours}</td><td>${x.fix_reduced_burn == null ? 'none needed' : x.fix_reduced_burn + '/' + x.hours}</td></tr>`).join('') +
+    `</table><p class="${r.gate==='pass'?'good':'bad'}">Gate: ${r.gate}</p><p class="mute">${esc(r.gate_rule)}</p>`;
+};
+(async () => {
+  list = await api('/api/scenarios');
+  $('#scenarios').innerHTML = list.map(s => `<button data-id="${s.id}">${esc(s.title)}</button>`).join('');
+  $('#scenarios').onclick = e => e.target.dataset.id && show(e.target.dataset.id);
+  show(list[0].id);
+})();
+</script>
+</body>
+</html>
