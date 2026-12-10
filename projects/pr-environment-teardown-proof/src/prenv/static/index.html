@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client environments by pull request, with proof of teardown</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:var(--dim);max-width:900px}a{color:var(--acc)}
+main{padding:16px 20px;max-width:1300px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}button.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.card.bad{border-color:var(--bad)}.card.good{border-color:var(--ok)}.dim{color:var(--dim)}.ok{color:var(--ok)}.no{color:var(--bad)}
+h2{font-size:15px;margin:4px 0 8px}ul{margin:4px 0;padding-left:18px}pre{margin:0;white-space:pre-wrap;font-size:12.5px}
+.gate{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+.row{display:flex;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>One pull request creates a client environment. Deleting it proves nothing is left.</h1>
+<p>A shared platform for many client engagements: merging the environment file builds an isolated environment, release-blocking gates for security, supply chain, AI governance and cost decide whether it may merge, and teardown is checked against the cloud account itself. Synthetic and simulated: no cloud account is touched. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/pr-environment-teardown-proof" target="_blank" rel="noopener">Code and technical details</a></p>
+</header>
+<main>
+<div class="bar" id="samples"><b>1. Open a pull request:</b></div>
+<div class="card">
+<label for="words">Or describe the engagement in plain words; a model drafts the environment file and the gates check it.</label>
+<textarea id="words" rows="2">We need an environment for juniper, German client, public portal, $200 a month of model spend</textarea>
+<div class="bar" style="margin:6px 0 0"><button id="read">Draft the environment file</button><span class="dim" id="readout"></span></div>
+</div>
+<div class="bar"><span class="no" id="msg" role="alert"></span></div>
+<div class="grid">
+<div>
+<div id="pr"></div>
+<div id="env"></div>
+<div id="proof"></div>
+</div>
+<div>
+<h2>Environments in this account</h2>
+<div class="card" id="envs"></div>
+<h2>Audit trail <span class="dim">(each entry hashes the one before)</span></h2>
+<div class="card dim" id="audit"></div>
+</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const session=Math.random().toString(36).slice(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const j=await r.json().catch(()=>({error:'server error '+r.status}));
+  if(!r.ok)throw new Error(j.error||JSON.stringify(j.detail));
+  return j;
+}
+const guard=fn=>async(...a)=>{$('msg').textContent='';try{await fn(...a)}catch(e){$('msg').textContent=e.message}};
+async function refresh(){
+  const c=await call('/api/cloud?session='+session);
+  $('envs').innerHTML=c.environments.map(e=>`<div class="row"><span><b>${esc(e.name)}</b> <span class="dim">${e.resources} resources${e.yours?'':' · another client'}</span></span></div>`).join('');
+  $('audit').innerHTML=c.audit.length?c.audit.map(a=>`<div>${a.n}. <b>${esc(a.event)}</b> ${esc(a.detail)} <code>${esc(a.hash)}</code></div>`).join(''):'Nothing yet.';
+}
+function showPR(r,title){
+  $('env').innerHTML='';$('proof').innerHTML='';
+  const failed=r.gates.filter(g=>!g.passed).length;
+  $('pr').innerHTML=`<div class="card ${failed?'bad':'good'}"><h2>Pull request: ${esc(title)}</h2>
+<div class="${failed?'no':'ok'}" id="verdict"><b>${failed?`Merge blocked: ${failed} of ${r.gates.length} gates failed`:`All ${r.gates.length} gates passed`}</b></div>
+<div class="bar" style="margin:8px 0">${failed?'<button class="p" id="fix">Apply the fixes</button>':''}<button class="${failed?'':'p'}" id="merge" ${r.mergeable?'':'disabled'}>2. Merge: create the environment</button><button id="comment">Write review comment with model</button></div>
+<div id="commentout"></div>
+${r.gates.map(g=>`<div class="gate"><b class="${g.passed?'ok':'no'}">${g.passed?'pass':'FAIL'}</b><div>${esc(g.title)} <span class="dim">${esc(g.id)} · ${esc(g.kind)}</span>${g.passed?'':`<div>${esc(g.reason)} <span class="dim">Fix: ${esc(g.fix)}.</span></div>`}</div></div>`).join('')}
+</div><details class="card"><summary>The file in this pull request</summary><pre>${esc(r.yaml)}</pre></details>`;
+  if($('fix'))$('fix').onclick=guard(async()=>showPR(await call('/api/fix',{spec:r.spec}),title+' (fixed)'));
+  $('comment').onclick=guard(async()=>{
+    $('commentout').innerHTML='<div class="card dim">Asking the model…</div>';
+    const c=await call('/api/comment',{session,spec:r.spec});
+    $('commentout').innerHTML=`<div class="card" id="commentcard">${esc(c.text)}<div class="dim">${esc(c.label)}</div></div>`;
+  });
+  $('merge').onclick=guard(async()=>{const m=await call('/api/merge',{session,spec:r.spec});$('merge').disabled=true;showEnv(m,r.spec.engagement);await refresh()});
+}
+function showEnv(m,name){
+  $('env').innerHTML=`<div class="card good" id="live"><h2>Environment ${esc(name)} is live</h2>
+<b>Isolation tests</b><ul>${m.probes.map(p=>`<li><span class="${p.expected===p.got?'ok':'no'}">${p.expected===p.got?'pass':'FAIL'}</span> ${esc(p.test)}: ${esc(p.got)}</li>`).join('')}</ul>
+<b>Created from versioned modules</b><ul>${m.resources.map(x=>`<li>${esc(x.name)} <span class="dim">${esc(x.module)}</span></li>`).join('')}</ul>
+<b>Cost attributed to ${esc(name)}: $${m.cost.total} a month</b><ul>${Object.entries(m.cost.lines).map(([k,v])=>`<li>${esc(k)}: $${v}</li>`).join('')}</ul>
+<div class="bar" style="margin:8px 0 0"><button class="p" id="destroy">3. Delete the environment file</button><label><input type="checkbox" id="leftovers" checked> let the cloud leave things behind, as real ones do</label></div></div>`;
+  $('destroy').onclick=guard(async()=>{const d=await call('/api/destroy',{session,name,leftovers:$('leftovers').checked});$('destroy').disabled=true;showProof(d.proof,d.steps);await refresh()});
+  $('live').scrollIntoView({block:'start'});
+}
+function showProof(p,steps){
+  $('proof').innerHTML=`<div class="card ${p.passed?'good':'bad'}" id="proofcard"><h2 class="${p.passed?'ok':'no'}">${p.passed?'Teardown proven: nothing is left':'Destroy said success, but '+p.left.length+' things are still there'}</h2>
+${steps?`<div class="dim">Removed in order: ${steps.map(esc).join(', ')}</div>`:''}
+<ul>${p.checks.map(c=>`<li><span class="${c.passed?'ok':'no'}">${c.passed?'pass':'FAIL'}</span> ${esc(c.check)}</li>`).join('')}</ul>
+${p.left.length?`<b>Still in the account</b><ul>${p.left.map(x=>`<li>${esc(x.name)} <span class="dim">${esc(x.why||x.kind)}</span></li>`).join('')}</ul><button class="p" id="clean">4. Remove them and prove it again</button>`:''}
+${p.receipt?`<div>Receipt to file as audit evidence: <code id="receipt">${esc(p.receipt)}</code></div>`:''}</div>`;
+  if($('clean'))$('clean').onclick=guard(async()=>{const c=await call('/api/clean',{session,name:p.engagement});showProof(c.proof);await refresh()});
+  $('proofcard').scrollIntoView({block:'nearest'});
+}
+$('read').onclick=guard(async()=>{
+  $('readout').textContent='Reading…';
+  let r;
+  try{r=await call('/api/read',{session,text:$('words').value})}catch(e){$('readout').textContent='';throw e}
+  $('readout').textContent=(r.source==='model'?'Read by the model: ':'Read by rules: ')+r.label;
+  showPR(await call('/api/review',{spec:r.spec}),'Add environment for engagement '+r.spec.engagement);
+});
+guard(async()=>{
+  const samples=await call('/api/samples');
+  const open=async(s,b)=>{document.querySelectorAll('#samples button').forEach(x=>x.classList.toggle('on',x===b));$('msg').textContent='';showPR(await call('/api/review',{spec:s.spec}),s.pr)};
+  for(const [k,s] of Object.entries(samples)){
+    const b=document.createElement('button');b.textContent=s.title;b.dataset.s=k;b.onclick=guard(()=>open(s,b));
+    $('samples').appendChild(b);
+  }
+  await open(samples.clean,document.querySelector('[data-s=clean]'));
+  await refresh();
+})();
+</script>
+</body>
+</html>

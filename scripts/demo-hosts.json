@@ -230,6 +230,7 @@
  "pluggable-alert-investigator": "B",
  "pod-health-review-desk": "B",
  "posting-stack-graph": "A",
+ "pr-environment-teardown-proof": "B",
  "practice-event-replay-desk": "A",
  "producer-file-onboarding-replay": "A",
  "product-feed-channel-pipeline": "A",
