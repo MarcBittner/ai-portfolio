@@ -26,14 +26,19 @@ def _model(monkeypatch, reply):
 
 
 def test_model_pick_is_used_when_listed(monkeypatch):
-    r = _model(monkeypatch, "PICK: k3s:arch\nREPLY: The database image is x86 only. Use an external database.")
-    assert r["picked_by"] == "model" and r["reply"].startswith("The database image")
+    r = _model(monkeypatch, "PICK: A\nREPLY: The database image is x86 only. Use an external database.")
+    assert r["picked_by"] == "model" and r["match"]["check"] == "arch" and r["reply"].startswith("The database image")
+
+
+def test_short_model_answer_form_is_read(monkeypatch):
+    r = _model(monkeypatch, "A: The database image is x86 only.\nB: Something else.")
+    assert r["picked_by"] == "model" and r["reply"] == "The database image is x86 only."
 
 
 def test_model_pick_outside_the_list_is_dropped(monkeypatch):
-    assert _model(monkeypatch, "PICK: mars:gravity\nREPLY: hm")["picked_by"] == "keyword match"
+    assert _model(monkeypatch, "PICK: Z\nREPLY: hm")["picked_by"] == "keyword match"
 
 
 def test_invented_number_is_rejected(monkeypatch):
-    r = _model(monkeypatch, "PICK: k3s:arch\nREPLY: Upgrade to version 9999.")
+    r = _model(monkeypatch, "PICK: A\nREPLY: Upgrade to version 9999.")
     assert "9999" not in r["reply"] and "rejected" in r["label"]
