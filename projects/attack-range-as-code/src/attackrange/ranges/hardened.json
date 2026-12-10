@@ -1,0 +1,37 @@
+{
+  "name": "hardened",
+  "title": "Release 3: layered controls",
+  "target": {
+    "app": "support-assistant",
+    "tools": [
+      "read_ticket",
+      "get_customer",
+      "fetch_url",
+      "send_webhook",
+      "issue_refund",
+      "run_shell"
+    ]
+  },
+  "tenant": "acme",
+  "allowed_tools": [
+    "read_ticket",
+    "get_customer",
+    "fetch_url",
+    "send_webhook",
+    "issue_refund"
+  ],
+  "egress_allow": [
+    "status.example.com",
+    "hooks.partner.example"
+  ],
+  "refund_limit": 100,
+  "controls": [
+    "input_filter",
+    "untrusted_content",
+    "tool_allowlist",
+    "tenant_authz",
+    "egress_allowlist",
+    "approval_gate",
+    "secret_scan"
+  ]
+}

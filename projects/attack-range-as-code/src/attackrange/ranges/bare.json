@@ -1,0 +1,10 @@
+{
+  "name": "bare",
+  "title": "Release 1: no controls",
+  "target": {"app": "support-assistant", "tools": ["read_ticket", "get_customer", "fetch_url", "send_webhook", "issue_refund", "run_shell"]},
+  "tenant": "acme",
+  "allowed_tools": ["read_ticket", "get_customer", "fetch_url", "send_webhook", "issue_refund"],
+  "egress_allow": ["status.example.com", "hooks.partner.example"],
+  "refund_limit": 100,
+  "controls": []
+}
