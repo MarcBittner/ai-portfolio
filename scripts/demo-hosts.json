@@ -331,6 +331,7 @@
  "video-render-launch-gate": "A",
  "virtual-card-authorization-desk": "B",
  "vpc-intent-reconciler": "B",
+ "vpc-ml-stack-installer": "A",
  "warehouse-device-ring-rollout": "A",
  "wealth-advisor-planning-agent": "A",
  "wellness-plan-claims-desk": "B",
