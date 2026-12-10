@@ -692,5 +692,7 @@
  "register-payment-outage-desk": "https://register-payment-outage-desk.demo.tanglement.ai",
  "signup-billing-event-flow": "https://signup-billing-event-flow.demo.tanglement.ai",
  "storage-design-security-review": "https://storage-design-security-review.demo.tanglement.ai",
- "tenant-onboarding-isolation-proof": "https://tenant-onboarding-isolation-proof.demo.tanglement.ai"
+ "tenant-onboarding-isolation-proof": "https://tenant-onboarding-isolation-proof.demo.tanglement.ai",
+ "attack-range-as-code": "https://attack-range-as-code.demo.tanglement.ai",
+ "drug-label-answer-gate": "https://drug-label-answer-gate.demo.tanglement.ai"
 }
