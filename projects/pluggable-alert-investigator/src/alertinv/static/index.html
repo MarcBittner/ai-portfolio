@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alert investigator with one-file integrations</title>
+<style>
+:root{--bg:#0e1116;--panel:#171c24;--line:#2a3240;--ink:#e6e9ef;--dim:#98a2b3;--bad:#ff7a7a;--good:#6fd49a;--warn:#f2c265;--acc:#7fb2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:16px 22px;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0 0 4px}h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+header p{margin:0;color:var(--dim);max-width:900px}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;padding:16px 22px 40px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:12px}header{padding:12px}}
+button{background:#202836;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}button.on{border-color:var(--acc);background:#1d2a40}button.main{background:#24477a;border-color:var(--acc)}button:disabled{opacity:.55;cursor:wait}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;overflow-x:auto}
+.dim{color:var(--dim)}.src{border-bottom:1px solid var(--line);padding:8px 0}.src:last-child{border:0}.src .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.alert{display:block;width:100%;text-align:left;margin-bottom:6px}
+.verdict{font-size:22px;font-weight:700;text-transform:uppercase}.malicious{color:var(--bad)}.benign{color:var(--good)}.needs{color:var(--warn)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.id{font:12px ui-monospace,monospace;color:var(--acc);cursor:pointer;margin-right:6px}tr.flash{outline:2px solid var(--acc)}
+.w{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}.w.bad{background:var(--bad)}.w.good{background:var(--good)}.w.info{background:var(--dim)}
+pre{background:#0b0e13;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:420px;font-size:12px}
+.gap{border-left:3px solid var(--warn);padding-left:10px;margin:6px 0}
+</style>
+</head>
+<body>
+<header><h1>Alert investigator with one-file integrations</h1>
+<p>Connect a customer's security tools one at a time and replay an alert. The agent plans what to ask, reads only what is connected, and says what it still cannot see. Start: press the first alert, then connect the cloud audit log. All data is invented.</p></header>
+<main>
+<div>
+<div class="box"><h3>1 · Replay an alert</h3><div id="alerts"></div><button id="reset">Start over</button></div>
+<div class="box"><h3>2 · Integrations</h3><div id="sources"></div></div>
+</div>
+<div><div id="side"></div><div id="case"><div class="box dim">Pick an alert. Only the identity provider is connected so far.</div></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sid=sessionStorage.getItem('sid');if(!sid){sid=Math.random().toString(36).slice(2);sessionStorage.setItem('sid',sid)}
+async function api(path,body){const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json','x-session':sid},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+let current=null,st=null,run=0;
+function draw(s){st=s;
+$('#alerts').innerHTML=s.alerts.map(a=>`<button class="alert ${a.id===current?'on':''}" data-alert="${a.id}">${a.id} · ${esc(a.title)}</button>`).join('');
+$('#sources').innerHTML=s.sources.map(x=>`<div class="src"><b>${esc(x.title)}</b> <span class="dim">${esc(x.category)}</span><br><span class="dim">Answers: ${esc(x.answers)}</span>
+<div class="row">${x.connected?`<span class="benign">Connected · ${x.events} events</span><button data-redeliver="${x.name}">Send the batch again, changed</button>`:`<button class="main" data-connect="${x.name}">Connect</button>`}<button data-code="${x.name}">See its one file</button></div></div>`).join('')}
+async function open_(id){current=id;const mine=++run;draw(st);$('#side').innerHTML='';
+$('#case').innerHTML='<div class="box dim">Investigating…</div>';
+let r;try{r=await api('/api/investigate',{id})}catch(e){if(mine===run)$('#case').innerHTML='<div class="box">That did not work. Press the alert again.</div>';return}
+if(mine!==run)return;
+const noted=st.notes[r.alert.ip];
+$('#case').innerHTML=`
+<div class="box" id="verdict"><div class="verdict ${r.verdict.split(' ')[0]}">${esc(r.verdict)}</div><div>${esc(r.why)}</div><p><b>Next step:</b> ${esc(r.action)}</p>
+${r.verdict==='needs analyst'&&!noted?`<p class="dim">You are the analyst. If you know what ${esc(r.alert.ip)} is, tell the system once:</p><button class="main" id="vouch">That address is our company VPN</button>`:''}
+${r.gaps.length?'<h3 style="margin-top:12px">Cannot see yet</h3>'+r.gaps.map(g=>`<div class="gap">${esc(g.question)} <button data-connect="${g.source}">Connect ${esc(st.sources.find(s=>s.name===g.source).title.toLowerCase())}</button></div>`).join(''):''}</div>
+<div class="box" id="summary">${summaryHtml(r.summary,true)}</div>
+<div class="box"><h3>Findings</h3><table>${r.findings.map(f=>`<tr><td><span class="w ${f.weight}"></span>${esc(f.claim)}<br>${f.evidence.map(e=>`<span class="id" data-ev="${e}">${e}</span>`).join('')}</td></tr>`).join('')}</table></div>
+<div class="box"><h3>Investigation plan · ordered by ${esc(r.planned_by)}</h3><table>${r.steps.map((s,i)=>`<tr><td>${i+1}. ${esc(s.question)}</td><td class="dim">${esc(s.source)} · ${s.events} events</td></tr>`).join('')}</table></div>
+<div class="box"><h3>Timeline (UTC)</h3><table>${r.timeline.map(e=>`<tr id="ev-${e.id}"><td class="id">${e.id}</td><td>${new Date(e.ts*1000).toISOString().slice(11,19)}</td><td>${esc(e.source)}</td><td>${esc(e.action)} ${esc(e.outcome)} ${esc(e.target)} ${esc(e.ip||e.host)}</td></tr>`).join('')}</table></div>`;
+api('/api/summary',{id}).then(m=>{if(mine===run)$('#summary').innerHTML=summaryHtml(m,false)}).catch(()=>{if(mine===run)$('#summary').innerHTML=summaryHtml(r.summary,false)})}
+function summaryHtml(m,waiting){return `<h3>Summary · written by ${esc(m.by)}${waiting?' · the model is writing its version…':''}</h3><div>${cites(m.text)}</div>${m.rejected?`<p class="dim">Rejected because ${esc(m.rejected.why)}: “${esc(m.rejected.text)}”</p>`:''}`}
+function cites(t){return esc(t).replace(/\b((?:idp|edr|aud|box)-\d+)\b/g,'<span class="id" data-ev="$1">$1</span>')}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-alert],[data-connect],[data-code],[data-redeliver],[data-ev],#vouch,#reset');if(!t)return;const d=t.dataset;
+if(d.alert)return open_(d.alert);
+if(d.connect){t.disabled=true;draw(await api('/api/connect',{source:d.connect}));if(current)open_(current);return}
+if(d.code){const c=await api('/api/connector/'+d.code);$('#side').innerHTML=`<div class="box" id="codeBox"><h3>${esc(c.file)} · the whole integration</h3><pre>${esc(c.code)}</pre></div>`;$('#side').scrollIntoView({behavior:'smooth'});return}
+if(d.redeliver){const r=await api('/api/redeliver',{source:d.redeliver});$('#side').innerHTML=`<div class="box" id="dlq"><h3>Redelivery from ${esc(d.redeliver)}</h3><div>${r.received} records received · ${r.new} new · ${r.duplicates} duplicates ignored · ${r.quarantined.length} set aside</div>${r.quarantined.map(q=>`<div class="gap">Set aside because ${esc(q.why)}</div><pre>${esc(JSON.stringify(q.record,null,1))}</pre>`).join('')}</div>`;$('#side').scrollIntoView({behavior:'smooth'});return}
+if(d.ev){const row=document.getElementById('ev-'+d.ev);if(row){document.querySelectorAll('tr.flash').forEach(x=>x.classList.remove('flash'));row.classList.add('flash');row.scrollIntoView({block:'center',behavior:'smooth'})}return}
+if(t.id==='vouch'){draw(await api('/api/feedback',{id:current}));open_(current);return}
+if(t.id==='reset'){current=null;run++;draw(await api('/api/reset',{}));$('#side').innerHTML='';$('#case').innerHTML='<div class="box dim">Pick an alert. Only the identity provider is connected so far.</div>'}});
+api('/api/state').then(draw);
+</script>
+</body>
+</html>
