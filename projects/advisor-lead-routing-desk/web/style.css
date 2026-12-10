@@ -1,0 +1,36 @@
+:root { --ink: #1d2733; --muted: #5d6b7a; --line: #dbe1e8; --accent: #1f6f78; --bg: #f5f7f9; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+main { max-width: 1080px; margin: 0 auto; padding: 20px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+header p { margin-top: 0; max-width: 760px; color: var(--muted); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; min-width: 0; overflow-x: auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.samples button { text-align: left; display: flex; flex-direction: column; gap: 4px; }
+.samples button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.samples span, .hint, small { color: var(--muted); font-size: 13px; }
+button { font: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+textarea, select { font: inherit; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.row label { flex: 1; min-width: 120px; font-size: 13px; }
+.check { display: flex; gap: 8px; margin: 6px 0; }
+.timeline { padding-left: 20px; margin: 0 0 10px; }
+.timeline li { margin-bottom: 8px; }
+.timeline li.warn code { color: #a4461c; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: #e8eef3; }
+.tag.urgent, .tag.dead-letter { background: #fde4d8; color: #8c3310; }
+.tag.delivered { background: #d9f0e1; color: #17603a; }
+.summary { font-size: 17px; }
+.bad { color: #a4461c; }
+.checks { list-style: none; padding: 0; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); }
+tr.out { color: var(--muted); }
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.team meter { display: block; width: 100%; }
+footer { text-align: center; padding: 10px; }
+.loading { padding: 40px; text-align: center; }
+a { color: var(--accent); }
