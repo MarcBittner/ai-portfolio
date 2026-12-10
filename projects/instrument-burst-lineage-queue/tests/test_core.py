@@ -11,6 +11,8 @@ def test_protected_run_loses_and_duplicates_nothing():
     assert (r["lost"], r["duplicates"], r["stuck_unprocessed"]) == (0, 0, 0)
     assert r["stored"] + r["dead_lettered"] == r["sent"]
     assert r["user_p95_wait_s"] <= 5
+    assert len(r["dead_letters"]) == r["dead_lettered"] > 0
+    assert max(p["waiting"] for p in r["lag"]) > 100 and r["lag"][-1]["waiting"] < 20
 
 
 def test_each_protection_matters():
