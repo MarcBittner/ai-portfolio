@@ -604,5 +604,6 @@
  "money-app-engineering-scorecard": "https://money-app-engineering-scorecard.demo.tanglement.ai",
  "tenant-fleet-drift-board": "https://tenant-fleet-drift-board.demo.tanglement.ai",
  "contribution-freshness-lineage-board": "https://contribution-freshness-lineage-board.demo.tanglement.ai",
- "warehouse-device-ring-rollout": "https://warehouse-device-ring-rollout.demo.tanglement.ai"
+ "warehouse-device-ring-rollout": "https://warehouse-device-ring-rollout.demo.tanglement.ai",
+ "alert-rule-migration-desk": "https://alert-rule-migration-desk.demo.tanglement.ai"
 }
