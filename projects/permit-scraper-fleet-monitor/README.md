@@ -12,7 +12,7 @@ This app runs eight county scrapers, each with a contract test. When a site chan
 
 1. Press **Run tonight's scrape**. Five of the eight sites have changed. The counters show how many wrong rows a monitor that only checks "HTTP 200 and some rows" would have loaded.
 2. **Cedar Flats** was redesigned. Press **Investigate**, read the diff and the sample rows, then **Merge**.
-3. **Mesa Ridge** added a "Fee paid" column where the job value used to be. The first candidate reads the fee. It looks plausible, and the contract rejects it because permits seen yesterday no longer match.
+3. **Mesa Ridge** added a "Fee paid" column where the job value used to be, so the old scraper now loads fees as job values. It looks plausible, and the contract rejects it because permits seen yesterday no longer match. Any repair candidate that picks the fee is rejected the same way.
 4. **Harbor** switched to day/month dates. **Pine Hollow** started rate limiting, so the fix is to the fetch, not the parser.
 5. **Lakeview** now asks for a login and a CAPTCHA. The agent proposes nothing and hands it to a person.
 6. Press **Score the agent** for all eight scrapers against all six kinds of change.
