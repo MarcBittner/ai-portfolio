@@ -3568,5 +3568,15 @@
     "name": "leave-eligibility-citation-desk",
     "tag": "An employee writes, in their own words, why they need time off. The app reads the facts, applies the leave rules and either answers with a citation for each rule, or sends the request to a leave specialist and says exactly why.",
     "url": "https://leave-eligibility-citation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "loan-intake-release-gate",
+    "tag": "An engineering team that uses AI to read mortgage documents has two questions every week: is it safe to ship this change to the AI workflow, and are the AI tools the team uses actually helping it deliver?",
+    "url": "https://loan-intake-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "orbit-data-freshness-slo",
+    "tag": "A reliability desk for a radar network that tracks objects in orbit. If radar data arrives late, a collision warning is late too.",
+    "url": "https://orbit-data-freshness-slo.demo.tanglement.ai"
   }
 ]
