@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Source collection replay desk</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--acc:#0b5fff;--bad:#b42318;--ok:#067647;--bg:#f6f8fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0 0 2px;font-size:21px}header p{margin:0;color:var(--mut);max-width:920px}
+main{max-width:1200px;margin:0 auto;padding:16px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px;min-width:0}
+h2{margin:0 0 8px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metrics div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--mut);font-size:13px}
+.metrics b{display:block;font-size:24px;color:var(--ink)}
+@media(max-width:900px){.metrics{grid-template-columns:1fr 1fr}}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left}
+.scroll{overflow-x:auto}tr.src{cursor:pointer}tr.src.on{background:#eaf1ff}
+.pill{font-size:12px;border-radius:9px;padding:1px 8px;white-space:nowrap}
+.pill.g{background:#e7f6ee;color:var(--ok)}.pill.r{background:#fdecea;color:var(--bad)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+ul.checks{list-style:none;padding:0;margin:0;font-size:13px}ul.checks li{padding:3px 0;border-bottom:1px solid var(--line)}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0;max-height:180px;white-space:pre-wrap;overflow-wrap:anywhere}
+.add{color:#86efac}.del{color:#fca5a5}
+.attempt{border-left:3px solid var(--bad);padding:2px 0 2px 10px;margin:6px 0;font-size:13px}.attempt.pass{border-color:var(--ok)}
+.note{background:#fff7e6;border:1px solid #f6d49b;border-radius:6px;padding:10px;margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1>Source collection replay desk</h1>
+<p>Data collected from a web page, an API, a feed and a third-party platform, none of which promise to stay the same.
+When one changes or fails, its batch is held, an agent proposes a fix, checks judge it, a person approves, and the saved
+raw pages are replayed so nothing is lost or written twice. All sources and records are invented.</p></header>
+<main>
+<div class="card"><div class="row">
+<button class="primary" id="change">1. The sources change overnight</button>
+<button id="fix">2. Propose a fix</button>
+<button id="approve">3. Approve and replay</button>
+<button id="backfill">4. Source recovers: backfill</button>
+<button id="replay">5. Replay everything again</button>
+<button id="evalbtn">Run the eval</button>
+<button id="reset">Reset</button></div>
+<div class="mut" id="tip" style="margin-top:8px"></div></div>
+<div class="metrics">
+<div><b id="m-broken">0</b>sources failing a check</div>
+<div><b id="m-records">0</b>records loaded, each traceable to a raw page</div>
+<div><b id="m-held">0</b>raw batches held for repair</div>
+<div><b id="m-naive">0</b>wrong rows a "got a 200" collector would have written</div></div>
+<div class="card" id="evalcard" hidden><h2>Eval: 4 sources x 7 kinds of upstream change, rules writer only</h2><div class="scroll" id="eval">Running.</div></div>
+<div class="card"><h2>Sources <span id="now"></span></h2><div class="scroll"><table id="sources"></table></div></div>
+<div class="card" id="agentcard" hidden><h2>Repair</h2><div id="agent"></div></div>
+<div class="cols">
+<div class="card"><h2 id="ctitle">Checks</h2><ul class="checks" id="checks"></ul><h2 style="margin-top:12px">Fetch attempts</h2><div id="trail" class="mut" style="font-size:13px"></div></div>
+<div class="card"><h2>Raw page as received</h2><pre id="raw"></pre><h2>Log</h2><div id="log" class="mut" style="font-size:13px"></div></div></div>
+<div class="card"><h2>Provenance: newest records from this source</h2><div class="scroll"><table id="trace"></table></div></div>
+<div class="card"><h2>Collection schedule: how often it changes, how soon users need it, what the source allows</h2><div class="scroll"><table id="schedule"></table></div></div>
+<p class="mut">Design, limits and how to run it: the project README, section "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let sid=localStorage.getItem('collect-sid');if(!sid){sid='s'+Math.random().toString(36).slice(2,12);localStorage.setItem('collect-sid',sid)}
+let F=null,sel='notices',busy=false,proposed=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,method='GET'){const r=await fetch(path,{method,headers:{'x-session':sid}});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+const age=m=>m===null?'never':m===0?'now':(m/60)+' h old';
+const table=(heads,rows)=>`<tr>${heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`+rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+function draw(f){F=f;
+ $('m-broken').textContent=f.repair_queue.length;$('m-broken').className=f.repair_queue.length?'bad':'ok';
+ $('m-records').textContent=f.records;$('m-held').textContent=f.held;$('m-naive').textContent=f.naive_wrong;
+ $('now').textContent='· simulated time '+f.now;
+ $('sources').innerHTML='<tr><th>Source</th><th>Status</th><th>Complete</th><th>Correct</th><th>Freshness</th><th>Duplicates absorbed</th><th>Traceable</th><th>Extractor</th><th>Users</th></tr>'+
+ f.sources.map(s=>`<tr class="src${s.id===sel?' on':''}" data-s="${s.id}"><td><b>${esc(s.name)}</b><div class="mut">${esc(s.kind)}</div></td><td><span class="pill ${s.ok?'g':'r'}">${s.ok?'loading':'held'}</span></td><td class="${s.completeness<100?'bad':''}">${s.completeness}%</td><td>${s.correctness}%</td><td class="${s.fresh&&s.ok?'':'bad'}">${age(s.age_min)}<div class="mut">needed within ${s.needed_within_min/60} h</div></td><td>${s.duplicates_absorbed}</td><td>${s.provenance}%</td><td>v${s.extractor}</td><td>${s.users}</td></tr>`).join('');
+ document.querySelectorAll('tr.src').forEach(r=>r.onclick=()=>pick(r.dataset.s));
+ const s=f.sources.find(x=>x.id===sel);
+ $('ctitle').textContent='Checks on the last batch: '+s.name;
+ $('checks').innerHTML=s.checks.map(c=>`<li><b class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</b> ${esc(c.title)} <span class="mut">· ${esc(c.evidence)}</span></li>`).join('');
+ $('trail').innerHTML=s.trail.map(t=>`<div>${esc(t)}</div>`).join('')+(s.faults.length?`<div style="margin-top:6px">Upstream change injected: ${esc(s.faults.join('; '))}</div>`:'');
+ $('raw').textContent=s.sample||'No page received.';
+ $('log').innerHTML=f.log.length?f.log.map(l=>`<div>${esc(l)}</div>`).join(''):'Nothing held so far.';
+ $('trace').innerHTML=table(['Key','Title','Place','Date',s.value_label,'Extractor','Snapshot','Raw snapshot hash','Fetched'],s.trace.map(r=>[r.key,r.title,r.place,r.observed,r.value,'v'+r.extractor,'#'+r.snapshot,r.sha,r.fetched_at.replace('T',' ')].map(esc)));
+ $('change').disabled=busy||f.changed;
+ $('fix').disabled=busy||s.ok;
+ $('approve').disabled=busy||proposed!==sel;
+ $('backfill').disabled=busy||!f.sources.some(x=>!x.ok&&x.completeness<100&&x.checks.some(c=>c.name==='complete'&&!c.ok));
+ $('replay').disabled=busy||!f.changed;
+ $('tip').textContent=!f.changed?'All four sources are loading. Press 1.':f.repair_queue.length?'Held: '+f.repair_queue.map(i=>f.sources.find(x=>x.id===i).name).join(', ')+' (most users first). Select one and press 2; for an incomplete batch press 4.':'Every source is loading again. Press 5 to prove a replay writes nothing twice.'}
+function pick(s){sel=s;proposed=null;$('agentcard').hidden=true;draw(F)}
+function say(h){$('agentcard').hidden=false;$('agent').innerHTML=h}
+const specText=s=>`dates ${s.dates}, scale x${s.scale}, `+Object.entries(s.map).map(([k,v])=>k+'←'+v).join(', ');
+function showFix(o){let h=`<p><b>Diagnosis.</b> ${esc(o.diagnosis)}</p>`;
+ if(o.model_note)h+=`<div class="mut">${esc(o.model_note)}</div>`;
+ h+=o.attempts.map(a=>`<div class="attempt${a.ok?' pass':''}"><b class="${a.ok?'ok':'bad'}">${a.ok?'Passes':'Rejected'}</b> (${esc(a.source)}): ${esc(specText(a.spec))}${a.failed.slice(0,1).map(x=>`<div class="mut">${esc(x)}</div>`).join('')}</div>`).join('');
+ const p=o.proposal;
+ if(p){h+=`<p style="margin-bottom:0"><b>Proposed change</b></p><pre>${p.diff.map(l=>`<span class="${l[0]=='+'?'add':'del'}">${esc(l)}</span>`).join('\n')}</pre><div class="scroll"><table>${table(Object.keys(p.rows[0]),p.rows.map(r=>Object.values(r).map(esc)))}</table></div><p class="mut">First 4 of ${p.row_count} rows. All checks pass. Nothing is written until you press 3.</p>`}
+ else h+=`<div class="note">${esc(o.advice)}</div>`;
+ say(h)}
+async function act(fn){if(busy)return;busy=true;draw(F);try{await fn()}catch(e){say(`<span class="bad">${esc(e.message)}</span>`)}busy=false;draw(F)}
+$('change').onclick=()=>act(async()=>{F=await api('/api/change','POST');sel=F.repair_queue.includes('notices')?'notices':F.repair_queue[0]});
+$('fix').onclick=()=>act(async()=>{say('Working on it.');const o=await api('/api/propose/'+sel,'POST');proposed=o.proposal?sel:null;showFix(o)});
+$('approve').onclick=()=>act(async()=>{const o=await api('/api/approve/'+sel,'POST');F=o.state;proposed=null;const r=o.replay;say(`<p><b>Replayed ${r.snapshots} held batch(es) through the new extractor.</b> ${r.new} new records, ${r.updated} updated, ${r.duplicate} already held and skipped.</p>`)});
+$('backfill').onclick=()=>act(async()=>{const o=await api('/api/backfill','POST');F=o.state;if(o.backfilled.length)sel=o.backfilled[0];say(`<p><b>Backfill done.</b> The source came back, the whole batch was fetched again and the partial one was set aside.</p>`)});
+$('replay').onclick=()=>act(async()=>{const o=await api('/api/replay','POST');F=o.state;const r=o.replay;say(`<p><b>Replayed ${r.snapshots} saved batches again:</b> ${r.new} new, ${r.updated} updated, ${r.duplicate} duplicates skipped. Store checksum ${esc(r.checksum_before)} before, ${esc(r.checksum_after)} after.</p>`)});
+$('evalbtn').onclick=async()=>{$('evalcard').hidden=false;const r=await api('/api/eval');$('eval').innerHTML=`<p><b>${r.passed} of ${r.total} cases handled as expected; ${r.wrong_rows} wrong rows loaded.</b></p><table>${table(['Upstream change','Expected handling','Passed','Wrong rows loaded'],r.kinds.map(k=>[esc(k.fault),esc(k.expected),k.passed+'/'+k.total,k.wrong_rows]))}</table>`};
+$('reset').onclick=()=>act(async()=>{F=await api('/api/reset','POST');sel='notices';proposed=null;$('agentcard').hidden=true;$('evalcard').hidden=true});
+(async()=>{draw(await api('/api/state'));const s=await api('/api/schedule');$('schedule').innerHTML=table(['Source','Changes about every','Needed within','Collect every','Cost per day','If everything ran every 5 min'],s.map(r=>[esc(r.source),r.changes_every_min+' min',r.needed_within_min+' min','<b>'+r.every_min+' min</b>','$'+r.cost_per_day.toFixed(3),'$'+r.cost_if_every_5_min.toFixed(2)+(r.over_limit_if_every_5_min?' <span class="bad">over rate limit</span>':'')]))})();
+</script></body></html>
