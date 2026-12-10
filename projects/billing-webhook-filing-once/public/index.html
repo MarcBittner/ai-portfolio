@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File each tax return once</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+  .card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:16px;margin-top:12px}
+  button{font:inherit;border:1px solid #c5cbd3;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+  button.on{background:#17202a;color:#fff;border-color:#17202a}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .big{font-size:22px;font-weight:700}.ok{color:#12703b}.bad{color:#b3261e}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #eceff2;vertical-align:top}
+  .scroll{overflow-x:auto}
+  code{background:#eef0f3;padding:1px 4px;border-radius:4px}
+  pre{background:#eef0f3;padding:10px;border-radius:8px;overflow-x:auto;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>File each tax return once</h1>
+<p>A billing platform says "November is closed" by webhook, and a sales tax return has to be filed. Webhooks repeat, authorities time out, workers crash. Pick a failure and count the returns the tax authority received. All data is made up.</p>
+
+<div class="card">
+  <div class="row" id="scenarios"></div>
+  <p id="story"></p>
+  <label><input type="checkbox" id="safe" checked> Protections on (idempotency keys and dedupe)</label>
+</div>
+
+<div class="card" id="result" aria-live="polite">
+  <div class="big" id="verdict">Running…</div>
+  <div class="scroll"><table id="filings"></table></div>
+  <h2>What happened</h2>
+  <div class="scroll"><table id="trace"></table></div>
+</div>
+
+<div class="card" id="triage" hidden>
+  <h2 style="margin-top:0">Dead-letter triage</h2>
+  <p>A model reads the error and proposes one action. Code checks it, and nothing changes until you approve.</p>
+  <div class="row"><button id="ask">Ask the model</button><button id="blind">Try a blind retry instead</button><button id="approve" disabled>Approve</button></div>
+  <p id="proposal"></p>
+</div>
+
+<h2>All failures, protections on and off</h2>
+<div class="card scroll"><table id="eval"></table><p id="score"></p></div>
+
+<h2>Use it as an API or from an AI tool</h2>
+<div class="card">
+  <p><code>POST /webhooks/billing</code> (HMAC signed) · <a href="/v1/filings">GET /v1/filings</a> · <code>POST /mcp</code> (MCP server, read-only tools)</p>
+  <button id="mcp">Call the MCP server: list filings</button>
+  <pre id="mcpout" hidden></pre>
+  <p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/billing-webhook-filing-once#technical-details">Code and technical details</a></p>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const post = async (url, body) => (await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json();
+const el = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
+const table = (node, head, rows) => {
+  node.replaceChildren();
+  for (const [i, cells] of [head, ...rows].entries()) {
+    const tr = document.createElement("tr");
+    tr.append(...cells.map((c) => el(i ? "td" : "th", c)));
+    node.append(tr);
+  }
+};
+let scenarios = [], current = "replay", proposed = null, deadId = null;
+
+function showFilings(filings) {
+  table($("filings"), ["Filing", "State, period", "Tax", "Status", "Attempts", "Receipt / note"],
+    filings.map((f) => [f.id, `${f.state} ${f.period}`, "$" + (f.tax_cents / 100).toFixed(2), f.status, f.attempts,
+      [f.confirmation, f.last_error, f.needs_amendment ? "needs amendment" : ""].filter(Boolean).join(" · ")]));
+}
+function verdict(returns, expected) {
+  const v = $("verdict");
+  v.textContent = `Returns the tax authority received: ${returns} (should be ${expected})`;
+  v.className = "big " + (returns === expected ? "ok" : "bad");
+}
+async function run(id) {
+  current = id;
+  for (const b of $("scenarios").children) b.className = b.dataset.id === id ? "on" : "";
+  $("story").textContent = scenarios.find((s) => s.id === id).story;
+  const r = await post("/api/run", { scenario: id, safe: $("safe").checked });
+  verdict(r.returns, r.expected);
+  showFilings(r.filings);
+  table($("trace"), ["Second", "Who", "Event", "Detail"], r.trace.map((t) => [t.at, t.actor, t.event, t.detail]));
+  const dead = r.filings.find((f) => f.status === "dead");
+  $("triage").hidden = !dead;
+  deadId = dead?.id ?? null;
+  proposed = null;
+  $("approve").disabled = true;
+  $("proposal").textContent = "";
+}
+$("ask").onclick = async () => {
+  $("ask").disabled = true;
+  $("proposal").textContent = "Asking… the free model runs on a small CPU and can take up to a minute.";
+  const t = await post("/api/triage", { model: true });
+  $("ask").disabled = false;
+  if (t.error) return void ($("proposal").textContent = t.error);
+  proposed = t;
+  $("proposal").textContent = `Proposed: ${t.action}. ${t.reason} Answered by ${t.source}. Check: ${t.gate.allowed ? "allowed" : "blocked"}, ${t.gate.why}.`;
+  $("approve").disabled = !t.gate.allowed || t.action === "escalate";
+};
+async function apply(action) {
+  if (!deadId) return;
+  const r = await post("/api/approve", { filing: deadId, action });
+  $("proposal").textContent = r.applied ? `Approved: ${r.why}. Filed.` : `Blocked: ${r.why}.`;
+  showFilings(r.filings);
+  if (r.applied) { verdict(r.returns, 1); $("approve").disabled = true; }
+}
+$("approve").onclick = () => apply(proposed.action);
+$("blind").onclick = () => apply("retry");
+$("safe").onchange = () => run(current);
+$("mcp").onclick = async () => {
+  const r = await post("/mcp", { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_filings", arguments: {} } });
+  $("mcpout").hidden = false;
+  $("mcpout").textContent = JSON.stringify(JSON.parse(r.result.content[0].text), null, 2);
+};
+(async () => {
+  scenarios = await (await fetch("/api/scenarios")).json();
+  for (const s of scenarios) {
+    const b = el("button", s.title);
+    b.dataset.id = s.id;
+    b.onclick = () => run(s.id);
+    $("scenarios").append(b);
+  }
+  const e = await (await fetch("/api/eval")).json();
+  table($("eval"), ["Failure", "Should file", "Protections on", "Protections off"], e.rows.map((r) => [r.title, r.expected, r.protected, r.unprotected]));
+  $("score").textContent = `${e.passed} of ${e.total} correct with protections on (run when the server started).`;
+  await run(current);
+})();
+</script>
+</body>
+</html>
