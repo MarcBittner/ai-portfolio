@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-healing login workflow</title>
+<style>
+:root{color-scheme:light}body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202c}
+main{max-width:1060px;margin:0 auto;padding:20px}h1{font-size:24px;margin:0 0 6px}h2{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:14px 16px;margin:12px 0}
+button{font:inherit;padding:8px 12px;border:1px solid #c3cad4;background:#fff;border-radius:7px;cursor:pointer;margin:0 6px 6px 0}
+button.on{background:#17202c;color:#fff;border-color:#17202c}button.go{background:#2563eb;color:#fff;border-color:#2563eb}
+button:disabled{opacity:.5;cursor:wait}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+img{width:100%;border:1px solid #dde1e7;border-radius:8px}ol{padding-left:20px;margin:6px 0}
+.ok{color:#0a7a3d}.failed{color:#b42318}.held{color:#9a6700}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;color:#fff}
+.healthy,.auto-healed,.published{background:#0a7a3d}.needs-review{background:#9a6700}.quarantined{background:#b42318}
+pre{white-space:pre-wrap;word-break:break-word;background:#0f172a;color:#e2e8f0;padding:10px;border-radius:7px;font-size:12px}
+code{background:#eef1f5;padding:1px 4px;border-radius:4px}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid #e5e8ec;padding:5px 8px;text-align:left}.muted{color:#596579}
+</style></head><body><main>
+<h1>Self-healing login workflow</h1>
+<p>An automation signs in to a vendor's admin console, enters a one-time code and rotates a service account password.
+Then the vendor changes the page. The agent detects the break in a real headless browser, repairs the step, replays
+the whole workflow to prove the fix, and decides whether it may ship without a person.
+<b>The model never sees a credential</b>; it sees placeholders and page structure.</p>
+<div class="card"><h2>1. Change the vendor's page</h2><div id="versions"></div><div id="what" class="muted"></div>
+<p><label><input type="checkbox" id="model" checked> Ask a model first (its pick is checked by code)</label></p>
+<button class="go" id="run">2. Run the workflow</button> <span id="status" class="muted"></span></div>
+<div id="out"></div>
+<div class="card"><h2>3. Is it good enough to ship?</h2>
+<p class="muted">Replays all six page versions and compares each outcome with the one a person labelled. One miss blocks the release.</p>
+<button id="bench">Run the benchmark</button><div id="benchout"></div></div>
+<p class="muted">The vendor, its pages and every credential are made up, generated per run, and served inside this app.
+<a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/self-healing-login-workflow">Source</a></p>
+</main><script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let version='button-renamed', info;
+function pick(v){version=v;document.querySelectorAll('#versions button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#what').textContent=info.versions[v];}
+fetch('api/info').then(r=>r.json()).then(d=>{info=d;$('#versions').innerHTML=Object.keys(d.versions).map(v=>`<button data-v="${v}">${v}</button>`).join('');
+document.querySelectorAll('#versions button').forEach(b=>b.onclick=()=>pick(b.dataset.v));pick(version);});
+async function go(approve){
+ const btn=$('#run');btn.disabled=true;$('#status').textContent='Running in a headless browser…';$('#out').innerHTML='';
+ try{const r=await fetch('api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({version,use_model:$('#model').checked,approve})});
+  if(!r.ok)throw new Error('HTTP '+r.status);render(await r.json());$('#status').textContent='';}
+ catch(e){$('#status').textContent='Run failed: '+e.message;}
+ btn.disabled=false;}
+function render(d){
+ const reps=d.repairs.map(r=>`<div class="card"><h2>Repair: step <code>${esc(r.step)}</code></h2>
+  <p><code>${esc(r.old)}</code> → ${r.new?`<code>${esc(r.new)}</code> (“${esc(r.element)}”)`:'<b>no safe element found</b>'}
+  · chosen by <b>${r.source}</b></p>
+  ${r.model?`<p class="muted">Model (${esc(r.model.tier||'unavailable')}${r.model.label?', '+esc(r.model.label):''}, ${r.model.ms} ms, about ${r.model.approx_input_tokens} input tokens) replied “${esc(r.model.reply)}”: ${r.model.accepted?'accepted by the guard':'rejected, '+esc(r.model.why)+'; rules picked instead'}</p>`:'<p class="muted">No model asked for this step.</p>'}
+  ${r.injection.length?`<p class="failed"><b>Prompt injection in page text:</b> ${r.injection.map(esc).join(', ')}</p>`:''}
+  ${r.rejected.map(x=>`<p class="failed">Refused ${esc(x)}</p>`).join('')}
+  <details><summary>Exactly what the model is shown</summary><pre>${esc(r.prompt)}</pre></details></div>`).join('');
+ const tries=d.attempts.map((a,i)=>`<div class="card"><h2>${i===0?'Replay as recorded':'Replay after repair '+i}</h2>
+  <ol>${a.log.map(l=>`<li class="${l.status}">${esc(l.step)}: ${esc(l.detail)}</li>`).join('')}</ol>
+  <img alt="Browser at the end of this replay, inputs masked" src="${a.shot}"></div>`).join('');
+ const approve=d.decision==='needs-review'&&d.repairs.some(r=>r.sensitive&&r.new)?'<button class="go" id="approve">Approve the repair and run it</button>':'';
+ $('#out').innerHTML=`<div class="card"><span class="badge ${d.decision}">${d.decision}</span> <span class="muted">${d.seconds}s</span><p>${esc(d.reason)}</p>${approve}
+  ${d.egress_blocked.length?`<p class="failed">Network requests refused: ${d.egress_blocked.map(esc).join(', ')}</p>`:''}
+  <p>Secret check: searched ${d.secret_scan.characters_searched} characters of prompts, logs and run state for this run's ${d.secret_scan.values_checked} secret values. Found <b>${d.secret_scan.found}</b>.</p></div>${reps}<div class="grid">${tries}</div>`;
+ if(approve)$('#approve').onclick=()=>go(true);}
+$('#run').onclick=()=>go(false);
+$('#bench').onclick=async()=>{const b=$('#bench');b.disabled=true;$('#benchout').textContent='Running six replays…';
+ try{const d=await(await fetch('api/bench')).json();
+ $('#benchout').innerHTML=`<p><span class="badge ${d.ship?'healthy':'quarantined'}">${d.ship?'ship':'blocked'}</span> <span class="muted">${esc(d.repairer)}</span></p>
+ <table><tr><th>Page</th><th>Should be</th><th>Was</th><th>Secrets found</th><th>Result</th></tr>${d.rows.map(r=>`<tr><td>${r.version}</td><td>${r.expected}</td><td>${r.got}</td><td>${r.secrets_found}</td><td class="${r.pass?'ok':'failed'}">${r.pass?'pass':'fail'}</td></tr>`).join('')}</table>`;}
+ catch(e){$('#benchout').textContent='Benchmark failed: '+e.message;}b.disabled=false;};
+</script></body></html>
