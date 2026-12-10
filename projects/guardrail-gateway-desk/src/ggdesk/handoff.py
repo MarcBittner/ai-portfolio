@@ -79,12 +79,12 @@ def _ask_model(prompt: str) -> tuple[str, str]:
         data=json.dumps({
             "messages": [{"role": "system", "content": SYSTEM},
                          {"role": "user", "content": prompt}],
-            "max_tokens": 170,
+            "max_tokens": 220,
         }).encode(),
         headers={"content-type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 - operator-set URL
+    with urllib.request.urlopen(req, timeout=25) as resp:  # noqa: S310 - operator-set URL
         data = json.loads(resp.read().decode())
     tier = data.get("x_tier", "unknown")
     if tier == "offline":
@@ -95,7 +95,6 @@ def _ask_model(prompt: str) -> tuple[str, str]:
 def draft(ticket_id: str, ask=_ask_model) -> dict:
     f = facts(ticket_id)
     prompt = "\n".join(f"{k}: {v}" for k, v in f.items() if k != "trace")
-    prompt += f"\nnext_step: {next_step(f)}"
     try:
         note, model = ask(prompt)
     except (OSError, ValueError, KeyError) as exc:
