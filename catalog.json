@@ -3868,5 +3868,10 @@
     "name": "client-document-request-tracker",
     "tag": "An accounting firm asks a client for year-end documents. Uploads are matched to the list, checked for period, date and signature, and one reminder covers what is still open.",
     "url": "https://client-document-request-tracker.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-app-runner",
+    "tag": "AI-generated apps share one host. Each runs in its own limited process, and a live load test shows whether the neighbor notices a leak, a runaway regex or a traffic burst.",
+    "url": "https://tenant-app-runner.demo.tanglement.ai"
   }
 ]

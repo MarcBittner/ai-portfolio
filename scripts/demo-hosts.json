@@ -318,6 +318,7 @@
  "team-agent-leverage-review": "A",
  "telecommand-fuzz-gate": "A",
  "telemetry-cardinality-budget-desk": "B",
+ "tenant-app-runner": "A",
  "tenant-fleet-drift-board": "A",
  "tenant-inference-decision-desk": "A",
  "tenant-onboarding-isolation-proof": "B",
