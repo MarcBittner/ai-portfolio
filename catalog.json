@@ -2953,5 +2953,10 @@
     "name": "agent-vs-hand-change-scorecard",
     "tag": "A team that already codes with agents has to answer one question with numbers: is the agent-written code as good as the hand-written code, and where is it not?",
     "url": "https://agent-vs-hand-change-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "distributor-order-intake-queue",
+    "tag": "Turns emailed purchase orders into ERP-ready lines, and keeps doing it when a big new customer arrives, the ERP errors and workers crash.",
+    "url": "https://distributor-order-intake-queue.demo.tanglement.ai"
   }
 ]
