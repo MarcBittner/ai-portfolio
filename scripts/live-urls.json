@@ -761,5 +761,6 @@
  "meeting-context-api": "https://meeting-context-api.demo.tanglement.ai",
  "pr-tenant-onboarding-eks": "https://pr-tenant-onboarding-eks.demo.tanglement.ai",
  "client-document-request-tracker": "https://client-document-request-tracker.demo.tanglement.ai",
- "tenant-app-runner": "https://tenant-app-runner.demo.tanglement.ai"
+ "tenant-app-runner": "https://tenant-app-runner.demo.tanglement.ai",
+ "model-upgrade-rollback-installer": "https://model-upgrade-rollback-installer.demo.tanglement.ai"
 }

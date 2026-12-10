@@ -3873,5 +3873,10 @@
     "name": "tenant-app-runner",
     "tag": "AI-generated apps share one host. Each runs in its own limited process, and a live load test shows whether the neighbor notices a leak, a runaway regex or a traffic burst.",
     "url": "https://tenant-app-runner.demo.tanglement.ai"
+  },
+  {
+    "name": "model-upgrade-rollback-installer",
+    "tag": "A model company's software often runs inside the customer's own data platform, so every release has to upgrade safely with nobody from the company watching.",
+    "url": "https://model-upgrade-rollback-installer.demo.tanglement.ai"
   }
 ]
