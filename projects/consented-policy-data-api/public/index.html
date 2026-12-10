@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consented insurance policy data API</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 860px; padding: 24px 16px 60px; color: #16212b; background: #f6f8f7; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 0 0 6px; }
+  section { background: #fff; border: 1px solid #dde3e0; border-radius: 10px; padding: 16px; margin-top: 16px; }
+  button { font: inherit; background: #0d6b52; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; margin: 6px 6px 0 0; }
+  button.alt { background: #fff; color: #0d6b52; border: 1px solid #0d6b52; }
+  button:disabled { opacity: .5; cursor: wait; }
+  select, textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #c6cfcb; border-radius: 6px; }
+  pre { background: #10201a; color: #d9f2e6; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chip { display: inline-block; border-radius: 20px; padding: 2px 10px; margin: 3px; font-size: 13px; background: #e3f3ec; border: 1px solid #a9d6c4; }
+  .chip.no { background: #fdecea; border-color: #f0b7b0; }
+  .chip.off { background: #eef0f0; border-color: #d6dcda; color: #5c6a65; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid #e6ebe9; vertical-align: top; overflow-wrap: anywhere; }
+  .ok { color: #0d6b52; font-weight: 600; } .bad { color: #b3261e; font-weight: 600; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Consented insurance policy data API</h1>
+<p>A driver shares their insurance policy with a business, one field at a time. Postgres decides what each business can read, and every read is recorded. All people, companies and policies here are made up.</p>
+<div class="row">
+  <label>Business calling the API<select id="business"></select></label>
+  <label>Driver<select id="consumer"></select></label>
+</div>
+
+<section>
+  <h2>1. Read the policy</h2>
+  <div>The query has no permission filter. Row-level security removes every field the driver has not shared.</div>
+  <button id="read">Call the API</button>
+  <div id="fields"></div>
+  <pre id="response" hidden></pre>
+</section>
+
+<section>
+  <h2>2. Ask for more, in plain English</h2>
+  <div>A model turns the request into field names. Code removes anything the business has no reason to see. The driver approves the rest.</div>
+  <textarea id="request" rows="3">Before we fund this car loan, confirm the car is insured for collision damage and theft and that we are listed as lienholder on the policy. Also send the date of birth and claims history.</textarea>
+  <button id="scope">Work out which fields</button>
+  <div id="proposal"></div>
+  <button id="approve" hidden>Approve as the driver, then read again</button>
+</section>
+
+<section>
+  <h2>3. The driver changes their mind</h2>
+  <button id="revoke">Revoke, then read again</button>
+  <div id="revoked"></div>
+</section>
+
+<section>
+  <h2>4. Check the record</h2>
+  <div>Each log row carries a hash of the one before it.</div>
+  <button id="audit">Show the access log</button>
+  <button id="edit" class="alt">Try to edit it as the API role</button>
+  <button id="tamper" class="alt">Edit it as the database owner</button>
+  <button id="reset" class="alt">Reset the demo</button>
+  <div id="chain"></div>
+  <div id="log"></div>
+</section>
+<p>Code and notes: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/consented-policy-data-api">github.com/MarcBittner/ai-portfolio</a></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const who = () => ({ business: $("business").value, consumer: $("consumer").value });
+let catalog, proposed = [];
+
+async function call(path, body) {
+  const res = await fetch(path, body ? { method: "POST", body: JSON.stringify(body) } : undefined);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+async function read() {
+  const { business, consumer } = who();
+  const res = await fetch(`/v1/consumers/${consumer}/policy`, { headers: { authorization: `Bearer demo_${business}` } });
+  const d = await res.json();
+  if (!res.ok) throw new Error(d.error);
+  const shared = Object.entries(d.policy);
+  $("fields").innerHTML = `<p><b>${shared.length} of ${shared.length + d.withheld.length} fields shared</b></p>` +
+    (shared.length ? "<table>" + shared.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("") + "</table>" : "") +
+    "<p>Withheld: " + d.withheld.map((f) => `<span class="chip off">${esc(f)}</span>`).join("") + "</p>";
+  $("response").hidden = false;
+  $("response").textContent = `GET /v1/consumers/${consumer}/policy\nAuthorization: Bearer demo_${business}\n\nSQL: ${catalog.sql}`;
+}
+
+function action(id, run) {
+  $(id).onclick = async () => {
+    $(id).disabled = true;
+    try { await run(); } catch (e) { alert(e.message); }
+    $(id).disabled = false;
+  };
+}
+
+async function showLog() {
+  const d = await call("/api/audit");
+  $("chain").innerHTML = d.intact
+    ? `<p class="ok">Chain intact: ${d.entries.length} entries verified.</p>`
+    : `<p class="bad">Chain broken at entry ${d.broken_at}: that row was changed after it was written.</p>`;
+  $("log").innerHTML = "<table><tr><th>#</th><th>Business</th><th>Driver</th><th>What happened</th><th>Fields</th></tr>" +
+    d.entries.slice(-12).map((e) => `<tr><td>${e.seq}</td><td>${esc(e.business_id)}</td><td>${esc(e.consumer_id)}</td><td>${esc(e.action)}</td><td>${esc(e.fields.join(", "))}</td></tr>`).join("") + "</table>";
+}
+
+function clearProposal() { proposed = []; $("proposal").innerHTML = ""; $("approve").hidden = true; }
+
+action("read", read);
+action("scope", async () => {
+  clearProposal();
+  $("proposal").textContent = "Asking the model…";
+  const p = await call("/api/scope", { business: who().business, request: $("request").value });
+  proposed = p.may_ask_for;
+  const chips = (list, cls) => list.length ? list.map((f) => `<span class="chip ${cls}">${esc(f)}</span>`).join("") : "none";
+  $("proposal").innerHTML = `<p>May ask the driver for: ${chips(p.may_ask_for, "")}</p><p>Refused, not needed to ${esc(p.purpose)}: ${chips(p.refused, "no")}</p><p><small>Proposed by ${esc(p.source)}</small></p>`;
+  $("approve").hidden = !proposed.length;
+});
+action("approve", async () => {
+  await call("/api/consent", { ...who(), fields: proposed });
+  await read();
+  $("fields").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+action("revoke", async () => {
+  const r = await call("/api/revoke", who());
+  await read();
+  $("revoked").innerHTML = `<p class="ok">Revoked ${r.revoked} consent(s). Step 1 now shows what the business can still read: nothing.</p>`;
+});
+action("audit", showLog);
+action("edit", async () => {
+  const r = await call("/api/edit-as-api-role", {});
+  await showLog();
+  $("chain").insertAdjacentHTML("afterbegin", `<p class="${r.refused ? "ok" : "bad"}">Postgres said: ${esc(r.database_said)}</p>`);
+});
+action("tamper", async () => { await call("/api/tamper", {}); await showLog(); });
+action("reset", async () => {
+  await call("/api/reset", {});
+  clearProposal();
+  for (const id of ["fields", "revoked", "chain", "log"]) $(id).innerHTML = "";
+  $("response").hidden = true;
+});
+$("business").onchange = $("consumer").onchange = () => { clearProposal(); $("fields").innerHTML = ""; $("response").hidden = true; $("revoked").innerHTML = ""; };
+
+(async () => {
+  catalog = await call("/api/catalog");
+  $("business").innerHTML = catalog.businesses.map((b) => `<option value="${b.id}">${esc(b.name)}: ${esc(b.purpose)}</option>`).join("");
+  $("consumer").innerHTML = catalog.consumers.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+})();
+</script>
+</body>
+</html>

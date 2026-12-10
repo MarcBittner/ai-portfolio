@@ -74,6 +74,19 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
 
+  consented-policy-data-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/consented-policy-data-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+
   billing-webhook-filing-once:
     runs-on: ubuntu-latest
     defaults:
