@@ -565,5 +565,6 @@
  "local-model-release-gate": "https://local-model-release-gate.demo.tanglement.ai",
  "payments-authz-fix-desk": "https://payments-authz-fix-desk.demo.tanglement.ai",
  "rx-ai-launch-gate": "https://rx-ai-launch-gate.demo.tanglement.ai",
- "shift-staffing-decision-engine": "https://shift-staffing-decision-engine.demo.tanglement.ai"
+ "shift-staffing-decision-engine": "https://shift-staffing-decision-engine.demo.tanglement.ai",
+ "terraform-iam-reach-review": "https://terraform-iam-reach-review.demo.tanglement.ai"
 }

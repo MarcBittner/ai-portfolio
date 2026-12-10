@@ -2848,5 +2848,10 @@
     "name": "shift-staffing-decision-engine",
     "tag": "A nurse calls out sick an hour before the night shift. Who should move over from another unit, who should be called in on their day off, and why?",
     "url": "https://shift-staffing-decision-engine.demo.tanglement.ai"
+  },
+  {
+    "name": "terraform-iam-reach-review",
+    "tag": "A pull request reviewer that looks past the diff. It takes a Terraform plan, traces it to the IAM permissions each service actually runs with, and shows the evidence behind every finding.",
+    "url": "https://terraform-iam-reach-review.demo.tanglement.ai"
   }
 ]
