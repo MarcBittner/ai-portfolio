@@ -162,6 +162,7 @@
  "identity-flow-poc-builder": "B",
  "identity-threat-model-assistant": "A",
  "idp-tenant-governance-desk": "B",
+ "inbound-mail-verdict-replay": "A",
  "inbox-action-agent": "A",
  "inference-operator-reconciler": "B",
  "inference-platform-onboarding-desk": "B",
