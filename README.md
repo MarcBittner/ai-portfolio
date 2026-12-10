@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 784 demos run as free
+environment variables. All 786 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 784 demos run as **free live demos on Render**. The LLM-backed demos route
+All 786 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -968,6 +968,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 779 | **charging-depot-stall-agent** | A live board for an electric truck fleet's charging depots: 120 chargers stream status, code flags stalled, faulted and offline chargers and trucks that will leave short of their route's charge; a model drafts the fix, code checks it, an operator approves; GraphQL API, eval | TypeScript · GraphQL · UI · LLM | [open ↗](https://charging-depot-stall-agent.demo.tanglement.ai) | [README](projects/charging-depot-stall-agent/README.md) |
 | 780 | **pr-security-exception-gate** | A pull request with a vulnerable dependency or a leaked secret fails, and the page says why in plain words. | FastAPI · UI · LLM | [open ↗](https://pr-security-exception-gate.demo.tanglement.ai) | [README](projects/pr-security-exception-gate/README.md) |
 | 781 | **commitment-coverage-explorer** | Shows how much of a cloud bill a commitment covers and saves, with the math behind every number, a checked plain-English explanation, and a flagged experiment. | FastAPI · UI · LLM | [open ↗](https://commitment-coverage-explorer.demo.tanglement.ai) | [README](projects/commitment-coverage-explorer/README.md) |
+| 782 | **index-methodology-chat** | You describe an investment idea in plain words. A model turns each message into a proposed change to the rules of an index, code checks every rule, a backtest scores the result, and each change is saved as a new version you can compare or restore. | FastAPI · UI · LLM | [open ↗](https://index-methodology-chat.demo.tanglement.ai) | [README](projects/index-methodology-chat/README.md) |
+| 783 | **youth-team-partner-api** | An outside app wants a youth team's schedule, scores and roster, and the roster is children. | FastAPI · UI · LLM | [open ↗](https://youth-team-partner-api.demo.tanglement.ai) | [README](projects/youth-team-partner-api/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

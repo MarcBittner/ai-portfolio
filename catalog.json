@@ -3923,5 +3923,15 @@
     "name": "commitment-coverage-explorer",
     "tag": "Shows how much of a cloud bill a commitment covers and saves, with the math behind every number, a checked plain-English explanation, and a flagged experiment.",
     "url": "https://commitment-coverage-explorer.demo.tanglement.ai"
+  },
+  {
+    "name": "index-methodology-chat",
+    "tag": "You describe an investment idea in plain words. A model turns each message into a proposed change to the rules of an index, code checks every rule, a backtest scores the result, and each change is saved as a new version you can compare or restore.",
+    "url": "https://index-methodology-chat.demo.tanglement.ai"
+  },
+  {
+    "name": "youth-team-partner-api",
+    "tag": "An outside app wants a youth team's schedule, scores and roster, and the roster is children.",
+    "url": "https://youth-team-partner-api.demo.tanglement.ai"
   }
 ]
