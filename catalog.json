@@ -3903,5 +3903,10 @@
     "name": "warehouse-size-tuner",
     "tag": "Cut cloud warehouse credits without slowing queries: a day of query history is replayed at every size and auto-suspend, a model may propose, and a change ships only if p95 holds and nothing spills; apply, watch, auto-revert, eval",
     "url": "https://warehouse-size-tuner.demo.tanglement.ai"
+  },
+  {
+    "name": "search-node-autoscaler",
+    "tag": "A control loop for a Lucene-style search cluster, in Go: it adds data nodes on query p95, drains one at a time when calm, respects replica and disk-watermark floors, reports when a fixed node cap blocks it, and explains each decision",
+    "url": "https://search-node-autoscaler.demo.tanglement.ai"
   }
 ]
