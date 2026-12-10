@@ -2793,5 +2793,15 @@
     "name": "roadside-sensor-gap-watch",
     "tag": "A network of roadside cameras reads passing trucks, and customers rely on that stream. When one camera goes quiet, the team has to answer three questions before the customer notices: is it broken or is the road just empty, can it be fixed from the desk, and who needs to be told.",
     "url": "https://roadside-sensor-gap-watch.demo.tanglement.ai"
+  },
+  {
+    "name": "bioreactor-run-deviation-desk",
+    "tag": "Merge the two systems that watch a cell culture run, catch deviations while the run is still going, and have a model explain each alert from the exact rows that triggered it.",
+    "url": "https://bioreactor-run-deviation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "case-record-access-auditor",
+    "tag": "Can a caseworker in one county read a child's case record in another? This demo calls every endpoint of a sample social-services API as every user, shows each leak, then closes that whole class of bug with controls built into the product.",
+    "url": "https://case-record-access-auditor.demo.tanglement.ai"
   }
 ]
