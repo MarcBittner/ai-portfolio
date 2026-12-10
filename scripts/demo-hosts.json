@@ -172,6 +172,7 @@
  "stablecoin-security-triage": "A",
  "startup-infra-audit": "A",
  "state-id-program-architect": "A",
+ "steering-file-replay-gate": "B",
  "street-condition-map": "B",
  "student-data-aws-guardrails": "B",
  "student-data-aws-security-baseline": "A",

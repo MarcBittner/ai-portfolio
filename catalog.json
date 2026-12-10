@@ -2753,5 +2753,10 @@
     "name": "payment-deploy-budget-gate",
     "tag": "A release gate for payment services. Before a deploy runs, it reads the service's 30-day error budget.",
     "url": "https://payment-deploy-budget-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "steering-file-replay-gate",
+    "tag": "Replay recorded engineering tasks when an agent's instruction file or model changes, and block regressions",
+    "url": "https://steering-file-replay-gate.demo.tanglement.ai"
   }
 ]
