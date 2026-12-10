@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 537 demos run as free
+environment variables. All 539 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 537 demos run as **free live demos on Render**. The LLM-backed demos route
+All 539 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -719,6 +719,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 533 | **ci-runner-farm-triage** | You run CI on your own hardware: Docker build hosts on bare metal and a self-hosted Kubernetes cluster, all Debian, configured with Puppet. | FastAPI · UI · LLM | [open ↗](https://ci-runner-farm-triage.demo.tanglement.ai) | [README](projects/ci-runner-farm-triage/README.md) |
 | 534 | **airgap-release-readiness** | Software that runs inside a customer's disconnected network has to work the first time: there is no internet, no shell access for the vendor, and no telemetry coming back. | FastAPI · UI · LLM | [open ↗](https://airgap-release-readiness.demo.tanglement.ai) | [README](projects/airgap-release-readiness/README.md) |
 | 535 | **service-cert-rotation-desk** | Finds service certificates that are expired, revoked or expiring, plans rotation as a Git change, and proves each one with a real TLS handshake before applying it. | Python · FastAPI · PKI · cert-manager · LLM | [open ↗](https://service-cert-rotation-desk.demo.tanglement.ai) | [README](projects/service-cert-rotation-desk/README.md) |
+| 536 | **build-cache-miss-explainer** | A customer writes in: "I changed one line and the build took minutes again. Is your cache broken?" Answering that well is product work as much as infrastructure: find the exact line, say why in plain words, offer a change that is known to help, and say so honestly when nothing should change. | FastAPI · UI · LLM | [open ↗](https://build-cache-miss-explainer.demo.tanglement.ai) | [README](projects/build-cache-miss-explainer/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
