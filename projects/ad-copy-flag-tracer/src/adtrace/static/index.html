@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad copy review with traceable flags</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b2330;--mute:#5d6879;--line:#dde2ea;--bg:#f5f6f8;--ok:#13713d;--no:#a8231c;--accent:#214e9c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13.5px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button{font:inherit;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button.on,button.primary{background:var(--accent);color:#fff}button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+input,textarea{font:inherit;border:1px solid var(--line);border-radius:7px;padding:7px;background:#fff}
+textarea{width:100%;min-height:56px}
+.claim{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:10px 12px;margin:10px 0}
+.claim.flag{border-left-color:var(--no)}.claim.done{border-left-color:var(--accent)}
+.rule{background:#fbf4f3;border-radius:6px;padding:5px 9px;margin:6px 0;font-size:14px}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.msg{font-weight:700;margin:8px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:7px;font:inherit}
+a{color:var(--accent)}
+code{font-size:12.5px;background:var(--bg);padding:2px 5px;border-radius:5px;word-break:break-all}
+mark{background:#ffe1dc;padding:0 2px;border-radius:3px}
+.prec{border-left:3px solid var(--line);padding:4px 10px;margin:6px 0;font-size:14px}
+.agents{display:flex;gap:6px;flex-wrap:wrap}.agent{border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:13.5px}
+.agent.off{color:var(--mute);background:var(--bg)}
+.tag{font-size:12px;border-radius:5px;padding:1px 6px;background:#e8eefb;color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Ad copy review with traceable flags</h1>
+<p>Marketing copy from a card issuer, an airline and a wellness brand goes through a router and specialist agents. Every flag shows the rule and its version, the policy section it comes from, the compiled logic that fired, and the closest prior reviewer decision. Reviewer decisions feed the eval set, and a release gate blocks any rule change that makes one rule worse.</p>
+<p class="mute">All brands, ads and rules are fictional. The checks are deterministic code; a model is used only to translate a written rule (step 4), and its output is tested before it can be used.</p>
+
+<section>
+<h2>1. Review an ad</h2>
+<div class="row" id="samples"></div>
+<details><summary class="mute">Or paste your own ad</summary>
+<div class="row"><select id="industry" aria-label="Industry"></select></div>
+<textarea id="own" aria-label="Your ad text">Get our travel card. Earn 3% back on every flight, guaranteed. Lower fees than other cards.</textarea>
+<div class="row"><button id="ownRun">Review this ad</button></div></details>
+</section>
+
+<section>
+<h2 id="title">2. Flags and their trace</h2>
+<p class="mute">Which agents ran:</p>
+<div class="agents" id="route"></div>
+<div id="flags"></div>
+</section>
+
+<section>
+<h2>3. Release gate</h2>
+<p class="mute">Each proposed rule change is scored per rule against labelled ads plus your decisions from step 2. One rule getting worse blocks the change, even if the others improve.</p>
+<div class="row" id="cands"></div>
+<div id="gate" role="status"></div>
+</section>
+
+<section>
+<h2>4. Translate a written rule into logic</h2>
+<p class="mute">Compliance teams write rules in plain language. This turns one into a logic path, then tests it on an ad that must be flagged and one that must pass. It is not used unless both tests pass.</p>
+<div class="row" id="tsamples"></div>
+<textarea id="rtext" aria-label="Rule text"></textarea>
+<div class="row"><label>Must flag <input id="rflag" size="40"></label><label>Must pass <input id="rpass" size="40"></label></div>
+<div class="row"><button id="tOff">Read with code (quoted terms)</button><button id="tModel">Ask the model</button></div>
+<div id="tout" role="status"></div>
+</section>
+
+<p class="mute">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ad-copy-flag-tracer#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = x => (x * 100).toFixed(0) + "%";
+let ws = localStorage.getItem("adtrace-ws");
+if (!ws) { ws = Math.random().toString(36).slice(2, 14); localStorage.setItem("adtrace-ws", ws); }
+let meta, review, cand = "";
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.detail || r.status);
+  return d;
+}
+
+function mark(sentence, words) {
+  const i = sentence.toLowerCase().indexOf(String(words).toLowerCase());
+  if (i < 0) return esc(sentence);
+  return esc(sentence.slice(0, i)) + "<mark>" + esc(sentence.slice(i, i + words.length)) + "</mark>" + esc(sentence.slice(i + words.length));
+}
+
+function renderReview() {
+  $("title").textContent = "2. Flags and their trace: " + review.title;
+  $("route").innerHTML = review.route.map(r => `<div class="agent ${r.runs ? "" : "off"}"><b>${esc(meta.agents[r.agent].split(":")[0])}</b> ${r.runs ? "ran" : "skipped"}: ${esc(r.why)}</div>`).join("");
+  if (!review.flags.length) { $("flags").innerHTML = `<p class="msg ok">No flags.</p>`; return; }
+  $("flags").innerHTML = `<p class="msg no">${review.flags.length} flags</p>` + review.flags.map(f => {
+    const p = f.precedent;
+    const prec = p ? `<div class="prec">Closest prior decision (${pct(p.similarity)} word overlap${p.mine ? ", yours" : ""}): "${esc(p.text)}" was <b class="${p.verdict === "upheld" ? "no" : "ok"}">${esc(p.verdict)}</b> on ${esc(p.date)}${p.note ? ". " + esc(p.note) : ""}</div>` : `<div class="prec mute">No close prior decision for this rule.</div>`;
+    const dec = f.decision ? `<p class="${f.decision.verdict === "upheld" ? "no" : "ok"}"><b>You ${esc(f.decision.verdict)} this flag.</b> It is now a case in the release gate.</p>` : "";
+    return `<div class="claim flag ${f.decision ? "done" : ""}" data-id="${f.id}">
+      <p>${mark(f.sentence, f.words)}</p>
+      <div class="rule"><span class="tag">${esc(f.rule)} v${f.version}</span> <b>${esc(f.title)}</b>: ${esc(f.rule_text)}<br>
+      <span class="mute">Source: ${esc(f.source)} · found by the ${esc(f.agent_name.split(":")[0].toLowerCase())}${f.missing.length ? " · the ad lacks " + f.missing.map(m => "<code>" + esc(m) + "</code>").join(" ") : ""}</span>
+      ${f.history.length ? `<br><span class="mute">History: ${esc(f.history.join(" "))}</span>` : ""}</div>
+      <details><summary class="mute">Logic path that fired</summary><code>${esc(f.logic)}</code></details>
+      ${prec}${dec}
+      <div class="row"><input class="note" placeholder="Reason (optional)" size="30" maxlength="300">
+      <button class="up">Uphold</button><button class="dis">Dismiss</button></div></div>`;
+  }).join("");
+  document.querySelectorAll("#flags .claim").forEach(el => {
+    const id = +el.dataset.id;
+    const send = verdict => api(`/api/reviews/${review.id}/flags/${id}/feedback`, {verdict, note: el.querySelector(".note").value, ws})
+      .then(r => { review = r; renderReview(); runGate(cand); }).catch(e => alert(e.message));
+    el.querySelector(".up").onclick = () => send("upheld");
+    el.querySelector(".dis").onclick = () => send("dismissed");
+  });
+}
+
+async function load(body) {
+  try { review = await api("/api/reviews", {...body, ws}); renderReview(); }
+  catch (e) { $("flags").innerHTML = `<p class="msg no">${esc(e.message)}</p>`; }
+}
+
+function nums(o) { return `${pct(o.precision)} / ${pct(o.recall)}`; }
+
+async function runGate(c) {
+  cand = c;
+  document.querySelectorAll("#cands button").forEach(b => b.classList.toggle("on", b.dataset.c === c));
+  const g = await api(`/api/eval?ws=${ws}` + (c ? `&candidate=${c}` : ""));
+  const prod = g.production;
+  let html = `<p class="mute">${prod.cases} cases, ${prod.feedback_cases} from your decisions in step 2.</p>`;
+  if (!c) {
+    html += `<div class="scroll"><table><tr><th>Rule</th><th>Precision / recall</th><th>False alarms</th><th>Misses</th></tr>` +
+      Object.entries(prod.rows).map(([k, r]) => `<tr><td>${esc(k)}</td><td>${nums(r)}</td><td>${r.false_alarms.map(esc).join("<br>")}</td><td>${r.misses.map(esc).join("<br>")}</td></tr>`).join("") + `</table></div>`;
+  } else {
+    html += `<p class="msg ${g.decision === "ship" ? "ok" : "no"}">${g.decision === "ship" ? "Ship" : "Blocked by " + g.blocked_by.join(", ")}: ${esc(g.title)}</p>` +
+      `<div class="scroll"><table><tr><th>Rule</th><th>Production P / R</th><th>Proposed P / R</th><th>Change</th></tr>` +
+      g.rows.map(r => `<tr><td>${esc(r.rule)}</td><td>${nums(r.before)}</td><td>${nums(r.after)}</td><td class="${r.status === "worse" ? "no" : r.status === "better" ? "ok" : "mute"}">${esc(r.status)}${r.new_misses.length ? "<br>now misses: " + r.new_misses.map(esc).join("<br>") : ""}${r.fixed.length ? "<br>no longer flags: " + r.fixed.map(esc).join("<br>") : ""}</td></tr>`).join("") + `</table></div>`;
+  }
+  $("gate").innerHTML = html;
+}
+
+async function translate(engine) {
+  const btns = [$("tOff"), $("tModel")];
+  btns.forEach(b => b.disabled = true);
+  $("tout").innerHTML = `<p class="mute">${engine === "model" ? "Asking the model (a small CPU model, can take up to a minute)..." : "Reading..."}</p>`;
+  try {
+    const r = await api("/api/translate", {text: $("rtext").value, should_flag: $("rflag").value, should_pass: $("rpass").value, engine});
+    const who = engine === "model" ? (r.note ? esc(r.note) + "." : "Model") : "Read by code, no model.";
+    if (r.error) { $("tout").innerHTML = `<p class="msg no">${esc(r.error)}</p><p class="mute">${who}</p>${r.raw ? "<pre>" + esc(r.raw) + "</pre>" : ""}`; return; }
+    $("tout").innerHTML = `<p class="mute">${who}</p><p>Triggers: ${r.when.map(t => "<code>" + esc(t) + "</code>").join(" ")} · must also say: ${(r.requires || []).map(t => "<code>" + esc(t) + "</code>").join(" ") || "nothing (always flag)"}</p>` +
+      (r.dropped && r.dropped.length ? `<p class="mute">Dropped, not in the rule text: ${r.dropped.map(esc).join(", ")}</p>` : "") +
+      `<code>${esc(r.logic)}</code>` + r.checks.map(c => `<p class="${c.ok ? "ok" : "no"}">${c.ok ? "Pass" : "Fail"}: must ${c.expect} "${esc(c.example)}"</p>`).join("") +
+      `<p class="msg ${r.accepted ? "ok" : "no"}">${r.accepted ? "Accepted: ready to add as a rule." : "Rejected: the logic does not behave as the examples require."}</p>`;
+  } catch (e) { $("tout").innerHTML = `<p class="msg no">${esc(e.message)}</p>`; }
+  finally { btns.forEach(b => b.disabled = false); }
+}
+
+function setRule(s) { $("rtext").value = s.text; $("rflag").value = s.should_flag; $("rpass").value = s.should_pass; $("tout").innerHTML = ""; }
+
+(async () => {
+  meta = await api("/api/meta");
+  $("samples").innerHTML = Object.entries(meta.samples).map(([k, s]) => `<button data-s="${k}">${esc(s.title)}</button>`).join("");
+  document.querySelectorAll("#samples button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#samples button").forEach(x => x.classList.toggle("on", x === b));
+    load({sample: b.dataset.s});
+  });
+  $("industry").innerHTML = Object.entries(meta.industries).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  $("ownRun").onclick = () => load({industry: $("industry").value, text: $("own").value});
+  $("cands").innerHTML = `<button data-c="">Production only</button>` + Object.entries(meta.candidates).map(([k, t]) => `<button data-c="${k}">${esc(t)}</button>`).join("");
+  document.querySelectorAll("#cands button").forEach(b => b.onclick = () => runGate(b.dataset.c));
+  $("tsamples").innerHTML = meta.translate_samples.map((s, i) => `<button data-i="${i}">Sample ${i + 1}${i ? ": no quotes" : ": quoted terms"}</button>`).join("");
+  document.querySelectorAll("#tsamples button").forEach(b => b.onclick = () => setRule(meta.translate_samples[+b.dataset.i]));
+  setRule(meta.translate_samples[0]);
+  $("tOff").onclick = () => translate("offline");
+  $("tModel").onclick = () => translate("model");
+  document.querySelector("#samples button").click();
+  runGate("");
+})();
+</script>
+</body>
+</html>
