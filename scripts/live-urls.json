@@ -531,5 +531,6 @@
  "byoc-environment-lifecycle": "https://byoc-environment-lifecycle.demo.tanglement.ai",
  "design-review-findings-tracker": "https://design-review-findings-tracker.demo.tanglement.ai",
  "hostile-document-replay-bench": "https://hostile-document-replay-bench.demo.tanglement.ai",
- "integration-app-maintenance-agent": "https://integration-app-maintenance-agent.demo.tanglement.ai"
+ "integration-app-maintenance-agent": "https://integration-app-maintenance-agent.demo.tanglement.ai",
+ "forensic-agent-eval-bench": "https://forensic-agent-eval-bench.demo.tanglement.ai"
 }
