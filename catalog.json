@@ -1990,6 +1990,11 @@
     "url": "https://oncall-first-responder-agent.demo.tanglement.ai"
   },
   {
+    "name": "platform-toil-agent",
+    "tag": "Certificates, restarting pods, Terraform drift and flaky pipelines: an agent fixes what is safe and waits for a person before anything risky.",
+    "url": "https://platform-toil-agent.demo.tanglement.ai"
+  },
+  {
     "name": "thesis-basket-runner",
     "tag": "Type a belief: a model proposes a basket, code enforces the limits, you approve, and paper orders survive timeouts and crashes without duplicates.",
     "url": "https://thesis-basket-runner.demo.tanglement.ai"
