@@ -698,5 +698,6 @@
  "source-collection-replay-desk": "https://source-collection-replay-desk.demo.tanglement.ai",
  "detections-in-git": "https://detections-in-git.demo.tanglement.ai",
  "sealed-model-installer": "https://sealed-model-installer.demo.tanglement.ai",
- "artifact-promotion-gate": "https://artifact-promotion-gate.demo.tanglement.ai"
+ "artifact-promotion-gate": "https://artifact-promotion-gate.demo.tanglement.ai",
+ "research-agent-tenant-gateway": "https://research-agent-tenant-gateway.demo.tanglement.ai"
 }

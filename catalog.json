@@ -3548,5 +3548,10 @@
     "name": "artifact-promotion-gate",
     "tag": "Should this build ship? Signature, provenance and bill of materials are checked, a model drafts the exploitability statement for each finding, and risk exceptions expire.",
     "url": "https://artifact-promotion-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "research-agent-tenant-gateway",
+    "tag": "An AI agent works on unpublished research: every tool call is scoped to one tenant, checked by code, and blocked exfiltration lands in a hash-chained log.",
+    "url": "https://research-agent-tenant-gateway.demo.tanglement.ai"
   }
 ]
