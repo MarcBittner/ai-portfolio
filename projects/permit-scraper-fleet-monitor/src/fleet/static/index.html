@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permit scraper fleet monitor</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--acc:#0b5fff;--bad:#b42318;--ok:#067647;--bg:#f6f8fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0 0 2px;font-size:21px}header p{margin:0;color:var(--mut);max-width:900px}
+main{max-width:1200px;margin:0 auto;padding:16px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px;min-width:0}
+h2{margin:0 0 8px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metrics div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--mut);font-size:13px}
+.metrics b{display:block;font-size:24px;color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.metrics{grid-template-columns:1fr 1fr}}
+.scraper{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:6px}
+.scraper.on{outline:2px solid var(--acc)}.pill{font-size:12px;border-radius:9px;padding:1px 8px;white-space:nowrap;align-self:center}
+.pill.g{background:#e7f6ee;color:var(--ok)}.pill.r{background:#fdecea;color:var(--bad)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+ul.checks{list-style:none;padding:0;margin:0;font-size:13px}ul.checks li{padding:3px 0;border-bottom:1px solid var(--line)}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0}
+.add{color:#86efac}.del{color:#fca5a5}
+.attempt{border-left:3px solid var(--bad);padding:2px 0 2px 10px;margin:6px 0;font-size:13px}.attempt.pass{border-color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.scroll{overflow-x:auto}iframe{width:100%;height:230px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.escalate{background:#fff7e6;border:1px solid #f6d49b;border-radius:6px;padding:10px;margin-top:8px}
+</style></head><body>
+<header><h1>Permit scraper fleet monitor</h1>
+<p>Eight county permit scrapers, each with a contract test. When a county site changes, an agent diagnoses it and
+proposes a fix, the contract judges the fix, and a person merges it. Counties and permits are invented and bundled.</p></header>
+<main>
+<div class="card"><div class="row">
+<button class="primary" id="night">1. Run tonight's scrape</button>
+<button id="fix" disabled>2. Investigate the selected scraper</button>
+<button id="evalbtn">Score the agent</button>
+<button id="reset">Reset</button>
+<span class="mut" id="tip">All scrapers are green. Press 1.</span></div></div>
+<div class="metrics">
+<div><b id="m-red">0</b>scrapers failing their contract</div>
+<div><b id="m-loaded">0</b>rows loaded to the warehouse</div>
+<div><b id="m-held">0</b>rows held back</div>
+<div><b id="m-wrong">0</b>wrong rows an "HTTP 200" monitor would have loaded</div></div>
+<div class="card" id="evalcard" hidden><h2>Score: 8 scrapers x 6 kinds of site change, rules writer only</h2><div class="scroll" id="eval">Running.</div></div>
+<div class="cols"><div>
+<div class="card"><h2>Fleet</h2><div id="fleet"></div></div>
+<div class="card"><h2>Merge log</h2><div id="log" class="mut">Nothing merged yet.</div></div></div>
+<div>
+<div class="card" id="agentcard" hidden><h2>Agent investigation</h2><div id="agent"></div></div>
+<div class="card"><h2 id="ctitle">Contract</h2><ul class="checks" id="checks"></ul></div>
+<div class="card"><h2>The county page being scraped</h2><iframe id="frame" title="county portal"></iframe></div>
+</div></div>
+<p class="mut">Design, limits and how to run it: the project README, section "Technical details".</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let sid=localStorage.getItem('fleet-sid');if(!sid){sid='s'+Math.random().toString(36).slice(2,12);localStorage.setItem('fleet-sid',sid)}
+let F=null,sel='cedar',busy=false;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,method='GET'){const r=await fetch(path,{method,headers:{'x-session':sid}});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+function draw(f){F=f;
+ $('m-red').textContent=f.red;$('m-loaded').textContent=f.loaded;$('m-held').textContent=f.held;$('m-wrong').textContent=f.wrong_held;
+ $('m-red').className=f.red?'bad':'ok';
+ $('fleet').innerHTML=f.scrapers.map(s=>`<button class="scraper${s.county===sel?' on':''}" data-c="${s.county}"><span>${esc(s.name)} <span class="mut">v${s.version}</span></span><span class="pill ${s.ok?'g':'r'}">${s.ok?'passing':s.silent?'silently wrong':'broken'} · ${s.rows} rows</span></button>`).join('');
+ document.querySelectorAll('.scraper').forEach(b=>b.onclick=()=>pick(b.dataset.c));
+ const s=f.scrapers.find(x=>x.county===sel);
+ $('ctitle').textContent='Contract: '+s.name;
+ $('checks').innerHTML=s.checks.map(c=>`<li><b class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</b> ${esc(c.title)} <span class="mut">· ${esc(c.evidence)}</span></li>`).join('');
+ $('fix').disabled=busy||s.ok;$('night').disabled=f.night;
+ $('log').innerHTML=f.log.length?f.log.map(l=>`<div>${esc(l)}</div>`).join(''):'Nothing merged yet.'}
+function frame(){$('frame').src='/portal/'+sel+'?s='+encodeURIComponent(sid)+'&t='+Date.now()}
+function pick(c){sel=c;$('agentcard').hidden=true;draw(F);frame()}
+function show(o){const p=o.proposal;
+ let h=`<p><b>Diagnosis.</b> ${esc(o.diagnosis)}</p>`+o.trail.map(t=>`<div class="mut">${esc(t)}</div>`).join('');
+ h+=o.attempts.map((a,i)=>`<div class="attempt${a.ok?' pass':''}"><b>Candidate ${i+1}</b> (${esc(a.source)}): ${esc(a.what)}: <b class="${a.ok?'ok':'bad'}">${a.ok?'passes the contract':'rejected'}</b>${a.failed.slice(0,2).map(x=>`<div class="mut">${esc(x)}</div>`).join('')}</div>`).join('');
+ if(p){h+=`<p style="margin-bottom:0"><b>Proposed change</b></p><pre>${p.diff.map(l=>`<span class="${l[0]=='+'?'add':'del'}">${esc(l)}</span>`).join('\n')}</pre>`;
+  h+=`<div class="scroll"><table><tr>${Object.keys(p.rows[0]).map(k=>`<th>${esc(k)}</th>`).join('')}</tr>${p.rows.map(r=>`<tr>${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div><p class="mut">First 4 of ${p.row_count} rows. All ${p.checks.length} checks pass.</p>`;
+  h+='<div class="row"><button class="primary" id="merge">3. Merge the fix</button><button id="reject">Reject</button></div>'}
+ if(o.escalate)h+=`<div class="escalate"><b>Handed to a person.</b> ${esc(o.escalate)}</div>`;
+ $('agent').innerHTML=h;$('agentcard').hidden=false;
+ if(p){const act=async what=>{draw(await api(`/api/${what}/${o.county}`,'POST'));$('agentcard').hidden=true;frame();
+   $('tip').textContent=what==='merge'?'Merged. Rows released. Try Mesa Ridge: it passes a shallow check but reads the wrong column.':'Rejected. Rows stay held.'};
+  $('merge').onclick=()=>act('merge');$('reject').onclick=()=>act('reject')}}
+$('night').onclick=async()=>{sel='cedar';draw(await api('/api/overnight','POST'));frame();$('tip').textContent='Five sites changed. Pick a red one and press 2.'};
+$('fix').onclick=async()=>{busy=true;$('fix').disabled=true;$('tip').textContent='The agent is working. A model call can take up to 15 s.';
+ try{show(await api('/api/investigate/'+sel,'POST'));$('tip').textContent='Review the evidence, then merge or reject.'}catch(e){$('tip').textContent='Request failed: '+e.message}
+ busy=false;draw(F)};
+$('reset').onclick=async()=>{sel='cedar';$('agentcard').hidden=true;draw(await api('/api/reset','POST'));frame();$('tip').textContent='All scrapers are green. Press 1.'};
+$('evalbtn').onclick=async()=>{$('evalcard').hidden=false;const r=await api('/api/eval');
+ $('eval').innerHTML='<table><tr><th>Site change</th><th>Should fail</th><th>Failed the contract</th><th>Repaired exactly</th><th>Handed to a person</th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.change)}</td><td>${x.should_fail}</td><td>${x.failed}</td><td>${x.repaired_exactly}</td><td>${x.escalated}</td></tr>`).join('')+`</table><p class="${r.pass?'ok':'bad'}"><b>${r.pass?'Gate passes':'Gate fails'}</b></p>`};
+(async()=>{draw(await api('/api/fleet'));frame()})();
+</script></body></html>
