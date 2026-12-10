@@ -919,6 +919,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 731 | **support-reply-writing-assistant** | A support agent types a reply. The assistant finishes their phrases, fixes spelling, tone and risky promises, and can ask a language model for more. | FastAPI · UI · LLM | [open ↗](https://support-reply-writing-assistant.demo.tanglement.ai) | [README](projects/support-reply-writing-assistant/README.md) |
 | 732 | **instrument-burst-lineage-queue** | Lab instruments dump results all at once. | FastAPI · UI · LLM | [open ↗](https://instrument-burst-lineage-queue.demo.tanglement.ai) | [README](projects/instrument-burst-lineage-queue/README.md) |
 | 733 | **convoy-plan-event-gate** | An AI drafts a resupply convoy plan; a schema check, field constraints and human review decide whether it reaches the NATS event stream. | FastAPI · NATS · UI · LLM | [open ↗](https://convoy-plan-event-gate.demo.tanglement.ai) | [README](projects/convoy-plan-event-gate/README.md) |
+| 734 | **room-list-order-desk** | A project's room list has to become exact products and one order per supplier, sent exactly once even when a supplier times out or prices change overnight. | TypeScript · Express · LLM | [open ↗](https://room-list-order-desk.demo.tanglement.ai) | [README](projects/room-list-order-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -3683,5 +3683,10 @@
     "name": "convoy-plan-event-gate",
     "tag": "An AI drafts a resupply convoy plan; a schema check, field constraints and human review decide whether it reaches the NATS event stream.",
     "url": "https://convoy-plan-event-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "room-list-order-desk",
+    "tag": "A project's room list has to become exact products and one order per supplier, sent exactly once even when a supplier times out or prices change overnight.",
+    "url": "https://room-list-order-desk.demo.tanglement.ai"
   }
 ]
