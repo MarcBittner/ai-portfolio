@@ -600,5 +600,6 @@
  "patient-record-access-monitor": "https://patient-record-access-monitor.demo.tanglement.ai",
  "platform-toil-agent": "https://platform-toil-agent.demo.tanglement.ai",
  "terraform-change-rollback-gate": "https://terraform-change-rollback-gate.demo.tanglement.ai",
- "lab-pipeline-recovery-drill-tracker": "https://lab-pipeline-recovery-drill-tracker.demo.tanglement.ai"
+ "lab-pipeline-recovery-drill-tracker": "https://lab-pipeline-recovery-drill-tracker.demo.tanglement.ai",
+ "money-app-engineering-scorecard": "https://money-app-engineering-scorecard.demo.tanglement.ai"
 }
