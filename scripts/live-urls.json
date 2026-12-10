@@ -627,5 +627,9 @@
  "research-video-security-review": "https://research-video-security-review.demo.tanglement.ai",
  "factory-code-remediation-agent": "https://factory-code-remediation-agent.demo.tanglement.ai",
  "infra-agent-trust-ledger": "https://infra-agent-trust-ledger.demo.tanglement.ai",
- "open-enrollment-release-desk": "https://open-enrollment-release-desk.demo.tanglement.ai"
+ "open-enrollment-release-desk": "https://open-enrollment-release-desk.demo.tanglement.ai",
+ "factory-env-reliability-proof": "https://factory-env-reliability-proof.demo.tanglement.ai",
+ "flight-deck-document-assistant": "https://flight-deck-document-assistant.demo.tanglement.ai",
+ "ot-remote-access-desk": "https://ot-remote-access-desk.demo.tanglement.ai",
+ "property-marketplace-vuln-desk": "https://property-marketplace-vuln-desk.demo.tanglement.ai"
 }
