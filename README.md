@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 599 demos run as free
+environment variables. All 601 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 599 demos run as **free live demos on Render**. The LLM-backed demos route
+All 601 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -780,6 +780,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 594 | **marketplace-infra-fix-queue** | A home exchange marketplace runs on AWS, one person owns the infrastructure, and there are only so many engineer days in a month. | FastAPI · UI · LLM | [open ↗](https://marketplace-infra-fix-queue.demo.tanglement.ai) | [README](projects/marketplace-infra-fix-queue/README.md) |
 | 595 | **multi-provider-gpu-fleet-console** | A console for a lab that runs GPU clusters at several providers and on its own site. It shows every GPU as one fleet, sells the hours nobody is using, takes them back when a training run needs them, and keeps each customer's data and clusters walled off. | Go · UI · LLM | [open ↗](https://multi-provider-gpu-fleet-console.demo.tanglement.ai) | [README](projects/multi-provider-gpu-fleet-console/README.md) |
 | 596 | **consented-policy-data-api** | A driver shares their insurance policy with a business one field at a time. Postgres decides what each business can read, every read is recorded, and the driver can take the access back. | Python · UI · LLM | [open ↗](https://consented-policy-data-api.demo.tanglement.ai) | [README](projects/consented-policy-data-api/README.md) |
+| 597 | **pluggable-alert-investigator** | An AI agent that investigates a security alert across whatever tools a customer has connected so far. | FastAPI · UI · LLM | [open ↗](https://pluggable-alert-investigator.demo.tanglement.ai) | [README](projects/pluggable-alert-investigator/README.md) |
+| 598 | **uptime-incident-status-page** | A browser check starts failing. Three questions follow: is it real enough to wake someone, what caused it, and what do customers get told? | FastAPI · UI · LLM | [open ↗](https://uptime-incident-status-page.demo.tanglement.ai) | [README](projects/uptime-incident-status-page/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
