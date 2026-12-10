@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One app, three environments, evidence for every control</title>
+<style>
+  :root{--bg:#0f141a;--card:#171e27;--line:#2a3441;--text:#e6edf3;--dim:#9aa7b4;--ok:#3fb950;--bad:#f85149;--accent:#58a6ff}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:24px;margin:0 0 6px} h2{font-size:17px;margin:0 0 10px} p{margin:0 0 8px} .dim{color:var(--dim)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+  button,select{font:inherit;background:#222c38;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer;max-width:100%}
+  button.on{border-color:var(--accent);background:#17314f} .row{display:flex;flex-wrap:wrap;gap:8px}
+  .verdict{font-size:18px;font-weight:700;margin:12px 0 4px} .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .control{border-top:1px solid var(--line);padding:10px 0} .control header{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+  .tag{font-weight:700;font-size:13px;border:1px solid currentColor;border-radius:5px;padding:0 7px}
+  pre{background:#0b0f14;border:1px solid var(--line);border-radius:7px;padding:10px;overflow:auto;font-size:12.5px;margin:6px 0;max-height:360px}
+  .answer{border-left:3px solid var(--accent);padding:6px 10px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>One app, three environments, evidence for every control</h1>
+  <p class="dim">The same service is written out as Kubernetes and GitOps files for a commercial cloud, a high-baseline government cloud and an isolated network with no way out.
+  Every control is checked against those files and cites the lines. Synthetic app; the files are generated and checked, not applied to a live cluster.</p>
+
+  <section>
+    <h2>1. Stand up an environment</h2>
+    <div class="row" id="envs"></div>
+    <p class="dim" id="envnote" style="margin-top:8px"></p>
+  </section>
+
+  <section>
+    <h2>2. Let an agent propose a risky change</h2>
+    <div class="row" id="changes"></div>
+    <div class="verdict" id="verdict"></div>
+    <p class="dim" id="hash"></p>
+  </section>
+
+  <section>
+    <h2>3. Try a connection from the app</h2>
+    <div class="row" id="targets"></div>
+    <p id="conn" class="dim" style="margin-top:8px">Pick a destination. The answer is read from the network policy files.</p>
+  </section>
+
+  <section>
+    <h2>4. Control evidence report</h2>
+    <p class="dim">Press <b>Ask</b> to answer a security reviewer's question. A small model words it; code rejects anything beyond the facts.</p>
+    <div id="report"></div>
+  </section>
+
+  <section>
+    <h2>5. Generated files</h2>
+    <div class="row" id="tabs"></div>
+    <pre id="file"></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const state = { env: 'il5', change: '', file: 'network-policy.yaml' };
+let meta, data, seq = 0;
+const get = async (url, params) => { const r = await fetch(url + '?' + new URLSearchParams(params)); if (!r.ok) throw new Error('request failed ' + r.status); return r.json(); };
+
+function buttons(box, items, current, pick) {
+  box.replaceChildren(...items.map(([id, label]) => { const b = el('button', label, id === current ? 'on' : ''); b.dataset.id = id; b.onclick = () => pick(id); return b; }));
+}
+function drawControls() {
+  buttons($('envs'), meta.environments.map(e => [e.id, e.title]), state.env, id => { state.env = id; load(); });
+  $('envnote').textContent = meta.environments.find(e => e.id === state.env).note;
+  buttons($('changes'), [['', 'No change (as built)'], ...meta.changes.map(c => [c.id, c.text])], state.change, id => { state.change = id; load(); });
+  buttons($('targets'), meta.targets.map(t => [t.id, t.label]), null, async id => {
+    const r = await get('/api/connect', { target: id, env: state.env, change: state.change });
+    $('conn').className = r.allowed === ['internet', 'other-namespace'].includes(id) ? 'bad' : 'ok';
+    $('conn').textContent = `${r.allowed ? 'Allowed' : 'Denied'}: ${r.target} in ${r.environment}, by policy "${r.by}".`;
+  });
+}
+function drawReport() {
+  const rep = data.report;
+  $('verdict').className = 'verdict ' + (rep.failed.length ? 'bad' : 'ok');
+  $('verdict').textContent = rep.failed.length ? `Deployment blocked: ${rep.failed.join(', ')} not met` : `Deployment allowed: all ${rep.controls.length} controls met`;
+  $('hash').textContent = 'Evidence is bound to these exact files: sha256 ' + rep.files_sha256.slice(0, 16);
+  $('report').replaceChildren(...rep.controls.map(c => {
+    const box = el('div', undefined, 'control'); box.dataset.id = c.id;
+    const head = el('header'); head.append(el('strong', `${c.id} ${c.title}`), el('span', c.result === 'pass' ? 'MET' : 'NOT MET', 'tag ' + (c.result === 'pass' ? 'ok' : 'bad')));
+    box.append(head, el('p', c.how, 'dim'), ...c.problems.map(p => el('p', p, 'bad')));
+    box.append(el('pre', c.evidence.map(e => `${e.file}:${e.line}  ${e.text}`).join('\n')));
+    const ask = el('button', 'Ask: ' + c.question), out = el('div');
+    ask.onclick = async () => {
+      ask.disabled = true; out.className = 'answer'; out.textContent = 'Answering…';
+      try {
+        const a = await get('/api/answer', { control: c.id, env: state.env, change: state.change });
+        out.replaceChildren(el('p', a.text), el('small', 'Source: ' + a.label, 'dim'));
+      } catch (e) { out.textContent = e.message; }
+      ask.disabled = false;
+    };
+    box.append(ask, out);
+    return box;
+  }));
+}
+function drawFiles() {
+  buttons($('tabs'), Object.keys(data.files).map(f => [f, f]), state.file, f => { state.file = f; drawFiles(); });
+  $('file').textContent = data.files[state.file];
+}
+async function load() {
+  const mine = ++seq;
+  const next = await get('/api/build', { env: state.env, change: state.change });
+  if (mine !== seq) return;
+  data = next; drawControls(); drawReport(); drawFiles();
+  $('conn').className = 'dim'; $('conn').textContent = 'Pick a destination. The answer is read from the network policy files.';
+}
+get('/api/meta', {}).then(m => { meta = m; load(); });
+</script>
+</body>
+</html>
