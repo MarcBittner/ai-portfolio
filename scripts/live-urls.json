@@ -643,5 +643,12 @@
  "telecommand-fuzz-gate": "https://telecommand-fuzz-gate.demo.tanglement.ai",
  "leaked-key-investigator": "https://leaked-key-investigator.demo.tanglement.ai",
  "verification-carrier-trace-pager": "https://verification-carrier-trace-pager.demo.tanglement.ai",
- "video-render-launch-gate": "https://video-render-launch-gate.demo.tanglement.ai"
+ "video-render-launch-gate": "https://video-render-launch-gate.demo.tanglement.ai",
+ "booking-agent-detection-desk": "https://booking-agent-detection-desk.demo.tanglement.ai",
+ "clearing-failover-drill": "https://clearing-failover-drill.demo.tanglement.ai",
+ "energy-ai-enablement-ledger": "https://energy-ai-enablement-ledger.demo.tanglement.ai",
+ "event-pipeline-contract-console": "https://event-pipeline-contract-console.demo.tanglement.ai",
+ "flight-log-divergence-viewer": "https://flight-log-divergence-viewer.demo.tanglement.ai",
+ "ground-pass-scheduling-service": "https://ground-pass-scheduling-service.demo.tanglement.ai",
+ "selfhost-chart-test-matrix": "https://selfhost-chart-test-matrix.demo.tanglement.ai"
 }

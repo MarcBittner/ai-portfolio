@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 652 demos run as free
+environment variables. All 660 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -165,7 +165,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 652 demos run as **free live demos on Render**. The LLM-backed demos route
+All 660 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -836,6 +836,12 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 649 | **video-render-launch-gate** | A new video generation model is ready. Should it ship, and on which platforms? | FastAPI · UI · LLM | [open ↗](https://video-render-launch-gate.demo.tanglement.ai) | [README](projects/video-render-launch-gate/README.md) |
 | 650 | **agent-mandate-cryptogram-api** | A payment API for AI agents: the user signs a mandate, code decides each purchase, and the agent gets a single-use cryptogram without ever seeing the card number. | FastAPI · UI · LLM | [open ↗](https://agent-mandate-cryptogram-api.demo.tanglement.ai) | [README](projects/agent-mandate-cryptogram-api/README.md) |
 | 651 | **clearing-failover-drill** | Cross-region failover drills for a broker-dealer clearing platform: a model proposes the plan, code blocks lost trades and residency breaks, a person approves, and each firm's error budget is reported. | FastAPI · UI · LLM | [open ↗](https://clearing-failover-drill.demo.tanglement.ai) | [README](projects/clearing-failover-drill/README.md) |
+| 652 | **booking-agent-detection-desk** | Detection and response for an AI agent that books home-service visits and holds calendar and account access. | FastAPI · UI · LLM | [open ↗](https://booking-agent-detection-desk.demo.tanglement.ai) | [README](projects/booking-agent-detection-desk/README.md) |
+| 653 | **energy-ai-enablement-ledger** | Leading AI enablement means answering four questions every week: do people use each tool, how much time does it save, can it be trusted, and what should be built next. | FastAPI · UI · LLM | [open ↗](https://energy-ai-enablement-ledger.demo.tanglement.ai) | [README](projects/energy-ai-enablement-ledger/README.md) |
+| 654 | **event-pipeline-contract-console** | A data platform team gets asked three things about any pipeline: is it behind, did the data change shape, and why does it cost so much. | FastAPI · UI · LLM | [open ↗](https://event-pipeline-contract-console.demo.tanglement.ai) | [README](projects/event-pipeline-contract-console/README.md) |
+| 655 | **flight-log-divergence-viewer** | After a test flight, the first question is when the aircraft stopped doing what it was told, and what happened just before. | Python · UI · LLM | [open ↗](https://flight-log-divergence-viewer.demo.tanglement.ai) | [README](projects/flight-log-divergence-viewer/README.md) |
+| 656 | **ground-pass-scheduling-service** | Several satellite missions share a few ground antennas. This service takes a downlink request written in plain words, turns it into a checked plan of antenna passes, books it after a person approves, and releases the data only once every segment has arrived. | FastAPI · UI · LLM | [open ↗](https://ground-pass-scheduling-service.demo.tanglement.ai) | [README](projects/ground-pass-scheduling-service/README.md) |
+| 657 | **selfhost-chart-test-matrix** | When customers install your password vault on their own Kubernetes, the first time you hear about their cluster is the support ticket. | FastAPI · UI · LLM | [open ↗](https://selfhost-chart-test-matrix.demo.tanglement.ai) | [README](projects/selfhost-chart-test-matrix/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
