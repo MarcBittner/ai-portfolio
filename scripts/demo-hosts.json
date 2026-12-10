@@ -105,6 +105,7 @@
  "merchant-risk-signal-pipeline": "A",
  "metered-llm-queue-slice": "B",
  "metrics-support-expert-agent": "A",
+ "month-end-close-agent-evals": "B",
  "msp-ai-agent-platform": "A",
  "msp-service-offer-builder": "B",
  "multi-brand-landing-zone": "B",
