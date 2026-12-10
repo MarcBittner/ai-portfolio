@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who gets a handwritten letter this week</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Who gets a handwritten letter this week</h1>
+  <p>A sales team can send only so many handwritten notes. This picks the accounts where a note should add the most, drafts it, checks it, and holds some accounts back so you can tell whether the letters worked.</p>
+  <p class="small">Every business, person and number here is made up. Nothing is mailed.</p>
+</header>
+<main>
+  <section>
+    <div class="row">
+      <h2>1. This week's list</h2>
+      <label>Letters we can send <input id="capacity" type="range" min="3" max="12" value="6"> <b id="capacityValue">6</b></label>
+    </div>
+    <p class="small" id="weekNote"></p>
+    <table>
+      <thead><tr><th>Account</th><th>Why now</th><th class="num">Yearly value</th><th class="num">Expected added</th><th></th></tr></thead>
+      <tbody id="send"></tbody>
+    </table>
+    <details><summary id="holdSummary"></summary><ul id="hold"></ul></details>
+    <details><summary id="blockedSummary"></summary><ul id="blocked"></ul></details>
+  </section>
+
+  <section id="letterSection">
+    <h2>2. The letter</h2>
+    <p id="letterHint">Press <b>Write letter</b> on any account.</p>
+    <div id="letter" hidden>
+      <p><b id="who"></b><br><span class="small" id="fact"></span></p>
+      <p class="small">Written by: <span id="source">…</span></p>
+      <textarea id="text" rows="13" spellcheck="true"></textarea>
+      <p class="small"><span id="count">0</span> / 420 characters</p>
+      <div class="buttons">
+        <button id="approve">Approve for mailing</button>
+        <button id="breakIt" class="quiet">Add a risky line</button>
+      </div>
+      <div id="verdict" role="status"></div>
+      <details id="rejectedBox" hidden><summary>See the model's line that was thrown out</summary><pre id="rejected"></pre></details>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Did the letters work?</h2>
+    <p>Meetings booked per 100 accounts: those that got a letter against those held back on purpose. The ranking above uses this difference, so a play that stops working drops down the list.</p>
+    <table>
+      <thead><tr><th>Play</th><th class="num">With letter</th><th class="num">Held back</th><th class="num">Added (95% range)</th><th>What to do</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+  </section>
+</main>
+<footer class="small">C#, ASP.NET Core, SQL Server. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/handwritten-note-picker">Code</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
