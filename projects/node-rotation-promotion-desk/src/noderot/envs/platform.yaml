@@ -1,0 +1,27 @@
+images:
+  current: node-image-2026.10
+  patched: node-image-2026.12
+zones: [a, b, c]
+
+# Shared base: both environments render from it, so a fix made here reaches both.
+workloads:
+  upload-api: {replicas: 3, min_available: 2, readiness_probe: true, start_seconds: 20, cpu: 2}
+  scan-scheduler: {replicas: 2, min_available: 1, readiness_probe: true, start_seconds: 15, cpu: 1}
+  analysis-worker: {replicas: 4, min_available: 2, readiness_probe: false, start_seconds: 45, cpu: 2}
+  report-renderer: {replicas: 1, min_available: 0, readiness_probe: true, start_seconds: 30, cpu: 1}
+  findings-store: {replicas: 3, min_available: 2, readiness_probe: true, start_seconds: 60, cpu: 2, zonal_volume: true}
+
+environments:
+  staging:
+    cluster: self-managed (kops)
+    nodes: 3
+    node_cpu: 12
+    rotation: {max_surge: 1, surge_same_zone: true}
+    overrides: {}
+  production:
+    cluster: EKS managed node group
+    nodes: 6
+    node_cpu: 8
+    rotation: {max_surge: 1, surge_same_zone: false}
+    overrides:
+      upload-api: {min_available: 3}
