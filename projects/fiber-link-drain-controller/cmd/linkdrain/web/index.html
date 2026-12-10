@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiber link drain controller</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--drain:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px}h1{margin:0 0 4px;font-size:24px}h2{font-size:15px;margin:0 0 8px}
+p{margin:6px 0}.dim{color:var(--dim)}
+button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.on{border-color:var(--drain);background:#12233a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+svg{width:100%;height:auto}svg text{fill:var(--fg);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+.s-healthy{color:var(--ok)}.s-suspect{color:var(--warn)}.s-drained,.s-probation{color:var(--drain)}.s-held{color:var(--bad)}
+.ev{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;font-size:13px}
+.ev.drain,.ev.redrain,.ev.probe{border-color:var(--drain)}.ev.page{border-color:var(--bad)}.ev.restore,.ev.recover,.ev.dismiss{border-color:var(--ok)}.ev.watch{border-color:var(--warn)}
+#audit{max-height:430px;overflow:auto}#scrub{flex:1}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+code{font-size:12px;color:var(--dim)}#note{white-space:pre-wrap}.wrap{overflow-x:auto}
+</style>
+<main>
+<h1>Fiber link drain controller</h1>
+<p>A fiber link that is slow but not down hurts every packet that crosses it, and no "link down" alert fires. This Go controller probes each link, <b>drains a degraded path only when the detour can take the traffic</b>, restores it after it proves healthy, and records every decision.</p>
+<p class="dim">Made-up network and probe data. Pick a case and watch the controller act.</p>
+<div id="tabs"></div>
+<div class="card"><b id="story"></b><p class="dim" id="expect"></p>
+<div class="row"><button id="play">Play</button><input type="range" id="scrub" min="1" value="1"><span id="tick"></span></div>
+<p id="score"></p></div>
+<div class="grid">
+<div>
+<div class="card"><svg id="map" viewBox="20 30 590 310" role="img" aria-label="Network map"></svg>
+<div class="dim"><span class="s-healthy">healthy</span> · <span class="s-suspect">suspect</span> · <span class="s-drained">drained (dashed)</span> · <span class="s-held">kept in service, person paged</span></div></div>
+<div class="card wrap"><table><thead><tr><th>Link</th><th>Contributor</th><th>Latency</th><th>Loss</th><th>Traffic</th><th>State</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<div>
+<div class="card"><h2>Audit trail</h2><div id="audit"></div>
+<button id="tamper">Try to edit a record</button><p id="tampered" class="dim"></p></div>
+<div class="card"><h2>Incident note</h2><p class="dim">A small model drafts it from the audit trail. A draft that cites no event, or states a number or event that is not in the trail, is thrown away and the code's own summary is shown.</p>
+<button id="write">Write the note</button><p id="note"></p><p class="dim" id="source"></p></div>
+</div>
+</div>
+<div class="card dim" id="rules"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const color={healthy:"#3fb950",suspect:"#d29922",drained:"#58a6ff",probation:"#58a6ff",held:"#f85149"};
+let run,t=1,timer,list;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Play"}
+function play(){if(timer)return stop();if(t>=run.frames.length)t=1;$("play").textContent="Pause";draw();timer=setInterval(()=>{if(t>=run.frames.length)return stop();t++;draw()},450)}
+async function load(id,auto){stop();run=await (await fetch("api/run?id="+id)).json();t=1;
+ for(const b of $("tabs").children)b.classList.toggle("on",b.dataset.id===id);
+ $("story").textContent=run.scenario.story;$("expect").textContent="Expected: "+run.scenario.expect;
+ $("scrub").max=run.frames.length;$("note").textContent="";$("source").textContent="";$("tampered").textContent="";
+ const p=run.policy;$("rules").textContent=`Policy: a probe is bad above ${p.slow_factor}x baseline latency or ${p.loss_pct}% loss. ${p.bad_to_drain} bad probes in a row ask for a drain. The drain happens only if a detour exists, adds at most ${p.max_added_ms} ms and keeps every link under ${p.max_utilisation*100}% utilisation. ${p.good_to_probation} clean probes start probation, ${p.good_to_restore} more restore; each flap doubles both waits.`;
+ if(auto)play();else draw()}
+function draw(){const f=run.frames[t-1];$("scrub").value=t;$("tick").textContent=`probe round ${t} of ${run.frames.length}`;
+ const at=Object.fromEntries(run.sites.map(s=>[s.id,s]));let svg="";const seen={};
+ for(const l of run.links){const a=at[l.a],b=at[l.b],k=[l.a,l.b].sort().join(),off=(seen[k]=(seen[k]||0)+1)>1?16:0,st=f.states[l.id],out=st==="drained"||st==="probation";
+  svg+=`<path d="M${a.x} ${a.y} Q${(a.x+b.x)/2} ${(a.y+b.y)/2+off*2} ${b.x} ${b.y}" fill="none" stroke="${color[st]}" stroke-width="${out?2:2+f.loads[l.id]/15}" ${out?'stroke-dasharray="6 6"':""}><title>${l.id}</title></path>`}
+ for(const s of run.sites)svg+=`<circle cx="${s.x}" cy="${s.y}" r="7" fill="#e6edf3"/><text x="${s.x-30}" y="${s.y-12}">${s.name}</text>`;
+ $("map").innerHTML=svg;
+ $("rows").innerHTML=run.links.map(l=>{const p=f.probes[l.id],st=f.states[l.id];return `<tr${l.id===run.scenario.focus?' style="font-weight:600"':""}><td>${l.id}</td><td class="dim">${l.operator}</td><td>${p.ms.toFixed(1)} ms</td><td>${p.loss_pct}%</td><td>${Math.round(f.loads[l.id])} / ${l.cap_gbps} G</td><td class="s-${st}">${st==="held"?"paged":st}</td></tr>`}).join("");
+ const ev=(run.audit||[]).filter(e=>e.tick<=t).reverse();
+ $("audit").innerHTML=ev.length?ev.map(e=>`<div class="ev ${e.action}"><b>${e.id} · round ${e.tick} · ${e.link} · ${e.action}</b><br>${esc(e.reason)}<br><code>hash ${e.hash}${e.prev?" ← "+e.prev:""}</code></div>`).join(""):'<p class="dim">All links healthy. Nothing to record.</p>';
+ $("score").textContent=t===run.frames.length?`Live traffic crossed a degraded link in ${run.bad_rounds_with_controller} probe rounds with the controller, ${run.bad_rounds_without} without it.`:""}
+$("play").onclick=play;
+$("scrub").oninput=e=>{stop();t=+e.target.value;draw()};
+$("tamper").onclick=async()=>{const r=await (await fetch("api/tamper?id="+run.scenario.id)).json();$("tampered").textContent=`Changed ${r.edited} to "${r.now}". `+(r.detected?"Detected: the record no longer matches its hash.":"Not detected.")};
+$("write").onclick=async()=>{const b=$("write"),id=run.scenario.id;b.disabled=true;$("note").textContent="Asking the model (a small one on a CPU, up to a minute)...";$("source").textContent="";
+ try{const r=await (await fetch("api/note?id="+id,{method:"POST"})).json();if(id===run.scenario.id){$("note").textContent=r.text;$("source").textContent="Written by: "+r.label}}catch(e){$("note").textContent="Request failed: "+e.message}b.disabled=false};
+(async()=>{list=await (await fetch("api/scenarios")).json();
+ $("tabs").innerHTML=list.map(s=>`<button data-id="${s.id}">${esc(s.title)}</button>`).join("");
+ for(const b of $("tabs").children)b.onclick=()=>load(b.dataset.id,true);
+ load(list[0].id,true)})();
+</script>
+</html>
