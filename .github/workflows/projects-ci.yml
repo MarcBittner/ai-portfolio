@@ -431,6 +431,21 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/rolloutgate eval
 
+  producer-file-onboarding-replay:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/producer-file-onboarding-replay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/producer-file-onboarding-replay/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/onboard eval
+
   negotiated-rate-explorer:
     runs-on: ubuntu-latest
     defaults:
