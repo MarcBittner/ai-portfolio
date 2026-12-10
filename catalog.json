@@ -3003,5 +3003,10 @@
     "name": "uptime-incident-status-page",
     "tag": "A browser check starts failing. Three questions follow: is it real enough to wake someone, what caused it, and what do customers get told?",
     "url": "https://uptime-incident-status-page.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-inference-decision-desk",
+    "tag": "An identity verification platform serves many business customers from shared model capacity.",
+    "url": "https://tenant-inference-decision-desk.demo.tanglement.ai"
   }
 ]
