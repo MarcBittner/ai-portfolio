@@ -1,0 +1,30 @@
+{{- if .Values.database.internal }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: vault-db
+spec:
+  serviceName: vault-db
+  replicas: 1
+  selector:
+    matchLabels: {app: vault-db}
+  template:
+    metadata:
+      labels: {app: vault-db}
+    spec:
+      containers:
+        - name: mssql
+          image: {{ .Values.database.image | quote }}
+          securityContext:
+            {{- include "vault.securityContext" . | nindent 12 }}
+          resources:
+            requests: {cpu: 500m, memory: {{ .Values.database.memory }}}
+          volumeMounts: [{name: data, mountPath: /var/opt/mssql}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        storageClassName: {{ .Values.database.storageClass }}
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 20Gi}
+{{- end }}

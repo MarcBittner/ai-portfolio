@@ -1,0 +1,5 @@
+apiVersion: v2
+name: vault-selfhost
+description: Sample self-hosted password vault (web, API, identity, SQL database)
+version: 2026.12.0
+appVersion: "2026.12.0"
