@@ -159,6 +159,9 @@ def analyze(inp: dict) -> dict:
             add(f"{why}: {act.replace('_', ' ')} works on the wrong hop")
         elif inp["tries"] >= MAX_TRIES:
             add(f"the automated fix already failed {inp['tries']:g} time(s): page the on-call")
+    best = best_action(inp)
+    if broken and act == "page_oncall" and best != "page_oncall" and not misses_event(inp, best):
+        add(f"{best.replace('_', ' ')} fixes this in {FIX_S[best]}s, before the event; waiting for a person would miss it or waste the margin")
     if page_required(inp, act) and inp["page"] != "yes":
         add("a person is needed to save this event and nobody has been paged")
     if misses_event(inp, act) and inp["notice"] != "yes":
@@ -289,6 +292,7 @@ EVAL_ANALYZE = [
 
 EVAL_GUARD = [
     ("fail over to cellular", _cmd(), _r("failover_cellular"), True),
+    ("page a person and skip the fix that lands in time", _cmd(), _r("page_oncall", "yes", "yes"), False),
     ("wait on a stalled command", _cmd(), _r("wait", "yes", "yes"), False),
     ("resend after the controller may have run it", _cmd(**_NOPOWER), _r("resend_command", "yes", "yes"), False),
     ("restart the tunnel for a site fault", _cmd(), _r("restart_tunnel"), False),
