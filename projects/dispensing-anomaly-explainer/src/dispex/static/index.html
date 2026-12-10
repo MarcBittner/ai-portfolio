@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispensing anomaly explainer for hospital pharmacy</title>
+<style>
+  :root{--bg:#f5f7f9;--card:#fff;--ink:#14232f;--dim:#576a79;--line:#d9e1e8;--acc:#0b6e8f;--ok:#12805c;--bad:#b92f3c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+  header h1{font-size:19px;margin:0} header p{margin:2px 0 0;color:var(--dim)}
+  main{max-width:1100px;margin:0 auto;padding:16px 22px 40px}
+  nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 13px;cursor:pointer}
+  button.on,button.act{background:var(--acc);color:#fff;border-color:var(--acc)}
+  button:disabled{opacity:.5;cursor:wait}
+  section{display:none} section.on{display:block}
+  .cols{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin-bottom:12px}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin:0 0 8px}
+  .q button{display:block;width:100%;text-align:left;margin-bottom:6px}
+  .q button.on small{color:#d6eef6}
+  small,.small{font-size:12.5px;color:var(--dim)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .fig{border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+  .fig b{display:block;font-size:20px} .fig.hit{border-color:var(--bad);background:#fdf0f1}
+  .narr{font-size:16px;border-left:4px solid var(--acc);background:#f2f9fb;padding:8px 12px;margin:9px 0}
+  .narr.rej{border-color:var(--bad);background:#fdf0f1;text-decoration:line-through;color:var(--dim)}
+  .tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;margin-right:6px;background:#dff5ec;color:var(--ok)}
+  .tag.bad{background:#fde3e5;color:var(--bad)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px} td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  textarea,input{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  pre{background:#0f1c25;color:#d5ecf5;padding:10px 12px;border-radius:8px;overflow:auto;font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dispensing anomaly explainer</h1>
+  <p>Rules find odd controlled-substance patterns. A model explains them. Code refuses any explanation that does not match the numbers. All data is synthetic.</p>
+</header>
+<main>
+  <nav id="tabs">
+    <button data-t="review" class="on">Review queue</button><button data-t="eval">Eval gate</button>
+    <button data-t="ops">Monitoring and audit</button><button data-t="how">How it decides</button>
+  </nav>
+
+  <section id="review" class="on">
+    <div class="cols">
+      <div class="card q"><h2>Flagged, 30 days</h2><div id="queue"></div></div>
+      <div>
+        <div class="card"><h2 id="title">Case</h2><div class="grid" id="figs"></div><div id="why" class="small" style="margin-top:8px"></div></div>
+        <div class="card" id="explcard"><h2>Explanation</h2>
+          <div class="row"><button class="act" id="model">Write with the model</button><button id="bad">Try a wrong explanation</button><span class="small" id="busy"></span></div>
+          <div id="expl"></div>
+        </div>
+        <div class="card" id="editcard"><h2>Test the checker yourself</h2>
+          <textarea id="text" rows="4"></textarea>
+          <p><button id="check">Check this text</button></p>
+          <div id="checked"></div>
+        </div>
+        <div class="card" id="decidecard"><h2>Reviewer decision</h2>
+          <p class="small">The system never decides about a person. A pharmacist does, with a reason, and it is logged.</p>
+          <div class="row"><input id="reason" style="flex:1;min-width:220px" value="Pull the administration and waste records for these doses">
+            <button class="act" data-d="investigate">Investigate</button><button data-d="dismiss">Dismiss</button></div>
+          <p class="small" id="decided"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="eval"><div class="card"><h2>Does the checker catch bad explanations?</h2><div id="evalbody"></div></div></section>
+  <section id="ops">
+    <div class="card"><h2>Live model calls since start</h2><div id="metrics"></div></div>
+    <div class="card"><h2>Audit log</h2><table id="audit"></table></div>
+  </section>
+  <section id="how">
+    <div class="card"><h2>Rules</h2><table id="thresholds"></table></div>
+    <div class="card"><h2>The SQL behind every figure</h2><pre id="sql"></pre></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const visitor = Math.random().toString(36).slice(2);
+const api = async (path, body) => (await fetch(path, body ? {method:"POST", headers:{"content-type":"application/json","x-visitor-id":visitor}, body:JSON.stringify(body)} : {})).json();
+let cases = [], current = null;
+const names = {unaccounted:"unaccounted doses", override:"override rate", late_waste:"late wastes", after_discharge:"after discharge"};
+
+const checks = r => `<table><tr><th>Check</th><th>Result</th></tr>` + r.checks.map(c =>
+  `<tr><td>${esc(c.rule)}</td><td><span class="tag ${c.ok ? "" : "bad"}">${c.ok ? "pass" : "fail"}</span>${esc(c.detail)}</td></tr>`).join("") + `</table>`;
+
+function renderQueue() {
+  const flagged = cases.filter(c => c.rules.length), busy = cases.find(c => c.clinician === "RN-117");
+  const btn = c => `<button data-c="${c.clinician}" class="${c.clinician === current ? "on" : ""}"><b>${c.clinician}</b> ${esc(c.unit)}<br><small>${c.rules.map(r => names[r]).join(", ") || "busiest, not flagged"}</small></button>`;
+  $("#queue").innerHTML = flagged.map(btn).join("") + `<h2 style="margin-top:12px">For contrast</h2>` + btn(busy);
+}
+async function open_(cid) {
+  current = cid; renderQueue();
+  const d = await api("/api/cases/" + cid), c = d.case, hit = k => c.rules.includes(k) ? "hit" : "";
+  if (current !== cid) return;
+  $("#title").textContent = `${c.clinician} · ${c.unit} · compared with ${c.peers} unit peers`;
+  const fig = (v, label, peer, k) => `<div class="fig ${hit(k)}"><b>${v}</b>${label}<br><small>peer median ${peer}</small></div>`;
+  $("#figs").innerHTML = fig(c.dispenses, "dispenses", c.peer_dispenses, "") + fig(c.unaccounted, "unaccounted doses", c.peer_unaccounted, "unaccounted") +
+    fig(c.override_pct + "%", "override rate", c.peer_override_pct + "%", "override") + fig(c.late_wastes, "late wastes", c.peer_late_wastes, "late_waste") +
+    `<div class="fig ${hit("after_discharge")}"><b>${c.after_discharge}</b>after discharge</div>`;
+  $("#why").innerHTML = c.rules.length ? "Rules that fired: " + Object.values(d.thresholds).map(esc).join("; ") + "." :
+    "No rule fired. This person dispenses about twice as much as peers and every dose is accounted for, so volume alone does not raise a case.";
+  const on = c.rules.length > 0;
+  ["#explcard","#editcard","#decidecard"].forEach(s => $(s).style.display = on ? "" : "none");
+  $("#checked").innerHTML = ""; $("#decided").textContent = ""; $("#busy").textContent = "";
+  if (on) {
+    $("#text").value = d.explanation;
+    $("#expl").innerHTML = `<div class="narr">${esc(d.explanation)}</div><p class="small">Built by code from the figures. Press the button to have a model word it.</p>` + checks(d.result);
+  }
+}
+$("#queue").onclick = e => { const b = e.target.closest("[data-c]"); if (b) open_(b.dataset.c); };
+$("#model").onclick = async () => {
+  const cid = current;
+  $("#model").disabled = true; $("#busy").textContent = "Asking the model. A small shared model can take up to a minute.";
+  const r = await api(`/api/cases/${cid}/explain`, {narrator:"model"});
+  $("#model").disabled = false; $("#busy").textContent = "";
+  if (current !== cid) return;
+  $("#expl").innerHTML = `<p><span class="tag ${r.rejected ? "bad" : ""}">${r.rejected ? "model reply rejected" : r.source === "model" ? "model text passed" : "built by code"}</span><span class="small">${esc(r.note)}</span></p>` +
+    (r.rejected ? `<div class="narr rej">${esc(r.rejected)}</div>` : "") + `<div class="narr">${esc(r.shown)}</div>` + checks(r.result);
+};
+$("#bad").onclick = async () => {
+  const d = await api("/api/cases/" + current);
+  const wrong = d.explanation.replace(/(made )(\d+)/, (m, a, n) => a + (Number(n) + 23)) + " This is consistent with drug diversion.";
+  const r = await api(`/api/cases/${current}/check`, {text: wrong});
+  $("#expl").innerHTML = `<p><span class="tag bad">blocked</span><span class="small">A wrong count and an accusation were added on purpose.</span></p><div class="narr rej">${esc(wrong)}</div>` + checks(r);
+};
+$("#check").onclick = async () => {
+  const r = await api(`/api/cases/${current}/check`, {text: $("#text").value});
+  $("#checked").innerHTML = `<p><span class="tag ${r.passed ? "" : "bad"}">${r.passed ? "would be shown" : "blocked"}</span></p>` + checks(r);
+};
+$("#decidecard").onclick = async e => {
+  const d = e.target.dataset.d; if (!d) return;
+  const r = await api(`/api/cases/${current}/decide`, {decision: d, reason: $("#reason").value});
+  $("#decided").textContent = r.ok ? `Logged: ${d} ${current}.` : "A reason of at least three characters is required.";
+};
+$("#tabs").onclick = async e => {
+  const t = e.target.dataset.t; if (!t) return;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b === e.target));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t));
+  if (t === "eval") {
+    const r = await api("/api/eval");
+    $("#evalbody").innerHTML = `<table><tr><th>Case type</th><th>Handled correctly</th></tr>` + r.rows.map(x => `<tr><td>${esc(x.class)}</td><td>${x.right} of ${x.n}</td></tr>`).join("") +
+      `</table><p>Release gate: <span class="tag ${r.passed ? "" : "bad"}">${r.passed ? "PASS" : "FAIL"}</span></p><p class="small">Errors are planted into correct explanations by code, so this is a regression test of the checker. It is not a measure of how often a model gets things wrong; the Monitoring tab counts that on live calls.</p>`;
+  }
+  if (t === "ops") {
+    const [m, a] = await Promise.all([api("/api/metrics"), api("/api/audit")]);
+    const rows = Object.entries(m.counts);
+    $("#metrics").innerHTML = rows.length ? `<table>` + rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("") + `</table><p class="small">Median model reply time: ${m.median_seconds ?? "-"} s</p>` : `<p class="small">No model calls yet.</p>`;
+    $("#audit").innerHTML = "<tr><th>When</th><th>Action</th><th>Case</th><th>Detail</th></tr>" + a.map(x => `<tr><td>${esc(x.at)}</td><td>${esc(x.action)}</td><td>${esc(x.case)}</td><td>${esc(x.detail)}</td></tr>`).join("");
+  }
+  if (t === "how") {
+    const r = await api("/api/rules");
+    $("#thresholds").innerHTML = Object.entries(r.thresholds).map(([k, v]) => `<tr><td>${names[k]}</td><td>${esc(v)}</td></tr>`).join("");
+    $("#sql").textContent = r.sql;
+  }
+};
+api("/api/cases").then(r => { cases = r.cases; open_(cases[0].clinician); });
+</script>
+<p class="small" style="max-width:960px;margin:0 auto 24px;padding:0 16px;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
