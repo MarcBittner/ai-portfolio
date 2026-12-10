@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card pack wallet: every cent accounted for</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--line:#2a2f3d;--fg:#e8eaf0;--mut:#98a0b3;--ok:#3ecf8e;--bad:#ff6b6b;--acc:#7c8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 60px}
+h1{margin:0 0 4px;font-size:26px}h2{font-size:17px;margin:0 0 4px}
+p{margin:4px 0 10px;color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button{background:var(--acc);color:#0b0d13;border:0;border-radius:7px;padding:8px 12px;font-weight:600;cursor:pointer;margin:0 6px 6px 0}
+button.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:150px;flex:1}
+.stat b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mut);font-size:12px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+td,th{border-top:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.row{border-top:1px solid var(--line);padding:10px 0}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.vs div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two section{min-width:0}
+code{font-size:12px;color:var(--mut);word-break:break-all}
+#msg{min-height:22px;margin-top:6px}
+@media(max-width:760px){.two,.vs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Card pack wallet: every cent accounted for</h1>
+<p>Deposit, rip a pack, vault, ship, sell back, withdraw. All money moves through a double-entry ledger that must balance after every click. Fictional money and cards.</p>
+<div class="stats">
+  <div class="stat"><span>Your wallet</span><b id="wallet">…</b></div>
+  <div class="stat"><span>Withdrawal pending</span><b id="pend">…</b></div>
+  <div class="stat"><span>Total debits / credits</span><b id="totals">…</b></div>
+  <div class="stat"><span>Books</span><b id="books">…</b></div>
+</div>
+
+<section>
+  <h2>1. Rip a pack</h2>
+  <p>Add funds, buy a pack, then sell the card back or ship it.</p>
+  <button id="dep">Deposit $50</button>
+  <button id="buy-starter">Rip Starter pack $10</button>
+  <button id="buy-elite">Rip Elite pack $25</button>
+  <button id="wd" class="alt">Withdraw $20</button>
+  <button id="reset" class="alt">Reset</button>
+  <div id="msg" role="status"></div>
+  <table id="vault"></table>
+</section>
+
+<section>
+  <h2>2. Try to break it</h2>
+  <p>Each button runs a real failure against this ledger, next to a naive wallet that only stores a balance.</p>
+  <button data-attack="duplicate_webhook">Duplicate deposit webhook</button>
+  <button data-attack="double_spend">20 buys at once</button>
+  <button data-attack="double_sell">Sell one card 8 times</button>
+  <div id="attacks"></div>
+</section>
+
+<section>
+  <h2>3. Match the payment processor <span id="open"></span></h2>
+  <p>Code compares the processor's report with the ledger and computes every amount. AI reads the processor's free-text memo and proposes a fix. Code rejects a fix that does not fit, and nothing posts until you approve.</p>
+  <div id="breaks"></div>
+</section>
+
+<div class="two">
+  <section><h2>Account balances</h2><table id="accounts"></table></section>
+  <section><h2>Latest journal entries</h2><table id="journal"></table></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let sid = sessionStorage.sid || (sessionStorage.sid = crypto.randomUUID());
+const money = c => (c < 0 ? "-" : "") + "$" + (Math.abs(c) / 100).toLocaleString("en-US", {minimumFractionDigits: 2});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const newKey = () => "ui_" + crypto.randomUUID().slice(0, 18);
+const proposals = {};
+let last;
+
+async function call(path, body, method = "POST") {
+  const r = await fetch(path, {method, headers: {"x-session": sid, "content-type": "application/json"}, body: body && JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "request failed");
+  return d;
+}
+function say(text, bad) { $("msg").className = bad ? "bad" : "ok"; $("msg").textContent = text; }
+const lines = j => j.map(l => `<div><code>${esc(l.account)}</code> ${l.cents > 0 ? "debit" : "credit"} ${money(Math.abs(l.cents))}</div>`).join("");
+
+function render(s) {
+  last = s;
+  $("wallet").textContent = money(s.wallet_cents);
+  $("pend").textContent = money(s.pending_cents);
+  $("totals").textContent = money(s.debits) + " / " + money(s.credits);
+  $("books").textContent = s.balanced ? "Balanced ✓" : "OUT OF BALANCE";
+  $("books").className = s.balanced ? "ok" : "bad";
+  $("vault").innerHTML = s.cards.length ? "<tr><th>Your cards</th><th class=n>Buyback</th><th>Status</th></tr>" + s.cards.slice(0, 6).map(c =>
+    `<tr><td>${esc(c.name)}</td><td class=n>${money(c.buyback_cents)}</td><td>${c.state === "vaulted"
+      ? `<button data-sell="${c.id}">Sell back</button><button class=alt data-ship="${c.id}">Ship</button>` : esc(c.state.replace("_", " "))}</td></tr>`).join("") : "";
+  $("accounts").innerHTML = "<tr><th>Account</th><th class=n>Debit</th><th class=n>Credit</th></tr>" + s.accounts.map(a =>
+    `<tr><td><code>${esc(a.account)}</code></td><td class=n>${a.cents > 0 ? money(a.cents) : ""}</td><td class=n>${a.cents < 0 ? money(-a.cents) : ""}</td></tr>`).join("");
+  $("journal").innerHTML = s.journal.slice(0, 7).map(t => `<tr><td><b>${esc(t.kind.replaceAll("_", " "))}</b><br><code>${esc(t.key)}</code></td><td>${lines(t.lines)}</td></tr>`).join("");
+  $("open").textContent = s.breaks.length ? `· ${s.breaks.length} open` : "· all matched ✓";
+  $("breaks").innerHTML = s.breaks.map(b => {
+    const p = proposals[b.id];
+    return `<div class=row><b>${esc(b.summary)}</b><p>Memo: “${esc(b.memo)}”</p>` + (p
+      ? `<div>${p.rejected ? `<div class=bad>${esc(p.rejected)}</div>` : ""}<b>Proposed: ${esc(p.action_text)}.</b> ${esc(p.reason)} <code>(${esc(p.source)})</code>${lines(p.journal)}</div>`
+        + (p.action === "escalate" ? "<div class=ok>Held for a person. Nothing posted.</div>" : `<button data-approve="${esc(b.id)}">Approve and post</button>`)
+      : `<button data-propose="${esc(b.id)}">Ask AI for a fix</button>`) + "</div>";
+  }).join("");
+}
+
+async function act(op, body, done) {
+  try { const d = await call("/api/do/" + op, {key: newKey(), ...body}); render(d.state); say(done(d.result)); }
+  catch (e) { say(e.message, true); }
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  b.disabled = true;
+  try {
+    if (b.id === "dep") await act("deposit", {cents: 5000}, () => "Deposited $50.00.");
+    else if (b.id.startsWith("buy-")) await act("buy", {pack: b.id.slice(4)}, r => `You pulled: ${r.card} (buyback ${money(r.buyback_cents)}).`);
+    else if (b.id === "wd") await act("withdraw", {cents: 2000}, () => "Withdrawal requested; funds held until the processor confirms.");
+    else if (d.sell) await act("sell", {card_id: +d.sell}, r => `Sold ${r.sold} for ${money(r.paid)}.`);
+    else if (d.ship) await act("ship", {card_id: +d.ship}, () => "Card marked for shipping.");
+    else if (b.id === "reset") { sid = sessionStorage.sid = crypto.randomUUID(); $("attacks").innerHTML = ""; say(""); render(await call("/api/state", null, "GET")); }
+    else if (d.attack) {
+      const r = await call("/api/attack/" + d.attack);
+      $("attacks").insertAdjacentHTML("afterbegin", `<div class=row><b>${esc(r.result.title)}</b><div class=vs><div><span class=bad>Naive wallet</span><br>${esc(r.result.naive)}</div><div><span class=${r.result.ok ? "ok" : "bad"}>This ledger</span><br>${esc(r.result.ledger)}</div></div></div>`);
+      render(r.state);
+    } else if (d.propose) {
+      b.textContent = "Reading the memo… (can take 30 s)";
+      proposals[d.propose] = await call("/api/recon/propose", {break_id: d.propose});
+      render(last);
+    } else if (d.approve) render((await call("/api/recon/approve", {break_id: d.approve})).state);
+  } catch (e) { say(e.message, true); }
+  b.disabled = false;
+});
+call("/api/state", null, "GET").then(render).catch(e => say(e.message, true));
+</script>
+</body>
+</html>
