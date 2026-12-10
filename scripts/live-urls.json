@@ -725,5 +725,6 @@
  "support-reply-writing-assistant": "https://support-reply-writing-assistant.demo.tanglement.ai",
  "instrument-burst-lineage-queue": "https://instrument-burst-lineage-queue.demo.tanglement.ai",
  "convoy-plan-event-gate": "https://convoy-plan-event-gate.demo.tanglement.ai",
- "room-list-order-desk": "https://room-list-order-desk.demo.tanglement.ai"
+ "room-list-order-desk": "https://room-list-order-desk.demo.tanglement.ai",
+ "pipe-inspection-review": "https://pipe-inspection-review.demo.tanglement.ai"
 }
