@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any
 
 from . import llm
 from .cases import PR
+
+RETRY_S = 10
 
 SYSTEM = (
     "You are a security reviewer for a health app. You review code written by another AI agent. "
@@ -45,10 +48,14 @@ def apply(lane: str, concerns: list[dict[str, str]]) -> str:
 
 
 def review(p: PR, visitor: str = "") -> dict[str, Any]:
-    try:
-        reply = llm.chat(SYSTEM, prompt(p), visitor, max_tokens=180)
-    except llm.LimitReached:
-        return {"source": "no model answer (visitor limit reached); the rules stand alone", "concerns": [], "rejected": []}
+    for attempt in range(3):
+        try:
+            reply = llm.chat(SYSTEM, prompt(p), visitor, max_tokens=180)
+            break
+        except llm.LimitReached:
+            if attempt == 2:
+                return {"source": "the shared free model is busy, try again in a minute; the rules stand alone", "concerns": [], "rejected": []}
+            time.sleep(RETRY_S)
     if reply is None:
         return {"source": "no model answered; the rules stand alone", "concerns": [], "rejected": []}
     good, bad = validate(p, reply.text)

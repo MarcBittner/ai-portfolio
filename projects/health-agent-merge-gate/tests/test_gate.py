@@ -74,3 +74,15 @@ def test_api_paste_and_offline_review(monkeypatch):
     assert client.get("/api/prs/nope").status_code == 404
     assert client.get("/health").json()["ok"]
     assert client.get("/").status_code == 200
+
+
+def test_busy_gateway_is_retried_then_reported(monkeypatch):
+    calls = []
+
+    def busy(*a, **k):
+        calls.append(1)
+        raise review.llm.LimitReached
+
+    monkeypatch.setattr(review.llm, "chat", busy)
+    monkeypatch.setattr(review, "RETRY_S", 0)
+    assert "busy" in review.review(BY_ID["PR-201"])["source"] and len(calls) == 3
