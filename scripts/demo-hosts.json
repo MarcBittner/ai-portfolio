@@ -84,6 +84,7 @@
  "embedded-analytics-sdk": "A",
  "endpoint-fleet-migration-planner": "B",
  "eng-org-handoff-readiness": "B",
+ "event-pipeline-contract-console": "A",
  "exchange-delivery-and-slo-console": "B",
  "expense-reconciliation-slo-board": "A",
  "factory-code-remediation-agent": "A",
