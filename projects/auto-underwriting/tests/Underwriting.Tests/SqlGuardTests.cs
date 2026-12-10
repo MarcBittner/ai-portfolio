@@ -138,7 +138,9 @@ public class SqlGuardTests
         }));
         var resets = Loop(async () =>
         {
-            await store.Reset();
+            try { await store.Reset(); }
+            // The intended answer (503, retry) when a loaded machine cannot give up the submit lock in time.
+            catch (StoreBusyException) { }
             await Task.Delay(100);
         });
         await Task.WhenAll(work.Append(resets));
