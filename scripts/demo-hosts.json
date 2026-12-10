@@ -179,6 +179,7 @@
  "roadside-sensor-gap-watch": "B",
  "robot-recording-ingest-desk": "A",
  "rollout-fleet-scheduler": "A",
+ "rollout-reversibility-checker": "A",
  "rollout-slo-gate-review": "B",
  "rpc-node-failover-router": "A",
  "rx-ai-launch-gate": "B",
