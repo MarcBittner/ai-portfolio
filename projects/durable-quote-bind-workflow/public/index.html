@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durable quote-to-bind workflow</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 6px}
+  .card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:16px;margin-top:10px}
+  button{font:inherit;border:1px solid #c5cbd3;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+  button.on{background:#17202a;color:#fff;border-color:#17202a}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:720px){.cols{grid-template-columns:1fr}}
+  .big{font-size:19px;font-weight:700}.ok{color:#12703b}.bad{color:#b3261e}.muted{color:#5b6573;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  td,th{text-align:left;padding:4px 7px;border-bottom:1px solid #eceff2;vertical-align:top}
+  .scroll{overflow-x:auto;max-height:340px;overflow-y:auto}
+  code{background:#eef0f3;padding:1px 4px;border-radius:4px}
+  pre{background:#eef0f3;padding:10px;border-radius:8px;overflow-x:auto;font-size:13px;white-space:pre-wrap}
+  textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c5cbd3;border-radius:8px}
+  .step{display:inline-block;padding:3px 9px;border-radius:12px;background:#e7f4ec;margin:2px;font-size:13px}
+  .step.refund{background:#fdecea}
+</style>
+</head>
+<body>
+<main>
+<h1>Durable quote-to-bind workflow</h1>
+<p>A small business buys general liability insurance: the quote is priced, the card is charged, the policy is issued and the certificate is emailed. This demo runs that bind two ways against the same simulated payment processor and policy system: as the <b>event chain</b> many platforms start with, and as one <b>durable workflow</b> that keeps a journal, uses idempotency keys and refunds when it has to. Then it gates AI-written changes to the workflow on the same failures. All businesses and money are made up.</p>
+
+<h2>1. Ask for a quote in plain words</h2>
+<div class="card">
+  <p class="muted">A model reads the request. Code checks every field against the text and prices it; the model never sets a price.</p>
+  <textarea id="text" rows="2">I run a two-person house cleaning business in Austin. We bring in about $180k a year and need coverage for a month.</textarea>
+  <div class="row" style="margin-top:6px">
+    <button id="quote" class="on">Read and price it</button>
+    <button data-sample="Handyman and small remodel jobs around Denver, CO. Revenue last year was $420,000. Need a policy for one job next week.">Contractor, one job</button>
+    <button data-sample="Food truck in New Orleans selling tacos, about 250k in sales, yearly coverage please.">State not offered</button>
+  </div>
+  <div id="quoteout"></div>
+</div>
+
+<h2>2. Break the bind</h2>
+<div class="card">
+  <div class="row" id="scenarios"></div>
+  <p id="story" class="muted"></p>
+  <div class="cols">
+    <div><div class="big">Before: event chain</div><div id="legacy"></div></div>
+    <div><div class="big">After: durable workflow</div><div id="durable"></div></div>
+  </div>
+  <h3 style="font-size:15px;margin:14px 0 4px">Workflow journal (what a resumed run replays instead of calling again)</h3>
+  <div id="journal"></div>
+  <details style="margin-top:8px"><summary>Full trace, both paths</summary><div class="cols"><div class="scroll"><table id="ltrace"></table></div><div class="scroll"><table id="dtrace"></table></div></div></details>
+</div>
+
+<h2>3. Gate AI-written changes to the workflow</h2>
+<div class="card">
+  <p class="muted">Four changes written the way a coding agent proposes them, each with a plausible reason. The gate replays every failure above against the changed workflow. The verdict comes from the replay; the model only explains it.</p>
+  <div class="row" id="changes"></div>
+  <div id="gateout"></div>
+</div>
+
+<h2>4. Cut over in increments</h2>
+<div class="card">
+  <p class="muted">Twenty binds with a mix of the failures above. A share of them goes to the durable workflow, picked by a hash of the idempotency key, so a retried request always lands on the path it started on. Rolling back is setting the share to 0.</p>
+  <div class="row" id="pcts"></div>
+  <div id="cutout"></div>
+</div>
+
+<h2>5. Bind from an AI agent over MCP</h2>
+<div class="card">
+  <p class="muted">The workflow is also an MCP server, the way distribution partners' agents would call it. Agents retry; the idempotency key is required.</p>
+  <div class="row"><button id="mcp">Call bind_policy twice with the same key</button></div>
+  <pre id="mcpout" hidden></pre>
+</div>
+
+<h2>Eval: every failure, both paths</h2>
+<div class="card scroll"><table id="eval"></table><p id="score"></p></div>
+<p class="muted"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/durable-quote-bind-workflow">Code and technical details</a></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const usd = (c) => "$" + (c / 100).toFixed(2);
+const post = async (path, body) => (await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json();
+
+async function quote() {
+  $("quote").disabled = true;
+  $("quoteout").innerHTML = "<p>Reading… a small model on CPU can take up to a minute.</p>";
+  const r = await post("/api/intake", { text: $("text").value });
+  $("quote").disabled = false;
+  if (r.error) return ($("quoteout").innerHTML = `<p class="bad">${esc(r.error)}</p>`);
+  const rows = Object.entries(r.reading).map(([k, f]) => `<tr><td>${k}</td><td><b>${esc(f.value ?? "—")}</b></td><td>${esc(f.from)}</td><td>${esc(f.note)}</td></tr>`).join("");
+  const head = r.quote
+    ? `<p class="big ok">${usd(r.quote.premium_cents)} for ${esc(r.input.term === "job" ? "one job (up to 7 days)" : "one " + r.input.term)}, $1M per occurrence</p>`
+    : `<p class="big bad">${esc(r.decline)}</p>`;
+  $("quoteout").innerHTML = `${head}<p class="muted">Read by: ${esc(r.source)}</p><table><tr><th>Field</th><th>Value</th><th>From</th><th>Check</th></tr>${rows}</table>` +
+    (r.raw ? `<p class="muted">Model's raw reply: <code>${esc(r.raw)}</code></p>` : "");
+}
+
+function outcome(o) {
+  const v = o.pass ? `<p class="big ok">Correct</p>` : `<p class="big bad">${esc(o.problems.join("; "))}</p>`;
+  return v + `<table><tr><td>Card charges kept</td><td>${o.captured}</td></tr><tr><td>Refunds</td><td>${o.refunded}</td></tr><tr><td>Policies issued</td><td>${o.policies}</td></tr><tr><td>Certificates emailed</td><td>${o.certificates}</td></tr><tr><td>Calls to the processor</td><td>${o.chargeCalls}</td></tr></table>`;
+}
+const traceRows = (t) => "<tr><th>t</th><th>who</th><th>what</th><th>detail</th></tr>" + t.map((x) => `<tr><td>${x.at}s</td><td>${esc(x.actor)}</td><td>${esc(x.event)}</td><td>${esc(x.detail)}</td></tr>`).join("");
+
+async function run(id) {
+  document.querySelectorAll("#scenarios button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  const r = await post("/api/run", { scenario: id });
+  $("story").textContent = r.scenario.story;
+  $("legacy").innerHTML = outcome(r.legacy);
+  $("durable").innerHTML = outcome(r.durable);
+  const wf = r.durable.workflow;
+  $("journal").innerHTML = wf
+    ? `<p>Workflow ${wf.id} · key <code>${esc(wf.idem_key)}</code> · status <b>${esc(wf.status)}</b>${wf.error ? " · " + esc(wf.error) : ""}</p>` +
+      wf.journal.map((j) => `<span class="step ${j.step === "refund" ? "refund" : ""}">${esc(j.step)} @${j.at}s</span>`).join(" →")
+    : "";
+  $("ltrace").innerHTML = traceRows(r.legacy.trace);
+  $("dtrace").innerHTML = traceRows(r.durable.trace);
+}
+
+async function gate(id) {
+  document.querySelectorAll("#changes button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  $("gateout").innerHTML = "<p>Replaying every failure, then asking the model to explain…</p>";
+  const r = await post("/api/gate", { change: id });
+  const rows = r.rows.map((x) => `<tr><td>${esc(x.title)}</td><td class="${x.pass ? "ok" : "bad"}">${x.pass ? "pass" : esc(x.problems.join("; "))}</td></tr>`).join("");
+  $("gateout").innerHTML = `<p><b>${esc(r.change.title)}</b> <span class="muted">Agent's reason: ${esc(r.change.note)}</span></p><pre>${esc(r.change.diff)}</pre>` +
+    `<p class="big ${r.verdict === "ship" ? "ok" : "bad"}">${r.verdict === "ship" ? "Safe to ship" : "Blocked"}</p><table>${rows}</table>` +
+    `<p>${esc(r.explanation.text)}</p><p class="muted">Explanation by: ${esc(r.explanation.source)}</p>`;
+}
+
+async function cut(p) {
+  document.querySelectorAll("#pcts button").forEach((b) => b.classList.toggle("on", Number(b.dataset.p) === p));
+  const r = await post("/api/cutover", { percent: p });
+  const t = r.tally;
+  $("cutout").innerHTML = `<table><tr><th>Path</th><th>Binds</th><th>Wrong outcome</th></tr><tr><td>Event chain</td><td>${t.legacy.requests}</td><td class="${t.legacy.wrong ? "bad" : "ok"}">${t.legacy.wrong}</td></tr><tr><td>Durable workflow</td><td>${t.durable.requests}</td><td class="${t.durable.wrong ? "bad" : "ok"}">${t.durable.wrong}</td></tr></table>` +
+    (r.wrong.length ? `<details><summary>Which binds went wrong</summary><table>${r.wrong.map((w) => `<tr><td>${w.key}</td><td>${w.path}</td><td>${esc(w.scenario)}</td><td>${esc(w.problems.join("; "))}</td></tr>`).join("")}</table></details>` : "");
+}
+
+async function mcp() {
+  const call = (id) => post("/mcp", { jsonrpc: "2.0", id, method: "tools/call", params: { name: "bind_policy", arguments: { idempotency_key: "agent-" + key, class: "consultant", state: "WA", revenue: 95000, term: "year" } } });
+  const key = Math.random().toString(36).slice(2, 10);
+  const a = await call(1), b = await call(2);
+  $("mcpout").hidden = false;
+  $("mcpout").textContent = "first call:  " + a.result.content[0].text + "\nsecond call: " + b.result.content[0].text;
+}
+
+(async () => {
+  const sc = await (await fetch("/api/scenarios")).json();
+  $("scenarios").innerHTML = sc.map((s) => `<button data-id="${s.id}">${esc(s.title)}</button>`).join("");
+  document.querySelectorAll("#scenarios button").forEach((b) => (b.onclick = () => run(b.dataset.id)));
+  const ch = await (await fetch("/api/changes")).json();
+  $("changes").innerHTML = ch.map((c) => `<button data-id="${c.id}">${esc(c.title)}</button>`).join("");
+  document.querySelectorAll("#changes button").forEach((b) => (b.onclick = () => gate(b.dataset.id)));
+  $("pcts").innerHTML = [0, 10, 50, 100].map((p) => `<button data-p="${p}">${p}% on the workflow</button>`).join("");
+  document.querySelectorAll("#pcts button").forEach((b) => (b.onclick = () => cut(Number(b.dataset.p))));
+  document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = () => { $("text").value = b.dataset.sample; quote(); }));
+  $("quote").onclick = quote;
+  $("mcp").onclick = mcp;
+  const ev = await (await fetch("/api/eval")).json();
+  $("eval").innerHTML = "<tr><th>Failure</th><th>Event chain</th><th>Durable workflow</th></tr>" +
+    ev.rows.map((r) => `<tr><td>${esc(r.title)}</td><td class="${r.legacy === "correct" ? "ok" : "bad"}">${esc(r.legacy)}</td><td class="${r.pass ? "ok" : "bad"}">${esc(r.durable)}</td></tr>`).join("");
+  $("score").textContent = `${ev.passed}/${ev.total} correct on the durable workflow, checked at start-up.`;
+  run("crash");
+})();
+</script>
+</body>
+</html>
