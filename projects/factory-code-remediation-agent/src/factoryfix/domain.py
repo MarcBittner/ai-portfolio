@@ -164,6 +164,8 @@ def parse(obj: dict, inp: dict, strict: bool = True) -> dict | None:
         return None
     clean = {}
     for k, v in fixes.items():
+        # Small models append an explanation after the fix name; only the name counts.
+        v = str(v).split(":")[0].strip()
         if str(k).lstrip("L").isdigit() and v in FIXES:
             clean[str(k).lstrip("L")] = v
         elif strict:
