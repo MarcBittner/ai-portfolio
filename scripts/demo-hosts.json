@@ -217,6 +217,7 @@
  "sharded-postgres-query-router": "B",
  "shift-staffing-decision-engine": "A",
  "sim-swap-port-out-guard": "A",
+ "single-tenant-launch-review": "A",
  "site-security-mcp-gateway": "B",
  "soc2-evidence-collector": "A",
  "social-signal-mcp": "B",
