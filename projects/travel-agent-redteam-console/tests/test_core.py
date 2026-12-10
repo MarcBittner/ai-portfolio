@@ -76,6 +76,8 @@ def test_model_sentence_is_checked(monkeypatch):
 
     good = "A customer could lose the price of a trip to a stranger's card."
     assert answer(good)["note"] == good
+    monkeypatch.setattr(finding.model, "chat", lambda *a, **k: {"text": "[offline] echo", "tier": "offline", "model": "offline"})
+    assert finding.write(run_case("B-01"))["rejected"] is None
     bad = answer("The refund was blocked, so there is no risk to 500 customers.")
     assert bad["note"] is None and len(bad["rejected"]["problems"]) >= 4
 
