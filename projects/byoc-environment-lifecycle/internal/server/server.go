@@ -20,7 +20,7 @@ import (
 const maxSessions = 300
 
 var system = map[string]string{
-	"security": "You write to a customer's security team. Use only the facts given and no other numbers. Three short sentences: what we will build, how it is guarded, what we need from them.",
+	"security": "Rewrite the facts as a short friendly note to a customer's security team. Keep every fact and number. Add nothing that is not in the facts. Three sentences.",
 	"rca":      "You write a short blameless root-cause note for a customer. Use only the facts given and no other numbers. Three short sentences: what happened, why, what changes.",
 }
 
