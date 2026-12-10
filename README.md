@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 571 demos run as free
+environment variables. All 583 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 571 demos run as **free live demos on Render**. The LLM-backed demos route
+All 583 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -753,6 +753,17 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 567 | **shift-staffing-decision-engine** | A nurse calls out sick an hour before the night shift. Who should move over from another unit, who should be called in on their day off, and why? | Python · UI · LLM | [open ↗](https://shift-staffing-decision-engine.demo.tanglement.ai) | [README](projects/shift-staffing-decision-engine/README.md) |
 | 568 | **terraform-iam-reach-review** | A pull request reviewer that looks past the diff. It takes a Terraform plan, traces it to the IAM permissions each service actually runs with, and shows the evidence behind every finding. | FastAPI · UI · LLM | [open ↗](https://terraform-iam-reach-review.demo.tanglement.ai) | [README](projects/terraform-iam-reach-review/README.md) |
 | 569 | **close-agent-builder** | No-code builder for month-end close agents: plain-English drafting, a test gate before publish, controller approval, crash-safe posting and version rollback. | Go · UI · LLM | [open ↗](https://close-agent-builder.demo.tanglement.ai) |
+| 570 | **change-order-bid-reconciler** | On a construction job, extra work often gets built before anyone writes the change order. If it is never written and approved, the builder does not get paid for it. | Next.js · UI · LLM | [open ↗](https://change-order-bid-reconciler.demo.tanglement.ai) | [README](projects/change-order-bid-reconciler/README.md) |
+| 571 | **dispatch-path-gap-watch** | Every five minutes software tells a thermal battery how to charge or discharge, and telemetry comes back from the plant, through a message broker, into the warehouse that operations and trading read. | FastAPI · UI · LLM | [open ↗](https://dispatch-path-gap-watch.demo.tanglement.ai) | [README](projects/dispatch-path-gap-watch/README.md) |
+| 572 | **grid-command-path-tracer** | A grid event is about to start and a command has to get from the cloud decision to a battery on a customer site, then show up as power at the meter. | FastAPI · UI · LLM | [open ↗](https://grid-command-path-tracer.demo.tanglement.ai) | [README](projects/grid-command-path-tracer/README.md) |
+| 573 | **hipaa-posture-fix-pr-bot** | For a team that keeps patient data on AWS: it reads the Terraform, maps each security problem to HIPAA and the CIS AWS benchmark, puts the ones on patient data first, writes up the gaps and immediate priorities, and drafts a small fix pull request for each. | Python · UI · LLM | [open ↗](https://hipaa-posture-fix-pr-bot.demo.tanglement.ai) | [README](projects/hipaa-posture-fix-pr-bot/README.md) |
+| 574 | **laptop-to-prod-gates** | "It works on my machine" is usually a difference nobody checked: another Python version, an unpinned library, a setting that only exists in production. | FastAPI · UI · LLM | [open ↗](https://laptop-to-prod-gates.demo.tanglement.ai) | [README](projects/laptop-to-prod-gates/README.md) |
+| 575 | **lender-outreach-claim-gate** | An AI sales agent for small-business lending. A business owner asks for money, the agent drafts the answer, and every claim in it (amount, price, funding speed, approval) is checked against the lender's offer sheet before a person can send it. | FastAPI · UI · LLM | [open ↗](https://lender-outreach-claim-gate.demo.tanglement.ai) | [README](projects/lender-outreach-claim-gate/README.md) |
+| 576 | **media-plan-agent-gate** | AI agents that plan an advertising budget, and the test that stops a worse version of them from shipping. | FastAPI · UI · LLM | [open ↗](https://media-plan-agent-gate.demo.tanglement.ai) | [README](projects/media-plan-agent-gate/README.md) |
+| 577 | **mission-requirements-extraction-desk** | Planning a satellite mission starts with documents: a concept of operations, a payload interface sheet, an email thread. | FastAPI · UI · LLM | [open ↗](https://mission-requirements-extraction-desk.demo.tanglement.ai) | [README](projects/mission-requirements-extraction-desk/README.md) |
+| 578 | **posting-stack-graph** | Job posts say a lot about a company: what it runs, and whether it is starting a GenAI project or moving to the cloud. | FastAPI · UI · LLM | [open ↗](https://posting-stack-graph.demo.tanglement.ai) | [README](projects/posting-stack-graph/README.md) |
+| 579 | **rx-patient-agent-safety-desk** | An AI agent for a specialty pharmacy that answers patients by phone and text while their prior authorization is stuck. | FastAPI · UI · LLM | [open ↗](https://rx-patient-agent-safety-desk.demo.tanglement.ai) | [README](projects/rx-patient-agent-safety-desk/README.md) |
+| 580 | **tenant-record-ingest-replay** | A multi-tenant ingestion service for patient lab results. When one customer sends a huge backfill, the others stay inside their latency target. | Go · UI · LLM | [open ↗](https://tenant-record-ingest-replay.demo.tanglement.ai) | [README](projects/tenant-record-ingest-replay/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

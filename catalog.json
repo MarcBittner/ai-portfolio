@@ -2858,5 +2858,60 @@
     "name": "close-agent-builder",
     "tag": "An accountant builds a month-end close agent without code: draft it in plain English, test it against months with known answers, publish, and run it with approval before anything is booked.",
     "url": "https://close-agent-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "change-order-bid-reconciler",
+    "tag": "On a construction job, extra work often gets built before anyone writes the change order. If it is never written and approved, the builder does not get paid for it.",
+    "url": "https://change-order-bid-reconciler.demo.tanglement.ai"
+  },
+  {
+    "name": "dispatch-path-gap-watch",
+    "tag": "Every five minutes software tells a thermal battery how to charge or discharge, and telemetry comes back from the plant, through a message broker, into the warehouse that operations and trading read.",
+    "url": "https://dispatch-path-gap-watch.demo.tanglement.ai"
+  },
+  {
+    "name": "grid-command-path-tracer",
+    "tag": "A grid event is about to start and a command has to get from the cloud decision to a battery on a customer site, then show up as power at the meter.",
+    "url": "https://grid-command-path-tracer.demo.tanglement.ai"
+  },
+  {
+    "name": "hipaa-posture-fix-pr-bot",
+    "tag": "For a team that keeps patient data on AWS: it reads the Terraform, maps each security problem to HIPAA and the CIS AWS benchmark, puts the ones on patient data first, writes up the gaps and immediate priorities, and drafts a small fix pull request for each.",
+    "url": "https://hipaa-posture-fix-pr-bot.demo.tanglement.ai"
+  },
+  {
+    "name": "laptop-to-prod-gates",
+    "tag": "\"It works on my machine\" is usually a difference nobody checked: another Python version, an unpinned library, a setting that only exists in production.",
+    "url": "https://laptop-to-prod-gates.demo.tanglement.ai"
+  },
+  {
+    "name": "lender-outreach-claim-gate",
+    "tag": "An AI sales agent for small-business lending. A business owner asks for money, the agent drafts the answer, and every claim in it (amount, price, funding speed, approval) is checked against the lender's offer sheet before a person can send it.",
+    "url": "https://lender-outreach-claim-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "media-plan-agent-gate",
+    "tag": "AI agents that plan an advertising budget, and the test that stops a worse version of them from shipping.",
+    "url": "https://media-plan-agent-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "mission-requirements-extraction-desk",
+    "tag": "Planning a satellite mission starts with documents: a concept of operations, a payload interface sheet, an email thread.",
+    "url": "https://mission-requirements-extraction-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "posting-stack-graph",
+    "tag": "Job posts say a lot about a company: what it runs, and whether it is starting a GenAI project or moving to the cloud.",
+    "url": "https://posting-stack-graph.demo.tanglement.ai"
+  },
+  {
+    "name": "rx-patient-agent-safety-desk",
+    "tag": "An AI agent for a specialty pharmacy that answers patients by phone and text while their prior authorization is stuck.",
+    "url": "https://rx-patient-agent-safety-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-record-ingest-replay",
+    "tag": "A multi-tenant ingestion service for patient lab results. When one customer sends a huge backfill, the others stay inside their latency target.",
+    "url": "https://tenant-record-ingest-replay.demo.tanglement.ai"
   }
 ]
