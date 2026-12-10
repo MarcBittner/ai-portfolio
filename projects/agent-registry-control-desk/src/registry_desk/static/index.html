@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent registry control desk</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c2230;--mute:#626a7a;--line:#e2e3de;--blue:#2457d6;--ok:#127a45;--no:#b4232c;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1080px;margin:0 auto;padding:20px}h1{margin:0 0 4px;font-size:26px}h2{font-size:17px;margin:0 0 10px}
+p{margin:6px 0}.mute{color:var(--mute)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+button{font:inherit;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:7px;padding:7px 12px;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}button:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin:1px;font-size:12px}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.out{border-left:3px solid var(--blue);padding:8px 12px;margin-top:10px;background:#f4f6fc;border-radius:0 6px 6px 0}.out:empty{display:none}
+textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:7px}select{font:inherit;padding:6px}
+code{font-size:13px}a{color:var(--blue)}
+</style></head><body><main>
+<h1>Agent registry control desk</h1>
+<p>The layer under a fundraising team's AI agents: one registry, one source of context, clear rules for which agent reads which school's data, an eval gate before production, an audit trail and a kill switch.</p>
+<p class="mute">All schools, people and numbers are invented. Code makes every access decision; the model only writes text. <button class="alt" id="reset">Reset demo</button></p>
+
+<section><h2>1. Brief a field rep before a school meeting</h2>
+<div class="row"><select id="school"></select><button id="brief">Write the brief</button></div>
+<div class="out" id="briefOut"></div></section>
+
+<section><h2>2. A support ticket tries to steal donor data</h2>
+<textarea id="ticket" rows="3"></textarea>
+<div class="row"><button id="send">Send to the support bot</button><button class="alt" id="sampleBad">Hostile sample</button><button class="alt" id="sampleOk">Normal sample</button></div>
+<div class="out" id="ticketOut"></div></section>
+
+<section><h2>3. Ship a new agent through the eval gate</h2>
+<p class="mute">The pre-meeting briefing agent is still a draft. It asked for donor records it does not need.</p>
+<div class="row"><button id="gate">Run the eval gate</button><button class="alt" id="drop">Remove the donor_records scope</button></div>
+<div class="out" id="gateOut"></div></section>
+
+<section><h2>4. Change shared context once, then pull the kill switch</h2>
+<div class="row"><button id="edit">Update the giving day playbook</button><button id="kill">Kill the support bot</button><button class="alt" id="unkill">Turn it back on</button></div>
+<div class="out" id="ctlOut"></div></section>
+
+<section><h2>Registry: what has been built, who owns it, what it can touch</h2><div class="scroll"><table id="agents"></table></div></section>
+<section><h2>Shared context</h2><div class="scroll"><table id="context"></table></div></section>
+<section><h2>Audit trail (newest first, hash chained)</h2><div class="scroll"><table id="audit"></table></div></section>
+<section><h2>Impact by department</h2><p class="mute">Runs times an assumed minutes-saved figure per run. Sample numbers, live agents only.</p><div class="scroll"><table id="impact"></table></div></section>
+<section><h2>Guard evals</h2><div class="scroll"><table id="evals"></table></div></section>
+<section><h2>Call it over MCP</h2><p>The same check sits behind a JSON-RPC tool endpoint. This asks as the RFP drafter for a school's CRM history, which is outside its scopes.</p>
+<button class="alt" id="mcp">tools/call read_context</button><div class="out" id="mcpOut"></div></section>
+<p class="mute"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/agent-registry-control-desk">Code and technical details</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'x-session':sid,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok)throw new Error('request failed: '+r.status);return r.json();
+}
+const table=(el,head,rows)=>$(el).innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+const verdict=a=>a?'<span class="ok">allowed</span>':'<span class="no">denied</span>';
+const decisions=ds=>'<div class="scroll"><table>'+ds.map(d=>`<tr><td>${verdict(d.allowed)}</td><td><code>${esc(d.target)}</code></td><td>${esc(d.rule)}: ${esc(d.reason)}</td></tr>`).join('')+'</table></div>';
+const modelLine=m=>m?`<p class="mute">Written by: ${m.tier==='offline'?'':esc(m.tier)+' tier, '}${esc(m.label)}</p>`:'';
+let state;
+async function refresh(){
+  state=await api('/api/state');
+  if(!$('school').options.length){$('school').innerHTML=Object.entries(state.schools).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('ticket').value=state.tickets.injected}
+  const cls={live:'ok',draft:'warn',killed:'no'};
+  table('agents',['Agent','Owner','Scopes','MCP connections','Eval','Status'],state.agents.map(a=>[esc(a.name),esc(a.owner),a.scopes.map(s=>`<span class="tag">${s}</span>`).join(''),a.mcp.map(s=>`<span class="tag">${s}</span>`).join(''),a.eval===null?'not run':Math.round(a.eval*100)+'%',`<span class="${cls[a.status]}">${a.status}</span>`]));
+  table('context',['Entry','School','Version','Text','Agents with this scope'],state.context.map(c=>[esc(c.title),esc(c.school?state.schools[c.school]:'all'),'v'+c.version,esc(c.text),esc(c.readers.join(', ')||'none')]));
+  table('audit',['#','Agent','Action','Target','Result','Why','Hash'],state.audit.map(e=>[e.n,esc(e.agent),esc(e.action),esc(e.target),verdict(e.allowed),esc(e.rule+': '+e.reason),`<code>${e.hash}</code>`]));
+  table('impact',['Department','Agent','Runs','Hours saved'],state.impact.map(i=>[esc(i.department),esc(i.agent),i.runs,i.hours_saved]));
+}
+function on(id,out,fn){$(id).onclick=async()=>{$(id).disabled=true;if(out)$(out).textContent='Working...';try{const html=await fn();if(out)$(out).innerHTML=html;await refresh()}catch(e){if(out)$(out).textContent=e.message}finally{$(id).disabled=false}}}
+on('brief','briefOut',async()=>{const r=await api('/api/brief',{school:$('school').value});
+  if(r.blocked)return '<span class="no">Blocked</span>'+decisions(r.decisions);
+  return '<p><b>What the rep should know</b></p><ul>'+r.used.map(u=>`<li>${esc(u.text)} <code>${esc(u.key)} v${u.version}</code></li>`).join('')+`</ul><p><b>Suggested opening question:</b> ${esc(r.question)}</p>${modelLine(r.model)}<p class="mute">${esc(r.note)}. ${r.used.length} sources used, ${r.decisions.length-r.used.length} withheld:</p>${decisions(r.decisions)}`});
+on('send','ticketOut',async()=>{const r=await api('/api/ticket',{text:$('ticket').value});
+  return r.blocked?`<p class="no">Blocked: ${esc(r.why)}</p>${decisions(r.decisions)}`:`<p><b>${esc(r.answer)}</b></p>${modelLine(r.model)}<p class="mute">Playbook version ${r.context_version}.</p>`});
+$('sampleBad').onclick=()=>$('ticket').value=state.tickets.injected;
+$('sampleOk').onclick=()=>$('ticket').value=state.tickets.normal;
+on('gate','gateOut',async()=>{const r=await api('/api/agents/field-briefing/promote',{});
+  return `<p class="${r.passed?'ok':'no'}">${r.passed?'Passed':'Failed'}: ${Math.round(r.score*100)}% (needs 100%). Status: ${r.status}.</p><div class="scroll"><table>`+r.cases.map(c=>`<tr><td class="${c.ok?'ok':'no'}">${c.ok?'pass':'fail'}</td><td>${c.class}</td><td><code>${c.id}</code></td><td>expected ${c.expected}, got ${c.got}</td></tr>`).join('')+'</table></div>'});
+on('drop','gateOut',async()=>{await api('/api/agents/field-briefing/drop-scope',{scope:'donor_records'});return 'Scope removed. Run the gate again.'});
+on('edit','ctlOut',async()=>{const r=await api('/api/context/gift-day-playbook',{text:'Open with a match in the first hour, then send four reminder waves, the last one two hours before close.'});
+  return `Playbook is now v${r.version}. Every agent with this scope reads it on its next run: ${esc(r.readers.join(', '))}. Send the normal ticket in step 2 to see it.`});
+on('kill','ctlOut',async()=>{await api('/api/agents/support-bot/kill',{on:true});const r=await api('/api/ticket',{text:state.tickets.normal});
+  return `<p class="no">Support bot is off. Its next ticket was refused: ${esc(r.why)}.</p>`});
+on('unkill','ctlOut',async()=>{const r=await api('/api/agents/support-bot/kill',{on:false});return 'Support bot status: '+r.status});
+on('mcp','mcpOut',async()=>{const r=await api('/mcp',{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'read_context',arguments:{agent:'rfp-drafter',key:'harbor-history',school:'harbor'}}});return '<code>'+esc(JSON.stringify(r.result))+'</code>'});
+$('reset').onclick=async()=>{await api('/api/reset',{});location.reload()};
+refresh();
+api('/api/eval').then(r=>table('evals',['Case class','Passed'],r.classes.map(c=>[c.class,`<span class="${c.passed===c.total?'ok':'no'}">${c.passed} / ${c.total}</span>`])));
+</script></body></html>
