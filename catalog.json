@@ -3158,5 +3158,20 @@
     "name": "research-video-security-review",
     "tag": "Security design review for a platform that stores participant video: OWASP web and AI risks with the sentence behind each, the fix, the detection to add, and a weekly risk report.",
     "url": "https://research-video-security-review.demo.tanglement.ai"
+  },
+  {
+    "name": "factory-code-remediation-agent",
+    "tag": "When the software being changed drives machines, a security finding needs two things: a priority that reflects what an attacker could reach, and a fix someone can trust without re-reading the whole file.",
+    "url": "https://factory-code-remediation-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "infra-agent-trust-ledger",
+    "tag": "An AI agent can write the Terraform, Helm, Istio and pipeline changes that clear a platform team's toil.",
+    "url": "https://infra-agent-trust-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "open-enrollment-release-desk",
+    "tag": "A Medicare broker platform has to be ready before open enrollment, and that date does not move.",
+    "url": "https://open-enrollment-release-desk.demo.tanglement.ai"
   }
 ]
