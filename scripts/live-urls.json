@@ -592,5 +592,6 @@
  "site-security-mcp-gateway": "https://site-security-mcp-gateway.demo.tanglement.ai",
  "bom-shortage-checker": "https://bom-shortage-checker.demo.tanglement.ai",
  "marketplace-infra-fix-queue": "https://marketplace-infra-fix-queue.demo.tanglement.ai",
- "multi-provider-gpu-fleet-console": "https://multi-provider-gpu-fleet-console.demo.tanglement.ai"
+ "multi-provider-gpu-fleet-console": "https://multi-provider-gpu-fleet-console.demo.tanglement.ai",
+ "consented-policy-data-api": "https://consented-policy-data-api.demo.tanglement.ai"
 }

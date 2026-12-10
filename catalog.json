@@ -2988,5 +2988,10 @@
     "name": "multi-provider-gpu-fleet-console",
     "tag": "A console for a lab that runs GPU clusters at several providers and on its own site. It shows every GPU as one fleet, sells the hours nobody is using, takes them back when a training run needs them, and keeps each customer's data and clusters walled off.",
     "url": "https://multi-provider-gpu-fleet-console.demo.tanglement.ai"
+  },
+  {
+    "name": "consented-policy-data-api",
+    "tag": "A driver shares their insurance policy with a business one field at a time. Postgres decides what each business can read, every read is recorded, and the driver can take the access back.",
+    "url": "https://consented-policy-data-api.demo.tanglement.ai"
   }
 ]
