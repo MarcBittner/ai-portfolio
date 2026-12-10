@@ -10,6 +10,7 @@
  "agent-native-issue-tracker": "A",
  "agent-onsite-rollout-desk": "A",
  "agent-platform-sdk": "B",
+ "agent-registry-control-desk": "A",
  "agent-run-tracing-runbooks": "A",
  "agent-runtime-isolation-planner": "B",
  "agent-sandbox-lifecycle": "A",

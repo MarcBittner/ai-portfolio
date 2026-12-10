@@ -49,7 +49,8 @@ class Platform:
         fallback = "What would make the next few months a success for your team?"
         out = llm.chat(
             "You help a fundraising field rep prepare for a meeting with a school. Reply with exactly one "
-            "short, open question the rep could ask the school, based only on the note. No preamble.",
+            "short, open question the rep could ask the school, based only on the note. "
+            "Start with What or How. Use no numbers, ages or dates. No preamble.",
             f"Note about {SCHOOLS[school]}: {history}", fallback, visitor, max_tokens=60,
         )
         text = out["text"].strip().strip('"')
