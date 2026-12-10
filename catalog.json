@@ -3428,5 +3428,10 @@
     "name": "rails-query-plan-gate",
     "tag": "A CI check that blocks a Rails pull request when its database queries are too expensive, and attaches the query plan so the author can see why.",
     "url": "https://rails-query-plan-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "cloudformation-zero-change-import",
+    "tag": "Moves an old CloudFormation stack into Terraform and keeps the apply locked until the plan changes nothing.",
+    "url": "https://cloudformation-zero-change-import.demo.tanglement.ai"
   }
 ]
