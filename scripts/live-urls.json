@@ -617,5 +617,8 @@
  "card-pack-wallet-ledger": "https://card-pack-wallet-ledger.demo.tanglement.ai",
  "self-serve-ship-rollback": "https://self-serve-ship-rollback.demo.tanglement.ai",
  "it-config-as-code-pipeline": "https://it-config-as-code-pipeline.demo.tanglement.ai",
- "sim-swap-port-out-guard": "https://sim-swap-port-out-guard.demo.tanglement.ai"
+ "sim-swap-port-out-guard": "https://sim-swap-port-out-guard.demo.tanglement.ai",
+ "appointment-partner-api": "https://appointment-partner-api.demo.tanglement.ai",
+ "client-agent-bakeoff": "https://client-agent-bakeoff.demo.tanglement.ai",
+ "eye-photo-timeline-review": "https://eye-photo-timeline-review.demo.tanglement.ai"
 }
