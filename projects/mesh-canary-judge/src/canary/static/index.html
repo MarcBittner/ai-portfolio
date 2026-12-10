@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesh canary judge</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.block{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}
+.approved,.provisioned,.ok{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.err{color:var(--bad)}.add{color:var(--ok)}.hidden{display:none}
+textarea{width:100%;height:120px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px system-ui}
+input{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+h2{font-size:15px}mark{background:#3b3010;color:var(--fg);padding:0 2px}
+.verdict{font-size:20px;font-weight:700;padding:10px 14px;border-radius:8px;border:1px solid var(--line);margin-bottom:10px}.verdict.promote{color:var(--ok);border-color:var(--ok)}.verdict.hold{color:var(--warn);border-color:var(--warn)}.verdict.rollback{color:var(--bad);border-color:var(--bad)}.pass{color:var(--ok);border-color:var(--ok)}.fail{color:var(--bad);border-color:var(--bad)}svg{background:#0b0f14;border:1px solid var(--line);border-radius:4px}</style>
+</head>
+<body>
+<header>
+<h1>Mesh canary judge</h1>
+<p>A new version of a checkout service in the customer path is taking a slice of traffic through an Istio VirtualService. The judge compares the canary subset with the stable one from mesh telemetry, says promote, hold or roll back, writes the next traffic split and the rollback steps, and a person approves. Synthetic metrics; nothing touches a cluster. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/mesh-canary-judge#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="rel" class="on">1. Judge a release</button>
+<button data-t="run">2. Rollback runbook</button>
+<button data-t="audit">3. Approval and audit</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<section id="t-rel">
+<div class="bar" id="samples"></div>
+<div class="bar"><span class="dim" id="status">Pick a release above. Each is a 10-minute window of per-minute mesh metrics for the canary and stable subsets.</span></div>
+<div id="out" class="hidden">
+<div id="verdict" class="verdict"></div>
+<div id="reasons" class="card"></div>
+<div id="note" class="card"></div>
+<h2>Canary against baseline</h2>
+<div id="checks" class="card"></div>
+<div id="spark" class="grid"></div>
+</div>
+<details class="card"><summary>Bring your own window (JSON)</summary>
+<p class="dim">Per-minute rows for <code>baseline</code> and <code>canary</code> with n, err, p95, r503, cpu_ms, plaintext, retries. The box is pre-filled with a valid example.</p>
+<textarea id="custom" spellcheck="false" style="height:180px"></textarea>
+<div class="bar"><button class="s" id="judgecustom">Judge this window</button><span id="cerr" class="err"></span></div>
+</details>
+</section>
+<section id="t-run" class="hidden">
+<h2>What to do</h2><div id="runbook" class="card"><span class="dim">Judge a release first.</span></div>
+<h2>Traffic split to apply</h2><div class="card"><pre id="vs" class="dim">Judge a release first.</pre></div>
+<h2>Timeline for the post-incident review</h2><div id="timeline" class="card"></div>
+</section>
+<section id="t-audit" class="hidden">
+<div class="card">
+<div class="bar"><span id="gate" class="dim"></span></div>
+<div class="bar"><select id="action"><option>promote</option><option>hold</option><option>rollback</option></select>
+<input id="who" placeholder="approver name" maxlength="40" value="platform-oncall">
+<input id="reason" placeholder="reason (only needed to override the verdict)" maxlength="200" style="min-width:320px">
+<button class="p" id="approve" disabled>Approve</button><button class="s" id="apply" disabled>Apply (simulated)</button></div>
+<div id="amsg" class="err"></div>
+</div>
+<div id="audit" class="card"><span class="dim">Nothing yet.</span></div>
+</section>
+<section id="t-eval" class="hidden"><div id="evalbox" class="card">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(localStorage.mcjSid||(localStorage.mcjSid='s'+Math.random().toString(36).slice(2,12)));
+let snap=null;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||j.detail||('HTTP '+r.status));return j}
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ ['rel','run','audit','eval'].forEach(x=>$('t-'+x).classList.toggle('hidden',x!==t));if(t==='eval')loadEval()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+(async()=>{const j=await api('/api/samples');$('custom').value=JSON.stringify(j.example,null,1);
+ j.samples.forEach(s=>{const b=el('button','s',s.title);b.dataset.sample=s.id;b.onclick=()=>judge({sample:s.id});$('samples').append(b)})})();
+async function judge(body){
+ $('status').textContent='Judging…';$('cerr').textContent='';
+ try{snap=await api('/api/judge',body);render();$('status').textContent='Judged '+snap.source+'.';note()}
+ catch(e){$('status').textContent='Error: '+e.message;$('cerr').textContent=e.message}}
+$('judgecustom').onclick=()=>{let c;try{c=JSON.parse($('custom').value)}catch(e){$('cerr').textContent='Not valid JSON: '+e.message;return}judge({custom:c})};
+async function note(){
+ const box=$('note');box.textContent='Model is writing the change record…';
+ try{const x=await api('/api/note',{});box.textContent='';box.append(el('b','','Change record: '),el('span','',x.text+' '),el('span','badge',(x.tier||'?')+' · '+x.label+(x.grounded?'':' · ungrounded')))}
+ catch(e){box.textContent='Change record unavailable: '+e.message}}
+function spark(title,key,fmt){
+ const d=el('div','card');d.append(el('h3','',title));
+ const pts=a=>a.map(r=>key(r));const c=pts(snap.scenario.canary),b=pts(snap.scenario.baseline);
+ const all=c.concat(b),mx=Math.max(...all,1e-9),W=300,H=60;
+ const line=(a,col)=>'<polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+a.map((v,i)=>(i*W/(a.length-1||1)).toFixed(1)+','+(H-4-(v/mx)*(H-8)).toFixed(1)).join(' ')+'"/>';
+ const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+W+' '+H);s.setAttribute('width','100%');
+ s.innerHTML=line(b,'#8b98a5')+line(c,'#58a6ff');d.append(s,el('div','dim','canary (blue) vs stable (grey), per minute, max '+fmt(mx)));return d}
+function render(){
+ $('out').classList.remove('hidden');const r=snap.result;
+ const v=$('verdict');v.className='verdict '+r.verdict;v.textContent='Verdict: '+r.verdict.toUpperCase()+(r.hard_gate?' (hard security gate)':'')+' · '+r.canary.n+' canary requests, '+r.baseline.n+' stable';
+ const rs=$('reasons');rs.textContent='';r.reasons.forEach(t=>rs.append(el('div','',t)));
+ const ct=$('checks');ct.textContent='';const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>check</th><th>canary</th><th>baseline</th><th>result</th><th>detail</th>'}));
+ r.checks.forEach(x=>{const tr=el('tr');tr.dataset.check=x.id;const bd=el('span','badge '+x.status,x.status);const td=el('td');td.append(bd);
+  tr.append(el('td','',x.label),el('td','',x.canary+' '+x.unit),el('td','',x.baseline+' '+x.unit),td,el('td','dim',x.detail));t.append(tr)});
+ ct.append(t);ct.append(el('p','dim','Error-budget burn rate: canary '+r.burn.canary+'x, baseline '+r.burn.baseline+'x.'));
+ const sp=$('spark');sp.textContent='';
+ sp.append(spark('Error rate',r=>r.err/r.n,x=>(x*100).toFixed(2)+'%'),spark('p95 latency',r=>r.p95,x=>Math.round(x)+' ms'),
+  spark('CPU ms per request',r=>r.cpu_ms/r.n,x=>Math.round(x)),spark('Requests without mTLS',r=>r.plaintext,x=>x.toFixed(0)));
+ const rb=$('runbook');rb.textContent='';const ol=el('ol');snap.runbook.forEach(s=>ol.append(el('li','',s)));rb.append(ol);
+ $('vs').textContent=snap.virtualservice;$('vs').className='';const tl=$('timeline');tl.textContent='';snap.timeline.forEach(e=>tl.append(el('div','','minute '+e.minute+': '+e.event)));
+ if(snap.detected_at)tl.append(el('div','dim','Caught at minute '+snap.detected_at+' of '+r.minutes+': waiting for the full window would have cost '+(r.minutes-snap.detected_at)+' more minutes of exposure.'));
+ $('action').value=r.verdict;renderGate()}
+function renderGate(){
+ const g=$('gate');g.textContent='';g.append(el('span','badge '+(snap.status==='judged'?'':'pass'),'status: '+snap.status),el('span','dim','Judge says '+snap.result.verdict+'. Choosing something else is an override and needs a written reason.'));
+ $('approve').disabled=snap.status==='applied';$('apply').disabled=snap.status!=='approved';
+ const a=$('audit');a.textContent='';
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>#</th><th>actor</th><th>action</th><th>target</th><th>detail</th><th>hash</th>'}));
+ snap.audit.forEach(e=>{const tr=el('tr');[e.seq,e.actor,e.action,e.target,e.detail,e.hash.slice(0,12)+'… (prev '+e.prev.slice(0,6)+'…)'].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});a.append(t)}
+$('approve').onclick=async()=>{$('amsg').className='err';$('amsg').textContent='';try{snap=await api('/api/approve',{action:$('action').value,approver:$('who').value,reason:$('reason').value});renderGate();$('amsg').className='ok';$('amsg').textContent='Approved: '+snap.decision.action+(snap.decision.override?' (override recorded)':'')}catch(e){$('amsg').textContent=e.message}};
+$('apply').onclick=async()=>{$('amsg').className='err';$('amsg').textContent='';try{snap=await api('/api/apply',{});renderGate();$('amsg').className='ok';$('amsg').textContent='Applied (simulated): no cluster call was made.'}catch(e){$('amsg').textContent=e.message}};
+async function loadEval(){
+ const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ b.append(el('p','',j.runs+' generated windows. '+(j.passed?'Gate passed.':'GATE FAILED.')+' Labels come from how each window was built, not from the judge.'));
+ const t=el('table');t.append(Object.assign(el('tr'),{innerHTML:'<th>cause</th><th>expected</th><th>correct</th><th>promote</th><th>hold</th><th>rollback</th>'}));
+ j.rows.forEach(x=>{const tr=el('tr');[x.kind,x.expected,x.correct+'/'+x.runs,x.got.promote,x.got.hold,x.got.rollback].forEach(v=>tr.append(el('td','',String(v))));t.append(tr)});b.append(t);
+ const m=el('table');m.append(Object.assign(el('tr'),{innerHTML:'<th>metric</th><th>value</th><th>floor</th><th>gate</th>'}));
+ Object.entries(j.metrics).forEach(([k,v])=>{const tr=el('tr');[k,v.toFixed(3),(k==='false_rollback_rate'?'<= ':'>= ')+j.floors[k],j.gate[k]?'pass':'FAIL'].forEach(x=>tr.append(el('td','',x)));m.append(tr)});b.append(m);
+ b.append(el('p','dim','Rollback detected from the first minutes only: '+Object.entries(j.detection).map(([k,d])=>k+' median minute '+d.median_minute+' (worst '+d.worst_minute+')').join('; ')))}
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
