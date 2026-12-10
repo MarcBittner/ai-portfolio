@@ -3213,5 +3213,15 @@
     "name": "document-agent-platform-scorecard",
     "tag": "AI agents read contracts, invoices and purchase orders and write what they find into one graph of spend.",
     "url": "https://document-agent-platform-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "expense-reconciliation-slo-board",
+    "tag": "An expense card API can answer every request and still leave the books wrong. This board treats \"every card transaction reaches the ledger, at the same amount, within 15 minutes\" as a service level objective with its own error budget, next to the usual availability ones.",
+    "url": "https://expense-reconciliation-slo-board.demo.tanglement.ai"
+  },
+  {
+    "name": "stolen-token-detection-replay",
+    "tag": "A session token is stolen and used from somewhere else. This page replays that day across identity, cloud and build logs, catches it with detections written as tested code, and revokes the token only after an analyst approves.",
+    "url": "https://stolen-token-detection-replay.demo.tanglement.ai"
   }
 ]
