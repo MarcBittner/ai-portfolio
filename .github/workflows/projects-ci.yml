@@ -1363,6 +1363,20 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/pipehard eval
 
+  ad-creative-learning-loop:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/ad-creative-learning-loop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
   ad-creative-hook-analyst:
     runs-on: ubuntu-latest
     defaults:
