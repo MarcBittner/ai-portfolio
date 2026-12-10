@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI adoption ledger</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#9aa7b6;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:16px 20px}h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}.note{color:var(--mute);font-size:13px;margin:4px 0}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+#rows tr{cursor:pointer}#rows tr.on{background:#1b2838}
+.v{display:inline-block;padding:1px 9px;border-radius:10px;font-weight:600;font-size:12px;white-space:nowrap;border:1px solid currentColor}
+.Scale,.ok{color:var(--ok)}.Stop,.no{color:var(--bad)}.Fix{color:var(--warn)}.Retire{color:var(--mute)}
+button{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-bottom:8px}.stats b{display:block;font-size:22px}.stats span{color:var(--mute);font-size:12.5px}
+</style></head><body>
+<header><h1>AI adoption ledger</h1>
+<p>Every AI workflow at a made-up auto insurer in one table: does it pass its tests, what does it cost, and do people use it. From that, written rules say what to scale, fix, stop or retire.</p></header>
+<main>
+<div class="panel"><h2>1. The ledger</h2><div class="stats" id="stats"></div><p class="note">Click a row to see why.</p>
+<div class="scroll"><table><thead><tr><th>Workflow</th><th>Eval pass rate</th><th>Cost / week</th><th>Weekly users</th><th>Hours saved / week</th><th>Decision</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel" id="detail"></div>
+<div class="panel"><h2>2. Run an eval live</h2><p class="note">Six accident reports with known answers. A language model routes each one and code marks it.</p>
+<p><button id="live">Run the six cases</button> <span id="score" class="note"></span></p>
+<div class="scroll"><table><thead><tr><th>Report</th><th>Expected</th><th>Got</th><th>Answered by</th></tr></thead><tbody id="golden"></tbody></table></div></div>
+<div class="panel"><h2>3. What to build once</h2><p class="note">Capabilities that several workflows still build for themselves. This is the shared platform backlog.</p>
+<div class="scroll"><table><thead><tr><th>Capability</th><th>Separate copies</th><th>Workflows with their own</th></tr></thead><tbody id="plat"></tbody></table></div></div>
+<div class="panel"><h2>4. Update for leaders</h2><button id="write">Write the update</button><p id="update"></p><p id="advice"></p><p class="note" id="unote"></p></div>
+<p class="note">All data is made up. AI answers come from limited free models; when they are busy the page says so and uses plain code.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let book=null,cur="photo-notes";const fixed=new Set();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const badge=v=>`<span class="v ${v.split(" ")[0]}">${v}</span>`;
+async function load(){book=await post("/api/ledger",{fixed:[...fixed]});const t=book.totals;
+ $("stats").innerHTML=[[t.workflows,"workflows"],[money(t.weekly_cost),"model cost per week"],[t.hours_saved,"hours saved per week"],[t.scale,"ready to scale"]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("");
+ $("rows").innerHTML=book.rows.map(r=>`<tr data-id="${r.id}" class="${r.id==cur?'on':''}"><td><b>${esc(r.name)}</b><br><span class="note">${esc(r.team)}</span></td><td>${r.pass_rate}%</td><td>${money(r.weekly_cost)}</td><td>${r.weekly_users} of ${r.eligible_users} (${r.use}%)</td><td>${Math.round(r.hours_saved)}</td><td>${badge(r.verdict)}</td></tr>`).join("");
+ document.querySelectorAll("#rows tr").forEach(tr=>tr.onclick=()=>{cur=tr.dataset.id;load()});
+ $("plat").innerHTML=book.platform.map(p=>`<tr><td><b>${esc(p.capability)}</b></td><td>${p.own_copy.length}</td><td>${esc(p.own_copy.join(", "))}</td></tr>`).join("");
+ detail()}
+function detail(){const r=book.rows.find(x=>x.id==cur);
+ $("detail").innerHTML=`<h2>${esc(r.name)} ${badge(r.verdict)}</h2><p class="note">${esc(r.what)}</p><p><b>${esc(r.why)}</b></p>
+ <div class="scroll"><table><tr><th>Test group</th><th>Passed</th></tr>${r.checks.map(c=>`<tr><td>${esc(c.name)}</td><td class="${c.safety?(c.passed==c.total?'ok':'no'):''}">${c.passed} of ${c.total}</td></tr>`).join("")}</table></div>
+ ${r.fix?`<p><button id="fix">${r.fixed?'Undo the fix':'Try the fix: '+esc(r.fix)}</button></p><p class="note">${r.fixed?'Showing the recorded test results with this change.':'Applies the recorded test results for this change and decides again.'}</p>`:''}`;
+ if($("fix"))$("fix").onclick=()=>{fixed.has(cur)?fixed.delete(cur):fixed.add(cur);$("update").textContent=$("advice").textContent=$("unote").textContent="";load()}}
+async function golden(){const g=await fetch("/api/golden").then(r=>r.json());
+ $("golden").innerHTML=g.map((c,i)=>`<tr><td>${esc(c.report)}</td><td>${c.want}</td><td id="g${i}">-</td><td class="note" id="s${i}"></td></tr>`).join("");
+ $("live").onclick=async()=>{$("live").disabled=true;let ok=0,n=0,model=0;g.forEach((_,i)=>{$("g"+i).textContent="-";$("s"+i).textContent=""});$("score").textContent="Running...";
+  try{for(let i=0;i<g.length;i++){$("g"+i).textContent="...";const r=await post("/api/live-eval",{index:i});n++;ok+=r.pass;model+=r.by_model;
+   $("g"+i).innerHTML=`<span class="${r.pass?'ok':'no'}">${r.pass?'✓':'✗'} ${esc(r.got||'unclear: '+r.raw)}</span>`;$("s"+i).textContent=r.source;
+   $("score").textContent=`${ok} of ${n} passed`}
+   $("score").textContent+=model<n?". Some cases had no model, so this run does not count.":ok*100>=n*90?". Meets the 90% bar.":". Under the 90% bar: this model would not ship."}
+  catch(e){$("score").textContent="Request failed, try again."}finally{$("live").disabled=false}}}
+$("write").onclick=async()=>{$("write").disabled=true;$("update").textContent=$("advice").textContent="";$("unote").textContent="Writing (a small shared model, can take up to a minute)...";
+ try{const u=await post("/api/update",{fixed:[...fixed]});$("update").textContent=u.text;$("advice").textContent=u.advice?"Suggested first step: "+u.advice:"";$("unote").textContent=u.note}catch(e){$("unote").textContent="Request failed, try again."}finally{$("write").disabled=false}};
+load();golden();
+</script></body></html>
