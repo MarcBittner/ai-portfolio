@@ -1,0 +1,43 @@
+# Argo Rollouts: an orbit-determination release is aborted automatically if it burns budget at paging speed.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: orbit-freshness-burn
+spec:
+  metrics:
+    - name: burn-5m
+      interval: 1m
+      count: 5
+      failureLimit: 1
+      successCondition: result[0] < 14.4
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: slo:late_ratio:rate5m{service="orbit-determination"} / 0.001
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: orbit-determination
+spec:
+  replicas: 6
+  selector:
+    matchLabels: {app: orbit-determination}
+  strategy:
+    canary:
+      steps:
+        - setWeight: 10
+        - analysis:
+            templates: [{templateName: orbit-freshness-burn}]
+        - setWeight: 50
+        - pause: {duration: 5m}
+  template:
+    metadata:
+      labels: {app: orbit-determination}
+    spec:
+      containers:
+        - name: app
+          image: example.invalid/orbit-determination:v1
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {memory: 512Mi}
