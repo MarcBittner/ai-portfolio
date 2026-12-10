@@ -49,6 +49,7 @@
  "aws-posture-fix-pr-bot": "B",
  "azure-customer-stamp-auditor": "A",
  "bank-release-safety-desk": "B",
+ "behavior-graph-hunt-agent": "A",
  "benefit-status-plain-language-api": "A",
  "benefits-intake-attorney-match": "B",
  "billing-credit-triage-desk": "B",
