@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketing review: per-client release gate</title>
+<style>
+:root{--ink:#1b2330;--mute:#5d6879;--line:#dde2ea;--bg:#f5f6f8;--ok:#13713d;--no:#a8231c;--accent:#214e9c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13.5px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button{font:inherit;padding:7px 13px;border-radius:7px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button.on,button.primary{background:var(--accent);color:#fff}button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+select,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:7px;padding:8px;background:#fff}
+select{max-width:100%}textarea{min-height:76px}
+.verdict{font-weight:700;font-size:19px;margin:10px 0 2px}.ship{color:var(--ok)}.block{color:var(--no)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.finding{border-left:3px solid var(--no);padding:4px 10px;margin:8px 0;background:#fbf4f3}
+.finding.out{border-color:#999;background:#f3f3f3;color:var(--mute)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Marketing review: per-client release gate</h1>
+<p>An AI reviews fund marketing for compliance officers. Before a prompt or model change reaches production, it is run against each client's own labelled examples. <b>One client getting worse blocks the release, even when the average gets better.</b></p>
+<p class="mute">All firms and documents are fictional.</p>
+
+<section>
+<h2>1. Test a change before it ships</h2>
+<p class="mute">Pick a proposed change. Start with the first one: its average score goes up.</p>
+<div class="row" id="candidates"></div>
+<p class="mute" id="changeText"></p>
+<div id="gate"></div>
+</section>
+
+<section>
+<h2>2. Review a marketing piece</h2>
+<p class="mute">Open any example (a missed case above links here), or type your own.</p>
+<div class="row"><select id="case" aria-label="Example"></select></div>
+<textarea id="text" aria-label="Marketing text"></textarea>
+<div class="row">
+<select id="version" aria-label="Prompt version" style="width:auto"></select>
+<button class="primary" id="run">Review</button>
+<button id="model">Ask the live model</button>
+</div>
+<div id="result"></div>
+<div id="modelResult"></div>
+</section>
+<p class="mute">The gate uses a repeatable rule-based stand-in for each prompt version, so the same change always scores the same. "Ask the live model" calls a real small model on the judgement rules (disclaimer and return-period checks stay in code) and keeps only findings whose quote is in the document.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const pct = x => Math.round(x * 100) + "%";
+let meta, client;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) throw new Error(r.status === 422 ? "Enter between 10 and 2000 characters." : "Request failed (" + r.status + ")");
+  return r.json();
+}
+
+function openCase(id, version) {
+  const c = meta.cases.find(x => x.id === id);
+  client = c.client;
+  $("case").value = id; $("text").value = c.text;
+  if (version) $("version").value = version;
+  $("result").replaceChildren(); $("modelResult").replaceChildren();
+}
+
+function findings(box, list, empty) {
+  if (!list.length) box.append(el("p", empty));
+  for (const f of list) {
+    const d = el("div", undefined, "finding");
+    d.append(el("b", f.rule + ": "), el("span", f.why), el("div", "“" + f.quote + "”", "mute"));
+    box.append(d);
+  }
+}
+
+async function runGate(name) {
+  for (const b of $("candidates").children) b.classList.toggle("on", b.dataset.v === name);
+  $("changeText").textContent = meta.versions[name].change;
+  const g = await post("/api/gate/" + name);
+  const box = $("gate"); box.replaceChildren();
+  box.append(el("div", g.ship ? "SHIP: every client passes" : "BLOCKED", "verdict " + (g.ship ? "ship" : "block")));
+  const o = g.overall;
+  box.append(el("p", `All clients together: precision ${pct(o.before.precision)} → ${pct(o.after.precision)}, recall ${pct(o.before.recall)} → ${pct(o.after.recall)}. Cost per review $${g.baseline_cost.toFixed(3)} → $${g.cost_per_review.toFixed(3)}.`));
+  const t = el("table"), head = el("tr");
+  ["Client", "Violations caught", "Flags that were right", "Gate"].forEach(h => head.append(el("th", h)));
+  t.append(head);
+  for (const c of g.clients) {
+    const tr = el("tr");
+    tr.append(el("td", c.name), el("td", `${pct(c.before.recall)} → ${pct(c.after.recall)}`),
+      el("td", `${pct(c.before.precision)} → ${pct(c.after.precision)}`));
+    const td = el("td", c.passed ? "Pass" : "Fail", c.passed ? "ship" : "block");
+    for (const reason of c.reasons) td.append(el("div", reason, "mute"));
+    for (const m of c.new_misses) {
+      const a = el("a", "Open " + m.case); a.href = "#case";
+      a.onclick = () => { openCase(m.case, name); review(); $("case").scrollIntoView(); return false; };
+      const line = el("div"); line.append(a); td.append(line);
+    }
+    tr.append(td); t.append(tr);
+  }
+  const wrap = el("div", undefined, "scroll"); wrap.append(t); box.append(wrap);
+}
+
+async function review() {
+  const box = $("result"); box.replaceChildren();
+  const version = $("version").value, body = {client, text: $("text").value, version};
+  try {
+    const now = await post("/api/review", body);
+    box.append(el("b", `${version} for ${meta.clients[client].name} (${meta.clients[client].audience})`));
+    findings(box, now.findings, "No violations flagged.");
+    if (version !== meta.baseline) {
+      const base = await post("/api/review", {...body, version: meta.baseline});
+      const have = new Set(now.findings.map(f => f.rule));
+      const lost = base.findings.filter(f => !have.has(f.rule)).map(f => f.rule);
+      if (lost.length) box.append(el("p", `Production (${meta.baseline}) also flags: ${lost.join(", ")}`, "block"));
+    }
+  } catch (e) { box.append(el("p", e.message, "block")); }
+}
+
+async function askModel() {
+  const box = $("modelResult"), b = $("model");
+  b.disabled = true; box.replaceChildren(el("p", "Asking the model. A small model on a free server, so this can take 30 seconds.", "mute"));
+  try {
+    const m = await post("/api/model-review", {client, text: $("text").value});
+    box.replaceChildren(el("b", "Live model"), el("p", m.note, "mute"));
+    if (m.available && m.readable) findings(box, m.findings, "The model's verified answer: no violations.");
+    if (m.available) {
+      const rules = (await post("/api/review", {client, text: $("text").value})).findings.map(f => f.rule).filter(r => r !== "PERIODS" && r !== "PASTPERF");
+      const got = new Set(m.findings.map(f => f.rule)), missed = rules.filter(r => !got.has(r));
+      if (missed.length) box.append(el("p", `The model missed what the production check flags: ${missed.join(", ")}. This is why a model change has to pass the gate.`, "block"));
+    }
+    for (const d of m.discarded) box.append(el("div", `Discarded ${d.rule} “${d.quote}”: ${d.reason}`, "finding out"));
+  } catch (e) { box.replaceChildren(el("p", e.message, "block")); }
+  b.disabled = false;
+}
+
+(async () => {
+  meta = await (await fetch("/api/meta")).json();
+  for (const [name, v] of Object.entries(meta.versions)) {
+    const o = el("option", name); o.value = name; $("version").append(o);
+    if (name === meta.baseline) continue;
+    const b = el("button", v.title); b.dataset.v = name; b.onclick = () => runGate(name); $("candidates").append(b);
+  }
+  for (const c of meta.cases) { const o = el("option", `${c.id} · ${meta.clients[c.client].name} · ${c.title}`); o.value = c.id; $("case").append(o); }
+  $("case").onchange = () => openCase($("case").value);
+  $("run").onclick = review; $("model").onclick = askModel;
+  openCase("C1");
+  runGate("prompt-13");
+})();
+</script>
+</body>
+</html>
