@@ -3143,5 +3143,10 @@
     "name": "brief-to-board-assistant",
     "tag": "Paste a product brief and get a planning board: goals, audience, ideas, risks, open questions and next steps, each as a sticky note.",
     "url": "https://brief-to-board-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "brief-to-board-assistant",
+    "tag": "Paste a product brief and get a planning board where every note points back to its source line, with a quality gate and a cost per board.",
+    "url": "https://brief-to-board-assistant.demo.tanglement.ai"
   }
 ]
