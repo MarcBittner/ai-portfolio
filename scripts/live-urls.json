@@ -701,5 +701,6 @@
  "artifact-promotion-gate": "https://artifact-promotion-gate.demo.tanglement.ai",
  "research-agent-tenant-gateway": "https://research-agent-tenant-gateway.demo.tanglement.ai",
  "fund-flyer-claim-review": "https://fund-flyer-claim-review.demo.tanglement.ai",
- "zero-ticket-tenant-onboarding": "https://zero-ticket-tenant-onboarding.demo.tanglement.ai"
+ "zero-ticket-tenant-onboarding": "https://zero-ticket-tenant-onboarding.demo.tanglement.ai",
+ "leave-eligibility-citation-desk": "https://leave-eligibility-citation-desk.demo.tanglement.ai"
 }
