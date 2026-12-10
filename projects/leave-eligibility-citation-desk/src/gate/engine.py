@@ -67,7 +67,9 @@ def verify(message: str, name: str, value, quote: str) -> str:
     """Why a proposed fact cannot be trusted, or an empty string when the quote supports it."""
     if name not in FACTS:
         return "unknown fact"
-    if not isinstance(quote, str) or not quote.strip() or quote.lower() not in message.lower():
+    if not isinstance(quote, str) or not quote.strip():
+        return "no quote given"
+    if quote.lower() not in message.lower():
         return "the quote is not in the employee's message"
     q = quote.lower()
     if name in NUMERIC:
@@ -85,9 +87,12 @@ def verify(message: str, name: str, value, quote: str) -> str:
     return "" if value in said else "the quote names a different relative"
 
 
-SYSTEM = ('Extract facts from an employee leave request. Reply with JSON only: {"facts":{"<name>":{"value":...,"quote":"exact words copied from the message"}}}. '
+SYSTEM = ("Extract facts from an employee leave request. Reply with JSON only. Every fact needs a value AND a quote: the exact words copied from the message.\n"
           "Names: state (two letter code), tenure_months (integer), hours_12mo (integer), hours_week (integer), site_headcount (integer), "
-          "reason (bonding, own_health or family_care), relation (spouse, child, parent, grandparent, sibling or other). Leave out anything the message does not say.")
+          "reason (bonding, own_health or family_care), relation (spouse, child, parent, grandparent, sibling or other). Leave out anything the message does not say.\n"
+          'Example message: I work in Oregon. I joined 2 years ago and need to care for my dad.\n'
+          'Example reply: {"facts":{"state":{"value":"OR","quote":"in Oregon"},"tenure_months":{"value":24,"quote":"joined 2 years ago"},'
+          '"reason":{"value":"family_care","quote":"care for my dad"},"relation":{"value":"parent","quote":"care for my dad"}}}')
 
 
 def read_with_model(message: str, visitor: str = "") -> dict:
