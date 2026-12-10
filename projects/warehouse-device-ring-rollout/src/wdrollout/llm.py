@@ -2,7 +2,6 @@
 
 import json
 import os
-import re
 import urllib.error
 import urllib.request
 
@@ -38,20 +37,20 @@ def chat(system: str, prompt: str, visitor: str = "") -> dict | None:
 
 
 def json_obj(text: str) -> dict | None:
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
+    start = text.find("{")
+    if start < 0:
         return None
     try:
-        out = json.loads(m.group(0))
+        out, _ = json.JSONDecoder().raw_decode(text[start:])
     except ValueError:
         return None
     return out if isinstance(out, dict) else None
 
 
 def prompt(release: dict, failed: list[dict]) -> str:
-    causes = "; ".join(f"{k} = {v}" for k, v in domain.CAUSES.items())
+    causes = "\n".join(f"- {k}: log says '{domain.SIGNATURES[k]}' ({v})" for k, v in domain.CAUSES.items())
     logs = "\n".join(f"device {d['id']} log: {d['log']}" for d in failed[:2])
-    return f"Cause ids: {causes}.\nChange in this release: {release['change']}\n{len(failed)} devices failed.\n{logs}\nPick the cause id that matches the error line in the logs."
+    return f"Runbook:\n{causes}\nChange in this release: {release['change']}\n{len(failed)} devices failed.\n{logs}\nPick the cause id that matches the error line in the logs."
 
 
 def diagnose(release_id: str, failed: list[dict], use_model: bool, visitor: str = "") -> dict:
