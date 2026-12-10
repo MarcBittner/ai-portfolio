@@ -249,6 +249,7 @@
  "startup-infra-audit": "A",
  "state-id-program-architect": "A",
  "steering-file-replay-gate": "B",
+ "storage-design-security-review": "A",
  "street-condition-map": "B",
  "student-data-aws-guardrails": "B",
  "student-data-aws-security-baseline": "A",
