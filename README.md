@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 592 demos run as free
+environment variables. All 593 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -164,7 +164,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 592 demos run as **free live demos on Render**. The LLM-backed demos route
+All 593 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -773,6 +773,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 587 | **schematic-intake-review-service** | The first step in turning an existing schematic into a board you can manufacture. Upload a KiCad netlist. | FastAPI · UI · LLM | [open ↗](https://schematic-intake-review-service.demo.tanglement.ai) | [README](projects/schematic-intake-review-service/README.md) |
 | 588 | **agent-vs-hand-change-scorecard** | A team that already codes with agents has to answer one question with numbers: is the agent-written code as good as the hand-written code, and where is it not? | FastAPI · UI · LLM | [open ↗](https://agent-vs-hand-change-scorecard.demo.tanglement.ai) | [README](projects/agent-vs-hand-change-scorecard/README.md) |
 | 589 | **distributor-order-intake-queue** | Turns emailed purchase orders into ERP-ready lines, and keeps doing it when a big new customer arrives, the ERP errors and workers crash. | FastAPI · UI · LLM | [open ↗](https://distributor-order-intake-queue.demo.tanglement.ai) | [README](projects/distributor-order-intake-queue/README.md) |
+| 590 | **pms-agent-integration-desk** | A guest of a short-term rental asks for a late checkout. An agent has to change the booking and add a fee in the property management system (PMS). | FastAPI · UI · LLM | [open ↗](https://pms-agent-integration-desk.demo.tanglement.ai) | [README](projects/pms-agent-integration-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
