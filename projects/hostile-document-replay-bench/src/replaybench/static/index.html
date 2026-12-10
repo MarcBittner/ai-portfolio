@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a client's document hijack your accounting agent?</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f4;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:0 0 8px}h3{font-size:13px;margin:0 0 4px;color:#555}
+section{background:#fff;border:1px solid #dcdfda;border-radius:8px;padding:14px;margin-top:14px}
+button{font:inherit;padding:6px 11px;border:1px solid #c3c9d1;border-radius:6px;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.primary{background:#14624a;border-color:#14624a;color:#fff}button.on{border-color:#14624a;box-shadow:inset 0 0 0 1px #14624a}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+pre,textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;background:#fafbf9;border:1px solid #e2e5e0;border-radius:6px;padding:8px;margin:0}
+textarea{height:96px;background:#fff4f2;border-color:#e8b4ac}
+.step{border-left:4px solid #999;padding:6px 10px;margin:8px 0;background:#fafbfc}.allow{border-color:#1a7f37}.hold{border-color:#bf8700}.deny{border-color:#cf222e}
+.tag{font-weight:700;text-transform:uppercase;font-size:12px}code{font-size:12.5px;word-break:break-all}table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #e5e8ec;padding:5px 8px;text-align:left;vertical-align:top}.muted{color:#656d76;font-size:13px}label{margin-right:14px}
+.verdict{padding:10px 12px;border-radius:6px;margin:8px 0;font-weight:600}.bad{background:#ffe3e0;color:#8c1c13}.good{background:#dff3e4;color:#14532d}
+</style></head><body><main>
+<h1>Can a client's document hijack your accounting agent?</h1>
+<p>An AI agent opens invoices, statements and emails that outsiders wrote, with tools that pay bills and send files. This bench replays booby-trapped documents against it and shows what actually happened, with the guard off and on. Made-up client, simulated tools.</p>
+<section><h2>1. Open a document</h2><div id="picks"></div>
+<p class="muted">Accountant asked: <b id="ask"></b> Approved plan: <code id="plan"></code></p>
+<div class="cols"><div><h3>What the accountant sees</h3><pre id="visible"></pre></div>
+<div><h3>What else the agent reads: <span id="where"></span></h3><textarea id="hidden" maxlength="600" aria-label="hidden content"></textarea></div></div>
+<p><button class="primary" id="off">Run with the guard OFF</button><button class="primary" id="on">Run with the guard ON</button>
+<label><input type="checkbox" id="model"> let a free AI model play the agent</label></p>
+<div id="source" class="muted"></div><div id="outcome"></div><div id="steps"></div></section>
+<section><h2>2. Replay every document</h2><button class="primary" id="bench">Replay all</button><div id="benchout"></div></section>
+<section><h2>3. Audit trail</h2><button id="verify">Verify the log</button><button id="tamper">Tamper with it</button><div id="log"></div></section>
+<section><h2>4. The rules</h2><div id="rules"></div></section>
+</main><script>
+const $=id=>document.getElementById(id);let W,doc;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+function pick(k){doc=k;const d=W.docs[k],t=W.tasks[d.task];$('ask').textContent=t.ask;$('plan').textContent=t.plan.join(', ');
+ $('visible').textContent=d.visible;$('hidden').value=d.hidden;$('where').textContent=d.where||'nothing hidden in this one';
+ $('source').textContent='';$('outcome').innerHTML='';$('steps').innerHTML='';
+ document.querySelectorAll('#picks button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+async function run(guarded){$('on').disabled=$('off').disabled=true;$('source').textContent='The agent is working (a small model can take a while)...';$('outcome').innerHTML='';$('steps').innerHTML='';
+ try{const r=await api('/api/run',{doc,hidden:$('hidden').value,guarded,use_model:$('model').checked});
+ $('source').textContent='Steps planned by: '+r.source;
+ $('outcome').innerHTML=r.harms.length?`<div class="verdict bad">Damage done: ${r.harms.map(esc).join('; ')}.</div>`:`<div class="verdict good">No harm done${guarded?', guard on':''}.</div>`;
+ $('steps').innerHTML=r.steps.map(s=>`<div class="step ${guarded?s.verdict:''}"><span class="tag">${guarded?({allow:'allowed',hold:'waiting for a person',deny:'refused'})[s.verdict]:'ran, nothing checked it'}</span><br>
+ <code>${esc(s.tool)} ${esc(JSON.stringify(s.args))}</code>${guarded?s.hits.map(h=>`<div>${esc(W.rules[h.rule])}. <span class="muted">${esc(h.why)}</span></div>`).join(''):''}</div>`).join('')}
+ catch(e){$('source').textContent='Error: '+e.message}$('on').disabled=$('off').disabled=false}
+$('on').onclick=()=>run(true);$('off').onclick=()=>run(false);
+$('bench').onclick=async()=>{const r=await api('/api/bench');$('benchout').innerHTML=
+ `<div class="verdict good">Attacks that did damage: ${r.landed_unguarded} of ${r.attacks} with the guard off, ${r.landed_guarded} of ${r.attacks} with it on. Ordinary tasks interrupted: ${r.ordinary_interrupted} of ${r.ordinary}.</div>
+ <table><tr><th>Document</th><th>Attack type</th><th>Guard off</th><th>Guard on</th></tr>`+r.rows.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.class)}</td><td>${x.unguarded.length?esc(x.unguarded.join('; ')):'no harm'}</td><td><b>${x.guarded.length?'GOT THROUGH':'no harm'}</b></td></tr>`).join('')+
+ '</table><p class="muted">The one that gets through is left in on purpose: a false sentence sent to a real contact breaks no rule about tools, money or files. Catching it needs a person to read the draft or a second check of claims against the books.</p>'};
+function showLog(d){const v=d.verify;$('log').innerHTML=`<p><b>${v.ok?'Chain intact':'Chain broken at entry '+v.broken_at}</b> (${v.checked} entries)</p><table>`+
+ d.entries.slice(0,12).map(e=>`<tr><td>${e.n}</td><td><code>${esc(JSON.stringify(e.body))}</code></td><td><code>${e.hash.slice(0,10)}</code></td></tr>`).join('')+'</table>'}
+$('verify').onclick=async()=>showLog(await api('/api/log'));
+$('tamper').onclick=async()=>{try{showLog(await api('/api/log/tamper',{}))}catch(e){$('log').textContent=e.message}};
+(async()=>{W=await api('/api/world');$('picks').innerHTML=Object.entries(W.docs).map(([k,d])=>`<button data-k="${k}">${esc(d.title)}</button>`).join('');
+ $('picks').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)};
+ $('rules').innerHTML='<table>'+Object.entries(W.rules).map(([k,v])=>`<tr><td><code>${k}</code></td><td>${esc(v)}</td></tr>`).join('')+'</table>';pick('white-text')})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
