@@ -3273,5 +3273,35 @@
     "name": "video-render-launch-gate",
     "tag": "A new video generation model is ready. Should it ship, and on which platforms?",
     "url": "https://video-render-launch-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "booking-agent-detection-desk",
+    "tag": "Detection and response for an AI agent that books home-service visits and holds calendar and account access.",
+    "url": "https://booking-agent-detection-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "energy-ai-enablement-ledger",
+    "tag": "Leading AI enablement means answering four questions every week: do people use each tool, how much time does it save, can it be trusted, and what should be built next.",
+    "url": "https://energy-ai-enablement-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "event-pipeline-contract-console",
+    "tag": "A data platform team gets asked three things about any pipeline: is it behind, did the data change shape, and why does it cost so much.",
+    "url": "https://event-pipeline-contract-console.demo.tanglement.ai"
+  },
+  {
+    "name": "flight-log-divergence-viewer",
+    "tag": "After a test flight, the first question is when the aircraft stopped doing what it was told, and what happened just before.",
+    "url": "https://flight-log-divergence-viewer.demo.tanglement.ai"
+  },
+  {
+    "name": "ground-pass-scheduling-service",
+    "tag": "Several satellite missions share a few ground antennas. This service takes a downlink request written in plain words, turns it into a checked plan of antenna passes, books it after a person approves, and releases the data only once every segment has arrived.",
+    "url": "https://ground-pass-scheduling-service.demo.tanglement.ai"
+  },
+  {
+    "name": "selfhost-chart-test-matrix",
+    "tag": "When customers install your password vault on their own Kubernetes, the first time you hear about their cluster is the support ticket.",
+    "url": "https://selfhost-chart-test-matrix.demo.tanglement.ai"
   }
 ]
