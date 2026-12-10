@@ -3948,5 +3948,20 @@
     "name": "graph-rag-path-tracer",
     "tag": "Two-hop and three-hop questions over a supply-chain knowledge graph: a model writes a Cypher query, code validates it against the schema before it runs, and every answer shows its supporting paths, side by side with text retrieval that misses them.",
     "url": "https://graph-rag-path-tracer.demo.tanglement.ai"
+  },
+  {
+    "name": "game-event-cost-slo-desk",
+    "tag": "A cost desk for game telemetry pipelines on AWS and Snowflake. A day of game events, including a live-ops tournament that nearly triples traffic, is replayed through every candidate setting for the stream (Kinesis shards or on-demand), the S3 buffer (Firehose), Snowpipe and the scheduled Snowflake merge.",
+    "url": "https://game-event-cost-slo-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "mesh-canary-judge",
+    "tag": "A progressive-delivery gate for a service that sits in the customer path behind an Istio service mesh.",
+    "url": "https://mesh-canary-judge.demo.tanglement.ai"
+  },
+  {
+    "name": "repair-shop-day-board",
+    "tag": "An auto repair shop's day board, and the release gate for the engineering team that builds it.",
+    "url": "https://repair-shop-day-board.demo.tanglement.ai"
   }
 ]
