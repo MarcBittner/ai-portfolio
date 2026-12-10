@@ -65,3 +65,9 @@ def test_note_rejects_bad_drafts():
     assert brief.acceptable("The drill on tx-sender-1 is done and we are fully secure.", d)
     assert brief.acceptable("In the drill, tx-sender-1 lost 97 leases.", d)
     assert brief.acceptable("The drill went well.", d)
+
+
+def test_gateway_offline_text_is_never_shown(monkeypatch):
+    d = Broker().revoke_drill("tx-sender-1")
+    monkeypatch.setattr(brief.llm, "chat", lambda *a, **k: {"text": "[offline] echo", "tier": "offline", "label": "x"})
+    assert brief.write(d)["text"] == brief.facts_note(d)
