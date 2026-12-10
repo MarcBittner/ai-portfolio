@@ -70,7 +70,7 @@ function render(){
  if(a){const out=el('div',{'data-testid':'draft'});
   const b=el('button',{class:'pri','data-testid':'word',onclick:async()=>{b.disabled=true;out.replaceChildren(el('p',{class:'mut'},'Asking the model (can take up to a minute)…'));
    try{const d=await post('/api/draft',{id:a.id,overrides});
-    out.replaceChildren(el('p',{},d.text),el('p',{class:'small mut'},`${d.note} Tier: ${d.tier}${d.model?' ('+d.model+')':''}.`),d.rejected?el('p',{class:'small mut'},'Rejected draft: '+d.rejected):null)}
+    out.replaceChildren(el('p',{},d.text),el('p',{class:'small mut'},`${d.note} Tier: ${d.tier}${d.model?' ('+d.model+')':''}.`),...(d.rejected?[el('p',{class:'small mut'},'Rejected draft: '+d.rejected)]:[]))}
    catch(e){out.replaceChildren(el('p',{},'The model call failed. The answer above stands.'))}b.disabled=false}},'Word it with a model');
   $('#detail').append(el('div',{class:'box'},el('p',{},a.text),el('p',{class:'small mut'},'Controls: '+a.controls.join(', ')),b,out))}
  $('#vendors').replaceChildren(...P.vendors.map(v=>el('tr',{},el('td',{},v.name,el('div',{class:'small mut'},v.data)),el('td',{},chip(v.risk)),el('td',{},v.issues.join('. ')||'Terms meet the standard'))));
