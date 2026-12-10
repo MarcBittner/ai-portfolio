@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrier onboarding: change a mapping, replay the book</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--muted:#5d6b7a;--line:#dde3ea;--bg:#f6f8fa;--ok:#12703d;--bad:#a8261b;--accent:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:0 0 10px}.muted{color:var(--muted)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px;overflow-x:auto}
+button,select,input{font:inherit;padding:6px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button.go{background:var(--accent);border-color:var(--accent);color:#fff}button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}.stat b{display:block;font-size:22px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:0 8px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+pre{font-size:12.5px;background:var(--bg);padding:10px;border-radius:8px;overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Carrier onboarding: change a mapping, replay the book</h1>
+<p class="muted">Every insurance carrier sends its producer (agent) file in its own shape. Raw rows go into an event log. A mapping turns them into one clean model, and a changed mapping is replayed over the log so you see who is released, who is held and what commission moves before it goes live. All data is invented.</p>
+<div class="row" id="tabs"></div>
+<div class="stats" id="stats"></div>
+
+<section>
+<h2>1. Mapping</h2>
+<p id="story"></p>
+<div class="row" id="presets" style="margin-bottom:10px"></div>
+<p id="draftNote" class="muted"></p>
+<div class="grid"><div><table id="cols"></table></div><div><table id="codes"></table></div></div>
+</section>
+
+<section>
+<h2>2. What a replay would change</h2>
+<div id="preview" class="muted">Press <b>Preview replay</b>.</div>
+<div class="row" style="margin-top:12px">
+<input id="approver" value="alex" aria-label="Approver name" size="12">
+<button class="go" id="publish" disabled>Publish and replay</button>
+<span id="pubMsg"></span>
+</div>
+</section>
+
+<section><h2>3. Live producer records</h2><div id="records"></div></section>
+
+<section>
+<h2>4. Event log</h2>
+<div class="row" style="margin-bottom:8px"><button id="rebuild">Rebuild from the log</button><button id="reset">Start over</button><span id="rebuildMsg"></span></div>
+<table id="log"></table>
+</section>
+
+<section>
+<h2>5. Does the publish gate catch bad mappings?</h2>
+<div class="row"><button id="evalBtn">Run the gate eval</button></div>
+<div id="eval"></div>
+</section>
+
+<section><h2>The raw file</h2><pre id="raw"></pre></section>
+<p class="muted" style="margin-top:14px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/producer-file-onboarding-replay#technical-details">Technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = c => '$' + (c / 100).toLocaleString('en-US', {minimumFractionDigits: 2});
+const label = s => s.replace(/_/g, ' ');
+let S, M, by = {}, carrier = 'granite';
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({carrier, ...body})} : undefined);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+const empty = () => ({columns: {}, line_codes: {}, level_codes: {}, date_format: 'MM/DD/YYYY'});
+const copy = m => JSON.parse(JSON.stringify(m));
+const split = v => v.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+const fixed = () => { const m = copy(S.mapping); m.line_codes.AH = 'health'; m.level_codes['2'] = 'senior_agent'; return m; };
+const wrong = () => { const m = fixed(); [m.columns.producer_id, m.columns.upline] = [m.columns.upline, m.columns.producer_id]; return m; };
+
+async function load(id) {
+  carrier = id;
+  S = await api('/api/state?carrier=' + id);
+  by = {}; $('draftNote').textContent = ''; $('pubMsg').textContent = ''; $('rebuildMsg').textContent = '';
+  M = S.mapping ? copy(S.mapping) : empty();
+  render();
+  if (carrier === 'granite' && S.version === 1) { M = fixed(); drawMapping(); await preview(); }
+  else clearPreview();
+}
+
+function render() {
+  $('tabs').innerHTML = '';
+  for (const c of S.carriers) {
+    const b = document.createElement('button');
+    b.textContent = c.name; b.className = c.id === carrier ? 'on' : ''; b.onclick = () => load(c.id);
+    $('tabs').appendChild(b);
+  }
+  const v = S.view;
+  const stat = (n, t, cls = '') => `<div class="stat"><b class="${cls}">${n}</b><span class="muted">${t}</span></div>`;
+  $('stats').innerHTML = v
+    ? stat('v' + S.version, 'mapping that is live') + stat(v.held_rows, 'producer records on hold', v.held_rows ? 'bad' : 'ok') + stat(v.held_sales, 'sales that cannot be paid', v.held_sales ? 'bad' : 'ok') + stat(usd(v.total_cents), 'commission payable')
+    : stat('none', 'no mapping yet') + stat(S.rows.length, 'raw rows waiting in the log');
+  $('story').innerHTML = carrier === 'granite'
+    ? (S.version === 1 ? 'The first mapping was rushed: line code <b>AH</b> was never translated and contract level <b>2</b> is read as a plain agent. The fix is loaded below as a draft.' : 'The fix is live. Try the wrong mapping to see the gate refuse it.')
+    : (S.version ? 'This carrier is live.' : 'A new carrier with different column names, a pipe delimiter and its own words. Draft a mapping from the file, then preview it.');
+  const p = $('presets'); p.innerHTML = '';
+  const add = (text, fn, cls = '') => { const b = document.createElement('button'); b.textContent = text; b.className = cls; b.onclick = fn; p.appendChild(b); };
+  if (carrier === 'granite') {
+    add('Load the fix', () => { M = fixed(); by = {}; drawMapping(); preview(); });
+    add('Try a wrong mapping', () => { M = wrong(); by = {}; drawMapping(); preview(); });
+  } else add('Draft mapping from this file', draft, 'go');
+  add('Preview replay', preview);
+  $('raw').textContent = S.carrier.text;
+  drawMapping(); drawRecords();
+  $('log').innerHTML = '<tr><th>#</th><th>Event</th><th>Carrier</th><th>Detail</th></tr>' + S.log.map(e => `<tr><td>${e.seq}</td><td>${esc(e.type)}</td><td>${esc(e.carrier)}</td><td>${esc(e.note)}</td></tr>`).join('');
+}
+
+function select(value, options, onchange, text = label) {
+  const s = document.createElement('select');
+  for (const o of ['', ...options]) s.add(new Option(o ? text(o) : '(not mapped)', o));
+  s.value = value || '';
+  s.onchange = () => { onchange(s.value); drawMapping(); clearPreview(); };
+  return s;
+}
+function line(table, name, control, who) {
+  const tr = table.insertRow();
+  tr.insertCell().textContent = name;
+  tr.insertCell().appendChild(control);
+  tr.insertCell().innerHTML = who ? `<span class="tag ${who === 'needs a person' ? 'bad' : ''}">${esc(who)}</span>` : '';
+}
+function drawMapping() {
+  const cols = $('cols'); cols.innerHTML = '<tr><th>Model field</th><th>Column in their file</th><th></th></tr>';
+  for (const f of S.fields) line(cols, label(f), select(M.columns[f], S.headers, v => { M.columns[f] = v; delete by[f]; }, h => h), by[f]);
+  const codes = $('codes'); codes.innerHTML = '<tr><th>Their value</th><th>Means</th><th></th></tr>';
+  const distinct = (field, list) => [...new Set(S.rows.flatMap(r => { const x = r[M.columns[field]] || ''; return list ? split(x) : [x]; }).filter(Boolean))].sort();
+  if (!M.columns.lines && !M.columns.level) { codes.insertRow().insertCell().textContent = 'Map the lines and level columns first.'; return; }
+  for (const c of distinct('lines', true)) line(codes, 'line "' + c + '"', select(M.line_codes[c], S.lines, v => M.line_codes[c] = v), by['line ' + c]);
+  for (const c of distinct('level', false)) line(codes, 'level "' + c + '"', select(M.level_codes[c], S.levels, v => M.level_codes[c] = v), by['level ' + c]);
+  line(codes, 'date format', select(M.date_format, ['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'], v => M.date_format = v), '');
+}
+
+function drawRecords() {
+  if (!S.view) { $('records').innerHTML = '<span class="muted">Nothing yet. Publish a mapping and the rows already in the log become records.</span>'; return; }
+  $('records').innerHTML = '<table><tr><th>Producer</th><th>NPN</th><th>Licensed in</th><th>Lines</th><th>Level</th><th>Reports to</th><th>Status</th></tr>' +
+    S.view.producers.map(p => `<tr><td>${esc(p.name)} <span class="muted">${esc(p.id)}</span></td><td>${esc(p.npn)}</td><td>${esc((p.states || []).join(', '))}</td><td>${esc((p.lines || []).join(', '))}</td><td>${esc(label(p.level))}</td><td>${esc(p.upline)}</td><td class="${p.held ? 'bad' : 'ok'}">${p.held ? 'held: ' + esc(p.held.join('; ')) : 'clean'}</td></tr>`).join('') + '</table>';
+}
+
+function clearPreview() { $('preview').className = 'muted'; $('preview').innerHTML = 'Press <b>Preview replay</b>.'; $('publish').disabled = true; }
+
+async function preview() {
+  $('pubMsg').textContent = '';
+  const d = await api('/api/preview', {mapping: M});
+  const v = d.verdict, x = d.diff;
+  let h = '<table>' + v.checks.map(c => `<tr><td class="${c.ok ? 'ok' : 'bad'}">${c.ok ? 'pass' : 'FAIL'}</td><td>${esc(c.name)}</td><td class="muted">${esc(c.detail)}</td></tr>`).join('') + '</table>';
+  h += `<p style="margin-top:12px"><b class="${v.ok ? 'ok' : 'bad'}">${v.ok ? 'Safe to publish.' : 'Blocked: this mapping cannot go live.'}</b> `;
+  if (d.first) h += `First replay: ${d.view.clean} clean records, ${d.view.held_rows} held, ${usd(d.view.total_cents)} commission payable.</p>`;
+  else h += `${x.released} held records released, ${x.newly_held.length} newly held. Commission payable ${usd(x.before_cents)} → <b>${usd(x.after_cents)}</b>.</p>`;
+  if (v.ok && x.changes.length) h += '<table><tr><th>Who</th><th>What</th><th>Now</th><th>After replay</th></tr>' + x.changes.map(c => `<tr><td>${esc(c.name)} <span class="muted">${esc(c.id)}</span></td><td>${esc(c.what)}</td><td>${esc(c.before) || '—'}</td><td>${esc(c.after) || '—'}</td></tr>`).join('') + '</table>';
+  $('preview').className = ''; $('preview').innerHTML = h;
+  $('publish').disabled = !v.ok;
+}
+
+async function draft() {
+  $('draftNote').textContent = 'Asking the model. The free model runs on a CPU and can take about a minute…';
+  const asked = carrier;
+  const d = await api('/api/draft', {});
+  if (asked !== carrier) return;
+  M = d.mapping; by = d.by;
+  const mine = Object.values(by), n = who => mine.filter(w => w === who).length;
+  $('draftNote').textContent = (d.model ? 'Answered by ' + d.model + '. ' : d.note + ' ') + `${n('model')} choices from the model that the data agrees with, ${n('rules')} from rules, ${n('needs a person')} left for a person.`;
+  drawMapping(); await preview();
+}
+
+$('publish').onclick = async () => {
+  try {
+    S = await api('/api/publish', {mapping: M, approver: $('approver').value});
+    by = {}; render(); clearPreview();
+    $('pubMsg').innerHTML = `<span class="ok">Published v${S.version}. The log was replayed.</span>`;
+  } catch (e) { $('pubMsg').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+$('rebuild').onclick = async () => {
+  try {
+    const r = await api('/api/rebuild', {});
+    $('rebuildMsg').innerHTML = `<span class="${r.match ? 'ok' : 'bad'}">Replayed ${r.events} events: checksum ${r.rebuilt} ${r.match ? 'matches' : 'does not match'} the live records.</span>`;
+  } catch (e) { $('rebuildMsg').textContent = e.message; }
+};
+$('reset').onclick = async () => { await api('/api/reset', {}); await load('granite'); };
+$('evalBtn').onclick = async () => {
+  const r = await api('/api/eval');
+  $('eval').innerHTML = `<p style="margin-top:10px" class="${r.pass ? 'ok' : 'bad'}"><b>${r.pass ? 'Every case came out as labelled.' : 'A case came out wrong.'}</b></p><table><tr><th>Kind of case</th><th>Right</th></tr>` + r.by_kind.map(k => `<tr><td>${esc(k.kind)}</td><td>${k.right} of ${k.total}</td></tr>`).join('') + '</table>';
+};
+load('granite');
+</script>
+</body>
+</html>
