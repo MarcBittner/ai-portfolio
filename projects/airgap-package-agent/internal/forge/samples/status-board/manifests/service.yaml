@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: status-board
+spec:
+  selector: {app: status-board}
+  ports: [{port: 8080}]

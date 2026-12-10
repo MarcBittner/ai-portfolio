@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air-gap package agent</title>
+<style>
+:root{--bg:#0f1218;--panel:#171c26;--line:#2a3242;--fg:#e6e9ef;--dim:#8f99ad;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#f5b84b;--acc:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0 0 2px}header p{margin:0;color:var(--dim);max-width:900px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px 20px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:0 0 8px}
+.sc{display:block;width:100%;text-align:left;background:#10141c;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px;margin-bottom:6px;cursor:pointer;font:inherit}
+.sc.on{border-color:var(--acc)}.sc b{display:block}.sc span{color:var(--dim);font-size:12px}
+label{display:block;margin:4px 0}
+button.go{background:var(--acc);color:#06101f;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.5}button.go.ok{background:var(--ok)}button.go.no{background:var(--bad)}
+.verdict{border-radius:8px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);background:var(--panel)}
+.verdict b{font-size:20px;display:block}.verdict.passed{border-color:var(--ok)}.verdict.passed b{color:var(--ok)}
+.verdict.failed{border-color:var(--bad)}.verdict.failed b{color:var(--bad)}.verdict.awaiting_approval{border-color:var(--warn)}.verdict.awaiting_approval b{color:var(--warn)}
+.check{padding:4px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}
+.tag{display:inline-block;min-width:44px;text-align:center;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--ok);color:var(--ok);margin-right:8px}
+.tag.bad{border-color:var(--bad);color:var(--bad)}
+.find{margin:2px 0 2px 56px;color:#ffc2c2;font-size:13px}
+.note{color:var(--dim);font-size:12px}
+pre{font:12px ui-monospace,monospace;background:#10141c;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;max-height:320px;margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+details summary{cursor:pointer;color:var(--acc);margin-top:8px}
+input[type=text]{background:#10141c;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:7px;font:inherit;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+main>section{min-width:0}td,th,.find,code{overflow-wrap:anywhere}
+a{color:var(--acc)}footer{padding:4px 20px 24px;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>Air-gap package agent</h1>
+<p>An agent takes a small app and writes its Zarf package and UDS Package definition in a sandbox. Plain code then checks the files. If a check fails, the build fails, and the agent only gets another try when the problem is one it can fix.</p></header>
+<main>
+<section>
+ <div class="panel"><h2>1. Pick an app</h2><div id="samples"></div></div>
+ <div class="panel"><h2>2. Target cluster</h2>
+  <label><input type="radio" name="target" value="air-gapped" checked> Air-gapped</label>
+  <label><input type="radio" name="target" value="connected"> Connected</label>
+  <h2 style="margin-top:10px">3. Who drafts the plan</h2>
+  <label><input type="radio" name="brain" value="scripted" checked> Scripted stand-in (instant)</label>
+  <label><input type="radio" name="brain" value="model" id="model"> Live model (small, CPU: 10-60 s)</label>
+  <p><button class="go" id="go">Build package</button></p></div>
+ <div class="panel"><h2>App files</h2><div id="appfiles"></div></div>
+</section>
+<section>
+ <div id="verdict" class="verdict"><b>Ready</b>Press Build package.</div>
+ <div id="attempts"></div>
+ <div class="panel"><h2>Can the checks be trusted?</h2>
+  <div class="note">Breaks a correct package one way at a time and expects the matching check to catch it, then runs every sample.</div>
+  <p><button class="go" id="evalb">Run the eval</button></p><div id="eval"></div></div>
+</section>
+</main>
+<footer>All apps, images and hosts are invented. Nothing is deployed to a cluster. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/airgap-package-agent#technical-details">Technical details</a></footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+let samples=[],sel="status-board",seq=0;
+async function api(path,body){const r=await fetch(path,body?{method:"POST",body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function pick(id){sel=id;seq++;
+ $("#samples").innerHTML=samples.map(s=>`<button class="sc ${s.id===sel?"on":""}" data-id="${s.id}"><b>${esc(s.title)}</b><span>${esc(s.blurb)}</span></button>`).join("");
+ document.querySelectorAll(".sc").forEach(b=>b.onclick=()=>{pick(b.dataset.id);$("#attempts").innerHTML="";banner("","Ready","Press Build package.");$("#go").disabled=false});
+ const f=samples.find(s=>s.id===sel).files;
+ $("#appfiles").innerHTML=Object.keys(f).sort().map(n=>`<details><summary>${esc(n)}</summary><pre>${esc(f[n])}</pre></details>`).join("")}
+function banner(cls,title,html){$("#verdict").className="verdict "+cls;$("#verdict").innerHTML=`<b>${esc(title)}</b>${html}`}
+function attempt(a,open){
+ const bad=a.report.checks.filter(c=>!c.ok).length;
+ return `<div class="panel"><h2>Attempt ${a.n}: ${bad?bad+" check"+(bad>1?"s":"")+" failed":"all checks passed"}</h2>
+ <div class="note">Plan drafted by: ${esc(a.brain)}${a.note?" · "+esc(a.note):""}</div>`+
+ a.report.checks.map(c=>`<div class="check"><span class="tag ${c.ok?"":"bad"}">${c.ok?"pass":"FAIL"}</span>${esc(c.title)}${c.ok?"":` <span class="note">(${c.owner==="agent"?"the agent can fix this":"the developer must fix this"})</span>`}${(c.findings||[]).map(f=>`<div class="find">${esc(f)}</div>`).join("")}</div>`).join("")+
+ `<details ${open?"open":""}><summary>Files the agent wrote</summary>${Object.keys(a.files).sort().reverse().map(n=>`<div class="note">${esc(n)}</div><pre>${esc(a.files[n])}</pre>`).join("")}</details></div>`}
+function show(run){
+ const last=run.attempts.length-1;
+ $("#attempts").innerHTML=run.attempts.map((a,i)=>attempt(a,i===last&&run.status==="passed")).join("");
+ if(run.status==="running")return banner("","Working…",`Attempt ${run.attempts.length+1}`);
+ if(run.status==="passed")return banner("passed","Build passed",`${esc(run.reason)} (after ${run.attempts.length} attempt${run.attempts.length>1?"s":""}).<pre>package  ${esc(run.bundle.name)}\ndigest   ${esc(run.bundle.digest)}\nfiles    ${esc(run.bundle.files.join(", "))}\nimages   ${esc(run.bundle.images.join("\n         "))}</pre>`);
+ if(run.status==="failed")return banner("failed","Build failed",`${esc(run.reason)}. No package was produced.`);
+ banner("awaiting_approval","Waiting for a person",`${esc(run.reason)}.<p>Outbound access requested: <code>${esc(run.awaiting.join(", "))}</code></p><input type="text" id="who" placeholder="Your name" maxlength="60"><button class="go ok" id="yes">Approve</button> <button class="go no" id="no">Refuse</button> <span class="note" id="err"></span>`);
+ const decide=async ok=>{try{show(await api(`/api/runs/${run.id}/decision`,{name:$("#who").value,approve:ok}))}catch(e){$("#err").textContent=e.message}};
+ $("#yes").onclick=()=>decide(true);$("#no").onclick=()=>decide(false)}
+async function build(){
+ const mine=++seq;$("#go").disabled=true;$("#attempts").innerHTML="";banner("","Working…","Creating the sandbox");
+ try{let run=await api("/api/runs",{sample:sel,target:val("target"),brain:val("brain")});
+  while(run.status==="running"&&mine===seq){await new Promise(r=>setTimeout(r,700));run=await api("/api/runs/"+run.id);if(mine===seq)show(run)}
+  if(mine===seq)show(run)}catch(e){if(mine===seq)banner("failed","Could not run",esc(e.message))}
+ if(mine===seq)$("#go").disabled=false}
+$("#go").onclick=build;
+$("#evalb").onclick=async()=>{const e=await api("/api/eval");$("#eval").innerHTML=`<p><span class="tag ${e.pass?"":"bad"}">${e.pass?"pass":"FAIL"}</span>${e.rows.filter(r=>r.ok).length} of ${e.rows.length} cases as expected</p><table><tr><th>Case</th><th>Expected</th><th>Got</th></tr>${e.rows.map(r=>`<tr><td>${esc(r.case)}</td><td>${esc(r.want)}</td><td style="color:var(--${r.ok?"ok":"bad"})">${esc(r.got)}</td></tr>`).join("")}</table>`};
+api("/api/samples").then(d=>{samples=d.samples;if(!d.model){$("#model").disabled=true}pick(sel);build()});
+</script>
+</body>
+</html>

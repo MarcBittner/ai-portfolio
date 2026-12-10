@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: host-collector
+spec:
+  selector:
+    matchLabels: {app: host-collector}
+  template:
+    metadata:
+      labels: {app: host-collector}
+    spec:
+      containers:
+        - name: collector
+          image: registry.example/host-collector:latest
+          securityContext: {privileged: true}
+          volumeMounts: [{name: logs, mountPath: /host/log}]
+      volumes:
+        - name: logs
+          hostPath: {path: /var/log}
