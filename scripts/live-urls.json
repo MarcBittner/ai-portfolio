@@ -613,5 +613,6 @@
  "sculpture-fleet-health-board": "https://sculpture-fleet-health-board.demo.tanglement.ai",
  "agent-registry-control-desk": "https://agent-registry-control-desk.demo.tanglement.ai",
  "ai-adoption-ledger": "https://ai-adoption-ledger.demo.tanglement.ai",
- "rollout-reversibility-checker": "https://rollout-reversibility-checker.demo.tanglement.ai"
+ "rollout-reversibility-checker": "https://rollout-reversibility-checker.demo.tanglement.ai",
+ "card-pack-wallet-ledger": "https://card-pack-wallet-ledger.demo.tanglement.ai"
 }
