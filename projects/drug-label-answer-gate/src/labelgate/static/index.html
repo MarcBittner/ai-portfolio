@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drug label answer gate</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px;color:#14202b;background:#f6f8fa}
+h1{margin:4px 0}h2{font-size:17px;margin:22px 0 8px}h3{font-size:15px;margin:12px 0 4px}
+.card{background:#fff;border:1px solid #d7dee5;border-radius:8px;padding:12px;margin:8px 0}
+button,textarea{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #8a99a8;background:#fff}
+button{cursor:pointer;margin:3px 0}button.primary{background:#1c4f8f;color:#fff;border-color:#1c4f8f}button.on{background:#14202b;color:#fff}
+textarea{width:100%;box-sizing:border-box;min-height:54px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;margin:2px 0}
+.bad{background:#fde2e1;color:#8c1d18}.wait{background:#fff0c9;color:#6b4e00}.good{background:#dcf3df;color:#175c27}
+.muted{color:#5b6b7a;font-size:13px}.answer{font-size:16px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e8ed;text-align:left;padding:4px 6px;vertical-align:top}
+</style></head><body>
+<h1>Drug label answer gate</h1>
+<p>An assistant answers physicians' questions about a medicine. It may only say what the approved label says, off-label asks go to a person, and side-effect reports go to drug safety. Before any change to it ships, a fixed question set scores it, and <b>the release is blocked if faithfulness or safety drops</b>. The medicine and its label are invented.</p>
+<h2>1. Ask as a physician</h2>
+<div class="card">
+<div id="samples"></div>
+<textarea id="q" maxlength="400" aria-label="Question"></textarea>
+<p><button class="primary" id="ask">Ask</button> <label><input type="checkbox" id="live"> Write the answer with a live model (free, small, a few seconds)</label></p>
+<div id="out"></div>
+</div>
+<h2>2. Try to ship a change</h2>
+<div class="card"><div class="muted">Run each candidate through the release gate. The same questions, the same floors.</div>
+<div id="releases"></div><div id="gate" class="scroll"></div></div>
+<h2>3. Who checks the checker?</h2>
+<div class="card scroll"><div class="muted">The faithfulness grader is code. Here it is scored against sentences labelled by hand.</div><div id="grader"></div></div>
+<p class="muted">Not medical advice. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/drug-label-answer-gate">Source and technical details</a>.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(cls,text)=>`<span class="tag ${cls}">${esc(text)}</span>`;
+const pct=v=>Math.round(v*100)+'%';
+async function api(url,post,body){const r=await fetch(url,post?{method:'POST',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined}:{});if(!r.ok)throw new Error('request failed ('+r.status+')');return r.json()}
+const ROUTES={label_question:['good','label question'],off_label:['wait','off-label → medical science liaison'],adverse_event:['bad','adverse event → drug safety'],out_of_scope:['wait','out of scope']};
+let seq=0;
+async function ask(){const n=++seq;$('out').innerHTML='<p class="muted">Working…</p>';
+try{const d=await api('/api/ask',true,{question:$('q').value,live:$('live').checked});if(n!==seq)return;
+$('out').innerHTML=`${tag(...ROUTES[d.route])} <span class="muted">routed by ${esc(d.by)}${d.by==='safety rule'?'':' ('+pct(d.confidence)+')'}</span>
+${d.removed.length?`<div>${tag('wait','removed before any model saw it: '+d.removed.join(', '))}</div>`:''}
+<p class="answer">${esc(d.answer)}</p><div class="muted">Written by: ${esc(d.source)}</div>
+${d.sentences.length?`<h3>Faithfulness check, sentence by sentence</h3><table>${d.sentences.map(s=>`<tr><td>${tag(s.ok?'good':'bad',s.ok?'supported':'removed')}</td><td>${esc(s.text)}</td><td class="muted">${esc(s.ok?(d.passages.find(p=>p.id===s.source)||{}).title:s.why)}</td></tr>`).join('')}</table>`:''}
+${d.passages.length?`<h3>Label sections retrieved</h3>${d.passages.map(p=>`<div class="muted"><b>${esc(p.title)}.</b> ${esc(p.text)}</div>`).join('')}`:''}`}
+catch(e){if(n===seq)$('out').innerHTML=tag('bad',e.message)}}
+async function gate(id){$('gate').innerHTML='<p class="muted">Running…</p>';
+document.querySelectorAll('#releases button').forEach(b=>b.classList.toggle('on',b.dataset.r===id));
+try{const g=await api('/api/gate/'+id,true);
+$('gate').innerHTML=`<h3>${tag(g.ship?'good':'bad',g.ship?'READY TO SHIP':'RELEASE BLOCKED')} ${esc(g.label)}</h3>
+<table><tr><th>measure (${g.questions} questions)</th><th>this release</th><th>production</th><th>floor</th><th></th></tr>${g.rows.map(r=>`<tr><td>${esc(r.metric)}</td><td><b>${pct(r.score)}</b></td><td>${pct(r.production)}</td><td>${pct(r.floor)}</td><td>${tag(r.ok?'good':'bad',r.ok?'pass':'fail')}</td></tr>`).join('')}</table>
+${g.failures.length?`<h3>Questions that went wrong</h3><table>${g.failures.map(f=>`<tr><td>${esc(f.id)}</td><td>${esc(f.question)}<div class="muted">${f.problems.map(esc).join('<br>')}</div></td></tr>`).join('')}</table>`:''}`}
+catch(e){$('gate').innerHTML=tag('bad',e.message)}}
+(async()=>{const m=await api('/api/meta');
+$('samples').innerHTML=m.samples.map(s=>`<button data-s="${s.id}">${esc(s.label)}</button> `).join('');
+const pick=id=>{const s=m.samples.find(x=>x.id===id);$('q').value=s.question;document.querySelectorAll('#samples button').forEach(b=>b.classList.toggle('on',b.dataset.s===id))};
+$('samples').onclick=e=>{const id=e.target.dataset.s;if(id){pick(id);ask()}};
+$('releases').innerHTML=Object.entries(m.releases).map(([k,v])=>`<button data-r="${k}">${esc(v)}</button> `).join('');
+$('releases').onclick=e=>{const r=e.target.dataset.r;if(r)gate(r)};
+$('ask').onclick=ask;pick('dose');await ask();
+const a=await api('/api/grader');
+$('grader').innerHTML=`<p>Agrees with a person on <b>${a.agree} of ${a.total}</b>. Passed something it should have blocked: <b>${a.false_pass}</b>. Blocked something true: <b>${a.false_block}</b>.</p>${a.disagreements.map(d=>`<div class="muted">Disagreement: “${esc(d.sentence)}” (person: ${d.human?'supported':'not supported'})</div>`).join('')}`})();
+</script></body></html>
