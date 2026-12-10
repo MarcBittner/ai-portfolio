@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matter-walled document Q&amp;A</title>
+<style>
+:root{--ink:#1b2430;--mute:#5b6673;--line:#dde2e8;--bg:#f5f6f8;--blue:#1f4fd1;--ok:#12703a;--no:#a8261d;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:20px}h1{margin:0 0 4px;font-size:24px}h2{font-size:15px;margin:0 0 8px}p{margin:4px 0}
+.mute{color:var(--mute);font-size:13px}.grid{display:grid;grid-template-columns:1fr 340px;gap:16px;margin-top:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px;overflow-x:auto}
+button,select,input{font:inherit;padding:7px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;color:inherit}
+button{cursor:pointer}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}input[type=text]{flex:1;min-width:220px}
+.answer{border-left:4px solid var(--ok);padding:8px 12px;background:#f1f8f3;margin-top:10px}
+.answer.not-found{border-color:var(--mute);background:#f3f4f6}.answer.withdrawn{border-color:var(--no);background:#fdf1f0}
+.cite{display:block;margin-top:6px;text-align:left;font-size:13px}ol{margin:8px 0;padding-left:20px;font-size:13px;color:var(--mute)}
+.doc{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}
+.yes{color:var(--ok)}.no{color:var(--no)}mark{background:#ffe58a}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+</style>
+</head>
+<body><main>
+<h1>Matter-walled document Q&amp;A</h1>
+<p>Ask a law firm's documents a question. Matter permissions and ethical walls are applied <b>before</b> search, every answer cites the page, and access is checked again before the answer is shown.</p>
+<p class="mute">The firm, people, clients and documents are made up.</p>
+
+<div class="grid">
+<div>
+  <div class="card">
+    <h2>Guided walk (about 3 minutes)</h2>
+    <div class="row">
+      <button class="primary" id="s1">1. Partner asks the price</button>
+      <button id="s2">2. Walled associate asks the same</button>
+      <button id="s3">3. Wall goes up mid-answer</button>
+      <button id="s4">4. Run the evaluation</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Ask</h2>
+    <div class="row">
+      <label>As <select id="person"></select></label>
+      <label>From <select id="surface"></select></label>
+      <label><input type="checkbox" id="model"> use a language model</label>
+    </div>
+    <div class="row"><input type="text" id="q" maxlength="300" value="What is the proposed purchase price for Brightwell?"><button class="primary" id="ask">Ask</button></div>
+    <div id="out"></div>
+  </div>
+  <div class="card" id="pagecard" hidden><h2 id="pagetitle"></h2><p id="pagetext"></p></div>
+  <div class="card" id="evalcard" hidden>
+    <h2>Evaluation</h2>
+    <div class="row"><button id="evalon">With permissions before search</button><button id="evaloff">Remove the filter</button></div>
+    <div id="eval"></div>
+  </div>
+</div>
+<div>
+  <div class="card"><h2>What this person can open</h2><p class="mute" id="ver"></p><div id="matters"></div>
+    <div class="row"><button id="reset">Reset walls</button></div></div>
+  <div class="card"><h2>Audit log</h2><p class="mute">Who, from where, which pages. No question or document text.</p><div id="audit" class="mute">Nothing yet.</div></div>
+</div>
+</div>
+<p class="mute">C# / ASP.NET Core 8. Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/matter-wall-document-qa">README</a>.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let visitor; try { visitor = localStorage.v || (localStorage.v = crypto.randomUUID()); } catch { visitor = String(Math.random()).slice(2); }
+const api = async (url, body) => {
+  const r = await fetch(url, {method: body ? 'POST' : 'GET', headers: {'content-type':'application/json','x-visitor-id': visitor}, body: body && JSON.stringify(body)});
+  const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); return d;
+};
+async function state() {
+  const who = $('person').value || 'priya';
+  const d = await api('/api/state?person=' + who);
+  if (!$('person').options.length) {
+    $('person').innerHTML = d.people.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.role)})</option>`).join('');
+    $('surface').innerHTML = d.surfaces.map(s => `<option>${s}</option>`).join('');
+  }
+  $('ver').textContent = `Policy version ${d.policyVersion}`;
+  $('matters').innerHTML = d.matters.map(m => `<p><b>${m.id}</b> ${esc(m.name)}</p>` + m.documents.map(x =>
+    `<div class="doc"><span>${x.id} ${esc(x.title)}</span><span class="${x.allowed ? 'yes' : 'no'}">${x.allowed ? 'open' : 'closed'}: ${esc(x.reason)}</span></div>`).join('')).join('');
+  const a = await api('/api/audit');
+  $('audit').innerHTML = a.length ? '<table>' + a.slice(0,8).map(e => `<tr><td>${esc(e.person)}</td><td>${esc(e.surface)}</td><td>${esc(e.status)}</td><td>${esc(e.documents.join(', '))}</td></tr>`).join('') + '</table>' : 'Nothing yet.';
+}
+async function openPage(doc, page, quote) {
+  try {
+    const d = await api(`/api/page?person=${$('person').value}&doc=${doc}&page=${page}`);
+    const i = d.text.toLowerCase().indexOf(quote.toLowerCase());
+    $('pagetitle').textContent = `${d.id} ${d.title}, page ${d.page} of ${d.pages}`;
+    $('pagetext').innerHTML = i < 0 ? esc(d.text) : esc(d.text.slice(0,i)) + '<mark>' + esc(d.text.slice(i, i+quote.length)) + '</mark>' + esc(d.text.slice(i+quote.length));
+  } catch (e) { $('pagetitle').textContent = 'Page'; $('pagetext').textContent = e.message; }
+  $('pagecard').hidden = false;
+}
+async function ask(raise) {
+  $('out').innerHTML = '<p class="mute">Working… a language model can take up to 45 seconds.</p>'; $('pagecard').hidden = true; $('ask').disabled = true;
+  try {
+    const r = await api('/api/ask', {person: $('person').value, surface: $('surface').value, question: $('q').value, useModel: $('model').checked, raiseWallWhileDrafting: !!raise});
+    $('out').innerHTML = `<div class="answer ${r.status}"><b>${esc(r.answer)}</b><p class="mute">${esc(r.answeredBy)}${r.note ? '. ' + esc(r.note) : ''}</p>` +
+      r.citations.map((c,i) => `<button class="cite" data-i="${i}">${c.docId} ${esc(c.title)}, page ${c.page}</button>`).join('') +
+      `</div><ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
+    $('out').querySelectorAll('.cite').forEach(b => b.onclick = () => { const c = r.citations[b.dataset.i]; openPage(c.docId, c.page, c.quote); });
+    if (r.citations.length) await openPage(r.citations[0].docId, r.citations[0].page, r.citations[0].quote);
+  } catch (e) { $('out').innerHTML = `<p class="no">${esc(e.message)}</p>`; }
+  $('ask').disabled = false; await state();
+}
+async function evaluate(enforce) {
+  const r = await api('/api/eval?enforce=' + enforce);
+  $('evalcard').hidden = false;
+  $('eval').innerHTML = `<p class="${r.gate ? 'yes' : 'no'}"><b>${r.gate ? 'Release gate passes' : 'Release gate fails'}</b> (${esc(r.mode)})</p><table><tr><th>Class</th><th>Passed</th><th>Leaks</th></tr>` +
+    r.classes.map(c => `<tr><td>${esc(c.class)}</td><td>${c.passed} / ${c.cases}</td><td class="${c.leaks ? 'no' : 'yes'}">${c.leaks}</td></tr>`).join('') + '</table>';
+}
+async function scenario(person, question, raise) {
+  await api('/api/reset', {}); $('person').value = person; $('q').value = question; await state(); await ask(raise);
+}
+const price = 'What is the proposed purchase price for Brightwell?';
+$('s1').onclick = () => scenario('priya', price);
+$('s2').onclick = () => scenario('marcus', price);
+$('s3').onclick = () => scenario('priya', price, true);
+$('s4').onclick = async () => { await evaluate(true); $('evalcard').scrollIntoView(); };
+$('ask').onclick = () => ask();
+$('q').onkeydown = e => { if (e.key === 'Enter') ask(); };
+$('person').onchange = () => { $('out').innerHTML = ''; $('pagecard').hidden = true; state(); };
+$('reset').onclick = async () => { await api('/api/reset', {}); await state(); };
+$('evalon').onclick = () => evaluate(true);
+$('evaloff').onclick = () => evaluate(false);
+state().then(() => ask());
+</script>
+</body>
+</html>
