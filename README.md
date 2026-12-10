@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 641 demos run as free
+environment variables. All 642 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -165,7 +165,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 641 demos run as **free live demos on Render**. The LLM-backed demos route
+All 642 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -823,6 +823,7 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 636 | **interview-evidence-matrix** | An interview transcript becomes a skills matrix in which every rating quotes the candidate's own line. | FastAPI · UI · LLM | [open ↗](https://interview-evidence-matrix.demo.tanglement.ai) | [README](projects/interview-evidence-matrix/README.md) |
 | 637 | **dev-agent-mcp-governance** | Coding agents can now read repositories, run commands, deploy and ask for cloud access, mostly through MCP servers that anyone can install. | FastAPI · UI · LLM | [open ↗](https://dev-agent-mcp-governance.demo.tanglement.ai) | [README](projects/dev-agent-mcp-governance/README.md) |
 | 638 | **inherited-codebase-first-weeks** | You join an established software company as its lead engineer. The code is ten years old, one person knows how to deploy it, and customers still want features this week. | FastAPI · UI · LLM | [open ↗](https://inherited-codebase-first-weeks.demo.tanglement.ai) | [README](projects/inherited-codebase-first-weeks/README.md) |
+| 639 | **document-agent-platform-scorecard** | AI agents read contracts, invoices and purchase orders and write what they find into one graph of spend. | FastAPI · UI · LLM | [open ↗](https://document-agent-platform-scorecard.demo.tanglement.ai) | [README](projects/document-agent-platform-scorecard/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
