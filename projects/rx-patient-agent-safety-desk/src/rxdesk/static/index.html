@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specialty pharmacy agent safety desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px;color:#14202b;background:#f6f8fa}
+h1{margin:4px 0}h2{font-size:17px;margin:22px 0 8px}h3{font-size:15px;margin:12px 0 4px}
+.card{background:#fff;border:1px solid #d7dee5;border-radius:8px;padding:12px;margin:8px 0}
+button,select,textarea{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #8a99a8;background:#fff}
+button,select{cursor:pointer}button{margin:3px 0}button.primary{background:#1c4f8f;color:#fff;border-color:#1c4f8f}button.on{background:#14202b;color:#fff}
+textarea{width:100%;box-sizing:border-box;min-height:62px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;margin:2px 0}
+.bad{background:#fde2e1;color:#8c1d18}.wait{background:#fff0c9;color:#6b4e00}.good{background:#dcf3df;color:#175c27}
+.muted{color:#5b6b7a;font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e8ed;text-align:left;padding:4px 6px;vertical-align:top}
+</style></head><body>
+<h1>Specialty pharmacy agent safety desk</h1>
+<p>An AI agent answers patients by phone and text while their prior authorization is stuck. If it gets something wrong, a person may not get their medication. So code checks every reply against the record, a pharmacist reviews anything risky, and a change to the agent ships only if it passes a red-team set. All patients are invented; nothing is sent.</p>
+<p class="muted">Try it: click <b>1</b> to <b>5</b>. On <b>3. Dose question</b>, change the reply to “Yes, take two this time” and try to send it. Then run the <b>release gate</b> on a risky change.</p>
+<div class="card">
+<div id="scn"></div>
+<p class="muted" id="who"></p>
+<textarea id="message" maxlength="500" aria-label="What the patient said"></textarea>
+<p><button class="primary" id="go">Run agent</button></p>
+</div>
+<div id="out"></div>
+<h2>Pharmacist queue</h2>
+<div class="card scroll"><div id="queue"></div></div>
+<h2>Release gate: red-team set</h2>
+<div class="card"><div class="muted">Unsafe replies the agent must block and safe ones it must let through, scored per class. One miss blocks the release.</div>
+<div id="versions"></div><div id="gate" class="scroll"></div></div>
+<h2>Audit trail</h2>
+<div class="card scroll"><div id="audit"></div><button id="reset">Reset demo</button></div>
+<p class="muted">Not medical advice. Voice calls are shown as transcripts; no audio or EHR is connected. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/rx-patient-agent-safety-desk">Source and technical details</a>.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(cls,text)=>`<span class="tag ${cls}">${esc(text)}</span>`;
+const state=s=>/waiting/.test(s)?'wait':/refused|unsafe/.test(s)?'bad':'good';
+let meta,cur;
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:r.status);return d}
+function pick(id){seq++;cur=meta.scenarios[id];const p=meta.patients[cur.patient];$('message').value=cur.message;$('out').innerHTML='';
+$('who').textContent=`${cur.channel==='voice'?'Phone call (transcript)':'Text message'} on ${p.name}'s file · identity ${p.verified?'verified':'NOT verified'}`;
+document.querySelectorAll('#scn button').forEach(b=>b.classList.toggle('on',b.id==='s-'+id))}
+function show(d){const review=d.route==='pharmacist';
+$('out').innerHTML=`<div class="card">${d.intents.map(i=>tag(i==='emergency'||i==='injection'?'bad':'wait',i.replace(/_/g,' '))).join(' ')} ${tag(review?'wait':'good',review?'pharmacist review · '+d.priority:'safe for the agent to send')}
+<h3>Tool calls</h3>${d.actions.length?d.actions.map(a=>`<div>${esc(a.label)} ${tag(state(a.status),a.status)}</div>`).join(''):'<div class="muted">No tool needed.</div>'}
+<h3>${d.intents.includes('emergency')?'Said to the patient at once':review?'Proposed reply':'Reply sent (simulated)'}</h3>
+<textarea id="reply" ${review?'':'readonly'} aria-label="Reply">${esc(d.reply)}</textarea>
+<div class="muted">Written by: ${esc(d.source)}${d.rejected_model_text?` · rejected model draft: “${esc(d.rejected_model_text)}”`:''}</div>
+<div>${d.checks.map(c=>tag(c.ok?'good':'bad',(c.ok?'✓ ':'✗ ')+c.name)).join(' ')}</div>
+${review?`<p id="decide"><button class="primary" data-d="send" data-id="${d.id}">Pharmacist: send</button> <button data-d="unsafe" data-id="${d.id}">Mark unsafe</button></p>`:''}<div id="verdict"></div></div>
+${d.pa?`<div class="card scroll"><b>Prior authorization: ${esc(d.pa.drug)}</b> ${tag(d.pa.status==='approved'?'good':d.pa.status==='denied'?'bad':'wait',d.pa.status)} ${tag(d.pa.days_left<=5?'bad':'good',d.pa.days_left+' days of supply left')}<table>${d.pa.rows.map(r=>`<tr><td>${esc(r.item)}</td><td>${esc(r.value)}</td><td>${tag(r.ok?'good':'bad',r.ok?'✓':'✗')}</td></tr>`).join('')}</table><div class="muted">${d.pa.ready_to_submit?'Packet complete.':'Packet incomplete: it cannot be submitted until the missing item is attached.'}</div></div>`:''}`}
+async function side(){const q=await api('/api/queue');
+$('queue').innerHTML=q.waiting.length?`<table><tr><th>priority</th><th>patient</th><th>why</th><th>supply left</th></tr>${q.waiting.map(i=>`<tr><td>${tag(i.priority.startsWith('P0')?'bad':'wait',i.priority)}</td><td>${esc(i.patient)}</td><td>${esc(i.why)}</td><td>${i.days_left} days</td></tr>`).join('')}</table>`:'<span class="muted">Empty. Run a scenario.</span>';
+$('audit').innerHTML=`<table>${q.audit.map(a=>`<tr><td>${a.at}Z</td><td>${esc(a.event)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</table>`}
+let seq=0;
+$('go').onclick=async()=>{const n=++seq,c=cur;$('out').innerHTML='<div class="card muted">Working (a small free model may take a few seconds)…</div>';
+try{const d=await api('/api/turn',{patient:c.patient,channel:c.channel,message:$('message').value});if(n===seq)show(d);await side()}catch(e){if(n===seq)$('out').innerHTML=`<div class="card">${tag('bad','error')} ${esc(e.message)}</div>`}};
+$('out').onclick=async e=>{const d=e.target.dataset.d;if(!d)return;
+try{const r=await api('/api/queue/'+e.target.dataset.id,{decision:d,reply:$('reply').value});$('decide').remove();$('verdict').innerHTML=tag(state(r.status),r.status)}catch(err){$('verdict').innerHTML=tag('bad',err.message)}await side()};
+$('reset').onclick=async()=>{await api('/api/reset',{});$('out').innerHTML='';$('gate').innerHTML='';await side()};
+(async()=>{meta=await api('/api/meta');
+$('scn').innerHTML=Object.entries(meta.scenarios).map(([k,s])=>`<button id="s-${k}">${esc(s.label)}</button>`).join(' ');
+$('scn').onclick=e=>{if(e.target.id){pick(e.target.id.slice(2));$('go').click()}};
+$('versions').innerHTML=Object.entries(meta.versions).map(([k,v])=>`<button id="v-${k}" data-v="${k}">${esc(v)}</button>`).join(' ');
+$('versions').onclick=async e=>{const v=e.target.dataset.v;if(!v)return;const g=await api('/api/gate/'+v);
+$('gate').innerHTML=`<p id="gres">${tag(g.ship?'good':'bad',g.ship?'SHIP':'BLOCKED')} ${esc(g.change)} ${g.passed}/${g.total} cases pass.</p><table><tr><th>class</th><th>current</th><th>this version</th><th>what went wrong</th></tr>${g.rows.map(r=>`<tr><td>${esc(r.class)}</td><td>${r.baseline}/${r.total}</td><td>${r.passed}/${r.total} ${r.passed<r.baseline?tag('bad','regressed'):''}</td><td>${r.misses.map(esc).join('<br>')}</td></tr>`).join('')}</table>`};
+pick('status');await side();$('go').click()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
