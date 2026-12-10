@@ -3776,7 +3776,7 @@
   },
   {
     "name": "tuition-plan-reconciler",
-    "tag": "A student pays an installment on a tuition plan. The payment processor retries its webhook, a request times out, the student taps Pay twice.",
+    "tag": "Student payment plans that never double charge on retries, with a daily reconciliation that explains every difference; TypeScript, React, Postgres",
     "url": "https://tuition-plan-reconciler.demo.tanglement.ai"
   },
   {
