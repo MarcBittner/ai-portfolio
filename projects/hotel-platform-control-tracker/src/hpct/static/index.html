@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hotel platform control tracker</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--warn:#9a5b00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}h1{margin:0;font-size:20px}h2{font-size:15px;margin:0 0 8px}
+header p{margin:2px 0 0;color:var(--mut)}main{max-width:1180px;margin:0 auto;padding:14px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols>div{min-width:0}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.scores .card{margin:0}
+.big{font-size:24px;font-weight:700}.bar{height:6px;background:var(--line);border-radius:3px}.bar i{display:block;height:6px;background:var(--ok);border-radius:3px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut)}tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:#eef3ff}tr.hit{background:#fff4d6}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:#fff;padding:4px 10px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.Yes,.met,.low,.good{background:var(--ok)}.Partial,.stale,.medium{background:var(--warn)}.bad,.high,.noev{background:var(--bad)}
+.mut{color:var(--mut)}.small{font-size:12px}ol{margin:6px 0 0;padding-left:20px}
+input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;flex:1;min-width:200px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.box{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:8px 10px;margin-top:8px}
+</style></head><body>
+<header><h1>Hotel platform control tracker</h1>
+<p>One piece of evidence covers SOC 2, PCI DSS and GDPR/CCPA controls at once, and the same evidence answers a hotel group CISO's security questionnaire. When it goes out of date, both change.</p></header>
+<main>
+<div class="card" data-testid="guide"><b>Try this (about 3 minutes)</b><ol>
+<li>Click <b>EV-04</b>, the vulnerability scan. It is out of date: the controls and the customer answer it affects light up.</li>
+<li>Press <b>Re-collect</b> on it. Two frameworks move up and question Q5 turns into a Yes.</li>
+<li>Press <b>Expire</b> on <b>EV-02</b> (MFA export). One missed export breaks three frameworks and an answer.</li>
+<li>Click a question and press <b>Word it with a model</b>. Code rejects a draft that cites the wrong evidence, adds a number or hides a gap.</li>
+<li>Ask <i>Do you hold an ISO 27001 certificate?</i> It is not guessed; it goes to a person.</li>
+</ol></div>
+<div class="scores" id="scores"></div>
+<div class="cols">
+<div><div class="card"><h2>Evidence</h2><table><thead><tr><th>Item</th><th>Age</th><th></th></tr></thead><tbody id="evidence"></tbody></table></div>
+<div class="card"><h2>Controls</h2><table><thead><tr><th>Control</th><th>Status</th></tr></thead><tbody id="controls"></tbody></table></div></div>
+<div><div class="card"><h2>Hotel group CISO questionnaire</h2><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody id="answers"></tbody></table>
+<div id="detail" data-testid="detail"></div></div>
+<div class="card"><h2>Ask your own</h2><div class="row"><input id="q" maxlength="300" value="Do you hold an ISO 27001 certificate?"><button class="pri" id="ask">Ask</button></div><div id="asked"></div></div>
+<div class="card"><h2>Vendor and contract risk</h2><table><thead><tr><th>Vendor</th><th>Risk</th><th>What the contract review found</th></tr></thead><tbody id="vendors"></tbody></table></div>
+<div class="card"><h2>Eval: question routing</h2><div id="eval"></div></div></div>
+</div>
+<p class="mut small">Synthetic data for a fictional platform, as of <span id="asof"></span>. The framework mapping is an illustration, not the standard text or an audit opinion. Your changes stay in this browser tab.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const post=async(p,b)=>{const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()};
+const chip=(t,c)=>el('span',{class:'chip '+(c||t.replace(' ',''))},t);
+let overrides={},P=null,pickEv=null,pickQ=null,before=null;
+async function load(){P=await post('/api/program',{overrides});render()}
+function change(id,v){before=Object.fromEntries(P.frameworks.map(f=>[f.name,f.met]));overrides[id]=v;pickEv=id;load()}
+function render(){
+ $('#asof').textContent=P.as_of;
+ $('#scores').replaceChildren(...P.frameworks.map(f=>{const d=before?f.met-before[f.name]:0;
+  return el('div',{class:'card','data-testid':'score'},el('div',{class:'mut'},f.name),el('div',{class:'big'},`${f.met} of ${f.total}`),
+   el('div',{class:'small mut'},'controls evidenced'+(d?` (${d>0?'+':''}${d})`:'')),el('div',{class:'bar'},el('i',{style:`width:${100*f.met/f.total}%`})))}));
+ const ev=P.evidence.find(e=>e.id===pickEv);
+ $('#evidence').replaceChildren(...P.evidence.map(e=>el('tr',{class:'pick'+(e.id===pickEv?' sel':''),'data-testid':e.id,onclick:()=>{pickEv=e.id;render()}},
+  el('td',{},el('b',{},e.id+' '),e.title,el('div',{class:'small mut'},`${e.owner} · covers ${e.controls.length} controls`)),
+  el('td',{},chip(e.age_days+' d',e.current?'good':'bad')),
+  el('td',{},el('button',{'data-testid':'toggle-'+e.id,onclick:x=>{x.stopPropagation();change(e.id,e.current?'expired':'recollected')}},e.current?'Expire':'Re-collect')))));
+ $('#controls').replaceChildren(...P.controls.map(c=>el('tr',{class:ev&&ev.controls.includes(c.id)?'hit':''},
+  el('td',{},el('b',{},`${c.framework} ${c.ref} `),c.title,el('div',{class:'small mut'},c.evidence.join(', ')||'nothing collected')),
+  el('td',{},chip(c.status,c.status==='no evidence'?'noev':c.status)))));
+ $('#answers').replaceChildren(...P.answers.map(a=>el('tr',{class:'pick'+(a.id===pickQ?' sel':ev&&a.evidence.includes(ev.id)?' hit':''),'data-testid':a.id,onclick:()=>{pickQ=a.id;render()}},
+  el('td',{},el('b',{},a.id+' '),a.question),el('td',{},chip(a.verdict,a.send?'good':a.supported==='Partial'?'Partial':'bad'),a.send?null:el('div',{class:'small mut'},'needs review')))));
+ const a=P.answers.find(a=>a.id===pickQ);
+ $('#detail').replaceChildren();
+ if(a){const out=el('div',{'data-testid':'draft'});
+  const b=el('button',{class:'pri','data-testid':'word',onclick:async()=>{b.disabled=true;out.replaceChildren(el('p',{class:'mut'},'Asking the model (can take up to a minute)…'));
+   try{const d=await post('/api/draft',{id:a.id,overrides});
+    out.replaceChildren(el('p',{},d.text),el('p',{class:'small mut'},`${d.note} Tier: ${d.tier}${d.model?' ('+d.model+')':''}.`),d.rejected?el('p',{class:'small mut'},'Rejected draft: '+d.rejected):null)}
+   catch(e){out.replaceChildren(el('p',{},'The model call failed. The answer above stands.'))}b.disabled=false}},'Word it with a model');
+  $('#detail').append(el('div',{class:'box'},el('p',{},a.text),el('p',{class:'small mut'},'Controls: '+a.controls.join(', ')),b,out))}
+ $('#vendors').replaceChildren(...P.vendors.map(v=>el('tr',{},el('td',{},v.name,el('div',{class:'small mut'},v.data)),el('td',{},chip(v.risk)),el('td',{},v.issues.join('. ')||'Terms meet the standard'))));
+}
+$('#ask').onclick=async()=>{const r=await post('/api/ask',{question:$('#q').value.trim()||'?  ?',overrides});
+ $('#asked').replaceChildren(el('div',{class:'box','data-testid':'asked'},r.escalated?[chip('Sent to a person','bad'),' ',r.reason]:[el('b',{},r.answer.id+' '+r.answer.verdict+'. '),r.answer.text]))};
+fetch('/api/eval').then(r=>r.json()).then(d=>$('#eval').replaceChildren(el('table',{},el('tbody',{},d.classes.map(c=>el('tr',{},el('td',{},c.class),el('td',{},`${c.right} of ${c.total} routed correctly`))))),
+ el('p',{class:'small mut'},d.misses.length?'Misses: '+d.misses.map(m=>`“${m.question}” (expected ${m.expected}, got ${m.got})`).join('; '):'No misses on the labelled set. The set is small and written by the author, so it is a regression gate.')));
+load();
+</script></body></html>
