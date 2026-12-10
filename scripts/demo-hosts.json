@@ -275,6 +275,7 @@
  "telemetry-cardinality-budget-desk": "B",
  "tenant-fleet-drift-board": "A",
  "tenant-inference-decision-desk": "A",
+ "tenant-onboarding-isolation-proof": "B",
  "tenant-record-ingest-replay": "A",
  "terraform-change-rollback-gate": "A",
  "threat-hunt-hypothesis-agent": "A",
