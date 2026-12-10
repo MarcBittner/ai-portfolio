@@ -7,6 +7,7 @@ h3 { margin: 18px 0 6px; font-size: 0.95rem; }
 .muted { color: var(--muted); font-size: 0.9rem; margin: 4px 0; }
 .columns { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 12px; }
 nav { display: grid; gap: 6px; }
+nav h3 { margin: 6px 0 0; }
 button, select, input, textarea { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; background: #fff; color: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: 0.55; cursor: default; }

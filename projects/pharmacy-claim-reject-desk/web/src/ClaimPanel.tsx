@@ -52,19 +52,19 @@ export function ClaimPanel({ claim, pharmacy, onChange }: { claim: Claim; pharma
         {claim.drug} · {claim.plan}
       </p>
       <p className="reject">
-        Rejected {claim.reject_code}: {claim.reject_text}
+        {claim.reject_code === "ADH" ? "Refill overdue" : `Rejected ${claim.reject_code}: ${claim.reject_text}`}
       </p>
       {claim.note && <p className="note">Counter note: “{claim.note}”</p>}
 
       {claim.status === "open" && (
         <button className="primary" onClick={work} disabled={busy}>
-          {busy && !worked ? "Working the claim… the model can take up to a minute" : "Work this claim"}
+          {busy && !worked ? "Working… the model can take up to a minute" : "Work this item"}
         </button>
       )}
 
       {worked && (
         <>
-          <h3>Proposed fix</h3>
+          <h3>Proposed next step</h3>
           <p className="fix">{worked.fix.title}</p>
           <ul>
             {worked.fix.evidence.map((e) => (
