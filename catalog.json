@@ -1755,6 +1755,11 @@
     "url": "https://api-change-rollout-desk.demo.tanglement.ai"
   },
   {
+    "name": "member-api-change-desk",
+    "tag": "The API change desk on a member accounts API: breaking changes, OAuth scopes, idempotent writes and versioning checked by code, impact per channel (mobile, online banking, statements, partner), a fact-checked model notice and an Azure-region canary. TypeScript.",
+    "url": "https://member-api-change-desk.demo.tanglement.ai"
+  },
+  {
     "name": "risk-agent-eval-gate",
     "tag": "Release gate for a tool-calling risk agent: LangGraph, MCP tools, guardrails, 12 labelled cases and a regression diff",
     "url": "https://risk-agent-eval-gate.demo.tanglement.ai"
