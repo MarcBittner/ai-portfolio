@@ -1,0 +1,16 @@
+[
+  "tests/test_core.py::test_bad_model_replies_are_rejected[no json]",
+  "tests/test_core.py::test_bad_model_replies_are_rejected[{\"cause\":\"capacity\",\"evidence\":[\"E99\"]}]",
+  "tests/test_core.py::test_bad_model_replies_are_rejected[{\"cause\":\"capacity\",\"evidence\":[]}]",
+  "tests/test_core.py::test_bad_model_replies_are_rejected[{\"cause\":\"gremlins\",\"evidence\":[\"E1\"]}]",
+  "tests/test_core.py::test_burn_needs_both_windows",
+  "tests/test_core.py::test_cited_lines_are_reduced_to_ids",
+  "tests/test_core.py::test_committed_prometheus_rules_match_the_slos",
+  "tests/test_core.py::test_eval_gate_passes",
+  "tests/test_core.py::test_guided_path",
+  "tests/test_core.py::test_model_disagreement_does_not_change_the_verdict",
+  "tests/test_core.py::test_model_summary_with_invented_number_is_discarded",
+  "tests/test_core.py::test_nearby_deploy_is_not_blamed_for_processor_outage",
+  "tests/test_core.py::test_replay_blocked_without_idempotency_keys",
+  "tests/test_core.py::test_tampering_breaks_the_chain"
+]
