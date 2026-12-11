@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In-house SOC build-out workbench</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--ac:#1f5fbf;--ok:#17803d;--bad:#b3261e;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 16px}section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.sec{background:#fff;color:var(--ac)}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.src{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px}.src b{display:block}
+pre{background:#0f1720;color:#dbe4ee;padding:8px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:6px;padding:6px}.mut{color:var(--mut);font-size:13px}
+.tabs button{padding:3px 10px;font-size:13px;margin-right:4px}.metric{display:inline-block;margin-right:16px}.metric b{font-size:18px}
+</style></head><body><main>
+<h1>In-house SOC build-out workbench</h1>
+<p class="lead">Standing up an in-house SOC, end to end: onboard endpoint, identity and cloud audit telemetry into one normalized schema, turn a threat report into an ATT&amp;CK-mapped detection, backtest it, tune out false positives, check it against the SOC's rollout criteria and preview the detection-as-code change. Every log here is synthetic.</p>
+
+<section><h2>1. Onboard the customer's log sources</h2>
+<p class="mut">Each source arrives in its own vendor field names. A model proposes how they map to one normalized schema; code checks that every mapped field exists, is not used twice and has the right kind of value.</p>
+<div class="row"><label><input type="checkbox" id="usemodel" checked> Ask the model for the mapping</label>
+<button id="onb">Onboard all three sources</button></div>
+<div class="grid" id="sources"></div><div id="onbout"></div></section>
+
+<section><h2>2. Threat report to detection</h2>
+<div class="row"><select id="report"></select></div>
+<textarea id="rtext" rows="3"></textarea>
+<div class="row"><button id="draft">Draft detection</button><span id="draftnote" class="mut"></span></div>
+<div id="draftout"></div></section>
+
+<section><h2>3. Test it on sample logs</h2>
+<div class="row"><button class="sec" id="bt" disabled>Backtest on the training day</button><button class="sec" id="tune" disabled>Tune on that day, check on a new day</button></div>
+<div id="btout"></div></section>
+
+<section><h2>4. Rollout scorecard and detection-as-code change</h2>
+<p class="mut">The pull request is only built once the success criteria hold on a day the rule was not tuned on. Nothing is pushed anywhere: this is a preview.</p>
+<div class="row"><button class="sec" id="sc" disabled>Score against rollout criteria</button><button id="pr" disabled>Preview the pull request</button></div>
+<div id="scout"></div></section>
+
+<section><h2>5. Evaluation</h2>
+<div class="row"><button class="sec" id="ev">Run the evaluation</button></div><div id="evout"></div></section>
+<p class="mut">How it is built: see the README, “Technical details”.</p>
+</main>
+<script>
+const sid=Math.random().toString(36).slice(2,12);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-session':sid},body:body?JSON.stringify(body):undefined});
+ const j=await r.json();return r.ok?j:(j.detail||j)}
+let ov,cur={rule:null,tid:null,report:null};
+function tierNote(r){return r.by==='model'?`<span class="tag ok">answered by the model (${esc(r.tier||'')})</span>`:
+ `<span class="tag warn">${r.tier?'model reply refused, ':''}${r.by==='template'?'rule-based template':'rule-based mapping'} used</span> <span class="mut">${esc(r.note||'')} ${r.tier?'(tier: '+esc(r.tier)+(r.tier_label?', '+esc(r.tier_label):'')+')':''}</span>`}
+async function init(){ov=await api('/api/overview');
+ $('sources').innerHTML=ov.sources.map(s=>`<div class="src" id="src-${s.id}"><b>${esc(s.label)}</b><span class="mut">${s.events} events a day, required: ${s.required.join(', ')}</span><pre>${esc(JSON.stringify(s.sample,null,1))}</pre>
+ <div id="res-${s.id}" class="mut">not onboarded</div><button class="sec" data-wrong="${s.id}">Try a wrong mapping</button></div>`).join('');
+ document.querySelectorAll('[data-wrong]').forEach(b=>b.onclick=()=>wrong(b.dataset.wrong));
+ $('report').innerHTML=Object.entries(ov.reports).map(([k,v])=>`<option value="${k}">${esc(v.title)}</option>`).join('');
+ $('report').onchange=()=>$('rtext').value=ov.reports[$('report').value].text;$('report').onchange()}
+function showOnb(r){const el=$('res-'+r.source);
+ if(!r.accepted){el.innerHTML=`<span class="tag bad">refused</span> ${r.problems.map(esc).join('; ')}`;return}
+ el.innerHTML=`<span class="tag ok">onboarded</span> ${tierNote(r)}<pre>${esc(JSON.stringify(r.mapping))}</pre><pre>${esc(JSON.stringify(r.normalized[0]))}</pre>`}
+$('onb').onclick=async()=>{$('onb').disabled=true;for(const s of ov.sources){$('res-'+s.id).textContent='working…';showOnb(await api('/api/onboard',{source:s.id,use_model:$('usemodel').checked}))}$('onb').disabled=false};
+async function wrong(id){showOnb(await api('/api/onboard',{source:id,wrong:true}))}
+$('draft').onclick=async()=>{$('draft').disabled=true;$('draftnote').textContent='drafting…';
+ const t=$('rtext').value.trim(),std=ov.reports[$('report').value].text;
+ const r=await api('/api/draft',{report:t===std?$('report').value:null,text:t===std?'':t,use_model:$('usemodel').checked});
+ $('draft').disabled=false;$('draftnote').textContent='';
+ if(r.error){$('draftout').innerHTML=`<p class="bad">${esc(r.error)}</p>`;return}
+ cur={rule:r.rule,tid:r.technique.id,report:r.report};
+ $('draftout').innerHTML=`<p>${tierNote(r)} <span class="tag">ATT&amp;CK ${esc(r.technique.id)} ${esc(r.technique.name)} (${esc(r.technique.tactic)})</span></p>
+ <div class="tabs"><button class="sec" data-t="spl">SPL</button><button class="sec" data-t="kql">KQL</button><button class="sec" data-t="sql">SQL</button><button class="sec" data-t="json">Rule JSON</button></div><pre id="q"></pre>`;
+ const show=k=>$('q').textContent=k==='json'?JSON.stringify(r.rule,null,1):r.renders[k];show('spl');
+ document.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
+ ['bt','tune','sc','pr'].forEach(i=>$(i).disabled=false)};
+function metrics(b,label){return `<p><b>${label}</b> `+[['alerts',b.alert_count],['attack',b.attack_alerts],['decoy',b.decoy_alerts],['noise',b.noise_alerts],['incidents found',b.incidents_hit+'/'+b.incidents_total],['precision',b.precision],['recall',b.recall]].map(([k,v])=>`<span class="metric">${k} <b>${v}</b></span>`).join('')+'</p>'+
+ `<table><tr><th>alert</th><th>events</th><th>kind (from the answer key)</th></tr>${b.alerts.slice(0,12).map(a=>`<tr><td>${esc(a.entity)}</td><td>${a.events}</td><td class="${a.kind==='attack'?'ok':'bad'}">${a.kind}</td></tr>`).join('')}</table>`}
+$('bt').onclick=async()=>{const b=await api('/api/backtest',{rule:cur.rule,technique:cur.tid,replay:'train'});$('btout').innerHTML=b.error?`<p class="bad">${esc(JSON.stringify(b))}</p>`:metrics(b,'Training day')};
+$('tune').onclick=async()=>{const t=await api('/api/tune',{rule:cur.rule,technique:cur.tid});if(t.error){$('btout').innerHTML=`<p class="bad">${esc(JSON.stringify(t))}</p>`;return}
+ cur.rule=t.rule;$('btout').innerHTML=`<p>Edits kept (each raised F1 without losing recall): <b>${t.edits.map(esc).join('; ')||'none'}</b></p>`+metrics(t.train,'Training day, after tuning')+metrics(t.holdout,'New day, never tuned on')+`<pre>${esc(t.renders.spl)}</pre>`};
+$('sc').onclick=async()=>{const s=await api('/api/scorecard',{rule:cur.rule,technique:cur.tid});$('scout').innerHTML=card(s)};
+function card(s){return `<table><tr><th>criterion</th><th>target</th><th>measured</th><th></th></tr>${s.criteria.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.target)}</td><td>${esc(c.value)}</td><td class="${c.pass?'ok':'bad'}">${c.pass?'pass':'fail'}</td></tr>`).join('')}</table>`}
+$('pr').onclick=async()=>{const p=await api('/api/pr',{rule:cur.rule,technique:cur.tid,report:cur.report});
+ if(p.error){$('scout').innerHTML=`<p class="bad"><b>${esc(p.error)}</b></p>`+(p.scorecard?card(p.scorecard):'');return}
+ $('scout').innerHTML=`<p><span class="tag warn">preview only, nothing was pushed</span> branch <code>${esc(p.branch)}</code></p><p><b>${esc(p.title)}</b></p>`+Object.entries(p.files).map(([f,c])=>`<p class="mut">${esc(f)}</p><pre>${esc(c)}</pre>`).join('')+`<p class="mut">PR description</p><pre>${esc(p.body)}</pre>`};
+$('ev').onclick=async()=>{const e=await api('/api/eval');$('evout').innerHTML=`<table><tr><th>technique</th><th>edits</th><th>precision before → after</th><th>recall</th><th>alerts/day before → after</th></tr>${e.rows.map(r=>`<tr><td>${r.technique} ${esc(r.name)}</td><td>${r.edits.map(esc).join('; ')}</td><td>${r.before_precision} → ${r.precision}</td><td>${r.recall}</td><td>${r.before_alerts} → ${r.alerts}</td></tr>`).join('')}</table><p>Gate (precision ≥ ${e.gate.precision}, recall ≥ ${e.gate.recall}, all sources map, wrong mappings refused): <b class="${e.pass?'ok':'bad'}">${e.pass?'pass':'fail'}</b></p>`};
+init();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
