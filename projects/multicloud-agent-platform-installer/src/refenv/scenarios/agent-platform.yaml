@@ -1,0 +1,23 @@
+title: Multi-agent research API, three clouds, customer VPC
+blurb: A finance platform team's brief turned into a spec. Image tag is "latest", memory limit is missing, and the three-cloud bill is over the budget.
+guided: true
+brief: >-
+  Client brief: a multi-agent research service for investment teams called research-agent-api. Image ghcr.io/example-agents/research-agent-api, port 8000, host agents.example-fund.com.
+  Three replicas, 99.95% uptime, and they said "our customers run on AWS, Azure and GCP, use all three clouds".
+  Agent tasks go through a background queue and the document index needs 20 GB of storage. Budget is $600 a month.
+spec:
+  name: research-agent-api
+  image: ghcr.io/example-agents/research-agent-api
+  tag: latest
+  port: 8000
+  replicas: 3
+  cpu_request: 0.5
+  cpu_limit: 1.0
+  mem_request_mb: 512
+  health_path: /health
+  host: agents.example-fund.com
+  queue: true
+  storage_gb: 20
+  slo: 99.95
+  budget_usd: 600
+  clouds: [aws, gcp, azure]
