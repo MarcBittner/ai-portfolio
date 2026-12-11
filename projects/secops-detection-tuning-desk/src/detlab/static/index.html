@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security operations detection tuning desk</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--ok)}.warnc{color:var(--warn)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+td.n,th.n{text-align:right}
+pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.hide{display:none}
+.x{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:3px 0 8px}
+.y{height:22px;border-radius:3px;font-size:10px;color:#fff;text-align:center;line-height:22px}
+.s-ready{background:#3f9d6b}.s-stuck{background:#c9453b}.s-retry{background:#d9a33a}
+.hl{outline:3px solid var(--acc)}
+</style>
+<style>textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;min-height:150px}
+select,input[type=text]{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}input[type=text]{width:100%}
+.tag-attack{color:var(--bad);border-color:var(--bad)}.tag-decoy{color:var(--warn);border-color:var(--warn)}.tag-noise{color:var(--dim)}
+.step{font-weight:600;margin-top:18px}</style>
+</head>
+<body>
+<header><h1>Security operations detection tuning desk</h1>
+<p><b>Craft alerts for specific adversarial behavior, tune them to cut false positives, and automate the triage playbook.</b> The setting is a fictional cloud platform holding regulated life sciences data. Telemetry from five sources (sign-in, API gateway, cloud audit, Kubernetes audit, database audit) with planted attacks and look-alike benign activity. A model drafts a detection from a threat description, code runs it as SQL against a replay, scores it, tunes it, and gates it before a shadow deploy.</p></header>
+<nav role="tablist">
+<button role="tab" data-tab="bench" aria-selected="true">Workbench</button>
+<button role="tab" data-tab="cov" aria-selected="false">Coverage</button>
+<button role="tab" data-tab="eval" aria-selected="false">Eval</button>
+<button role="tab" data-tab="ops" aria-selected="false">Audit and ops</button>
+</nav>
+<main>
+<section id="tab-bench">
+<p class="dim">About three minutes: 1) pick a threat and press <b>Draft detection</b>. 2) <b>Backtest</b> it: precision, recall, decoys that fired, an incident it missed. 3) Open <b>Triage</b> on an alert. 4) <b>Tune</b>, then check the held-out replay. 5) <b>Propose</b>, approve, run the shadow deploy. 6) Load a bad rule from the list and watch the guards refuse it.</p>
+<div id="ov" class="note"></div>
+<div class="step">1. Threat</div>
+<div class="row"><select id="threat"></select></div>
+<div class="row"><input type="text" id="ttext" maxlength="400"></div>
+<div class="row"><label class="note"><input type="checkbox" id="usemodel" checked> a language model drafts the rule (the rule-based template is the fallback)</label>
+<button class="go" id="draft">Draft detection</button><span class="note" id="dstat"></span></div>
+<div id="dsrc" class="note"></div>
+<div class="step">2. Rule (editable JSON) and the SQL it runs</div>
+<div class="grid"><div><textarea id="rule" spellcheck="false"></textarea>
+<div class="row"><button class="go" id="bt">Backtest</button><button class="alt" id="tn">Tune</button><button class="alt" id="pr">Propose shadow deploy</button>
+<select id="sample"><option value="">Load a bad rule...</option></select></div></div>
+<div><pre id="sql">The compiled SQL appears here.</pre><div id="viol"></div></div></div>
+<div id="btout"></div>
+<div id="tnout"></div>
+<div id="prout"></div>
+</section>
+<section id="tab-cov" class="hide"><div id="covinner">Loading...</div></section>
+<section id="tab-eval" class="hide"><div id="evalinner">Loading...</div></section>
+<section id="tab-ops" class="hide"><div id="opsinner">Loading...</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||u+" "+r.status);return b};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+let threats=[],samples=[],loaded={},lastAlerts=[];
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["bench","cov","eval","ops"].forEach(t=>$("#tab-"+t).classList.toggle("hide",t!==b.dataset.tab));load(b.dataset.tab)});
+const kpi=(l,v,sub,cls)=>`<div class="kpi"><span class="note">${l}</span><b class="${cls||""}">${v}</b><span class="note">${sub||""}</span></div>`;
+const getRule=()=>{try{return JSON.parse($("#rule").value)}catch(e){throw new Error("The rule is not valid JSON: "+e.message)}};
+const setRule=r=>{$("#rule").value=JSON.stringify(r,null,1).replace(/\n\s*/g," ").replace(/^\{ /,"{\n ").replace(/, "(where|group_by|window_s|min_count|min_distinct|min_sum)"/g,',\n "$1"').replace(/ \}$/,"\n}")};
+const threat=()=>$("#threat").value;
+function viol(v){$("#viol").innerHTML=v&&v.length?`<div class="card"><b class="bad">Refused by the guard</b><ul>${v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+function showTier(r){
+  if(r.answer_source==="model")return `Drafted by a model: ${esc(r.model||"")}, tier "${esc(r.tier)}"${r.tier==="fallback"?" (small CPU model, less capable than the hosted free models)":""}. The rule passed the code checks below.`;
+  if(r.tier==="error")return `The model could not be reached (${esc(r.model_error)}); this is the rule-based template.`;
+  if(r.tier==="unconfigured")return "No model is configured on this server; this is the rule-based template.";
+  if(r.tier==="none")return "Rule-based template. No model was used.";
+  if(r.tier==="offline")return "The gateway answered from its offline tier, which is not a language model; this is the rule-based template.";
+  const why=r.rejected&&r.rejected.length?` Code refused its rule: ${esc(r.rejected.join("; "))}.`:"";
+  return `A model answered (${esc(r.model||"")}, tier "${esc(r.tier)}") but its rule was not usable.${why} This is the rule-based template. <details><summary>Model reply</summary><pre>${esc(r.model_text||"")}</pre></details>`;
+}
+async function draft(first){
+  $("#draft").disabled=true;$("#dstat").textContent="Drafting (a small CPU model can take 10-40 s)...";
+  try{const r=await post("/api/draft",{threat:threat(),text:$("#ttext").value,use_model:first===true?false:$("#usemodel").checked});
+    setRule(r.rule);$("#sql").textContent=r.sql;viol(r.violations);$("#dsrc").innerHTML=showTier(r);
+    $("#btout").innerHTML=$("#tnout").innerHTML=$("#prout").innerHTML="";
+  }catch(e){$("#dsrc").innerHTML=`<b class="bad">${esc(e.message)}</b>`}
+  $("#draft").disabled=false;$("#dstat").textContent="";
+}
+function res(b,label){
+  const r=b.result;
+  return `<div class="kpis">${kpi("Precision",r.precision,r.true_positive+" of "+r.scored_alerts+" alerts were attacks",r.precision>=.9?"ok":"bad")}
+  ${kpi("Recall",r.recall,r.found+" of "+r.incidents+" incidents found",r.recall>=.9?"ok":"warnc")}
+  ${kpi("Alerts per day",r.alerts,"cap "+OV.alert_cap)}
+  ${kpi("Decoys that fired",r.decoy_alerts,"benign look-alikes",r.decoy_alerts?"warnc":"ok")}
+  ${kpi("Events scanned",r.events_scanned,label)}</div>
+  ${r.missed.length?`<p class="note">Missed incident(s): <b class="bad">${r.missed.map(esc).join(", ")}</b>. A slow attack spread over hours stays under a 5-minute threshold.</p>`:""}`;
+}
+async function backtest(){
+  try{viol([]);const b=await post("/api/backtest",{rule:getRule(),threat:threat(),replay:"train"});
+    if(b.violations.length){viol(b.violations);$("#btout").innerHTML="";return}
+    $("#sql").textContent=b.sql;lastAlerts=b.result.alert_list;
+    $("#btout").innerHTML=`<h3>Backtest on the training replay</h3>`+res(b,"training replay")+`<table><tr><th>entity</th><th class="n">events</th><th class="n">distinct accounts</th><th>truth (answer key)</th><th></th></tr>${
+      lastAlerts.slice(0,14).map(a=>`<tr><td>${esc(a.entity)}</td><td class="n">${a.count}</td><td class="n">${a.distinct}</td><td><span class="badge tag-${a.verdict}">${a.verdict}${a.tag?": "+esc(a.tag):""}</span></td><td><button class="alt tri" data-i="${a.idx}">Triage</button></td></tr><tr class="hide" id="tri-${a.idx}"><td colspan="5"></td></tr>`).join("")}</table>${lastAlerts.length>14?`<p class="note">${lastAlerts.length-14} more alerts not shown.</p>`:""}`;
+    document.querySelectorAll(".tri").forEach(b=>b.onclick=()=>triage(b));
+  }catch(e){viol([e.message])}
+}
+async function triage(b){
+  const i=b.dataset.i,row=$("#tri-"+i),cell=row.firstElementChild;row.classList.remove("hide");cell.textContent="Working...";b.disabled=true;
+  try{const r=await post("/api/triage",{rule:getRule(),threat:threat(),index:+i,replay:"train",use_model:$("#usemodel").checked});
+    const v=r.verification;let src="Template text. No model was used.";
+    if(r.answer_source==="model")src=`Worded by a model: ${esc(r.model||"")}, tier "${esc(r.tier)}". Numbers checked by code.`;
+    else if(r.tier==="error")src=`The model could not be reached (${esc(r.model_error)}); template text.`;
+    else if(r.tier==="offline")src="The gateway answered from its offline tier, which is not a language model; template text.";
+    else if(r.model_text)src="The model text failed the number check; template text shown.";
+    cell.innerHTML=`<div class="card"><b>Priority ${esc(r.facts.priority)}</b> &middot; observable facts only, not the answer key<p>${esc(r.answer)}</p><div class="note">${src}</div>${v?`<div class="note">Model text: <i>${esc(r.model_text)}</i> &middot; numbers not in the facts: <b class="${v.numbers_bad.length?"bad":""}">${v.numbers_bad.join(", ")||"none"}</b></div>`:""}
+    <b>Response playbook</b><ol>${r.playbook.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`;
+  }catch(e){cell.textContent="Failed: "+e.message}
+  b.disabled=false;
+}
+async function tune(){
+  $("#tn").disabled=true;
+  try{viol([]);const t=await post("/api/tune",{rule:getRule(),threat:threat()});
+    if(t.violations.length){viol(t.violations);return}
+    setRule(t.rule);$("#sql").textContent=t.sql;
+    const ho=(l,x)=>`<tr><td>${l}</td><td class="n">${x.precision}</td><td class="n">${x.recall}</td><td class="n">${x.alerts}</td><td class="n">${x.decoy_alerts}</td></tr>`;
+    $("#tnout").innerHTML=`<h3>Tuning (search on the training replay)</h3>${t.steps.length?`<table><tr><th>edit</th><th class="n">precision</th><th class="n">recall</th><th class="n">alerts</th></tr>${t.steps.map(s=>`<tr><td>${esc(s.edit)}</td><td class="n">${s.precision[0]} &rarr; ${s.precision[1]}</td><td class="n">${s.recall[0]} &rarr; ${s.recall[1]}</td><td class="n">${s.alerts[0]} &rarr; ${s.alerts[1]}</td></tr>`).join("")}</table>`:'<p class="note">No edit improved the score without losing recall.</p>'}
+    <h3>Held-out replay (a different day the tuner never saw)</h3><table><tr><th></th><th class="n">precision</th><th class="n">recall</th><th class="n">alerts</th><th class="n">decoys fired</th></tr>${ho("before tuning",t.holdout_before)}${ho("after tuning",t.holdout_after)}</table>
+    <p class="note">The rule box now holds the tuned rule. Exclusions are limited to network type and role: no per-address allowlists.</p>`;
+  }catch(e){viol([e.message])}
+  $("#tn").disabled=false;
+}
+async function propose(){
+  try{viol([]);const p=await post("/api/propose",{rule:getRule(),threat:threat()});renderProp(p)}catch(e){viol([e.message])}
+}
+function renderProp(p,msg){
+  const st=p.status,h=p.holdout;
+  $("#prout").innerHTML=`<h3>Shadow deploy proposal</h3><div class="card" data-pid="${esc(p.id)}"><b>${esc(p.id)}</b> <span class="badge ${st==="shadow"?"ok":st==="killed"?"bad":"warnc"}">${st}</span>
+  ${h?`<div class="note">Held-out replay: ${h.alerts} alerts per day (cap ${OV.alert_cap}), precision ${h.precision}, recall ${h.recall}.</div>`:""}
+  ${p.violations.length?`<div class="note bad">Guard: ${p.violations.map(esc).join("; ")}</div>`:""}
+  ${p.note?`<div class="note ${st==="killed"?"bad":"ok"}"><b>${esc(p.note)}</b></div>`:`<div class="row"><button class="go" id="ap1" ${st!=="proposed"?"disabled":""}>Approve</button><button class="alt" id="ap2" ${st!=="proposed"?"disabled":""}>Reject</button><button class="alt" id="ap3" ${st!=="approved"?"disabled":""}>Run shadow deploy</button></div>`}
+  <div class="note" id="pmsg">${msg?`<b class="bad">${esc(msg)}</b>`:""}</div></div>`;
+  const go=async(u,b)=>{try{renderProp(await post(u,b))}catch(e){renderProp(p,"Refused: "+e.message)}};
+  if($("#ap1")){$("#ap1").onclick=()=>go(`/api/proposals/${p.id}/decide`,{approve:true});$("#ap2").onclick=()=>go(`/api/proposals/${p.id}/decide`,{approve:false});$("#ap3").onclick=()=>go(`/api/proposals/${p.id}/apply`)}
+}
+let OV={alert_cap:25};
+async function init(){
+  OV=await j("/api/overview");threats=await j("/api/threats");samples=OV.samples;
+  $("#ov").textContent=`${OV.events.toLocaleString()} events in 24 h from ${Object.keys(OV.sources).length} sources, ${OV.incidents} planted attack incidents and ${OV.decoy_groups} kinds of benign look-alike activity. Alert cap for a shadow deploy: ${OV.alert_cap} per day.`;
+  $("#threat").innerHTML=threats.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join("");
+  $("#sample").innerHTML+=samples.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join("");
+  const sync=()=>{$("#ttext").value=threats.find(t=>t.id===threat()).text};
+  $("#threat").onchange=sync;sync();
+  $("#sample").onchange=()=>{const s=samples.find(x=>x.id===$("#sample").value);if(!s)return;$("#threat").value=s.threat;setRule(s.rule);$("#sql").textContent="Run Backtest or Propose to see the guard decide.";$("#btout").innerHTML=$("#prout").innerHTML="";viol([])};
+  $("#draft").onclick=()=>draft();$("#bt").onclick=backtest;$("#tn").onclick=tune;$("#pr").onclick=propose;
+}
+async function load(t){
+  if(loaded[t]&&t!=="ops"&&t!=="cov")return;loaded[t]=1;
+  if(t==="cov"){const ts=await j("/api/threats");
+    $("#covinner").innerHTML=`<p class="note">Status of the detection for each threat in this session. Draft a detection on the workbench, then propose and apply it to move a row.</p><table><tr><th>threat</th><th>telemetry</th><th class="n">incidents (train replay)</th><th>detection</th><th class="n">held-out precision</th><th class="n">held-out recall</th></tr>${ts.map(x=>`<tr><td>${esc(x.title)}</td><td>${x.source}</td><td class="n">${x.incidents}</td><td><span class="badge ${x.status==="shadow"?"ok":x.status==="killed"?"bad":""}">${x.status==="none"?"no detection":x.status}</span></td><td class="n">${x.holdout?x.holdout.precision:"-"}</td><td class="n">${x.holdout?x.holdout.recall:"-"}</td></tr>`).join("")}</table>`}
+  if(t==="eval"){const e=await j("/api/eval");
+    const row=(k,v)=>`<td class="n">${v[k].precision}</td><td class="n">${v[k].recall}</td><td class="n">${v[k].alerts_per_day}</td><td class="n">${v[k].decoy_alerts}</td>`;
+    $("#evalinner").innerHTML=`<p>Offline, no model. Same digest every run: <b>${e.digest}</b>. Gate: <b class="${e.gate_passed?"ok":"bad"}">${e.gate_passed?"PASS":"FAIL"}</b> (tuned precision at least ${e.gate.precision}, recall at least ${e.gate.recall} per threat; guards refuse every bad rule; the triage check catches every wrong text).</p>
+    <p class="note">Each threat's rule-based draft is tuned on a training day and scored on a different day (3 pairs of random days). Columns: precision, recall, alerts per day, benign look-alikes that fired.</p>
+    <table><tr><th rowspan="2">threat</th><th colspan="4">first draft</th><th colspan="4">after tuning</th></tr><tr><th class="n">P</th><th class="n">R</th><th class="n">alerts</th><th class="n">decoys</th><th class="n">P</th><th class="n">R</th><th class="n">alerts</th><th class="n">decoys</th></tr>${Object.entries(e.per_threat).map(([k,v])=>`<tr><td>${k}</td>${row("naive",v)}${row("tuned",v)}</tr>`).join("")}</table>
+    <p>Overall: recall ${e.overall.naive.recall} &rarr; ${e.overall.tuned.recall}, mean precision ${e.overall.naive.precision_mean} &rarr; ${e.overall.tuned.precision_mean}, alerts per day (all six detections) ${e.overall.naive.alerts_per_day} &rarr; ${e.overall.tuned.alerts_per_day}, decoys fired ${e.overall.naive.decoy_alerts} &rarr; ${e.overall.tuned.decoy_alerts}.</p>
+    <p class="note">Guards: ${e.guards.refused} of ${e.guards.of} bad rules refused, valid rule refused: ${e.guards.valid_rule_refused}. Triage number check: ${e.triage_verifier.caught} of ${e.triage_verifier.of} wrong texts caught. The generator and the detections are written by the same author: this shows the loop is robust to different days, not that it covers attacks nobody thought of. The credential-stuffing row shows a real miss: a slow attack spread over six hours.</p>`}
+  if(t==="ops"){const [o,a]=await Promise.all([j("/api/ops"),j("/api/audit")]);
+    $("#opsinner").innerHTML=`<p>Gateway configured: <b>${o.gateway_configured}</b> &middot; uptime ${o.uptime_s}s &middot; version ${o.version}</p>
+    <div class="grid"><div><h3>Audit log</h3>${a.length?`<table>${a.map(x=>`<tr><td>${x.t}</td><td>${x.kind}</td><td>${esc(Object.entries(x).filter(([k])=>!["t","kind"].includes(k)).map(([k,v])=>k+"="+v).join("  "))}</td></tr>`).join("")}</table>`:'<p class="note">Nothing yet.</p>'}</div>
+    <div><h3>Counters</h3><table>${Object.entries(o.counters).map(([k,v])=>`<tr><td>${k.replace(/_/g," ")}</td><td class="n">${v}</td></tr>`).join("")}</table></div></div>`}
+}
+init().then(()=>draft(true));
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
