@@ -4048,5 +4048,15 @@
     "name": "reader-subscription-checkout",
     "tag": "A reader subscribes to a writer's publication for $8 a month. This demo follows that Subscribe button from the click to the first card charge, shows what goes wrong when the network misbehaves, measures how fast three designs stay under load, and includes the written proposal for moving from one design to the next.",
     "url": "https://reader-subscription-checkout.demo.tanglement.ai"
+  },
+  {
+    "name": "brand-comment-triage-desk",
+    "tag": "Comments pour in on a brand's social posts faster than a team can read them. For each comment this desk works out what it is (spam, abuse, a complaint, a purchase question, praise or a safety report), picks the action (hide, reply, escalate to support, page the crisis team, like) and drafts the public reply.",
+    "url": "https://brand-comment-triage-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "secops-detection-tuning-desk",
+    "tag": "A security operations desk for crafting alerts for specific adversarial behavior, tuning them until false positives are rare, and running the triage playbook on what fires.",
+    "url": "https://secops-detection-tuning-desk.demo.tanglement.ai"
   }
 ]
