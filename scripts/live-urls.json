@@ -825,5 +825,7 @@
  "member-api-change-desk": "https://member-api-change-desk.demo.tanglement.ai",
  "research-job-scheduling-desk": "https://research-job-scheduling-desk.demo.tanglement.ai",
  "soc-buildout-workbench": "https://soc-buildout-workbench.demo.tanglement.ai",
- "virtual-phone-fleet-capacity-lab": "https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai"
+ "virtual-phone-fleet-capacity-lab": "https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai",
+ "regulated-estate-cloud-migration-planner": "https://regulated-estate-cloud-migration-planner.demo.tanglement.ai",
+ "two-cloud-discovery-review": "https://two-cloud-discovery-review.demo.tanglement.ai"
 }

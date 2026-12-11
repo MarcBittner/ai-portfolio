@@ -4198,5 +4198,15 @@
     "name": "virtual-phone-fleet-capacity-lab",
     "tag": "A capacity and cost lab for a secure cloud that runs virtual phones and streams only encrypted pixels to each user's device.",
     "url": "https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "regulated-estate-cloud-migration-planner",
+    "tag": "Plans the move of an on-premises data center to the cloud. You give it a server inventory: hosts, roles, ports, what depends on what, and the owners' free-text notes.",
+    "url": "https://regulated-estate-cloud-migration-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "two-cloud-discovery-review",
+    "tag": "Production AI for legal discovery, run the way an engineering team should run it. A first-pass document review (hot, privileged, responsive, not responsive) calls an Amazon Bedrock model first and fails over to an Azure OpenAI model, then to keyword rules.",
+    "url": "https://two-cloud-discovery-review.demo.tanglement.ai"
   }
 ]
