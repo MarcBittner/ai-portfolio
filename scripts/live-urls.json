@@ -790,5 +790,6 @@
  "rewards-payout-run-desk": "https://rewards-payout-run-desk.demo.tanglement.ai",
  "tax-season-capacity-desk": "https://tax-season-capacity-desk.demo.tanglement.ai",
  "voice-ai-feature-release-gate": "https://voice-ai-feature-release-gate.demo.tanglement.ai",
- "vuln-platform-runbook-agent": "https://vuln-platform-runbook-agent.demo.tanglement.ai"
+ "vuln-platform-runbook-agent": "https://vuln-platform-runbook-agent.demo.tanglement.ai",
+ "analysis-claim-reviewer": "https://analysis-claim-reviewer.demo.tanglement.ai"
 }
