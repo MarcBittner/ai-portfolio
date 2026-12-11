@@ -9,7 +9,7 @@
 [![Projects: 834](https://img.shields.io/badge/projects-834-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 825 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 829 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -159,7 +159,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 825 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 829 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -993,6 +993,10 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 820 | **legal-ai-api-agentic-ops** | A legal AI platform exposes research, drafting and citation-check agents through one API. This is the operations side: an ops agent triages each alert, gathers evidence from the model and tool traces, names the release or prompt version at fault, and runs the matching runbook skill only when it is safe to undo. | FastAPI · UI · LLM | [open ↗](https://legal-ai-api-agentic-ops.demo.tanglement.ai) | [README](projects/legal-ai-api-agentic-ops/README.md) |
 | 821 | **devprod-agent-run-host** | The hosting layer for engineering teams' agents, small enough to try in three minutes. Teams run build-triage, flaky-test cleanup, code-review and ticket-resolution agents unattended on shared machines. | Python · UI · LLM | [open ↗](https://devprod-agent-run-host.demo.tanglement.ai) | [README](projects/devprod-agent-run-host/README.md) |
 | 822 | **staking-agent-redteam-arena** | An adversarial testing harness for the controls around a tool-using AI agent. The agent is a support assistant for a fictional liquid-staking protocol: it holds an internal escalation code and three tools (look up a stake account, unstake SOL, send email). | FastAPI · UI · LLM | [open ↗](https://staking-agent-redteam-arena.demo.tanglement.ai) | [README](projects/staking-agent-redteam-arena/README.md) |
+| 823 | **matter-isolation-go-review** | A platform that handles confidential legal disputes is built with Claude Code, so most changes reach review AI-written and already passing their tests. | FastAPI · UI · LLM | [open ↗](https://matter-isolation-go-review.demo.tanglement.ai) | [README](projects/matter-isolation-go-review/README.md) |
+| 824 | **mfg-pipeline-sre-copilot** | An SLO alert fires on the Kubernetes platform that runs a manufacturing data pipeline: PLC data arrives over Kafka, is contextualized into a standard asset model, rolled up into OEE, and an agentic AI layer (LLM gateway, agent orchestrator) answers questions on top. | FastAPI · UI · LLM | [open ↗](https://mfg-pipeline-sre-copilot.demo.tanglement.ai) | [README](projects/mfg-pipeline-sre-copilot/README.md) |
+| 825 | **practice-waitlist-automation** | Software at the doctor's or dentist's office is often dated, and the front desk spends its day on busy-work: a patient cancels, someone works down the waitlist by phone, someone else remembers to send the reminder. | FastAPI · UI · LLM | [open ↗](https://practice-waitlist-automation.demo.tanglement.ai) | [README](projects/practice-waitlist-automation/README.md) |
+| 826 | **real-estate-cloud-ai-guardrails** | Secure-by-design guardrails for a real-estate cloud and AI platform: policy rules over Terraform-style AWS resources (IAM, property isolation, KMS, CloudTrail, a Bedrock-hosted assistant), findings with owners and due dates, fix-PR options behind a blast-radius gate and a pipeline that rolls back a bad apply. | FastAPI · UI · LLM | [open ↗](https://real-estate-cloud-ai-guardrails.demo.tanglement.ai) | [README](projects/real-estate-cloud-ai-guardrails/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
