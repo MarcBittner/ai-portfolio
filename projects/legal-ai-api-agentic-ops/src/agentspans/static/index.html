@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent-first operations for a legal AI API</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5d6b7a;--line:#dde2e8;--accent:#1f5fd1;--bad:#b3261e;--good:#1b7a3d;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+p{margin:6px 0}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}.warn{color:var(--warn);font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+a.ev{cursor:pointer;color:var(--accent);text-decoration:underline}
+.span{display:grid;grid-template-columns:minmax(0,260px) minmax(60px,1fr) 70px;gap:8px;align-items:center;font-size:13px}
+.track{position:relative;height:10px;background:#eef1f5;border-radius:3px}
+.bar{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:3px;min-width:2px}
+.bar.err{background:var(--bad)}
+li,p{overflow-wrap:anywhere}
+input[type=range]{max-width:100%}
+@media(max-width:600px){.span{grid-template-columns:minmax(0,1fr) 60px 62px;font-size:12px}.span>span:first-child{overflow-wrap:anywhere}}
+pre{background:#10161d;color:#dce6f0;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px}
+.stat{border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:150px}
+.stat b{display:block;font-size:19px}
+input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent-first operations for a legal AI API</h1>
+<p><b>Research, drafting and citation-check agents behind one API.</b> An ops agent triages the alert, gathers evidence from the model traces, names the release at fault and runs the runbook skill only inside the limits a person set. Anything that changes what lawyers get waits for approval.</p>
+<p>AI agents fail in ways request logs do not show: a tool times out inside step three, or an agent calls the same tool ten times and succeeds anyway. Here every model call and tool call is an OpenTelemetry span, the spans roll up into alerts, and an alert starts a runbook with its evidence attached.</p>
+<p class="mute">All data is synthetic, prices are illustrative and every runbook action is simulated.</p>
+
+<section>
+<h2>1. Pick an hour of legal AI API traffic</h2>
+<div class="row" id="scenarios"></div>
+<p class="mute" id="story"></p>
+<div id="alerts"></div>
+<div class="scroll"><table id="agents"></table></div>
+<details><summary>Rollup by tool and model</summary><div class="scroll"><table id="tools"></table></div></details>
+</section>
+
+<section>
+<h2>2. Investigate the alert</h2>
+<div class="row"><button class="primary" id="go">Investigate</button><label><input type="checkbox" id="usemodel" checked> ask the model to explain it</label></div>
+<div id="result"></div>
+<div id="trace"></div>
+</section>
+
+<section>
+<h2>3. What can you afford to keep?</h2>
+<p class="mute">Tail sampling decides after a run finishes. Turn the keep rules off and watch what the alerts lose.</p>
+<div class="row">
+<label>Keep <input type="range" id="rate" min="0" max="100" value="5"> <b id="ratev">5%</b> of ordinary runs</label>
+<label><input type="checkbox" id="k_errors" checked> always keep errors</label>
+<label><input type="checkbox" id="k_slow" checked> always keep slow runs</label>
+<label><input type="checkbox" id="k_costly" checked> always keep runs with many tool calls</label>
+</div>
+<div class="row" id="stats" style="margin-top:10px"></div>
+<p class="mute">Storage cost assumes 2 billion spans a day at $0.30 per million.</p>
+</section>
+
+<section>
+<h2>4. What an engineer writes to get this</h2>
+<pre>with agent_run(tracer, clock, "case-research", prompt_version="v13", minute=m) as (run, outcome):
+    with run.model("large-model") as call:
+        call.usage("large-model", tokens_in=1200, tokens_out=180)   # cost is attached here
+    with run.tool("caselaw.search", server_version="2.3.1") as call:
+        ...                                                          # call.fail("timeout")</pre>
+<p class="mute">Span names and attributes follow the OpenTelemetry GenAI conventions (<code>invoke_agent</code>, <code>chat</code>, <code>execute_tool</code>), so any OpenTelemetry backend can read them.</p>
+</section>
+
+<section>
+<h2>5. How often the rules get it right</h2>
+<div class="row"><button id="evalbtn">Run 48 seeded hours</button></div>
+<div id="eval" class="scroll"></div>
+</section>
+
+<section>
+<h2>Runbook log</h2>
+<div id="audit" class="mute">Nothing yet.</div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => (100 * x).toFixed(1) + '%';
+let current = null, list = [];
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error('request failed (' + r.status + ')');
+  return r.json();
+}
+
+async function pick(id) {
+  current = id;
+  document.querySelectorAll('#scenarios button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  $('story').textContent = list.find(s => s.id === id).story;
+  $('result').innerHTML = ''; $('trace').innerHTML = '';
+  const w = await api('/api/window/' + id);
+  if (id !== current) return;
+  $('alerts').innerHTML = w.alerts.length
+    ? w.alerts.map(a => `<p class="bad">ALERT ${esc(a.text)}</p>`).join('')
+    : '<p class="good">No alert. Nobody is paged.</p>';
+  $('agents').innerHTML = '<tr><th>Agent</th><th>Failed runs</th><th>Cost per run</th><th>p95 run time</th><th>Tool calls per run</th></tr>' +
+    Object.entries(w.agents).map(([n, s]) => {
+      const cell = (k, f) => `<td>${f(s.before[k])} → <b>${f(s.after[k])}</b></td>`;
+      return `<tr><td>${esc(n)}</td>${cell('error_rate', pct)}${cell('cost_per_run', v => '$' + v.toFixed(4))}${cell('p95_ms', v => (v / 1000).toFixed(1) + 's')}${cell('tool_calls_per_run', v => v.toFixed(1))}</tr>`;
+    }).join('') + `<tr><td colspan="5" class="mute">first 30 minutes → last 30 minutes · ${w.runs} runs, ${w.spans} spans</td></tr>`;
+  $('tools').innerHTML = '<tr><th>Tool or model</th><th>Calls</th><th>Errors</th><th>p95</th></tr>' +
+    w.tools.map(t => `<tr><td>${esc(t.name)}</td><td>${t.calls}</td><td>${t.errors} (${pct(t.error_rate)})</td><td>${Math.round(t.p95_ms)} ms</td></tr>`).join('');
+  sampling();
+}
+
+async function showTrace(tid) {
+  const t = await api(`/api/trace/${current}/${tid}`);
+  const total = t.spans[0].ms;
+  $('trace').innerHTML = `<h2 style="margin-top:14px">Trace ${esc(tid.slice(0, 12))}</h2>` + t.spans.map(s =>
+    `<div class="span" title="${esc(JSON.stringify(s.attrs))}"><span class="${s.error ? 'bad' : ''}">${s.parent_id ? '&nbsp;&nbsp;' : ''}${esc(s.name)}${s.attrs['error.type'] ? ' · ' + esc(s.attrs['error.type']) : ''}</span>
+     <span class="track"><span class="bar ${s.error ? 'err' : ''}" style="left:${100 * s.offset_ms / total}%;width:${100 * s.ms / total}%"></span></span><span>${Math.round(s.ms)} ms</span></div>`).join('') +
+    `<details><summary>Attributes on the run span</summary><pre>${esc(JSON.stringify(t.spans[0].attrs, null, 2))}</pre></details>`;
+}
+
+function renderAudit(rows) {
+  if (rows.length) $('audit').innerHTML = rows.map(a => `<div>${esc(a.at)} · ${esc(a.scenario)} · ${esc(a.runbook)} · ${esc(a.what)} · ${esc(a.who)}</div>`).join('');
+}
+
+async function investigate() {
+  const id = current, btn = $('go');
+  btn.disabled = true;
+  $('trace').innerHTML = '';
+  $('result').innerHTML = '<p class="mute">Reading the traces. The free model runs on a small CPU box and can take up to a minute.</p>';
+  try {
+    const d = await api(`/api/investigate/${id}?model=${$('usemodel').checked}`, {method: 'POST'});
+    if (id !== current) return;
+    if (d.cause === 'no_fault') { $('result').innerHTML = `<p class="good">Nothing to do.</p><p>${esc(d.plan.why)} ${esc(d.model.note)}</p>`; return; }
+    const names = {tool_failure: 'A tool started failing', agent_loop: 'An agent is looping', model_slowdown: 'A model got slower', unknown: 'Not settled'};
+    let h = `<p><b>Diagnosis (rules): ${esc(names[d.cause])}</b>: ${esc(d.subject)}</p><ul>` +
+      d.evidence.map(e => `<li>[${e.id}] ${esc(e.text)} <a class="ev" data-t="${e.trace_id}">open trace</a></li>`).join('') + '</ul>';
+    h += d.model.used
+      ? `<p><b>Model's reading: ${esc(names[d.model.cause])}</b> <span class="${d.model.cause === d.cause ? 'good' : 'warn'}">(${d.model.cause === d.cause ? 'agrees with the rules' : 'disagrees with the rules'})</span></p><p>${esc(d.model.explanation)}</p><p class="mute">Answered by: ${esc(d.model.label || d.model.tier)}. Cited evidence ids were checked.</p>`
+      : `<p class="warn">${esc(d.model.note)}</p>`;
+    const p = d.plan;
+    if (p.runbook) {
+      h += `<h2>Runbook: ${esc(p.runbook.title)}</h2><p class="${p.status === 'ran_automatically' ? 'good' : 'warn'}">${p.status === 'ran_automatically' ? 'Ran automatically (simulated).' : 'Waiting for approval.'} ${esc(p.why)}</p><ol>${p.runbook.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="row"><input type="text" id="who" value="Reviewer" aria-label="Your name">` +
+        (p.status === 'ran_automatically' ? '<button data-d="undo">Undo</button>' : '<button class="primary" data-d="approve">Approve</button><button data-d="reject">Reject</button>') + '<span id="decided"></span></div>';
+    } else h += `<p class="warn">${esc(p.why)}</p>`;
+    $('result').innerHTML = h;
+    $('result').querySelectorAll('a.ev').forEach(a => a.onclick = () => showTrace(a.dataset.t));
+    $('result').querySelectorAll('button[data-d]').forEach(b => b.onclick = async () => {
+      const r = await api(`/api/runbook/${id}/decide`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({decision: b.dataset.d, name: $('who').value || 'Reviewer'})});
+      $('decided').textContent = 'Logged: ' + r.audit[0].what;
+      renderAudit(r.audit);
+    });
+    showTrace(d.evidence[0].trace_id);
+    renderAudit(await api('/api/audit'));
+  } catch (e) {
+    $('result').innerHTML = `<p class="bad">${esc(e.message)}</p>`;
+  } finally { btn.disabled = false; }
+}
+
+async function sampling() {
+  $('ratev').textContent = $('rate').value + '%';
+  const q = new URLSearchParams({rate: $('rate').value, keep_errors: $('k_errors').checked, keep_slow: $('k_slow').checked, keep_costly: $('k_costly').checked});
+  const s = await api(`/api/sampling/${current}?${q}`);
+  const stat = (label, value, cls = '') => `<div class="stat">${label}<b class="${cls}">${value}</b></div>`;
+  $('stats').innerHTML = stat('Spans kept', pct(s.spans_kept_share)) +
+    stat('Storage per month', `$${Math.round(s.monthly_usd).toLocaleString()}`) +
+    stat('Keeping everything', `$${Math.round(s.monthly_usd_unsampled).toLocaleString()}`) +
+    stat('Failed runs kept', `${s.error_traces_kept} of ${s.error_traces}`, s.error_traces_kept < s.error_traces ? 'bad' : '') +
+    stat('Error rate, estimated / true', `${pct(s.error_rate_estimated)} / ${pct(s.error_rate_true)}`) +
+    stat('Alerts still firing', `${s.alerts_still_firing} of ${s.alerts_expected}`, s.alerts_still_firing < s.alerts_expected ? 'bad' : 'good') +
+    stat('False alerts', s.false_alerts, s.false_alerts ? 'bad' : '');
+}
+
+$('go').onclick = investigate;
+['rate', 'k_errors', 'k_slow', 'k_costly'].forEach(i => $(i).onchange = sampling);
+$('evalbtn').onclick = async () => {
+  $('evalbtn').disabled = true;
+  $('eval').innerHTML = '<p class="mute">Generating and diagnosing…</p>';
+  const r = await api('/api/eval');
+  $('eval').innerHTML = '<table><tr><th>What really happened</th><th>Diagnosed correctly</th><th>Misses (fault strength → answer)</th></tr>' +
+    r.rows.map(x => `<tr><td>${esc(x.class)}</td><td>${x.correct} of ${x.total}</td><td>${x.misses.map(m => m.strength + ' → ' + esc(m.got)).join(', ') || 'none'}</td></tr>`).join('') +
+    `</table><p>At 5% sampling with the keep rules on: ${r.error_traces_kept_at_5pct} of ${r.error_traces} failed runs kept.</p><p class="mute">This scores the rules on synthetic data from the same generator, at four fault strengths. It does not score the model.</p>`;
+  $('evalbtn').disabled = false;
+};
+(async () => {
+  list = await api('/api/scenarios');
+  $('scenarios').innerHTML = list.map(s => `<button data-id="${s.id}" aria-pressed="false">${esc(s.title)}</button>`).join('');
+  document.querySelectorAll('#scenarios button').forEach(b => b.onclick = () => pick(b.dataset.id));
+  pick(list[0].id);
+  renderAudit(await api('/api/audit'));
+})();
+</script>
+</body>
+</html>
