@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 809 demos run as free
+environment variables. All 811 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 809 demos run as **free live demos on Render**. The LLM-backed demos route
+All 811 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -993,6 +993,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 804 | **continuous-controls-monitor** | Continuous controls monitoring for a governance, risk and compliance (GRC) program: compliance checks that run like tests. | FastAPI · UI · LLM | [open ↗](https://continuous-controls-monitor.demo.tanglement.ai) | [README](projects/continuous-controls-monitor/README.md) |
 | 805 | **multicloud-agent-platform-installer** | Hand it a plain-language client brief and it builds the same small service on three clouds: Terraform for Amazon EKS, Google GKE and Azure AKS, one Helm chart with a values file per cloud, and an Argo CD file that keeps all three in sync from Git. | FastAPI · UI · LLM | [open ↗](https://multicloud-agent-platform-installer.demo.tanglement.ai) | [README](projects/multicloud-agent-platform-installer/README.md) |
 | 806 | **reader-subscription-checkout** | A reader subscribes to a writer's publication for $8 a month. This demo follows that Subscribe button from the click to the first card charge, shows what goes wrong when the network misbehaves, measures how fast three designs stay under load, and includes the written proposal for moving from one design to the next. | Python · UI · LLM | [open ↗](https://reader-subscription-checkout.demo.tanglement.ai) | [README](projects/reader-subscription-checkout/README.md) |
+| 807 | **brand-comment-triage-desk** | Comments pour in on a brand's social posts faster than a team can read them. For each comment this desk works out what it is (spam, abuse, a complaint, a purchase question, praise or a safety report), picks the action (hide, reply, escalate to support, page the crisis team, like) and drafts the public reply. | FastAPI · UI · LLM | [open ↗](https://brand-comment-triage-desk.demo.tanglement.ai) | [README](projects/brand-comment-triage-desk/README.md) |
+| 808 | **secops-detection-tuning-desk** | A security operations desk for crafting alerts for specific adversarial behavior, tuning them until false positives are rare, and running the triage playbook on what fires. | FastAPI · UI · LLM | [open ↗](https://secops-detection-tuning-desk.demo.tanglement.ai) | [README](projects/secops-detection-tuning-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
