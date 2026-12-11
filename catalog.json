@@ -4103,5 +4103,10 @@
     "name": "truck-injury-claim-model-gate",
     "tag": "In a commercial trucking bodily-injury claim, the first 72 hours decide most of the cost: once plaintiff counsel is involved, settlements multiply.",
     "url": "https://truck-injury-claim-model-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "real-estate-cloud-ai-guardrails",
+    "tag": "Secure-by-design guardrails for a real-estate cloud and AI platform: policy rules over Terraform-style AWS resources (IAM, property isolation, KMS, CloudTrail, a Bedrock-hosted assistant), findings with owners and due dates, fix-PR options behind a blast-radius gate and a pipeline that rolls back a bad apply.",
+    "url": "https://real-estate-cloud-ai-guardrails.demo.tanglement.ai"
   }
 ]
