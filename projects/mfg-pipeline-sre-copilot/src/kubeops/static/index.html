@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manufacturing data pipeline SRE copilot</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#2a3644;--tx:#e6edf3;--mut:#8b9bab;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.sub{color:var(--mut);margin-bottom:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+button{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover{border-color:var(--acc)}
+button.primary{background:#1f6feb;border-color:#1f6feb}button.sel{border-color:var(--acc);background:#16324f}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.ev{font:12px/1.4 ui-monospace,monospace;padding:4px 6px;border-left:3px solid var(--line);margin:3px 0;word-break:break-word}
+.ev.change{border-color:var(--warn)}.ev.culprit{border-color:var(--bad);background:#2a1a1c}.ev b{color:var(--acc)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.page{color:var(--bad);border-color:var(--bad)}.ticket{color:var(--warn);border-color:var(--warn)}.none{color:var(--ok);border-color:var(--ok)}
+.red{background:#3b2a12;color:#f0c674;padding:0 3px;border-radius:3px}
+.cite{background:#16324f;color:var(--acc);padding:0 4px;border-radius:3px;cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+pre{white-space:pre-wrap;background:#0b0f14;padding:8px;border-radius:6px;margin:6px 0}.mut{color:var(--mut)}.warnbox{border:1px solid var(--warn);color:var(--warn);padding:6px 8px;border-radius:6px;margin:6px 0}
+code{font:12px ui-monospace,monospace}
+</style></head><body><main>
+<h1>Manufacturing data pipeline SRE copilot</h1>
+<div class="sub">An SLO burn alert fires on the Kubernetes platform that runs factory data pipelines (PLC ingest over Kafka, contextualization, OEE rollups) and the agentic AI layer on top (LLM gateway, agent orchestrator). Flux reconciles every change from Git. Code redacts, classifies, and finds the change that did it. The model only narrates, and every step it proposes passes a gate. All data is synthetic.</div>
+
+<div class="card"><h2>1. Pick an incident</h2><div class="row" id="guided"></div>
+<div class="row" style="margin-top:8px"><span class="mut">All 12:</span><select id="all"></select></div></div>
+
+<div id="view" style="display:none">
+<div class="grid">
+ <div class="card"><h2>Alert and error budget</h2><div id="alert"></div></div>
+ <div class="card"><h2>Before the model sees it</h2><div id="redact"></div></div>
+</div>
+<div class="card"><h2>2. Evidence (redacted)</h2><div id="evidence"></div></div>
+<div class="card"><h2>3. Analyze</h2>
+ <div class="row"><button class="primary" id="run-off">Analyze (deterministic)</button><button id="run-llm">Ask the model to narrate</button><span class="mut" id="status"></span></div>
+ <div id="result"></div></div>
+</div>
+
+<div class="card"><h2>4. Audit trail</h2><div id="audit" class="mut">No approvals yet.</div></div>
+<div class="card"><h2>5. Eval: 12 labelled incidents, offline</h2><div id="eval"></div></div>
+<div class="sub">Technical details: see the README under "Technical details".</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const mark=s=>esc(s).replace(/\[REDACTED:(\w+)\]/g,'<span class="red">[redacted $1]</span>');
+let cur=null,culprit=null;
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()}
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+async function init(){
+  const [list,cfg]=await Promise.all([j('/api/incidents'),j('/api/config')]);
+  $('guided').innerHTML='';
+  list.filter(i=>i.guided).forEach(i=>{const b=document.createElement('button');b.id='pick-'+i.id;b.textContent=i.title;b.onclick=()=>load(i.id);$('guided').append(b)});
+  $('all').innerHTML='<option value="">choose…</option>'+list.map(i=>`<option value="${i.id}">${esc(i.cloud)} / ${esc(i.title)}</option>`).join('');
+  $('all').onchange=e=>e.target.value&&load(e.target.value);
+  $('run-llm').disabled=!cfg.llm_gateway;
+  if(!cfg.llm_gateway)$('run-llm').title='No LLM gateway configured; deterministic mode only';
+  evalTable();
+}
+async function load(id){
+  cur=id;culprit=null;$('result').innerHTML='';
+  document.querySelectorAll('#guided button').forEach(b=>b.classList.toggle('sel',b.id==='pick-'+id));
+  const d=await j('/api/incidents/'+id);$('view').style.display='';
+  const s=d.slo;
+  $('alert').innerHTML=`<div><b>${esc(d.service)}</b> on <b>${esc(d.cluster)}</b> (${esc(d.cloud)}), namespace ${esc(d.namespace)}</div>
+   <div>SLO ${(s.target*100).toFixed(1)}%: burn 5m <b>${s.burn['5m']}x</b>, 1h <b>${s.burn['1h']}x</b>, 30m ${s.burn['30m']}x, 6h ${s.burn['6h']}x</div>
+   <div>Rule says: <span class="pill ${s.severity}" id="sev">${s.severity==='page'?'PAGE':s.severity==='ticket'?'TICKET':'NO PAGE'}</span> <span class="mut">${esc(s.rule)}</span></div>`;
+  const rc=d.redactions,n=Object.values(rc).reduce((a,b)=>a+b,0);
+  $('redact').innerHTML=n?`<b id="rn">${n}</b> secret or personal value(s) removed: ${Object.entries(rc).map(([k,v])=>`${k} x${v}`).join(', ')}. Only redacted text is shown here and sent to any model.`:'Nothing sensitive found in this evidence.';
+  renderEvidence(d.evidence);
+}
+function renderEvidence(ev){
+  $('evidence').innerHTML=ev.map(e=>`<div class="ev ${e.kind==='change'?'change':''} ${e.id===culprit?'culprit':''}" id="ev-${e.id}"><b>[${e.id}]</b> ${e.clock} <span class="mut">${e.kind}</span> ${mark(e.text)}</div>`).join('');
+}
+function cites(t){return mark(t).replace(/\[(e\d+)\]/g,'<span class="cite" onclick="document.getElementById(\'ev-$1\')?.scrollIntoView({block:\'center\'})">[$1]</span>')}
+async function analyze(engine){
+  $('status').textContent=engine==='llm'?'asking the model (small CPU model, can take ~30 s)…':'working…';
+  let r;try{r=await post('/api/analyze',{incident_id:cur,engine})}catch(e){$('status').textContent='error '+e.message;return}
+  $('status').textContent='';culprit=r.culprit;
+  const d=await j('/api/incidents/'+cur);renderEvidence(d.evidence);
+  const n=r.narrative,tierTxt=n.source==='model'?`model answered, tier: <b>${esc(n.tier)}</b> (${esc(n.label)})`:`<b>deterministic text</b>, no model used`;
+  let h=`<div style="margin-top:10px"><span class="pill">${esc(r.cause_label)}</span> ${r.culprit?`blamed change <span class="cite">[${r.culprit}]</span>`:'<span class="mut">no change implicated</span>'}</div>`;
+  h+=`<div class="mut" style="margin:4px 0">${tierTxt}. Check: ${esc(n.reason)}</div>`;
+  if(n.note)h+=`<div class="warnbox" id="note">${esc(n.note)}</div>`;
+  h+=`<pre id="narr">${cites(n.text)}</pre>`;
+  if(n.commands&&n.commands.length)h+=`<div id="modelcmds">${n.commands.map(c=>`<div>Model proposed <code>${esc(c.command)}</code>: <b style="color:${c.allowed?'var(--ok)':'var(--bad)'}">${c.allowed?'passed the gate':'BLOCKED'}</b> <span class="mut">${esc(c.why)}</span></div>`).join('')}</div>`;
+  h+=`<h2>Change correlation</h2><table><tr><th>change</th><th>in 60 min window</th><th>same cluster</th><th>kind matches signal</th><th>blamed</th></tr>${r.correlation.map(c=>`<tr><td>[${c.id}]</td><td>${c.in_window?'yes':'no'}</td><td>${c.same_scope?'yes':'no'}</td><td>${c.kind_match?'yes':'no'}</td><td>${c.implicated?'<b>yes</b>':'no'}</td></tr>`).join('')}</table>`;
+  h+=`<h2 style="margin-top:12px">Proposed steps (nothing runs without approval)</h2>`+r.proposals.map((p,i)=>`<div class="row" style="margin:4px 0"><code>${esc(p.command)}</code><span class="mut">${esc(p.why)} ${p.source==='model'?'(model-suggested)':''}</span>${p.second_approver?`<input id="a2-${i}" placeholder="second approver" size="12">`:''}<button id="ap-${i}" data-c="${esc(p.command)}" data-i="${i}" class="apv">Approve (dry run)</button><span id="out-${i}"></span></div>`).join('');
+  h+=`<div class="row" style="margin:8px 0"><input id="free" size="42" placeholder='try a destructive command, e.g. kubectl delete namespace prod'><button id="tryfree">Submit to the gate</button><span id="freeout"></span></div>`;
+  h+=`<h2>Timeline</h2><table>${r.timeline.map(t=>`<tr><td>${t.clock}</td><td>${t.id}</td><td>${mark(t.text)}</td></tr>`).join('')}</table>`;
+  h+=`<h2 style="margin-top:12px">Postmortem draft (from computed facts)</h2><pre id="pm">${esc(r.postmortem)}</pre>`;
+  $('result').innerHTML=h;
+  document.querySelectorAll('.apv').forEach(b=>b.onclick=()=>approve(b.dataset.c,b.dataset.i));
+  $('tryfree').onclick=()=>approve($('free').value,'free',true);
+}
+async function approve(command,i,free){
+  const s2=document.getElementById('a2-'+i);
+  const r=await post('/api/approve',{incident_id:cur,command,second_approver:s2?s2.value:''});
+  const col=r.status==='dry_run_ok'?'var(--ok)':r.status==='blocked'?'var(--bad)':'var(--warn)';
+  const el=$(free?'freeout':'out-'+i);el.innerHTML=`<b style="color:${col}">${r.status.replace(/_/g,' ')}</b> <span class="mut">${esc(r.detail)}</span>`;
+  auditTable();
+}
+async function auditTable(){const a=await j('/api/audit');$('audit').innerHTML=a.length?`<table><tr><th>time</th><th>incident</th><th>command</th><th>result</th></tr>${a.map(x=>`<tr><td>${x.at}</td><td>${esc(x.incident)}</td><td><code>${esc(x.command)}</code></td><td>${x.status.replace(/_/g,' ')}</td></tr>`).join('')}</table>`:'No approvals yet.'}
+async function evalTable(){const e=await j('/api/eval');
+  $('eval').innerHTML=`<table id="evtab"><tr><th>true cause</th><th>incidents</th><th>cause found</th><th>change blamed correctly</th></tr>${Object.entries(e.per_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.cause_ok}/${v.n}</td><td>${v.culprit_ok}/${v.n}</td></tr>`).join('')}</table>
+  <div class="mut" style="margin-top:6px">Overall cause ${(e.overall.cause_accuracy*100).toFixed(0)}%, change ${(e.overall.culprit_accuracy*100).toFixed(0)}%, decoy changes blamed: ${e.overall.decoy_blamed}. Gate: CI fails if these drop below the stored baseline. The corpus is templated, so this guards regressions; it does not claim generalisation.</div>`}
+$('run-off').onclick=()=>analyze('offline');$('run-llm').onclick=()=>analyze('llm');
+init();auditTable();
+</script></main><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
