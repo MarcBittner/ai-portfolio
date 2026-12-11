@@ -1,0 +1,7 @@
+{
+ "overall": {
+  "cause_accuracy": 1.0,
+  "culprit_accuracy": 1.0,
+  "decoy_blamed": 0
+ }
+}
