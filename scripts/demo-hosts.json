@@ -341,6 +341,7 @@
  "verification-carrier-trace-pager": "A",
  "video-render-launch-gate": "A",
  "virtual-card-authorization-desk": "B",
+ "virtual-phone-fleet-capacity-lab": "A",
  "vpc-intent-reconciler": "B",
  "vpc-ml-stack-installer": "A",
  "warehouse-device-ring-rollout": "A",
