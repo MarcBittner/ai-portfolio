@@ -12,55 +12,41 @@ jobs:
   discover:
     runs-on: ubuntu-latest
     outputs:
-      a: ${{ steps.ls.outputs.a }}
-      b: ${{ steps.ls.outputs.b }}
+      groups: ${{ steps.ls.outputs.groups }}
     steps:
       - uses: actions/checkout@v4
-      # every projects/<p> with pyproject.toml + src/ + tests/ is tested; split in two because a matrix caps at 256 jobs
+      # every projects/<p> with pyproject.toml + src/ + tests/ is tested; packed into <=240 groups because a matrix caps at 256 jobs
       - id: ls
         run: |
           ls -d projects/*/ | xargs -n1 basename | while read p; do
             [ -f "projects/$p/pyproject.toml" ] && [ -d "projects/$p/src" ] && [ -d "projects/$p/tests" ] && echo "$p"
           done | sort > py.txt
-          echo "a=$(awk 'NR%2==1' py.txt | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
-          echo "b=$(awk 'NR%2==0' py.txt | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
-          wc -l < py.txt
+          n=$(wc -l < py.txt); size=$(( (n + 239) / 240 ))
+          echo "groups=$(xargs -n "$size" < py.txt | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          echo "$n projects in groups of $size"
 
-  test-a:
+  test:
     needs: discover
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(needs.discover.outputs.a) }}
-    defaults:
-      run:
-        working-directory: projects/${{ matrix.project }}
+        group: ${{ fromJSON(needs.discover.outputs.groups) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install -e ".[dev]"
-      - run: ruff check src tests
-      - run: pytest -q
-
-  test-b:
-    needs: discover
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        project: ${{ fromJSON(needs.discover.outputs.b) }}
-    defaults:
-      run:
-        working-directory: projects/${{ matrix.project }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - run: pip install -e ".[dev]"
-      - run: ruff check src tests
-      - run: pytest -q
+      - env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          failed=""
+          for p in $GROUP; do
+            echo "::group::$p"
+            ( cd "projects/$p" && python -m venv "/tmp/venv-$p" && . "/tmp/venv-$p/bin/activate" \
+              && pip install -q -e ".[dev]" && ruff check src tests && pytest -q ) || failed="$failed $p"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi
 
   desktop-sandbox-sdk:
     runs-on: ubuntu-latest
