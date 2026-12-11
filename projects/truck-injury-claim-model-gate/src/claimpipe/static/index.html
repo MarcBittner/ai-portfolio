@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trucking injury-claim model release gate</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5d6b7a;--line:#dde2e8;--ok:#116b3a;--bad:#a8201a;--accent:#1f4fbf}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#171d24;--ink:#e7ecf2;--mute:#9aa7b5;--line:#2a333e;--ok:#5ccf8f;--bad:#ff8a80;--accent:#7ea6ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}p{margin:6px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+button:disabled{opacity:.5;cursor:wait}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mute{color:var(--mute);font-size:13px}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+textarea,input{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}textarea{width:100%;box-sizing:border-box}
+ul{margin:4px 0;padding-left:20px}code{font-size:13px;word-break:break-all}
+</style></head><body><main>
+<h1>Trucking injury-claim model release gate</h1>
+<p>A model reads bodily-injury claim notes from commercial trucking crashes and flags what drives settlement cost early: attorney involvement, surgery, opioids, body part. It is about to change. The change must pass an IAM scan, a per-field eval and a staged canary before a second person can promote it. All data is made up.</p>
+<section><h2>1. Pick a change and run the gates</h2>
+<div class="row" id="picker"></div><p class="mute" id="diff"></p>
+<button class="go" id="run">Run pipeline</button><div id="result"></div></section>
+<section><h2>2. Ask the agent why</h2>
+<p class="mute">The model chooses which read-only tool to open next (the same tools are served over MCP). It has no approve or deploy tool.</p>
+<button class="go" id="ask">Investigate</button><div id="agent"></div></section>
+<section><h2>3. Promote (two-person rule)</h2>
+<p class="mute">Try the author's own name first. Every attempt is written to a hash-chained record.</p>
+<div class="row"><input id="who" aria-label="approver name" value="dana"><button id="approve">Approve</button></div><div id="gate"></div></section>
+<section><h2>4. Let the live model read one note</h2>
+<textarea id="note" rows="3" aria-label="claim note"></textarea>
+<div class="row"><button class="go" id="read">Read note</button></div><div id="fields"></div></section>
+<p class="mute">Source and technical details: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/truck-injury-claim-model-gate#technical-details">README</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+let current="opioid-regression",releases=[];
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+function table(rows){const t=el("table");rows.forEach((r,i)=>{const tr=el("tr");r.forEach(c=>tr.append(el(i?"td":"th",String(c))));t.append(tr)});return t}
+function pick(id){current=id;document.querySelectorAll("#picker button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+ const r=releases.find(x=>x.id===id);$("diff").textContent=r.author+": "+r.diff;$("who").value=r.author;["result","agent","gate"].forEach(i=>$(i).replaceChildren())}
+const pct=v=>v===null?"n/a":(v*100).toFixed(1)+"%";
+async function busy(btn,box,fn){btn.disabled=true;$(box).replaceChildren(el("p","Working…","mute"));try{const out=await fn();$(box).replaceChildren(...out)}catch(e){$(box).replaceChildren(el("p","Request failed: "+e.message,"bad"))}btn.disabled=false}
+$("run").onclick=()=>busy($("run"),"result",async()=>{const d=await api("/api/releases/"+current+"/run",{});
+ const out=[el("p","Status: "+d.status,d.status==="awaiting-approval"?"ok":"bad")];
+ for(const s of d.stages){out.push(el("p",s.name+": "+(s.passed?"PASS":"FAIL"),s.passed?"ok":"bad"));
+  if(s.findings.length){const u=el("ul");s.findings.forEach(f=>u.append(el("li",f)));out.push(u)}
+  if(s.table){out.push(table([["field","baseline accuracy","candidate accuracy","candidate recall"],...Object.keys(s.table.candidate).map(f=>[f,pct(s.table.baseline[f].accuracy),pct(s.table.candidate[f].accuracy),pct(s.table.candidate[f].recall)])]));
+   if(s.missed.length)out.push(el("p","Notes with a missed flag: "+s.missed.join(", "),"mute"))}
+  if(s.steps)out.push(table([["traffic","error rate","p95 ms","result"],...s.steps.map(x=>[x.traffic+"%",pct(x.error_rate),x.p95_ms,x.passed?"pass":"roll back"])]))}
+ return out});
+$("ask").onclick=()=>busy($("ask"),"agent",async()=>{const d=await api("/api/releases/"+current+"/investigate",{});
+ return [table([["tool","chosen by","what it saw"],...d.trace.map(t=>[t.tool,t.chosen_by,t.observation])]),el("p",d.summary),el("p","Summary from: "+d.summary_source,"mute")]});
+$("approve").onclick=()=>busy($("approve"),"gate",async()=>{const d=await api("/api/releases/"+current+"/approve",{approver:$("who").value});const l=await api("/api/ledger");
+ return [el("p",d.reason,d.accepted?"ok":"bad"),table([["release","approver","accepted","record hash"],...l.entries.map(e=>[e.event.release,e.event.approver,e.event.accepted?"yes":"no",e.hash.slice(0,12)])])]});
+$("read").onclick=()=>busy($("read"),"fields",async()=>{const d=await api("/api/extract",{text:$("note").value});
+ const rows=Object.keys(d.rules).map(f=>[f,d.model?String(d.model[f]):"no answer",String(d.rules[f]),d.disagree.includes(f)?"DISAGREE":""]);
+ return [table([["field","model","rules",""],...rows]),el("p",d.needs_review?"Sent to a person for review.":"Model and rules agree.",d.needs_review?"bad":"ok"),el("p","Answered by: "+d.label,"mute")]});
+api("/api/releases").then(d=>{releases=d.releases;$("note").value=d.sample_note;for(const r of releases){const b=el("button",r.title);b.dataset.id=r.id;b.onclick=()=>pick(r.id);$("picker").append(b)}pick(current)});
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
