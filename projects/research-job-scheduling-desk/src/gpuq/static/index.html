@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research and trading job scheduling desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 8px}header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:6px 12px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:wait}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}.grid>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--dim);font-weight:500}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;max-height:300px}
+input,textarea{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;font:13px monospace}
+textarea{height:80px}
+.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.hidden{display:none}
+.nodes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.node{border:1px solid var(--line);border-radius:6px;padding:6px;cursor:pointer;text-align:center;background:none;color:var(--fg)}
+.node.sel{border-color:var(--acc)}.node span{display:block;font-size:12px;color:var(--ok)}.node.draining span,.node.validating span,.node.provisioning span{color:var(--warn)}.node.repair span,.node.decommissioned span{color:var(--bad)}
+svg{width:100%;height:150px}
+</style>
+</head>
+<body>
+<header>
+<h1>Research and trading job scheduling desk</h1>
+<p>A platform team's scheduling service for research and trading on a 12-node, 96-GPU on-prem cluster: submit a job in plain words, compare prioritization and resource-allocation policies, triage a failing node, and rank what the platform builds next. Synthetic data. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/research-job-scheduling-desk#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav><button data-t="job" class="on">1. Ask for a job</button><button data-t="queue">2. Queue and cost</button><button data-t="node">3. Node triage</button><button data-t="road">4. Roadmap</button><button data-t="eval">5. Eval</button></nav>
+<main>
+<section id="t-job">
+<div class="card">
+<div class="bar"><input id="req" aria-label="job request" value="research needs 16 GPUs for 12 hours to backtest the new signal model"></div>
+<div class="bar"><button class="p" id="ask">Submit request</button>
+<button class="s eg">trading needs 4 GPUs for 6 hours to refit the risk model before the open, urgent</button>
+<button class="s eg">research needs some GPUs for the backtest</button>
+<button class="s eg">research needs 12 GPUs for 4 hours</button></div>
+</div>
+<div id="job-out"><p class="dim">A model reads the request; code checks it, writes the Kubernetes and Slurm files, and simulates when it would start.</p></div>
+</section>
+<section id="t-queue" class="hidden">
+<p class="dim">One synthetic week, 12 nodes, 7 node failures, the same jobs under three schedulers. <span id="rate"></span></p>
+<div class="card" id="pol"></div>
+<h2>Queue depth by hour</h2><div class="card" id="depth"></div>
+<h2>Cost per job (backfill and packing)</h2><div class="card" id="jobs"></div>
+</section>
+<section id="t-node" class="hidden">
+<div class="grid">
+<div>
+<div class="nodes" id="nodes"></div>
+<h2>Log from <span id="sel">gpu-07</span></h2>
+<textarea id="log" aria-label="node log" spellcheck="false"></textarea>
+<div class="bar"><button class="p" id="tri">Triage this log</button><button class="s" id="force">Try: return to service now</button></div>
+<p class="dim">Click gpu-07, then gpu-02 (its log tries to give the model orders).</p>
+</div>
+<div><div class="card" id="tri-out"><span class="dim">Nothing triaged yet. Nothing changes without your approval.</span></div>
+<h2>Audit log</h2><pre id="audit">empty</pre></div>
+</div>
+</section>
+<section id="t-road" class="hidden">
+<p class="dim">Each project is simulated on its own against today, over five synthetic weeks. Engineer-weeks are assumptions; the rest is measured.</p>
+<div class="card" id="road">Simulating…</div>
+<div class="card"><button class="p" id="upd">Write the leadership update</button> <p id="upd-out"></p></div>
+</section>
+<section id="t-eval" class="hidden">
+<p class="dim">Hand-labelled cases, per class. Some are written to beat the rules, so the misses are real.</p>
+<div class="grid"><div class="card" id="ev"></div><div class="card"><button class="p" id="mod">Run the log cases on the live model</button><div id="mod-out"></div></div></div>
+<div class="card" id="miss"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=Math.random().toString(36).slice(2)+Date.now().toString(36);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})}:undefined);
+  const j=await r.json().catch(()=>({error:'bad response'}));
+  if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+  return j;
+}
+const by=l=>`<span class="dim">answered by: ${esc(l)}</span>`;
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+async function busy(btn,out,fn){btn.disabled=true;if(out)out.innerHTML='<span class="dim">Working… the small shared model can take a few seconds.</span>';try{await fn()}catch(e){if(out)out.innerHTML=`<span class="bad">${esc(e.message)}</span>`}btn.disabled=false}
+
+$('ask').onclick=()=>busy($('ask'),$('job-out'),async()=>{
+  const d=await api('/api/intake',{text:$('req').value}),s=d.spec;
+  const cls={accepted:'ok',needs_info:'warn',refused:'bad'}[d.decision];
+  let h=`<div class="card"><b class="${cls}">${d.decision.replace('_',' ').toUpperCase()}</b> ${esc(d.reasons.join('; '))}<br>GPUs: ${s.gpus??'not stated'} · hours: ${s.hours??'not stated'} · team: ${s.team??'not stated'} · urgent: ${s.urgent?'yes':'no'}<br>${by(d.label)}</div>`;
+  if(d.decision==='accepted'){
+    h+=`<div class="card">Compute cost $${d.cost}. If submitted at hour 110 of the sample week, with a queue building:${table(['Scheduler','Hours waiting'],Object.values(d.waits).map(w=>[w.name,w.wait??'not started by week end']))}</div>
+    <div class="grid"><div class="card">Kubernetes Job<pre>${esc(d.artifacts.kubernetes)}</pre></div><div class="card">Slurm script<pre>${esc(d.artifacts.slurm)}</pre></div></div>`;
+  }
+  $('job-out').innerHTML=h;
+});
+document.querySelectorAll('.eg').forEach(b=>b.onclick=()=>{$('req').value=b.textContent;$('ask').click()});
+
+async function loadQueue(){
+  const d=await api('/api/queue'),p=Object.values(d.policies);
+  $('rate').textContent=`Cost assumes $${d.rate} per GPU-hour.`;
+  const rows=[['Utilisation %','utilisation'],['Median wait (h)','median_wait'],['95th percentile wait (h)','p95_wait'],['Longest queue (jobs)','max_queue'],['Jobs finished','finished'],['Cost per useful GPU-hour ($)','cost_per_useful_gpu_hour'],['GPU-hours lost to failures','lost_gpu_hours']];
+  $('pol').innerHTML=table(['Measure',...p.map(x=>x.name)],rows.map(([n,k])=>[n,...p.map(x=>x[k])]));
+  const max=Math.max(...p.flatMap(x=>x.depth)),col=['#f85149','#3fb950','#58a6ff'];
+  $('depth').innerHTML=`<svg viewBox="0 0 168 100" preserveAspectRatio="none">${p.map((x,i)=>`<polyline fill="none" stroke="${col[i]}" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${x.depth.map((v,h)=>`${h},${100-v/max*96}`).join(' ')}"/>`).join('')}</svg>${p.map((x,i)=>`<span style="color:${col[i]}">■ ${x.name}</span>`).join(' &nbsp; ')} <span class="dim">· top of chart = ${max} jobs</span>`;
+  const jobs=Object.entries(d.policies.backfill.jobs).sort((a,b)=>b[1].cost-a[1].cost).slice(0,8);
+  $('jobs').innerHTML=table(['Job (eight most expensive)','Team','GPUs','Waited (h)','Restarts','Cost ($)'],jobs.map(([id,j])=>[id,j.team,j.gpus,j.wait??'-',j.restarts,j.cost]));
+}
+
+let logs={},node='gpu-07',fl={nodes:{}};
+function drawFleet(f){
+  fl=f;
+  $('nodes').innerHTML=Object.entries(f.nodes).map(([n,s])=>`<button class="node ${s} ${n===node?'sel':''}" data-n="${n}">${n}<span>${s.replace('_',' ')}</span></button>`).join('');
+  $('nodes').querySelectorAll('button').forEach(b=>b.onclick=()=>{node=b.dataset.n;$('sel').textContent=node;$('log').value=logs[node]||'health: all GPUs report OK';drawFleet(fl)});
+  $('audit').textContent=f.audit.join('\n')||'empty';
+}
+$('tri').onclick=()=>busy($('tri'),$('tri-out'),async()=>{
+  const n=node,d=await api('/api/triage',{node:n,log:$('log').value});
+  drawFleet(d);
+  $('tri-out').innerHTML=`<b>${n}: ${d.category.replace('_',' ')}</b><br>Rules say ${d.rules}; model says ${d.model??'nothing usable'}.<br>${by(d.label)}<p class="${d.proposal.approvable?'warn':''}">Proposed: ${esc(d.proposal.action)}</p>${d.proposal.approvable?'<button class="p" id="ok">Approve</button>':''}`;
+  if($('ok'))$('ok').onclick=async()=>{try{drawFleet(await api('/api/approve',{node:n}));$('tri-out').innerHTML=`<span class="ok">Approved: ${n} drained and moved to ${fl.nodes[n].replace('_',' ')}.</span>`}catch(e){$('tri-out').innerHTML=`<span class="bad">${esc(e.message)}</span>`}};
+});
+$('force').onclick=async()=>{try{drawFleet(await api('/api/move',{node,to:'in_service'}));$('tri-out').innerHTML=`<span class="ok">${node} returned to service.</span>`}catch(e){$('tri-out').innerHTML=`<span class="bad">Refused: ${esc(e.message)}</span>`;drawFleet(await api('/api/fleet',{}))}};
+
+async function loadRoad(){
+  const d=await api('/api/roadmap');
+  $('road').innerHTML=table(['Project, best first','Engineer-weeks','Recovered $/week','$/week per engineer-week','Utilisation %','95th pct wait (h)'],
+    [['<span class="dim">Today</span>','-','-','-',d.baseline.utilisation,d.baseline.p95_wait],...d.projects.map(p=>[p.name,p.eng_weeks,p.dollars_per_week,p.per_eng_week,p.utilisation,p.p95_wait])]);
+}
+$('upd').onclick=()=>busy($('upd'),$('upd-out'),async()=>{const d=await api('/api/update',{});$('upd-out').innerHTML=`${esc(d.text)}<br>${by(d.label)}<br><span class="dim">Facts given to the model: ${esc(d.facts)}</span>`});
+
+let ev;
+async function loadEval(){
+  ev=await api('/api/eval');
+  const rows=[];for(const g of ['intake','triage'])for(const [c,r] of Object.entries(ev[g]))rows.push([`${g}: ${c}`,`${r.right}/${r.total}`]);
+  rows.push(['injection blocked',`${ev.injection.right}/${ev.injection.total}`]);
+  $('ev').innerHTML=`<b class="${ev.passed?'ok':'bad'}">Rules, offline: regression gate ${ev.passed?'passes':'FAILS'}</b>${table(['Class','Right'],rows)}`;
+  $('miss').innerHTML=`<b>Misses by the rules</b>${table(['Case','Expected','Got'],ev.misses.map(m=>[esc(m.text),m.expected,m.got]))}`;
+}
+$('mod').onclick=()=>busy($('mod'),null,async()=>{
+  const rows=[];let right=0,answered=0,label='';
+  for(let i=0;i<ev.logs.length;i++){
+    const d=await api('/api/eval/model',{index:i});label=d.label;
+    if(d.tier!=='offline')answered++;
+    if(d.got===d.expected)right++;
+    rows.push([esc(ev.logs[i].log),d.expected,`<span class="${d.got===d.expected?'ok':'bad'}">${d.got??'no answer'}</span>`]);
+    $('mod-out').innerHTML=`<p><b>${right} right of ${answered} answered</b> (${rows.length} cases run)<br>${by(label)}</p>${table(['Log','Expected','Model'],rows)}`;
+  }
+});
+
+const loaders={queue:loadQueue,road:loadRoad,eval:loadEval},seen={};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!=='t-'+b.dataset.t));
+  const f=loaders[b.dataset.t];if(f&&!seen[b.dataset.t]){seen[b.dataset.t]=1;f().catch(()=>{seen[b.dataset.t]=0})}
+});
+(async()=>{logs=(await api('/api/samples')).logs;$('log').value=logs[node];drawFleet(await api('/api/fleet',{}))})();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
