@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terraform merge-queue gate for a HIPAA Postgres database</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:920px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:16px;overflow-x:auto}
+button,select,input{font:inherit;padding:7px 12px;border:1px solid #b8c0c8;border-radius:6px;background:#fff;cursor:pointer;max-width:100%}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;height:200px;font:12px ui-monospace,monospace}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ed;vertical-align:top}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;color:#fff}
+.block{background:#b91c1c}.pass{background:#15803d}.tag{background:#fde68a;border-radius:4px;padding:0 6px;font-size:12px;white-space:nowrap}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;overflow-x:auto;font-size:12.5px}
+.add{color:#86efac}.del{color:#fca5a5}code{font-size:12.5px;overflow-wrap:anywhere}
+.muted{color:#5c6773;font-size:13px}.bad{color:#b91c1c;font-weight:600}.good{color:#15803d;font-weight:600}
+</style>
+</head>
+<body><main>
+<h1>Terraform merge-queue gate for a HIPAA Postgres database</h1>
+<p>Coding agents now open as many Terraform pull requests as the humans do. This gate sits in the merge queue in front of <code>terraform apply</code> and asks one thing of every change: would it expose or lose the HIPAA Postgres database? If so it ejects the change from the queue, drafts the fix, and checks the fix. Written in TypeScript on NestJS. All data is made up and nothing touches a real cloud.</p>
+<div class="card">
+  <h2>1. Or inspect one change</h2>
+  <select id="sample" aria-label="Example change"></select>
+  <details><summary>Plan JSON (edit it, or paste the output of <code>terraform show -json</code>)</summary><textarea id="plan" aria-label="Plan JSON"></textarea><button id="go">Review this JSON</button></details>
+</div>
+<div class="card" id="queuecard">
+  <h2>Merge queue</h2>
+  <p class="muted">Five open Terraform changes, written by people and by agents, wait to merge. Each one is checked in order. A blocked change is ejected so the rest keep moving, and an agent can amend its own change from the drafted fix and re-enter the queue.</p>
+  <p><button class="primary" id="qrun">Run the gate on the queue</button> <button id="qseed">Reset the queue</button> <span id="qsum" class="muted" role="status"></span></p>
+  <table id="qtable"></table>
+</div>
+<div class="card" id="result" hidden>
+  <h2>2. <span class="badge" id="verdict"></span> <span id="summary"></span></h2>
+  <table id="findings"></table>
+</div>
+<div class="card" id="fixcard" hidden>
+  <h2>3. Fix it</h2>
+  <p><button class="primary" id="fix">Draft the fix</button> <button id="modelfix">Let the model propose a fix</button> <button id="badfix">Try a bad fix</button> <button id="note">Write the pull request note</button></p>
+  <p id="fsrc" class="muted" role="status"></p>
+  <div id="fresult"></div>
+  <pre id="diff" hidden></pre>
+  <p><button id="use" hidden>Use this fix and re-run the gate</button></p>
+  <p id="ntext"></p><p class="muted" id="nsrc"></p>
+</div>
+<div class="card" id="approvecard" hidden>
+  <h2>4. Approve</h2>
+  <input id="approver" placeholder="Approver name" aria-label="Approver name"> <button id="approve">Approve apply</button>
+  <p id="amsg" role="status"></p>
+</div>
+<div class="card">
+  <h2>Does the gate get it right?</h2>
+  <button id="eval">Run the labelled cases</button>
+  <p id="esum"></p><table id="etable"></table>
+</div>
+<p class="muted">Code decides what is blocked and whether a fix is acceptable. The model only proposes and writes. The HIPAA citations point at the relevant safeguard; this is not a compliance attestation. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/phi-database-terraform-gate-ts">Code and technical details</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let samples = {}, current = null, fixed = null, turn = 0;
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.message === 'string' ? d.message : 'request failed');
+  return d;
+}
+function clearFix() { fixed = null; $('fsrc').textContent = ''; $('fresult').innerHTML = ''; $('diff').hidden = true; $('use').hidden = true; $('ntext').textContent = ''; $('nsrc').textContent = ''; }
+async function review() {
+  turn++; clearFix(); $('amsg').textContent = '';
+  let r;
+  try { current = JSON.parse($('plan').value); r = await api('/api/review', {plan: current}); }
+  catch (e) { $('result').hidden = false; $('fixcard').hidden = true; $('approvecard').hidden = true; $('verdict').textContent = 'Unreadable'; $('verdict').className = 'badge block'; $('summary').textContent = e.message; $('findings').innerHTML = ''; return; }
+  const n = r.findings.length;
+  $('result').hidden = false; $('fixcard').hidden = !n; $('approvecard').hidden = false;
+  $('verdict').textContent = n ? 'Blocked' : 'Passes'; $('verdict').className = 'badge ' + r.verdict;
+  $('summary').textContent = n ? `${n} problem${n > 1 ? 's' : ''} in ${r.checked} changed resource${r.checked > 1 ? 's' : ''}` : `${r.checked} resources checked, nothing exposes or endangers the database`;
+  $('findings').innerHTML = n ? '<tr><th>Problem</th><th>Resource</th><th>Why it matters</th><th>HIPAA safeguard</th></tr>' + r.findings.map(f => `<tr><td><b>${esc(f.title)}</b>${f.patient_data ? ' <span class="tag">patient data</span>' : ''}</td><td><code>${esc(f.address)}</code></td><td>${esc(f.why)}</td><td>${esc(f.hipaa)}</td></tr>`).join('') : '';
+}
+function showFix(d) {
+  fixed = d.accepted ? d.plan : null;
+  $('fsrc').textContent = d.source;
+  let h = d.accepted ? '<p class="good">Accepted: re-running the gate on the fixed plan clears every problem a code edit can clear.</p>' : '<p class="bad">Rejected</p><ul>' + d.problems.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>';
+  if (d.accepted && d.remaining.length) h += '<p class="bad">Still needs a person: ' + d.remaining.map(f => esc(f.title.toLowerCase() + ' on ' + f.address)).join('; ') + '.</p>';
+  if (!d.accepted && d.raw) h += `<p class="muted">What the model said: <code>${esc(d.raw)}</code></p>`;
+  $('fresult').innerHTML = h;
+  $('diff').hidden = !(d.accepted && d.diff);
+  $('diff').innerHTML = (d.diff || '').split('\n').map(l => `<span class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</span>`).join('\n');
+  $('use').hidden = !d.accepted;
+}
+async function run(button, path, waiting) {
+  const mine = turn;
+  $(button).disabled = true; clearFix(); $('fsrc').textContent = waiting;
+  try { const d = await api(path, {plan: current}); if (mine === turn) showFix(d); }
+  catch (e) { if (mine === turn) $('fsrc').textContent = e.message; }
+  $(button).disabled = false;
+}
+$('fix').onclick = () => run('fix', '/api/fix', 'Drafting…');
+$('badfix').onclick = () => run('badfix', '/api/bad-fix', 'Checking…');
+$('modelfix').onclick = () => run('modelfix', '/api/model-fix', 'The model is thinking. It runs on a small shared CPU box, so this can take a minute or two.');
+$('note').onclick = async () => {
+  const mine = turn;
+  $('note').disabled = true; $('ntext').textContent = ''; $('nsrc').textContent = 'The model is writing. This can take a minute or two.';
+  try { const n = await api('/api/note', {plan: current}); if (mine === turn) { $('ntext').textContent = n.text; $('nsrc').textContent = n.source; } }
+  catch (e) { if (mine === turn) $('nsrc').textContent = e.message; }
+  $('note').disabled = false;
+};
+$('use').onclick = () => { $('plan').value = JSON.stringify(fixed, null, 1); review(); };
+$('sample').onchange = () => { $('plan').value = JSON.stringify(samples[$('sample').value].plan, null, 1); review(); };
+$('go').onclick = review;
+$('approve').onclick = async () => {
+  try { $('amsg').textContent = (await api('/api/approve', {plan: current, approver: $('approver').value})).message; }
+  catch (e) { $('amsg').textContent = e.message; }
+};
+$('eval').onclick = async () => {
+  const d = await api('/api/eval');
+  $('esum').textContent = `This gate: ${d.gate_correct} of ${d.total} correct. The shortcut rule "block any delete": ${d.baseline_correct} of ${d.total}. Drafted fixes that pass the re-check: ${d.fixes_ok} of ${d.fixes_total}.`;
+  $('etable').innerHTML = '<tr><th>Case</th><th>Should fire</th><th>This gate</th><th>Shortcut rule</th></tr>' + d.rows.map(r => `<tr><td>${esc(r.case)}</td><td>${r.expected.join(', ') || 'nothing'}</td><td class="${r.ok ? 'good' : 'bad'}">${r.ok ? 'right' : 'wrong'}</td><td class="${r.baseline_ok ? 'good' : 'bad'}">${r.baseline_ok ? 'right' : 'wrong'}</td></tr>`).join('');
+};
+
+const qeach = e => `<tr><td>#${e.id}</td><td>${esc(e.title)}<br><span class="muted">${e.author === 'agent' ? 'agent-written' : 'human-written'}${e.revisions ? ', amended ' + e.revisions + 'x' : ''}</span></td><td><span class="tag">${e.status}</span>${e.findings.length ? '<br><span class="muted">' + e.findings.map(f => esc(f.rule)).join(', ') + '</span>' : ''}${e.approver ? '<br><span class="muted">approved by ' + esc(e.approver) + '</span>' : ''}</td><td>${e.status === 'ejected' ? `<button data-amend="${e.id}">Amend from drafted fix</button>` : e.status === 'ready' ? `<button data-merge="${e.id}">Approve and merge</button>` : ''}</td></tr>`;
+function drawQueue(q) {
+  $('qtable').innerHTML = '<tr><th>PR</th><th>Change</th><th>Gate</th><th></th></tr>' + q.entries.map(qeach).join('');
+  const c = q.counts;
+  $('qsum').textContent = `${c.queued} waiting, ${c.ready} ready, ${c.ejected} ejected, ${c.merged} merged. ${q.agent_share}% of the queue is agent-written.`;
+}
+async function qcall(path, body) { try { drawQueue(await api(path, body || {})); } catch (e) { $('qsum').textContent = e.message; } }
+$('qrun').onclick = () => qcall('/api/queue/run');
+$('qseed').onclick = () => qcall('/api/queue/seed');
+$('qtable').onclick = ev => {
+  const a = ev.target.dataset.amend, m = ev.target.dataset.merge;
+  if (a) qcall(`/api/queue/${a}/amend`);
+  if (m) qcall(`/api/queue/${m}/merge`, {approver: $('approver').value.trim() || 'release owner'});
+};
+api('/api/queue').then(drawQueue);
+api('/api/samples').then(s => { samples = s; $('sample').innerHTML = Object.entries(s).map(([k, v]) => `<option value="${k}">${esc(v.title)}</option>`).join(''); $('sample').onchange(); });
+</script>
+</body></html>
