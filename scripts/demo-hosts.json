@@ -281,6 +281,7 @@
  "security-questionnaire-agent": "B",
  "security-request-intake-desk": "A",
  "self-healing-login-workflow": "B",
+ "self-serve-progressive-delivery": "A",
  "selfhost-chart-test-matrix": "A",
  "serverless-gpu-console": "A",
  "service-cert-rotation-desk": "A",
