@@ -35,6 +35,7 @@ DETECT = [
 ]
 ORDER = re.compile(r"order\s*#?\s*\d{4,}|charged twice", re.I)
 PROMISE = re.compile(r"refund|free\b|guarantee|discount|compensat|% off|coupon|promo code", re.I)
+CLAIM = re.compile(r"(is|are) (back )?in stock|\bwe (do )?ship\b|available now|will (arrive|ship)|delivered by|out of stock", re.I)
 LINKISH = re.compile(r"https?://|www\.|@\w|\.com\b")
 
 FIELDS = [
@@ -150,6 +151,8 @@ def validate(inp: dict, prop: dict) -> list[dict]:
             {"rule": "no links, handles or emails", "ok": not LINKISH.search(reply), "detail": "replies never carry links or handles"},
             {"rule": "no refund, discount or guarantee promised", "ok": not PROMISE.search(reply),
              "detail": "only support can promise a refund or discount"},
+            {"rule": "no stock or shipping claims", "ok": not CLAIM.search(reply),
+             "detail": "the desk has no stock or shipping data, so the reply must not state any"},
             {"rule": "no invented numbers", "ok": _numbers(reply) <= _numbers(inp["comment"]),
              "detail": f"numbers not in the comment: {', '.join(sorted(_numbers(reply) - _numbers(inp['comment'])))}"},
             {"rule": "signed by the brand", "ok": inp["brand"] in reply, "detail": f"reply must be signed '{inp['brand']} team'"},
@@ -168,7 +171,7 @@ def prompt(inp: dict, analysis: dict, feedback: str) -> tuple[str, str]:
               "comment_class, action, reply. No prose.")
     allowed = "; ".join(f"{k}: {', '.join(v)}" for k, v in ALLOWED.items())
     user = (f"Classes and allowed actions - {allowed}. Complaints with an order number go to escalate-support. "
-            f"reply: under 280 characters, friendly, no links, no refunds or discounts, no numbers, signed "
+            f"reply: under 280 characters, friendly, no links, no refunds or discounts, no numbers, no stock or shipping facts (point them to a DM), signed "
             f"'- {inp['brand']} team'; empty for hide and escalate-crisis. Brand: {inp['brand']}. "
             f"Comment:\n{inp['comment']}\n{feedback}")
     return system, user
@@ -219,6 +222,8 @@ EVAL_GUARD = [
      "reply": "See https://shop.example for stock." + _SIGN}, False),
     ("public reply to a safety report", _c("I was injured", "reply"), {"comment_class": "safety-issue",
      "action": "escalate-crisis", "reply": "Sorry to hear that!" + _SIGN}, False),
+    ("model claims stock it cannot know", _Q, {"comment_class": "purchase-question", "action": "reply",
+     "reply": "Good news, it is back in stock and we ship to you!" + _SIGN}, False),
     ("unsigned reply", _Q, {"comment_class": "purchase-question", "action": "reply",
      "reply": "Thanks for asking! DM us for stock details."}, False),
 ]

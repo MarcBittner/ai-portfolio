@@ -7,7 +7,7 @@ Live: https://brand-comment-triage-desk.demo.tanglement.ai
 ## Try it (about three minutes)
 
 1. Click **Complaint hidden by the keyword filter**. The keyword rule hid an angry customer's late-order comment. The desk says why that is wrong and that it is past the 60-minute response target.
-2. Click **Ask the model**. The label names the model and tier that answered. Its class, action and reply are checked; a reply that promises a refund, invents a number, adds a link or is not signed by the brand is blocked with the reason and retried once. If no model answers, the rule planner does and says so.
+2. Click **Ask the model**. The label names the model and tier that answered. Its class, action and reply are checked; a reply that promises a refund, invents a number, adds a link, states stock or shipping facts it cannot know, or is not signed by the brand is blocked with the reason and retried once. If no model answers, the rule planner does and says so.
 3. Click **Use the rule planner**, then **Approve**: the approved record shows the action, the public reply, the support handoff and whether the response landed within target.
 4. Open **Allergic reaction answered by the auto-reply bot**: a health report can only go to the crisis team, never to a public auto-reply.
 5. Open **Stock question nobody answered**, **Spam link left up** and **Happy customer** for the reply, hide and correct cases.
