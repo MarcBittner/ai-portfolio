@@ -19,7 +19,7 @@ textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radi
 <h1>In-house SOC build-out workbench</h1>
 <p class="lead">Standing up an in-house SOC, end to end: onboard endpoint, identity and cloud audit telemetry into one normalized schema, turn a threat report into an ATT&amp;CK-mapped detection, backtest it, tune out false positives, check it against the SOC's rollout criteria and preview the detection-as-code change. Every log here is synthetic.</p>
 
-<section><h2>1. Onboard the customer's log sources</h2>
+<section><h2>1. Onboard endpoint, identity and cloud log sources</h2>
 <p class="mut">Each source arrives in its own vendor field names. A model proposes how they map to one normalized schema; code checks that every mapped field exists, is not used twice and has the right kind of value.</p>
 <div class="row"><label><input type="checkbox" id="usemodel" checked> Ask the model for the mapping</label>
 <button id="onb">Onboard all three sources</button></div>
