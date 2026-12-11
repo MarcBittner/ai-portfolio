@@ -17,10 +17,12 @@ FIXES = {
                            "or signed with another secret.",
                            "Verify against the raw request body (before JSON re-serialisation) and check any proxy "
                            "that rewrites payloads."),
-    "duplicate_side_effect": ("One change caused its side effect more than once (a second cancellation notice, a double booking): the receiver is not idempotent.",
+    "duplicate_side_effect": ("One change caused its side effect more than once (a second cancellation notice, a double booking): "
+                              "the receiver is not idempotent.",
                               "De-duplicate on the event id before acting, and answer 200 quickly, doing the work "
                               "asynchronously so the sender's timeout does not trigger a retry."),
-    "out_of_order": ("A late retry of an older change overwrote a newer visit status: a cancelled visit can come back as scheduled and a clinician is sent.",
+    "out_of_order": ("A late retry of an older change overwrote a newer visit status: a cancelled visit can come back as "
+                     "scheduled and a clinician is sent.",
                      "Never apply an event older than the stored one: compare the event sequence or timestamp, or "
                      "re-read the appointment from the EHR by id when a change event arrives."),
     "dead_letter": ("The EHR gave up on some change events after the last retry.",
