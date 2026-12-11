@@ -4058,5 +4058,10 @@
     "name": "secops-detection-tuning-desk",
     "tag": "A security operations desk for crafting alerts for specific adversarial behavior, tuning them until false positives are rare, and running the triage playbook on what fires.",
     "url": "https://secops-detection-tuning-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "device-cloud-posture-fix-pr-bot",
+    "tag": "For a team that ships wearable therapy devices and keeps their telemetry and therapy session data on AWS, as the IaC security gate in the CI pipeline: it reads the Terraform, maps each security problem to HIPAA and the CIS AWS benchmark, puts the ones on patient data first, writes up the gaps and immediate priorities, and drafts a small fix pull request for each.",
+    "url": "https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai"
   }
 ]

@@ -798,5 +798,6 @@
  "pre-service-patient-estimate-desk": "https://pre-service-patient-estimate-desk.demo.tanglement.ai",
  "reader-subscription-checkout": "https://reader-subscription-checkout.demo.tanglement.ai",
  "brand-comment-triage-desk": "https://brand-comment-triage-desk.demo.tanglement.ai",
- "secops-detection-tuning-desk": "https://secops-detection-tuning-desk.demo.tanglement.ai"
+ "secops-detection-tuning-desk": "https://secops-detection-tuning-desk.demo.tanglement.ai",
+ "device-cloud-posture-fix-pr-bot": "https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai"
 }
